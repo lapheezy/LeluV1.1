@@ -38,3 +38,15 @@ html:not([data-lelu-experience="og"]) [data-note-card] * { text-align: left !imp
 html:not([data-lelu-experience="og"]) [data-note-card] + [data-note-card] { margin-top: 8px; }
 html:not([data-lelu-experience="og"]) [data-notes-list] { gap: 14px !important; }
 html:not([data-lelu-experience="og"]) [data-lelu-module-window="notifications"] .genesis-window-frame { background: rgba(10, 4, 30, 0.25) !important; }
+
+/* A chosen theme reaches the app windows (owner: "the theme is not changed"): background tint, header,
+   accent lines and text take the theme's palette; with no theme (primary Cosmos) they keep their own. */
+html[data-lelu-theme]:not([data-lelu-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] .genesis-window-frame {
+  background: color-mix(in srgb, var(--w-tint) 55%, transparent) !important;
+  color: var(--w-ink, inherit);
+}
+html[data-lelu-theme]:not([data-lelu-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] .genesis-window-frame > :first-child {
+  background: color-mix(in srgb, var(--w-tint) 80%, black 20%) !important;
+}
+html[data-lelu-theme]:not([data-lelu-theme="primary"]):not([data-lelu-experience="og"]) [data-note-card] { box-shadow: inset 2px 0 0 var(--w-glow) !important; }
+html[data-lelu-theme]:not([data-lelu-theme="primary"]):not([data-lelu-experience="og"]) .lws-desktop { background: color-mix(in srgb, var(--w-tint) 75%, transparent) !important; border-color: var(--w-edge) !important; }
