@@ -153,7 +153,7 @@
 /* The one dial sits at the bottom centre (Freebuff 47e9e2cd); the window bar used to sit under it, so the
    orb took the Tile/Split clicks (measured: elementFromPoint on Tile hit .lsn-orb). The bar now sits above
    the dial, and above the dial's layer. */
-.lws-desktop { bottom: 108px !important; z-index: 270 !important; }
+
 
 /* Phone divider between stacked windows: a 44px finger target with a visible grip. */
 .lws-divider { position: fixed; left: 0; right: 0; height: 40px; z-index: 2147482000; touch-action: none; display: grid; place-items: center; cursor: row-resize; }

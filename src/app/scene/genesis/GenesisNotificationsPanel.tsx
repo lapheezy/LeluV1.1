@@ -215,10 +215,11 @@ export default function GenesisNotificationsPanel({ onClose }: Props) {
               : "Your improvement queue is empty."}
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div data-notes-list style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {filtered.map((proposal) => (
             <div
               key={proposal.id}
+              data-note-card
               style={{
                 padding: "14px 16px",
                 borderRadius: 12,

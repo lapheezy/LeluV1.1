@@ -1043,7 +1043,7 @@ export default function GenesisModuleHost({
         : universeDesktop
           ? { top: 84, left: 16, right: 16, bottom: 64 }
           // The home dock owns the bottom ~84px; the workspace bar sits above it.
-          : { top: 64, left: 96, right: 16, bottom: 148 },
+          : { top: 64, left: 96, right: 16, bottom: 172 }, // the window bar now sits above the dial (108px + its 44px)
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [floatKey, viewport.width, viewport.height, steward.mode, steward.focusId, steward.focusIds, steward.needs, universeOpen, layoutVersion]);
@@ -1106,7 +1106,7 @@ export default function GenesisModuleHost({
       {plan.compact && (plan.layout === "split" || plan.layout === "tile") && floating.length > 1 ? (
         <div data-phone-multi-bar style={{ position: "fixed", zIndex: zBase + floating.length + 3, left: 0, right: 0, top: "calc(4px + env(safe-area-inset-top, 0px))", display: "flex", justifyContent: "center", pointerEvents: "auto" }}>{bar}</div>
       ) : null}
-            {!plan.compact && floating.length > 0 ? <div style={{ position: "fixed", zIndex: zBase + floating.length + 2, left: "50%", bottom: universeOpen ? "calc(12px + env(safe-area-inset-bottom, 0px))" : "calc(92px + env(safe-area-inset-bottom, 0px))", transform: "translateX(-50%)", pointerEvents: "auto", maxWidth: "calc(100vw - 24px)" }}>{bar}</div> : null}
+            {!plan.compact && floating.length > 0 ? <div style={{ position: "fixed", zIndex: zBase + floating.length + 2, left: "calc(50% + 64px)", bottom: "calc(16px + env(safe-area-inset-bottom, 0px))", pointerEvents: "auto", maxWidth: "calc(50vw - 76px)" }}>{bar}</div> : null}
 
       {/* Minimized windows are tabs in the workspace bar (still running). */}
     </>
