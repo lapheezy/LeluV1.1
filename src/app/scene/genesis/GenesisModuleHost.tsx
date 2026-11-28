@@ -1101,7 +1101,12 @@ export default function GenesisModuleHost({
       })}
 
       {/* Desktop: the workspace bar floats under the windows' work area. */}
-      {!plan.compact && floating.length > 0 ? <div style={{ position: "fixed", zIndex: zBase + floating.length + 2, left: "50%", bottom: universeOpen ? "calc(12px + env(safe-area-inset-bottom, 0px))" : "calc(92px + env(safe-area-inset-bottom, 0px))", transform: "translateX(-50%)", pointerEvents: "auto", maxWidth: "calc(100vw - 24px)" }}>{bar}</div> : null}
+      {/* Phone with several windows (split / tile): no window is a full-screen sheet to carry the bar, so it
+          floats at the top, above the windows (it vanished before: measured). */}
+      {plan.compact && (plan.layout === "split" || plan.layout === "tile") && floating.length > 1 ? (
+        <div data-phone-multi-bar style={{ position: "fixed", zIndex: zBase + floating.length + 3, left: 0, right: 0, top: "calc(4px + env(safe-area-inset-top, 0px))", display: "flex", justifyContent: "center", pointerEvents: "auto" }}>{bar}</div>
+      ) : null}
+            {!plan.compact && floating.length > 0 ? <div style={{ position: "fixed", zIndex: zBase + floating.length + 2, left: "50%", bottom: universeOpen ? "calc(12px + env(safe-area-inset-bottom, 0px))" : "calc(92px + env(safe-area-inset-bottom, 0px))", transform: "translateX(-50%)", pointerEvents: "auto", maxWidth: "calc(100vw - 24px)" }}>{bar}</div> : null}
 
       {/* Minimized windows are tabs in the workspace bar (still running). */}
     </>

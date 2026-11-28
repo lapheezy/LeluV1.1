@@ -261,25 +261,26 @@ export function planWorkspace(input: StewardInput): StewardPlan {
      */
     if ((mode === "split" || mode === "tile" || mode === "stack") && ordered.length >= 2) {
       // Leave the bottom 96px to the dial and window bar (the host clamps windows above them: measured overlap).
-      const H = viewport.height - top - 96, W = viewport.width, g = 4;
+      const top2 = top + 52; // the window bar floats above them
+      const H = viewport.height - top2 - 96, W = viewport.width, g = 4;
       const r = phoneRatio();
       const set = mode === "split" ? lead.slice(0, 2) : mode === "stack" ? lead.slice(0, 3) : lead.slice(0, 4);
       const rects: Rect[] = [];
       if (mode === "split") {
         const h1 = Math.round((H - g) * r);
-        rects.push({ x: 0, y: top, width: W, height: h1 }, { x: 0, y: top + h1 + g, width: W, height: H - h1 - g });
+        rects.push({ x: 0, y: top2, width: W, height: h1 }, { x: 0, y: top2 + h1 + g, width: W, height: H - h1 - g });
       } else if (mode === "stack") {
         const w = (W - g * (set.length - 1)) / set.length;
-        set.forEach((_, i) => rects.push({ x: i * (w + g), y: top, width: w, height: H }));
+        set.forEach((_, i) => rects.push({ x: i * (w + g), y: top2, width: w, height: H }));
       } else if (set.length === 2) {
         const h1 = Math.round((H - g) * r);
-        rects.push({ x: 0, y: top, width: W, height: h1 }, { x: 0, y: top + h1 + g, width: W, height: H - h1 - g });
+        rects.push({ x: 0, y: top2, width: W, height: h1 }, { x: 0, y: top2 + h1 + g, width: W, height: H - h1 - g });
       } else if (set.length === 3) {
         const h1 = Math.round((H - g) * r), w = (W - g) / 2;
-        rects.push({ x: 0, y: top, width: W, height: h1 }, { x: 0, y: top + h1 + g, width: w, height: H - h1 - g }, { x: w + g, y: top + h1 + g, width: w, height: H - h1 - g });
+        rects.push({ x: 0, y: top2, width: W, height: h1 }, { x: 0, y: top2 + h1 + g, width: w, height: H - h1 - g }, { x: w + g, y: top2 + h1 + g, width: w, height: H - h1 - g });
       } else {
         const h1 = Math.round((H - g) * r), w = (W - g) / 2;
-        rects.push({ x: 0, y: top, width: w, height: h1 }, { x: w + g, y: top, width: w, height: h1 }, { x: 0, y: top + h1 + g, width: w, height: H - h1 - g }, { x: w + g, y: top + h1 + g, width: w, height: H - h1 - g });
+        rects.push({ x: 0, y: top2, width: w, height: h1 }, { x: w + g, y: top2, width: w, height: h1 }, { x: 0, y: top2 + h1 + g, width: w, height: H - h1 - g }, { x: w + g, y: top2 + h1 + g, width: w, height: H - h1 - g });
       }
       set.forEach((w, i) => put(w.id, rects[i], false));
       const tabs = ordered.filter((w) => !placements[w.id]).map((w) => w.id);
