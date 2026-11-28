@@ -183,6 +183,7 @@ import { experience as currentExperience, subscribeExperience, setExperience as 
 import HomeStoreForExperience from "./home/homeStore";
 import PerformanceModeBridge from "./PerformanceModeBridge";
 import CosmosTheme from "../worlds/CosmosTheme";
+import ThemeVars from "../worlds/ThemeVars";
 import "./performance.css";
 import "./home/coreControls";
 import SpatialNav, { type HomeSheet } from "./home/SpatialNav";
@@ -817,7 +818,19 @@ export default function GenesisInterface() {
   // The Chat Universe and its chat windows cover the bar (z 480 over 260) on EVERY screen size, so while
   // they are open the dial lives in their header slot there too (measured: on a 1440 px desktop the dial
   // could not be reached inside a conversation, so there was no way back to the primary Cosmos).
-  const navSlotMode = universeOpen || typeof window !== "undefined" && window.innerWidth < 720 && (surface.chatOwnsScreen || surface.workspaceOwnsScreen);
+  /*
+   * THE DIAL'S SLOT IS FOR ONE SURFACE, NOT FOR A CROWDED SCREEN.
+   *
+   * On a phone a conversation (or a window that owns the screen) keeps 44 px in its title bar for the one
+   * dial, so navigation is never painted over the composer. With SEVERAL windows open the slots belong to
+   * different windows stacked or tiled next to each other: the dial was portalled into the top window's
+   * header, where it covered that window's own status and controls (measured on a 390×844 emulated phone:
+   * split, tile and stack all had the dial inside the uppermost window's chrome). Multi-window arrangements
+   * therefore keep the dial in its collapsed corner, below the windows the steward leaves for it.
+   */
+  const openModuleWindows = Object.values(state.modules).filter((m) => m.presentation === "inline" || m.presentation === "expanded").length;
+  const phoneMultiWindow = typeof window !== "undefined" && window.innerWidth < 720 && openModuleWindows > 1;
+  const navSlotMode = universeOpen || (typeof window !== "undefined" && window.innerWidth < 720 && (surface.chatOwnsScreen || surface.workspaceOwnsScreen) && !phoneMultiWindow);
   // In the Cosmos the dial stays at the bottom centre, under the core chat box (owner: "the dial menu at
   // the bottom"); the old utility row is gone, so the bar is the dial alone.
   const dialOnly =
@@ -918,6 +931,12 @@ export default function GenesisInterface() {
       >
           <PerformanceModeBridge />
           <ExperienceLanding />
+          {/*
+           * The active theme's palette on <html>, for every window open over the Cosmos. Mounted for the
+           * whole session (unlike the theme's own drawn layer below, which steps aside when a surface owns
+           * the screen), so switching the theme updates the windows already on screen.
+           */}
+          <ThemeVars />
           {/* The Cosmos's theme (the world engine's active world), behind the landing; none = primary Cosmos. */}
           {!sceneIsV2 && !systemEnvironmentActive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosTheme /> : null}
           {/* The first screen: the primary Cosmos with one chat box rising from her core. */}
