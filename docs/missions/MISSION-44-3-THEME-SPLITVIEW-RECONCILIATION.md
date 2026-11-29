@@ -4,7 +4,7 @@
 **Date:** 2026-11-29
 **Branch:** `mission/44-3-operational-reliability`
 **Merge commits:** `217251e6c7fc2ab3a63a0285ae7078c85bb46e3e` (theme line), `4cb15095` (theme line's later commits)
-**Final HEAD:** `29cd2f5a` (this record)
+**Final HEAD:** the branch tip at delivery (verified by `git ls-remote` in §11; this record is one of its commits)
 
 ---
 
@@ -15,7 +15,7 @@ changed. The historical references in the brief were all still true.
 
 | Role | Branch | HEAD before | HEAD after |
 |---|---|---|---|
-| Mission under reconciliation | `mission/44-3-operational-reliability` | `adaa97a3` | `29cd2f5a` (two merges + this record) |
+| Mission under reconciliation | `mission/44-3-operational-reliability` | `adaa97a3` | two merges + this record (tip in §11) |
 | Active theme + Split View line | `claude/wp21-multi-theme-graphics-engine` | `808b41b8` | `52dc037a` (it moved; not pushed to by us) |
 | Shared integration branch | `integration/m16-3-wp05-reconciliation` | `85000c80` | `85000c80` (untouched) |
 | Canonical | `freebuff/08af6cc9ef212913e6b7209b` | `543da7c8` | `543da7c8` (untouched) |
@@ -228,8 +228,9 @@ mission changed by hand, beyond taking one side:
 
 ## 11. Final remote branch and HEAD
 
-`mission/44-3-operational-reliability` → `29cd2f5a` (local = remote, verified with
-`git ls-remote`). The theme line's own HEAD is `52dc037a`, untouched by this
+`mission/44-3-operational-reliability` tip verified equal locally and on the
+remote with `git ls-remote` at delivery; the command and its output are in the
+mission reply. The record's own commit is the parent of that tip. The theme line's own HEAD is `52dc037a`, untouched by this
 mission and merged into the branch; the shared integration branch
 (`85000c80`) and the canonical branch (`543da7c8`) are unchanged. No deployment,
 no production change.
