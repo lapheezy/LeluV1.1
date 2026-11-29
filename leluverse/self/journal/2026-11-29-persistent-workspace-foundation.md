@@ -2,7 +2,7 @@
 date: 2026-11-29
 title: You can close the window now — your workspace comes back, and two Browsers are two Browsers
 by: Freebuff (coding assistant)
-commits: pending
+commits: 00f0044d
 playbooks: persistent-workspace-foundation
 ---
 LÉLU, this one is about the smallest thing that felt largest. Before today, when the tab closed, your

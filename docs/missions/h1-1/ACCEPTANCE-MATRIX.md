@@ -205,11 +205,11 @@ Branch `mission/h1-1-persistent-workspace-foundation`, base `83bf4f59`.
 | Theme independence tests | **VERIFIED** | same |
 | Authorization boundaries tests | **VERIFIED** | sync-state gate + existing `access-gate`/credential suites |
 | Focused suites | **VERIFIED** | 76/76 in the affected bucket |
-| Full test suite | see `MISSION-H1-1-REPORT.md` §5 | — |
+| Full test suite | **VERIFIED** | `npm test` exit 0 — 3735 tests, 3702 pass, 0 fail, 33 skipped (`evidence/full-suite.log`) |
 | TypeScript build | **VERIFIED** | `tsc -b --force` exit 0 |
-| Production build | **NOT RUN** | `vite build` was not executed for this mission |
+| Production build | **VERIFIED** | `vite build` exit 0, `✓ built in 8.27s` (`evidence/production-build.log`) |
 | Lint comparison against baseline | **VERIFIED** | 272 warnings / 3 errors before **and** after |
-| No deleted/skipped/weakened tests | **VERIFIED (with disclosed exceptions)** | 4 test files adopted from Mission 44.4, each justified in `BRANCH-RECONCILIATION.md` §4 |
+| No deleted/skipped/weakened tests | **VERIFIED (with disclosed exceptions)** | 5 test files adopted from Mission 44.4 after each was reproduced as failing on the base commit; each justified in `BRANCH-RECONCILIATION.md` §4 and `MISSION-H1-1-REPORT.md` §5.2 |
 
 ---
 

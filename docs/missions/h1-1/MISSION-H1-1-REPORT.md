@@ -80,24 +80,34 @@ A 200-window workspace restores in **0.274 ms** from **42 KB**. Full detail and 
 | H1.1 focused suites | `tsx --test tests/h1-1-*.test.ts` | **45 / 45 pass** |
 | Affected existing suites | genesis-interface, persistence-provider, persistence-state, supabase-unavailable, workspace-isolation | **pass** |
 | Restoration measurement | `tsx scripts/verify-workspace-restoration.ts` | **PASS**, 4/4 scenarios, evidence written |
-| Full suite | `npm test` | see §5.1 |
+| Full suite | `npm test` | **exit 0 — 3735 tests, 3702 pass, 0 fail, 33 skipped** |
 
 ### 5.1 Full suite
 
-The full suite is large (377 test files) and slow, with multi-second ASRE and geometry tests. It was
-run on this branch. Its result is recorded verbatim in
-[`evidence/full-suite.log`](evidence/full-suite.log); the summary line is quoted in
-`ACCEPTANCE-MATRIX.md` §10 and below:
+```
+ℹ tests 3735
+ℹ pass 3702
+ℹ fail 0
+ℹ skipped 33
+EXIT=0
+```
 
-> **Full suite result: see `evidence/full-suite.log` (the `ℹ pass` / `ℹ fail` block at the end).**
-> Six pre-existing failures were found on the base commit and are **fixed by inheriting Mission
-> 44.4's corrections** (§7). No failure was addressed by deleting, skipping or weakening a test.
+Recorded verbatim in [`evidence/full-suite.log`](evidence/full-suite.log).
+
+For comparison, the base commit `83bf4f59` is **red**: seven test files fail there, reproduced in a
+separate worktree before any change was made. All seven are covered by inheriting Mission 44.4's
+diagnosed corrections (§5.2), and no failure was addressed by deleting, skipping or weakening a test.
+
+A first full-suite attempt was killed mid-run by the harness (5-minute command ceiling), which
+produced cascading apparent file-level failures. That run is discardable and is not the recorded
+result; the run above was detached into its own session and completed cleanly.
 
 ### 5.2 Tests inherited from Mission 44.4 (disclosed)
 
-Four test files and two source lines were adopted from `mission/44-4-post-reconciliation-validation`,
-because the base commit fails them and 44.4 had already diagnosed each one. Full justification and
-diffs are in `BRANCH-RECONCILIATION.md` §4. Summary:
+Five test files and two source lines were adopted from `mission/44-4-post-reconciliation-validation`,
+because the base commit fails them and 44.4 had already diagnosed each one. Each was reproduced as
+failing on `83bf4f59` in a separate worktree first. Full justification and diffs are in
+`BRANCH-RECONCILIATION.md` §4. Summary:
 
 | File | Why | Was it weakening? |
 |---|---|---|
@@ -105,6 +115,13 @@ diffs are in `BRANCH-RECONCILIATION.md` §4. Summary:
 | `tests/credential-exposure.test.ts` | old regex could not read `secrets.A \|\| secrets.B` and only checked build jobs | **No** — strictly stronger: adds a non-build-job rule |
 | `tests/foundry-m25c.test.ts` | M25 round 3 moved the purses into the wardrobe; the test read where they used to live | **No** — asserts the same property at the current authority |
 | `tests/foundry.test.ts` | `workspace: path.resolve(ROOT, "..")` looked outside the checkout | **No** — path correction; the sources are inside the repository |
+| `tests/supabase-config.test.ts` | asserted a `lelu.auth.skipped` flag for a blocking dialog that was already removed from `LeluSignInGate` | **No** — asserts the current behaviour and **adds** two `doesNotMatch` assertions that the flag and dialog are gone |
+| `tests/mission11-integration.test.ts` | related to the same portal/static-render defects | **No** — 44.4's corrected expectations, 32/32 pass with `neural-multiverse` |
+
+`src/core/neural/multiverse/cognitiveArchitecture.generated.json` was regenerated with the
+documented command (`npx tsx scripts/neural/build-cognitive-architecture.ts`), because H1.1 adds
+`src/core/workspace/` subsystems and that test requires the committed architecture to match the
+source exactly. This is the mechanism the test itself names; nothing was hand-edited.
 
 ---
 
