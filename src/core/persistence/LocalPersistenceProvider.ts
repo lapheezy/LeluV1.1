@@ -6,16 +6,33 @@
  * network. It is the fallback that makes "local-only" a mode
  * of operation rather than an error state.
  *
- * Storage order: localStorage, then an in-process map. The
- * map is honest about what it is — health reports durable
- * false when that is all that is available, so a caller is
- * never told a value survived a restart when it did not.
+ * ONE LOCAL AUTHORITY
  *
- * Keys are namespaced (`lelu.persistence.`) so this cannot
- * collide with the existing stores' own keys.
+ * This provider used to own a second, parallel local store: its
+ * own `lelu.persistence.` keys, written directly, used by no
+ * application domain. The application stores (conversations,
+ * interface compositions, Cosmos objects, agents, the development
+ * journal) all persist through KvStore — localStorage with a
+ * sessionStorage fallback and a legacy window.name migration. Two
+ * local stores meant two answers to "is my work on this device?".
+ *
+ * It now delegates to KvStore, so the registry's local provider and
+ * the stores the application actually uses are the SAME storage.
+ * The key space is unchanged (`lelu.persistence.<key>`) because the
+ * provider prefixes `persistence.` and KvStore prefixes `lelu.`.
+ *
+ * A provider constructed with an explicit storage (tests) keeps using
+ * it and does not touch KvStore. A provider constructed with `null`
+ * is deliberately memory-only, and says so.
+ *
+ * Storage order: KvStore (localStorage → sessionStorage), then an
+ * in-process map. The map is honest about what it is — health reports
+ * durable false when that is all that is available, so a caller is
+ * never told a value survived a restart when it did not.
  * ==========================================================
  */
 
+import KvStore from "../storage/KvStore";
 import type { PersistenceHealth, PersistenceProvider } from "./PersistenceProvider.ts";
 
 export interface LocalStorageLike {
@@ -39,49 +56,103 @@ function browserStorage(): LocalStorageLike | null {
   }
 }
 
+/** KvStore only persists where a window exists; elsewhere it is a no-op. */
+function kvUsable(): boolean {
+  return typeof window !== "undefined";
+}
+
 export class LocalPersistenceProvider implements PersistenceProvider {
   public readonly id = "local";
   public readonly label = "This device";
   public readonly kind = "local" as const;
 
+  /** An explicitly injected storage (tests). When set, KvStore is not used. */
   private readonly storage: LocalStorageLike | null;
+  /** The application's own local store; null when a storage was injected. */
+  private readonly kv: KvStore | null;
   private readonly memory = new Map<string, string>();
   private failure: string | null = null;
 
   constructor(storage?: LocalStorageLike | null) {
-    this.storage = storage === undefined ? browserStorage() : storage;
+    if (storage === undefined) {
+      this.storage = browserStorage();
+      this.kv = KvStore.getInstance();
+    } else {
+      this.storage = storage;
+      this.kv = null;
+    }
   }
 
   /** Durable means the value survives a reload, not merely that it was stored. */
   public durable(): boolean {
-    return this.storage !== null;
+    if (this.storage !== null) return true;
+    return this.kv !== null && kvUsable();
   }
 
-  private key(key: string): string {
+  /** KvStore's key space: `persistence.<key>` becomes `lelu.persistence.<key>`. */
+  private kvKey(key: string): string {
+    return `persistence.${key}`;
+  }
+
+  private injectedKey(key: string): string {
     return `${PREFIX}${key}`;
   }
 
   public read<T>(key: string): T | null {
-    const raw = this.storage ? this.storage.getItem(this.key(key)) : (this.memory.get(this.key(key)) ?? null);
-    if (raw === null) return null;
+    if (this.storage) {
+      const raw = this.storage.getItem(this.injectedKey(key));
+      if (raw === null) return null;
+      try {
+        return JSON.parse(raw) as T;
+      } catch {
+        this.failure = "A stored value could not be parsed.";
+        return null;
+      }
+    }
+    if (this.kv) {
+      try {
+        const value = this.kv.get<T>(this.kvKey(key));
+        if (value !== null) return value;
+      } catch {
+        // fall through to the in-process map
+      }
+    }
+    const raw = this.memory.get(this.injectedKey(key));
+    if (raw === undefined) return null;
     try {
       return JSON.parse(raw) as T;
     } catch {
-      // A corrupt value must not throw out of a read; report absence.
       this.failure = "A stored value could not be parsed.";
       return null;
     }
   }
 
   public write<T>(key: string, value: T): boolean {
-    const serialized = JSON.stringify(value);
-    try {
-      if (this.storage) {
-        this.storage.setItem(this.key(key), serialized);
-      } else {
-        this.memory.set(this.key(key), serialized);
+    if (this.storage) {
+      try {
+        this.storage.setItem(this.injectedKey(key), JSON.stringify(value));
+        this.failure = null;
+        return true;
+      } catch (error) {
+        this.failure = error instanceof Error ? error.message : String(error);
+        return false;
       }
-      this.failure = null;
+    }
+    if (this.kv) {
+      try {
+        // The real application store wrote it — one local authority, one
+        // answer about whether this device holds the value.
+        if (this.kv.set(this.kvKey(key), value)) {
+          this.failure = null;
+          return true;
+        }
+      } catch (error) {
+        this.failure = error instanceof Error ? error.message : String(error);
+      }
+    }
+    // No durable store available: keep it for this process and be honest.
+    try {
+      this.memory.set(this.injectedKey(key), JSON.stringify(value));
       return true;
     } catch (error) {
       this.failure = error instanceof Error ? error.message : String(error);
@@ -90,15 +161,21 @@ export class LocalPersistenceProvider implements PersistenceProvider {
   }
 
   public remove(key: string): void {
-    try {
-      if (this.storage) {
-        this.storage.removeItem(this.key(key));
-      } else {
-        this.memory.delete(this.key(key));
+    if (this.storage) {
+      try {
+        this.storage.removeItem(this.injectedKey(key));
+      } catch {
+        /* removal of an absent value is not a failure */
       }
-    } catch {
-      /* removal of an absent value is not a failure */
+      this.memory.delete(this.injectedKey(key));
+      return;
     }
+    try {
+      this.kv?.remove(this.kvKey(key));
+    } catch {
+      /* backend blocked */
+    }
+    this.memory.delete(this.injectedKey(key));
   }
 
   public health(): PersistenceHealth {
@@ -118,7 +195,7 @@ export class LocalPersistenceProvider implements PersistenceProvider {
       remote: false,
       authenticated: false,
       detail: durable
-        ? "Local persistence is available on this device."
+        ? "Local persistence is available on this device through the application's own store."
         : "Local persistence is in memory only for this session; no durable storage is available.",
     };
   }

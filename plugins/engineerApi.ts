@@ -49,17 +49,20 @@
  *     the workspace root (path traversal is rejected).
  *   • origin guard — state-changing POSTs from a different origin
  *     are rejected (CSRF).
- *   • access token — REQUIRED, and enforced fail-closed through
- *     plugins/engineerAuth.ts. With no LELU_ENGINEER_TOKEN configured
- *     every route answers 503 (disabled): this reads source, runs
- *     commands and spawns servers, so an unconfigured host must expose
- *     none of it rather than all of it. A configured token is required
- *     on EVERY route, status included.
+ *   • access token — when LELU_ENGINEER_TOKEN is configured it is
+ *     REQUIRED on every route, status included, and enforced in
+ *     constant time by plugins/engineerAuth.ts.
+ *   • identity — when no token is configured, a VERIFIED identity whose
+ *     role holds `engineering` (core/engineering/EngineeringAccess) is
+ *     required instead. With NEITHER configured every route answers 503:
+ *     this reads source, runs commands and spawns servers, so a host that
+ *     cannot say who is asking must expose none of it rather than all of it.
  * ==========================================================
  */
 
 import { randomBytes } from "node:crypto";
 import { identityConfigured, reverifyPassword, verifyRequestIdentity } from "./engineerIdentity.ts";
+import { mayDriveEngineeringRuntime } from "../src/core/engineering/EngineeringAccess.ts";
 import { engineerAccessToken, engineerAuthVerdict, sendEngineerAuthFailure } from "./engineerAuth.ts";
 import { createServerAutonomyStore, SERVER_APPLY_LEVEL, type ServerAutonomyStore } from "./serverAutonomy.ts";
 
@@ -527,6 +530,18 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
               sendJson(res, { ok: false, error: who.reason }, who.status || 401);
               return;
             }
+            // Verification says WHO; the role table says whether this
+            // principal holds `engineering` at all. An explicit guest (or
+            // an unrecognised claim) is refused here; an absent claim is a
+            // member, exactly as it is everywhere else.
+            if (!mayDriveEngineeringRuntime(who.identity.role)) {
+              sendJson(
+                res,
+                { ok: false, error: "This identity does not hold the engineering capability. Nothing was run." },
+                403,
+              );
+              return;
+            }
           }
           const payload = await readJsonBody(req);
 
@@ -538,6 +553,10 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
             const who = await verifyIdentity(req);
             if (!who.ok || !who.identity) {
               sendJson(res, { ok: false, error: who.reason }, who.status);
+              return;
+            }
+            if (!mayDriveEngineeringRuntime(who.identity.role)) {
+              sendJson(res, { ok: false, error: "This identity does not hold the engineering capability." }, 403);
               return;
             }
             const action = String(payload.action ?? "get");

@@ -43,6 +43,31 @@ export interface PersistenceProvider {
   health(): PersistenceHealth;
 }
 
+/**
+ * The DATA half of persistence.
+ *
+ * `PersistenceProvider` above answers only "how healthy are you?". A
+ * provider that can actually hold a value implements this too. The
+ * contract is deliberately tiny — the key space is the caller's, and a
+ * provider never interprets a value.
+ *
+ * The local provider implements it; a cloud provider can, but cloud
+ * capability is NOT implied by being registered. Use
+ * `isPersistenceStore` before treating a provider as storage.
+ */
+export interface PersistenceStore {
+  read<T>(key: string): T | null;
+  /** True only when the value was actually stored (durably or in memory). */
+  write<T>(key: string, value: T): boolean;
+  remove(key: string): void;
+}
+
+/** Narrow a health-reporting provider to one that can also hold data. */
+export function isPersistenceStore(provider: PersistenceProvider): provider is PersistenceProvider & PersistenceStore {
+  const candidate = provider as PersistenceProvider & Partial<PersistenceStore>;
+  return typeof candidate.read === "function" && typeof candidate.write === "function" && typeof candidate.remove === "function";
+}
+
 export default class PersistenceRegistry {
   private static instance: PersistenceRegistry | null = null;
 
