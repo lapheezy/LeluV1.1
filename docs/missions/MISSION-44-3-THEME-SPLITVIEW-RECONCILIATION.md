@@ -3,7 +3,8 @@
 **Status:** reconciled, verified, pushed. Not merged, not deployed.
 **Date:** 2026-11-29
 **Branch:** `mission/44-3-operational-reliability`
-**Merge commit:** `217251e6c7fc2ab3a63a0285ae7078c85bb46e3e`
+**Merge commits:** `217251e6c7fc2ab3a63a0285ae7078c85bb46e3e` (theme line), `4cb15095` (theme line's later commits)
+**Final HEAD:** `4cb15095`
 
 ---
 
@@ -14,8 +15,8 @@ changed. The historical references in the brief were all still true.
 
 | Role | Branch | HEAD before | HEAD after |
 |---|---|---|---|
-| Mission under reconciliation | `mission/44-3-operational-reliability` | `adaa97a3` | `217251e6` (merge) |
-| Active theme + Split View line | `claude/wp21-multi-theme-graphics-engine` | `808b41b8` | `808b41b8` (untouched) |
+| Mission under reconciliation | `mission/44-3-operational-reliability` | `adaa97a3` | `4cb15095` (merge + docs merge) |
+| Active theme + Split View line | `claude/wp21-multi-theme-graphics-engine` | `808b41b8` | `52dc037a` (it moved; not pushed to by us) |
 | Shared integration branch | `integration/m16-3-wp05-reconciliation` | `85000c80` | `85000c80` (untouched) |
 | Canonical | `freebuff/08af6cc9ef212913e6b7209b` | `543da7c8` | `543da7c8` (untouched) |
 | `main` | `main` | `f354012a` | `f354012a` (untouched) |
@@ -29,6 +30,14 @@ Mission 44.3's three commits are intact and are ancestors of the merge:
 No commit was reset, rebased, amended or force-pushed. The branch had no
 uncommitted changes; the only untracked file was `pw-probe.mjs`, a probe from an
 earlier mission, which remains untracked and uncommitted.
+
+**The theme line moved during the mission.** It was `808b41b8` when the work
+started and `52dc037a` when the branch was pushed: four commits (`c87d2f0f`,
+`5d293547`, `b7b23253`, `52dc037a`) adding an acceptance freeze note, audit
+screenshots and a correction, changing 12 files with no source change. They were
+merged (`4cb15095`) rather than left behind, because "compatible with the current
+foundation" means the current one. The focused suite and `tsc -b` were re-run
+after that merge with identical results (194 / 192 / 2, tsc exit 0).
 
 ## 2. Ancestry and integration strategy
 
@@ -219,9 +228,11 @@ mission changed by hand, beyond taking one side:
 
 ## 11. Final remote branch and HEAD
 
-`mission/44-3-operational-reliability` → `217251e6` (local = remote, verified with
-`git ls-remote`). The theme line, the shared integration branch and the
-canonical branch are unchanged. No deployment, no production change.
+`mission/44-3-operational-reliability` → `4cb15095` (local = remote, verified with
+`git ls-remote`). The theme line's own HEAD is `52dc037a`, untouched by this
+mission and merged into the branch; the shared integration branch
+(`85000c80`) and the canonical branch (`543da7c8`) are unchanged. No deployment,
+no production change.
 
 ## 12. Remaining blockers, risks and rollback
 
@@ -248,6 +259,7 @@ canonical branch are unchanged. No deployment, no production change.
 
 ```
 git checkout mission/44-3-operational-reliability
+git revert -m 1 4cb15095      # drops the theme line's later doc commits
 git revert -m 1 217251e6      # restores the tree of adaa97a3, keeps history
 git push origin mission/44-3-operational-reliability
 ```
