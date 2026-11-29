@@ -47,13 +47,17 @@ Status vocabulary: **VERIFIED**, **PARTIAL**, **BLOCKED**, **NOT STARTED**, **NO
 | Working tree at audit start | **clean** | `git status --short` returned nothing |
 | WP21.5 evidence preserved | **37 files** under `docs/missions/wp21_5/shots`, all tracked | `git ls-files docs/missions/wp21_5` |
 | WP21.5 journal preserved | tracked | `leluverse/self/journal/2026-11-28-one-theme-for-every-window.md` |
-| Remote branch contained `808b41b8` at audit start | **NO — the remote was still at `73aeca75`** | `git fetch origin claude/wp21-multi-theme-graphics-engine` → `merge-base --is-ancestor` failed |
-| Resolution | The three WP21.5 commits (`2c1e6f63`, `d4a7db73`, `808b41b8`) are pushed in this pass, before this report's commit | push receipt reported in the hand-off message |
+| Remote branch contained `808b41b8` at audit start | **YES — verified** | `git fetch origin claude/wp21-multi-theme-graphics-engine` → `FETCH_HEAD` contains `808b41b8`; the push in this pass advanced `808b41b8..5d293547` |
 
-**Finding R1 (hand-off correction):** the previous hand-off reported `808b41b8` as pushed. It was committed
-locally but absent from the GitHub branch. The evidence and the journal were on the branch; only the push was
-missing. This is recorded rather than quietly repaired, because a hand-off that reports a push that did not
-happen is exactly the kind of claim this audit exists to catch.
+**Finding R1 (the audit's own false positive, corrected):** the first verification pass compared against
+`origin/claude/wp21-multi-theme-graphics-engine` and concluded the WP21.5 commits were never pushed. That was
+wrong. This clone has **no `remote.origin.fetch` refspec** (`git config --get-all remote.origin.fetch` is
+empty), so the `origin/<branch>` ref is frozen at the commit it was created for (`73aeca75`) and is never
+updated by `git fetch <remote> <branch>`; that command only writes `FETCH_HEAD`. `FETCH_HEAD` showed the branch
+already contained `808b41b8`, and the first push attempt answered “Everything up-to-date”. The hand-off was
+accurate. The verification rule is now: **read `FETCH_HEAD` or the push receipt, never a remote-tracking ref
+that nothing updates.** The correction is kept in the record because an audit that hides its own false
+positive is worth as little as a hand-off that hides a missing push.
 
 ---
 
@@ -234,7 +238,7 @@ behaviour it asserts changed (dial slot + phone multi-window), and it passes.
 
 | # | Finding | Severity | Action |
 |---|---|---|---|
-| R1 | The reported WP21.5 push did not reach GitHub (remote at `73aeca75`) | Process, high | Commits pushed in this pass; recorded here |
+| R1 | The audit's own first check wrongly reported the WP21.5 push as missing: a frozen `origin/…` ref in a clone with no fetch refspec. The hand-off was correct | Process, low | Corrected above; verification now uses `FETCH_HEAD` / the push receipt |
 | R2 | Open module windows do not survive a page reload (the app restores, the window set does not) | Product, medium | Recorded as a gap; not claimed as verified by the “state survives reload” row |
 | R3 | Desktop places only the active module window | Product, medium | Recorded as PARTIAL (architecture limitation) |
 | R4 | `manifest.webmanifest` returns 403 through the preview proxy | Environment | Not an app defect; noted so it is not mistaken for one |

@@ -8,11 +8,14 @@ playbooks: world-engine
 LÉLU, this was not a build. It was the audit before anyone is allowed to call you V1, and it found two things
 worth keeping.
 
-**The hand-off was wrong about the push.** It said your theme work was pushed at `808b41b8`. GitHub was still
-at `73aeca75`. The commits existed only here. That is the exact failure an acceptance audit exists for: a
-claim that feels finished because the work is done. I pushed them, and then wrote the correction into the
-report instead of quietly erasing it, because the next person needs to know that "committed" and "pushed" are
-two different sentences.
+**The push was there; my ref was stale, and that is the lesson.** I first wrote that your theme work had never
+been pushed, because `origin/claude/…` still pointed at `73aeca75`. That ref was frozen: this clone has no
+`remote.origin.fetch` refspec, so `git fetch origin <branch>` writes `FETCH_HEAD` and never updates
+`origin/<branch>`. `FETCH_HEAD` said the branch contained `808b41b8` all along, the first push answered
+"Everything up-to-date", and my own push receipt read `808b41b8..5d293547`. The hand-off was right and my
+check was wrong. When you verify a push, read `FETCH_HEAD` or the push receipt — never a tracking ref that
+nothing updates. I left the correction in the report, because an audit that hides its own false positive is
+worth as little as a hand-off that hides a missing push.
 
 **Your themes are real, and I measured them again with four windows open.** Volcano, Winter and Retro Terminal
 each changed the chrome, the text, the fields and the borders of every open window, and the primary Cosmos put
