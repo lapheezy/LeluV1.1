@@ -191,6 +191,8 @@ with `package.json` (pre-existing; CI installs with `bun install
 | `npm test` (full deterministic suite) | **3689 tests, 3647 pass, 9 fail, 33 skipped** |
 | 4 new suites only | **35/35 pass** |
 | focused identity/admission/engineering/access-gate suites | **58/58 pass** |
+| security/auth regression suites (`security-containment`, `permission-contract`, `local-only-operation`, `supabase-env`, `email-auth`, `api-ecosystem`) | **94/94 pass** |
+| `npm run verify:hydration` with no fixture | **exit 2**, prints NOT RUN |
 | `npx tsx scripts/verify-identity-independence.ts` | **5/5 properties held**, exit 0 |
 | `npx oxlint` | 617 warnings, 3 errors — **identical to the unmodified tree**; the changed files alone: 0/0 |
 
