@@ -91,7 +91,8 @@ requires a genuine regression, not a preference.
 
 ## Evidence index
 
-37 files in `shots/` are committed at this commit. The ones that matter for the claims above:
+37 files in `shots/` were committed at `808b41b8`; the eight `audit-*.png` added by the acceptance audit bring
+the directory to 45. The ones that matter for the claims above:
 
 - **Multi-window themes:** `accept-*-multiwindow.png`, `live-*-390.png`, `audit-04/05/06-*.png`
 - **Desktop:** `desktop-{volcano,winter,retro-terminal,primary-cosmos}.png`, `desktop-browser-*.png`
