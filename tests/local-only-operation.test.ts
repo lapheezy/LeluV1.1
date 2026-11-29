@@ -170,8 +170,24 @@ test("local projects and conversations persist through the shared KvStore", () =
   });
   assert.equal(MultiChatStore.getInstance().get(conversation.id)?.messages.length, 1);
   chats.flush();
-  const storedChats = KvStore.getInstance().get<{ conversations: Array<{ id: string }> }>("multichat.workspace.v1");
-  assert.ok(storedChats?.conversations.some((item) => item.id === conversation.id));
+  // H1.2 moved the workspace to a versioned snapshot (schema, revision,
+  // checksum) under the shared local provider. The pre-H1.2 key remains a
+  // read-only migration/rollback source; the authoritative bytes are here.
+  const storedChats = KvStore.getInstance().get<{
+    schema: string;
+    version: number;
+    checksum: string;
+    payload: { conversations: Array<{ id: string }> };
+  }>("persistence.multichat.workspace.v1");
+  assert.ok(storedChats, "the conversation was not written to the shared local store");
+  assert.equal(storedChats!.schema, "lelu.multichat.workspace");
+  assert.ok(storedChats!.checksum.length > 0, "the stored snapshot carries an integrity stamp");
+  assert.ok(storedChats!.payload.conversations.some((item) => item.id === conversation.id));
+
+  // Stronger than before: a fresh store instance restores the message from
+  // those bytes, with no account and no network.
+  MultiChatStore.resetForTests();
+  assert.equal(MultiChatStore.getInstance().get(conversation.id)?.messages.length, 1);
 });
 
 test("knowledge nodes, relationships and revisions survive a new graph", () => {

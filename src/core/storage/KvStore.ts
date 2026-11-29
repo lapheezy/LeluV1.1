@@ -87,8 +87,15 @@ export default class KvStore {
     return KvStore.instance;
   }
 
-  /** Read a JSON value from the first backend that has it. */
-  public get<T>(key: string): T | null {
+  /**
+   * Read the stored TEXT, not a parsed value.
+   *
+   * Snapshot integrity needs the exact bytes that were written: a checksum
+   * over a re-serialized object cannot tell a torn write from a reordered
+   * one. Reading text is also the only way to preserve a corrupt value for
+   * quarantine instead of losing it to a failed JSON.parse.
+   */
+  public getRaw(key: string): string | null {
     if (typeof window === "undefined") {
       return null;
     }
@@ -97,7 +104,7 @@ export default class KvStore {
       try {
         const raw = backend.get(prefixed);
         if (raw !== null && raw !== "") {
-          return JSON.parse(raw) as T;
+          return raw;
         }
       } catch {
         // backend blocked or corrupt — try the next one
@@ -111,21 +118,27 @@ export default class KvStore {
     try {
       const legacy = legacyWindowNameBackend.get(prefixed);
       if (legacy !== null && legacy !== "") {
-        const parsed = JSON.parse(legacy) as T;
-        for (const backend of backends) {
-          try {
-            backend.set(prefixed, legacy);
-          } catch {
-            // the migration is best-effort; the value is still returned
-          }
-        }
-        return parsed;
+        this.writeToBackends(prefixed, legacy);
+        return legacy;
       }
     } catch {
       // unparsable legacy data is not data
     }
 
     return null;
+  }
+
+  /** Read a JSON value from the first backend that has it. */
+  public get<T>(key: string): T | null {
+    const raw = this.getRaw(key);
+    if (raw === null) return null;
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      // Unparsable data is not silently reported as "no data" to a caller that
+      // can see the difference; getRaw() still returns the bytes.
+      return null;
+    }
   }
 
   /**
@@ -139,23 +152,51 @@ export default class KvStore {
    * write of `undefined`.
    */
   public set<T>(key: string, value: T): boolean {
-    if (typeof window === "undefined") {
-      return false;
-    }
-    const prefixed = fullKey(key);
     let raw: string;
     try {
       raw = JSON.stringify(value);
     } catch {
       return false;
     }
+    return this.setRaw(key, raw);
+  }
+
+  /**
+   * Write stored TEXT as-is (the snapshot store's commit path).
+   *
+   * A backend that REFUSES the new value may still hold the PREVIOUS one.
+   * Reads take the first backend that answers, so leaving that stale copy
+   * in place would make a successful write read back as its own
+   * predecessor — the classic "saved, then reverted on reload" bug. Once at
+   * least one backend has the new text, the refused backends are cleared: a
+   * cleared key cannot answer with old data, and the new value is still held
+   * by the backend that accepted it.
+   */
+  public setRaw(key: string, raw: string): boolean {
+    if (typeof window === "undefined") {
+      return false;
+    }
+    return this.writeToBackends(fullKey(key), raw);
+  }
+
+  private writeToBackends(prefixed: string, raw: string): boolean {
+    const refused: KvBackend[] = [];
     let wrote = false;
     for (const backend of backends) {
       try {
         backend.set(prefixed, raw);
         wrote = true;
       } catch {
-        // backend blocked — the others still persist
+        refused.push(backend);
+      }
+    }
+    if (wrote) {
+      for (const backend of refused) {
+        try {
+          backend.remove(prefixed);
+        } catch {
+          // a backend that refuses both writes and removals cannot be helped
+        }
       }
     }
     return wrote;

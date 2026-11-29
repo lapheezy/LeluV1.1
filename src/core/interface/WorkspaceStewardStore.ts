@@ -15,7 +15,14 @@
  */
 
 import KvStore from "../storage/KvStore";
-import { STAGE_MODES, STEWARD_MODES, type StageMode, type StewardMode } from "./WorkspaceSteward";
+import { type StageMode, type StewardMode } from "./WorkspaceSteward";
+import {
+  quarantineWorkspaceValues,
+  validateStageSelection,
+  validateStewardSnapshot,
+  WORKSPACE_SCHEMA_VERSION,
+  type WorkspaceValidationResult,
+} from "../workspace/workspaceValidation";
 
 export interface StewardDecision {
   at: number;
@@ -39,19 +46,41 @@ export interface WorkspaceStewardState {
 const KEY = "lelu.workspace.steward.v1";
 type Listener = () => void;
 
+/** Boot recovery for this domain, as observed. */
+let recovery: WorkspaceValidationResult<unknown> | null = null;
+
+/**
+ * Restore the steward state through the validator.
+ *
+ * This used to filter unknown stages out in silence. Now an unknown stage is
+ * reported and quarantined, an old version is migrated, unknown fields are
+ * carried through, and a version this build cannot read is refused instead of
+ * being overwritten with defaults.
+ */
 function load(): WorkspaceStewardState {
-  const saved = (() => {
-    try {
-      return KvStore.getInstance().get<Partial<WorkspaceStewardState>>(KEY) ?? null;
-    } catch {
-      return null;
-    }
-  })();
-  const mode = saved?.mode && STEWARD_MODES.includes(saved.mode) ? saved.mode : "auto";
-  const stages = Object.fromEntries(
-    Object.entries(saved?.stages ?? {}).filter(([, s]) => STAGE_MODES.includes(s as StageMode)),
-  ) as Record<string, StageMode>;
-  return { mode, focusId: saved?.focusId ?? null, focusIds: Array.isArray(saved?.focusIds) ? saved!.focusIds!.filter((x) => typeof x === "string").slice(0, 6) : [], stages, needs: {}, log: [] };
+  let raw: unknown = null;
+  try {
+    raw = KvStore.getInstance().get<unknown>(KEY);
+  } catch {
+    raw = null;
+  }
+  const result = validateStewardSnapshot(raw);
+  recovery = result;
+  if (result.quarantined.length > 0) {
+    quarantineWorkspaceValues("workspace.steward", result.issues, result.quarantined);
+  }
+  const validated = result.data;
+  if (!validated) {
+    return { mode: "auto", focusId: null, focusIds: [], stages: {}, needs: {}, log: [] };
+  }
+  return {
+    mode: validated.mode,
+    focusId: validated.focusId,
+    focusIds: validated.focusIds,
+    stages: validated.stages,
+    needs: {}, // measured, not restored: a stale width must not reshape a new screen
+    log: [],
+  };
 }
 
 let state: WorkspaceStewardState | null = null;
@@ -65,7 +94,15 @@ function current(): WorkspaceStewardState {
 function commit(next: WorkspaceStewardState): void {
   state = next;
   try {
-    KvStore.getInstance().set(KEY, { mode: next.mode, focusId: next.focusId, focusIds: next.focusIds, stages: next.stages });
+    KvStore.getInstance().set(KEY, {
+      // The version is written, not inferred: a future build must be able to
+      // tell which rules produced this snapshot.
+      version: WORKSPACE_SCHEMA_VERSION,
+      mode: next.mode,
+      focusId: next.focusId,
+      focusIds: next.focusIds,
+      stages: next.stages,
+    });
   } catch {
     /* persistence is best-effort; the live state still changed */
   }
@@ -89,10 +126,39 @@ const WorkspaceStewardStore = {
     return current().stages[conversationId] ?? "conversation";
   },
   setStage(conversationId: string, stage: StageMode): void {
-    const s = current();
-    if (s.stages[conversationId] === stage) return;
-    commit({ ...s, stages: { ...s.stages, [conversationId]: stage } });
+    // TypeScript's union is erased at runtime, so the check still has to
+    // happen here; setStageResult is the one path that writes a stage.
+    WorkspaceStewardStore.setStageResult(conversationId, stage);
   },
+  /**
+   * Select a stage for a conversation.
+   *
+   * Returns whether the value was accepted. An unknown stage is REFUSED at
+   * this boundary: the state is unchanged, nothing is written, and the reason
+   * is returned so the caller can tell the person or the model. Previously any
+   * string was stored and then quietly removed on the next reload.
+   */
+  setStageResult(conversationId: string, stage: unknown): { ok: boolean; reason?: string } {
+    const verdict = validateStageSelection(stage);
+    if (!verdict.ok) return { ok: false, reason: verdict.reason };
+    if (!conversationId || typeof conversationId !== "string") {
+      return { ok: false, reason: "A stage needs a conversation id." };
+    }
+    const s = current();
+    if (s.stages[conversationId] === verdict.stage) return { ok: true };
+    commit({ ...s, stages: { ...s.stages, [conversationId]: verdict.stage } });
+    return { ok: true };
+  },
+
+  /** Boot recovery for this domain: status, migrated fields and rejections. */
+  recoveryReport(): { status: string; issues: Array<{ path: string; code: string; detail: string }> } {
+    current();
+    return {
+      status: recovery?.status ?? "valid",
+      issues: (recovery?.issues ?? []).map((issue) => ({ ...issue })),
+    };
+  },
+
   /** Content measured wider than its window. Only grows, rounded, to avoid feedback loops. */
   reportNeed(moduleId: string, width: number): void {
     const s = current();

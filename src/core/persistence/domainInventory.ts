@@ -63,11 +63,17 @@ export const PERSISTENCE_DOMAINS: readonly PersistenceDomain[] = [
     id: "chat-history",
     state: "Conversations and their messages",
     owner: "src/core/multichat/MultiChatStore.ts",
-    storageKeys: ["multichat.workspace.v1"],
+    storageKeys: ["persistence.multichat.workspace.v1"],
     local: true,
     cloud: "ContinuityEngine (signals only; requires an authorized transport)",
-    providerMediated: false,
-    caveat: "Local history is complete. There is no direct Supabase write of a conversation from this store.",
+    // H1.2: reads and writes go through the registered local provider, which
+    // delegates to KvStore. This is the ONLY domain where that is true today;
+    // claiming it for the rest would be the dishonesty this field exists to
+    // prevent. Verified by tests/h1-2-durable-continuity.test.ts, which fails
+    // if the provider is bypassed.
+    providerMediated: true,
+    caveat:
+      "Durable as a versioned snapshot (schema, revision, checksum) with an interrupted-write recovery path. Still no direct Supabase write of a conversation.",
   },
   {
     id: "thread-identity",

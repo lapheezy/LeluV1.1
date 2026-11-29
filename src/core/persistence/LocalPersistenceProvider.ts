@@ -160,6 +160,64 @@ export class LocalPersistenceProvider implements PersistenceProvider {
     }
   }
 
+  /**
+   * Text access, delegated to the same single local store.
+   *
+   * A snapshot's checksum is computed over exact bytes, so the provider must
+   * be able to hand them back unchanged. With an injected storage (tests) the
+   * key space is the injected prefix; otherwise it is KvStore's `persistence.`
+   * namespace — the SAME authority `read`/`write` use, not a second one.
+   */
+  public readRaw(key: string): string | null {
+    if (this.storage) {
+      try {
+        return this.storage.getItem(this.injectedKey(key));
+      } catch (error) {
+        this.failure = error instanceof Error ? error.message : String(error);
+        return null;
+      }
+    }
+    if (this.kv) {
+      try {
+        const raw = this.kv.getRaw(this.kvKey(key));
+        if (raw !== null) return raw;
+      } catch (error) {
+        this.failure = error instanceof Error ? error.message : String(error);
+      }
+    }
+    return this.memory.get(this.injectedKey(key)) ?? null;
+  }
+
+  public writeRaw(key: string, raw: string): boolean {
+    if (this.storage) {
+      try {
+        this.storage.setItem(this.injectedKey(key), raw);
+        this.failure = null;
+        return true;
+      } catch (error) {
+        this.failure = error instanceof Error ? error.message : String(error);
+        return false;
+      }
+    }
+    if (this.kv) {
+      try {
+        if (this.kv.setRaw(this.kvKey(key), raw)) {
+          this.failure = null;
+          return true;
+        }
+      } catch (error) {
+        this.failure = error instanceof Error ? error.message : String(error);
+      }
+    }
+    try {
+      this.memory.set(this.injectedKey(key), raw);
+      return true;
+    } catch (error) {
+      this.failure = error instanceof Error ? error.message : String(error);
+      return false;
+    }
+  }
+
   public remove(key: string): void {
     if (this.storage) {
       try {

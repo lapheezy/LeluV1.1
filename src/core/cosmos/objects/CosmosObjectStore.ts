@@ -15,6 +15,7 @@
  */
 
 import KvStore from "../../storage/KvStore";
+import { quarantineWorkspaceValues, validateCosmosObjects } from "../../workspace/workspaceValidation";
 import type { Scene3DProgram } from "../../creative/kit/Scene3D";
 import {
   DEFAULT_MOTION,
@@ -168,6 +169,13 @@ export default class CosmosObjectStore {
   private listeners = new Set<Listener>();
   private ids = 0;
   private revision = 0;
+  /** How the last restore went: dropped objects, cleared parents, reasons. */
+  private recovery: {
+    status: string;
+    issues: Array<{ path: string; code: string; detail: string }>;
+    repairedParents: number;
+    rejected: number;
+  } = { status: "ok", issues: [], repairedParents: 0, rejected: 0 };
   private snapshot: CosmosObjectState;
   /** whole-Cosmos states, newest last: the "before" of each operation */
   private undoStack: CosmosSnapshot[] = [];
@@ -1073,21 +1081,84 @@ export default class CosmosObjectStore {
     }
   }
 
+  /**
+   * Restore the scene through the validator.
+   *
+   * The old loader skipped any object without an id or scene parts:
+   * `if (!object?.id || !object.scene?.objects) continue;`. That object was
+   * gone — no record, no reason, no bytes. It also never checked geometry or
+   * parents, so one `NaN` could place an object nowhere and one deleted parent
+   * could leave a subtree unreachable.
+   *
+   * Rejected objects are quarantined with their bytes; a dangling or cyclic
+   * parent is cleared and counted; everything else is restored.
+   */
   private load(): void {
+    this.recovery = { status: "ok", issues: [], repairedParents: 0, rejected: 0 };
     try {
       const saved = KvStore.getInstance().get<{ placementVersion?: number; objects?: CosmosObject[]; groups?: CosmosGroups; trash?: CosmosObject[]; ids?: number; history?: CosmosSnapshot[] }>(STORE_KEY);
       if (!saved) return;
       this.undoStack = Array.isArray(saved.history) ? saved.history.map(cloneSnapshot) : [];
-      for (const object of saved.objects ?? []) {
-        if (!object?.id || !object.scene?.objects) continue;
-        this.objects.set(object.id, { ...object, children: [...(object.children ?? [])], provenance: [...(object.provenance ?? [])] });
+
+      const objects = validateCosmosObjects<CosmosObject>(saved.objects);
+      for (const object of objects.valid) {
+        this.objects.set(object.id, {
+          ...object,
+          children: [...(object.children ?? [])],
+          provenance: [...(object.provenance ?? [])],
+        });
       }
+      if (objects.rejected.length > 0) {
+        quarantineWorkspaceValues(
+          "cosmos.objects",
+          objects.issues,
+          objects.rejected.map((entry) => entry.object),
+        );
+      }
+
+      const trash = validateCosmosObjects<CosmosObject>(saved.trash);
+      if (trash.rejected.length > 0) {
+        quarantineWorkspaceValues(
+          "cosmos.trash",
+          trash.issues,
+          trash.rejected.map((entry) => entry.object),
+        );
+      }
+      this.trash = trash.valid;
+
+      this.recovery = {
+        status: objects.rejected.length > 0 || trash.rejected.length > 0 ? "repaired" : "ok",
+        issues: [...objects.issues, ...trash.issues],
+        repairedParents: objects.repairedParents,
+        rejected: objects.rejected.length + trash.rejected.length,
+      };
+
       this.normalizeLegacyPlacement(saved.placementVersion);
       this.groups = saved.groups ?? {};
-      this.trash = saved.trash ?? [];
       this.ids = saved.ids ?? this.objects.size;
-    } catch {
-      /* an unreadable store starts empty rather than failing the app */
+    } catch (error) {
+      this.recovery = {
+        status: "rejected",
+        issues: [
+          {
+            path: "",
+            code: "invalid-shape",
+            detail: `The Cosmos store could not be read: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
+        repairedParents: 0,
+        rejected: 0,
+      };
     }
+  }
+
+  /** What restoration actually did, for diagnostics and tests. */
+  public recoveryReport(): { status: string; issues: Array<{ path: string; code: string; detail: string }>; repairedParents: number; rejected: number } {
+    return {
+      status: this.recovery.status,
+      issues: this.recovery.issues.map((issue) => ({ ...issue })),
+      repairedParents: this.recovery.repairedParents,
+      rejected: this.recovery.rejected,
+    };
   }
 }

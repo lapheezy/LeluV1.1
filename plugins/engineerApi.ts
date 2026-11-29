@@ -420,6 +420,28 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
             `L${SERVER_APPLY_LEVEL}. Raise it in Settings (your password is required), then retry.`,
         };
   };
+  /**
+   * WHICH authority decides who is asking.
+   *
+   * Mission 44.6 found GET /api/engineer/status answering 503 in
+   * identity-only mode while authorized POST routes worked. The cause was
+   * that the status route consulted ONLY `engineerAuthVerdict`, whose answer
+   * when no token is configured is "disabled" — correct for the token
+   * authority, wrong for the deployment. The POST gate had the correct rule
+   * written inline, so the two routes disagreed about the same host.
+   *
+   * One function now answers it for both. The distinction it preserves is the
+   * one an operator needs: `disabled` means there is no way to establish who
+   * is asking (unavailable infrastructure, 503); `token`/`identity` mean the
+   * runtime IS available and a refusal is an authorization failure (401/403).
+   */
+  type EngineeringAuthority = { mode: "token" } | { mode: "identity" } | { mode: "disabled" };
+  const engineeringAuthority = (): EngineeringAuthority => {
+    if (engineerAccessToken().length > 0) return { mode: "token" };
+    if (options.verifyIdentity || identityConfigured()) return { mode: "identity" };
+    return { mode: "disabled" };
+  };
+
   function handleRoute(route: (typeof ROUTES)[number]) {
     return (req: ConnectLikeReq, res: ConnectLikeRes, next: () => void): void => {
       const method = req.method ?? "GET";
@@ -446,27 +468,104 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
          paths, no operations, no versions. */
       if (route === "/api/engineer/status") {
         if (method === "GET") {
-          const verdict = engineerAuthVerdict(req);
-          if (!verdict.ok) {
-            sendEngineerAuthFailure(res, verdict);
+          const authority = engineeringAuthority();
+
+          // No authority at all: the runtime is genuinely unavailable. This is
+          // infrastructure, not permission, and it is the only 503 here.
+          if (authority.mode === "disabled") {
+            sendEngineerAuthFailure(res, {
+              ok: false,
+              status: 503,
+              disabled: true,
+              error:
+                "The engineering runtime is disabled on this deployment: neither LELU_ENGINEER_TOKEN nor " +
+                "any identity authority (LÉLU session or Supabase) is configured, so there is no way to tell who is asking.",
+            });
             return;
           }
-          sendJson(res, {
-            ok: true,
-            runtime: adapter.runtime,
-            available: true,
-            operations: Object.keys(ENGINEER_OPERATIONS),
-            workspace: adapter.workspaceRoot.split(/[\\/]/).pop() ?? "",
-            tokenRequired: true,
-            // Whether this runtime can establish WHO is asking. When
-            // false, apply is refused outright — the client shows that
-            // as a real limitation rather than discovering it on use.
-            identityVerification: identityConfigured(),
-            workspaceRoot: adapter.workspaceRoot,
-            // Live runtime facts, so the client can report REAL
-            // DEVELOPMENT RUNTIME rather than assuming one exists.
-            runtimeInfo: adapter.runtimeInfo(),
-          });
+
+          const sendStatus = (role: string | null): void => {
+            sendJson(res, {
+              ok: true,
+              runtime: adapter.runtime,
+              available: true,
+              // What actually decides access, not what the gate used to assume.
+              authority: authority.mode,
+              tokenRequired: authority.mode === "token",
+              identityRequired: authority.mode === "identity",
+              identityRole: role,
+              operations: Object.keys(ENGINEER_OPERATIONS),
+              workspace: adapter.workspaceRoot.split(/[\\/]/).pop() ?? "",
+              // Whether this runtime can establish WHO is asking. When
+              // false, apply is refused outright — the client shows that
+              // as a real limitation rather than discovering it on use.
+              identityVerification: identityConfigured(),
+              workspaceRoot: adapter.workspaceRoot,
+              // Live runtime facts, so the client can report REAL
+              // DEVELOPMENT RUNTIME rather than assuming one exists.
+              runtimeInfo: adapter.runtimeInfo(),
+            });
+          };
+
+          if (authority.mode === "token") {
+            const verdict = engineerAuthVerdict(req);
+            if (!verdict.ok) {
+              sendEngineerAuthFailure(res, verdict);
+              return;
+            }
+            sendStatus(null);
+            return;
+          }
+
+          // Identity-only: the same verification and capability check POST
+          // performs, so status cannot be a softer door than the routes it
+          // reports on.
+          void (async () => {
+            try {
+              const who = await verifyIdentity(req);
+              if (!who.ok || !who.identity) {
+                sendJson(
+                  res,
+                  {
+                    ok: false,
+                    disabled: false,
+                    tokenRequired: false,
+                    identityRequired: true,
+                    error: who.reason,
+                  },
+                  who.status || 401,
+                );
+                return;
+              }
+              if (!mayDriveEngineeringRuntime(who.identity.role)) {
+                sendJson(
+                  res,
+                  {
+                    ok: false,
+                    disabled: false,
+                    tokenRequired: false,
+                    identityRequired: true,
+                    error: "This identity does not hold the engineering capability. Nothing was read.",
+                  },
+                  403,
+                );
+                return;
+              }
+              sendStatus(who.identity.role ?? null);
+            } catch (error) {
+              sendJson(
+                res,
+                {
+                  ok: false,
+                  disabled: false,
+                  tokenRequired: false,
+                  identityRequired: true,
+                  error: `Identity verification failed: ${error instanceof Error ? error.message : String(error)}`,
+                },
+                503,
+              );
+            }
+          })();
           return;
         }
         next();
@@ -499,15 +598,15 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
              so the runtime must expose nothing.
          There is no loopback exemption: behind a reverse proxy every request
          arrives from 127.0.0.1, so one would be a total bypass. */
-      const tokenAuthority = engineerAccessToken().length > 0;
-      const identityAuthority = Boolean(options.verifyIdentity) || identityConfigured();
+      const postAuthority = engineeringAuthority();
+      const tokenAuthority = postAuthority.mode === "token";
       if (tokenAuthority) {
         const authVerdict = engineerAuthVerdict(req);
         if (!authVerdict.ok) {
           sendEngineerAuthFailure(res, authVerdict);
           return;
         }
-      } else if (!identityAuthority) {
+      } else if (postAuthority.mode === "disabled") {
         sendEngineerAuthFailure(res, {
           ok: false,
           status: 503,

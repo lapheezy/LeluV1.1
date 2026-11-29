@@ -60,12 +60,27 @@ export interface PersistenceStore {
   /** True only when the value was actually stored (durably or in memory). */
   write<T>(key: string, value: T): boolean;
   remove(key: string): void;
+  /**
+   * Text access, for stores that must preserve exact bytes (snapshots with
+   * checksums). Optional: a provider can hold data without exposing text, and
+   * `isRawPersistenceStore` is the only way a caller may assume otherwise.
+   */
+  readRaw?(key: string): string | null;
+  writeRaw?(key: string, raw: string): boolean;
 }
 
 /** Narrow a health-reporting provider to one that can also hold data. */
 export function isPersistenceStore(provider: PersistenceProvider): provider is PersistenceProvider & PersistenceStore {
   const candidate = provider as PersistenceProvider & Partial<PersistenceStore>;
   return typeof candidate.read === "function" && typeof candidate.write === "function" && typeof candidate.remove === "function";
+}
+
+/** Narrow further to a provider that preserves exact stored text. */
+export function isRawPersistenceStore(
+  provider: PersistenceProvider,
+): provider is PersistenceProvider & PersistenceStore & Required<Pick<PersistenceStore, "readRaw" | "writeRaw">> {
+  if (!isPersistenceStore(provider)) return false;
+  return typeof provider.readRaw === "function" && typeof provider.writeRaw === "function";
 }
 
 export default class PersistenceRegistry {

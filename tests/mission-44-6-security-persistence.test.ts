@@ -180,7 +180,14 @@ test("every application domain is locally recoverable and no domain overclaims p
     assert.ok(domain.storageKeys.length > 0, `${domain.id} must name its keys`);
     // This is the distinction the mission demands: provider-level abstraction
     // is not application-level independence, and the inventory must say so.
-    assert.equal(domain.providerMediated, false, `${domain.id} does not read through the provider contract yet`);
+    // H1.2 moved chat history through the registered local provider; every
+    // other domain still writes to KvStore directly, and the inventory must
+    // keep saying that until it is actually true.
+    if (domain.id === "chat-history") {
+      assert.equal(domain.providerMediated, true, "chat history reads and writes through the provider contract");
+    } else {
+      assert.equal(domain.providerMediated, false, `${domain.id} does not read through the provider contract yet`);
+    }
   }
   assert.deepEqual(locallyRecoverableDomains().length, 8);
 });
