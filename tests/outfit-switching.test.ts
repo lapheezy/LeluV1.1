@@ -7,7 +7,7 @@
  * the autopilot use.
  */
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -23,6 +23,17 @@ function realWardrobe() {
   for (const dir of ["manifests", "generation_logs"]) {
     cpSync(path.join(process.cwd(), "leluverse/assets/characters", C, dir), path.join(root, "characters", C, dir), { recursive: true });
   }
+  /*
+   * The manifest records the look she is wearing NOW, and the running app
+   * writes it as she lives (measured: a suite run with the dev server up found
+   * her already in the night look, so `tick` had nothing to change and this
+   * file failed — it passes on the same commit with no app running). A contract
+   * test pins its own starting look instead of inheriting a session's.
+   */
+  const manifestFile = path.join(root, "characters", C, "manifests", "character.json");
+  const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as { currentLook?: string | null };
+  manifest.currentLook = "camo_repaired";
+  writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
   const forge = new MeshyForge({ store: new ForgeStore(root), readEnv: () => undefined } as never);
   const client = {
     wardrobe: async (c: string) => forge.wardrobeView(c),

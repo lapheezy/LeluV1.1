@@ -71,9 +71,28 @@ test("every look wears LÉLU's own head with her 12 face shapes on one 24-joint 
 });
 
 test("the coat and catsuit handbags are their own nodes", () => {
-  const looks = activeLooks();
-  assert.ok(glbJson(path.join(A, looks.bronze_velocity.file)).nodes.some((n: any) => n.name === "bronze_lotus_bag"));
-  assert.ok(glbJson(path.join(A, looks.rose_gold_sovereign.file)).nodes.some((n: any) => n.name === "rose_gold_bag"));
+  /*
+   * M25 round 3 moved the purses out of the look meshes and into her wardrobe:
+   * each bag is its own approved item, its own GLB, one node, carried on the
+   * hand bone (leluverse/.../manifests/wardrobe.json). The look meshes no
+   * longer contain them — measured: v046/v047 carry 24 joints and no bag node —
+   * so this reads where the bags actually live now.
+   */
+  const items = json(path.join(C, "manifests/wardrobe.json")) as any[];
+  const ledger = json(path.join(C, "generation_logs/jobs.json"));
+  const jobs: any[] = Array.isArray(ledger) ? ledger : ledger.jobs ?? Object.values(ledger);
+  const bags: Record<string, string> = { bronze_velocity: "bronze_lotus_bag", rose_gold_sovereign: "rose_gold_bag" };
+  for (const [look, node] of Object.entries(bags)) {
+    const item = items.find((i) => i.id === node);
+    assert.ok(item, `${node} is a wardrobe item`);
+    assert.equal(item.slot, "bag", `${node} is worn in the bag slot`);
+    assert.equal(item.bone, "RightHand", `${node} is carried in her hand`);
+    assert.ok(item.withLooks.includes(look), `${node} is worn with ${look}`);
+    const job = jobs.find((j) => j.id === item.jobId);
+    const file = job!.output.files.find((f: any) => f.role === "model")!.file;
+    const names = glbJson(path.join(A, file)).nodes.map((n: any) => n.name);
+    assert.ok(names.includes(node), `${node} has its own node in ${file}`);
+  }
 });
 
 test("paid Meshy jobs record their authorisation and the checksum of every file kept", () => {

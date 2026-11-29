@@ -169,7 +169,11 @@ export default function CosmosWorkspace() {
       Your workspace ↓
     </button>
   ) : null;
-  if (!open) return document.querySelector("[data-core-chat]") ? createPortal(pill, document.body) : null;
+  // The pill hangs off the chat box, which only exists in a DOM. Outside a browser (server render,
+  // static markup, a contract test) there is nothing to anchor to: say nothing instead of throwing
+  // "document is not defined" through the whole interface.
+  const host = typeof document === "undefined" ? null : document.querySelector("[data-core-chat]");
+  if (!open) return host ? createPortal(pill, document.body) : null;
 
   const absolute = ABSOLUTE.has(fmt.id);
   const flat = SECTIONS.flatMap((s) => bySection.get(s.id) ?? []);

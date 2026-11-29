@@ -89,6 +89,12 @@ export default function CoreChat() {
 
   // Rendered at the page root: inside the interface container its z-index only counted within that
   // container, and her companion figure covered Send on a phone (measured).
+  //
+  // A portal needs a DOM. Render-outside-a-browser (server render, static markup, a contract test)
+  // has no document to portal into, and there the chat box simply does not exist: crashing the
+  // whole interface to say so was a real defect (measured: GenesisInterface's static render threw
+  // "document is not defined" here).
+  if (typeof document === "undefined") return null;
   return createPortal(
     <div className="ccx" data-core-chat data-controls={controls ? "open" : "closed"}>
       <span className="ccx-stem" aria-hidden />
