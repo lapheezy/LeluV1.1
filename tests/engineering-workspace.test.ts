@@ -166,10 +166,14 @@ test("git tools are registered at the right risk levels", () => {
 
 import { identityConfigured, verifyRequestIdentity } from "../plugins/engineerIdentity";
 
-test("with no Supabase configured, apply identity fails closed", async () => {
-  const saved = { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_ANON_KEY };
-  delete process.env.SUPABASE_URL;
-  delete process.env.SUPABASE_ANON_KEY;
+test("with no identity provider configured, apply identity fails closed", async () => {
+  const names = [
+    "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEY", "VITE_SUPABASE_URL",
+    "VITE_SUPABASE_PUBLISHABLE_KEY", "LELU_ACCESS_PASSWORD", "LELU_ACCESS_EMAILS",
+    "LELU_OWNER_EMAIL", "LELU_SESSION_SECRET",
+  ];
+  const saved = new Map(names.map((name) => [name, process.env[name]]));
+  for (const name of names) delete process.env[name];
   try {
     assert.equal(identityConfigured(), false);
     const check = await verifyRequestIdentity({ headers: { authorization: "Bearer anything" } });
@@ -179,19 +183,23 @@ test("with no Supabase configured, apply identity fails closed", async () => {
     assert.equal(check.status, 503);
     assert.match(check.reason, /cannot verify who is asking/);
   } finally {
-    if (saved.url) process.env.SUPABASE_URL = saved.url;
-    if (saved.key) process.env.SUPABASE_ANON_KEY = saved.key;
+    for (const [name, value] of saved) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
   }
 });
 
-test("a missing bearer token is refused before any network call", async () => {
+test("a missing credential is refused before any network call", async () => {
   process.env.SUPABASE_URL = "http://127.0.0.1:1";
   process.env.SUPABASE_ANON_KEY = "anon";
   try {
     const check = await verifyRequestIdentity({ headers: {} });
     assert.equal(check.ok, false);
     assert.equal(check.status, 401);
-    assert.match(check.reason, /No Supabase access token/);
+    // The refusal is provider-neutral now: a LÉLU session or a Supabase
+    // access token would both be accepted, and neither was presented.
+    assert.match(check.reason, /No access token was presented/);
   } finally {
     delete process.env.SUPABASE_URL;
     delete process.env.SUPABASE_ANON_KEY;

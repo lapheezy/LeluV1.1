@@ -31,6 +31,7 @@
 import SupabasePersistence, {
   type SupabasePersistenceStatus,
 } from "./SupabasePersistence";
+import { cloudPersistenceStatus, installDefaultPersistenceProviders } from "./defaultProviders.ts";
 import MissionLedgerStore, {
   type MissionSyncSummary,
 } from "../projects/MissionLedger";
@@ -367,13 +368,17 @@ export default class PersistenceStateStore {
     if (this.attached) return;
     this.attached = true;
 
+    // Persistence status is read through the provider registry, so the
+    // status surface no longer names a vendor. Auth TRANSITIONS still come
+    // from the existing client's subscription — signing in has to be seen.
+    installDefaultPersistenceProviders();
     const persistence = SupabasePersistence.getInstance();
-    const unsubscribe = persistence.subscribeAuth((state) => {
-      this.publish(this.describeCurrent(state.status));
+    const unsubscribe = persistence.subscribeAuth(() => {
+      this.publish(this.describeCurrent(cloudPersistenceStatus()));
     });
 
     const onNetwork = (): void => {
-      this.publish(this.describeCurrent(SupabasePersistence.getInstance().getStatus()));
+      this.publish(this.describeCurrent(cloudPersistenceStatus()));
     };
     const target = globalThis as {
       addEventListener?: (type: string, fn: () => void) => void;

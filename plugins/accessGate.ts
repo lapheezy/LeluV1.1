@@ -30,10 +30,22 @@
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import {
+  SESSION_COOKIE,
+  issueLegacySessionToken,
+  issueLeluSession,
+  sessionDays,
+  verifyLegacySessionToken,
+  verifyLeluSession,
+} from "../src/core/access/LeluSession.ts";
+import {
+  readAdmissionConfig,
+  roleForAdmittedEmail,
+} from "../src/core/access/AdmissionPolicy.ts";
 
 export type EnvReader = (name: string) => string | undefined;
 
-const COOKIE = "lelu_session";
+const COOKIE = SESSION_COOKIE;
 const PUBLIC_PATHS = new Set([
   "/auth/login",
   "/auth/logout",
@@ -176,16 +188,20 @@ const LOGIN_HTML = (message: string) => `<!doctype html>
 
 export function createAccessGate(readEnv: EnvReader, log: (line: string) => void = console.log): AccessGate {
   const password = readEnv("LELU_ACCESS_PASSWORD") ?? "";
-  // Email + password (Supabase) replaces the passphrase as soon as the owner
-  // names who may enter. Unset, the passphrase gate stays exactly as it was,
-  // so deploying this code can never lock anyone out.
-  const allowed = new Set(
-    (readEnv("LELU_ACCESS_EMAILS") ?? "").split(/[,\s]+/).map((e) => e.trim().toLowerCase()).filter(Boolean),
-  );
+  // Admission is LÉLU's own policy (core/access/AdmissionPolicy), not a
+  // Supabase setting: the allowlist and the owner's address are read the
+  // same way whether a credential is verified by Supabase or by LÉLU's own
+  // signed session. LELU_OWNER_EMAIL is admitted implicitly.
+  const admission = readAdmissionConfig(readEnv);
+  const allowed = new Set(admission.allowedEmails);
   const firstSet = (names: string[]) => names.map((n) => (readEnv(n) ?? "").trim()).find(Boolean) ?? "";
   const supabaseUrl = firstSet(["VITE_SUPABASE_URL", "SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL"]).replace(/\/+$/, "");
   const supabaseKey = firstSet(["VITE_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_ANON_KEY", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_SUPABASE_ANON_KEY"]);
   const emailMode = allowed.size > 0 && Boolean(supabaseUrl) && Boolean(supabaseKey);
+  const passphraseMode = !emailMode && admission.hasPassphrase;
+  // A session may be verified by LÉLU without any Supabase configuration:
+  // the signed cookie is LÉLU's own credential. Only the email/password
+  // SIGN-IN path needs the provider.
   const enabled = emailMode || password.length > 0;
   let storageKey = "sb-auth-token";
   try { storageKey = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`; } catch { /* email mode off */ }
@@ -213,8 +229,7 @@ export function createAccessGate(readEnv: EnvReader, log: (line: string) => void
       return { error: "Sign-in is unavailable right now. Try again shortly." };
     }
   };
-  const secret = readEnv("LELU_SESSION_SECRET") || randomBytes(32).toString("hex");
-  const days = Math.max(1, Math.min(365, Number(readEnv("LELU_SESSION_DAYS") ?? 30) || 30));
+  const days = sessionDays(readEnv);
   const attempts = new Map<string, number[]>();
 
   if (!enabled) {
@@ -235,20 +250,20 @@ export function createAccessGate(readEnv: EnvReader, log: (line: string) => void
     return typeof presented === "string" && sameSecret(presented, agentToken);
   };
 
-  const sign = (expiry: number) => createHmac("sha256", secret).update(`lelu:${expiry}`).digest("base64url");
-
   const gate: AccessGate = {
     enabled,
     issue(now = Date.now()) {
-      const expiry = now + days * 86_400_000;
-      return `${expiry}.${sign(expiry)}`;
+      // Passphrase sessions keep the legacy shape so existing owner cookies
+      // keep working; LÉLU signs and verifies it either way.
+      return issueLegacySessionToken(readEnv, days, now);
     },
     verify(value, now = Date.now()) {
       if (!value) return false;
-      const [exp, mac] = value.split(".");
-      const expiry = Number(exp);
-      if (!Number.isFinite(expiry) || expiry < now || !mac) return false;
-      return sameSecret(mac, sign(expiry));
+      if (verifyLeluSession(value, readEnv, now).ok) return true;
+      // Named-user deployments require a v1 session that names the user;
+      // the legacy passphrase token is not accepted there.
+      if (!passphraseMode) return false;
+      return verifyLegacySessionToken(value, readEnv, now);
     },
     handle(req, res, next) {
       if (!enabled) return next();
@@ -279,12 +294,20 @@ export function createAccessGate(readEnv: EnvReader, log: (line: string) => void
               if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !form.password) return fail(400, "Enter your email and password.");
               const result = await passwordSignIn(email, form.password);
               if (!result.session) return fail(401, result.error ?? "That email and password don't match.");
-              const user = result.session.user as { email?: string } | undefined;
-              if (!allowed.has(email) || (user?.email ?? "").toLowerCase() !== email) return fail(403, "This account does not have access to LÉLU.");
+              const user = result.session.user as { id?: string; email?: string } | undefined;
+              // The ROLE comes from LÉLU's admission policy, never from the
+              // account's own metadata. A newly registered address is a
+              // member unless the owner named it as owner.
+              const role = roleForAdmittedEmail(email, admission);
+              if (!role || (user?.email ?? "").toLowerCase() !== email) return fail(403, "This account does not have access to LÉLU.");
               attempts.delete(who);
               const secure = isHttps(req) ? "; Secure" : "";
+              const session = issueLeluSession(
+                { subject: user?.id ?? email, email, role, days },
+                readEnv,
+              );
               res.statusCode = 200;
-              res.setHeader("Set-Cookie", `${COOKIE}=${encodeURIComponent(gate.issue())}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${days * 86_400}${secure}`);
+              res.setHeader("Set-Cookie", `${COOKIE}=${encodeURIComponent(session)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${days * 86_400}${secure}`);
               res.setHeader("Content-Type", "text/html; charset=utf-8");
               res.setHeader("Cache-Control", "no-store");
               res.end(SIGNED_IN_HTML(storageKey, result.session));

@@ -1,0 +1,125 @@
+/**
+ * ==========================================================
+ * LÉLU — PERSISTENCE PROVIDERS
+ *
+ * Persistence is infrastructure. It is not identity, and it
+ * is not a precondition for LÉLU running.
+ *
+ * This contract is deliberately small: a provider says who it
+ * is, what it can do, and how healthy it is. It does not own
+ * authentication, it does not decide who the operator is, and
+ * a cloud provider failing does not remove the local one.
+ *
+ * A provider's HEALTH is reported honestly:
+ *   available     usable now
+ *   degraded      usable locally, remote half failing or waiting
+ *   unavailable   cannot be used at all
+ *   unconfigured  nothing was configured for it (not an error)
+ *
+ * `remote: false` is the important field: it is what stops a
+ * connected client from being reported as synchronized.
+ * ==========================================================
+ */
+
+export type PersistenceKind = "local" | "cloud";
+
+export type PersistenceHealthState = "available" | "degraded" | "unavailable" | "unconfigured";
+
+export interface PersistenceHealth {
+  state: PersistenceHealthState;
+  /** Usable on this device, even with no network. */
+  local: boolean;
+  /** Actually writing beyond this device. */
+  remote: boolean;
+  /** Has a verified session for the remote half. */
+  authenticated: boolean;
+  detail: string;
+}
+
+export interface PersistenceProvider {
+  readonly id: string;
+  readonly label: string;
+  readonly kind: PersistenceKind;
+  health(): PersistenceHealth;
+}
+
+export default class PersistenceRegistry {
+  private static instance: PersistenceRegistry | null = null;
+
+  private providers = new Map<string, PersistenceProvider>();
+
+  private constructor() {}
+
+  public static getInstance(): PersistenceRegistry {
+    if (!PersistenceRegistry.instance) PersistenceRegistry.instance = new PersistenceRegistry();
+    return PersistenceRegistry.instance;
+  }
+
+  /** Register (or replace) a provider by id. */
+  public register(provider: PersistenceProvider): void {
+    this.providers.set(provider.id, provider);
+  }
+
+  public unregister(id: string): void {
+    this.providers.delete(id);
+  }
+
+  public get(id: string): PersistenceProvider | null {
+    return this.providers.get(id) ?? null;
+  }
+
+  public all(): PersistenceProvider[] {
+    return [...this.providers.values()];
+  }
+
+  public local(): PersistenceProvider[] {
+    return this.all().filter((provider) => provider.kind === "local");
+  }
+
+  public cloud(): PersistenceProvider[] {
+    return this.all().filter((provider) => provider.kind === "cloud");
+  }
+
+  /** The cloud provider status surfaces describe; the first registered. */
+  public primaryCloud(): PersistenceProvider | null {
+    return this.cloud()[0] ?? null;
+  }
+
+  /** Is any provider usable for durable local work? */
+  public hasLocal(): boolean {
+    return this.local().some((provider) => {
+      try {
+        return provider.health().local;
+      } catch {
+        return false;
+      }
+    });
+  }
+
+  /** Honest per-provider health. A throwing provider is reported as down. */
+  public health(): Array<PersistenceHealth & { id: string; label: string; kind: PersistenceKind }> {
+    return this.all().map((provider) => {
+      try {
+        return { id: provider.id, label: provider.label, kind: provider.kind, ...provider.health() };
+      } catch (error) {
+        return {
+          id: provider.id,
+          label: provider.label,
+          kind: provider.kind,
+          state: "unavailable" as const,
+          local: false,
+          remote: false,
+          authenticated: false,
+          detail: `The ${provider.label} provider failed to report: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        };
+      }
+    });
+  }
+
+  /** Test seam: forget every provider. */
+  public reset(): void {
+    this.providers.clear();
+  }
+}

@@ -10,9 +10,12 @@
  * A grant is issued ONLY by an explicit human action. Three
  * conditions must hold, and none of them is "the model asked":
  *
- *   1. An AUTHENTICATED identity exists. The Supabase session is
- *      the source of user identity — the same session the rest of
- *      LÉLU already uses. No session, no grant.
+ *   1. A VERIFIED LÉLU identity exists. Identity comes from the
+ *      identity context (core/identity), which resolves principals
+ *      from any registered provider — LÉLU's own signed session,
+ *      Supabase, or an ambient identity a server route installed.
+ *      No provider and no verified principal means no grant; a
+ *      provider outage NEVER means a broader grant.
  *   2. The AutonomyGate permits project-level work. This is the
  *      user's own configured ceiling, so lowering it revokes the
  *      ability regardless of anything else.
@@ -28,7 +31,14 @@
  */
 
 import AutonomyGate from "../cognition/AutonomyGate";
-import SupabasePersistence from "../persistence/SupabasePersistence";
+import IdentityContext from "../identity/IdentityContext.ts";
+import { installDefaultIdentityProviders } from "../identity/defaults.ts";
+
+// Register the default providers once, at module load. This is a
+// REGISTRATION, not a dependency: the context still resolves from whatever
+// providers exist, and Supabase being absent leaves the identity model
+// intact (it simply has one fewer source).
+installDefaultIdentityProviders();
 
 /** Autonomy level required to change the real project. */
 export const APPLY_AUTONOMY_LEVEL = 4;
@@ -92,20 +102,31 @@ export default class EngineeringAuthorization {
   }
 
   /**
-   * The authenticated identity, or null.
+   * The verified principal, or null.
    *
-   * Read from the EXISTING Supabase session rather than a second auth
-   * system. `isConnected()` is true only once a user id is present, so
-   * an anonymous or offline runtime yields no identity and therefore
-   * cannot authorize anything.
+   * Read from the identity context, NOT from a persistence client. The
+   * identity layer decides who is asking; persistence only mirrors their
+   * data. A principal must be verified and must carry the apply capability
+   * (a service credential never does), so an anonymous, expired, offline or
+   * machine identity yields null and cannot authorize anything.
    */
   public identity(): string | null {
     try {
-      const supabase = SupabasePersistence.getInstance();
-      if (!supabase.isConnected()) return null;
-      const auth = supabase.getAuthState();
-      if (!auth.session) return null;
-      return auth.email ?? auth.session.user?.id ?? null;
+      const context = IdentityContext.getInstance();
+      if (!context.canApplyToRealProject()) return null;
+      const current = context.current();
+      if (!current || !current.verified) return null;
+      return current.email ?? current.subject;
+    } catch {
+      return null;
+    }
+  }
+
+  /** The provider that proved the current principal, for audit surfaces. */
+  public identityProvider(): string | null {
+    try {
+      const current = IdentityContext.getInstance().current();
+      return current?.verified ? current.provider : null;
     } catch {
       return null;
     }
@@ -118,8 +139,8 @@ export default class EngineeringAuthorization {
       return {
         ready: false,
         reason:
-          "No authenticated session. Applying changes to the real project requires a signed-in " +
-          "Supabase identity; sandbox work does not.",
+          "No authenticated session. Applying changes to the real project requires a verified " +
+          "LÉLU identity (a signed-in session or an owner session); sandbox work does not.",
       };
     }
     if (!AutonomyGate.getInstance().can(APPLY_AUTONOMY_LEVEL)) {
