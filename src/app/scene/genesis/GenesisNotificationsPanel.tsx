@@ -41,6 +41,7 @@ const STATUS_COLORS: Record<ImprovementStatus, string> = {
   Blocked: "#fbbf24",
   Rejected: "rgba(248, 113, 113, 0.6)",
   "Rolled Back": "rgba(248, 113, 113, 0.4)",
+  Superseded: "#94a3b8",
 };
 
 interface Props {
@@ -236,10 +237,11 @@ export default function GenesisNotificationsPanel({ onClose }: Props) {
                 : "Your improvement queue is empty."}
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div data-notes-list style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {filtered.map((proposal) => (
             <div
               key={proposal.id}
+              data-note-card
               style={{
                 padding: "14px 16px",
                 borderRadius: 12,

@@ -13,6 +13,8 @@
 
 import KvStore from "../storage/KvStore";
 import AgentEventBus from "../agent/AgentEvents";
+import { isProjectVisible, type ProjectAccess, type ProjectScope } from "./ProjectSovereignty";
+import { noteContinuityChange } from "../sync/ContinuitySignals";
 
 export type ProjectItemKind =
   | "conversation"
@@ -65,6 +67,15 @@ export interface LeluProject {
   name: string;
   description: string;
   status: "active" | "paused" | "archived" | "completed";
+  /** Who owns this project. Null = pre-sovereignty record, not claimed by anyone. */
+  ownerId?: string | null;
+  /** The conversation that created it, when it came from a chat. */
+  originConversationId?: string | null;
+  /** The runtime session that created it. */
+  originSessionId?: string | null;
+  originConversationTitle?: string | null;
+  /** Defaults to user-persistent; see ProjectSovereignty. */
+  scope?: ProjectScope;
   /** Agent ids assigned to this project. */
   agentIds: string[];
   items: ProjectItem[];
@@ -114,11 +125,34 @@ export default class ProjectStore {
   private readonly kv = KvStore.getInstance();
   private readonly events = AgentEventBus.getInstance();
   private readonly listeners = new Set<ProjectListener>();
+  /**
+   * The project a navigation asked for.
+   *
+   * A workspace has one selected project; navigation (“open this project”)
+   * and the panel are separate surfaces, so the request lives here rather
+   * than in a prop the panel cannot receive. The panel adopts it when it
+   * mounts or updates; nothing else changes selection. It is view state, not
+   * project data, so it is deliberately not persisted.
+   */
+  private focusedId: string | null = null;
 
   private constructor() {
     if (this.list().length === 0) {
       this.seedDefaults();
     }
+  }
+
+  /** Point the workspace at one project (navigation does this before opening). */
+  public focus(id: string): void {
+    if (!this.get(id)) return;
+    this.focusedId = id;
+    this.notify();
+  }
+
+  /** The project navigation asked for, if it still exists. */
+  public focusedProject(): LeluProject | null {
+    if (!this.focusedId) return null;
+    return this.get(this.focusedId) ?? null;
   }
 
   public static getInstance(): ProjectStore {
@@ -139,13 +173,30 @@ export default class ProjectStore {
   public mergeRemote(projects: LeluProject[]): void {
     const local = this.list();
     const byId = new Map(local.map((project) => [project.id, project]));
+    const applied: LeluProject[] = [];
     for (const remote of projects) {
       const current = byId.get(remote.id);
       if (!current || remote.updatedAt > current.updatedAt) {
         byId.set(remote.id, remote);
+        applied.push(remote);
       }
     }
-    this.persist([...byId.values()]);
+    this.persist([...byId.values()], "remote", applied);
+  }
+
+  /**
+   * Apply one reconciled record. `force` is used only after an explicit
+   * conflict resolution; it still goes through this store's write path.
+   */
+  public applyRemote(project: LeluProject, options: { force?: boolean } = {}): void {
+    const local = this.list();
+    const current = local.find((item) => item.id === project.id);
+    if (!current || options.force || project.updatedAt > current.updatedAt) {
+      const next = current
+        ? local.map((item) => item.id === project.id ? project : item)
+        : [project, ...local];
+      this.persist(next, "remote", [project]);
+    }
   }
 
   public subscribe(listener: ProjectListener): () => void {
@@ -165,9 +216,18 @@ export default class ProjectStore {
     }
   }
 
-  private persist(projects: LeluProject[]): void {
+  private persist(
+    projects: LeluProject[],
+    origin: "local" | "remote" = "local",
+    applied: LeluProject[] = projects,
+  ): void {
     this.kv.set(ProjectStore.KEY, projects);
     this.notify();
+    noteContinuityChange(
+      "projects",
+      origin,
+      applied.map((project) => ({ id: project.id, updatedAt: project.updatedAt, data: project })),
+    );
   }
 
   private mutate(mutator: (projects: LeluProject[]) => LeluProject[]): void {
@@ -217,7 +277,17 @@ export default class ProjectStore {
     return this.list().find((project) => project.id === id);
   }
 
-  public create(input: { name: string; description?: string }): LeluProject {
+  public create(
+    input: { name: string; description?: string },
+    /** Where it came from. Omitted by system seeds; recorded by every chat path. */
+    origin: {
+      ownerId?: string | null;
+      conversationId?: string | null;
+      sessionId?: string | null;
+      conversationTitle?: string | null;
+      scope?: ProjectScope;
+    } = {},
+  ): LeluProject {
     const now = Date.now();
     const project: LeluProject = {
       id: crypto.randomUUID(),
@@ -226,6 +296,11 @@ export default class ProjectStore {
       status: "active",
       agentIds: [],
       items: [],
+      ownerId: origin.ownerId ?? null,
+      originConversationId: origin.conversationId ?? null,
+      originSessionId: origin.sessionId ?? null,
+      originConversationTitle: origin.conversationTitle ?? null,
+      scope: origin.scope ?? "user-persistent",
       createdAt: now,
       updatedAt: now,
     };
@@ -268,6 +343,64 @@ export default class ProjectStore {
   /** Persist the current cognitive/task position without duplicating chat history. */
   public checkpoint(id: string, checkpoint: Omit<ProjectCheckpoint, "updatedAt">): LeluProject | undefined {
     return this.update(id, { checkpoint: { ...checkpoint, updatedAt: Date.now() } });
+  }
+
+  /**
+   * Remove one forgotten statement from durable project checkpoints.
+   *
+   * A checkpoint's summary is the turn's own request (Orchestrator), and the
+   * whole checkpoint is re-injected into later prompts by CognitiveContext.
+   * So a statement the user deleted from memory was still reaching the model
+   * from here. This removes exactly the fields that quote the forgotten text
+   * and drops a checkpoint left with nothing in it; no other project state,
+   * checkpoint or memory is touched. Returns how many checkpoints changed.
+   */
+  public forgetText(text: string): number {
+    const needle = text.replace(/\s+/g, " ").trim().toLowerCase();
+    if (!needle) return 0;
+    const quotes = (value: string) => value.replace(/\s+/g, " ").trim().toLowerCase().includes(needle);
+    let changed = 0;
+    for (const project of this.list()) {
+      const checkpoint = project.checkpoint;
+      if (!checkpoint) continue;
+      const next: ProjectCheckpoint = {
+        ...checkpoint,
+        summary: quotes(checkpoint.summary) ? "" : checkpoint.summary,
+        completed: checkpoint.completed.filter((entry) => !quotes(entry)),
+        pending: checkpoint.pending.filter((entry) => !quotes(entry)),
+        blockers: checkpoint.blockers.filter((entry) => !quotes(entry)),
+        nextAction: checkpoint.nextAction && quotes(checkpoint.nextAction) ? null : checkpoint.nextAction,
+      };
+      const emptied =
+        !next.summary.trim() &&
+        next.completed.length === 0 &&
+        next.pending.length === 0 &&
+        next.blockers.length === 0 &&
+        !next.nextAction;
+      if (
+        emptied === false &&
+        next.summary === checkpoint.summary &&
+        next.completed.length === checkpoint.completed.length &&
+        next.pending.length === checkpoint.pending.length &&
+        next.blockers.length === checkpoint.blockers.length &&
+        next.nextAction === checkpoint.nextAction
+      ) {
+        continue;
+      }
+      this.update(project.id, { checkpoint: emptied ? undefined : next });
+      changed += 1;
+    }
+    return changed;
+  }
+
+  /**
+   * Forget one project's checkpoint — explicit review only (M22.5).
+   * The project, its items and every other field stay exactly as they are:
+   * a checkpoint written for a single answered turn is not project state.
+   */
+  public clearCheckpoint(id: string): void {
+    if (!this.get(id)?.checkpoint) return;
+    this.update(id, { checkpoint: undefined });
   }
 
   /** Case-insensitive lookup by (partial) name — "tampa news" → project. */
@@ -400,9 +533,14 @@ export default class ProjectStore {
    * Format a project's real content into context text for cognition /
    * agent delegation. Only returns data that actually exists.
    */
-  public contextFor(projectId: string): string {
+  public contextFor(projectId: string, access?: ProjectAccess): string {
     const project = this.get(projectId);
     if (!project) {
+      return "";
+    }
+    // A project's CONTENTS are stricter than its name: another user's project,
+    // or a conversation-local project outside its chat, returns nothing at all.
+    if (access && !isProjectVisible(project, access)) {
       return "";
     }
     const sections: string[] = [`## Project: ${project.name}`];

@@ -211,6 +211,19 @@ export interface AIRequest {
   prompt:
     string;
 
+  /**
+   * The prompt is already present verbatim in `messages`.
+   *
+   * Mid-tool-loop the providers avoid appending it again when the tail is a
+   * tool result. A final no-tool round converts those results into a plain
+   * user turn, so the tail is no longer a tool result and the provider would
+   * append the same question twice. This flag says the question is already
+   * there and must not be repeated. Default false, so every existing caller
+   * keeps its behaviour.
+   */
+  promptAlreadyInHistory?:
+    boolean;
+
 
 
   /**
@@ -226,6 +239,20 @@ export interface AIRequest {
    * before generation.
    */
   context?:
+    string;
+
+
+  /**
+   * LÉLU's voice for THIS turn — the rendered linguistic and
+   * personality directive from VoiceComposer.
+   *
+   * Set by MemoryBridge.enrich (the canonical enrichment point) and
+   * read by every provider through leluSystemPrompt(request), so her
+   * identity reaches whichever model answers. Absent on internal
+   * non-conversational calls, which then get the base voice contract
+   * only. Never sent to a provider as a raw field.
+   */
+  voice?:
     string;
 
 
@@ -277,6 +304,20 @@ export interface AIRequest {
     string;
 
   /**
+   * The agent making this request, when an agent is (WP19 attribution and
+   * per-agent limits). Never sent to a provider.
+   */
+  agentId?:
+    string;
+
+  /**
+   * The ConversationRegistry record usage is attributed to when it differs
+   * from `conversationId` (an agent run inside a chat). Never sent to a provider.
+   */
+  usageConversationId?:
+    string;
+
+  /**
    * What the user said DURING this turn (drained steering), oldest first.
    * Part of the user's words for this turn — consent checks read it.
    * Never sent to a provider.
@@ -290,6 +331,16 @@ export interface AIRequest {
    * Optional model override.
    */
   model?:
+    string;
+
+
+
+  /**
+   * What this request is for, recorded on the usage ledger so spend can be
+   * attributed (e.g. "self-study" vs an ordinary conversation turn).
+   * Defaults to "generate".
+   */
+  operation?:
     string;
 
 
@@ -370,6 +421,13 @@ export interface AIRequest {
    */
   forceIntent?:
     AIIntent;
+
+  /**
+   * WP13: an agent conversation turn. The router skips its deterministic
+   * keyword stages (direct tools, time, presence) so a model answers.
+   */
+  conversationOnly?:
+    boolean;
 
 
 

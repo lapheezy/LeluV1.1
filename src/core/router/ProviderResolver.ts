@@ -9,7 +9,8 @@
  * configured provider is attempted immediately.
  */
 
-import { continuationContext } from "./continuationContext";
+import { continuationContext, isMissionResume, missionResumeContext } from "./continuationContext";
+import { finalRoundGuard, flattenToolHistory } from "./finalRound";
 import { resolveFirst } from "../resolveEnv";
 import { classifyChainFailure } from "../voice/turnFailure";
 import { contradictedCaptureClaims, contradictionNote, groundingNote, ungroundedClaims } from "../tools/ClaimGrounding";
@@ -21,9 +22,15 @@ import AgentEventBus from "../agent/AgentEvents";
 import ModelRouter from "../model/ModelRouter";
 import { dispatchToolCall, latestCaptureMeasurements } from "../tools/ToolDispatcher";
 import { reducedToolSchemas, toolSchemasForRequest } from "../tools/ToolSchemas";
-import { describeRequestBudget, fitRequestBudget, type SchemaTier } from "./RequestBudget";
+import { fitRequestBudget, type SchemaTier } from "./RequestBudget";
+import { contextMessages } from "../../providers/contextMessages";
+import { LELU_SYSTEM_PROMPT } from "../../providers/LeluSystemPrompt";
 import { labelOtherChats } from "../multichat/ContextProvenance";
 import { BudgetExhaustedError, budgetNotice, gatedGenerate } from "../observability/UsageBudgetGate";
+import { stripChatbotisms } from "../identity/voice/ChatbotismFilter";
+import { checkReply } from "../identity/voice/VoiceDriftGuard";
+import LanguageProfile from "../identity/voice/LinguisticProfile";
+import VoicePerformance from "../identity/voice/VoicePerformance";
 
 
 import { inspectRequest } from "../observability/RequestIntegrity";
@@ -108,6 +115,33 @@ function configuredMs(name: string): number | undefined {
 /** Too little left to be worth starting another provider. */
 const MIN_RUNG_SLICE_MS = 1_500;
 
+const utf8Bytes = (value: string): number => new TextEncoder().encode(value).length;
+
+/**
+ * Bytes every provider adds around the request it is handed: the shared LÉLU
+ * identity prompt and the envelope contextMessages() puts around `context`.
+ *
+ * The budget used to measure only request.messages and the raw context. The
+ * provider then prepended ~1.5 KB of identity text and a context wrapper, so
+ * the request that actually left the process was larger than the one the
+ * fitter had approved. Count it before choosing what to keep.
+ */
+function providerOverheadBytes(contextText?: string): number {
+  const envelope = contextText
+    ? contextMessages({ context: contextText } as AIRequest).reduce(
+        (total, message) => total + utf8Bytes(message.content),
+        0,
+      )
+    : 0;
+  return utf8Bytes(LELU_SYSTEM_PROMPT) + envelope;
+}
+
+/** Is the person's exact prompt already one of the history turns? */
+function promptAlreadyInHistory(messages: AIMessage[], prompt: string | undefined): boolean {
+  if (!prompt) return false;
+  return messages.some((message) => message.role === "user" && message.content === prompt);
+}
+
 export default class ProviderResolver {
   private readonly rungBudgetMs: number;
   private readonly chainBudgetMs: number;
@@ -142,14 +176,18 @@ export default class ProviderResolver {
     messages: AIMessage[],
     tools: Array<{ name: string; description?: string; parameters?: unknown }>,
     tier: SchemaTier,
+    contextText?: string,
   ) {
     const fitted = fitRequestBudget({
       messages,
       prompt: context.request.prompt,
+      promptIncluded: promptAlreadyInHistory(messages, context.request.prompt),
       tools,
       tier,
       provider: provider.name,
       model: context.request.model,
+      ...(contextText ? { context: contextText } : {}),
+      providerOverheadBytes: providerOverheadBytes(contextText),
       ...(context.request.maxTokens ? { maxTokens: context.request.maxTokens } : {}),
       ...(this.requestCeilingBytes ? { limitBytes: this.requestCeilingBytes } : {}),
       protectedTail: 12,
@@ -590,31 +628,51 @@ export default class ProviderResolver {
      * making progress is bounded by the tool loop's own budget instead.
      */
     let timer: ReturnType<typeof setTimeout> | undefined;
+    /**
+     * The deadline as an unfulfillable PROMISE, not only as an abort.
+     *
+     * Aborting the rung's signal is how a well-behaved provider is stopped,
+     * but it is a request, not a guarantee: an adapter whose fetch never wires
+     * the signal, or a generation that resolves long after it, left `await`
+     * waiting with no deadline at all — the measured "stalled response", where
+     * the turn sat on one silent provider while a healthy one was ready. The
+     * chain now advances when the budget elapses whether or not the provider
+     * honours the abort.
+     */
+    let deadlineFired: ((error: Error) => void) | undefined;
+    const deadline = new Promise<never>((_resolve, reject) => {
+      deadlineFired = reject;
+    });
+    const timeoutError = () =>
+      new Error(`${provider.name} timed out after its ${(budgetMs / 1000).toFixed(1)}s budget.`);
     const arm = () => {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
         expired = true;
         rung.abort();
+        deadlineFired?.(timeoutError());
       }, budgetMs);
     };
     arm();
     const onProgress = () => {
       if (!expired) arm();
     };
+    /** One provider attempt (or one degraded retry), bounded by the deadline. */
+    const attempt = (tier: "full" | "reduced" | "none") =>
+      Promise.race([
+        this.executeProvider(provider, context, toolsReallyRun, rung.signal, tier, onProgress),
+        deadline,
+      ]);
 
     try {
       try {
-        return await this.executeProvider(provider, context, toolsReallyRun, rung.signal, "full", onProgress);
+        return await attempt("full");
       } catch (error) {
         // A user Stop outranks the deadline: the turn ended, it did not time
         // out, and settling it as a timeout would hide the Stop.
         if (context.request.signal?.aborted) throwIfStopped(context, error);
         // The deadline fired: report it as the provider's, not as a Stop.
-        if (expired) {
-          throw new Error(
-            `${provider.name} timed out after its ${(budgetMs / 1000).toFixed(1)}s budget.`,
-          );
-        }
+        if (expired) throw timeoutError();
 
         const reason = error instanceof Error ? error.message : String(error);
         const offeredTools =
@@ -631,12 +689,10 @@ export default class ProviderResolver {
         );
 
         try {
-          return await this.executeProvider(provider, context, toolsReallyRun, rung.signal, "reduced", onProgress);
+          return await attempt("reduced");
         } catch (again) {
           if (context.request.signal?.aborted) throwIfStopped(context, again);
-          if (expired) {
-            throw new Error(`${provider.name} timed out after its ${(budgetMs / 1000).toFixed(1)}s budget.`);
-          }
+          if (expired) throw timeoutError();
           const secondReason = again instanceof Error ? again.message : String(again);
           if (!requestTooLarge(secondReason)) throw again;
 
@@ -645,7 +701,7 @@ export default class ProviderResolver {
             `${provider.name} refused the reduced set too; retrying without tools.`,
             { provider: provider.name, fallbackReason: secondReason.slice(0, 200) },
           );
-          return await this.executeProvider(provider, context, toolsReallyRun, rung.signal, "none", onProgress);
+          return await attempt("none");
         }
       }
     } finally {
@@ -682,12 +738,21 @@ export default class ProviderResolver {
     const requestedTier: SchemaTier =
       toolMode === "reduced" ? "REDUCED" : toolMode === "none" ? "NONE" : "FULL";
 
+    // A resume turn is answered from the ledger, not from the self-description
+    // block the provider appends as a second system message. Keeping that
+    // block off the request is the difference between two small mission
+    // records fitting Groq's minute and a 23 KB request that cannot.
+    const resumeTurn = isMissionResume(context.request.prompt);
+    const requestContext = resumeTurn ? missionResumeContext(context.request.context) : context.request.context;
+
     /**
      * THE CEILING, APPLIED HERE — the last point before a provider sees it.
      * Everything below sends `fitted`, not the raw context, so a request that
-     * can only be refused is made acceptable first.
+     * can only be refused is made acceptable first. The provider-appended
+     * context is counted too; it used to arrive after the fitter and blow the
+     * ceiling it had just measured.
      */
-    const fitted = this.fitFor(provider, context, context.request.messages ?? [], offeredTools, requestedTier);
+    const fitted = this.fitFor(provider, context, context.request.messages ?? [], offeredTools, requestedTier, requestContext);
     const tools = fitted.tools;
 
     // The request as it will actually be sent, measured at the boundary where
@@ -695,14 +760,7 @@ export default class ProviderResolver {
     context.logger.info(
       "ProviderResolver",
       "Request budget",
-      describeRequestBudget({
-        messages: fitted.messages as never,
-        prompt: context.request.prompt,
-        tools,
-        tier: fitted.tier,
-        provider: provider.name,
-        model: context.request.model,
-      }) as unknown as Record<string, unknown>,
+      fitted.budget as unknown as Record<string, unknown>,
     );
 
     // No native tool support, or nothing currently executable to offer:
@@ -712,7 +770,8 @@ export default class ProviderResolver {
       return gatedGenerate(provider, {
         ...this.withRungSignal(context.request, rungSignal),
         messages: fitted.messages,
-      });
+        ...(resumeTurn ? { context: requestContext ?? "" } : {}),
+      }, context.request.operation);
     }
 
     const taskId = String(context.request.timestamp ?? Date.now());
@@ -736,7 +795,8 @@ export default class ProviderResolver {
       ...this.withRungSignal(context.request, rungSignal),
       messages,
       tools,
-    });
+      ...(resumeTurn ? { context: requestContext ?? "" } : {}),
+    }, context.request.operation);
     // A round that came back is proof the rung is alive.
     onProgress?.();
     let promptMaterialized = false;
@@ -916,15 +976,39 @@ export default class ProviderResolver {
         messages,
         stopReason ? [] : tools,
         stopReason ? "NONE" : tools.length === offeredTools.length ? requestedTier : "REDUCED",
+        requestContext,
       );
+      const finalContext = continuationContext(requestContext);
+      // With no tools offered, the tool-call protocol has no channel left.
+      // Keeping `assistant.tool_calls` / `role:"tool"` in history makes some
+      // providers answer 400 tool_use_failed instead of a final reply; the
+      // same results become an untrusted, nonce-delimited evidence block.
+      const noTools = refitted.tools.length === 0;
+      const flattened = noTools ? flattenToolHistory(refitted.messages) : refitted.messages;
+      // A tool result is untrusted data, and the last turn must be a trusted
+      // runtime instruction, not whatever a page or file ended with. The
+      // guard is part of the measured payload and the protected tail.
+      const guarded = noTools ? [...flattened, finalRoundGuard()] : flattened;
+      // The conversion changes the payload (it removes the tool envelope and
+      // adds the untrusted-data boundary). Measure AGAIN after it, with the
+      // exact context this call will carry, instead of trusting the size of
+      // the pre-conversion history.
+      const finalFit = noTools
+        ? this.fitFor(provider, context, guarded, [], "NONE", finalContext)
+        : refitted;
       response = await gatedGenerate(provider, {
         ...this.withRungSignal(context.request, rungSignal),
         // A continuation round re-reads tool results; LÉLU's full self-state
         // was given on round 0 and is not re-sent (see continuationContext).
-        context: continuationContext(context.request.context),
-        messages: refitted.messages,
-        ...(refitted.tools.length ? { tools: refitted.tools } : {}),
-      });
+        context: finalContext,
+        messages: finalFit.messages,
+        // The materialized question is already in the flattened history. A
+        // plain user tail would otherwise make the provider append it again.
+        ...(noTools && promptAlreadyInHistory(finalFit.messages, context.request.prompt)
+          ? { promptAlreadyInHistory: true }
+          : {}),
+        ...(finalFit.tools.length ? { tools: finalFit.tools } : {}),
+      }, context.request.operation, { continuation: true });
       onProgress?.();
 
       if (stopReason) break;
@@ -959,11 +1043,16 @@ export default class ProviderResolver {
     }
     // Quality checkpoint: what is still below the bar is said, not hidden.
     const deficiencies = assessTurn(context.request.prompt ?? "", qualityCalls);
+    // Anti-generic transformation, BEFORE the grounding notes are appended:
+    // a stock closer at the end of the reply is exactly what this removes,
+    // and the notes are system-authored text that must survive intact.
+    const revoiced = stripChatbotisms(response.text ?? "");
     return {
       ...response,
-      text: `${response.text ?? ""}${groundingNote(ungrounded)}${contradictionNote(contradicted)}${qualityNotice(deficiencies)}`,
+      text: `${revoiced.text}${groundingNote(ungrounded)}${contradictionNote(contradicted)}${qualityNotice(deficiencies)}`,
       metadata: {
         ...response.metadata,
+        ...(revoiced.removed.length ? { chatbotismsRemoved: revoiced.removed } : {}),
         ...(deficiencies.length ? { qualityDeficiencies: deficiencies } : {}),
         ...(ungrounded.length ? { ungroundedClaims: ungrounded.map((claim) => claim.label) } : {}),
         ...(contradicted.length ? { contradictedClaims: contradicted.map((claim) => `${claim.target}: ${claim.claimed}`) } : {}),
@@ -999,10 +1088,32 @@ export default class ProviderResolver {
       throw new Error(`${provider.name} returned an invalid response.`);
     }
 
-    const text = response.text.trim();
+    // The single boundary every provider's text passes through, tools or
+    // no tools. Idempotent, code-fence aware, and auditable through
+    // metadata.chatbotismsRemoved — the same filter on every engine.
+    const revoiced = stripChatbotisms(response.text);
+    const text = (revoiced.text.trim() || response.text.trim());
 
     if (!text) {
       throw new Error(`${provider.name} returned empty response text.`);
+    }
+
+    // PERSONALITY DRIFT, measured on the finished reply. The guard never
+    // edits the text: a silent rewrite would hide the failure it exists
+    // to report. Findings travel with the response as evidence.
+    const recentReplies = (context.request.messages ?? [])
+      .filter((message) => message.role === "assistant" && typeof message.content === "string" && message.content.trim().length > 0)
+      .slice(-4)
+      .map((message) => message.content);
+    const drift = VoicePerformance.getInstance().measure("drift-check", () =>
+      checkReply({ reply: text, recentReplies, provider: provider.name }),
+    );
+    // Which of her established moves really appeared — frequency, not intent.
+    let expressionsUsed: string[] = [];
+    try {
+      expressionsUsed = LanguageProfile.getInstance().noteAdoptedUse(text);
+    } catch {
+      expressionsUsed = [];
     }
 
     return {
@@ -1016,6 +1127,10 @@ export default class ProviderResolver {
           : Date.now() - started,
       metadata: {
         ...response.metadata,
+        ...(revoiced.removed.length ? { chatbotismsRemoved: revoiced.removed } : {}),
+        ...(drift.length ? { voiceDrift: drift } : {}),
+        ...(expressionsUsed.length ? { voiceExpressionsUsed: expressionsUsed } : {}),
+        voiceProvider: provider.name,
         providerPriority: provider.priority,
       },
     };

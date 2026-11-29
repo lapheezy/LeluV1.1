@@ -26,7 +26,9 @@ import AvatarCommandBus, { type AvatarCommandKind } from "../avatar/AvatarComman
 import UIStateStore from "../cognition/UIStateStore";
 import SelfModel from "../cognition/SelfModel";
 import ImprovementQueue from "../selfdev/ImprovementQueue";
+import { mapAwarenessText } from "../selfdev/NeuralMapSteward";
 import KvStore from "../storage/KvStore";
+import { ownerForTask } from "../multichat/TurnOwnership";
 import { backgroundInterval, type BackgroundTimer } from "../runtime/BackgroundTimer";
 import {
   runDiagnostics,
@@ -50,6 +52,12 @@ export interface VerifiedAction {
   execution: string;
   observation: string;
   verified: boolean;
+  /**
+   * The conversation whose work produced this action. A tool result can quote
+   * a project, a file or a message, so it is that conversation's content —
+   * not global runtime state (M22.2).
+   */
+  conversationId?: string | null;
 }
 
 export interface Issue {
@@ -71,6 +79,8 @@ export interface ExecutiveSelfState {
   pendingApprovals: number;
   currentGoal: string;
   currentTask: { id: string; label: string } | null;
+  /** When the current task (this turn) was first registered; optional for older snapshots. */
+  currentTaskStartedAt?: number | null;
   taskStatus: "none" | "running" | "completed" | "failed" | "unverified";
   /** The task before the current one, with how it ended — so "what are you
    *  working on?" can answer about real work, not about the question itself. */
@@ -233,13 +243,25 @@ class ExecutiveRuntimeImpl {
     this.lastEventAt = Date.now();
 
     switch (event.type) {
-      case "task_started":
+      case "task_started": {
+        // ONE turn is registered by more than one layer (Orchestrator, then
+        // AIService) under different ids but the same words. Treating the
+        // second registration as a new task made the first one the
+        // "previous task", so a status answer said "Before you asked, I was
+        // working on '<the question just asked>'" (measured, Mission 3.5).
+        const norm = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim().replace(/ ?…$/, "");
+        const current = this.state.currentTask;
+        const startedAt = this.state.currentTaskStartedAt ?? 0;
+        const a = current ? norm(current.label) : "";
+        const b = norm(event.label ?? "");
+        const sameTurn = Boolean(current && a && b && (a === b || (a.length >= 12 && b.startsWith(a)) || (b.length >= 12 && a.startsWith(b))) && Date.now() - startedAt < 30_000);
         this.toolResultsForCurrentTask = 0;
         this.patch({
           previousTask:
-            this.state.currentTask && this.state.currentTask.id !== event.taskId
-              ? { label: this.state.currentTask.label, status: this.state.taskStatus }
+            !sameTurn && current && current.id !== event.taskId
+              ? { label: current.label, status: this.state.taskStatus }
               : this.state.previousTask,
+          currentTaskStartedAt: sameTurn ? startedAt : Date.now(),
           currentMode: "working",
           currentTask: { id: event.taskId, label: event.label },
           taskStatus: "running",
@@ -248,6 +270,7 @@ class ExecutiveRuntimeImpl {
           ambientStartedAt: null,
         });
         break;
+      }
 
       case "tool_started":
         this.patch({ currentAction: event.label ?? `${event.tool} running` });
@@ -268,6 +291,7 @@ class ExecutiveRuntimeImpl {
           execution: `${event.tool} executed`,
           observation: event.result ? String(event.result).slice(0, 160) : "result received",
           verified: true,
+          conversationId: ownerForTask(event.taskId),
         });
         break;
       }
@@ -288,6 +312,7 @@ class ExecutiveRuntimeImpl {
             ? "tool results observed for this task"
             : "NO tool result was ever observed for this task",
           verified: gotResult,
+          conversationId: ownerForTask(event.taskId),
         });
         if (!gotResult) {
           this.raiseIssue("warning", "Verification", `“${event.label}” completed without any observable tool result.`);
@@ -641,7 +666,7 @@ class ExecutiveRuntimeImpl {
    * Compact text block injected into cognition so answers about
    * "what are you doing" come from REAL measured state.
    */
-  public getSelfStateText(): string {
+  public getSelfStateText(conversationId?: string | null): string {
     const s = this.state;
     const lines: string[] = ["## LÉLU EXECUTIVE SELF STATE (measured, authoritative)"];
     lines.push(`Mode: ${s.currentMode}${s.ambientBehavior ? ` (${s.ambientBehavior})` : ""}`);
@@ -655,7 +680,15 @@ class ExecutiveRuntimeImpl {
     if ((s.pendingApprovals ?? 0) > 0) {
       lines.push(`Waiting on your approval: ${s.pendingApprovals} pending consent point${s.pendingApprovals === 1 ? "" : "s"}.`);
     }
-    if (s.lastAction) {
+    // The last action is only shown in the conversation that caused it. A
+    // tool result that names a project is that project's content; before
+    // 2.2.2 it was rendered into every scope's self-state, including an
+    // anonymous one ("Project “X” created"). No identity → no last action.
+    const lastActionVisible =
+      Boolean(s.lastAction) &&
+      Boolean(conversationId) &&
+      s.lastAction?.conversationId === conversationId;
+    if (s.lastAction && lastActionVisible) {
       lines.push(
         `Last action: ${s.lastAction.intent} → ${s.lastAction.execution} → ${s.lastAction.observation} [${
           s.lastAction.verified ? "VERIFIED" : "UNVERIFIED"
@@ -713,6 +746,13 @@ class ExecutiveRuntimeImpl {
       }
     } catch {
       // best-effort; queue may not be initialized yet
+    }
+    // What the person is looking at in the Neural Map, and her last development cycle (WP14).
+    try {
+      const map = mapAwarenessText();
+      if (map) lines.push(map);
+    } catch {
+      // best-effort
     }
     lines.push(
       "RULES: Report only VERIFIED actions as done. If telemetry contradicts what you intended, say so plainly.",
@@ -780,7 +820,9 @@ class ExecutiveRuntimeImpl {
     const asked = norm(prompt);
     const isThisQuestion = Boolean(label && asked && (label === asked || (label.length >= 12 && asked.startsWith(label.replace(/ ?…$/, "")))));
     if (isThisQuestion) {
-      const prev = s.previousTask;
+      // A previous task with these very words is this turn registered twice
+      // (state recorded before the task_started fix): it is not earlier work.
+      const prev = s.previousTask && norm(s.previousTask.label).replace(/ ?…$/, "") !== asked ? s.previousTask : null;
       parts.push(
         !prev
           ? s.currentMode === "ambient" || s.currentMode === "working"
@@ -811,7 +853,10 @@ class ExecutiveRuntimeImpl {
           : "No task is running right now; I'm standing by in the environment.",
       );
     }
-    if (s.lastAction && Date.now() - s.lastAction.at < 120_000) {
+    // An action taken WHILE answering this question (e.g. recalling memory
+    // for it) is not something she was doing before it was asked.
+    const actionOfThisTurn = Boolean(isThisQuestion && s.lastAction && s.currentTaskStartedAt && s.lastAction.at >= s.currentTaskStartedAt);
+    if (s.lastAction && !actionOfThisTurn && Date.now() - s.lastAction.at < 120_000) {
       parts.push(
         s.lastAction.verified
           ? `The last thing I verified completing was: ${s.lastAction.execution}.`

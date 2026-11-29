@@ -8,10 +8,10 @@
 import type AIProvider from "./AIProvider";
 import type { AIRequest, AIResponse, AIProviderHealth, ToolCall } from "./AIProvider";
 import { contextMessages } from "./contextMessages";
-import { LELU_SYSTEM_PROMPT } from "./LeluSystemPrompt";
+import { leluSystemPrompt } from "./LeluSystemPrompt";
 import { endpointUrl } from "../core/Endpoints";
 import { authHeaders, isBrokered, providerConfigured } from "../core/model/BrokerTransport";
-import { resolveFirst } from "../core/resolveEnv";
+import { primaryCredential } from "../core/model/ProviderCredentials";
 import { resolveModel } from "../core/ProviderModels";
 
 interface GeminiPart {
@@ -44,7 +44,7 @@ export default class GeminiProvider implements AIProvider {
   async initialize(): Promise<void> {
     this.model = resolveModel("gemini");
     this.apiKey =
-      resolveFirst("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY") ?? "";
+      primaryCredential("gemini");
     this.initialized = true;
 
     console.info("[GeminiProvider] Initialized", {
@@ -86,7 +86,7 @@ export default class GeminiProvider implements AIProvider {
     contents: GeminiContent[];
   } {
     const history = [...contextMessages(request), ...(request.messages ?? [])];
-    const systemParts = [LELU_SYSTEM_PROMPT];
+    const systemParts = [leluSystemPrompt(request, "gemini")];
     const contents: GeminiContent[] = [];
 
     for (const message of history) {
@@ -146,7 +146,7 @@ export default class GeminiProvider implements AIProvider {
     }
     // Mid-tool-loop the tail is a functionResponse turn; re-appending
     // the original prompt there would ask the question a second time.
-    if (history[history.length - 1]?.role !== "tool") {
+    if (request.promptAlreadyInHistory !== true && history[history.length - 1]?.role !== "tool") {
       parts.push({ text: request.prompt });
       contents.push({ role: "user", parts });
     }

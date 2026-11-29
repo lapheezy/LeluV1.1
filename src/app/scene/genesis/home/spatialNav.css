@@ -1,206 +1,173 @@
-/*
- * LÉLU — ORBITAL NAVIGATION.
- *
- * The Cosmos is navigated by orbs, not by a bar: LÉLU Core is the anchor at
- * the centre of the bottom band, the five navigation categories orbit it, and
- * a category's destinations orbit that category. Nothing paints between the
- * orbs, so the Earth stays visible; nothing scales with the destination count,
- * so the composition cannot grow into a wall of pills.
- */
+/* LÉLU — spatial navigation and home sheets. */
 
-.lso {
-  --core: 74px;
-  --orbit-rx: clamp(102px, 30vw, 150px);
-  --orbit-ry: clamp(88px, 23vw, 122px);
+.lsn {
   position: fixed;
-  width: min(430px, calc(100vw - 16px));
-  height: 292px;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  transform: translateX(-50%);
+  width: min(600px, calc(100vw - 18px));
+  height: 78px;
   z-index: 260; /* above windows and the chat window, below tabs, composer, notifications */
   pointer-events: none;
-  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.lso-field { position: absolute; inset: 0; pointer-events: none; }
-
-/* The orbit path — the top half of the ellipse the category orbs sit on. */
-.lso-rings {
-  position: absolute;
-  left: 50%;
-  top: calc(100% - (var(--core) / 2));
-  width: calc(var(--orbit-rx) * 2);
-  height: calc(var(--orbit-ry) * 2);
-  transform: translate(-50%, -50%);
-  border: 1px solid rgba(125, 211, 252, 0.16);
-  border-radius: 50%;
-  clip-path: inset(0 0 50% 0);
-  pointer-events: none;
-}
-
-.lso-orb {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  padding: 0;
-  border: 1px solid rgba(225, 240, 255, 0.24);
-  background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.2), rgba(8, 16, 38, 0.76) 64%);
-  color: rgba(230, 240, 255, 0.95);
-  cursor: pointer;
-  pointer-events: auto;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease, opacity 200ms ease;
-}
-.lso-orb:focus-visible,
-.lso-core:focus-visible,
-.lso-caret:focus-visible { outline: 2px solid #a5f3fc; outline-offset: 2px; }
-.lso-orb:active { transform: translate(-50%, -50%) scale(0.95); }
-
-.lso-category {
-  width: 52px;
-  height: 52px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 24px rgba(2, 6, 23, 0.5);
-}
-.lso-category[data-current="true"] {
-  border-color: var(--accent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 0 22px var(--accent), 0 10px 24px rgba(2, 6, 23, 0.5);
-}
-.lso-category[data-open="true"] {
-  border-color: var(--accent);
-  transform: translate(-50%, -50%) scale(1.06);
-  box-shadow: 0 0 0 3px rgba(165, 243, 252, 0.18), 0 0 30px var(--accent), 0 10px 24px rgba(2, 6, 23, 0.55);
-}
-.lso-category[data-open="true"],
-.lso-category[data-current="true"] { color: #fff; }
-
-/* A category's destinations: their own small orbit around it. */
-.lso-cluster { position: absolute; inset: 0; pointer-events: none; }
-.lso-satellite {
-  width: 46px;
-  height: 46px;
-  left: var(--lso-left);
-  top: var(--lso-top);
-  background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, 0.24), rgba(6, 14, 34, 0.82) 66%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px rgba(2, 6, 23, 0.55);
-  z-index: 2;
-}
-.lso-satellite[data-current="true"] {
-  border-color: var(--accent);
-  color: #fff;
-  box-shadow: 0 0 18px var(--accent), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 240ms ease;
 }
 /*
- * On a phone the two side categories sit only ~56px from the band's edge,
- * so a fan anchored on them runs off the screen (measured: an orb's left
- * edge at -9px). The destinations keep their vertical place but centre
- * on the band instead, which their own spread already fits; the clamp is
- * a safety net for the few pixels that remain.
+ * DIAL-ONLY — inside the immersive Cosmos, or beside a window that owns a
+ * phone screen. The utility row steps aside; THE DIAL does not. It stays a
+ * collapsed circular launcher at the bottom right, clear of the safe area,
+ * so navigation is never unreachable from inside a world or an open panel.
  */
-@media (max-width: 520px) {
-  /* The constellation is tighter here and text labels collide; the glyph
-     and the accessible name carry the identity instead. */
-  .lso-satellite .lso-name { display: none; }
-  /* A wider fan would run off the side of the band; the ring placement
-     used on compact keeps every orb inside it, so clamp only the fan. */
-  .lso-satellite[data-slot="fan"] {
-    --orbit-rx: 0px;
-    left: clamp(26px, var(--lso-left), calc(100% - 26px));
-    top: clamp(26px, calc(var(--lso-top) - 12px), calc(100% - 26px));
-  }
-  /* While a category is open its destinations take the ring's slots, so
-     the categories step back rather than sit under a tappable orb. The
-     hint line still names the open category; the Core returns. */
-  .lso-field[data-compact="true"]:has([data-spatial-groups]) .lso-category {
-    opacity: 0;
-    pointer-events: none;
-  }
+.lsn[data-dial-only="true"] {
+  left: auto;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  width: auto;
+  height: auto;
+  transform: none;
+}
+.lsn[data-dial-only="true"] .lsn-bar { display: none; }
+.lsn[data-dial-only="true"] .lsn-orb-holder {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  transform: none;
+  display: block;
+}
+.lsn[data-dial-only="true"] .lsn-orb-control { width: 60px !important; height: 60px !important; }
+.lsn[data-dial-only="true"] .lsn-orb-control .lelu-circular-control-icon,
+.lsn[data-dial-only="true"] .lsn-orb-core { width: 46px; height: 46px; }
+
+body:has([data-lelu-signin-gate]) .lsn,
+body:has([data-lelu-signin-gate]) [data-spatial-nav] {
+  display: none !important;
 }
 
-.lso-glyph { font-size: 17px; line-height: 1; filter: drop-shadow(0 0 6px rgba(186, 230, 253, 0.35)); }
-.lso-satellite .lso-glyph { font-size: 15px; }
-.lso-count {
+/*
+ * While the dial's ring is open, the workspace circles step aside.
+ *
+ * They were painted under the ring — “Search”, “Windows” and “Scene” sat
+ * between its options, so two sets of controls competed for the same pixels
+ * and a miss aimed at an option could land on a utility instead. The ring is
+ * the navigation while it is open; the utilities come back when it closes.
+ */
+/* The spatial bar's own fade is the only thing CSS decides here; whether the
+   circles are present at all is decided once, in SpatialNav, from the
+   interaction state that opened the ring. */
+.lsn-bar { transition: opacity 140ms ease; }
+
+/* One navigation at a time: the workspace owns the circular Spatial Bar,
+   the immersive Cosmos owns the in-scene navigator. */
+body:not([data-lelu-immersive="true"]) [data-spatial-nav] {
+  display: none !important;
+}
+
+/*
+ * The bar is now a floating cluster of circular controls, not a long pill
+ * of rectangles. There is no enclosing panel: each control is its own
+ * glass circle around the Core, with a soft arc behind them for depth.
+ */
+.lsn-bar {
+  pointer-events: none;
   position: absolute;
-  top: 2px;
-  right: 2px;
-  min-width: 13px;
-  height: 13px;
-  padding: 0 3px;
-  border-radius: 999px;
+  inset: 0;
   display: grid;
-  place-items: center;
-  font: 700 8.5px system-ui, sans-serif;
-  color: rgba(8, 16, 38, 0.9);
-  background: var(--accent);
-  opacity: 0.85;
+  /* Library · Windows · DIAL · Search · Scene · Settings.
+     Seven columns, the DIAL in the exact centre: with six equal columns the slot was column 3 of 6, but
+     the orb is pinned at 50% (between columns 3 and 4), so it sat on top of Search (measured in the
+     merge screenshots). Left: an empty column, Library, Windows. Right: Search, Scene, Settings. */
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 84px repeat(3, minmax(0, 1fr));
+  align-items: center;
+  padding: 0 2px;
 }
-.lso-name {
-  position: absolute;
-  top: calc(100% + 3px);
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: 96px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font: 600 9px system-ui, sans-serif;
-  letter-spacing: 0.02em;
-  color: rgba(226, 236, 255, 0.8);
-  text-shadow: 0 1px 6px rgba(2, 6, 23, 0.95);
-  opacity: 0;
-  transition: opacity 160ms ease;
-  pointer-events: none;
-}
-.lso-orb:hover .lso-name,
-.lso-orb:focus-visible .lso-name { opacity: 1; }
-.lso-category[data-current="true"] .lso-name { opacity: 1; }
-.lso-satellite .lso-name { opacity: 0.92; }
-
-/* Utilities: an inner arc, present only while the Core's caret is open. */
-.lso-utilities { position: absolute; inset: 0; pointer-events: none; }
-.lso-utility { position: absolute; transform: translate(-50%, -50%); }
-.lso-transit {
+.lsn-bar::before {
+  content: "";
   position: absolute;
   left: 50%;
-  bottom: calc(var(--core) + 4px);
+  bottom: 8px;
   transform: translateX(-50%);
-  display: flex;
-  gap: 6px;
-  pointer-events: none;
-}
-
-/* LÉLU CORE — the anchor. It never moves. */
-.lso-core {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: var(--core);
-  height: var(--core);
+  width: min(470px, calc(100vw - 48px));
+  height: 46px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 220, 255, 0.5);
-  padding: 0;
-  cursor: pointer;
+  background:
+    radial-gradient(60% 120% at 50% 100%, rgba(192, 132, 252, 0.2), rgba(192, 132, 252, 0) 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
+  filter: blur(3px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.lsn-bar .lelu-circular-control {
   pointer-events: auto;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.16), rgba(80, 30, 140, 0.44));
-  box-shadow: 0 0 0 6px rgba(192, 132, 252, 0.12), 0 0 34px rgba(217, 70, 239, 0.55), 0 10px 26px rgba(10, 0, 30, 0.6);
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 200ms ease, box-shadow 200ms ease;
+  justify-self: center;
+  border-color: rgba(255, 206, 255, 0.2);
+  background:
+    radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 62%),
+    rgba(26, 12, 50, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 8px 22px rgba(12, 0, 30, 0.42),
+    0 0 22px rgba(192, 132, 252, 0.1);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
 }
-.lso-core[data-active="true"] { box-shadow: 0 0 0 6px rgba(165, 243, 252, 0.16), 0 0 40px rgba(103, 232, 249, 0.6), 0 10px 26px rgba(10, 0, 30, 0.6); }
-.lso-core-halo {
+.lsn-bar .lelu-circular-control[data-active="true"] {
+  background:
+    radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 62%),
+    linear-gradient(160deg, rgba(240, 171, 252, 0.45), rgba(147, 51, 234, 0.6));
+}
+.lsn-bar .lelu-circular-control-caption {
+  top: calc(100% + 2px);
+  color: rgba(237, 223, 255, 0.52);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lsn-orb-slot { display: block; grid-column: 4; }
+.lsn-bar > :first-child { grid-column: 2; }
+
+/*
+ * THE CONVERSATION'S RESERVED SLOT.
+ *
+ * A phone conversation owns the bottom edge (composer, microphone, keyboard),
+ * so the one dial moves into the 44 px slot its header keeps free. Same
+ * component, same registry, a different place on screen — never an overlay on
+ * top of an interaction control.
+ */
+.lsn-slot { display: inline-flex; align-items: center; justify-content: center; }
+/* 44 px — the interface's touch target — inside the 48 px title bar a phone
+   conversation reserves for it (GenesisModuleHost PHONE_CHROME_HEIGHT). */
+.lsn-orb-control--slot { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
+.lsn-orb-control--slot .lelu-circular-control-icon { width: 34px; height: 34px; }
+.lsn-orb-control--slot .lsn-orb-core { width: 32px; height: 32px; }
+.lsn-orb-holder {
   position: absolute;
-  inset: -12px;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(192, 132, 252, 0.3), transparent 68%);
-  pointer-events: none;
+  left: 50%;
+  top: -26px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  z-index: 2;
 }
-.lso-core-body {
-  width: calc(var(--core) - 14px);
-  height: calc(var(--core) - 14px);
+.lsn-orb-control {
+  border: 1px solid rgba(255, 220, 255, 0.46) !important;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.16), rgba(80, 30, 140, 0.4)) !important;
+  box-shadow:
+    0 0 0 6px rgba(192, 132, 252, 0.13),
+    0 0 38px rgba(217, 70, 239, 0.6),
+    0 10px 26px rgba(10, 0, 30, 0.6) !important;
+}
+.lsn-orb-control .lelu-circular-control-icon { width: 64px; height: 64px; }
+.lsn-orb-control[data-active="true"] {
+  box-shadow:
+    0 0 0 8px rgba(192, 132, 252, 0.18),
+    0 0 50px rgba(217, 70, 239, 0.72),
+    0 10px 26px rgba(10, 0, 30, 0.6) !important;
+}
+.lsn-orb-core {
+  display: block;
+  width: 64px;
+  height: 64px;
   border-radius: 999px;
   background:
     radial-gradient(circle at 50% 50%, #fff 0 5%, rgba(255, 255, 255, 0) 12%),
@@ -208,106 +175,19 @@
   -webkit-mask-image: radial-gradient(circle, #000 0 62%, rgba(0, 0, 0, 0.55) 72%, transparent 74%);
   mask-image: radial-gradient(circle, #000 0 62%, rgba(0, 0, 0, 0.55) 72%, transparent 74%);
   filter: saturate(1.2) blur(0.3px);
-  animation: lso-swirl 9s linear infinite;
+  animation: lsn-swirl 9s linear infinite;
 }
-@keyframes lso-swirl { to { transform: rotate(360deg); } }
-.lso-progress {
-  position: absolute;
-  inset: -8px;
-  width: auto;
-  height: auto;
-  transform: rotate(-90deg);
-  pointer-events: none;
-}
-.lso-progress circle {
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 90ms linear;
-  filter: drop-shadow(0 0 4px currentColor);
-}
-.lso-caret {
-  position: absolute;
-  left: calc(50% + (var(--core) / 2) - 4px);
-  bottom: calc(var(--core) - 16px);
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 220, 255, 0.35);
-  background: rgba(24, 12, 48, 0.85);
-  color: rgba(245, 213, 255, 0.9);
-  font-size: 10px;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  pointer-events: auto;
-  z-index: 3;
-  padding: 0;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-.lso-caret[data-open="true"] { border-color: rgba(165, 243, 252, 0.6); color: #a5f3fc; }
-
-.lso-hint {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%);
-  margin: 0;
-  max-width: 96%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font: 500 10px system-ui, sans-serif;
-  letter-spacing: 0.05em;
-  color: rgba(186, 230, 253, 0.62);
-  text-shadow: 0 1px 8px rgba(2, 6, 23, 0.9);
-  pointer-events: none;
-}
-
-/* An on-demand sheet (worlds, portals) — a form, not the navigation itself. */
-.lso-sheet {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 6px);
-  transform: translateX(-50%);
-  width: min(560px, calc(100vw - 20px));
-  max-height: 56vh;
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border-radius: 18px;
-  background: rgba(4, 10, 26, 0.74);
-  border: 1px solid rgba(125, 211, 252, 0.16);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  pointer-events: none;
-}
-.lso-sheet button,
-.lso-sheet input,
-.lso-sheet select,
-.lso-sheet textarea,
-.lso-sheet label { pointer-events: auto; }
-.lso-worlds { padding: 8px 10px; }
-
-/*
- * The first-run identity card shares this band with the navigation.
- *
- * Measured at 384x661 on opening the app: the navigation painted straight
- * over "Continue without an account", so the one control that mattered was
- * covered. While the gate is on screen there is nothing else to do there, so
- * the orbit stands down and comes back the moment it is answered or skipped.
- */
-body:has([data-lelu-signin-gate]) [data-spatial-nav] {
-  display: none !important;
-}
+.lsn-orb-control[aria-expanded="true"] .lsn-orb-core { animation-duration: 4s; }
+@keyframes lsn-swirl { to { transform: rotate(360deg); } }
 
 /* ---------------- sheets ---------------- */
 .lsh-backdrop {
   position: fixed;
   inset: 0;
   z-index: 520;
+  /* The sheet is mounted inside a pointer-events:none layer; without this the
+     whole sheet let taps fall through to the Home cards behind it. */
+  pointer-events: auto;
   background: rgba(10, 2, 24, 0.32);
   display: flex;
   align-items: flex-end;
@@ -317,7 +197,7 @@ body:has([data-lelu-signin-gate]) [data-spatial-nav] {
 @keyframes lsh-fade { from { opacity: 0; } }
 .lsh {
   width: min(640px, 100%);
-  max-height: min(78vh, 720px);
+  max-height: min(78svh, 720px);
   overflow-y: auto;
   box-sizing: border-box;
   padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 18px);
@@ -372,17 +252,29 @@ body:has([data-lelu-signin-gate]) [data-spatial-nav] {
   .lsh-backdrop { align-items: center; }
   .lsh { border-radius: 26px; border-bottom: 1px solid rgba(255, 206, 255, 0.24); padding-bottom: 18px; }
 }
-@media (max-width: 520px) {
-  .lso {
-    --orbit-rx: clamp(96px, 31vw, 128px);
-    --orbit-ry: clamp(84px, 22vw, 108px);
-    height: 264px;
-  }
-  .lso-category { width: 50px; height: 50px; }
-  .lso-satellite { width: 46px; height: 46px; }
-  .lso-name { max-width: 82px; }
+@media (prefers-reduced-motion: reduce) {
+  .lsn-orb-core, .lsh, .lsh-backdrop { animation: none !important; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lso-core-body, .lso-orb, .lso-core, .lsh, .lsh-backdrop { animation: none !important; transition: none !important; }
+/* Mission 17 — the Infinite Library's interface sections. */
+.lsh-section { margin-bottom: 12px; }
+.lsh-section h3, .lsh-heading { margin: 4px 2px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(232, 214, 255, 0.62); }
+.lsh-list li[data-library-interface], .lsh-list li[data-library-composition] { gap: 6px; padding: 0; border: 0; background: none; }
+.lsh-list-name .lsh-sub { display: block; font-weight: 400; font-size: 11.5px; color: rgba(232, 214, 255, 0.6); margin-top: 2px; white-space: normal; }
+.lsh-pick { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255, 210, 255, 0.2); background: rgba(255, 255, 255, 0.05); display: grid; place-items: center; color: inherit; }
+.lsh-pick[data-on="true"] { background: linear-gradient(160deg, rgba(240, 171, 252, 0.55), rgba(147, 51, 234, 0.6)); border-color: rgba(255, 220, 255, 0.5); }
+.lsh-compose-bar { margin-bottom: 12px; }
+.lsh-strip-icon { display: flex; gap: 2px; padding: 9px 7px; box-sizing: border-box; }
+.lsh-strip-icon i { flex: 1; border-radius: 3px; }
+
+/* Mission 3.7: on a phone, Home's cards scrolled UNDER the translucent bottom bar
+   and stayed visible through it, so they looked tappable there, but a tap hit the
+   bar instead (Research opened Search, Business opened Settings). Home's content
+   now fades out just above the bar: nothing is shown where it cannot be tapped,
+   and it scrolls up into view as before. The mask is painted on the fixed
+   scroller, so it stays put while the content moves. */
+body:has(.lsn[data-hidden="false"]) .lch.lch-m15[data-device="phone"] {
+  --lsn-clear: calc(env(safe-area-inset-bottom, 0px) + 10px + 70px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--lsn-clear) - 22px), transparent calc(100% - var(--lsn-clear)));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--lsn-clear) - 22px), transparent calc(100% - var(--lsn-clear)));
 }

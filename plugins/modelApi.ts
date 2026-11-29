@@ -40,6 +40,11 @@
 
 import { spendPolicy, spendRefusal } from "./spendPolicy.ts";
 import { endpoint, type EndpointId } from "../src/core/Endpoints.ts";
+import {
+  credentialNames,
+  resolveProviderCredentials,
+  type CredentialProviderId,
+} from "../src/core/model/ProviderCredentials.ts";
 
 export type EnvReader = (name: string) => string | undefined;
 
@@ -47,7 +52,11 @@ export type EnvReader = (name: string) => string | undefined;
 interface BrokeredProvider {
   /** The endpoint id whose base URL requests are forwarded to. */
   endpointId: EndpointId;
-  /** Environment names carrying the credential, in order of preference. */
+  /**
+   * Environment names carrying the credential, in order of preference.
+   * Always credentialNames(id) from src/core/model/ProviderCredentials.ts —
+   * the one contract every resolver in LÉLU shares.
+   */
   keyNames: string[];
   /** Build the auth headers from the resolved credential. */
   authHeaders: (key: string) => Record<string, string>;
@@ -68,7 +77,7 @@ interface BrokeredProvider {
 export const BROKERED: Record<string, BrokeredProvider> = {
   anthropic: {
     endpointId: "anthropic",
-    keyNames: ["VITE_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY", "LELU_ANTHROPIC_API_KEY", "CLAUDE_API_KEY"],
+    keyNames: credentialNames("anthropic"),
     authHeaders: (key) => ({ "x-api-key": key, "anthropic-version": "2023-06-01" }),
     // Beta opt-ins (e.g. the server-side refusal fallback) are a property of
     // the request, not of the credential, so the page chooses them — but
@@ -77,37 +86,27 @@ export const BROKERED: Record<string, BrokeredProvider> = {
   },
   groq: {
     endpointId: "groq",
-    // Same slots as src/core/model/ProviderKeyRing.ts (base + _1.._4): the
-    // stored environment holds four Groq and four OpenRouter keys.
-    keyNames: ["VITE_GROQ_API_KEY", "GROQ_API_KEY", "GROQ_API_KEY_1", "GROQ_API_KEY_2", "GROQ_API_KEY_3", "GROQ_API_KEY_4"],
+    keyNames: credentialNames("groq"),
     authHeaders: (key) => ({ Authorization: `Bearer ${key}` }),
   },
   openrouter: {
     endpointId: "openrouter",
-    keyNames: [
-      "VITE_OPENROUTER_API_KEY",
-      "OPENROUTER_API_KEY",
-      "OPEN_ROUTER_API_KEY",
-      "OPENROUTER_API_KEY_1",
-      "OPENROUTER_API_KEY_2",
-      "OPENROUTER_API_KEY_3",
-      "OPENROUTER_API_KEY_4",
-    ],
+    keyNames: credentialNames("openrouter"),
     authHeaders: (key) => ({ Authorization: `Bearer ${key}` }),
   },
   cerebras: {
     endpointId: "cerebras",
-    keyNames: ["VITE_CEREBRAS_API_KEY", "CEREBRAS_API_KEY"],
+    keyNames: credentialNames("cerebras"),
     authHeaders: (key) => ({ Authorization: `Bearer ${key}` }),
   },
   mistral: {
     endpointId: "mistral",
-    keyNames: ["VITE_MISTRAL_API_KEY", "MISTRAL_API_KEY"],
+    keyNames: credentialNames("mistral"),
     authHeaders: (key) => ({ Authorization: `Bearer ${key}` }),
   },
   fireworks: {
     endpointId: "fireworks",
-    keyNames: ["VITE_FIREWORKS_API_KEY", "FIREWORKS_API_KEY"],
+    keyNames: credentialNames("fireworks"),
     authHeaders: (key) => ({ Authorization: `Bearer ${key}` }),
   },
   // Gemini and GitHub Models are remote providers in the same registry and
@@ -117,17 +116,12 @@ export const BROKERED: Record<string, BrokeredProvider> = {
   // anything new.
   gemini: {
     endpointId: "gemini",
-    keyNames: [
-      "VITE_GEMINI_API_KEY",
-      "GEMINI_API_KEY",
-      "GOOGLE_API_KEY",
-      "GOOGLE_GENERATIVE_AI_API_KEY",
-    ],
+    keyNames: credentialNames("gemini"),
     authHeaders: (key) => ({ "x-goog-api-key": key }),
   },
   githubModels: {
     endpointId: "githubModels",
-    keyNames: ["VITE_GITHUB_TOKEN", "GITHUB_MODELS_TOKEN"],
+    keyNames: credentialNames("githubModels"),
     authHeaders: (key) => ({ Authorization: `Bearer ${key}` }),
   },
 };
@@ -631,13 +625,29 @@ export function createModelApi(readEnv: EnvReader) {
   const TRANSIENT_STATES = new Set(["CAPACITY_LIMITED", "UNREACHABLE"]);
   const TRANSIENT_STATE_TTL_MS = 120_000;
 
-  const credentialFor = (provider: BrokeredProvider): string => {
-    for (const name of provider.keyNames) {
-      const value = readEnv(name);
-      if (value && value.trim()) return value.trim();
-    }
-    return "";
-  };
+  /**
+   * What actually happened, kept apart from the current state.
+   *
+   * `evidence` is overwritten by each request, so a 429 after a successful
+   * turn erased the only proof that the provider had ever worked. These two
+   * maps keep both timestamps; status reports them together so a caller can
+   * say "last worked at T, last failed at U" instead of inferring one from
+   * the other. No key, prompt or body is stored.
+   */
+  const lastSuccess = new Map<string, number>();
+  const lastFailure = new Map<string, { at: number; httpStatus?: number; note?: string }>();
+
+  /**
+   * Credentials come from the canonical contract (ProviderCredentials.ts):
+   * the same names, list forms, validation and refusals the key ring, the
+   * providers and every diagnostic use. Placeholders and keys carrying
+   * another provider's prefix are never sent.
+   */
+  const resolutionFor = (provider: BrokeredProvider) =>
+    resolveProviderCredentials(provider.endpointId as CredentialProviderId, readEnv);
+
+  const credentialFor = (provider: BrokeredProvider): string =>
+    resolutionFor(provider).credentials[0]?.key ?? "";
 
   /**
    * Every credential this provider can be tried with, in configured order.
@@ -654,14 +664,8 @@ export function createModelApi(readEnv: EnvReader) {
     return (readEnv("VITE_OPENROUTER_MODEL") || readEnv("OPENROUTER_MODEL") || DEFAULT_FREE_OPENROUTER_MODEL).trim();
   };
 
-  const credentialsFor = (provider: BrokeredProvider): string[] => {
-    const keys: string[] = [];
-    for (const name of provider.keyNames) {
-      const value = readEnv(name)?.trim();
-      if (value && !keys.includes(value)) keys.push(value);
-    }
-    return keys;
-  };
+  const credentialsFor = (provider: BrokeredProvider): string[] =>
+    resolutionFor(provider).credentials.map((credential) => credential.key);
 
   /**
    * When each key may be used again, learned from the provider's own
@@ -678,11 +682,48 @@ export function createModelApi(readEnv: EnvReader) {
     const ready = keys.filter((k) => (keyReadyAt.get(k) ?? 0) <= now);
     return [...ready, ...keys.filter((k) => !ready.includes(k))];
   };
-  const noteRetryAfter = (key: string, body: string): void => {
+  /**
+   * Learn a key's next usable time from every hint the provider gives:
+   * the `try again in 35m36.2s` body text Groq uses, an HTTP `Retry-After`
+   * header, or an `X-RateLimit-Reset` epoch. Without the header/epoch path a
+   * daily free-tier 429 ("free-models-per-day … credits to unlock") carried
+   * no duration and the same spent key was retried on every round.
+   */
+  const noteRetryAfter = (key: string, body: string, headers?: Headers): void => {
+    let ms = 0;
     const m = /try again in\s*(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:([\d.]+)s)?/i.exec(body);
-    if (!m || !(m[1] || m[2] || m[3])) return;
-    const ms = (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0)) * 1000;
-    if (ms > 0) keyReadyAt.set(key, Date.now() + Math.min(ms, 24 * 3600_000));
+    if (m && (m[1] || m[2] || m[3])) {
+      ms = (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0)) * 1000;
+    }
+    if (ms <= 0 && headers) {
+      const retry = headers.get("retry-after")?.trim() ?? "";
+      if (/^\d+(?:\.\d+)?$/.test(retry)) {
+        ms = Number(retry) * 1000;
+      } else if (retry) {
+        const at = Date.parse(retry);
+        if (Number.isFinite(at)) ms = at - Date.now();
+      }
+      if (ms <= 0) {
+        const reset = headers.get("x-ratelimit-reset")?.trim() ?? "";
+        if (/^\d+(?:\.\d+)?$/.test(reset)) {
+          const value = Number(reset);
+          // Providers send either a Unix second or a Unix millisecond stamp.
+          ms = (value > 1e12 ? value : value * 1000) - Date.now();
+        }
+      }
+    }
+    if (ms <= 0) {
+      // OpenRouter reports the reset inside the JSON error metadata, not as a
+      // header on every route.
+      const reset = /"X-RateLimit-Reset"\s*:\s*"?(\d+)(?:\.\d+)?"?/i.exec(body)?.[1];
+      if (reset) {
+        const value = Number(reset);
+        ms = (value > 1e12 ? value : value * 1000) - Date.now();
+      }
+    }
+    if (ms <= 0) return;
+    const until = Date.now() + Math.min(ms, 24 * 3600_000);
+    keyReadyAt.set(key, Math.max(keyReadyAt.get(key) ?? 0, until));
   };
 
   /** Longest same-key wait the broker will make (below the page's 12 s rung watchdog). */
@@ -711,7 +752,11 @@ export function createModelApi(readEnv: EnvReader) {
         // Paid capacity without authorization is not available: the page
         // must not even try it (and so never loops on a refusal).
         const spendOk = spendPolicy().check(id, { model: defaultModelFor(id), operation: "chat" }, { peek: true }).allowed;
-        status[id] = configured && !unauthorized.has(id) && brokerAllows(id, readEnv) && spendOk;
+        const providerCredentials = credentialsFor(provider);
+        const allCooling =
+          providerCredentials.length > 0 &&
+          providerCredentials.every((credential) => (keyReadyAt.get(credential) ?? 0) > Date.now());
+        status[id] = configured && !unauthorized.has(id) && brokerAllows(id, readEnv) && spendOk && !allCooling;
 
         // CONFIGURED is the honest answer when nothing has been observed yet;
         // it is NOT a capability claim. Every stronger state needs evidence.
@@ -722,14 +767,31 @@ export function createModelApi(readEnv: EnvReader) {
         }
         const seen = evidence.get(id);
         let state: string;
-        if (!configured) state = "UNCONFIGURED";
+        if (!configured) state = resolutionFor(provider).state === "invalid" ? "INVALID_CREDENTIAL" : "UNCONFIGURED";
         else if (!brokerAllows(id, readEnv)) state = "POLICY_DISABLED";
         else if (!spendOk) state = "SPEND_NOT_AUTHORIZED";
         else if (unauthorized.has(id)) state = "COOLDOWN";
-        else state = seen?.state ?? "CONFIGURED";
+        else state = seen?.state ?? (allCooling ? "CAPACITY_LIMITED" : "CONFIGURED");
+        const cooldownUntil = providerCredentials
+          .map((credential) => keyReadyAt.get(credential) ?? 0)
+          .filter((until) => until > Date.now());
         states[id] = {
           state,
           ...(seen ? { at: seen.at, httpStatus: seen.httpStatus, ...(seen.note ? { note: seen.note } : {}) } : {}),
+          ...(lastSuccess.has(id) ? { lastSuccessAt: lastSuccess.get(id) } : {}),
+          ...(lastFailure.has(id)
+            ? {
+                lastFailureAt: lastFailure.get(id)?.at,
+                lastFailureStatus: lastFailure.get(id)?.httpStatus,
+                lastFailureNote: lastFailure.get(id)?.note,
+              }
+            : {}),
+          ...(cooldownUntil.length > 0
+            ? {
+                retryAfterAt: Math.min(...cooldownUntil),
+                retryAfterSeconds: Math.max(1, Math.ceil((Math.min(...cooldownUntil) - Date.now()) / 1000)),
+              }
+            : {}),
         };
       }
       sendJson(res, {
@@ -783,7 +845,8 @@ export function createModelApi(readEnv: EnvReader) {
       return;
     }
 
-    const keys = byReadiness(credentialsFor(provider));
+    const providerKeys = credentialsFor(provider);
+    const keys = byReadiness(providerKeys);
     const key = keys[0] ?? "";
     if (!key) {
       // A missing credential is reported as a missing credential, not as
@@ -794,8 +857,50 @@ export function createModelApi(readEnv: EnvReader) {
           ok: false,
           error: `No credential configured for "${providerId}" on the server.`,
           expected: provider.keyNames,
+          // Names and reasons only: a value present but unusable (a
+          // placeholder, or another provider's key) is a different fix
+          // from a value that is absent.
+          state: resolutionFor(provider).state,
+          unusable: resolutionFor(provider).invalid,
         },
         503,
+      );
+      return;
+    }
+
+    // Every credential is inside a provider-declared cooldown. Asking upstream
+    // again cannot succeed and is exactly the retry loop Mission 14.2 removes:
+    // answer at once with the provider's own reset window instead.
+    const nowMs = Date.now();
+    const cooling = providerKeys
+      .map((credential) => keyReadyAt.get(credential) ?? 0)
+      .filter((until) => until > nowMs);
+    if (providerKeys.length > 0 && cooling.length === providerKeys.length) {
+      const retryAfterAt = Math.min(...cooling);
+      const retryAfterSeconds = Math.max(1, Math.ceil((retryAfterAt - nowMs) / 1000));
+      lastFailure.set(providerId, {
+        at: nowMs,
+        httpStatus: 429,
+        note: "provider cooldown; request not sent",
+      });
+      evidence.set(providerId, {
+        state: "CAPACITY_LIMITED",
+        httpStatus: 429,
+        at: nowMs,
+        note: "provider cooldown; request not sent",
+      });
+      res.setHeader("Retry-After", String(retryAfterSeconds));
+      sendJson(
+        res,
+        {
+          ok: false,
+          code: "PROVIDER_COOLDOWN",
+          error: `${providerId} is cooling down after a rate limit; retry in ${retryAfterSeconds}s.`,
+          provider: providerId,
+          retryAfterAt,
+          retryAfterSeconds,
+        },
+        429,
       );
       return;
     }
@@ -877,7 +982,7 @@ export function createModelApi(readEnv: EnvReader) {
             .text()
             .catch(() => "");
           reason = (/"message"\s*:\s*"([^"]{0,220})/.exec(body)?.[1] ?? "").replace(/organization `[^`]*`/g, "organization `…`");
-          noteRetryAfter(keys[slot] ?? key, body);
+          noteRetryAfter(keys[slot] ?? key, body, upstream.headers);
           const retry = /try again in\s*([\d.]+)\s*s/i.exec(body);
           // Wait only when the wait fits inside the page's 12 s stall
           // watchdog (ProviderResolver). A longer wait was always killed by it
@@ -962,6 +1067,11 @@ export function createModelApi(readEnv: EnvReader) {
       // out of the chain, a successful one puts it back.
       if (isAuthFailure(upstream.status)) {
         unauthorized.add(providerId);
+        lastFailure.set(providerId, {
+          at: Date.now(),
+          httpStatus: upstream.status,
+          note: "provider rejected the credential",
+        });
         evidence.set(providerId, {
           state: "AUTHENTICATION_FAILED",
           httpStatus: upstream.status,
@@ -969,6 +1079,11 @@ export function createModelApi(readEnv: EnvReader) {
           note: "provider rejected the credential",
         });
       } else if (upstream.status === 429) {
+        lastFailure.set(providerId, {
+          at: Date.now(),
+          httpStatus: 429,
+          note: "rate limit / quota refusal",
+        });
         evidence.set(providerId, {
           state: "CAPACITY_LIMITED",
           httpStatus: 429,
@@ -976,6 +1091,11 @@ export function createModelApi(readEnv: EnvReader) {
           note: "rate limit / quota refusal",
         });
       } else if (upstream.status >= 500) {
+        lastFailure.set(providerId, {
+          at: Date.now(),
+          httpStatus: upstream.status,
+          note: "provider server error",
+        });
         evidence.set(providerId, {
           state: "UNREACHABLE",
           httpStatus: upstream.status,
@@ -983,6 +1103,14 @@ export function createModelApi(readEnv: EnvReader) {
         });
       } else if (upstream.ok) {
         unauthorized.delete(providerId);
+        // A real completion clears this key's cooldown: recovery is observed,
+        // not assumed, and a provider must not stay marked unhealthy forever.
+        keyReadyAt.delete(keys[slot] ?? key);
+        // Record success HERE, not after body inspection: streaming responses
+        // return before the later point, and a real 200 stream is still a
+        // success. A 2xx body that turns out not to be a completion deletes
+        // this below, so the contract violation cannot keep a false success.
+        lastSuccess.set(providerId, Date.now());
         evidence.set(providerId, {
           state: "COMPLETION_VERIFIED",
           httpStatus: upstream.status,
@@ -1045,6 +1173,12 @@ export function createModelApi(readEnv: EnvReader) {
       })();
 
       if (upstream.ok && wantsCompletion && !isEventStream && !isJsonBody) {
+        lastSuccess.delete(providerId);
+        lastFailure.set(providerId, {
+          at: Date.now(),
+          httpStatus: upstream.status,
+          note: "2xx body was not JSON, so not a completion",
+        });
         evidence.set(providerId, {
           state: "CONTRACT_VIOLATION",
           httpStatus: upstream.status,

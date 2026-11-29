@@ -1721,6 +1721,16 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
 
           const nextActiveId = multiChat.remove(id);
 
+          // DELETION PROPAGATES (M22.1, WP06). The transcript is gone; its
+          // session memories and graph observations go with it, or the chat
+          // would still be readable through recall after being deleted.
+          // Loaded on demand: a static import here put the whole cognition
+          // and tool graph (AIService → AIRuntime → AIRouter → ToolDispatcher)
+          // into the entry chunk — 478 kB → 2.8 MB on first paint.
+          void import("../../../core/AIService").then(({ default: AIService }) => AIService.getInstance().forgetConversation(id)).catch((error) => {
+            console.warn("[Lélu] conversation purge failed (contained)", error);
+          });
+
 
           setState(current=>{
 
@@ -2055,7 +2065,14 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
             setState(current=>({
               ...current,
               activePanel:"none",
-              modules:{},
+              // Conversation windows are MINIMIZED, not destroyed (unification v3 §3: dismissing hides a
+              // surface, it never severs it). Measured: returning to the primary Cosmos emptied the Chat
+              // Universe's open windows, so they could not come back. Every other panel closes as before.
+              modules:Object.fromEntries(
+                Object.entries(current.modules)
+                  .filter(([id, m]) => id.startsWith("chat:") && m.presentation !== "closed")
+                  .map(([id, m]) => [id, { ...m, presentation:"minimized" as ModulePresentation, updatedAt: m.updatedAt }]),
+              ),
               activeScene: current.activeScene === "genesisv2" ? "genesis" : current.activeScene,
             }));
             return;
@@ -2164,9 +2181,13 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
                   : typeof window !== "undefined" && window.innerWidth < 768
                     ? "expanded"
                     : "inline";
+            // Opening brings it to the front: the Workspace Steward orders
+            // windows by this, so what was just opened is what you see.
+            const floor = floatsAboveChat(id) ? CHAT_WINDOW_Z : APP_WINDOW_Z;
+            const top = Math.max(floor, ...Object.values(current.modules).map(m => m.zIndex ?? floor)) + 1;
             const modules = {
               ...current.modules,
-              [id]: { ...current.modules[id], presentation, status: current.modules[id]?.status ?? "idle", updatedAt: Date.now() },
+              [id]: { ...current.modules[id], presentation, status: current.modules[id]?.status ?? "idle", updatedAt: Date.now(), zIndex: top },
             };
             // A chat window is not an application panel: opening it must not
             // take the panel slot from the app behind it (that slot drives
@@ -2179,7 +2200,8 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
           setState(current=>{
             const modules = {
               ...current.modules,
-              [id]: { ...current.modules[id], presentation:"expanded" as ModulePresentation, status: current.modules[id]?.status ?? "idle", updatedAt: Date.now() },
+              [id]: { ...current.modules[id], presentation:"expanded" as ModulePresentation, status: current.modules[id]?.status ?? "idle", updatedAt: Date.now(),
+                zIndex: Math.max(floatsAboveChat(id) ? CHAT_WINDOW_Z : APP_WINDOW_Z, ...Object.values(current.modules).map(m => m.zIndex ?? 0)) + 1 },
             };
             return { ...current, modules, minimized:false, activePanel:conversationIdOf(id) ? current.activePanel : id as GenesisPanel };
           });
@@ -2208,7 +2230,8 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
           setState(current=>{
             const modules = {
               ...current.modules,
-              [id]: { ...current.modules[id], presentation:"expanded" as ModulePresentation, status: current.modules[id]?.status ?? "idle", updatedAt: Date.now() },
+              [id]: { ...current.modules[id], presentation:"expanded" as ModulePresentation, status: current.modules[id]?.status ?? "idle", updatedAt: Date.now(),
+                zIndex: Math.max(floatsAboveChat(id) ? CHAT_WINDOW_Z : APP_WINDOW_Z, ...Object.values(current.modules).map(m => m.zIndex ?? 0)) + 1 },
             };
             return { ...current, modules, minimized:false, activePanel:conversationIdOf(id) ? current.activePanel : id as GenesisPanel };
           });

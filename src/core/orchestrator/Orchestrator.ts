@@ -21,7 +21,7 @@
  * ==========================================================
  */
 
-import AIService from "../AIService";
+import AIService, { priorTurnsFor } from "../AIService";
 import { bindTask, ownerForTask } from "../multichat/TurnOwnership";
 import { conversationArtifactsContext } from "../studio/StudioTools";
 import LeluRuntime from "../runtime/LeluRuntime";
@@ -29,9 +29,12 @@ import WorkspaceRuntime, { type WorkspaceOperation } from "../engineering/Worksp
 import TaskEngine, { type Task } from "../tasks/TaskEngine";
 import AgentEventBus from "../agent/AgentEvents";
 import TaskExecutor from "../agentic/TaskExecutor";
+import { compileDirect } from "../creative/kit/DirectCompiler";
 import { createTask, planTask } from "../agentic/TaskPlanner";
 import ProjectStore from "../projects/ProjectStore";
 import GitHubIntegration from "../engineering/GitHubIntegration";
+import { isMissionResume } from "../router/continuationContext";
+import { CONVERSATION_REFERENCE } from "../tools/ToolSchemas";
 
 // ---------- TYPES ----------
 
@@ -192,8 +195,27 @@ export default class Orchestrator {
       }
 
       // For simple requests, delegate to the existing chat pipeline
-      // For complex multi-step requests, create a task
-      const needsMultiStep = this.isMultiStepRequest(request);
+      // For complex multi-step requests, create a task.
+      //
+      // A mission resume is ONE conversational continuity turn: the model
+      // must find the record, read it, and answer. The length heuristic used
+      // to send a natural-language resume into task planning (measured: a
+      // 260-char request produced memory.recall + task.resume and never
+      // reached the mission tools), so it keeps the direct chat path.
+      //
+      // A request that refers back to THIS conversation ("what we've
+      // discussed", "the second thing you recommended") also stays on the
+      // direct path: that path carries the conversation's own turns, and the
+      // answer is in them. Planning it as fresh steps is how "review what we
+      // discussed" became "acquire a repository" / "which dataset?".
+      // A request that compiles to a deterministic job (a sewing tech pack, a
+      // drawing, a construction) is not planned as steps: measured live, the
+      // planner turned "make my outfit … for sewing" into notes and reference
+      // lookups and never drafted a pattern. The chat pipeline runs it directly.
+      const direct = compileDirect(request);
+      const deterministic = Boolean(direct && direct.steps.length > 0 && direct.steps.every((step) => (step.tool === "couture.design" && step.args.action === "tech-pack") || (step.tool === "studio.create" && step.args.kind === "drawing") || /^creative\.(build|modify)$/.test(step.tool) || step.tool === "diagnostics.run" || step.tool === "neural.show" || step.tool === "performance.mode" || step.tool === "theme.set" || step.tool === "workspace.format"));
+      const needsMultiStep =
+        !deterministic && !isMissionResume(request) && !CONVERSATION_REFERENCE.test(request) && this.isMultiStepRequest(request);
       if (needsMultiStep) {
         const planned = await this.planAndExecute(request, context, taskId);
         if (planned) {
@@ -258,8 +280,15 @@ export default class Orchestrator {
       events.emit({ type: "task_completed", taskId, label: request.slice(0, 120) });
       this.emit({ type: "complete", message: "Response generated" });
 
-      // CHECKPOINT: persist task state so LÉLU can resume after close/reopen
-      this.persistCheckpointFromRequest(request, response.text, intent.category, []);
+      // NO CHECKPOINT FOR AN ANSWERED TURN.
+      //
+      // A checkpoint is resumable work state, and this path has none: the
+      // request was answered, there are no pending steps and no next action.
+      // Writing one anyway copied the user's own message into a durable
+      // "project checkpoint", which CognitiveContext then re-injected into
+      // every later prompt in every chat — a statement the user later deleted
+      // from memory kept reaching the model from here (M22.4). The planned
+      // path above still checkpoints, because a plan is real resumable state.
 
       return {
         response: response.text,
@@ -332,7 +361,11 @@ export default class Orchestrator {
     return "chat";
   }
 
-  private isMultiStepRequest(request: string, _intent?: { category: string }): boolean {
+  private isMultiStepRequest(rawRequest: string, _intent?: { category: string }): boolean {
+    // The patterns are lowercase: "Review the deploy" and "review the
+    // deploy" are the same request. MEASURED (Mission 3): only the
+    // lowercase form matched, so routing changed with the first letter.
+    const request = rawRequest.toLowerCase();
     const textIndicators = [
       /\b(and then|after that|next|also|while you'?re at it)\b/,
       /\b(first|second|third|finally|step \d)\b/,
@@ -544,7 +577,7 @@ export default class Orchestrator {
     // The planner sees what this conversation already made, so "change the
     // chart in the brief" revises that artifact instead of starting anew.
     const made = conversationArtifactsContext(ownerForTask(taskId));
-    const planContext = [context, made].filter(Boolean).join("\n\n");
+    const planContext = [context, made, this.conversationSoFar(ownerForTask(taskId) ?? undefined, request)].filter(Boolean).join("\n\n");
     const plan = await planTask(request, planContext ? { context: planContext } : {});
     if (!plan.ok || !plan.validation) {
       events.emit({
@@ -602,6 +635,31 @@ export default class Orchestrator {
     const response =
       finished.status === "completed" && answerStep?.output ? `${answerStep.output}\n\n—\n${report}` : report;
     return { response, actions: this.stepActions(finished), task: finished };
+  }
+
+  /**
+   * The conversation the plan belongs to, for the PLANNER. The direct chat
+   * path always had these turns; the planner saw only cross-chat research
+   * and artifacts, so a multi-step request that leaned on what was said
+   * earlier was planned as if the conversation had just begun. Same source
+   * as the direct path (priorTurnsFor), bounded so the planning request
+   * stays inside a free provider's per-minute token budget.
+   */
+  private conversationSoFar(conversationId: string | undefined, request: string): string {
+    const turns = priorTurnsFor(conversationId, request);
+    if (!turns || turns.length === 0) return "";
+    const PER_TURN = 600;
+    const TOTAL = 4_000;
+    const lines: string[] = [];
+    let used = 0;
+    for (const turn of [...turns].reverse()) {
+      const text = turn.content.replace(/\s+/g, " ").trim();
+      const line = `${turn.role === "user" ? "User" : "LÉLU"}: ${text.length > PER_TURN ? `${text.slice(0, PER_TURN)}…` : text}`;
+      if (used + line.length > TOTAL) break;
+      lines.unshift(line);
+      used += line.length;
+    }
+    return lines.length > 0 ? `## This conversation so far (oldest first)\n${lines.join("\n")}` : "";
   }
 
   /** The real per-step outcomes, in the OrchestratorResult action shape. */

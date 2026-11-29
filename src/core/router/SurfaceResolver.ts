@@ -35,6 +35,9 @@ import type WorkspaceResolver from "./WorkspaceResolver";
 import { type BrainResult } from "./RouterResults";
 import AgentEventBus from "../agent/AgentEvents";
 import UIActionBus, { type UIActionResult } from "../cognition/UIActionBus";
+import { parseSpatialNavCommand } from "./spatialNavCommand";
+
+export { parseSpatialNavCommand };
 
 /** Explicit surface commands → real GenesisPanel targets. */
 const SURFACE_TARGETS: Array<[RegExp, string, string]> = [
@@ -82,6 +85,34 @@ const ENGINE_VIEW_FOR_PANEL: Partial<Record<string, WorkspaceViewKind>> = {
 export default class SurfaceResolver {
   /** Injected by AIRouter — multi-surface views reuse ITS builders. */
   constructor(private readonly workspace: WorkspaceResolver) {}
+
+  /**
+   * The Spatial bar is put away by default; "open the spatial menu" shows
+   * it, "hide the spatial bar" puts it back on the left edge. AIRouter runs
+   * this first, before any stage that would read "spatial" as a 3D request.
+   */
+  public spatialNav(context: RouterContext): BrainResult {
+    const text = (context.request.prompt ?? "").toLowerCase().trim();
+    const spatialNav = parseSpatialNavCommand(text);
+    if (spatialNav === null) return { handled: false };
+    {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("lelu-spatial-nav", { detail: { open: spatialNav } }));
+      }
+      return {
+        handled: true,
+        response: {
+          text: spatialNav
+            ? "The spatial bar is open at the bottom. Say “hide the spatial bar” or press ✕ to put it away again."
+            : "Put away. It is on the left edge whenever you want it.",
+          provider: "browser",
+          model: "surface-command",
+          processingTime: Date.now() - context.started,
+          metadata: { intent: "navigation", success: typeof window !== "undefined", timestamp: Date.now() },
+        },
+      };
+    }
+  }
 
   public async execute(context: RouterContext): Promise<BrainResult> {
     const prompt = context.request.prompt ?? "";
@@ -348,3 +379,4 @@ export default class SurfaceResolver {
     return { handled: true, response };
   }
 }
+

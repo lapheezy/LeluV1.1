@@ -31,6 +31,8 @@ import SupabasePersistence, { type SupabaseAuthState } from "../../../core/persi
 import { getEnvironment } from "../../../core/Environment";
 import VoiceEngine from "../../../core/voice/VoiceEngine";
 import UsageSection from "./UsageSection";
+import { useCosmosLanguage } from "./cosmosLanguage/useCosmosLanguage";
+import SettingsNav, { SETTINGS_SECTIONS, type SettingsSectionId } from "./cosmosLanguage/SettingsNav";
 import VoiceResourceSection from "./VoiceResourceSection";
 
 const LEVELS: { value: NotificationLevel; label: string }[] = [
@@ -243,6 +245,22 @@ const LINKS: { id: GenesisPanel; label: string; description: string }[] = [
 ];
 
 export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelProps) {
+  /*
+   * Infinite Cosmos: the active composition decides how Settings is
+   * navigated (command line, numbered index, contents, tabs, dial,
+   * switchboard…). Paged compositions show one section at a time; every
+   * control stays mounted and every setting keeps working.
+   */
+  const cosmos = useCosmosLanguage();
+  const paged = cosmos.composition.settings.paged;
+  const [section, setSection] = useState<SettingsSectionId>("overview");
+  const sectionOn = (id: SettingsSectionId): "true" | "false" | undefined => (paged ? (section === id ? "true" : "false") : undefined);
+  const selectSection = (id: SettingsSectionId) => {
+    setSection(id);
+    if (!paged && typeof document !== "undefined") {
+      document.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
   const { openPanel, clearConversation, state } = useGenesisState();
   const [memoryCount, setMemoryCount] = useState<number | null>(null);
   const [avatarName, setAvatarName] = useState<string>("Lélu");
@@ -259,9 +277,9 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
-  const [authMode, setAuthMode] = useState<"sign-in" | "sign-up">("sign-in");
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
+  const [showAuthPassword, setShowAuthPassword] = useState(false);
 
   function updateProactive(patch: Partial<ProactiveSettings>) {
     setProactiveSettings(ProactiveCore.getInstance().updateSettings(patch));
@@ -284,16 +302,10 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
     setAuthBusy(true);
     setAuthError(null);
     setAuthNotice(null);
-    const persistence = SupabasePersistence.getInstance();
-    if (authMode === "sign-in") {
-      const result = await persistence.signInWithEmail(authEmail, authPassword);
-      if (result.error) setAuthError(result.error);
-    } else {
-      const result = await persistence.signUpWithEmail(authEmail, authPassword);
-      if (result.error) setAuthError(result.error);
-      else if (result.requiresConfirmation) setAuthNotice("Account created. Check your email to confirm it, then sign in.");
-      else setAuthNotice("Account created and signed in.");
-    }
+    // Email + password through the existing client's signInWithPassword.
+    const result = await SupabasePersistence.getInstance().signInWithEmail(authEmail, authPassword);
+    if (result.error) setAuthError(result.error);
+    else setAuthPassword("");
     setAuthBusy(false);
   }
 
@@ -370,11 +382,18 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
       title="Settings · local-first operating environment"
       onClose={onClose}
       width="min(94vw, 820px)"
-      maxHeight="min(90vh, 860px)"
+      maxHeight="min(90svh, 860px)"
       elevation="focus"
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+      <div
+        style={{ display: "flex", flexDirection: "column", gap: 14 }}
+        data-cl-settings={cosmos.composition.settings.nav}
+        data-cl-settings-paged={paged ? "true" : undefined}
+      >
+        {cosmos.composition.settings.nav !== "none" ? (
+          <SettingsNav kind={cosmos.composition.settings.nav} sections={SETTINGS_SECTIONS} current={section} onSelect={selectSection} />
+        ) : null}
+        <div data-settings-section="overview" data-cl-current={sectionOn("overview")} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <div style={{ fontSize: 12, opacity: 0.8 }}>
             <strong style={{ color: "#e7c883" }}>{avatarName}</strong> · {memoryCount ?? "…"} local memories ·{" "}
             {stores.agents} agents · {stores.projects} projects · {stores.sketches} sketches · {stores.renders} renders ·{" "}
@@ -382,7 +401,7 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
           </div>
         </div>
 
-        <div style={{ border: "1px solid rgba(125, 211, 252, 0.25)", borderRadius: 14, padding: 12 }}>
+        <div data-settings-section="identity" data-cl-current={sectionOn("identity")} style={{ border: "1px solid rgba(125, 211, 252, 0.25)", borderRadius: 14, padding: 12 }}>
           <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6, marginBottom: 8 }}>
             Cloud identity · Supabase
           </div>
@@ -418,38 +437,42 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
                 type="email"
                 value={authEmail}
                 onChange={(event) => setAuthEmail(event.target.value)}
-                placeholder="Email address"
-                autoComplete="email"
+                placeholder="Email"
+                autoComplete="username"
+                inputMode="email"
+                autoCapitalize="none"
                 required
                 disabled={authBusy || authState.status === "disabled"}
-                style={{ border: "1px solid rgba(255,255,255,0.14)", borderRadius: 8, background: "rgba(0,0,0,0.22)", color: "white", padding: "9px 10px", fontSize: 12, fontFamily: "inherit" }}
+                style={{ border: "1px solid rgba(255,255,255,0.14)", borderRadius: 8, background: "rgba(0,0,0,0.22)", color: "white", padding: "9px 10px", fontSize: 16, fontFamily: "inherit" }}
               />
-              <input
-                type="password"
-                value={authPassword}
-                onChange={(event) => setAuthPassword(event.target.value)}
-                placeholder="Password"
-                autoComplete={authMode === "sign-in" ? "current-password" : "new-password"}
-                minLength={6}
-                required
-                disabled={authBusy || authState.status === "disabled"}
-                style={{ border: "1px solid rgba(255,255,255,0.14)", borderRadius: 8, background: "rgba(0,0,0,0.22)", color: "white", padding: "9px 10px", fontSize: 12, fontFamily: "inherit" }}
-              />
+              <div style={{ position: "relative" }}>
+                <input
+                  type={showAuthPassword ? "text" : "password"}
+                  value={authPassword}
+                  onChange={(event) => setAuthPassword(event.target.value)}
+                  placeholder="Password"
+                  autoComplete="current-password"
+                  required
+                  disabled={authBusy || authState.status === "disabled"}
+                  style={{ width: "100%", boxSizing: "border-box", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 8, background: "rgba(0,0,0,0.22)", color: "white", padding: "9px 64px 9px 10px", fontSize: 16, fontFamily: "inherit" }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowAuthPassword((v) => !v)}
+                  aria-label={showAuthPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showAuthPassword}
+                  style={{ position: "absolute", right: 4, top: "50%", transform: "translateY(-50%)", border: 0, background: "transparent", color: "rgba(125, 211, 252, 0.95)", fontSize: 12, padding: "6px 8px", cursor: "pointer", fontFamily: "inherit" }}
+                >
+                  {showAuthPassword ? "Hide" : "Show"}
+                </button>
+              </div>
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <button
                   type="submit"
                   disabled={authBusy || authState.status === "disabled"}
                   style={{ border: "1px solid rgba(125, 211, 252, 0.42)", borderRadius: 8, background: "rgba(34, 211, 238, 0.14)", color: "white", padding: "8px 12px", fontSize: 12, cursor: authBusy || authState.status === "disabled" ? "default" : "pointer", opacity: authBusy || authState.status === "disabled" ? 0.55 : 1, fontFamily: "inherit" }}
                 >
-                  {authBusy ? "Checking…" : authMode === "sign-in" ? "Sign in" : "Create account"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setAuthMode(authMode === "sign-in" ? "sign-up" : "sign-in"); setAuthError(null); setAuthNotice(null); }}
-                  disabled={authBusy || authState.status === "disabled"}
-                  style={{ border: 0, background: "transparent", color: "#9be8ff", padding: "6px 0", fontSize: 11.5, cursor: authBusy || authState.status === "disabled" ? "default" : "pointer", fontFamily: "inherit" }}
-                >
-                  {authMode === "sign-in" ? "Need an account? Create one" : "Already have an account? Sign in"}
+                  {authBusy ? "Signing in…" : "Sign In"}
                 </button>
               </div>
             </form>
@@ -459,7 +482,7 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
           {authState.status === "degraded" ? <div style={{ color: "#fde68a", fontSize: 11, marginTop: 8 }}>Cloud sync is degraded; local state is still active.</div> : null}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+        <div data-settings-section="destinations" data-cl-current={sectionOn("destinations")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           {LINKS.map((link) => (
             <button
               key={link.id}
@@ -483,7 +506,7 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
         </div>
 
         {/* Live local runtime status — honest probed state of every companion backend */}
-        <div style={{ border: "1px solid rgba(34, 211, 238, 0.25)", borderRadius: 14, padding: 12 }}>
+        <div data-settings-section="runtime" data-cl-current={sectionOn("runtime")} style={{ border: "1px solid rgba(34, 211, 238, 0.25)", borderRadius: 14, padding: 12 }}>
           <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6, marginBottom: 10 }}>
             Local runtime · live
           </div>
@@ -545,7 +568,7 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
           )}
         </div>
 
-        <div style={{ border: "1px solid rgba(125, 211, 252, 0.25)", borderRadius: 14, padding: 12 }}>
+        <div data-settings-section="proactive" data-cl-current={sectionOn("proactive")} style={{ border: "1px solid rgba(125, 211, 252, 0.25)", borderRadius: 14, padding: 12 }}>
           <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6, marginBottom: 10 }}>
             Proactive intelligence
           </div>
@@ -675,7 +698,7 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
           </div>
         </div>
 
-        <div style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 14, padding: 12 }}>
+        <div data-settings-section="data" data-cl-current={sectionOn("data")} style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 14, padding: 12 }}>
           <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6, marginBottom: 8 }}>
             Data
           </div>
@@ -734,7 +757,7 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
           </div>
         </div>
 
-        <div style={{ border: "1px solid rgba(34, 211, 238, 0.25)", borderRadius: 14, padding: 12 }}>
+        <div data-settings-section="engine" data-cl-current={sectionOn("engine")} style={{ border: "1px solid rgba(34, 211, 238, 0.25)", borderRadius: 14, padding: 12 }}>
           <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6, marginBottom: 10 }}>
             Local-first model engine
           </div>
@@ -785,7 +808,7 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
           </div>
         </div>
 
-        <div style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 14, padding: 12, fontSize: 12, lineHeight: 1.6, opacity: 0.85 }}>
+        <div data-settings-section="foundation" data-cl-current={sectionOn("foundation")} style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 14, padding: 12, fontSize: 12, lineHeight: 1.6, opacity: 0.85 }}>
           <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6, marginBottom: 8 }}>
             Offline-first foundation
           </div>

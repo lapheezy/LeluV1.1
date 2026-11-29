@@ -25,6 +25,7 @@ import {
   frameOf,
   isLegacyRingPosition,
   isVec3,
+  legacyRingSignature,
   ringSlot,
   type CosmosGroups,
   type CosmosObject,
@@ -49,6 +50,8 @@ export interface CosmosHazard {
 
 /** How much clear space to leave between two objects' boxes. */
 const PLACEMENT_GAP = 0.35;
+/** How many rings the open-slot search widens through before it gives up. */
+const MAX_RINGS = 24;
 
 /** The storage key the objects are saved under — read by verification. */
 export const COSMOS_OBJECTS_KEY = "lelu.cosmos.objects.v1";
@@ -63,6 +66,13 @@ const HISTORY_PERSISTED = 4;
  * position on such an object is left exactly as it is.
  */
 const MOVED_ACTIONS = new Set(["moved", "nudged", "positioned", "placed", "relocated", "duplicated", "extracted", "transformed"]);
+/**
+ * A position this store wrote itself, moving an object out of a scheme it no
+ * longer uses. Deliberately NOT one of MOVED_ACTIONS: it is not a person's
+ * choice, so a later migration may move that object again. A user's own move
+ * is never recorded with this action.
+ */
+const AUTO_PLACED = "auto-placed";
 
 /**
  * Whether a stored object's position should be normalised on load: it carries
@@ -72,7 +82,21 @@ const MOVED_ACTIONS = new Set(["moved", "nudged", "positioned", "placed", "reloc
 export function needsPlacementNormalization(object: Pick<CosmosObject, "frame" | "provenance" | "placementVersion">): boolean {
   if ((object.placementVersion ?? 0) >= PLACEMENT_VERSION) return false;
   if (!isLegacyRingPosition(object.frame.position)) return false;
-  return !object.provenance.some((entry) => MOVED_ACTIONS.has(entry.action));
+  return !object.provenance.some((entry) => MOVED_ACTIONS.has(entry.action) && !isSelfPlacedMove(entry));
+}
+
+/**
+ * Whether this provenance entry is the store moving an object out of an old
+ * scheme, rather than a person choosing where it goes.
+ *
+ * `AUTO_PLACED` is the action that says so from now on. v2 shipped its own
+ * repair as a plain `relocated` entry, so that exact, self-describing form is
+ * still read as the store's own move — otherwise the objects it repaired would
+ * be stuck on the far side of the camera forever.
+ */
+function isSelfPlacedMove(entry: { action: string; detail: string }): boolean {
+  if (entry.action === AUTO_PLACED) return true;
+  return entry.action === "relocated" && /^placement v\d+ → v\d+:/.test(entry.detail);
 }
 
 export interface SpawnInput {
@@ -151,7 +175,7 @@ export default class CosmosObjectStore {
   /** the state as of the last commit — what the next operation started from */
   private last: CosmosSnapshot;
   /** volumes objects must not be placed inside (the core's cluster) */
-  private hazards: CosmosHazard[] = [];
+  private hazardSources = new Map<string, CosmosHazard[]>();
 
   static getInstance(): CosmosObjectStore {
     if (!CosmosObjectStore.instance) CosmosObjectStore.instance = new CosmosObjectStore();
@@ -213,6 +237,47 @@ export default class CosmosObjectStore {
     if (byName.length) return byName[byName.length - 1];
     const trashed = this.trash.filter((o) => o.name.toLowerCase().includes(q));
     return trashed[trashed.length - 1];
+  }
+
+  /**
+   * M17.3 — resolve a reference WITHOUT guessing. `resolve()` above returns
+   * the newest partial match, which is right for "it" and for a follow-up
+   * on what was just made, but wrong when a person names something that
+   * several objects answer to ("the gear" after a duplicate). This returns
+   * every live object in the strongest tier that matches, so a caller can
+   * act on one and ask about several:
+   *
+   *   1. its id
+   *   2. its whole name
+   *   3. a word of its name (word boundary, plural tolerated)
+   *   4. what it was built as (builder, domain): "the gearbox", "the cabin"
+   *   5. part of its name
+   *
+   * An empty reference means the selected object (or none).
+   */
+  public match(reference?: string): { object?: CosmosObject; candidates: CosmosObject[]; tier: string } {
+    const ref = (reference ?? "").trim().toLowerCase().replace(/^(?:the|my|that|this)\s+/, "").replace(/[.?!]+$/, "");
+    if (!ref || ref === "it") {
+      const selected = this.selected ? this.objects.get(this.selected) : undefined;
+      return selected ? { object: selected, candidates: [selected], tier: "selected" } : { candidates: [], tier: "none" };
+    }
+    const live = this.list();
+    const byId = this.objects.get(reference!.trim());
+    if (byId) return { object: byId, candidates: [byId], tier: "id" };
+    const escaped = ref.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const word = new RegExp(`(^|[^a-z0-9])${escaped}(e?s)?($|[^a-z0-9])`, "i");
+    const tiers: Array<[string, (o: CosmosObject) => boolean]> = [
+      ["name", (o) => o.name.trim().toLowerCase() === ref],
+      ["word", (o) => word.test(o.name)],
+      ["kind", (o) => [o.builder, o.domain].some((k) => (k ?? "").toLowerCase() === ref || (k ?? "").toLowerCase().startsWith(ref))],
+      ["partial", (o) => o.name.toLowerCase().includes(ref)],
+    ];
+    for (const [tier, test] of tiers) {
+      const hits = live.filter(test);
+      if (hits.length === 1) return { object: hits[0], candidates: hits, tier };
+      if (hits.length > 1) return { candidates: hits, tier };
+    }
+    return { candidates: [], tier: "none" };
   }
 
   public get groups_(): CosmosGroups {
@@ -278,17 +343,23 @@ export default class CosmosObjectStore {
   }
 
   /**
-   * The volumes placement must respect. The scene owns what is drawn; this is
-   * how it tells the store, so nothing here hard-codes the core's dimensions.
+   * The volumes placement must respect, by the scene component that draws
+   * them. The scene owns what is drawn; this is how it tells the store, so
+   * nothing here hard-codes the core's or a room's dimensions. Keyed by
+   * source so the core and the rooms can report independently, without one
+   * call silently clearing the other's volumes.
    */
-  public setHazards(hazards: CosmosHazard[]): void {
-    this.hazards = hazards
-      .filter((hazard) => hazard && isVec3(hazard.center) && Number.isFinite(hazard.radius) && hazard.radius > 0)
-      .map((hazard) => ({ id: hazard.id, center: [...hazard.center] as Vec3, radius: hazard.radius }));
+  public setHazards(source: string, hazards: CosmosHazard[]): void {
+    this.hazardSources.set(
+      source,
+      hazards
+        .filter((hazard) => hazard && isVec3(hazard.center) && Number.isFinite(hazard.radius) && hazard.radius > 0)
+        .map((hazard) => ({ id: hazard.id, center: [...hazard.center] as Vec3, radius: hazard.radius })),
+    );
   }
 
   public hazards_(): CosmosHazard[] {
-    return this.hazards.map((hazard) => ({ ...hazard, center: [...hazard.center] as Vec3 }));
+    return [...this.hazardSources.values()].flat().map((hazard) => ({ ...hazard, center: [...hazard.center] as Vec3 }));
   }
 
   /**
@@ -317,7 +388,7 @@ export default class CosmosObjectStore {
 
   public transform(
     id: string,
-    change: { position?: Vec3; rotation?: Vec3; scale?: number; absolute?: boolean },
+    change: { position?: Vec3; rotation?: Vec3; scale?: number; absolute?: boolean; note?: string; ref?: string },
     opts?: { history?: boolean },
   ): StoreResult<CosmosObject> {
     const object = this.objects.get(id);
@@ -336,7 +407,16 @@ export default class CosmosObjectStore {
     }
     if (typeof change.scale === "number") object.frame.scale = clampScale(change.scale);
     object.updatedAt = now();
-    object.provenance.push({ at: object.updatedAt, action: "transformed", detail: `${change.position ? "moved" : ""}${change.rotation ? " rotated" : ""}${typeof change.scale === "number" ? " rescaled" : ""}`.trim() });
+    // M17.3: a relative placement says what it was placed against (`ref`), so
+    // "farther away" can find its reference later. A position is not a
+    // relationship: the Neural Map draws lineage only from duplicated /
+    // extracted steps, never from a transform.
+    object.provenance.push({
+      at: object.updatedAt,
+      action: "transformed",
+      detail: change.note ?? `${change.position ? "moved" : ""}${change.rotation ? " rotated" : ""}${typeof change.scale === "number" ? " rescaled" : ""}`.trim(),
+      ...(change.ref ? { ref: change.ref } : {}),
+    });
     this.commit(`moved ${object.name}`, opts?.history !== false);
     return { ok: true, value: object };
   }
@@ -558,7 +638,7 @@ export default class CosmosObjectStore {
     if (!parent.children.includes(child.id)) parent.children.push(child.id);
     child.updatedAt = now();
     parent.updatedAt = child.updatedAt;
-    child.provenance.push({ at: child.updatedAt, action: "integrated", detail: `into ${parent.id} “${parent.name}”` });
+    child.provenance.push({ at: child.updatedAt, action: "integrated", detail: `into ${parent.id} “${parent.name}”`, ref: parent.id });
     this.commit(`integrated ${child.name} into ${parent.name}`);
     return { ok: true, value: { child, parent } };
   }
@@ -573,7 +653,7 @@ export default class CosmosObjectStore {
     // The extracted object keeps its world position: it does not jump when it
     // leaves its parent, so what the user saw is what they now hold.
     object.updatedAt = now();
-    object.provenance.push({ at: object.updatedAt, action: "extracted", detail: parent ? `out of ${parent.id} “${parent.name}”` : "detached from its children" });
+    object.provenance.push({ at: object.updatedAt, action: "extracted", detail: parent ? `out of ${parent.id} “${parent.name}”` : "detached from its children", ...(parent ? { ref: parent.id } : {}) });
     this.commit(`extracted ${object.name}`);
     return { ok: true, value: object };
   }
@@ -655,7 +735,7 @@ export default class CosmosObjectStore {
       selected: undefined,
       createdAt: at,
       updatedAt: at,
-      provenance: [{ at, action: "duplicated", detail: `from ${source.id} “${source.name}”` }],
+      provenance: [{ at, action: "duplicated", detail: `from ${source.id} “${source.name}”`, ref: source.id }],
     } as CosmosObject;
     this.objects.set(copy.id, copy);
     this.commit(`duplicated ${source.name}`);
@@ -669,8 +749,11 @@ export default class CosmosObjectStore {
     if (object.children.length && !confirm) {
       return { ok: false, reason: `“${object.name}” holds ${object.children.length} object(s) — extract them first, or confirm to remove them with it` };
     }
+    const formerParent = object.parent;
     this.detach(object);
     for (const childId of [...object.children]) this.remove(childId, true);
+    object.updatedAt = now();
+    object.provenance.push({ at: object.updatedAt, action: "removed", detail: "moved to the trash", ...(formerParent ? { ref: formerParent } : {}) });
     this.objects.delete(object.id);
     this.trash = [...this.trash.slice(-29), object];
     if (this.selected === object.id) this.selected = null;
@@ -686,6 +769,8 @@ export default class CosmosObjectStore {
     const [object] = this.trash.splice(index, 1);
     object.parent = null;
     object.children = [];
+    object.updatedAt = now();
+    object.provenance.push({ at: object.updatedAt, action: "restored", detail: "from the trash" });
     this.objects.set(object.id, object);
     if (object.group) this.addToGroup(object.group, object.id);
     this.commit(`restored ${object.name}`);
@@ -792,19 +877,28 @@ export default class CosmosObjectStore {
       .filter((other) => !exclude.includes(other.id) && other.visible)
       .map((other) => boundsOfList([other]))
       .filter((other): other is Bounds3 => Boolean(other));
-    const radii = [RING_RADIUS, RING_RADIUS * 2, RING_RADIUS * 3, RING_RADIUS * 4];
-    for (const radius of radii) {
+    /*
+     * Rings are tried near-to-far, six slots each, and the search keeps
+     * widening until it finds a clear slot instead of giving up on a fixed
+     * radius: a large hazard (or a Cosmos full of big objects) used to fall
+     * through to `ringSlot(...)` unchecked and could land INSIDE the very
+     * volume it was meant to avoid. MAX_RINGS bounds the walk; the last
+     * resort is still a slot on a ring, never an unchecked one.
+     */
+    for (let ring = 1; ring <= MAX_RINGS; ring += 1) {
+      const radius = RING_RADIUS * ring;
       for (let index = 0; index < RING_SLOTS; index += 1) {
         const slot = ringSlot(index, radius);
         if (!this.blocked(slot, half, taken)) return slot;
       }
     }
-    return ringSlot(others.length, RING_RADIUS * 4);
+    // Every slot on every ring up to MAX_RINGS is occupied: take the farthest.
+    return ringSlot(others.length, RING_RADIUS * MAX_RINGS);
   }
 
   private blocked(center: Vec3, half: Vec3, taken: Bounds3[]): boolean {
     const reach = Math.hypot(half[0], half[1], half[2]);
-    for (const hazard of this.hazards) {
+    for (const hazard of this.hazards_()) {
       const distance = Math.hypot(center[0] - hazard.center[0], center[1] - hazard.center[1], center[2] - hazard.center[2]);
       if (distance < hazard.radius + reach) return true;
     }
@@ -832,14 +926,18 @@ export default class CosmosObjectStore {
     for (const object of legacy) {
       const others = [...this.objects.values()].filter((other) => other.id !== object.id);
       const before = [...object.frame.position] as Vec3;
+      const signature = legacyRingSignature(before);
       const slot = this.openSlot(objectBounds(object), [object.id], others);
       object.frame.position = slot;
+      const from = object.placementVersion ?? savedVersion ?? 1;
       object.placementVersion = PLACEMENT_VERSION;
       object.updatedAt = now();
       object.provenance.push({
         at: object.updatedAt,
-        action: "relocated",
-        detail: `placement v1 → v${PLACEMENT_VERSION}: out of the core's room cluster to [${slot.map((n) => n.toFixed(1)).join(", ")}] (was [${before.map((n) => n.toFixed(1)).join(", ")}])`,
+        action: AUTO_PLACED,
+        detail: `placement v${from} → v${PLACEMENT_VERSION}: ${
+          signature === "behind-camera" ? "from behind the camera into view" : "out of the core's room cluster"
+        } at [${slot.map((n) => n.toFixed(1)).join(", ")}] (was [${before.map((n) => n.toFixed(1)).join(", ")}])`,
       });
     }
     if (legacy.length && this.persist) this.save();

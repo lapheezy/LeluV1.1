@@ -20,18 +20,23 @@
  * ==========================================================
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { AdditiveBlending, Color, type Group } from "three";
-import { useRef } from "react";
 import CosmosNavigation, { type NavNode, type NavigationState } from "../../../../core/cosmos/CosmosNavigation";
 import SpatialObjects, { type SpatialObject } from "../../../../core/cosmos/SpatialObjects";
 import CosmosFocus, { type FocusTarget } from "../../../../core/cosmos/CosmosFocus";
 import WorkspaceAPI from "../../../../core/workspace/WorkspaceAPI";
+import { syncCosmosMap } from "../../../../core/cosmos/CosmosLiveMap";
+import { cameraFlightActive } from "../cameraFlight";
+import { cameraOwner } from "../cameraOwnership";
+import CosmosObjectStore from "../../../../core/cosmos/objects/CosmosObjectStore";
+
+import { ROOMS_Z_OFFSET, roomHazardVolumes, roomMarkerRadius } from "../../../../core/cosmos/roomHazards";
 
 /** The scene draws its entities at this depth. */
-const Z_OFFSET = -25;
+const Z_OFFSET = ROOMS_Z_OFFSET;
 const MAX_NODES = 70;
 
 const LEVEL_COLOR: Record<string, string> = {
@@ -64,11 +69,16 @@ function flyTo(x: number, y: number, z: number): void {
   window.dispatchEvent(new CustomEvent("cosmos-navigate", { detail: { pos: { x, y, z: z + 10 }, lookAt: { x, y, z } } }));
 }
 
+/** Fly the existing camera to a destination ring (where the ring is drawn). */
+function flyToNode(node: NavNode): void {
+  flyTo(node.position[0], node.position[1], node.position[2] + Z_OFFSET);
+}
+
 function DestinationRing({ node, current, focused }: { node: NavNode; current: boolean; focused: boolean }) {
   const group = useRef<Group>(null);
   const color = useMemo(() => new Color(LEVEL_COLOR[node.level] ?? "#94a3b8"), [node.level]);
   const [hovered, setHovered] = useState(false);
-  const radius = node.level === "galaxy" ? 1.2 : node.level === "planet" ? 0.7 : 0.4;
+  const radius = roomMarkerRadius(node.level);
 
   useFrame(({ clock }) => {
     if (!group.current) return;
@@ -81,7 +91,10 @@ function DestinationRing({ node, current, focused }: { node: NavNode; current: b
   const goTo = () => {
     WorkspaceAPI.getInstance().execute({ action: "navigate", actor: "user", roomId: node.id });
     CosmosFocus.getInstance().set({ kind: "node", id: node.id });
-    flyTo(node.position[0], node.position[1], node.position[2] + Z_OFFSET);
+    // Arriving somewhere new flies the camera from CosmosRooms3D's
+    // navigation subscription (the same path the panel and LÉLU use).
+    // Tapping the place you are already in only re-centres on it.
+    if (current) flyToNode(node);
   };
 
   return (
@@ -209,6 +222,50 @@ function PlacedRecord({ object, room }: { object: SpatialObject; room: NavNode |
   );
 }
 
+/**
+ * Select a destination restored from storage, as arriving there would
+ * have. Never replaces a selection made in this session.
+ */
+function reselectRestored(id: string): boolean {
+  if (CosmosNavigation.getInstance().restoredArrival() !== id) return false;
+  const focus = CosmosFocus.getInstance();
+  if (!focus.get()) focus.set({ kind: "node", id });
+  return true;
+}
+
+/**
+ * Fly to a restored destination as soon as the camera controller takes the
+ * flight. During start-up the camera API or OrbitControls may not be up
+ * yet, and the controller ignores a navigation it cannot perform; the
+ * flight starts synchronously when it is accepted (cameraFlightActive), so
+ * this simply asks again on the next frame until it is (for up to a minute). A newer
+ * navigation, or the user taking the camera, ends the attempt.
+ */
+function frameWhenReady(node: NavNode): () => void {
+  let cancelled = false;
+  // A time bound, not a frame count: animation frames run far faster than a
+  // slow device mounts the scene, so a frame budget expired before the camera
+  // API existed.
+  const deadline = Date.now() + 60_000;
+  const tick = () => {
+    if (cancelled) return;
+    if (CosmosNavigation.getInstance().getState().currentId !== node.id) return;
+    if (cameraOwner() === "user") return;
+    if ((window as unknown as { __cosmosCamera?: unknown }).__cosmosCamera) {
+      flyToNode(node);
+      if (cameraFlightActive()) {
+        CosmosNavigation.getInstance().restoredArrivalFramed(node.id);
+        return;
+      }
+    }
+    if (Date.now() < deadline) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return () => {
+    cancelled = true;
+  };
+}
+
 export default function CosmosRooms3D() {
   const [state, setState] = useState<NavigationState>(() => CosmosNavigation.getInstance().getState());
   const [objects, setObjects] = useState<SpatialObject[]>(() => SpatialObjects.getInstance().list());
@@ -228,10 +285,88 @@ export default function CosmosRooms3D() {
     };
   }, []);
 
+  /*
+   * Arrival moves the camera. CosmosNavigation is the one record of where
+   * you are, and it changes from three places: a ring tapped here, a row
+   * in the Cosmos workspace panel, and LÉLU's cosmos.workspace "navigate".
+   * Only the ring tap used to fly the camera, so the other two moved the
+   * highlight and left the view where it was. Following currentId here
+   * covers all three. The first value is where you already were (restored
+   * from storage), not an arrival, so it does not fly on load. The core
+   * is drawn by the scene itself, at the origin.
+   */
+  const lastCurrent = useRef(state.currentId);
+  // The pending restore framing, if any (cancelled by a newer arrival or unmount).
+  const framing = useRef<(() => void) | null>(null);
+  const frame = (node: NavNode) => {
+    framing.current?.();
+    framing.current = frameWhenReady(node);
+  };
+  useEffect(() => () => framing.current?.(), []);
+  useEffect(() => {
+    if (state.currentId === lastCurrent.current) return;
+    lastCurrent.current = state.currentId;
+    const node = state.nodes.find((n) => n.id === state.currentId);
+    if (!node) return;
+    // A live-map destination that a reload was waiting for has just been
+    // registered: it is the place you were, so it is selected again too,
+    // and framed once the camera can take it (the scene may still be starting).
+    if (reselectRestored(node.id) && node.level !== "core") {
+      frame(node);
+      return;
+    }
+    framing.current?.();
+    framing.current = null;
+    if (node.level === "core") {
+      // Back to the core is back to the Genesis view CosmosLayer defines.
+      const camera = (window as unknown as { __cosmosCamera?: { resetToGenesis?: () => void } }).__cosmosCamera;
+      camera?.resetToGenesis?.();
+      return;
+    }
+    flyToNode(node);
+  }, [state.currentId, state.nodes]);
+
+  /*
+   * After a reload. The camera pose is deliberately not persisted
+   * (cameraPoseMemory), so a destination restored from storage would be
+   * the current place while the view sat at the opening composition.
+   * Frame it once, through the same flight every arrival uses. Only a
+   * restored destination is framed: a remount in the same session (back
+   * from chat) keeps its remembered pose.
+   *
+   * A live-map destination (an agent's planet, a project) is only known
+   * after the live map syncs, and on most Homes nothing else asks for a
+   * sync. So while a restore is pending the scene asks once, through the
+   * same syncCosmosMap the workspace panel and the terminal use; the
+   * currentId change that follows flies the camera like any arrival.
+   */
+  useEffect(() => {
+    const nav = CosmosNavigation.getInstance();
+    if (nav.pendingRestore()) void syncCosmosMap();
+    const restored = nav.restoredArrival();
+    if (!restored) return;
+    const node = nav.get(restored);
+    if (!node || node.level === "core") return;
+    reselectRestored(node.id);
+    frame(node);
+  }, []);
+
   const nodes = useMemo(
     () => state.nodes.filter((node) => node.level !== "core").slice(0, MAX_NODES),
     [state.nodes],
   );
+
+  /*
+   * The store owns placement; this tells it where these markers are. Both
+   * numbers come from the same helpers `DestinationRing` draws with, so a
+   * marker that moves on screen moves its exclusion volume with it, and a
+   * marker that is not drawn (filtered out, or past MAX_NODES) excludes
+   * nothing.
+   */
+  useEffect(() => {
+    CosmosObjectStore.getInstance().setHazards("rooms", roomHazardVolumes(nodes));
+    return () => CosmosObjectStore.getInstance().setHazards("rooms", []);
+  }, [nodes]);
 
   const room = useMemo(
     () => state.nodes.find((node) => node.id === state.currentId) ?? null,

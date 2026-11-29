@@ -41,6 +41,7 @@ import ProactiveCore, { type ProactiveQuestionInput } from "../proactive/Proacti
 import AgentEventBus from "../agent/AgentEvents";
 import SelfStudyEngine from "./SelfStudyEngine";
 import CuriosityEngine from "../curiosity/CuriosityEngine";
+import CognitiveEvaluation from "../conversation/CognitiveEvaluation";
 import { runDueReflections } from "../identity/DailyReflection";
 import MultiChatStore from "../multichat/MultiChatStore";
 import { hasActiveWorkstream } from "../proactive/Workstream";
@@ -49,6 +50,7 @@ import AgentObjectives from "./AgentObjectives";
 import { basePriorityForWork } from "./Prioritization";
 import { outcomesForTools, structuredPlanToolIds } from "./OutcomeDerivation";
 import { executableToolIds } from "../tools/ToolDispatcher";
+import DeletionGuard from "../memory/DeletionGuard";
 import {
   canAct,
   intentEvidence,
@@ -370,6 +372,49 @@ export default class CognitiveLoop {
         suggestions.push(`Curiosity: “${curiosity.pursued.question}” → ${curiosity.pursued.status}.`);
       }
 
+      /* -------- CONVERSATIONAL COGNITIVE EVALUATION (WP18.1) -------- */
+      // The scheduled reflection half of continuous cognition. It runs on
+      // this loop's existing heartbeat rather than a timer of its own, is
+      // bounded by its own gap/ceiling budget, makes no model calls, and
+      // stands down while the user is mid-turn. Its report is observable
+      // (latest()/history()) and its first observation is surfaced as a
+      // suggestion only when it is about something real.
+      const evaluation = await withDeadline(
+        Promise.resolve(
+          CognitiveEvaluation.getInstance().tick("scheduled", {
+            userTurnActive: ai.isUserTurnActive(),
+          }),
+        ),
+        null,
+      );
+      if (evaluation && !evaluation.skipped && evaluation.observations.length > 0) {
+        suggestions.push(evaluation.observations[0]!);
+      }
+
+      /* ---------------- USAGE OBSERVATION (WP19) ---------------- */
+      // On this loop's existing heartbeat: sample the measured gauges into
+      // the ledger's minute/hour rollups and surface any usage alert. No
+      // model call, no timer of its own; the sample's own cost is measured.
+      try {
+        const { recordSample, alerts } = await import("../observability/UsageAnalytics");
+        await withDeadline(recordSample(), null);
+        const top = alerts().find((a) => a.severity !== "info");
+        if (top) suggestions.push(`Usage: ${top.title} — ${top.detail} ${top.recommendation}`);
+      } catch {
+        /* observation never breaks the cycle */
+      }
+
+      /* ---------------- NEURAL MAP DEVELOPMENT (WP17) ---------------- */
+      // Observe → Diagnose → … → Learn on this heartbeat, at most every 6 h,
+      // no model call, at most 3 proposals; they wait for the owner.
+      try {
+        const { default: NeuralMapSteward } = await import("../selfdev/NeuralMapSteward");
+        const report = await withDeadline(NeuralMapSteward.getInstance().cycle("heartbeat"), null);
+        if (report?.proposed.length) suggestions.push(`Neural Map development: proposed ${report.proposed.length} improvement(s) for your review.`);
+      } catch {
+        /* a development cycle never breaks cognition */
+      }
+
       /* ---------------- DAILY DEVELOPMENT ---------------- */
       // The daily boundary: each COMPLETED day is reflected exactly once
       // (DailyRecord → DailyReflection → PersonalityGuard → LeluIdentity).
@@ -500,7 +545,7 @@ export default class CognitiveLoop {
         }
 
         const nextObjective =
-          project.checkpoint?.nextAction?.trim() ||
+          DeletionGuard.getInstance().scrub(project.checkpoint?.nextAction ?? "").text.trim() ||
           `Advance “${project.name}”: ${intent!.intent.slice(0, 160)}`;
 
         queue.add({

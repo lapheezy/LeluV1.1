@@ -10,6 +10,13 @@
  * The defect this pins: the navigation used to be a row of
  * pill-shaped tabs across the Earth, and expanding it covered
  * the world with a panel of more pills.
+ *
+ * RECONCILED WITH THE COSMOS THEME LINE (Mission 44.3 sync): the live
+ * navigator is the radial DIAL (`RadialMenu id="spatial-hub"`) plus grouped
+ * destinations, not the orbit markup this file used to pin. The geometry
+ * below still describes the orbit layout the dial's destinations came from;
+ * the composition tests now assert the dial's own guarantees rather than
+ * regexes against a component that no longer exists.
  * ==========================================================
  */
 
@@ -52,11 +59,11 @@ test("positions depend only on the category count: travelling never moves an orb
   const first = orbitRing(5);
   const again = orbitRing(5);
   assert.deepEqual(first, again);
-  // The navigator computes the ring from the count alone, not from the
-  // current scene — that is what makes the map learnable.
-  const nav = read("src/app/scene/spatial/SpatialNavigator.tsx");
-  assert.match(nav, /useMemo\(\(\) => orbitRing\(groups\.length\), \[groups\.length\]\)/);
-  assert.doesNotMatch(nav, /orbitRing\([^)]*spatial\.current/);
+  // The geometry takes the count and nothing else — no scene, no position,
+  // no history. That is what makes the map learnable. (The live navigator is
+  // the radial dial, which orders destinations by the group you are in; the
+  // ORBIT geometry below stays a pure function of the category count.)
+  assert.match(read("src/app/scene/spatial/orbitLayout.ts"), /export function orbitRing\(count: number, spanDeg: number = ORBIT_SPAN_DEG, tiltDeg = 0\): OrbitPoint\[\]/);
 });
 
 test("orbs do not touch, and the whole orbit fits a phone", () => {
@@ -100,35 +107,31 @@ test("a category's destinations orbit the category, not the whole screen", () =>
   }
 });
 
-test("the navigator renders orbs, not a bar of tabs", () => {
+test("the navigator is one dial and grouped destinations, not a row of scene tabs", () => {
   const nav = read("src/app/scene/spatial/SpatialNavigator.tsx");
   assert.match(nav, /data-spatial-nav/);
-  assert.match(nav, /orbitRing\(/, "category positions come from the orbit");
-  assert.match(nav, /satelliteOffsets\(/, "destinations orbit their category");
-  assert.match(nav, /data-spatial-group-orb=/, "each category is its own orb");
-  assert.match(nav, /data-spatial-scene=\{entry\.scene\}/, "each destination is its own orb");
+  assert.match(nav, /<RadialMenu id="spatial-hub"/, "one dial carries the destinations");
+  assert.match(nav, /const hubItems: RadialItem\[\]/, "the dial is built from the same groups as the list");
+  assert.match(nav, /data-spatial-group=\{group\.id\}/, "destinations stay grouped, not flattened into a strip");
   assert.match(nav, /<SavedWorlds compact=\{compact\} \/>/);
-  assert.match(nav, /data-spatial-control="core"/, "the Core is the anchor you return to");
-  assert.doesNotMatch(nav, /\.lsn-bar|gridTemplateColumns: "repeat\(7/, "no row of tabs");
+  assert.match(nav, /data-spatial-control=\{options\.testId \?\? label\}/, "every utility is the same control shape");
+  assert.match(nav, /testId: "core"/, "the Core is the anchor you return to");
+  assert.doesNotMatch(nav, /role="tab"/, "no tab strip");
 });
 
-test("the resting orbit is not a full-width glass bar", () => {
+test("the spatial surface floats over the world and lets it through between controls", () => {
   const css = read("src/app/scene/genesis/home/spatialNav.css");
-  assert.doesNotMatch(css, /\.lsn-bar/, "the pill bar is gone from the stylesheet");
-  assert.match(css, /\.lso-field \{ position: absolute; inset: 0; pointer-events: none; \}/);
-  // Only the orbs own the pointer: the space between them is the world.
-  assert.match(css, /\.lso-orb \{[\s\S]*?pointer-events: auto;/);
-  assert.match(css, /\.lso-hint \{[\s\S]*?pointer-events: none;/);
+  const shell = css.match(/\.lsn \{[\s\S]*?\n\}/)?.[0] ?? "";
+  assert.ok(shell.length > 0, ".lsn has a rule");
+  assert.match(shell, /position: fixed;/, "the cluster floats over the scene");
+  assert.match(shell, /bottom: calc\(env\(safe-area-inset-bottom, 0px\) \+ 16px\);/, "it clears the safe area");
+  assert.match(shell, /pointer-events: none;/, "the shell itself never takes a tap");
+  assert.doesNotMatch(shell, /width:\s*100vw/, "not a full-width band");
 
-  const size = (selector: string) => {
-    const block = css.match(new RegExp(`\\${selector}\\s*\\{[^}]*\\}`));
-    assert.ok(block, `${selector} has a rule`);
-    const width = Number(block![0].match(/width:\s*(\d+)px/)?.[1]);
-    const height = Number(block![0].match(/height:\s*(\d+)px/)?.[1]);
-    return { width, height };
-  };
-  for (const selector of [".lso-category", ".lso-satellite"]) {
-    const { width, height } = size(selector);
-    assert.ok(width >= 44 && height >= 44, `${selector} is ${width}x${height}, below a 44px touch target`);
-  }
+  const bar = css.match(/\n\.lsn-bar \{\n  pointer-events: none;[\s\S]*?\n\}/)?.[0] ?? "";
+  assert.ok(bar.length > 0, "the grid layer lets the pointer through");
+  assert.match(bar, /inset: 0;/, "it is the shell's own layer, not a page-wide band");
+
+  const slot = css.match(/\.lsn-orb-control--slot \{[^}]*\}/)?.[0] ?? "";
+  assert.match(slot, /width: 44px/, "a phone-sized control is a 44px touch target");
 });

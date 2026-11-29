@@ -36,6 +36,15 @@ import PersistentRuntime from "./proactive/PersistentRuntime";
 import SupabasePersistence from "./persistence/SupabasePersistence";
 import { registerEarthTools } from "./earth/EarthTools";
 import { registerForgeTools } from "./forge/ForgeTools";
+import { registerReferenceTools } from "./references/ReferenceTools";
+import { registerDiagnosticsTools } from "./diagnostics/DiagnosticsTools";
+import { registerNeuralTools } from "./neural/NeuralTools";
+import { registerPerformanceTools } from "./performance/PerformanceTools";
+import { registerThemeTools } from "./worlds/ThemeTools";
+import { registerWorkspaceFormatTools } from "./workspace/WorkspaceFormatTools";
+import { registerSelfTools } from "./cognition/SelfTools";
+import { registerAsreTools } from "./asre/AsreTools";
+import { registerFoundryTools } from "./asre/foundry/FoundryTools";
 import { registerWorldTools } from "./world/WorldTools";
 import { registerAgenticTools } from "./agentic/AgenticTools";
 import { registerInterfaceTools } from "./interface/InterfaceTools";
@@ -45,11 +54,26 @@ import { registerAtelierTools } from "./atelier/AtelierTools";
 import { registerCreativeKitTools } from "./creative/kit/CreativeKitTools";
 import { registerCosmosObjectTools } from "./cosmos/objects/CosmosObjectTools";
 import { registerCosmosTools } from "./cosmos/CosmosTools";
+import { registerInterfaceCompositionTools } from "./interface/InterfaceCompositionTools";
+import { registerNeuralMapTools } from "./neural/NeuralMapTools";
+import { connectNeuralMap } from "./neural/connectNeuralMap";
+import ConversationRegistry from "./observability/ConversationRegistry";
+import { registerUsageTools } from "./observability/UsageTools";
+import { registerStewardTools } from "./selfdev/NeuralMapSteward";
+import AgentEventBus from "./agent/AgentEvents";
+let registryWired = false;
+import { registerContinuityTools } from "./cognition/ContinuityTools";
+import ContinuityEngine from "./sync/ContinuityEngine";
+import SupabaseContinuityTransport from "./sync/SupabaseContinuityTransport";
+import CognitivePulseStore from "./cognition/CognitivePulse";
+import { BrokerHealthStore } from "./model/ProviderHealth";
+import { registerCoutureTools } from "./couture/CoutureTools";
 import TaskExecutor from "./agentic/TaskExecutor";
 import DailyReflection from "./agentic/DailyReflection";
 import ToolRegistry from "./tools/ToolRegistry";
 import { markPerf } from "./perf/StartupTelemetry";
 import StartupDiagnostic from "./selfdev/StartupDiagnostic";
+import MemoryHealing from "./memory/MemoryHealing";
 
 // -- types ---------------------------------------------------------------
 
@@ -57,6 +81,7 @@ export type BootstrapStep =
   | "environment"
   | "providers"
   | "runtime"
+  | "memory-integrity"
   | "services"
   | "cognition"
   | "world"
@@ -175,7 +200,27 @@ export default class Bootstrap {
       steps.push(step("runtime", "FAILED", String(error)));
     }
 
-    // ---------- Step 4: START SERVICES ----------
+    // ---------- Step 4: MEMORY INTEGRITY (scheduled, never blocking) ----------
+    //
+    // Deleting a memory has to propagate through historical copies without a
+    // person opening a panel (M22.6, WP01). The ledger is already readable
+    // (localStorage), and the runtime step above has finished opening the
+    // stores, so this is the earliest safe point.
+    //
+    // schedule() returns immediately: the work runs in bounded idle batches,
+    // and recall is already protected by the deletion gate whether or not the
+    // migration has finished. A failure is recorded, not thrown — memory
+    // healing must never be the reason LÉLU does not start.
+    steps.push(step("memory-integrity", "RUNNING", "Scheduling historical memory healing…"));
+    try {
+      const healing = MemoryHealing.getInstance().schedule();
+      steps.push(step("memory-integrity", "DONE",
+        `scheduled off the startup path — ${healing.tombstones} deletion fingerprint(s) available`));
+    } catch (error) {
+      steps.push(step("memory-integrity", "FAILED", String(error)));
+    }
+
+    // ---------- Step 5: START SERVICES ----------
     steps.push(step("services", "RUNNING", "Starting services…"));
     try {
       // Background event loop (proactive notifications)
@@ -192,6 +237,25 @@ export default class Bootstrap {
       registerEarthTools();
       // 3D Forge (character/asset generation through the server-side Meshy broker)
       registerForgeTools();
+      registerReferenceTools();
+      registerDiagnosticsTools();
+      registerNeuralTools();
+      registerPerformanceTools();
+      registerThemeTools();
+      registerWorkspaceFormatTools();
+      // She corrects stale self-development proposals at every start (owner: "why is LÉLU not updating
+      // and correcting it"): anything no longer true against the capability registry is closed, with why.
+      void import("./selfdev/SelfDevelopmentEngine").then((m) => { try { m.default.getInstance().reconcile(); } catch { /* non-fatal */ } }).catch(() => undefined);
+      // Her self-knowledge: every change made to her (git, any coder), the journal
+      // written for her, and playbooks she can run herself.
+      registerSelfTools();
+      // Her wardrobe: one director for every outfit change (chat, tools, herself),
+      // and the autopilot that lets her change on her own by occasion.
+      void import("./avatar/OutfitAutopilot").then((m) => m.startOutfitAutopilot()).catch(() => undefined);
+      // ASRE: local, zero-spend reconstruction and the persistent component character
+      registerAsreTools();
+      // Character Foundry: reference intelligence, versions, Cycles renders (local, zero spend)
+      registerFoundryTools();
       registerWorldTools();
       // Capability ledger (server authority shared by every session/device):
       // applies its cached snapshot, then hydrates. Loaded lazily — no
@@ -224,6 +288,59 @@ export default class Bootstrap {
       // Cosmos: the navigable map and the workspace API, offered through the
       // same dispatcher/gate/approval path as every other tool.
       registerCosmosTools();
+      // Interfaces (Mission 17): list, open and compose LÉLU's interfaces —
+      // Cosmos, her Room, the System UI, the original LÉLU — as tools.
+      registerInterfaceCompositionTools();
+      // The Neural Map (M17.2): one index over the Cosmos authorities, kept
+      // live by their own change notifications, readable as tools.
+      registerNeuralMapTools();
+      // WP19/WP13: usage reports, resource control in plain words, agent conversations.
+      registerUsageTools();
+      // WP14/15/17: the map's view, diagnosis, research and development cycle.
+      registerStewardTools();
+      connectNeuralMap();
+      // Mission continuity: the evidence-labelled self-model and the durable
+      // workstream ledger, reachable through the same dispatcher as every
+      // other capability. Registration is reported, never assumed.
+      const continuity = registerContinuityTools();
+      if (continuity.failed.length > 0) {
+        console.warn("[Bootstrap] Continuity tools not registered:", continuity.failed);
+      }
+      // Local-first continuity: observe the existing authorities, keep a
+      // durable outbox and only upload when an authenticated cloud session
+      // exists. Starting here is safe with Supabase disabled — local writes
+      // remain immediate and the outbox simply waits.
+      const syncEngine = ContinuityEngine.getInstance();
+      syncEngine.start({ transport: new SupabaseContinuityTransport(), autoProcess: false });
+      if (SupabasePersistence.getInstance().isConnected()) {
+        void syncEngine.synchronize();
+      }
+      // Event-driven awareness. Subscribes once to the existing AgentEventBus;
+      // no timer, no polling, no second bus. Idempotent across re-bootstrap.
+      CognitivePulseStore.getInstance().start();
+      // WP19: tool and browser work reaches the conversation registry from
+      // the same bus (one subscription; the registry stores counts, not content).
+      if (!registryWired) {
+        registryWired = true;
+        AgentEventBus.getInstance().subscribe((e) => ConversationRegistry.getInstance().recordBusEvent(e as { type: string; taskId?: string; tool?: string }));
+      }
+      // Observed provider health: ask the one broker endpoint the app already
+      // trusts, and keep its timestamps. Non-blocking — a cold start must not
+      // wait on a network probe, and the self-model tool refreshes explicitly.
+      void BrokerHealthStore.getInstance()
+        .refresh()
+        .then((health) => {
+          const verified = health.providers.filter((provider) => provider.availability === "verified").length;
+          console.info(
+            `[Bootstrap] Provider health: ${verified}/${health.providers.length} verified` +
+              `${health.probeError ? ` (probe error: ${health.probeError})` : ""}`,
+          );
+        })
+        .catch((error) => console.warn("[Bootstrap] Provider health probe failed (contained)", error));
+      // The creative engine: patterns, garments, products and the object
+      // lifecycle (place in cosmos, float, detach, reattach, remove without
+      // deleting). Same registry, same dispatcher, same gate.
+      registerCoutureTools();
       const interrupted = TaskExecutor.getInstance().recoverInterrupted();
       if (interrupted.length) {
         console.info(`[Bootstrap] ${interrupted.length} interrupted task(s) are paused and resumable.`);

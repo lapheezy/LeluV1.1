@@ -109,13 +109,18 @@ test("the router renders no scene while chat owns the screen", () => {
   const scene = code("src/app/scene/genesis/GenesisScene.tsx");
   const router = scene.slice(scene.indexOf("function GenesisWorkspaceRouter"));
   // The scene switch begins with the surface gate, so V1 (canvas, sky,
-  // HUD), the System scene and Gen V2 are all inside it.
-  const gate = router.indexOf("!surface.cosmosRendered ?");
+  // HUD), the System scene and Gen V2 are all inside it. M22.3 added the
+  // development-only `?scene=off` switch to the same gate (its own pure
+  // test asserts production cannot honour it).
+  assert.match(router, /const sceneRendered = surface\.cosmosRendered && !sceneOff;/);
+  const gate = router.indexOf("!sceneRendered ?");
   assert.ok(gate > 0, "the scene switch is gated on the surface");
   for (const scenePart of ["<GenesisV2Workspace", "<LivingSystemUI", "<GenesisV1Workspace"]) {
     assert.ok(router.indexOf(scenePart) > gate, `${scenePart} sits behind the gate`);
   }
-  assert.match(router, /surface\.cosmosRendered && !v2Active && !systemActive && \(\s*<Suspense fallback=\{null\}>\s*<CosmosOverview/);
+  // Mission 17: the Cosmos chrome also steps aside while an interface
+  // composition is open (the composition has its own jump bar).
+  assert.match(router, /surface\.cosmosRendered && !v2Active && !systemActive && !compositionOpen && \(\s*<Suspense fallback=\{null\}>\s*<CosmosOverview/);
 });
 
 test("the AI bridges belong to the app, not to the v1 scene", () => {
@@ -125,7 +130,7 @@ test("the AI bridges belong to the app, not to the v1 scene", () => {
   for (const bridge of ["<GenesisBridge />", "<ProactiveBridge />", "<VoiceBridge />"]) {
     assert.ok(!v1.includes(bridge), `${bridge} must not unmount with the scene`);
     assert.equal(router.split(bridge).length - 1, 1, `${bridge} is mounted once, in the router`);
-    assert.ok(router.indexOf(bridge) < router.indexOf("!surface.cosmosRendered"), `${bridge} is outside the scene gate`);
+    assert.ok(router.indexOf(bridge) < router.indexOf("!sceneRendered"), `${bridge} is outside the scene gate`);
   }
 });
 
@@ -133,17 +138,43 @@ test("the interface leaves out Cosmos chrome while chat owns the screen", () => 
   const ui = code("src/app/scene/genesis/GenesisInterface.tsx");
   assert.match(ui, /surface\.chatOwnsScreen \|\| showHome \? null : <VisualInterface \/>/);
   assert.match(ui, /\{surface\.chatOwnsScreen \|\| showHome \? null : \(\s*<div/, "the top chrome is not drawn over the chat header");
+  /*
+   * A conversation that owns the phone screen keeps the dial — in the
+   * reserved slot its header holds — instead of losing navigation or painting
+   * it over the composer (WP15 §3).
+   */
   assert.match(
     ui,
-    /const navHidden =[\s\S]{0,500}?surface\.chatOwnsScreen[\s\S]{0,200}?surface\.workspaceOwnsScreen/,
-    "the navigation is not told that the chat owns the screen",
+    /const navSlotMode = [^;]*surface\.chatOwnsScreen \|\| surface\.workspaceOwnsScreen\)[^;]*!phoneMultiWindow\);/,
+    "a phone surface that owns the screen must not take the dial with it",
+  );
+  /*
+   * …but a slot belongs to ONE surface. With several windows open on a phone the
+   * dial was portalled into the top window's header and covered it, so the
+   * multi-window case keeps the dial in its corner instead (WP21.5).
+   */
+  assert.match(
+    ui,
+    /const phoneMultiWindow = [^;]*openModuleWindows > 1;/,
+    "several open windows must be recognised before the dial is put in a header",
+  );
+  assert.match(ui, /slotMode=\{navSlotMode\}/, "the dial is not mounted into the conversation's reserved slot");
+  assert.match(
+    readFileSync("src/app/scene/genesis/GenesisChat.tsx", "utf8"),
+    /\{isFullMobile \? <span className="lelu-cc-nav-slot" data-lelu-nav-slot \/> : null\}/,
+    "the phone conversation does not reserve the navigation slot in its header",
+  );
+  assert.match(
+    ui,
+    /const dialOnly =[\s\S]{0,400}?surface\.workspaceOwnsScreen/,
+    "a window that owns the phone screen must collapse the navigation to its dial",
   );
   assert.match(
     ui,
     /state\.activePanel !== "none"[\s\S]{0,160}?window\.innerWidth < 720/,
-    "an open application window must also hide the phone navigation",
+    "an open application window must also collapse the phone navigation",
   );
-  assert.match(ui, /hidden=\{navHidden\}/, "the spatial navigation ignores navHidden");
+  assert.match(ui, /dialOnly=\{dialOnly\}/, "the spatial navigation ignores the dial-only state");
 });
 
 /* ------------------------------ the chat ------------------------------ */
@@ -347,12 +378,18 @@ test("the surface reads the Universe's open state from one shared store", () => 
 test("Home and the spatial nav leave the tree (not hidden) while a conversation owns the phone", () => {
   const ui = readFileSync("src/app/scene/genesis/GenesisInterface.tsx", "utf8");
   assert.match(ui, /const showHome = [^;]*!surface\.chatOwnsScreen && !surface\.workspaceOwnsScreen;/);
-  assert.match(ui, /navHidden && \(surface\.chatOwnsScreen \|\| surface\.workspaceOwnsScreen\) \? null : \(\s*<SpatialNav/);
+  assert.match(
+    ui,
+    /\{state\.minimized \? null : \(\s*<SpatialNav/,
+    "the navigation is mounted in every screen state except a minimised interface",
+  );
 });
 
 test("on a phone a conversation window is the full visual viewport; one composer; apps above the chat panel", () => {
   const host = readFileSync("src/app/scene/genesis/GenesisModuleHost.tsx", "utf8");
-  assert.match(host, /const phoneSheet = compactScreen && chatWindow;/);
+  // The Workspace Steward decides sheets for EVERY window on a phone (apps
+  // too, not only chats); the legacy rule remains for unplaced windows.
+  assert.match(host, /const phoneSheet = placement \? stewardSheet : compactScreen && chatWindow;/);
   assert.match(host, /top: viewport\.offsetTop,\s*width: viewportWidth,\s*height: viewportHeight,/, "follows the keyboard-shrunk visual viewport");
   assert.match(host, /env\(safe-area-inset-bottom/);
   assert.match(host, /Math\.max\(APP_WINDOW_Z, mod\.zIndex \?\? APP_WINDOW_Z \+ cascadeIndex\)/);
@@ -360,53 +397,46 @@ test("on a phone a conversation window is the full visual viewport; one composer
   assert.match(universe, /\{sheetOpen \? null : \(/, "the Universe composer leaves while a conversation sheet owns the screen");
 });
 
-test("opening a conversation over the Universe leaves the Universe header on screen", () => {
-  // Measured at 390×844 before this: `.lcu-head` occupied y 10–80 while the
-  // conversation sheet covered y 0–844, so an 80px overlap buried the header,
-  // its cards and its close control and the app read as if the Universe had
-  // closed. The sheet must start below the header whenever the Universe is
-  // open, and keep the whole visual viewport when it is not.
+test("a phone sheet owns the screen and the Universe stays one tap away (no stacked headers)", () => {
+  // Before: the sheet started 88px below the Universe header, under its own
+  // title bar and an in-window title — three headers on a 393px screen (the
+  // owner's iPhone screenshot). Now the sheet is the whole visual viewport and
+  // its single bar carries every open window as a tab plus a way back to the
+  // Universe; the windows keep running when it is used.
   const host = readFileSync("src/app/scene/genesis/GenesisModuleHost.tsx", "utf8");
   assert.match(host, /const universeOpen = useUniverseOpen\(\);/, "the host reads the one Universe open store");
-  assert.match(
-    host,
-    /const universeHeadInset = phoneSheet && universeOpen \? UNIVERSE_COMPACT_HEAD : 0;/,
-    "only an open Universe lifts the sheet, and only on a phone sheet",
-  );
-  assert.match(host, /const UNIVERSE_COMPACT_HEAD = 88;/, "the header clearance is explicit");
-  assert.match(
-    host,
-    /top: `calc\(\$\{viewport\.offsetTop\}px \+ \$\{universeHeadInset\}px \+ env\(safe-area-inset-top, 0px\)\)`/,
-    "the sheet starts below the Universe header, including the device's top safe area",
-  );
-  assert.match(
-    host,
-    /height: `calc\(\$\{viewportHeight\}px - \$\{universeHeadInset\}px - env\(safe-area-inset-top, 0px\)\)`/,
-    "the sheet keeps the remaining visual viewport (keyboard-shrunk, not the layout viewport)",
-  );
-  assert.match(host, /paddingTop: 0,/, "the safe area is above the sheet, so it is not padded twice");
-  // The correction lives inside the `phoneSheet ? …` block: desktop windows are
-  // untouched, and a phone chat opened straight from Home still fills the screen.
-  assert.match(
-    host,
-    /const phoneSheet = compactScreen && chatWindow;[\s\S]{0,400}const universeHeadInset = phoneSheet && universeOpen/,
-    "the inset is phone-only and gated on the Universe being open",
-  );
+  assert.match(host, /\.\.\.\(stewardSheet\s*\?\s*\{\s*left: 0,\s*top: viewport\.offsetTop,\s*width: viewportWidth,\s*height: viewportHeight,/, "a steward sheet is the full visual viewport");
+  assert.match(host, /const header = stewardSheet && sheetBar \? sheetBar : chrome;/, "one bar, not a title bar plus a header");
+  const bar = readFileSync("src/app/scene/genesis/layout/WorkspaceBar.tsx", "utf8");
+  assert.match(bar, /aria-label="Back to the Universe — windows keep running" onClick=\{\(\) => \{ hideAll\(\); setUniverseOpen\(true\); \}\}/);
+  assert.match(bar, /const hideAll = \(\) => \{\s*for \(const id of ids\) actions\.minimizeModule\(id\);/, "back minimizes (keeps running), never closes");
 });
 
-test("Step 3: under a phone sheet LÉLU's single presence stays mounted, drawing slowly at an edge (no unmount, no hidden WebGL)", () => {
+test("Step 3 (revised M15.3): under a phone sheet LÉLU's single presence stays mounted and LIVE; she rests on a still only on a measured light device (no unmount, no hidden WebGL)", () => {
   // Phase 2 unmounted her window under phone sheets (a hidden canvas stalled
-  // the GPU). Step 3 keeps ONE presence: under a sheet she rests visible at
-  // the least obstructive edge, paused (a live canvas beside a sheet stalled the page), and in a world view
-  // she is hidden AND paused — never a hidden canvas that keeps drawing.
+  // the GPU). Step 3 kept ONE presence but PAUSED her beside every phone sheet
+  // on every device, and stopped her whenever the Cosmos was occluded — the
+  // "she freezes on other screens" defect M15.3 was asked to fix. M15.3
+  // measured (393×852, SwiftShader) that the stall is the software compositor
+  // (her canvas hidden but drawing: 42 fps; any visible animating canvas,
+  // even a plain 2D one: 2–7 fps), so the rest on a still is kept ONLY for a
+  // device the render manager measured as "light". The invariants of Step 3
+  // stand: never unmounted under a sheet, and in a world view hidden AND
+  // paused — never a hidden canvas that keeps drawing.
   const companion = readFileSync("src/app/scene/genesis/avatar/LeluCompanion.tsx", "utf8");
   assert.doesNotMatch(companion, /return null;\s*\/\/ Where she belongs/, "no unmount under a sheet");
-  assert.match(companion, /paused=\{inWorld \|\| underSheet\}/, "hidden in a world, or beside a phone sheet ⇒ paused (measured stall otherwise)");
-  assert.match(companion, /scale\(\$\{scale\.toFixed\(4\)\}\)/, "under a sheet she is scaled, not resized (a resize clears her last frame)");
+  // WP11 adds one more hidden-and-paused state: "away", while a full-screen
+  // surface (the standalone Neural Map) covers everything.
+  assert.match(companion, /paused=\{inWorld \|\| lowPowerRest \|\| place === "away"\}/, "paused only when hidden in a world, away behind a full-screen surface, or in the measured low-power rest");
+  assert.match(companion, /const lowPowerRest = restsOnStill\(\{ besidePhoneSheet: underSheet, renderProfile \}\);/, "the rest is the measured light-device rule, not every phone");
+  assert.match(companion, /visibility: inWorld \|\| place === "away" \? "hidden" : "visible"/, "hidden only in a world (where she stands in the scene) or behind a full-screen surface — never because windows crowd");
   assert.match(companion, /underSheet \? CHAT_WINDOW_Z \+ 10/, "above the sheet, not hidden behind it");
   assert.match(companion, /const underSheet = compact && !surface\.cosmosRendered;/);
+  const profile = readFileSync("src/app/scene/genesis/avatar/presentationProfile.ts", "utf8");
+  assert.match(profile, /return input\.besidePhoneSheet && input\.renderProfile === "light";/);
   const character3d = readFileSync("src/app/scene/genesis/avatar/LeluCharacter3D.tsx", "utf8");
-  assert.match(character3d, /if \(mode === "paused" \|\| paused\) return;/);
+  assert.match(character3d, /if \(paused\) return;/, "she stops drawing only when her own presence pauses her");
+  assert.doesNotMatch(character3d, /mode === "paused" \|\| paused/, "a covered Cosmos no longer freezes her (she is drawn above what covers it)");
 });
 
 

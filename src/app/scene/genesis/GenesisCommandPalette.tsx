@@ -24,6 +24,10 @@ import { useEffect, useMemo, useState } from "react";
 import { layer } from "../../../core/ui/Layers";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import HomeStore from "./home/homeStore";
+import { TEMPLATES } from "./home/homeComposition";
+import { NeuralView } from "./neural/neuralView";
+import { languageFor, languageOfLayout } from "../../../core/interface/CosmosLanguages";
 import { useGenesisState } from "./GenesisCore";
 import { genesisTheme } from "./GenesisTheme";
 import { openStudioMode } from "./GenesisVisualStudio";
@@ -39,7 +43,11 @@ const EMPTY_WORKSPACES: Array<{ id?: string; name?: string }> = [];
 
 export default function GenesisCommandPalette({
   onNavigate,
+  trigger = true,
 }: {
+  /** false: no "Command Palette" pill, only the palette and its ⌘K listener —
+      for screens whose own Search control opens it (the phone dock, chat menu). */
+  trigger?: boolean;
   /** When provided (Genesis v2 scope), every command routes through this
       handler instead of openPanel — so palette navigation never ejects the
       v2 workspace back to v1. */
@@ -105,9 +113,23 @@ export default function GenesisCommandPalette({
       { id: "open-sketch", label: "Open Genesis Studios — Sketch", hint: "Visual environment", run: () => { openStudioMode("sketch"); openPanel("visualstudio"); } },
       { id: "open-render", label: "Open Genesis Studios — Render", hint: "Visual environment", run: () => { openStudioMode("render"); openPanel("visualstudio"); } },
       { id: "open-avatar", label: "Open Genesis Studios — Avatar", hint: "Visual environment", run: () => { openStudioMode("avatar"); openPanel("visualstudio"); } },
+      { id: "open-spatial", label: "Open Genesis Studios — Spatial (3D reconstruction & characters)", hint: "Visual environment", run: () => { openStudioMode("spatial"); openPanel("visualstudio"); } },
       { id: "open-video", label: "Open Video workspace", hint: "Motion Studio", run: () => openPanel("video") },
       { id: "open-projects-panel", label: "Open Projects", hint: "Projects", run: () => openPanel("projects") },
       { id: "open-settings", label: "Open Settings", hint: "System", run: () => openPanel("settings") },
+      { id: "open-browser", label: "Open Browser", hint: "Research", run: () => openPanel("browser") },
+      { id: "open-neural-map", label: "Open Neural Map", hint: "Cosmos", run: () => NeuralView.openStandalone(null, { over: true, from: "palette" }) },
+      // Infinite Cosmos: switch the layout — and every open window's design
+      // language — without leaving the windows (HomeStore keeps each
+      // layout's own arrangement; nothing is overwritten).
+      ...TEMPLATES.map((t) => ({
+        id: `layout-${t.id}`,
+        label: `Layout: ${t.name}`,
+        hint: languageFor(languageOfLayout(t)).name,
+        run: () => {
+          HomeStore.switchLayout(t.id);
+        },
+      })),
       { id: "open-knowledge", label: "Open Knowledge providers", hint: "System", run: () => openPanel("knowledge") },
       { id: "close-panel", label: "Close active panel", hint: "Genesis Core", run: () => openPanel("none") },
       { id: "clear-chat", label: "Clear conversation history", hint: "Genesis Core", run: () => clearConversation() },
@@ -173,6 +195,7 @@ export default function GenesisCommandPalette({
 
   return (
     <>
+      {trigger ? (
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -211,6 +234,7 @@ export default function GenesisCommandPalette({
           <path d="M12 2.8 14 10 21.2 12 14 14 12 21.2 10 14 2.8 12 10 10Z" />
         </svg>
       </button>
+      ) : null}
 
       <AnimatePresence>
         {open ? (
@@ -267,7 +291,7 @@ export default function GenesisCommandPalette({
                   outline: "none",
                 }}
               />
-              <div style={{ maxHeight: "50vh", overflowY: "auto", padding: 6 }}>
+              <div style={{ maxHeight: "50svh", overflowY: "auto", padding: 6 }}>
                 {filtered.length === 0 ? (
                   <div style={{ padding: "10px 12px", fontSize: 12, opacity: 0.6 }}>No matching commands.</div>
                 ) : (

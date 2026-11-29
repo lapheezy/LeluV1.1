@@ -26,6 +26,8 @@ import type Brain from "../../brain/Brain";
 import SupabasePersistence from "../persistence/SupabasePersistence";
 import { getSupabase } from "../../og/integrations/supabase/client";
 import type { ContextItem, MemoryCandidate, MemoryProvider } from "./MemoryProvider";
+import DeletionGuard from "./DeletionGuard";
+import type { MemoryScopeContext } from "./MemorySovereignty";
 
 /**
  * v1.1's in-process memory. Band 3-4: runtime short-term and persistent LÉLU
@@ -40,9 +42,12 @@ export class LocalMemoryProvider implements MemoryProvider {
     return true;
   }
 
-  async context(query: string, limit: number): Promise<ContextItem[]> {
+  async context(query: string, limit: number, scope?: MemoryScopeContext): Promise<ContextItem[]> {
     try {
-      const recalled = await this.brain.recall(query);
+      // Scope travels with the read. The store drops ineligible memories
+      // before ranking, so this provider cannot hand cognition another
+      // conversation's private context even by accident.
+      const recalled = await this.brain.recall(query, "provider", scope);
       return recalled.slice(0, limit).map((memory) => ({
         source: this.id,
         band: 4 as const,
@@ -57,12 +62,17 @@ export class LocalMemoryProvider implements MemoryProvider {
 
   async persist(candidate: MemoryCandidate): Promise<void> {
     try {
+      // Attribution is part of the memory, not a comment beside it: the
+      // caller supplied it so a later reader can tell who found this out.
       await this.brain.learn(
         candidate.prompt,
         candidate.response,
         candidate.category ?? "conversation",
         [],
-        candidate.metadata ?? {},
+        {
+          ...(candidate.metadata ?? {}),
+          ...(candidate.attribution ? { attribution: candidate.attribution } : {}),
+        },
       );
     } catch (error) {
       console.warn("[LocalMemoryProvider] learn failed:", error);
@@ -138,11 +148,31 @@ export class OgArchiveProvider implements MemoryProvider {
   /** Set once the archive proved too large to cache: the server query is used. */
   private tooLarge = false;
   private authWatched = false;
+  /**
+   * Set when the project REJECTED this deployment's key. MEASURED (Mission 3,
+   * production edge logs): every archive read was answered `401 Invalid API
+   * key`, swallowed here as "no memories", and — because the snapshot never
+   * loaded — retried as two server queries on EVERY turn. A rejected key does
+   * not heal between turns, so the provider stands down for the session and
+   * says why; a sign-in change (new client state) clears it.
+   */
+  private keyRejected: string | null = null;
+
+  /** Why this provider is not answering, when it is a configuration failure. */
+  lastFailure(): string | null {
+    return this.keyRejected;
+  }
+
+  private noteError(message: string | undefined): void {
+    if (message && /invalid api key|jwt|401|unauthori[sz]ed/i.test(message)) {
+      this.keyRejected = "Supabase rejected this deployment's key (Invalid API key): the OG archive cannot be read.";
+    }
+  }
 
   constructor(private readonly clientOf: () => ArchiveClient | null = () => getSupabase() as unknown as ArchiveClient | null) {}
 
   isAvailable(): boolean {
-    return this.clientOf() !== null;
+    return this.clientOf() !== null && this.keyRejected === null;
   }
 
   /** Start loading the snapshot now, so the first turn does not pay for it. */
@@ -154,7 +184,7 @@ export class OgArchiveProvider implements MemoryProvider {
 
   async context(query: string, limit: number): Promise<ContextItem[]> {
     const client = this.clientOf();
-    if (!client) return [];
+    if (!client || this.keyRejected) return [];
 
     try {
       const terms = archiveTerms(query);
@@ -165,6 +195,9 @@ export class OgArchiveProvider implements MemoryProvider {
         const user = await this.userKey(client);
         rows = this.snapshot?.user === user ? this.snapshot.rows : await this.load(client, user);
       }
+      // The snapshot read just learned the key is rejected: the server query
+      // would be refused the same way, so do not spend the round trip.
+      if (this.keyRejected) return [];
       const matched = rows ? filterArchive(rows, terms, limit) : await this.serverQuery(client, terms, limit);
       return matched
         .map((row) => {
@@ -178,7 +211,12 @@ export class OgArchiveProvider implements MemoryProvider {
             content: key && value ? `${key}: ${value}` : value || key,
           };
         })
-        .filter((item) => item.content.length > 0);
+        .filter((item) => item.content.length > 0)
+        // The archive is a frozen snapshot nothing in v1.1 writes to, so a
+        // deletion cannot remove it from the table. It is excluded at the one
+        // place it becomes context (M22.7, WP04): a row that quotes a deleted
+        // memory never reaches the provider payload.
+        .filter((item) => !DeletionGuard.getInstance().quotes(item.content));
     } catch (error) {
       console.warn("[OgArchiveProvider] unavailable:", error);
       return [];
@@ -193,6 +231,7 @@ export class OgArchiveProvider implements MemoryProvider {
         client.auth.onAuthStateChange(() => {
           this.snapshot = null;
           this.loading = null;
+          this.keyRejected = null;
         });
       } catch {
         /* no auth events: the per-user key below still separates users */
@@ -217,6 +256,7 @@ export class OgArchiveProvider implements MemoryProvider {
         .limit(OgArchiveProvider.SNAPSHOT_MAX_ROWS + 1);
       if (error) {
         console.warn("[OgArchiveProvider] snapshot failed:", error.message);
+        this.noteError(error.message);
         return null;
       }
       const rows = (data ?? []) as ArchiveRow[];
@@ -245,6 +285,7 @@ export class OgArchiveProvider implements MemoryProvider {
       .limit(limit);
     if (error) {
       console.warn("[OgArchiveProvider] query failed:", error.message);
+      this.noteError(error.message);
       return [];
     }
     return (data ?? []) as ArchiveRow[];

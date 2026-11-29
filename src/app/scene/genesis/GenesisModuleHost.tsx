@@ -21,14 +21,28 @@
  * ==========================================================
  */
 
-import { Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
+import { isCompact, planWorkspace, type StewardWindow } from "../../../core/interface/WorkspaceSteward";
+import WorkspaceBar from "./layout/WorkspaceBar";
+import { useContentOverflowWatch, useStewardViewport } from "./layout/stewardHooks";
 import { chatFillsScreen } from "./chat/chatLayout";
-import { InModuleWindow } from "./moduleWindowContext";
+import { InModuleWindow, ModuleWindowMeta } from "./moduleWindowContext";
 import { APP_WINDOW_Z, CHAT_WINDOW_Z, conversationIdOf, floatsAboveChat, useGenesisActions, useGenesisState, type ModuleState } from "./GenesisCore";
 import { MODULE_CATALOG } from "./GenesisDock";
 import { useUniverseOpen } from "./chat/universe/universeOpen";
 import ModuleLayoutStore from "./layout/ModuleLayoutStore";
+
+/* The layout store's manual/pinned flags feed the plan. */
+let layoutTick = 0;
+const subscribeLayout = (cb: () => void) => ModuleLayoutStore.getInstance().subscribe(() => { layoutTick += 1; cb(); });
+const layoutSnapshot = () => layoutTick;
 import { genesisTheme } from "./GenesisTheme";
+import { kindOf, type StewardPlacement } from "../../../core/interface/WorkspaceSteward";
+import RadialMenu, { type RadialItem } from "../../ui/radial/RadialMenu";
+import { useCosmosLanguage } from "./cosmosLanguage/useCosmosLanguage";
+import LanguageWindowChrome from "./cosmosLanguage/LanguageWindowChrome";
+import { participationFor } from "../../../core/interface/CosmosLanguages";
 
 const STATUS_DOT: Record<string, string> = {
   idle: "#64748b",
@@ -49,6 +63,14 @@ export type ModuleRenderer = (props: { onClose: () => void }) => ReactNode;
 export type ModuleRenderers = Record<string, ModuleRenderer | undefined>;
 
 const CHROME_HEIGHT = 40;
+/**
+ * A phone sheet's title bar is 8 px taller than a desktop window's.
+ *
+ * It carries the dial: the 44 px touch target the whole interface uses does
+ * not fit in 40 px, and a control squeezed to 36 px would be a smaller target
+ * on the one surface where a finger is the only input.
+ */
+const PHONE_CHROME_HEIGHT = 48;
 // Large enough for a finger: the resize grip must be reachable on iPhone.
 const RESIZE_HANDLE = 28;
 const MIN_WIDTH = 280;
@@ -77,6 +99,14 @@ interface FloatingWindowProps {
   label: string;
   glyph: string;
   cascadeIndex: number;
+  /** Where the Workspace Steward put this window (absent: legacy geometry). */
+  placement?: StewardPlacement;
+  /** Open and running, but folded into the workspace tabs. */
+  folded?: boolean;
+  /** Stacking base for this workspace (above the Universe while it is open). */
+  zBase?: number;
+  /** Replaces the title bar on a phone sheet: the workspace bar with every open window. */
+  sheetBar?: ReactNode;
 }
 
 /**
@@ -86,8 +116,11 @@ interface FloatingWindowProps {
  * toggle, detach, close), all through the canonical module actions
  * in GenesisCore — the same actions LÉLU's structured tool calls use.
  */
-function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: FloatingWindowProps) {
+function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar }: FloatingWindowProps) {
   const { moveModule, resizeModule, raiseModule, minimizeModule, expandModule, setModulePresentation, closeModule, openPanel } = useGenesisActions();
+  /* The active layout's design language: every window speaks it (WP03). */
+  const cosmos = useCosmosLanguage();
+  const participation = participationFor(id);
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== "undefined" ? window.visualViewport?.width ?? window.innerWidth : 1280,
     height: typeof window !== "undefined" ? window.visualViewport?.height ?? window.innerHeight : 800,
@@ -252,6 +285,24 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
       ? Math.max(MOBILE_TOP_RESERVE, Math.min(rawPosition.y, Math.max(MOBILE_TOP_RESERVE, viewportHeight - MOBILE_BOTTOM_RESERVE - size.height)))
       : Math.max(8, Math.min(rawPosition.y, Math.max(8, viewportHeight - size.height - 8))),
   };
+  /*
+   * The Workspace Steward owns geometry at rest. During a gesture the live
+   * module geometry leads (it was seeded from the placement on pointerdown),
+   * so a drag follows the finger 1:1 and lands as a manual placement the
+   * steward keeps while it stays valid.
+   */
+  if (placement) {
+    if (!interacting) {
+      position.x = placement.rect.x;
+      position.y = placement.rect.y;
+      size.width = placement.rect.width;
+      size.height = placement.rect.height;
+    } else if (mod.size) {
+      size.width = mod.size.width;
+      size.height = mod.size.height;
+    }
+  }
+  const stewardSheet = Boolean(placement?.sheet);
   const chatWindow = floatsAboveChat(id);
   /*
    * Pressing a chat opens the conversation OVER the Universe, which owns the
@@ -264,14 +315,16 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
    * IS the screen — the full visual viewport above the keyboard, not a
    * floating card beside a second composer. Desktop keeps free windows.
    */
-  const phoneSheet = compactScreen && chatWindow;
+  const phoneSheet = placement ? stewardSheet : compactScreen && chatWindow;
   /** Zero unless the sheet would otherwise bury the open Universe. */
   const universeHeadInset = phoneSheet && universeOpen ? UNIVERSE_COMPACT_HEAD : 0;
   // A chat window never sinks below the Universe overlay, not even when an
   // older session persisted a panel-level z-index for it.
-  const zIndex = chatWindow
-    ? Math.max(CHAT_WINDOW_Z, mod.zIndex ?? CHAT_WINDOW_Z)
-    : Math.max(APP_WINDOW_Z, mod.zIndex ?? APP_WINDOW_Z + cascadeIndex);
+  const zIndex = placement && zBase !== undefined
+    ? zBase + placement.rank
+    : chatWindow
+      ? Math.max(CHAT_WINDOW_Z, mod.zIndex ?? CHAT_WINDOW_Z)
+      : Math.max(APP_WINDOW_Z, mod.zIndex ?? APP_WINDOW_Z + cascadeIndex);
 
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; baseX: number; baseY: number } | null>(null);
   const resizeRef = useRef<{ pointerId: number; startX: number; startY: number; baseW: number; baseH: number } | null>(null);
@@ -330,12 +383,11 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
     ) {
       return;
     }
-    store.place(id, {
-      x: mod.position.x,
-      y: mod.position.y,
-      width: mod.size.width,
-      height: mod.size.height,
-    });
+    // Geometry the steward or a re-render produced is NOT a hand placement:
+    // only endDrag (a real gesture) writes a manual rect. Seeding the store
+    // keeps it aware of the module without claiming the person put it there.
+    if (!placement) store.place(id, { x: mod.position.x, y: mod.position.y, width: mod.size.width, height: mod.size.height });
+    else store.ensure(id);
   }, [id, mod.position?.x, mod.position?.y, mod.size?.width, mod.size?.height]);
 
   /*
@@ -365,12 +417,17 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
       if (target?.closest("button, input, select, textarea, a")) return;
       e.preventDefault();
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      if (stewardSheet) return; // a phone sheet is the screen: nothing to drag
       dragRef.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, baseX: position.x, baseY: position.y };
       gesturing.current = true;
+      if (placement) {
+        moveModule(id, { x: position.x, y: position.y });
+        resizeModule(id, { width: size.width, height: size.height });
+      }
       setInteracting(true);
       raiseModule(id);
     },
-    [id, position.x, position.y, raiseModule],
+    [id, position.x, position.y, size.width, size.height, raiseModule, moveModule, resizeModule, placement, stewardSheet],
   );
 
   const handlePointerMove = useCallback(
@@ -408,10 +465,14 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
       e.stopPropagation();
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
       resizeRef.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, baseW: size.width, baseH: size.height };
+      if (placement) {
+        moveModule(id, { x: position.x, y: position.y });
+        resizeModule(id, { width: size.width, height: size.height });
+      }
       setInteracting(true);
       raiseModule(id);
     },
-    [id, size.width, size.height, raiseModule],
+    [id, size.width, size.height, position.x, position.y, raiseModule, moveModule, resizeModule, placement],
   );
 
   const handleResizeMove = useCallback(
@@ -489,7 +550,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
    * reload — the window came back through the inline host, so "restore" could
    * never be exact. `expandModule` still works on a phone: it means the sheet.
    */
-  const isExpanded = mod.presentation === "expanded" && !isMobile;
+  const isExpanded = mod.presentation === "expanded" && !isMobile && !placement && zBase === undefined;
 
   const controlButton: React.CSSProperties = {
     width: 26,
@@ -515,7 +576,75 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
    * render inside it through GenesisWindowFrame, which switches to a
    * body-only surface when it detects this context (moduleWindowContext).
    */
-  const chrome = (
+  // The window's actions, in the shared radial menu. Snapping goes through
+  // the same store calls a hand drag uses, and is recorded as a placement so
+  // auto-arrange leaves it where the person put it.
+  const snap = (side: "left" | "right") => {
+    const top = 64;
+    const width = Math.max(MIN_WIDTH, Math.floor(viewportWidth / 2) - 12);
+    const height = Math.max(MIN_HEIGHT, viewportHeight - top - CHROME_HEIGHT - 16);
+    const x = side === "left" ? 8 : Math.max(8, viewportWidth - width - 8);
+    if (isExpanded) setModulePresentation(id, "inline");
+    moveModule(id, { x, y: top });
+    resizeModule(id, { width, height });
+    raiseModule(id);
+    ModuleLayoutStore.getInstance().place(id, { x, y: top, width, height });
+  };
+  const windowItems: RadialItem[] = [
+    ...(isMobile
+      ? []
+      : [
+          { id: "snap-left", label: "Snap to the left half", icon: <span aria-hidden style={{ fontSize: 17 }}>◧</span>, onSelect: () => snap("left") },
+          { id: "snap-right", label: "Snap to the right half", icon: <span aria-hidden style={{ fontSize: 17 }}>◨</span>, onSelect: () => snap("right") },
+          {
+            id: "expand",
+            label: isExpanded ? "Restore window" : "Expand",
+            icon: <span aria-hidden style={{ fontSize: 17 }}>{isExpanded ? "⊡" : "⤢"}</span>,
+            onSelect: () => (isExpanded ? setModulePresentation(id, "inline") : expandModule(id)),
+            active: isExpanded,
+          },
+        ]),
+    { id: "minimize", label: "Minimize — keeps running", icon: <span aria-hidden style={{ fontSize: 17 }}>—</span>, onSelect: () => minimizeModule(id) },
+    { id: "pin", label: pinned ? "Unpin" : "Pin where it is", icon: <span aria-hidden style={{ fontSize: 15 }}>{pinned ? "📌" : "📍"}</span>, onSelect: () => layoutStore.pin(id, !pinned), active: pinned },
+    { id: "close", label: `Close ${label}`, icon: <span aria-hidden style={{ fontSize: 16 }}>✕</span>, onSelect: () => closeModule(id) },
+  ];
+
+  /* M23: the window's glyph is its actions handle — hold (or tap) for the
+     shared radial: snap, expand, minimise, pin, close. Every composition's
+     chrome carries the same handle. */
+  const actionsHandle = (
+      <RadialMenu id={`window-${id}`} label={`${label} window actions`} items={windowItems}>
+        {(trigger) => (
+          <button
+            type="button"
+            {...trigger}
+            data-lelu-window-actions={id}
+            aria-label={`${label} window actions`}
+            title="Window actions — hold or tap"
+            style={{
+              ...trigger.style,
+              width: compactScreen ? 34 : 26,
+              height: compactScreen ? 34 : 26,
+              margin: compactScreen ? "0 -4px" : "0 -3px",
+              display: "grid",
+              placeItems: "center",
+              padding: 0,
+              borderRadius: 999,
+              border: "1px solid rgba(103,232,249,0.28)",
+              background: "rgba(103,232,249,0.08)",
+              color: "var(--lelu-color-accent, #67e8f9)",
+              fontSize: 13,
+              cursor: "pointer",
+              flexShrink: 0,
+            }}
+          >
+            <span aria-hidden>{glyph}</span>
+          </button>
+        )}
+      </RadialMenu>
+  );
+
+  const glassChrome = (
     <div
       data-lelu-module-chrome={id}
       onPointerDown={handlePointerDown}
@@ -523,7 +652,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       style={{
-        height: CHROME_HEIGHT,
+        height: compactScreen ? PHONE_CHROME_HEIGHT : CHROME_HEIGHT,
         display: "flex",
         alignItems: "center",
         gap: 8,
@@ -539,7 +668,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
         flexShrink: 0,
       }}
     >
-      <span aria-hidden style={{ fontSize: 13, opacity: 0.9, color: "var(--lelu-color-accent, #67e8f9)" }}>{glyph}</span>
+      {actionsHandle}
       <strong data-lelu-text="title" style={{ ...genesisTheme.text.label, fontSize: 11.5, letterSpacing: "0.1em", opacity: 1, color: "var(--lelu-color-text, #dbeafe)", flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
         {label}
       </strong>
@@ -547,6 +676,23 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
         title={`status: ${mod.status}`}
         style={{ width: 6, height: 6, borderRadius: 999, background: STATUS_DOT[mod.status] ?? "#64748b", boxShadow: `0 0 6px ${STATUS_DOT[mod.status] ?? "#64748b"}` }}
       />
+      {/*
+        THE CONVERSATION'S RESERVED NAVIGATION SLOT.
+
+        On a phone a conversation is the whole screen: its composer, its
+        microphone, its send control and the keyboard own the bottom edge. So
+        the one dial is mounted HERE — 40 px the title bar keeps free — instead
+        of floating over those controls, and instead of disappearing while a
+        conversation is open (WP15 §3). SpatialNav portals into this element
+        (home/SpatialNav `slotMode`).
+      */}
+      {compactScreen ? (
+        <span
+          className="lelu-module-nav-slot"
+          data-lelu-nav-slot
+          style={{ width: 44, height: PHONE_CHROME_HEIGHT, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
+        />
+      ) : null}
       {compactScreen ? (
         // On a phone a module is the whole screen; the chat waits underneath
         // and this brings it back in one tap. The module keeps running
@@ -564,6 +710,10 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
           <span aria-hidden>◎</span> Chat
         </button>
       ) : null}
+      {/* Pin, minimize and expand are desk affordances: a phone sheet is the
+          screen, and the space they took is the navigation's now. */}
+      {compactScreen ? null : (
+      <>
       <button
         type="button"
         title={pinned ? "Unpin — auto-arrange may tile it again" : "Pin — keep this window where it is"}
@@ -582,9 +732,61 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
       </button>
       <button type="button" title="Minimize — keeps running" aria-label={`Minimize ${label}`} onClick={() => minimizeModule(id)} style={controlButton}>—</button>
       <button type="button" title={isExpanded ? "Restore window" : "Expand"} aria-label={isExpanded ? "Restore" : "Expand"} onClick={() => (isExpanded ? setModulePresentation(id, "inline") : expandModule(id))} style={controlButton}>{isExpanded ? "⊡" : "⤢"}</button>
+      </>
+      )}
       <button type="button" title="Close" aria-label={`Close ${label}`} onClick={() => closeModule(id)} style={controlButton}>✕</button>
     </div>
   );
+
+  /*
+   * Every composition other than the original glass draws its own bar —
+   * a different arrangement, the same actions (LanguageWindowChrome).
+   */
+  const chrome =
+    cosmos.composition.id === "glass" ? (
+      glassChrome
+    ) : (
+      <LanguageWindowChrome
+        id={id}
+        label={label}
+        composition={cosmos.composition}
+        role={participation.role}
+        index={cascadeIndex + 1}
+        status={mod.status}
+        pinned={pinned}
+        isExpanded={isExpanded}
+        compactScreen={compactScreen}
+        actionsHandle={actionsHandle}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPin={() => layoutStore.pin(id, !pinned)}
+        onMinimize={() => minimizeModule(id)}
+        onToggleExpand={() => (isExpanded ? setModulePresentation(id, "inline") : expandModule(id))}
+        onClose={() => closeModule(id)}
+        onBackToChat={() => {
+          minimizeModule(id);
+          openPanel("chat");
+        }}
+      />
+    );
+  const windowMeta = useMemo(() => ({ id, index: cascadeIndex + 1, role: participation.role, label }), [id, cascadeIndex, participation.role, label]);
+  /** What the language knows about this window, for its stylesheet and for tests. */
+  const cosmosAttrs = {
+    "data-cosmos-role": participation.role,
+    "data-cosmos-impl": participation.implementation,
+    "data-cosmos-index": cascadeIndex + 1,
+  };
+  /** The hanging-scroll composition titles a window vertically, beside its content. */
+  const verticalTitle =
+    cosmos.composition.chrome.title === "vertical" ? (
+      <div className="cl-vertical-title" aria-hidden data-cl-vertical-title>
+        <span>{label}</span>
+        <i className="cl-hanko">{label.slice(0, 1)}</i>
+      </div>
+    ) : null;
+
+  const header = stewardSheet && sheetBar ? sheetBar : chrome;
 
   if (isExpanded) {
     return (
@@ -609,6 +811,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
           data-presentation="expanded"
           data-lelu-surface="window"
           data-lelu-window={id}
+          {...cosmosAttrs}
           style={{
             pointerEvents: "auto",
             /*
@@ -633,15 +836,18 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
           }}
         >
           {chrome}
+          {verticalTitle}
           <div data-lelu-module-content={id} style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", position: "relative" }}>
             <div style={{ flex: 1, display: "flex", flexDirection: "column", zoom: "var(--lelu-density, 1)" } as React.CSSProperties}>
               <InModuleWindow.Provider value={true}>
+          <ModuleWindowMeta.Provider value={windowMeta}>
                 {/* Modules are code-split (see GenesisInterface): a panel's own
                     chunk arrives on first open, so the window shows its empty
                     content area for a moment rather than the boot paying for
                     thirty panels nobody opened. */}
                 <Suspense fallback={null}>{render({ onClose: () => closeModule(id) })}</Suspense>
-              </InModuleWindow.Provider>
+                </ModuleWindowMeta.Provider>
+          </InModuleWindow.Provider>
             </div>
           </div>
         </div>
@@ -657,7 +863,12 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
       data-presentation="inline"
       data-lelu-surface="window"
       data-lelu-window={id}
+      {...cosmosAttrs}
       data-lelu-fullscreen={phoneSheet ? "" : undefined}
+      data-lelu-steward={placement ? (stewardSheet ? "sheet" : "placed") : undefined}
+      data-lelu-steward-rect={placement ? `${placement.rect.x},${placement.rect.y},${placement.rect.width},${placement.rect.height}` : undefined}
+      data-lelu-folded={folded ? "" : undefined}
+      aria-hidden={folded || undefined}
       data-lelu-interacting={interacting ? "" : undefined}
       style={{
         position: "fixed",
@@ -700,14 +911,24 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
                 : null),
             }
           : {}),
+        ...(stewardSheet
+          ? {
+              left: 0,
+              top: viewport.offsetTop,
+              width: viewportWidth,
+              height: viewportHeight,
+              paddingTop: "env(safe-area-inset-top, 0px)",
+              border: "none",
+            }
+          : {}),
         zIndex,
         pointerEvents: "auto",
-        display: "flex",
+        display: folded ? "none" : "flex",
         flexDirection: "column",
         background: `var(--lelu-surface-bg, ${genesisTheme.glass.panel})`,
         backdropFilter: `var(--lelu-backdrop, ${genesisTheme.elevation.float.backdropFilter})`,
         WebkitBackdropFilter: `var(--lelu-backdrop, ${genesisTheme.elevation.float.backdropFilter})`,
-        borderRadius: `var(--lelu-window-radius, ${genesisTheme.radius.md}px)`,
+        borderRadius: stewardSheet ? 0 : `var(--lelu-window-radius, ${genesisTheme.radius.md}px)`,
         border: `var(--lelu-border, ${genesisTheme.glass.borderAccent})`,
         boxShadow: `var(--lelu-shadow, ${genesisTheme.elevation.float.boxShadow})`,
         overflow: "hidden",
@@ -715,23 +936,29 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
         // with the idle float animation instead of fighting it. Phones
         // never tilt: a rotated sheet would push controls off-screen.
         rotate: !isMobile && mod.rotation ? `${mod.rotation}deg` : undefined,
-        transition: interacting ? "none" : "left var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), top var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), width var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), height var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), rotate var(--lelu-motion-duration, 0ms) ease",
+        transition: interacting || stewardSheet ? "none" : placement
+          ? "left 420ms cubic-bezier(.22,1,.36,1), top 420ms cubic-bezier(.22,1,.36,1), width 420ms cubic-bezier(.22,1,.36,1), height 420ms cubic-bezier(.22,1,.36,1)"
+          : "left var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), top var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), width var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), height var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), rotate var(--lelu-motion-duration, 0ms) ease",
       }}
     >
-      {chrome}
+      {header}
+      {verticalTitle}
       {/* position: relative contains panels' absolutely-positioned layers
           (e.g. the browser's overlays) inside the content area, so they can
           never paint over the title bar and steal its drag gesture. */}
       <div
         data-lelu-module-content={id}
-        style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", position: "relative", zoom: "var(--lelu-density, 1)" } as React.CSSProperties}
+        data-lelu-content-kind={kindOf(id)}
+        style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", position: "relative", containerType: "inline-size", zoom: "var(--lelu-density, 1)" } as React.CSSProperties}
       >
         <InModuleWindow.Provider value={true}>
+          <ModuleWindowMeta.Provider value={windowMeta}>
           <Suspense fallback={null}>{render({ onClose: () => closeModule(id) })}</Suspense>
-        </InModuleWindow.Provider>
+          </ModuleWindowMeta.Provider>
+          </InModuleWindow.Provider>
       </div>
-      {/* Resize handle — bottom-right corner */}
-      <div
+      {/* Resize handle — bottom-right corner (a phone sheet is the screen: none) */}
+      {stewardSheet ? null : <div
         onPointerDown={handleResizeDown}
         onPointerMove={handleResizeMove}
         onPointerUp={endDrag}
@@ -749,7 +976,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex }: F
           opacity: 0.8,
           borderBottomRightRadius: 14,
         }}
-      />
+      />}
     </div>
   );
 }
@@ -766,20 +993,90 @@ export default function GenesisModuleHost({
   labelFor?: (id: string) => string | undefined;
 }) {
   const { state } = useGenesisState();
-  const { expandModule } = useGenesisActions();
-
-  if (state.minimized) return null;
+  const universeOpen = useUniverseOpen();
+  const viewport = useStewardViewport();
+  const steward = useSyncExternalStore(WorkspaceStewardStore.subscribe, WorkspaceStewardStore.get, WorkspaceStewardStore.get);
+  const layoutVersion = useSyncExternalStore(subscribeLayout, layoutSnapshot, layoutSnapshot);
+  const lastPlacements = useRef<Record<string, StewardPlacement>>({});
 
   const entries = Object.entries(state.modules) as Array<[string, ModuleState]>;
   // Legacy detached state is still restored as the same inline module window;
   // it never gets a tab or an independent application surface.
-  const floating = entries.filter(([, m]) =>
-    m.presentation === "inline" || m.presentation === "expanded",
+  const floating = entries.filter(([id, m]) =>
+    (m.presentation === "inline" || m.presentation === "expanded") && Boolean(renderers[id] ?? resolve?.(id)),
   );
-  const minimized = entries.filter(([, m]) => m.presentation === "minimized");
-
   const labelOf = (id: string) => labelFor?.(id) ?? MODULE_CATALOG.find((m) => m.id === id)?.label ?? id;
   const glyphOf = (id: string) => MODULE_CATALOG.find((m) => m.id === id)?.glyph ?? (conversationIdOf(id) ? "◍" : "◈");
+
+  /*
+   * ONE plan for the whole workspace (WorkspaceSteward). Recomputed on every
+   * open/close/raise, viewport change, measured overflow or mode change —
+   * locally, in microseconds, with no model involved.
+   */
+  const floatKey = floating.map(([id, m]) => `${id}:${m.presentation}:${m.zIndex ?? 0}:${m.updatedAt}`).join("|");
+  const plan = useMemo(() => {
+    const store = ModuleLayoutStore.getInstance();
+    // The most recently raised maximised window, if any, owns the workspace.
+    // …but only while it is the top window: raising another (a tab tap) must
+    // bring that one forward, or a phone could be stuck behind a maximised app.
+    const top = [...floating].sort((a, b) => (b[1].zIndex ?? 0) - (a[1].zIndex ?? 0) || b[1].updatedAt - a[1].updatedAt)[0];
+    const expanded = top && top[1].presentation === "expanded" ? top[0] : undefined;
+    const windows: StewardWindow[] = floating.map(([id, m]) => ({
+      id,
+      label: labelOf(id),
+      order: (m.zIndex ?? 0) * 1e13 + m.updatedAt,
+      presentation: m.presentation === "expanded" ? "expanded" : "inline",
+      rect: store.isManual(id) ? store.rectFor(id) : lastPlacements.current[id]?.rect ?? null,
+      manual: store.isManual(id),
+      pinned: store.getState().entries.find((e) => e.moduleId === id)?.pinned ?? false,
+      neededWidth: steward.needs[id],
+    }));
+    const universeDesktop = universeOpen && !isCompact(viewport);
+    return planWorkspace({
+      viewport,
+      windows,
+      mode: expanded ? "fullscreen" : steward.mode,
+      focusId: expanded ?? (steward.focusId && windows.some((w) => w.id === steward.focusId) ? steward.focusId : null),
+      focusIds: expanded ? [expanded] : steward.focusIds,
+      insets: isCompact(viewport)
+        ? { top: 0 }
+        : universeDesktop
+          ? { top: 84, left: 16, right: 16, bottom: 64 }
+          // The home dock owns the bottom ~84px; the workspace bar sits above it.
+          : { top: 64, left: 96, right: 16, bottom: 172 }, // the window bar now sits above the dial (108px + its 44px)
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [floatKey, viewport.width, viewport.height, steward.mode, steward.focusId, steward.focusIds, steward.needs, universeOpen, layoutVersion]);
+  lastPlacements.current = plan.placements;
+
+  /* Record what the steward decided and why — visible proof, zero model calls. */
+  const planSignature = `${plan.layout}|${Object.keys(plan.placements).join(",")}|${plan.tabs.join(",")}`;
+  useEffect(() => {
+    if (!floating.length) return;
+    WorkspaceStewardStore.record({ by: "auto", what: `${plan.layout} · ${Object.keys(plan.placements).length} shown${plan.tabs.length ? ` · ${plan.tabs.length} tabbed` : ""}`, reasons: plan.reasons });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planSignature]);
+
+  /* Content wider than its window is measured, so the next plan gives it room. */
+  useContentOverflowWatch(floatKey);
+
+  if (state.minimized) return null;
+
+  const zBase = universeOpen ? CHAT_WINDOW_Z : APP_WINDOW_Z;
+  const tabbed = new Set(plan.tabs);
+  const shownIds = Object.keys(plan.placements);
+  const bar = (
+    <WorkspaceBar
+      compact={plan.compact}
+      ids={floating.map(([id]) => id)}
+      shown={shownIds}
+      labelOf={labelOf}
+      glyphOf={glyphOf}
+      mode={steward.mode}
+      layout={plan.layout}
+      reasons={plan.reasons}
+    />
+  );
 
   return (
     <>
@@ -795,65 +1092,23 @@ export default function GenesisModuleHost({
             label={labelOf(id)}
             glyph={glyphOf(id)}
             cascadeIndex={index}
+            placement={plan.placements[id]}
+            folded={tabbed.has(id) || !plan.placements[id]}
+            zBase={zBase}
+            sheetBar={plan.compact ? bar : undefined}
           />
         );
       })}
 
-      {minimized.length > 0 ? (
-        <div
-          style={{
-            position: "fixed",
-            bottom: "calc(16px + env(safe-area-inset-bottom, 0px))",
-            left: "50%",
-            transform: "translateX(-50%)",
-            zIndex: 32,
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            gap: 6,
-            pointerEvents: "auto",
-            maxWidth: "calc(100vw - 24px)",
-          }}
-        >
-          {minimized.map(([id, mod]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => expandModule(id)}
-              title={`Restore ${labelOf(id)} — it is still running in the background`}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 7,
-                background: "rgba(8,16,38,0.9)",
-                border: "1px solid rgba(125,211,252,0.35)",
-                borderRadius: 999,
-                padding: "6px 12px",
-                color: "#dbeafe",
-                fontSize: 11,
-                cursor: "pointer",
-                fontFamily: "inherit",
-                boxShadow: "0 6px 20px rgba(2,6,23,0.5)",
-                backdropFilter: "blur(14px)",
-              }}
-            >
-              <span style={{ fontSize: 12 }}>{glyphOf(id)}</span>
-              <span>{labelOf(id)}</span>
-              <span
-                title={`status: ${mod.status}`}
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: 999,
-                  background: STATUS_DOT[mod.status] ?? "#64748b",
-                  boxShadow: `0 0 6px ${STATUS_DOT[mod.status] ?? "#64748b"}`,
-                }}
-              />
-              <span style={{ fontSize: 9, opacity: 0.6 }}>{mod.status}</span>
-            </button>
-          ))}
-        </div>
+      {/* Desktop: the workspace bar floats under the windows' work area. */}
+      {/* Phone with several windows (split / tile): no window is a full-screen sheet to carry the bar, so it
+          floats at the top, above the windows (it vanished before: measured). */}
+      {plan.compact && (plan.layout === "split" || plan.layout === "tile") && floating.length > 1 ? (
+        <div data-phone-multi-bar style={{ position: "fixed", zIndex: zBase + floating.length + 3, left: 0, right: 0, top: "calc(4px + env(safe-area-inset-top, 0px))", display: "flex", justifyContent: "center", pointerEvents: "auto" }}>{bar}</div>
       ) : null}
+            {!plan.compact && floating.length > 0 ? <div style={{ position: "fixed", zIndex: zBase + floating.length + 2, left: "calc(50% + 64px)", bottom: "calc(16px + env(safe-area-inset-bottom, 0px))", pointerEvents: "auto", maxWidth: "calc(50vw - 76px)" }}>{bar}</div> : null}
+
+      {/* Minimized windows are tabs in the workspace bar (still running). */}
     </>
   );
 }

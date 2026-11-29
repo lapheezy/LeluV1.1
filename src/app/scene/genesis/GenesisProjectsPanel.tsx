@@ -13,11 +13,14 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import GenesisWindowFrame from "./GenesisWindowFrame";
+import { NeuralEmbedSlot, NeuralToggle } from "./neural/NeuralEmbedSlot";
 import ProjectStore, { PROJECT_ITEM_LABELS, type LeluProject } from "../../../core/projects/ProjectStore";
 import AgentStore from "../../../core/agents/AgentStore";
 import RenderStore, { type RenderOutput } from "../../../core/creative/RenderStore";
 import SketchStore, { type SketchDocument } from "../../../core/creative/SketchDocument";
 import AIService from "../../../core/AIService";
+import { Archive, ArchiveRestore, Image as ImageIcon, MoreHorizontal, Pause, Play, Plus, StickyNote, Trash2, Upload } from "lucide-react";
+import { CircularControl, type RadialMenuDefinition, type RadialMenuItemSpec } from "../../../core/interaction";
 
 const fieldStyle: CSSProperties = {
   boxSizing: "border-box",
@@ -53,8 +56,18 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
   const sketches = useMemo(() => SketchStore.getInstance(), []);
 
   const [projects, setProjects] = useState<LeluProject[]>(() => store.list());
-  const [projectId, setProjectId] = useState<string | null>(() => store.list()[0]?.id ?? null);
+  /*
+   * Which project the workspace is on.
+   *
+   * Navigation can ask for one by name (“open this project” from the dial),
+   * and the request lives in the store rather than in a prop this panel has
+   * no way to receive: the panel adopts it here and keeps it while the store
+   * still holds that project.
+   */
+  const [projectId, setProjectId] = useState<string | null>(() => store.focusedProject()?.id ?? store.list()[0]?.id ?? null);
   const [newName, setNewName] = useState("");
+  // M17.2-WP02: the Neural Map card inside Projects.
+  const [neural, setNeural] = useState(false);
   const [newDesc, setNewDesc] = useState("");
   const [noteTitle, setNoteTitle] = useState("");
   const [noteText, setNoteText] = useState("");
@@ -66,7 +79,12 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
   useEffect(() => {
     return store.subscribe((next) => {
       setProjects(next);
-      setProjectId((current) => (current && next.some((project) => project.id === current) ? current : (next[0]?.id ?? null)));
+      setProjectId((current) => {
+        /* An explicit navigation request outranks the selection on screen. */
+        const focused = store.focusedProject()?.id;
+        if (focused) return focused;
+        return current && next.some((project) => project.id === current) ? current : (next[0]?.id ?? null);
+      });
     });
   }, [store]);
 
@@ -86,6 +104,55 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
   }, []);
 
   const project = projects.find((item) => item.id === projectId) ?? null;
+
+  /*
+   * A project's lifecycle and its "add" actions are rings held from one
+   * circular control each — the same interaction as the Spatial Bar — not
+   * rows of chips that grow a new toolbar on every screen width.
+   */
+  const projectActions: RadialMenuItemSpec[] = project
+    ? [
+        ...(project.status !== "archived"
+          ? [
+              {
+                id: "toggle-pause",
+                label: project.status === "paused" ? "Resume" : "Pause",
+                icon: project.status === "paused" ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />,
+                onSelect: () => store.update(project.id, { status: project.status === "paused" ? "active" : "paused" }),
+              },
+            ]
+          : []),
+        {
+          id: "toggle-archive",
+          label: project.status === "archived" ? "Restore" : "Archive",
+          icon: project.status === "archived" ? <ArchiveRestore size={18} aria-hidden /> : <Archive size={18} aria-hidden />,
+          onSelect: () => store.update(project.id, { status: project.status === "archived" ? "active" : "archived" }),
+        },
+        {
+          id: "delete",
+          label: "Delete project",
+          icon: <Trash2 size={18} aria-hidden />,
+          tone: "danger" as const,
+          onSelect: () => store.remove(project.id),
+        },
+      ]
+    : [];
+
+  const projectMenu: RadialMenuDefinition = {
+    id: `project-actions-${project?.id ?? "none"}`,
+    label: project?.name ?? "Project",
+    items: projectActions,
+  };
+
+  const addMenu: RadialMenuDefinition = {
+    id: `project-add-${project?.id ?? "none"}`,
+    label: "Add to project",
+    items: [
+      { id: "file", label: "File", icon: <Upload size={18} aria-hidden />, onSelect: () => attachFile("file") },
+      { id: "image", label: "Image", icon: <ImageIcon size={18} aria-hidden />, onSelect: () => attachFile("image") },
+      { id: "memory", label: "Memory excerpt", icon: <StickyNote size={18} aria-hidden />, onSelect: attachMemoryExcerpt },
+    ],
+  };
 
   function createProject() {
     const name = newName.trim() || `Project ${projects.length + 1}`;
@@ -145,10 +212,24 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
       title="Projects · organize creative work"
       onClose={onClose}
       width="min(96vw, 1100px)"
-      maxHeight="min(92vh, 900px)"
+      maxHeight="min(92svh, 900px)"
       elevation="focus"
     >
-      <div style={{ display: "flex", gap: 14, minHeight: "min(70vh, 660px)" }}>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
+        <NeuralToggle host="projects" open={neural} onToggle={() => setNeural(!neural)} />
+      </div>
+      <NeuralEmbedSlot
+        open={neural}
+        host="projects"
+        hostLabel="Projects"
+        focus={projectId ? `record:project:${projectId}` : null}
+        context={projects.slice(0, 8).map((p) => ({ id: `record:project:${p.id}`, label: p.name }))}
+        hostActions={[{ id: "select-project", label: "Show here", when: (e) => e.type === "project" && projects.some((p) => p.id === e.sourceId), run: (e) => setProjectId(e.sourceId) }]}
+        unindexed="a project's items (notes, files, renders) are counted on the project, not indexed one by one; conversations join a project through the chat's own project link"
+        onClose={() => setNeural(false)}
+        style={{ width: "100%", maxWidth: 560, maxHeight: 420, marginBottom: 10 }}
+      />
+      <div data-lelu-reflow="columns" style={{ display: "flex", gap: 14, minHeight: "min(70svh, 660px)" }}>
         {/* ---------------------------------------------- project list */}
         <div
           style={{
@@ -224,19 +305,13 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
                   style={{ ...fieldStyle, marginTop: 6 }}
                 />
               </div>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {project.status !== "archived" && (
-                  <button type="button" onClick={() => store.update(project.id, { status: project.status === "paused" ? "active" : "paused" })} style={chipButton}>
-                    {project.status === "paused" ? "Resume" : "Pause"}
-                  </button>
-                )}
-                <button type="button" onClick={() => store.update(project.id, { status: project.status === "archived" ? "active" : "archived" })} style={chipButton}>
-                  {project.status === "archived" ? "Restore" : "Archive"}
-                </button>
-                <button type="button" onClick={() => store.remove(project.id)} style={{ ...chipButton, color: "#fca5a5" }}>
-                  Delete
-                </button>
-              </div>
+              <CircularControl
+                label={`${project.name} actions`}
+                icon={<MoreHorizontal size={18} aria-hidden />}
+                menu={projectMenu}
+                size={44}
+                testId="project-action-control"
+              />
               {project.schedule && (
                 <div style={{ fontSize: 10.5, opacity: 0.6, marginTop: 6 }}>
                   Schedule: {project.schedule.frequency}{project.schedule.nextRun ? ` · next: ${new Date(project.schedule.nextRun).toLocaleString()}` : ""}{project.schedule.lastRun ? ` · last: ${new Date(project.schedule.lastRun).toLocaleString()}` : ""}
@@ -298,16 +373,16 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
               <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6, marginBottom: 8 }}>
                 Add to project
               </div>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                <button type="button" onClick={() => attachFile("file")} style={chipButton}>
-                  📄 File
-                </button>
-                <button type="button" onClick={() => attachFile("image")} style={chipButton}>
-                  🖼 Image
-                </button>
-                <button type="button" onClick={attachMemoryExcerpt} style={chipButton}>
-                  ◐ Memory excerpt
-                </button>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <CircularControl
+                  label="Add to project — hold for sources"
+                  icon={<Plus size={18} aria-hidden />}
+                  menu={addMenu}
+                  size={44}
+                  tone="accent"
+                  testId="project-add-control"
+                />
+                <span style={{ fontSize: 11, opacity: 0.62 }}>File, image or a memory excerpt</span>
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
                 <input value={noteTitle} onChange={(event) => setNoteTitle(event.target.value)} placeholder="Note title" style={{ ...fieldStyle, width: 150 }} />
@@ -399,7 +474,7 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
               <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6, marginBottom: 8 }}>
                 Items · {project.items.length} {memoryCount !== null ? `· ${memoryCount} local memories available` : ""}
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "min(38vh, 340px)", overflowY: "auto" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "min(38svh, 340px)", overflowY: "auto" }}>
                 {project.items.map((item) => (
                   <div
                     key={item.id}

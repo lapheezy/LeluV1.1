@@ -8,6 +8,7 @@
 import { refersToConversationArtifact } from "./studio/StudioTools";
 import type { AIResponse } from "../providers/AIProvider";
 import type RouterContext from "./router/RouterContext";
+import { isMissionResume } from "./router/continuationContext";
 import BrainResolver from "./router/BrainResolver";
 import PlanningResolver from "./router/PlanningResolver";
 import ReasoningResolver from "./router/ReasoningResolver";
@@ -118,14 +119,14 @@ export default class AIRouter {
    *
    * The project detector claims "create … application" before the model
    * sees it, and its reference guard then asked the user what "the
-   * built and tested application" meant. When studio_create is really
+   * built and tested application" meant. When studio_project_create is really
    * offered, the studio owns the turn: it can scaffold, build, test and
    * preview the software, and the model chooses those tools.
    */
   private modelCanBuildInStudio(context: RouterContext): boolean {
     let studioAvailable = false;
     try {
-      studioAvailable = toolSchemasForModel().some((schema) => schema.name === "studio_create");
+      studioAvailable = toolSchemasForModel().some((schema) => schema.name === "studio_project_create");
     } catch {
       return false;
     }
@@ -211,6 +212,11 @@ export default class AIRouter {
    */
   public async route(context: RouterContext): Promise<AIResponse> {
     beginRoutingTrace(context, context.request.prompt ?? "");
+    // v3 §5: when the message is about mapped parts of her, her Neural Map appears beside the
+    // conversation with them highlighted (exact matches on canonical nodes only; never takes focus).
+    void import("./neural/NeuralTools")
+      .then((m) => m.surfaceNeuralContext((context.request as { conversationId?: string | null }).conversationId, context.request.prompt ?? ""))
+      .catch(() => undefined);
     const response = await this.routeThroughStages(context);
     finishRoutingTrace(context, response);
     return response;
@@ -225,28 +231,90 @@ export default class AIRouter {
       new Promise((resolve) => setTimeout(resolve, 8000)),
     ]);
 
+    // An agent-to-agent conversation turn (WP13) is talk, not a command:
+    // the deterministic surface, presence, time and direct-tool stages read
+    // keywords ("build", "rotate", "dance") and would answer it without a
+    // model. Such a turn skips them and goes to the model chain.
+    const talk = context.request.conversationOnly === true;
+
+    // 0.0 The Spatial bar: "open the spatial menu" / "hide the spatial bar".
+    // First, so no creative or 3D stage reads "spatial" as a scene request.
+    const spatialNav = talk ? { handled: false as const, response: undefined } : this.surfaces.spatialNav(context);
+    if (spatialNav.handled && spatialNav.response) return spatialNav.response;
+
+    // 0.01 Her presence in plain words: "become a hologram", "walk to the
+    // studio", "dance". Deterministic, model-free, and verified by her renderer.
+    const presence = talk ? { handled: false as const, response: undefined } : await this.traced(context, "avatar-presence", () => this.avatar.executeDirect(context));
+    if (presence.handled && presence.response) return presence.response;
+
     // 0. TIME — deterministic local capability, no external API needed
-    const timeResult = await this.traced(context, "time", () => this.time.execute(context));
+    const timeResult = talk ? { handled: false as const, response: undefined } : await this.traced(context, "time", () => this.time.execute(context));
     if (timeResult.handled && timeResult.response) return timeResult.response;
 
     // 0.2 DIRECT EXECUTION — creative and data tools need no model. An
     // explicit command ("/scene forest") always runs here; a natural-language
     // creative/data request runs here only when no model provider can take
     // the turn, so the work still happens (and nothing is billed).
-    const directPlan = this.direct.plan(context);
+    const directPlan = talk ? null : this.direct.plan(context);
     // A construction is deterministic: the same parameters always yield the
     // same artifact. So it runs here even when a model is reachable, rather
     // than depending on the model choosing the right tool. "Build a cabin"
     // must produce a cabin; the model is not needed to hope so.
     const construction = Boolean(directPlan && !directPlan.explicit && directPlan.steps.length > 0 && directPlan.steps.every((step) => /^creative\.(build|modify|inspect)$/.test(step.tool) || /^cosmos\.(object|view)\./.test(step.tool)));
-    if (directPlan && (directPlan.explicit || construction || !(await this.direct.providersAvailable(context)))) {
-      const reason = directPlan.explicit ? "command" : construction ? "construction" : "no-provider";
+    /*
+     * An operation on a canonical creation is the same kind of claim: "rotate it
+     * 90 degrees" either rotated that object in the store or it did not. Letting
+     * a reachable model answer it instead produces a description of a rotation
+     * with no rotation behind it, which is precisely what the live WP03 run
+     * showed. These steps are deterministic, authorized and cheap, so they run
+     * here whether or not a provider is up.
+     */
+    const creativeOperation = Boolean(
+      directPlan && !directPlan.explicit && directPlan.steps.length > 0 && directPlan.steps.every((step) => step.tool === "couture.objects"),
+    );
+    /*
+     * A sewing tech pack is deterministic in the same way (the same garments,
+     * size and measurements always draft the same patterns), and a sketch must
+     * produce a drawing: measured live, the model answered "Here's the croquis"
+     * with no tool used, and on another turn planned notes instead of the tech
+     * pack. Both run here, so the work exists before anything says it does.
+     */
+    const madeDirectly = Boolean(
+      directPlan && !directPlan.explicit && directPlan.steps.length > 0 && directPlan.steps.every((step) => (step.tool === "couture.design" && step.args.action === "tech-pack") || (step.tool === "studio.create" && step.args.kind === "drawing") || step.tool === "diagnostics.run" || step.tool === "neural.show" || step.tool === "performance.mode" || step.tool === "theme.set" || step.tool === "workspace.format"),
+    );
+    if (directPlan && (directPlan.explicit || construction || creativeOperation || madeDirectly || !(await this.direct.providersAvailable(context)))) {
+      const reason = directPlan.explicit ? "command" : construction ? "construction" : creativeOperation || madeDirectly ? "creative" : "no-provider";
       const done = await this.traced(context, "direct", () => this.direct.execute(context, directPlan, reason));
       if (done.handled && done.response) return done.response;
     }
     if (!directPlan) {
       const unknown = this.direct.unknownCommand(context);
       if (unknown.handled && unknown.response) return unknown.response;
+    }
+
+    // 0.4 MISSION RESUMPTION — a request to pick a recorded workstream back
+    // up is answered by the continuity tools, not by whichever deterministic
+    // resolver happens to recognise a word in it. Measured: "resume the
+    // blocked Mission 14 workstream, find the record, tell me what is blocked"
+    // was claimed by ProjectResolver ("resume the"), then by the operational
+    // intelligence snapshot ("what is blocked"), and the ledger was never
+    // read. This route is narrow: it requires mission/workstream vocabulary
+    // AND a resume/read verb, and it stands aside for a genuine studio or
+    // capability question.
+    // WP13: an agent conversation turn goes straight to the model chain. The
+    // stages below (mission resume, identity, intelligence, surfaces,
+    // repository acquisition, spatial, engineering…) all claim turns by
+    // keyword, and a turn of talk must be answered by a model, not by them.
+    if (talk) {
+      const spoken = await this.traced(context, "provider", () => this.providers.execute(context));
+      if (spoken.handled && spoken.response) return this.attachThinking(context, spoken.response);
+      return this.attachThinking(context, this.responses.offline(context.started));
+    }
+
+    const resumePrompt = context.request.prompt ?? "";
+    if (isMissionResume(resumePrompt) && !/\b(?:studios?|capabilit(?:y|ies)|openhands|opencode)\b/i.test(resumePrompt)) {
+      const continuity = await this.traced(context, "provider", () => this.providers.execute(context));
+      if (continuity.handled && continuity.response) return this.attachThinking(context, continuity.response);
     }
 
     // 0.5 COGNITIVE STATE — "what are you thinking about?" REPORTS the

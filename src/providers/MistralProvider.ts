@@ -25,9 +25,9 @@ import {
   toOpenAIMessages,
   trailingUserTurn,
 } from "./openaiTools";
-import { LELU_SYSTEM_PROMPT } from "./LeluSystemPrompt";
+import { leluSystemPrompt } from "./LeluSystemPrompt";
 import { endpointUrl } from "../core/Endpoints";
-import { resolveFirst } from "../core/resolveEnv";
+import { primaryCredential } from "../core/model/ProviderCredentials";
 import { authHeaders, isBrokered, providerConfigured } from "../core/model/BrokerTransport";
 import { resolveModel } from "../core/ProviderModels";
 
@@ -52,7 +52,7 @@ export default class MistralProvider implements AIProvider {
 
   async initialize(): Promise<void> {
     this.apiKey =
-      resolveFirst("MISTRAL_API_KEY") ?? "";
+      primaryCredential("mistral");
     this.model =
       resolveModel("mistral");
 
@@ -107,7 +107,7 @@ export default class MistralProvider implements AIProvider {
     }
 
     const messages = [
-      { role: "system", content: LELU_SYSTEM_PROMPT },
+      { role: "system", content: leluSystemPrompt(request, "mistral") },
       ...contextMessages(request),
       ...toOpenAIMessages(request.messages),
       ...trailingUserTurn(request, request.prompt),

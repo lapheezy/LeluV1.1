@@ -52,10 +52,21 @@
  */
 
 /** Anything that resolves an environment name, like vite's envReader. */
+import { execFile } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import type { ServerResponse } from "node:http";
+
 import { createRateLimiter } from "./requestGuard.ts";
 import { spendPolicy, spendRefusal } from "./spendPolicy.ts";
 import VoiceResourceManager, { isAnotherAccountWorthTrying } from "../src/core/voice/VoiceResourceManager.ts";
 import { resolveVoiceIdentity, voiceSettingsPayload } from "../src/core/voice/voiceIdentity.ts";
+import { speechProfile, type SpeechProfileId } from "../src/core/voice/speechProfile.ts";
+import { getPersistentPiper, PiperError, type PiperPoolSnapshot } from "./persistentPiper.ts";
+import { relayWorkerSpeech } from "./voxApi.ts";
+import { VoxcpmPool, parseVoxcpmWorkers, resolveVoiceProvider } from "../src/core/voice/gpuWorkers.ts";
 
 type ReadEnv = (key: string) => string | undefined;
 
@@ -86,8 +97,14 @@ interface ConnectLikeReq {
 
 interface ConnectLikeRes {
   statusCode?: number;
+  /** Present on a real ServerResponse once anything has been written. */
+  headersSent?: boolean;
   setHeader: (name: string, value: string) => void;
   end: (body?: string | Uint8Array) => void;
+  /** Present on a real ServerResponse: incremental audio is written here. */
+  write?: (chunk: Uint8Array) => void;
+  on?: (event: "close" | "error", listener: () => void) => void;
+  flushHeaders?: () => void;
 }
 
 type Handler = (req: ConnectLikeReq, res: ConnectLikeRes, next: () => void) => void;
@@ -261,6 +278,262 @@ export function createVoiceApi(readEnv?: ReadEnv): {
     return resolveVoiceIdentity(readEnv);
   }
 
+  /**
+   * The free local speaker, used when no ElevenLabs key is configured.
+   *
+   * Piper is an offline neural TTS: a binary plus one voice model, no
+   * account, no network, no per-character cost. It is deliberately opt-in
+   * through the environment so a checkout without the binary behaves
+   * exactly as before (honest 503 rather than a surprise voice).
+   *
+   * It is NOT LÉLU's cloned voice; `/api/voice/status` says so.
+   */
+  function localVoiceConfig(): { bin: string; model: string } | null {
+    const bin = readSecret(readEnv, ["LELU_LOCAL_TTS_BIN"]);
+    const model = readSecret(readEnv, ["LELU_LOCAL_TTS_MODEL"]);
+    if (!bin || !model) return null;
+    if (!existsSync(bin) || !existsSync(model)) return null;
+    return { bin, model };
+  }
+
+  /**
+   * Her own voice: the speech worker (MOSS-TTS-Nano on the Contabo VPS,
+   * VoxCPM2 elsewhere) that /api/voice/vox/speech already relays to. Used by
+   * this route only when it is configured EXPLICITLY (VOXCPM_BASE_URL or
+   * VOXCPM_WORKERS): the pool's implicit loopback default must not change
+   * what a checkout without a worker answers. VOICE_PROVIDER=elevenlabs
+   * turns it off here; VOICE_PROVIDER=voxcpm prefers it even over a paid key.
+   */
+  const workerConfigured =
+    Boolean(readSecret(readEnv, ["VOXCPM_BASE_URL"]) || readSecret(readEnv, ["VOXCPM_WORKERS"])) &&
+    resolveVoiceProvider(readEnv) !== "elevenlabs";
+  const speechWorkers = workerConfigured
+    ? new VoxcpmPool(parseVoxcpmWorkers(readEnv ?? ((name) => process.env[name])), { cooldownMs: 15_000 })
+    : null;
+  const WORKER_VOICE_ID = "worker:lelu-reference";
+  // A worker far slower than real time (VoxCPM2 on a CPU: RTF 5–10 measured)
+  // is asked for whole sentences instead of a stream that plays as fragments.
+  // 2.0 keeps MOSS-TTS-Nano (RTF 0.8–1.3 on the VPS) streaming as before.
+  const workerStreamMaxRtf = Number(readSecret(readEnv, ["VOXCPM_STREAM_MAX_RTF"]) || "2");
+
+  /**
+   * The chosen worker's last measured real-time factor, from the pool's
+   * cached health (no network call). The page sizes its wait on it: VoxCPM2
+   * on a CPU needs 5–10 s per second of speech, and a fixed 15 s header
+   * timeout aborted every sentence it was still generating.
+   */
+  function lastWorkerRtf(): number | null {
+    const snapshot = speechWorkers?.snapshot();
+    if (!snapshot) return null;
+    const chosen = snapshot.workers.find((entry) => entry.id === snapshot.chosen) ?? snapshot.workers.find((entry) => entry.last?.available);
+    return chosen?.last?.rtf ?? null;
+  }
+
+  function localVoiceId(): string | null {
+    const config = localVoiceConfig();
+    return config ? `local-piper:${basename(config.model).replace(/\.onnx$/, "")}` : null;
+  }
+
+  /**
+   * The local model's own sample rate, read from the voice's config file next
+   * to the model ("audio": {"sample_rate": 16000}). Never guessed: raw PCM
+   * played at the wrong rate is a chipmunk, and the config is the authority.
+   */
+  function localVoiceSampleRate(): number {
+    const config = localVoiceConfig();
+    if (!config) return 16_000;
+    try {
+      const parsed = JSON.parse(readFileSync(`${config.model}.json`, "utf8")) as {
+        audio?: { sample_rate?: unknown };
+      };
+      const rate = Number(parsed.audio?.sample_rate);
+      return Number.isFinite(rate) && rate > 0 ? rate : 16_000;
+    } catch {
+      return 16_000;
+    }
+  }
+
+  /**
+   * WHETHER THE WARM RUNTIME IS USED (Mission 22.9, WP01).
+   *
+   * On by default when a local voice is configured. `LELU_PIPER_PERSISTENT=0`
+   * restores the M22.8 behaviour exactly (one cold process per sentence with
+   * `--output_raw` PCM streaming), so the old path stays a working fallback
+   * and can be compared against the warm one in the same build.
+   */
+  function persistentEnabled(): boolean {
+    const raw = readSecret(readEnv, ["LELU_PIPER_PERSISTENT"]);
+    return raw !== "0";
+  }
+
+  /** The delivery an untrusted request body asked for, validated to the set. */
+  function requestedProfile(body: Record<string, unknown>): SpeechProfileId {
+    return speechProfile(body.delivery).id;
+  }
+
+  /** Warm-runtime facts for the diagnostic; null when it is not running. */
+  function warmRuntime(): PiperPoolSnapshot | null {
+    const config = localVoiceConfig();
+    if (!config || !persistentEnabled()) return null;
+    try {
+      return getPersistentPiper({ bin: config.bin, model: config.model }).stats();
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * THE COLD STREAMING PATH (Mission 22.8, WP02) — preserved as fallback.
+   *
+   * Piper's `--output_raw` emits 16-bit mono PCM as it is generated, so the
+   * first audible sample can reach the page while the rest of the sentence
+   * is still being synthesised. It pays a model load per sentence (measured:
+   * 511–630 ms each), which is exactly what the warm runtime removes.
+   *
+   * The response is `audio/L16` with its real rate in the header, chunked so
+   * a barge-in can abort it: closing the response kills the synthesiser
+   * instead of letting it finish a sentence nobody will hear.
+   */
+  function streamFromColdProcess(text: string, res: ConnectLikeRes, rate: number, config: { bin: string; model: string }): void {
+    const child = execFile(
+      config.bin,
+      ["--model", config.model, "--output_raw"],
+      // `encoding: "buffer"`: audio is bytes, not UTF-8 text. Without it every
+      // sample above 0x7F is replaced by U+FFFD and the reply is noise.
+      { timeout: 60_000, maxBuffer: 64 * 1024 * 1024, encoding: "buffer" },
+    );
+    let sent = 0;
+    let failed = false;
+    res.statusCode = 200;
+    res.setHeader("Content-Type", `audio/L16;rate=${rate};channels=1`);
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Lelu-Voice-Provider", localVoiceId() ?? "local-piper");
+    res.setHeader("X-Lelu-Sample-Rate", String(rate));
+    res.setHeader("X-Lelu-Streaming", "pcm16");
+    // Headers are NOT flushed here: nothing is committed until the first
+    // sample exists, so a synthesiser that produces nothing can still be
+    // reported as a failure instead of as an empty 200.
+
+    child.stdout?.on("data", (chunk: Uint8Array) => {
+      if (failed) return;
+      sent += chunk.length;
+      res.write?.(chunk);
+    });
+    child.on("error", () => {
+      failed = true;
+      if (sent === 0) {
+        sendJson(res, { ok: false, error: "The local speech engine failed." }, 502);
+        return;
+      }
+      res.end();
+    });
+    child.on("close", () => {
+      // A synthesiser that produced nothing is a failure, not silence.
+      if (!failed && sent === 0) {
+        sendJson(res, { ok: false, error: "The local speech engine produced no audio." }, 502);
+        return;
+      }
+      res.end();
+    });
+    // The client stopped listening (barge-in, navigation): stop generating.
+    res.on?.("close", () => {
+      if (!child.killed) child.kill();
+    });
+    // A synthesiser that has already exited closes its end of the pipe; the
+    // write then fails with EPIPE, which is the "produced no audio" failure
+    // above and must be reported as that, not thrown as a stream error.
+    child.stdin?.on("error", () => undefined);
+    child.stdin?.end(text);
+  }
+
+  /**
+   * LOCAL SPEECH, WARM FIRST (Mission 22.9, WP01).
+   *
+   * The durable path: one long-lived synthesiser per delivery profile, its
+   * model loaded once, answering with a complete WAV in 80–200 ms instead of
+   * paying a ~290 ms model load per sentence. A warm failure falls back to
+   * the cold streaming path rather than going silent, and the fallback is
+   * recorded in the diagnostic so it can never look like the warm path.
+   */
+  function synthesizeLocalStream(text: string, res: ConnectLikeRes, profile: SpeechProfileId): void {
+    const config = localVoiceConfig();
+    if (!config || typeof res.write !== "function") {
+      sendJson(res, { ok: false, error: "No streaming speech engine is configured." }, 503);
+      return;
+    }
+    const rate = localVoiceSampleRate();
+    if (!persistentEnabled()) {
+      streamFromColdProcess(text, res, rate, config);
+      return;
+    }
+    const controller = new AbortController();
+    // A barge-in closes the response: stop waiting for a sentence nobody
+    // will hear (the worker finishes it into a file the pool then deletes).
+    res.on?.("close", () => controller.abort());
+    void (async () => {
+      try {
+        const pool = getPersistentPiper({ bin: config.bin, model: config.model });
+        const result = await pool.synthesize(text, { profile, signal: controller.signal });
+        if (controller.signal.aborted) return;
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "audio/wav");
+        res.setHeader("Cache-Control", "no-store");
+        res.setHeader("X-Lelu-Voice-Provider", localVoiceId() ?? "local-piper");
+        res.setHeader("X-Lelu-Sample-Rate", String(rate));
+        // Not `pcm16`: this sentence arrived complete, and the client must
+        // not be told it is receiving a stream it is not receiving.
+        res.setHeader("X-Lelu-Streaming", "warm-wav");
+        res.setHeader("X-Lelu-Synthesis-Ms", String(result.synthesisMs));
+        res.setHeader("X-Lelu-Worker-Profile", result.profile);
+        res.setHeader("X-Lelu-Model-Loads", String(result.modelLoads));
+        res.setHeader("X-Lelu-Cold-Start", result.coldStart ? "1" : "0");
+        res.end(result.wav);
+        return;
+      } catch (error) {
+        // Cancelled: nobody is listening, so there is nothing to repair.
+        if (controller.signal.aborted) return;
+        if (error instanceof PiperError && error.code === "cancelled") return;
+      }
+      // The warm runtime failed: speak with the cold streaming path, and
+      // never claim the warm runtime answered.
+      if (!res.headersSent) streamFromColdProcess(text, res, rate, config);
+      else res.end();
+    })();
+  }
+
+  /** Synthesise with the local engine; resolves to WAV bytes or null. */
+  async function synthesizeLocal(text: string, profile: SpeechProfileId): Promise<Buffer | null> {
+    const config = localVoiceConfig();
+    if (!config) return null;
+    if (persistentEnabled()) {
+      try {
+        const pool = getPersistentPiper({ bin: config.bin, model: config.model });
+        const result = await pool.synthesize(text, { profile });
+        return result.wav;
+      } catch {
+        // fall through to the cold process below
+      }
+    }
+    const dir = await mkdtemp(join(tmpdir(), "lelu-tts-"));
+    const out = join(dir, "speech.wav");
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const child = execFile(
+          config.bin,
+          ["--model", config.model, "--output_file", out],
+          { timeout: 30_000, maxBuffer: 1024 * 1024 },
+          (error) => (error ? reject(error) : resolve()),
+        );
+        child.stdin?.end(text);
+      });
+      return await readFile(out);
+    } catch {
+      return null;
+    } finally {
+      await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    }
+  }
+
   function voiceConfig(): { keyCount: number; voiceId: string; modelId: string; sttModelId: string } {
     const identity = voiceIdentity();
     return {
@@ -285,6 +558,20 @@ export function createVoiceApi(readEnv?: ReadEnv): {
       next();
       return;
     }
+    // The worker's pace is part of the answer (see lastWorkerRtf). Before the
+    // pool has ever checked it, ask once — bounded at 3 s — so the page's
+    // first sentence is not given a fast engine's timeout.
+    if (speechWorkers && lastWorkerRtf() === null) {
+      void speechWorkers
+        .select({ timeoutMs: 3000 })
+        .catch(() => null)
+        .then(() => answerStatus(res));
+      return;
+    }
+    answerStatus(res);
+  }
+
+  function answerStatus(res: ConnectLikeRes): void {
     const { keyCount, voiceId, modelId, sttModelId } = voiceConfig();
     // Presence, not health: this makes no network call and claims nothing
     // about whether a credential is still accepted upstream. ElevenLabs is
@@ -292,7 +579,20 @@ export function createVoiceApi(readEnv?: ReadEnv): {
     // the page speaks through LÉLU's free local worker instead.
     const spend = spendPolicy().check("elevenlabs", { operation: "tts" }, { peek: true });
     const usable = keyCount > 0 && spend.allowed;
-    sendJson(res, { configured: usable, stt: usable, voiceId, modelId, sttModelId, ...(keyCount > 0 && !spend.allowed ? { spend: spend.code } : {}) });
+    // Presence again: a configured worker is reported, not probed (the
+    // TTS route falls back to Piper, then to an honest 503, if it is down).
+    const worker = speechWorkers && (!usable || resolveVoiceProvider(readEnv) === "voxcpm") ? WORKER_VOICE_ID : null;
+    const local = usable || worker ? null : localVoiceId();
+    sendJson(res, {
+      configured: usable || Boolean(worker) || Boolean(local),
+      stt: usable,
+      voiceId: worker ?? local ?? voiceId,
+      modelId,
+      sttModelId,
+      ...(worker ? { provider: "speech-worker", localVoice: true, workerRtf: lastWorkerRtf() } : {}),
+      ...(local ? { provider: "local-piper", localVoice: true } : {}),
+      ...(keyCount > 0 && !spend.allowed ? { spend: spend.code } : {}),
+    });
   }
 
   function handleTts(req: ConnectLikeReq, res: ConnectLikeRes, next: () => void): void {
@@ -307,10 +607,6 @@ export function createVoiceApi(readEnv?: ReadEnv): {
     if (!admit(req, res, "tts", TTS_LIMIT)) return;
     void (async () => {
       const { keyCount } = voiceConfig();
-      if (keyCount === 0) {
-        sendJson(res, { ok: false, error: "ElevenLabs is not configured." }, 503);
-        return;
-      }
       let body: Record<string, unknown>;
       try {
         body = await readJsonBody(req);
@@ -325,6 +621,50 @@ export function createVoiceApi(readEnv?: ReadEnv): {
       }
       if (text.length > MAX_TEXT_LENGTH) {
         sendJson(res, { ok: false, error: `Text exceeds ${MAX_TEXT_LENGTH} characters.` }, 413);
+        return;
+      }
+      const wantsStream =
+        body.stream === true ||
+        new URL(req.url ?? "/", "http://localhost").searchParams.get("stream") === "1";
+      // The same rule /api/voice/status states to the page: a paid key that
+      // is not authorized to spend is not a voice, so the free worker speaks.
+      const elevenLabsUsable =
+        keyCount > 0 && spendPolicy().check("elevenlabs", { operation: "tts" }, { peek: true }).allowed;
+      if (speechWorkers && (!elevenLabsUsable || resolveVoiceProvider(readEnv) === "voxcpm")) {
+        // Her own voice first: the free speech worker. Nothing written when
+        // no worker is READY, so Piper, ElevenLabs' own refusal, or the
+        // honest 503 still answers exactly as before.
+        const outcome = await relayWorkerSpeech({
+          pool: speechWorkers,
+          text,
+          format: wantsStream ? "pcm" : "wav",
+          stream: wantsStream,
+          res: res as unknown as ServerResponse,
+          extraHeaders: { "X-Lelu-Voice-Provider": WORKER_VOICE_ID, ...(wantsStream ? { "X-Lelu-Streaming": "worker" } : {}) },
+          maxStreamRtf: workerStreamMaxRtf,
+          clientBuffers: body.buffered === true,
+        });
+        if (outcome === "handled") return;
+      }
+      if (keyCount === 0) {
+        // No paid account: speak with the free local engine when it is set up.
+        const profile = requestedProfile(body);
+        if (wantsStream) {
+          synthesizeLocalStream(text, res, profile);
+          return;
+        }
+        const started = Date.now();
+        const audio = await synthesizeLocal(text, profile);
+        if (!audio) {
+          sendJson(res, { ok: false, error: "No speech engine is configured." }, 503);
+          return;
+        }
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "audio/wav");
+        res.setHeader("Cache-Control", "no-store");
+        res.setHeader("X-Lelu-Voice-Provider", localVoiceId() ?? "local-piper");
+        res.setHeader("X-Lelu-Synthesis-Ms", String(Date.now() - started));
+        res.end(audio);
         return;
       }
       // Which account may spend what this sentence costs — decided from local
@@ -578,6 +918,149 @@ export function createVoiceApi(readEnv?: ReadEnv): {
   }
 
   /**
+   * THE RUNTIME DIAGNOSTIC (Mission 22.8, WP06).
+   *
+   * One answer that says which components of a voice conversation are
+   * actually in place on THIS server: the transcriber, the response
+   * providers' reachability is the client's to report, the speaker, whether
+   * that speaker is her identity or an honest fallback, and whether the
+   * streaming and interruption paths are the ones this build runs.
+   *
+   * It makes NO network call and reads NO key: a diagnostic that spends
+   * credit or claims an upstream is healthy because a socket opened is worse
+   * than none. What cannot be known from here (a physical microphone, a
+   * speaker, the browser's echo cancellation) is reported as the CLIENT's
+   * fact and marked unverified rather than assumed present.
+   */
+  /**
+   * What the warm runtime is doing right now, safe to publish.
+   *
+   * Facts only: worker state, PID, uptime, how many times a voice was loaded,
+   * queue depth, cancellations, restarts and RSS. No text, no path, no key and
+   * no audio ever appears here.
+   */
+  function runtimeFacts(): Record<string, unknown> {
+    const stats = warmRuntime();
+    if (!stats) {
+      return {
+        persistent: false,
+        mode: "cold-process-per-sentence",
+        note: "Set LELU_LOCAL_TTS_BIN and LELU_LOCAL_TTS_MODEL (and do not set LELU_PIPER_PERSISTENT=0) to hold the model in memory.",
+      };
+    }
+    return {
+      persistent: true,
+      warmWorkers: stats.warmWorkers,
+      modelLoads: stats.modelLoads,
+      modelLoadFailures: stats.modelLoadFailures,
+      restarts: stats.restarts,
+      requests: stats.requests,
+      failures: stats.failures,
+      cancelled: stats.cancelled,
+      queueDepth: stats.queueDepth,
+      active: stats.active,
+      workers: stats.workers.map((worker) => ({
+        profile: worker.profile,
+        state: worker.state,
+        pid: worker.pid,
+        uptimeMs: worker.uptimeMs,
+        requests: worker.requests,
+        medianSynthesisMs: worker.medianSynthesisMs,
+        rssMiB: worker.rssMiB,
+        lastError: worker.lastError,
+      })),
+    };
+  }
+
+  function handleDiagnostic(req: ConnectLikeReq, res: ConnectLikeRes, next: () => void): void {
+    if ((req.method ?? "GET") !== "GET") {
+      next();
+      return;
+    }
+    if (!admit(req, res, "diagnostic", RESOURCES_LIMIT)) return;
+    const { keyCount, sttModelId } = voiceConfig();
+    const local = localVoiceConfig();
+    const spend = spendPolicy().check("elevenlabs", { operation: "tts" }, { peek: true });
+    const elevenLabsUsable = keyCount > 0 && spend.allowed;
+    const identity = voiceIdentity();
+    const ttsProvider =
+      speechWorkers && (!elevenLabsUsable || resolveVoiceProvider(readEnv) === "voxcpm")
+        ? "speech-worker"
+        : elevenLabsUsable
+          ? "elevenlabs"
+          : local
+            ? "local-piper"
+            : "none";
+    sendJson(res, {
+      ok: true,
+      at: Date.now(),
+      server: "ok",
+      asr: {
+        provider: elevenLabsUsable ? "elevenlabs-scribe" : "groq-whisper-relay",
+        model: elevenLabsUsable ? sttModelId : "whisper-large-v3-turbo",
+        configured: true,
+      },
+      ai: {
+        // The response providers are the client's to probe: this route does
+        // not open a socket to a paid model to answer a diagnostic.
+        provider: "client-reported",
+        note: "see VoiceEngine diagnostics (responseReceived, turnFailure)",
+      },
+      tts: {
+        provider: ttsProvider,
+        configured: ttsProvider !== "none",
+        voiceId:
+          ttsProvider === "elevenlabs"
+            ? identity.voiceId
+            : ttsProvider === "local-piper"
+              ? localVoiceId()
+              : ttsProvider === "speech-worker"
+                ? WORKER_VOICE_ID
+                : null,
+        modelId: ttsProvider === "elevenlabs" ? identity.modelId : null,
+        localBinary: Boolean(local),
+        /** M22.9: whether the speaker holds its model, and what that cost. */
+        runtime: runtimeFacts(),
+      },
+      voiceIdentity: {
+        name: identity.name,
+        provider:
+          ttsProvider === "elevenlabs"
+            ? identity.provider
+            : ttsProvider === "local-piper"
+              ? "piper"
+              : ttsProvider === "speech-worker"
+                ? "speech-worker"
+                : "none",
+        // Piper is a placeholder voice, never presented as her clone.
+        status: ttsProvider === "elevenlabs" ? "identity" : ttsProvider === "local-piper" || ttsProvider === "speech-worker" ? "fallback" : "absent",
+        cloned: false,
+      },
+      streaming: {
+        sentenceStreaming: true,
+        synthesisAhead: true,
+        firstAudioMeasured: true,
+      },
+      interruption: {
+        fullDuplexCapture: true,
+        bargeIn: "energy-vad + transcript ownership",
+        echoCancellationRequested: true,
+      },
+      hardware: {
+        // The server has no microphone or speaker to inspect.
+        verified: false,
+        reportedBy: "client",
+        note: "microphone, speaker and echo cancellation are client facts; hardware acceptance is a separate, physical test",
+      },
+      voxcpm: {
+        configured: Boolean(readSecret(readEnv, ["VOXCPM_BASE_URL"]) || readSecret(readEnv, ["VOXCPM_WORKERS"])),
+        // Not probed here: the worker's own /health is the authority.
+        reachable: "unprobed",
+      },
+    });
+  }
+
+  /**
    * Sanitized operational status for the dashboard: allowance, cooldowns,
    * failures, history and availability. No key, no environment name and no
    * upstream response body ever appears here — accounts are opaque ids.
@@ -721,6 +1204,7 @@ export function createVoiceApi(readEnv?: ReadEnv): {
       middlewares.use("/api/voice/resources/replenish", handleReplenish);
       middlewares.use("/api/voice/resources", handleResources);
       middlewares.use("/api/voice/status", handleStatus);
+      middlewares.use("/api/voice/diagnostic", handleDiagnostic);
       middlewares.use("/api/voice/tts", handleTts);
       middlewares.use("/api/voice/stt", handleStt);
     },

@@ -13,6 +13,7 @@
  *   /chart earthquakes           /research <topic>
  *   /data <connector> k=v …      /sketch <subject>
  *   /collection <theme>          /capabilities   /tools [filter]
+ *   /techpack [garments] [size] [U-09]   (sewing: patterns, cutting, fabric, materials, sewing order)
  *   /export <artifact> <format>
  *
  * Natural language is recognised for the same families
@@ -23,12 +24,19 @@
  * ==========================================================
  */
 
+import { themeIn, PRIMARY as PRIMARY_THEME } from "../../worlds/cosmosTheme";
+import { formatIn } from "../../workspace/briefing";
+import { compileCreativeObjectPlan } from "../../couture/intents";
+import { getCreativeSelection } from "../../couture/selection";
+import CreativeObjects from "../../couture/objects";
 import { GENERATIVE_STYLES, PALETTES, type GenerativeStyle } from "./GenerativeArt";
 import { PRESETS } from "./Scene3D";
 import { seedFrom } from "./Rng";
 import { connectorProfiles } from "../../data/PublicDataConnectors";
 import { findBuilder, describeRequest } from "./build";
+import { parseSpatialIntent, RELATION_WORDS as SPATIAL_WORDS } from "../../cosmos/objects/spatialIntent";
 import CosmosObjectStore from "../../cosmos/objects/CosmosObjectStore";
+import { appraise } from "../../identity/voice/EmotionAppraisal";
 
 export interface DirectStep { tool: string; args: Record<string, unknown>; label: string }
 export interface DirectPlan { steps: DirectStep[]; summary: string; explicit: boolean }
@@ -58,7 +66,7 @@ function pickStyle(t: string): GenerativeStyle { const named = GENERATIVE_STYLES
 function pickPalette(t: string): string { const named = Object.keys(PALETTES).find((p) => new RegExp(`\\b${p}\\b`, "i").test(t)); return named ?? PALETTE_WORDS.find(([re]) => re.test(t))?.[1] ?? "lelu"; }
 function pickPreset(t: string): string { const named = Object.keys(PRESETS).find((p) => t.toLowerCase().includes(p)); return named ?? PRESET_WORDS.find(([re]) => re.test(t))?.[1] ?? "crystal-cave"; }
 function subjectOf(t: string): string {
-  return t.replace(/^\/\w+\s*/, "").replace(/\b(please|can you|could you|make|create|build|generate|construct|render|draw|give me|show me|me|a|an|the|some|short|quick|new|detailed|interactive|of|about|for|on|with|in|style|colou?rs?)\b/gi, " ").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "LÉLU";
+  return t.replace(/^\/\w+\s*/, "").replace(/\b(please|can you|could you|make|create|build|generate|construct|render|draw|give me|show me|me|a|an|the|some|short|quick|new|detailed|interactive|of|about|for|on|with|in|style|colou?rs?|film|movie|video|trailer|reel|montage|sketch|drawing|doodle|concept|fashion|collection|called|named|titled)\b/gi, " ").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "LÉLU";
 }
 
 /** "a -> b -> c, b -> d" → a structured flowchart. */
@@ -95,12 +103,50 @@ const LELU_ARCHITECTURE = `flowchart LR
   spend["Spend policy: zero paid use without consent"] -.-> broker`;
 
 function sketchElements(subject: string): Array<Record<string, unknown>> {
-  const fashion = /\b(dress|gown|fashion|garment|outfit|couture|look|collection|jacket|coat|skirt)\b/i.test(subject);
+  const fashion = /\b(dress|gown|fashion|garment|outfit|couture|look|collection|jacket|coat|skirt|bomber|trousers|pants|bralette)\b/i.test(subject);
   const els: Array<Record<string, unknown>> = [
     { type: "rectangle", x: 0, y: 0, width: 760, height: 520, strokeColor: "#1e1e1e", backgroundColor: "transparent", roughness: 1 },
     { type: "text", x: 24, y: 18, text: titleCase(subject), fontSize: 28, strokeColor: "#1e1e1e" },
   ];
-  if (fashion) {
+  // A croquis of the garments actually named: front view and back view of one figure.
+  const named = {
+    jacket: /\b(bomber|jacket|coat|hoodie|puffer)\b/i.test(subject),
+    top: /\b(bralette|bra|crop ?top|top|corset)\b/i.test(subject),
+    trousers: /\b(trousers|pants|cargo|jeans|joggers)\b/i.test(subject),
+    skirt: /\b(skirt)\b/i.test(subject),
+    dress: /\b(dress|gown)\b/i.test(subject),
+  };
+  if (named.jacket || named.top || named.trousers || named.skirt) {
+    const ink = "#1e1e1e", fillA = "#b98cff", fillB = "#d4a94e", fillC = "#f4acb7";
+    ["front", "back"].forEach((view, k) => {
+      const cx = 220 + k * 320;
+      els.push({ type: "ellipse", x: cx - 16, y: 60, width: 32, height: 40, strokeColor: ink }, { type: "line", x: cx, y: 100, points: [[0, 0], [0, 18]], strokeColor: ink });
+      if (named.top) els.push({ type: "line", x: cx, y: 140, points: [[-34, 0], [34, 0], [26, 34], [-26, 34], [-34, 0]], strokeColor: ink, backgroundColor: fillC, fillStyle: "hachure" });
+      if (named.jacket)
+        els.push(
+          // boxy oversized body, dropped shoulders, balloon sleeves, rib hem and cuffs
+          { type: "line", x: cx, y: 118, points: [[-70, 6], [70, 6], [78, 150], [-78, 150], [-70, 6]], strokeColor: ink, backgroundColor: fillA, fillStyle: "cross-hatch", opacity: view === "front" ? 70 : 100 },
+          { type: "line", x: cx - 70, y: 124, points: [[0, 0], [-46, 40], [-62, 140], [-30, 150], [-12, 60]], strokeColor: ink, backgroundColor: fillA, fillStyle: "hachure" },
+          { type: "line", x: cx + 70, y: 124, points: [[0, 0], [46, 40], [62, 140], [30, 150], [12, 60]], strokeColor: ink, backgroundColor: fillA, fillStyle: "hachure" },
+          { type: "rectangle", x: cx - 78, y: 268, width: 156, height: 14, strokeColor: ink, backgroundColor: "#333333", fillStyle: "solid" },
+          ...(view === "front" ? [{ type: "line", x: cx, y: 124, points: [[0, 0], [0, 144]], strokeColor: ink, strokeStyle: "dashed" }] : []),
+        );
+      if (named.trousers)
+        els.push(
+          // wide legs with a stacked hem and cargo pockets
+          { type: "line", x: cx, y: 282, points: [[-56, 0], [56, 0], [80, 200], [10, 200], [0, 40], [-10, 200], [-80, 200], [-56, 0]], strokeColor: ink, backgroundColor: fillB, fillStyle: "cross-hatch" },
+          ...[-1, 1].flatMap((side) => [
+            { type: "rectangle", x: cx + side * 58 - 14, y: 380, width: 28, height: 34, strokeColor: ink },
+            { type: "line", x: cx + side * 45, y: 470, points: [[-30, 0], [30, 0]], strokeColor: ink, strokeStyle: "dotted" },
+            { type: "line", x: cx + side * 45, y: 478, points: [[-32, 0], [32, 0]], strokeColor: ink, strokeStyle: "dotted" },
+          ]),
+        );
+      else if (named.skirt) els.push({ type: "line", x: cx, y: 282, points: [[-50, 0], [50, 0], [90, 160], [-90, 160], [-50, 0]], strokeColor: ink, backgroundColor: fillB, fillStyle: "hachure" });
+      els.push({ type: "text", x: cx - 40, y: 492, text: view === "front" ? "Front" : "Back", fontSize: 16, strokeColor: ink });
+    });
+    if (named.trousers) els.push({ type: "arrow", x: 640, y: 440, points: [[0, 0], [-70, 30]], strokeColor: "#c4302b" }, { type: "text", x: 600, y: 410, text: "stacked hem", fontSize: 14, strokeColor: "#c4302b" });
+    if (named.jacket) els.push({ type: "arrow", x: 640, y: 150, points: [[0, 0], [-60, 20]], strokeColor: "#c4302b" }, { type: "text", x: 600, y: 120, text: "dropped shoulder", fontSize: 14, strokeColor: "#c4302b" });
+  } else if (fashion) {
     for (let k = 0; k < 3; k += 1) {
       const x = 90 + k * 230, flare = [70, 110, 50][k];
       els.push(
@@ -140,12 +186,93 @@ function filmScenes(subject: string, palette: string): Array<Record<string, unkn
 const CONNECTOR_IDS = () => connectorProfiles().map((p) => p.id);
 
 /** Compile a request. explicit: true for slash commands (run them whatever the providers' state). */
-export function compileDirect(prompt: string): DirectPlan | null {
+/**
+ * Workforce reconciliation: two object authorities answer to the same words.
+ * CosmosObjectStore owns constructions placed in the Cosmos (Claude, M16–M17.3);
+ * CreativeObjects owns couture creations — garments, products, pattern pieces
+ * with their components (Freebuff, M16.3). "Rotate it" or "show me every
+ * object" must go to whichever store the words actually RESOLVE in, the same
+ * rule M17.3 uses between Cosmos objects and windows. A couture plan is taken
+ * only when every object it names (and the referent behind a pronoun) is a
+ * couture creation; otherwise the Cosmos rules below keep the sentence.
+ */
+function coutureOwns(plan: DirectPlan, referentId: string | null): boolean {
+  let store: CreativeObjects;
+  try {
+    store = CreativeObjects.getInstance();
+  } catch {
+    return false;
+  }
+  if (store.list().length === 0) return false;
+  for (const step of plan.steps) {
+    const names = [step.args.object, step.args.relativeTo].filter((v): v is string => typeof v === "string" && v.trim().length > 0);
+    if (names.length === 0 || names.some((name) => /^(it|that|this|that one|this one|them|they)$/i.test(name.trim()))) {
+      if (!referentId || !store.get(referentId)) return false;
+    }
+    for (const name of names) {
+      if (/^(it|that|this|that one|this one|them|they)$/i.test(name.trim())) continue;
+      if (!store.resolve(name).ok) return false;
+    }
+  }
+  return true;
+}
+
+export function compileDirect(prompt: string, options: { referentId?: string | null } = {}): DirectPlan | null {
   const t = prompt.trim();
   const slash = /^\/(\w+)\b\s*([\s\S]*)$/.exec(t);
   if (slash) return compileCommand(slash[1].toLowerCase(), slash[2].trim());
+
+  /**
+   * A person in distress is not issuing a UI command.
+   *
+   * Measured live: "my dad died last month and i can't focus on anything"
+   * matched the Cosmos focus rule on the word "focus" and was answered
+   * with a deterministic camera-tool error (cosmos.view.frame “anything”) —
+   * the worst possible reply to grief. Grief and being overwhelmed now
+   * fall through to the model path, where the voice directive and the
+   * comfort rules apply. Explicit "/" commands above are unaffected.
+   */
+  const reading = appraise(t);
+  if (reading.primary === "sadness" || (reading.primary === "stress" && reading.confidence >= 0.6)) {
+    return null;
+  }
+  /*
+   * Instructions about the creations in the Cosmos ("select the chair",
+   * "make the pendant twice as large", "move it beside the table") compile to
+   * the SAME couture.objects calls a model would emit, so the dispatcher, the
+   * gate and the events are unchanged and no model is needed to run them.
+   * Checked before the build/create rules: "make the pendant twice as large"
+   * contains "make" and must transform the object, not build a new one.
+   */
+  const creativeObjects = compileCreativeObjectPlan(t, {
+    // The turn's referent (from the conversation) wins; the live selection is
+    // only a fallback for a turn that has no conversational context.
+    selectedId: options.referentId ?? getCreativeSelection()?.objectId ?? null,
+  });
+  if (creativeObjects && coutureOwns(creativeObjects, options.referentId ?? getCreativeSelection()?.objectId ?? null)) return creativeObjects;
   const nl = (cmd: string, rest: string): DirectPlan | null => { const plan = compileCommand(cmd, rest); return plan ? { ...plan, explicit: false } : null; };
-  const verb = /\b(make|create|build|generate|construct|render|draw|design|produce|compose|assemble|give me|show me|i want|i'd like)\b/i;
+  const verb = /\b(make|create|build|generate|construct|render|draw|sketch|design|produce|compose|assemble|give me|show me|i want|i'd like|i need)\b/i;
+  // Diagnostics (v3 §16): "run a full Cosmos diagnostic", "validate Freestyle, including chat", "test every
+  // borderless output", "check chat, Neural Map and browser integration", "find the broken interactions" run
+  // her real diagnostics directly, so a run exists before anything is said about it.
+  if (has(/\b(diagnos(?:e|tic|tics)|self-?test|validate|run (?:the )?(?:\w+ )?tests?|test (?:all|every)|find (?:the )?broken|health ?check|check\b.{0,60}\b(?:integration|interactions?|persistence|borderless))\b/i, t) && has(/\b(diagnos|freestyle|borderless|chat|neural map|browser|integration|cosmos|persistence|interactions?|tests?|outputs?)\b/i, t)) return nl("diagnostics", t);
+  // Her workspace's format (owner): "arrange my workspace as a card table", "show my workspace in the retro terminal format".
+  {
+    const fmt = formatIn(t);
+    if (fmt && /\b(workspace|updates|tasks|previous work|organi[sz]e|arrange|lay ?out|format)\b/i.test(t) && /\b(arrange|organi[sz]e|show|lay|put|use|switch|make|format|as)\b/i.test(t)) return nl("wsformat", t);
+  }
+  // Theme of the Cosmos and the chats (owner): "switch the cosmos to the volcano theme", "back to the primary
+  // cosmos". Not "create a volcano world" (the world engine's own request).
+  {
+    const theme = themeIn(t);
+    if (theme && (theme === PRIMARY_THEME ? /\b(back|return|go|switch|primary|original)\b/i.test(t) : /\b(switch|change|turn|set|go|put|use|make)\b.{0,50}\b(theme|cosmos|chats?|background|look|skin|variants?)\b|\btheme\b/i.test(t)) && !/\b(create|build|new|compose|combine)\b.{0,20}\bworld\b/i.test(t)) return nl("theme", t);
+  }
+  // Lightweight / full weight (owner): "switch to lightweight mode", "go full weight", "let LÉLU decide".
+  if (has(/\b(light ?weight|lite|low[- ]power|battery saver|full[- ]?weight|full (?:power|quality|graphics)|performance mode|auto(?:matic)? (?:mode|quality|performance))\b/i, t) && has(/\b(mode|switch|go|use|set|turn|make|run|be|put|graphics|quality|performance|weight)\b/i, t)) return nl("weight", t);
+  // Neural Map (v3 §5): "show me the neural map", "show your memory on the map" put her map beside the chat.
+  if (has(/\b(show|open|bring|put)\b.{0,40}\b(neural ?map|(?:your|her) map|the map)\b/i, t)) return nl("neuralmap", t);
+  // Sewing (before construction: "cargo trousers" is not a mechanical build): a garment or outfit "for sewing" / a tech pack runs the couture tech pack (patterns, cutting, fabric, materials, sewing order).
+  if (has(/\b(sew|sewing|tech ?pack|ready to sew|pattern pieces?|cutting layout|yardage)\b/i, t) && has(/\b(outfit|garments?|trousers|pants|cargo|jacket|bomber|bralette|bra|top)\b/i, t)) return nl("techpack", t);
   // Exporting what she built in her world (Job 3/4: world.export, world.gltf).
   const worldFile = /\b(stl|obj|glb|gltf)\b/i.exec(t);
   if (worldFile && has(/\b(export|download|save|give me|turn)\b/i, t) && has(/\b(world|room|environment|objects?)\b/i, t)) return nl("world", worldFile[1]);
@@ -306,6 +433,9 @@ function cosmosCommand(rest: string): DirectPlan | null {
   }
 }
 
+/** M17.3 relation → the canonical `side` word of cosmos.object.position. */
+const SIDE_OF: Partial<Record<string, string>> = { "left-of": "left", "right-of": "right", above: "up", below: "down", "in-front-of": "front", behind: "behind" };
+
 function cosmosPlan(t: string): DirectPlan | null {
   const lower = t.toLowerCase();
   // Operations on objects only make sense when there is a Cosmos to act on,
@@ -339,8 +469,15 @@ function cosmosPlan(t: string): DirectPlan | null {
   if (/\b(frame|fit)\s+(all|everything|them|my objects|every object)\b/i.test(t)) return one("cosmos.view.frame", "frame all", { mode: "all" }, "frame all the objects");
   if (/\b(home view|default (cosmos )?view|reset the (camera|view))\b/i.test(t)) return one("cosmos.view.frame", "home view", { mode: "home" }, "back to the home view");
   if (/\b(previous|last) (camera )?view\b|\bback to the (previous|last) view\b/i.test(t)) return one("cosmos.view.frame", "previous view", { mode: "previous" }, "the previous camera view");
-  const focus = /\b(?:frame|focus(?: on)?|zoom(?: in)? (?:on|to)|show me)\s+(?:the\s+|my\s+)?([\w\s-]{2,32})$/i.exec(t.trim());
-  if (focus && !/\b(all|everything|them|cosmos|objects?)\b/i.test(focus[1]) && (hasObjects || cosmosWords || /\b(frame|focus|zoom)\b/i.test(t))) {
+  // IMPERATIVE, not incidental: the verb must open the request. Requiring
+  // only that the word "focus" appears somewhere made any sentence about
+  // being unable to focus a camera command.
+  const focus =
+    /^(?:please\s+|can you\s+|could you\s+)?(?:frame|focus(?:\s+on)?|zoom(?:\s+in)?(?:\s+on|\s+to)?|show\s+me)\s+(?:the\s+|my\s+)?([\w\s-]{2,32})$/i.exec(t.trim());
+  // An imperative is a request whether or not anything is in the scene: the
+  // tool itself refuses an object that does not exist, and the test suite has
+  // always required "Zoom to the engine" to route locally.
+  if (focus && !/\b(all|everything|them|cosmos|objects?)\b/i.test(focus[1])) {
     return one("cosmos.view.frame", "focus", { mode: /\bzoom\b/i.test(t) ? "zoom" : "focus", object: focus[1].trim() }, `frame “${focus[1].trim()}”`);
   }
   if (/\b(show|list|what('s| is)|every object|my objects)\b/i.test(t) && /\b(cosmos|objects?|scene)\b/i.test(t)) {
@@ -411,15 +548,30 @@ function cosmosPlan(t: string): DirectPlan | null {
     return one("cosmos.object.animate", "animate", { motion: kind, ...(slow ? { speed: 0.05 } : {}), ...(paused ? { paused: true } : {}) }, `make it ${kind}${slow ? " slowly" : ""}`);
   }
 
-  const side = /\b(?:move|put|place|shift)\s+(?:the\s+)?([\w\s-]{2,25}?)\s+(?:to\s+)?(?:the\s+)?(left of|right of|above|below|in front of|behind)\s+(?:the\s+)?([\w\s-]{2,25})$/i.exec(t.trim());
-  if (side) {
-    const where = side[2].toLowerCase();
-    const direction = where.startsWith("left") ? "left" : where.startsWith("right") ? "right" : where === "above" ? "up" : where === "below" ? "down" : where.startsWith("in front") ? "front" : "behind";
-    return one("cosmos.object.position", "move", { object: side[1].trim(), near: side[3].trim(), side: direction }, `move the ${side[1].trim()} to the ${direction} of the ${side[3].trim()}`);
-  }
-  const near = /\b(?:next to|beside|near|by|behind|above|in front of)\s+(?:the\s+)?([\w\s-]{2,30})$/i.exec(t.trim());
-  if (near && /\b(move|put|place|shift)\b/i.test(t)) {
-    return one("cosmos.object.position", "move", { object: /\b(?:move|put|place|shift)\s+(?:the\s+)?([\w\s-]{2,25}?)\s+(?:next to|beside|near|by|behind|above|in front of)\b/i.exec(t)?.[1]?.trim() ?? "it", near: near[1].trim() }, `move it next to the ${near[1].trim()}`);
+  // M17.3: relative placement and directional moves, read by one parser
+  // (spatialIntent) and executed by the existing position tool, which
+  // resolves both names against the store and asks when one is ambiguous.
+  const spatial = parseSpatialIntent(t);
+  if (spatial) {
+    if (spatial.kind === "relative") {
+      // Canonical's `side` word (left/right/up/down/front/behind) is kept on
+      // the step for the six directional relations, so callers written
+      // against the canonical contract read the same plan.
+      const side = SIDE_OF[spatial.relation];
+      const ref = spatial.reference ? ` ${SPATIAL_WORDS[spatial.relation]} the ${spatial.reference}` : spatial.relation === "farther" ? " farther away" : " closer";
+      return one(
+        "cosmos.object.position",
+        "move",
+        { object: spatial.target, relation: spatial.relation, ...(spatial.reference ? { near: spatial.reference } : {}), ...(side ? { side } : {}), degree: spatial.degree },
+        `move ${/^(it|that|this)$/i.test(spatial.target) ? spatial.target : `the ${spatial.target}`}${ref}`,
+      );
+    }
+    return one(
+      "cosmos.object.position",
+      "move",
+      { object: spatial.target, direction: spatial.direction, degree: spatial.degree, ...(spatial.distance !== null ? { distance: spatial.distance } : {}) },
+      `move ${/^(it|that|this)$/i.test(spatial.target) ? spatial.target : `the ${spatial.target}`} ${spatial.direction}`,
+    );
   }
 
   // A step in a direction, with no anchor object: "move it to the left".
@@ -576,6 +728,39 @@ function compileCommand(cmd: string, rest: string): DirectPlan | null {
       return { explicit, summary: `editable Excalidraw sketch of “${subject}”`, steps: [
         { tool: "studio.create", label: "sketch", args: { kind: "drawing", title: `Sketch — ${titleCase(subject)}`, scene: { elements: sketchElements(subject) } } },
       ] };
+    }
+    case "wsformat": {
+      return { explicit, summary: "workspace format", steps: [{ tool: "workspace.format", label: "workspace format", args: { format: formatIn(rest) ?? rest } }] };
+    }
+    case "theme": {
+      const theme = themeIn(rest) ?? PRIMARY_THEME;
+      return { explicit, summary: `theme: ${theme}`, steps: [{ tool: "theme.set", label: "theme", args: { theme } }] };
+    }
+    case "weight": {
+      const mode = /\b(full[- ]?weight|full (?:power|quality|graphics))\b/i.test(rest) ? "full" : /\b(light ?weight|lite|low[- ]power|battery saver)\b/i.test(rest) ? "light" : /\bauto/i.test(rest) ? "auto" : undefined;
+      return { explicit, summary: `rendering weight: ${mode ?? "report"}`, steps: [{ tool: "performance.mode", label: "weight", args: { ...(mode ? { mode } : {}), reason: "asked in the chat" } }] };
+    }
+    case "neuralmap": {
+      const aspect = /\bv1\b|knowledge/i.test(rest) ? "v1" : /\bv3\b|agents?|society|executives?/i.test(rest) ? "v3" : /\bv2\b/i.test(rest) ? "v2" : undefined;
+      return { explicit, summary: "Neural Map beside the chat", steps: [{ tool: "neural.show", label: "neural map", args: { about: rest, ...(aspect ? { aspect } : {}) } }] };
+    }
+    case "diagnostics": {
+      const suite = /\b(freestyle|borderless)\b/i.test(rest) ? "freestyle-chat" : /\b(full|everything|all|cosmos diagnostic|broken)\b/i.test(rest) ? "full" : /\b(integrat|neural map|browser)\b/i.test(rest) ? "integration" : /\b(unit|project tests?|test files)\b/i.test(rest) ? "unit" : "full";
+      return { explicit, summary: `diagnostics: ${suite}`, steps: [{ tool: "diagnostics.run", label: "diagnostics", args: { suite, request: rest } }] };
+    }
+    case "techpack": {
+      const garments = [
+        ...(/\b(bomber|jacket)\b/i.test(rest) ? ["oversized-bomber"] : []),
+        ...(/\b(bralette|bra|crop ?top|top)\b/i.test(rest) ? ["crossover-bralette"] : []),
+        ...(/\b(trousers|pants|cargo)\b/i.test(rest) ? ["wide-cargo-trousers"] : []),
+      ];
+      const size = (/\bsize\s*(XXS|XS|S|M|L|XL|XXL|3XL)(?![\p{L}\d])/iu.exec(rest)?.[1] ?? /(?<![\p{L}\d])(XXS|XS|XL|XXL|3XL)(?![\p{L}\d])/u.exec(rest)?.[1] ?? "M").toUpperCase();
+      const reference = /\b(U-\d{2}|I{1,3}-\d{2})\b/i.exec(rest)?.[1]?.toUpperCase();
+      return {
+        explicit,
+        summary: `sewing tech pack (${garments.length ? garments.join(", ") : "the LÉLU outfit"}, size ${size}${reference ? `, from reference ${reference}` : ""})`,
+        steps: [{ tool: "couture.design", label: "tech pack", args: { action: "tech-pack", size, ...(garments.length ? { garments } : {}), ...(reference ? { reference: `owner:${reference}` } : {}), name: "LÉLU outfit" } }],
+      };
     }
     case "collection": {
       const theme = rest || "nocturne", palette = pickPalette(rest);

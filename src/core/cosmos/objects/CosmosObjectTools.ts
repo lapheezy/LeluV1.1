@@ -21,7 +21,8 @@ import StudioStore from "../../studio/StudioStore";
 import CosmosObjectStore from "./CosmosObjectStore";
 import { cosmosCameraBus, cosmosViewBus, type CosmosCameraMode } from "./CosmosObjectCamera";
 import { describeObject, type CosmosObject } from "./CosmosObjectTypes";
-import { conversationOf, messagesOf, rememberCosmosReferent, rememberCosmosSelection, resolveCosmosTarget } from "./continuity";
+import { placeDirection, placeRelative, RELATION_WORDS, type Degree, type SpatialDirection, type SpatialRelation, type Vec3 as SpatialVec3 } from "./spatialIntent";
+import { conversationOf, isImplicitReference, messagesOf, rememberCosmosReferent, rememberCosmosSelection, resolveCosmosTarget } from "./continuity";
 import { persistedObject, snapshotOf, verifyObjectOperation, type ObjectSnapshot, type OperationExpectation } from "./verification";
 import type { BuildProgram } from "../../creative/kit/build";
 import type { Scene3DProgram } from "../../creative/kit/Scene3D";
@@ -229,39 +230,78 @@ export const COSMOS_OBJECT_EXECUTORS: CosmosExecutor[] = [
       rotation: { type: "array", items: { type: "number" }, description: "degrees [x, y, z]" },
       relative: { type: "boolean", description: "add to the current position instead of replacing it" },
       near: { type: "string", description: "an object to sit beside — its position is read, never guessed" },
-      direction: { type: "string", enum: ["left", "right", "up", "down", "forward", "back"], description: "move a step in a world direction, from where it stands" },
-      side: { type: "string", description: "left | right | up | down | front | behind, relative to `near`" },
+      relation: { type: "string", enum: ["beside", "near", "left-of", "right-of", "in-front-of", "behind", "above", "below", "closer", "farther"], description: "where to put it relative to `near` (default beside)" },
+      side: { type: "string", description: "left | right | up | down | front | behind, relative to `near` — the same as `relation` left-of / right-of / above / below / in-front-of / behind" },
+      direction: { type: "string", enum: ["left", "right", "forward", "backward", "back", "up", "down"], description: "move it one step this way, from where it stands" },
+      degree: { type: "string", enum: ["little", "normal", "lot"] },
+      distance: { type: "number", description: "for a direction: how far, in the Cosmos's units" },
     }),
     run: async (args, context) => {
       const store = CosmosObjectStore.getInstance();
-      // "it" is this conversation's object, never the newest one in the scene.
-      const lookup = resolveCosmosTarget(store, s(args, "object"), { messages: messagesOf(context), conversationId: conversationOf(context) });
-      if (!("object" in lookup)) return bad(`Nothing moved: ${lookup.reason}.`);
-      const object = lookup.object;
+      /*
+       * Workforce consolidation: two resolvers, one rule each.
+       *  - A pronoun / nothing ("it") is THIS conversation's object (group A
+       *    continuity), never simply the newest object in the scene.
+       *  - A NAME is resolved without guessing (M17.3): several matches move
+       *    nothing and the reply lists the candidates.
+       */
+      const lookupContext = { messages: messagesOf(context), conversationId: conversationOf(context) };
+      const pick = (ref: string, role: string): { object?: CosmosObject; error?: ToolExecutionResult } => {
+        if (!ref || /^(it|that|this)$/i.test(ref) || isImplicitReference(ref)) {
+          const lookup = resolveCosmosTarget(store, ref, lookupContext);
+          return "object" in lookup ? { object: lookup.object } : { error: bad(`Nothing moved: ${lookup.reason}.`) };
+        }
+        const m = store.match(ref);
+        if (m.object) return { object: m.object };
+        if (m.candidates.length > 1) {
+          const list = m.candidates.slice(0, 6).map((o) => `“${o.name}” (${o.id})`).join(", ");
+          return { error: { ok: false, content: `Nothing moved: ${m.candidates.length} objects answer to “${ref}” — ${list}. Which one do you mean as the ${role}?`, data: { ambiguous: true, role, candidates: m.candidates.map((o) => o.id) } } };
+        }
+        return { error: bad(`No object matches “${ref}” — nothing moved.`) };
+      };
+      const target = pick(s(args, "object"), "object to move");
+      if (target.error) return target.error;
+      const object = target.object!;
       const before = snapshotOf(object);
-
+      const from = [...object.frame.position] as SpatialVec3;
       let position = vec(args.position);
-      const near = s(args, "near");
-      if (near) {
-        const anchor = store.resolve(near);
-        if (!anchor) return bad(`Nothing moved: there is no “${near}” in the Cosmos to sit beside.`);
-        if (anchor.id === object.id) return bad("Nothing moved: an object cannot sit beside itself.");
-        const reach = Math.max(anchor.frame.scale * 1.4, object.frame.scale * 1.4);
-        // Where "beside" is depends on the word: the offset is a real world
-        // direction from the anchor's own position, not a guess at the camera.
-        const side = s(args, "side") || "right";
-        const offset: [number, number, number] =
-          side === "left" ? [-reach, 0, 0] : side === "up" ? [0, reach, 0] : side === "down" ? [0, -reach, 0] : side === "front" ? [0, 0, reach] : side === "behind" ? [0, 0, -reach] : [reach, 0, 0];
-        position = [anchor.frame.position[0] + offset[0], anchor.frame.position[1] + offset[1], anchor.frame.position[2] + offset[2]];
+      let note: string | undefined;
+      let ref: string | undefined;
+      let said = "Moved";
+      const rawDirection = s(args, "direction");
+      const direction = (rawDirection === "back" ? "backward" : rawDirection) as SpatialDirection;
+      const degree = (s(args, "degree") || "normal") as Degree;
+      // Canonical's `side` word is an alias of the matching relation.
+      const SIDE_RELATION: Record<string, SpatialRelation> = { left: "left-of", right: "right-of", up: "above", down: "below", front: "in-front-of", behind: "behind" };
+      let relation = (s(args, "relation") || SIDE_RELATION[s(args, "side").toLowerCase()] || "") as SpatialRelation;
+      let near = s(args, "near");
+      if (!near && relation === "farther") {
+        // "farther away" names no reference: the one it was last placed against, else the only other object.
+        const last = [...object.provenance].reverse().find((p) => p.action === "transformed" && p.ref && store.get(p.ref));
+        const others = store.list().filter((o) => o.id !== object.id);
+        near = last?.ref ?? (others.length === 1 ? others[0].id : "");
+        if (!near) return { ok: false, content: `Nothing moved: farther from what? Name the object to move “${object.name}” away from.`, data: { ambiguous: true, role: "reference", candidates: others.map((o) => o.id) } };
       }
-
-      const direction = s(args, "direction");
-      if (!position && direction) {
-        // A step in a world direction, measured from where it stands — no camera guess.
-        const step = 1.2;
-        const offset: [number, number, number] =
-          direction === "left" ? [-step, 0, 0] : direction === "right" ? [step, 0, 0] : direction === "up" ? [0, step, 0] : direction === "down" ? [0, -step, 0] : direction === "forward" ? [0, 0, step] : [0, 0, -step];
-        position = [before.position[0] + offset[0], before.position[1] + offset[1], before.position[2] + offset[2]];
+      if (near) {
+        const anchor = pick(near, "reference");
+        if (anchor.error) return anchor.error;
+        if (anchor.object!.id === object.id) return bad("Nothing moved: an object cannot be placed relative to itself.");
+        relation ||= "beside";
+        position = placeRelative({ position: from, scale: object.frame.scale }, { position: [...anchor.object!.frame.position] as SpatialVec3, scale: anchor.object!.frame.scale }, relation, degree);
+        ref = anchor.object!.id;
+        note = `placed ${RELATION_WORDS[relation]} ${anchor.object!.name}`;
+        said = `Moved ${RELATION_WORDS[relation]} “${anchor.object!.name}”`;
+      } else if (direction) {
+        position = placeDirection({ position: from, scale: object.frame.scale }, direction, degree, n(args, "distance") ?? null);
+        note = `moved ${direction}`;
+        said = `Moved ${direction}`;
+      }
+      // Already there ("closer" when it already sits right beside it): say so; do not claim a move.
+      if (position && (near || direction) && !vec(args.rotation) && n(args, "scale") === undefined && position.every((v, i) => Math.abs(v - from[i]) < 1e-6)) {
+        return ok(
+          relation === "closer" ? `“${object.name}” is already as close to “${store.get(ref!)?.name}” as it can sit without going inside it — nothing moved.` : `“${object.name}” is already there — nothing moved.`,
+          { objectId: object.id, from, to: from, unchanged: true, ...(ref ? { relation, referenceId: ref } : {}) },
+        );
       }
 
       const relative = args.relative === true;
@@ -270,22 +310,22 @@ export const COSMOS_OBJECT_EXECUTORS: CosmosExecutor[] = [
       // A relative scale is a factor ("twice as large"), an absolute one is the
       // value the object should end up at.
       const scale = scaleArg === undefined ? undefined : relative ? object.frame.scale * scaleArg : scaleArg;
-      const apply = () => store.transform(object.id, { position, rotation, scale, absolute: !relative });
+      const absolute = near || direction ? true : !relative;
+      const apply = () => store.transform(object.id, { position, rotation, scale, absolute, note, ref });
       const result = apply();
       if (!result.ok) return bad(`Nothing moved: ${result.reason}.`);
 
       const back = store.get(object.id)!;
       // What the frame should be, where the request makes it knowable.
       const expectedPosition = position
-        ? relative
-          ? ([before.position[0] + position[0], before.position[1] + position[1], before.position[2] + position[2]] as [number, number, number])
-          : position
+        ? absolute
+          ? position
+          : ([before.position[0] + position[0], before.position[1] + position[1], before.position[2] + position[2]] as [number, number, number])
         : undefined;
       const preserve: Array<"position" | "rotation" | "scale"> = [];
       if (!position) preserve.push("position");
       if (!rotation) preserve.push("rotation");
       if (typeof scale !== "number") preserve.push("scale");
-
       return judged({
         id: object.id,
         action: "transform",
@@ -297,9 +337,8 @@ export const COSMOS_OBJECT_EXECUTORS: CosmosExecutor[] = [
           preserve,
         },
         retry: apply,
-        /* Report the change that was actually made: a rotation announced as
-           "Moved" reads as a different operation than the one performed. */
-        content: `${near ? `Moved beside “${near}”` : whatChanged(position, rotation, scale)}: ${describeObject(back)}.`,
+        content: `${near || direction ? said : whatChanged(position, rotation, scale)}: ${describeObject(back)}.`,
+        data: { from, to: [...back.frame.position], ...(relation && near ? { relation, referenceId: ref } : {}), ...(direction && !near ? { direction } : {}) },
       });
     },
   },
@@ -621,7 +660,7 @@ export const COSMOS_OBJECT_EXECUTORS: CosmosExecutor[] = [
 
 export const COSMOS_OBJECT_TOOLS: ToolDefinition[] = [
   def("cosmos.object.spawn", "Put an Object in the Cosmos", "Take a constructed artifact and make it a real, independent object in the Cosmos: its own id, position, scale, motion and parent. Runs locally; no model, no server.", 1, ["WRITE"], { artifact: "string", name: "string", position: "number[3]", scale: "number", group: "string", place: "string", motion: "string" }),
-  def("cosmos.object.position", "Move an Object", "Move, rotate or rescale an object in the Cosmos. Relative or absolute, in metres and degrees. Local and immediate.", 1, ["WRITE"], { object: "string", position: "number[3]", rotation: "number[3]", scale: "number", relative: "boolean" }),
+  def("cosmos.object.position", "Move an Object", "Move, rotate or rescale an object in the Cosmos: to a position, next to / left of / right of / in front of / behind / above / below / closer to / farther from another object (`near` + `relation`), or one step left/right/forward/backward/up/down (`direction`). Moving never attaches, detaches or regroups. A name several objects answer to is refused with the candidates, not guessed. Local and immediate.", 1, ["WRITE"], { object: "string", position: "number[3]", rotation: "number[3]", scale: "number", relative: "boolean", near: "string", relation: "string", side: "string", direction: "string", degree: "string", distance: "number" }),
   def("cosmos.object.transform", "Rotate or Resize an Object", "The same operation as cosmos.object.position, for rotation and scale.", 1, ["WRITE"], { object: "string", rotation: "number[3]", scale: "number", position: "number[3]", relative: "boolean" }),
   def("cosmos.object.animate", "Float, Spin or Pause Objects", "Give an object a motion (spin, orbit, bob, drift) or stop it, and pause or resume every floating object at once.", 1, ["WRITE"], { object: "string", motion: "string", speed: "number", axis: "string", paused: "boolean", all: "boolean" }),
   def("cosmos.object.reset", "Reset the Arrangement", "Return every object to the ring slot it was first placed in, unrotated and at scale 1. Local, reversible by moving things again.", 1, ["WRITE"], {}),

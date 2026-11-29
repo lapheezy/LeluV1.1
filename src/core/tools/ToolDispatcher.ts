@@ -33,11 +33,20 @@ import AgentEventBus from "../agent/AgentEvents";
 import { ToolTimeoutError, toolTimeoutMs, withDeadline } from "./ToolDeadline";
 import ExecutionTelemetry from "./ExecutionTelemetry";
 import ExecutionLedger, { isSideEffecting } from "./ExecutionLedger";
-import { newExecutionId, withReason, type ExecutionPath, type ExecutionRecord } from "./ExecutionEvidence";
+import { currentMissionScope, newExecutionId, withReason, type ExecutionPath, type ExecutionRecord } from "./ExecutionEvidence";
 import AutonomyGate from "../cognition/AutonomyGate";
 import ToolRegistry, { type RiskLevel, type ToolDefinition } from "./ToolRegistry";
 import { studioToolExecutors } from "../studio/StudioToolExecutors";
 import { FORGE_EXECUTORS } from "../forge/ForgeTools";
+import { REFERENCE_EXECUTORS } from "../references/ReferenceTools";
+import { DIAGNOSTICS_EXECUTORS } from "../diagnostics/DiagnosticsTools";
+import { NEURAL_EXECUTORS } from "../neural/NeuralTools";
+import { PERFORMANCE_EXECUTORS } from "../performance/PerformanceTools";
+import { THEME_EXECUTORS } from "../worlds/ThemeTools";
+import { WORKSPACE_FORMAT_EXECUTORS } from "../workspace/WorkspaceFormatTools";
+import { SELF_EXECUTORS } from "../cognition/SelfTools";
+import { ASRE_EXECUTORS } from "../asre/AsreTools";
+import { FOUNDRY_EXECUTORS } from "../asre/foundry/FoundryTools";
 import { WORLD_EXECUTORS } from "../world/WorldTools";
 import { AGENTIC_EXECUTORS } from "../agentic/AgenticTools";
 import { INTERFACE_EXECUTORS } from "../interface/InterfaceTools";
@@ -959,22 +968,39 @@ const CORE_EXECUTORS: ToolExecutor[] = [
           type: "boolean",
           description: "true to stop staying where the user dragged you and pick an out-of-the-way spot yourself.",
         },
+        form: {
+          type: "string",
+          enum: ["auto", "embodied", "hologram"],
+          description: "Your form everywhere: embodied (as you are), hologram (the same you, projected), or auto (each interface chooses).",
+        },
+        framing: {
+          type: "string",
+          enum: ["auto", "full", "face"],
+          description: "Your framing everywhere: full (all of you), face (head and shoulders), or auto (each interface chooses).",
+        },
       },
     },
     run: async (args) => {
       const { default: CompanionStore } = await import("../avatar/CompanionStore");
+      const { default: LeluCharacterStore } = await import("../avatar/LeluCharacterStore");
       const store = CompanionStore.getInstance();
       if (typeof args.enabled === "boolean") store.setEnabled(args.enabled);
       const size = str(args, "size");
       if (size === "small" || size === "medium" || size === "large") store.setSize(size);
       if (args.chooseOwnSpot === true) store.unpin();
+      const character = LeluCharacterStore.getInstance();
+      const form = str(args, "form");
+      if (form === "auto" || form === "embodied" || form === "hologram") character.setForm(form);
+      const framing = str(args, "framing");
+      if (framing === "auto" || framing === "full" || framing === "face") character.setFraming(framing);
       const state = store.get();
+      const look = character.get();
       return {
         ok: true,
         content: state.enabled
-          ? `Companion mode is ON (${state.size}${state.pinned ? ", staying where the user placed you" : ", choosing your own out-of-the-way spot"}).`
+          ? `Companion mode is ON (${state.size}${state.pinned ? ", staying where the user placed you" : ", choosing your own out-of-the-way spot"}); form ${look.form}, framing ${look.framing}.`
           : "Companion mode is OFF.",
-        data: state,
+        data: { ...state, form: look.form, framing: look.framing },
       };
     },
   },
@@ -1000,6 +1026,36 @@ const CORE_EXECUTORS: ToolExecutor[] = [
       try {
         // Resolves only when a live renderer measured her body moving.
         const observation = await AvatarCommandBus.getInstance().issue(gesture, gesture);
+        return { ok: true, content: `Done: ${observation}.` };
+      } catch (reason) {
+        return { ok: false, content: `Not performed: ${reason instanceof Error ? reason.message : String(reason)}` };
+      }
+    },
+  },
+
+  {
+    id: "avatar.move",
+    parameters: {
+      type: "object",
+      properties: {
+        to: {
+          type: "string",
+          enum: ["viewer", "home", "core", "studio", "lab", "vault", "away", "left", "right", "center"],
+          description:
+            "Where to go (or, with face: true, what to turn toward). In your world: viewer (the person), home (your own spot), core, studio, lab, vault, away (step back from the person). Over the interface: left, right, center, home.",
+        },
+        face: { type: "boolean", description: "true to turn toward it instead of walking there." },
+      },
+      required: ["to"],
+    },
+    run: async (args) => {
+      const { default: AvatarCommandBus, AVATAR_PLACES } = await import("../avatar/AvatarCommandBus");
+      const to = str(args, "to") as (typeof AVATAR_PLACES)[number];
+      if (!AVATAR_PLACES.includes(to)) return { ok: false, content: `Unknown place “${to}”.` };
+      const face = args.face === true;
+      try {
+        // Resolves only when a live presence measured her arriving (or turning).
+        const observation = await AvatarCommandBus.getInstance().issue(face ? "look" : "move", face ? `face ${to}` : `walk to ${to}`, face ? 8_000 : 20_000, { place: to });
         return { ok: true, content: `Done: ${observation}.` };
       } catch (reason) {
         return { ok: false, content: `Not performed: ${reason instanceof Error ? reason.message : String(reason)}` };
@@ -1393,15 +1449,23 @@ ${updated ? describeArtifact(updated, 1500) : ""}`,
       },
       required: ["action"],
     },
-    run: async (args) => {
+    run: async (args, context) => {
       const { default: ProjectStore } = await import("../projects/ProjectStore");
+      const { currentSessionId } = await import("../memory/MemorySovereignty");
       const store = ProjectStore.getInstance();
       const action = str(args, "action") || "list";
 
       if (action === "create") {
         const name = str(args, "name");
         if (!name) return { ok: false, content: "Creating a project requires a name." };
-        const project = store.create({ name, description: "" });
+        const project = store.create(
+          { name, description: "" },
+          // The chat that asked for it is the project's origin (M22.1).
+          {
+            conversationId: context?.request?.conversationId ?? null,
+            sessionId: currentSessionId(),
+          },
+        );
         const objective = str(args, "objective");
         if (objective) store.update(project.id, { objective });
         return { ok: true, content: `Created project "${name}" (${project.id}).`, data: project };
@@ -2603,7 +2667,7 @@ const EXECUTORS: ToolExecutor[] = [
 ];
 
 const BY_ID = new Map<string, ToolExecutor>(
-  [...EXECUTORS, ...FORGE_EXECUTORS, ...WORLD_EXECUTORS, ...AGENTIC_EXECUTORS, ...INTERFACE_EXECUTORS, ...ENVIRONMENT_EXECUTORS, ...STUDIO_EXECUTORS, ...ATELIER_EXECUTORS, ...ACQUISITION_EXECUTORS, ...CREATIVE_KIT_EXECUTORS, ...COSMOS_OBJECT_EXECUTORS, ...LAB_EXECUTORS].map((executor) => [executor.id, executor]),
+  [...EXECUTORS, ...FORGE_EXECUTORS, ...SELF_EXECUTORS, ...ASRE_EXECUTORS, ...FOUNDRY_EXECUTORS, ...WORLD_EXECUTORS, ...AGENTIC_EXECUTORS, ...INTERFACE_EXECUTORS, ...ENVIRONMENT_EXECUTORS, ...STUDIO_EXECUTORS, ...ATELIER_EXECUTORS, ...ACQUISITION_EXECUTORS, ...CREATIVE_KIT_EXECUTORS, ...COSMOS_OBJECT_EXECUTORS, ...REFERENCE_EXECUTORS, ...DIAGNOSTICS_EXECUTORS, ...NEURAL_EXECUTORS, ...PERFORMANCE_EXECUTORS, ...THEME_EXECUTORS, ...WORKSPACE_FORMAT_EXECUTORS, ...LAB_EXECUTORS].map((executor) => [executor.id, executor]),
 );
 
 // Mission 8's executors are additive: an id Claude already owns keeps its
@@ -2812,6 +2876,7 @@ export async function dispatchToolCall(
   // One identity for this invocation, shared by every stage below.
   const path: ExecutionPath = options.path ?? "unknown";
   const startedAt = Date.now();
+  const mission = currentMissionScope();
   const execution = {
     executionId: newExecutionId(path, taskId),
     taskId,
@@ -2819,6 +2884,8 @@ export async function dispatchToolCall(
     tool: id,
     ...(call.name !== id ? { requestedName: call.name } : {}),
     ...(options.stepId ? { stepId: options.stepId } : {}),
+    // Only when a runner declared it: this app has no repository context.
+    ...(mission ? { mission } : {}),
   };
   const evidence = (
     record: Omit<ExecutionRecord, "executionId" | "taskId" | "path" | "tool" | "stepId" | "requestedName">,

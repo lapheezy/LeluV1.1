@@ -25,7 +25,9 @@
  */
 
 import { createSelfViewApi } from "./plugins/selfViewApi.ts";
+import { createSelfJournalApi } from "./plugins/selfJournalApi.ts";
 import { createVoiceApi } from "./plugins/voiceApi.ts";
+import { getPersistentPiper, shutdownPersistentPipers } from "./plugins/persistentPiper.ts";
 import { createLivekitApi } from "./plugins/livekitApi.ts";
 import { createVoxApi } from "./plugins/voxApi.ts";
 import { createStudioApi, stopAllStudioBackends } from "./plugins/studioApi.ts";
@@ -52,6 +54,8 @@ import { createModelApi } from "./plugins/modelApi.ts";
 import { createExecutionEvidenceApi } from "./plugins/executionEvidenceApi.ts";
 import { createAcquisitionApi } from "./plugins/acquisitionApi.ts";
 import { createMeshyForgeApi } from "./plugins/meshyForgeApi.ts";
+import { createAsreApi } from "./plugins/asreApi.ts";
+import { createFoundryApi } from "./plugins/foundryApi.ts";
 import { createAccessGate } from "./plugins/accessGate.ts";
 import { createIntegrationApi } from "./plugins/integrationApi.ts";
 import { createBrowseApi } from "./plugins/browseApi.ts";
@@ -455,6 +459,7 @@ const nekoApi = createNekoApi((key) => process.env[key]);
 
 createEngineerApi(createNodeEngineerAdapter("node-server")).attach(middlewares);
 createSelfViewApi().attach(middlewares);
+createSelfJournalApi().attach(middlewares);
 // Intelligence integrations: real service probes, real OPA decisions and
 // real security scans. Mounted HERE as well as in Vite dev, so the deployed
 // runtime is not a lesser version of the development one.
@@ -515,7 +520,12 @@ createAcquisitionApi({
   acquisitionsRoot: path.join(WORKSPACE_ROOT, ".lelu-acquisitions"),
 }).attach(middlewares);
 // LÉLU 3D Forge — the only holder of the Meshy credential (see meshyForgeApi.ts).
-createMeshyForgeApi((key) => process.env[key]).attach(middlewares);
+const forgeApi = createMeshyForgeApi((key) => process.env[key]);
+forgeApi.attach(middlewares);
+// ASRE files its finished geometry in the same Forge ledger (job kind "asre").
+createAsreApi((key) => process.env[key], { forgeStore: forgeApi.forge.store }).attach(middlewares);
+// Character Foundry: reference intelligence, immutable versions and Cycles renders — local only.
+createFoundryApi((key) => process.env[key]).attach(middlewares);
 // The GitHub Models relay forwards with the SERVER's token, so it is for a
 // signed-in user only (it was reachable anonymously).
 const aiRelayGuard = createGuard();
@@ -600,6 +610,39 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) {
 
 // A preview backend outlives its parent unless it is stopped deliberately.
 server.on("close", stopAllStudioBackends);
+
+// WARM SPEECH AT BOOT (Mission 22.9, WP01).
+//
+// The voice model is 63 MB and took ~290 ms to load on every sentence in
+// M22.8. Loading it once, here, means the first sentence a visitor hears
+// is warm too. Failure is reported and not fatal: the route falls back to
+// the cold streaming path, which is still a working speaker.
+if (process.env.LELU_LOCAL_TTS_BIN && process.env.LELU_LOCAL_TTS_MODEL && process.env.LELU_PIPER_PERSISTENT !== "0") {
+  const bin = process.env.LELU_LOCAL_TTS_BIN;
+  const model = process.env.LELU_LOCAL_TTS_MODEL;
+  if (existsSync(bin) && existsSync(model)) {
+    const pool = getPersistentPiper({ bin, model });
+    void pool
+      .prewarm()
+      .then(() => {
+        const stats = pool.stats();
+        console.log(
+          `[LÉLU runtime] warm speech ready: ${stats.warmWorkers} worker(s), ${stats.modelLoads} model load(s), ` +
+            `${stats.workers.map((worker) => `${worker.profile}=${worker.medianSynthesisMs ?? "–"}ms`).join(" ")}`,
+        );
+        return undefined;
+      })
+      .catch((error: unknown) => {
+        console.warn("[LÉLU runtime] warm speech unavailable:", (error as Error).message);
+      });
+  }
+}
+
+// Never leave a 63 MB model resident after the runtime is gone.
+server.on("close", shutdownPersistentPipers);
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.on(signal, () => shutdownPersistentPipers());
+}
 
 server.listen(PORT, HOST, () => {
   const aisState = aisKey ? "configured" : "not configured (AISSTREAM_API_KEY missing)";

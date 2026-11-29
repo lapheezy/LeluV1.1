@@ -48,9 +48,13 @@ import {
 } from "./cameraPoseMemory";
 
 import {
+  cameraOwner,
   noteUserCameraEnd,
   noteUserCameraStart,
 } from "./cameraOwnership";
+
+import { cameraFlightActive, flyCameraTo } from "./cameraFlight";
+import { driftHasWork, driftMayMove } from "./cameraAuthority";
 
 import {
   PLANET_CENTER,
@@ -71,38 +75,6 @@ interface GenesisCameraControllerProps {
 
 const ORIGIN = new Vector3(0, 0, 0);
 const UP_AXIS = new Vector3(0, 1, 0);
-
-/** Smoothly fly the camera + OrbitControls target to a destination. */
-function flyCameraTo(
-  camera: PerspectiveCamera,
-  controls: any,
-  targetPos: Vector3,
-  lookAt: Vector3,
-  duration = 1.5,
-) {
-  const startPos = camera.position.clone();
-  const startTarget = controls.target.clone();
-  let progress = 0;
-  let lastTime = performance.now();
-
-  function animate() {
-    const now = performance.now();
-    const dt = (now - lastTime) / 1000;
-    lastTime = now;
-    progress += dt / duration;
-    const t = Math.min(1, progress);
-    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-
-    camera.position.lerpVectors(startPos, targetPos, ease);
-    controls.target.lerpVectors(startTarget, lookAt, ease);
-    controls.update();
-
-    if (t < 1) {
-      requestAnimationFrame(animate);
-    }
-  }
-  requestAnimationFrame(animate);
-}
 
 export default function GenesisCameraController({
   navigator,
@@ -342,13 +314,28 @@ export default function GenesisCameraController({
     const toCam = camera.position.clone().sub(PLANET_CENTER);
     const dist = toCam.length();
 
-    if (!cameraHeld.current) {
+    /*
+     * The drift is a LOCAL correction, asked of the shared authority rather
+     * than decided here. It used to run whenever nobody was holding the
+     * camera, from anywhere in the Cosmos, so a reveal that framed the
+     * objects was eased back toward the origin the moment the cinematic claim
+     * was released — the objects slid out of frame with nobody touching
+     * anything. Now it only runs near the planet it exists to serve, only when
+     * no reveal or hand owns the camera, and only while it still has work.
+     */
+    if (
+      !cameraHeld.current &&
+      // M22.12 one flight at a time: a flight owns the target until it lands.
+      !cameraFlightActive() &&
+      driftMayMove(cameraOwner(), dist, PLANET_RADIUS + 5) &&
+      driftHasWork([controls.target.x, controls.target.y, controls.target.z])
+    ) {
       if (dist < PLANET_RADIUS + 2.5 && dist > 0.001) {
         // Entering the planet: focus the controls on the surface under us.
         const dir = toCam.clone().normalize();
         const surface = PLANET_CENTER.clone().addScaledVector(dir, PLANET_RADIUS);
         controls.target.lerp(surface, 0.06);
-      } else if (controls.target.distanceTo(PLANET_CENTER) < 4) {
+      } else {
         // Leaving the planet: gently drift the target back to the origin.
         controls.target.lerp(ORIGIN, 0.04);
       }

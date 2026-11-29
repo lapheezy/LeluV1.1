@@ -12,7 +12,12 @@ const EDGE = 12;
 type Box = Rect;
 
 /** Where she is, and why — the attribute tests and evidence read. */
-export type PresencePlace = "hero" | "planned" | "placed" | "edge" | "world";
+/**
+ * "away": a surface that owns the whole screen (marked
+ * `data-lelu-covers-screen`, e.g. the standalone Neural Map) is open. No spot
+ * on it is free, so she steps out until it closes instead of covering it.
+ */
+export type PresencePlace = "hero" | "planned" | "placed" | "edge" | "world" | "preview" | "away";
 
 
 /**
@@ -45,6 +50,11 @@ const EXTRA_CONTROLS = [
   "[data-lelu-drawing-editor] .lst-toolbar",
   ".excalidraw .App-toolbar",
   ".react-flow__controls",
+  // The Retro Terminal's command line is its composer.
+  "[data-rt-prompt]",
+  // Home's own cards and buttons (Mission 3.6): with its hero spot missing she
+  // rested on them and took their taps. She stands clear of them, or steps out.
+  "[data-lelu-home] :is(button, a[href], [role=button])",
 ];
 
 export function rectOf(element: Element): Rect | null {
@@ -94,7 +104,9 @@ export function edgeRest(space: SpaceLayout, compact: boolean): Box {
 }
 
 /**
- * Where she goes, in order: hidden in a world view (she stands in it);
+ * Where she goes, in order: hidden in a world view (she stands in it); the
+ * Avatar panel's preview spot when it is open (she IS the preview — no
+ * second renderer);
  * where you put her, unless that now covers something you need; the
  * home's hero spot; the space planner's spot; the least obstructive edge.
  */
@@ -106,9 +118,17 @@ export function choosePlace(input: {
   plan: Pick<AvatarAnchor, "hidden" | "rect">;
   space: SpaceLayout;
   compact: boolean;
+  /** The Avatar panel's preview spot, when it is on screen. */
+  preview?: Rect | null;
+  /** A full-screen surface (data-lelu-covers-screen) is open over everything. */
+  covered?: boolean;
 }): { place: PresencePlace; target: Box } {
-  const { inWorld, placed, onHome, hero, plan, space, compact } = input;
+  const { inWorld, placed, onHome, hero, plan, space, compact, preview, covered } = input;
+  // Before every other rule: on a full-screen surface any spot, the user's own
+  // drop and the Home hero included, would sit on its stage or its controls.
+  if (covered) return { place: "away", target: edgeRest(space, compact) };
   if (inWorld) return { place: "world", target: placed ?? edgeRest(space, compact) };
+  if (preview && preview.width > 40 && preview.height > 60) return { place: "preview", target: preview };
   if (placed && !blocksSomething(placed, space)) return { place: "placed", target: placed };
   if (onHome && hero) return { place: "hero", target: hero };
   if (!plan.hidden) return { place: "planned", target: plan.rect };

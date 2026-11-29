@@ -12,6 +12,7 @@ import { parseLifecycle } from "../proactive/QuestionLifecycle";
 import ImprovementQueue, { type ImprovementProposal } from "../selfdev/ImprovementQueue";
 import type Brain from "../../brain/Brain";
 import type ResponsePattern from "../../brain/ResponsePattern";
+import { normalizeMemoryType } from "../../brain/ResponsePattern";
 import type UserManager from "../user/UserManager";
 import type UserProfile from "../user/UserProfile";
 import { resolveSupabaseConfig, checkSupabaseProject } from "../config/supabaseEnv";
@@ -19,6 +20,9 @@ import LeluIdentity, { type LeluIdentityState } from "../identity/LeluIdentity";
 import DailyRecord, { type DailyStore } from "../identity/DailyRecord";
 import CuriosityLedger, { type LedgerSnapshot } from "../curiosity/CuriosityLedger";
 import { backgroundTimeout, type BackgroundTimer } from "../runtime/BackgroundTimer";
+import DeletionLedger, { MAX_REMOTE_ATTEMPTS } from "../memory/DeletionLedger";
+import DeletionGuard from "../memory/DeletionGuard";
+import { explainEmailAuthError, requestEmailLink, verifyEmailCode } from "./emailAuth";
 
 /**
  * LÉLU's development records, synced as per-user documents in the EXISTING
@@ -34,6 +38,16 @@ export const DEVELOPMENT_SYNC_KEYS = {
 const DEVELOPMENT_SYNC_THROTTLE_MS = 5_000;
 
 export type SupabasePersistenceStatus = "disabled" | "connecting" | "connected" | "signed_out" | "degraded";
+
+/**
+ * What the project itself said about this deployment's key, probed once per
+ * connect (never inferred from configuration):
+ *   valid       — the project accepted it
+ *   rejected    — 401/403: every request will fail until the key is corrected
+ *   unreachable — no answer (offline, DNS, timeout): nothing is claimed
+ *   unverified  — not probed (not configured, or no fetch in this runtime)
+ */
+export type SupabaseKeyVerdict = "unverified" | "valid" | "rejected" | "unreachable";
 
 export interface SupabaseAuthState {
   status: SupabasePersistenceStatus;
@@ -53,17 +67,18 @@ export interface SupabaseAuthState {
 type RemoteRow = Record<string, any>;
 
 /**
+ * Upper bound on a persisted message body. Chosen above the longest message
+ * in the existing store so hydrate → persist is lossless; exceeding it is
+ * recorded as metadata.originalLength rather than dropped quietly. The
+ * continuity transport imports this same limit.
+ */
+export const MESSAGE_TEXT_LIMIT = 48_000;
+
+/**
  * Optional cloud persistence under the existing local-first runtime.
  * Local stores remain authoritative for immediate UI/cognition work. Supabase
  * is a durable mirror and recovery source; all failures are contained.
  */
-/**
- * Upper bound on a persisted message body. Chosen above the longest message in
- * the existing store so hydrate → persist is lossless; exceeding it is flagged
- * in the row metadata rather than dropped quietly.
- */
-const MESSAGE_TEXT_LIMIT = 48_000;
-
 /**
  * Rows per hydration request.
  *
@@ -95,6 +110,9 @@ const PAGE_KEY: Record<string, string> = {
   user_preferences: "preference_key",
   // Keyed (user_id, provider).
   api_health: "provider",
+  // M22.7: keyed (user_id, memory_id) — again no `id` column, and the whole
+  // point of reading it is that ids are unique for this user.
+  memory_tombstones: "memory_id",
 };
 
 /** The stable sort key for a table. */
@@ -118,6 +136,15 @@ export default class SupabasePersistence {
   private attached = false;
   private readonly developmentTimers = new Map<string, BackgroundTimer>();
   private hydrated = false;
+  /**
+   * When the core stores (memories, knowledge, projects, agents, questions,
+   * preferences, ui state) last FINISHED loading from the project without a
+   * degraded read. `hydrated` above is set when hydration STARTS (a re-entry
+   * guard), so it cannot tell cloud data from the local cache.
+   */
+  private coreHydratedAt: number | null = null;
+  /** False until a read proves this deployment has the M22.7 tombstone table. */
+  private tombstonesAvailable = false;
   /** True only once conversations AND every message page have been collected. */
   private historyHydrated = false;
   private historyProgress: { loaded: number; total: number } = { loaded: 0, total: 0 };
@@ -126,6 +153,10 @@ export default class SupabasePersistence {
   private authSession: Session | null = null;
   /** Set when the deployment's own configuration is wrong. See SupabaseAuthState. */
   private configError: string | null = null;
+  private keyVerdict: SupabaseKeyVerdict = "unverified";
+  /** The configuration the client was built from; verifyKey() asks about exactly this pair. */
+  private probeTarget: { url: string; key: string } | null = null;
+  private keyCheckedAt: number | null = null;
   private authSubscription: { unsubscribe: () => void } | null = null;
   private readonly authListeners = new Set<(state: SupabaseAuthState) => void>();
   private readonly runtimeUnsubscribers: Array<() => void> = [];
@@ -140,6 +171,73 @@ export default class SupabasePersistence {
   }
 
   public getStatus(): SupabasePersistenceStatus { return this.status; }
+
+  /** Whether this session's data came from the project, and how much of it. */
+  public getHydration(): { core: boolean; coreAt: number | null; history: boolean; historyProgress: { loaded: number; total: number } } {
+    return {
+      core: this.coreHydratedAt !== null,
+      coreAt: this.coreHydratedAt,
+      history: this.historyHydrated,
+      historyProgress: { ...this.historyProgress },
+    };
+  }
+
+  /** The project's own verdict on this deployment's key, and when it was given. */
+  public getKeyVerdict(): { verdict: SupabaseKeyVerdict; at: number | null } {
+    return { verdict: this.keyVerdict, at: this.keyCheckedAt };
+  }
+
+  /**
+   * Ask the project whether it accepts this key. `auth/v1/settings` needs only
+   * the publishable key, reads no user data and answers 401 for a key the
+   * project does not accept — the same verdict every REST call would get.
+   *
+   * MEASURED (Mission 3, production logs): every request from the deployed
+   * app — server and browsers — was answered `401 Invalid API key`, while the
+   * app reported `signed_out`, because `auth.getSession()` reads local
+   * storage and never asks the project anything. "Sign in" was the advice;
+   * the truth was that nothing could persist for anyone.
+   */
+  private async probeKey(url: string, key: string): Promise<SupabaseKeyVerdict> {
+    if (typeof fetch !== "function") return "unverified";
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 4000) : undefined;
+    try {
+      const response = await fetch(`${url.replace(/\/+$/, "")}/auth/v1/settings`, {
+        headers: { apikey: key },
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+      if (response.status === 401 || response.status === 403) return "rejected";
+      return response.ok ? "valid" : "unreachable";
+    } catch {
+      return "unreachable";
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  /**
+   * Ask the project whether it accepts this deployment's key, and apply the
+   * answer. Called after initialize() at boot and by self.operational before
+   * it reports, so a claim about persistence is always backed by a fresh
+   * answer. Not configured → "unverified", and no request is made.
+   */
+  public async verifyKey(): Promise<SupabaseKeyVerdict> {
+    if (!this.probeTarget || this.status === "disabled") return this.keyVerdict;
+    this.applyKeyVerdict(await this.probeKey(this.probeTarget.url, this.probeTarget.key));
+    return this.keyVerdict;
+  }
+
+  /** Apply the probe's verdict; a rejected key overrides any local session state. */
+  private applyKeyVerdict(verdict: SupabaseKeyVerdict): void {
+    this.keyVerdict = verdict;
+    this.keyCheckedAt = Date.now();
+    if (verdict !== "rejected") return;
+    this.configError = this.explainAuthError("Invalid API key");
+    this.status = "degraded";
+    this.emitAuthState();
+    console.error("[Lélu] Supabase rejected this deployment's key — nothing will persist until it is corrected.");
+  }
 
   public getAuthState(): SupabaseAuthState {
     const user = this.authSession?.user;
@@ -176,6 +274,17 @@ export default class SupabasePersistence {
   }
 
   /**
+   * The connected client for conditional continuity writes. Unlike the
+   * usage channel, this waits for a successful session so a continuity
+   * upload cannot race hydration with an unverified identity.
+   */
+  public continuitySession(): { client: SupabaseClient; userId: string } | null {
+    return this.isConnected() && this.client && this.userId
+      ? { client: this.client, userId: this.userId }
+      : null;
+  }
+
+  /**
    * Turn a Supabase auth error into something an operator can act on.
    *
    * "Invalid API key" is not a user's problem and must not be shown as one:
@@ -201,6 +310,27 @@ export default class SupabasePersistence {
     return message;
   }
 
+  /**
+   * Passwordless email sign-in. Supabase sends a normal sign-in link (and,
+   * where the project's template includes one, a one-time code). This is the
+   * browser-facing path; no password is collected, stored or transmitted.
+   */
+  public async requestEmailSignIn(email: string): Promise<{ error: string | null }> {
+    if (!this.client) await this.initialize(this.runtimeBrain ?? undefined, this.runtimeUser ?? undefined);
+    if (!this.client) return { error: "Supabase is not configured." };
+    const redirectTo = typeof window !== "undefined"
+      ? `${window.location.origin}${window.location.pathname}`
+      : undefined;
+    return requestEmailLink(this.client.auth, email, redirectTo);
+  }
+
+  /** Verify an emailed one-time code when one is present in the email. */
+  public async verifyEmailCode(email: string, token: string): Promise<{ error: string | null }> {
+    if (!this.client) await this.initialize(this.runtimeBrain ?? undefined, this.runtimeUser ?? undefined);
+    if (!this.client) return { error: "Supabase is not configured." };
+    return verifyEmailCode(this.client.auth, email, token);
+  }
+
   public async signInWithEmail(email: string, password: string): Promise<{ error: string | null }> {
     if (!this.client) await this.initialize(this.runtimeBrain ?? undefined, this.runtimeUser ?? undefined);
     if (!this.client) return { error: "Supabase is not configured." };
@@ -208,7 +338,8 @@ export default class SupabasePersistence {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || !password) return { error: "Enter your email and password." };
     const { error } = await this.client.auth.signInWithPassword({ email: normalizedEmail, password });
-    return { error: this.explainAuthError(error?.message) };
+    // The shared mapping: useful, never echoes the address or a token.
+    return { error: /invalid api key/i.test(error?.message ?? "") ? this.explainAuthError(error?.message) : explainEmailAuthError(error?.message, normalizedEmail) };
   }
 
   public async signUpWithEmail(email: string, password: string): Promise<{ error: string | null; requiresConfirmation: boolean }> {
@@ -255,6 +386,7 @@ export default class SupabasePersistence {
     const config = resolveSupabaseConfig({
       url: [env.VITE_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_URL],
       key: [env.VITE_SUPABASE_PUBLISHABLE_KEY, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY],
+      usePublicDefault: env.VITE_SUPABASE_USE_PUBLIC_DEFAULT,
     });
     if (!config) {
       this.status = "disabled";
@@ -276,6 +408,10 @@ export default class SupabasePersistence {
 
     this.status = "connecting";
     this.emitAuthState();
+    // initialize() itself stays network-free (local-only-operation pins it);
+    // the project is asked about the key by verifyKey(), right after boot and
+    // before every self-report.
+    this.probeTarget = { url, key: publishableKey };
     try {
       this.client = createClient(url, publishableKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -335,10 +471,37 @@ export default class SupabasePersistence {
     }
     this.attached = false;
     this.hydrated = false;
+    // A different (or no) user: the previous session's cloud load no longer describes this one.
+    this.coreHydratedAt = null;
     if (this.realtimeChannel) {
       void this.realtimeChannel.unsubscribe();
       this.realtimeChannel = null;
     }
+  }
+
+  /**
+   * Test seam: return the optional adapter to its unconfigured state.
+   * Never called by production code, and it performs no network request.
+   */
+  public resetForTests(): void {
+    this.detachRuntime();
+    this.authSubscription?.unsubscribe();
+    this.authSubscription = null;
+    for (const timer of this.developmentTimers.values()) timer.stop();
+    this.developmentTimers.clear();
+    this.client = null;
+    this.userId = null;
+    this.status = "disabled";
+    this.authSession = null;
+    this.configError = null;
+    this.keyVerdict = "unverified";
+    this.keyCheckedAt = null;
+    this.probeTarget = null;
+    this.hydrated = false;
+    this.coreHydratedAt = null;
+    this.historyHydrated = false;
+    this.historyProgress = { loaded: 0, total: 0 };
+    this.authListeners.clear();
   }
 
   private async applySession(session: Session | null): Promise<void> {
@@ -366,6 +529,19 @@ export default class SupabasePersistence {
       );
     }
     this.attachRuntime();
+    // Continuity is separate from hydration: it must see every local write
+    // and only upload after a real session exists. Dynamic imports keep the
+    // sync adapters out of the local-only boot path.
+    void import("../sync/ContinuityEngine")
+      .then(async ({ default: Engine }) => {
+        const { default: Transport } = await import("../sync/SupabaseContinuityTransport");
+        const engine = Engine.getInstance();
+        engine.start({ transport: new Transport(), autoProcess: false });
+        await engine.synchronize();
+      })
+      .catch((error) => {
+        console.warn("[Lélu] Continuity synchronization deferred", error);
+      });
   }
 
   /**
@@ -390,6 +566,11 @@ export default class SupabasePersistence {
     this.hydrated = true;
 
     await this.hydrateCoreStores(brain, user);
+    if (this.status !== "degraded") this.coreHydratedAt = Date.now();
+
+    // Deletions that could not reach the cloud before this device went offline
+    // are retried now, once, and not awaited: sign-in must not wait on them.
+    void this.flushDeletionOutbox();
 
     // Deliberately not awaited: conversation history is large and the
     // interface is usable without it. It merges in as it arrives.
@@ -414,6 +595,16 @@ export default class SupabasePersistence {
       }
     };
 
+    // Deletions made elsewhere (another device, an earlier session) arrive as
+    // ids before any memory row is merged (M22.7, WP03). Adopting them first is
+    // what makes a fresh browser refuse the deleted statement instead of
+    // learning it from the mirror for the first time.
+    //
+    // Read CONCURRENTLY with the stores: awaiting it first would add a whole
+    // round trip to sign-in, and the ids are only needed at merge time, which
+    // happens after every read has landed.
+    const remoteDeletionRead = this.readRemoteDeletions();
+
     const [
       memoryRows, projectRows, agentRows, questionRows,
       knowledgeRows, improvementRows, uiRows, newsRows, preferenceRows,
@@ -429,8 +620,24 @@ export default class SupabasePersistence {
       read("user_preferences"),
     ]);
 
+    const remoteDeletions = await remoteDeletionRead;
+    const adopted = DeletionLedger.getInstance().adoptRemote(remoteDeletions);
+    if (adopted > 0) {
+      console.info(`[Lélu] adopted ${adopted} deletion(s) recorded on the server`);
+    }
+    const deletedIds = new Set([
+      ...remoteDeletions,
+      ...DeletionLedger.getInstance().entries().map((entry) => entry.id),
+    ]);
+
     try {
-      const memories = memoryRows.map((row) => this.toMemory(row)).filter((item): item is ResponsePattern => Boolean(item));
+      // The server refuses a tombstoned id; a row that survived an older
+      // schema, or arrived in the same read that taught us the tombstone, is
+      // dropped here rather than merged (defence in depth, not the only gate).
+      const memories = memoryRows
+        .filter((row) => !deletedIds.has(String(row.id)))
+        .map((row) => this.toMemory(row))
+        .filter((item): item is ResponsePattern => Boolean(item));
       await brain.mergeMemories(memories);
       ProjectStore.getInstance().mergeRemote(projectRows.map((row) => this.toProject(row)).filter((item): item is LeluProject => Boolean(item)));
       AgentStore.getInstance().mergeRemote(agentRows.map((row) => this.toAgent(row)).filter((item): item is LeluAgent => Boolean(item)));
@@ -534,23 +741,21 @@ export default class SupabasePersistence {
   public attachRuntime(): void {
     if (this.attached || !this.isConnected()) return;
     this.attached = true;
-    const projects = ProjectStore.getInstance();
     const agents = AgentStore.getInstance();
     const proactive = ProactiveCore.getInstance();
-    const chats = MultiChatStore.getInstance();
     const ui = UIStateStore.getInstance();
     const improvements = ImprovementQueue.getInstance();
     const events = AgentEventBus.getInstance();
 
+    // Projects, conversations and the knowledge library are now written by
+    // ContinuityEngine with conditional revisions. Their old subscriptions
+    // were blind `upsert` calls and are deliberately not attached here.
     this.runtimeUnsubscribers.push(
-      projects.subscribe((value) => void this.persistProjects(value)),
       agents.subscribe((value) => void this.persistAgents(value)),
       proactive.subscribeQuestions((value) => void this.persistQuestion(value)),
       proactive.subscribeQuestionChanges((value) => void this.persistQuestion(value)),
-      chats.subscribe((value) => void this.persistConversations(value)),
       ui.subscribe((value) => void this.persistUiState(value)),
       improvements.subscribe((value) => void this.persistImprovements(value)),
-      KnowledgeLibrary.getInstance().subscribe((value) => void this.persistKnowledge(value)),
       events.subscribe((event) => void this.persistCognitiveEvent(event)),
       LeluIdentity.getInstance().subscribe(() => this.scheduleDevelopmentSync(DEVELOPMENT_SYNC_KEYS.identity)),
       DailyRecord.getInstance().subscribe(() => this.scheduleDevelopmentSync(DEVELOPMENT_SYNC_KEYS.daily)),
@@ -558,10 +763,8 @@ export default class SupabasePersistence {
     );
     for (const key of Object.values(DEVELOPMENT_SYNC_KEYS)) this.scheduleDevelopmentSync(key, 0);
 
-    void this.persistProjects(projects.list());
     void this.persistAgents(agents.list());
     void this.persistQuestion(proactive.getActiveQuestion());
-    void this.persistConversations(chats.list());
     void this.persistUiState(ui.get());
     void this.persistImprovements(improvements.list());
     if (this.runtimeUser) {
@@ -616,12 +819,166 @@ export default class SupabasePersistence {
         : key === DEVELOPMENT_SYNC_KEYS.daily
           ? DailyRecord.getInstance().snapshot()
           : CuriosityLedger.getInstance().snapshot();
-    await this.write("user_preferences", [{ user_id: this.userId, preference_key: key, value, updated_at: new Date().toISOString() }], "user_preferences");
+    // These records are conclusions drawn from memory, so a deleted statement
+    // can survive inside them and be uploaded again on every sync (M22.7,
+    // WP05/WP06). Scrubbed at the outbound seam, not rewritten in the store: the
+    // local copy stays the user's own record and is filtered on read.
+    const scrubbed = DeletionGuard.getInstance().scrubDeep(value);
+    await this.write("user_preferences", [{ user_id: this.userId, preference_key: key, value: scrubbed, updated_at: new Date().toISOString() }], "user_preferences");
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Remote memory deletion (M22.6 introduced it, M22.7 made it durable)
+   * ------------------------------------------------------------------ */
+
+  /**
+   * Remove one deleted memory's cloud copy AND leave server-side evidence.
+   *
+   * `memory_items` is a mirror of the local store: hydration merges it back in
+   * on another device, so a row left behind keeps the statement alive. M22.6
+   * deleted the row, which was not enough — with no tombstone the same id could
+   * be uploaded again by any client that had not seen the deletion.
+   *
+   * `erase_memory` does both in one transaction, scoped to auth.uid() by the
+   * database. Returns what the caller needs to be honest about:
+   *   ok         the server answered and the tombstone is in place
+   *   tombstoned false when only an older schema (no function) was available,
+   *              so the row is gone but a stale upload could still return
+   *   reason     short upstream code for the outbox and the status surface
+   */
+  public async forgetMemory(
+    id: string,
+    fingerprint = "",
+  ): Promise<{ ok: boolean; removed: number; tombstoned: boolean; reason: string | null }> {
+    if (!this.isConnected() || !this.client) {
+      return { ok: false, removed: 0, tombstoned: false, reason: "signed_out" };
+    }
+    try {
+      const { data, error } = await this.withTimeout(
+        Promise.resolve(this.client.rpc("erase_memory", { p_id: id, p_fingerprint: fingerprint })),
+        CORE_HYDRATE_TIMEOUT_MS,
+        "Supabase memory erase",
+      );
+      if (error) throw error;
+      const removed = typeof data === "number" ? data : 0;
+      return { ok: true, removed, tombstoned: true, reason: null };
+    } catch (error) {
+      const reason = this.describeRemoteError(error);
+      // The function does not exist yet on this deployment. Deleting the row is
+      // still better than leaving it, but the caller must not be told the
+      // deletion is protected server-side.
+      if (/PGRST202|does not exist|function .*erase_memory/i.test(reason)) {
+        const fallback = await this.deleteMemoryRow(id);
+        return { ok: fallback.ok, removed: fallback.removed, tombstoned: false, reason: fallback.ok ? "no_tombstone_function" : fallback.reason };
+      }
+      this.status = "degraded";
+      console.warn("[Lélu] Supabase memory erasure failed (contained)", reason);
+      return { ok: false, removed: 0, tombstoned: false, reason };
+    }
+  }
+
+  /** The pre-tombstone path, kept only as the fallback above. */
+  private async deleteMemoryRow(id: string): Promise<{ ok: boolean; removed: number; reason: string | null }> {
+    if (!this.client) return { ok: false, removed: 0, reason: "signed_out" };
+    try {
+      const { error } = await this.withTimeout(
+        Promise.resolve(this.client.from("memory_items").delete().eq("id", id).eq("user_id", this.userId)),
+        CORE_HYDRATE_TIMEOUT_MS,
+        "Supabase memory deletion",
+      );
+      if (error) throw error;
+      return { ok: true, removed: 1, reason: null };
+    } catch (error) {
+      return { ok: false, removed: 0, reason: this.describeRemoteError(error) };
+    }
+  }
+
+  /** A short, text-free code for an upstream failure (never the statement). */
+  private describeRemoteError(error: unknown): string {
+    const candidate = error as { code?: string; message?: string; status?: number } | null;
+    if (candidate?.code) return String(candidate.code);
+    if (candidate?.status) return `http_${candidate.status}`;
+    const message = String(candidate?.message ?? error ?? "unknown");
+    return message.slice(0, 80);
+  }
+
+  /**
+   * Retry deletions the cloud has not confirmed.
+   *
+   * Bounded twice over: at most MAX_REMOTE_ATTEMPTS per id, and one attempt per
+   * id per flush, so an offline device cannot spin. Called after sign-in and
+   * after hydration — not on a timer.
+   */
+  public async flushDeletionOutbox(): Promise<{ attempted: number; cleared: number; remaining: number }> {
+    const ledger = DeletionLedger.getInstance();
+    const queue = ledger.remoteQueue().filter((entry) => entry.attempts < MAX_REMOTE_ATTEMPTS);
+    if (!this.isConnected() || queue.length === 0) {
+      return { attempted: 0, cleared: 0, remaining: ledger.remoteQueue().length };
+    }
+    let cleared = 0;
+    for (const entry of queue) {
+      const result = await this.forgetMemory(entry.id, entry.fingerprint);
+      if (result.ok) {
+        ledger.dropRemote(entry.id);
+        cleared += 1;
+      } else {
+        ledger.noteRemoteAttempt(entry.id, result.reason);
+      }
+    }
+    if (cleared > 0) console.info(`[Lélu] ${cleared} unconfirmed deletion(s) are now removed from the cloud`);
+    return { attempted: queue.length, cleared, remaining: ledger.remoteQueue().length };
+  }
+
+  /**
+   * Ids the server says were deleted for this user.
+   *
+   * A missing table is not an error the user should see: it means the tombstone
+   * migration is not applied on this deployment yet, which is reported in the
+   * integrity status as `tombstones: false` rather than degrading hydration.
+   */
+  private async readRemoteDeletions(): Promise<string[]> {
+    if (!this.isConnected() || !this.client) return [];
+    try {
+      const rows = await this.withTimeout(
+        this.read("memory_tombstones"),
+        CORE_HYDRATE_TIMEOUT_MS,
+        "Supabase memory_tombstones hydrate",
+      );
+      this.tombstonesAvailable = true;
+      return rows.map((row) => String(row.memory_id ?? "")).filter(Boolean);
+    } catch (error) {
+      this.tombstonesAvailable = false;
+      console.warn("[Lélu] server-side deletions could not be read (contained)", this.describeRemoteError(error));
+      return [];
+    }
+  }
+
+  /** Whether this deployment's schema carries the M22.7 tombstone table. */
+  public hasServerTombstones(): boolean {
+    return this.tombstonesAvailable;
+  }
+
+  /** Cloud side of the memory integrity picture, for the status surface. */
+  public memoryCloudStatus(): { connected: boolean; tombstones: boolean; pendingDeletions: number } {
+    return {
+      connected: this.isConnected(),
+      tombstones: this.tombstonesAvailable,
+      pendingDeletions: DeletionLedger.getInstance().remoteSummary().pending,
+    };
   }
 
   public async persistMemories(memories: ResponsePattern[]): Promise<void> {
     if (!this.isConnected() || memories.length === 0) return;
-    await this.write("memory_items", memories.map((memory) => ({
+    // An upload must never re-create a deleted memory. The database refuses a
+    // tombstoned id (M22.7 migration); this keeps the request from carrying it
+    // at all, so a batch is not failed by one deleted record.
+    const ledger = DeletionLedger.getInstance();
+    const allowed = memories.filter((memory) => !ledger.has(memory.id));
+    if (allowed.length !== memories.length) {
+      console.info(`[Lélu] ${memories.length - allowed.length} deleted memory(ies) withheld from upload`);
+    }
+    if (allowed.length === 0) return;
+    await this.write("memory_items", allowed.map((memory) => ({
       id: memory.id, user_id: this.userId, category: memory.category,
       memory_type: memory.memoryType ?? "user", prompt: memory.prompt.slice(0, 2000),
       response: memory.response.slice(0, 6000), keywords: memory.keywords.slice(0, 40),
@@ -643,9 +1000,10 @@ export default class SupabasePersistence {
 
   public async persistKnowledge(entries: KnowledgeEntry[]): Promise<void> {
     if (!this.isConnected() || entries.length === 0) return;
+    const guard = DeletionGuard.getInstance();
     await this.write("knowledge_items", entries.map((entry) => ({
-      id: entry.id, user_id: this.userId, title: entry.title, domain: entry.domain,
-      detail: entry.detail.slice(0, 4000), source: entry.source ?? null,
+      id: entry.id, user_id: this.userId, title: guard.scrubDeep(entry.title), domain: entry.domain,
+      detail: guard.scrubDeep(entry.detail.slice(0, 4000)), source: entry.source ?? null,
       metadata: { status: entry.status }, updated_at: new Date(entry.updatedAt).toISOString(),
       created_at: new Date(entry.updatedAt).toISOString(),
     })), "knowledge_items");
@@ -658,28 +1016,6 @@ export default class SupabasePersistence {
       status: String((record.health as Record<string, unknown> | undefined)?.status ?? record.status ?? "unknown"), latency_ms: typeof (record.health as Record<string, unknown> | undefined)?.latency === "number" ? (record.health as Record<string, unknown>).latency as number : typeof record.latency === "number" ? record.latency : null,
       details: record, checked_at: new Date().toISOString(),
     })), "api_health");
-  }
-
-  private async persistProjects(projects: LeluProject[]): Promise<void> {
-    if (!this.isConnected()) return;
-    await this.write("projects", projects.map((project) => ({
-      id: project.id, user_id: this.userId, name: project.name, description: project.description,
-      status: project.status, agent_ids: project.agentIds, items: project.items, queries: project.queries ?? [],
-      schedule: project.schedule ?? null,
-      // Structured request fields round-trip through the metadata jsonb
-      // column (added by migration 202608240002) so the full user
-      // instruction and execution plan survive sync/recovery.
-      metadata: {
-        originalRequest: project.originalRequest ?? null,
-        objective: project.objective ?? null,
-        context: project.context ?? null,
-        actionableTasks: project.actionableTasks ?? [],
-        priority: project.priority ?? null,
-        location: project.location ?? null,
-        executionPlan: project.executionPlan ?? [],
-      },
-      created_at: new Date(project.createdAt).toISOString(), updated_at: new Date(project.updatedAt).toISOString(),
-    })), "projects");
   }
 
   private async persistAgents(agents: LeluAgent[]): Promise<void> {
@@ -709,33 +1045,6 @@ export default class SupabasePersistence {
     }], "proactive_questions");
   }
 
-  private async persistConversations(conversations: ChatConversation[]): Promise<void> {
-    if (!this.isConnected()) return;
-    await this.write("conversations", conversations.map((conversation) => ({
-      id: conversation.id, user_id: this.userId, title: conversation.title, project_id: conversation.projectId,
-      metadata: { pinned: conversation.pinned, linkedIds: conversation.linkedIds, tags: conversation.tags, topic: conversation.topic, unread: conversation.unread, processing: conversation.processing },
-      created_at: new Date(conversation.createdAt).toISOString(), updated_at: new Date(conversation.updatedAt).toISOString(),
-    })), "conversations");
-    const messages = conversations.flatMap((conversation) => conversation.messages.map((message) => {
-      // Hydrate reads whatever is stored, so a cap below the longest existing
-      // message would silently shorten real history on every round trip.
-      // The cap stays well above observed content, and when it does bite the
-      // loss is recorded instead of being invisible.
-      const truncated = message.text.length > MESSAGE_TEXT_LIMIT;
-      return {
-        id: message.id, user_id: this.userId, conversation_id: conversation.id, role: message.role,
-        text: truncated ? message.text.slice(0, MESSAGE_TEXT_LIMIT) : message.text,
-        provider: message.provider ?? null, confidence: message.confidence ?? null,
-        metadata: {
-          source: message.source, reasoning: message.reasoning, plan: message.plan,
-          ...(truncated ? { truncated: true, originalLength: message.text.length } : {}),
-        },
-        created_at: new Date(message.timestamp).toISOString(),
-      };
-    }));
-    await this.write("messages", messages, "messages");
-  }
-
   private async persistUiState(state: UIStateSnapshot): Promise<void> {
     if (!this.isConnected()) return;
     await this.write("ui_state", [{ user_id: this.userId, state, updated_at: new Date().toISOString() }], "ui_state");
@@ -743,14 +1052,28 @@ export default class SupabasePersistence {
 
   private async persistImprovements(proposals: ImprovementProposal[]): Promise<void> {
     if (!this.isConnected() || proposals.length === 0) return;
+    // Self-improvement proposals are conclusions drawn from worked material,
+    // so a deleted statement can be embedded in one (WP06: background agent
+    // outputs). Scrubbed at the outbound seam like the other derived stores.
+    const guard = DeletionGuard.getInstance();
     await this.write("improvement_items", proposals.map((proposal) => ({
-      id: proposal.id, user_id: this.userId, state: proposal, updated_at: new Date(proposal.updated).toISOString(),
+      id: proposal.id, user_id: this.userId,
+      state: guard.scrubDeep(proposal), updated_at: new Date(proposal.updated).toISOString(),
     })), "improvement_items");
   }
 
   private async persistCognitiveEvent(event: AgentEvent): Promise<void> {
     if (!this.isConnected()) return;
-    await this.append("cognitive_events", [{ user_id: this.userId, event_type: event.type, task_id: event.taskId, payload: event, created_at: new Date().toISOString() }], "cognitive_events");
+    // Event payloads carry task text, which can quote a deleted memory. The
+    // stream is operational (bounded at 500 rows per user, trimmed by trigger),
+    // so the content is removed at the seam rather than the event being dropped.
+    await this.append("cognitive_events", [{
+      user_id: this.userId,
+      event_type: event.type,
+      task_id: event.taskId,
+      payload: DeletionGuard.getInstance().scrubDeep(event),
+      created_at: new Date().toISOString(),
+    }], "cognitive_events");
   }
 
   public async reconnect(brain?: Brain, user?: UserManager): Promise<SupabasePersistenceStatus> {
@@ -882,7 +1205,7 @@ export default class SupabasePersistence {
     return {
       id: String(row.id), category: row.category ?? "general", prompt: row.prompt ?? "",
       response: row.response, intent: "general", keywords: Array.isArray(row.keywords) ? row.keywords : [],
-      context: row.context ?? {}, memoryType: row.memory_type ?? "user", importance: Number(row.importance ?? 0.5),
+      context: row.context ?? {}, memoryType: normalizeMemoryType(row.memory_type, row.category), importance: Number(row.importance ?? 0.5),
       confidence: Number(row.confidence ?? 0.5), successfulUses: Number(row.successful_uses ?? 0),
       failedUses: Number(row.failed_uses ?? 0), createdAt: Date.parse(row.created_at) || Date.now(), updatedAt: Date.parse(row.updated_at) || Date.now(),
     };
@@ -950,7 +1273,11 @@ export default class SupabasePersistence {
 
   private startRealtime(): void {
     if (!this.client || !this.userId || this.realtimeChannel) return;
-    const tables = ["projects", "agents", "proactive_questions", "ui_state"];
+    // Projects are reconciled by ContinuityEngine, which compares the
+    // last synchronized revision before applying anything. Keeping the old
+    // realtime snapshot merge here would reintroduce an unconditional
+    // newer-timestamp overwrite beside the conditional path.
+    const tables = ["agents", "proactive_questions", "ui_state"];
     let channel = this.client.channel("lelu-runtime-state");
     for (const table of tables) {
       channel = channel.on("postgres_changes", { event: "*", schema: "public", table, filter: `user_id=eq.${this.userId}` }, (payload) => {

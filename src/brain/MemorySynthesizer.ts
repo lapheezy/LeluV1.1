@@ -27,8 +27,13 @@
 
 import type ResponsePattern from "./ResponsePattern";
 import type { MemoryType } from "./ResponsePattern";
-import { CATEGORY_RECALL_SYNONYMS } from "./ResponsePattern";
+import {
+  CATEGORY_RECALL_SYNONYMS,
+  normalizeMemoryType,
+  sanitizeMemoryRecord,
+} from "./ResponsePattern";
 import { isLeluIdentityQuestion, isUserProfileQuestion } from "./LeluIdentity";
+import { originLabel } from "../core/memory/MemorySovereignty";
 
 export interface SynthesisInput {
   /** The user's actual request. */
@@ -42,6 +47,12 @@ export interface SynthesisInput {
     lastTopic?: string;
     recentMessages?: string[];
   };
+  /**
+   * The conversation this synthesis is FOR. A memory whose origin names a
+   * different conversation is rendered with that origin, so the model can
+   * never mistake it for something said here.
+   */
+  conversationId?: string | null;
   /** Request a deeper subset (progressive disclosure). */
   deep?: boolean;
   /** Hard cap on how many memories are used. */
@@ -96,7 +107,13 @@ export default class MemorySynthesizer {
    */
   public synthesize(input: SynthesisInput): SynthesizedContext {
     const prompt = input.prompt.trim();
-    const memories = input.memories ?? [];
+    // SANITIZED AT THE DOOR. Memories arrive from persisted rows, hydrated
+    // snapshots and legacy archives, so a record can be missing the fields
+    // every rule below reads (response, keywords, context, importance) or
+    // name a layer the type never had. Repairing each record once here means
+    // no scoring rule, section formatter or provenance label can be handed a
+    // malformed memory and turn a recall into a failed turn.
+    const memories = this.sanitize(input.memories);
     const deep = input.deep ?? DEEP_PHRASES.test(prompt);
     const broad = isBroadPersonalQuery(prompt);
     const max = input.maxMemories ?? (deep ? 14 : broad ? 10 : 6);
@@ -148,19 +165,19 @@ export default class MemorySynthesizer {
     const sections: string[] = [];
 
     if (byType.user.length > 0) {
-      sections.push(`## About the user\n${this.formatGroup(byType.user)}`);
+      sections.push(`## About the user\n${this.formatGroup(byType.user, input.conversationId)}`);
     }
     if (byType.self.length > 0) {
-      sections.push(`## About me\n${this.formatGroup(byType.self)}`);
+      sections.push(`## About me\n${this.formatGroup(byType.self, input.conversationId)}`);
     }
     if (byType.conversation.length > 0) {
-      sections.push(`## Recent conversation\n${this.formatGroup(byType.conversation)}`);
+      sections.push(`## Recent conversation\n${this.formatGroup(byType.conversation, input.conversationId)}`);
     }
     if (byType.knowledge.length > 0) {
-      sections.push(`## Knowledge\n${this.formatGroup(byType.knowledge)}`);
+      sections.push(`## Knowledge\n${this.formatGroup(byType.knowledge, input.conversationId)}`);
     }
     if (byType.system.length > 0) {
-      sections.push(`## System state\n${this.formatGroup(byType.system)}`);
+      sections.push(`## System state\n${this.formatGroup(byType.system, input.conversationId)}`);
     }
 
     if (contradictions.length > 0) {
@@ -213,10 +230,28 @@ export default class MemorySynthesizer {
     return unique.join("\n");
   }
 
+  /**
+   * Drop anything that is not a usable memory, and give every survivor the
+   * fields the rest of this class assumes.
+   */
+  private sanitize(memories: ResponsePattern[] | null | undefined): ResponsePattern[] {
+    if (!Array.isArray(memories)) return [];
+    const clean: ResponsePattern[] = [];
+    for (const memory of memories) {
+      const usable = sanitizeMemoryRecord(memory);
+      if (usable) clean.push(usable);
+    }
+    return clean;
+  }
+
   /** Significant words extracted from the prompt (stemmed). */
   private concepts(text: string): string[] {
     return text
       .toLowerCase()
+      // A possessive is the same concept: "my father's death" must match a
+      // memory that says "my father died", or a directly asked question is
+      // scored as having no concept in common with the fact it is about.
+      .replace(/'s(?=\s|$)/g, "")
       .replace(/[^a-z0-9'\s-]/g, " ")
       .split(/\s+/)
       .filter((word) => word.length > 3 && !STOPWORDS.has(word))
@@ -333,6 +368,7 @@ export default class MemorySynthesizer {
   private sigWords(text: string): string[] {
     return text
       .toLowerCase()
+      .replace(/'s(?=\s|$)/g, "")
       .replace(/[^a-z0-9'\s-]/g, " ")
       .split(/\s+/)
       .filter((word) => word.length > 3 && !STOPWORDS.has(word));
@@ -393,25 +429,26 @@ export default class MemorySynthesizer {
       system: [],
     };
     for (const memory of memories) {
-      const type = memory.memoryType ?? this.defaultType(memory.category);
-      groups[type].push(memory);
+      // A layer the map does not hold must never be indexed directly: that
+      // is `undefined.push`, the crash this guard exists for. The value is
+      // canonical by now (sanitize), and the bucket is checked anyway.
+      const type = normalizeMemoryType(memory.memoryType, memory.category);
+      const bucket = groups[type] ?? groups.user;
+      bucket.push(memory);
     }
     return groups;
   }
 
-  private defaultType(category: string): MemoryType {
-    switch (category) {
-      case "conversation":
-      case "experience":
-        return "conversation";
-      default:
-        return "user";
-    }
-  }
-
-  private formatGroup(memories: ResponsePattern[]): string {
+  /**
+   * One line per memory, carrying the provenance label that applies to THIS
+   * conversation. A durable fact first learned elsewhere keeps its origin.
+   */
+  private formatGroup(memories: ResponsePattern[], conversationId?: string | null): string {
     return memories
-      .map((memory) => `- ${this.shorten(memory.response)}`)
+      .map((memory) => {
+        const label = originLabel(memory, conversationId);
+        return `- ${label ? `${label} ` : ""}${this.shorten(memory.response)}`;
+      })
       .join("\n");
   }
 

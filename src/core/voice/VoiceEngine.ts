@@ -13,13 +13,38 @@
  * ==========================================================
  */
 
-import { postTranscription, transcriptionAvailable, WHISPER_NAME_HINT } from "./transcriptionTransport";
+import { isPromptEcho, localTranscriptionKey, postTranscription, transcriptionAvailable, WHISPER_NAME_HINT } from "./transcriptionTransport";
 
 import { mapMediaError } from "./speechToText";
 import { detectTurnOnAudioThread } from "./vadWorklet";
 import { resolveFirst } from "../resolveEnv";
-import { elevenLabsReady, forgetElevenLabsStatus, speakText, stopSpeaking } from "./elevenLabsTts";
+import {
+  audioContextState,
+  elevenLabsReady,
+  forgetElevenLabsStatus,
+  getLastSynthesis,
+  holdSpeaking,
+  isSpeechHeld,
+  resumeSpeaking,
+  speakText,
+  speechWorkerRtf,
+  stopSpeaking,
+  ttsQueueDepth,
+  resumeOutputAudio,
+  unlockOutputAudio,
+} from "./elevenLabsTts";
+import { toSpokenText } from "./spokenText";
+import { joinSegments, SEGMENT_END_SILENCE_MS, turnGraceMs, turnShape } from "./turnTaking";
+import { resolveSpeechDelivery } from "./speechDelivery";
+import { DEFAULT_SPEECH_PROFILE, type SpeechProfileId } from "./speechProfile";
+import LeluIdentity from "../identity/LeluIdentity";
 import { failureFromError, failureFromResponse, type VoiceTurnFailure } from "./turnFailure";
+import {
+  holdingLineFor,
+  outcomeForFailure,
+  summarizeOutcomes,
+  type TurnSpeechOutcome,
+} from "./speechOutcome";
 import { elevenLabsSttReady, transcribeWithElevenLabs } from "./elevenLabsStt";
 import UsageBudgetGate, { BudgetExhaustedError, budgetNotice } from "../observability/UsageBudgetGate";
 
@@ -49,6 +74,48 @@ export type VoiceErrorKind =
   | "tts";
 
 const SPEECH_CHUNK_SIZE = 200;
+
+/**
+ * Where the first complete spoken block of a STREAMING reply ends (an index
+ * into `rest`), or null when no complete block has arrived yet.
+ *
+ * A block ends at a sentence end followed by whitespace, at a ! or ? that
+ * ends the text so far, at a full stop ending the text so far, or at a line
+ * break — EXCEPT a full stop right after a digit at the very end of what has
+ * arrived: "mission 22." may be "mission 22.8" whose "8" is in the next
+ * chunk (measured: "22.8" was spoken as "twenty-two." … "eight").
+ */
+export function nextSpeechBoundary(rest: string): number | null {
+  const match = rest.match(/^[\s\S]*?(?:[.!?]\s+|[!?]$|(?<!\d)\.$|\n+)/);
+  return match ? match[0].length : null;
+}
+
+/**
+ * Where the FIRST spoken piece of a reply ends, for a slow speech worker.
+ *
+ * VoxCPM2 on a CPU costs a fixed ~4 s per request plus ~0.2 s per character
+ * (measured: a 27-character clause in 9.6 s, an 89-character sentence in
+ * 22.6 s). Her first word waits for the whole first piece, so the first piece
+ * ends at the first clause break (", " "; " ": " " — " "—" " (") once it holds at least
+ * three words, instead of at the end of the sentence. Later pieces are whole
+ * sentences again, synthesised while she is already speaking. Falls back to
+ * nextSpeechBoundary when no clause break comes before the sentence end.
+ */
+export function firstSpeechBoundary(rest: string): number | null {
+  const sentence = nextSpeechBoundary(rest);
+  // ", " "; " ": " " — " "—" (unspaced em dash) " (" — each ends a clause.
+  const clause = /[,;:]\s+|\s[—–-]\s+|—|\s(?=\()/g;
+  let match: RegExpExecArray | null;
+  while ((match = clause.exec(rest)) !== null) {
+    const end = match.index + match[0].length;
+    if (sentence !== null && end >= sentence) break;
+    const head = rest.slice(0, match.index).trim();
+    // A digit on both sides is a number ("1,000"), not a clause.
+    if (/\d$/.test(head) && /^\d/.test(rest.slice(end))) continue;
+    if (head.length >= 12 && head.split(/\s+/).length >= 3) return end;
+  }
+  return sentence;
+}
 
 /**
  * Split text into chunks speechSynthesis can speak smoothly — long
@@ -104,11 +171,53 @@ const ECHO_MIN_TOKEN_OVERLAP = 0.7;
  * match, substring in either direction, or high word-token overlap —
  * so it's testable without a live audio pipeline.
  */
+/**
+ * Words a person uses to interrupt a talker.
+ *
+ * These are never her own voice coming back. The blanket "three characters or
+ * fewer is a fragment" rule below is right about trailing TTS audio and wrong
+ * about "no": measured in M23.0, it swallowed 37.5% of short interruptions
+ * (MISSION-23.0/logs/echo-guard-matrix.json). A person saying "no" over her
+ * must be heard, whatever she happens to be saying.
+ */
+const INTERRUPT_WORDS = new Set([
+  "no",
+  "nope",
+  "stop",
+  "wait",
+  "hey",
+  "hold",
+  "hush",
+  "quiet",
+  "shush",
+  "enough",
+  "listen",
+  "wrong",
+  "oi",
+]);
+
+/**
+ * A question is the person talking. She is answering, not interrogating
+ * herself, and a real correction very often begins with her own words
+ * ("is an API a contract or a protocol?" straight after she said almost that),
+ * which the token-overlap test alone would discard as echo.
+ */
+const INTERROGATIVE_START = /^(what|why|how|when|where|who|whom|which|whose|can|could|should|would|will|do|does|did|is|are|was|were|am|have|has|may|might)\b/;
+
 export function isEchoUtterance(candidate: string, spoken: string): boolean {
   const a = candidate.trim().toLowerCase();
   const b = spoken.trim().toLowerCase();
   if (!a || !b) return false;
   if (a === b) return true;
+
+  const bare = a.replace(/[^\p{L}\p{N} ]/gu, "").trim();
+  const words = bare.split(/\s+/).filter(Boolean);
+
+  // An interruption is not an echo, however short it is.
+  if (words.length > 0 && words.length <= 4 && INTERRUPT_WORDS.has(words[0]!)) return false;
+
+  // A question addressed to her is a turn.
+  if (INTERROGATIVE_START.test(bare) && a.includes("?")) return false;
 
   // Tiny fragments ("the", "um") are near-useless as genuine barge-in
   // and very commonly a recognizer's mis-hearing of trailing TTS audio.
@@ -180,6 +289,31 @@ export interface VoiceState {
    * unavailable. Shown, never spoken as her answer.
    */
   turnFailure?: (VoiceTurnFailure & { at: number }) | null;
+  /**
+   * The user's voice session is still on, but the microphone is not being
+   * captured right now: the page went to the background, the OS took the
+   * microphone (a call, Siri) or the device disappeared and is being
+   * re-acquired. The UI must not claim she is listening while this is true.
+   */
+  captureSuspended?: boolean;
+}
+
+/**
+ * How a spoken sentence became text.
+ *
+ * Source and confidence are recorded because they are facts about the turn,
+ * not decoration: a later reader must be able to tell browser recognition
+ * from Whisper from the LiveKit agent, and must not be shown a confidence the
+ * engine never produced. `confidence` is therefore optional and only ever set
+ * from a value the recogniser actually returned.
+ */
+export interface TranscriptProvenance {
+  source: "browser-recognition" | "groq-whisper" | "elevenlabs-scribe" | "livekit-agent";
+  /** 0–1, only when the recognition engine reported one. */
+  confidence?: number;
+  /** Whether this was a final transcript or a partial one. */
+  final: boolean;
+  at: number;
 }
 
 export interface VoiceTurn {
@@ -189,6 +323,8 @@ export interface VoiceTurn {
   timestamp: number;
   /** Set when the turn ended in a failure rather than an answer. */
   failure?: VoiceTurnFailure | null;
+  /** Which recogniser produced `user`, and whether it gave a confidence. */
+  transcript?: TranscriptProvenance;
 }
 
 /** How far the text-to-speech pipeline actually got for the last
@@ -236,6 +372,148 @@ export interface VoiceDiagnostics {
   audioPlaying: boolean;
   /** Furthest stage the TTS pipeline reached for the last response. */
   ttsStage: VoiceTtsStage;
+
+  /* ---- conversational responsiveness ---- */
+  /** A streamed reply is being spoken right now (begin → feed… → finish). */
+  streaming: boolean;
+  /**
+   * Streamed text dropped because a newer turn owned the conversation.
+   * A superseded turn that kept streaming is what used to speak over the
+   * user's latest question; this number is the proof it no longer does.
+   */
+  staleStreamsDropped: number;
+  /** Transcript → first streamed text, this turn (null before it happens). */
+  firstTextLatencyMs: number | null;
+  /** Transcript → first audible speech, this turn (null before it happens). */
+  firstAudioLatencyMs: number | null;
+  /** Segments synthesised ahead of playback and still waiting. */
+  ttsQueueDepth: number;
+  /** Transcript → sound the output device reported playing (M22.9). */
+  firstAudibleLatencyMs: number | null;
+  /** Whether an output context exists and in what state. */
+  audioContextState: "suspended" | "running" | "closed" | "unknown";
+  /** Output devices the browser enumerated; null means it was never asked. */
+  speakerDevices: number | null;
+  /**
+   * What the server's speech runtime reported for the last sentence — the
+   * warm worker's own numbers, read from its headers, never estimated here.
+   */
+  warmSynthesis: {
+    ms: number;
+    synthesisMs: number | null;
+    modelLoads: number | null;
+    streaming: string | null;
+    profile: string | null;
+    coldStart: boolean;
+  } | null;
+  /** Times the user spoke over her and she stopped, this session. */
+  bargeIns: number;
+
+  /* ---- live conversation (continuous session, barge-in) ---- */
+  /**
+   * Something is actually capturing speech: the browser recogniser reported
+   * it started, or the turn recorder is recording. Not the same as holding a
+   * stream — between the two the label says "Starting…", not "Listening".
+   */
+  earsReady: boolean;
+  /** The voice detector hears the person speaking right now. */
+  userSpeaking: boolean;
+  /** When speech onset was last detected (ms epoch). */
+  lastOnsetAt: number | null;
+  /** Her playback is paused because the person started talking over her. */
+  speechHeld: boolean;
+  /** Holds this session, and how many ended with her carrying on. */
+  holds: number;
+  holdsResumed: number;
+  /** How the last hold ended and how long it lasted. */
+  lastHold: { reason: string; heldMs: number; at: number } | null;
+  /** The last real interruption: onset → paused, onset → stopped. */
+  lastInterruption: { at: number; heldWithinMs: number | null; stoppedAfterOnsetMs: number | null } | null;
+  /** Utterances recorded and still being transcribed (the mic keeps listening meanwhile). */
+  transcriptionsInFlight: number;
+  /** Loud sounds that were not speech (no voicing) and were never transcribed. */
+  nonSpeechTurns: number;
+  /** End of the person's speech → transcript handled, last utterance. */
+  speechToTranscriptMs: number | null;
+  /** A turn whose words are in but which may not be finished (turnTaking.ts). */
+  pendingTurn: { text: string; shape: string; segments: number; dueAt: number } | null;
+  /** How the last turn was handed to her: its shape, segments, and the wait after the last segment. */
+  lastTurnCommit: { reason: string; shape: string; segments: number; waitedMs: number; at: number } | null;
+  /**
+   * The mic stays open while she speaks (full-duplex capture). Without a
+   * physical device this is the simulated path — the hardware gate is
+   * separate and stays blocked until a real microphone is used.
+   */
+  fullDuplex: boolean;
+
+  /* ---- persistent session lifecycle (M22.9 persistent runtime) ---- */
+  /** Microphone streams currently held by the engine (must be 0 or 1). */
+  micStreamsOpen: number;
+  /** Total microphone streams acquired / released since load. */
+  micStreamsAcquired: number;
+  micStreamsReleased: number;
+  /** The OS muted the captured track (phone call, Siri, another app). */
+  micInterrupted: boolean;
+  /** Times the microphone was lost mid-session and re-acquired. */
+  captureRecoveries: number;
+  /** Times the microphone was lost mid-session (ended track, revoked permission). */
+  captureLosses: number;
+  /** Page visibility as last observed by the engine. */
+  pageVisible: boolean;
+  /** Lifecycle listeners the engine holds (bound once; never accumulates). */
+  lifecycleListeners: number;
+  /**
+   * Why each turn did or did not end in speech (M23.0).
+   *
+   * `unexplained` is the number that must stay at zero. M22.9 had four turns
+   * with no speech and no reason recorded anywhere, which is why they could
+   * not be classified after the fact. A turn that ends with no reason at all
+   * is now itself the defect signal.
+   */
+  speechOutcome: {
+    started: number;
+    recorded: number;
+    unexplained: number;
+    spoken: number;
+    silent: number;
+    noticeSpoken: number;
+    last: TurnSpeechOutcome | null;
+    byOutcome: Partial<Record<TurnSpeechOutcome, number>>;
+  };
+}
+
+/**
+ * One turn's responsiveness, kept after the turn so it can be read (and
+ * measured) instead of guessed. All times are milliseconds since the
+ * transcript that started the turn.
+ */
+/**
+ * One turn in the session ledger: what was heard, and why it did or did not
+ * end in speech. A record whose `outcome` is still null when the session ends
+ * is an UNEXPLAINED silence — the M22.9 defect, made visible.
+ */
+export interface TurnOutcomeRecord {
+  /** 1-based position in this session's ledger. */
+  index: number;
+  turnId: string;
+  /** What the mic delivered (truncated; the conversation holds the full text). */
+  text: string;
+  at: number;
+  outcome: TurnSpeechOutcome | null;
+}
+
+export interface TurnLatency {
+  turnId: string;
+  transcriptAt: number;
+  firstTextAt: number | null;
+  /** Audio was handed to a player. */
+  firstAudioAt: number | null;
+  /**
+   * The output device reported that sound was actually playing (M22.9).
+   * Separated from `firstAudioAt` because the two are not the same moment:
+   * a latency report that shows only the earlier one flatters the pipeline.
+   */
+  firstAudibleAt: number | null;
 }
 
 type StateListener = (state: VoiceState) => void;
@@ -248,25 +526,6 @@ type ErrorListener = (message: string) => void;
 /* ---------------------------------------------------------
  * Groq Whisper helpers (imported lazily to avoid circular deps)
  * --------------------------------------------------------- */
-
-/**
- * A Groq key held by THIS runtime, if any.
- *
- * `import.meta.env.VITE_GROQ_API_KEY` is deliberately not read: Vite
- * inlines it into the client bundle, which is how transcription keys
- * ended up in the shipped VoiceEngine chunk. When nothing is held here
- * the request is relayed instead and the SERVER attaches the credential
- * (see voice/transcriptionTransport.ts). The injected global remains for runtimes
- * that legitimately supply a key at runtime — verification scripts, and
- * native shells that hold their own credential.
- */
-function getGroqApiKey(): string {
-  const runtimeEnv = globalThis as typeof globalThis & {
-    __LELU_GROQ_API_KEY__?: string;
-  };
-
-  return runtimeEnv.__LELU_GROQ_API_KEY__?.trim() || "";
-}
 
 /**
  * Transcribe a Blob of audio via the Groq Whisper API.
@@ -291,7 +550,7 @@ async function transcribeViaWhisper(audioBlob: Blob): Promise<string> {
 }
 
 async function transcribeViaWhisperUnmetered(audioBlob: Blob): Promise<string> {
-  const apiKey = getGroqApiKey();
+  const apiKey = localTranscriptionKey();
 
   const mime = audioBlob.type || "audio/webm";
   const ext = mime.includes("wav")
@@ -325,7 +584,10 @@ async function transcribeViaWhisperUnmetered(audioBlob: Blob): Promise<string> {
   }
 
   const data = await response.json();
-  const text = typeof data?.text === "string" ? data.text.trim() : "";
+  const raw = typeof data?.text === "string" ? data.text.trim() : "";
+  // Noise transcribed as the name hint is not something the person said.
+  // Whisper's prompt, or nothing pronounceable ("." "…"): silence, not a turn.
+  const text = isPromptEcho(raw) || !/[\p{L}\p{N}]/u.test(raw) ? "" : raw;
 
   // An empty transcript is silence, not a failure: the loop goes back to
   // listening. (Throwing here logged an error for every quiet moment.)
@@ -363,8 +625,38 @@ const FATAL_RECOGNITION_KINDS: ReadonlySet<VoiceErrorKind> = new Set(["permissio
 export function isBargeIn(heard: string, spoken: string): boolean {
   const text = heard.trim();
   if (!text) return false;
-  if (text.split(/\s+/).filter(Boolean).length < 2) return false;
+  const words = text.split(/\s+/).filter(Boolean);
+  // One word interrupts only when it is a word people interrupt with
+  // ("stop", "wait", "no"): "okay" or "mm" over her is listening, not a turn.
+  if (words.length < 2 && !INTERRUPT_WORDS.has(words[0].toLowerCase().replace(/[^\p{L}]/gu, ""))) return false;
   return !isEchoUtterance(text, spoken);
+}
+
+/**
+ * The context a spoken turn carries to her model (live conversation).
+ *
+ * A voice turn used to reach her as an ordinary user message, so she told
+ * the person "you told me by typing" about something they had said aloud.
+ * And after a barge-in her conversation still held her WHOLE written reply,
+ * while the person had heard only part of it. This says both, plainly. Pure,
+ * so the wording is testable.
+ */
+export function spokenTurnNote(interruption: { heard: string; at: number } | null, now = Date.now()): string {
+  // A short opening sentence is what lets her voice start soon: on a CPU her
+  // first word waits for the whole first sentence to be generated.
+  const lines = [
+    "This message was spoken aloud in a live voice conversation and transcribed; answer as speech.",
+    "Open with a short first sentence of a few words, then continue if more is needed.",
+  ];
+  if (interruption && now - interruption.at < 120_000) {
+    const heard = interruption.heard.trim();
+    lines.push(
+      heard
+        ? `The person interrupted you while you were speaking your previous reply. They heard only this much of it: "${heard}". They did not hear the rest. Answer what they have just said; do not continue or repeat the interrupted reply unless they ask for it.`
+        : "The person interrupted you before they heard any of your previous reply. Answer what they have just said; do not continue the interrupted reply unless they ask for it.",
+    );
+  }
+  return lines.join(" ");
 }
 
 /* ---------------------------------------------------------
@@ -394,7 +686,42 @@ class VoiceEngine {
    * computeDiagnostics() stays synchronous for its existing callers.
    */
   private relayGroqAvailable = false;
+  /**
+   * Live pipeline facts, kept ACROSS the capability poll.
+   *
+   * The 5 s poll rebuilt diagnostics from static capability alone, which
+   * reset ttsStage/audioPlaying/transcriptReceived to their defaults while
+   * the pipeline was mid-reply — so the panel reported "idle" during speech.
+   * Capability is recomputed; what actually happened is preserved here.
+   */
+  private live: Partial<VoiceDiagnostics> = {};
+  // The turn ledger is declared BEFORE the first diagnostics object is
+  // computed: computeDiagnostics() reads it, and a field initialised later
+  // would be undefined at that moment.
+  /** Per-turn speech reasons, bounded so a long session cannot grow forever. */
+  private turnOutcomes = new Map<string, TurnSpeechOutcome>();
+  /** The readable per-turn ledger (see TurnOutcomeRecord), bounded at 400. */
+  private turnLog: TurnOutcomeRecord[] = [];
+  /** Turns that reached the speech layer this session (including suppressed ones). */
+  private turnsStarted = 0;
+  /** Holding lines spoken INSTEAD of silence, this session. */
+  private noticeSpoken = 0;
+  private lastNoticeAt = 0;
+  private lastOutcome: TurnSpeechOutcome | null = null;
+  /** True while a holding line is being spoken, so it is not counted as her answer. */
+  private speakingNotice = false;
+  /** At most one holding line per window: a failing provider must not babble. */
+  private static readonly NOTICE_COOLDOWN_MS = 15_000;
   private _diagnostics: VoiceDiagnostics = this.computeDiagnostics();
+
+  /** The turn whose latency is being measured (see TurnLatency). */
+  private turnLatency: TurnLatency | null = null;
+  /** Total streamed deltas dropped as belonging to a superseded turn. */
+  private staleStreamDrops = 0;
+  /** Output devices the browser reported; null until it has been asked. */
+  private speakerDevices: number | null = null;
+  /** The turn that owns streamed speech right now (see beginStreamingSpeech). */
+  private streamOwner: string | null = null;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private recognition: any = null;
@@ -439,6 +766,26 @@ class VoiceEngine {
   /** Barge-ins this session (diagnostics). */
   private bargeIns = 0;
 
+  /* ---- persistent session lifecycle ----
+   * One session = one intentional start … one stop. `sessionEpoch` changes on
+   * every stop, so anything that was awaiting (a getUserMedia prompt, a
+   * re-acquire, a provider probe) can tell its session has ended and release
+   * what it got instead of reviving a session the user closed. */
+  private sessionEpoch = 0;
+  /** A start() is awaiting the microphone; a second tap must not open another. */
+  private starting: Promise<void> | null = null;
+  /** A capture re-acquire is in progress (single flight). */
+  private recovering: Promise<void> | null = null;
+  /** Listeners on the current stream's tracks, removed when it is released. */
+  private trackCleanup: (() => void) | null = null;
+  private streamsAcquired = 0;
+  private streamsReleased = 0;
+  private captureRecoveries = 0;
+  private captureLosses = 0;
+  /** Document/window listeners: bound once for the singleton's life. */
+  private lifecycleCleanup: Array<() => void> = [];
+  private lifecycleBound = false;
+
   /* LiveKit transport mode (see livekitTransport.ts). When set, the mic is
    * LiveKit's, transcripts arrive from the voice agent, and replies are spoken
    * by the agent through the VoxCPM2 worker. Cognition does not move. */
@@ -447,6 +794,15 @@ class VoiceEngine {
   private livekitSpeaking = false;
   private livekitTurn = 0;
   private readonly livekitListeners = new Set<(status: import("./livekitTransport").LivekitStatus | null) => void>();
+
+  /**
+   * Least voiced sound for a turn to count as speech. Half the weakest 3 s
+   * window of a real recorded human voice measured (200 ms at threshold 0.45);
+   * every noise measured scored 0.
+   */
+  private static readonly MIN_VOICED_MS = 100;
+  /** Loud turns dropped as not speech (noise, clatter), this session. */
+  private nonSpeechTurns = 0;
 
   /** How long each recording chunk is (ms) before sending to Whisper. */
   private static readonly WHISPER_CHUNK_MS = 5000;
@@ -530,6 +886,16 @@ class VoiceEngine {
     return (this._diagnostics.sttSupported || this._diagnostics.micAvailable) && this._diagnostics.ttsSupported;
   }
 
+  /**
+   * Clear the last permission/device error after the user has read it.
+   * The mic control shows the error in place; dismissing it must not
+   * stop an active session or hide a live state.
+   */
+  dismissError(): void {
+    if (!this._state.error && !this._state.errorKind) return;
+    this.updateState({ ...this._state, error: null, errorKind: null });
+  }
+
   async toggle(): Promise<void> {
     if (this.livekit) {
       await this.endLivekitSession();
@@ -537,15 +903,33 @@ class VoiceEngine {
     }
     // iOS: audio may only be unlocked inside the tap itself, before any await.
     this.unlockAudio();
-    if (!this._state.active && (await this.livekitPreferred())) {
-      await this.startLivekitSession();
+    // A second tap while the first is still opening the session (provider
+    // probe, permission prompt) is "stop", not a second session. Decided
+    // synchronously, before any await: two taps used to both reach
+    // getUserMedia and open two streams.
+    if (this.starting) {
+      this.stop();
       return;
     }
     if (this._state.active) {
       this.stop();
-    } else {
-      await this.start();
+      return;
     }
+    await this.start();
+  }
+
+  /** The current (or last) voice turn, for a component that mounts mid-session. */
+  getTurn(): VoiceTurn | null {
+    return this._turn;
+  }
+
+  /** End the voice session (public alias of the stop half of toggle). */
+  end(): void {
+    if (this.livekit) {
+      void this.endLivekitSession();
+      return;
+    }
+    this.stop();
   }
 
   /* ---------------------------------------------------------
@@ -750,10 +1134,18 @@ class VoiceEngine {
     switch (message.type) {
       case "transcript":
         this.emitInterim("");
-        void this.handleUserSpeech(message.text);
+        void this.handleUserSpeech(message.text, {
+          source: "livekit-agent",
+          final: true,
+          at: Date.now(),
+        });
         break;
       case "user_speaking":
-        if (this.livekitSpeaking) this.bargeIns += 1;
+        if (this.livekitSpeaking) {
+          this.bargeIns += 1;
+          this.patchDiagnostics({ bargeIns: this.bargeIns });
+        }
+          this.patchDiagnostics({ bargeIns: this.bargeIns });
         break;
       case "speaking":
         this.livekitSpeaking = true;
@@ -782,7 +1174,7 @@ class VoiceEngine {
 
   /** Hand a finished reply to the agent to be spoken in her VoxCPM2 voice. */
   private speakThroughLivekit(text: string): void {
-    const clean = text.trim();
+    const clean = toSpokenText(text);
     this.patchDiagnostics({ responseReceived: true });
     if (!clean || !this.livekit) {
       this.updateState({ ...this._state, phase: "listening" });
@@ -799,7 +1191,28 @@ class VoiceEngine {
    * Start / Stop
    * --------------------------------------------------------- */
 
-  private async start(): Promise<void> {
+  private start(): Promise<void> {
+    if (this.starting) return this.starting;
+    const epoch = this.sessionEpoch;
+    const run = (async () => {
+      // M23.0: every session starts with a fresh speech-outcome ledger.
+      this.resetSpeechOutcomes();
+      if (await this.livekitPreferred()) {
+        if (epoch !== this.sessionEpoch) return;
+        await this.startLivekitSession();
+        return;
+      }
+      await this.startSession(epoch);
+    })().finally(() => {
+      if (this.starting === run) this.starting = null;
+    });
+    this.starting = run;
+    return run;
+  }
+
+  private async startSession(epoch: number): Promise<void> {
+    if (epoch !== this.sessionEpoch) return;
+    this.bindLifecycle();
     // Learn now whether the server holds her voice, so the first reply
     // rarely has to wait for the answer.
     void this.probeElevenLabs();
@@ -822,11 +1235,52 @@ class VoiceEngine {
       return;
     }
 
-    // Request microphone
+        // Request microphone.
+    //
+    // Echo cancellation, noise suppression and automatic gain control are
+    // asked for explicitly: the mic now stays open while she speaks (real
+    // barge-in), so the browser must remove her own output from the capture.
+    // Without this the loop transcribed her voice back as a user turn. A
+    // browser that refuses the constraints still gets a plain stream, and
+    // the echo guard in handleUserSpeech remains the second line of defence.
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      this.mediaStream = stream;
+      const stream = await navigator.mediaDevices
+        .getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        })
+        // Only a browser that rejects the CONSTRAINTS gets the plain retry.
+        // Retrying after a denial asked the user a second time (Safari does
+        // not remember a "Don't Allow") and turned "no" into a second prompt.
+        .catch((error: unknown) => {
+          const name = (error as { name?: string } | null)?.name;
+          if (name === "OverconstrainedError" || name === "ConstraintNotSatisfiedError" || name === "TypeError") {
+            return navigator.mediaDevices.getUserMedia({ audio: true });
+          }
+          throw error;
+        });
+      this.streamsAcquired += 1;
+      if (epoch !== this.sessionEpoch) {
+        // The user ended the session while the permission prompt was open:
+        // the stream that just arrived is released, not adopted.
+        this.releaseStream(stream);
+        return;
+      }
+      // Never two: a stream somehow still held is released first.
+      if (this.mediaStream && this.mediaStream !== stream) this.releaseStream(this.mediaStream);
+      this.adoptStream(stream);
       this.patchDiagnostics({ micStreamActive: true, micPermission: "granted" });
+      // How many output devices this runtime can actually see. Zero before
+      // permission is granted is the browser hiding labels, not an absence of
+      // speakers, so this is only recorded once the mic is held. A VM with no
+      // audio hardware reports 0 — the honest answer for the hardware gate.
+      void navigator.mediaDevices
+        .enumerateDevices?.()
+        .then((devices) => {
+          this.speakerDevices = devices.filter((device) => device.kind === "audiooutput").length;
+          this.patchDiagnostics({ speakerDevices: this.speakerDevices });
+          return undefined;
+        })
+        .catch(() => undefined);
       this.updateState({
         ...this._state,
         active: true,
@@ -834,10 +1288,14 @@ class VoiceEngine {
         permission: "granted",
         error: null,
         errorKind: null,
+        captureSuspended: false,
       });
     } catch (error) {
+      if (epoch !== this.sessionEpoch) return;
       const diagnosis = mapMediaError(error instanceof DOMException || error instanceof Error ? error : { name: String(error) });
       console.warn("[VoiceEngine] Microphone error:", error, "→", diagnosis.kind);
+      if (diagnosis.kind === "permission") this.updateState({ ...this._state, permission: "denied" });
+      this.patchDiagnostics({ micPermission: diagnosis.kind === "permission" ? "denied" : this._state.permission });
       this.setError(diagnosis.message, diagnosis.kind);
       return;
     }
@@ -846,21 +1304,28 @@ class VoiceEngine {
     // recognizer is explicitly preferred), else Web Speech, else Whisper.
     const sttPreference = (resolveFirst("LELU_VOICE_STT") ?? "").trim().toLowerCase();
     this.preferElevenLabsStt = sttPreference !== "browser" && (await elevenLabsSttReady().catch(() => false));
+    // Stopped while the provider answered: do not start ears for a closed session.
+    if (epoch !== this.sessionEpoch || !this._state.active) return;
     this.startRecognition();
   }
 
   private stop(): void {
+    // Everything still awaiting on behalf of this session is now stale.
+    this.sessionEpoch += 1;
+    this.recovering = null;
+    this.discardPendingTurn();
+    this.vadFloor = null;
+    this.closeCapture();
     this.cancelSpeech();
     this.cancelInFlightTurn("voice stopped");
     this.stopRecognition();
     this.stopWhisperFallback();
 
     if (this.mediaStream) {
-      for (const track of this.mediaStream.getTracks()) {
-        track.stop();
-      }
+      this.releaseStream(this.mediaStream);
       this.mediaStream = null;
     }
+    this.patchDiagnostics({ micStreamActive: false, recognitionActive: false, micInterrupted: false, earsReady: false, userSpeaking: false, speechHeld: false });
 
     this._turn = null;        // interim cleared
     this.updateState({
@@ -869,9 +1334,261 @@ class VoiceEngine {
       permission: this._state.permission,
       error: null,
       errorKind: null,
+      captureSuspended: false,
     });
     this.emitInterim("");
     this.emitTurn(null);
+  }
+
+  /* ---------------------------------------------------------
+   * Persistent capture lifecycle
+   *
+   * The session is the user's intent ("I am talking with her"); the
+   * MediaStream is only the current means. A stream can end under the
+   * session — device unplugged, permission revoked in site settings, iOS
+   * taking the microphone for a call, a backgrounded page — and the
+   * session must then either get a new stream or end honestly. It used to
+   * do neither: `active` stayed true over a dead track, the indicator said
+   * "listening", and the recorder loop failed once a second.
+   * --------------------------------------------------------- */
+
+  private adoptStream(stream: MediaStream): void {
+    this.trackCleanup?.();
+    this.trackCleanup = null;
+    this.mediaStream = stream;
+    const cleanups: Array<() => void> = [];
+    for (const track of VoiceEngine.audioTracks(stream)) {
+      const onEnded = () => this.onCaptureLost("track-ended", stream);
+      const onMute = () => this.patchDiagnostics({ micInterrupted: true });
+      const onUnmute = () => this.patchDiagnostics({ micInterrupted: false });
+      track.addEventListener?.("ended", onEnded);
+      track.addEventListener?.("mute", onMute);
+      track.addEventListener?.("unmute", onUnmute);
+      cleanups.push(() => {
+        track.removeEventListener?.("ended", onEnded);
+        track.removeEventListener?.("mute", onMute);
+        track.removeEventListener?.("unmute", onUnmute);
+      });
+    }
+    this.trackCleanup = () => {
+      for (const cleanup of cleanups) cleanup();
+    };
+    this.patchDiagnostics({ micInterrupted: false, ...this.streamCounters() });
+  }
+
+  /** Stop every track of a stream and forget its listeners. Idempotent per stream. */
+  private releaseStream(stream: MediaStream): void {
+    if (stream === this.mediaStream) {
+      this.trackCleanup?.();
+      this.trackCleanup = null;
+    }
+    const released = (stream as MediaStream & { __leluReleased?: boolean });
+    if (released.__leluReleased) return;
+    released.__leluReleased = true;
+    for (const track of stream.getTracks?.() ?? []) {
+      try {
+        track.stop();
+      } catch {
+        // already stopped
+      }
+    }
+    this.streamsReleased += 1;
+    this.patchDiagnostics(this.streamCounters());
+  }
+
+  private streamCounters(): Pick<VoiceDiagnostics, "micStreamsOpen" | "micStreamsAcquired" | "micStreamsReleased" | "captureRecoveries" | "captureLosses"> {
+    return {
+      micStreamsOpen: Math.max(0, this.streamsAcquired - this.streamsReleased),
+      micStreamsAcquired: this.streamsAcquired,
+      micStreamsReleased: this.streamsReleased,
+      captureRecoveries: this.captureRecoveries,
+      captureLosses: this.captureLosses,
+    };
+  }
+
+  /** Audio tracks of a stream (tolerant of minimal stream objects). */
+  private static audioTracks(stream: MediaStream): MediaStreamTrack[] {
+    const tracks = (stream.getAudioTracks?.() ?? stream.getTracks?.() ?? []) as MediaStreamTrack[];
+    return tracks.filter((track) => !track.kind || track.kind === "audio");
+  }
+
+  private static pageHidden(): boolean {
+    return typeof document !== "undefined" && document.visibilityState === "hidden";
+  }
+
+  /**
+   * The microphone stopped delivering under a live session. Ears that depend
+   * on it stop; then it is re-acquired now (page visible) or when the page
+   * comes back (page hidden — a background tab cannot be relied on to keep a
+   * microphone, and on iOS it cannot).
+   */
+  private onCaptureLost(reason: string, stream: MediaStream): void {
+    if (stream !== this.mediaStream || !this._state.active || this.livekit) return;
+    console.info(`[VoiceEngine] microphone lost (${reason}) — ${VoiceEngine.pageHidden() ? "waiting for the page to return" : "re-acquiring"}.`);
+    this.captureLosses += 1;
+    this.stopRecognition();
+    this.stopWhisperFallback();
+    this.releaseStream(stream);
+    this.mediaStream = null;
+    this.patchDiagnostics({ micStreamActive: false, recognitionActive: false, ...this.streamCounters() });
+    this.emitInterim("");
+    // Speech already playing is not the microphone's business: she finishes
+    // her sentence. Only the listening claim is withdrawn.
+    this.updateState({
+      ...this._state,
+      captureSuspended: true,
+      phase: this._state.phase === "listening" ? "idle" : this._state.phase,
+    });
+    if (!VoiceEngine.pageHidden()) void this.recoverCapture(reason);
+  }
+
+  /** Delays between re-acquire attempts when the device is busy (a call). */
+  private static readonly RECOVERY_DELAYS_MS = [0, 1000, 3000];
+
+  /**
+   * Get the microphone back for the session that is still on. Single flight;
+   * abandoned the moment the session ends. A denial or a missing device ends
+   * the session with that reason — never a silent dead "listening".
+   */
+  private recoverCapture(reason: string): Promise<void> {
+    if (this.recovering) return this.recovering;
+    const epoch = this.sessionEpoch;
+    const run = (async () => {
+      let lastError: unknown = null;
+      for (const delay of VoiceEngine.RECOVERY_DELAYS_MS) {
+        if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+        if (epoch !== this.sessionEpoch || !this._state.active) return;
+        if (VoiceEngine.pageHidden()) return; // resumed on visibilitychange
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          });
+          this.streamsAcquired += 1;
+          if (epoch !== this.sessionEpoch || !this._state.active) {
+            this.releaseStream(stream);
+            return;
+          }
+          if (this.mediaStream) this.releaseStream(this.mediaStream);
+          this.adoptStream(stream);
+          this.captureRecoveries += 1;
+          this.patchDiagnostics({ micStreamActive: true, micPermission: "granted", ...this.streamCounters() });
+          this.updateState({
+            ...this._state,
+            permission: "granted",
+            captureSuspended: false,
+            phase: this._state.phase === "idle" ? "listening" : this._state.phase,
+            error: null,
+            errorKind: null,
+          });
+          this.startRecognition();
+          console.info(`[VoiceEngine] microphone re-acquired after ${reason}.`);
+          return;
+        } catch (error) {
+          lastError = error;
+          const diagnosis = mapMediaError(error instanceof DOMException || error instanceof Error ? error : { name: String(error) });
+          // Busy (a call holds it) is worth waiting out; anything else is final.
+          if (diagnosis.kind !== "audio") break;
+        }
+      }
+      if (epoch !== this.sessionEpoch || !this._state.active) return;
+      const diagnosis = mapMediaError(lastError instanceof DOMException || lastError instanceof Error ? lastError : { name: String(lastError) });
+      this.endSessionWithError(diagnosis.message, diagnosis.kind);
+    })().finally(() => {
+      if (this.recovering === run) this.recovering = null;
+    });
+    this.recovering = run;
+    return run;
+  }
+
+  /** End the session because the platform took the microphone away for good. */
+  private endSessionWithError(message: string, kind: VoiceErrorKind): void {
+    this.stop();
+    if (kind === "permission") {
+      this.updateState({ ...this._state, permission: "denied" });
+      this.patchDiagnostics({ micPermission: "denied" });
+    }
+    this.setError(message, kind);
+  }
+
+  /**
+   * Page lifecycle, bound ONCE for the engine's life (a singleton), so start
+   * and stop cycles never add listeners.
+   */
+  private bindLifecycle(): void {
+    if (this.lifecycleBound || typeof window === "undefined" || typeof document === "undefined") return;
+    this.lifecycleBound = true;
+    const on = (target: EventTarget, type: string, handler: (event: Event) => void) => {
+      target.addEventListener(type, handler);
+      this.lifecycleCleanup.push(() => target.removeEventListener(type, handler));
+    };
+    on(document, "visibilitychange", () => this.onVisibilityChange());
+    // Leaving the page (navigation, close, bfcache) releases the microphone.
+    // A session is never resumed without a new tap: reloading must not turn
+    // the microphone back on by itself.
+    on(window, "pagehide", () => {
+      if (this._state.active && !this.livekit) this.stop();
+    });
+    on(window, "online", () => {
+      if (!this._state.active || this.livekit) return;
+      if (this.whisperFallbackActive && !this.whisperLoopBusy && this.whisperFallbackTimer === null) {
+        void this.whisperFallbackLoop();
+      }
+    });
+    // Permission revoked in site settings while talking (Chrome, Safari 16+).
+    try {
+      void navigator.permissions
+        ?.query({ name: "microphone" as PermissionName })
+        .then((status) => {
+          const onChange = () => {
+            if (status.state === "denied" && this._state.active && !this.livekit) {
+              this.endSessionWithError("Microphone permission was revoked.", "permission");
+            }
+          };
+          status.addEventListener?.("change", onChange);
+          this.lifecycleCleanup.push(() => status.removeEventListener?.("change", onChange));
+          this.patchDiagnostics({ lifecycleListeners: this.lifecycleCleanup.length });
+          return undefined;
+        })
+        .catch(() => undefined);
+    } catch {
+      // permissions API absent: the track's "ended" still covers revocation.
+    }
+    this.patchDiagnostics({ lifecycleListeners: this.lifecycleCleanup.length, pageVisible: !VoiceEngine.pageHidden() });
+  }
+
+  private onVisibilityChange(): void {
+    const visible = !VoiceEngine.pageHidden();
+    this.patchDiagnostics({ pageVisible: visible });
+    // iOS can leave her output interrupted after the page was hidden.
+    if (visible) resumeOutputAudio();
+    if (!visible || !this._state.active || this.livekit) return;
+    const live = this.mediaStream ? VoiceEngine.audioTracks(this.mediaStream).some((track) => track.readyState === "live") : false;
+    if (!live) {
+      if (this.mediaStream) this.onCaptureLost("hidden-page", this.mediaStream);
+      else void this.recoverCapture("page returned");
+      return;
+    }
+    // Stream survived; the ears may not have (Web Speech is aborted by
+    // several browsers when a tab is hidden). Restart whichever is down.
+    if (this.recognition && !this.recognitionRunning) {
+      try {
+        this.recognition.start();
+        this.recognitionRunning = true;
+      } catch {
+        // already running
+      }
+    } else if (!this.recognition && !this.whisperFallbackActive) {
+      this.startRecognition();
+    } else if (this.whisperFallbackActive && !this.whisperLoopBusy && this.whisperFallbackTimer === null) {
+      void this.whisperFallbackLoop();
+    }
+  }
+
+  /** Test/teardown hook: remove the page-lifecycle listeners. */
+  disposeLifecycle(): void {
+    for (const cleanup of this.lifecycleCleanup.splice(0)) cleanup();
+    this.lifecycleBound = false;
+    this.patchDiagnostics({ lifecycleListeners: 0 });
   }
 
   private setError(message: string, kind: VoiceErrorKind): void {
@@ -888,6 +1605,9 @@ class VoiceEngine {
    * --------------------------------------------------------- */
 
   unlockAudio(): void {
+    // Her streamed voice plays through the shared output context: unlocked in
+    // the tap on every tap (iOS forgets it after interruptions).
+    unlockOutputAudio();
     if (this.audioUnlocked) {
       return;
     }
@@ -984,14 +1704,22 @@ class VoiceEngine {
       recognition.interimResults = true;
       recognition.lang = "en-US";
 
-      recognition.onresult = (event: { resultIndex: number; results: Array<{ isFinal: boolean; 0: { transcript: string } }> }) => {
+      recognition.onresult = (event: {
+        resultIndex: number;
+        results: Array<{ isFinal: boolean; 0: { transcript: string; confidence?: number } }>;
+      }) => {
         let interimText = "";
         let finalText = "";
+        let finalConfidence: number | undefined;
 
         for (let i = event.resultIndex; i < event.results.length; i += 1) {
           const transcript = event.results[i][0].transcript;
           if (event.results[i].isFinal) {
             finalText += transcript;
+            // Chrome reports a confidence here; some engines report 0 or
+            // omit it. Only a real reported value is kept.
+            const reported = event.results[i][0].confidence;
+            if (typeof reported === "number" && reported > 0) finalConfidence = reported;
           } else {
             interimText += transcript;
           }
@@ -1007,10 +1735,19 @@ class VoiceEngine {
         // is the user (not her own voice coming back), she stops talking
         // and the user's words become the next turn.
         const heard = (finalText || interimText).trim();
-        if (this.isSpeaking() && isBargeIn(heard, this.lastSpokenText)) {
+        // Live barge-in on this path too: the first recognised word that is
+        // not her own voice holds her at once; the rule below then decides.
+        if (heard && (this.isSpeaking() || isSpeechHeld()) && !isEchoUtterance(heard, this.lastSpokenText)) this.onSpeechOnset();
+        if ((this.isSpeaking() || isSpeechHeld()) && isBargeIn(heard, this.lastSpokenText)) {
           this.bargeIns += 1;
+          this.patchDiagnostics({ bargeIns: this.bargeIns });
+          this.noteInterruption();
+          this.settleHold("interrupted");
           this.cancelSpeech();
           this.noteFailure({ kind: "user-cancellation", message: "You spoke over her, so she stopped." });
+        } else if (finalText.trim()) {
+          // A final result that does not interrupt (her echo, "mm"): she carries on.
+          this.settleHold("not-an-interruption");
         }
 
         if (interimText) {
@@ -1020,7 +1757,12 @@ class VoiceEngine {
         if (finalText.trim()) {
           // eslint-disable-next-line @typescript-eslint/no-unused-expressions
           this.emitInterim("");
-          this.handleUserSpeech(finalText.trim());
+          this.handleUserSpeech(finalText.trim(), {
+            source: "browser-recognition",
+            final: true,
+            at: Date.now(),
+            ...(finalConfidence !== undefined ? { confidence: finalConfidence } : {}),
+          });
         }
       };
 
@@ -1047,6 +1789,8 @@ class VoiceEngine {
         const recognizerOnly = event.error === "audio-capture" && ownMicLive;
         if ((diagnosis.kind === "service" || diagnosis.kind === "offline" || recognizerOnly) && this._state.active) {
           console.info("[VoiceEngine] Browser speech service unavailable — switching to Whisper.");
+          // Not listening until the recorder actually runs: the label must not say so.
+          this.patchDiagnostics({ earsReady: false });
           this.stopRecognition();
           this.startWhisperFallback();
           return;
@@ -1056,6 +1800,7 @@ class VoiceEngine {
 
       recognition.onstart = () => {
         this.recognitionRunning = true;
+        this.patchDiagnostics({ earsReady: true });
       };
 
       recognition.onend = () => {
@@ -1150,6 +1895,7 @@ class VoiceEngine {
       }
       if (heardAt && !this.webSpeechGotResult && now - heardAt > VoiceEngine.WEB_SPEECH_SILENT_MS) {
         console.info("[VoiceEngine] Browser recognizer heard speech but returned nothing — switching to Whisper.");
+        this.patchDiagnostics({ earsReady: false });
         this.stopRecognition();
         this.startWhisperFallback();
       }
@@ -1208,7 +1954,7 @@ class VoiceEngine {
       // The key normally lives on the SERVER (the broker attaches it), so the
       // browser holding none is the expected case, not a missing key. Only
       // when neither this runtime nor the relay can transcribe is it an error.
-      if (!getGroqApiKey() && !(await elevenLabsSttReady())) {
+      if (!localTranscriptionKey() && !(await elevenLabsSttReady())) {
         if (!this.relayGroqAvailable) await this.refreshRelayDiagnostics();
         if (!this.relayGroqAvailable) {
           this.whisperFallbackActive = false;
@@ -1236,13 +1982,20 @@ class VoiceEngine {
    * Groq Whisper only when ElevenLabs fails TECHNICALLY. A spent budget is
    * rethrown: it is not a reason to spend on a different transcriber.
    */
-  private async transcribeUtterance(chunk: Blob): Promise<string> {
+  private async transcribeUtterance(
+    chunk: Blob,
+  ): Promise<{ text: string; provenance: TranscriptProvenance }> {
     const started = Date.now();
     if (await elevenLabsSttReady()) {
       try {
         const text = await transcribeWithElevenLabs(chunk);
         this.lastTranscription = { engine: "elevenlabs", ms: Date.now() - started, at: Date.now() };
-        return text;
+        // Scribe's current response shape carries no per-turn confidence, so
+        // none is invented here.
+        return {
+          text,
+          provenance: { source: "elevenlabs-scribe", final: true, at: Date.now() },
+        };
       } catch (error) {
         if (error instanceof BudgetExhaustedError) throw error;
         console.warn("[VoiceEngine] ElevenLabs transcription failed; using Whisper.", (error as Error).message);
@@ -1250,7 +2003,10 @@ class VoiceEngine {
     }
     const text = await transcribeViaWhisper(chunk);
     this.lastTranscription = { engine: "whisper", ms: Date.now() - started, at: Date.now() };
-    return text;
+    return {
+      text,
+      provenance: { source: "groq-whisper", final: true, at: Date.now() },
+    };
   }
 
   private stopWhisperFallback(): void {
@@ -1262,8 +2018,16 @@ class VoiceEngine {
   }
 
   /**
-   * Continuous loop: record a short chunk of audio, check for speech,
-   * transcribe via Groq Whisper, feed to handleUserSpeech, repeat.
+   * Continuous loop: record one spoken turn, hand it to transcription, and
+   * record the NEXT turn at once.
+   *
+   * Live conversation: the loop used to await each transcription before it
+   * recorded again, so for 0.7–2 s after every utterance the microphone was
+   * not listening, and a person who went on talking ("…and also, what about
+   * Mars?") lost their words. Transcriptions now run while the next turn is
+   * recorded, and are HANDLED strictly in the order they were spoken
+   * (`transcriptChain`), so two quick utterances still become two messages in
+   * the right order.
    */
   private async whisperFallbackLoop(): Promise<void> {
     if (!this.whisperFallbackActive || !this.mediaStream) return;
@@ -1277,66 +2041,29 @@ class VoiceEngine {
     let again = false;
 
     try {
-      // Record a chunk of audio
       // One spoken turn (voice-activity detected), not a fixed slice of time.
-      const chunk = await this.recordUtterance();
+      const chunk = await this.recordUtterance(() => this.onSpeechOnset());
+      const speechEndedAt = Date.now();
+      this.patchDiagnostics({ userSpeaking: false });
 
       // If voice was stopped during recording, bail out
       if (!this.whisperFallbackActive || !this._state.active) return;
 
       if (!chunk || chunk.size === 0) {
-        // Nothing said — keep listening
+        // Nothing said — keep listening. A hold from a too-short sound is released.
+        this.settleHold("no-speech");
+        this.releasePendingTurn();
         again = true;
         return;
       }
-
-      // Transcribe: ElevenLabs Scribe when configured, Groq Whisper otherwise.
-      // While she speaks or thinks, the phase is hers to show, not ours.
-      const busy = this.isSpeaking() || (this._turn !== null && this._turn.response === null);
-      if (!busy) this.updateState({ ...this._state, phase: "processing" });
-      const transcript = await this.transcribeUtterance(chunk);
-
-      if (!this.whisperFallbackActive || !this._state.active) return;
-
-      if (transcript.trim()) {
-        this.emitInterim("");
-        const heard = transcript.trim();
-        // BARGE-IN on the recording path. The loop keeps listening while she
-        // speaks; what it hears is either the user (she stops, their words
-        // become the next turn) or her own voice coming back through the mic
-        // (handleUserSpeech's echo filter drops it). Same rule as the Web
-        // Speech path. Before, this path stopped listening while she spoke,
-        // so she could not be interrupted at all.
-        if (this.isSpeaking() && isBargeIn(heard, this.lastSpokenText)) {
-          this.bargeIns += 1;
-          this.cancelSpeech();
-          this.noteFailure({ kind: "user-cancellation", message: "You spoke over her, so she stopped." });
-        }
-        this.handleUserSpeech(heard);
-        // Keep listening through her thinking and speaking.
-        again = true;
-      } else {
-        // Silence — go back to listening (unless she is speaking or thinking)
-        if (!busy) this.updateState({ ...this._state, phase: "listening" });
-        again = true;
-      }
+      this.transcribeInOrder(chunk, speechEndedAt);
+      again = true;
     } catch (error) {
       if (!this.whisperFallbackActive) return;
-      if (error instanceof BudgetExhaustedError) {
-        // A spent transcription budget is not a transient error: say so and
-        // stop listening, rather than recording utterances it may not send.
-        this.stopWhisperFallback();
-        this.setError(budgetNotice(error), "service");
-        return;
-      }
-      const msg = error instanceof Error ? error.message : String(error);
-      console.error("[VoiceEngine] Whisper fallback error:", msg);
-      // The person spoke and nothing could transcribe it: say so (on screen).
-      this.noteFailure({ kind: "transcription-failure", message: "I couldn't make out what you said — transcription failed. Please say it again." });
-
-      // Don't treat transient errors as fatal — retry after a short delay
+      console.error("[VoiceEngine] capture error:", error instanceof Error ? error.message : error);
+      this.settleHold("capture-error");
+      // Not fatal: listen again shortly (a lost track is handled by the capture lifecycle).
       if (this._state.active) {
-        this.updateState({ ...this._state, phase: "listening" });
         this.whisperFallbackTimer = setTimeout(() => {
           this.whisperFallbackTimer = null;
           this.whisperFallbackLoop();
@@ -1346,6 +2073,318 @@ class VoiceEngine {
       this.whisperLoopBusy = false;
       if (again) setTimeout(() => this.whisperFallbackLoop(), 0);
     }
+  }
+
+  /** Transcriptions handled one after another, in the order they were spoken. */
+  private transcriptChain: Promise<void> = Promise.resolve();
+  private transcriptionsInFlight = 0;
+
+  private transcribeInOrder(chunk: Blob, speechEndedAt: number): void {
+    const epoch = this.sessionEpoch;
+    // While she speaks or thinks, the phase is hers to show, not ours.
+    const busy = this.isSpeaking() || (this._turn !== null && this._turn.response === null);
+    if (!busy) this.updateState({ ...this._state, phase: "processing" });
+    this.transcriptionsInFlight += 1;
+    this.patchDiagnostics({ transcriptionsInFlight: this.transcriptionsInFlight });
+    // Started NOW (in parallel with the next recording), handled in order.
+    const job = this.transcribeUtterance(chunk).then(
+      (value) => ({ ok: true as const, value }),
+      (error: unknown) => ({ ok: false as const, error }),
+    );
+    this.transcriptChain = this.transcriptChain
+      .then(async () => {
+        const result = await job;
+        this.transcriptionsInFlight = Math.max(0, this.transcriptionsInFlight - 1);
+        this.patchDiagnostics({ transcriptionsInFlight: this.transcriptionsInFlight });
+        if (epoch !== this.sessionEpoch || !this.whisperFallbackActive || !this._state.active) return;
+        if (!result.ok) {
+          this.onTranscriptionError(result.error);
+          return;
+        }
+        const { text: transcript, provenance } = result.value;
+        this.patchDiagnostics({ speechToTranscriptMs: Date.now() - speechEndedAt });
+        const heard = transcript.trim();
+        if (!heard) {
+          // Silence, noise, or Whisper's own prompt: no turn, and she goes on.
+          this.settleHold("no-words");
+          this.releasePendingTurn();
+          if (!this.isSpeaking() && !(this._turn !== null && this._turn.response === null)) {
+            this.updateState({ ...this._state, phase: "listening" });
+          }
+          return;
+        }
+        this.emitInterim("");
+        // BARGE-IN on the recording path. The loop keeps listening while she
+        // speaks; what it hears is either the user (she stops, their words
+        // become the next turn) or her own voice coming back through the mic
+        // (handleUserSpeech's echo filter drops it).
+        if ((this.isSpeaking() || isSpeechHeld()) && isBargeIn(heard, this.lastSpokenText)) {
+          this.bargeIns += 1;
+          this.patchDiagnostics({ bargeIns: this.bargeIns });
+          this.noteInterruption();
+          this.settleHold("interrupted");
+          this.cancelSpeech();
+          this.noteFailure({ kind: "user-cancellation", message: "You spoke over her, so she stopped." });
+        } else {
+          // Her own voice, or words that do not interrupt: she carries on.
+          this.settleHold("not-an-interruption");
+        }
+        // A segment, not yet a turn: the person may not have finished.
+        this.addTurnSegment(heard, provenance, speechEndedAt);
+      })
+      .catch((error: unknown) => {
+        console.error("[VoiceEngine] transcript handling failed:", error instanceof Error ? error.message : error);
+      });
+  }
+
+  private onTranscriptionError(error: unknown): void {
+    this.settleHold("transcription-failed");
+    // What was already understood of this turn still goes to her.
+    this.releasePendingTurn();
+    if (error instanceof BudgetExhaustedError) {
+      // A spent transcription budget is not a transient error: say so and
+      // stop listening, rather than recording utterances it may not send.
+      this.stopWhisperFallback();
+      this.setError(budgetNotice(error), "service");
+      return;
+    }
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error("[VoiceEngine] Whisper fallback error:", msg);
+    // The person spoke and nothing could transcribe it: say so (on screen).
+    // The microphone keeps listening; the next utterance is tried afresh.
+    this.noteFailure({ kind: "transcription-failure", message: "I couldn't make out what you said — transcription failed. Please say it again." });
+    if (this._state.active && !this.isSpeaking()) this.updateState({ ...this._state, phase: "listening" });
+  }
+
+  /* ---------------------------------------------------------
+   * Natural end of turn (turnTaking.ts): segments join one turn until the
+   * person has finished, judged by what they said.
+   * --------------------------------------------------------- */
+
+  private pendingTurn: {
+    text: string;
+    provenance?: TranscriptProvenance;
+    lastSegmentEnd: number;
+    continuing: boolean;
+    segments: number;
+  } | null = null;
+  private pendingTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private addTurnSegment(text: string, provenance: TranscriptProvenance | undefined, segmentEndedAt: number): void {
+    // Her own voice coming back is dropped per segment, before it could be
+    // joined to the person's words.
+    if (this.lastSpokenText && isEchoUtterance(text, this.lastSpokenText)) {
+      this.lastSpokenText = "";
+      this.recordSuppressedUtterance("echo-suppressed", text);
+      this.releasePendingTurn();
+      return;
+    }
+    if (this.pendingTurn) {
+      this.pendingTurn.text = joinSegments(this.pendingTurn.text, text);
+      this.pendingTurn.segments += 1;
+      this.pendingTurn.lastSegmentEnd = segmentEndedAt;
+      this.pendingTurn.continuing = this.soundInSegment;
+      if (provenance) this.pendingTurn.provenance = provenance;
+    } else {
+      // The person may already be speaking again in the next segment: its
+      // sound arrived before this transcript did (found live: "Wait, stop." —
+      // 0.5 s — "What about Mars?" was handed over mid-sentence).
+      this.pendingTurn = { text, provenance, lastSegmentEnd: segmentEndedAt, continuing: this.soundInSegment, segments: 1 };
+    }
+    // Waiting on sound that is not yet speech: bounded, as above.
+    if (this.pendingTurn.continuing && !this.speechInSegment) this.expireUnconfirmedSound();
+    // The words so far, as the person's line in progress in the thread.
+    this.emitInterim(this.pendingTurn.text);
+    this.scheduleTurnCommit();
+  }
+
+  private scheduleTurnCommit(): void {
+    const turn = this.pendingTurn;
+    if (!turn || turn.continuing) return;
+    if (this.pendingTimer) clearTimeout(this.pendingTimer);
+    const shape = turnShape(turn.text);
+    const due = turn.lastSegmentEnd + turnGraceMs(turn.text);
+    this.patchDiagnostics({ pendingTurn: { text: turn.text, shape, segments: turn.segments, dueAt: due } });
+    this.pendingTimer = setTimeout(() => this.commitTurn("finished"), Math.max(0, due - Date.now()));
+  }
+
+  /** A continuation that turned out to be no speech: hand the turn over now. */
+  private releasePendingTurn(): void {
+    const turn = this.pendingTurn;
+    if (!turn || !turn.continuing) return;
+    turn.continuing = false;
+    this.scheduleTurnCommit();
+  }
+
+  private commitTurn(reason: string): void {
+    if (this.pendingTimer) {
+      clearTimeout(this.pendingTimer);
+      this.pendingTimer = null;
+    }
+    const turn = this.pendingTurn;
+    if (!turn) return;
+    this.pendingTurn = null;
+    this.emitInterim("");
+    this.patchDiagnostics({
+      pendingTurn: null,
+      lastTurnCommit: {
+        reason,
+        shape: turnShape(turn.text),
+        segments: turn.segments,
+        waitedMs: Date.now() - turn.lastSegmentEnd,
+        at: Date.now(),
+      },
+    });
+    void this.handleUserSpeech(turn.text, turn.provenance);
+  }
+
+  private discardPendingTurn(): void {
+    if (this.soundTimer) clearTimeout(this.soundTimer);
+    this.soundTimer = null;
+    if (this.pendingTimer) clearTimeout(this.pendingTimer);
+    this.pendingTimer = null;
+    this.pendingTurn = null;
+  }
+
+  /* ---------------------------------------------------------
+   * Live barge-in: hold on speech onset, decide on the transcript.
+   * --------------------------------------------------------- */
+
+  /** When the current hold began (null: not holding). */
+  private holdStartedAt: number | null = null;
+  private holdTimer: ReturnType<typeof setTimeout> | null = null;
+  private holds = 0;
+  private holdsResumed = 0;
+  /** What she had audibly said of the reply that was interrupted, for her next turn. */
+  private interruption: { heard: string; at: number } | null = null;
+  /** Spoken segments of the current reply whose audio has started. */
+  private audibleSegments: string[] = [];
+
+  /** The voice detector heard the person start speaking. */
+  private onSpeechOnset(): void {
+    const at = Date.now();
+    this.patchDiagnostics({ userSpeaking: true, lastOnsetAt: at });
+    this.soundInSegment = true;
+    this.speechInSegment = true;
+    // Speaking again before the turn was handed over: it is the same turn.
+    if (this.pendingTurn) {
+      this.pendingTurn.continuing = true;
+      if (this.pendingTimer) {
+        clearTimeout(this.pendingTimer);
+        this.pendingTimer = null;
+      }
+    }
+    // Only her audible voice (or a sentence about to play) is held; while she
+    // is silent there is nothing to stop.
+    if (!this.isSpeaking() || this.holdStartedAt !== null) return;
+    if (!holdSpeaking()) return;
+    this.holdStartedAt = at;
+    this.holds += 1;
+    this.patchDiagnostics({ speechHeld: true, holds: this.holds, audioPlaying: false });
+    // A hold is never left hanging: a transcription that never answers (the
+    // network went away) releases it, and she carries on.
+    if (this.holdTimer) clearTimeout(this.holdTimer);
+    this.holdTimer = setTimeout(() => this.settleHold("hold-timeout"), VoiceEngine.HOLD_MAX_MS);
+  }
+
+  /** The session's capture graph, reused by every segment (see recordUtterance). */
+  private capture: { ctx: AudioContext; stream: MediaStream; source: MediaStreamAudioSourceNode } | null = null;
+
+  private closeCapture(): void {
+    const capture = this.capture;
+    this.capture = null;
+    if (!capture) return;
+    try {
+      capture.source.disconnect();
+    } catch {
+      // already disconnected
+    }
+    void capture.ctx.close().catch(() => {});
+  }
+
+  /** Sound has been heard in the segment being recorded now. */
+  private soundInSegment = false;
+  /** Voiced speech has been confirmed in the segment being recorded now. */
+  private speechInSegment = false;
+
+  /** Noise floor carried from one segment to the next (vadWorklet.ts). */
+  private vadFloor: number | null = null;
+
+  /**
+   * Sound (not yet confirmed speech) at the start of a segment while a turn
+   * waits to be handed over: keep waiting until that segment is understood.
+   * Her voice is not held for this; only confirmed voiced speech does that.
+   */
+  private onSoundActivity(): void {
+    this.soundInSegment = true;
+    if (!this.pendingTurn) return;
+    this.pendingTurn.continuing = true;
+    if (this.pendingTimer) {
+      clearTimeout(this.pendingTimer);
+      this.pendingTimer = null;
+    }
+    this.expireUnconfirmedSound();
+  }
+
+  /**
+   * Sound that is not confirmed as voiced speech soon (a click, a cough) does
+   * not keep the turn open: its segment could otherwise run 10 s before it
+   * ends with "nothing said".
+   */
+  private expireUnconfirmedSound(): void {
+    if (this.soundTimer) clearTimeout(this.soundTimer);
+    this.soundTimer = setTimeout(() => {
+      this.soundTimer = null;
+      if (!this.speechInSegment) this.releasePendingTurn();
+    }, VoiceEngine.SOUND_CONFIRM_MS);
+  }
+
+  private soundTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Longest unconfirmed sound may keep a finished-sounding turn waiting. */
+  private static readonly SOUND_CONFIRM_MS = 700;
+
+  /** Longest a hold may last before she resumes on her own. */
+  private static readonly HOLD_MAX_MS = 30_000;
+
+  private settleHold(reason: string): void {
+    if (this.holdTimer) {
+      clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+    }
+    const startedAt = this.holdStartedAt;
+    if (startedAt === null) return;
+    this.holdStartedAt = null;
+    const interrupted = reason === "interrupted";
+    if (!interrupted) {
+      this.holdsResumed += 1;
+      resumeSpeaking();
+    }
+    this.patchDiagnostics({
+      speechHeld: false,
+      holdsResumed: this.holdsResumed,
+      // Resumed: audio is playing again if a sentence was playing when held.
+      ...(interrupted ? {} : { audioPlaying: this._diagnostics.ttsStage === "playing" }),
+      lastHold: { reason, heldMs: Date.now() - startedAt, at: Date.now() },
+    });
+  }
+
+  /** Remember what the person had heard of her reply when they cut in. */
+  private noteInterruption(): void {
+    // A reply cut off before any of it was heard still gets its reason in the
+    // turn ledger (M23.0: no turn may end unexplained). One that had already
+    // started speaking keeps "spoke".
+    const interrupted = this._turn?.id ?? null;
+    if (interrupted && !this.turnOutcomes.has(interrupted)) this.recordTurnOutcome(interrupted, "cancelled");
+    const heard = this.audibleSegments.join(" ").trim();
+    this.interruption = { heard: heard.slice(-600), at: Date.now() };
+    const onsetAt = this._diagnostics.lastOnsetAt;
+    this.patchDiagnostics({
+      lastInterruption: {
+        at: Date.now(),
+        heldWithinMs: this.holdStartedAt !== null && onsetAt ? this.holdStartedAt - onsetAt : null,
+        stoppedAfterOnsetMs: onsetAt ? Date.now() - onsetAt : null,
+      },
+    });
   }
 
   /**
@@ -1361,12 +2400,16 @@ class VoiceEngine {
    *
    * Energy-based voice activity on the live stream (AnalyserNode): the noise
    * floor is learned from the first ~300 ms, speech is energy above it for
-   * ≥150 ms, the turn ends after 900 ms below it. No speech within 10 s →
+   * ≥150 ms, the segment ends after SEGMENT_END_SILENCE_MS below it (whether
+   * the TURN has ended is decided on its words, turnTaking.ts). No speech within 10 s →
    * nothing is uploaded. A turn is capped at 20 s. Falls back to a fixed
    * chunk when Web Audio is unavailable.
    */
-  private async recordUtterance(): Promise<Blob | null> {
+  private async recordUtterance(onOnset?: () => void): Promise<Blob | null> {
     if (!this.mediaStream) return null;
+    // A new segment: nothing heard in it yet.
+    this.soundInSegment = false;
+    this.speechInSegment = false;
     const Ctx =
       typeof AudioContext !== "undefined"
         ? AudioContext
@@ -1374,14 +2417,24 @@ class VoiceEngine {
     if (!Ctx || typeof MediaRecorder === "undefined") return this.recordAudioChunk(VoiceEngine.WHISPER_CHUNK_MS);
 
     const stream = this.mediaStream;
+    // One capture context and stream source for the whole session (not one per
+    // segment): building a context, resuming it and loading the detector took
+    // up to a second on a busy page, and speech resuming in that gap — the
+    // rest of a sentence after a pause — was not heard (live run, natural turns).
     let ctx: AudioContext;
+    let source: MediaStreamAudioSourceNode;
     try {
-      ctx = new Ctx();
-      await ctx.resume().catch(() => {});
+      if (!this.capture || this.capture.stream !== stream || this.capture.ctx.state === "closed") {
+        this.closeCapture();
+        const created = new Ctx();
+        this.capture = { ctx: created, stream, source: created.createMediaStreamSource(stream) };
+      }
+      ctx = this.capture.ctx;
+      source = this.capture.source;
+      if (ctx.state !== "running") await ctx.resume().catch(() => {});
     } catch {
       return this.recordAudioChunk(VoiceEngine.WHISPER_CHUNK_MS);
     }
-    const source = ctx.createMediaStreamSource(stream);
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
     source.connect(analyser);
@@ -1404,6 +2457,8 @@ class VoiceEngine {
       recorder.onerror = () => resolve();
     });
     recorder.start(250);
+    // The session's ears are running now (not when the stream was granted).
+    if (!this._diagnostics.earsReady) this.patchDiagnostics({ earsReady: true });
 
     const STEP = 50;
     const started = Date.now();
@@ -1422,10 +2477,14 @@ class VoiceEngine {
       ctx,
       source,
       () => !this.whisperFallbackActive || !this._state.active || !this.mediaStream,
+      onOnset,
+      { threshold: this.vadFloor, onActivity: () => this.onSoundActivity() },
     );
     let detectedOn = "main";
     if (onAudioThread) {
       detectedOn = "audio";
+      // The floor this segment worked with is the next segment's starting point.
+      if (onAudioThread.threshold > 0) this.vadFloor = Math.min(0.06, Math.max(0.012, onAudioThread.threshold));
       spoke = onAudioThread.spoke;
       peak = onAudioThread.peak;
       threshold = onAudioThread.threshold;
@@ -1461,14 +2520,17 @@ class VoiceEngine {
         if (speaking) {
           speechMs += dt;
           silenceMs = 0;
-          if (speechMs >= 150) spoke = true;
+          if (speechMs >= 150 && !spoke) {
+            spoke = true;
+            onOnset?.();
+          }
           if (level > peak) peak = level;
         } else {
           silenceMs += dt;
           if (!spoke) speechMs = 0;
         }
         const done =
-          (spoke && silenceMs >= 900) || // end of the turn
+          (spoke && silenceMs >= SEGMENT_END_SILENCE_MS) || // end of the segment (turnTaking.ts)
           elapsed >= 20_000 || // cap
           (!spoke && elapsed >= 10_000); // nothing said
         if (done) {
@@ -1480,13 +2542,20 @@ class VoiceEngine {
     if (recorder.state === "recording") recorder.stop();
     await stopped;
     try {
-      source.disconnect();
-      await ctx.close();
+      // The session's context and source stay for the next segment.
+      source.disconnect(analyser);
     } catch {
       // ignore
     }
-    console.debug("[VoiceEngine] turn", JSON.stringify({ on: detectedOn, audioMs: onAudioThread ? Math.round(onAudioThread.ms) : undefined, spoke, ms: Date.now() - started, peak: +peak.toFixed(4), threshold: +threshold.toFixed(4), lastLevel: +lastLevel.toFixed(4), minLevel: +minLevel.toFixed(4), silenceMs }));
+    console.debug("[VoiceEngine] turn", JSON.stringify({ on: detectedOn, audioMs: onAudioThread ? Math.round(onAudioThread.ms) : undefined, voicedMs: onAudioThread?.voicedMs, spoke, ms: Date.now() - started, peak: +peak.toFixed(4), threshold: +threshold.toFixed(4), lastLevel: +lastLevel.toFixed(4), minLevel: +minLevel.toFixed(4), silenceMs }));
     if (!spoke || parts.length === 0) return null;
+    // Loud but not voiced (noise, a clatter, a cough): not speech, not sent to
+    // the transcriber, which would answer "Thank you." or "." (measured).
+    if (onAudioThread && onAudioThread.voicedMs < VoiceEngine.MIN_VOICED_MS) {
+      this.nonSpeechTurns += 1;
+      this.patchDiagnostics({ nonSpeechTurns: this.nonSpeechTurns });
+      return null;
+    }
     return new Blob(parts, { type: mime || "audio/webm" });
   }
 
@@ -1617,6 +2686,55 @@ class VoiceEngine {
     this.updateState({ ...this._state, turnFailure: { ...failure, at: Date.now() } });
   }
 
+  /**
+   * The first audible sound of this turn. Recorded once, from the engine's
+   * real play/start event — never from a timer that assumes it played.
+   */
+  private noteFirstAudio(owner: TurnLatency | null = this.turnLatency): void {
+    const latency = this.turnLatency;
+    // Audio from an older turn (still finishing, or a late "playing" event
+    // after a barge-in) is not the new turn's first audio.
+    if (!latency || owner !== latency) return;
+    if (latency.firstAudioAt === null) latency.firstAudioAt = Date.now();
+    this.patchDiagnostics({
+      firstAudioLatencyMs: latency.firstAudioAt - latency.transcriptAt,
+      firstTextLatencyMs: latency.firstTextAt === null ? null : latency.firstTextAt - latency.transcriptAt,
+    });
+  }
+
+  /**
+   * The output device says it is playing. Recorded separately from
+   * noteFirstAudio so the report can show both moments.
+   */
+  private noteAudible(owner: TurnLatency | null = this.turnLatency): void {
+    const latency = this.turnLatency;
+    if (!latency || owner !== latency || latency.firstAudibleAt !== null) return;
+    latency.firstAudibleAt = Date.now();
+    this.patchDiagnostics({ firstAudibleLatencyMs: latency.firstAudibleAt - latency.transcriptAt });
+  }
+
+  /**
+   * Which delivery this sentence gets, from the identity she has developed
+   * (speechDelivery.ts). A reply's words are decided upstream; this only
+   * decides pace, variation and the air after a sentence.
+   */
+  private deliveryFor(text: string): SpeechProfileId {
+    try {
+      const identity = LeluIdentity.getInstance().getState();
+      return resolveSpeechDelivery(text, {
+        traits: identity.traits,
+        communicationStyle: identity.communicationStyle,
+      }).profile;
+    } catch {
+      return DEFAULT_SPEECH_PROFILE;
+    }
+  }
+
+  /** The last turn's measured responsiveness (transcript → text → audio). */
+  getTurnLatency(): TurnLatency | null {
+    return this.turnLatency;
+  }
+
   private cancelInFlightTurn(reason: string): void {
     if (this._turn && this._turn.response === null) {
       this.noteFailure({ kind: "user-cancellation", message: `Stopped (${reason}).` });
@@ -1627,16 +2745,129 @@ class VoiceEngine {
   }
 
   /* ---------------------------------------------------------
+   * Speech outcomes — every turn says how it ended
+   * --------------------------------------------------------- */
+
+  /** A turn (or a suppressed utterance) is beginning: it must end with a reason. */
+  private noteTurnStarted(turnId: string, text: string): void {
+    // Deliberately records NO reason: a turn still without one when the
+    // session ends is exactly what "unexplained" must count.
+    this.turnsStarted += 1;
+    this.turnLog.push({ index: this.turnsStarted, turnId, text: text.slice(0, 200), at: Date.now(), outcome: null });
+    if (this.turnLog.length > 400) this.turnLog.splice(0, this.turnLog.length - 400);
+  }
+
+  /** The session's turn ledger, newest last — read by the diagnostic surface. */
+  getTurnLog(): TurnOutcomeRecord[] {
+    return this.turnLog.map((entry) => ({ ...entry }));
+  }
+
+  /** A new session starts a new ledger; stop() keeps it for the report. */
+  private resetSpeechOutcomes(): void {
+    this.turnOutcomes.clear();
+    this.turnLog = [];
+    this.turnsStarted = 0;
+    this.noticeSpoken = 0;
+    this.lastNoticeAt = 0;
+    this.lastOutcome = null;
+  }
+
+  /**
+   * Record why a turn did or did not speak.
+   *
+   * Overwrites freely EXCEPT for "superseded": supersession explains a turn
+   * that had no other reason. A turn that already spoke, or already failed
+   * for a specific cause, keeps the more specific answer.
+   */
+  private recordTurnOutcome(turnId: string | null, outcome: TurnSpeechOutcome): void {
+    this.lastOutcome = outcome;
+    if (turnId) {
+      const existing = this.turnOutcomes.get(turnId);
+      if (!(existing && outcome === "superseded")) {
+        this.turnOutcomes.set(turnId, outcome);
+        for (let index = this.turnLog.length - 1; index >= 0; index -= 1) {
+          if (this.turnLog[index]!.turnId === turnId) {
+            this.turnLog[index] = { ...this.turnLog[index]!, outcome };
+            break;
+          }
+        }
+      }
+      if (this.turnOutcomes.size > 400) {
+        const oldest = this.turnOutcomes.keys().next();
+        if (!oldest.done) this.turnOutcomes.delete(oldest.value);
+      }
+    }
+    this.patchDiagnostics({ speechOutcome: this.speechOutcomeSummary() });
+  }
+
+  private speechOutcomeSummary(): VoiceDiagnostics["speechOutcome"] {
+    return summarizeOutcomes(this.turnOutcomes.values(), this.turnsStarted, this.noticeSpoken, this.lastOutcome);
+  }
+
+  /** Record an utterance the mic delivered but that is not a user turn. */
+  private recordSuppressedUtterance(outcome: TurnSpeechOutcome, text: string): void {
+    const id = crypto.randomUUID();
+    this.noteTurnStarted(id, text);
+    this.recordTurnOutcome(id, outcome);
+  }
+
+  /**
+   * Say a short line instead of nothing.
+   *
+   * Mission 10.3 was right that a provider's error text must never be read
+   * aloud as if it were her answer. It did not follow that the person should
+   * hear silence: four M22.9 turns ended that way, with no error, no failed
+   * request and no trace. This speaks a FIXED notice — never the error text —
+   * at most once per cooldown so a failing provider does not make her babble.
+   */
+  private speakHoldingLine(outcome: TurnSpeechOutcome): void {
+    const line = holdingLineFor(outcome);
+    if (!line) return;
+    const now = Date.now();
+    if (now - this.lastNoticeAt < VoiceEngine.NOTICE_COOLDOWN_MS) return;
+    const spoken = toSpokenText(line);
+    if (!spoken) return;
+    if (typeof speechSynthesis === "undefined" && !this.elevenLabs) return;
+    this.lastNoticeAt = now;
+    this.noticeSpoken += 1;
+    this.cancelFlag = false;
+    this.lastSpokenText = spoken;
+    this.patchDiagnostics({ ttsRequested: true, ttsStage: "requested" });
+    this.updateState({ ...this._state, phase: this._state.active ? "speaking" : this._state.phase });
+    this.speakingNotice = true;
+    try {
+      if (this.elevenLabs) {
+        this.speakThroughElevenLabs(spoken);
+      } else {
+        speechSynthesis.speak(this.createUtterance(spoken));
+      }
+    } catch {
+      // A notice that cannot play leaves the written notice in the conversation.
+    } finally {
+      this.speakingNotice = false;
+    }
+    this.patchDiagnostics({ speechOutcome: this.speechOutcomeSummary() });
+  }
+
+  /* ---------------------------------------------------------
+   * (turn speech outcomes end)
+   * --------------------------------------------------------- */
+
+  /* ---------------------------------------------------------
    * User Speech Handling
    * --------------------------------------------------------- */
 
-  private async handleUserSpeech(text: string): Promise<void> {
+  private async handleUserSpeech(text: string, transcript?: TranscriptProvenance): Promise<void> {
     // The mic stays open while LÉLU is speaking (real barge-in support),
     // which means it can hear her own TTS output and misreport it as new
     // user speech. Catch that here, once, before it becomes a fake turn
     // that gets sent back to the AI as if the user said it.
     if (this.lastSpokenText && isEchoUtterance(text, this.lastSpokenText)) {
       this.lastSpokenText = "";
+      // Counted, not merely discarded: a transcript the mic delivered and the
+      // echo guard rejected has to be explainable in the turn ledger, or it
+      // looks exactly like a turn that produced no speech for no reason.
+      this.recordSuppressedUtterance("echo-suppressed", text);
       return;
     }
 
@@ -1644,6 +2875,7 @@ class VoiceEngine {
     // (a restarted recognizer or a duplicated audio chunk re-delivering it).
     const normalized = text.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").trim();
     if (this.lastUtterance && this.lastUtterance.text === normalized && Date.now() - this.lastUtterance.at < 4000) {
+      this.recordSuppressedUtterance("duplicate-suppressed", text);
       return;
     }
     this.lastUtterance = { text: normalized, at: Date.now() };
@@ -1656,11 +2888,30 @@ class VoiceEngine {
     // going to be discarded (the turnId check below); stopping it also
     // stops its model call and any further tool runs.
     if (this._turn && this._turn.response === null) {
+      // The abandoned turn gets its reason BEFORE it is replaced: this is the
+      // path that made two M22.9 turns vanish without a record.
+      this.recordTurnOutcome(this._turn.id, "superseded");
       this.cancelInFlightTurn("superseded by new speech");
     }
 
     const turnId = crypto.randomUUID();
-    this._turn = { id: turnId, user: text, response: null, timestamp: Date.now() };
+    this.noteTurnStarted(turnId, text);
+    // The clock this turn's responsiveness is measured from: the moment the
+    // transcriber finished, not the moment she started speaking.
+    this.turnLatency = {
+      turnId,
+      transcriptAt: this.lastTranscription?.at ?? Date.now(),
+      firstTextAt: null,
+      firstAudioAt: null,
+      firstAudibleAt: null,
+    };
+    this._turn = {
+      id: turnId,
+      user: text,
+      response: null,
+      timestamp: Date.now(),
+      ...(transcript ? { transcript } : {}),
+    };
     this.emitTurn(this._turn);
     this.updateState({ ...this._state, phase: "processing" });
 
@@ -1672,6 +2923,35 @@ class VoiceEngine {
       // The conversation the user was in when they spoke owns the reply,
       // even if they switch before it arrives.
       const conversationId = MultiChatStore.getInstance().getActiveId();
+      // STREAMING SPEECH FOR A SPOKEN TURN.
+      //
+      // This path used to await chat() and speak the finished reply, so a
+      // spoken turn heard nothing until the whole answer had been generated
+      // (M22.7: transcript → first TTS request median 3.0 s, worst 9.82 s).
+      // Every sentence the model completes is now spoken while the rest is
+      // still being written, exactly as a typed reply already was.
+      //
+      // OWNERSHIP: a delta is spoken only while THIS turn is the current one
+      // and only for its conversation. A superseded turn's stream keeps
+      // arriving for a moment after its abort; without this check it spoke
+      // over the newer question (the M22.7 reply-drift defect).
+      const streamOwner = crypto.randomUUID();
+      let streamStarted = false;
+      const unsubscribeStream = ai.subscribeStream((event) => {
+        if (this._turn?.id !== turnId) return;
+        if (event.conversationId && conversationId && event.conversationId !== conversationId) return;
+        if (!event.text) return;
+        const latency = this.turnLatency;
+        if (latency?.turnId === turnId && latency.firstTextAt === null) {
+          latency.firstTextAt = Date.now();
+          this.patchDiagnostics({ firstTextLatencyMs: latency.firstTextAt - latency.transcriptAt });
+        }
+        if (!streamStarted) {
+          streamStarted = true;
+          this.beginStreamingSpeech(streamOwner);
+        }
+        this.feedStreamingSpeech(event.text, streamOwner);
+      });
       // A shared screen rides along with the spoken turn, as with typed ones.
       const { default: ScreenShare } = await import("../perception/ScreenShare");
       const seen = ScreenShare.getInstance().attachmentsFor(text);
@@ -1680,8 +2960,32 @@ class VoiceEngine {
       const consent = await captureSpendConsent(text, "spoken").catch(() => null);
       const { captureCapabilityDecision } = await import("../acquisition/CapabilityLedgerClient");
       const decision = await captureCapabilityDecision(text, "spoken").catch(() => null);
-      const note = [consent?.note, decision?.note].filter(Boolean).join("\n\n") || undefined;
-      const response = await ai.chat(text, seen.length > 0 ? seen : undefined, note, conversationId ? { conversationId } : undefined);
+      // Spoken, and (after a barge-in) what of her last reply was actually heard.
+      const spoken = spokenTurnNote(this.interruption);
+      this.interruption = null;
+      const note = [spoken, consent?.note, decision?.note].filter(Boolean).join("\n\n") || undefined;
+      // The conversation and the transcript's provenance travel with the
+      // turn: memory consolidation records which recogniser produced the
+      // words, so a later reader can tell speech from typing.
+      const chatOptions = {
+        ...(conversationId ? { conversationId } : {}),
+        ...(transcript ? { transcript } : {}),
+        // Lets the conversational bridge carry the working thread across
+        // surfaces instead of restarting it when continued in chat.
+        surface: "voice" as const,
+      };
+      let response: Awaited<ReturnType<typeof ai.chat>>;
+      try {
+        response = await ai.chat(
+          text,
+          seen.length > 0 ? seen : undefined,
+          note,
+          chatOptions,
+        );
+      } finally {
+        // The stream is this turn's; it ends when the turn does.
+        unsubscribeStream();
+      }
 
       if (this._turn?.id === turnId) {
         // A failure notice is not her answer: it is shown in the
@@ -1690,6 +2994,14 @@ class VoiceEngine {
         // was spoken as the answer on 18 of 20 turns).
         const failure = failureFromResponse(response as { text?: string; provider?: string; metadata?: Record<string, unknown> });
         if (failure) {
+          // The notice text is never read aloud as her answer (Mission 10.3),
+          // and anything already spoken from a partial stream stops. But the
+          // turn no longer ends in silence: it ends with a recorded reason,
+          // and — when nothing was said at all — a short holding line.
+          if (streamStarted) this.cancelSpeech();
+          const outcome = outcomeForFailure(failure.kind);
+          this.recordTurnOutcome(turnId, outcome);
+          if (!streamStarted) this.speakHoldingLine(outcome);
           this._turn = { ...this._turn, response: response.text, failure };
           this.emitTurn(this._turn);
           this.updateState({ ...this._state, phase: "listening", turnFailure: { ...failure, at: Date.now() } });
@@ -1698,12 +3010,21 @@ class VoiceEngine {
         this._turn = { ...this._turn, response: response.text };
         this.emitTurn(this._turn);
         this.updateState({ ...this._state, phase: "speaking" });
-        this.speakResponse(response.text);
+        // A reply that already streamed is FINISHED, not restarted: the
+        // sentences behind the cursor were spoken, only the tail is left.
+        if (streamStarted) this.finishStreamingSpeech(response.text, streamOwner);
+        else this.speakResponse(response.text);
+      } else {
+        // A newer turn owns the conversation: this reply is dropped on purpose.
+        this.recordTurnOutcome(turnId, "superseded");
       }
     } catch (error) {
       console.error("[VoiceEngine] Chat failed:", error);
       if (this._turn?.id === turnId) {
         const failure = failureFromError(error);
+        const outcome = outcomeForFailure(failure.kind);
+        this.recordTurnOutcome(turnId, outcome);
+        this.speakHoldingLine(outcome);
         this._turn = { ...this._turn, response: failure.message, failure };
         this.emitTurn(this._turn);
         this.updateState({ ...this._state, phase: this._state.active ? "listening" : this._state.phase, turnFailure: { ...failure, at: Date.now() } });
@@ -1802,8 +3123,10 @@ class VoiceEngine {
       return;
     }
     this.patchDiagnostics({ ttsRequested: true });
+    if (!this.speakingNotice) this.recordTurnOutcome(this._turn?.id ?? null, "spoke");
     let index = 0;
     this.chainActive = true;
+    const turn = this.turnLatency;
 
     const next = (): void => {
       if (this.cancelFlag || index >= segments.length) {
@@ -1821,10 +3144,14 @@ class VoiceEngine {
       const segment = segments[index];
       index += 1;
       void speakText(segment, {
-        onStart: () =>
-          this.patchDiagnostics({ audioGenerated: true, audioPlaying: true, ttsStage: "playing" }),
+        onStart: () => {
+          this.noteFirstAudio(turn);
+          this.patchDiagnostics({ audioGenerated: true, audioPlaying: true, ttsStage: "playing" });
+        },
+        onAudible: () => this.noteAudible(turn),
         onEnd: () => next(),
         onFail: () => {
+          this.recordTurnOutcome(this._turn?.id ?? null, "playback-failed");
           // Her voice failed mid-reply: say the rest with the browser engine
           // rather than leaving the reply unspoken, and report the failure.
           this.demoteFromElevenLabs();
@@ -1853,7 +3180,7 @@ class VoiceEngine {
           }
           next();
         },
-      });
+      }, this.deliveryFor(segment));
     };
     next();
   }
@@ -1893,12 +3220,26 @@ class VoiceEngine {
 
     this.cancelSpeech();
     if (!text || !text.trim()) {
+      this.recordTurnOutcome(this._turn?.id ?? null, "empty-reply");
+      this.patchDiagnostics({ ttsRequested: false, ttsStage: "idle" });
+      this.speakHoldingLine("empty-reply");
+      this.updateState({ ...this._state, phase: "listening" });
+      return;
+    }
+    // WHAT IS RENDERED IS NOT WHAT IS SPEAKEN (spokenText.ts): an emoji, a
+    // heading or "**bold**" is visual, and reading the characters aloud was
+    // one of the M22.7 defects.
+    const spoken = toSpokenText(text);
+    if (!spoken) {
+      // Nothing pronounceable at all (a reply that was only an emoji or only
+      // a code block): no provider is asked to synthesise silence.
+      this.recordTurnOutcome(this._turn?.id ?? null, "unpronounceable");
       this.patchDiagnostics({ ttsRequested: false, ttsStage: "idle" });
       this.updateState({ ...this._state, phase: "listening" });
       return;
     }
 
-    this.lastSpokenText = text.trim();
+    this.lastSpokenText = spoken;
     this.cancelFlag = false;
     // speaking flag is managed by cancelFlag and phase state
 
@@ -1906,11 +3247,11 @@ class VoiceEngine {
     // the speaker, on every machine. The browser engine stays the fallback.
     void this.probeElevenLabs();
     if (this.elevenLabs) {
-      this.speakThroughElevenLabs(text.trim());
+      this.speakThroughElevenLabs(spoken);
       return;
     }
 
-    const chunks = chunkForSpeech(text.trim());
+    const chunks = chunkForSpeech(spoken);
     let index = 0;
     this.chainActive = true;
 
@@ -1967,6 +3308,13 @@ class VoiceEngine {
     this.cancelFlag = true;
     this.chainActive = false;
     this.streaming = false;
+    // A stop ends any hold too: stopSpeaking() drops the held audio.
+    if (this.holdTimer) {
+      clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+    }
+    this.holdStartedAt = null;
+    this.patchDiagnostics({ streaming: false, speechHeld: false });
     // Real audio, not just the browser queue: barge-in must stop a playing
     // MP3 too, or she keeps talking over the user.
     stopSpeaking();
@@ -2004,11 +3352,21 @@ class VoiceEngine {
   private streamCursor = 0;
   private streamFinalizing = false;
 
-  beginStreamingSpeech(): void {
+  /**
+   * Open a streamed reply. `owner` names the turn that owns it; every
+   * subsequent feed/finish from a DIFFERENT owner is dropped, so a reply
+   * that was superseded can never speak over the newer one.
+   *
+   * Returns the owner actually in force (a generated one when the caller
+   * does not name itself, which keeps older callers working).
+   */
+  beginStreamingSpeech(owner?: string): string {
+    const ownerId = owner ?? crypto.randomUUID();
+    this.streamOwner = ownerId;
     if (this.livekit) {
       // The agent speaks whole replies; nothing is queued per token here.
       this.cancelSpeech();
-      return;
+      return ownerId;
     }
     this.cancelSpeech();
     this.cancelFlag = false;
@@ -2016,10 +3374,27 @@ class VoiceEngine {
     this.streamFinalizing = false;
     this.streaming = true;
     this.lastSpokenText = "";
+    this.audibleSegments = [];
+    this.patchDiagnostics({ streaming: true });
     this.updateState({ ...this._state, phase: "speaking" });
+    return ownerId;
   }
 
-  feedStreamingSpeech(fullText: string): void {
+  /**
+   * Is this feed still allowed to speak? A reply whose turn has been
+   * superseded is dropped AND counted, so the drop is visible evidence
+   * rather than silence that looks like a bug.
+   */
+  private ownsStream(owner?: string): boolean {
+    if (!owner || !this.streamOwner) return true;
+    if (owner === this.streamOwner) return true;
+    this.staleStreamDrops += 1;
+    this.patchDiagnostics({ staleStreamsDropped: this.staleStreamDrops });
+    return false;
+  }
+
+  feedStreamingSpeech(fullText: string, owner?: string): void {
+    if (!this.ownsStream(owner)) return;
     if (this.livekit) return;
     // Which speaker to use is answered by the server ONCE per session. Before
     // that answer arrives the browser engine used to take the first
@@ -2049,31 +3424,59 @@ class VoiceEngine {
       return;
     }
     const rest = fullText.slice(this.streamCursor);
-    // First complete sentence boundary in the not-yet-spoken tail.
-    const match = rest.match(/^[\s\S]*?[.!?](\s+|$)/);
-    if (!match) return;
-    const segment = match[0].trim();
-    this.streamCursor += match[0].length;
-    if (!segment) return;
-    // What she says is what the echo check compares against; streamed
-    // replies used to leave it empty, so her own voice could come back
-    // through the open mic as a user turn.
-    this.lastSpokenText = fullText.slice(0, this.streamCursor).trim();
+    // First complete boundary in the not-yet-spoken tail: a sentence end, or
+    // a line break. Markdown replies (headings, "**Key Facts:**", list items)
+    // often carry no sentence punctuation for many lines; with only [.!?] as
+    // a boundary the whole block became ONE request, which the speech server
+    // refuses over 900 characters (413, found in the live M22.9 run) — and
+    // that part of the answer was never spoken.
+    // The reply's first piece ends at a clause when her voice is slower than
+    // real time (see firstSpeechBoundary): her first word comes sooner.
+    const rtf = speechWorkerRtf();
+    const first = this.streamCursor === 0 && this.elevenLabs && rtf !== null && rtf > 1;
+    const end = first ? firstSpeechBoundary(rest) : nextSpeechBoundary(rest);
+    if (end === null) return;
+    const block = rest.slice(0, end).trim();
+    this.streamCursor += end;
+    if (!block) return;
+    // A single sentence longer than a segment is split like any other reply.
+    if (block.length > SPEECH_CHUNK_SIZE) {
+      for (const piece of chunkForSpeech(block)) this.speakStreamPiece(piece);
+    } else {
+      this.speakStreamPiece(block);
+    }
+    // More complete boundaries may already be waiting in the tail.
+    if (fullText.length > this.streamCursor) this.feedStreamingSpeech(fullText, owner);
+  }
+
+  /** Speak one bounded piece of a streamed reply (see feedStreamingSpeech). */
+  private speakStreamPiece(segment: string): void {
+    // WHAT IS SPOKEN IS NOT WHAT IS RENDERED. Markdown, emoji, list markers
+    // and numeric notation are visual; the speaker gets the words a person
+    // would say (spokenText.ts). A segment with nothing pronounceable
+    // ("🚀" alone) advances the cursor and is not sent to a provider.
+    const spoken = toSpokenText(segment);
+    if (!spoken) return;
+    // What she actually said is what the echo check compares against;
+    // streamed replies used to record the rendered text instead.
+    this.lastSpokenText = `${this.lastSpokenText} ${spoken}`.trim().slice(-800);
     void this.probeElevenLabs();
     if (this.elevenLabs) {
-      // speakText() serialises, so streamed sentences stay in order and in
-      // the same voice.
-      this.speakStreamSegment(segment);
+      // speakText() queues in order, and synthesises ahead, so streamed
+      // sentences stay in order, in the same voice, without a gap between
+      // them while the next one is being generated.
+      this.speakStreamSegment(spoken);
       return;
     }
     try {
-      speechSynthesis.speak(this.createUtterance(segment));
+      speechSynthesis.speak(this.createUtterance(spoken));
     } catch {
       // Speech queue failures must never break chat.
     }
   }
 
-  finishStreamingSpeech(fullText: string): void {
+  finishStreamingSpeech(fullText: string, owner?: string): void {
+    if (!this.ownsStream(owner)) return;
     if (this.livekit) {
       this.speakThroughLivekit(fullText);
       return;
@@ -2087,11 +3490,11 @@ class VoiceEngine {
     }
     this.streamFinalizing = true;
     this.streaming = false;
+    this.patchDiagnostics({ streaming: false });
     if ((typeof speechSynthesis === "undefined" && !this.elevenLabs) || this.cancelFlag) {
       this.settleSpeech();
       return;
     }
-    if (fullText.trim()) this.lastSpokenText = fullText.trim();
     const rest = fullText.slice(this.streamCursor).trim();
     if (!rest) {
       // Everything was already queued — or nothing was said at all. Either
@@ -2100,12 +3503,15 @@ class VoiceEngine {
       return;
     }
     for (const chunk of chunkForSpeech(rest)) {
+      const spoken = toSpokenText(chunk);
+      if (!spoken) continue;
+      this.lastSpokenText = `${this.lastSpokenText} ${spoken}`.trim().slice(-800);
       if (this.elevenLabs) {
-        this.speakStreamSegment(chunk);
+        this.speakStreamSegment(spoken);
         continue;
       }
       try {
-        speechSynthesis.speak(this.createUtterance(chunk));
+        speechSynthesis.speak(this.createUtterance(spoken));
       } catch {
         // ignore
       }
@@ -2123,15 +3529,63 @@ class VoiceEngine {
    * and every streamed answer actually takes.
    */
   private speakStreamSegment(segment: string): void {
+    // "spoke" is recorded when audio actually starts, not when the sentence is
+    // queued: a sentence the worker never produced used to leave the turn
+    // marked "spoke" while nothing was heard.
+    const turnId = this._turn?.id ?? null;
+    const turn = this.turnLatency;
+    // Her voice is being generated: a state of its own until audio starts.
+    if (this._diagnostics.ttsStage !== "playing") this.patchDiagnostics({ ttsRequested: true, ttsStage: "requested" });
     this.streamSegmentsPending += 1;
     this.chainActive = true;
-    void speakText(segment).finally(() => {
+    void speakText(
+      segment,
+      {
+        onStart: () => {
+          this.recordTurnOutcome(turnId, "spoke");
+          this.noteFirstAudio(turn);
+          this.patchDiagnostics({ audioGenerated: true, audioPlaying: true, ttsStage: "playing" });
+        },
+        onAudible: () => {
+          this.noteAudible(turn);
+          // What the person has actually heard of this reply (for an interruption).
+          if (this._turn?.id === turnId) this.audibleSegments.push(segment);
+        },
+        onEnd: () => this.patchDiagnostics({ audioPlaying: false, ttsStage: "ended" }),
+        // A streamed sentence her voice could not produce used to vanish
+        // without a trace (no onFail was given): the reply went silent
+        // mid-answer and nothing said why. It is now reported, and spoken by
+        // the browser's own voice where one exists. The text is in the chat.
+        onFail: () => this.onStreamSegmentFailed(segment, turnId),
+      },
+      this.deliveryFor(segment),
+    ).finally(() => {
       this.streamSegmentsPending = Math.max(0, this.streamSegmentsPending - 1);
       if (this.streamSegmentsPending === 0) {
         this.chainActive = false;
         this.settleSpeech();
       }
     });
+  }
+
+  private onStreamSegmentFailed(segment: string, turnId: string | null = null): void {
+    if (this.cancelFlag) return;
+    if (turnId && this.turnOutcomes.get(turnId) !== "spoke") this.recordTurnOutcome(turnId, "playback-failed");
+    this.demoteFromElevenLabs();
+    const browserVoice = typeof speechSynthesis !== "undefined" && (speechSynthesis.getVoices?.().length ?? 0) > 0;
+    this.patchDiagnostics({ audioPlaying: false, ttsStage: "failed", ...(browserVoice ? {} : { ttsAvailable: false }) });
+    this.noteFailure({
+      kind: "playback-failure",
+      message: browserVoice
+        ? "Her voice could not be produced for part of this reply; the browser voice is saying it instead. The full answer is in the conversation."
+        : "Her voice could not be produced for part of this reply, and this browser has no speech engine. The full answer is in the conversation.",
+    });
+    if (!browserVoice) return;
+    try {
+      speechSynthesis.speak(this.createUtterance(segment));
+    } catch {
+      // the text stays in the conversation
+    }
   }
 
   /* ---------------------------------------------------------
@@ -2243,6 +3697,7 @@ class VoiceEngine {
       setTimeout(() => this.settleSpeech(), 0);
     };
     utterance.addEventListener("start", () => {
+      this.noteFirstAudio();
       this.emitSpeechActivity({ speaking: true, kind: "start", text, at: Date.now() });
     });
     utterance.addEventListener("boundary", (event: Event) => {
@@ -2302,7 +3757,7 @@ class VoiceEngine {
     // which is exactly the leak the relay removes; `relayGroqAvailable`
     // is refreshed asynchronously by refreshRelayDiagnostics() so this
     // stays synchronous for every existing caller.
-    const groqKey = Boolean(getGroqApiKey()) || this.relayGroqAvailable;
+    const groqKey = Boolean(localTranscriptionKey()) || this.relayGroqAvailable;
 
     const secure =
       typeof window !== "undefined" && window.isSecureContext === true;
@@ -2325,12 +3780,54 @@ class VoiceEngine {
       audioGenerated: false,
       audioPlaying: false,
       ttsStage: "idle",
+
+      streaming: false,
+      staleStreamsDropped: this.staleStreamDrops,
+      firstTextLatencyMs: null,
+      firstAudioLatencyMs: null,
+      ttsQueueDepth: ttsQueueDepth(),
+      firstAudibleLatencyMs: null,
+      audioContextState: audioContextState(),
+      speakerDevices: this.speakerDevices,
+      warmSynthesis: getLastSynthesis(),
+      bargeIns: this.bargeIns,
+      // Declared after the first computeDiagnostics() call, hence the fallbacks.
+      earsReady: false,
+      userSpeaking: false,
+      lastOnsetAt: null,
+      speechHeld: false,
+      holds: this.holds ?? 0,
+      holdsResumed: this.holdsResumed ?? 0,
+      lastHold: null,
+      lastInterruption: null,
+      transcriptionsInFlight: this.transcriptionsInFlight ?? 0,
+      nonSpeechTurns: this.nonSpeechTurns ?? 0,
+      speechToTranscriptMs: null,
+      pendingTurn: null,
+      lastTurnCommit: null,
+      fullDuplex: this.whisperFallbackActive,
+      speechOutcome: this.speechOutcomeSummary(),
+
+      micStreamsOpen: Math.max(0, this.streamsAcquired - this.streamsReleased),
+      micStreamsAcquired: this.streamsAcquired,
+      micStreamsReleased: this.streamsReleased,
+      micInterrupted: false,
+      captureRecoveries: this.captureRecoveries,
+      captureLosses: this.captureLosses,
+      pageVisible: typeof document === "undefined" || document.visibilityState !== "hidden",
+      lifecycleListeners: this.lifecycleCleanup?.length ?? 0,
+
+      // What actually happened outranks the defaults above: capability is
+      // recomputed on every poll, the pipeline's own facts are preserved.
+      ...this.live,
     };
   }
 
   /** Patch live diagnostics and notify listeners — the ONE place the
    *  pipeline reports what it actually did. */
   private patchDiagnostics(patch: Partial<VoiceDiagnostics>): void {
+    // Kept so a capability poll cannot reset what the pipeline just did.
+    this.live = { ...this.live, ...patch };
     this._diagnostics = { ...this._diagnostics, ...patch };
     for (const listener of this.diagnosticsListeners) {
       try {
@@ -2346,7 +3843,13 @@ class VoiceEngine {
    * --------------------------------------------------------- */
 
   private updateState(partial: VoiceState): void {
-    this._state = partial;
+    // One rule for every path that returns to "listening" (speech ended, a
+    // turn failed, silence): with no microphone captured, she is not
+    // listening, and the state must not say so.
+    this._state =
+      partial.active && partial.captureSuspended && partial.phase === "listening"
+        ? { ...partial, phase: "idle" }
+        : partial;
     for (const listener of this.stateListeners) {
       try {
         listener(this._state);

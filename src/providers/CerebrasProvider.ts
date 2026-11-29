@@ -25,9 +25,9 @@ import {
   toOpenAIMessages,
   trailingUserTurn,
 } from "./openaiTools";
-import { LELU_SYSTEM_PROMPT } from "./LeluSystemPrompt";
+import { leluSystemPrompt } from "./LeluSystemPrompt";
 import { endpointUrl } from "../core/Endpoints";
-import { resolveFirst } from "../core/resolveEnv";
+import { primaryCredential } from "../core/model/ProviderCredentials";
 import { authHeaders, isBrokered, providerConfigured } from "../core/model/BrokerTransport";
 import { resolveModel } from "../core/ProviderModels";
 
@@ -53,7 +53,7 @@ export default class CerebrasProvider implements AIProvider {
 
   async initialize(): Promise<void> {
     this.apiKey =
-      resolveFirst("CEREBRAS_API_KEY") ?? "";
+      primaryCredential("cerebras");
     this.model =
       resolveModel("cerebras");
 
@@ -108,7 +108,7 @@ export default class CerebrasProvider implements AIProvider {
     }
 
     const messages = [
-      { role: "system", content: LELU_SYSTEM_PROMPT },
+      { role: "system", content: leluSystemPrompt(request, "cerebras") },
       ...contextMessages(request),
       ...toOpenAIMessages(request.messages),
       ...trailingUserTurn(request, request.prompt),

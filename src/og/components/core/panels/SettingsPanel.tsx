@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { explainEmailAuthError } from "../../../../core/persistence/emailAuth";
 import { getSupabase, isSupabaseConfigured } from "@og/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "@og/compat/router";
@@ -103,7 +104,7 @@ function Empty({ title, text }: { title: string; text: string }) {
 }
 
 /**
- * Email sign-in for the OG surface.
+ * Email + password sign-in for the OG surface (signInWithPassword).
  *
  * Uses the same Supabase client every other OG call uses — there is one
  * client in the app and this is not a second auth path.
@@ -111,69 +112,47 @@ function Empty({ title, text }: { title: string; text: string }) {
 function SignInForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  async function submit(event: React.FormEvent, mode: "in" | "up") {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
     const client = getSupabase();
     if (!client) return;
     setBusy(true);
+    setError(null);
+    setNotice(null);
     try {
-      const { error } =
-        mode === "up"
-          ? await client.auth.signUp({ email: email.trim().toLowerCase(), password })
-          : await client.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
-      if (error) toast.error(error.message);
-      else if (mode === "up") toast.success("Check your email to confirm, then sign in.");
-      else toast.success("Signed in");
+      const { error: failure } = await client.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      if (failure) setError(explainEmailAuthError(failure.message, email));
+      else {
+        setPassword("");
+        setNotice("Signed in.");
+      }
     } finally {
       setBusy(false);
     }
   }
 
+  const field = "w-full rounded-md border border-white/10 bg-black/25 px-2.5 py-2 text-base text-foreground placeholder:text-foreground/40 focus:border-white/25 focus:outline-none";
   return (
-    <form onSubmit={(event) => void submit(event, "in")} className="max-w-xs space-y-2">
-      <p className="text-xs leading-relaxed text-foreground/60">
-        Sign in to carry memory, projects and conversations across devices.
-      </p>
-      <input
-        type="email"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        placeholder="Email address"
-        autoComplete="email"
-        required
-        disabled={busy}
-        className="w-full rounded-md border border-white/10 bg-black/25 px-2.5 py-2 text-xs text-foreground placeholder:text-foreground/40 focus:border-white/25 focus:outline-none"
-      />
-      <input
-        type="password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        placeholder="Password"
-        autoComplete="current-password"
-        required
-        minLength={6}
-        disabled={busy}
-        className="w-full rounded-md border border-white/10 bg-black/25 px-2.5 py-2 text-xs text-foreground placeholder:text-foreground/40 focus:border-white/25 focus:outline-none"
-      />
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-md border border-white/15 bg-white/10 px-3 py-1.5 text-xs hover:bg-white/15 disabled:opacity-50"
-        >
-          {busy ? "Signing in…" : "Sign in"}
+    <div className="max-w-xs space-y-2">
+      <form onSubmit={(event) => void submit(event)} className="space-y-2">
+        <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email" autoComplete="username" inputMode="email" autoCapitalize="none" required disabled={busy} className={field} />
+        <div className="relative">
+          <input type={show ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password" autoComplete="current-password" required disabled={busy} className={`${field} pr-16`} />
+          <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-xs text-foreground/70">
+            {show ? "Hide" : "Show"}
+          </button>
+        </div>
+        <button type="submit" disabled={busy} className="rounded-md border border-white/15 bg-white/10 px-3 py-1.5 text-xs hover:bg-white/15 disabled:opacity-50">
+          {busy ? "Signing in…" : "Sign In"}
         </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={(event) => void submit(event, "up")}
-          className="rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs hover:bg-white/10 disabled:opacity-50"
-        >
-          Create account
-        </button>
-      </div>
-    </form>
+      </form>
+      {notice ? <p className="text-xs leading-relaxed text-emerald-300/90">{notice}</p> : null}
+      {error ? <p className="text-xs leading-relaxed text-red-300/90">{error}</p> : null}
+    </div>
   );
 }

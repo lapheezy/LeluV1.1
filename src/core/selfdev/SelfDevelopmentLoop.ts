@@ -207,6 +207,14 @@ export default class SelfDevelopmentLoop {
     // Explicit sandbox edits (the self-test probe, scripted runs) keep
     // the original in-browser sandbox pipeline. A proposal developed from
     // the UI has no edits: its change must be GENERATED first.
+    // Gate 2 is final: an implementation the owner accepted is never
+    // replaced by a new, unreviewed one under the same acceptance.
+    const redevelop = this.queue.canRedevelop(proposalId);
+    if (!redevelop.ok) {
+      const existing = this.queue.get(proposalId) ?? null;
+      this.lastRun = this.finish(existing, false, existing?.status ?? "Rejected", [], redevelop.reason, Date.now());
+      return this.lastRun;
+    }
     if (!options.edits || options.edits.length === 0) {
       return this.developProposal(proposalId);
     }
@@ -466,13 +474,31 @@ export default class SelfDevelopmentLoop {
     }
     const workspace = EngineeringWorkspace.getInstance();
     if (!(await workspace.runtimeReachable())) {
+      // SAY WHICH FAILURE IT IS. A runtime that is present but disabled
+      // (the fail-closed 503 with no LELU_ENGINEER_TOKEN) and a runtime that
+      // is not there at all need different actions, and both used to read
+      // "no development runtime … run npm run dev" — advice that does nothing
+      // for an already-running, disabled runtime.
+      const reason = await workspace.runtimeReason();
+      const disabled = /LELU_ENGINEER_TOKEN|not set|disabled|503/i.test(reason ?? "");
       this.block(proposalId, {
-        reason: "No development runtime is serving /api/engineer here, so there is no project copy to work in.",
-        unblock: "Run LÉLU from its development runtime (npm run dev / the Node server), then Retry.",
+        reason: reason
+          ? `The engineering runtime cannot serve /api/engineer here: ${reason}`
+          : "No development runtime is serving /api/engineer here, so there is no project copy to work in.",
+        unblock: disabled
+          ? "The runtime is running but disabled. Set LELU_ENGINEER_TOKEN on the server and VITE_LELU_ENGINEER_TOKEN in the client build to the same value, restart, then Retry."
+          : "Run LÉLU from its development runtime (npm run dev / the Node server), then Retry.",
         action: "develop",
       }, execution);
       this.lastRun = this.finish(proposal, false, "Blocked", steps, "No development runtime.", started);
       return this.lastRun;
+    }
+
+    // A proposal the owner returned at Gate 2 is developed again WITH the
+    // feedback, and its new implementation awaits acceptance afresh.
+    const feedback = this.queue.beginRedevelopment(proposalId);
+    if (feedback.length > 0) {
+      this.addStep(steps, "feedback", "done", `Addressing your Gate 2 feedback: ${feedback[feedback.length - 1].slice(0, 200)}`);
     }
 
     this.queue.update(proposalId, { status: "In Development", blocked: undefined });
@@ -497,7 +523,7 @@ export default class SelfDevelopmentLoop {
     /* inspect + generate */
     events.emit({ type: "tool_selected", taskId, tool: "selfdev.engineer", label: "Engineering agent: inspect and generate the change" });
     const access = this.copyAccess(workspaceId);
-    const generated = await new ProposalEngineer().generate(proposal, access, (label) =>
+    const generated = await new ProposalEngineer().generate(this.queue.get(proposalId) ?? proposal, access, (label) =>
       events.emit({ type: "tool_started", taskId, tool: "selfdev.engineer", label }),
     );
     execution.agent = generated.agent;

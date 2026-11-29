@@ -1,0 +1,44 @@
+/* Lightweight mode (<html data-lelu-weight="light">, set by PerformanceModeBridge): the expensive layers go.
+   Glass blur is the costliest effect on weak GPUs; ambient animation keeps the GPU and CPU busy for nothing. */
+html[data-lelu-weight="light"] *,
+html[data-lelu-weight="light"] *::before,
+html[data-lelu-weight="light"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-duration: 0.001s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001s !important;
+}
+
+/* OG experience: the way back to Unified Cosmos Chat, always on screen (WP21.4). */
+.og-back { position: fixed; bottom: calc(96px + env(safe-area-inset-bottom)); left: 14px; /* clear of every header (it covered the Chat Universe title: measured) */ z-index: 600; pointer-events: auto; font: 600 12px Inter, system-ui, sans-serif; color: #fff; background: rgba(124, 58, 237, .85); border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+@media (pointer: coarse) { .og-back { min-height: 44px; } }
+
+/* Unified Cosmos Chat (not OG): app windows such as Notifications float in the Cosmos borderless and
+   see-through, and the old window-layout bar (Auto / Tile / Split / Focus / Stack / Full) steps aside: the
+   dial and the workspace formats arrange things now. OG keeps the original boxed windows and the bar. */
+html:not([data-lelu-experience="og"]) [data-lelu-module-window] .genesis-window-frame {
+  border-color: transparent !important; box-shadow: none !important;
+  background: rgba(10, 4, 30, 0.42) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+html:not([data-lelu-experience="og"]) [data-lelu-module-window] .genesis-window-frame * { border-color: transparent; }
+html:not([data-lelu-experience="og"]) [data-lelu-module-window],
+html:not([data-lelu-experience="og"]) [data-lelu-module-window] > * { border-color: transparent !important; outline: none !important; box-shadow: none !important; }
+
+/* Notifications in Unified Cosmos Chat (owner: "still looks like the old browser"): no boxed cards, no
+   centred blocks. Each update is a borderless, left-aligned entry floating in the Cosmos, separated by
+   space, with a thin status line on the left. OG keeps the original cards. */
+html:not([data-lelu-experience="og"]) [data-note-card] {
+  background: none !important; border: 0 !important; backdrop-filter: none !important; border-radius: 0 !important;
+  padding: 10px 4px 14px 14px !important; text-align: left !important;
+  box-shadow: inset 2px 0 0 rgba(240, 171, 252, 0.55);
+  text-shadow: 0 1px 2px rgba(4, 0, 16, 0.9);
+}
+html:not([data-lelu-experience="og"]) [data-note-card] * { text-align: left !important; justify-content: flex-start; }
+html:not([data-lelu-experience="og"]) [data-note-card] + [data-note-card] { margin-top: 8px; }
+html:not([data-lelu-experience="og"]) [data-notes-list] { gap: 14px !important; }
+html:not([data-lelu-experience="og"]) [data-lelu-module-window="notifications"] .genesis-window-frame { background: rgba(10, 4, 30, 0.25) !important; }
+
+/* A chosen theme's treatment of the windows, their chrome and the workspace bar lives in ONE stylesheet:
+   genesis/themeChrome.css. (The rule that used to be here painted the frame's first child — which is not
+   the title bar — so the chrome never took the theme; see that file.) */

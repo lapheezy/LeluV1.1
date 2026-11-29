@@ -68,6 +68,7 @@ import {
 import GenesisNavIcon, { type GenesisNavIconName } from "./GenesisNavIcons";
 import GenesisV2Scene3D, { type V2NodeId } from "./GenesisV2Scene3D";
 import GenesisV2CameraHUD from "./GenesisV2CameraHUD";
+import RoomSectionBar from "./RoomSectionBar";
 
 /* ------------------------------- palette ------------------------------- */
 
@@ -1105,7 +1106,7 @@ function DestinationPanel({
         bottom: mobile ? 10 : undefined,
         transform: mobile ? undefined : "translateY(-50%)",
         width: mobile ? "auto" : wide ? "min(560px, calc(100vw - 140px))" : "min(400px, calc(100vw - 140px))",
-        maxHeight: mobile ? "min(58vh, 520px)" : "min(78vh, 640px)",
+        maxHeight: mobile ? "min(58svh, 520px)" : "min(78svh, 640px)",
         display: "flex",
         flexDirection: "column",
         borderRadius: 20,
@@ -1333,8 +1334,11 @@ export default function GenesisLab({ onClose }: { onClose: () => void }) {
           style={{
             position: "absolute",
             left: "50%",
-            /* Above the unified interface's bottom dock bar. */
-            bottom: "calc(env(safe-area-inset-bottom, 0px) + 78px)",
+            /* Above the unified interface's bottom dock bar AND above the
+               GENESIS V2 pill, which shares that baseline bottom-right: at
+               393 px the pill covered "◂ Genesis v1", the only way out of
+               her world a phone could see (M15.3 WP04, real-tap probe). */
+            bottom: "calc(env(safe-area-inset-bottom, 0px) + 130px)",
             transform: "translateX(-50%)",
             zIndex: 7,
             display: "flex",
@@ -1410,6 +1414,9 @@ export default function GenesisLab({ onClose }: { onClose: () => void }) {
           focus LÉLU/Core, orbit/free-fly toggle, zoom and fullscreen.
           It drives the REAL camera through the intent bus. */}
       <GenesisV2CameraHUD mobile={mobile} />
+
+      {/* her rotating room: turn it to a section, retract it to the stage, see the floor plan */}
+      <RoomSectionBar mobile={mobile} />
     </motion.div>
   );
 }
