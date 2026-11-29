@@ -34,8 +34,13 @@ test("Sketch creates a document without a blocking native prompt", () => {
 test("the Universe composer passes documents to GenesisChat's real send path", () => {
   const universe = code("src/app/scene/genesis/chat/universe/ChatUniverse.tsx");
   const chat = code("src/app/scene/genesis/GenesisChat.tsx");
+  // Reading a document's text moved into the one attachment pipeline every
+  // composer shares (chat/universe/attachments.ts), so the Universe and the
+  // chat box cannot preview the same file two different ways.
+  const attachments = code("src/app/scene/genesis/chat/universe/attachments.ts");
   assert.match(universe, /interface UniverseFile/);
-  assert.match(universe, /preview = \(await file\.text\(\)\)/);
+  assert.match(universe, /import \{ prepareAttachments \} from "\.\/attachments"/);
+  assert.match(attachments, /preview = \(await file\.text\(\)\)\.slice\(0, 800\)/);
   assert.match(universe, /files: attachedFiles/);
   assert.match(universe, /onDrop=/);
   assert.match(universe, /\.txt,\.md,\.json/);
@@ -46,11 +51,11 @@ test("the Universe composer passes documents to GenesisChat's real send path", (
 
 test("each chat window owns one expandable control tab", () => {
   const win = code("src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx");
-  // The control tab is now the shared CircularControl + ContextMenu; its DOM
-  // aria-label is the label prop, and the menu semantics live in the one
-  // interaction component rather than in a second bespoke button.
+  // The control tab is now the shared CircularControl; its DOM aria-label is
+  // the label prop, and the popup semantics live in the one interaction
+  // component rather than in a second bespoke button.
   assert.match(win, /label="Chat controls"/);
-  assert.match(win, /ContextMenu/);
+  assert.match(win, /CircularControl/);
   assert.match(win, /ariaHasPopup/);
   assert.match(code("src/core/interaction/CircularControl.tsx"), /aria-haspopup/);
   assert.match(win, /Pin conversation|Unpin conversation/);

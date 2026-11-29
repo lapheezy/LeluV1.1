@@ -1,0 +1,80 @@
+{
+  "mission": "H1.1 — Persistent Workspace Identity & Restoration",
+  "generatedAt": "2026-11-29T17:56:53.360Z",
+  "environment": {
+    "runtime": "node v24.22.1",
+    "platform": "linux",
+    "arch": "x64",
+    "cpuCount": 4,
+    "cpuModel": "Intel(R) Xeon(R) E-2388G CPU @ 3.20GHz",
+    "note": "Server-side Node measurement on this VM. NOT a physical-device measurement."
+  },
+  "method": "scripts/verify-workspace-restoration.ts builds deterministic workspaces, saves them through WorkspaceSnapshotStore (memory-backed, durable=true), then loads, validates and restores them. Times are wall-clock around each call, single run, not averaged.",
+  "measurements": [
+    {
+      "scenario": "minimal",
+      "windows": 4,
+      "browsers": 1,
+      "spatialNodes": 4,
+      "buildMs": 0.403,
+      "saveMs": 0.415,
+      "loadMs": 0.131,
+      "validateMs": 0.055,
+      "restoreMs": 0.673,
+      "snapshotBytes": 1811,
+      "restorationStatus": "restored",
+      "restoredWindows": 4,
+      "restoredBrowsers": 1
+    },
+    {
+      "scenario": "typical",
+      "windows": 20,
+      "browsers": 3,
+      "spatialNodes": 10,
+      "buildMs": 0.232,
+      "saveMs": 0.053,
+      "loadMs": 0.057,
+      "validateMs": 0.026,
+      "restoreMs": 0.103,
+      "snapshotBytes": 5856,
+      "restorationStatus": "restored",
+      "restoredWindows": 20,
+      "restoredBrowsers": 3
+    },
+    {
+      "scenario": "large",
+      "windows": 60,
+      "browsers": 6,
+      "spatialNodes": 13,
+      "buildMs": 0.101,
+      "saveMs": 0.103,
+      "loadMs": 0.052,
+      "validateMs": 0.058,
+      "restoreMs": 0.142,
+      "snapshotBytes": 14172,
+      "restorationStatus": "restored",
+      "restoredWindows": 60,
+      "restoredBrowsers": 6
+    },
+    {
+      "scenario": "heavy",
+      "windows": 200,
+      "browsers": 12,
+      "spatialNodes": 19,
+      "buildMs": 0.221,
+      "saveMs": 0.288,
+      "loadMs": 0.17,
+      "validateMs": 0.142,
+      "restoreMs": 0.225,
+      "snapshotBytes": 41892,
+      "restorationStatus": "restored",
+      "restoredWindows": 200,
+      "restoredBrowsers": 12
+    }
+  ],
+  "recovery": {
+    "corruptCurrentFallsBackToPrevious": true
+  },
+  "correctnessFailures": [],
+  "pass": true
+}

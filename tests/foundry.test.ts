@@ -345,7 +345,12 @@ test("the GLB inspector reads geometry, morphology and texture size from the bin
 });
 
 test("the three sources are ordered per component, not per source", () => {
-  const set = locateSources({ root: ROOT, workspace: path.resolve(ROOT, "..") });
+  // The sources live inside the checkout (leluverse/assets, artifacts/), so the
+  // workspace that contains them is the repository root. The parent of the
+  // checkout was assumed when the tree was nested inside a larger workspace;
+  // there it found no Meshy baseline at all and reported the owned character
+  // as unusable.
+  const set = locateSources({ root: ROOT, workspace: ROOT });
   assert.deepEqual(set.precedence, ["photographs", "meshy", "cc0"]);
   assert.equal(set.sources.length, 3);
   assert.equal(authorityFor("hairline"), "photographs");

@@ -113,10 +113,18 @@ test("the gate is asked before chat, not inside it", () => {
   );
 });
 
-test("skipping is a remembered, first-class answer", () => {
+test("there is nothing to skip: the gate says nothing when no one can sign in", () => {
   const gate = readFileSync("src/app/scene/genesis/LeluSignInGate.tsx", "utf8");
-  assert.match(gate, /lelu\.auth\.skipped/, "the choice must persist, or it nags");
-  assert.match(gate, /Continue without an account/);
+  /*
+   * A stored skip flag answered the old blocking dialog: it was the only thing
+   * a guest could press, and its backdrop sat between the person and the
+   * workspace (measured — every press landed on the gate). The dialog is gone.
+   * Signed out on a deployment with no identity provider, the gate now says
+   * nothing at all, so there is no question to answer and nothing to remember.
+   */
+  assert.match(gate, /if \(authState\.status === "disabled"\) return null/);
+  assert.doesNotMatch(gate, /lelu\.auth\.skipped/, "no skip flag is written, so there is no nag to silence");
+  assert.doesNotMatch(gate, /Continue without an account/);
 });
 
 test("the OG profile offers sign-in when signed out", () => {

@@ -28,6 +28,7 @@ import { TRANSFORM_TARGETS, type TransformTarget } from "../../../core/interface
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useWorkspaceRoot } from "./useWorkspace";
 import { conversationIdOf, useGenesis, type GenesisPanel } from "./GenesisCore";
+import { browserInstanceIdOf } from "../../../core/workspace/BrowserInstances";
 import GenesisModuleHost, { type ModuleRenderers } from "./GenesisModuleHost";
 import InterfaceRuntime from "./interface/InterfaceRuntime";
 import InterfaceConsentBar from "./interface/InterfaceConsentBar";
@@ -865,6 +866,23 @@ export default function GenesisInterface() {
         return ({ onClose }: { onClose: () => void }) => (
           <Suspense fallback={null}>
             <AtelierWindow projectId={projectId} onClose={onClose} />
+          </Suspense>
+        );
+      }
+      /*
+       * H1.1 — INDEPENDENT BROWSER WINDOWS.
+       *
+       * `browser` is the default session with its historical id, so
+       * nothing that already opens it moves. `browser:<instanceId>` is
+       * a separate session: its own tab set, its own url, its own
+       * history. The window frame, the host and the title bar are the
+       * SAME ones — this adds sessions, not a second window system.
+       */
+      const browserInstanceId = browserInstanceIdOf(id);
+      if (browserInstanceId) {
+        return ({ onClose }: { onClose: () => void }) => (
+          <Suspense fallback={null}>
+            <GenesisBrowserPanel instanceId={browserInstanceId} onClose={onClose} />
           </Suspense>
         );
       }

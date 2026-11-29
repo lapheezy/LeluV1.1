@@ -44,16 +44,36 @@ const code = (path: string) => readFileSync(path, "utf8");
 /** Configuration a build may receive: names, URLs — never a credential. */
 const NON_SECRET = /(_MODEL|_BASE_URL|_URL)$/;
 
+/** A workflow that builds the client: whatever its env holds is compiled in. */
+const buildsClient = (text: string) => /\b(vite build|run build)\b/.test(text);
+
+/** Every secret an expression names, including `a || b` fallbacks. */
+const secretNames = (expression: string) => [...expression.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]);
+
 test("no workflow hands a provider credential to a build", () => {
   const dir = ".github/workflows";
   for (const file of readdirSync(dir).filter((name) => /\.ya?ml$/.test(name))) {
     const text = code(join(dir, file));
-    for (const match of text.matchAll(/^\s*([A-Z][A-Z0-9_]*)\s*:\s*\$\{\{\s*secrets\.([A-Z0-9_]+)\s*\}\}/gm)) {
-      const [, envName, secretName] = match;
-      assert.ok(
-        NON_SECRET.test(envName) && NON_SECRET.test(secretName),
-        `${file}: ${envName} ← secrets.${secretName} would be compiled into a client build`,
-      );
+    const build = buildsClient(text);
+    // `secrets.A || secrets.B` is read as an expression, not as one name: the
+    // fallback alias was how a Meshy key was checked against the wrong name.
+    for (const match of text.matchAll(/^\s*([A-Z][A-Z0-9_]*)\s*:\s*\$\{\{(.+?)\}\}/gm)) {
+      const [, envName, expression] = match;
+      const names = secretNames(expression);
+      if (names.length === 0) continue;
+      if (build) {
+        assert.ok(
+          NON_SECRET.test(envName) && names.every((name) => NON_SECRET.test(name)),
+          `${file}: ${envName} ← secrets.${names.join(" || ")} would be compiled into a client build`,
+        );
+      } else {
+        // Not every workflow is a build (the forge runs a paid asset script on
+        // the server). A VITE_* credential is inlined wherever it is bound.
+        assert.ok(
+          !/^VITE_[A-Z0-9_]*(KEY|TOKEN|SECRET)$/.test(envName),
+          `${file}: ${envName} is compiled into the bundle even outside a build job`,
+        );
+      }
     }
     assert.ok(
       !/^\s*VITE_[A-Z0-9_]*(KEY|TOKEN|SECRET)\s*:/m.test(text),

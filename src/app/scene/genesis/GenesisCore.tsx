@@ -21,6 +21,13 @@
 
 
 import type { ChatActivity } from "../../../core/multichat/TurnActivity";
+import { BrowserInstanceRegistry } from "../../../core/workspace/BrowserInstances";
+import {
+  persistWorkspace as persistWorkspaceSnapshot,
+  workspaceSnapshotStore,
+} from "../../../core/workspace/WorkspaceSnapshot";
+import { restoreWorkspace, type RestorationReport } from "../../../core/workspace/WorkspaceRestoration";
+import { activeWorld } from "../../../core/worlds/WorldStore";
 import {
 
   createContext,
@@ -930,6 +937,55 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
   }
 }
 
+/* ------- H1.1: durable workspace identity and restoration ------- */
+
+/**
+ * Stable id of this workspace, so a snapshot can be attributed.
+ *
+ * The snapshot store itself comes from `workspaceSnapshotStore()`:
+ * it reuses LocalPersistenceProvider (the `lelu.persistence.`
+ * namespace) rather than opening a second storage system, and it
+ * rotates a previous known-valid copy on every write.
+ */
+const WORKSPACE_ID = "lelu.workspace.primary";
+
+const MODULE_STATUSES = ["idle", "active", "loading", "complete", "attention", "failed"] as const;
+
+function restoredStatus(value: string): ModuleStatus {
+  return (MODULE_STATUSES as readonly string[]).includes(value) ? (value as ModuleStatus) : "idle";
+}
+
+/**
+ * Turn a restored snapshot into the module map the host renders.
+ * Geometry, stacking, rotation and grouping all survive, because
+ * every one of them is part of the window's identity here.
+ */
+function moduleStateFromSnapshot(report: RestorationReport): Record<string, ModuleState> {
+  const modules: Record<string, ModuleState> = {};
+  const snapshot = report.snapshot;
+  if (!snapshot) return modules;
+  for (const entry of snapshot.modules) {
+    modules[entry.id] = {
+      presentation: entry.presentation,
+      status: restoredStatus(entry.status),
+      updatedAt: entry.updatedAt,
+      ...(entry.position ? { position: entry.position } : {}),
+      ...(entry.size ? { size: entry.size } : {}),
+      ...(typeof entry.zIndex === "number" ? { zIndex: entry.zIndex } : {}),
+      ...(typeof entry.rotation === "number" ? { rotation: entry.rotation } : {}),
+      ...(entry.group ? { group: entry.group } : {}),
+    };
+  }
+  return modules;
+}
+
+function restoredPanel(report: RestorationReport): GenesisPanel {
+  const panel = report.snapshot?.activePanel;
+  return typeof panel === "string" && panel.trim() ? (panel as GenesisPanel) : "none";
+}
+
+
+
   /**
    * Follow MultiChatStore's own idea of which conversation is active.
    *
@@ -983,6 +1039,39 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
 
   const initialWorkspace = multiChat.restoreWorkspace();
 
+  /*
+   * H1.1 — RESTORE THE WORKSPACE, NOT JUST THE SCENE.
+   *
+   * Before this, GenesisCore restored one fact (`activeScene`) and
+   * rebuilt `modules: {}` on every boot, so every open window, its
+   * geometry, its stacking order and its thread died with the tab.
+   * The snapshot is read ONCE here, inside a lazy initialiser, so a
+   * re-render can never re-read and clobber live edits.
+   */
+  const [restored] = useState<RestorationReport>(() => {
+    const report = restoreWorkspace(workspaceSnapshotStore(), {
+      knownConversationIds: initialWorkspace.conversations.map((conversation) => conversation.id),
+    });
+    if (report.snapshot && report.snapshot.browsers.length) {
+      BrowserInstanceRegistry.getInstance().fromSnapshot(report.snapshot.browsers);
+    }
+    return report;
+  });
+
+  /*
+   * A thread the snapshot names is only honoured when this install
+   * actually has it. A missing conversation is reported by the
+   * restoration report; it is never invented and never silently
+   * substituted for a different thread.
+   */
+  const restoredActiveConversationId = (() => {
+    const snapshotId = restored.snapshot?.activeConversationId;
+    if (snapshotId && initialWorkspace.conversations.some((conversation) => conversation.id === snapshotId)) {
+      return snapshotId;
+    }
+    return initialWorkspace.activeId;
+  })();
+
   const [
 
     state,
@@ -1012,19 +1101,19 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
 
     conversations:initialWorkspace.conversations,
 
-    activeConversationId:initialWorkspace.activeId,
+    activeConversationId:restoredActiveConversationId,
 
     notifications:[],
 
     // Restore the last immersive workspace (Genesis v2) so a mobile
     // tab minimize / page reload returns there instead of v1.
-    activePanel:"none",
+    activePanel:restoredPanel(restored),
 
     // The workspace scene is independent of the open panel: entering
     // Gen V2 changes the scene, but opening chat/earth/modules keeps
     // the current scene and floats the panel above it — one interface,
     // many scenes.
-    activeScene:readStoredWorkspace() === "genesisv2" ? "genesisv2" : "genesis",
+    activeScene:restored.snapshot?.scene ?? (readStoredWorkspace() === "genesisv2" ? "genesisv2" : "genesis"),
 
     // The interface opens on the home (home/CosmosHome) over the Cosmos.
     // The chat still stays closed until the user opens it — the home is
@@ -1038,11 +1127,11 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
     runtimeReady:false,
     selfExplorationEnabled:true,
 
-    modules:{},
+    modules:moduleStateFromSnapshot(restored),
 
     // MANUAL by default: nothing opens or moves unless the user (or an
     // explicit command) says so. AUTO lets LÉLU's orchestrator choose.
-    uiControl:"manual",
+    uiControl:restored.snapshot?.uiControl ?? "manual",
 
 
 
@@ -1152,6 +1241,91 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
       ),
 
     );
+
+  /*
+   * H1.1 — PERSIST THE DURABLE WORKSPACE.
+   *
+   * Only durable facts are written: which windows exist, their
+   * presentation, geometry and stacking, the active thread, the
+   * active destination, the scene, the control mode, the theme and
+   * each independent Browser session.
+   *
+   * Transient UI state — hover, drag deltas, spinners, notices,
+   * per-frame values — has no field in the snapshot, so restoring it
+   * as though it were durable is not possible.
+   *
+   * Debounced: dragging a window writes once, not once per frame.
+   */
+  const workspaceSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const durableStateRef = useRef(state);
+  durableStateRef.current = state;
+
+  useEffect(() => {
+    if (workspaceSaveTimer.current) clearTimeout(workspaceSaveTimer.current);
+    workspaceSaveTimer.current = setTimeout(() => {
+      workspaceSaveTimer.current = null;
+      const live = durableStateRef.current;
+      persistWorkspaceSnapshot({
+        workspaceId: WORKSPACE_ID,
+        scene: live.activeScene,
+        uiControl: live.uiControl,
+        activePanel: live.activePanel,
+        activeConversationId: live.activeConversationId,
+        activeWorkspace: live.activeWorkspace,
+        activeDestination: live.activeDestination,
+        theme: activeWorld()?.id ?? null,
+        modules: live.modules,
+        browsers: BrowserInstanceRegistry.getInstance().toSnapshot(),
+        conversationRefs: live.conversations.map((conversation) => conversation.id),
+      });
+    }, 400);
+    return () => {
+      if (workspaceSaveTimer.current) {
+        clearTimeout(workspaceSaveTimer.current);
+        workspaceSaveTimer.current = null;
+      }
+    };
+  }, [
+    state.activeScene,
+    state.uiControl,
+    state.activePanel,
+    state.activeConversationId,
+    state.activeWorkspace,
+    state.activeDestination,
+    state.modules,
+    state.conversations,
+  ]);
+
+  /*
+   * A debounce that is cancelled by a closing tab loses the last move.
+   * Flush on the way out so the workspace a person left is the one
+   * they return to.
+   */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const flush = () => {
+      const live = durableStateRef.current;
+      persistWorkspaceSnapshot({
+        workspaceId: WORKSPACE_ID,
+        scene: live.activeScene,
+        uiControl: live.uiControl,
+        activePanel: live.activePanel,
+        activeConversationId: live.activeConversationId,
+        activeWorkspace: live.activeWorkspace,
+        activeDestination: live.activeDestination,
+        theme: activeWorld()?.id ?? null,
+        modules: live.modules,
+        browsers: BrowserInstanceRegistry.getInstance().toSnapshot(),
+        conversationRefs: live.conversations.map((conversation) => conversation.id),
+      });
+    };
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
+    };
+  }, []);
 
   const eventBusRef = useRef(new EventBus());
 

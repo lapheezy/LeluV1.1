@@ -32,6 +32,7 @@ import MultiChatStore from "../../../core/multichat/MultiChatStore";
 import { bindMessage, ownerForTask } from "../../../core/multichat/TurnOwnership";
 import BrowserTool from "../../../core/browser/BrowserTool";
 import { getEnvironment } from "../../../core/Environment";
+import { browserStorageKey, browserWindowId, BrowserInstanceRegistry, DEFAULT_BROWSER_INSTANCE } from "../../../core/workspace/BrowserInstances";
 import AgentEventBus, { type AgentEvent, type AgentResultItem } from "../../../core/agent/AgentEvents";
 import { useCosmosLanguage } from "./cosmosLanguage/useCosmosLanguage";
 import type { CompositionSpec } from "../../../core/interface/CosmosLanguages";
@@ -41,6 +42,16 @@ const ai = AIService.getInstance();
 
 interface GenesisBrowserPanelProps {
   onClose: () => void;
+  /**
+   * Which independent Browser session this window is.
+   *
+   * The default instance keeps the historical module id and storage
+   * key, so every existing caller behaves exactly as before. Any
+   * other id gets its own tab set, its own url and its own history,
+   * which is what makes two Browser windows genuinely independent
+   * rather than two panes over one session.
+   */
+  instanceId?: string;
 }
 
 interface LiveResearch {
@@ -116,9 +127,9 @@ function hostOf(url: string): string {
   }
 }
 
-function loadTabs(): BrowserTab[] {
+function loadTabs(storageKey: string = TABS_KEY): BrowserTab[] {
   try {
-    const saved = KvStore.getInstance().get<{ tabs?: BrowserTab[] }>(TABS_KEY);
+    const saved = KvStore.getInstance().get<{ tabs?: BrowserTab[] }>(storageKey);
     const tabs = (saved?.tabs ?? []).filter((t) => t && typeof t.id === "string").map((t) => ({ ...t, view: "page" as const, nonce: t.nonce ?? 0, dormant: Boolean(t.url) }));
     return tabs.length ? tabs : [blankTab()];
   } catch {
@@ -126,9 +137,9 @@ function loadTabs(): BrowserTab[] {
   }
 }
 
-function loadActive(tabs: BrowserTab[]): string {
+function loadActive(tabs: BrowserTab[], storageKey: string = TABS_KEY): string {
   try {
-    const id = KvStore.getInstance().get<{ activeId?: string }>(TABS_KEY)?.activeId;
+    const id = KvStore.getInstance().get<{ activeId?: string }>(storageKey)?.activeId;
     return id && tabs.some((t) => t.id === id) ? id : tabs[0].id;
   } catch {
     return tabs[0].id;
@@ -234,7 +245,16 @@ function BrowserMasthead({ composition, host, url, tabIndex, tabCount, historyLe
   }
 }
 
-export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowserPanelProps) {
+export default function GenesisBrowserPanel({
+  onClose: _onClose,
+  instanceId = DEFAULT_BROWSER_INSTANCE,
+}: GenesisBrowserPanelProps) {
+  /*
+   * THIS session's storage key. Scoping it per instance is the whole
+   * fix for shared mutable state: two Browser windows no longer read
+   * and write one `lelu.browser.tabs.v1` entry.
+   */
+  const storageKey = browserStorageKey(instanceId);
   const cosmos = useCosmosLanguage();
   const voice = browserVoice(cosmos.composition);
   const { addMessage, notify } = useGenesisState();
@@ -260,8 +280,8 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
    * so a reload — or the Workspace Steward folding this window into a tab —
    * never loses what was open.
    */
-  const [tabs, setTabs] = useState<BrowserTab[]>(loadTabs);
-  const [activeId, setActiveId] = useState<string>(() => loadActive(tabs));
+  const [tabs, setTabs] = useState<BrowserTab[]>(() => loadTabs(storageKey));
+  const [activeId, setActiveId] = useState<string>(() => loadActive(loadTabs(storageKey), storageKey));
   const [notice, setNotice] = useState<string | null>(null);
   const genesis = useGenesis();
   const activeTab = tabs.find((t) => t.id === activeId) ?? tabs[0];
@@ -291,11 +311,32 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   }, [mode, current]);
   useEffect(() => {
     try {
-      KvStore.getInstance().set(TABS_KEY, { tabs: tabs.map(({ reader: _r, slow: _s, embeddable: _e, hintDismissed: _h, dormant: _d, ...t }) => t), activeId });
+      KvStore.getInstance().set(storageKey, { tabs: tabs.map(({ reader: _r, slow: _s, embeddable: _e, hintDismissed: _h, dormant: _d, ...t }) => t), activeId });
     } catch {
       /* best-effort */
     }
-  }, [tabs, activeId]);
+  }, [tabs, activeId, storageKey]);
+
+  /*
+   * Mirror this session's ACTIVE tab into the instance registry.
+   *
+   * The panel stays the authority for its tabs (that is the existing
+   * store and it already survives a reload). The registry is a
+   * projection of identity + current location, which is what the
+   * workspace snapshot records so a restore knows how many Browser
+   * windows existed and where each one was. One writer, one
+   * consumer — not a second source of truth.
+   */
+  useEffect(() => {
+    const tab = tabs.find((t) => t.id === activeId) ?? tabs[0];
+    if (!tab) return;
+    const registry = BrowserInstanceRegistry.getInstance();
+    const session = registry.ensure(instanceId);
+    const url = tab.url ?? "";
+    if (session.url !== url) {
+      registry.navigate(instanceId, url, tab.title ?? "");
+    }
+  }, [tabs, activeId, instanceId]);
   const patchTab = useCallback((id: string, patch: Partial<BrowserTab> | ((t: BrowserTab) => Partial<BrowserTab>)) => {
     setTabs((all) => all.map((t) => (t.id === id ? { ...t, ...(typeof patch === "function" ? patch(t) : patch) } : t)));
   }, []);
@@ -689,6 +730,23 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
             </motion.div>
           ))}
           <button type="button" className="lbr-new" aria-label="New tab" onClick={() => newTab()}>+</button>
+          {/*
+            * H1.1 — a NEW WINDOW is a new SESSION, not another tab and not
+            * another pane over this one. It gets its own instance id, so it
+            * has its own url, history, scroll and storage key.
+            */}
+          <button
+            type="button"
+            className="lbr-new"
+            aria-label="New Browser window"
+            title="Open another independent Browser window"
+            onClick={() => {
+              const newInstance = BrowserInstanceRegistry.getInstance().create();
+              genesis.openModule(browserWindowId(newInstance));
+            }}
+          >
+            ⧉
+          </button>
         </div>
       </LayoutGroup>
 
