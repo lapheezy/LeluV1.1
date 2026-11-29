@@ -15,8 +15,8 @@ Canonical branch validated: `mission/44-3-operational-reliability` @ `e2b581e9`
 | Starting head | `e2b581e966de9080192fd8862029812443cba1bc` (`State the final head without a hash its own commit would invalidate`) |
 | Canonical branch at start | `mission/44-3-operational-reliability`, clean tree, remote head equal to the local one |
 | Mission branch cut from | `e2b581e9` |
-| Final code + evidence commit | filled by the record commit (§10) |
-| Branch head after the record commit | filled by the record commit (§10) |
+| Final code + evidence commit | `f6dce50fdfbfd12d73d292305b3971b3bf4ca26b` — pushed, remote head verified equal |
+| Branch head | this record commit (it contains only this section), one commit after `f6dce50f` |
 
 Ancestry: `git merge-base --is-ancestor e2b581e9 HEAD` → 0. No history was rewritten, reset, rebased or
 force-pushed. Details: [`BRANCH-AND-CUSTODY.md`](BRANCH-AND-CUSTODY.md).
@@ -194,11 +194,30 @@ unconditional pass.
 
 ```
 branch   mission/44-4-post-reconciliation-validation   (from e2b581e9)
-commit   <filled by the record commit>
+commit   f6dce50fdfbfd12d73d292305b3971b3bf4ca26b  Prove the merged system works together, and fix what
+                                                 stops it proving it
+files    10 modified + docs/missions/mission-44-4/ (21 files, 3.1 MB incl. 3 screenshots) + 1 journal entry
 ```
 
-Remote verification (branch exists, remote head equals local head, clean tree) is in §10 of the pushed
-record and was performed after the push with `git ls-remote`; see `BRANCH-AND-CUSTODY.md`.
+Push and remote verification, run after the push with `git ls-remote --heads origin`:
+
+```
+f6dce50fdfbfd12d73d292305b3971b3bf4ca26b  refs/heads/mission/44-4-post-reconciliation-validation
+e2b581e966de9080192fd8862029812443cba1bc  refs/heads/mission/44-3-operational-reliability
+```
+
+* The mission branch exists on the remote and its head **equals** the local head at the time of the push.
+* `mission/44-3-operational-reliability` on the remote is still `e2b581e9` — the canonical branch was not
+  moved, merged into, or pushed to.
+* Working tree clean after the commit; nothing unrelated was staged (the only tree dirt the app itself
+  created during validation, `generation_logs/events.ndjson`, was restored before the suite and never
+  entered the commit).
+* `git push` from the terminal cannot authenticate in this environment; the push went through the
+  environment's git channel (`cloud_git push`), which is the same repository and the same credentials
+  GitHub holds for this workspace.
+
+No merge into the canonical branch was performed: the report had to exist first, and the acceptance
+conditions C1–C6 in §9 are open.
 
 ## 11. Reproduce
 
