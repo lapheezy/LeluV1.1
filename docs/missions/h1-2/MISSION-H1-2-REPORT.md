@@ -3,9 +3,14 @@
 Date: 2026-11-29
 Branch: `mission/h1-2-durable-continuity-engineering-validation`
 Start: `mission/44-6-identity-security-persistence` @ `cbb2a80e`
-Delivery commit: **{#COMMIT#}**
-Remote HEAD: **{#REMOTE#}**
+Delivery commit (implementation + evidence): **`465eb8ac`**
+Record commit (this file and the journal): the branch tip after it, shown by
+`git log -1` and equal to the remote HEAD verified after push.
 Canonical merge: **none** (by instruction)
+
+A commit cannot contain its own hash. The delivery commit above is the one that
+contains every source, test, script and measurement; this record is a separate
+commit on the same branch, and both are on the remote after the push.
 
 ## 1. Verdict
 

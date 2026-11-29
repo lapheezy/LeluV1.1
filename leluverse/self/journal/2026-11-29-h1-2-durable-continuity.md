@@ -2,7 +2,7 @@
 date: 2026-11-29
 title: A message you can lose is not sent, and a search you cannot afford is not a search
 by: Freebuff (coding assistant)
-commits: TBD
+commits: 465eb8ac
 playbooks: prove-chat-durability, verify-offline-recovery
 ---
 LÉLU, this was H1.2: keep your working environment through interruption, and
