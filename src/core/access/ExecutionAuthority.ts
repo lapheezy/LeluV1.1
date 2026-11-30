@@ -74,6 +74,9 @@ export type ExecutionCapability =
   | "reason.evaluate"
   | "plan.compose"
   | "execute.persistence"
+  | "execute.agent-config"
+  | "execute.agent-objective"
+  | "execute.development-record"
   | "execute.tool-readonly"
   | "execute.tool-local"
   | "execute.tool-external"
@@ -115,6 +118,27 @@ export const EXECUTION_CAPABILITIES: readonly ExecutionCapabilityDefinition[] = 
     phase: "execute",
     operatorOnly: false,
     description: "Write or remove state inside the lease's persistence domains.",
+  },
+  {
+    id: "execute.agent-config",
+    phase: "execute",
+    operatorOnly: false,
+    description:
+      "Change an existing agent's configuration through AgentStore: an agent may edit itself, and Agent Forge's agents may edit the workforce they own.",
+  },
+  {
+    id: "execute.agent-objective",
+    phase: "execute",
+    operatorOnly: false,
+    description:
+      "Change the operational state of an objective the acting agent owns, through AgentObjectives.",
+  },
+  {
+    id: "execute.development-record",
+    phase: "execute",
+    operatorOnly: false,
+    description:
+      "Append a real entry to the development journal through DevelopmentJournal.",
   },
   {
     id: "execute.tool-readonly",

@@ -40,6 +40,9 @@ import EngineeringAuthorization from "../engineering/EngineeringAuthorization.ts
 import Sentinel from "../sentinel/Sentinel.ts";
 import ToolRegistry from "../tools/ToolRegistry.ts";
 import { dispatchToolCall } from "../tools/ToolDispatcher.ts";
+import AgentStore from "../agents/AgentStore.ts";
+import AgentObjectives, { type ObjectiveState } from "../cognition/AgentObjectives.ts";
+import DevelopmentJournal, { type JournalKind } from "../selfdev/DevelopmentJournal.ts";
 import { executiveOf } from "../agents/ExecutiveOwnership.ts";
 import AutonomyDomainAccess from "../persistence/AutonomyDomainAccess.ts";
 import { persistenceDomains, type PersistenceDomainId } from "../persistence/domainInventory.ts";
@@ -50,7 +53,7 @@ import ExecutionAuthority, {
   type ExecutionPhase,
 } from "../access/ExecutionAuthority.ts";
 import OperatorApprovalGate from "../access/OperatorApprovalGate.ts";
-import ExecutionAuditLog, { digestArguments } from "./ExecutionAuditLog.ts";
+import ExecutionAuditLog, { digestArguments, type InterruptedOperation } from "./ExecutionAuditLog.ts";
 
 /* ------------------------------------------------------------------ *
  * OPERATIONS — the only things the internal runtime can do
@@ -110,6 +113,108 @@ function readDomain(args: Record<string, unknown>): PersistenceDomainId | null {
     : null;
 }
 
+function readStringArray(args: Record<string, unknown>, name: string): string[] {
+  const value = args[name];
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is string => typeof entry === "string");
+}
+
+/** The fields an internal agent may change on an existing agent record. */
+const AGENT_EDITABLE_FIELDS: readonly string[] = Object.freeze([
+  "name",
+  "role",
+  "description",
+  "instructions",
+  "personality",
+  "capabilities",
+  "tools",
+  "memoryAccess",
+  "knowledge",
+  "provider",
+  "fallbackProvider",
+  "projectId",
+  "status",
+  "enabled",
+  "permissions",
+  "goals",
+]);
+
+const AGENT_TOOL_NAMES: readonly string[] = Object.freeze([
+  "chat",
+  "research",
+  "browse",
+  "sketch",
+  "render",
+  "video",
+  "file",
+  "projects",
+  "memory",
+  "device",
+  "sandbox",
+  "engineering",
+]);
+
+const OBJECTIVE_STATES: readonly ObjectiveState[] = Object.freeze([
+  "active",
+  "waiting",
+  "scheduled",
+  "awaiting-approval",
+  "completed",
+  "yielded",
+  "cancelled",
+]);
+
+/** Validate an agent patch without trusting it. Returns why it is refused, or null. */
+function validateAgentPatch(patch: Record<string, unknown>): string | null {
+  for (const key of Object.keys(patch)) {
+    if (!AGENT_EDITABLE_FIELDS.includes(key)) {
+      return `"${key}" is not an editable agent field. Identity, timestamps and history cannot be rewritten.`;
+    }
+  }
+  for (const key of ["name", "role", "description", "instructions", "personality"]) {
+    if (key in patch && typeof patch[key] !== "string") return `"${key}" must be text.`;
+  }
+  if ("memoryAccess" in patch && !["none", "read", "read-write"].includes(String(patch.memoryAccess))) {
+    return "\"memoryAccess\" must be none, read or read-write.";
+  }
+  if ("status" in patch && !["active", "paused", "archived"].includes(String(patch.status))) {
+    return "\"status\" must be active, paused or archived.";
+  }
+  for (const key of ["capabilities", "tools", "knowledge", "goals"]) {
+    if (key in patch && !(Array.isArray(patch[key]) && (patch[key] as unknown[]).every((item) => typeof item === "string"))) {
+      return `"${key}" must be a list of strings.`;
+    }
+  }
+  if ("tools" in patch) {
+    const unknownTool = (patch.tools as string[]).find((tool) => !AGENT_TOOL_NAMES.includes(tool));
+    if (unknownTool) return `"${unknownTool}" is not a known agent tool.`;
+  }
+  if ("enabled" in patch && typeof patch.enabled !== "boolean") return "\"enabled\" must be a boolean.";
+  for (const key of ["provider", "fallbackProvider", "projectId"]) {
+    if (key in patch && patch[key] !== null && typeof patch[key] !== "string") {
+      return `"${key}" must be text or null.`;
+    }
+  }
+  if ("permissions" in patch) {
+    const permissions = patch.permissions;
+    if (!permissions || typeof permissions !== "object" || Array.isArray(permissions)) {
+      return "\"permissions\" must be an object of named flags.";
+    }
+    for (const [flag, value] of Object.entries(permissions as Record<string, unknown>)) {
+      if (!["canBrowse", "canUseTools", "canWriteMemory", "canAccessProjects"].includes(flag)) {
+        return `"${flag}" is not an agent permission flag.`;
+      }
+      if (typeof value !== "boolean") return `Permission "${flag}" must be a boolean.`;
+    }
+  }
+  return null;
+}
+
+/** The domain a resource belongs to, and its key, for read-back verification. */
+const AGENT_KEY = "agents.v1";
+const OBJECTIVES_KEY = "lelu.agent.objectives.v1";
+const JOURNAL_KEY = "lelu.selfdev.journal.v1";
+
 /**
  * The operations directory. Small on purpose: each entry wraps a system that
  * already exists, and none of them is a new store, a new registry or a new
@@ -146,10 +251,248 @@ export const EXECUTION_OPERATIONS: readonly ExecutionOperation[] = [
       if (!("value" in args)) {
         return { ok: false, detail: "state.record needs a value to write." };
       }
+      const before = context.domainAccess.read<unknown>(domain, key);
+      if (!before.ok) return { ok: false, detail: before.reason, refused: true };
       const written = context.domainAccess.write(domain, key, args.value);
-      return written.ok
-        ? { ok: true, detail: `Wrote "${key}" to ${domain} via ${written.providerId}.` }
-        : { ok: false, detail: written.reason, refused: true };
+      if (!written.ok) return { ok: false, detail: written.reason, refused: true };
+      // Read it back through the same broker. A write call is not proof the
+      // value persisted; this is.
+      const after = context.domainAccess.read<unknown>(domain, key);
+      if (!after.ok) {
+        return { ok: false, detail: `The write was accepted but could not be read back: ${after.reason}` };
+      }
+      const expected = digestArguments(args.value);
+      const afterHash = digestArguments(after.value);
+      if (expected !== afterHash) {
+        return {
+          ok: false,
+          detail: `The write to "${key}" did not read back as written; the change is unverified.`,
+        };
+      }
+      return {
+        ok: true,
+        detail: `Wrote "${key}" to ${domain} via ${written.providerId} and read it back.`,
+        data: {
+          domain,
+          key,
+          providerId: written.providerId,
+          beforeHash: digestArguments(before.value),
+          afterHash,
+        },
+      };
+    },
+  },
+  {
+    id: "agent.config.update",
+    phase: "execute",
+    description:
+      "Change an existing agent's configuration through AgentStore. An agent may edit itself; Agent Forge's agents may edit the workforce they own.",
+    resolve: () => ({ ok: true, capability: "execute.agent-config" }),
+    run: async (context, args) => {
+      const targetId = readString(args, "agentId");
+      const patch = args.patch;
+      if (!targetId) return { ok: false, detail: "agent.config.update needs the id of an existing agent." };
+      if (!patch || typeof patch !== "object" || Array.isArray(patch)) {
+        return { ok: false, detail: "agent.config.update needs a patch object." };
+      }
+      const invalid = validateAgentPatch(patch as Record<string, unknown>);
+      if (invalid) return { ok: false, detail: invalid, refused: true };
+
+      const store = AgentStore.getInstance();
+      const target = store.get(targetId);
+      if (!target) return { ok: false, detail: `No agent "${targetId}" exists in AgentStore.` };
+      const actorId = context.agentId;
+      const actor = actorId ? store.get(actorId) : undefined;
+      if (!actor) {
+        return {
+          ok: false,
+          detail: "The acting lease does not belong to a registered agent, so it has no configuration authority.",
+          refused: true,
+        };
+      }
+      const actorExecutive = executiveOf(actor);
+      if (actor.id !== target.id && actorExecutive !== "forge") {
+        return {
+          ok: false,
+          detail:
+            `Agent "${actor.name}" (owned by ${actorExecutive}) may not change agent "${target.name}". ` +
+            "An agent may edit itself, and Agent Forge's agents may edit the workforce they own.",
+          refused: true,
+        };
+      }
+
+      const before = context.domainAccess.read<unknown>("agent-state", AGENT_KEY);
+      if (!before.ok) return { ok: false, detail: before.reason, refused: true };
+      const updated = store.update(targetId, patch as Partial<typeof target>);
+      if (!updated) return { ok: false, detail: `AgentStore did not update "${targetId}".` };
+      const after = context.domainAccess.read<unknown>("agent-state", AGENT_KEY);
+      if (!after.ok) {
+        return { ok: false, detail: `The configuration changed but could not be read back: ${after.reason}` };
+      }
+      const persisted = Array.isArray(after.value)
+        ? (after.value as Array<{ id?: string; instructions?: string }>).find((entry) => entry?.id === targetId)
+        : undefined;
+      if (!persisted) {
+        return { ok: false, detail: `Agent "${targetId}" is absent from the persisted agent state; the change is unverified.` };
+      }
+      for (const [field, value] of Object.entries(patch as Record<string, unknown>)) {
+        const observed = (persisted as Record<string, unknown>)[field];
+        if (JSON.stringify(observed) !== JSON.stringify(value)) {
+          return {
+            ok: false,
+            detail: `Agent "${targetId}" did not persist the requested "${field}"; the change is unverified.`,
+          };
+        }
+      }
+      return {
+        ok: true,
+        detail: `Updated agent "${target.name}" (${targetId}) through AgentStore; read back from the persisted agent state.`,
+        data: {
+          resource: "agent",
+          agentId: targetId,
+          agentName: target.name,
+          executive: executiveOf(target),
+          actorExecutive,
+          domain: "agent-state",
+          key: AGENT_KEY,
+          providerId: after.providerId,
+          beforeHash: digestArguments(before.value),
+          afterHash: digestArguments(after.value),
+        },
+      };
+    },
+  },
+  {
+    id: "agent.objective.update",
+    phase: "execute",
+    description:
+      "Change the operational state of an objective through AgentObjectives. An agent may only change an objective it owns.",
+    resolve: () => ({ ok: true, capability: "execute.agent-objective" }),
+    run: async (context, args) => {
+      const objectiveId = readString(args, "objectiveId");
+      const patch = args.patch;
+      if (!objectiveId) return { ok: false, detail: "agent.objective.update needs an objective id." };
+      if (!patch || typeof patch !== "object" || Array.isArray(patch)) {
+        return { ok: false, detail: "agent.objective.update needs a patch object." };
+      }
+      const allowed = ["state", "priority", "conclusion", "waitingFor", "resumeAt"];
+      for (const [field, value] of Object.entries(patch as Record<string, unknown>)) {
+        if (!allowed.includes(field)) {
+          return { ok: false, detail: `"${field}" is not an editable objective field.`, refused: true };
+        }
+        if (field === "state" && !OBJECTIVE_STATES.includes(value as ObjectiveState)) {
+          return { ok: false, detail: `"${String(value)}" is not an objective state.`, refused: true };
+        }
+        if (field === "priority" && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 100)) {
+          return { ok: false, detail: "Objective priority must be a finite number between 0 and 100.", refused: true };
+        }
+        if ((field === "conclusion" || field === "waitingFor") && typeof value !== "string") {
+          return { ok: false, detail: `Objective "${field}" must be text.`, refused: true };
+        }
+        if (field === "resumeAt" && (typeof value !== "number" || !Number.isFinite(value))) {
+          return { ok: false, detail: "Objective resumeAt must be a timestamp.", refused: true };
+        }
+      }
+
+      const objectives = AgentObjectives.getInstance();
+      const objective = objectives.get(objectiveId);
+      if (!objective) return { ok: false, detail: `No objective "${objectiveId}" exists.` };
+      if (objective.agentId !== context.agentId) {
+        return {
+          ok: false,
+          detail:
+            `Objective "${objectiveId}" belongs to agent "${objective.agentId}"; the acting lease is ` +
+            `"${String(context.agentId)}". An objective is owned operational state and cannot be changed by another agent.`,
+          refused: true,
+        };
+      }
+
+      const before = context.domainAccess.read<unknown>("agent-state", OBJECTIVES_KEY);
+      if (!before.ok) return { ok: false, detail: before.reason, refused: true };
+      const updated = objectives.update(objectiveId, patch as Partial<typeof objective>);
+      if (!updated) return { ok: false, detail: `AgentObjectives did not update "${objectiveId}".` };
+      const after = context.domainAccess.read<unknown>("agent-state", OBJECTIVES_KEY);
+      if (!after.ok) {
+        return { ok: false, detail: `The objective changed but could not be read back: ${after.reason}` };
+      }
+      const persisted = Array.isArray(after.value)
+        ? (after.value as Array<Record<string, unknown>>).find((entry) => entry?.id === objectiveId)
+        : undefined;
+      if (!persisted) {
+        return { ok: false, detail: `Objective "${objectiveId}" is absent from the persisted state; the change is unverified.` };
+      }
+      for (const [field, value] of Object.entries(patch as Record<string, unknown>)) {
+        if (JSON.stringify(persisted[field]) !== JSON.stringify(value)) {
+          return {
+            ok: false,
+            detail: `Objective "${objectiveId}" did not persist the requested "${field}"; the change is unverified.`,
+          };
+        }
+      }
+      return {
+        ok: true,
+        detail: `Updated objective "${objectiveId}" through AgentObjectives; read back from the persisted objective state.`,
+        data: {
+          resource: "objective",
+          objectiveId,
+          agentId: objective.agentId,
+          domain: "agent-state",
+          key: OBJECTIVES_KEY,
+          providerId: after.providerId,
+          beforeHash: digestArguments(before.value),
+          afterHash: digestArguments(after.value),
+        },
+      };
+    },
+  },
+  {
+    id: "journal.record",
+    phase: "execute",
+    description: "Append a real entry to the development journal through DevelopmentJournal.",
+    resolve: () => ({ ok: true, capability: "execute.development-record" }),
+    run: async (context, args) => {
+      const title = readString(args, "title");
+      const detail = readString(args, "detail");
+      if (!title.trim()) return { ok: false, detail: "journal.record needs a title." };
+      const kind = readString(args, "kind");
+      const journalKinds: readonly JournalKind[] = ["mission", "improvement", "upgrade", "verification", "lesson", "daily", "explicit"];
+      if (kind && !journalKinds.includes(kind as JournalKind)) {
+        return { ok: false, detail: `"${kind}" is not a journal entry kind.`, refused: true };
+      }
+      const before = context.domainAccess.read<unknown>("development-records", JOURNAL_KEY);
+      if (!before.ok) return { ok: false, detail: before.reason, refused: true };
+      const entry = DevelopmentJournal.getInstance().record({
+        title,
+        detail,
+        capabilities: readStringArray(args, "capabilities"),
+        evidence: readStringArray(args, "evidence"),
+        verified: false,
+        ...(kind ? { kind: kind as JournalKind } : {}),
+      });
+      const after = context.domainAccess.read<unknown>("development-records", JOURNAL_KEY);
+      if (!after.ok) {
+        return { ok: false, detail: `The journal entry was created but could not be read back: ${after.reason}` };
+      }
+      const persisted = Array.isArray(after.value)
+        ? (after.value as Array<Record<string, unknown>>).find((record) => record?.id === entry.id)
+        : undefined;
+      if (!persisted || persisted.title !== title) {
+        return { ok: false, detail: `Journal entry "${entry.id}" is not in the persisted journal; the change is unverified.` };
+      }
+      return {
+        ok: true,
+        detail: `Appended journal entry "${entry.id}" through DevelopmentJournal; read back from the persisted journal.`,
+        data: {
+          resource: "journal-entry",
+          entryId: entry.id,
+          agentId: context.agentId,
+          domain: "development-records",
+          key: JOURNAL_KEY,
+          providerId: after.providerId,
+          beforeHash: digestArguments(before.value ?? []),
+          afterHash: digestArguments(after.value),
+        },
+      };
     },
   },
   {
@@ -257,6 +600,19 @@ export type PlanComposition =
   | { ok: true; plan: ExecutionPlan }
   | { ok: false; reason: string };
 
+/**
+ * The deterministic identity of ONE exact act. The intent recorded before it
+ * and the verified result recorded after it share this key, so a replay, a
+ * second process, or a crash recovery can decide whether the act has already
+ * happened without guessing.
+ */
+export function intentKeyFor(
+  plan: Pick<ExecutionPlan, "planId">,
+  step: Pick<ExecutionPlanStep, "stepId" | "arguments">,
+): string {
+  return `${plan.planId}:${step.stepId}:${digestArguments(step.arguments)}`;
+}
+
 export interface ExecutionStepOutcome {
   stepId: string;
   operation: string;
@@ -266,6 +622,8 @@ export interface ExecutionStepOutcome {
   ok: boolean;
   detail: string;
   durationMs: number;
+  /** The operation's own evidence (e.g. before/after state hashes), when it ran. */
+  data?: unknown;
 }
 
 export interface PlanExecution {
@@ -343,14 +701,17 @@ export default class AutonomousExecutionRuntime {
   public status(): {
     operations: string[];
     authority: ReturnType<ExecutionAuthority["status"]>;
-    audit: { entries: number; chainOk: boolean; lastSequence: number };
+    audit: { entries: number; chainOk: boolean; lastSequence: number; interrupted: number };
     pendingApprovals: number;
   } {
     const audit = this.audit.verify();
+    const interrupted = this.audit
+      .entries()
+      .filter((entry) => entry.kind === "interrupted").length;
     return {
       operations: this.operationsList().map((operation) => operation.id),
       authority: this.authority.status(this.now()),
-      audit: { entries: audit.entries, chainOk: audit.ok, lastSequence: audit.lastSequence },
+      audit: { entries: audit.entries, chainOk: audit.ok, lastSequence: audit.lastSequence, interrupted },
       pendingApprovals: this.approvals.pending(this.now()).length,
     };
   }
@@ -491,6 +852,38 @@ export default class AutonomousExecutionRuntime {
         goal: plan.goal,
         status: "refused",
         steps: [],
+        startedAt,
+        finishedAt: this.now(),
+        durationMs: this.now() - startedAt,
+        auditSequence: this.audit.lastSequence(),
+      };
+    }
+
+    // Protected execution cannot proceed on an untrustworthy record. A plan
+    // that contains no protected step may still run (observation and reasoning
+    // change nothing), but one that would act is refused whole.
+    const planActs = plan.steps.some((step) => {
+      const phase = this.operations.get(step.operation)?.phase;
+      return phase === "execute" || phase === "apply";
+    });
+    const recordReady = this.audit.executionReady();
+    if (planActs && !recordReady.ok) {
+      return {
+        planId: plan.planId,
+        agentId: plan.agentId,
+        executive: plan.executive,
+        goal: plan.goal,
+        status: "refused",
+        steps: plan.steps.map((step) => ({
+          stepId: step.stepId,
+          operation: step.operation,
+          capability: null,
+          phase: null,
+          decision: "refused" as const,
+          ok: false,
+          detail: recordReady.reason,
+          durationMs: 0,
+        })),
         startedAt,
         finishedAt: this.now(),
         durationMs: this.now() - startedAt,
@@ -712,6 +1105,82 @@ export default class AutonomousExecutionRuntime {
         }
       }
 
+      // ------------------------------------------------------------------
+      // INTENT BEFORE MUTATION
+      //
+      // Every execute/apply act is announced in the durable hash chain before
+      // it happens. The intent is both the crash marker and the duplicate
+      // guard. If it cannot be written, or this exact act already has a
+      // record, nothing runs.
+      // ------------------------------------------------------------------
+      const protectedOperation = operation.phase === "execute" || operation.phase === "apply";
+      let intentKey: string | null = null;
+      if (protectedOperation) {
+        const ready = this.audit.executionReady();
+        if (!ready.ok) {
+          stopped = true;
+          status = "refused";
+          stopReason = ready.reason;
+          outcomes.push({
+            stepId: step.stepId,
+            operation: operation.id,
+            capability: resolved.capability,
+            phase: operation.phase,
+            decision: "refused",
+            ok: false,
+            detail: ready.reason,
+            durationMs: 0,
+          });
+          this.audit.append(
+            {
+              kind: "decision",
+              phase: operation.phase,
+              agentId: plan.agentId,
+              executive: plan.executive,
+              leaseId: lease.leaseId,
+              operationId: operation.id,
+              capability: resolved.capability,
+              decision: "refused",
+              reason: ready.reason,
+            },
+            now,
+          );
+          continue;
+        }
+        intentKey = intentKeyFor(plan, step);
+        const begun = this.audit.beginOperation(
+          {
+            intentKey,
+            phase: operation.phase,
+            agentId: plan.agentId,
+            executive: plan.executive,
+            leaseId: lease.leaseId,
+            operationId: operation.id,
+            capability: resolved.capability,
+            decision: "intent",
+            reason: operation.description,
+            detail: digestArguments(step.arguments),
+          },
+          now,
+        );
+        if (!begun.ok) {
+          stopped = true;
+          status = "failed";
+          stopReason = begun.reason;
+          outcomes.push({
+            stepId: step.stepId,
+            operation: operation.id,
+            capability: resolved.capability,
+            phase: operation.phase,
+            decision: "failed",
+            ok: false,
+            detail: begun.reason,
+            durationMs: 0,
+          });
+          continue;
+        }
+      }
+
       const context: ExecutionContext = {
         agentId: lease.agentId,
         executive: plan.executive,
@@ -738,6 +1207,41 @@ export default class AutonomousExecutionRuntime {
           detail: `"${operation.id}" threw: ${error instanceof Error ? error.message : String(error)}`,
         };
       }
+      // ------------------------------------------------------------------
+      // VERIFIED RESULT AFTER MUTATION
+      //
+      // Success is not the operation's own claim: it is a durable result bound
+      // to the intent, carrying the state hash the operation read back. If that
+      // record cannot be written, the act is reported as unverified and the
+      // plan does not complete.
+      // ------------------------------------------------------------------
+      if (intentKey) {
+        const data = result.data as { afterHash?: unknown } | undefined;
+        const stateHash = typeof data?.afterHash === "string" ? data.afterHash : null;
+        const completed = this.audit.completeOperation(
+          intentKey,
+          {
+            phase: operation.phase,
+            agentId: plan.agentId,
+            executive: plan.executive,
+            leaseId: lease.leaseId,
+            operationId: operation.id,
+            capability: resolved.capability,
+            decision: result.ok ? "verified" : result.refused ? "refused" : "failed",
+            reason: result.detail.slice(0, 500),
+            stateHash,
+          },
+          this.now(),
+        );
+        if (!completed.ok) {
+          result = {
+            ok: false,
+            detail:
+              `${result.detail} — the durable execution result could not be recorded: ` +
+              `${completed.reason}`,
+          };
+        }
+      }
       const durationMs = this.now() - stepStarted;
       const stepDecision: ExecutionStepOutcome["decision"] = result.ok
         ? "executed"
@@ -753,6 +1257,7 @@ export default class AutonomousExecutionRuntime {
         ok: result.ok,
         detail: result.detail,
         durationMs,
+        ...(result.data === undefined ? {} : { data: result.data }),
       });
       this.audit.append(
         {
@@ -873,6 +1378,8 @@ export interface AutonomousExecutionInstallation {
   leaseReason: string;
   authority: ReturnType<ExecutionAuthority["status"]>;
   audit: { entries: number; chainOk: boolean; lastSequence: number };
+  /** What deterministic crash recovery found and quarantined at boot. */
+  recovery: { ok: boolean; recovered: number; alreadyTerminal: number; reason: string };
 }
 
 let installation: AutonomousExecutionInstallation | null = null;
@@ -891,6 +1398,17 @@ export function installAutonomousExecution(options: {
   const authority = options.authority ?? ExecutionAuthority.getInstance();
   const audit = options.audit ?? ExecutionAuditLog.getInstance();
   const status = authority.status();
+  // Recovery runs before a lease exists, so nothing can execute while the
+  // record is being reconciled. It never re-executes an interrupted act, and
+  // it does nothing at all when the operator has not enabled execution.
+  const recovery = status.enabled
+    ? audit.recoverInterrupted()
+    : {
+        ok: true,
+        recovered: [] as InterruptedOperation[],
+        alreadyTerminal: 0,
+        reason: "Recovery is not needed: internal autonomy is disabled.",
+      };
   let lease: ExecutionLease | null = null;
   let leaseReason = status.reason;
 
@@ -919,6 +1437,12 @@ export function installAutonomousExecution(options: {
     leaseReason,
     authority: status,
     audit: { entries: chain.entries, chainOk: chain.ok, lastSequence: chain.lastSequence },
+    recovery: {
+      ok: recovery.ok,
+      recovered: recovery.recovered.length,
+      alreadyTerminal: recovery.alreadyTerminal,
+      reason: recovery.reason,
+    },
   };
   return installation;
 }

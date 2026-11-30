@@ -1,0 +1,33 @@
+{
+  "lease": {
+    "leaseId": "lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-123-e6bbfac3-adeb-4f03-b96c-d04ebd389064-124",
+    "subject": "lelu:internal-autonomy",
+    "agentId": "e6bbfac3-adeb-4f03-b96c-d04ebd389064",
+    "parentLeaseId": "lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-123",
+    "capabilities": [
+      "plan.compose"
+    ],
+    "phases": [
+      "plan"
+    ],
+    "issuedAt": 1796076905598,
+    "expiresAt": 1796077505597,
+    "epoch": 0,
+    "instanceId": "runtime-ef027aa4-341a-4f2b-8099-f17486662396",
+    "persistenceGrant": {
+      "subject": "lelu:internal-autonomy",
+      "domains": [
+        "development-records"
+      ],
+      "operations": [
+        "read",
+        "write",
+        "remove"
+      ],
+      "issuedAt": 1796076905598,
+      "expiresAt": 1796077505597,
+      "epoch": 0
+    }
+  },
+  "pid": 6207
+}
