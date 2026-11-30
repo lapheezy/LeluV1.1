@@ -159,6 +159,23 @@ export const IMPROVEMENT_STATUSES: ImprovementStatus[] = [
   "Rolled Back",
 ];
 
+export type ProposalOrigin =
+  | { kind: "self-study"; objectiveId: string; subject: string; cycle: number; fingerprint?: string }
+  | {
+      kind: "engineering-cognition";
+      findingId: string;
+      runId: string;
+      treeDigest: string;
+      confidence: "verified" | "observed" | "speculative";
+    };
+
+export type SelfStudyOrigin = Extract<ProposalOrigin, { kind: "self-study" }>;
+
+/** Narrow a proposal origin without asserting: self-study fields only exist there. */
+export function isSelfStudyOrigin(origin: ProposalOrigin | undefined): origin is SelfStudyOrigin {
+  return origin?.kind === "self-study";
+}
+
 export interface ImprovementProposal {
   id: string;
   title: string;
@@ -208,10 +225,12 @@ export interface ImprovementProposal {
   history?: LifecycleEvent[];
   /**
    * Where the proposal came from, when it was not the opportunity detector
-   * or the user: a self-study conclusion carries the objective it concluded,
-   * so the chain study → conclusion → proposal can be followed back.
+   * or the user. A self-study conclusion carries the objective it concluded;
+   * an engineering-cognition finding carries the run, the finding id and the
+   * digest of the code it was measured from, so the chain
+   * inspection → finding → proposal can be followed back.
    */
-  origin?: { kind: "self-study"; objectiveId: string; subject: string; cycle: number; fingerprint?: string };
+  origin?: ProposalOrigin;
   /**
    * Gate 2: the owner's decision after seeing the implemented change.
    * "returned" means: address the feedback before anything else advances.

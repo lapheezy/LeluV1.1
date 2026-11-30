@@ -1,0 +1,18 @@
+H1.6 WP02 cognition run cognition-mx3x9lo7-dhfo8
+  files=1296 tests=387 findings=57
+  selected=persistence-bypass@src/app/scene/genesis/GenesisCore.tsx (71/100, verified)
+  ranking: 1. persistence-bypass@src/app/scene/genesis/GenesisCore.tsx 71 | 2. persistence-bypass@src/og/components/universe/ChatPanel.tsx 65 | 3. persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx 63 | 4. persistence-bypass@src/core/voice/VoiceEngine.ts 62 | 5. persistence-bypass@src/og/components/core/WindowManager.tsx 60 | 6. persistence-bypass@src/og/components/core/panels/VoicePanel.tsx 60
+  criteria: direct storage calls outside the persistence owner 6→0; call sites exercised by a migration test 0→6; workspace typecheck exit code 0→0; detector re-run for this finding 6→0
+  evidence: docs/missions/h1-6/evidence/engineering-cognition.json
+H1.6 cognition: exit 0 in 42725 ms
+  PASS  recorded selection exists — persistence-bypass@src/app/scene/genesis/GenesisCore.tsx
+  PASS  selected finding is still produced by the tree — 57 finding(s) reproduced
+  PASS  selected finding's site count is unchanged — 6 vs recorded 6
+  PASS  recorded evidence lines resolve in the files — 6/6
+  PASS  journal entry survived in the runtime store file — 7 journal entr(ies) in docs/missions/h1-6/evidence/runtime-store.json
+  PASS  tree digest matches the recorded run — 44211dc25a1b7040 vs 44211dc25a1b7040
+  PASS  ranking matches — 57 ranked id(s)
+  PASS  selection matches — persistence-bypass@src/app/scene/genesis/GenesisCore.tsx
+H1.6 verify PASSED (docs/missions/h1-6/evidence/engineering-cognition-verify.json)
+H1.6 verify: exit 0 in 5025 ms
+H1.6 summary: cognition=0 verify=0
