@@ -1,0 +1,3258 @@
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'spatial'. Mutable values like 'spatial.current' aren't valid dependencies because mutating them doesn't re-render the component.
+     ,-[src/app/scene/spatial/SpatialExperience.tsx:215:6]
+ 208 |   useEffect(() => {
+ 209 |     document.body.dataset.spatialScene = spatial.current;
+     :                                          ^^^|^^^
+     :                                             `-- useEffect uses `spatial` here
+ 210 |     document.body.dataset.spatialTransition = spatial.transition?.kind ?? "";
+ 211 |     document.body.dataset.spatialProgress = String(
+ 212 |       spatial.transition ? Math.round(spatial.transition.progress * 100) : 100,
+ 213 |     );
+ 214 |     document.body.dataset.spatialBackend = spatial.backend;
+ 215 |   }, [spatial.current, spatial.transition, spatial.backend]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 216 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: layoutVersion
+     ,-[src/app/scene/spatial/SpatialNavigator.tsx:122:56]
+ 121 |   useEffect(() => layoutStore.subscribe(() => setLayoutVersion((value) => value + 1)), [layoutStore]);
+ 122 |   const layout = useMemo(() => layoutStore.getState(), [layoutStore, layoutVersion]);
+     :                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 123 |   const manualCount = layout.entries.filter((entry) => entry.manual).length;
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: state.current
+     ,-[src/app/scene/spatial/SpatialPortals.tsx:748:6]
+ 747 |         };
+ 748 | ,->   }, [
+ 749 | |       size.width,
+ 750 | |       size.height,
+ 751 | |       state.current,
+ 752 | |       pose.position.x,
+ 753 | |       pose.position.y,
+ 754 | |       pose.position.z,
+ 755 | |       pose.target.x,
+ 756 | |       pose.target.y,
+ 757 | |       pose.target.z,
+ 758 | |       pose.fov,
+ 759 | `->   ]);
+ 760 |     
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: anchorVersion
+     ,-[src/app/scene/spatial/SpatialPortals.tsx:777:5]
+ 776 |     // the real galaxy/agent positions still republishes the field's props.
+ 777 |     [placements, anchorVersion],
+     :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 778 |   );
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/spatial/SavedWorlds.tsx:26:17]
+ 25 | /** Environments worth listing: real ones, not sandboxes under test. */
+ 26 | export function listedWorlds(world: Pick<WorldState, "environments"> | null): Environment[] {
+    :                 ^^^^^^^^^^^^
+ 27 |   return (world?.environments ?? []).filter((e) => !e.sandbox).slice(0, 12);
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/worlds/WorldEditor.tsx:23:17]
+ 22 | 
+ 23 | export function useActiveWorld(): WorldConfig | null {
+    :                 ^^^^^^^^^^^^^^
+ 24 |   return useSyncExternalStore(subscribeWorlds, activeWorld, activeWorld);
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/worlds/ThreadWorld.tsx:17:17]
+ 16 | /** The world's panel treatment as CSS variables (read by thread panels and the composer). */
+ 17 | export function worldVars(world: WorldConfig | null): React.CSSProperties {
+    :                 ^^^^^^^^^
+ 18 |   if (!world) return {};
+    `----
+
+  ! eslint(no-useless-escape): Unnecessary escape character '-'
+    ,-[src/core/router/DeflockResolver.ts:62:69]
+ 61 | const PLACE_PATTERNS = [
+ 62 |   /(?:around|near|in|at|for|covering|surrounding)\s+([A-Z][A-Za-z .'\-]{2,48})/,
+    :                                                                     ^^
+ 63 |   /(?:analy[sz]e|show|find|search)\s+(?:the\s+)?([A-Z][A-Za-z .'\-]{2,48})\b.*(?:alpr|camera|surveillance|plate)/i,
+    `----
+  help: Replace `\-` with `-`.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '-'
+    ,-[src/core/router/DeflockResolver.ts:63:65]
+ 62 |   /(?:around|near|in|at|for|covering|surrounding)\s+([A-Z][A-Za-z .'\-]{2,48})/,
+ 63 |   /(?:analy[sz]e|show|find|search)\s+(?:the\s+)?([A-Z][A-Za-z .'\-]{2,48})\b.*(?:alpr|camera|surveillance|plate)/i,
+    :                                                                 ^^
+ 64 | ];
+    `----
+  help: Replace `\-` with `-`.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '-'
+     ,-[src/core/router/DeflockResolver.ts:117:66]
+ 116 |         if (!from || !to) {
+ 117 |           const fromMatch = prompt.match(/from\s+([A-Z][A-Za-z .'\-]{2,48})/i);
+     :                                                                  ^^
+ 118 |           const toMatch = prompt.match(/to\s+([A-Z][A-Za-z .'\-]{2,48})/i);
+     `----
+  help: Replace `\-` with `-`.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '-'
+     ,-[src/core/router/DeflockResolver.ts:118:62]
+ 117 |           const fromMatch = prompt.match(/from\s+([A-Z][A-Za-z .'\-]{2,48})/i);
+ 118 |           const toMatch = prompt.match(/to\s+([A-Z][A-Za-z .'\-]{2,48})/i);
+     :                                                              ^^
+ 119 |           if (fromMatch?.[1] && toMatch?.[1]) {
+     `----
+  help: Replace `\-` with `-`.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/chat/Model3DView.tsx:27:17]
+ 26 | 
+ 27 | export function modelFormatOf(name: string): ModelFormat | null {
+    :                 ^^^^^^^^^^^^^
+ 28 |   const match = /\.(glb|gltf|stl|obj)$/i.exec(name);
+    `----
+
+  ! eslint(no-useless-escape): Unnecessary escape character '/'
+    ,-[src/core/router/AcquisitionResolver.ts:35:102]
+ 34 | const APPROVE = /^\s*(?:please\s+)?(?:approve|integrate it|proceed|go ahead|yes,?\s*(?:integrate|proceed|approve))\b/i;
+ 35 | const REPO_URL = /https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+?)(?:\.git)?(?:[\/\s]|$)/i;
+    :                                                                                                      ^^
+ 36 | const REPO_SLUG = /\b([A-Za-z0-9][A-Za-z0-9_.-]{1,38}\/[A-Za-z0-9][A-Za-z0-9_.-]{1,38})\b/;
+    `----
+  help: Replace `\/` with `/`.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/chat/universe/ChatUniverse.tsx:72:17]
+ 71 | /** Open the Universe; `draft` (optional) is put in its composer for the person to send. */
+ 72 | export function openChatUniverse(draft?: string): void {
+    :                 ^^^^^^^^^^^^^^^^
+ 73 |   window.dispatchEvent(new CustomEvent(OPEN_UNIVERSE_EVENT, draft ? { detail: { draft } } : undefined));
+    `----
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'setOpen'
+     ,-[src/app/scene/genesis/chat/universe/ChatUniverse.tsx:160:6]
+ 150 |     const show = (event: Event) => {
+ 151 |       setOpen(true);
+     :       ^^^|^^^
+     :          `-- useEffect uses `setOpen` here
+ 152 |       const draft = (event as CustomEvent<{ draft?: string } | null>).detail?.draft;
+ 153 |       if (typeof draft === "string" && draft.trim()) {
+ 154 |         setDraft(draft.slice(0, 2000));
+ 155 |         requestAnimationFrame(() => inputRef.current?.focus());
+ 156 |       }
+ 157 |     };
+ 158 |     window.addEventListener(OPEN_UNIVERSE_EVENT, show);
+ 159 |     return () => window.removeEventListener(OPEN_UNIVERSE_EVENT, show);
+ 160 |   }, []);
+     :      ^^
+ 161 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'setOpen'
+     ,-[src/app/scene/genesis/chat/universe/ChatUniverse.tsx:270:6]
+ 265 |       if (openKey) genesis.closeModule(chatWindowId(openKey.split("|").pop()!));
+ 266 |       else setOpen(false);
+     :            ^^^|^^^
+     :               `-- useEffect uses `setOpen` here
+ 267 |     };
+ 268 |     window.addEventListener("keydown", onKey);
+ 269 |     return () => window.removeEventListener("keydown", onKey);
+ 270 |   }, [open, openKey, genesis]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^
+ 271 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: run.checks.length
+    ,-[src/app/scene/genesis/chat/thread/DiagnosticsObject.tsx:58:6]
+ 57 |     return [...by.entries()];
+ 58 |   }, [run?.checks.length, run]);
+    :      ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 59 | 
+    `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: run.checks.length
+    ,-[src/app/scene/genesis/chat/thread/DiagnosticsObject.tsx:58:6]
+ 57 |     return [...by.entries()];
+ 58 |   }, [run?.checks.length, run]);
+    :      ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 59 | 
+    `----
+  help: Either include it or remove the dependency array.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/chat/thread/ThreadMap.tsx:40:17]
+ 39 | 
+ 40 | export function viewsFor(aspect: AspectId, dim: "2d" | "3d"): Array<{ id: string; label: string }> {
+    :                 ^^^^^^^^
+ 41 |   if (dim === "2d") return LAYOUTS.map((l) => ({ id: l.id, label: l.label }));
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Move your React context(s) to a separate file.
+    ,-[src/app/scene/genesis/chat/thread/ThreadMap.tsx:23:14]
+ 22 | /** True inside the Freestyle variant: maps draw with no backdrop of their own. */
+ 23 | export const FreeformMaps = createContext(false);
+    :              ^^^^^^^^^^^^
+ 24 | 
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/SceneFrameGovernor.tsx:31:17]
+ 30 | 
+ 31 | export function frameloopFor(mode: SceneRenderMode): Frameloop {
+    :                 ^^^^^^^^^^^^
+ 32 |   return mode === "full" ? "always" : mode === "paused" ? "never" : "demand";
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/SceneFrameGovernor.tsx:36:17]
+ 35 | /** The frameloop prop for a governed <Canvas>. */
+ 36 | export function useSceneFrameloop(): Frameloop {
+    :                 ^^^^^^^^^^^^^^^^^
+ 37 |   return frameloopFor(useSceneRenderMode());
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/spatial/spatialUi.tsx:9:14]
+  8 | 
+  9 | export const EVIDENCE_COLOURS: Record<keyof EvidenceBreakdown, string> = {
+    :              ^^^^^^^^^^^^^^^^
+ 10 |   OBSERVED: "#4ade80",
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/spatial/spatialUi.tsx:17:14]
+ 16 | 
+ 17 | export const EVIDENCE_HELP: Record<keyof EvidenceBreakdown, string> = {
+    :              ^^^^^^^^^^^^^
+ 18 |   OBSERVED: "directly supported by an input view",
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/spatial/spatialUi.tsx:25:14]
+ 24 | 
+ 25 | export const text = { dim: "rgba(203,228,255,0.55)", body: "rgba(226,236,255,0.9)", warn: "#fbbf24", bad: "#f87171", good: "#4ade80" };
+    :              ^^^^
+ 26 | 
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/spatial/spatialUi.tsx:27:14]
+ 26 | 
+ 27 | export const card: CSSProperties = {
+    :              ^^^^
+ 28 |   border: "1px solid rgba(255,255,255,0.08)",
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/spatial/spatialUi.tsx:66:14]
+ 65 | 
+ 66 | export const input: CSSProperties = { background: "rgba(0,0,0,0.3)", color: "rgba(226,236,255,0.95)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 7, padding: "4px 7px", fontSize: 12, fontFamily: "inherit" };
+    :              ^^^^^
+ 67 | 
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/spatial/spatialUi.tsx:109:23]
+ 108 | 
+ 109 | export async function fileToBase64(file: File): Promise<string> {
+     :                       ^^^^^^^^^^^^
+ 110 |   const buf = new Uint8Array(await file.arrayBuffer());
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/spatial/spatialUi.tsx:116:14]
+ 115 | 
+ 116 | export const ms = (n: number | undefined) => (n === undefined ? "" : n < 1000 ? `${n} ms` : `${(n / 1000).toFixed(1)} s`);
+     :              ^^
+ 117 | 
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/spatial/GenesisSpatialStudio.tsx:35:17]
+ 34 | /** Commands (and LÉLU) can ask for a tab before the studio opens. */
+ 35 | export function openSpatialTab(tab: SpatialTab): void {
+    :                 ^^^^^^^^^^^^^^
+ 36 |   requested = tab;
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/spatial/ReconstructWorkspace.tsx:18:17]
+ 17 | 
+ 18 | export function useJobPoll(id: string | null, onUpdate: (j: AsreJobView) => void) {
+    :                 ^^^^^^^^^^
+ 19 |   const cb = useRef(onUpdate);
+    `----
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has a missing dependency: 'state'
+    ,-[src/app/scene/genesis/GenesisEarthMap.tsx:94:58]
+ 93 |   const center = useMemo(() => project(camera.lat, camera.lon, zoom), [camera.lat, camera.lon, zoom]);
+ 94 |   const entities = useMemo(() => visibleEntities(state), [state.entities, state.layers]);
+    :                                                  ^^|^^   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    :                                                    `-- useMemo uses `state` here
+ 95 |   const tileCount = 2 ** zoom;
+    `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: state.entities
+    ,-[src/app/scene/genesis/GenesisEarthMap.tsx:94:58]
+ 93 |   const center = useMemo(() => project(camera.lat, camera.lon, zoom), [camera.lat, camera.lon, zoom]);
+ 94 |   const entities = useMemo(() => visibleEntities(state), [state.entities, state.layers]);
+    :                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 95 |   const tileCount = 2 ** zoom;
+    `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: state.layers
+    ,-[src/app/scene/genesis/GenesisEarthMap.tsx:94:58]
+ 93 |   const center = useMemo(() => project(camera.lat, camera.lon, zoom), [camera.lat, camera.lon, zoom]);
+ 94 |   const entities = useMemo(() => visibleEntities(state), [state.entities, state.layers]);
+    :                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 95 |   const tileCount = 2 ** zoom;
+    `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: 'selected.previewUrl', and 'selected'
+     ,-[src/app/scene/genesis/GenesisStudioPanel.tsx:165:6]
+ 160 |   useEffect(() => {
+ 161 |     if (!selected) return;
+     :          ^^^^^^^^
+ 162 |     void loadDir(selected.slug, ".");
+ 163 |     setOpenPath(null);
+ 164 |     setPreviewUrl(selected.previewUrl);
+     :                   ^^^^^^^^
+ 165 |   }, [selectedId, loadDir, selected?.slug]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 166 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/GenesisVisualStudio.tsx:45:17]
+ 44 | 
+ 45 | export function openStudioMode(mode: StudioMode): void {
+    :                 ^^^^^^^^^^^^^^
+ 46 |   requestedMode = mode;
+    `----
+
+  ! eslint(no-unused-vars): Interface 'Target' is declared but never used.
+     ,-[scripts/lib/render-png.ts:166:11]
+ 165 | 
+ 166 | interface Target {
+     :           ^^^|^^
+     :              `-- 'Target' is declared here
+ 167 |   width: number;
+     `----
+  help: Consider removing this declaration.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/GenesisRuntimeUI.tsx:292:17]
+ 291 | /** Small helper for the UI Lab: summarize an element tree for preview lists. */
+ 292 | export function countElements(spec: UISpec): number {
+     :                 ^^^^^^^^^^^^^
+ 293 |   let count = 0;
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/GenesisExecutionTimeline.tsx:52:17]
+ 51 | /** Human "LÉLU is doing X" line for one event. */
+ 52 | export function executionEventLabel(event: AgentEvent): string {
+    :                 ^^^^^^^^^^^^^^^^^^^
+ 53 |   switch (event.type) {
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/GenesisExecutionTimeline.tsx:151:17]
+ 150 |  */
+ 151 | export function isExecutionEvent(event: AgentEvent): boolean {
+     :                 ^^^^^^^^^^^^^^^^
+ 152 |   switch (event.type) {
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/GenesisExecutionTimeline.tsx:310:17]
+ 309 | 
+ 310 | export function groupForEvent(event: AgentEvent): ActivityGroup | null {
+     :                 ^^^^^^^^^^^^^
+ 311 |   switch (event.type) {
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/GenesisExecutionTimeline.tsx:364:17]
+ 363 | /** Only groups that really contain events, in a stable reading order. */
+ 364 | export function groupEvents(
+     :                 ^^^^^^^^^^^
+ 365 |   events: AgentEvent[],
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/GenesisChatSurface.tsx:52:17]
+ 51 | /** Tell the in-app browser panel to navigate to a real page. */
+ 52 | export function dispatchBrowserGoto(url: string): void {
+    :                 ^^^^^^^^^^^^^^^^^^^
+ 53 |   if (typeof window === "undefined") return;
+    `----
+
+  ! eslint(no-unused-vars): Identifier 'send' is imported but never used.
+   ,-[scripts/evolution/wf2-5.mjs:2:85]
+ 1 | /** Workflows 2–5: visual edit/save/reopen/export · 3D build/change/export/reopen · data→chart→slides · film render/play/verify. */
+ 2 | import { launch, desktop, iphone, boot, openUniverse, shot, track, newConversation, send, stage, works, goStage, waitTurn, seed, openSeededChat } from "./harness.mjs";
+   :                                                                                     ^^|^
+   :                                                                                       `-- 'send' is imported here
+ 3 | import fs from "node:fs";
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'stage' is imported but never used.
+   ,-[scripts/evolution/wf2-5.mjs:2:91]
+ 1 | /** Workflows 2–5: visual edit/save/reopen/export · 3D build/change/export/reopen · data→chart→slides · film render/play/verify. */
+ 2 | import { launch, desktop, iphone, boot, openUniverse, shot, track, newConversation, send, stage, works, goStage, waitTurn, seed, openSeededChat } from "./harness.mjs";
+   :                                                                                           ^^|^^
+   :                                                                                             `-- 'stage' is imported here
+ 3 | import fs from "node:fs";
+   `----
+  help: Consider removing this import.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/WorkspaceVisual.tsx:34:14]
+ 33 | 
+ 34 | export const SURFACE_ACCENTS: Record<string, SurfaceAccent> = {
+    :              ^^^^^^^^^^^^^^^
+ 35 |   diagram: { color: "#67e8f9", glow: "rgba(103, 232, 249, 0.35)", label: "Architecture" },
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/WorkspaceVisual.tsx:52:17]
+ 51 | 
+ 52 | export function surfaceAccent(kind: string): SurfaceAccent {
+    :                 ^^^^^^^^^^^^^
+ 53 |   return SURFACE_ACCENTS[kind] ?? SURFACE_ACCENTS.activity;
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/atelier/AtelierWindow.tsx:22:17]
+ 21 | 
+ 22 | export function useAtelierStore(): AtelierStore {
+    :                 ^^^^^^^^^^^^^^^
+ 23 |   const store = AtelierStore.getInstance();
+    `----
+
+  ! eslint(no-unused-vars): Variable 'first' is declared but never used. Unused variables should start with a '_'.
+    ,-[scripts/verify-workspace.ts:92:11]
+ 91 |     const engine = WorkspaceEngine.getInstance();
+ 92 |     const first = engine.openView({ id: "view-providers", kind: "providers", title: "Provider Map" });
+    :           ^^|^^
+    :             `-- 'first' is declared here
+ 93 |     const second = engine.openView({ id: "view-providers", kind: "providers", title: "Provider Map v2" });
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'temp' is declared but never used. Unused variables should start with a '_'.
+     ,-[scripts/verify-workspace.ts:196:11]
+ 195 |     const engine = WorkspaceEngine.getInstance();
+ 196 |     const temp = engine.openView({ kind: "chart", title: "Temp", temporary: true });
+     :           ^^|^
+     :             `-- 'temp' is declared here
+ 197 |     const pinned = engine.openView({ kind: "diagram", title: "Keep", temporary: true, pinned: true });
+     `----
+  help: Consider removing this declaration.
+
+  ! typescript(no-non-null-asserted-optional-chain): Optional chain expressions can return undefined by design: using a non-null assertion is unsafe and wrong.
+     ,-[scripts/verify-workspace.ts:223:71]
+ 222 |     assert.equal(state.focusId, b.id);
+ 223 |     assert.ok(state.views.find((item) => item.id === a.id)?.stackOrder! < state.views.find((item) => item.id === b.id)?.stackOrder!);
+     :                                                           |           |
+     :                                                           |           `-- non-null assertion made after optional chain
+     :                                                           `-- optional chain used
+ 224 |     engine.clear();
+     `----
+  help: Remove the non-null assertion.
+
+  ! typescript(no-non-null-asserted-optional-chain): Optional chain expressions can return undefined by design: using a non-null assertion is unsafe and wrong.
+     ,-[scripts/verify-workspace.ts:223:131]
+ 222 |     assert.equal(state.focusId, b.id);
+ 223 |     assert.ok(state.views.find((item) => item.id === a.id)?.stackOrder! < state.views.find((item) => item.id === b.id)?.stackOrder!);
+     :                                                                                                                       |           |
+     :                                                                                                                       |           `-- non-null assertion made after optional chain
+     :                                                                                                                       `-- optional chain used
+ 224 |     engine.clear();
+     `----
+  help: Remove the non-null assertion.
+
+  ! eslint(no-unused-vars): Identifier 'basename' is imported but never used.
+    ,-[scripts/measure-boot-graph.mjs:26:16]
+ 25 | import { readFileSync, readdirSync, statSync } from "node:fs";
+ 26 | import { join, basename } from "node:path";
+    :                ^^^^|^^^
+    :                    `-- 'basename' is imported here
+ 27 | 
+    `----
+  help: Consider removing this import.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has a missing dependency: 'object.parts'
+    ,-[src/app/scene/genesis/cosmos/CreativeObjects3D.tsx:86:6]
+ 74 |     const map = new Map<string, THREE.BufferGeometry>();
+ 75 |     for (const part of object.parts) {
+    :                        ^^^|^^
+    :                           `-- useMemo uses `object.parts` here
+ 76 |       const scene = meshToScene(part.mesh);
+ 77 |       const geometry = new THREE.BufferGeometry();
+ 78 |       geometry.setAttribute("position", new THREE.Float32BufferAttribute(Float32Array.from(scene.positions), 3));
+ 79 |       geometry.setAttribute("normal", new THREE.Float32BufferAttribute(Float32Array.from(scene.normals ?? []), 3));
+ 80 |       geometry.setIndex(scene.indices);
+ 81 |       geometry.computeBoundingSphere();
+ 82 |       map.set(part.id, geometry);
+ 83 |     }
+ 84 |     return map;
+ 85 |     // Geometry is immutable within a revision.
+ 86 |   }, [object.id, object.revision]);
+    :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 87 | }
+    `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: object.id
+    ,-[src/app/scene/genesis/cosmos/CreativeObjects3D.tsx:86:6]
+ 85 |     // Geometry is immutable within a revision.
+ 86 |   }, [object.id, object.revision]);
+    :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 87 | }
+    `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: object.revision
+    ,-[src/app/scene/genesis/cosmos/CreativeObjects3D.tsx:86:6]
+ 85 |     // Geometry is immutable within a revision.
+ 86 |   }, [object.id, object.revision]);
+    :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 87 | }
+    `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has a missing dependency: 'part'
+     ,-[src/app/scene/genesis/cosmos/CreativeObjects3D.tsx:115:49]
+ 114 | }) {
+ 115 |   const look = useMemo(() => materialFor(part), [part.id, part.materialId, part.color, part.opacity]);
+     :                                          ^^|^   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     :                                            `-- useMemo uses `part` here
+ 116 |   const highlight = selectedComponent ? 0.45 : objectSelected ? 0.16 : 0;
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: part.materialId
+     ,-[src/app/scene/genesis/cosmos/CreativeObjects3D.tsx:115:49]
+ 114 | }) {
+ 115 |   const look = useMemo(() => materialFor(part), [part.id, part.materialId, part.color, part.opacity]);
+     :                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 116 |   const highlight = selectedComponent ? 0.45 : objectSelected ? 0.16 : 0;
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: part.color
+     ,-[src/app/scene/genesis/cosmos/CreativeObjects3D.tsx:115:49]
+ 114 | }) {
+ 115 |   const look = useMemo(() => materialFor(part), [part.id, part.materialId, part.color, part.opacity]);
+     :                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 116 |   const highlight = selectedComponent ? 0.45 : objectSelected ? 0.16 : 0;
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: part.id
+     ,-[src/app/scene/genesis/cosmos/CreativeObjects3D.tsx:115:49]
+ 114 | }) {
+ 115 |   const look = useMemo(() => materialFor(part), [part.id, part.materialId, part.color, part.opacity]);
+     :                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 116 |   const highlight = selectedComponent ? 0.45 : objectSelected ? 0.16 : 0;
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: part.opacity
+     ,-[src/app/scene/genesis/cosmos/CreativeObjects3D.tsx:115:49]
+ 114 | }) {
+ 115 |   const look = useMemo(() => materialFor(part), [part.id, part.materialId, part.color, part.opacity]);
+     :                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 116 |   const highlight = selectedComponent ? 0.45 : objectSelected ? 0.16 : 0;
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/cosmos/CosmosObjectsLayer.tsx:970:17]
+ 969 | /** Exported for the panel: when nothing is selected, no controls are drawn. */
+ 970 | export function cosmosObjectMaterial(color: string): MeshStandardMaterial {
+     :                 ^^^^^^^^^^^^^^^^^^^^
+ 971 |   return new MeshStandardMaterial({ color });
+     `----
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: 'controls.target', and 'controls'
+     ,-[src/app/scene/genesis/cosmos/CosmosObjectsLayer.tsx:383:6]
+ 371 |         camera.lookAt(aim);
+ 372 |         if (controls?.target) {
+     :             ^^^^^^^^
+ 373 |           controls.target.copy(aim);
+ 374 |           controls.update?.();
+     :           ^^^^^^^^
+ 375 |         }
+ 376 |       };
+ 377 |       window.setTimeout(arrive, 900);
+ 378 |     });
+ 379 |     return () => {
+ 380 |       unsubscribe();
+ 381 |       releaseCinematicCamera();
+ 382 |     };
+ 383 |   }, [camera, size.width, size.height]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 384 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: 'scene.children', 'gl.domElement.clientHeight', 'gl.domElement.isConnected', 'scene.children.length', 'gl.domElement.clientWidth', 'gl.domElement.height', 'scene', 'gl.domElement', 'gl.domElement.style.cssText', 'gl.domElement.width', and 'gl'
+     ,-[src/app/scene/genesis/cosmos/CosmosObjectsLayer.tsx:841:6]
+ 419 |        */
+ 420 |       const element = gl.domElement;
+     :                       ^^
+ 421 |       const view = viewportOf(
+ 422 |         element.getBoundingClientRect(),
+ 423 |         { width: element.width, height: element.height },
+ 424 |         gl.getPixelRatio(),
+     :         ^^
+ 425 |       );
+ 426 |       /* The camera's matrices must describe where it is NOW: three updates
+ 427 |          `matrixWorldInverse` inside its render pass, so at 1 fps a camera that
+ 428 |          has flown since the last frame still carries the old one. */
+ 429 |       const aspectMismatch = freshenCamera(perspective, view);
+ 430 |       const height = view.height;
+ 431 |       const frustum = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+ 432 | 
+ 433 |       /* The rendered group for each canonical id, so a box is transformed by
+ 434 |          what the scene graph applies — a scaled ring group, a rotating parent —
+ 435 |          rather than by the store's numbers alone. */
+ 436 |       const groupById = new Map<string, Group>();
+ 437 |       scene.traverse((node: import("three").Object3D) => {
+     :       ^^^^^
+ 438 |         const id = (node.userData as { cosmosObjectId?: unknown } | undefined)?.cosmosObjectId;
+ 439 |         if (typeof id === "string" && !groupById.has(id)) groupById.set(id, node as unknown as Group);
+ 440 |       });
+ 441 |       /*
+ 442 |        * THE BOX THAT GETS PROJECTED IS THE BOX THAT GETS DRAWN.
+ 443 |        *
+ 444 |        * `objectBounds()` is a MODEL: it exists so the camera can fit an object
+ 445 |        * before it is mounted, and it multiplies the object's scale into part
+ 446 |        * positions and extents. The pixels come from the group's geometry under
+ 447 |        * the scene graph's real transforms. When the two disagree, the pixels
+ 448 |        * are right — so the rendered world box is what this projects, and the
+ 449 |        * model is reported beside it for comparison rather than trusted.
+ 450 |        */
+ 451 |       const renderedBounds = (object: CosmosObject): Bounds3 | null => {
+ 452 |         const group = groupById.get(object.id);
+ 453 |         if (!group) return null;
+ 454 |         group.updateWorldMatrix(true, true);
+ 455 |         const box = new Box3().setFromObject(group, true);
+ 456 |         if (box.isEmpty()) return null;
+ 457 |         const center = box.getCenter(new Vector3());
+ 458 |         const radius = box.getBoundingSphere(new Sphere()).radius;
+ 459 |         return {
+ 460 |           min: [box.min.x, box.min.y, box.min.z],
+ 461 |           max: [box.max.x, box.max.y, box.max.z],
+ 462 |           center: [center.x, center.y, center.z],
+ 463 |           radius,
+ 464 |         };
+ 465 |       };
+ 466 |       const project = (object: CosmosObject): ProjectedObject =>
+ 467 |         projectBounds(perspective, renderedBounds(object), view);
+ 468 |       /* The same object measured the model's way, for the record. */
+ 469 |       const projectModel = (object: CosmosObject): ProjectedObject =>
+ 470 |         projectBounds(perspective, objectBounds(object), view, groupById.get(object.id)?.parent?.matrixWorld);
+ 471 |       /*
+ 472 |        * The group's own place in the world, and where its ORIGIN projects to.
+ 473 |        * A box centre and an object origin are different claims, and telling
+ 474 |        * them apart is how a "projection is wrong" report turns into "the
+ 475 |        * bounds are not what you assumed".
+ 476 |        */
+ 477 |       const groupWorld = (object: CosmosObject) => {
+ 478 |         const group = groupById.get(object.id);
+ 479 |         if (!group) return null;
+ 480 |         const origin = new Vector3();
+ 481 |         group.getWorldPosition(origin);
+ 482 |         const worldBox = renderedBounds(object);
+ 483 |         const corner = origin.clone().project(perspective);
+ 484 |         return {
+ 485 |           world: [Number(origin.x.toFixed(3)), Number(origin.y.toFixed(3)), Number(origin.z.toFixed(3))],
+ 486 |           worldMin: worldBox ? worldBox.min.map((n) => Number(n.toFixed(3))) : null,
+ 487 |           worldMax: worldBox ? worldBox.max.map((n) => Number(n.toFixed(3))) : null,
+ 488 |           originCenter: ndcToViewport([corner.x, corner.y, corner.z], view),
+ 489 |           scale: [group.scale.x, group.scale.y, group.scale.z],
+ 490 |           rotationY: Number((group.rotation.y % (Math.PI * 2)).toFixed(3)),
+ 491 |           parent: group.parent?.type ?? null,
+ 492 |           parentPosition: group.parent ? [Number(group.parent.position.x.toFixed(3)), Number(group.parent.position.y.toFixed(3)), Number(group.parent.position.z.toFixed(3))] : null,
+ 493 |         };
+ 494 |       };
+ 495 | 
+ 496 |       /* 1. what the store has, measured in viewport CSS pixels */
+ 497 |       const fromStore = store.list().map((object) => {
+ 498 |         const distance = camera.position.distanceTo(new Vector3(...object.frame.position));
+ 499 |         const fovRad = ((perspective.fov ?? 50) * Math.PI) / 180;
+ 500 |         const projected = project(object);
+ 501 |         return {
+ 502 |           id: object.id,
+ 503 |           name: object.name,
+ 504 |           place: object.place,
+ 505 |           visible: object.visible,
+ 506 |           /* Drawn only when visible AND placed where this layer draws it. */
+ 507 |           drawable: object.visible && (object.place === "cosmos" || object.place === "gallery"),
+ 508 |           scale: object.frame.scale,
+ 509 |           sceneParts: object.scene.objects.length,
+ 510 |           distance: Number(distance.toFixed(2)),
+ 511 |           /* The coordinate contract, spelled out with every reading. */
+ 512 |           space: projected.space,
+ 513 |           center: projected.center,
+ 514 |           bounds: projected.bounds,
+ 515 |           bufferCenter: projected.bufferCenter,
+ 516 |           behindCamera: projected.behindCamera,
+ 517 |           onScreen: insideViewport(projected.center, view),
+ 518 |           failure: projected.failure,
+ 519 |           aspectMismatch: projected.aspectMismatch,
+ 520 |           inFrustum: projected.inFrustum,
+ 521 |           sceneGraph: groupWorld(object),
+ 522 |           modelView: (() => {
+ 523 |             const model = projectModel(object);
+ 524 |             return { center: model.center, bounds: model.bounds && model.bounds.map((n) => Number(n.toFixed(1))) };
+ 525 |           })(),
+ 526 |           pixelsPerMetre: Math.round((height / 2) / Math.tan(fovRad / 2) / Math.max(0.001, distance)),
+ 527 |         };
+ 528 |       });
+ 529 | 
+ 530 |       /* 2. what the RENDER SCENE actually holds, found by traversing it */
+ 531 |       const groups: Array<Record<string, unknown>> = [];
+ 532 |       let sceneMeshes = 0;
+ 533 |       scene.traverse((node: import("three").Object3D) => {
+ 534 |         const any = node as unknown as { isMesh?: boolean; userData?: Record<string, unknown> };
+ 535 |         if (any.isMesh) sceneMeshes += 1;
+ 536 |         if (!any.userData || typeof any.userData.cosmosObjectId !== "string") return;
+ 537 |         const group = node as unknown as Group;
+ 538 |         let meshes = 0;
+ 539 |         let materials: Array<Record<string, unknown>> = [];
+ 540 |         group.traverse((child) => {
+ 541 |           const mesh = child as unknown as { isMesh?: boolean; material?: unknown };
+ 542 |           if (!mesh.isMesh) return;
+ 543 |           meshes += 1;
+ 544 |           const material = mesh.material as { type?: string; color?: { getHexString?: () => string }; transparent?: boolean; opacity?: number; depthTest?: boolean; visible?: boolean; wireframe?: boolean } | undefined;
+ 545 |           if (materials.length < 2 && material) {
+ 546 |             materials.push({
+ 547 |               type: material.type,
+ 548 |               color: material.color?.getHexString?.(),
+ 549 |               transparent: material.transparent,
+ 550 |               opacity: material.opacity,
+ 551 |               depthTest: material.depthTest,
+ 552 |               wireframe: material.wireframe,
+ 553 |             });
+ 554 |           }
+ 555 |         });
+ 556 |         const world = new Vector3();
+ 557 |         group.getWorldPosition(world);
+ 558 |         // Visibility is inherited: a visible group under a hidden parent is not drawn.
+ 559 |         let chainVisible = true;
+ 560 |         let cursor: Group | null = group;
+ 561 |         while (cursor) {
+ 562 |           if (cursor.visible === false) chainVisible = false;
+ 563 |           cursor = cursor.parent as Group | null;
+ 564 |         }
+ 565 |         groups.push({
+ 566 |           id: any.userData.cosmosObjectId,
+ 567 |           meshes,
+ 568 |           worldPosition: [Number(world.x.toFixed(2)), Number(world.y.toFixed(2)), Number(world.z.toFixed(2))],
+ 569 |           worldScale: [group.scale.x, group.scale.y, group.scale.z],
+ 570 |           renderOrder: group.renderOrder,
+ 571 |           layers: group.layers.mask,
+ 572 |           groupVisible: group.visible,
+ 573 |           chainVisible,
+ 574 |           parentType: group.parent?.type,
+ 575 |           inFrustum: frustum.containsPoint(world),
+ 576 |           materials,
+ 577 |         });
+ 578 |       });
+ 579 | 
+ 580 |       const storeIds = fromStore.map((o) => o.id);
+ 581 |       const sceneIds = groups.map((g) => g.id);
+ 582 |       const parentScene = camera.parent as unknown as { type?: string; children?: unknown[] } | null;
+ 583 |       const canvases = Array.from(document.querySelectorAll("canvas")).map((canvas, index) => ({
+ 584 |         index,
+ 585 |         connected: canvas.isConnected,
+ 586 |         size: [canvas.clientWidth, canvas.clientHeight],
+ 587 |         isOurs: canvas === gl.domElement,
+ 588 |         hasContext: Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl")),
+ 589 |       }));
+ 590 |       return {
+ 591 |         wiring: {
+ 592 |           ourCanvas: { connected: gl.domElement.isConnected, size: [gl.domElement.clientWidth, gl.domElement.clientHeight], style: gl.domElement.style.cssText.slice(0, 120) },
+     :                                   ^^^^^^^^^^^^^                     ^^^^^^^^^^^^^              ^^^^^^^^^^^^^                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 593 |           cameraParentType: parentScene?.type ?? null,
+ 594 |           cameraParentChildren: parentScene?.children?.length ?? null,
+ 595 |           storeSceneChildren: scene.children.length,
+     :                               ^^^^^^^^^^^^^^
+ 596 |           sameScene: (parentScene as unknown) === (scene as unknown),
+ 597 |           canvases,
+ 598 |         },
+ 599 |         viewport: {
+ 600 |           space: VIEWPORT_SPACE,
+ 601 |           left: Number(view.left.toFixed(2)),
+ 602 |           top: Number(view.top.toFixed(2)),
+ 603 |           width: Number(view.width.toFixed(2)),
+ 604 |           height: Number(view.height.toFixed(2)),
+ 605 |           buffer: [view.bufferWidth, view.bufferHeight],
+ 606 |           dpr: view.dpr,
+ 607 |           aspectMismatch,
+ 608 |         },
+ 609 |         camera: {
+ 610 |           aspect: Number((perspective.aspect ?? 0).toFixed(3)),
+ 611 |           surfaceAspect: Number((view.width / Math.max(1, view.height)).toFixed(3)),
+ 612 |           viewport: [view.width, view.height],
+ 613 |           position: [Number(camera.position.x.toFixed(2)), Number(camera.position.y.toFixed(2)), Number(camera.position.z.toFixed(2))],
+ 614 |           layersMask: camera.layers.mask,
+ 615 |           near: perspective.near,
+ 616 |           far: perspective.far,
+ 617 |           fov: perspective.fov,
+ 618 |         },
+ 619 |         selection: store.selectionIds(),
+ 620 |         /* What a click at (x, y) actually hits, in order — the same walk the
+ 621 |            pointer handler does. */
+ 622 |         hit: (x: number, y: number) => {
+ 623 |           const ray = new Raycaster();
+ 624 |           /* (x, y) are VIEWPORT CSS pixels, the same space `center` is in. */
+ 625 |           const local = viewportToCanvasLocal({ x, y }, view);
+ 626 |           ray.setFromCamera(new Vector2((local.x / view.width) * 2 - 1, -(local.y / view.height) * 2 + 1), camera);
+ 627 |           return ray.intersectObjects(scene.children, true).slice(0, 4).map((h) => {
+     :                                       ^^^^^
+ 628 |             let owner: string | null = null;
+ 629 |             let cursor: ThreeObject | null = h.object;
+ 630 |             while (cursor && !owner) {
+ 631 |               if (cursor.userData?.cosmosObjectId) owner = cursor.userData.cosmosObjectId as string;
+ 632 |               cursor = cursor.parent;
+ 633 |             }
+ 634 |             const geometry = (h.object as unknown as { geometry?: { type?: string; parameters?: Record<string, unknown> } }).geometry;
+ 635 |             return {
+ 636 |               dist: Number(h.distance.toFixed(2)),
+ 637 |               owner,
+ 638 |               geometry: geometry?.type ?? null,
+ 639 |               params: geometry?.parameters ? Object.entries(geometry.parameters).map(([k, v]) => `${k}=${v}`).slice(0, 4).join(" ") : null,
+ 640 |               point: [Number(h.point.x.toFixed(1)), Number(h.point.y.toFixed(1)), Number(h.point.z.toFixed(1))],
+ 641 |             };
+ 642 |           });
+ 643 |         },
+ 644 |         scene: { meshes: sceneMeshes, children: scene.children.length, groups },
+ 645 |         store: fromStore,
+ 646 |         mounted: storeIds.filter((id) => sceneIds.includes(id)),
+ 647 |         missing: storeIds.filter((id) => !sceneIds.includes(id)),
+ 648 |       };
+ 649 |     };
+ 650 | 
+ 651 |     /*
+ 652 |      * A MEASUREMENT HOOK, NOT A FEATURE.
+ 653 |      *
+ 654 |      * "Which pixels are this object" is a question only the renderer can
+ 655 |      * answer truthfully. It answers by not drawing the object for one frame:
+ 656 |      * the pixels that change between the two captures are exactly the ones the
+ 657 |      * object was covering. That is an identity mask — no colour rule, no
+ 658 |      * material or lighting assumption, and a yaw-rotated silhouette comes out
+ 659 |      * as the silhouette itself rather than as its axis-aligned box.
+ 660 |      *
+ 661 |      * It touches nothing that persists: no store write, no canonical id, no
+ 662 |      * placement, no selection, no renderer. The flag lives on the scene node
+ 663 |      * and the caller restores it; a React re-render would restore it anyway,
+ 664 |      * which is why the mask is only valid for the frame it was asked for.
+ 665 |      */
+ 666 |     const setObjectVisible = (id: string, on: boolean) => {
+ 667 |       let found = false;
+ 668 |       scene.traverse((node: import("three").Object3D) => {
+ 669 |         if (found) return;
+ 670 |         if ((node.userData as { cosmosObjectId?: unknown } | undefined)?.cosmosObjectId === id) {
+ 671 |           node.visible = on;
+ 672 |           found = true;
+ 673 |         }
+ 674 |       });
+ 675 |       if (found) invalidate();
+ 676 |       return found;
+ 677 |     };
+ 678 | 
+ 679 |     (window as unknown as { __cosmosObjectIdentity?: unknown }).__cosmosObjectIdentity = {
+ 680 |       setVisible: setObjectVisible,
+ 681 |       /*
+ 682 |        * Read the identity mask straight out of the renderer's own frame buffer.
+ 683 |        *
+ 684 |        * A compositor screenshot costs seconds on this host and lets the
+ 685 |        * animation move between the two frames, so the diff would contain every
+ 686 |        * object that turned. Two direct renders in the same task cannot drift:
+ 687 |        * nothing in the scene advances between them, and the pixels come from
+ 688 |        * the renderer that drew the frame a person is looking at. No second
+ 689 |        * renderer, no render target, no state kept. Rows come back bottom-up
+ 690 |        * and are flipped here so the mask is in the same top-left space as a
+ 691 |        * screenshot.
+ 692 |        */
+ 693 |       identityMask: (id: string) => {
+ 694 |         const width = gl.domElement.width;
+     :                       ^^^^^^^^^^^^^
+ 695 |         const height = gl.domElement.height;
+     :                        ^^^^^^^^^^^^^
+ 696 |         const ctx = gl.getContext() as WebGLRenderingContext | WebGL2RenderingContext;
+ 697 |         const grab = () => {
+ 698 |           gl.render(scene, camera);
+ 699 |           const buffer = new Uint8Array(width * height * 4);
+ 700 |           ctx.readPixels(0, 0, width, height, ctx.RGBA, ctx.UNSIGNED_BYTE, buffer);
+ 701 |           return buffer;
+ 702 |         };
+ 703 |         const before = grab();
+ 704 |         const found = setObjectVisible(id, false);
+ 705 |         let after: Uint8Array;
+ 706 |         try {
+ 707 |           after = grab();
+ 708 |         } finally {
+ 709 |           /*
+ 710 |            * Restored in a `finally`: a capture that throws halfway through
+ 711 |            * (a lost context, a driver hiccup) must not leave an object
+ 712 |            * invisible in a scene the user is looking at. The repaint after
+ 713 |            * the restore is best-effort for the same reason.
+ 714 |            */
+ 715 |           setObjectVisible(id, true);
+ 716 |           try {
+ 717 |             gl.render(scene, camera);
+ 718 |           } catch {
+ 719 |             /* the frame loop will repaint when it next runs */
+ 720 |           }
+ 721 |         }
+ 722 |         if (!found) return null;
+ 723 | 
+ 724 |         const luminance = (buffer: Uint8Array, index: number) =>
+ 725 |           0.2126 * buffer[index] + 0.7152 * buffer[index + 1] + 0.0722 * buffer[index + 2];
+ 726 |         const mask = new Uint8Array(width * height);
+ 727 |         let changed = 0;
+ 728 |         for (let y = 0; y < height; y += 1) {
+ 729 |           for (let x = 0; x < width; x += 1) {
+ 730 |             const topDown = y * width + x;
+ 731 |             const bottomUp = (height - 1 - y) * width + x;
+ 732 |             /* The two renders are consecutive in one task, so nothing in the
+ 733 |                scene advanced between them: any difference at all is the
+ 734 |                object. A generous threshold here is what dropped a chair's
+ 735 |                thin legs from its own silhouette. */
+ 736 |             if (Math.abs(luminance(before, bottomUp * 4) - luminance(after, bottomUp * 4)) > 2) {
+ 737 |               mask[topDown] = 1;
+ 738 |               changed += 1;
+ 739 |             }
+ 740 |           }
+ 741 |         }
+ 742 |         const seen = new Uint8Array(width * height);
+ 743 |         const components: Array<{ area: number; box: [number, number, number, number]; centre: [number, number] }> = [];
+ 744 |         for (let y = 0; y < height; y += 1) {
+ 745 |           for (let x = 0; x < width; x += 1) {
+ 746 |             const start = y * width + x;
+ 747 |             if (seen[start] || !mask[start]) continue;
+ 748 |             const stack = [start];
+ 749 |             seen[start] = 1;
+ 750 |             let area = 0, left = x, right = x, top = y, bottom = y, sumX = 0, sumY = 0;
+ 751 |             while (stack.length) {
+ 752 |               const at = stack.pop() as number;
+ 753 |               const ax = at % width;
+ 754 |               const ay = (at / width) | 0;
+ 755 |               area += 1;
+ 756 |               sumX += ax;
+ 757 |               sumY += ay;
+ 758 |               if (ax < left) left = ax;
+ 759 |               if (ax > right) right = ax;
+ 760 |               if (ay < top) top = ay;
+ 761 |               if (ay > bottom) bottom = ay;
+ 762 |               const neighbours = [at - 1, at + 1, at - width, at + width];
+ 763 |               for (let n = 0; n < neighbours.length; n += 1) {
+ 764 |                 const next = neighbours[n];
+ 765 |                 if (next < 0 || next >= mask.length) continue;
+ 766 |                 if (Math.abs((next % width) - ax) > 1) continue;
+ 767 |                 if (seen[next] || !mask[next]) continue;
+ 768 |                 seen[next] = 1;
+ 769 |                 stack.push(next);
+ 770 |               }
+ 771 |             }
+ 772 |             if (area >= 20) components.push({ area, box: [left, top, right, bottom], centre: [Math.round(sumX / area), Math.round(sumY / area)] });
+ 773 |           }
+ 774 |         }
+ 775 |         components.sort((a, b) => b.area - a.area);
+ 776 |         const union = components.length
+ 777 |           ? [
+ 778 |               Math.min(...components.map((c) => c.box[0])),
+ 779 |               Math.min(...components.map((c) => c.box[1])),
+ 780 |               Math.max(...components.map((c) => c.box[2])),
+ 781 |               Math.max(...components.map((c) => c.box[3])),
+ 782 |             ] as [number, number, number, number]
+ 783 |           : null;
+ 784 |         const totalArea = components.reduce((sum, c) => sum + c.area, 0);
+ 785 |         const centroid = totalArea
+ 786 |           ? ([Math.round(components.reduce((sum, c) => sum + c.centre[0] * c.area, 0) / totalArea), Math.round(components.reduce((sum, c) => sum + c.centre[1] * c.area, 0) / totalArea)] as [number, number])
+ 787 |           : null;
+ 788 |         return {
+ 789 |           buffer: [width, height] as [number, number],
+ 790 |           dpr: gl.getPixelRatio(),
+ 791 |           changedPixels: changed,
+ 792 |           area: totalArea,
+ 793 |           bbox: union,
+ 794 |           centroid,
+ 795 |           components: components.length,
+ 796 |           largest: components.slice(0, 3),
+ 797 |         };
+ 798 |       },
+ 799 |       /*
+ 800 |        * The frame the mask was measured against, straight from the same
+ 801 |        * buffer: a capture without a compositor round-trip, at the same instant
+ 802 |        * as the numbers. Returned as a PNG data URL so it can be written beside
+ 803 |        * the measurements.
+ 804 |        */
+ 805 |       capture: (scale = 1) => {
+ 806 |         const width = gl.domElement.width;
+ 807 |         const height = gl.domElement.height;
+ 808 |         const ctx = gl.getContext() as WebGLRenderingContext | WebGL2RenderingContext;
+ 809 |         gl.render(scene, camera);
+ 810 |         const buffer = new Uint8Array(width * height * 4);
+ 811 |         ctx.readPixels(0, 0, width, height, ctx.RGBA, ctx.UNSIGNED_BYTE, buffer);
+ 812 |         const canvas = document.createElement("canvas");
+ 813 |         canvas.width = width;
+ 814 |         canvas.height = height;
+ 815 |         const target = canvas.getContext("2d");
+ 816 |         if (!target) return null;
+ 817 |         const image = target.createImageData(width, height);
+ 818 |         for (let y = 0; y < height; y += 1) {
+ 819 |           const source = (height - 1 - y) * width * 4;
+ 820 |           image.data.set(buffer.subarray(source, source + width * 4), y * width * 4);
+ 821 |         }
+ 822 |         target.putImageData(image, 0, 0);
+ 823 |         if (scale === 1) return canvas.toDataURL("image/png");
+ 824 |         const small = document.createElement("canvas");
+ 825 |         small.width = Math.max(1, Math.round(width * scale));
+ 826 |         small.height = Math.max(1, Math.round(height * scale));
+ 827 |         const sctx = small.getContext("2d");
+ 828 |         if (!sctx) return null;
+ 829 |         sctx.drawImage(canvas, 0, 0, small.width, small.height);
+ 830 |         return small.toDataURL("image/png");
+ 831 |       },
+ 832 |       visibility: () => {
+ 833 |         const out: Record<string, boolean> = {};
+ 834 |         scene.traverse((node: import("three").Object3D) => {
+ 835 |           const id = (node.userData as { cosmosObjectId?: unknown } | undefined)?.cosmosObjectId;
+ 836 |           if (typeof id === "string") out[id] = node.visible;
+ 837 |         });
+ 838 |         return out;
+ 839 |       },
+ 840 |     };
+ 841 |   }, [camera, size.width, size.height, invalidate]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 842 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/VisualInterface.tsx:39:17]
+ 38 | /** Stage positions per mode — the shared geometry that makes transitions continuous. */
+ 39 | export function stagePositions(mode: string, width: number, height: number): Map<string, Point> {
+    :                 ^^^^^^^^^^^^^^
+ 40 |   const stages = COGNITION_STAGES;
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/VisualInterface.tsx:391:14]
+ 390 | 
+ 391 | export const MODE_LABELS: Record<string, string> = {
+     :              ^^^^^^^^^^^
+ 392 |   core: "Core",
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/VisualInterface.tsx:399:14]
+ 398 | 
+ 399 | export const modeCanvas: CSSProperties = {
+     :              ^^^^^^^^^^
+ 400 |   position: "absolute",
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/VisualInterface.tsx:405:71]
+ 404 | 
+ 405 | export { SignalDot, HeartbeatMode, MatrixMode, NerveMode, NeuronMode, useNow };
+     :                                                                       ^^^^^^
+ 406 | 
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/ProposalEvidence.tsx:27:14]
+ 26 | 
+ 27 | export const ACTION_REQUIREMENTS = {
+    :              ^^^^^^^^^^^^^^^^^^^
+ 28 |   develop: "Generates the change with LÉLU's engineering agent and checks it in an isolated project copy. Needs autonomy L3.",
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/ProposalEvidence.tsx:33:17]
+ 32 | 
+ 33 | export function statusLabel(proposal: ImprovementProposal): string {
+    :                 ^^^^^^^^^^^
+ 34 |   return IMPROVEMENT_STATUS_LABELS[proposal.status] ?? proposal.status;
+    `----
+
+  ! eslint(no-unused-vars): Variable 'MESSAGE' is declared but never used. Unused variables should start with a '_'.
+    ,-[scripts/diagnostics/cosmos-roundtrip.mjs:13:7]
+ 12 | import { chromium } from "playwright";
+ 13 | const MESSAGE = process.argv[2] ?? "Validate Freestyle, including chat";
+    :       ^^^|^^^
+    :          `-- 'MESSAGE' is declared here
+ 14 | const OUT = "docs/missions/unify/shots";
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'cid' is declared but never used. Unused variables should start with a '_'.
+    ,-[scripts/diagnostics/chat-run.mjs:23:7]
+ 22 | const title = `Diagnostics ${Date.now() % 1e5}`;
+ 23 | const cid = await p.evaluate(async (title) => {
+    :       ^|^
+    :        `-- 'cid' is declared here
+ 24 |   const MC = (await import("/src/core/multichat/MultiChatStore.ts")).default.getInstance();
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'T' is declared but never used. Unused variables should start with a '_'.
+    ,-[scripts/diagnostics/chat-run.mjs:57:9]
+ 56 |   const info = await p.evaluate((sel) => { const el = document.querySelector(sel); const o = el.closest("[data-thread-object]") ?? el; o.scrollIntoView({ block: "center", behavior: "instant" }); return { title: o.querySelector(".to-title")?.textContent, highlighted: [...document.querySelectorAll("[data-highlighted='true'], .tm-node[data-hl='true']")].length }; }, process.env.WAIT);
+ 57 |   const T = await p.evaluate(() => import("/src/core/thread/ThreadObjects.ts").then((T) => T.objectsFor(null).length));
+    :         |
+    :         `-- 'T' is declared here
+ 58 |   const maps = await p.evaluate(async () => { const T = await import("/src/core/thread/ThreadObjects.ts"); const MC = (await import("/src/core/multichat/MultiChatStore.ts")).default.getInstance(); return T.objectsFor(MC.getActiveId()).filter((o) => o.kind === "neural-map").map((o) => ({ title: o.title, highlight: o.map.highlight })); });
+    `----
+  help: Consider removing this declaration.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/cosmosLanguage/SettingsNav.tsx:22:14]
+ 21 | 
+ 22 | export const SETTINGS_SECTIONS = [
+    :              ^^^^^^^^^^^^^^^^^
+ 23 |   { id: "overview", label: "Overview", short: "OVR" },
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/cosmosLanguage/CosmosLanguageRuntime.tsx:37:17]
+ 36 | /** The stylesheet text for a language (pure; exported for tests). */
+ 37 | export function languageStylesheet(id: string, terminal: TerminalColours | null = null, reducedMotion = false): string {
+    :                 ^^^^^^^^^^^^^^^^^^
+ 38 |   const desktop = languageVariables(id, { terminal, reducedMotion });
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/home/CoreChat.tsx:33:17]
+ 32 | const extraSections: ControlsSection[] = [];
+ 33 | export function registerControlsSection(section: ControlsSection): void {
+    :                 ^^^^^^^^^^^^^^^^^^^^^^^
+ 34 |   if (!extraSections.some((s) => s.id === section.id)) extraSections.push(section);
+    `----
+
+  ! eslint(no-unused-vars): Variable 'bare' is declared but never used. Unused variables should start with a '_'.
+     ,-[scripts/verify-secrets.ts:109:9]
+ 108 |   const names = [secret.name, ...(secret.aliases ?? [])];
+ 109 |   const bare = secret.name.replace(/^VITE_/, "");
+     :         ^^|^
+     :           `-- 'bare' is declared here
+ 110 | 
+     `----
+  help: Consider removing this declaration.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/home/SpatialNav.tsx:47:17]
+ 46 | 
+ 47 | export function openCommandPalette(): void {
+    :                 ^^^^^^^^^^^^^^^^^^
+ 48 |   window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true }));
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/home/HomeModules.tsx:60:14]
+ 59 | 
+ 60 | export const ACTIVITY_WORDS: Record<LeluActivity, string> = {
+    :              ^^^^^^^^^^^^^^
+ 61 |   IDLE: "Here with you",
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/home/HomeModules.tsx:76:17]
+ 75 | 
+ 76 | export function weatherIcon(code: number, isDay: boolean): string {
+    :                 ^^^^^^^^^^^
+ 77 |   if (code === 0) return isDay ? "Sun" : "Moon";
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/home/HomeModules.tsx:129:17]
+ 128 | /** The live signals the Home needs (work, approvals) — one place, shared. */
+ 129 | export function useHomeSignals() {
+     :                 ^^^^^^^^^^^^^^
+ 130 |   const exec = useExecutive();
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/home/HomeModules.tsx:462:14]
+ 461 | 
+ 462 | export const HOME_MODULE_VIEWS: Record<HomeModuleId, (props: HomeModuleProps) => ReactNode> = {
+     :              ^^^^^^^^^^^^^^^^^
+ 463 |   weather: WeatherModule,
+     `----
+
+  ! eslint(no-unused-vars): Identifier 'Brain' is imported but never used.
+     ,-[scripts/verify-offline-brain.ts:117:8]
+ 116 | // ---------------------------------------------------------------
+ 117 | import Brain from "../src/brain/Brain";
+     :        ^^|^^
+     :          `-- 'Brain' is imported here
+ 118 | import AIService from "../src/core/AIService";
+     `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'arrangeWorkspace' is declared but never used. Unused variables should start with a '_'.
+    ,-[scripts/landing/phone-windows.mjs:15:54]
+ 14 |   await p.waitForTimeout(500);
+ 15 |   const ok = await p.evaluate(async (m) => { const { arrangeWorkspace } = await import("/src/app/scene/genesis/layout/stewardActions.ts"); const b = document.querySelector(`[data-lelu-layout="${m}"]`); if (b) { b.dispatchEvent(new MouseEvent("click", { bubbles: true })); return "button"; } return "none"; }, m);
+    :                                                      ^^^^^^^^|^^^^^^^
+    :                                                              `-- 'arrangeWorkspace' is declared here
+ 16 |   await p.waitForTimeout(1500);
+    `----
+  help: Consider removing this declaration.
+
+  x react-hooks(rules-of-hooks): React Hook "use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+    ,-[scripts/landing/phone-windows.mjs:36:73]
+ 35 | const out = { bar: await p.locator('[data-lelu-workspace-bar="compact"]').count() };
+ 36 | out.split = { ok: await pick("split"), rects: await rects(), use: await use() };
+    :                                                                         ^^|^^
+    :                                                                           `-- This Hook call is outside a component or custom Hook.
+ 37 | console.log("PROBE", JSON.stringify(await p.evaluate(() => ({ bars: [...document.querySelectorAll("[data-lelu-workspace-bar]")].map((e) => { const r = e.getBoundingClientRect(); return e.getAttribute("data-lelu-workspace-bar") + " " + Math.round(r.y) + " " + Math.round(r.width) + "x" + Math.round(r.height) + " vis=" + getComputedStyle(e).visibility + " disp=" + getComputedStyle(e).display; }), divider: document.querySelectorAll("[data-phone-divider]").length, layoutBtns: [...document.querySelectorAll("[data-lelu-layout]")].map((e) => e.getAttribute("data-lelu-layout")), wins: [...document.querySelectorAll("[data-lelu-module-window]")].map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top) + "-" + Math.round(r.bottom); }) }))));
+    `----
+
+  x react-hooks(rules-of-hooks): React Hook "use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+    ,-[scripts/landing/phone-windows.mjs:43:71]
+ 42 | await p.screenshot({ path: `${OUT}/phone-2-resized.png` });
+ 43 | out.tile = { ok: await pick("tile"), rects: await rects(), use: await use() };
+    :                                                                       ^^|^^
+    :                                                                         `-- This Hook call is outside a component or custom Hook.
+ 44 | await p.screenshot({ path: `${OUT}/phone-3-pyramid.png` });
+    `----
+
+  x react-hooks(rules-of-hooks): React Hook "use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+    ,-[scripts/landing/phone-windows.mjs:46:73]
+ 45 | 
+ 46 | out.stack = { ok: await pick("stack"), rects: await rects(), use: await use() };
+    :                                                                         ^^|^^
+    :                                                                           `-- This Hook call is outside a component or custom Hook.
+ 47 | await p.screenshot({ path: `${OUT}/phone-4-side-by-side.png` });
+    `----
+
+  ! eslint(no-unused-vars): Variable 'before' is declared but never used. Unused variables should start with a '_'.
+     ,-[scripts/verify-og-hybrid.mjs:101:11]
+ 100 |   if (composer) {
+ 101 |     const before = ((await page.textContent("body")) || "").length;
+     :           ^^^|^^
+     :              `-- 'before' is declared here
+ 102 |     // Assert that a reply ARRIVED, not that LÉLU parroted a phrase — she is
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Class 'NoImage' is declared but never used.
+    ,-[scripts/measure-glb.mjs:9:7]
+  8 | globalThis.self = globalThis;
+  9 | class NoImage {}
+    :       ^^^|^^^
+    :          `-- 'NoImage' is declared here
+ 10 | globalThis.createImageBitmap = undefined;
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Parameter 'parser' is declared but never used. Unused parameters should start with a '_'.
+    ,-[scripts/measure-glb.mjs:16:20]
+ 15 |   const loader = new GLTFLoader();
+ 16 |   loader.register((parser) => ({ name: "no-textures", loadTexture: () => Promise.resolve(new THREE.Texture()) }));
+    :                    ^^^|^^
+    :                       `-- 'parser' is declared here
+ 17 |   const gltf = await loader.parseAsync(ab, "");
+    `----
+  help: Consider removing this parameter.
+
+  ! react(only-export-components): Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+    ,-[src/app/scene/genesis/home/coreControls.tsx:13:10]
+ 12 | 
+ 13 | function PerformanceSection() {
+    :          ^^^^^^^^^^^^^^^^^^
+ 14 |   const perf = useSyncExternalStore(subscribePerformance, getPerformance, getPerformance);
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+    ,-[src/app/scene/genesis/home/coreControls.tsx:32:10]
+ 31 | 
+ 32 | function ThemeSection() {
+    :          ^^^^^^^^^^^^
+ 33 |   useSyncExternalStore(subscribeWorlds, activeWorld, activeWorld);
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+    ,-[src/app/scene/genesis/home/coreControls.tsx:51:10]
+ 50 | 
+ 51 | function ExperienceSection() {
+    :          ^^^^^^^^^^^^^^^^^
+ 52 |   const genesis = useGenesis();
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/home/CosmosHome.tsx:46:17]
+ 45 | /** The Home's own width class (phone · tablet · desktop), followed live. */
+ 46 | export function useDeviceClass(): DeviceClass {
+    :                 ^^^^^^^^^^^^^^
+ 47 |   const read = () => (typeof window === "undefined" ? "desktop" : deviceClassFor(window.visualViewport?.width ?? window.innerWidth));
+    `----
+
+  ! eslint(no-unused-vars): Variable 'pending' is declared but never used. Unused variables should start with a '_'.
+    ,-[scripts/home/verify-concepts.mjs:20:7]
+ 19 | let step = 0;
+ 20 | const pending = [];
+    :       ^^^|^^^
+    :          `-- 'pending' is declared here
+ 21 | const check = async (name, ok, detail = "") => {
+    `----
+  help: Consider removing this declaration.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/neko/NekoLive.tsx:20:17]
+ 19 | /** One status check per page, shared by every surface. */
+ 20 | export function nekoAvailability(): Promise<NekoAvailability> {
+    :                 ^^^^^^^^^^^^^^^^
+ 21 |   if (!getEnvironment().nekoUrl.trim()) return Promise.resolve("unconfigured");
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/neko/NekoLive.tsx:28:17]
+ 27 | 
+ 28 | export function useNekoAvailability(): NekoAvailability {
+    :                 ^^^^^^^^^^^^^^^^^^^
+ 29 |   const [state, setState] = useState<NekoAvailability>(getEnvironment().nekoUrl.trim() ? "checking" : "unconfigured");
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/studio/GenesisCreationStudio.tsx:19:14]
+ 18 | 
+ 19 | export const KIND_ICON = { document: FileText, deck: Presentation, workbook: FileSpreadsheet, graph: Network, drawing: PenTool, visual: Sparkles } as const;
+    :              ^^^^^^^^^
+ 20 | 
+    `----
+
+  ! eslint(no-unused-vars): Variable 'baselineDir' is declared but never used. Unused variables should start with a '_'.
+    ,-[scripts/lelu2/evidence.ts:16:7]
+ 15 | const pub = join(root, "public/lelu2-evidence");
+ 16 | const baselineDir = "artifacts/lelu2/m23/baseline";
+    :       ^^^^^|^^^^^
+    :            `-- 'baselineDir' is declared here
+ 17 | const youthDir = "artifacts/lelu2/m23/youth";
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'chatB2' is declared but never used. Unused variables should start with a '_'.
+     ,-[scripts/memory-hardening-live.ts:202:9]
+ 201 |   const chatA2 = chats.createBackground("A2 — studio project");
+ 202 |   const chatB2 = chats.createBackground("B2 — probe");
+     :         ^^^|^^
+     :            `-- 'chatB2' is declared here
+ 203 | 
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Function 'clearance' is declared but never used.
+    ,-[scripts/asre/m58-articulation.ts:42:10]
+ 41 |  */
+ 42 | function clearance(spec: CharacterSpec): number {
+    :          ^^^^|^^^^
+    :              `-- 'clearance' is declared here
+ 43 |   let best = Infinity;
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '/'
+    ,-[src/core/acquisition/AcquisitionIdentity.ts:91:24]
+ 90 |   const identifier = stripRepoSuffix(path).toLowerCase();
+ 91 |   if (!/^[A-Za-z0-9_.\-\/]+$/.test(identifier) || !identifier.includes("/")) {
+    :                        ^^
+ 92 |     throw new Error(`Expected a repository path like owner/name, got "${identifier}".`);
+    `----
+  help: Replace `\/` with `/`.
+
+  ! eslint(no-unused-vars): Identifier 'DEFAULT_LATTICE' is imported but never used.
+   ,-[scripts/asre/character-smoke.ts:4:26]
+ 3 | import { BASE_CHARACTER } from "../../src/core/asre/character/CharacterSpec.ts";
+ 4 | import { ComponentCache, DEFAULT_LATTICE, buildCharacter, buildWholeObject, codesIou, glbParts, occupancyCodes } from "../../src/core/asre/character/build.ts";
+   :                          ^^^^^^^|^^^^^^^
+   :                                 `-- 'DEFAULT_LATTICE' is imported here
+ 5 | import { writeGlb } from "../../src/core/asre/gltf/GlbWriter.ts";
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'sentinelTick' is assigned a value but never used. Unused variables should start with a '_'.
+     ,-[src/app/scene/genesis/EngineTick.tsx:101:9]
+ 100 |     const sentinel = Sentinel.getInstance();
+ 101 |     let sentinelTick = 0;
+     :         ^^^^^^|^^^^^
+     :               `-- 'sentinelTick' is declared here
+ 102 |     const SENTINEL_INTERVAL = 10_000; // 10s between health reports
+ 103 | 
+ 104 |     let raf = 0;
+ 105 |     let last = performance.now();
+ 106 |     let lastSentinel = performance.now();
+ 107 | 
+ 108 |     const tick = (now: number) => {
+ 109 |       const delta = Math.min(0.1, Math.max(0.001, (now - last) / 1000));
+ 110 |       last = now;
+ 111 | 
+ 112 |       // Once per frame, from the live state — which is what the engine
+ 113 |       // needs and what the comment above always claimed.
+ 114 |       signalsRef.current = sampleSignals();
+ 115 | 
+ 116 |       // Read per frame, so a runtime that arrives after this effect
+ 117 |       // started is picked up on the next frame rather than never.
+ 118 |       const runtime = scene.engineRuntime;
+ 119 |       if (runtime) {
+ 120 |         updateUniverse((universeState) => {
+ 121 |           runtime.update(universeState, delta, signalsRef.current);
+ 122 |         });
+ 123 |       }
+ 124 | 
+ 125 |       // Periodic Sentinel health report
+ 126 |       if (now - lastSentinel >= SENTINEL_INTERVAL) {
+ 127 |         lastSentinel = now;
+ 128 |         sentinelTick++;
+     :         ^^^^^^|^^^^^
+     :               `-- it was last assigned here
+ 129 |         const sig = signalsRef.current;
+     `----
+  help: Did you mean to use this variable?
+
+  ! eslint(no-unused-vars): Variable 'hair' is declared but never used. Unused variables should start with a '_'.
+     ,-[scripts/asre/lelu2/head.ts:99:7]
+  98 | const landmarks = bodyLandmarks();
+  99 | const hair = part("hair");
+     :       ^^|^
+     :         `-- 'hair' is declared here
+ 100 | 
+     `----
+  help: Consider removing this declaration.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/GenesisDock.tsx:51:14]
+ 50 |  */
+ 51 | export const DOCK_ITEMS: DockItem[] = [
+    :              ^^^^^^^^^^
+ 52 |   // ── Primary destination — LÉLU's unified chat + visual environment ──
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/GenesisDock.tsx:97:14]
+ 96 |  */
+ 97 | export const ENVIRONMENT_MODULES: DockItem[] = [
+    :              ^^^^^^^^^^^^^^^^^^^
+ 98 |   { id: "earth", label: "Earth", glyph: "🌍", icon: "globe", group: "core" },
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/GenesisDock.tsx:108:14]
+ 107 | /** Side-panel catalog — environment modules first, then dock capabilities, deduped by id. */
+ 108 | export const MODULE_CATALOG: DockItem[] = [
+     :              ^^^^^^^^^^^^^^
+ 109 |   ...ENVIRONMENT_MODULES,
+     `----
+
+  ! react-hooks(exhaustive-deps): React Hook useCallback has a missing dependency: 'dockSettings'
+     ,-[src/app/scene/genesis/GenesisDock.tsx:558:5]
+ 555 |     (dragId: string, overId: string) => {
+ 556 |       dockSettings.moveTo(dragId as GenesisPanel, overId as GenesisPanel);
+     :       ^^^^^^|^^^^^
+     :             `-- useCallback uses `dockSettings` here
+ 557 |     },
+ 558 |     [dockSettings.moveTo],
+     :     ^^^^^^^^^^^^^^^^^^^^^
+ 559 |   );
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useCallback has unnecessary dependency: dockSettings.moveTo
+     ,-[src/app/scene/genesis/GenesisDock.tsx:558:5]
+ 557 |     },
+ 558 |     [dockSettings.moveTo],
+     :     ^^^^^^^^^^^^^^^^^^^^^
+ 559 |   );
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has a missing dependency: 'partner.y'
+     ,-[src/app/scene/genesis/LivingSystemVisuals.tsx:651:6]
+ 646 |         x: 940 + Math.cos(-0.35 + index * 0.25) * 26,
+ 647 |         y: partner.y + Math.sin(-0.35 + index * 0.25) * 26,
+     :            ^^^|^^^
+     :               `-- useMemo uses `partner.y` here
+ 648 |         delay: index * 0.5,
+ 649 |       };
+ 650 |     });
+ 651 |   }, []);
+     :      ^^
+ 652 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint(no-unused-vars): Variable 'midFlight' is declared but never used. Unused variables should start with a '_'.
+     ,-[tests/camera-authority.test.ts:120:9]
+ 119 | 
+ 120 |   const midFlight = { ...runtime.getState().camera.position };
+     :         ^^^^|^^^^
+     :             `-- 'midFlight' is declared here
+ 121 |   runtime.interrupt();
+     `----
+  help: Consider removing this declaration.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'attach'
+     ,-[src/app/scene/genesis/PlacedModel.tsx:109:6]
+  77 |         const scene = gltf.scene;
+  78 |         skinned.current = Boolean(attach) && isSkinnedItem(scene);
+     :                                   ^^^|^^
+     :                                      `-- useEffect uses `attach` here
+  79 |         boundTo.current = null;
+  80 |         if (skinned.current) {
+  81 |           // Worn on her skeleton: no fitting, no centring (bound to her bones each time she changes).
+  82 |           const holder = new THREE.Group();
+  83 |           holder.add(scene);
+  84 |           setObject(holder);
+  85 |           return;
+  86 |         }
+  87 |         const size = new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3());
+  88 |         if (!isFinite(size.y) || size.y <= 0) throw new Error("model has an empty bounding box");
+  89 |         scene.scale.setScalar(placement.height / size.y);
+  90 |         const box = new THREE.Box3().setFromObject(scene);
+  91 |         const center = box.getCenter(new THREE.Vector3());
+  92 |         scene.position.set(-center.x, -box.min.y, -center.z);
+  93 |         const holder = new THREE.Group();
+  94 |         holder.add(scene);
+  95 |         if (gltf.animations.length) {
+  96 |           mixer.current = new THREE.AnimationMixer(scene);
+  97 |           mixer.current.clipAction(gltf.animations[0]).play();
+  98 |         }
+  99 |         setObject(holder);
+ 100 |       })
+ 101 |       .catch((e: unknown) => {
+ 102 |         if (!disposed) setError(e instanceof Error ? e.message : String(e));
+ 103 |       });
+ 104 |     return () => {
+ 105 |       disposed = true;
+ 106 |       mixer.current?.stopAllAction();
+ 107 |       mixer.current = null;
+ 108 |     };
+ 109 |   }, [placement.file, placement.height]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 110 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/GenesisChatTranscript.tsx:31:14]
+ 30 | 
+ 31 | export const userBubbleStyle: CSSProperties = {
+    :              ^^^^^^^^^^^^^^^
+ 32 |   alignSelf: "flex-end",
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/GenesisChatTranscript.tsx:46:14]
+ 45 | 
+ 46 | export const assistantBlockStyle: CSSProperties = {
+    :              ^^^^^^^^^^^^^^^^^^^
+ 47 |   alignSelf: "stretch",
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/GenesisChatTranscript.tsx:61:17]
+ 60 |  */
+ 61 | export function transcriptMessages(
+    :                 ^^^^^^^^^^^^^^^^^^
+ 62 |   messages: readonly GenesisMessage[],
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/GenesisChatTranscript.tsx:73:17]
+ 72 | /** Attach each past exchange's extras to the first assistant reply at or after it started. */
+ 73 | export function anchorExtras(
+    :                 ^^^^^^^^^^^^
+ 74 |   messages: readonly GenesisMessage[],
+    `----
+
+  ! eslint(no-unused-vars): Variable 'ids' is declared but never used. Unused variables should start with a '_'.
+     ,-[tests/temporal-nre-temporal.test.ts:191:19]
+ 190 |   const store = new MemorySnapshotStore();
+ 191 |   const { object, ids } = await seedHistory(store);
+     :                   ^|^
+     :                    `-- 'ids' is declared here
+ 192 |   const [a, b, c] = await loadHistory(object, store);
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'writeFileSync' is imported but never used.
+    ,-[scripts/asre/fetch-cc0.mjs:12:47]
+ 11 | import { createHash } from "node:crypto";
+ 12 | import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+    :                                               ^^^^^^|^^^^^^
+    :                                                     `-- 'writeFileSync' is imported here
+ 13 | import { join } from "node:path";
+    `----
+  help: Consider removing this import.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/CosmosSkyBackdrop.tsx:60:17]
+ 59 |  */
+ 60 | export function buildSky(timeSeconds: number): SkyState {
+    :                 ^^^^^^^^
+ 61 |   const atmosphere = sampleCosmosAtmosphere(timeSeconds);
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/CosmosSkyBackdrop.tsx:142:17]
+ 141 | 
+ 142 | export function fillStaticNoise(data: Uint8ClampedArray): void {
+     :                 ^^^^^^^^^^^^^^^
+ 143 |   let seed = noiseSeed;
+     `----
+
+  ! react-hooks(exhaustive-deps): React Hook useCallback has a missing dependency: 'openPanel'
+     ,-[src/app/scene/genesis/CoreHoldGesture.tsx:104:5]
+  88 |         // Ensure chat is open so voice responses appear over existing history
+  89 |         openPanel("chat");
+     :         ^^^^|^^^^
+     :             `-- useCallback uses `openPanel` here
+  90 |         // Toggle voice — same path as the mic button in chat
+  91 |         const engine = VoiceEngine.getInstance();
+  92 |         void engine.toggle();
+  93 |       }, threshold);
+  94 | 
+  95 |       holdRef.current = {
+  96 |         startX: event.clientX,
+  97 |         startY: event.clientY,
+  98 |         timer,
+  99 |         pointerType: event.pointerType,
+ 100 |       };
+ 101 | 
+ 102 |       animateProgress(threshold);
+ 103 |     },
+ 104 |     [cancelHold, animateProgress],
+     :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 105 |   );
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint(no-unused-vars): Identifier 'COMPONENT_ORDER' is imported but never used.
+    ,-[scripts/asre/m58-baseline.ts:28:22]
+ 27 | import { DEFAULT_LATTICE, buildCharacter, glbParts, plan, type Lattice } from "../../src/core/asre/character/build.ts";
+ 28 | import { COMPONENTS, COMPONENT_ORDER, contextFor, type ComponentId } from "../../src/core/asre/character/components.ts";
+    :                      ^^^^^^^|^^^^^^^
+    :                             `-- 'COMPONENT_ORDER' is imported here
+ 29 | import type { Shape } from "../../src/core/asre/character/shape.ts";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Parameter 'data' is declared but never used. Unused parameters should start with a '_'.
+    ,-[scripts/support/server-runner.ts:46:38]
+ 45 | 
+ 46 |     this.process.stdout?.on("data", (data) => {
+    :                                      ^^|^
+    :                                        `-- 'data' is declared here
+ 47 |       // capture if needed
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Parameter 'data' is declared but never used. Unused parameters should start with a '_'.
+    ,-[scripts/support/server-runner.ts:49:38]
+ 48 |     });
+ 49 |     this.process.stderr?.on("data", (data) => {
+    :                                      ^^|^
+    :                                        `-- 'data' is declared here
+ 50 |       // capture if needed
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Identifier 'describeExecution' is imported but never used.
+     ,-[tests/workflows.test.ts:214:31]
+ 213 | 
+ 214 | import AgentWorkflowBridge, { describeExecution } from "../src/core/workflows/AgentWorkflowBridge";
+     :                               ^^^^^^^^|^^^^^^^^
+     :                                       `-- 'describeExecution' is imported here
+ 215 | import AgentStore from "../src/core/agents/AgentStore";
+     `----
+  help: Consider removing this import.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'lifecycle'
+     ,-[src/app/scene/genesis/render/DebugPlanet.tsx:524:6]
+ 522 |   useEffect(() => {
+ 523 |     return lifecycle.subscribe((s) => setPhase(s.phase));
+     :            ^^^^|^^^^
+     :                `-- useEffect uses `lifecycle` here
+ 524 |   }, []);
+     :      ^^
+ 525 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint(no-unused-vars): Identifier 'explainEmailAuthError' is imported but never used.
+    ,-[tests/email-auth.test.ts:16:3]
+ 15 |   authCallbackError,
+ 16 |   explainEmailAuthError,
+    :   ^^^^^^^^^^|^^^^^^^^^^
+    :             `-- 'explainEmailAuthError' is imported here
+ 17 |   requestEmailLink,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Parameter 'args' is declared but never used. Unused parameters should start with a '_'.
+    ,-[tests/creative-correction.test.ts:89:70]
+ 88 |   let swallowed = 0;
+ 89 |   (store as unknown as { setTransform: unknown }).setTransform = (...args: unknown[]) => {
+    :                                                                      ^^|^
+    :                                                                        `-- 'args' is declared here
+ 90 |     swallowed += 1;
+    `----
+  help: Consider removing this parameter.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/render/PlanetExplorer.tsx:88:14]
+ 87 | 
+ 88 | export const planetNavStore = {
+    :              ^^^^^^^^^^^^^^
+ 89 |   scaleLabel: "COSMOS" as PlanetScaleLabel,
+    `----
+
+  ! eslint(no-unused-vars): Variable 'slow' is declared but never used. Unused variables should start with a '_'.
+     ,-[tests/duplicate-acquisition.test.ts:116:9]
+ 115 |   let work = 0;
+ 116 |   const slow = async () => {
+     :         ^^|^
+     :           `-- 'slow' is declared here
+ 117 |     work += 1;
+     `----
+  help: Consider removing this declaration.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has a missing dependency: 'count'
+     ,-[src/app/scene/genesis/render/PlanetCivilization.tsx:203:6]
+ 196 |   const people = useMemo(() => {
+ 197 |     return Array.from({ length: count }, () => {
+     :                                 ^^|^^
+     :                                   `-- useMemo uses `count` here
+ 198 |       const lat = (Math.random() - 0.5) * 140;
+ 199 |       const lon = Math.random() * 360;
+ 200 |       const speed = 0.001 + Math.random() * 0.003;
+ 201 |       return { lat, lon, speed, phase: Math.random() * Math.PI * 2 };
+ 202 |     });
+ 203 |   }, []);
+     :      ^^
+ 204 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has a missing dependency: 'count'
+     ,-[src/app/scene/genesis/render/PlanetCivilization.tsx:289:6]
+ 281 |   const vehicles = useMemo(() => {
+ 282 |     return Array.from({ length: count }, () => {
+     :                                 ^^|^^
+     :                                   `-- useMemo uses `count` here
+ 283 |       const lat = (Math.random() - 0.5) * 100;
+ 284 |       const lon = Math.random() * 360;
+ 285 |       const speed = 0.005 + Math.random() * 0.015;
+ 286 |       const direction = Math.random() > 0.5 ? 1 : -1;
+ 287 |       return { lat, lon, speed, direction, phase: Math.random() * Math.PI * 2 };
+ 288 |     });
+ 289 |   }, []);
+     :      ^^
+ 290 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has a missing dependency: 'planetRadius'
+     ,-[src/app/scene/genesis/render/PlanetCivilization.tsx:451:6]
+ 438 |       const lon = i * 90 + Math.random() * 30;
+ 439 |       const altitude = planetRadius + 0.3 + Math.random() * 0.3;
+     :                        ^^^^^^|^^^^^
+     :                              `-- useMemo uses `planetRadius` here
+ 440 |       const buildings = Array.from({ length: 6 + Math.floor(Math.random() * 6) }, () => ({
+ 441 |         x: (Math.random() - 0.5) * 0.2,
+ 442 |         y: Math.random() * 0.15,
+ 443 |         z: (Math.random() - 0.5) * 0.2,
+ 444 |         w: 0.02 + Math.random() * 0.04,
+ 445 |         h: 0.03 + Math.random() * 0.12,
+ 446 |         d: 0.02 + Math.random() * 0.04,
+ 447 |         hue: 0.55 + Math.random() * 0.15,
+ 448 |       }));
+ 449 |       return { lat, lon, altitude, buildings, bobPhase: Math.random() * Math.PI * 2 };
+ 450 |     });
+ 451 |   }, []);
+     :      ^^
+ 452 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '"'
+     ,-[tests/personality-development.test.ts:200:68]
+ 199 |   // No pre-filled content strings
+ 200 |   const nonDateStrings = hardcodedStrings.filter((s) => !s.match(/^\"\d{4}-\d{2}-\d{2}\"$/));
+     :                                                                    ^^
+ 201 |   assert.ok(
+     `----
+  help: Replace `\"` with `"`.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '"'
+     ,-[tests/personality-development.test.ts:200:87]
+ 199 |   // No pre-filled content strings
+ 200 |   const nonDateStrings = hardcodedStrings.filter((s) => !s.match(/^\"\d{4}-\d{2}-\d{2}\"$/));
+     :                                                                                       ^^
+ 201 |   assert.ok(
+     `----
+  help: Replace `\"` with `"`.
+
+  ! eslint(no-unused-vars): Identifier 'CONTINUITY_EXECUTORS' is imported but never used.
+    ,-[scripts/verify-mission-continuity.ts:22:3]
+ 21 | import {
+ 22 |   CONTINUITY_EXECUTORS,
+    :   ^^^^^^^^^^|^^^^^^^^^
+    :             `-- 'CONTINUITY_EXECUTORS' is imported here
+ 23 |   registerContinuityTools,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Parameter 'id' is declared but never used. Unused parameters should start with a '_'.
+     ,-[scripts/wp06-live.mjs:232:35]
+ 231 | /** P04.9–P04.12: conversation scoping, ambiguity, honest failure, dependent skip. */
+ 232 | async function phaseConversations(id) {
+     :                                   ^|
+     :                                    `-- 'id' is declared here
+ 233 |   await newConversation(report.turns.at(-1)?.reply?.slice(0, 40) ?? null);
+     `----
+  help: Consider removing this parameter.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/GenesisCore.tsx:244:17]
+ 243 | 
+ 244 | export function chatWindowId(conversationId: string): string {
+     :                 ^^^^^^^^^^^^
+ 245 |   return `${CHAT_WINDOW_PREFIX}${conversationId}`;
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/GenesisCore.tsx:249:17]
+ 248 | /** The conversation a module id presents, or null for an application module. */
+ 249 | export function conversationIdOf(moduleId: string): string | null {
+     :                 ^^^^^^^^^^^^^^^^
+ 250 |   return moduleId.startsWith(CHAT_WINDOW_PREFIX) ? moduleId.slice(CHAT_WINDOW_PREFIX.length) : null;
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/GenesisCore.tsx:272:17]
+ 271 |  */
+ 272 | export function floatsAboveChat(moduleId: string): boolean {
+     :                 ^^^^^^^^^^^^^^^
+ 273 |   return conversationIdOf(moduleId) !== null || moduleId.startsWith("artifact:") || moduleId.startsWith("atelier:");
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/GenesisCore.tsx:787:17]
+ 786 | 
+ 787 | export function useGenesisActions(): GenesisActions {
+     :                 ^^^^^^^^^^^^^^^^^
+ 788 |   const context = useContext(GenesisActionsContext);
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/GenesisCore.tsx:795:17]
+ 794 | 
+ 795 | export function useGenesisState(): GenesisStateValue {
+     :                 ^^^^^^^^^^^^^^^
+ 796 |   const context = useContext(GenesisStateContext);
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/GenesisCore.tsx:807:17]
+ 806 | 
+ 807 | export function useGenesis(){
+     :                 ^^^^^^^^^^
+ 808 | 
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Move your React context(s) to a separate file.
+     ,-[src/app/scene/genesis/GenesisCore.tsx:762:14]
+ 761 | 
+ 762 | export const GenesisContext =
+     :              ^^^^^^^^^^^^^^
+ 763 | 
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Move your React context(s) to a separate file.
+     ,-[src/app/scene/genesis/GenesisCore.tsx:775:14]
+ 774 |  */
+ 775 | export const GenesisStateContext =
+     :              ^^^^^^^^^^^^^^^^^^^
+ 776 |   createContext<GenesisStateValue | null>(null);
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Move your React context(s) to a separate file.
+     ,-[src/app/scene/genesis/GenesisCore.tsx:785:14]
+ 784 |  */
+ 785 | export const GenesisActionsContext = createContext<GenesisActions | null>(null);
+     :              ^^^^^^^^^^^^^^^^^^^^^
+ 786 | 
+     `----
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: universeVersion
+      ,-[src/app/scene/genesis/GenesisCore.tsx:1561:5]
+ 1560 |     
+ 1561 | ,->     [
+ 1562 | |   
+ 1563 | |         universeVersion,
+ 1564 | |   
+ 1565 | `->     ],
+ 1566 |     
+      `----
+  help: Either include it or remove the dependency array.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/avatar/LeluBody.tsx:42:17]
+ 41 | 
+ 42 | export function behaviourModeFor(activity: LeluActivity): BehaviourMode {
+    :                 ^^^^^^^^^^^^^^^^
+ 43 |   switch (activity) {
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/scene/genesis/avatar/LeluBody.tsx:61:17]
+ 60 | 
+ 61 | export function expressionFor(activity: LeluActivity): Expression {
+    :                 ^^^^^^^^^^^^^
+ 62 |   switch (activity) {
+    `----
+
+  ! eslint(no-unused-vars): Identifier 'pointAt' is imported but never used.
+    ,-[tests/spatial-orbit.test.ts:32:3]
+ 31 |   orbitRing,
+ 32 |   pointAt,
+    :   ^^^|^^^
+    :      `-- 'pointAt' is imported here
+ 33 |   satelliteOffsets,
+    `----
+  help: Consider removing this import.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: 'mod.size', 'placement', and 'mod.position'
+     ,-[src/app/scene/genesis/GenesisModuleHost.tsx:391:6]
+ 371 |     if (store.isManual(id)) return;
+ 372 |     if (!mod.position || !mod.size) {
+     :          ^^^              ^^^
+ 373 |       store.ensure(id);
+ 374 |       return;
+ 375 |     }
+ 376 |     const current = store.rectFor(id);
+ 377 |     if (
+ 378 |       current &&
+ 379 |       current.x === mod.position.x &&
+ 380 |       current.y === mod.position.y &&
+ 381 |       current.width === mod.size.width &&
+ 382 |       current.height === mod.size.height
+ 383 |     ) {
+ 384 |       return;
+ 385 |     }
+ 386 |     // Geometry the steward or a re-render produced is NOT a hand placement:
+ 387 |     // only endDrag (a real gesture) writes a manual rect. Seeding the store
+ 388 |     // keeps it aware of the module without claiming the person put it there.
+ 389 |     if (!placement) store.place(id, { x: mod.position.x, y: mod.position.y, width: mod.size.width, height: mod.size.height });
+     :          ^^^^^^^^^
+ 390 |     else store.ensure(id);
+ 391 |   }, [id, mod.position?.x, mod.position?.y, mod.size?.width, mod.size?.height]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 392 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useCallback has a missing dependency: 'size.height'
+     ,-[src/app/scene/genesis/GenesisModuleHost.tsx:458:5]
+ 445 |           : Math.max(-size.width + 140, Math.min(x, viewportWidth - 96)),          y: isMobile
+ 446 |           ? Math.max(MOBILE_TOP_RESERVE, Math.min(y, viewportHeight - MOBILE_BOTTOM_RESERVE - size.height))
+     :                                                                                               ^^|^
+     :                                                                                                 `-- useCallback uses `size.height` here
+ 447 |           : Math.max(0, Math.min(y, viewportHeight - CHROME_HEIGHT - 16)),
+ 448 | 
+ 449 |       };
+ 450 |       if (moveFrameRef.current === null) {
+ 451 |         moveFrameRef.current = requestAnimationFrame(() => {
+ 452 |           moveFrameRef.current = null;
+ 453 |           const next = pendingMoveRef.current;
+ 454 |           if (next) moveModule(id, next);
+ 455 |         });
+ 456 |       }
+ 457 |     },
+ 458 |     [id, moveModule, size.width, viewportWidth, viewportHeight, isMobile],
+     :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 459 |   );
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useCallback has missing dependencies: 'viewportHeight', and 'isMobile'
+     ,-[src/app/scene/genesis/GenesisModuleHost.tsx:543:6]
+ 522 |       const dockTop = MOBILE_TOP_RESERVE;
+ 523 |       const dockBottom = Math.max(dockTop, viewportHeight - MOBILE_BOTTOM_RESERVE - size.height);
+     :                                            ^^^^^^^^^^^^^^
+ 524 |       const dockMiddle = Math.round((dockTop + dockBottom) / 2);
+ 525 |       const snappedY = isMobile
+     :                        ^^^^^^^^
+ 526 |         ? [dockTop, dockMiddle, dockBottom].reduce(
+ 527 |             (best, stop) => (Math.abs(stop - (finalRect?.y ?? position.y)) < Math.abs(best - (finalRect?.y ?? position.y)) ? stop : best),
+ 528 |             dockTop,
+ 529 |           )
+ 530 |         : null;
+ 531 |       if (snappedY !== null && finalRect) {
+ 532 |         finalRect.y = snappedY;
+ 533 |         moveModule(id, { x: finalRect.x, y: snappedY });
+ 534 |       }
+ 535 |       ModuleLayoutStore.getInstance().place(id, {
+ 536 |         x: finalRect?.x ?? position.x,
+ 537 |         y: snappedY ?? finalRect?.y ?? position.y,
+ 538 |         width: size.width,
+ 539 |         height: size.height,
+ 540 |       });
+ 541 |     }
+ 542 |     setInteracting(false);
+ 543 |   }, [id, moveModule, mod.position?.x, mod.position?.y, mod.size?.width, mod.size?.height, position.x, position.y, size.width, size.height]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 544 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useCallback has unnecessary dependency: mod.size.height
+     ,-[src/app/scene/genesis/GenesisModuleHost.tsx:543:6]
+ 542 |     setInteracting(false);
+ 543 |   }, [id, moveModule, mod.position?.x, mod.position?.y, mod.size?.width, mod.size?.height, position.x, position.y, size.width, size.height]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 544 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useCallback has unnecessary dependency: mod.position.y
+     ,-[src/app/scene/genesis/GenesisModuleHost.tsx:543:6]
+ 542 |     setInteracting(false);
+ 543 |   }, [id, moveModule, mod.position?.x, mod.position?.y, mod.size?.width, mod.size?.height, position.x, position.y, size.width, size.height]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 544 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useCallback has unnecessary dependency: mod.position.x
+     ,-[src/app/scene/genesis/GenesisModuleHost.tsx:543:6]
+ 542 |     setInteracting(false);
+ 543 |   }, [id, moveModule, mod.position?.x, mod.position?.y, mod.size?.width, mod.size?.height, position.x, position.y, size.width, size.height]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 544 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useCallback has unnecessary dependency: mod.size.width
+     ,-[src/app/scene/genesis/GenesisModuleHost.tsx:543:6]
+ 542 |     setInteracting(false);
+ 543 |   }, [id, moveModule, mod.position?.x, mod.position?.y, mod.size?.width, mod.size?.height, position.x, position.y, size.width, size.height]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 544 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint(no-unused-vars): Variable 'TaskExecutor' is declared but never used. Unused variables should start with a '_'.
+     ,-[tests/interrupted-execution-policy.test.ts:115:20]
+ 114 |   const { default: TaskEngine } = await import("../src/core/tasks/TaskEngine");
+ 115 |   const { default: TaskExecutor } = await import("../src/core/agentic/TaskExecutor");
+     :                    ^^^^^^|^^^^^
+     :                          `-- 'TaskExecutor' is declared here
+ 116 |   const { default: WorkspaceAPI } = await import("../src/core/workspace/WorkspaceAPI");
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'readProject' is imported but never used.
+    ,-[scripts/foundry/run.ts:27:76]
+ 26 | import { planShots, shotById } from "../../src/core/asre/foundry/shots.ts";
+ 27 | import { addVersion, createProject, listProjects, listVersions, modelPath, readProject, readVersion, recordRender, restoreVersion, verifyProject } from "../../src/core/asre/foundry/project.ts";
+    :                                                                            ^^^^^|^^^^^
+    :                                                                                 `-- 'readProject' is imported here
+ 28 | import { foundryBlender, renderFoundryShot } from "../../src/core/asre/foundry/render.ts";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'sttReq' is declared but never used. Unused variables should start with a '_'.
+    ,-[scripts/live-conversation-report.cjs:29:9]
+ 28 |   const vadEnds = tl.filter((e) => e.kind === "console" && /"spoke":true/.test(e.text ?? "")).map((e) => e.t);
+ 29 |   const sttReq = tl.filter((e) => e.kind === "request" && /audio\/transcriptions/.test(e.url)).map((e) => e.t);
+    :         ^^^|^^
+    :            `-- 'sttReq' is declared here
+ 30 |   const sttDone = tl.filter((e) => e.kind === "response" && /audio\/transcriptions/.test(e.url)).map((e) => e.t);
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'itemEnds' is declared but never used. Unused variables should start with a '_'.
+    ,-[scripts/live-conversation-report.cjs:32:9]
+ 31 |   const typed = tl.filter((e) => e.kind === "typed").map((e) => e.t);
+ 32 |   const itemEnds = items.map((i) => (trackAt === null ? null : +(trackAt + i.at + i.seconds).toFixed(2))).filter((x) => x !== null);
+    :         ^^^^|^^^
+    :             `-- 'itemEnds' is declared here
+ 33 |   const userMsgs = run.messages.filter((m) => m.role === "user");
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'readFileSync' is imported but never used.
+    ,-[scripts/lelu-doctor.ts:25:22]
+ 24 | 
+ 25 | import { existsSync, readFileSync } from "node:fs";
+    :                      ^^^^^^|^^^^^
+    :                            `-- 'readFileSync' is imported here
+ 26 | import { loadEnv } from "vite";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'stored' is declared but never used. Unused variables should start with a '_'.
+     ,-[tests/temporal-nre-serialization.test.ts:139:28]
+ 138 |   const voxels = withConfidence(cubeShell(6), 0.1); // 0.1 is not representable in binary32
+ 139 |   const { bytes, manifest: stored } = await serializeSnapshot(manifest(), voxels, { createdAt: CREATED });
+     :                            ^^^|^^
+     :                               `-- 'stored' is declared here
+ 140 |   const loaded = await deserializeSnapshot(bytes);
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+    ,-[scripts/verify-live-conversation.cjs:67:75]
+ 66 |     grew = false;
+ 67 |     for (const pid of all) if (!set.has(pid) && set.has(parent.get(pid))) (set.add(pid), (grew = true));
+    :                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 68 |   }
+    `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+     ,-[scripts/verify-live-conversation.cjs:290:16]
+ 289 |         const s = procStat(pid);
+ 290 |         if (s) (total += s.ticks, (rss += s.rss));
+     :                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 291 |       }
+     `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+     ,-[scripts/verify-live-conversation.cjs:381:50]
+ 380 |     });
+ 381 |     if (st.status === "hearing" && !shotHearing) (shotHearing = true, await shot("02-hearing"));
+     :                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 382 |     if (d.speechHeld && !shotHeld) (shotHeld = true, await shot("04-held-for-barge-in"));
+     `----
+  help: Consider using this expression or removing it
+
+  ! eslint(no-unused-expressions): Expected expression to be used
+     ,-[scripts/verify-live-conversation.cjs:382:36]
+ 381 |     if (st.status === "hearing" && !shotHearing) (shotHearing = true, await shot("02-hearing"));
+ 382 |     if (d.speechHeld && !shotHeld) (shotHeld = true, await shot("04-held-for-barge-in"));
+     :                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 383 |     if (st.status === "speaking" && shotSpeaking < 3 && !timeline.some((e) => e.kind === "screenshot" && Date.now() - t0 - e.t * 1000 < 8000 && /speaking/.test(e.file))) {
+     `----
+  help: Consider using this expression or removing it
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'openModuleIds'
+     ,-[src/app/scene/genesis/GenesisInterface.tsx:459:6]
+ 451 |       activeTab: state.activePanel !== "none" ? state.activePanel : null,
+ 452 |       openPanels: openModuleIds.length > 0 ? openModuleIds : state.activePanel !== "none" ? [state.activePanel] : [],
+     :                                              ^^^^^^|^^^^^^
+     :                                                    `-- useEffect uses `openModuleIds` here
+ 453 |       modulePresentations: Object.fromEntries(
+ 454 |         Object.entries(state.modules).map(([id, m]) => [id, m.presentation]),
+ 455 |       ),
+ 456 |       uiControl: state.uiControl,
+ 457 |       isChatOpen: state.activePanel === "chat" || openModuleIds.length > 0,
+ 458 |     });
+ 459 |   }, [state.activePanel, openModuleIds.length, state.modules, state.uiControl]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 460 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint(no-unused-vars): Identifier 'AIService' is imported but never used.
+   ,-[tests/live-cognition-model-loop.test.ts:3:8]
+ 2 | import assert from "node:assert/strict";
+ 3 | import AIService from "../src/core/AIService";
+   :        ^^^^|^^^^
+   :            `-- 'AIService' is imported here
+ 4 | import { toolSchemasForModel } from "../src/core/tools/ToolSchemas";
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'toolSchemasForModel' is imported but never used.
+   ,-[tests/live-cognition-model-loop.test.ts:4:10]
+ 3 | import AIService from "../src/core/AIService";
+ 4 | import { toolSchemasForModel } from "../src/core/tools/ToolSchemas";
+   :          ^^^^^^^^^|^^^^^^^^^
+   :                   `-- 'toolSchemasForModel' is imported here
+ 5 | import { registerEnvironmentTools } from "../src/core/orchestrator/EnvironmentTools";
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'AIProviderRegistry' is imported but never used.
+   ,-[tests/live-cognition-model-loop.test.ts:7:8]
+ 6 | import WorkspaceEngine from "../src/core/workspace/WorkspaceEngine";
+ 7 | import AIProviderRegistry from "../src/core/AIProviderRegistry";
+   :        ^^^^^^^^^|^^^^^^^^
+   :                 `-- 'AIProviderRegistry' is imported here
+ 8 | import type { AIProvider, AIRequest, AIResponse } from "../src/providers/AIProvider";
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'planeSheet' is imported but never used.
+    ,-[tests/temporal-nre-mission35.test.ts:24:45]
+ 23 | import type { SnapshotManifest } from "../src/temporal/nre/index.ts";
+ 24 | import { boxShell, filledBox, filledSphere, planeSheet, randomSparse, sphereShell, translationMatrix } from "../src/temporal/nre/index.ts";
+    :                                             ^^^^^|^^^^
+    :                                                  `-- 'planeSheet' is imported here
+ 25 | import { transformVoxels } from "../src/temporal/nre/index.ts";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'randomSparse' is imported but never used.
+    ,-[tests/temporal-nre-mission35.test.ts:24:57]
+ 23 | import type { SnapshotManifest } from "../src/temporal/nre/index.ts";
+ 24 | import { boxShell, filledBox, filledSphere, planeSheet, randomSparse, sphereShell, translationMatrix } from "../src/temporal/nre/index.ts";
+    :                                                         ^^^^^^|^^^^^
+    :                                                               `-- 'randomSparse' is imported here
+ 25 | import { transformVoxels } from "../src/temporal/nre/index.ts";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'analyseRepresentation' is imported but never used.
+    ,-[tests/temporal-nre-mission35.test.ts:28:25]
+ 27 | import { connectedComponents, measureVolume, measureVolumeRoundTrip, solidFromSurface, surfaceFromSolid } from "../src/temporal/nre/volume.ts";
+ 28 | import { analyseMotion, analyseRepresentation } from "../src/temporal/nre/select.ts";
+    :                         ^^^^^^^^^^|^^^^^^^^^^
+    :                                   `-- 'analyseRepresentation' is imported here
+ 29 | import { interpolateSnapshots, interpolateTransform } from "../src/temporal/nre/interpolate.ts";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'runInterpolationExperiment' is imported but never used.
+    ,-[tests/temporal-nre-mission35.test.ts:31:3]
+ 30 | import {
+ 31 |   runInterpolationExperiment,
+    :   ^^^^^^^^^^^^^|^^^^^^^^^^^^
+    :                `-- 'runInterpolationExperiment' is imported here
+ 32 |   runPerformance35,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'lts' is declared but never used. Unused variables should start with a '_'.
+     ,-[scripts/avatar/verify-world-first-paint.mjs:160:11]
+ 159 |     const rel = (pred) => { const e = tr.find(pred); return e ? e.t - issued.t : null; };
+ 160 |     const lts = tr.longTasks ?? [];
+     :           ^|^
+     :            `-- 'lts' is declared here
+ 161 |     r.timeline = {
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'inspectGlb' is imported but never used.
+    ,-[tests/temporal-nre-experiments.test.ts:18:10]
+ 17 | import { createGrid } from "../src/temporal/nre/index.ts";
+ 18 | import { inspectGlb } from "../src/core/forge/GlbInspector.ts";
+    :          ^^^^^|^^^^
+    :               `-- 'inspectGlb' is imported here
+ 19 | 
+    `----
+  help: Consider removing this import.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/integration/StudioShell.tsx:181:14]
+ 180 | 
+ 181 | export const smallButton: CSSProperties = {
+     :              ^^^^^^^^^^^
+ 182 |   border: "1px solid rgba(125,211,252,0.35)",
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/integration/StudioShell.tsx:193:14]
+ 192 | 
+ 193 | export const ghostButton: CSSProperties = {
+     :              ^^^^^^^^^^^
+ 194 |   ...smallButton,
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/integration/StudioShell.tsx:200:14]
+ 199 | 
+ 200 | export const studioScroll: CSSProperties = {
+     :              ^^^^^^^^^^^^
+ 201 |   display: "flex",
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/integration/StudioShell.tsx:211:14]
+ 210 | 
+ 211 | export const codeText: CSSProperties = {
+     :              ^^^^^^^^
+ 212 |   fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/integration/StudioShell.tsx:218:14]
+ 217 | 
+ 218 | export const studioFrame = {
+     :              ^^^^^^^^^^^
+ 219 |   width: "min(94vw, 760px)",
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/app/scene/genesis/integration/StudioShell.tsx:223:14]
+ 222 | 
+ 223 | export const elevated = genesisTheme.elevation.focus.boxShadow;
+     :              ^^^^^^^^
+     `----
+
+  ! eslint(no-unused-vars): Function 'holdSlideRelease' is declared but never used.
+    ,-[scripts/e2e/radial-e2e.cjs:50:18]
+ 49 |   /** Press at a point, hold, slide to another point, release. */
+ 50 |   async function holdSlideRelease(from, to, holdMs = 480) {
+    :                  ^^^^^^^^|^^^^^^^
+    :                          `-- 'holdSlideRelease' is declared here
+ 51 |     if (touch) {
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'items' is declared but never used. Unused variables should start with a '_'.
+     ,-[scripts/e2e/radial-e2e.cjs:131:11]
+ 130 |     // hold → slide → release travels
+ 131 |     const items = await (async () => {
+     :           ^^|^^
+     :             `-- 'items' is declared here
+ 132 |       const from = await centre(hub);
+     `----
+  help: Consider removing this declaration.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'applyIntent'
+     ,-[src/app/scene/genesis/GenesisV2CameraRig.tsx:264:6]
+ 261 |   useEffect(() => {
+ 262 |     const unsub = genesisCameraIntentBus.subscribe(applyIntent);
+     :                                                    ^^^^^|^^^^^
+     :                                                         `-- useEffect uses `applyIntent` here
+ 263 |     return unsub;
+ 264 |   }, [camera]);
+     :      ^^^^^^^^
+ 265 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: 'applyIntent', and 'focusTarget'
+     ,-[src/app/scene/genesis/GenesisV2CameraRig.tsx:339:6]
+ 273 |       if (!detail?.intent) return;
+ 274 |       if (detail.intent === "focus") focusTarget(detail.target);
+     :                                      ^^^^^^^^^^^
+ 275 |       else if (detail.intent === "fly") applyIntent({ type: "fly", position: detail.position, lookAt: detail.lookAt });
+     :                                         ^^^^^^^^^^^
+ 276 |       else if (detail.intent === "reset") applyIntent({ type: "reset" });
+ 277 |       else if (detail.intent === "fullscreen") requestV2Fullscreen();
+ 278 |     }
+ 279 |     function onMode(e: Event) {
+ 280 |       const detail = (e as CustomEvent).detail as { mode?: V2CameraMode };
+ 281 |       if (detail?.mode === "fly" || detail?.mode === "orbit") {
+ 282 |         mode.current = detail.mode;
+ 283 |         // Entering fly mode adopts the current camera pose so the switch
+ 284 |         // is seamless — no snap, no reset.
+ 285 |         if (detail.mode === "fly") {
+ 286 |           flyPos.current.copy(camera.position);
+ 287 |           const euler = new THREE.Euler().setFromQuaternion(camera.quaternion, "YXZ");
+ 288 |           yaw.current = euler.y;
+ 289 |           pitch.current = clamp(euler.x, -Math.PI / 2.4, Math.PI / 2.4);
+ 290 |         } else {
+ 291 |           const offset = camera.position.clone().sub(orbitTarget.current);
+ 292 |           spherical.current.radius = Math.max(
+ 293 |             cfg.current.minDistance,
+ 294 |             Math.min(cfg.current.maxDistance, offset.length()),
+ 295 |           );
+ 296 |           spherical.current.theta = Math.atan2(offset.x, offset.z);
+ 297 |           spherical.current.phi = Math.acos(clamp(offset.y / Math.max(0.01, offset.length()), -1, 1));
+ 298 |         }
+ 299 |       }
+ 300 |     }
+ 301 |     function onKeyDown(e: KeyboardEvent) {
+ 302 |       const key = e.key.toLowerCase();
+ 303 |       if (
+ 304 |         ["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key) &&
+ 305 |         mode.current === "fly"
+ 306 |       ) {
+ 307 |         e.preventDefault();
+ 308 |       }
+ 309 |       keys.current[key] = true;
+ 310 |     }
+ 311 |     function onKeyUp(e: KeyboardEvent) {
+ 312 |       keys.current[e.key.toLowerCase()] = false;
+ 313 |     }
+ 314 |     function onBlur() {
+ 315 |       keys.current = {};
+ 316 |       pointers.current.clear();
+ 317 |       pinch.current = null;
+ 318 |       rightDown.current = false;
+ 319 |       userEnd();
+ 320 |     }
+ 321 |     function onContextMenu(e: Event) {
+ 322 |       e.preventDefault();
+ 323 |     }
+ 324 | 
+ 325 |     window.addEventListener("genesis-v2-camera", onCommand);
+ 326 |     window.addEventListener("genesis-v2-camera-mode", onMode);
+ 327 |     window.addEventListener("keydown", onKeyDown);
+ 328 |     window.addEventListener("keyup", onKeyUp);
+ 329 |     window.addEventListener("blur", onBlur);
+ 330 |     gl.domElement.addEventListener("contextmenu", onContextMenu);
+ 331 |     return () => {
+ 332 |       window.removeEventListener("genesis-v2-camera", onCommand);
+ 333 |       window.removeEventListener("genesis-v2-camera-mode", onMode);
+ 334 |       window.removeEventListener("keydown", onKeyDown);
+ 335 |       window.removeEventListener("keyup", onKeyUp);
+ 336 |       window.removeEventListener("blur", onBlur);
+ 337 |       gl.domElement.removeEventListener("contextmenu", onContextMenu);
+ 338 |     };
+ 339 |   }, [camera, gl]);
+     :      ^^^^^^^^^^^^
+ 340 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint(no-unused-vars): Variable 'bridgeB' is declared but never used. Unused variables should start with a '_'.
+     ,-[scripts/context-sovereignty-live.ts:213:9]
+ 212 |   const bridgeA = new MemoryBridge(brain, fakeUser(userA));
+ 213 |   const bridgeB = new MemoryBridge(brain, fakeUser(userA));
+     :         ^^^|^^^
+     :            `-- 'bridgeB' is declared here
+ 214 |   const bridgeC = new MemoryBridge(brain, fakeUser(userB));
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Function 'grep' is declared but never used.
+    ,-[tests/voice-core-integration.test.ts:28:10]
+ 27 | 
+ 28 | function grep(pattern: string, flags = ""): string[] {
+    :          ^^|^
+    :            `-- 'grep' is declared here
+ 29 |   try {
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'gsapDriving' is imported but never used.
+    ,-[tests/tween-driver.test.ts:13:10]
+ 12 | import * as gsapNamespace from "gsap";
+ 13 | import { gsapDriving, tweenProgress, tweenScalar } from "../src/app/scene/spatial/tweenDriver";
+    :          ^^^^^|^^^^^
+    :               `-- 'gsapDriving' is imported here
+ 14 | 
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Function 'resolveGsap' is declared but never used.
+    ,-[tests/tween-driver.test.ts:19:10]
+ 18 | 
+ 19 | function resolveGsap(): { ticker?: TickerLike } | null {
+    :          ^^^^^|^^^^^
+    :               `-- 'resolveGsap' is declared here
+ 20 |   const namespace = gsapNamespace as unknown as Record<string, unknown>;
+    `----
+  help: Consider removing this declaration.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/og/routes/chat.$threadId.tsx:9:14]
+  8 | 
+  9 | export const Route = createFileRoute("/chat/$threadId")({
+    :              ^^^^^
+ 10 |   ssr: false,
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/og/routes/app/chats.tsx:27:14]
+ 26 | 
+ 27 | export const Route = createFileRoute("/app/chats")({ component: ChatsPage });
+    :              ^^^^^
+ 28 | 
+    `----
+
+  ! eslint(no-unsafe-optional-chaining): Unsafe usage of optional chaining
+     ,-[tests/supabase-continuity-transport.test.ts:282:17]
+ 281 |   if (stale.status !== "conflict") return;
+ 282 |   assert.equal((stale.remote?.data as any).name, "Device B");
+     :                 ^^^^^^^^^^^^^^^^^^
+ 283 | });
+     `----
+  help: If this short-circuits with 'undefined' the evaluation will throw TypeError
+
+  ! eslint(no-unsafe-optional-chaining): Unsafe usage of optional chaining
+     ,-[tests/supabase-continuity-transport.test.ts:392:21]
+ 391 |   if (stale.status !== "conflict") return;
+ 392 |   assert.deepEqual((stale.remote?.data as any).position, [9, 9, 9]);
+     :                     ^^^^^^^^^^^^^^^^^^
+ 393 | });
+     `----
+  help: If this short-circuits with 'undefined' the evaluation will throw TypeError
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/og/routes/app/index.tsx:9:14]
+  8 | 
+  9 | export const Route = createFileRoute("/app/")({ component: AppHome });
+    :              ^^^^^
+ 10 | 
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+   ,-[src/og/routes/app/agents.tsx:4:14]
+ 3 | 
+ 4 | export const Route = createFileRoute("/app/agents")({ component: AgentsPage });
+   :              ^^^^^
+ 5 | 
+   `----
+
+  ! eslint(no-unused-vars): Identifier 'buildSparseVoxels' is imported but never used.
+    ,-[scripts/temporal/experiment-a.ts:27:10]
+ 26 | import { createGrid } from "../../src/temporal/nre/voxels.ts";
+ 27 | import { buildSparseVoxels } from "../../src/temporal/nre/voxels.ts";
+    :          ^^^^^^^^|^^^^^^^^
+    :                  `-- 'buildSparseVoxels' is imported here
+ 28 | import { voxelizeMesh, meshFromVoxels, encodeGlb } from "../../src/temporal/nre/geometry.ts";
+    `----
+  help: Consider removing this import.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/og/routes/app/queue.tsx:14:14]
+ 13 | 
+ 14 | export const Route = createFileRoute("/app/queue")({ component: QueuePage });
+    :              ^^^^^
+ 15 | 
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+   ,-[src/og/routes/app/settings.tsx:5:14]
+ 4 | 
+ 5 | export const Route = createFileRoute("/app/settings")({ component: SettingsPage });
+   :              ^^^^^
+ 6 | 
+   `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+   ,-[src/og/routes/app/chats.archive.tsx:6:14]
+ 5 | 
+ 6 | export const Route = createFileRoute("/app/chats/archive")({ component: ArchivePage });
+   :              ^^^^^
+ 7 | 
+   `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/og/routes/app/files.tsx:10:14]
+  9 | 
+ 10 | export const Route = createFileRoute("/app/files")({ component: FilesPage });
+    :              ^^^^^
+ 11 | 
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+   ,-[src/og/routes/app/route.tsx:4:14]
+ 3 | 
+ 4 | export const Route = createFileRoute("/app")({
+   :              ^^^^^
+ 5 |   ssr: false,
+   `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/og/routes/app/memories.tsx:10:14]
+  9 | 
+ 10 | export const Route = createFileRoute("/app/memories")({ component: MemoryGarden });
+    :              ^^^^^
+ 11 | 
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/og/routes/app/universes.tsx:10:14]
+  9 | 
+ 10 | export const Route = createFileRoute("/app/universes")({ component: UniversesPage });
+    :              ^^^^^
+ 11 | 
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+   ,-[src/og/routes/app/universes.$id.tsx:6:14]
+ 5 | 
+ 6 | export const Route = createFileRoute("/app/universes/$id")({ component: UniverseDetail });
+   :              ^^^^^
+ 7 | 
+   `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/og/routes/core.tsx:12:14]
+ 11 | 
+ 12 | export const Route = createFileRoute("/core")({
+    :              ^^^^^
+ 13 |   ssr: false,
+    `----
+
+  ! eslint(no-unused-vars): Variable 'HALF_WIDTH' is declared but never used. Unused variables should start with a '_'.
+    ,-[tests/cosmos-projection.test.ts:39:7]
+ 38 | const ASPECT = 800 / 600;
+ 39 | const HALF_WIDTH = HALF_HEIGHT * ASPECT; // 6.2174
+    :       ^^^^^|^^^^
+    :            `-- 'HALF_WIDTH' is declared here
+ 40 | 
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Type 'CharacterIdentity' is imported but never used.
+    ,-[scripts/temporal/run-mission4.ts:38:104]
+ 37 | import { COMPONENT_GRAPH, STRUCTURAL_COMPONENTS, checkAnatomy, dependencyEdges, dirtySet, reusableSet, splitByComponent } from "../../src/temporal/asre/components.ts";
+ 38 | import { GARMENTS, HAIRSTYLES, POSES, applyVariation, createIdentity, identityVoxels, reuseRatio, type CharacterIdentity } from "../../src/temporal/asre/identity.ts";
+    :                                                                                                        ^^^^^^^^|^^^^^^^^
+    :                                                                                                                `-- 'CharacterIdentity' is imported here
+ 39 | import { runBenchmark, type BenchmarkArtifact, type BenchmarkEngine, type BenchmarkReport } from "../../src/temporal/asre/benchmark.ts";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'torsoRefinementAsset' is declared but never used. Unused variables should start with a '_'.
+     ,-[scripts/temporal/run-mission4.ts:373:7]
+ 372 | 
+ 373 | const torsoRefinementAsset = writeGlb("refinement_torso.glb", meshFromVoxels(boundaryOf(torsoFrame.voxels)), "refinement-torso");
+     :       ^^^^^^^^^^|^^^^^^^^^
+     :                 `-- 'torsoRefinementAsset' is declared here
+ 374 | const componentAssets = STRUCTURAL_COMPONENTS.map((id) => {
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'baselineBodyAsset' is declared but never used. Unused variables should start with a '_'.
+     ,-[scripts/temporal/run-mission4.ts:430:7]
+ 429 | const baseDigests = { ...identityBase.digests };
+ 430 | const baselineBodyAsset = writeGlb("body_baseline.glb", meshFromVoxels(identityVoxels(identityBase, { includeOverlays: false })), "body-baseline");
+     :       ^^^^^^^^|^^^^^^^^
+     :               `-- 'baselineBodyAsset' is declared here
+ 431 | 
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Parameter 'confidence' is declared but never used. Unused parameters should start with a '_'.
+    ,-[scripts/temporal/export-interpolation-assets.ts:38:62]
+ 37 | 
+ 38 | const record = async (voxels: typeof start, ordinal: number, confidence: number) => {
+    :                                                              ^^^^^|^^^^
+    :                                                                   `-- 'confidence' is declared here
+ 39 |   const result = await recordSnapshot(
+    `----
+  help: Consider removing this parameter.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/og/components/ui/toggle.tsx:42:18]
+ 41 | 
+ 42 | export { Toggle, toggleVariants };
+    :                  ^^^^^^^^^^^^^^
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/og/components/ui/sidebar.tsx:743:3]
+ 742 |   SidebarTrigger,
+ 743 |   useSidebar,
+     :   ^^^^^^^^^^
+ 744 | };
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/og/components/ui/button.tsx:58:18]
+ 57 | 
+ 58 | export { Button, buttonVariants }
+    :                  ^^^^^^^^^^^^^^
+    `----
+
+  ! eslint(no-unused-vars): Variable 'AIRuntime' is declared but never used. Unused variables should start with a '_'.
+     ,-[scripts/memory-live.ts:167:9]
+ 166 |   const OpenRouter = (await import("../src/providers/OpenRouterProvider")).default;
+ 167 |   const AIRuntime = (await import("../src/core/AIRuntime")).default;
+     :         ^^^^|^^^^
+     :             `-- 'AIRuntime' is declared here
+ 168 | 
+     `----
+  help: Consider removing this declaration.
+
+  ! react-hooks(exhaustive-deps): React hook useMemo depends on `rows`, which changes every render
+    ,-[src/og/components/core/panels/LogsPanel.tsx:40:76]
+ 38 | 
+ 39 |   const rows = q.data ?? [];
+    :         ^^|^
+    :           `-- `rows` is declared here
+ 40 |   const opRows = useMemo(() => rows.filter((r) => isOperational(r.kind)), [rows]);
+    :                                                                            ^^|^
+    :                                                                              `-- it will always cause this hook to re-evaluate
+ 41 |   const sysRows = useMemo(() => rows.filter((r) => !isOperational(r.kind)), [rows]);
+    `----
+  help: Try memoizing this variable with `useRef` or `useCallback`.
+
+  ! react-hooks(exhaustive-deps): React hook useMemo depends on `rows`, which changes every render
+    ,-[src/og/components/core/panels/LogsPanel.tsx:41:78]
+ 38 | 
+ 39 |   const rows = q.data ?? [];
+    :         ^^|^
+    :           `-- `rows` is declared here
+ 40 |   const opRows = useMemo(() => rows.filter((r) => isOperational(r.kind)), [rows]);
+ 41 |   const sysRows = useMemo(() => rows.filter((r) => !isOperational(r.kind)), [rows]);
+    :                                                                              ^^|^
+    :                                                                                `-- it will always cause this hook to re-evaluate
+ 42 | 
+    `----
+  help: Try memoizing this variable with `useRef` or `useCallback`.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/og/compat/router.tsx:126:17]
+ 125 | /** TanStack calls navigate with an options object; react-router takes a path. */
+ 126 | export function useNavigate() {
+     :                 ^^^^^^^^^^^
+ 127 |   const navigate = useRRNavigate();
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/og/compat/router.tsx:140:17]
+ 139 | 
+ 140 | export function useParams<T = Record<string, string>>(_opts?: unknown): T {
+     :                 ^^^^^^^^^
+ 141 |   return useRRParams() as unknown as T;
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/og/compat/router.tsx:150:17]
+ 149 |  *  so the selector's return type is what callers get back. */
+ 150 | export function useRouterState<T = OgRouterState>(opts?: {
+     :                 ^^^^^^^^^^^^^^
+ 151 |   select?: (state: OgRouterState) => T;
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/og/compat/router.tsx:185:17]
+ 184 |  */
+ 185 | export function createFileRoute(_path: string) {
+     :                 ^^^^^^^^^^^^^^^
+ 186 |   return (config: OgRouteConfig) => ({
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Move your React context(s) to a separate file.
+    ,-[src/og/compat/router.tsx:47:14]
+ 46 | }
+ 47 | export const OgEmbedContext = createContext<OgEmbed | null>(null);
+    :              ^^^^^^^^^^^^^^
+ 48 | 
+    `----
+
+  ! eslint(no-unused-vars): Identifier 'execFileSync' is imported but never used.
+    ,-[tests/source-recovery-sealed.test.ts:24:10]
+ 23 | import test from "node:test";
+ 24 | import { execFileSync, spawnSync } from "node:child_process";
+    :          ^^^^^^|^^^^^
+    :                `-- 'execFileSync' is imported here
+ 25 | import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'adapter' is declared but never used. Unused variables should start with a '_'.
+    ,-[tests/spatial-integration.test.ts:31:7]
+ 30 | const composition = SpatialComposition.getInstance();
+ 31 | const adapter = SpatialAdapter.getInstance();
+    :       ^^^|^^^
+    :          `-- 'adapter' is declared here
+ 32 | const registry = SpatialObjectRegistry.getInstance();
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Function 'providerFor' is declared but never used.
+    ,-[tests/spatial-integration.test.ts:66:10]
+ 65 | 
+ 66 | function providerFor(nodes: LiveSceneNode[]) {
+    :          ^^^^^|^^^^^
+    :               `-- 'providerFor' is declared here
+ 67 |   return {
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'mb' is declared but never used. Unused variables should start with a '_'.
+     ,-[tests/foundry.test.ts:160:9]
+ 159 |   const ma = maskFromImage(a);
+ 160 |   const mb = maskFromImage(b);
+     :         ^|
+     :          `-- 'mb' is declared here
+ 161 |   assert.equal(silhouetteIou(ma, ma).iou, 1);
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'classifyRegister' is imported but never used.
+    ,-[tests/voice-speech-delivery.test.ts:23:10]
+ 22 | 
+ 23 | import { classifyRegister, resolveSpeechDelivery } from "../src/core/voice/speechDelivery";
+    :          ^^^^^^^^|^^^^^^^
+    :                  `-- 'classifyRegister' is imported here
+ 24 | import { SPEECH_PROFILES, speechProfileArgs } from "../src/core/voice/speechProfile";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'readFileSync' is imported but never used.
+    ,-[tests/forge-coat-weights.test.ts:14:34]
+ 13 | import assert from "node:assert/strict";
+ 14 | import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+    :                                  ^^^^^^|^^^^^
+    :                                        `-- 'readFileSync' is imported here
+ 15 | import { tmpdir } from "node:os";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'checkCoatReport' is imported but never used.
+    ,-[tests/forge-coat-weights.test.ts:21:10]
+ 20 | import { inspectGlb } from "../src/core/forge/GlbInspector";
+ 21 | import { checkCoatReport, weightGarment, type CoatWeightsReport } from "../plugins/coatRig";
+    :          ^^^^^^^|^^^^^^^
+    :                 `-- 'checkCoatReport' is imported here
+ 22 | import { ForgeStore, type ForgeJob } from "../plugins/forgeStore";
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unsafe-optional-chaining): Unsafe usage of optional chaining
+     ,-[tests/continuity-sync.test.ts:124:17]
+ 123 |   assert.equal(synced.state, "synced");
+ 124 |   assert.equal((transport.cloudRecords("projects").find((item) => item.id === project.id)?.data as any).name, "Revision two");
+     :                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 125 | });
+     `----
+  help: If this short-circuits with 'undefined' the evaluation will throw TypeError
+
+  ! eslint(no-unsafe-optional-chaining): Unsafe usage of optional chaining
+     ,-[tests/continuity-sync.test.ts:169:17]
+ 168 |   assert.ok(conflict, "the concurrent edit is a conflict, not a silent overwrite");
+ 169 |   assert.equal((conflict!.local?.data as any).name, "Local edit");
+     :                 ^^^^^^^^^^^^^^^^^^^^^
+ 170 |   assert.equal((conflict!.cloud?.data as any).name, "Cloud edit");
+     `----
+  help: If this short-circuits with 'undefined' the evaluation will throw TypeError
+
+  ! eslint(no-unsafe-optional-chaining): Unsafe usage of optional chaining
+     ,-[tests/continuity-sync.test.ts:170:17]
+ 169 |   assert.equal((conflict!.local?.data as any).name, "Local edit");
+ 170 |   assert.equal((conflict!.cloud?.data as any).name, "Cloud edit");
+     :                 ^^^^^^^^^^^^^^^^^^^^^
+ 171 |   assert.equal(ProjectStore.getInstance().get(project.id)?.name, "Local edit", "local data remains usable");
+     `----
+  help: If this short-circuits with 'undefined' the evaluation will throw TypeError
+
+  ! eslint(no-unsafe-optional-chaining): Unsafe usage of optional chaining
+     ,-[tests/continuity-sync.test.ts:176:17]
+ 175 |   await engine.processOutbox();
+ 176 |   assert.equal((transport.cloudRecords("projects").find((item) => item.id === project.id)?.data as any).name, "Local edit");
+     :                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 177 |   assert.equal(engine.conflicts().length, 0);
+     `----
+  help: If this short-circuits with 'undefined' the evaluation will throw TypeError
+
+  ! eslint(no-unsafe-optional-chaining): Unsafe usage of optional chaining
+     ,-[tests/continuity-sync.test.ts:258:21]
+ 257 |   assert.ok(conflict, "the two transforms are a conflict");
+ 258 |   assert.deepEqual((conflict!.local?.data as any).position, [5, 5, 5]);
+     :                     ^^^^^^^^^^^^^^^^^^^^^
+ 259 |   assert.deepEqual((conflict!.cloud?.data as any).position, [9, 9, 9]);
+     `----
+  help: If this short-circuits with 'undefined' the evaluation will throw TypeError
+
+  ! eslint(no-unsafe-optional-chaining): Unsafe usage of optional chaining
+     ,-[tests/continuity-sync.test.ts:259:21]
+ 258 |   assert.deepEqual((conflict!.local?.data as any).position, [5, 5, 5]);
+ 259 |   assert.deepEqual((conflict!.cloud?.data as any).position, [9, 9, 9]);
+     :                     ^^^^^^^^^^^^^^^^^^^^^
+ 260 | 
+     `----
+  help: If this short-circuits with 'undefined' the evaluation will throw TypeError
+
+  ! eslint(no-unsafe-optional-chaining): Unsafe usage of optional chaining
+     ,-[tests/continuity-sync.test.ts:265:21]
+ 264 |   const remote = transport.cloudRecords("spatialObjects").find((item) => item.id === placed.object.id);
+ 265 |   assert.deepEqual((remote?.data as any).position, [5, 5, 5]);
+     :                     ^^^^^^^^^^^^
+ 266 |   assert.equal(objects.list().filter((item) => item.link.id === "doc-conflict").length, 1);
+     `----
+  help: If this short-circuits with 'undefined' the evaluation will throw TypeError
+
+  ! eslint(no-unsafe-optional-chaining): Unsafe usage of optional chaining
+     ,-[tests/continuity-sync.test.ts:302:17]
+ 301 |   const remote = transport.cloudRecords("projects").find((item) => item.id === project.id);
+ 302 |   assert.equal((remote?.data as any).name, "Local edit before start");
+     :                 ^^^^^^^^^^^^
+ 303 | });
+     `----
+  help: If this short-circuits with 'undefined' the evaluation will throw TypeError
+
+  ! eslint(no-useless-escape): Unnecessary escape character '/'
+      ,-[plugins/acquisitionApi.ts:1559:94]
+ 1558 |         const [pathname, queryString = ""] = rawPath.split("?");
+ 1559 |         if (!/^\/(search\/repositories|repos\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.\/%-]*)?|rate_limit)$/.test(pathname)) {
+      :                                                                                              ^^
+ 1560 |           throw new Error(`Refusing to proxy GitHub path ${JSON.stringify(rawPath)}.`);
+      `----
+  help: Replace `\/` with `/`.
+
+  ! eslint(no-unused-vars): Identifier 'EnvironmentOrchestrationEngine' is imported but never used.
+   ,-[tests/environment-cognition-live.test.ts:5:8]
+ 4 | import { registerEnvironmentTools } from "../src/core/orchestrator/EnvironmentTools";
+ 5 | import EnvironmentOrchestrationEngine from "../src/core/orchestrator/EnvironmentOrchestrationEngine";
+   :        ^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^
+   :                       `-- 'EnvironmentOrchestrationEngine' is imported here
+ 6 | import { dispatchToolCall } from "../src/core/tools/ToolDispatcher";
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Parameter 'cwd' is declared but never used. Unused parameters should start with a '_'.
+     ,-[plugins/denoAdapters.ts:120:5]
+ 119 |     timeoutMs: number,
+ 120 |     cwd?: string,
+     :     ^|^
+     :      `-- 'cwd' is declared here
+ 121 |   ): Promise<EngineerCommandResult> {
+     `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Variable 'afterTurnsHeap' is declared but never used. Unused variables should start with a '_'.
+     ,-[docs/recovery/mission-11/branches/4737-uncommitted-phase7/scripts/verify-chat-performance.mjs:137:7]
+ 136 | }
+ 137 | const afterTurnsHeap = await heap();
+     :       ^^^^^^^|^^^^^^
+     :              `-- 'afterTurnsHeap' is declared here
+ 138 | 
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Parameter 'name' is declared but never used. Unused parameters should start with a '_'.
+    ,-[docs/recovery/mission-11/branches/4737-uncommitted-phase7/scripts/verify-og-signin-adopts-session.mjs:56:29]
+ 55 | const account = await page.evaluate(
+ 56 |   async ({ email, password, name, project }) => {
+    :                             ^^|^
+    :                               `-- 'name' is declared here
+ 57 |     const persistenceMod = await import("/src/core/persistence/SupabasePersistence.ts");
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Parameter 'project' is declared but never used. Unused parameters should start with a '_'.
+    ,-[docs/recovery/mission-11/branches/4737-uncommitted-phase7/scripts/verify-og-signin-adopts-session.mjs:56:35]
+ 55 | const account = await page.evaluate(
+ 56 |   async ({ email, password, name, project }) => {
+    :                                   ^^^|^^^
+    :                                      `-- 'project' is declared here
+ 57 |     const persistenceMod = await import("/src/core/persistence/SupabasePersistence.ts");
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Identifier 'worldKey' is imported but never used.
+    ,-[docs/recovery/mission-11/branches/972ad39440e4d8489551fcfb/tests/spatial-graph.test.ts:24:3]
+ 23 |   queryGraph,
+ 24 |   worldKey,
+    :   ^^^^|^^^
+    :       `-- 'worldKey' is imported here
+ 25 |   type DeclaredLink,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'moved' is declared but never used. Unused variables should start with a '_'.
+    ,-[docs/audit/2026-11-07/evidence/step2-graph-drawing/canvas-e2e.mjs:74:9]
+ 73 |   await sleep(1500);
+ 74 |   const moved = (await studio()).find((a) => a.id === before.id);
+    :         ^^|^^
+    :           `-- 'moved' is declared here
+ 75 |   const shaman = await page.evaluate(async (id) => (await import("/src/core/studio/StudioStore.ts")).default.getInstance().get(id).revisions.at(-1).spec.nodes.find((n) => n.id === "shaman"), before.id);
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'writeFileSync' is imported but never used.
+   ,-[docs/audit/2026-11-07/evidence/step2-graph-drawing/touch-probe.mjs:2:21]
+ 1 | import { chromium } from "/home/user/LeluV1.1/node_modules/playwright/index.mjs";
+ 2 | import { mkdirSync, writeFileSync } from "node:fs";
+   :                     ^^^^^^|^^^^^^
+   :                           `-- 'writeFileSync' is imported here
+ 3 | const [W, H, OUT] = [Number(process.argv[2]), Number(process.argv[3]), process.argv[4]];
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'rec' is declared but never used. Unused variables should start with a '_'.
+   ,-[docs/audit/2026-11-07/evidence/step2-graph-drawing/touch-probe.mjs:6:26]
+ 5 | mkdirSync(OUT, { recursive: true });
+ 6 | const checks = []; const rec = (n, ok, d = "") => { checks.push({ n, ok: !!ok, d }); console.log(`${ok ? "PASS" : "FAIL"} ${n}${d ? " — " + d : ""}`); };
+   :                          ^|^
+   :                           `-- 'rec' is declared here
+ 7 | const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
+   `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'shot' is declared but never used. Unused variables should start with a '_'.
+    ,-[docs/audit/2026-11-07/evidence/step2-graph-drawing/touch-probe.mjs:13:7]
+ 12 | const cdp = await ctx.newCDPSession(page);
+ 13 | const shot = (n) => page.screenshot({ path: `${OUT}/${W}x${H}-${n}.png` });
+    :       ^^|^
+    :         `-- 'shot' is declared here
+ 14 | const sleep = (ms) => page.waitForTimeout(ms);
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'studio' is declared but never used. Unused variables should start with a '_'.
+    ,-[docs/audit/2026-11-07/evidence/step2-graph-drawing/touch-probe.mjs:23:7]
+ 22 | async function tap(loc, yFrac = 0.5) { const b = await loc.boundingBox(); if (!b) throw new Error("no box"); const x = b.x + b.width / 2, y = b.y + Math.max(3, b.height * yFrac); if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); }
+ 23 | const studio = () => page.evaluate(async () => { const S = (await import("/src/core/studio/StudioStore.ts")).default.getInstance(); return S.list().filter((a) => a.kind === "graph" || a.kind === "drawing").map((a) => { const s = a.revisions.at(-1).spec; return { id: a.id, kind: a.kind, revs: a.revisions.length, nodes: s.nodes?.length, edges: s.edges?.length, elements: s.scene?.elements?.length, first: s.nodes?.[0] && [s.nodes[0].id, s.nodes[0].x, s.nodes[0].y] }; }); });
+    :       ^^^|^^
+    :          `-- 'studio' is declared here
+ 24 | const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'overflow' is declared but never used. Unused variables should start with a '_'.
+    ,-[docs/audit/2026-11-07/evidence/step2-graph-drawing/touch-probe.mjs:24:7]
+ 23 | const studio = () => page.evaluate(async () => { const S = (await import("/src/core/studio/StudioStore.ts")).default.getInstance(); return S.list().filter((a) => a.kind === "graph" || a.kind === "drawing").map((a) => { const s = a.revisions.at(-1).spec; return { id: a.id, kind: a.kind, revs: a.revisions.length, nodes: s.nodes?.length, edges: s.edges?.length, elements: s.scene?.elements?.length, first: s.nodes?.[0] && [s.nodes[0].id, s.nodes[0].x, s.nodes[0].y] }; }); });
+ 24 | const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    :       ^^^^|^^^
+    :           `-- 'overflow' is declared here
+ 25 | const gate = async () => {
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Function 'openCard' is declared but never used.
+    ,-[docs/audit/2026-11-07/evidence/step2-graph-drawing/touch-probe.mjs:32:16]
+ 31 | };
+ 32 | async function openCard(id) {
+    :                ^^^^|^^^
+    :                    `-- 'openCard' is declared here
+ 33 |   const card = page.locator(`[data-lelu-studio-card='${id}']`);
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Parameter 'e' is declared but never used. Unused parameters should start with a '_'.
+    ,-[docs/audit/2026-11-07/evidence/step2-graph-drawing/touch-probe.mjs:57:192]
+ 56 |   await page.waitForFunction(() => document.querySelectorAll(".react-flow__node").length > 0, null, { timeout: 30000 }); await sleep(2000);
+ 57 |   await page.evaluate(() => { window.__ev = []; for (const t of ["pointerdown", "pointermove", "pointerup", "touchstart", "touchmove", "touchend", "mousedown"]) document.addEventListener(t, (e) => { const last = window.__ev.at(-1); if (last !== t) window.__ev.push(t); }, { capture: true, passive: true }); });
+    :                                                                                                                                                                                                |
+    :                                                                                                                                                                                                `-- 'e' is declared here
+ 58 |   const vp = () => page.evaluate(() => document.querySelector(".react-flow__viewport")?.style.transform);
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+    ,-[docs/acceptance/mission-3-4/scripts/verify-mount.mjs:17:137]
+ 16 |   let focus = null;
+ 17 |   try { const v = await import("/src/core/visual/VisualEngine.ts"); focus = v.default.getInstance().getState().interfaceFocus; } catch (e) { focus = "err"; }
+    :                                                                                                                                         |
+    :                                                                                                                                         `-- 'e' is declared here
+ 18 |   return { label, focus, systemHost: Boolean(document.querySelector('[data-workspace="lelu-system"]')), domCount: views.length, views, engine };
+    `----
+  help: Consider handling this error.
+
+  ! eslint(no-constant-condition): Unexpected constant condition
+    ,-[docs/acceptance/mission-3-4/scripts/chain5.mjs:61:5]
+ 60 | log.target = target; save();
+ 61 | if (false) {
+    :     ^^|^^
+    :       `-- this expression will always evaluate to the same value
+ 62 |   if (el() < 105000) await page.waitForTimeout(Math.min(40000, 105000 - el()));
+    `----
+  help: Update the condition to not be constant, or remove the condition entirely
+
+  ! eslint(no-unused-vars): Variable 'reqs' is assigned a value but never used. Unused variables should start with a '_'.
+    ,-[docs/acceptance/mission-performance/harness/boot.mjs:15:24]
+ 14 |   await cdp.send("Emulation.setCPUThrottlingRate", { rate: prof.cpu });
+ 15 |   let js = 0, jsN = 0, reqs = 0, api = {}; const t0 = Date.now();
+    :                        ^^|^
+    :                          `-- 'reqs' is declared here
+ 16 |   cdp.on("Network.loadingFinished", (e) => { reqs++; });
+    :                                              ^^|^
+    :                                                `-- it was last assigned here
+ 17 |   cdp.on("Network.responseReceived", (e) => { const u = e.response.url; if (u.endsWith(".js")) jsN++; if (u.includes("/api/")) { const k = new globalThis.URL(u).pathname; api[k] = (api[k] ?? 0) + 1; } });
+    `----
+  help: Did you mean to use this variable?
+
+  ! eslint(no-unused-vars): Parameter 'e' is declared but never used. Unused parameters should start with a '_'.
+    ,-[docs/acceptance/mission-performance/harness/boot.mjs:16:38]
+ 15 |   let js = 0, jsN = 0, reqs = 0, api = {}; const t0 = Date.now();
+ 16 |   cdp.on("Network.loadingFinished", (e) => { reqs++; });
+    :                                      |
+    :                                      `-- 'e' is declared here
+ 17 |   cdp.on("Network.responseReceived", (e) => { const u = e.response.url; if (u.endsWith(".js")) jsN++; if (u.includes("/api/")) { const k = new globalThis.URL(u).pathname; api[k] = (api[k] ?? 0) + 1; } });
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Variable 'before' is declared but never used. Unused variables should start with a '_'.
+    ,-[docs/acceptance/mission-performance/harness/chat.mjs:21:7]
+ 20 | await box.evaluate((el) => el.focus()); await box.click().catch(() => {}); await page.keyboard.type(prompt, { delay: 12 }); await page.waitForTimeout(300);
+ 21 | const before = await page.evaluate(() => document.body.innerText.length);
+    :       ^^^|^^
+    :          `-- 'before' is declared here
+ 22 | tSubmit = Date.now(); await page.keyboard.press("Enter");
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'composed' is declared but never used. Unused variables should start with a '_'.
+    ,-[docs/acceptance/autonomy-closure/scripts/mobile.mjs:46:9]
+ 45 | 
+ 46 |   const composed = await page.evaluate(async () => {
+    :         ^^^^|^^^
+    :             `-- 'composed' is declared here
+ 47 |     const ws = (await import("/src/core/workspace/WorkspaceEngine.ts")).default.getInstance();
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'out' is declared but never used. Unused variables should start with a '_'.
+   ,-[docs/acceptance/mission-open-source-expansion/local-ai/bench.mjs:7:7]
+ 6 | const time = async (label, fn) => { const t = performance.now(); const r = await fn(); console.log(`${label}: ${Math.round(performance.now() - t)} ms (rss ${rss()} MB)`); return r; };
+ 7 | const out = {};
+   :       ^|^
+   :        `-- 'out' is declared here
+ 8 | // 1. embeddings
+   `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 't0' is declared but never used. Unused variables should start with a '_'.
+    ,-[docs/acceptance/mission-3-1/scripts/chat-click-trace.mjs:40:7]
+ 39 | }, selector);
+ 40 | const t0 = Date.now();
+    :       ^|
+    :        `-- 't0' is declared here
+ 41 | await page.goto("http://127.0.0.1:4318/", { waitUntil: "domcontentloaded", timeout: 120000 });
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'bootstrap' is declared but never used. Unused variables should start with a '_'.
+    ,-[verify/behavioral-continuity.mjs:28:7]
+ 27 | 
+ 28 | const bootstrap = `
+    :       ^^^^|^^^^
+    :           `-- 'bootstrap' is declared here
+ 29 |   const [{ default: AIService }, { default: ProjectStore }, { default: KvStore },
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Parameter 'studio' is declared but never used. Unused parameters should start with a '_'.
+     ,-[verify/learning-integrity-acceptance.mjs:183:25]
+ 182 |   const second = await page.evaluate(
+ 183 |     async ({ discovery, studio }) => {
+     :                         ^^^|^^
+     :                            `-- 'studio' is declared here
+ 184 |       const out = { errors: [] };
+     `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Variable 'scopedAll' is declared but never used. Unused variables should start with a '_'.
+     ,-[verify/learning-integrity-acceptance.mjs:209:15]
+ 208 |         // The chat-scoped statement from the other pass must not surface.
+ 209 |         const scopedAll = await brain.recallAll();
+     :               ^^^^|^^^^
+     :                   `-- 'scopedAll' is declared here
+ 210 |         return out;
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Parameter 'head' is declared but never used. Unused parameters should start with a '_'.
+    ,-[artifacts/https-proxy.mjs:38:36]
+ 37 | 
+ 38 | server.on("upgrade", (req, socket, head) => {
+    :                                    ^^|^
+    :                                      `-- 'head' is declared here
+ 39 |   const upstream = httpRequest({
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Variable 'entry' is declared but never used. Unused variables should start with a '_'.
+    ,-[docs/acceptance/spatial-phase-2-13/scripts/probe-reliable-clicks.mjs:76:9]
+ 75 |   await page.waitForTimeout(T(3600));
+ 76 |   const entry = await page.evaluate(() => ({ immersive: window.__leluImmersive ?? null }));
+    :         ^^|^^
+    :           `-- 'entry' is declared here
+ 77 |   const entryReady = await waitReady(page, T(8000));
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'fs' is imported but never used.
+   ,-[docs/acceptance/mission-7-2/scripts/probe-pending.mjs:2:8]
+ 1 | import { chromium } from 'playwright';
+ 2 | import fs from 'fs';
+   :        ^|
+   :         `-- 'fs' is imported here
+ 3 | const CHROME = `${process.env.HOME}/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome`;
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'routes' is declared but never used. Unused variables should start with a '_'.
+     ,-[docs/recovery/mission-11/branches/4737-4315072/tests/meshy-proxy.test.ts:111:16]
+ 110 | test("status endpoint answers JSON and never echoes the key", async () => {
+ 111 |   const { api, routes } = harness({
+     :                ^^^|^^
+     :                   `-- 'routes' is declared here
+ 112 |     fetchImpl: (async () => new Response(JSON.stringify({ balance: 7 }), { status: 200 })) as unknown as typeof fetch,
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'routes' is declared but never used. Unused variables should start with a '_'.
+     ,-[docs/recovery/mission-11/branches/4737-4315072/tests/meshy-proxy.test.ts:125:16]
+ 124 |   const calls: Array<{ url: string; init: RequestInit }> = [];
+ 125 |   const { api, routes } = harness({
+     :                ^^^|^^
+     :                   `-- 'routes' is declared here
+ 126 |     fetchImpl: (async (url: string, init: RequestInit) => {
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'routes' is declared but never used. Unused variables should start with a '_'.
+     ,-[docs/recovery/mission-11/branches/4737-4315072/tests/meshy-proxy.test.ts:153:16]
+ 152 |   const calls: string[] = [];
+ 153 |   const { api, routes } = harness({
+     :                ^^^|^^
+     :                   `-- 'routes' is declared here
+ 154 |     fetchImpl: (async (url: string) => {
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'routes' is declared but never used. Unused variables should start with a '_'.
+     ,-[docs/recovery/mission-11/branches/4737-4315072/tests/meshy-proxy.test.ts:169:16]
+ 168 |   let called = false;
+ 169 |   const { api, routes } = harness({
+     :                ^^^|^^
+     :                   `-- 'routes' is declared here
+ 170 |     fetchImpl: (async () => {
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'routes' is declared but never used. Unused variables should start with a '_'.
+     ,-[docs/recovery/mission-11/branches/4737-4315072/tests/meshy-proxy.test.ts:192:16]
+ 191 |   const calls: string[] = [];
+ 192 |   const { api, routes } = harness({
+     :                ^^^|^^
+     :                   `-- 'routes' is declared here
+ 193 |     fetchImpl: (async (url: string) => {
+     `----
+  help: Consider removing this declaration.
+
+  ! react-hooks(exhaustive-deps): React Hook useMemo has unnecessary dependency: conversations
+     ,-[docs/recovery/mission-11/branches/4737-4315072/src/app/scene/genesis/MultiChatTabs.tsx:255:82]
+ 254 |    */
+ 255 |   const allConversations = useMemo(() => MultiChatStore.getInstance().listAll(), [conversations]);
+     :                                                                                  ^^^^^^^^^^^^^^^
+ 256 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint(no-unused-vars): Variable 'bridgeB' is declared but never used. Unused variables should start with a '_'.
+     ,-[MISSION-22.2/acceptance/context-sovereignty-live.ts:213:9]
+ 212 |   const bridgeA = new MemoryBridge(brain, fakeUser(userA));
+ 213 |   const bridgeB = new MemoryBridge(brain, fakeUser(userA));
+     :         ^^^|^^^
+     :            `-- 'bridgeB' is declared here
+ 214 |   const bridgeC = new MemoryBridge(brain, fakeUser(userB));
+     `----
+  help: Consider removing this declaration.
+
+Found 272 warnings and 3 errors.
+Finished in 252ms on 2332 files with 104 rules using 4 threads.
