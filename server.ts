@@ -37,6 +37,7 @@ import { execSync } from "node:child_process";
 import path from "node:path";
 import { loadEnvFilesIntoProcess } from "./plugins/loadEnvFiles.ts";
 import { installRuntimePersistence } from "./plugins/runtimePersistence.ts";
+import { installAutonomousExecution } from "./plugins/autonomyExecutionBoot.ts";
 import {
   applyBridgeToGlobals,
   bridgeScriptBody,
@@ -109,6 +110,20 @@ if (envSummary.filesLoaded.length > 0) {
 // the registry keeps its default local provider and this log says so.
 const runtimePersistence = installRuntimePersistence();
 console.log(`[LÉLU runtime] internal autonomy persistence: ${runtimePersistence.reason}`);
+
+// Internal autonomy may act only inside what the operator declared, and never
+// on its own at boot: this issues the process lease (or says why it cannot)
+// and starts nothing. A lease that outlives its declared scope is refused at
+// the moment of every act, not only here.
+const autonomousExecution = await installAutonomousExecution();
+console.log(
+  `[LÉLU runtime] governed autonomous execution: ${autonomousExecution.enabled ? autonomousExecution.leaseReason : autonomousExecution.reason}`,
+);
+if (autonomousExecution.auditChecked) {
+  console.log(
+    `[LÉLU runtime] execution audit: ${autonomousExecution.audit.entries} entr(ies), chain ${autonomousExecution.audit.chainOk ? "intact" : "BROKEN"}.`,
+  );
+}
 
 // Publish any provider key supplied under an unprefixed platform name
 // onto the __LELU_*__ channel the providers already read, so a provider
