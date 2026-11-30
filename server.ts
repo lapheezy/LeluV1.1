@@ -36,6 +36,7 @@ import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { execSync } from "node:child_process";
 import path from "node:path";
 import { loadEnvFilesIntoProcess } from "./plugins/loadEnvFiles.ts";
+import { installRuntimePersistence } from "./plugins/runtimePersistence.ts";
 import {
   applyBridgeToGlobals,
   bridgeScriptBody,
@@ -102,6 +103,12 @@ if (envSummary.filesLoaded.length > 0) {
         .join(" | "),
   );
 }
+
+// Give LÉLU's internal runtime a durable local authority when the operator
+// asked for one (LELU_RUNTIME_STORE). With the variable unset nothing changes:
+// the registry keeps its default local provider and this log says so.
+const runtimePersistence = installRuntimePersistence();
+console.log(`[LÉLU runtime] internal autonomy persistence: ${runtimePersistence.reason}`);
 
 // Publish any provider key supplied under an unprefixed platform name
 // onto the __LELU_*__ channel the providers already read, so a provider

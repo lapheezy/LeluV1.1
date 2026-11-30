@@ -40,6 +40,18 @@ export interface PersistenceProvider {
   readonly id: string;
   readonly label: string;
   readonly kind: PersistenceKind;
+  /**
+   * A runtime-installed local authority that must OUTRANK the browser default.
+   *
+   * The default local provider is the one that makes sense in a window
+   * (`localStorage`). A process with no window — the runtime server — installs
+   * its own durable local store, and registration alone is not enough: the
+   * registry keeps insertion order, so the browser default would keep winning.
+   * Exactly one provider may be preferred; `MediatedStore` resolves it first and
+   * falls back to the normal order, so an absent or uninstalled runtime store
+   * changes nothing.
+   */
+  readonly preferred?: boolean;
   health(): PersistenceHealth;
 }
 

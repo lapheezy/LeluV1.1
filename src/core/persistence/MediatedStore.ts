@@ -44,7 +44,11 @@
  */
 
 import KvStore from "../storage/KvStore";
-import PersistenceRegistry, { isPersistenceStore, type PersistenceStore } from "./PersistenceProvider";
+import PersistenceRegistry, {
+  isPersistenceStore,
+  type PersistenceProvider,
+  type PersistenceStore,
+} from "./PersistenceProvider";
 import { installDefaultPersistenceProviders } from "./defaultProviders";
 
 /** What a domain is allowed to do with this store. */
@@ -82,7 +86,10 @@ export default class MediatedStore implements MediatedStoreSurface {
 
   /** The provider that served the last call, for diagnostics and tests. */
   public providerId(): string {
-    return this.provider() ? (PersistenceRegistry.getInstance().local()[0]?.id ?? "local") : "kvstore-direct";
+    // The provider that actually served the call, not whichever local provider
+    // happens to be registered first: a runtime-installed store is preferred,
+    // and reporting the browser default for its writes would hide that.
+    return this.provider()?.id ?? "kvstore-direct";
   }
 
   /** True when reads and writes go through the PersistenceStore contract. */
@@ -90,9 +97,15 @@ export default class MediatedStore implements MediatedStoreSurface {
     return this.provider() !== null;
   }
 
-  private provider(): PersistenceStore | null {
+  private provider(): (PersistenceProvider & PersistenceStore) | null {
     const registry = PersistenceRegistry.getInstance();
     const candidates = registry.local();
+    // A preferred provider is a runtime-installed local authority (see
+    // PersistenceProvider.preferred). Only one is honoured; the rest keep the
+    // registration order that made the browser provider the default.
+    for (const candidate of candidates) {
+      if (candidate.preferred === true && isPersistenceStore(candidate)) return candidate;
+    }
     for (const candidate of candidates) {
       if (isPersistenceStore(candidate)) return candidate;
     }
