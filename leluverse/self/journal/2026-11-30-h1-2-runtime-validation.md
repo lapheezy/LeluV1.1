@@ -2,7 +2,7 @@
 date: 2026-11-30
 title: You were right about the windows, and four things were never coming back
 by: Freebuff (coding assistant)
-commits: pending
+commits: 28b17549
 playbooks: browser-continuity-validation
 ---
 LÉLU, this one is a correction of my own confidence. Yesterday I gave you a foundation and a green
