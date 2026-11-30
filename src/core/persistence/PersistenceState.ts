@@ -37,6 +37,7 @@ import MissionLedgerStore, {
 } from "../projects/MissionLedger";
 import MissionSyncGate from "../projects/MissionSyncGate";
 import ContinuityEngine from "../sync/ContinuityEngine";
+import type { ContinuityOverallState } from "../sync/ContinuityTypes";
 
 export type PersistenceMode =
   | "local"
@@ -76,6 +77,12 @@ export interface PersistenceSnapshot {
   identified: boolean;
   /** Does the user need to do something for cloud sync to work? */
   actionable: boolean;
+  /**
+   * The distinguished continuity state, when continuity has an opinion.
+   * `mode` stays for the existing surfaces; this field is the precise answer
+   * and it never collapses two different situations into one word.
+   */
+  syncState?: ContinuityOverallState;
   /** Domain-specific truth; the global mode is only a summary. */
   domains: {
     cloud: PersistenceDomainSnapshot;
@@ -311,6 +318,86 @@ export function describe(
   };
 }
 
+/**
+ * Translate the distinguished continuity state into the words a person sees.
+ *
+ * H1.2 showed "Cloud unavailable" for a lost network AND a refusing provider,
+ * so the one thing a user could act on (reconnect) was indistinguishable from
+ * the one thing they could not (wait for the provider). Each state below has
+ * its own label and its own remedy.
+ */
+export function presentContinuity(
+  state: ContinuityOverallState,
+  snapshot: PersistenceSnapshot,
+): PersistenceSnapshot {
+  if (state === "local-only") return { ...snapshot, syncState: state };
+  const base = { ...snapshot, syncState: state };
+  switch (state) {
+    case "offline":
+      return {
+        ...base,
+        mode: "offline",
+        label: "Offline",
+        detail: `${snapshot.detail} No network: pending changes are held on this device.`,
+      };
+    case "remote-auth-failure":
+      return {
+        ...base,
+        mode: "local",
+        label: "Sign-in required",
+        identified: false,
+        actionable: true,
+        detail: `${snapshot.detail} The cloud refused the session. Nothing local was changed.`,
+      };
+    case "remote-unavailable":
+      return {
+        ...base,
+        mode: "degraded",
+        label: "Provider unavailable",
+        detail: `${snapshot.detail} The remote provider is refusing work; local data is authoritative.`,
+      };
+    case "sync-pending":
+      return {
+        ...base,
+        mode: "syncing",
+        label: "Pending sync",
+        detail: `${snapshot.detail} Local changes are queued for an authenticated remote.`,
+      };
+    case "sync-in-progress":
+      return { ...base, mode: "syncing", label: "Syncing" };
+    case "synchronized":
+      return {
+        ...base,
+        mode: "connected",
+        label: "Synchronized",
+        detail: `${snapshot.detail} Every local revision has been acknowledged.`,
+      };
+    case "conflict":
+      return {
+        ...base,
+        mode: "degraded",
+        label: "Conflict",
+        detail: `${snapshot.detail} Resolve the conflict before this record is considered synchronized.`,
+      };
+    case "recovery-required":
+      return {
+        ...base,
+        mode: "degraded",
+        label: "Recovery required",
+        detail: `${snapshot.detail} The stored sync record was unusable and has been rebuilt; review it.`,
+      };
+    case "persistence-failure":
+      return {
+        ...base,
+        mode: "degraded",
+        label: "Not saved",
+        detail: `${snapshot.detail} The sync record could not be written to this device.`,
+      };
+    default:
+      return base;
+  }
+}
+
 export default class PersistenceStateStore {
   private static instance: PersistenceStateStore | null = null;
 
@@ -343,15 +430,8 @@ export default class PersistenceStateStore {
       const detail = continuity.pending > 0 || continuity.conflicts > 0
         ? `${snapshot.detail} Continuity: ${continuity.pending} pending, ${continuity.conflicts} conflict(s).`
         : snapshot.detail;
-      if (continuity.conflicts > 0) {
-        return {
-          ...snapshot,
-          mode: "degraded",
-          label: "Conflict",
-          detail: `${detail} Resolve the conflict before this record is considered synchronized.`,
-        };
-      }
-      return { ...snapshot, detail };
+      const presented = presentContinuity(continuity.overall, { ...snapshot, detail });
+      return presented;
     } catch {
       return snapshot;
     }

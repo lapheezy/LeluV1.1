@@ -36,9 +36,18 @@ function record(scenario: string, ok: boolean, detail: string): void {
   console.log(`${ok ? "PASS" : "FAIL"}  ${scenario} — ${detail}`);
 }
 
-function run(mode: "write" | "read", directory: string, scenario?: string) {
+function run(
+  mode: "write" | "read",
+  directory: string,
+  scenario?: string,
+  env?: Record<string, string>,
+) {
   const args = ["tsx", CHILD, mode, directory, ...(scenario ? [scenario] : [])];
-  const outcome = spawnSync("npx", args, { encoding: "utf8", timeout: 120_000 });
+  const outcome = spawnSync("npx", args, {
+    encoding: "utf8",
+    timeout: 120_000,
+    env: env ? { ...process.env, ...env } : process.env,
+  });
   const line = (outcome.stdout ?? "")
     .split("\n")
     .find((entry) => entry.startsWith("RESULT:"));
@@ -163,6 +172,28 @@ function diedAbruptly(outcome: { signal: string | null; status: number | null })
   }
 }
 
+/* ---------------------------------- fsync --------------------------------- */
+
+{
+  const directory = freshDirectory("fsync");
+  try {
+    const writer = run("write", directory, "single", { LELU_FSYNC: "1" });
+    assert.equal(diedAbruptly(writer), true);
+    const reader = run("read", directory, undefined, { LELU_FSYNC: "1" });
+    const recovered = messagesOf(reader.payload).some((message) => message.text === "durable before the kill");
+    record(
+      "fsync atomic write / abrupt termination",
+      recovered,
+      recovered
+        ? "with fsync + rename + directory fsync the pre-kill message is still recovered (fsync adds power-loss protection; the SIGKILL proof is unchanged)"
+        : "the message was lost when fsync-backed writes were used",
+    );
+    assert.equal(recovered, true);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
 /* ------------------------------ storage fail ------------------------------ */
 
 {
@@ -219,6 +250,8 @@ console.log("");
 console.log(`DURABLE CONTINUITY: ${results.length - failed.length}/${results.length} scenarios passed`);
 console.log(`Maximum data-loss window demonstrated: 0ms for message existence (a message is committed before addMessage returns);`);
 console.log(`at most 250ms for the last streamed text growth of an already-durable message.`);
+console.log("Scope: this proves PROCESS-CRASH durability. Power-loss durability is only claimed where");
+console.log("LELU_FSYNC=1 is used with a file-backed store; the browser build has no fsync and claims none.");
 if (failed.length > 0) {
   process.exit(1);
 }

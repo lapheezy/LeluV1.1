@@ -14,6 +14,7 @@
  */
 
 import type { AspectId } from "./MultiverseTypes";
+import MediatedStore from "../../persistence/MediatedStore";
 import { LAYOUTS, type LayoutId } from "./Layouts";
 import { ARCH_VIEWS, type ArchViewId } from "./Architecture3D";
 
@@ -69,6 +70,14 @@ function memoryStorage(): Storage {
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) };
 }
 
+/** Saved neural views are user data: they persist through the provider. */
+function mediatedViewStorage(): Storage {
+  return {
+    getItem: (k) => MediatedStore.getInstance().getRaw(k),
+    setItem: (k, v) => void MediatedStore.getInstance().setRaw(k, v),
+  };
+}
+
 /** Accepts only well-formed settings; anything else falls back to defaults. */
 export function sanitize(s: Partial<ViewSettings> | undefined): ViewSettings {
   const v = { ...DEFAULT_SETTINGS, ...(s ?? {}) };
@@ -94,7 +103,7 @@ export class SavedViewStore {
   private seq = 0;
 
   constructor(
-    private storage: Storage = typeof localStorage !== "undefined" ? localStorage : memoryStorage(),
+    private storage: Storage = typeof localStorage !== "undefined" ? mediatedViewStorage() : memoryStorage(),
     private now: () => number = () => Date.now(),
   ) {
     try {

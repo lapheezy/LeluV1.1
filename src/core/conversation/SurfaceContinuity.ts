@@ -19,7 +19,7 @@
  * ==========================================================
  */
 
-import KvStore from "../storage/KvStore";
+import MediatedStore from "../persistence/MediatedStore";
 import type { Surface } from "./types";
 import { shorten } from "./text";
 
@@ -61,7 +61,7 @@ export interface ContinuityBriefing {
 export default class SurfaceContinuity {
   private static instance: SurfaceContinuity | null = null;
 
-  private readonly kv = KvStore.getInstance();
+  private readonly kv = MediatedStore.getInstance();
   private state: Persisted;
 
   private constructor() {

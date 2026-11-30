@@ -19,7 +19,7 @@
  * ==========================================================
  */
 
-import KvStore from "../storage/KvStore";
+import MediatedStore from "../persistence/MediatedStore";
 import DailyRecord from "../identity/DailyRecord";
 import EngineeringMemory from "./EngineeringMemory";
 import VersionHistory, { type VersionRecord } from "./VersionHistory";
@@ -146,7 +146,7 @@ export default class DevelopmentJournal {
   private explicit: JournalEntry[];
 
   private constructor() {
-    this.explicit = KvStore.getInstance().get<JournalEntry[]>(KEY) ?? [];
+    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];
   }
 
   public static getInstance(): DevelopmentJournal {
@@ -161,7 +161,7 @@ export default class DevelopmentJournal {
 
   private persist(): void {
     try {
-      KvStore.getInstance().set(KEY, this.explicit);
+      MediatedStore.getInstance().set(KEY, this.explicit);
     } catch {
       // best-effort
     }

@@ -9,6 +9,8 @@
  *   Universe on its own backdrop.
  * `?experience=og` opens OG for this visit only, without changing the saved choice.
  */
+import MediatedStore from "../persistence/MediatedStore";
+
 export type Experience = "unified" | "og";
 const KEY = "lelu.experience.v1";
 const listeners = new Set<() => void>();
@@ -17,7 +19,7 @@ function initial(): { saved: Experience; visit: Experience | null } {
   let saved: Experience = "unified";
   let visit: Experience | null = null;
   try {
-    if (typeof localStorage !== "undefined" && localStorage.getItem(KEY) === "og") saved = "og";
+    if (typeof localStorage !== "undefined" && MediatedStore.getInstance().getRaw(KEY) === "og") saved = "og";
     if (typeof location !== "undefined") {
       const q = new URLSearchParams(location.search).get("experience");
       if (q === "og" || q === "unified") visit = q;
@@ -36,7 +38,7 @@ export function experience(): Experience {
 export function setExperience(next: Experience): void {
   state = { saved: next, visit: null };
   try {
-    localStorage?.setItem(KEY, next);
+    MediatedStore.getInstance().setRaw(KEY, next);
   } catch {
     /* memory only */
   }

@@ -21,7 +21,18 @@
  *   stream        grow an existing message, report what is on disk immediately
  */
 
-import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  fsyncSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import path from "node:path";
 
 const [mode, directory, scenario] = process.argv.slice(2);
@@ -35,6 +46,49 @@ mkdirSync(directory, { recursive: true });
 
 const encode = (key: string) => encodeURIComponent(key);
 const fileFor = (key: string) => path.join(directory, encode(key));
+
+/**
+ * Opt-in stronger durability, for the question WP05 asks.
+ *
+ * `writeFileSync` returns when the bytes are in the OS page cache. That
+ * survives a process crash (which is what SIGKILL tests) but not a power
+ * loss. `LELU_FSYNC=1` writes to a temporary file, fsyncs the file, renames
+ * it over the target and fsyncs the directory — the POSIX recipe for an
+ * atomic replace whose contents are on the medium.
+ *
+ * This is a HARNESS capability, not an application one: the browser build
+ * persists through `localStorage`, where the browser owns durability and no
+ * fsync is available. That distinction is recorded in the mission report and
+ * is why power-loss durability is not claimed for the web app.
+ */
+function fsyncEnabled(): boolean {
+  return process.env.LELU_FSYNC === "1";
+}
+
+function durableWrite(file: string, value: string): void {
+  const temporary = `${file}.tmp`;
+  const fd = openSync(temporary, "w");
+  try {
+    writeSync(fd, value, null, "utf8");
+    fsyncSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+  renameSync(temporary, file);
+  // The rename itself must reach the medium, or the directory entry can be
+  // lost while the data blocks survive.
+  try {
+    const dirFd = openSync(path.dirname(file), "r");
+    try {
+      fsyncSync(dirFd);
+    } finally {
+      closeSync(dirFd);
+    }
+  } catch {
+    // Directory fsync is not supported everywhere; the file fsync above is
+    // the part that matters for content durability.
+  }
+}
 
 class FileStorage {
   public failWrites = false;
@@ -53,7 +107,8 @@ class FileStorage {
     if (this.failWrites) throw new Error("QuotaExceededError: simulated");
     this.writes += 1;
     if (this.writes > this.failAfter) throw new Error("QuotaExceededError: simulated after limit");
-    writeFileSync(fileFor(key), value, "utf8");
+    if (fsyncEnabled()) durableWrite(fileFor(key), value);
+    else writeFileSync(fileFor(key), value, "utf8");
   }
 
   public removeItem(key: string): void {

@@ -14,7 +14,7 @@
  * ==========================================================
  */
 
-import KvStore from "../../storage/KvStore";
+import MediatedStore from "../../persistence/MediatedStore";
 import { quarantineWorkspaceValues, validateCosmosObjects } from "../../workspace/workspaceValidation";
 import type { Scene3DProgram } from "../../creative/kit/Scene3D";
 import {
@@ -1065,7 +1065,7 @@ export default class CosmosObjectStore {
 
   private save(): void {
     try {
-      KvStore.getInstance().set(STORE_KEY, {
+      MediatedStore.getInstance().set(STORE_KEY, {
         placementVersion: PLACEMENT_VERSION,
         objects: this.list(),
         groups: this.groups,
@@ -1096,7 +1096,7 @@ export default class CosmosObjectStore {
   private load(): void {
     this.recovery = { status: "ok", issues: [], repairedParents: 0, rejected: 0 };
     try {
-      const saved = KvStore.getInstance().get<{ placementVersion?: number; objects?: CosmosObject[]; groups?: CosmosGroups; trash?: CosmosObject[]; ids?: number; history?: CosmosSnapshot[] }>(STORE_KEY);
+      const saved = MediatedStore.getInstance().get<{ placementVersion?: number; objects?: CosmosObject[]; groups?: CosmosGroups; trash?: CosmosObject[]; ids?: number; history?: CosmosSnapshot[] }>(STORE_KEY);
       if (!saved) return;
       this.undoStack = Array.isArray(saved.history) ? saved.history.map(cloneSnapshot) : [];
 

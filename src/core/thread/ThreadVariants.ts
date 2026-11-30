@@ -25,6 +25,7 @@
  */
 
 import type { LiquidStyle } from "./ThreadObjects";
+import MediatedStore from "../persistence/MediatedStore";
 
 export type BaseLayout = "raindrop" | "workspace" | "ribbon" | "live" | "split" | "freestyle";
 
@@ -59,7 +60,12 @@ interface Storage {
   getItem(k: string): string | null;
   setItem(k: string, v: string): void;
 }
-let storage: Storage | null = typeof localStorage === "undefined" ? null : localStorage;
+/** Production default is the provider-mediated store; tests inject their own. */
+const mediatedStorage: Storage = {
+  getItem: (k) => MediatedStore.getInstance().getRaw(k),
+  setItem: (k, v) => void MediatedStore.getInstance().setRaw(k, v),
+};
+let storage: Storage | null = typeof localStorage === "undefined" ? null : mediatedStorage;
 let custom: VariantSpec[] | null = null;
 const listeners = new Set<() => void>();
 export function setVariantStorage(s: Storage | null): void {

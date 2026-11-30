@@ -12,7 +12,7 @@
  * ==========================================================
  */
 
-import KvStore from "../storage/KvStore";
+import MediatedStore from "../persistence/MediatedStore";
 import AgentEventBus from "../agent/AgentEvents";
 import {
   AGENT_TEMPLATES,
@@ -40,7 +40,7 @@ type AgentListener = (agents: LeluAgent[]) => void;
 export default class AgentStore {
   private static instance: AgentStore | null = null;
 
-  private readonly kv = KvStore.getInstance();
+  private readonly kv = MediatedStore.getInstance();
   private readonly events = AgentEventBus.getInstance();
   private readonly listeners = new Set<AgentListener>();
 

@@ -50,7 +50,7 @@ import AutonomyGate from "../src/core/cognition/AutonomyGate";
 import EngineeringAuthorization from "../src/core/engineering/EngineeringAuthorization";
 import KvStore from "../src/core/storage/KvStore";
 import { LocalPersistenceProvider } from "../src/core/persistence/LocalPersistenceProvider";
-import { locallyRecoverableDomains, persistenceDomains } from "../src/core/persistence/domainInventory";
+import { locallyRecoverableDomains, mediationScope, persistenceDomains } from "../src/core/persistence/domainInventory";
 import { describe, EMPTY_MISSION_SYNC_SUMMARY } from "../src/core/persistence/PersistenceState";
 
 /* ------------------------- engineering capability ------------------------ */
@@ -186,10 +186,15 @@ test("every application domain is locally recoverable and no domain overclaims p
     if (domain.id === "chat-history") {
       assert.equal(domain.providerMediated, true, "chat history reads and writes through the provider contract");
     } else {
-      assert.equal(domain.providerMediated, false, `${domain.id} does not read through the provider contract yet`);
+      // H1.3 migrated the remaining seven domains onto MediatedStore. The
+      // inventory must say so, because a domain that regressed to a direct
+      // backend call would otherwise still be reported as mediated.
+      assert.equal(domain.providerMediated, true, `${domain.id} reads and writes through the provider contract`);
     }
   }
   assert.deepEqual(locallyRecoverableDomains().length, 8);
+  // Mediation is claimed per domain, never for the whole application.
+  assert.equal(mediationScope().applicationWide, false);
 });
 
 test("connectivity is not synchrony, and a conflict is never synchronized", () => {

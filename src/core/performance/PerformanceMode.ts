@@ -14,6 +14,8 @@
  * policy); LÉLU sets it with the performance.mode tool or from the chat.
  */
 
+import MediatedStore from "../persistence/MediatedStore";
+
 export type PerformanceModeId = "auto" | "light" | "full";
 export interface PerformanceState {
   mode: PerformanceModeId;
@@ -28,8 +30,10 @@ const KEY = "lelu.performance.v1";
 export const PERFORMANCE_EVENT = "lelu-performance";
 let state: PerformanceState = { mode: "auto", by: "default", reason: "LÉLU adjusts to this device" };
 try {
-  const saved = typeof localStorage !== "undefined" ? JSON.parse(localStorage.getItem(KEY) ?? "null") : null;
-  if (saved && ["auto", "light", "full"].includes(saved.mode)) state = { mode: saved.mode, by: saved.by ?? "owner", reason: saved.reason ?? "" };
+  const saved = typeof localStorage !== "undefined" ? MediatedStore.getInstance().get<Partial<PerformanceState>>(KEY) : null;
+  if (saved && saved.mode && ["auto", "light", "full"].includes(saved.mode)) {
+    state = { mode: saved.mode, by: saved.by ?? "owner", reason: saved.reason ?? "" };
+  }
 } catch {
   /* default */
 }
@@ -41,7 +45,7 @@ export function getPerformance(): PerformanceState {
 export function setPerformanceMode(mode: PerformanceModeId, by: PerformanceState["by"], reason: string): PerformanceState {
   state = { ...state, mode, by, reason };
   try {
-    localStorage?.setItem(KEY, JSON.stringify({ mode, by, reason }));
+    MediatedStore.getInstance().set(KEY, { mode, by, reason });
   } catch {
     /* memory only */
   }

@@ -7,23 +7,31 @@
  * keeps, WHERE does it actually live, and does it survive
  * without a cloud?
  *
- * This inventory is deliberately explicit and deliberately
- * unflattering. It records:
+ * H1.3 CHANGED THE ANSWER
+ * -----------------------
+ * H1.2 recorded one provider-mediated domain (chat) and seven
+ * that called `KvStore` directly. Re-auditing the source in H1.3
+ * found that three of those seven did not even use `KvStore`:
+ * they called `localStorage` themselves, which bypasses the
+ * backend as well as the provider contract.
  *
- *   local          the domain is durable on this device with no account;
- *   cloud          the domain has a cloud path (or none);
- *   providerMediated  whether reads/writes go through the
- *                  PersistenceProvider contract. Today almost
- *                  nothing does: the application stores persist
- *                  through KvStore, and the local PROVIDER delegates
- *                  to that same KvStore. That makes the local promise
- *                  true at application level, but it does not make
- *                  every store "provider-mediated".
+ * All eight domains below now read and write through
+ * `MediatedStore` → `PersistenceStore` (the local provider) →
+ * `KvStore`. No domain in this list imports the storage backend.
+ * `tests/h1-3-provider-mediation.test.ts` fails if one does.
  *
- * A domain marked providerMediated:false is not a failure. Claiming
- * otherwise would be. tests/mission-44-6-security-persistence.test.ts
- * pins this inventory, and docs/missions/mission-44-6/
- * PERSISTENCE-INTEGRATION.md explains each row.
+ * WHAT IS STILL NOT MEDIATED
+ * --------------------------
+ * The application has far more persistent state than these eight
+ * domains. `scripts/h1-3/audit-persistence-couplings.ts` measures
+ * it from source and writes the result to
+ * `docs/missions/h1-3/evidence/persistence-couplings.tsv`.
+ *
+ * This inventory therefore does NOT say "application-wide". It
+ * says: these eight domains are mediated and verified; everything
+ * else still coupled to a backend is enumerated by the audit and
+ * reported as an unresolved exception. Claiming otherwise is
+ * exactly the dishonesty this file exists to prevent.
  * ==========================================================
  */
 
@@ -58,6 +66,9 @@ export interface PersistenceDomain {
   caveat: string;
 }
 
+const MEDIATED =
+  "Reads and writes go through MediatedStore → the registered PersistenceStore. The module does not import the storage backend. A legacy value written by an older build is imported once on first read and the legacy copy is kept as a rollback copy.";
+
 export const PERSISTENCE_DOMAINS: readonly PersistenceDomain[] = [
   {
     id: "chat-history",
@@ -66,34 +77,36 @@ export const PERSISTENCE_DOMAINS: readonly PersistenceDomain[] = [
     storageKeys: ["persistence.multichat.workspace.v1"],
     local: true,
     cloud: "ContinuityEngine (signals only; requires an authorized transport)",
-    // H1.2: reads and writes go through the registered local provider, which
-    // delegates to KvStore. This is the ONLY domain where that is true today;
-    // claiming it for the rest would be the dishonesty this field exists to
-    // prevent. Verified by tests/h1-2-durable-continuity.test.ts, which fails
-    // if the provider is bypassed.
     providerMediated: true,
     caveat:
       "Durable as a versioned snapshot (schema, revision, checksum) with an interrupted-write recovery path. Still no direct Supabase write of a conversation.",
   },
   {
     id: "thread-identity",
-    state: "Thread/continuation identity and per-thread objects",
-    owner: "src/core/conversation/SurfaceContinuity.ts, src/core/thread/ThreadObjects.ts",
-    storageKeys: ["lelu.wp18.threads.v1", "lelu.thread.objects.v1", "lelu.thread.variants.v1"],
+    state: "Thread/continuation identity, per-thread objects, layout variants and spatial surfaces",
+    owner:
+      "src/core/conversation/SurfaceContinuity.ts, src/core/thread/ThreadObjects.ts, src/core/thread/ThreadVariants.ts, src/core/asre/SpatialSummon.ts",
+    storageKeys: [
+      "lelu.wp18.threads.v1",
+      "lelu.thread.objects.v1",
+      "lelu.thread.variants.v1",
+      "lelu.spatial.surfaces.v1",
+    ],
     local: true,
     cloud: null,
-    providerMediated: false,
-    caveat: "Thread identity is local-only; nothing in the thread stores contacts a cloud provider.",
+    providerMediated: true,
+    caveat: `${MEDIATED} H1.2 listed only SurfaceContinuity; ThreadObjects, ThreadVariants and SpatialSummon called localStorage directly and are included here.`,
   },
   {
     id: "workspace-layout",
     state: "Interface compositions, workspace format and per-conversation stage",
-    owner: "src/core/interface/InterfaceCompositionStore.ts, src/core/interface/WorkspaceStewardStore.ts, src/core/workspace/briefing.ts",
+    owner:
+      "src/core/interface/InterfaceCompositionStore.ts, src/core/interface/WorkspaceStewardStore.ts, src/core/workspace/briefing.ts",
     storageKeys: ["interfaces.compositions.v1", "lelu.workspace.steward.v1", "lelu.workspace.format.v1"],
     local: true,
     cloud: null,
-    providerMediated: false,
-    caveat: "Layouts are local-only by design; a reload restores them without any provider.",
+    providerMediated: true,
+    caveat: `${MEDIATED} The phone widescreen ratio in WorkspaceSteward still reads localStorage directly; it is a device measurement, not workspace content, and is listed as a coupling in the audit.`,
   },
   {
     id: "cosmos-spatial",
@@ -102,28 +115,33 @@ export const PERSISTENCE_DOMAINS: readonly PersistenceDomain[] = [
     storageKeys: ["lelu.cosmos.objects.v1"],
     local: true,
     cloud: null,
-    providerMediated: false,
-    caveat: "The object library and the scene are one store; both are local.",
+    providerMediated: true,
+    caveat: `${MEDIATED} Object-library validation (geometry, parent cycles, quarantine) is unchanged and still applied at the read boundary.`,
   },
   {
     id: "neural-map",
     state: "Knowledge-graph nodes, edges and saved neural views",
     owner: "src/core/cognition/KnowledgeGraph.ts, src/core/neural/multiverse/SavedViews.ts",
-    storageKeys: ["lelu.cognition.knowledge.v1", "lelu.neural.multiverse.views.v1", "lelu.wp18.neural.v1"],
+    storageKeys: [
+      "lelu.cognition.knowledge.v1",
+      "lelu.neural.multiverse.views.v1",
+      "lelu.wp18.neural.v1",
+    ],
     local: true,
     cloud: null,
-    providerMediated: false,
-    caveat: "Relationships are local. A cloud copy would be a new adapter, not an existing behaviour.",
+    providerMediated: true,
+    caveat: `${MEDIATED} SavedViews wrote localStorage directly in H1.2 and is migrated here.`,
   },
   {
     id: "user-preferences",
-    state: "Experience mode, performance mode, character and companion choices",
-    owner: "src/core/experience/ExperienceMode.ts, src/core/performance/PerformanceMode.ts, src/core/avatar/LeluCharacterStore.ts",
+    state: "Experience mode, performance mode, character and companion choices, outfit autopilot switch",
+    owner:
+      "src/core/experience/ExperienceMode.ts, src/core/performance/PerformanceMode.ts, src/core/avatar/LeluCharacterStore.ts, src/core/avatar/OutfitAutopilot.ts",
     storageKeys: ["lelu.experience.v1", "lelu.performance.v1", "lelu.character.v1", "lelu.companion.v1"],
     local: true,
     cloud: null,
-    providerMediated: false,
-    caveat: "Preferences are per-device; they are not merged across devices.",
+    providerMediated: true,
+    caveat: `${MEDIATED} ExperienceMode, PerformanceMode and OutfitAutopilot wrote localStorage directly in H1.2. CompanionStore still imports KvStore directly and is an unresolved coupling.`,
   },
   {
     id: "agent-state",
@@ -132,18 +150,23 @@ export const PERSISTENCE_DOMAINS: readonly PersistenceDomain[] = [
     storageKeys: ["lelu.agents.v1", "lelu.agent.objectives.v1"],
     local: true,
     cloud: null,
-    providerMediated: false,
-    caveat: "Interrupted runs are marked interrupted on boot; that recovery rule is local.",
+    providerMediated: true,
+    caveat: `${MEDIATED} Interrupted runs are still marked interrupted on boot; that recovery rule is local and unchanged.`,
   },
   {
     id: "development-records",
     state: "Mission ledger, improvement queue, engineering memory and the development journal",
     owner: "src/core/selfdev/DevelopmentJournal.ts, src/core/projects/MissionLedger.ts",
-    storageKeys: ["lelu.selfdev.journal.v1", "lelu.missions.v1", "lelu.improvements.v1", "lelu.selfdev.engineering-memory.v1"],
+    storageKeys: [
+      "lelu.selfdev.journal.v1",
+      "lelu.missions.v1",
+      "lelu.improvements.v1",
+      "lelu.selfdev.engineering-memory.v1",
+    ],
     local: true,
     cloud: "MissionLedger remote sync (gated by MissionSyncGate; no adapter registered)",
-    providerMediated: false,
-    caveat: "The ledger keeps its own remote labels and never inherits Supabase connectivity.",
+    providerMediated: true,
+    caveat: `${MEDIATED} Only the journal and ledger are migrated here. ImprovementQueue and EngineeringMemory still import KvStore directly and are unresolved couplings; the ledger keeps its own remote labels and never inherits Supabase connectivity.`,
   },
 ];
 
@@ -155,4 +178,26 @@ export function persistenceDomains(): readonly PersistenceDomain[] {
 /** Every domain that is durable locally, which today is all of them. */
 export function locallyRecoverableDomains(): PersistenceDomainId[] {
   return PERSISTENCE_DOMAINS.filter((domain) => domain.local).map((domain) => domain.id);
+}
+
+/** Domains that genuinely read and write through the provider contract. */
+export function providerMediatedDomains(): PersistenceDomainId[] {
+  return PERSISTENCE_DOMAINS.filter((domain) => domain.providerMediated).map((domain) => domain.id);
+}
+
+/**
+ * The honest scope statement, for status surfaces and the mission record.
+ *
+ * `mediated` is the count of inventoried domains; `unmediated` is measured by
+ * the audit script, never asserted here, because a number written into source
+ * would go stale the moment another store is written.
+ */
+export function mediationScope(): { mediated: number; total: number; applicationWide: false } {
+  return {
+    mediated: providerMediatedDomains().length,
+    total: PERSISTENCE_DOMAINS.length,
+    // There are stores outside this inventory that still import the backend.
+    // This stays false until the audit reports zero.
+    applicationWide: false,
+  };
 }

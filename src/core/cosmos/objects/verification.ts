@@ -18,7 +18,7 @@
  * ==========================================================
  */
 
-import KvStore from "../../storage/KvStore";
+import MediatedStore from "../../persistence/MediatedStore";
 import { COSMOS_OBJECTS_KEY } from "./CosmosObjectStore";
 import type { CosmosObject, Vec3 } from "./CosmosObjectTypes";
 
@@ -79,7 +79,10 @@ export const snapshotOf = (object: CosmosObject): ObjectSnapshot => ({
 /** Did this object survive a reload? Reads the same storage the store writes. */
 export function persistedObject(id: string): { updatedAt: number } | null {
   try {
-    const saved = KvStore.getInstance().get<{ objects?: Array<{ id: string; updatedAt: number }> }>(COSMOS_OBJECTS_KEY);
+    // Same authority the object store writes through. Reading the backend
+    // directly here reported `persisted: false` for a change that WAS saved,
+    // once the store moved onto the provider contract.
+    const saved = MediatedStore.getInstance().get<{ objects?: Array<{ id: string; updatedAt: number }> }>(COSMOS_OBJECTS_KEY);
     const found = saved?.objects?.find((object) => object.id === id);
     return found ? { updatedAt: found.updatedAt } : null;
   } catch {

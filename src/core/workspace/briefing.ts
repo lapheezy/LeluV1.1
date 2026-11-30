@@ -8,6 +8,7 @@
  * ImprovementQueue, TaskEngine, and the self journal API. Nothing is copied into a store of its own.
  */
 import { COMPOSITION_KINDS } from "../../app/scene/genesis/home/homeComposition";
+import MediatedStore from "../persistence/MediatedStore";
 
 export type SectionId = "updates" | "previous" | "selfdev" | "future";
 export const SECTIONS: Array<{ id: SectionId; title: string }> = [
@@ -39,7 +40,7 @@ export type FormatId = string;
 const KEY = "lelu.workspace.format.v1";
 let format: { id: FormatId; by: "owner" | "lelu" | "default"; reason: string } = { id: "bento", by: "default", reason: "" };
 try {
-  const saved = typeof localStorage !== "undefined" ? JSON.parse(localStorage.getItem(KEY) ?? "null") : null;
+  const saved = typeof localStorage !== "undefined" ? MediatedStore.getInstance().get<typeof format>(KEY) : null;
   if (saved && FORMATS.some((f) => f.id === saved.id)) format = saved;
 } catch {
   /* default */
@@ -53,7 +54,7 @@ export function setWorkspaceFormat(id: FormatId, by: "owner" | "lelu", reason = 
   if (!f) return false;
   format = { id: f.id, by, reason };
   try {
-    localStorage?.setItem(KEY, JSON.stringify(format));
+    MediatedStore.getInstance().set(KEY, format);
   } catch {
     /* memory only */
   }

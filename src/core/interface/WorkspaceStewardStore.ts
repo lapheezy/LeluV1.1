@@ -14,7 +14,7 @@
  * GenesisModuleHost and the Chat Universe. Persisted through KvStore.
  */
 
-import KvStore from "../storage/KvStore";
+import MediatedStore from "../persistence/MediatedStore";
 import { type StageMode, type StewardMode } from "./WorkspaceSteward";
 import {
   quarantineWorkspaceValues,
@@ -60,7 +60,7 @@ let recovery: WorkspaceValidationResult<unknown> | null = null;
 function load(): WorkspaceStewardState {
   let raw: unknown = null;
   try {
-    raw = KvStore.getInstance().get<unknown>(KEY);
+    raw = MediatedStore.getInstance().get<unknown>(KEY);
   } catch {
     raw = null;
   }
@@ -94,7 +94,7 @@ function current(): WorkspaceStewardState {
 function commit(next: WorkspaceStewardState): void {
   state = next;
   try {
-    KvStore.getInstance().set(KEY, {
+    MediatedStore.getInstance().set(KEY, {
       // The version is written, not inferred: a future build must be able to
       // tell which rules produced this snapshot.
       version: WORKSPACE_SCHEMA_VERSION,

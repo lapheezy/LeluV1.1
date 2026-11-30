@@ -52,6 +52,7 @@ import UserManager from "../src/core/user/UserManager";
 import ProjectStore from "../src/core/projects/ProjectStore";
 import MultiChatStore from "../src/core/multichat/MultiChatStore";
 import KnowledgeGraph, { KNOWLEDGE_GRAPH_STORAGE_KEY } from "../src/core/cognition/KnowledgeGraph";
+import MediatedStore from "../src/core/persistence/MediatedStore";
 import KvStore from "../src/core/storage/KvStore";
 
 const SUPABASE_NAMES = [
@@ -207,7 +208,10 @@ test("knowledge nodes, relationships and revisions survive a new graph", () => {
     second.addNode({ id: "local-node", type: "concept", label: "Updated", data: {}, createdAt: Date.now() });
     const third = new KnowledgeGraph();
     assert.equal(third.all()[0]?.label, "Updated");
-    const stored = KvStore.getInstance().get<{ provenance: string }>(KNOWLEDGE_GRAPH_STORAGE_KEY);
+    // H1.3: the graph writes through the provider, so the durable copy is in
+    // the provider key space. The assertion is unchanged: the stored envelope
+    // still says where it came from.
+    const stored = MediatedStore.getInstance().get<{ provenance: string }>(KNOWLEDGE_GRAPH_STORAGE_KEY);
     assert.equal(stored?.provenance, "local");
   } finally {
     KvStore.getInstance().remove(KNOWLEDGE_GRAPH_STORAGE_KEY);

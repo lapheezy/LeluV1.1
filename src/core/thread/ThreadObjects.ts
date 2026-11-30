@@ -19,6 +19,7 @@
  */
 
 import { summonsFor } from "../asre/SpatialSummon";
+import MediatedStore from "../persistence/MediatedStore";
 
 export type ThreadObjectKind = "neural-map" | "youtube" | "web" | "research" | "image" | "model3d" | "spatial" | "diagnostics";
 
@@ -102,7 +103,16 @@ interface Storage {
   getItem(k: string): string | null;
   setItem(k: string, v: string): void;
 }
-let storage: Storage | null = typeof localStorage === "undefined" ? null : localStorage;
+/**
+ * The production default is the provider-mediated store, not `localStorage`.
+ * Thread objects are user data, so the same persistence contract that backs
+ * chat history backs them; tests may still inject their own storage.
+ */
+const mediatedStorage: Storage = {
+  getItem: (k) => MediatedStore.getInstance().getRaw(k),
+  setItem: (k, v) => void MediatedStore.getInstance().setRaw(k, v),
+};
+let storage: Storage | null = typeof localStorage === "undefined" ? null : mediatedStorage;
 /** Tests use an in-memory storage. */
 export function setThreadStorage(s: Storage | null): void {
   storage = s;

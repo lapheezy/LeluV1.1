@@ -19,7 +19,7 @@
  * ==========================================================
  */
 
-import KvStore from "../storage/KvStore";
+import MediatedStore from "../persistence/MediatedStore";
 import type { LeluForm, LeluFraming, LeluLookId } from "./LeluRig";
 
 /** Her form: one of her forms, or "auto" (the interface decides). */
@@ -64,7 +64,7 @@ export default class LeluCharacterStore {
   private readonly listeners = new Set<Listener>();
 
   private constructor() {
-    const saved = KvStore.getInstance().get<Partial<LeluCharacterState>>(KEY) ?? {};
+    const saved = MediatedStore.getInstance().get<Partial<LeluCharacterState>>(KEY) ?? {};
     const base = defaultCharacterState();
     this.state = {
       look: LOOKS.includes(saved.look as LeluLookId) ? (saved.look as LeluLookId) : base.look,
@@ -117,7 +117,7 @@ export default class LeluCharacterStore {
 
   private patch(patch: Partial<LeluCharacterState>): LeluCharacterState {
     this.state = { ...this.state, ...patch, updatedAt: Date.now() };
-    KvStore.getInstance().set(KEY, this.state);
+    MediatedStore.getInstance().set(KEY, this.state);
     for (const listener of this.listeners) {
       try {
         listener(this.state);
