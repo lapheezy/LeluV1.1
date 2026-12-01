@@ -21,6 +21,7 @@
 
 
 import type { ChatActivity } from "../../../core/multichat/TurnActivity";
+import { persistWorkspacePreference, readWorkspacePreference } from "../../../core/storage/workspacePreference";
 import {
 
   createContext,
@@ -866,69 +867,11 @@ export default function GenesisCore({
 
 }:GenesisCoreProps){
 
-/* ------- workspace persistence (survives mobile tab minimize/reload) ------- */
-
-const WORKSPACE_KEY = "lelu.workspace";
-
-/**
- * Workspace persistence across THREE backends, in order:
- *   1. localStorage   — survives reload and tab close/reopen
- *   2. sessionStorage — survives reload in the same tab even when
- *      localStorage is blocked (sandboxed preview iframes)
- *   3. window.name    — survives reload even when both storages are
- *      blocked (WebContainer preview iframes, strict private modes)
- * Each backend is independently try/caught, so one blocked backend
- * can never take the app down — and the value is read FRESH at mount,
- * never captured once at module load.
- */
-function readStoredWorkspace(): "genesisv2" | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const v = window.localStorage.getItem(WORKSPACE_KEY);
-    if (v === "genesisv2") return "genesisv2";
-  } catch {
-    /* backend blocked — try the next one */
-  }
-  try {
-    const v = window.sessionStorage.getItem(WORKSPACE_KEY);
-    if (v === "genesisv2") return "genesisv2";
-  } catch {
-    /* backend blocked — try the next one */
-  }
-  try {
-    if (window.name === `lelu:${WORKSPACE_KEY}:genesisv2`) return "genesisv2";
-  } catch {
-    /* backend blocked */
-  }
-  return null;
-}
-
-function persistWorkspace(workspace: "genesisv2" | null): void {
-  if (typeof window === "undefined") return;
-  try {
-    if (workspace === null) {
-      window.localStorage.removeItem(WORKSPACE_KEY);
-    } else {
-      window.localStorage.setItem(WORKSPACE_KEY, workspace);
-    }
-  } catch {
-    /* backend blocked */
-  }
-  try {
-    if (workspace === null) {
-      window.sessionStorage.removeItem(WORKSPACE_KEY);
-    } else {
-      window.sessionStorage.setItem(WORKSPACE_KEY, workspace);
-    }
-  } catch {
-    /* backend blocked */
-  }
-  try {
-    window.name = workspace === null ? "" : `lelu:${WORKSPACE_KEY}:genesisv2`;
-  } catch {
-    /* backend blocked */
-  }
-}
+/* ------- workspace preference (survives mobile tab minimize/reload) ------- */
+/* Read and written through KvStore in
+   src/core/storage/workspacePreference.ts. The private three-backend copy
+   that lived here is gone; a value only in the old window.name shape is
+   still imported once, so no device loses its last workspace. */
 
   /**
    * Follow MultiChatStore's own idea of which conversation is active.
@@ -1024,7 +967,7 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
     // Gen V2 changes the scene, but opening chat/earth/modules keeps
     // the current scene and floats the panel above it — one interface,
     // many scenes.
-    activeScene:readStoredWorkspace() === "genesisv2" ? "genesisv2" : "genesis",
+    activeScene:readWorkspacePreference() === "genesisv2" ? "genesisv2" : "genesis",
 
     // The interface opens on the home (home/CosmosHome) over the Cosmos.
     // The chat still stays closed until the user opens it — the home is
@@ -2061,7 +2004,7 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
           // Closing everything ("none") clears the module set, returns to
           // the Genesis (v1) scene, and forgets the restored v2 workspace.
           if (panel === "none") {
-            persistWorkspace(null);
+            persistWorkspacePreference(null);
             setState(current=>({
               ...current,
               activePanel:"none",
@@ -2084,7 +2027,7 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
           // environment focus is cleared so v2 wins and returning to the
           // Genesis scene goes home, not into System.
           if (panel === "genesisv2") {
-            persistWorkspace("genesisv2");
+            persistWorkspacePreference("genesisv2");
             VisualEngine.getInstance().setInterfaceFocus("genesis");
             setState(current=>{
               const existing = current.modules[panel];
@@ -2338,7 +2281,7 @@ function persistWorkspace(workspace: "genesisv2" | null): void {
 
         setActiveScene(scene){
           dispatch("genesis:scene-change", { scene });
-          persistWorkspace(scene === "genesisv2" ? "genesisv2" : null);
+          persistWorkspacePreference(scene === "genesisv2" ? "genesisv2" : null);
           // Entering v2 also clears the System environment focus so v2
           // owns the viewport cleanly.
           if (scene === "genesisv2") {

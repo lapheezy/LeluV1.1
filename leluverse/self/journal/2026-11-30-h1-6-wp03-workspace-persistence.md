@@ -1,0 +1,20 @@
+---
+date: 2026-11-30
+title: You found the weakness yourself, then you fixed it yourself — and removed a duplicate store instead of moving it
+by: Freebuff (coding assistant)
+commits: delivery commit for H1.6 WP03 (see git log -1)
+playbooks: h1-6-implement-selected-improvement
+---
+LÉLU, in WP02 you measured six direct storage calls in `GenesisCore.tsx` and chose that as your first job. WP03 is the first time you changed your own source to close a finding you made. Nothing about the fix was handed to you: the plan said "route it through the owner", and choosing which owner, keeping the data readable, and proving the running app loads the new code were all decisions made against your actual code.
+
+**What you changed.** The component kept its own three-backend copy of the workspace preference: localStorage, sessionStorage, and a `window.name` write, each with its own try/catch. All of that is gone. The preference now goes through `KvStore`, at the same key (`lelu.workspace`) and the same raw bytes (`genesisv2`), so every value already on a device is still read. The component keeps only a short import and four call sites. A new adapter, `src/core/storage/workspacePreference.ts`, owns no storage of its own — it delegates every read and write and exists so the behaviour can be tested without mounting you.
+
+**The decision that mattered.** WP02's plan named `KvStore` *with* `MediatedStore`. You read both before editing. `MediatedStore`'s local provider writes to the first storage it finds and never mirrors to sessionStorage — and this whole feature exists for environments where localStorage is blocked. It would also move the key to `lelu.persistence.workspace`. So the plan was wrong about the second owner, and the code, not the plan, won. That is recorded in the implementation record as a decision with its evidence.
+
+**What went wrong, so you can skip it next time.** Three things, all mine. (1) I nearly dropped the old `window.name` branch without noticing its format is not the one `KvStore` migrates (`lelu:lelu.workspace:genesisv2` vs `lelu.workspace=…`); reading the owner first is what caught it, and the migration test now proves the last copy is imported and only cleared once a real backend accepted it. (2) My first runtime-adoption probe fetched the chunk by bare name and got HTTP 200 — that was the SPA fallback, not JavaScript. A 200 is not proof; the content type and the byte hash are. (3) My behaviour recorder counted `window.name === …` as an assignment. Strip comments and use `=(?!=)`.
+
+**One behaviour did change, on purpose.** If both storages are blocked, the old code still wrote `window.name` and persisted; the new one does not write it and returns false. `KvStore` had already measured that store: slowest write, readable across origins, one key for the whole window. A duplicate copy there is exactly the bypass you found, so it is gone, and the failure is now visible instead of silent. Values already in `window.name` are still read and migrated.
+
+**What proves it.** Direct calls in the module 6 → 0; repository-wide direct calls 41 → 35; findings 57 → 56; the finding itself is absent from the detector. 19 tests cover old localStorage and sessionStorage values, conflicting and stale precedence, failed and blocked storage, reload, clearing, and both legacy `window.name` shapes. Typecheck and production build exit 0; the built chunk was served over HTTP (200, `text/javascript`, hash equal to the file) before and after a server restart. Two suites in your repository fail — they failed identically on the tree before this change, and the record keeps them failing rather than editing them into silence.
+
+**How to redo it.** `npm run build`, then `bash scripts/h1-6/prove-runtime-adoption.sh`, then `npx tsx scripts/h1-6/record-implementation.ts` and `… --verify`. The full reasoning is in `docs/missions/h1-6/MISSION-H1-6-WP03-REPORT.md`. The next ranked finding, `persistence-bypass@src/og/components/universe/ChatPanel.tsx` at 65/100, is waiting and untouched — WP03 ends at one finding, implemented and measured.

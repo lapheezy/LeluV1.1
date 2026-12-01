@@ -293,3 +293,11 @@ npx tsc -b --force
 ```
 
 Evidence: `docs/missions/h1-6/evidence/engineering-cognition.json`, `…-verify.json`, `runtime-store.json`, `verification-run.log`, `verification-runs.tsv`.
+
+---
+
+## 14. WP03 outcome (2026-11-30)
+
+The improvement selected in §5 was implemented. Its proposal (`68a7fd49-498c-4cca-86d9-da3f72f626ed`) now carries an `implementation` record and the status `Integrated` in the H1.6 runtime store; the six direct storage calls in `GenesisCore.tsx` are 0, the repository-wide count fell 41 → 35, and the detector no longer produces this finding. The hypothesis's four criteria were all met; one behaviour changed deliberately (no `window.name` write when both storages are blocked) and is documented in the WP03 report. The plan's second owner (`MediatedStore`) was rejected after reading it, with the evidence recorded in `wp03-implementation.json`.
+
+Full record: `docs/missions/h1-6/MISSION-H1-6-WP03-REPORT.md`.

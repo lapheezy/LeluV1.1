@@ -128,6 +128,33 @@ export default class KvStore {
     return null;
   }
 
+  /**
+   * Read every backend's TEXT for a key, in precedence order, without
+   * migrating or writing anything.
+   *
+   * `getRaw` answers "what is the value?" and stops at the first backend
+   * that has one. A caller whose contract is "the first backend that holds
+   * THIS value" (a preference restored only when it matches) needs the
+   * rest of the chain too: a stale or foreign value in localStorage must
+   * not hide a real one in sessionStorage. That is not a second store —
+   * it is the same backends, read once each.
+   */
+  public rawValues(key: string): Array<string | null> {
+    if (typeof window === "undefined") return [];
+    const prefixed = fullKey(key);
+    const values: Array<string | null> = [];
+    for (const backend of backends) {
+      try {
+        const raw = backend.get(prefixed);
+        values.push(raw === null || raw === "" ? null : raw);
+      } catch {
+        // a blocked backend has no answer, not an empty one
+        values.push(null);
+      }
+    }
+    return values;
+  }
+
   /** Read a JSON value from the first backend that has it. */
   public get<T>(key: string): T | null {
     const raw = this.getRaw(key);

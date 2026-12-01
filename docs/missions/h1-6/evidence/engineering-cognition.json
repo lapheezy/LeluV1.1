@@ -1,17 +1,17 @@
 {
   "mission": "H1.6",
   "workPackage": "WP02 — autonomous engineering cognition",
-  "generatedAt": "2026-11-30T23:51:46.508Z",
+  "generatedAt": "2026-12-01T00:05:22.887Z",
   "process": {
-    "pid": 28371,
+    "pid": 31124,
     "node": "v24.22.1",
     "platform": "linux x64",
     "windowPresent": false
   },
   "git": {
-    "head": "9fe83ceece01793cd2622560582f38df57793cbf",
+    "head": "5aa0c7d1390fd3bd1830555d043dbc2ba681c56f",
     "branch": "mission/h1-6-autonomous-self-development",
-    "dirty": 9
+    "dirty": 11
   },
   "operatorInput": {
     "findingsProvided": 0,
@@ -65,23 +65,23 @@
     }
   },
   "run": {
-    "runId": "cognition-mx3x9lo7-dhfo8",
-    "at": 1796082701047,
-    "commit": "9fe83ceece01793cd2622560582f38df57793cbf",
-    "treeDigest": "44211dc25a1b7040",
+    "runId": "cognition-mx3xr3lv-k5upn",
+    "at": 1796083517444,
+    "commit": "5aa0c7d1390fd3bd1830555d043dbc2ba681c56f",
+    "treeDigest": "9875b677f107577d",
     "inspection": {
       "repository": {
         "origin": "REPOSITORY FILESYSTEM — the working tree on this machine, read directly (headless run, no browser).",
-        "files": 1296,
-        "tests": 387,
-        "bytes": 18840464,
-        "lines": 383294,
+        "files": 1297,
+        "tests": 388,
+        "bytes": 18855330,
+        "lines": 383416,
         "coreShare": 0.569,
         "census": {
-          "silentCatchSites": 387,
-          "documentedSilentCatchSites": 387,
+          "silentCatchSites": 382,
+          "documentedSilentCatchSites": 382,
           "undocumentedSilentCatchSites": 0,
-          "persistenceBypassSites": 41
+          "persistenceBypassSites": 35
         }
       },
       "architecture": {
@@ -156,170 +156,24 @@
         "note": "43 runtime and 14 development dependencies declared."
       },
       "tests": {
-        "files": 387,
-        "coveredModules": 612,
-        "note": "612 source module(s) are imported directly by a test."
+        "files": 388,
+        "coveredModules": 613,
+        "note": "613 source module(s) are imported directly by a test."
       },
       "performance": {
-        "scanMs": 2329,
-        "filesPerSecond": 556,
+        "scanMs": 2446,
+        "filesPerSecond": 530,
         "typecheck": {
           "available": true,
           "command": "npx tsc -b --force",
           "exitCode": 0,
-          "durationMs": 32031,
+          "durationMs": 31015,
           "summary": "Workspace typecheck passed."
         },
         "note": "Typecheck probe: Workspace typecheck passed."
       }
     },
     "findings": [
-      {
-        "id": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
-        "kind": "persistence-bypass",
-        "family": "src/app/scene/genesis/GenesisCore.tsx",
-        "title": "6 direct storage call(s) outside the persistence owner in src/app/scene/genesis/GenesisCore.tsx",
-        "confidence": "verified",
-        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
-        "summary": "6 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): WORKSPACE_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
-        "metric": {
-          "name": "direct storage calls outside the owner",
-          "value": 6,
-          "scope": "src/app/scene/genesis/GenesisCore.tsx"
-        },
-        "facts": {
-          "sites": 6,
-          "modules": 1,
-          "keys": 1,
-          "localStorageCalls": 3,
-          "sessionStorageCalls": 3
-        },
-        "sites": [
-          {
-            "path": "src/app/scene/genesis/GenesisCore.tsx",
-            "line": 887,
-            "excerpt": "const v = window.localStorage.getItem(WORKSPACE_KEY);",
-            "api": "localStorage",
-            "key": null,
-            "keyExpression": "WORKSPACE_KEY"
-          },
-          {
-            "path": "src/app/scene/genesis/GenesisCore.tsx",
-            "line": 893,
-            "excerpt": "const v = window.sessionStorage.getItem(WORKSPACE_KEY);",
-            "api": "sessionStorage",
-            "key": null,
-            "keyExpression": "WORKSPACE_KEY"
-          },
-          {
-            "path": "src/app/scene/genesis/GenesisCore.tsx",
-            "line": 910,
-            "excerpt": "window.localStorage.removeItem(WORKSPACE_KEY);",
-            "api": "localStorage",
-            "key": null,
-            "keyExpression": "WORKSPACE_KEY"
-          },
-          {
-            "path": "src/app/scene/genesis/GenesisCore.tsx",
-            "line": 912,
-            "excerpt": "window.localStorage.setItem(WORKSPACE_KEY, workspace);",
-            "api": "localStorage",
-            "key": null,
-            "keyExpression": "WORKSPACE_KEY"
-          },
-          {
-            "path": "src/app/scene/genesis/GenesisCore.tsx",
-            "line": 919,
-            "excerpt": "window.sessionStorage.removeItem(WORKSPACE_KEY);",
-            "api": "sessionStorage",
-            "key": null,
-            "keyExpression": "WORKSPACE_KEY"
-          },
-          {
-            "path": "src/app/scene/genesis/GenesisCore.tsx",
-            "line": 921,
-            "excerpt": "window.sessionStorage.setItem(WORKSPACE_KEY, workspace);",
-            "api": "sessionStorage",
-            "key": null,
-            "keyExpression": "WORKSPACE_KEY"
-          }
-        ],
-        "siteCount": 6,
-        "modules": [
-          "src/app/scene/genesis/GenesisCore.tsx"
-        ],
-        "reach": 613,
-        "maxFanIn": 72,
-        "coreShare": 0,
-        "owner": {
-          "id": "ui",
-          "name": "Frontend & interface",
-          "kind": "frontend",
-          "dependents": [
-            "Visual environment"
-          ],
-          "capabilities": [
-            "ui",
-            "navigation",
-            "chat-ui"
-          ],
-          "matchedFiles": [
-            "src/app/scene/genesis/GenesisCore.tsx"
-          ],
-          "curated": true
-        },
-        "score": {
-          "total": 71,
-          "level": "high",
-          "axes": [
-            {
-              "axis": "severity",
-              "value": 23,
-              "max": 30,
-              "inputs": {
-                "kindWeight": 0.9,
-                "maxSitesPerModule": 6,
-                "maxFanIn": 72
-              },
-              "reason": "persistence bypass: up to 6 site(s) in one module, peak direct fan-in 72 (613 module(s) reach it transitively)."
-            },
-            {
-              "axis": "impact",
-              "value": 12,
-              "max": 30,
-              "inputs": {
-                "sites": 6,
-                "modules": 1,
-                "maxFanIn": 72
-              },
-              "reason": "6 measured site(s) across 1 module(s), peak fan-in 72; site count is weighted above fan-in because each site is one failure that will stay invisible."
-            },
-            {
-              "axis": "feasibility",
-              "value": 21,
-              "max": 25,
-              "inputs": {
-                "sites": 6,
-                "modules": 1,
-                "largestModuleLines": 2668,
-                "ownerModuleExists": 1
-              },
-              "reason": "6 site(s) to convert; largest affected module 2668 lines; a shared owner module already exists."
-            },
-            {
-              "axis": "dependencies",
-              "value": 15,
-              "max": 15,
-              "inputs": {
-                "distinctFamilies": 1,
-                "ownerModuleExists": 1
-              },
-              "reason": "Reuses an existing module; no new dependency and no new subsystem."
-            }
-          ]
-        },
-        "rank": 1
-      },
       {
         "id": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
         "kind": "persistence-bypass",
@@ -458,7 +312,7 @@
             }
           ]
         },
-        "rank": 2
+        "rank": 1
       },
       {
         "id": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
@@ -603,7 +457,7 @@
             }
           ]
         },
-        "rank": 3
+        "rank": 2
       },
       {
         "id": "persistence-bypass@src/core/voice/VoiceEngine.ts",
@@ -721,7 +575,7 @@
             }
           ]
         },
-        "rank": 4
+        "rank": 3
       },
       {
         "id": "persistence-bypass@src/og/components/core/WindowManager.tsx",
@@ -829,7 +683,7 @@
             }
           ]
         },
-        "rank": 5
+        "rank": 4
       },
       {
         "id": "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
@@ -945,7 +799,7 @@
             }
           ]
         },
-        "rank": 6
+        "rank": 5
       },
       {
         "id": "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
@@ -1045,7 +899,7 @@
             }
           ]
         },
-        "rank": 7
+        "rank": 6
       },
       {
         "id": "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
@@ -1166,7 +1020,7 @@
             }
           ]
         },
-        "rank": 8
+        "rank": 7
       },
       {
         "id": "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
@@ -1287,7 +1141,7 @@
             }
           ]
         },
-        "rank": 9
+        "rank": 8
       },
       {
         "id": "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx",
@@ -1408,7 +1262,7 @@
             }
           ]
         },
-        "rank": 10
+        "rank": 9
       },
       {
         "id": "persistence-bypass@src/app/scene/genesis/home/CosmosWorkspace.tsx",
@@ -1529,7 +1383,7 @@
             }
           ]
         },
-        "rank": 11
+        "rank": 10
       },
       {
         "id": "persistence-bypass@src/app/scene/genesis/LeluV2Presence.tsx",
@@ -1650,7 +1504,7 @@
             }
           ]
         },
-        "rank": 12
+        "rank": 11
       },
       {
         "id": "persistence-bypass@src/core/diagnostics/suites.ts",
@@ -1758,7 +1612,7 @@
             }
           ]
         },
-        "rank": 13
+        "rank": 12
       },
       {
         "id": "persistence-bypass@src/core/native/capabilities/push.ts",
@@ -1866,7 +1720,7 @@
             }
           ]
         },
-        "rank": 14
+        "rank": 13
       },
       {
         "id": "persistence-bypass@src/core/perf/LatencyProbe.ts",
@@ -1966,7 +1820,7 @@
             }
           ]
         },
-        "rank": 15
+        "rank": 14
       },
       {
         "id": "untested-module@src/core/acquisition/AcquisitionRuntime.ts",
@@ -2059,7 +1913,7 @@
             }
           ]
         },
-        "rank": 16
+        "rank": 15
       },
       {
         "id": "untested-module@src/core/asre/nre/morton.ts",
@@ -2152,7 +2006,7 @@
             }
           ]
         },
-        "rank": 17
+        "rank": 16
       },
       {
         "id": "untested-module@src/core/asre/nre/SparseVoxelGrid.ts",
@@ -2245,7 +2099,7 @@
             }
           ]
         },
-        "rank": 18
+        "rank": 17
       },
       {
         "id": "untested-module@src/core/selfdev/ArchitectureMap.ts",
@@ -2344,7 +2198,7 @@
             }
           ]
         },
-        "rank": 19
+        "rank": 18
       },
       {
         "id": "untested-module@src/core/acquisition/RepoExecutive.ts",
@@ -2437,7 +2291,7 @@
             }
           ]
         },
-        "rank": 20
+        "rank": 19
       },
       {
         "id": "untested-module@src/core/agents/AgentDialogue.ts",
@@ -2539,7 +2393,7 @@
             }
           ]
         },
-        "rank": 21
+        "rank": 20
       },
       {
         "id": "untested-module@src/core/asre/AsreClient.ts",
@@ -2632,7 +2486,7 @@
             }
           ]
         },
-        "rank": 22
+        "rank": 21
       },
       {
         "id": "untested-module@src/core/asre/nre/serialize.ts",
@@ -2725,7 +2579,7 @@
             }
           ]
         },
-        "rank": 23
+        "rank": 22
       },
       {
         "id": "untested-module@src/core/asre/SpatialSummon.ts",
@@ -2818,7 +2672,7 @@
             }
           ]
         },
-        "rank": 24
+        "rank": 23
       },
       {
         "id": "untested-module@src/core/cognition/research/store.ts",
@@ -2933,7 +2787,7 @@
             }
           ]
         },
-        "rank": 25
+        "rank": 24
       },
       {
         "id": "untested-module@src/core/couture/textiles.ts",
@@ -3026,7 +2880,7 @@
             }
           ]
         },
-        "rank": 26
+        "rank": 25
       },
       {
         "id": "untested-module@src/core/creative/RenderEngine.ts",
@@ -3128,7 +2982,7 @@
             }
           ]
         },
-        "rank": 27
+        "rank": 26
       },
       {
         "id": "untested-module@src/core/creative/RenderStore.ts",
@@ -3230,7 +3084,7 @@
             }
           ]
         },
-        "rank": 28
+        "rank": 27
       },
       {
         "id": "untested-module@src/core/creative/SketchDocument.ts",
@@ -3332,7 +3186,7 @@
             }
           ]
         },
-        "rank": 29
+        "rank": 28
       },
       {
         "id": "untested-module@src/core/creative/VideoProject.ts",
@@ -3434,11 +3288,103 @@
             }
           ]
         },
+        "rank": 29
+      },
+      {
+        "id": "untested-module@src/core/earth/EarthCore.ts",
+        "kind": "untested-module",
+        "family": "src/core/earth/EarthCore.ts",
+        "title": "src/core/earth/EarthCore.ts is imported by 8 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/earth/EarthCore.ts handles failure or persistence state and is imported directly by 8 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/earth/EarthCore.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/earth/EarthCore.ts",
+            "line": 1,
+            "excerpt": "imported by 8 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/earth/EarthCore.ts"
+        ],
+        "reach": 613,
+        "maxFanIn": 8,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/earth/EarthCore.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/earth/EarthCore.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 8
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 8 (613 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 8
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 8; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 647,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 647 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
         "rank": 30
       }
     ],
     "ranked": [
-      "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
       "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
       "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
       "persistence-bypass@src/core/voice/VoiceEngine.ts",
@@ -3497,9 +3443,9 @@
       "structural-hotspot@src/core/asre/reference/provider.ts"
     ],
     "selection": {
-      "findingId": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+      "findingId": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
       "rule": "Exclude speculative findings while a measured defect exists; exclude feasibility < 8/25; take the highest total; break ties by fewest sites, then by id.",
-      "considered": 57,
+      "considered": 56,
       "excluded": [
         {
           "id": "structural-hotspot@src/core/multichat/MultiChatStore.ts",
@@ -3562,57 +3508,57 @@
           "reason": "Speculative (structural inference), not a measured defect."
         },
         {
-          "id": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
-          "reason": "Lower total: 65/100 (selected 71/100)."
-        },
-        {
           "id": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
-          "reason": "Lower total: 63/100 (selected 71/100)."
+          "reason": "Lower total: 63/100 (selected 65/100)."
         },
         {
           "id": "persistence-bypass@src/core/voice/VoiceEngine.ts",
-          "reason": "Lower total: 62/100 (selected 71/100)."
+          "reason": "Lower total: 62/100 (selected 65/100)."
         },
         {
           "id": "persistence-bypass@src/og/components/core/WindowManager.tsx",
-          "reason": "Lower total: 60/100 (selected 71/100)."
+          "reason": "Lower total: 60/100 (selected 65/100)."
         },
         {
           "id": "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
-          "reason": "Lower total: 60/100 (selected 71/100)."
+          "reason": "Lower total: 60/100 (selected 65/100)."
         },
         {
           "id": "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
-          "reason": "Lower total: 59/100 (selected 71/100)."
+          "reason": "Lower total: 59/100 (selected 65/100)."
         },
         {
           "id": "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
-          "reason": "Lower total: 59/100 (selected 71/100)."
+          "reason": "Lower total: 59/100 (selected 65/100)."
         },
         {
           "id": "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
-          "reason": "Lower total: 59/100 (selected 71/100)."
+          "reason": "Lower total: 59/100 (selected 65/100)."
         },
         {
-          "id": "33 further finding(s)",
+          "id": "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx",
+          "reason": "Lower total: 59/100 (selected 65/100)."
+        },
+        {
+          "id": "32 further finding(s)",
           "reason": "All scored at or below 59/100; full list is ranked above."
         }
       ],
-      "reason": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx scored 71/100 (high) with 6 site(s) in 1 module(s)."
+      "reason": "persistence-bypass@src/og/components/universe/ChatPanel.tsx scored 65/100 (high) with 6 site(s) in 1 module(s)."
     },
-    "selected": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+    "selected": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
     "hypothesis": {
-      "statement": "6 direct browser-storage call(s) in src/app/scene/genesis/GenesisCore.tsx (3 via localStorage and 3 via sessionStorage) address key WORKSPACE_KEY outside src/core/storage/KvStore.ts (with src/core/persistence/MediatedStore.ts). Those calls bypass the key namespace, quota and exception handling, origin scoping and cloud sync the owning layer implements, so the same logical setting can be durable in one place and silently lost in another.",
+      "statement": "6 direct browser-storage call(s) in src/og/components/universe/ChatPanel.tsx (6 via localStorage) address key threadId, draftKey, input outside src/core/storage/KvStore.ts (with src/core/persistence/MediatedStore.ts). Those calls bypass the key namespace, quota and exception handling, origin scoping and cloud sync the owning layer implements, so the same logical setting can be durable in one place and silently lost in another.",
       "mechanism": "The owning layer is the only code that knows every backend, the prefix, the write acknowledgement and the failure reporting. A direct call has none of that context and cannot report that a write failed.",
-      "proposedSolution": "Replace each direct call with the owning layer's read/write/remove: keep WORKSPACE_KEY exactly as written so stored values are still read, and preserve the existing backend precedence (localStorage first, sessionStorage as the in-tab fallback). Where a value is deliberately session-only, say so explicitly at the call site.",
-      "expectedOutcome": "All storage in src/app/scene/genesis/GenesisCore.tsx goes through one authority, so quota failure, private-mode blocking and partitioning are reported instead of disappearing.",
+      "proposedSolution": "Replace each direct call with the owning layer's read/write/remove: keep threadId, draftKey, input exactly as written so stored values are still read, and preserve the existing backend precedence. Where a value is deliberately session-only, say so explicitly at the call site.",
+      "expectedOutcome": "All storage in src/og/components/universe/ChatPanel.tsx goes through one authority, so quota failure, private-mode blocking and partitioning are reported instead of disappearing.",
       "successCriteria": [
         {
           "metric": "direct storage calls outside the persistence owner",
           "baseline": 6,
           "target": 0,
           "unit": "calls",
-          "method": "Search src/app/scene/genesis/GenesisCore.tsx for localStorage/sessionStorage calls; count the ones left."
+          "method": "Search src/og/components/universe/ChatPanel.tsx for localStorage/sessionStorage calls; count the ones left."
         },
         {
           "metric": "call sites exercised by a migration test",
@@ -3638,69 +3584,50 @@
       ],
       "falsification": "If a migrated key reads back a different value after reload (or loses its value where it was previously kept), the migration changed behaviour and the hypothesis is wrong for that key.",
       "assumptions": [
-        "WORKSPACE_KEY is the key still in use; it is re-checked at the call site before it is moved.",
-        "Both backends hold the same logical value today, so collapsing them into one authority is a behaviour change that must be tested after reload."
+        "threadId, draftKey, input is the key still in use; it is re-checked at the call site before it is moved.",
+        "The owning layer's semantics fit the value."
       ]
     },
     "plan": {
-      "findingId": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
-      "title": "Route 6 storage call(s) in src/app/scene/genesis/GenesisCore.tsx through the persistence owner",
+      "findingId": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+      "title": "Route 6 storage call(s) in src/og/components/universe/ChatPanel.tsx through the persistence owner",
       "owners": [
         {
-          "id": "ui",
-          "name": "Frontend & interface",
-          "kind": "frontend",
-          "dependents": [
-            "Visual environment"
-          ],
-          "capabilities": [
-            "ui",
-            "navigation",
-            "chat-ui"
-          ],
+          "id": "og",
+          "name": "src/og/components/universe/ChatPanel.tsx (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
           "matchedFiles": [
-            "src/app/scene/genesis/GenesisCore.tsx"
+            "src/og/components/universe/ChatPanel.tsx"
           ],
-          "curated": true
+          "curated": false
         }
       ],
       "affectedFiles": [
         {
-          "path": "src/app/scene/genesis/GenesisCore.tsx",
+          "path": "src/og/components/universe/ChatPanel.tsx",
           "sites": 6,
           "lines": [
-            887,
-            893,
-            910,
-            912,
-            919,
-            921
+            55,
+            67,
+            79,
+            286,
+            290,
+            291
           ],
-          "role": "Route the direct storage calls in src/app/scene/genesis/GenesisCore.tsx through the persistence owner, preserving key literals."
+          "role": "Route the direct storage calls in src/og/components/universe/ChatPanel.tsx through the persistence owner, preserving key literals."
         }
       ],
       "existingSystems": [
         "src/core/storage/KvStore.ts",
-        "src/core/persistence/MediatedStore.ts",
-        "ui",
-        "navigation",
-        "chat-ui"
+        "src/core/persistence/MediatedStore.ts"
       ],
       "risks": [
         {
           "risk": "Moving a key changes where the value lives unless the exact key is preserved.",
           "severity": "high",
           "evidence": "The owning layer prefixes keys; the migration must keep existing values readable."
-        },
-        {
-          "risk": "The same key is written through two backends today, so collapsing them into one authority changes which value wins after reload.",
-          "severity": "high",
-          "evidence": "3 localStorage call(s) and 3 sessionStorage call(s) carry the same key expression in this finding."
-        },
-        {
-          "risk": "The largest affected module concentrates many responsibilities, so a mechanical edit is harder to review than its size suggests.",
-          "severity": "medium",
-          "evidence": "src/app/scene/genesis/GenesisCore.tsx is 2668 lines."
         },
         {
           "risk": "The change is verified by typecheck and targeted tests, not by a full runtime replay.",
@@ -3711,9 +3638,6 @@
       "dependencies": [
         "src/core/storage/KvStore.ts",
         "src/core/persistence/MediatedStore.ts",
-        "capability:ui",
-        "capability:navigation",
-        "capability:chat-ui",
         "no new package dependency"
       ],
       "verification": [
@@ -3742,10 +3666,10 @@
       "estimatedSites": 6
     },
     "persistence": {
-      "proposalId": "68a7fd49-498c-4cca-86d9-da3f72f626ed",
+      "proposalId": "9e186a95-5ac7-49f3-9fa1-5ed305224f2f",
       "proposalReused": false,
-      "journalEntryId": "bb467b6b-3241-4160-879f-4f766ebbffd8",
-      "memoryEntryId": "0972a387-6bbf-41e2-928e-faa77c015878",
+      "journalEntryId": "b15ae5f2-35c7-4fb5-8ff7-7ace1e5c1975",
+      "memoryEntryId": "929fee9b-bb5a-437a-a843-b9ed01a1c794",
       "failures": []
     },
     "notes": []
@@ -3753,16 +3677,6 @@
   "findingIndex": [
     {
       "rank": 1,
-      "id": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
-      "kind": "persistence-bypass",
-      "confidence": "verified",
-      "total": 71,
-      "siteCount": 6,
-      "modules": 1,
-      "family": "src/app/scene/genesis/GenesisCore.tsx"
-    },
-    {
-      "rank": 2,
       "id": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3772,7 +3686,7 @@
       "family": "src/og/components/universe/ChatPanel.tsx"
     },
     {
-      "rank": 3,
+      "rank": 2,
       "id": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3782,7 +3696,7 @@
       "family": "src/app/scene/genesis/chat/thread/ThreadStage.tsx"
     },
     {
-      "rank": 4,
+      "rank": 3,
       "id": "persistence-bypass@src/core/voice/VoiceEngine.ts",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3792,7 +3706,7 @@
       "family": "src/core/voice/VoiceEngine.ts"
     },
     {
-      "rank": 5,
+      "rank": 4,
       "id": "persistence-bypass@src/og/components/core/WindowManager.tsx",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3802,7 +3716,7 @@
       "family": "src/og/components/core/WindowManager.tsx"
     },
     {
-      "rank": 6,
+      "rank": 5,
       "id": "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3812,7 +3726,7 @@
       "family": "src/og/components/core/panels/VoicePanel.tsx"
     },
     {
-      "rank": 7,
+      "rank": 6,
       "id": "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3822,7 +3736,7 @@
       "family": "src/core/interface/WorkspaceSteward.ts"
     },
     {
-      "rank": 8,
+      "rank": 7,
       "id": "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3832,7 +3746,7 @@
       "family": "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx"
     },
     {
-      "rank": 9,
+      "rank": 8,
       "id": "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3842,7 +3756,7 @@
       "family": "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx"
     },
     {
-      "rank": 10,
+      "rank": 9,
       "id": "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3852,7 +3766,7 @@
       "family": "src/app/scene/genesis/GenesisBrowserPanel.tsx"
     },
     {
-      "rank": 11,
+      "rank": 10,
       "id": "persistence-bypass@src/app/scene/genesis/home/CosmosWorkspace.tsx",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3862,7 +3776,7 @@
       "family": "src/app/scene/genesis/home/CosmosWorkspace.tsx"
     },
     {
-      "rank": 12,
+      "rank": 11,
       "id": "persistence-bypass@src/app/scene/genesis/LeluV2Presence.tsx",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3872,7 +3786,7 @@
       "family": "src/app/scene/genesis/LeluV2Presence.tsx"
     },
     {
-      "rank": 13,
+      "rank": 12,
       "id": "persistence-bypass@src/core/diagnostics/suites.ts",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3882,7 +3796,7 @@
       "family": "src/core/diagnostics/suites.ts"
     },
     {
-      "rank": 14,
+      "rank": 13,
       "id": "persistence-bypass@src/core/native/capabilities/push.ts",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3892,7 +3806,7 @@
       "family": "src/core/native/capabilities/push.ts"
     },
     {
-      "rank": 15,
+      "rank": 14,
       "id": "persistence-bypass@src/core/perf/LatencyProbe.ts",
       "kind": "persistence-bypass",
       "confidence": "verified",
@@ -3902,7 +3816,7 @@
       "family": "src/core/perf/LatencyProbe.ts"
     },
     {
-      "rank": 16,
+      "rank": 15,
       "id": "untested-module@src/core/acquisition/AcquisitionRuntime.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -3912,7 +3826,7 @@
       "family": "src/core/acquisition/AcquisitionRuntime.ts"
     },
     {
-      "rank": 17,
+      "rank": 16,
       "id": "untested-module@src/core/asre/nre/morton.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -3922,7 +3836,7 @@
       "family": "src/core/asre/nre/morton.ts"
     },
     {
-      "rank": 18,
+      "rank": 17,
       "id": "untested-module@src/core/asre/nre/SparseVoxelGrid.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -3932,7 +3846,7 @@
       "family": "src/core/asre/nre/SparseVoxelGrid.ts"
     },
     {
-      "rank": 19,
+      "rank": 18,
       "id": "untested-module@src/core/selfdev/ArchitectureMap.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -3942,7 +3856,7 @@
       "family": "src/core/selfdev/ArchitectureMap.ts"
     },
     {
-      "rank": 20,
+      "rank": 19,
       "id": "untested-module@src/core/acquisition/RepoExecutive.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -3952,7 +3866,7 @@
       "family": "src/core/acquisition/RepoExecutive.ts"
     },
     {
-      "rank": 21,
+      "rank": 20,
       "id": "untested-module@src/core/agents/AgentDialogue.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -3962,7 +3876,7 @@
       "family": "src/core/agents/AgentDialogue.ts"
     },
     {
-      "rank": 22,
+      "rank": 21,
       "id": "untested-module@src/core/asre/AsreClient.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -3972,7 +3886,7 @@
       "family": "src/core/asre/AsreClient.ts"
     },
     {
-      "rank": 23,
+      "rank": 22,
       "id": "untested-module@src/core/asre/nre/serialize.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -3982,7 +3896,7 @@
       "family": "src/core/asre/nre/serialize.ts"
     },
     {
-      "rank": 24,
+      "rank": 23,
       "id": "untested-module@src/core/asre/SpatialSummon.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -3992,7 +3906,7 @@
       "family": "src/core/asre/SpatialSummon.ts"
     },
     {
-      "rank": 25,
+      "rank": 24,
       "id": "untested-module@src/core/cognition/research/store.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -4002,7 +3916,7 @@
       "family": "src/core/cognition/research/store.ts"
     },
     {
-      "rank": 26,
+      "rank": 25,
       "id": "untested-module@src/core/couture/textiles.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -4012,7 +3926,7 @@
       "family": "src/core/couture/textiles.ts"
     },
     {
-      "rank": 27,
+      "rank": 26,
       "id": "untested-module@src/core/creative/RenderEngine.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -4022,7 +3936,7 @@
       "family": "src/core/creative/RenderEngine.ts"
     },
     {
-      "rank": 28,
+      "rank": 27,
       "id": "untested-module@src/core/creative/RenderStore.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -4032,7 +3946,7 @@
       "family": "src/core/creative/RenderStore.ts"
     },
     {
-      "rank": 29,
+      "rank": 28,
       "id": "untested-module@src/core/creative/SketchDocument.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -4042,7 +3956,7 @@
       "family": "src/core/creative/SketchDocument.ts"
     },
     {
-      "rank": 30,
+      "rank": 29,
       "id": "untested-module@src/core/creative/VideoProject.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -4052,7 +3966,7 @@
       "family": "src/core/creative/VideoProject.ts"
     },
     {
-      "rank": 31,
+      "rank": 30,
       "id": "untested-module@src/core/earth/EarthCore.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -4062,7 +3976,7 @@
       "family": "src/core/earth/EarthCore.ts"
     },
     {
-      "rank": 32,
+      "rank": 31,
       "id": "untested-module@src/core/media/mediaProcessor.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -4072,7 +3986,7 @@
       "family": "src/core/media/mediaProcessor.ts"
     },
     {
-      "rank": 33,
+      "rank": 32,
       "id": "untested-module@src/core/selfdev/SelfCode.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -4082,7 +3996,7 @@
       "family": "src/core/selfdev/SelfCode.ts"
     },
     {
-      "rank": 34,
+      "rank": 33,
       "id": "untested-module@src/core/selfdev/SelfDiagnostics.ts",
       "kind": "untested-module",
       "confidence": "observed",
@@ -4092,7 +4006,7 @@
       "family": "src/core/selfdev/SelfDiagnostics.ts"
     },
     {
-      "rank": 35,
+      "rank": 34,
       "id": "structural-hotspot@src/core/multichat/MultiChatStore.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4102,7 +4016,7 @@
       "family": "src/core/multichat/MultiChatStore.ts"
     },
     {
-      "rank": 36,
+      "rank": 35,
       "id": "structural-hotspot@src/core/AIService.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4112,7 +4026,7 @@
       "family": "src/core/AIService.ts"
     },
     {
-      "rank": 37,
+      "rank": 36,
       "id": "duplicated-helper@mulberry32:ff390d1f",
       "kind": "duplicated-helper",
       "confidence": "verified",
@@ -4122,7 +4036,7 @@
       "family": "src/app/scene"
     },
     {
-      "rank": 38,
+      "rank": 37,
       "id": "duplicated-helper@mulberry32:6cc36df5",
       "kind": "duplicated-helper",
       "confidence": "verified",
@@ -4132,7 +4046,7 @@
       "family": "src/app/scene"
     },
     {
-      "rank": 39,
+      "rank": 38,
       "id": "structural-hotspot@src/core/persistence/SupabasePersistence.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4142,7 +4056,7 @@
       "family": "src/core/persistence/SupabasePersistence.ts"
     },
     {
-      "rank": 40,
+      "rank": 39,
       "id": "structural-hotspot@src/core/proactive/ProactiveCore.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4152,7 +4066,7 @@
       "family": "src/core/proactive/ProactiveCore.ts"
     },
     {
-      "rank": 41,
+      "rank": 40,
       "id": "duplicated-helper@createSupabaseFetch:4c6d58b0",
       "kind": "duplicated-helper",
       "confidence": "verified",
@@ -4162,7 +4076,7 @@
       "family": "src/og/integrations"
     },
     {
-      "rank": 42,
+      "rank": 41,
       "id": "duplicated-helper@escapeHtml:0ec42119",
       "kind": "duplicated-helper",
       "confidence": "verified",
@@ -4172,7 +4086,7 @@
       "family": "shared"
     },
     {
-      "rank": 43,
+      "rank": 42,
       "id": "duplicated-helper@observationFor:3cacec8c",
       "kind": "duplicated-helper",
       "confidence": "verified",
@@ -4182,7 +4096,7 @@
       "family": "src/temporal/nre"
     },
     {
-      "rank": 44,
+      "rank": 43,
       "id": "duplicated-helper@openDb:4a4f9b42",
       "kind": "duplicated-helper",
       "confidence": "verified",
@@ -4192,7 +4106,7 @@
       "family": "src/core/avatar"
     },
     {
-      "rank": 45,
+      "rank": 44,
       "id": "duplicated-helper@rng:1368ac83",
       "kind": "duplicated-helper",
       "confidence": "verified",
@@ -4202,7 +4116,7 @@
       "family": "shared"
     },
     {
-      "rank": 46,
+      "rank": 45,
       "id": "structural-hotspot@src/core/tools/ToolDispatcher.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4212,7 +4126,7 @@
       "family": "src/core/tools/ToolDispatcher.ts"
     },
     {
-      "rank": 47,
+      "rank": 46,
       "id": "duplicated-helper@useSpatialState:bce8b4eb",
       "kind": "duplicated-helper",
       "confidence": "verified",
@@ -4222,7 +4136,7 @@
       "family": "src/app/scene"
     },
     {
-      "rank": 48,
+      "rank": 47,
       "id": "structural-hotspot@src/app/scene/genesis/home/homeComposition.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4232,7 +4146,7 @@
       "family": "src/app/scene/genesis/home/homeComposition.ts"
     },
     {
-      "rank": 49,
+      "rank": 48,
       "id": "structural-hotspot@src/core/curiosity/Curiosity.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4242,7 +4156,7 @@
       "family": "src/core/curiosity/Curiosity.ts"
     },
     {
-      "rank": 50,
+      "rank": 49,
       "id": "structural-hotspot@src/core/voice/VoiceEngine.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4252,7 +4166,7 @@
       "family": "src/core/voice/VoiceEngine.ts"
     },
     {
-      "rank": 51,
+      "rank": 50,
       "id": "structural-hotspot@src/temporal/asre/image.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4262,7 +4176,7 @@
       "family": "src/temporal/asre/image.ts"
     },
     {
-      "rank": 52,
+      "rank": 51,
       "id": "structural-hotspot@src/core/autonomy/AutonomousExecutionRuntime.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4272,7 +4186,7 @@
       "family": "src/core/autonomy/AutonomousExecutionRuntime.ts"
     },
     {
-      "rank": 53,
+      "rank": 52,
       "id": "structural-hotspot@src/core/cognition/SelfStudyEngine.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4282,7 +4196,7 @@
       "family": "src/core/cognition/SelfStudyEngine.ts"
     },
     {
-      "rank": 54,
+      "rank": 53,
       "id": "structural-hotspot@src/core/creative/Procedural3DPipeline.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4292,7 +4206,7 @@
       "family": "src/core/creative/Procedural3DPipeline.ts"
     },
     {
-      "rank": 55,
+      "rank": 54,
       "id": "structural-hotspot@src/core/curiosity/CuriosityEngine.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4302,7 +4216,7 @@
       "family": "src/core/curiosity/CuriosityEngine.ts"
     },
     {
-      "rank": 56,
+      "rank": 55,
       "id": "structural-hotspot@src/app/scene/genesis/GenesisChat.tsx",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4312,7 +4226,7 @@
       "family": "src/app/scene/genesis/GenesisChat.tsx"
     },
     {
-      "rank": 57,
+      "rank": 56,
       "id": "structural-hotspot@src/core/asre/reference/provider.ts",
       "kind": "structural-hotspot",
       "confidence": "speculative",
@@ -4325,18 +4239,6 @@
   "ranking": [
     {
       "rank": 1,
-      "id": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
-      "total": 71,
-      "level": "high",
-      "axes": {
-        "severity": 23,
-        "impact": 12,
-        "feasibility": 21,
-        "dependencies": 15
-      }
-    },
-    {
-      "rank": 2,
       "id": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
       "total": 65,
       "level": "high",
@@ -4348,7 +4250,7 @@
       }
     },
     {
-      "rank": 3,
+      "rank": 2,
       "id": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
       "total": 63,
       "level": "high",
@@ -4360,7 +4262,7 @@
       }
     },
     {
-      "rank": 4,
+      "rank": 3,
       "id": "persistence-bypass@src/core/voice/VoiceEngine.ts",
       "total": 62,
       "level": "high",
@@ -4372,7 +4274,7 @@
       }
     },
     {
-      "rank": 5,
+      "rank": 4,
       "id": "persistence-bypass@src/og/components/core/WindowManager.tsx",
       "total": 60,
       "level": "high",
@@ -4384,7 +4286,7 @@
       }
     },
     {
-      "rank": 6,
+      "rank": 5,
       "id": "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
       "total": 60,
       "level": "high",
@@ -4396,7 +4298,7 @@
       }
     },
     {
-      "rank": 7,
+      "rank": 6,
       "id": "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
       "total": 59,
       "level": "medium",
@@ -4408,7 +4310,7 @@
       }
     },
     {
-      "rank": 8,
+      "rank": 7,
       "id": "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
       "total": 59,
       "level": "medium",
@@ -4420,7 +4322,7 @@
       }
     },
     {
-      "rank": 9,
+      "rank": 8,
       "id": "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
       "total": 59,
       "level": "medium",
@@ -4432,7 +4334,7 @@
       }
     },
     {
-      "rank": 10,
+      "rank": 9,
       "id": "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx",
       "total": 59,
       "level": "medium",
@@ -4444,7 +4346,7 @@
       }
     },
     {
-      "rank": 11,
+      "rank": 10,
       "id": "persistence-bypass@src/app/scene/genesis/home/CosmosWorkspace.tsx",
       "total": 59,
       "level": "medium",
@@ -4456,7 +4358,7 @@
       }
     },
     {
-      "rank": 12,
+      "rank": 11,
       "id": "persistence-bypass@src/app/scene/genesis/LeluV2Presence.tsx",
       "total": 59,
       "level": "medium",
@@ -4468,7 +4370,7 @@
       }
     },
     {
-      "rank": 13,
+      "rank": 12,
       "id": "persistence-bypass@src/core/diagnostics/suites.ts",
       "total": 59,
       "level": "medium",
@@ -4480,7 +4382,7 @@
       }
     },
     {
-      "rank": 14,
+      "rank": 13,
       "id": "persistence-bypass@src/core/native/capabilities/push.ts",
       "total": 59,
       "level": "medium",
@@ -4492,7 +4394,7 @@
       }
     },
     {
-      "rank": 15,
+      "rank": 14,
       "id": "persistence-bypass@src/core/perf/LatencyProbe.ts",
       "total": 56,
       "level": "medium",
@@ -4504,7 +4406,7 @@
       }
     },
     {
-      "rank": 16,
+      "rank": 15,
       "id": "untested-module@src/core/acquisition/AcquisitionRuntime.ts",
       "total": 52,
       "level": "medium",
@@ -4516,7 +4418,7 @@
       }
     },
     {
-      "rank": 17,
+      "rank": 16,
       "id": "untested-module@src/core/asre/nre/morton.ts",
       "total": 52,
       "level": "medium",
@@ -4528,7 +4430,7 @@
       }
     },
     {
-      "rank": 18,
+      "rank": 17,
       "id": "untested-module@src/core/asre/nre/SparseVoxelGrid.ts",
       "total": 52,
       "level": "medium",
@@ -4540,7 +4442,7 @@
       }
     },
     {
-      "rank": 19,
+      "rank": 18,
       "id": "untested-module@src/core/selfdev/ArchitectureMap.ts",
       "total": 52,
       "level": "medium",
@@ -4552,7 +4454,7 @@
       }
     },
     {
-      "rank": 20,
+      "rank": 19,
       "id": "untested-module@src/core/acquisition/RepoExecutive.ts",
       "total": 50,
       "level": "medium",
@@ -4564,7 +4466,7 @@
       }
     },
     {
-      "rank": 21,
+      "rank": 20,
       "id": "untested-module@src/core/agents/AgentDialogue.ts",
       "total": 50,
       "level": "medium",
@@ -4576,7 +4478,7 @@
       }
     },
     {
-      "rank": 22,
+      "rank": 21,
       "id": "untested-module@src/core/asre/AsreClient.ts",
       "total": 50,
       "level": "medium",
@@ -4588,7 +4490,7 @@
       }
     },
     {
-      "rank": 23,
+      "rank": 22,
       "id": "untested-module@src/core/asre/nre/serialize.ts",
       "total": 50,
       "level": "medium",
@@ -4600,7 +4502,7 @@
       }
     },
     {
-      "rank": 24,
+      "rank": 23,
       "id": "untested-module@src/core/asre/SpatialSummon.ts",
       "total": 50,
       "level": "medium",
@@ -4612,7 +4514,7 @@
       }
     },
     {
-      "rank": 25,
+      "rank": 24,
       "id": "untested-module@src/core/cognition/research/store.ts",
       "total": 50,
       "level": "medium",
@@ -4624,7 +4526,7 @@
       }
     },
     {
-      "rank": 26,
+      "rank": 25,
       "id": "untested-module@src/core/couture/textiles.ts",
       "total": 50,
       "level": "medium",
@@ -4636,7 +4538,7 @@
       }
     },
     {
-      "rank": 27,
+      "rank": 26,
       "id": "untested-module@src/core/creative/RenderEngine.ts",
       "total": 50,
       "level": "medium",
@@ -4648,7 +4550,7 @@
       }
     },
     {
-      "rank": 28,
+      "rank": 27,
       "id": "untested-module@src/core/creative/RenderStore.ts",
       "total": 50,
       "level": "medium",
@@ -4660,7 +4562,7 @@
       }
     },
     {
-      "rank": 29,
+      "rank": 28,
       "id": "untested-module@src/core/creative/SketchDocument.ts",
       "total": 50,
       "level": "medium",
@@ -4672,7 +4574,7 @@
       }
     },
     {
-      "rank": 30,
+      "rank": 29,
       "id": "untested-module@src/core/creative/VideoProject.ts",
       "total": 50,
       "level": "medium",
@@ -4684,7 +4586,7 @@
       }
     },
     {
-      "rank": 31,
+      "rank": 30,
       "id": "untested-module@src/core/earth/EarthCore.ts",
       "total": 50,
       "level": "medium",
@@ -4696,7 +4598,7 @@
       }
     },
     {
-      "rank": 32,
+      "rank": 31,
       "id": "untested-module@src/core/media/mediaProcessor.ts",
       "total": 50,
       "level": "medium",
@@ -4708,7 +4610,7 @@
       }
     },
     {
-      "rank": 33,
+      "rank": 32,
       "id": "untested-module@src/core/selfdev/SelfCode.ts",
       "total": 50,
       "level": "medium",
@@ -4720,7 +4622,7 @@
       }
     },
     {
-      "rank": 34,
+      "rank": 33,
       "id": "untested-module@src/core/selfdev/SelfDiagnostics.ts",
       "total": 50,
       "level": "medium",
@@ -4732,7 +4634,7 @@
       }
     },
     {
-      "rank": 35,
+      "rank": 34,
       "id": "structural-hotspot@src/core/multichat/MultiChatStore.ts",
       "total": 49,
       "level": "medium",
@@ -4744,7 +4646,7 @@
       }
     },
     {
-      "rank": 36,
+      "rank": 35,
       "id": "structural-hotspot@src/core/AIService.ts",
       "total": 47,
       "level": "medium",
@@ -4756,7 +4658,7 @@
       }
     },
     {
-      "rank": 37,
+      "rank": 36,
       "id": "duplicated-helper@mulberry32:ff390d1f",
       "total": 47,
       "level": "medium",
@@ -4768,7 +4670,7 @@
       }
     },
     {
-      "rank": 38,
+      "rank": 37,
       "id": "duplicated-helper@mulberry32:6cc36df5",
       "total": 47,
       "level": "medium",
@@ -4780,7 +4682,7 @@
       }
     },
     {
-      "rank": 39,
+      "rank": 38,
       "id": "structural-hotspot@src/core/persistence/SupabasePersistence.ts",
       "total": 46,
       "level": "medium",
@@ -4792,7 +4694,7 @@
       }
     },
     {
-      "rank": 40,
+      "rank": 39,
       "id": "structural-hotspot@src/core/proactive/ProactiveCore.ts",
       "total": 46,
       "level": "medium",
@@ -4804,7 +4706,7 @@
       }
     },
     {
-      "rank": 41,
+      "rank": 40,
       "id": "duplicated-helper@createSupabaseFetch:4c6d58b0",
       "total": 46,
       "level": "medium",
@@ -4816,7 +4718,7 @@
       }
     },
     {
-      "rank": 42,
+      "rank": 41,
       "id": "duplicated-helper@escapeHtml:0ec42119",
       "total": 46,
       "level": "medium",
@@ -4828,7 +4730,7 @@
       }
     },
     {
-      "rank": 43,
+      "rank": 42,
       "id": "duplicated-helper@observationFor:3cacec8c",
       "total": 46,
       "level": "medium",
@@ -4840,7 +4742,7 @@
       }
     },
     {
-      "rank": 44,
+      "rank": 43,
       "id": "duplicated-helper@openDb:4a4f9b42",
       "total": 46,
       "level": "medium",
@@ -4852,7 +4754,7 @@
       }
     },
     {
-      "rank": 45,
+      "rank": 44,
       "id": "duplicated-helper@rng:1368ac83",
       "total": 46,
       "level": "medium",
@@ -4864,7 +4766,7 @@
       }
     },
     {
-      "rank": 46,
+      "rank": 45,
       "id": "structural-hotspot@src/core/tools/ToolDispatcher.ts",
       "total": 45,
       "level": "medium",
@@ -4876,7 +4778,7 @@
       }
     },
     {
-      "rank": 47,
+      "rank": 46,
       "id": "duplicated-helper@useSpatialState:bce8b4eb",
       "total": 45,
       "level": "medium",
@@ -4888,7 +4790,7 @@
       }
     },
     {
-      "rank": 48,
+      "rank": 47,
       "id": "structural-hotspot@src/app/scene/genesis/home/homeComposition.ts",
       "total": 42,
       "level": "low",
@@ -4900,7 +4802,7 @@
       }
     },
     {
-      "rank": 49,
+      "rank": 48,
       "id": "structural-hotspot@src/core/curiosity/Curiosity.ts",
       "total": 42,
       "level": "low",
@@ -4912,7 +4814,7 @@
       }
     },
     {
-      "rank": 50,
+      "rank": 49,
       "id": "structural-hotspot@src/core/voice/VoiceEngine.ts",
       "total": 42,
       "level": "low",
@@ -4924,7 +4826,7 @@
       }
     },
     {
-      "rank": 51,
+      "rank": 50,
       "id": "structural-hotspot@src/temporal/asre/image.ts",
       "total": 42,
       "level": "low",
@@ -4936,7 +4838,7 @@
       }
     },
     {
-      "rank": 52,
+      "rank": 51,
       "id": "structural-hotspot@src/core/autonomy/AutonomousExecutionRuntime.ts",
       "total": 41,
       "level": "low",
@@ -4948,7 +4850,7 @@
       }
     },
     {
-      "rank": 53,
+      "rank": 52,
       "id": "structural-hotspot@src/core/cognition/SelfStudyEngine.ts",
       "total": 41,
       "level": "low",
@@ -4960,7 +4862,7 @@
       }
     },
     {
-      "rank": 54,
+      "rank": 53,
       "id": "structural-hotspot@src/core/creative/Procedural3DPipeline.ts",
       "total": 41,
       "level": "low",
@@ -4972,7 +4874,7 @@
       }
     },
     {
-      "rank": 55,
+      "rank": 54,
       "id": "structural-hotspot@src/core/curiosity/CuriosityEngine.ts",
       "total": 40,
       "level": "low",
@@ -4984,7 +4886,7 @@
       }
     },
     {
-      "rank": 56,
+      "rank": 55,
       "id": "structural-hotspot@src/app/scene/genesis/GenesisChat.tsx",
       "total": 39,
       "level": "low",
@@ -4996,7 +4898,7 @@
       }
     },
     {
-      "rank": 57,
+      "rank": 56,
       "id": "structural-hotspot@src/core/asre/reference/provider.ts",
       "total": 39,
       "level": "low",
@@ -5009,29 +4911,29 @@
     }
   ],
   "confidenceCounts": {
-    "verified": 23,
+    "verified": 22,
     "observed": 19,
     "speculative": 15
   },
   "census": {
-    "silentCatchSites": 387,
-    "documentedSilentCatchSites": 387,
+    "silentCatchSites": 382,
+    "documentedSilentCatchSites": 382,
     "undocumentedSilentCatchSites": 0,
-    "persistenceBypassSites": 41
+    "persistenceBypassSites": 35
   },
   "ruledOut": [
     {
       "kind": "silent-failure",
-      "matched": 387,
+      "matched": 382,
       "producedFindings": 0,
-      "reason": "All 387 silent catch bodies carry a comment (a documented decision); 0 record nothing and explain nothing, so the class produced 0 defect(s)."
+      "reason": "All 382 silent catch bodies carry a comment (a documented decision); 0 record nothing and explain nothing, so the class produced 0 defect(s)."
     }
   ],
   "persistenceProof": {
     "storeFile": "docs/missions/h1-6/evidence/runtime-store.json",
-    "journalEntryId": "bb467b6b-3241-4160-879f-4f766ebbffd8",
+    "journalEntryId": "b15ae5f2-35c7-4fb5-8ff7-7ace1e5c1975",
     "journalEntryPresent": true,
-    "journalEntriesInStore": 7
+    "journalEntriesInStore": 8
   },
   "sensitivity": {
     "targetFile": "src/core/selfdev/DevelopmentJournal.ts",
@@ -5055,7 +4957,7 @@
     "note": "Two synthetic defects appended to a real file in memory were detected at their exact lines and produced two new family findings."
   },
   "reproducibility": {
-    "secondTreeDigest": "44211dc25a1b7040",
+    "secondTreeDigest": "9875b677f107577d",
     "treeDigestMatches": true,
     "rankedIdsMatch": true,
     "selectionMatches": true,
@@ -5063,18 +4965,18 @@
   },
   "proof": {
     "inlineFindings": 30,
-    "findingIndexRows": 57,
-    "inspectedRepositoryCode": 1296,
-    "inspectedTests": 387,
+    "findingIndexRows": 56,
+    "inspectedRepositoryCode": 1297,
+    "inspectedTests": 388,
     "repositoryOrigin": "REPOSITORY FILESYSTEM — the working tree on this machine, read directly (headless run, no browser).",
-    "findingsDiscovered": 57,
-    "verifiedFindings": 23,
+    "findingsDiscovered": 56,
+    "verifiedFindings": 22,
     "observedFindings": 19,
     "speculativeFindings": 15,
     "selectionMadeWithoutOperator": true,
-    "selectedFinding": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+    "selectedFinding": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
     "selectedConfidence": "verified",
-    "selectedTotal": 71,
+    "selectedTotal": 65,
     "hypothesisHasStatement": true,
     "successCriteriaCount": 4,
     "numericBeforeAfterCriteria": 4,

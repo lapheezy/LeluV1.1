@@ -19,7 +19,13 @@
  */
 
 import KvStore from "../storage/KvStore";
-import { isActiveLifecycle, sameTopic, type ImprovementLifecycle, type LifecycleEvent } from "./ImprovementLifecycle";
+import {
+  isActiveLifecycle,
+  lifecycleFromStatus,
+  sameTopic,
+  type ImprovementLifecycle,
+  type LifecycleEvent,
+} from "./ImprovementLifecycle";
 
 export type OpportunityKind =
   | "Bug"
@@ -176,6 +182,30 @@ export function isSelfStudyOrigin(origin: ProposalOrigin | undefined): origin is
   return origin?.kind === "self-study";
 }
 
+/**
+ * What an implemented proposal actually did.
+ *
+ * A proposal that only says "Integrated" cannot be checked later: the
+ * evidence lived in a report, and the report drifted from the code. This
+ * record keeps the measured before/after, the files and their hashes, the
+ * checks that ran and their exit codes on the proposal itself, so the
+ * claim and its measurement travel together.
+ */
+export interface ImplementationRecord {
+  findingId: string;
+  /** The delivery commit, once one exists. */
+  commit?: string;
+  files: Array<{ path: string; beforeSha256: string | null; afterSha256: string }>;
+  detector: { metric: string; before: number; after: number };
+  criteria: Array<{ metric: string; before: number; after: number; target: number; met: boolean }>;
+  checks: Array<{ name: string; command: string; exitCode: number; expectation: string; met: boolean }>;
+  tests: Array<{ file: string; total: number; passed: number; failed: number }>;
+  behavior: Record<string, boolean | number | string>;
+  evidence: string[];
+  note?: string;
+  at: number;
+}
+
 export interface ImprovementProposal {
   id: string;
   title: string;
@@ -231,6 +261,8 @@ export interface ImprovementProposal {
    * inspection → finding → proposal can be followed back.
    */
   origin?: ProposalOrigin;
+  /** Measured results, once the change has been implemented and checked. */
+  implementation?: ImplementationRecord;
   /**
    * Gate 2: the owner's decision after seeing the implemented change.
    * "returned" means: address the feedback before anything else advances.
@@ -515,6 +547,35 @@ export default class ImprovementQueue {
 
   public setStatus(id: string, status: ImprovementStatus): void {
     this.update(id, { status });
+  }
+
+  /**
+   * Close the loop on a proposal with the results that were measured.
+   *
+   * Refuses when the proposal is not in the queue: an implementation record
+   * that is attached to nothing would read as done while the queue still
+   * shows it pending.
+   */
+  public recordImplementation(
+    id: string,
+    implementation: ImplementationRecord,
+    status: ImprovementStatus = "Integrated",
+  ): boolean {
+    const proposal = this.get(id);
+    if (!proposal) return false;
+    const event: LifecycleEvent = {
+      at: implementation.at,
+      from: lifecycleFromStatus(proposal.status),
+      to: lifecycleFromStatus(status),
+      reason: `Implemented and measured: ${implementation.criteria.filter((criterion) => criterion.met).length}/${implementation.criteria.length} criteria met.`,
+      evidence: implementation.evidence.join(" · ").slice(0, 1000),
+    };
+    this.update(id, {
+      implementation,
+      status,
+      history: [...(proposal.history ?? []), event].slice(-16),
+    });
+    return true;
   }
 
   public remove(id: string): void {
