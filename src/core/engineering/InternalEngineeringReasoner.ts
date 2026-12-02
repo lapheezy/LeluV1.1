@@ -43,6 +43,16 @@ export interface ReasonRequest {
   prompt: string;
   maxTokens?: number;
   temperature?: number;
+  /**
+   * Measured need: this model reasons before it answers, and that hidden
+   * reasoning is charged against `max_tokens`. A structured reply (a JSON
+   * object with required fields) was being cut off mid-object with
+   * `finish_reason: length` while only ~1.9k characters had been produced.
+   * A caller that needs a compact structured answer can ask for less
+   * reasoning; callers that reason about code leave it unset and get the
+   * model's default.
+   */
+  reasoningEffort?: "low" | "medium" | "high";
 }
 
 export interface ReasonResult {
@@ -123,6 +133,7 @@ export const groqReasoner: ReasonFn = async (request) => {
     temperature: request.temperature ?? 0,
     max_tokens: request.maxTokens ?? 1_200,
     stream: false,
+    ...(request.reasoningEffort ? { reasoning_effort: request.reasoningEffort } : {}),
   });
 
   let lastRefusal = "";

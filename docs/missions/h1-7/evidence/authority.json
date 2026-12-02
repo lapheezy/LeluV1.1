@@ -1,0 +1,100 @@
+{
+ "mission": "H1.7",
+ "kind": "authority and lease probe",
+ "generatedAt": "2026-12-02T19:55:02.808Z",
+ "pid": 9802,
+ "principal": {
+  "id": "lelu:internal-engineering",
+  "issuedAt": "2026-12-02T19:55:02.805Z",
+  "scope": {
+   "srcAllowed": true,
+   "testsAllowed": true,
+   "gitRefused": false,
+   "secretsRefused": false,
+   "outsideRefused": false
+  }
+ },
+ "issuance": {
+  "allowed": {
+   "capabilities": [
+    "execute.project-write",
+    "plan.compose"
+   ],
+   "expiresAt": "2026-12-02T20:05:02.805Z"
+  },
+  "operatorOnlyRefused": "\"apply.consequential\" is operator-only. It requires an explicit operator approval and cannot be issued to internal autonomy. A lease can never widen into it.",
+  "unknownCapabilityRefused": "Unknown execution capability \"fs.unrestricted\"."
+ },
+ "deriving": {
+  "wideningRefused": "Agent \"lelu:probe\" asked for \"apply.consequential\", which the parent lease does not hold (execute.project-write, plan.compose). Delegation narrows; it never widens.",
+  "narrowingAllowed": true
+ },
+ "deciding": {
+  "writeAllowed": true,
+  "consequentialRefused": {
+   "allowed": false,
+   "reason": "\"apply.consequential\" is operator-only. Internal authority cannot exercise it; it requires an explicit operator approval for that exact operation."
+  }
+ },
+ "expiry": {
+  "allowed": false,
+  "reason": "The execution lease has expired."
+ },
+ "revocation": {
+  "decision": {
+   "allowed": false,
+   "reason": "The execution lease was revoked."
+  },
+  "revokeReturned": true
+ },
+ "agentRevocation": {
+  "issued": true,
+  "childRefusedAfterAgentRevocation": true
+ },
+ "humanBoundary": {
+  "preflight": {
+   "ready": true,
+   "reason": "Authorized by the internal engineering principal (lelu:internal-engineering), installed 2026-12-02T19:55:02.805Z over src/, tests/, plugins/, scripts/, docs/."
+  },
+  "consequential": {
+   "allowed": false,
+   "reason": "L5+ consequential acts can only be authorized by a verified human principal. The internal engineering principal never covers them."
+  },
+  "humanPrincipal": null
+ },
+ "principalRevocation": {
+  "installedAfterRevoke": false,
+  "pathsAfterRevoke": []
+ },
+ "status": {
+  "subject": "lelu:internal-autonomy",
+  "instanceId": "runtime-6003ef7d-9c0d-49e5-a6f7-dd88ce3b523a",
+  "enabled": true,
+  "capabilities": [
+   "plan.compose",
+   "execute.project-write"
+  ],
+  "domains": [
+   "development-records"
+  ],
+  "epoch": 0,
+  "issuedLeases": 4,
+  "revokedLeases": 1,
+  "revokedAgents": 1,
+  "revokedBefore": 0,
+  "reason": "Internal autonomy may 2 execution capability(ies) across 1 persistence domain(s)."
+ },
+ "proof": {
+  "pathScopeEnforced": true,
+  "operatorOnlyRefused": true,
+  "wideningRefused": true,
+  "narrowingAllowed": true,
+  "actAllowedWithinScope": true,
+  "consequentialRefusedOnLease": true,
+  "expiredLeaseRefused": true,
+  "revokedLeaseRefused": true,
+  "consequentialNotGrantedToInternal": true,
+  "noHumanPrincipal": true,
+  "principalRevocationClearsScope": true
+ }
+}

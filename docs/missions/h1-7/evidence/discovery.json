@@ -1,0 +1,1199 @@
+{
+ "mission": "H1.7",
+ "workPackages": [
+  "WP01 discovery",
+  "WP02 objective selection",
+  "WP03 planning"
+ ],
+ "generatedAt": "2026-12-02T19:33:47.288Z",
+ "git": {
+  "head": "19a2aada3f3058253c0bcea8e52d15a6f0007101",
+  "branch": "mission/h1-7-independent-engineering-autonomy",
+  "dirty": 3
+ },
+ "process": {
+  "pid": 405,
+  "node": "v24.22.1",
+  "windowPresent": false
+ },
+ "operatorInput": {
+  "targetFiles": 0,
+  "defectsNamed": 0,
+  "solutionsSupplied": 0,
+  "note": "The evaluator provided the mission, the runtime and this relay harness. No file, defect, objective, ranking or solution in this record was authored by the evaluator; the candidates come from her detectors and the choice, rationale and plan are her own replies."
+ },
+ "principal": {
+  "installed": "lelu:internal-engineering",
+  "preflight": true,
+  "reason": "Authorized by the internal engineering principal (lelu:internal-engineering), installed 2026-12-02T18:56:39.159Z over src/, tests/, plugins/, scripts/, docs/.",
+  "storeInstalled": true
+ },
+ "diagnostics": {
+  "report": {
+   "updatedAt": 1796239986014,
+   "findings": [
+    {
+     "id": "software-0-b87312",
+     "category": "software",
+     "severity": "ok",
+     "message": "8/9 AI providers enabled.",
+     "evidence": "Local (on-device), OpenRouter, Groq, Cerebras, Mistral, Fireworks, Gemini, GitHub Models"
+    },
+    {
+     "id": "software-1-71cd79",
+     "category": "software",
+     "severity": "info",
+     "message": "35 knowledge provider(s) registered.",
+     "evidence": "arxiv, crossref, gdelt, github, hackernews, nasa, news, instagram, nominatim, openalex, open-meteo, openstreetmap, rss, wikidata, wikimedia, wikipedia, youtube, nasa-apod, nasa-neo, nasa-donki, nasa-eonet, nasa-epic, nasa-exoplanet, nasa-osdr, nasa-insight, spacex, noaa, geoapify, gnews, guardian, newsdata, dictionary, openlibrary, frankfurter, usgs-earthquakes"
+    },
+    {
+     "id": "cognition-2-27135f",
+     "category": "cognition",
+     "severity": "ok",
+     "message": "Memory retrieval works (0 memories read).",
+     "evidence": "AIService.getMemories(50)"
+    },
+    {
+     "id": "cognition-3-50a81a",
+     "category": "cognition",
+     "severity": "ok",
+     "message": "Self-model active (last updated 12/2/2026, 7:33:06 PM).",
+     "evidence": "identity: LÉLU"
+    },
+    {
+     "id": "cognition-4-885db9",
+     "category": "cognition",
+     "severity": "info",
+     "message": "4 knowledge gap(s) tracked.",
+     "evidence": "KnowledgeLibrary.gaps()"
+    },
+    {
+     "id": "cognition-5-11cf12",
+     "category": "cognition",
+     "severity": "ok",
+     "message": "0 blocked queue item(s).",
+     "evidence": "WorkQueue BLOCKED count"
+    },
+    {
+     "id": "agents-6-2d0bea",
+     "category": "agents",
+     "severity": "ok",
+     "message": "11 agent(s) configured (0 paused).",
+     "evidence": "AgentStore.list()"
+    },
+    {
+     "id": "creative-7-11774a",
+     "category": "creative",
+     "severity": "ok",
+     "message": "Creative stores healthy: 0 sketch(es), 0 render(s), 0 video project(s).",
+     "evidence": "store counts"
+    },
+    {
+     "id": "creative-8-b19e20",
+     "category": "creative",
+     "severity": "info",
+     "message": "Avatar identity: Lélu.",
+     "evidence": "AvatarStore.get()"
+    },
+    {
+     "id": "storage-9-947331",
+     "category": "storage",
+     "severity": "ok",
+     "message": "Sandbox uses 0 KB of the 512 KB cap.",
+     "evidence": "SandboxFS.sizeKB()"
+    },
+    {
+     "id": "storage-10-62eb91",
+     "category": "storage",
+     "severity": "ok",
+     "message": "0 persisted key(s).",
+     "evidence": "KvStore.keys()"
+    },
+    {
+     "id": "capabilities-11-dd3935",
+     "category": "capabilities",
+     "severity": "info",
+     "message": "19 available, 3 partial, 2 experimental, 2 provider-dependent, 0 planned.",
+     "evidence": "CapabilityRegistry.statusCounts()"
+    },
+    {
+     "id": "capabilities-12-6567d2",
+     "category": "capabilities",
+     "severity": "info",
+     "message": "Architecture map: 13 subsystems mapped, 77 curated files, 0 real source files.",
+     "evidence": "ArchitectureMap"
+    }
+   ],
+   "summary": {
+    "ok": 8,
+    "info": 5,
+    "warn": 0,
+    "error": 0
+   },
+   "healthy": true
+  },
+  "error": null
+ },
+ "cognition": {
+  "runId": "cognition-mx6iwrim-1gd3u",
+  "at": 1796239985998,
+  "treeDigest": "85e56a3bec60c1d1",
+  "inspection": {
+   "repository": {
+    "origin": "REPOSITORY FILESYSTEM — the working tree on this machine, read directly (headless run, no browser).",
+    "files": 1302,
+    "tests": 395,
+    "bytes": 18991296,
+    "lines": 385633,
+    "coreShare": 0.571,
+    "census": {
+     "silentCatchSites": 386,
+     "documentedSilentCatchSites": 386,
+     "undocumentedSilentCatchSites": 0,
+     "persistenceBypassSites": 35
+    }
+   },
+   "architecture": {
+    "subsystems": 13,
+    "declaredFiles": 77,
+    "staleDeclaredPaths": [],
+    "knownCapabilities": 26
+   },
+   "dependencies": {
+    "readable": true,
+    "runtime": [
+     "@anthropic-ai/sdk",
+     "@capacitor/core",
+     "@excalidraw/excalidraw",
+     "@radix-ui/react-alert-dialog",
+     "@radix-ui/react-dialog",
+     "@radix-ui/react-label",
+     "@radix-ui/react-separator",
+     "@radix-ui/react-slot",
+     "@radix-ui/react-toggle",
+     "@radix-ui/react-tooltip",
+     "@react-three/drei",
+     "@react-three/fiber",
+     "@supabase/supabase-js",
+     "@tailwindcss/vite",
+     "@tanstack/react-query",
+     "@vly-ai/integrations",
+     "@xyflow/react",
+     "class-variance-authority",
+     "clsx",
+     "docx",
+     "exceljs",
+     "framer-motion",
+     "gsap",
+     "jszip",
+     "livekit-client",
+     "livekit-server-sdk",
+     "lucide-react",
+     "mediabunny",
+     "mermaid",
+     "openai",
+     "pdf-lib",
+     "pptxgenjs",
+     "react",
+     "react-dom",
+     "react-markdown",
+     "react-router-dom",
+     "remark-gfm",
+     "sonner",
+     "tailwind-merge",
+     "tailwindcss",
+     "three",
+     "tw-animate-css",
+     "zustand"
+    ],
+    "development": [
+     "@capacitor/android",
+     "@capacitor/assets",
+     "@capacitor/cli",
+     "@types/node",
+     "@types/react",
+     "@types/react-dom",
+     "@vitejs/plugin-react",
+     "glslify",
+     "oxlint",
+     "playwright",
+     "tsx",
+     "typescript",
+     "vite",
+     "vite-plugin-glsl"
+    ],
+    "note": "43 runtime and 14 development dependencies declared."
+   },
+   "tests": {
+    "files": 395,
+    "coveredModules": 618,
+    "note": "618 source module(s) are imported directly by a test."
+   },
+   "performance": {
+    "scanMs": 2502,
+    "filesPerSecond": 520,
+    "typecheck": {
+     "available": true,
+     "command": "npx tsc -b --force",
+     "exitCode": 0,
+     "durationMs": 40239,
+     "summary": "Workspace typecheck passed."
+    },
+    "note": "Typecheck probe: Workspace typecheck passed."
+   }
+  },
+  "ranked": [
+   "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+   "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "persistence-bypass@src/core/voice/VoiceEngine.ts",
+   "persistence-bypass@src/og/components/core/WindowManager.tsx",
+   "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
+   "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
+   "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+   "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+   "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx",
+   "persistence-bypass@src/app/scene/genesis/home/CosmosWorkspace.tsx",
+   "persistence-bypass@src/app/scene/genesis/LeluV2Presence.tsx",
+   "persistence-bypass@src/core/diagnostics/suites.ts",
+   "persistence-bypass@src/core/native/capabilities/push.ts",
+   "persistence-bypass@src/core/perf/LatencyProbe.ts",
+   "untested-module@src/core/acquisition/AcquisitionRuntime.ts",
+   "untested-module@src/core/asre/nre/morton.ts",
+   "untested-module@src/core/asre/nre/SparseVoxelGrid.ts",
+   "untested-module@src/core/selfdev/ArchitectureMap.ts",
+   "untested-module@src/core/acquisition/RepoExecutive.ts",
+   "untested-module@src/core/agents/AgentDialogue.ts",
+   "untested-module@src/core/asre/AsreClient.ts",
+   "untested-module@src/core/asre/nre/serialize.ts",
+   "untested-module@src/core/asre/SpatialSummon.ts",
+   "untested-module@src/core/cognition/research/store.ts",
+   "untested-module@src/core/couture/textiles.ts",
+   "untested-module@src/core/creative/RenderEngine.ts",
+   "untested-module@src/core/creative/RenderStore.ts",
+   "untested-module@src/core/creative/SketchDocument.ts",
+   "untested-module@src/core/creative/VideoProject.ts",
+   "untested-module@src/core/earth/EarthCore.ts",
+   "untested-module@src/core/media/mediaProcessor.ts",
+   "untested-module@src/core/selfdev/SelfCode.ts",
+   "untested-module@src/core/selfdev/SelfDiagnostics.ts",
+   "structural-hotspot@src/core/multichat/MultiChatStore.ts",
+   "structural-hotspot@src/core/AIService.ts",
+   "duplicated-helper@mulberry32:ff390d1f",
+   "duplicated-helper@mulberry32:6cc36df5",
+   "structural-hotspot@src/core/persistence/SupabasePersistence.ts",
+   "structural-hotspot@src/core/proactive/ProactiveCore.ts",
+   "duplicated-helper@createSupabaseFetch:4c6d58b0",
+   "duplicated-helper@escapeHtml:0ec42119",
+   "duplicated-helper@observationFor:3cacec8c",
+   "duplicated-helper@openDb:4a4f9b42",
+   "duplicated-helper@rng:1368ac83",
+   "structural-hotspot@src/core/tools/ToolDispatcher.ts",
+   "duplicated-helper@extractJsonObject:c37cbe87",
+   "duplicated-helper@useSpatialState:bce8b4eb",
+   "structural-hotspot@src/app/scene/genesis/home/homeComposition.ts",
+   "structural-hotspot@src/core/curiosity/Curiosity.ts",
+   "structural-hotspot@src/core/voice/VoiceEngine.ts",
+   "structural-hotspot@src/temporal/asre/image.ts",
+   "structural-hotspot@src/core/cognition/SelfStudyEngine.ts",
+   "structural-hotspot@src/core/creative/Procedural3DPipeline.ts",
+   "structural-hotspot@src/core/curiosity/CuriosityEngine.ts",
+   "structural-hotspot@src/app/scene/genesis/GenesisChat.tsx",
+   "structural-hotspot@src/core/asre/reference/provider.ts",
+   "structural-hotspot@src/core/autonomy/AutonomousExecutionRuntime.ts"
+  ],
+  "deterministicSelection": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+  "deterministicRule": "Exclude speculative findings while a measured defect exists; exclude feasibility < 8/25; take the highest total; break ties by fewest sites, then by id.",
+  "hypothesis": {
+   "statement": "6 direct browser-storage call(s) in src/og/components/universe/ChatPanel.tsx (6 via localStorage) address key threadId, draftKey, input outside src/core/storage/KvStore.ts (with src/core/persistence/MediatedStore.ts). Those calls bypass the key namespace, quota and exception handling, origin scoping and cloud sync the owning layer implements, so the same logical setting can be durable in one place and silently lost in another.",
+   "mechanism": "The owning layer is the only code that knows every backend, the prefix, the write acknowledgement and the failure reporting. A direct call has none of that context and cannot report that a write failed.",
+   "proposedSolution": "Replace each direct call with the owning layer's read/write/remove: keep threadId, draftKey, input exactly as written so stored values are still read, and preserve the existing backend precedence. Where a value is deliberately session-only, say so explicitly at the call site.",
+   "expectedOutcome": "All storage in src/og/components/universe/ChatPanel.tsx goes through one authority, so quota failure, private-mode blocking and partitioning are reported instead of disappearing.",
+   "successCriteria": [
+    {
+     "metric": "direct storage calls outside the persistence owner",
+     "baseline": 6,
+     "target": 0,
+     "unit": "calls",
+     "method": "Search src/og/components/universe/ChatPanel.tsx for localStorage/sessionStorage calls; count the ones left."
+    },
+    {
+     "metric": "call sites exercised by a migration test",
+     "baseline": 0,
+     "target": 6,
+     "unit": "sites",
+     "method": "Round-trip the recorded key through the owning layer and assert the value survives where the old call kept it."
+    },
+    {
+     "metric": "workspace typecheck exit code",
+     "baseline": 0,
+     "target": 0,
+     "unit": "exit code",
+     "method": "npx tsc -b --force"
+    },
+    {
+     "metric": "detector re-run for this finding",
+     "baseline": 6,
+     "target": 0,
+     "unit": "calls",
+     "method": "npx tsx scripts/h1-6/run-cognition.ts (recorded finding id must reproduce with the new count)"
+    }
+   ],
+   "falsification": "If a migrated key reads back a different value after reload (or loses its value where it was previously kept), the migration changed behaviour and the hypothesis is wrong for that key.",
+   "assumptions": [
+    "threadId, draftKey, input is the key still in use; it is re-checked at the call site before it is moved.",
+    "The owning layer's semantics fit the value."
+   ]
+  },
+  "plan": {
+   "findingId": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+   "title": "Route 6 storage call(s) in src/og/components/universe/ChatPanel.tsx through the persistence owner",
+   "owners": [
+    {
+     "id": "og",
+     "name": "src/og/components/universe/ChatPanel.tsx (directory family)",
+     "kind": "unmapped",
+     "dependents": [],
+     "capabilities": [],
+     "matchedFiles": [
+      "src/og/components/universe/ChatPanel.tsx"
+     ],
+     "curated": false
+    }
+   ],
+   "affectedFiles": [
+    {
+     "path": "src/og/components/universe/ChatPanel.tsx",
+     "sites": 6,
+     "lines": [
+      55,
+      67,
+      79,
+      286,
+      290,
+      291
+     ],
+     "role": "Route the direct storage calls in src/og/components/universe/ChatPanel.tsx through the persistence owner, preserving key literals."
+    }
+   ],
+   "existingSystems": [
+    "src/core/storage/KvStore.ts",
+    "src/core/persistence/MediatedStore.ts"
+   ],
+   "risks": [
+    {
+     "risk": "Moving a key changes where the value lives unless the exact key is preserved.",
+     "severity": "high",
+     "evidence": "The owning layer prefixes keys; the migration must keep existing values readable."
+    },
+    {
+     "risk": "The change is verified by typecheck and targeted tests, not by a full runtime replay.",
+     "severity": "low",
+     "evidence": "The typecheck probe ran through the engineering runtime."
+    }
+   ],
+   "dependencies": [
+    "src/core/storage/KvStore.ts",
+    "src/core/persistence/MediatedStore.ts",
+    "no new package dependency"
+   ],
+   "verification": [
+    {
+     "command": "npx tsc -b --force",
+     "expectation": "Exit 0 with no new diagnostics."
+    },
+    {
+     "command": "./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/h1-6-autonomous-engineering-cognition.test.ts",
+     "expectation": "The cognition suite passes, including this finding's detector."
+    },
+    {
+     "command": "npx tsx scripts/h1-6/run-cognition.ts",
+     "expectation": "The selected finding's primary metric reaches its target (0)."
+    },
+    {
+     "command": "npx tsx scripts/h1-6/run-cognition.ts --verify",
+     "expectation": "The evidence re-run matches the recorded tree digest and selection."
+    }
+   ],
+   "outOfScope": [
+    "No dependency upgrade and no new third-party service.",
+    "No change to the owning layer's key namespace or persistence contract beyond what the migrated sites need.",
+    "No background scheduling: this work package ends at a reviewed implementation plan."
+   ],
+   "estimatedSites": 6
+  },
+  "persistence": {
+   "proposalId": "b131b53c-9395-43bd-bef5-142d0dcd478a",
+   "proposalReused": false,
+   "journalEntryId": "969bb918-7a76-46bc-91b0-a875d5cf4630",
+   "memoryEntryId": "e352efd1-6502-4ab2-b32c-cc5cdf0da8eb",
+   "failures": []
+  },
+  "notes": []
+ },
+ "candidates": [
+  {
+   "rank": 1,
+   "id": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "6 direct storage call(s) outside the persistence owner in src/og/components/universe/ChatPanel.tsx",
+   "family": "src/og/components/universe/ChatPanel.tsx",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 6,
+    "scope": "src/og/components/universe/ChatPanel.tsx"
+   },
+   "siteCount": 6,
+   "modules": [
+    "src/og/components/universe/ChatPanel.tsx"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "og",
+    "name": "src/og/components/universe/ChatPanel.tsx (directory family)",
+    "dependents": [],
+    "curated": false
+   },
+   "score": {
+    "total": 65,
+    "level": "high",
+    "axes": {
+     "severity": "20/30",
+     "impact": "5/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 0,
+   "maxFanIn": 0,
+   "summary": "6 call(s) across 1 module(s) address browser storage directly (3 distinct key expression(s): threadId, draftKey, input), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/og/components/universe/ChatPanel.tsx:55 — const raw = window.localStorage.getItem(threadKey(threadId));",
+    "src/og/components/universe/ChatPanel.tsx:67 — window.localStorage.setItem(",
+    "src/og/components/universe/ChatPanel.tsx:79 — window.localStorage.setItem(",
+    "src/og/components/universe/ChatPanel.tsx:286 — return window.localStorage.getItem(draftKey) ?? \"\";",
+    "src/og/components/universe/ChatPanel.tsx:290 — if (input) window.localStorage.setItem(draftKey, input);",
+    "src/og/components/universe/ChatPanel.tsx:291 — else window.localStorage.removeItem(draftKey);"
+   ]
+  },
+  {
+   "rank": 2,
+   "id": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "5 direct storage call(s) outside the persistence owner in src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "family": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 5,
+    "scope": "src/app/scene/genesis/chat/thread/ThreadStage.tsx"
+   },
+   "siteCount": 5,
+   "modules": [
+    "src/app/scene/genesis/chat/thread/ThreadStage.tsx"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "ui",
+    "name": "Frontend & interface",
+    "dependents": [
+     "Visual environment"
+    ],
+    "curated": true
+   },
+   "score": {
+    "total": 63,
+    "level": "high",
+    "axes": {
+     "severity": "19/30",
+     "impact": "4/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 6,
+   "maxFanIn": 1,
+   "summary": "5 call(s) across 1 module(s) address browser storage directly (3 distinct key expression(s): lelu.browser.pending-url, lelu.thread.immersive, lelu.thread.fx), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/app/scene/genesis/chat/thread/ThreadStage.tsx:140 — window.sessionStorage.setItem(\"lelu.browser.pending-url\", url);",
+    "src/app/scene/genesis/chat/thread/ThreadStage.tsx:456 — const [immersive, setImmersive] = useState(() => (typeof localStorage === \"undefined\" ? true : localStorage.getItem(\"lelu.thread.immersive\")",
+    "src/app/scene/genesis/chat/thread/ThreadStage.tsx:472 — localStorage.setItem(\"lelu.thread.immersive\", String(!v));",
+    "src/app/scene/genesis/chat/thread/ThreadStage.tsx:482 — const [fx, setFx] = useState<\"full\" | \"light\" | \"auto\">(() => ((typeof localStorage !== \"undefined\" && (localStorage.getItem(\"lelu.thread.fx",
+    "src/app/scene/genesis/chat/thread/ThreadStage.tsx:506 — localStorage.setItem(\"lelu.thread.fx\", next);"
+   ]
+  },
+  {
+   "rank": 3,
+   "id": "persistence-bypass@src/core/voice/VoiceEngine.ts",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "3 direct storage call(s) outside the persistence owner in src/core/voice/VoiceEngine.ts",
+   "family": "src/core/voice/VoiceEngine.ts",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 3,
+    "scope": "src/core/voice/VoiceEngine.ts"
+   },
+   "siteCount": 3,
+   "modules": [
+    "src/core/voice/VoiceEngine.ts"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "voice",
+    "name": "Voice system",
+    "dependents": [],
+    "curated": true
+   },
+   "score": {
+    "total": 62,
+    "level": "high",
+    "axes": {
+     "severity": "19/30",
+     "impact": "6/30",
+     "feasibility": "22/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 618,
+   "maxFanIn": 22,
+   "summary": "3 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): uri), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/core/voice/VoiceEngine.ts:3600 — return localStorage.getItem(VoiceEngine.VOICE_PREF_KEY);",
+    "src/core/voice/VoiceEngine.ts:3628 — if (uri) localStorage.setItem(VoiceEngine.VOICE_PREF_KEY, uri);",
+    "src/core/voice/VoiceEngine.ts:3629 — else localStorage.removeItem(VoiceEngine.VOICE_PREF_KEY);"
+   ]
+  },
+  {
+   "rank": 4,
+   "id": "persistence-bypass@src/og/components/core/WindowManager.tsx",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "2 direct storage call(s) outside the persistence owner in src/og/components/core/WindowManager.tsx",
+   "family": "src/og/components/core/WindowManager.tsx",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 2,
+    "scope": "src/og/components/core/WindowManager.tsx"
+   },
+   "siteCount": 2,
+   "modules": [
+    "src/og/components/core/WindowManager.tsx"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "og",
+    "name": "src/og/components/core/WindowManager.tsx (directory family)",
+    "dependents": [],
+    "curated": false
+   },
+   "score": {
+    "total": 60,
+    "level": "high",
+    "axes": {
+     "severity": "17/30",
+     "impact": "3/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 6,
+   "maxFanIn": 6,
+   "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): STORAGE_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/og/components/core/WindowManager.tsx:60 — return JSON.parse(localStorage.getItem(STORAGE_KEY) || \"{}\");",
+    "src/og/components/core/WindowManager.tsx:75 — try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch { /* ignore */ }"
+   ]
+  },
+  {
+   "rank": 5,
+   "id": "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "3 direct storage call(s) outside the persistence owner in src/og/components/core/panels/VoicePanel.tsx",
+   "family": "src/og/components/core/panels/VoicePanel.tsx",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 3,
+    "scope": "src/og/components/core/panels/VoicePanel.tsx"
+   },
+   "siteCount": 3,
+   "modules": [
+    "src/og/components/core/panels/VoicePanel.tsx"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "og",
+    "name": "src/og/components/core/panels/VoicePanel.tsx (directory family)",
+    "dependents": [],
+    "curated": false
+   },
+   "score": {
+    "total": 60,
+    "level": "high",
+    "axes": {
+     "severity": "18/30",
+     "impact": "2/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 1,
+   "maxFanIn": 1,
+   "summary": "3 call(s) across 1 module(s) address browser storage directly (2 distinct key expression(s): lelu:voice:thread, lelu.draft.${tid}), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/og/components/core/panels/VoicePanel.tsx:96 — ?? (typeof window !== \"undefined\" ? window.localStorage.getItem(\"lelu:voice:thread\") : null);",
+    "src/og/components/core/panels/VoicePanel.tsx:102 — if (typeof window !== \"undefined\") window.localStorage.setItem(\"lelu:voice:thread\", c.id);",
+    "src/og/components/core/panels/VoicePanel.tsx:259 — if (tid) window.localStorage.setItem(`lelu.draft.${tid}`, last);"
+   ]
+  },
+  {
+   "rank": 6,
+   "id": "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "1 direct storage call(s) outside the persistence owner in src/core/interface/WorkspaceSteward.ts",
+   "family": "src/core/interface/WorkspaceSteward.ts",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 1,
+    "scope": "src/core/interface/WorkspaceSteward.ts"
+   },
+   "siteCount": 1,
+   "modules": [
+    "src/core/interface/WorkspaceSteward.ts"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "core",
+    "name": "src/core/interface/WorkspaceSteward.ts (directory family)",
+    "dependents": [],
+    "curated": false
+   },
+   "score": {
+    "total": 59,
+    "level": "medium",
+    "axes": {
+     "severity": "16/30",
+     "impact": "3/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 622,
+   "maxFanIn": 14,
+   "summary": "1 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): PHONE_RATIO_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/core/interface/WorkspaceSteward.ts:479 — const v = typeof localStorage !== \"undefined\" ? Number(localStorage.getItem(PHONE_RATIO_KEY)) : NaN;"
+   ]
+  },
+  {
+   "rank": 7,
+   "id": "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+   "family": "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 2,
+    "scope": "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx"
+   },
+   "siteCount": 2,
+   "modules": [
+    "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "ui",
+    "name": "Frontend & interface",
+    "dependents": [
+     "Visual environment"
+    ],
+    "curated": true
+   },
+   "score": {
+    "total": 59,
+    "level": "medium",
+    "axes": {
+     "severity": "17/30",
+     "impact": "2/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 6,
+   "maxFanIn": 1,
+   "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): lelu.browser.pending-url), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx:178 — try { window.sessionStorage.setItem(\"lelu.browser.pending-url\", url); } catch { /* event path below */ }",
+    "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx:181 — try { window.sessionStorage.removeItem(\"lelu.browser.pending-url\"); } catch { /* fine */ }"
+   ]
+  },
+  {
+   "rank": 8,
+   "id": "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+   "family": "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 2,
+    "scope": "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx"
+   },
+   "siteCount": 2,
+   "modules": [
+    "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "ui",
+    "name": "Frontend & interface",
+    "dependents": [
+     "Visual environment"
+    ],
+    "curated": true
+   },
+   "score": {
+    "total": 59,
+    "level": "medium",
+    "axes": {
+     "severity": "17/30",
+     "impact": "2/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 5,
+   "maxFanIn": 1,
+   "summary": "2 call(s) across 1 module(s) address browser storage directly (2 distinct key expression(s): AUTO_OFF_KEY, off), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx:60 — try { return window.localStorage.getItem(AUTO_OFF_KEY) === \"1\"; } catch { return false; }",
+    "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx:63 — try { if (off) window.localStorage.setItem(AUTO_OFF_KEY, \"1\"); else window.localStorage.removeItem(AUTO_OFF_KEY); } catch { /* best-effort *"
+   ]
+  },
+  {
+   "rank": 9,
+   "id": "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/GenesisBrowserPanel.tsx",
+   "family": "src/app/scene/genesis/GenesisBrowserPanel.tsx",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 2,
+    "scope": "src/app/scene/genesis/GenesisBrowserPanel.tsx"
+   },
+   "siteCount": 2,
+   "modules": [
+    "src/app/scene/genesis/GenesisBrowserPanel.tsx"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "ui",
+    "name": "Frontend & interface",
+    "dependents": [
+     "Visual environment"
+    ],
+    "curated": true
+   },
+   "score": {
+    "total": 59,
+    "level": "medium",
+    "axes": {
+     "severity": "17/30",
+     "impact": "2/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 6,
+   "maxFanIn": 2,
+   "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): PENDING_URL_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/app/scene/genesis/GenesisBrowserPanel.tsx:539 — const pending = window.sessionStorage.getItem(PENDING_URL_KEY);",
+    "src/app/scene/genesis/GenesisBrowserPanel.tsx:541 — window.sessionStorage.removeItem(PENDING_URL_KEY);"
+   ]
+  },
+  {
+   "rank": 10,
+   "id": "persistence-bypass@src/app/scene/genesis/home/CosmosWorkspace.tsx",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/home/CosmosWorkspace.tsx",
+   "family": "src/app/scene/genesis/home/CosmosWorkspace.tsx",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 2,
+    "scope": "src/app/scene/genesis/home/CosmosWorkspace.tsx"
+   },
+   "siteCount": 2,
+   "modules": [
+    "src/app/scene/genesis/home/CosmosWorkspace.tsx"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "ui",
+    "name": "Frontend & interface",
+    "dependents": [
+     "Visual environment"
+    ],
+    "curated": true
+   },
+   "score": {
+    "total": 59,
+    "level": "medium",
+    "axes": {
+     "severity": "17/30",
+     "impact": "2/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 5,
+   "maxFanIn": 1,
+   "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): FREE_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/app/scene/genesis/home/CosmosWorkspace.tsx:94 — return JSON.parse(localStorage.getItem(FREE_KEY) ?? \"{}\");",
+    "src/app/scene/genesis/home/CosmosWorkspace.tsx:241 — localStorage.setItem(FREE_KEY, JSON.stringify(next));"
+   ]
+  },
+  {
+   "rank": 11,
+   "id": "persistence-bypass@src/app/scene/genesis/LeluV2Presence.tsx",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/LeluV2Presence.tsx",
+   "family": "src/app/scene/genesis/LeluV2Presence.tsx",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 2,
+    "scope": "src/app/scene/genesis/LeluV2Presence.tsx"
+   },
+   "siteCount": 2,
+   "modules": [
+    "src/app/scene/genesis/LeluV2Presence.tsx"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "ui",
+    "name": "Frontend & interface",
+    "dependents": [
+     "Visual environment"
+    ],
+    "curated": true
+   },
+   "score": {
+    "total": 59,
+    "level": "medium",
+    "axes": {
+     "severity": "17/30",
+     "impact": "2/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 8,
+   "maxFanIn": 1,
+   "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): PLACE_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/app/scene/genesis/LeluV2Presence.tsx:106 — const raw = window.localStorage.getItem(PLACE_KEY);",
+    "src/app/scene/genesis/LeluV2Presence.tsx:120 — window.localStorage.setItem(PLACE_KEY, JSON.stringify({ position: position.toArray(), facing, at: Date.now() }));"
+   ]
+  },
+  {
+   "rank": 12,
+   "id": "persistence-bypass@src/core/diagnostics/suites.ts",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "2 direct storage call(s) outside the persistence owner in src/core/diagnostics/suites.ts",
+   "family": "src/core/diagnostics/suites.ts",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 2,
+    "scope": "src/core/diagnostics/suites.ts"
+   },
+   "siteCount": 2,
+   "modules": [
+    "src/core/diagnostics/suites.ts"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "core",
+    "name": "src/core/diagnostics/suites.ts (directory family)",
+    "dependents": [],
+    "curated": false
+   },
+   "score": {
+    "total": 59,
+    "level": "medium",
+    "axes": {
+     "severity": "17/30",
+     "impact": "2/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 618,
+   "maxFanIn": 3,
+   "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): lelu.thread.objects.v1), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/core/diagnostics/suites.ts:321 — const raw = typeof localStorage !== \"undefined\" ? localStorage.getItem(\"lelu.thread.objects.v1\") ?? \"\" : \"\";",
+    "src/core/diagnostics/suites.ts:340 — const raw = typeof localStorage !== \"undefined\" ? localStorage.getItem(\"lelu.thread.objects.v1\") ?? \"\" : \"\";"
+   ]
+  },
+  {
+   "rank": 13,
+   "id": "persistence-bypass@src/core/native/capabilities/push.ts",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "2 direct storage call(s) outside the persistence owner in src/core/native/capabilities/push.ts",
+   "family": "src/core/native/capabilities/push.ts",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 2,
+    "scope": "src/core/native/capabilities/push.ts"
+   },
+   "siteCount": 2,
+   "modules": [
+    "src/core/native/capabilities/push.ts"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "core",
+    "name": "src/core/native/capabilities/push.ts (directory family)",
+    "dependents": [],
+    "curated": false
+   },
+   "score": {
+    "total": 59,
+    "level": "medium",
+    "axes": {
+     "severity": "17/30",
+     "impact": "2/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 619,
+   "maxFanIn": 1,
+   "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): lelu-push-subscription), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/core/native/capabilities/push.ts:100 — localStorage.removeItem(\"lelu-push-subscription\");",
+    "src/core/native/capabilities/push.ts:126 — localStorage.setItem(\"lelu-push-subscription\", JSON.stringify(record));"
+   ]
+  },
+  {
+   "rank": 14,
+   "id": "persistence-bypass@src/core/perf/LatencyProbe.ts",
+   "kind": "persistence-bypass",
+   "confidence": "verified",
+   "title": "1 direct storage call(s) outside the persistence owner in src/core/perf/LatencyProbe.ts",
+   "family": "src/core/perf/LatencyProbe.ts",
+   "metric": {
+    "name": "direct storage calls outside the owner",
+    "value": 1,
+    "scope": "src/core/perf/LatencyProbe.ts"
+   },
+   "siteCount": 1,
+   "modules": [
+    "src/core/perf/LatencyProbe.ts"
+   ],
+   "moduleCount": 1,
+   "owner": {
+    "id": "core",
+    "name": "src/core/perf/LatencyProbe.ts (directory family)",
+    "dependents": [],
+    "curated": false
+   },
+   "score": {
+    "total": 56,
+    "level": "medium",
+    "axes": {
+     "severity": "15/30",
+     "impact": "1/30",
+     "feasibility": "25/25",
+     "dependencies": "15/15"
+    }
+   },
+   "reach": 619,
+   "maxFanIn": 2,
+   "summary": "1 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): __leluProfiling), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+   "evidenceSites": [
+    "src/core/perf/LatencyProbe.ts:58 — Boolean(localStorage.getItem(\"__leluProfiling\"))"
+   ]
+  }
+ ],
+ "failureRecords": [
+  "✖ GenesisInterface does not render the placeholder overlay UI [recorded in .lelu-runtime/h1-6/fail-final.txt]",
+  "✖ GenesisInterface renders interactive controls for the living scene [recorded in .lelu-runtime/h1-6/fail-final.txt]",
+  "✖ a finished turn is durable immediately, not in 250ms [recorded in .lelu-runtime/h1-6/fail-final.txt]",
+  "✖ each chat window owns one expandable control tab [recorded in .lelu-runtime/h1-6/fail-final.txt]",
+  "✖ no workflow hands a provider credential to a build [recorded in .lelu-runtime/h1-6/fail-final.txt]",
+  "✖ skipping is a remembered, first-class answer [recorded in .lelu-runtime/h1-6/fail-final.txt]",
+  "✖ streaming writes are coalesced, and a finished turn is durable [recorded in .lelu-runtime/h1-6/fail-final.txt]",
+  "✖ the Universe composer passes documents to GenesisChat's real send path [recorded in .lelu-runtime/h1-6/fail-final.txt]",
+  "✖ the coat and catsuit handbags are their own nodes [recorded in .lelu-runtime/h1-6/fail-final.txt]",
+  "✖ the deltas do land, on their own, without anyone flushing [recorded in .lelu-runtime/h1-6/fail-final.txt]",
+  "✖ the three sources are ordered per component, not per source [recorded in .lelu-runtime/h1-6/fail-final.txt]"
+ ],
+ "transcript": [
+  {
+   "turn": "resumed-selection",
+   "at": "2026-12-02T19:33:06.015Z",
+   "ok": true,
+   "model": "openai/gpt-oss-120b",
+   "text": "(selection resumed from .lelu-runtime/h1-7/selection.json, recorded 2026-12-02T19:14:10.047Z)",
+   "parsed": "select"
+  },
+  {
+   "turn": "plan-0",
+   "at": "2026-12-02T19:33:19.849Z",
+   "ok": true,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "truncated": false,
+   "text": "PLAN\n{\n  \"rootCause\": \"ChatPanel directly accesses window.localStorage, bypassing the project's Persistence service which centralizes storage handling, leading to duplicated logic and potential inconsistencies.\",\n  \"hypothesis\": \"Replace all window.localStorage calls in ChatPanel with Persistence.getItem / setItem / removeItem wrappers → storage operations go through the unified service → thread messages and drafts persist correctly, tests remain green, and no direct storage warnings appear.\",\n  \"mechanism\": \"Introduce a private helper `persist(key: string, value?: string)` in ChatPanel that delegates to Persistence. Refactor get, set, remove calls to use this helper. Ensure key generation (threadKey, draftKey, input) stays unchanged. Update imports accordingly.\",\n  \"affectedComponents\": [\n    {\n      \"path\": \"src/og/components/universe/ChatPanel.tsx\",\n      \"change\": \"Import Persistence service; replace 6 direct window.localStorage calls with Persistence methods via a wrapper.\"\n    }\n  ],\n  \"dependencies\": [\n    \"src/og/services/Persistence.ts\"\n  ],\n  \"architecture\": \"ChatPanel will now depend on the Persistence layer for all storage interactions, preserving the existing key namespace functions (threadKey, draftKey). No new modules are added.\",\n  \"sequence\": [\n    \"Import Persistence at top of ChatPanel.\",\n    \"Add a private method `persistGet(key: string): string | null` returning Persistence.getItem(key).\",\n    \"Add a private method `persistSet(key: string, value: string): void` calling Persistence.setItem(key, value).\",\n    \"Add a private method `persistRemove(key: string): void` calling Persistence.removeItem(key).\",\n    \"Replace `window.localStorage.getItem(threadKey(threadId))` with `persistGet(threadKey(threadId))`.\",\n    \"Replace `window.localStorage.setItem(... )` calls with `persistSet(... )`.\",\n    \"Replace `window.localStorage.removeItem(draftKey)` with `persistRemove(draftKey)`.\",\n    \"Run existing test suite; add a new test verifying that after a simulated reload, persisted thread data is retrieved via Persistence.\"\n  ],\n  \"testStrategy\": [\n    {\n      \"file\": \"tests/components/universe/ChatPanel.test.tsx\",\n      \"covers\": \"Persistence integration in ChatPanel\",\n      \"asserts\": \"1) Component mounts without throwing. 2) After sending a message, Persistence.setItem is called with correct key. 3) On re-mount, Persistence.getItem returns stored messages and they appear in UI. 4) No console.warn about direct localStorage usage.\"\n    }\n  ],\n  \"rollback\": \"Revert ChatPanel to original imports and restore all window.localStorage calls; remove the wrapper methods.\",\n  \"acceptance\": [\n    \"ChatPanel renders without errors in test environment\",\n    \"Thread messages persist across reloads via Persistence service\",\n    \"No console warnings about direct storage access\",\n    \"All existing ChatPanel tests still pass\"\n  ],\n  \"regressions\": [\n    \"Potential mismatch if Persistence API differs in signature; ensure type compatibility.\"\n  ],\n  \"outOfScope\": [\n    \"Refactoring other components that may also use direct localStorage\",\n    \"Changing the underlying storage mechanism (e.g., moving to IndexedDB)\"\n  ]\n}",
+   "error": null,
+   "parsed": "plan"
+  },
+  {
+   "turn": "plan-1",
+   "at": "2026-12-02T19:33:32.313Z",
+   "ok": true,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "truncated": false,
+   "text": "INSPECT read src/og/components/universe/ChatPanel.tsx",
+   "error": null,
+   "parsed": "inspect",
+   "observation": "read src/og/components/universe/ChatPanel.tsx (13513 chars, showing 7000)\nimport { useEffect, useMemo, useRef, useState } from \"react\";\nimport { useNavigate, Link } from \"@og/compat/router\";\nimport { useChat } from \"@og/compat/chat\";\nimport { DefaultChatTransport, type UIMessage } from \"@og/compat/chat\";\nimport ReactMarkdown from \"react-markdown\";\nimport { toast } from \"sonner\";\n\nimport { getSupabase } from \"@og/integrations/supabase/client\";\nimport {\n  listConversations,\n  getMessages,\n  createConversation,\n} from \"@og/lib/conversations.functions\";\nimport { reportConversationCrash } from \"@og/lib/conversation-admin.functions\";\nimport { ErrorBoundary } from \"@og/components/core/ErrorBoundary\";\n\nfunction partsToText(parts: UIMessage[\"parts\"]): string {\n  return parts\n    .map((p) => (p.type === \"text\" ? p.text : \"\"))\n    .join(\"\");\n}\n\n/**\n * Turn an upstream failure into something the user can act on.\n *\n * These messages were written for the OG deployment, where every model call\n * went through a hosted gateway and a 402 really did mean \"top up that\n * platform's plan\". LÉLU calls providers directly through her own registry, so\n * that instruction now sends people to an account they do not have — the\n * advice has to name the thing that is actually wrong.\n */\nfunction humanizeError(raw: string): string {\n  const s = raw.toLowerCase();\n  if (s.includes(\"payment required\") || s.includes(\"402\") || s.includes(\"credit\")) {\n    return \"That provider is out of credit. LÉLU will fall back to the next one — check the provider keys in Settings if this keeps happening.\";\n  }\n  if (s.includes(\"rate limit\") || s.includes(\"429\")) {\n    return \"Slow down — too many requests. Try again in a few seconds.\";\n  }\n  if (s.includes(\"unauthorized\") || s.includes(\"401\")) {\n    return \"A provider key was rejected. Check the API keys in Settings.\";\n  }\n  if (s.includes(\"failed to fetch\") || s.includes(\"network\")) return \"Network hiccup — check your connection and retry.\";\n  return raw;\n}\n\n// Local autosave keys. Chat history should be effectively permanent — cloud is\n// the source of truth, localStorage is the crash-recovery net.\nconst threadKey = (id: string) => `lelu:thread:${id}`;\nconst checkpointKey = (id: string, n: number) => `lelu:checkpoint:${id}:${n}`;\n\nfunction loadLocalMessages(threadId: string): UIMessage[] | null {\n  if (typeof window === \"undefined\") return null;\n  try {\n    const raw = window.localStorage.getItem(threadKey(threadId));\n    if (!raw) return null;\n    const parsed = JSON.parse(raw) as { at: number; messages: UIMessage[] };\n    return Array.isArray(parsed?.messages) ? parsed.messages : null;\n  } catch {\n    return null;\n  }\n}\n\nfunction saveLocalMessages(threadId: string, messages: UIMessage[]) {\n  if (typeof window === \"undefined\") return;\n  try {\n    window.localStorage.setItem(\n      threadKey(threadId),\n      JSON.stringify({ at: Date.now(), messages }),\n    );\n  } catch { /* quota — best effort */ }\n}\n\nfunction writeCheckpoint(threadId: string, messages: UIMessage[]) {\n  if (typeof window === \"undefined\") return;\n  // Rotate through 3 checkpoint slots.\n  try {\n    const slot = Math.floor(messages.length / 5) % 3;\n    window.localStorage.setItem(\n      checkpointKey(threadId, slot),\n      JSON.stringify({ at: Date.now(), messages }),\n    );\n  } catch { /* ignore */ }\n}\n\ntype ThreadSummary = { id: string; title: string };\n\nexport function ChatPanel({ threadId }: { threadId: string }) {\n  const navigate = useNavigate();\n  const [initialMessages, setInitialMessages] = useState<UIMessage[] | null>(null);\n  const [threads, setThreads] = useState<ThreadSummary[]>([]);\n\n  // Load saved messages for this thread\n  useEffect(() => {\n    let cancel = false;\n    setInitialMessages(null);\n    getMessages({ data: { conversationId: threadId } })\n      .then((rows) => {\n        if (cancel) return;\n        const server = rows.map((r) => ({\n          id: r.id,\n          role: r.role,\n          parts: r.parts as UIMessage[\"parts\"],\n        }));\n        // Crash recovery: if the server has nothing but we saved a local\n        // snapshot, prefer local so the user never sees an empty thread they\n        // just spoke into.\n        if (server.length === 0) {\n          const local = loadLocalMessages(threadId);\n          if (local && local.length > 0) {\n            setInitialMessages(local);\n            toast.message(\"Recovered from local snapshot\", {\n              description: \"Syncing your last messages to the cloud…\",\n            });\n            return;\n          }\n        }\n        setInitialMessages(server);\n      })\n      .catch(() => {\n        if (cancel) return;\n        // Network hiccup — fall back to whatever we have locally.\n        const local = loadLocalMessages(threadId);\n        setInitialMessages(local ?? []);\n        if (local && local.length > 0) {\n          toast.message(\"Offline — showing local snapshot\");\n        }\n      });\n    return () => {\n      cancel = true;\n    };\n  }, [threadId]);\n\n  // Load thread list (the \"constellation\")\n  useEffect(() => {\n    listConversations()\n      .then((rows) => setThreads(rows.map((r) => ({ id: r.id, title: r.title }))))\n      .catch(() => {});\n  }, [threadId]);\n\n  const transport = useMemo(\n    () =>\n      new DefaultChatTransport({\n        // Inert. The compat layer serves turns through AIService rather than\n        // POSTing anywhere, so there is no endpoint behind this — kept only\n        // so the OG construction site stays diffable against the original.\n        api: undefined,\n        prepareSendMessagesRequest: async ({ messages, body }) => {\n          const { data } = (await getSupabase()?.auth.getSession()) ?? { data: { session: null } };\n          const token = data.session?.access_token;\n          const headers: Record<string, string> = {};\n          if (token) headers.Authorization = `Bearer ${token}`;\n          return {\n            body: { messages, conversationId: threadId, ...body },\n            headers,\n          };\n        },\n    "
+  },
+  {
+   "turn": "plan-2",
+   "at": "2026-12-02T19:33:47.288Z",
+   "ok": true,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "truncated": false,
+   "text": "PLAN\n{\n  \"rootCause\":\"ChatPanel directly accesses window.localStorage for thread snapshots, checkpoints, and draft autosave, bypassing the project's Persistence service which provides namespacing, quota handling, and cloud sync.\",\n  \"hypothesis\":\"Replace all window.localStorage calls with Persistence.getItem, setItem, removeItem via a small wrapper (e.g., persistence.ts) → centralized storage handling, consistent key namespace, no direct storage warnings → tests pass and data persists across reloads.\",\n  \"mechanism\":\"Introduce src/og/lib/persistence.ts exposing get, set, remove that internally delegate to window.localStorage when in browser and to a mock in test env. Update ChatPanel: replace threadKey, checkpointKey, draftKey usage with Persistence methods; add wrapper functions loadLocalMessages, saveLocalMessages, writeCheckpoint, getDraft, setDraft that call Persistence. Ensure type safety and error handling remain unchanged.\",\n  \"affectedComponents\":[\n    {\"path\":\"src/og/components/universe/ChatPanel.tsx\",\"change\":\"Remove direct window.localStorage calls; import and use Persistence service\"},\n    {\"path\":\"src/og/lib/persistence.ts\",\"change\":\"New module providing getItem, setItem, removeItem with namespace handling\"},\n    {\"path\":\"src/og/components/universe/ChatPanel.test.tsx\",\"change\":\"Adjust mocks to stub Persistence instead of window.localStorage if needed\"}\n  ],\n  \"dependencies\":[\"src/og/lib/persistence.ts\",\"src/og/components/universe/ChatPanel.tsx\"],\n  \"architecture\":\"Persistence layer sits below UI components; ChatPanel calls it for any local storage needs. The service abstracts environment checks (typeof window) and provides fallback no‑op in SSR. This keeps existing contracts (same key strings) while centralizing logic.\",\n  \"sequence\":[\n    \"Create src/og/lib/persistence.ts with getItem, setItem, removeItem wrappers.\",\n    \"Export constants threadKey, checkpointKey, draftKey from persistence or keep them in ChatPanel but use Persistence inside.\",\n    \"Refactor loadLocalMessages to call Persistence.getItem(threadKey(id)).\",\n    \"Refactor saveLocalMessages to call Persistence.setItem(threadKey(id), JSON...).\",\n    \"Refactor writeCheckpoint to use Persistence.setItem(checkpointKey...).\",\n    \"Add getDraft/setDraft functions using draftKey and Persistence.\",\n    \"Remove all direct window.localStorage references from ChatPanel.\",\n    \"Update imports in ChatPanel to include Persistence.\",\n    \"Run existing test suite; adjust any test that spies on window.localStorage to spy on Persistence instead.\",\n    \"Add unit tests for persistence.ts (mock window.localStorage) and integration test in ChatPanel.test.tsx verifying that draft persists across component unmount/mount.\"\n  ],\n  \"testStrategy\":[\n    {\n      \"file\":\"tests/persistence.test.ts\",\n      \"covers\":\"src/og/lib/persistence.ts\",\n      \"asserts\":\"setItem stores value retrievable via getItem; removeItem clears it; calls are no‑ops on server (typeof window undefined).\"\n    },\n    {\n      \"file\":\"tests/ChatPanel.test.tsx\",\n      \"covers\":\"ChatPanel local autosave logic\",\n      \"asserts\":\"Typing into input triggers setDraft via Persistence; unmount/remount restores draft via getDraft; no console.warn about direct storage.\"\n    }\n  ],\n  \"rollback\":\"Revert changes in ChatPanel to original window.localStorage calls and delete src/og/lib/persistence.ts. Ensure package.json unchanged.\",\n  \"acceptance\":[\n    \"ChatPanel renders in jest/jsdom without errors.\",\n    \"After typing a draft, unmounting and remounting component restores the same draft text.\",\n    \"Messages saved via saveLocalMessages are retrieved after a full reload simulation (jsdom reload).\",\n    \"No console warnings about direct storage access appear (verify with jest.spyOn(console, 'warn')).\",\n    \"All existing ChatPanel tests still pass.\"\n  ],\n  \"regressions\":[\n    \"Potential mismatch if tests previously mocked window.localStorage directly; update those mocks.\"\n  ],\n  \"outOfScope\":[\n    \"Migrating existing stored data from raw localStorage keys to the Persistence layer (data already compatible).\",\n    \"Changing cloud sync behavior; Persistence only abstracts local storage.\"\n  ]\n}",
+   "error": null,
+   "parsed": "plan"
+  }
+ ],
+ "rejectedSelections": [],
+ "selection": {
+  "selectedId": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+  "title": "Centralize localStorage access for ChatPanel",
+  "objective": "Replace direct window.localStorage calls in ChatPanel with the project's Persistence service, adding a wrapper method and updating related logic.",
+  "why": "Candidate #1 has the highest bypass score and impacts chat state persistence; others are similar but less central. Consolidating here reduces duplicated storage logic and aligns with architecture.",
+  "severity": "medium",
+  "impact": "Ensures consistent storage handling, prevents bugs when storage unavailable, improves testability.",
+  "feasibility": "Straightforward refactor using existing Persistence API; minimal code changes.",
+  "blastRadius": [
+   "ChatPanel UI behavior",
+   "Potential regression in thread loading"
+  ],
+  "regressionRisks": [
+   "Missing fallback when storage unavailable",
+   "Incorrect key handling"
+  ],
+  "rejected": [
+   {
+    "id": "2",
+    "why": "Similar issue but lower impact; fixing #1 covers pattern."
+   },
+   {
+    "id": "3",
+    "why": "VoiceEngine bypass less critical to UI."
+   }
+  ],
+  "acceptance": [
+   "ChatPanel renders without errors in test environment",
+   "Thread messages persist across reloads via Persistence service",
+   "No console warnings about direct storage access",
+   "All existing ChatPanel tests still pass"
+  ]
+ },
+ "plan": {
+  "rootCause": "ChatPanel directly accesses window.localStorage for thread snapshots, checkpoints, and draft autosave, bypassing the project's Persistence service which provides namespacing, quota handling, and cloud sync.",
+  "hypothesis": "Replace all window.localStorage calls with Persistence.getItem, setItem, removeItem via a small wrapper (e.g., persistence.ts) → centralized storage handling, consistent key namespace, no direct storage warnings → tests pass and data persists across reloads.",
+  "mechanism": "Introduce src/og/lib/persistence.ts exposing get, set, remove that internally delegate to window.localStorage when in browser and to a mock in test env. Update ChatPanel: replace threadKey, checkpointKey, draftKey usage with Persistence methods; add wrapper functions loadLocalMessages, saveLocalMessages, writeCheckpoint, getDraft, setDraft that call Persistence. Ensure type safety and error handling remain unchanged.",
+  "affectedComponents": [
+   {
+    "path": "src/og/components/universe/ChatPanel.tsx",
+    "change": "Remove direct window.localStorage calls; import and use Persistence service"
+   },
+   {
+    "path": "src/og/lib/persistence.ts",
+    "change": "New module providing getItem, setItem, removeItem with namespace handling"
+   },
+   {
+    "path": "src/og/components/universe/ChatPanel.test.tsx",
+    "change": "Adjust mocks to stub Persistence instead of window.localStorage if needed"
+   }
+  ],
+  "dependencies": [
+   "src/og/lib/persistence.ts",
+   "src/og/components/universe/ChatPanel.tsx"
+  ],
+  "architecture": "Persistence layer sits below UI components; ChatPanel calls it for any local storage needs. The service abstracts environment checks (typeof window) and provides fallback no‑op in SSR. This keeps existing contracts (same key strings) while centralizing logic.",
+  "sequence": [
+   "Create src/og/lib/persistence.ts with getItem, setItem, removeItem wrappers.",
+   "Export constants threadKey, checkpointKey, draftKey from persistence or keep them in ChatPanel but use Persistence inside.",
+   "Refactor loadLocalMessages to call Persistence.getItem(threadKey(id)).",
+   "Refactor saveLocalMessages to call Persistence.setItem(threadKey(id), JSON...).",
+   "Refactor writeCheckpoint to use Persistence.setItem(checkpointKey...).",
+   "Add getDraft/setDraft functions using draftKey and Persistence.",
+   "Remove all direct window.localStorage references from ChatPanel.",
+   "Update imports in ChatPanel to include Persistence.",
+   "Run existing test suite; adjust any test that spies on window.localStorage to spy on Persistence instead.",
+   "Add unit tests for persistence.ts (mock window.localStorage) and integration test in ChatPanel.test.tsx verifying that draft persists across component unmount/mount."
+  ],
+  "testStrategy": [
+   {
+    "file": "tests/persistence.test.ts",
+    "covers": "src/og/lib/persistence.ts",
+    "asserts": "setItem stores value retrievable via getItem; removeItem clears it; calls are no‑ops on server (typeof window undefined)."
+   },
+   {
+    "file": "tests/ChatPanel.test.tsx",
+    "covers": "ChatPanel local autosave logic",
+    "asserts": "Typing into input triggers setDraft via Persistence; unmount/remount restores draft via getDraft; no console.warn about direct storage."
+   }
+  ],
+  "rollback": "Revert changes in ChatPanel to original window.localStorage calls and delete src/og/lib/persistence.ts. Ensure package.json unchanged.",
+  "acceptance": [
+   "ChatPanel renders in jest/jsdom without errors.",
+   "After typing a draft, unmounting and remounting component restores the same draft text.",
+   "Messages saved via saveLocalMessages are retrieved after a full reload simulation (jsdom reload).",
+   "No console warnings about direct storage access appear (verify with jest.spyOn(console, 'warn')).",
+   "All existing ChatPanel tests still pass."
+  ],
+  "regressions": [
+   "Potential mismatch if tests previously mocked window.localStorage directly; update those mocks."
+  ],
+  "outOfScope": [
+   "Migrating existing stored data from raw localStorage keys to the Persistence layer (data already compatible).",
+   "Changing cloud sync behavior; Persistence only abstracts local storage."
+  ]
+ },
+ "planPathFindings": {
+  "named": [
+   "src/og/components/universe/ChatPanel.tsx",
+   "src/og/lib/persistence.ts",
+   "src/og/components/universe/ChatPanel.test.tsx",
+   "src/og/lib/persistence.ts",
+   "src/og/components/universe/ChatPanel.tsx"
+  ],
+  "unverified": [
+   "src/og/lib/persistence.ts"
+  ]
+ },
+ "selectionDigest": "8bb563b8d1e8122d9e31e23a245986ae0b14f76f9bcd1a2e5af30101582d5d9e",
+ "planDigest": "ae98241940a426888efa5db156fc82da5f794bd7afdb8083a5b50f00043addfe"
+}

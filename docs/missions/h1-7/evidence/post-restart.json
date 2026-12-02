@@ -1,0 +1,133 @@
+{
+ "mission": "H1.7",
+ "kind": "post-restart autonomous diagnostic cycle",
+ "generatedAt": "2026-12-02T20:06:34.525Z",
+ "pid": 16484,
+ "runtime": {
+  "storeFile": ".lelu-runtime/h1-7/runtime-store.json",
+  "storeInstalled": true,
+  "principalInstalled": "lelu:internal-engineering",
+  "preflight": {
+   "ready": true,
+   "reason": "Authorized by the internal engineering principal (lelu:internal-engineering), installed 2026-12-02T18:56:39.159Z over src/, tests/, plugins/, scripts/, docs/."
+  }
+ },
+ "recovered": {
+  "previousObjective": {
+   "selectedId": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+   "title": "Centralize localStorage access for ChatPanel",
+   "objective": "Replace direct window.localStorage calls in ChatPanel with the project's Persistence service, adding a wrapper method and updating related logic.",
+   "acceptance": [
+    "ChatPanel renders without errors in test environment",
+    "Thread messages persist across reloads via Persistence service",
+    "No console warnings about direct storage access",
+    "All existing ChatPanel tests still pass"
+   ],
+   "plan": {
+    "rootCause": "ChatPanel directly accesses window.localStorage for thread snapshots, checkpoints, and draft autosave, bypassing the project's Persistence service which provides namespacing, quota handling, and cloud sync.",
+    "hypothesis": "Replace all window.localStorage calls with Persistence.getItem, setItem, removeItem via a small wrapper (e.g., persistence.ts) → centralized storage handling, consistent key namespace, no direct storage warnings → tests pass and data persists across reloads.",
+    "mechanism": "Introduce src/og/lib/persistence.ts exposing get, set, remove that internally delegate to window.localStorage when in browser and to a mock in test env. Update ChatPanel: replace threadKey, checkpointKey, draftKey usage with Persistence methods; add wrapper functions loadLocalMessages, saveLocalMessages, writeCheckpoint, getDraft, setDraft that call Persistence. Ensure type safety and error handling remain unchanged.",
+    "affectedComponents": [
+     {
+      "path": "src/og/components/universe/ChatPanel.tsx",
+      "change": "Remove direct window.localStorage calls; import and use Persistence service"
+     },
+     {
+      "path": "src/og/lib/persistence.ts",
+      "change": "New module providing getItem, setItem, removeItem with namespace handling"
+     },
+     {
+      "path": "src/og/components/universe/ChatPanel.test.tsx",
+      "change": "Adjust mocks to stub Persistence instead of window.localStorage if needed"
+     }
+    ],
+    "dependencies": [
+     "src/og/lib/persistence.ts",
+     "src/og/components/universe/ChatPanel.tsx"
+    ],
+    "architecture": "Persistence layer sits below UI components; ChatPanel calls it for any local storage needs. The service abstracts environment checks (typeof window) and provides fallback no‑op in SSR. This keeps existing contracts (same key strings) while centralizing logic.",
+    "sequence": [
+     "Create src/og/lib/persistence.ts with getItem, setItem, removeItem wrappers.",
+     "Export constants threadKey, checkpointKey, draftKey from persistence or keep them in ChatPanel but use Persistence inside.",
+     "Refactor loadLocalMessages to call Persistence.getItem(threadKey(id)).",
+     "Refactor saveLocalMessages to call Persistence.setItem(threadKey(id), JSON...).",
+     "Refactor writeCheckpoint to use Persistence.setItem(checkpointKey...).",
+     "Add getDraft/setDraft functions using draftKey and Persistence.",
+     "Remove all direct window.localStorage references from ChatPanel.",
+     "Update imports in ChatPanel to include Persistence.",
+     "Run existing test suite; adjust any test that spies on window.localStorage to spy on Persistence instead.",
+     "Add unit tests for persistence.ts (mock window.localStorage) and integration test in ChatPanel.test.tsx verifying that draft persists across component unmount/mount."
+    ],
+    "testStrategy": [
+     {
+      "file": "tests/persistence.test.ts",
+      "covers": "src/og/lib/persistence.ts",
+      "asserts": "setItem stores value retrievable via getItem; removeItem clears it; calls are no‑ops on server (typeof window undefined)."
+     },
+     {
+      "file": "tests/ChatPanel.test.tsx",
+      "covers": "ChatPanel local autosave logic",
+      "asserts": "Typing into input triggers setDraft via Persistence; unmount/remount restores draft via getDraft; no console.warn about direct storage."
+     }
+    ],
+    "rollback": "Revert changes in ChatPanel to original window.localStorage calls and delete src/og/lib/persistence.ts. Ensure package.json unchanged.",
+    "acceptance": [
+     "ChatPanel renders in jest/jsdom without errors.",
+     "After typing a draft, unmounting and remounting component restores the same draft text.",
+     "Messages saved via saveLocalMessages are retrieved after a full reload simulation (jsdom reload).",
+     "No console warnings about direct storage access appear (verify with jest.spyOn(console, 'warn')).",
+     "All existing ChatPanel tests still pass."
+    ],
+    "regressions": [
+     "Potential mismatch if tests previously mocked window.localStorage directly; update those mocks."
+    ],
+    "outOfScope": [
+     "Migrating existing stored data from raw localStorage keys to the Persistence layer (data already compatible).",
+     "Changing cloud sync behavior; Persistence only abstracts local storage."
+    ]
+   },
+   "authoredBy": "lelu:engineer/groq",
+   "evidence": "docs/missions/h1-7/evidence/discovery.json",
+   "selectionDigest": "8bb563b8d1e8122d9e31e23a245986ae0b14f76f9bcd1a2e5af30101582d5d9e",
+   "at": "2026-12-02T19:33:47.288Z"
+  },
+  "previousObjectiveStillExists": false,
+  "journalEntriesReadable": 39,
+  "recordedRuns": 2,
+  "recordedRunFiles": [
+   "internal-mx6je0ar-6d4yhj.json",
+   "internal-mx6jjdq1-o3uawl.json"
+  ]
+ },
+ "newCycle": {
+  "runId": "cognition-mx6k3tay-0tgbw",
+  "treeDigest": "4e3f7bf861b2939e",
+  "findings": 56,
+  "ranked": [
+   "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "persistence-bypass@src/core/voice/VoiceEngine.ts",
+   "persistence-bypass@src/og/components/core/WindowManager.tsx",
+   "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
+   "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
+   "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+   "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+   "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx"
+  ],
+  "selected": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+  "selectionRule": "Exclude speculative findings while a measured defect exists; exclude feasibility < 8/25; take the highest total; break ties by fewest sites, then by id.",
+  "topFinding": {
+   "id": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "title": "5 direct storage call(s) outside the persistence owner in src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "confidence": "verified",
+   "score": 63
+  },
+  "persistence": {
+   "proposalId": "ba81d29f-4aca-4fc3-9aa0-b78f3e64eea4",
+   "proposalReused": false,
+   "journalEntryId": "ba8eab24-4cfd-47fc-a3a1-6cea89c7bfdf",
+   "memoryEntryId": "9de6b28f-a536-4b37-ac57-673a9136664a",
+   "failures": []
+  }
+ },
+ "verdict": "The objective she completed is no longer present in her own detectors, and a new cycle ranked fresh findings."
+}

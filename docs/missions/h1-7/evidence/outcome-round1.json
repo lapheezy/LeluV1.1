@@ -1,0 +1,38 @@
+{
+ "mission": "H1.7",
+ "kind": "independent outcome verification",
+ "round": "1",
+ "generatedAt": "2026-12-02T19:50:22.692Z",
+ "objective": {
+  "id": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+  "title": "Centralize localStorage access for ChatPanel",
+  "text": "Replace direct window.localStorage calls in ChatPanel with the project's Persistence service, adding a wrapper method and updating related logic."
+ },
+ "detector": {
+  "name": "persistence-bypass (her own analyzer)",
+  "findingPresentAfterChange": true,
+  "siteCountAfterChange": 3,
+  "siteCountAtDiscovery": 6,
+  "remainingSites": [
+   "src/og/components/universe/ChatPanel.tsx:284 — return window.localStorage.getItem(draftKey) ?? \"\";",
+   "src/og/components/universe/ChatPanel.tsx:288 — if (input) window.localStorage.setItem(draftKey, input);",
+   "src/og/components/universe/ChatPanel.tsx:289 — else window.localStorage.removeItem(draftKey);"
+  ],
+  "exactDirectCallsInAffectedModules": [
+   "src/og/components/universe/ChatPanel.tsx:284 — return window.localStorage.getItem(draftKey) ?? \"\";",
+   "src/og/components/universe/ChatPanel.tsx:288 — if (input) window.localStorage.setItem(draftKey, input);",
+   "src/og/components/universe/ChatPanel.tsx:289 — else window.localStorage.removeItem(draftKey);"
+  ]
+ },
+ "resolved": false,
+ "herTest": {
+  "file": "tests/chat-panel-persistence.test.ts",
+  "exitCode": 0,
+  "tail": "  ✔ saves and loads messages via MediatedStore (1.675545ms)\n  ✔ returns null when no data is present (0.293849ms)\n  ✔ writes checkpoint data to rotating slots (0.567763ms)\n✔ ChatPanel persistence helpers (4.147414ms)\nℹ tests 3\nℹ suites 1\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1183.450143"
+ },
+ "typecheck": {
+  "exitCode": 0,
+  "summary": ""
+ },
+ "verdict": "PARTIAL — 3 direct storage call(s) remain in the affected module(s); the defect she selected is not resolved."
+}
