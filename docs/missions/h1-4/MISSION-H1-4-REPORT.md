@@ -1,252 +1,238 @@
-# MISSION H1.4 — INTERNAL AUTONOMY ACCESS & RUNTIME UNBLOCKING
+> **Reconciled 2026-12-02 (H1.5).** This report records the `b30da9` H1.4 line: the loopback development identity and the internal engineering loop. The *parallel* H1.4 line (runtime principal, scoped leases) is preserved as [MISSION-H1-4A-REPORT.md](MISSION-H1-4A-REPORT.md); its code arrives in this branch through H1.5.
 
-Date: 2026-11-30
-Branch: `mission/h1-4-internal-autonomy-access`
-Start: `556e44a7e8373302ecea7aedd4226f09aadf0535` (H1.3 head, `origin/mission/h1-3-internal-autonomy-persistence`)
-Delivery commit: the commit containing this record and the verification evidence;
-shown by `git log -1`. A commit cannot contain its own hash.
+# H1.4 — Internal autonomy access & runtime unblocking
 
-## 1. Verdict
+**Branch:** `mission/h1-4-internal-autonomy-access-b30da9`
+**Base:** H1.3 `556e44a7e8373302ecea7aedd4226f09aadf0535`
+**Date:** 2026-12-02
 
-| Gate | Result |
+---
+
+## 1. What H1.3 left behind
+
+H1.3 proved the application runs, the engineering HTTP runtime answers, and
+operator authorization works **when a valid credential exists**. It also recorded
+the exact boundary that stopped it:
+
+> the chat and self-development workflow remain inaccessible behind Cloud Identity;
+> the external harness performed all engineering changes; internal autonomy remains
+> unproven. Gate A: **FAIL**.
+
+Two things were missing, and they are different problems:
+
+1. **A local runtime identity.** The engineering routes accept a Supabase session or
+   the shared `LELU_ENGINEER_TOKEN`. On a development machine there is neither, so
+   every in-app engineering call was refused. Creating an account was forbidden;
+   weakening the production gate was forbidden.
+2. **A path from "reasoning" to "a verified change".** Even with identity, nothing
+   inside LÉLU's own runtime accepted an objective, read her source, proposed a
+   patch, verified it in isolation, and stopped for the owner. That loop existed
+   only in the hands of an external agent.
+
+H1.4 builds both, and demonstrates the second through the first.
+
+---
+
+## 2. What was built
+
+### 2.1 A local development identity (WP02)
+
+`src/core/access/LocalDevelopmentIdentity.ts` — a **policy**, not a credential. There
+is no token, cookie or account in it. The identity is "this request arrived on
+loopback, at a development runtime, with the owner's explicit opt-in", and it exists
+only when `LELU_LOCAL_DEV_IDENTITY=1`.
+
+Six conditions must all hold: the flag is exactly `"1"`; the socket peer is loopback;
+**no forwarding header of any kind** is present; the `Host` header, if present, is
+loopback; the `Origin` header, if present, is loopback; and the environment does not
+claim to be production on a runtime this project actually serves (`vite-dev`,
+`node-server`).
+
+Its capability list is closed and deliberately omits production apply. Approval and
+application remain on the owner's authenticated session.
+
+It is wired into the **existing** identity chain, not around it:
+`plugins/engineerIdentity.ts` gained one provider (`"local-development"`) *after* the
+LÉLU session check and *before* Supabase, so a real session always wins and enabling
+the flag can never downgrade an authenticated owner's attribution.
+
+### 2.2 Reasoning from inside the runtime (WP03)
+
+`src/core/engineering/InternalEngineeringReasoner.ts` connects LÉLU's **existing free
+Groq configuration** — her credential chain (`resolveProviderCredentials("groq")`, the
+same `GROQ_API_KEY` / `_1.._n` slots), her endpoint registry (`endpointUrl("groq", …)`)
+and her model resolver (`resolveModel("groq")`). No Anthropic, no LangChain, no
+LangGraph, no paid API, no new dependency.
+
+The browser provider *class* is not imported, and the reason is measured rather than
+assumed — see [REASONING-INTEGRATION.md](REASONING-INTEGRATION.md) §3.
+
+### 2.3 The internal engineering loop (WP04)
+
+`src/core/engineering/InternalEngineeringWorkflow.ts` implements the ten steps the
+mission names: receive → inspect → analyse → propose → stage in an isolated copy →
+syntax → tests → typecheck → read the real failure and revise once → diff → request
+owner approval.
+
+It is a pure module: no Node APIs, no filesystem, no network. Every side effect is a
+dependency (`CopyFactory`, `ReasonFn`), which is why the loop is testable without a
+provider or a browser. **It has no apply path and no approval path.** That is
+structural: the result type has no "applied" capability, and the HTTP approve route
+refuses this identity.
+
+### 2.4 An isolated working copy (WP04)
+
+`plugins/isolatedCopy.ts` copies the **tracked** source (`git ls-files` over `src`,
+`tests`, `plugins`, `scripts`, config) into
+`.lelu-runtime/self-engineering/workspaces/<runId>/`, symlinks the existing
+`node_modules` (no second install), and runs the checks there. The real tree is never
+written.
+
+The full 5.3 GB repository is *not* copied — the archive of tracked source is ~32 MB.
+That is a deliberate reduction with a stated bound: the checks that run are the ones
+that need source, tests, config and a module tree.
+
+### 2.5 The HTTP surface (WP02/WP04)
+
+`plugins/selfEngineeringApi.ts` mounts three routes on both real runtimes
+(`vite-dev` via `vite.config.ts`, `node-server` via `server.ts`):
+
+| Route | What it does |
 | --- | --- |
-| **A — Internal autonomy access** | **PASS (runtime layer)** — LÉLU's non-human runtime principal reads and writes all eight persistence domains through the real provider contract, in a process with no browser, with refusals proven |
-| **B — Persistence architecture preserved** | **PASS** — no second store; the eight domains, their owners and the provider contract are unchanged |
-| **C — Boundaries and safety** | **PASS** — opt-in, scoped, expiring, revocable, epoch-revocable; no identity, no apply authority, no cross-domain writes |
+| `GET /api/self/engineering/status` | identity-gated; reports runtime, authority, identity capabilities, reasoning provider (names only), workflow steps |
+| `POST /api/self/engineering/run` | `{ objective }` → runs the loop, persists the run + attribution trail, returns the diff and approval request |
+| `POST /api/self/engineering/approve` | owner-only; records a decision bound to the patch hash, **never applies** |
 
-**Scope statement, deliberately narrow.** H1.4 removes the *architectural and
-runtime* barrier: internal autonomy now has a principal it can act under and a
-durable store to act on, outside a signed-in browser tab. It does **not** remove
-the human authorization boundary around the in-app engineering loop. That
-distinction is §7, stated as plainly as H1.3 stated its failure.
+Same-origin check, 8 KB body cap, 2,000-character objective cap, serialized runs
+(one at a time per process), and no credential ever appears in a response.
 
----
+### 2.6 Attribution (WP05)
 
-## 2. Root cause
+Every run returns and persists an attribution trail naming **which component acted**:
+`lelu-reasoning`, `lelu-tool-execution`, `automated-validation`, `human-approval`.
+`external-harness` exists in the type and is recorded only when the workflow itself is
+refused for having no reasoner — i.e. it is never attributed work LÉLU did.
 
-H1.3 recorded Gate A as FAIL with this boundary: the in-app self-development
-workflow cannot be initiated because the application requires an authenticated
-LÉLU Cloud Identity, and no operator credential exists (nor may one be created).
-
-Reading the access path rather than the symptom found **two structural defects
-underneath that boundary**, both of which would have kept internal autonomy
-non-operational even with a session present:
-
-1. **No principal.** Every authority in the system resolves a *human*:
-   `EngineeringAuthorization.identity()` asks `IdentityContext` for a verified,
-   non-service principal with the apply capability; `AutonomyGate` is
-   server-synchronised only for a verified user. LÉLU's own runtime had no
-   first-class identity it could act under, so there was nothing to authorize.
-   Persistence access for internal autonomy was an intention, not a capability.
-
-2. **No runtime storage.** `KvStore` reads `window.localStorage` and
-   `LocalPersistenceProvider` resolves `browserStorage()` at construction. In a
-   process with no window — the runtime server where autonomy runs without a tab
-   — every mediated read returned `null` and every write fell through to an
-   in-process `Map`. The architecture assumed a human's open tab *was* the
-   process. Even a signed-in session would have found nothing to persist to.
-
-Both are real, both are measured, and both are fixed here without weakening any
-boundary.
+See [AUTONOMY-ATTRIBUTION.md](AUTONOMY-ATTRIBUTION.md).
 
 ---
 
-## 3. What was built
+## 3. The demonstration (WP07)
 
-### 3.1 `src/core/access/InternalAutonomyAuthority.ts` — the principal
+Run through the **actual LÉLU runtime** (`npx vite`, `vite-dev`, port 5173) with
+`LELU_LOCAL_DEV_IDENTITY=1`, driven over HTTP by
+`scripts/h1-4/demonstrate-autonomy.ts` — an observer that performs nothing itself.
 
-A non-human principal (`lelu:internal-autonomy`) with a **lease**, not a key:
+**21 of 21 checks passed.** The run (`internal-mx5k4ah4-3rguwl`):
 
-- **Off by default.** `LELU_INTERNAL_AUTONOMY=1` is required; with it unset
-  `issue()` returns a refusal that says exactly that.
-- **Declared scope.** `LELU_INTERNAL_AUTONOMY_DOMAINS` names the domains; a
-  grant may only narrow that list. Unknown names are rejected and reported,
-  never coerced.
-- **Bounded operations and lifetime.** `read | write | remove`; TTL defaults to
-  10 minutes and is capped at 60 minutes.
-- **Revocation that reaches grants already issued.** Every decision re-reads the
-  live configuration, so an `epoch` bump, a disabled flag or
-  `revoke()` refuses a grant held in memory — not merely future ones.
-- **No token.** A grant is an in-memory record; nothing is serialized, logged
-  with a value, or written to disk.
-- **No operator authority.** The principal is deliberately absent from
-  `IdentityContext`, so it can never satisfy `canApplyToRealProject()` and can
-  never authorize a real-project write. A test pins this.
+- received an objective about `src/core/engineering/EngineeringAccess.ts`;
+- inspected that real file in the isolated copy;
+- explained the issue in its own words;
+- proposed a plan and a two-file edit set;
+- staged it in `.lelu-runtime/self-engineering/workspaces/internal-mx5k4ah4-3rguwl`;
+- ran syntax, the new test, and a strict TypeScript check — **all three passed**;
+- produced a reviewable 20-line diff over 2 files;
+- stopped at `awaiting-approval` with `selfApproved: false`;
+- refused its own approval (`403 selfApprovalRefused`).
 
-### 3.2 `plugins/runtimePersistence.ts` — the runtime store
+The proposed test file does **not** exist in the real project afterwards. Full
+transcript: [evidence/demo-live.json](evidence/demo-live.json),
+[evidence/demo-live.md](evidence/demo-live.md).
 
-A real `PersistenceStore` for the process that has no window:
-
-- one JSON file, written whole and replaced atomically (temp file + `rename`),
-  mode `0600`;
-- the **same** key space as the browser local provider
-  (`persistence.<key>`), so no domain changes shape;
-- a corrupt file is **quarantined beside the original** and reported
-  `degraded` — never silently deleted, never reported healthy;
-- installed **only** when `LELU_RUNTIME_STORE` names a path; unset means the
-  previous behaviour, unchanged.
-
-It registers as `runtime-file` with `preferred: true`. `PersistenceRegistry`
-preserves insertion order, so the browser provider would otherwise keep winning
-in a process with no window. `MediatedStore` now resolves one preferred local
-authority first and otherwise keeps the old order; `providerId()` reports the
-provider that actually served the call instead of the first registered one.
-That is the only change to H1.3's persistence architecture, and the H1.3 suites
-were re-run to prove it did not move.
-
-Wired into `server.ts` at boot, so the deployed runtime — not only the evidence
-harness — can install it. The boot log states the outcome either way.
-
-### 3.3 `src/core/persistence/AutonomyDomainAccess.ts` — the boundary
-
-The handle internal autonomy goes through. Per call:
-
-1. the grant must be live and must cover **both** the domain and the operation
-   (live configuration re-checked, as above);
-2. the key must belong to that domain, by namespace, anchored to the H1.3
-   inventory (a test fails if a declared namespace is not named by the domain's
-   inventory entry);
-3. only then does the call reach `MediatedStore` → the registered provider.
-
-It owns no storage, adds no cache, and exposes no way to obtain a broader grant.
-Refused calls never touch storage — proven with a spy store.
+Negative controls: a request carrying `X-Forwarded-For` was refused (`401`), a request
+with a non-loopback `Host` was refused (`403`), and a runtime started **without** the
+flag refused both status and run (`401`, 3/3 checks) — see
+[evidence/demo-disabled.json](evidence/demo-disabled.json).
 
 ---
 
-## 4. Runtime evidence (executed, two OS processes)
+## 4. Defects found and repaired on the way
 
-`scripts/h1-4/verify-runtime-autonomy-access.ts`, production modules throughout,
-a real file on disk. Nothing stubbed.
+These were found by building the pathway, not by guessing. Each is repaired in
+production code, with a test where the behaviour is testable.
 
-**Phase 1 — `write`** (pid recorded in the evidence) produced
-`evidence/runtime-access.json`:
-
-| Case | Expected | Observed |
-| --- | --- | --- |
-| no grant | refused | refused |
-| undeclared domain (`agent-state` outside declared scope) | refused | refused |
-| write without the `write` operation | refused | refused |
-| expired grant | refused | refused |
-| epoch revocation of a grant already held | refused | refused |
-| cross-domain key (`cosmos` key under a `chat-history` grant) | refused | refused |
-
-All six refusals reproduce the exact reason strings above (see the JSON).
-Authorized: **8/8 domains** written and read back through
-`AutonomyDomainAccess` → `MediatedStore` → `RuntimeFileStore`:
-
-| Domain | Key | Round-trip |
-| --- | --- | --- |
-| chat-history | `multichat.workspace.v1` | ok |
-| thread-identity | `lelu.wp18.threads.v1` | ok |
-| workspace-layout | `interfaces.compositions.v1` | ok |
-| cosmos-spatial | `lelu.cosmos.objects.v1` | ok |
-| neural-map | `lelu.cognition.knowledge.v1` | ok |
-| user-preferences | `lelu.experience.v1` | ok |
-| agent-state | `agents.v1` | ok |
-| development-records | `lelu.selfdev.journal.v1` | ok |
-
-`providerId: runtime-file`, `everyDomainOnDisk: true`, store 1253 bytes.
-
-**Phase 2 — `verify`** is a **separate process** (fresh imports, fresh
-`MediatedStore`) reading the same file: `allSurvived: true` for **8/8**, and a
-grant-less handle in that process is still refused. Evidence:
-`evidence/runtime-access-verify.json`.
-
-That is the difference between an in-memory claim and durable state, and it is
-what H1.3 could not show.
+1. **Truncated edits corrupted large files.** The model is shown at most 4,600
+   characters of a file, but edits were applied to that window and written back as
+   the whole file — silently deleting everything after it. No check could ever pass
+   on a file larger than the window. Now the whole file is kept and only the
+   *prompt* is bounded. Pinned by
+   `an edit to a file larger than the prompt window keeps the whole file`.
+2. **The revision pass asked for full file content it had never shown.** It now uses
+   the same search/replace contract as the first pass, applied to the current content.
+   Pinned by `a real check failure is read, and one revision is driven by it`.
+3. **The Vite dev runtime never loaded `.env.local` into `process.env`.** Reasoning
+   would report "not configured" on the runtime LÉLU is usually started with. The API
+   plugin now fills only names the process does not already have, using the project's
+   existing loader.
+4. **Vite watched the isolated copies.** A run's `tsconfig.json` change made the dev
+   server clear its cache and full-reload mid-run. `.lelu-runtime` is now ignored by
+   the watcher.
+5. **A failed provider load poisoned every later run** (a memoised rejected promise).
+   The memoisation is gone with the loader; failures are per-call.
 
 ---
 
-## 5. Verification results
+## 5. What is proven, and what is not
 
-| Check | Result |
+**Proven (this branch, this machine):**
+
+- LÉLU's own runtime receives an objective and completes the loop through a verified
+  change and a reviewable diff.
+- Reasoning is hers (free Groq, named provider and model in the result), and her
+  tool execution and the commands' verdicts are attributed separately.
+- The local identity is loopback-only, refuse-forwarded, production-refusing, and
+  cannot approve or apply.
+- The production chain is unchanged for everyone who is not on this machine with the
+  flag set: no credential path was removed, narrowed or bypassed.
+- Typecheck (`tsc -b --force`) is green; the new suites and every existing suite this
+  mission touched pass (see [REGRESSION-REPORT.md](REGRESSION-REPORT.md)).
+
+**Not proven here:**
+
+- No owner session exists in this environment, so the *approval* half of the loop was
+  exercised only as a refusal. Applying an approved change stays on the owner's L5
+  path and was not executed.
+- The demonstration ran on `vite-dev`. The same plugin is mounted on `node-server`,
+  but the live run was not repeated there (`node-server` serves a built `dist/`).
+- The full suite's pre-existing failures remain exactly that — pre-existing; the
+  numbers are in the regression report.
+
+---
+
+## 6. Verdicts
+
+| Work package | Verdict |
 | --- | --- |
-| `tests/h1-4-internal-autonomy-access.test.ts` (new) | **11/11 pass** |
-| `tests/h1-3-provider-mediation.test.ts` | 5/5 pass |
-| `tests/h1-3-sync-states.test.ts` | 8/8 pass |
-| `tests/h1-2-durable-continuity.test.ts` | 19/19 pass |
-| `tests/mission-44-6-security-persistence.test.ts` | 6/6 pass |
-| `tsc -b --force` | exit 0 |
-| `npm run build` (tsc + vite) | exit 0 |
+| WP01 identity & authorization audit | **Done** — chain mapped, overlaps named ([architecture](IDENTITY-AUTHORIZATION-ARCHITECTURE.md)) |
+| WP02 local development identity | **Done** — policy, six conditions, refuse-by-default, tested |
+| WP03 connect existing reasoning | **Done** — her Groq configuration, verified live |
+| WP04 internal engineering execution | **Done** — ten steps, isolated copy, no apply path, stops for owner |
+| WP05 autonomy attribution | **Done** — per-component trail, external harness excluded |
+| WP06 persistence & reliability | **Done** — H1.3 preserved, single-runner regression, prioritised roadmap |
+| WP07 acceptance demonstration | **Done** — 21/21 through the real runtime |
+| WP08 security & release | **Done** — matrix with evidence ([matrix](SECURITY-ACCEPTANCE-MATRIX.md)) |
 
-The new suite covers: disabled-by-default, unknown-domain rejection, narrowing
-(never widening), operation and TTL bounds, expiry, epoch revocation, explicit
-revocation, cross-domain key refusal (with proof storage was never reached),
-inventory anchoring of namespaces, durable file writes readable by a second
-provider instance, and that the principal installs no identity and cannot apply.
+**Gate A (genuine internal execution):** PASS for the pathway and the demonstrated
+loop. The one step that necessarily remains outside is the owner's decision itself,
+which is the boundary the mission asked to preserve.
 
-The build emits the new `plugins/runtimePersistence.ts` as **source text** inside
-the ArchitectureMap chunk (`?raw`), never as executable browser code; the module
-is imported only by `server.ts` and the evidence script.
+**Gate B (security):** PASS on the conditions that were testable here; production
+authentication is untouched and the local identity is unreachable remotely.
 
----
-
-## 6. Files
-
-Added:
-- `src/core/access/InternalAutonomyAuthority.ts`
-- `src/core/persistence/AutonomyDomainAccess.ts`
-- `plugins/runtimePersistence.ts`
-- `tests/h1-4-internal-autonomy-access.test.ts`
-- `scripts/h1-4/verify-runtime-autonomy-access.ts`
-- `docs/missions/h1-4/MISSION-H1-4-REPORT.md`
-- `docs/missions/h1-4/evidence/runtime-access.json`
-- `docs/missions/h1-4/evidence/runtime-access-verify.json`
-
-Modified:
-- `src/core/persistence/PersistenceProvider.ts` — optional `preferred` local authority
-- `src/core/persistence/MediatedStore.ts` — resolve preferred first; honest `providerId()`
-- `server.ts` — install the runtime store at boot; log the outcome
-- `env.example` — document the three settings
-
-No dependency was added. No LangChain/LangGraph, no Anthropic, no paid API, no
-new Supabase project or account.
+**Gate C (release readiness):** CONDITIONAL — the pre-existing failing suites are
+unchanged, and applying an approved change was not executed because it requires the
+owner's authenticated session.
 
 ---
 
-## 7. The H1.3 Gate A failure, addressed at its own boundary
+## 7. Reading order
 
-H1.3 failed because LÉLU performed none of the implementation, and the stated
-boundary was the identity gate. This mission does **not** claim that boundary is
-gone.
-
-- **Addressed:** internal autonomy can now read and write its own persistence
-  domains at runtime, with a principal, a scope and a durable store, in a
-  process with no browser session. That was structurally impossible at
-  `556e44a7` and is demonstrated in §4.
-- **Explicitly not addressed:** initiating `SelfDevelopmentLoop.develop()` from
-  inside the running application still requires an authorized operator
-  (a verified LÉLU session, autonomy level, and the existing apply grant for
-  real-project writes). H1.4 did not weaken, bypass or fake that. A mission that
-  removed it would be a security change requiring the owner's decision, not an
-  engineering one.
-
-So: **runtime access is real and verified; in-app, human-authorized autonomy is
-unchanged.** No LÉLU-authored implementation work is claimed in this mission —
-the code below was written by the external harness, exactly as H1.3 recorded.
-
----
-
-## 8. Limitations
-
-1. **Single writer.** The runtime file store is atomic per write but does not
-   lock across processes; two processes writing the same file race and the last
-   rename wins. Documented, not solved.
-2. **No power-loss claim.** `rename` is atomic; `fsync` is not used, matching
-   H1.3's position (process-crash durability claimed, power loss not).
-3. **The in-app autonomy gate is intact** (§7), by design.
-4. **No live browser validation** was performed for this change; the runtime
-   path is server/Node, which is where the blocker was.
-5. **No cloud verification** (no Supabase project or credential here); sync
-   behaviour is unchanged and covered by the H1.3 suites above.
-6. **The full 380-suite inventory was not re-run.** Only the suites the change
-   can reach were run (§5). That is a limitation, stated rather than glossed.
-7. **110 modules outside the eight domains** remain unmediated; unchanged from
-   H1.3 and out of scope here.
-8. **Branch custody.** The canonical worktree
-   `/workspace/chats/c45328645f228a9252c7ceb4` is owned by a different chat's
-   Linux user and is read-only to this session. The work was performed in an
-   equivalent worktree created at the same commit `556e44a7` in this chat, and
-   pushed to the canonical branch. No file in the other worktree was read,
-   modified or removed (its untracked `scripts/h1-4/probe-reasoning.ts` is
-   untouched and NOT part of this branch).
+1. [IDENTITY-AUTHORIZATION-ARCHITECTURE.md](IDENTITY-AUTHORIZATION-ARCHITECTURE.md)
+2. [LOCAL-DEVELOPMENT-IDENTITY-SECURITY.md](LOCAL-DEVELOPMENT-IDENTITY-SECURITY.md)
+3. [REASONING-INTEGRATION.md](REASONING-INTEGRATION.md)
+4. [INTERNAL-EXECUTION-EVIDENCE.md](INTERNAL-EXECUTION-EVIDENCE.md)
+5. [AUTONOMY-ATTRIBUTION.md](AUTONOMY-ATTRIBUTION.md)
+6. [PERSISTENCE-MIGRATION-ROADMAP.md](PERSISTENCE-MIGRATION-ROADMAP.md)
+7. [SECURITY-ACCEPTANCE-MATRIX.md](SECURITY-ACCEPTANCE-MATRIX.md)
+8. [REGRESSION-REPORT.md](REGRESSION-REPORT.md)
+9. [DEMONSTRATION.md](DEMONSTRATION.md)

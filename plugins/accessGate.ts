@@ -42,6 +42,10 @@ import {
   readAdmissionConfig,
   roleForAdmittedEmail,
 } from "../src/core/access/AdmissionPolicy.ts";
+import {
+  decideLocalDevelopmentIdentity,
+  readLocalDevelopmentIdentityConfig,
+} from "../src/core/access/LocalDevelopmentIdentity.ts";
 
 export type EnvReader = (name: string) => string | undefined;
 
@@ -186,7 +190,11 @@ const LOGIN_HTML = (message: string) => `<!doctype html>
   <p>${message}</p>
 </form></main></body></html>`;
 
-export function createAccessGate(readEnv: EnvReader, log: (line: string) => void = console.log): AccessGate {
+export function createAccessGate(
+  readEnv: EnvReader,
+  log: (line: string) => void = console.log,
+  options: { runtime?: string } = {},
+): AccessGate {
   const password = readEnv("LELU_ACCESS_PASSWORD") ?? "";
   // Admission is LÉLU's own policy (core/access/AdmissionPolicy), not a
   // Supabase setting: the allowlist and the owner's address are read the
@@ -202,7 +210,14 @@ export function createAccessGate(readEnv: EnvReader, log: (line: string) => void
   // A session may be verified by LÉLU without any Supabase configuration:
   // the signed cookie is LÉLU's own credential. Only the email/password
   // SIGN-IN path needs the provider.
-  const enabled = emailMode || password.length > 0;
+  //
+  // H1.4: an explicitly enabled loopback development identity also admits
+  // this machine's own requests. It is a separate switch, refused for every
+  // forwarded request, and never a production principal (see
+  // src/core/access/LocalDevelopmentIdentity.ts). With the flag absent the
+  // gate behaves exactly as it did before.
+  const localDevelopment = readLocalDevelopmentIdentityConfig(readEnv);
+  const enabled = emailMode || password.length > 0 || localDevelopment.enabled;
   let storageKey = "sb-auth-token";
   try { storageKey = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`; } catch { /* email mode off */ }
   if (allowed.size > 0 && !emailMode) log("[LÉLU access] LELU_ACCESS_EMAILS is set but Supabase URL/publishable key are not — email sign-in is OFF.");
@@ -234,6 +249,11 @@ export function createAccessGate(readEnv: EnvReader, log: (line: string) => void
 
   if (!enabled) {
     log("[LÉLU access] WARNING: LELU_ACCESS_PASSWORD is not set — every page and API is open to anyone who can reach this port.");
+  } else if (localDevelopment.enabled) {
+    log(
+      "[LÉLU access] local development identity is ENABLED (LELU_LOCAL_DEV_IDENTITY=1): loopback requests from " +
+        "this machine are admitted; every forwarded request is refused; production apply stays refused.",
+    );
   } else if (!readEnv("LELU_SESSION_SECRET")) {
     log("[LÉLU access] LELU_SESSION_SECRET is not set — sessions will not survive a restart.");
   }
@@ -366,6 +386,30 @@ export function createAccessGate(readEnv: EnvReader, log: (line: string) => void
       if (PUBLIC_PATHS.has(url)) return next();
       if (gate.verify(parseCookies(req.headers.cookie)[COOKIE])) return next();
       if (voiceAgentAllowed(req, url)) return next();
+
+      // The loopback development identity, when the owner enabled it. A
+      // request that fails any condition (proxy headers, non-loopback peer
+      // or host) falls through to the ordinary refusal below — safe failure.
+      //
+      // SCOPED ON PURPOSE: this admits the engineering surfaces only. It is
+      // not a passphrase bypass for the whole port — /api/model (which spends
+      // provider credit), /api/github and everything else still require the
+      // owner's session exactly as before.
+      const engineeringSurface =
+        url.startsWith("/api/engineer") || url.startsWith("/api/self/engineering/");
+      if (localDevelopment.enabled && engineeringSurface) {
+        const decision = decideLocalDevelopmentIdentity(
+          {
+            remoteAddress: req.socket?.remoteAddress ?? null,
+            host: typeof req.headers.host === "string" ? req.headers.host : null,
+            origin: typeof req.headers.origin === "string" ? req.headers.origin : null,
+            headers: req.headers,
+            runtime: options.runtime ?? "node-server",
+          },
+          readEnv,
+        );
+        if (decision.ok) return next();
+      }
 
       if (url.startsWith("/api/")) {
         res.statusCode = 401;

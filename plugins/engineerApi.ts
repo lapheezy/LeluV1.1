@@ -61,7 +61,12 @@
  */
 
 import { randomBytes } from "node:crypto";
-import { identityConfigured, reverifyPassword, verifyRequestIdentity } from "./engineerIdentity.ts";
+import {
+  identityConfigured,
+  localDevelopmentIdentityStatus,
+  reverifyPassword,
+  verifyRequestIdentity,
+} from "./engineerIdentity.ts";
 import { mayDriveEngineeringRuntime } from "../src/core/engineering/EngineeringAccess.ts";
 import { engineerAccessToken, engineerAuthVerdict, sendEngineerAuthFailure } from "./engineerAuth.ts";
 import { createServerAutonomyStore, SERVER_APPLY_LEVEL, type ServerAutonomyStore } from "./serverAutonomy.ts";
@@ -302,6 +307,8 @@ interface ConnectLikeReq {
   method?: string;
   url?: string;
   headers?: Record<string, string | string[] | undefined>;
+  /** Present on every real connect/Node request; read by the local identity policy. */
+  socket?: { remoteAddress?: string | null };
   on?: (event: "data" | "end" | "error", fn: (chunk?: unknown) => void) => void;
 }
 
@@ -500,6 +507,10 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
               // false, apply is refused outright — the client shows that
               // as a real limitation rather than discovering it on use.
               identityVerification: identityConfigured(),
+              // H1.4: whether a loopback-only development identity exists here.
+              // Booleans, capabilities and the flag name only — no secret, no
+              // passphrase, nothing a caller could replay.
+              developmentIdentity: localDevelopmentIdentityStatus(),
               workspaceRoot: adapter.workspaceRoot,
               // Live runtime facts, so the client can report REAL
               // DEVELOPMENT RUNTIME rather than assuming one exists.
@@ -522,7 +533,7 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
           // reports on.
           void (async () => {
             try {
-              const who = await verifyIdentity(req);
+              const who = await verifyIdentity(req, adapter.runtime);
               if (!who.ok || !who.identity) {
                 sendJson(
                   res,
@@ -624,7 +635,7 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
              credential. Without this check an identity-capable host would
              expose command execution, source reads and apply to anyone. */
           if (!tokenAuthority) {
-            const who = await verifyIdentity(req);
+            const who = await verifyIdentity(req, adapter.runtime);
             if (!who.ok || !who.identity) {
               sendJson(res, { ok: false, error: who.reason }, who.status || 401);
               return;
@@ -649,7 +660,7 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
              { action: "set", level, confirm: true, password? } → change it;
              raising needs the password re-verified by Supabase here. */
           if (route === "/api/engineer/autonomy") {
-            const who = await verifyIdentity(req);
+            const who = await verifyIdentity(req, adapter.runtime);
             if (!who.ok || !who.identity) {
               sendJson(res, { ok: false, error: who.reason }, who.status);
               return;
@@ -852,7 +863,7 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
               const id = safeWorkspaceId(payload.workspace);
               // Identity FIRST: a grant is only meaningful once we know
               // who it belongs to.
-              const who = await verifyIdentity(req);
+              const who = await verifyIdentity(req, adapter.runtime);
               if (!who.ok || !who.identity) {
                 sendJson(res, { ok: false, error: who.reason }, who.status);
                 return;
@@ -883,7 +894,7 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
               // THREE independent conditions, all required, all checked
               // here on the server. A client-side "authorized: true" is
               // not one of them and never reaches this code.
-              const who = await verifyIdentity(req);
+              const who = await verifyIdentity(req, adapter.runtime);
               if (!who.ok || !who.identity) {
                 sendJson(res, { ok: false, error: who.reason }, who.status);
                 return;
@@ -930,7 +941,7 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
               const id = safeWorkspaceId(payload.workspace);
               // Restoring the real project is still a write to it, so it
               // carries the same identity requirement as apply itself.
-              const who = await verifyIdentity(req);
+              const who = await verifyIdentity(req, adapter.runtime);
               if (!who.ok || !who.identity) {
                 sendJson(res, { ok: false, error: who.reason }, who.status);
                 return;
@@ -990,7 +1001,7 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
             }
 
             if (action === "commit") {
-              const who = await verifyIdentity(req);
+              const who = await verifyIdentity(req, adapter.runtime);
               if (!who.ok || !who.identity) {
                 sendJson(res, { ok: false, error: who.reason }, who.status);
                 return;
@@ -1050,7 +1061,7 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
             }
 
             if (action === "push") {
-              const who = await verifyIdentity(req);
+              const who = await verifyIdentity(req, adapter.runtime);
               if (!who.ok || !who.identity) {
                 sendJson(res, { ok: false, error: who.reason }, who.status);
                 return;
