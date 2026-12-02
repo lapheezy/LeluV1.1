@@ -42,6 +42,7 @@ import {
 } from "./plugins/runtimeKeyBridge.ts";
 import { createNodeEngineerAdapter } from "./plugins/nodeAdapters.ts";
 import { createEngineerApi } from "./plugins/engineerApi.ts";
+import { createSelfEngineeringApi } from "./plugins/selfEngineeringApi.ts";
 import { createEnvApi } from "./plugins/envApi.ts";
 import { createAisBridge } from "./plugins/aisBridgePlugin.ts";
 import { createInstagramApi } from "./plugins/instagramApi.ts";
@@ -458,6 +459,11 @@ const quad9Api = createQuad9Api((key) => process.env[key]);
 const nekoApi = createNekoApi((key) => process.env[key]);
 
 createEngineerApi(createNodeEngineerAdapter("node-server")).attach(middlewares);
+// H1.4: LÉLU's own internal engineering workflow (receive → inspect → reason →
+// propose → verify in an isolated copy → request owner approval). It never
+// applies or approves a change; authorization is the same chain the engineering
+// runtime uses, plus the explicitly enabled loopback development identity.
+createSelfEngineeringApi({ adapter: createNodeEngineerAdapter("node-server") }).attach(middlewares);
 createSelfViewApi().attach(middlewares);
 createSelfJournalApi().attach(middlewares);
 // Intelligence integrations: real service probes, real OPA decisions and
@@ -540,7 +546,7 @@ middlewares.use("/api/ai", (req, res) => {
   })();
 });
 
-const accessGate = createAccessGate((key) => process.env[key]);
+const accessGate = createAccessGate((key) => process.env[key], console.log, { runtime: "node-server" });
 const STARTED_AT = Date.now();
 const VERSION = (() => {
   try {

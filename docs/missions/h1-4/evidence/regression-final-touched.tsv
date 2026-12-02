@@ -1,0 +1,16 @@
+file	status	duration_ms	tests	pass	fail	skipped	detail
+tests/h1-4-local-development-identity.test.ts	PASS	539	9	9	0	0	
+tests/h1-4-internal-engineering.test.ts	PASS	488	7	7	0	0	
+tests/permission-contract.test.ts	PASS	502	3	3	0	0	
+tests/access-gate.test.ts	PASS	571	9	9	0	0	
+tests/authz-relationships.test.ts	PASS	452	7	7	0	0	
+tests/engineering-workspace.test.ts	PASS	1658	14	14	0	0	
+tests/local-only-operation.test.ts	PASS	640	7	7	0	0	
+tests/engineering-agent.test.ts	PASS	590	3	3	0	0	
+tests/engineering-chain.test.ts	PASS	1656	12	12	0	0	
+tests/engineering-command-center.test.ts	PASS	1433	7	7	0	0	
+tests/engineering-orchestrator.test.ts	PASS	487	9	9	0	0	
+tests/engineering-workspace.test.ts	PASS	1663	14	14	0	0	
+tests/h1-2-engineering-status.test.ts	PASS	502	6	6	0	0	
+tests/h1-4-internal-engineering.test.ts	PASS	523	7	7	0	0	
+tests/proposal-engineering.test.ts	PASS	1439	6	6	0	0	

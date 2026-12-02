@@ -42,6 +42,12 @@
 
 import { readAdmissionConfig } from "../src/core/access/AdmissionPolicy.ts";
 import { leluSessionIdentity, readSessionCookie } from "../src/core/access/LeluSession.ts";
+import {
+  LOCAL_DEVELOPMENT_SUBJECT,
+  decideLocalDevelopmentIdentity,
+  describeLocalDevelopmentIdentity,
+  readLocalDevelopmentIdentityConfig,
+} from "../src/core/access/LocalDevelopmentIdentity.ts";
 
 export interface VerifiedIdentity {
   userId: string;
@@ -56,7 +62,13 @@ export interface VerifiedIdentity {
    */
   role?: string | null;
   /** Which provider proved this principal. Never a credential. */
-  provider?: "lelu-session" | "supabase";
+  provider?: "lelu-session" | "supabase" | "local-development";
+  /**
+   * True only for the loopback development identity (H1.4). Such a principal
+   * may drive sandbox engineering and request approval; it may never approve
+   * or apply a change to the real project.
+   */
+  localDevelopment?: boolean;
 }
 
 export interface IdentityCheck {
@@ -112,13 +124,30 @@ function sessionAuthorityConfigured(): boolean {
  * path fail closed while the LÉLU session path continues to work.
  */
 export function identityConfigured(): boolean {
-  return sessionAuthorityConfigured() || config() !== null;
+  return sessionAuthorityConfigured() || config() !== null || localDevelopmentIdentityConfigured();
+}
+
+/**
+ * Is the loopback-only development identity available on this runtime?
+ *
+ * It exists only when the owner set LELU_LOCAL_DEV_IDENTITY=1. It is never a
+ * production principal (see src/core/access/LocalDevelopmentIdentity.ts), and
+ * the production gate it sits beside is unchanged when the flag is absent.
+ */
+export function localDevelopmentIdentityConfigured(): boolean {
+  return readLocalDevelopmentIdentityConfig(envReader()).enabled;
+}
+
+/** Status for /api/engineer/status and /api/self/engineering/status: names only. */
+export function localDevelopmentIdentityStatus() {
+  return describeLocalDevelopmentIdentity(envReader());
 }
 
 /** Which providers this runtime can verify with. Names only. */
-export function identityAuthorities(): Array<"lelu-session" | "supabase"> {
-  const out: Array<"lelu-session" | "supabase"> = [];
+export function identityAuthorities(): Array<"lelu-session" | "supabase" | "local-development"> {
+  const out: Array<"lelu-session" | "supabase" | "local-development"> = [];
   if (sessionAuthorityConfigured()) out.push("lelu-session");
+  if (localDevelopmentIdentityConfigured()) out.push("local-development");
   if (config() !== null) out.push("supabase");
   return out;
 }
@@ -141,9 +170,14 @@ function bearer(req: { headers?: Record<string, string | string[] | undefined> }
  * session. Returns a decision rather than throwing, so every refusal
  * carries a reason the caller can act on without leaking a token.
  */
-export async function verifyRequestIdentity(req: {
-  headers?: Record<string, string | string[] | undefined>;
-}): Promise<IdentityCheck> {
+export async function verifyRequestIdentity(
+  req: {
+    headers?: Record<string, string | string[] | undefined>;
+    socket?: { remoteAddress?: string | null };
+  },
+  /** The runtime serving this request; a development runtime is required. */
+  runtime = "node-server",
+): Promise<IdentityCheck> {
   // 1. LÉLU's own signed session — no network, survives provider outages.
   const sessionToken = readSessionCookie(req.headers);
   if (sessionToken && sessionAuthorityConfigured()) {
@@ -165,7 +199,42 @@ export async function verifyRequestIdentity(req: {
     }
   }
 
-  // 2. Supabase — verified BY SUPABASE, exactly as it always was.
+  // 2. Loopback development identity — ONLY when the owner enabled it, and
+  //    only for a request that is provably local (see the policy module).
+  //    A real session above always wins, so enabling this can never downgrade
+  //    an authenticated owner's attribution.
+  if (localDevelopmentIdentityConfigured()) {
+    const decision = decideLocalDevelopmentIdentity(
+      {
+        remoteAddress: req.socket?.remoteAddress ?? null,
+        host: typeof req.headers?.host === "string" ? req.headers.host : null,
+        origin: typeof req.headers?.origin === "string" ? req.headers.origin : null,
+        headers: req.headers,
+        runtime,
+      },
+      envReader(),
+    );
+    if (decision.ok) {
+      return {
+        ok: true,
+        status: 200,
+        identity: {
+          userId: LOCAL_DEVELOPMENT_SUBJECT,
+          email: null,
+          // The local development identity is the owner OF THIS MACHINE for
+          // sandbox work. Production apply is refused separately, by provider
+          // and by the autonomy level.
+          role: "owner",
+          provider: "local-development",
+          localDevelopment: true,
+        },
+        reason: "Verified the loopback development identity (explicitly enabled by the owner).",
+      };
+    }
+    // Not local: fall through to the real providers below. Refusal is safe.
+  }
+
+  // 3. Supabase — verified BY SUPABASE, exactly as it always was.
   const settings = config();
   if (settings) {
     const token = bearer(req);
@@ -232,7 +301,7 @@ export async function verifyRequestIdentity(req: {
     };
   }
 
-  // 3. Nothing configured, or a session was presented to a runtime with no
+  // 4. Nothing configured, or a session was presented to a runtime with no
   //    session authority. Refuse; never assume an identity.
   if (sessionAuthorityConfigured()) {
     return {

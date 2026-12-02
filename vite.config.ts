@@ -8,6 +8,7 @@ import glsl from "vite-plugin-glsl";
 import glslIncludes from "./plugins/glslIncludes.js";
 import { createAisBridge } from "./plugins/aisBridgePlugin.ts";
 import { engineerApiPlugin } from "./plugins/engineerApi.ts";
+import { selfEngineeringApiPlugin } from "./plugins/selfEngineeringApi.ts";
 import { createIntegrationApi } from "./plugins/integrationApi.ts";
 import { createNodeEngineerAdapter } from "./plugins/nodeAdapters.ts";
 import { createEnvApi } from "./plugins/envApi.ts";
@@ -235,6 +236,12 @@ export default defineConfig(({ mode, command }) => {
       // is identical in dev and in the deployed runtime.
       engineerApiPlugin(createNodeEngineerAdapter("vite-dev")),
 
+      // H1.4: the internal engineering workflow, the same middleware the
+      // standalone runtime mounts. A run reasons with LÉLU's free Groq
+      // provider, works in an isolated copy of the tracked source, and stops
+      // at the owner's approval. It has no apply path.
+      selfEngineeringApiPlugin(createNodeEngineerAdapter("vite-dev")),
+
       // The intelligence integrations: real service probes, real OPA
       // decisions and real security scans (plugins/integrationApi.ts).
       // Same middleware the standalone server mounts, so a deployed runtime
@@ -453,7 +460,12 @@ export default defineConfig(({ mode, command }) => {
       // LÉLU's workspace copies live in .lelu-sandbox. Watching them made
       // every copy and every edit she made there force a full reload of the
       // live app — ending the very chat turn doing the work.
-      watch: { ignored: ["**/.lelu-sandbox/**"] },
+      // The self-engineering workflow copies the tracked source into
+      // .lelu-runtime/self-engineering/workspaces. Watching that copy made
+      // the dev server clear its cache and full-reload in the middle of a
+      // run (it sees the copy's tsconfig.json change). The copy is runtime
+      // state, never source this server serves.
+      watch: { ignored: ["**/.lelu-sandbox/**", "**/.lelu-runtime/**"] },
       proxy: {
         "/api/ai": {
           target: "https://models.inference.ai.azure.com",
