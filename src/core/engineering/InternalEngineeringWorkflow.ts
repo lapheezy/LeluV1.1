@@ -263,6 +263,24 @@ export function normalizeProjectPath(path: string): string {
   return path.trim().replace(/^\.?\/+/, "");
 }
 
+/**
+ * The import specifier from one project file to another.
+ *
+ * She reads file CONTENTS, not a directory listing, so a correct change was
+ * lost three times to a guessed import path (`../storage/MediatedStore`,
+ * `../../storage/MediatedStore`, `../../storage`). The specifier is a measured
+ * fact about two real paths, so it is given to her instead of guessed.
+ */
+export function importSpecifier(fromFile: string, toFileWithoutExtension: string): string {
+  const from = fromFile.split("/").slice(0, -1);
+  const to = toFileWithoutExtension.split("/");
+  let shared = 0;
+  while (shared < from.length && shared < to.length && from[shared] === to[shared]) shared += 1;
+  const up = from.length - shared;
+  const prefix = up === 0 ? "./" : "../".repeat(up);
+  return `${prefix}${to.slice(shared).join("/")}`;
+}
+
 function stringList(value: unknown): string[] {
   return Array.isArray(value)
     ? value.filter((item): item is string => typeof item === "string").map(normalizeProjectPath)
@@ -303,6 +321,57 @@ export interface GeneratedEdit {
   create?: string;
 }
 
+/**
+ * Does the snippet cover whole lines?
+ *
+ * A search that starts or ends in the middle of a line replaces only PART of
+ * that line, and the rest of it is whatever the model guessed. That is exactly
+ * how one run duplicated a type-import block and left a file unparseable: it
+ * searched for `import SupabasePersistence, {` and replaced it with a whole
+ * four-line import plus a second copy of the lines that followed. The file is
+ * preserved, the syntax check catches it, but the edit should never be staged.
+ */
+export function takesWholeLines(content: string, search: string): boolean {
+  const at = content.indexOf(search);
+  if (at < 0) return false;
+  const lineStart = content.lastIndexOf("\n", at - 1) + 1;
+  if (content.slice(lineStart, at).trim() !== "") return false;
+  // A snippet that ends with a newline has already finished its last line.
+  if (search.endsWith("\n")) return true;
+  // Otherwise the last line it covers must be finished: only whitespace may
+  // follow it on that line. Retyping the rest of a line is how a replacement
+  // guessed content that already existed.
+  const after = at + search.length;
+  const lineEnd = content.indexOf("\n", after);
+  const end = lineEnd < 0 ? content.length : lineEnd;
+  return content.slice(after, end).trim() === "";
+}
+
+/**
+ * Does the replacement re-create the text that already follows the match?
+ *
+ * A run searched for `import SupabasePersistence, {` and replaced it with a
+ * whole import block PLUS a copy of the lines that followed the match, so the
+ * file gained a second, dangling `type SupabasePersistenceStatus,`. Comparing
+ * the tail of the replacement with the text after the match catches that
+ * without refusing the many legitimate one-line edits.
+ */
+export function duplicatesFollowingText(content: string, search: string, replace: string): boolean {
+  const at = content.indexOf(search);
+  if (at < 0) return false;
+  const followingLines = content
+    .slice(at + search.length)
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .filter((line) => line.trim() !== "")
+    .slice(0, 3);
+  if (followingLines.length < 2) return false;
+  const replaceLines = new Set(replace.split("\n").map((line) => line.trimEnd()));
+  // Two or more of the lines that follow the match, re-typed inside the
+  // replacement, means the replacement is rebuilding what is already there.
+  return followingLines.filter((line) => replaceLines.has(line)).length >= 2;
+}
+
 /** Apply an edit set to the inspected contents. Pure; reports the first unusable edit. */
 export function applyGeneratedEdits(
   originals: Record<string, string>,
@@ -335,6 +404,23 @@ export function applyGeneratedEdits(
       return {
         ok: false,
         error: `Edit ${index + 1} on ${path}: the search text matches ${occurrences} times (it must match exactly once).`,
+      };
+    }
+    if (!takesWholeLines(working[path], edit.search)) {
+      return {
+        ok: false,
+        error:
+          `Edit ${index + 1} on ${path}: the search text starts or ends in the middle of a line, so it would replace only ` +
+          "part of that line and leave the rest of it to guesswork. The search must cover whole lines: begin at the " +
+          "start of a line (indentation is fine) and end at the end of a line.",
+      };
+    }
+    if (duplicatesFollowingText(working[path], edit.search, edit.replace)) {
+      return {
+        ok: false,
+        error:
+          `Edit ${index + 1} on ${path}: the replacement ends by repeating text that already follows the match, so the ` +
+          "file would contain it twice. Replace only the lines that change; the text after the match stays where it is.",
       };
     }
     working[path] = working[path].replace(edit.search, () => edit.replace as string);
@@ -487,8 +573,11 @@ export async function runInternalEngineering(
       return result({ status: "failed", summary: "The model did not return a usable analysis.", error: "unparseable analysis", provider: selection.provider, model: selection.model, workspace: { id: copy.id, root: copy.root } });
     }
     const requestedPaths = stringList(picked.files);
+    // An EXISTING TEST is inspectable too: a later change can invalidate the
+    // test that used to prove the old behaviour, and a loop that can only add
+    // tests can never maintain one.
     const chosen = requestedPaths
-      .filter((path) => sources.includes(path))
+      .filter((path) => sources.includes(path) || tests.includes(path))
       .slice(0, maxFiles);
     // A TARGET THAT DOES NOT EXIST YET IS A CREATION, NOT AN ERROR.
     //
@@ -498,9 +587,8 @@ export async function runInternalEngineering(
     // listing is a legitimate create target, as long as it is safe and not a
     // redirection onto a different existing file.
     const newTargets = requestedPaths
-      .filter((path) => !sources.includes(path))
+      .filter((path) => !sources.includes(path) && !tests.includes(path))
       .filter((path) => NEW_FILE_PATTERN.test(path) && !path.split("/").includes(".."))
-      .filter((path) => !tests.includes(path))
       .slice(0, maxFiles);
     if (chosen.length === 0 && newTargets.length === 0) {
       return result({
@@ -546,6 +634,42 @@ export async function runInternalEngineering(
     // that this project never defines.
     const testExemplar = await copy.read("tests/line-diff.test.ts");
 
+    /**
+     * THE REPOSITORY'S OWN PERSISTENCE CONTRACT, MEASURED.
+     *
+     * Same reasoning as the test exemplar: an objective about durability was
+     * answered three times with an API that does not exist (`MemoryStore`, a
+     * subclass, a file store), because the durable store's real shape was not
+     * in front of her. These are the real declarations and a real consumer —
+     * not a design, just what is already written in the copy.
+     */
+    const mediatedExcerpt = await copy.read("src/core/persistence/MediatedStore.ts");
+    // The file opens with a long essay; the API is what she needs, so the
+    // excerpt starts at the surface declaration, not at byte 0.
+    const apiStart = mediatedExcerpt
+      ? Math.max(0, mediatedExcerpt.indexOf("export interface MediatedStoreSurface"))
+      : 0;
+    const mediatedApi = mediatedExcerpt ? mediatedExcerpt.slice(apiStart, apiStart + 1_000) : "";
+    const journalConsumer = await copy.read("src/core/selfdev/DevelopmentJournal.ts");
+    const persistPattern = journalConsumer
+      ? journalConsumer.slice(
+          Math.max(0, journalConsumer.indexOf("private constructor()") - 40),
+          journalConsumer.indexOf("private constructor()") + 420,
+        )
+      : "";
+    const persistenceContract = [
+      "PERSISTENCE CONTRACT (this repository, measured — do not invent another store)",
+      "MediatedStore is the runtime's persisted domain store and works under Node and in the browser.",
+      mediatedApi || "(src/core/persistence/MediatedStore.ts was not available)",
+      "Its import path is NOT guessable from content; these are the exact specifiers:",
+      ...filesInspected.map(
+        (path) =>
+          `  in ${path}: import MediatedStore from "${importSpecifier(path, "src/core/persistence/MediatedStore")}";`,
+      ),
+      "A real module using it (DevelopmentJournal) — the pattern to follow:",
+      persistPattern || "(no consumer excerpt available)",
+    ].join("\n");
+
     /* ---- implement ---- */
     const implementation = await reason({
       system: IMPLEMENTATION_SYSTEM,
@@ -576,6 +700,8 @@ export async function runInternalEngineering(
         "",
         candidateTests.length ? `Relevant existing tests: ${candidateTests.join(", ")}` : "No existing test was identified.",
         "",
+        persistenceContract,
+        "",
         "TEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.",
         "Every test imports them:",
         '  import { describe, it } from "node:test";',
@@ -585,9 +711,11 @@ export async function runInternalEngineering(
         testExemplar ? excerpt(testExemplar).slice(0, 900) : "(example unavailable)",
         "",
         "Rules:",
-        "- Edit existing files ONLY with search/replace: `search` is an exact, unique snippet; `replace` is its new text.",
+        "- Edit existing files ONLY with search/replace: `search` is an exact, unique snippet that must cover WHOLE lines",
+        "  (start at the beginning of a line, end at the end of a line); `replace` is its new text.",
         '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
         "- You MUST add or extend a node:test test under tests/ that exercises the change.",
+        "- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.",
         "- Keep the change small; it must pass a strict TypeScript build.",
         "",
         'Reply as JSON: {"plan": "what you change and why, 2-5 sentences", "edits": [{"path": "...", "search": "...", "replace": "..."} or {"path": "...", "create": "..."}], "tests": ["tests/..."]}',
@@ -660,24 +788,68 @@ export async function runInternalEngineering(
     }
 
     const staged = applyGeneratedEdits(originals, edits);
-    if (!staged.ok) {
+    /**
+     * A REFUSED FIRST EDIT SET IS A FAILURE TO READ, NOT THE END OF THE RUN.
+     *
+     * This used to return immediately, so an edit refused for a safety reason
+     * (a half-line anchor, an unsafe path) killed the objective with zero
+     * revisions — the one thing a refusal is supposed to start. The refusal is
+     * now carried into the repair loop, with the files she was reading still
+     * in front of her, so she can correct the anchor herself.
+     */
+    let currentFiles: Array<{ path: string; content: string; created: boolean }> = [];
+    let initialRefusal = "";
+    if (staged.ok) {
+      currentFiles = staged.files;
+      for (const file of currentFiles) await copy.write(file.path, file.content);
+      record({ actor: "lelu-tool-execution", action: "change.staged", detail: `Wrote ${currentFiles.map((file) => file.path).join(", ")} into ${copy.root}.` });
+    } else {
+      initialRefusal = staged.error;
       record({ actor: "automated-validation", action: "change.rejected", detail: staged.error });
-      return result({ status: "failed", summary: `The generated edits are unusable: ${staged.error}`, error: staged.error, provider, model, issue, plan, filesInspected, workspace: { id: copy.id, root: copy.root } });
     }
-    let currentFiles = staged.files;
-    for (const file of currentFiles) await copy.write(file.path, file.content);
-    record({ actor: "lelu-tool-execution", action: "change.staged", detail: `Wrote ${currentFiles.map((file) => file.path).join(", ")} into ${copy.root}.` });
 
-    let relevantTests = [...new Set([
+    const copyTests = new Set(tests);
+    // Every test path she names, including in a repair: the loop reports the
+    // ones that never became a file instead of quietly running nothing.
+    const namedTests: string[] = [...new Set([
       ...candidateTests,
       ...stringList(answer.tests).filter((path) => TEST_FILE_PATTERN.test(path)),
+    ])];
+    /** A test that exists in the copy, or that this run just created. */
+    const testIsRunnable = (path: string): boolean =>
+      copyTests.has(path) || currentFiles.some((file) => file.path === path && file.created);
+    let relevantTests = [...new Set([
+      ...namedTests.filter(testIsRunnable),
       ...currentFiles.filter((file) => file.created && TEST_FILE_PATTERN.test(file.path)).map((file) => file.path),
     ])];
+    /**
+     * A test the model promised but never wrote used to be handed to the test
+     * command, which answered `Could not find 'tests/...'` — a real failure
+     * that said nothing about the fix. It is now the input to the repair.
+     */
+    const missingNamedTests = (): string[] =>
+      namedTests.filter((path) => !testIsRunnable(path) && !currentFiles.some((file) => file.path === path));
+    /** A test path that is not `tests/<name>.test.ts` can never be run. */
+    const invalidNamedTests = stringList(answer.tests).filter((path) => !TEST_FILE_PATTERN.test(path));
 
     /* ---- check, then revise at most `maxRevisions` times ---- */
     let revisions = 0;
     /** Why her last edit set was refused, fed into the next repair. */
-    let lastEditRefusal = "";
+    let lastEditRefusal = initialRefusal || (invalidNamedTests.length
+      ? `You named ${invalidNamedTests.join(", ")} as a test, but a test in this repository lives at tests/<name>.test.ts (no subdirectories). Name it there and create it with a create edit.`
+      : missingNamedTests().length
+        ? `You named ${missingNamedTests().join(", ")} as the test for this change, but that file does not exist and no create edit produced it. Create it in the same reply with {"path": "...", "create": "..."}.`
+        : "");
+    /**
+     * ONE BOUNDED TEST-ONLY CALL.
+     *
+     * "Add a test" inside a code-repair prompt was answered with code alone
+     * four runs in a row: the module passed syntax and typecheck and the run
+     * still failed because zero tests ran, and the only thing left to ask for
+     * was the test. When that is the ONLY failure, she is asked once, alone,
+     * to write it — the same bounded pattern as the JSON repair.
+     */
+    let testOnlyRepairUsed = false;
     for (let pass = 0; ; pass += 1) {
       const codeFiles = currentFiles.map((file) => file.path).filter((path) => /\.(ts|tsx)$/.test(path));
       const syntax = await copy.run("syntax-files", codeFiles);
@@ -694,8 +866,74 @@ export async function runInternalEngineering(
       steps.push({ name: "typecheck", ok: typecheck.ok, detail: typecheck.ok ? `exit 0 in ${typecheck.durationMs}ms` : firstLines(typecheck.output), command: typecheck.command, exitCode: typecheck.exitCode, durationMs: typecheck.durationMs });
       record({ actor: "automated-validation", action: "check.typecheck", detail: typecheck.ok ? "passed" : firstLines(typecheck.output), durationMs: typecheck.durationMs });
 
-      const green = syntax.ok && testRun.ok && typecheck.ok;
+      // Nothing staged cannot be green: an empty change would otherwise pass the
+      // checks of an untouched copy and be handed over as validated work.
+      const green = currentFiles.length > 0 && syntax.ok && testRun.ok && typecheck.ok;
       if (green) break;
+
+      const onlyTheTestIsMissing =
+        !testOnlyRepairUsed &&
+        relevantTests.length === 0 &&
+        currentFiles.length > 0 &&
+        syntax.ok &&
+        typecheck.ok;
+      if (onlyTheTestIsMissing) {
+        testOnlyRepairUsed = true;
+        const named = missingNamedTests()[0] ?? invalidNamedTests[0];
+        const target = named
+          ? `tests/${named.split("/").pop()!.replace(/\.test\.tsx?$/, "").replace(/[^A-Za-z0-9_-]/g, "")}.test.ts`
+          : "tests/engineering-change.test.ts";
+        const filesSoFar: Record<string, string> = { ...originals };
+        for (const file of currentFiles) filesSoFar[file.path] = file.content;
+        const testReply = await reason({
+          system: IMPLEMENTATION_SYSTEM,
+          maxTokens: 4_096,
+          temperature: 0,
+          prompt: [
+            "OBJECTIVE",
+            trimmedObjective,
+            "",
+            "THE CHANGE IS WRITTEN AND PASSES SYNTAX AND TYPECHECK. The only thing missing is its test.",
+            "",
+            "CURRENT CONTENT OF THE CHANGE:",
+            ...currentFiles.map((file) => `\n=== ${file.path} ===\n${excerpt(filesSoFar[file.path])}`),
+            "",
+            "TEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.",
+            '  import { describe, it } from "node:test";',
+            '  import assert from "node:assert/strict";',
+            testExemplar ? `A real example:\n${excerpt(testExemplar).slice(0, 900)}` : "",
+            "",
+            `Write ONE test file at ${target} that exercises exactly this change.`,
+            'Reply as JSON: {"path": "' + target + '", "create": "full content of the test file"}',
+          ].join("\n"),
+        });
+        capture("revision", testReply);
+        const testAnswer = testReply.ok ? extractJsonObject(testReply.text) : null;
+        const createdPath = typeof testAnswer?.path === "string" ? testAnswer.path : target;
+        const createdContent = typeof testAnswer?.create === "string" ? testAnswer.create : "";
+        if (testReply.ok && createdContent && TEST_FILE_PATTERN.test(normalizeProjectPath(createdPath))) {
+          const path = normalizeProjectPath(createdPath);
+          const written = applyGeneratedEdits(filesSoFar, [{ path, create: createdContent }]);
+          if (written.ok) {
+            for (const file of written.files) await copy.write(file.path, file.content);
+            currentFiles = [
+              ...currentFiles,
+              ...written.files
+                .filter((file) => !currentFiles.some((entry) => entry.path === file.path))
+                .map((file) => ({ path: file.path, content: file.content, created: true })),
+            ];
+            relevantTests = [...new Set([...relevantTests, ...written.files.map((file) => file.path)])];
+            record({
+              actor: "lelu-tool-execution",
+              action: "test.written",
+              detail: `Wrote ${written.files.map((file) => file.path).join(", ")} after the code passed syntax and typecheck with no test.`,
+            });
+            continue;
+          }
+          record({ actor: "automated-validation", action: "test.rejected", detail: written.error });
+        }
+      }
+
       if (revisions >= maxRevisions) {
         const failing = steps.filter((step) => step.ok === false).map((step) => step.name).join(", ");
         const filesChanged = currentFiles.map((file) => file.path);
@@ -730,8 +968,17 @@ export async function runInternalEngineering(
         `TEST (exit ${testRun.exitCode ?? "n/a"}): ${testRun.ok ? "ok" : firstLines(testRun.output, 40)}`,
         `TYPECHECK (exit ${typecheck.exitCode ?? "n/a"}): ${typecheck.ok ? "ok" : firstLines(typecheck.output, 30)}`,
         lastEditRefusal ? `YOUR LAST EDIT SET WAS REFUSED: ${lastEditRefusal}` : "",
+        relevantTests.length === 0
+          ? `NO TEST RAN. A change is only accepted with a node:test file at tests/<name>.test.ts (no subdirectories) that exercises it. ` +
+            (missingNamedTests().length
+              ? `You named ${missingNamedTests().join(", ")} but no such file exists in the working copy: add a create edit for it in this reply.`
+              : "Create it in the same reply with a create edit.")
+          : "",
       ].join("\n");
-      const current: Record<string, string> = {};
+      // A repair edits the LATEST known text: what she wrote this run, over the
+      // files she read. Starting from an empty map when nothing was staged made
+      // every correction "targets a file that was not inspected".
+      const current: Record<string, string> = { ...originals };
       for (const file of currentFiles) current[file.path] = file.content;
       const revision = await reason({
         system: IMPLEMENTATION_SYSTEM,
@@ -749,6 +996,15 @@ export async function runInternalEngineering(
           "",
           "CURRENT CONTENT OF THE FILES YOU WROTE:",
           ...Object.keys(current).map((path) => `\n=== ${path} ===\n${excerpt(current[path])}`),
+          // When nothing was staged, she still needs the files she read.
+          ...(currentFiles.length === 0
+            ? [
+                "NO FILE WAS WRITTEN YET. THE FILES YOU WERE READING:",
+                ...filesInspected.map((path) => `\n=== ${path} ===\n${excerpt(originals[path])}`),
+              ]
+            : []),
+          "",
+          persistenceContract,
           "",
           "Correct it with the SAME edit contract as before:",
           "- Edit existing files ONLY with search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.",
@@ -757,6 +1013,7 @@ export async function runInternalEngineering(
           'Reply as JSON: {"plan": "what you corrected and why (2-5 sentences)", "edits": [{"path": "...", "search": "...", "replace": "..."}], "tests": ["tests/..."]}',
         ].join("\n"),
       });
+      capture("revision", revision);
       if (!revision.ok) {
         return result({
           status: "failed",
@@ -777,19 +1034,41 @@ export async function runInternalEngineering(
       const revisionEdits = revisionAnswer && Array.isArray(revisionAnswer.edits)
         ? (revisionAnswer.edits as GeneratedEdit[])
         : [];
+      // A test path named in a REPAIR is held to the same contract: silently
+      // dropping an unrunnable one let a run believe it had added a test.
+      const revisionTests = stringList(revisionAnswer?.tests);
+      for (const path of revisionTests) {
+        if (TEST_FILE_PATTERN.test(path) && !namedTests.includes(path)) namedTests.push(path);
+      }
+      const invalidRevisionTests = revisionTests.filter((path) => !TEST_FILE_PATTERN.test(path));
+      if (invalidRevisionTests.length > 0) {
+        lastEditRefusal = `You named ${invalidRevisionTests.join(", ")} as a test, but a test in this repository lives at tests/<name>.test.ts (no subdirectories). Name it there and create it with a create edit.`;
+      }
       if (revisionEdits.length === 0) {
-        return result({
-          status: "failed",
-          summary: "The revision proposed no usable edits.",
-          error: "unusable revision",
-          provider,
-          model,
-          issue,
-          plan,
-          filesInspected,
-          revisions,
-          workspace: { id: copy.id, root: copy.root },
-        });
+        // "No code changes were required" is an answer, not a repair. It is
+        // fed back once more (bounded by the same revision budget) instead of
+        // ending the run on the spot.
+        lastEditRefusal =
+          "The revision proposed no edits. " +
+          (relevantTests.length === 0
+            ? "No test has been created yet: create tests/<name>.test.ts with a create edit, exercising the change."
+            : "Propose the edits that address the failure above.");
+        if (revisions > maxRevisions) {
+          return result({
+            status: "failed",
+            summary: `The revision proposed no usable edits. ${lastEditRefusal}`,
+            error: "unusable revision",
+            provider,
+            model,
+            issue,
+            plan,
+            filesInspected,
+            filesChanged: currentFiles.map((file) => file.path),
+            revisions,
+            workspace: { id: copy.id, root: copy.root },
+          });
+        }
+        continue;
       }
       const reapplied = applyGeneratedEdits(current, revisionEdits);
       if (!reapplied.ok) {
@@ -824,9 +1103,15 @@ export async function runInternalEngineering(
         }),
         ...reapplied.files
           .filter((file) => !currentFiles.some((stagedFile) => stagedFile.path === file.path))
-          .map((file) => ({ path: file.path, content: file.content, created: true })),
+          // A file that already existed is modified, not created: saying
+          // otherwise would make the applier demand that the path be absent.
+          .map((file) => ({ path: file.path, content: file.content, created: !(file.path in originals) })),
       ];
-      relevantTests = [...new Set([...relevantTests, ...stringList(revisionAnswer?.tests).filter((path) => TEST_FILE_PATTERN.test(path))])];
+      relevantTests = [...new Set([
+        ...relevantTests,
+        ...stringList(revisionAnswer?.tests).filter((path) => TEST_FILE_PATTERN.test(path) && testIsRunnable(path)),
+      ])];
+      if (missingNamedTests().length === 0 && invalidNamedTests.length === 0) lastEditRefusal = "";
       record({ actor: "lelu-tool-execution", action: "change.restaged", detail: `Rewrote ${reapplied.files.map((file) => file.path).join(", ")} in the isolated copy.` });
     }
 

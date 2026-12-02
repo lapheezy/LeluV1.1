@@ -334,7 +334,18 @@ test("an edit whose search text does not match exactly once is rejected", async 
 
   const run = await runInternalEngineering(OBJECTIVE, { copyFactory: factory, reason });
 
+  // A refusal is now fed to the repair loop instead of ending the run on the
+  // spot, so the run is still failed but the reason is in the record.
   assert.equal(run.status, "failed");
-  assert.match(run.summary, /unusable/);
+  assert.ok(
+    run.attribution.some(
+      (entry) =>
+        entry.actor === "automated-validation" &&
+        entry.action === "change.rejected" &&
+        /matches 0 times/.test(entry.detail),
+    ),
+    "the refusal names why the edit was unusable",
+  );
+  assert.equal(run.filesChanged.length, 0);
   assert.equal(factory.last().files.get("src/core/engineering/Demo.ts"), SOURCE);
 });

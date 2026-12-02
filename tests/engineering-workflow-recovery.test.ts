@@ -12,7 +12,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { runInternalEngineering, type IsolatedCopy } from "../src/core/engineering/InternalEngineeringWorkflow";
+import {
+  applyGeneratedEdits,
+  duplicatesFollowingText,
+  runInternalEngineering,
+  takesWholeLines,
+  type IsolatedCopy,
+} from "../src/core/engineering/InternalEngineeringWorkflow";
 import type { ReasonFn, ReasonRequest, ReasonResult } from "../src/core/engineering/InternalEngineeringReasoner";
 
 function ok(text: string): ReasonResult {
@@ -33,7 +39,10 @@ function fakeCopy(written: Map<string, string>): IsolatedCopy {
       written.set(path, content);
     },
     async list(prefix: string) {
-      return prefix === "src" ? ["src/only.ts"] : [];
+      // A named test that does not exist in the copy is no longer handed to the
+      // test command (it used to answer `Could not find ...`), so the fixture
+      // lists the test it promises.
+      return prefix === "src" ? ["src/only.ts"] : ["tests/only.test.ts"];
     },
     async run(operation) {
       return { ok: true, command: operation, exitCode: 0, output: "", durationMs: 1 };
@@ -90,7 +99,7 @@ test("an unparseable reply is kept and recovered by one bounded repair call", as
       return ok(
         JSON.stringify({
           plan: "recovered",
-          edits: [{ path: "src/only.ts", search: "only = 1", replace: "only = 2" }],
+          edits: [{ path: "src/only.ts", search: "export const only = 1;\n", replace: "export const only = 2;\n" }],
           tests: ["tests/only.test.ts"],
         }),
       );
@@ -153,4 +162,107 @@ test("a truncated reply is classified as truncation, not as a permission failure
   assert.equal(run.failure?.kind, "truncated");
   assert.match(run.summary, /cut off at the token limit/);
   assert.equal((run.replies ?? []).some((reply) => reply.finishReason === "length"), true);
+});
+
+/**
+ * THE FOURTH DEFECT — a half-line anchor.
+ *
+ * A real run searched for `import SupabasePersistence, {`, replaced it with a
+ * whole import block plus a copy of the lines that followed, and left the file
+ * unparseable. Replacing part of a line means the rest of it is guessed, so
+ * such an edit is refused before anything is staged.
+ */
+test("an edit that starts or ends mid-line is refused, not staged", () => {
+  const original = 'import A, {\n  type Status,\n} from "./A";\nexport const x = 1;\n';
+
+  assert.equal(takesWholeLines(original, "import A, {"), true);
+  assert.equal(takesWholeLines(original, "ype Status,"), false);
+  assert.equal(takesWholeLines(original, "export const x = 1;"), true);
+  assert.equal(takesWholeLines(original, "  type Status,\n"), true);
+
+  // The second guard: a replacement that re-types the lines after the match.
+  assert.equal(
+    duplicatesFollowingText(
+      original,
+      "import A, {",
+      'import A, {\n  type Status,\n} from "./A";\nimport B from "./B";\n',
+    ),
+    true,
+  );
+
+  // The real run's edit, verbatim: an anchor that stopped mid-line and a
+  // replacement that re-typed the three lines already after it.
+  const realRun = applyGeneratedEdits(
+    { "src/persistence.ts": original },
+    [
+      {
+        path: "src/persistence.ts",
+        search: "import A, {",
+        replace: 'import A, {\n  type Status,\n} from "./A";\nimport B from "./B";\n',
+      },
+    ],
+  );
+  assert.equal(realRun.ok, false);
+  assert.match(realRun.ok === false ? realRun.error : "", /follows the match/);
+
+  const refused = applyGeneratedEdits({ "src/a.ts": original }, [
+    { path: "src/a.ts", search: "ype Status,", replace: "ype Status," },
+  ]);
+  assert.equal(refused.ok, false);
+  assert.match(refused.ok === false ? refused.error : "", /whole lines/);
+
+  const accepted = applyGeneratedEdits({ "src/a.ts": original }, [
+    { path: "src/a.ts", search: 'import A, {\n  type Status,\n} from "./A";\n', replace: 'import A, {\n  type Status,\n} from "./A";\nimport B from "./B";\n' },
+  ]);
+  assert.equal(accepted.ok, true);
+  assert.match(accepted.ok ? accepted.files[0].content : "", /import B from/);
+});
+
+/**
+ * THE FIFTH DEFECT — a refused first edit set ended the run.
+ *
+ * The safety refusal above is only useful if it starts a repair. A run that
+ * answered "the generated edits are unusable" with zero revisions left the
+ * model's own correction unasked for.
+ */
+test("a refused first edit set is fed back and repaired, not fatal", async () => {
+  const written = new Map<string, string>();
+  let revisions = 0;
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    if (request.prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "a", plan: "b", tests: [] }));
+    }
+    if (request.prompt.includes("THE CHANGE FAILED ITS CHECKS")) {
+      revisions += 1;
+      // The refusal was in front of her, and so was the file she was reading.
+      assert.match(request.prompt, /whole lines/);
+      assert.match(request.prompt, /export const only = 1;/);
+      return ok(
+        JSON.stringify({
+          plan: "replace the whole line",
+          edits: [{ path: "src/only.ts", search: "export const only = 1;\n", replace: "export const only = 2;\n" }],
+          tests: ["tests/only.test.ts"],
+        }),
+      );
+    }
+    return ok(
+      JSON.stringify({
+        plan: "the half-line anchor",
+        edits: [{ path: "src/only.ts", search: "only = 1", replace: "only = 2" }],
+        tests: ["tests/only.test.ts"],
+      }),
+    );
+  };
+
+  const run = await runInternalEngineering("Change only to 2 in the only module", {
+    copyFactory: { create: async () => fakeCopy(written) },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+  });
+
+  assert.equal(revisions, 1, `revisions=0: ${run.status} / ${run.summary}`);
+  assert.equal(run.status, "awaiting-approval", run.summary);
+  assert.equal(run.revisions, 1);
+  assert.equal(written.get("src/only.ts"), "export const only = 2;\n");
+  assert.ok((run.replies ?? []).some((reply) => reply.purpose === "revision"));
 });
