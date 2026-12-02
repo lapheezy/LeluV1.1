@@ -201,9 +201,57 @@ export const MAX_FILE_CHARS = 4_600;
  * writing that window back as the file would silently delete everything
  * after it, and no check could ever pass. Only the model's INPUT is bounded.
  */
-function excerpt(content: string): string {
+const EXCERPT_STOPWORDS = new Set([
+  "about", "after", "before", "every", "from", "into", "must", "only", "should", "that", "their", "there",
+  "these", "this", "through", "using", "when", "where", "which", "while", "with", "would",
+]);
+
+/**
+ * A bounded view of one file that keeps the region the objective is about.
+ *
+ * Measured in H1.8: ThreadStage is ~520 lines and its storage sites sit after
+ * line 450. Only the first 4,600 characters reached the model, so she could
+ * not see a single line she was asked to edit, and anchored on keys she
+ * remembered (`thread-messages`) instead of the real ones
+ * (`lelu.thread.immersive`). The head is still sent; on top of it, windows
+ * around every line that shares a word with the objective are included, so
+ * the lines she must quote are actually in front of her.
+ */
+function excerpt(content: string, focus = ""): string {
   if (content.length <= MAX_FILE_CHARS) return content;
-  return `${content.slice(0, MAX_FILE_CHARS)}\n… [truncated for the prompt; the full file is preserved and edits apply to it]`;
+  const headBudget = Math.floor(MAX_FILE_CHARS * 0.4);
+  const head = content.slice(0, headBudget);
+  const keywords = [...new Set((focus.toLowerCase().match(/[a-z]{5,}/g) ?? []))].filter(
+    (word) => !EXCERPT_STOPWORDS.has(word),
+  );
+  const lines = content.split("\n");
+  const hot: number[] = [];
+  lines.forEach((line, index) => {
+    if (hot.length >= 24) return;
+    const lower = line.toLowerCase();
+    if (keywords.some((word) => lower.includes(word))) hot.push(index);
+  });
+  if (hot.length === 0) {
+    return `${head}\n… [truncated for the prompt; the full file is preserved and edits apply to it]`;
+  }
+  const windows: Array<[number, number]> = [];
+  for (const index of hot) {
+    const start = Math.max(0, index - 6);
+    const end = Math.min(lines.length - 1, index + 6);
+    const last = windows[windows.length - 1];
+    if (last && start <= last[1] + 1) last[1] = Math.max(last[1], end);
+    else windows.push([start, end]);
+  }
+  let budget = MAX_FILE_CHARS - head.length;
+  const parts: string[] = [];
+  for (const [start, end] of windows) {
+    if (budget <= 0) break;
+    const block = lines.slice(start, end + 1).join("\n");
+    const kept = block.length <= budget ? block : block.slice(0, budget);
+    budget -= kept.length;
+    parts.push(`… [lines ${start + 1}-${end + 1}, selected because they match this objective]\n${kept}`);
+  }
+  return `${head}\n… [start of file above; the regions the objective is about follow]\n${parts.join("\n…\n")}\n… [full file preserved; edits apply to it]`;
 }
 /** Characters of the candidate listing. Selection is a shortlist, not the tree. */
 const MAX_CANDIDATE_LISTING = 40;
@@ -373,6 +421,34 @@ export function duplicatesFollowingText(content: string, search: string, replace
 }
 
 /** Apply an edit set to the inspected contents. Pure; reports the first unusable edit. */
+/**
+ * The real lines closest to an anchor that matched nothing.
+ *
+ * Scored by how many of the anchor's own words appear on the line, so a guess
+ * built from memory (`storage.getItem("thread-state")`) lands on the actual
+ * `sessionStorage`/`localStorage` lines it was trying to describe.
+ */
+export function nearestSourceLines(content: string, search: string, limit = 3): string[] {
+  const tokens = search
+    /* Dots separate here: `window.localStorage.getItem` must contribute
+       "localStorage" so it can match the real `localStorage.getItem` line. */
+    .split(/[^A-Za-z0-9_]+/)
+    .map((token) => token.trim())
+    .filter((token) => token.length > 3);
+  if (tokens.length === 0) return [];
+  const scored = content
+    .split("\n")
+    .map((line, index) => ({
+      line: line.trim(),
+      index,
+      score: tokens.filter((token) => line.includes(token.slice(0, 24))).length,
+    }))
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, limit);
+  return scored.map((entry) => `  line ${entry.index + 1}: ${entry.line.slice(0, 160)}`);
+}
+
 export function applyGeneratedEdits(
   originals: Record<string, string>,
   edits: GeneratedEdit[],
@@ -401,9 +477,24 @@ export function applyGeneratedEdits(
     }
     const occurrences = working[path].split(edit.search).length - 1;
     if (occurrences !== 1) {
+      /*
+       * Measured in H1.8: an edit whose anchor was written from memory (the
+       * file uses `sessionStorage`, the anchor said `storage.getItem`) matched
+       * zero times, and the refusal said only that. She repeated the guess
+       * three times. The refusal now quotes the real lines nearest to what she
+       * asked for, so the next attempt can copy them instead of remembering.
+       */
+      const nearest =
+        occurrences === 0
+          ? nearestSourceLines(working[path], edit.search)
+          : [];
       return {
         ok: false,
-        error: `Edit ${index + 1} on ${path}: the search text matches ${occurrences} times (it must match exactly once).`,
+        error:
+          `Edit ${index + 1} on ${path}: the search text matches ${occurrences} times (it must match exactly once).` +
+          (nearest.length > 0
+            ? `\nThe closest real lines in ${path} are:\n${nearest.join("\n")}\nQuote one of these exactly, or read the file again before editing it.`
+            : ""),
       };
     }
     if (!takesWholeLines(working[path], edit.search)) {
@@ -689,7 +780,7 @@ export async function runInternalEngineering(
         analysisPlan || "(none recorded)",
         "",
         "FILES (exact current content):",
-        ...filesInspected.map((path) => `\n=== ${path} ===\n${excerpt(originals[path])}`),
+        ...filesInspected.map((path) => `\n=== ${path} ===\n${excerpt(originals[path], objective)}`),
         ...(newTargets.length > 0
           ? [
               "",
@@ -818,8 +909,37 @@ export async function runInternalEngineering(
     /** A test that exists in the copy, or that this run just created. */
     const testIsRunnable = (path: string): boolean =>
       copyTests.has(path) || currentFiles.some((file) => file.path === path && file.created);
+    /*
+     * An existing test only counts when it actually exercises something this
+     * change touched. Measured in H1.8: the selection named
+     * `tests/chat-panel-persistence.test.ts` as the relevant test for a change
+     * in ThreadStage, and the run reported a green test while the production
+     * file still had every bypass — a false green. A test that shares nothing
+     * with the change is not evidence and is reported as excluded.
+     */
+    const changedModules = currentFiles
+      .filter((file) => /\.(ts|tsx)$/.test(file.path) && !TEST_FILE_PATTERN.test(file.path))
+      .map((file) => file.path);
+    const changedBasenames = changedModules
+      .map((path) => path.split("/").pop()!.replace(/\.(ts|tsx)$/, ""))
+      .filter((name) => name.length > 2);
+    const relatedTest = (testPath: string): boolean => {
+      const content = originals[testPath] ?? currentFiles.find((file) => file.path === testPath)?.content ?? "";
+      const base = testPath.split("/").pop()!.replace(/\.test\.(ts|tsx)$/, "");
+      if (changedBasenames.some((name) => base.toLowerCase().includes(name.toLowerCase()))) return true;
+      return changedBasenames.some((name) => new RegExp(`(?:^|[/"'\\s])${name}(?:["'./\\s]|$)`).test(content));
+    };
+    const unrelatedCandidates = candidateTests.filter((path) => copyTests.has(path) && !relatedTest(path));
+    if (unrelatedCandidates.length > 0) {
+      record({
+        actor: "automated-validation",
+        action: "test.excluded",
+        detail: `${unrelatedCandidates.join(", ")} excluded: it does not reference any changed module (${changedModules.join(", ") || "none"}), so passing it would prove nothing about this change.`,
+      });
+    }
     let relevantTests = [...new Set([
       ...namedTests.filter(testIsRunnable),
+      ...candidateTests.filter((path) => copyTests.has(path) && relatedTest(path)),
       ...currentFiles.filter((file) => file.created && TEST_FILE_PATTERN.test(file.path)).map((file) => file.path),
     ])];
     /**
@@ -896,7 +1016,7 @@ export async function runInternalEngineering(
             "THE CHANGE IS WRITTEN AND PASSES SYNTAX AND TYPECHECK. The only thing missing is its test.",
             "",
             "CURRENT CONTENT OF THE CHANGE:",
-            ...currentFiles.map((file) => `\n=== ${file.path} ===\n${excerpt(filesSoFar[file.path])}`),
+            ...currentFiles.map((file) => `\n=== ${file.path} ===\n${excerpt(filesSoFar[file.path], objective)}`),
             "",
             "TEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.",
             '  import { describe, it } from "node:test";',
@@ -995,12 +1115,12 @@ export async function runInternalEngineering(
           failureText.slice(0, 6_000),
           "",
           "CURRENT CONTENT OF THE FILES YOU WROTE:",
-          ...Object.keys(current).map((path) => `\n=== ${path} ===\n${excerpt(current[path])}`),
+          ...Object.keys(current).map((path) => `\n=== ${path} ===\n${excerpt(current[path], objective)}`),
           // When nothing was staged, she still needs the files she read.
           ...(currentFiles.length === 0
             ? [
                 "NO FILE WAS WRITTEN YET. THE FILES YOU WERE READING:",
-                ...filesInspected.map((path) => `\n=== ${path} ===\n${excerpt(originals[path])}`),
+                ...filesInspected.map((path) => `\n=== ${path} ===\n${excerpt(originals[path], objective)}`),
               ]
             : []),
           "",

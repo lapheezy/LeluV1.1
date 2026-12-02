@@ -387,32 +387,66 @@ export function persistenceBypassSites(files: readonly SourceFile[]): Persistenc
 
 const IMPORT_SPECIFIER = /(?:from\s*|import\s*\(\s*|require\s*\(\s*)["']([^"']+)["']/g;
 
-function resolveSpecifier(importer: string, specifier: string, known: Set<string>): string | null {
-  if (!specifier.startsWith(".")) return null;
-  const base = importer.slice(0, importer.lastIndexOf("/"));
-  const segments = `${base}/${specifier}`.split("/");
-  const stack: string[] = [];
-  for (const segment of segments) {
-    if (segment === "" || segment === ".") continue;
-    if (segment === "..") stack.pop();
-    else stack.push(segment);
+/**
+ * Import prefixes configured in `vite.config.ts` (`"@og"` → `"src/og"`).
+ *
+ * Measured before this existed: 164 alias specifiers across 59 files were
+ * dropped by the import graph because only `./` and `../` were resolved, so
+ * blast-radius for any module using `@og/...` (ChatPanel has seven such imports)
+ * was computed from a partial graph. An alias is a real edge or it is not; the
+ * graph must see the same modules the bundler does.
+ */
+export type ImportAliases = Readonly<Record<string, string>>;
+export const DEFAULT_IMPORT_ALIASES: ImportAliases = Object.freeze({ "@og": "src/og" });
+
+function candidatesFor(resolved: string): string[] {
+  return [resolved, `${resolved}.ts`, `${resolved}.tsx`, `${resolved}/index.ts`, `${resolved}/index.tsx`];
+}
+
+/**
+ * Resolve one specifier against the inspected tree, including configured
+ * aliases. Returns the real module path, or null when nothing in the tree
+ * answers to it (a real unresolved import, not an ignored one).
+ */
+export function resolveModuleSpecifier(
+  importer: string,
+  specifier: string,
+  known: ReadonlySet<string>,
+  aliases: ImportAliases = DEFAULT_IMPORT_ALIASES,
+): string | null {
+  let resolved: string | null = null;
+  if (specifier.startsWith(".")) {
+    const base = importer.slice(0, importer.lastIndexOf("/"));
+    const segments = `${base}/${specifier}`.split("/");
+    const stack: string[] = [];
+    for (const segment of segments) {
+      if (segment === "" || segment === ".") continue;
+      if (segment === "..") stack.pop();
+      else stack.push(segment);
+    }
+    resolved = stack.join("/");
+  } else {
+    for (const [prefix, target] of Object.entries(aliases)) {
+      if (specifier !== prefix && !specifier.startsWith(`${prefix}/`)) continue;
+      const rest = specifier.slice(prefix.length).replace(/^\//, "");
+      resolved = rest ? `${target.replace(/\/$/, "")}/${rest}` : target;
+      break;
+    }
   }
-  const resolved = stack.join("/");
-  const candidates = [
-    resolved,
-    `${resolved}.ts`,
-    `${resolved}.tsx`,
-    `${resolved}/index.ts`,
-    `${resolved}/index.tsx`,
-  ];
-  for (const candidate of candidates) {
+  if (resolved === null) return null;
+  for (const candidate of candidatesFor(resolved)) {
     if (known.has(candidate)) return candidate;
   }
   return null;
 }
 
+/** True when the specifier is meant to be resolved by an alias. */
+export function isAliasSpecifier(specifier: string, aliases: ImportAliases): boolean {
+  return Object.keys(aliases).some((prefix) => specifier === prefix || specifier.startsWith(`${prefix}/`));
+}
+
 /** Relative import graph over the inspected source files. */
-export function buildImportGraph(files: readonly SourceFile[]): ImportGraph {
+export function buildImportGraph(files: readonly SourceFile[], aliases: ImportAliases = {}): ImportGraph {
   const known = new Set(files.map((file) => file.path));
   const edges = new Map<string, Set<string>>();
   const importers = new Map<string, Set<string>>();
@@ -424,8 +458,8 @@ export function buildImportGraph(files: readonly SourceFile[]): ImportGraph {
     let match: RegExpExecArray | null;
     while ((match = IMPORT_SPECIFIER.exec(masked)) !== null) {
       const specifier = match[1];
-      if (!specifier.startsWith(".")) continue;
-      const resolved = resolveSpecifier(file.path, specifier, known);
+      if (!specifier.startsWith(".") && !isAliasSpecifier(specifier, aliases)) continue;
+      const resolved = resolveModuleSpecifier(file.path, specifier, known, aliases);
       if (resolved === null) {
         unresolved.push(`${file.path} → ${specifier}`);
         continue;
@@ -770,8 +804,10 @@ export interface DetectorCensus {
 export function analyzeRepository(input: {
   files: readonly SourceFile[];
   tests: readonly SourceFile[];
+  /** Alias prefixes the tree is compiled with; `@og` is the real one here. */
+  aliases?: ImportAliases;
 }): { findings: RawFinding[]; graph: ImportGraph; coveredModules: Set<string>; census: DetectorCensus } {
-  const graph = buildImportGraph([...input.files, ...input.tests]);
+  const graph = buildImportGraph([...input.files, ...input.tests], input.aliases ?? DEFAULT_IMPORT_ALIASES);
   const coveredModules = testedModules(input.tests, input.files);
   const silent = silentCatchSites(input.files);
   const persistent = persistenceBypassSites(input.files);
