@@ -498,8 +498,45 @@ function isChatWindow(element: Element): boolean {
   return id === "chat" || id.startsWith("chat:");
 }
 
+/**
+ * The conversation she must stay clear of, when several are open.
+ *
+ * More than one conversation can be on screen at once (the Chat Universe
+ * keeps them open as windows). Taking the first in DOM order meant she
+ * avoided a window that might be behind another, and could stand on the
+ * conversation the person was actually reading. The FRONT one is the one
+ * being read, so the highest z-index wins; a tie keeps the earlier window,
+ * which is stable across re-renders.
+ *
+ * Pure so the rule can be tested without a browser.
+ */
+export function pickChatWindow<T extends { id: string }>(
+  windows: readonly T[],
+  zIndexOf: (window: T) => number,
+): T | null {
+  let best: T | null = null;
+  let bestZ = Number.NEGATIVE_INFINITY;
+  for (const window of windows) {
+    const z = zIndexOf(window);
+    const safe = Number.isFinite(z) ? z : 0;
+    if (safe > bestZ) {
+      best = window;
+      bestZ = safe;
+    }
+  }
+  return best;
+}
+
 export function measureSpace(doc: Document = document): SpaceLayout {
-  const chatEl = Array.from(doc.querySelectorAll("[data-lelu-window]")).find(isChatWindow) ?? null;
+  const view = doc.defaultView;
+  const chatWindows = Array.from(doc.querySelectorAll("[data-lelu-window]"))
+    .filter(isChatWindow)
+    .map((element) => ({ id: element.getAttribute("data-lelu-window") ?? "", element }));
+  const chatEl =
+    pickChatWindow(chatWindows, (window) => {
+      const z = view?.getComputedStyle(window.element).zIndex ?? "";
+      return Number.parseInt(z, 10);
+    })?.element ?? null;
   const chat = rectOf(chatEl);
   // The first composer actually on screen. The Chat Universe and each chat
   // window carry the marker too (M23): before, only the old GenesisChat did,
@@ -523,7 +560,6 @@ export function measureSpace(doc: Document = document): SpaceLayout {
     const rect = rectOf(element);
     if (rect) controls.push(rect);
   }
-  const view = doc.defaultView;
   const viewport = {
     width: view?.visualViewport?.width ?? view?.innerWidth ?? 0,
     height: view?.visualViewport?.height ?? view?.innerHeight ?? 0,

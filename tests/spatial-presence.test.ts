@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  pickChatWindow,
   planPresence,
   presenceModeFor,
   spatialStateFor,
@@ -10,6 +11,33 @@ import {
   type PresenceIntent,
   type SpaceLayout,
 } from "../src/app/scene/genesis/avatar/spatialPresence.ts";
+
+/**
+ * More than one conversation can be open: she must avoid the one in FRONT.
+ * Choosing the first chat window in DOM order let her stand clear of a window
+ * that was behind another and cover the conversation being read.
+ */
+test("the conversation she stays clear of is the one in front", () => {
+  const windows = [
+    { id: "chat:background", z: "5" },
+    { id: "chat:foreground", z: "12" },
+    { id: "chat:middle", z: "9" },
+  ];
+  const chosen = pickChatWindow(windows, (w) => Number.parseInt(w.z, 10));
+  assert.equal(chosen?.id, "chat:foreground");
+
+  // A tie keeps the first, so re-renders do not move her around.
+  assert.equal(
+    pickChatWindow([{ id: "chat:a", z: "7" }, { id: "chat:b", z: "7" }], (w) => Number.parseInt(w.z, 10))?.id,
+    "chat:a",
+  );
+  // An unset or nonsense z-index is treated as 0, never as "in front".
+  assert.equal(
+    pickChatWindow([{ id: "chat:none", z: "" }, { id: "chat:real", z: "2" }], (w) => Number.parseInt(w.z, 10))?.id,
+    "chat:real",
+  );
+  assert.equal(pickChatWindow([], () => 0), null);
+});
 
 const intent = (over: Partial<PresenceIntent> = {}): PresenceIntent => ({
   mode: "interactive",
