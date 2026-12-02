@@ -46,14 +46,28 @@ const NON_SECRET = /(_MODEL|_BASE_URL|_URL)$/;
 
 test("no workflow hands a provider credential to a build", () => {
   const dir = ".github/workflows";
+  /**
+   * A workflow that BUILDS must receive no credential at all: a bundler inlines
+   * every name on the build machine's environment, which is how ten provider
+   * keys once shipped inside the APK (android-apk.yml).
+   *
+   * A workflow that only DEPLOYS (this repo has one: it writes the VPS env file
+   * over ssh) is a different contract: the ssh key is used by the runner to
+   * reach the host and never reaches a bundle, so the blanket name rule turned
+   * a correct deployment into a failure. The rule is now about what a build can
+   * see, and the VITE_* rule stays absolute because that name IS the bundle.
+   */
+  const BUILD = /(vite build|npm run build|bun run build|yarn build|pnpm build|gradlew|assembleRelease|bundleRelease|eas build|tauri build|electron-builder|cargo build|tsc -b|next build)/;
   for (const file of readdirSync(dir).filter((name) => /\.ya?ml$/.test(name))) {
     const text = code(join(dir, file));
-    for (const match of text.matchAll(/^\s*([A-Z][A-Z0-9_]*)\s*:\s*\$\{\{\s*secrets\.([A-Z0-9_]+)\s*\}\}/gm)) {
-      const [, envName, secretName] = match;
-      assert.ok(
-        NON_SECRET.test(envName) && NON_SECRET.test(secretName),
-        `${file}: ${envName} ← secrets.${secretName} would be compiled into a client build`,
-      );
+    if (BUILD.test(text)) {
+      for (const match of text.matchAll(/^\s*([A-Z][A-Z0-9_]*)\s*:\s*\$\{\{\s*secrets\.([A-Z0-9_]+)\s*\}\}/gm)) {
+        const [, envName, secretName] = match;
+        assert.ok(
+          NON_SECRET.test(envName) && NON_SECRET.test(secretName),
+          `${file}: ${envName} ← secrets.${secretName} would be compiled into a client build`,
+        );
+      }
     }
     assert.ok(
       !/^\s*VITE_[A-Z0-9_]*(KEY|TOKEN|SECRET)\s*:/m.test(text),

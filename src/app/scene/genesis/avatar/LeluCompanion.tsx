@@ -508,7 +508,10 @@ function Presence({ companion }: { companion: CompanionState }) {
     // Behind an open modal sheet she stays in view (dimmed with the rest of
     // the interface) but under it: the sheet's own controls take touches.
     zIndex: place === "preview" ? layer("panelActive") + 1 : live ? layer("panelActive") : sheetOpen ? 1 : underSheet ? CHAT_WINDOW_Z + 10 : within("panel", 45),
-    visibility: inWorld ? "hidden" : "visible",
+    // `hidden` is the planner's answer when the conversation leaves no clear
+    // edge to stand on (a full-screen chat): she steps out rather than cover
+    // the messages.
+    visibility: inWorld || place === "hidden" ? "hidden" : "visible",
     opacity: inWorld ? 0 : place === "planned" ? plan.opacity : 1,
     pointerEvents: "none",
     userSelect: "none",

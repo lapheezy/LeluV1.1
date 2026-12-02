@@ -71,9 +71,36 @@ test("every look wears LÉLU's own head with her 12 face shapes on one 24-joint 
 });
 
 test("the coat and catsuit handbags are their own nodes", () => {
+  /**
+   * A bag is a WARDROBE ITEM, not part of a look: its own approved job, its own
+   * GLB, its own node. Merging it into the look model would make it impossible
+   * to take off without rebuilding her. This test used to look for the bag node
+   * inside the look GLBs, which is the shape it must NOT have; it now asserts
+   * the assets the wardrobe actually wears.
+   */
+  const wardrobe = json(path.join(C, "manifests/wardrobe.json"));
+  const ledger = json(path.join(C, "generation_logs/jobs.json"));
+  const jobs: any[] = Array.isArray(ledger) ? ledger : ledger.jobs ?? Object.values(ledger);
+  const itemModel = (id: string) => {
+    const item = (Array.isArray(wardrobe) ? wardrobe : [wardrobe]).find((i: any) => i.id === id);
+    assert.ok(item, `${id} is a registered wardrobe item`);
+    const job = jobs.find((j) => j.id === item.jobId);
+    assert.ok(job && job.status === "SUCCEEDED", `${id} has a succeeded job`);
+    const file = (job.output?.files ?? []).find((f: any) => f.role === "model");
+    assert.ok(file, `${id} has a model file`);
+    return glbJson(path.join(A, file.file));
+  };
+
+  const bronze = itemModel("bronze_lotus_bag");
+  const rose = itemModel("rose_gold_bag");
+  assert.ok(bronze.nodes.some((n: any) => n.name === "bronze_lotus_bag"), "the bronze lotus bag is its own node");
+  assert.ok(rose.nodes.some((n: any) => n.name === "rose_gold_bag"), "the rose gold bag is its own node");
+
+  // And the bag is NOT baked into the look: the piece is worn, not welded on.
   const looks = activeLooks();
-  assert.ok(glbJson(path.join(A, looks.bronze_velocity.file)).nodes.some((n: any) => n.name === "bronze_lotus_bag"));
-  assert.ok(glbJson(path.join(A, looks.rose_gold_sovereign.file)).nodes.some((n: any) => n.name === "rose_gold_bag"));
+  for (const [look, node] of [[looks.bronze_velocity, "bronze_lotus_bag"], [looks.rose_gold_sovereign, "rose_gold_bag"]] as const) {
+    assert.ok(!glbJson(path.join(A, look.file)).nodes.some((n: any) => n.name === node), `${node} stays a separate wearable`);
+  }
 });
 
 test("paid Meshy jobs record their authorisation and the checksum of every file kept", () => {

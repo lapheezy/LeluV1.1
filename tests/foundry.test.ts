@@ -345,7 +345,12 @@ test("the GLB inspector reads geometry, morphology and texture size from the bin
 });
 
 test("the three sources are ordered per component, not per source", () => {
-  const set = locateSources({ root: ROOT, workspace: path.resolve(ROOT, "..") });
+  // The source constants are repo-root relative ("leluverse/...", "artifacts/..."),
+  // so the workspace they resolve against is ROOT itself. Resolving against
+  // ROOT's parent made the test look for the checkout one directory up, which
+  // is where a workspace holding the repo used to live — in a plain checkout
+  // it reports a missing baseline instead of testing the sources.
+  const set = locateSources({ root: ROOT, workspace: ROOT });
   assert.deepEqual(set.precedence, ["photographs", "meshy", "cc0"]);
   assert.equal(set.sources.length, 3);
   assert.equal(authorityFor("hairline"), "photographs");

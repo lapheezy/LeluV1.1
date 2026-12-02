@@ -12,7 +12,7 @@ const EDGE = 12;
 type Box = Rect;
 
 /** Where she is, and why — the attribute tests and evidence read. */
-export type PresencePlace = "hero" | "planned" | "placed" | "edge" | "world" | "preview";
+export type PresencePlace = "hero" | "planned" | "placed" | "edge" | "world" | "preview" | "hidden";
 
 
 /**
@@ -122,7 +122,19 @@ export function choosePlace(input: {
   if (placed && !blocksSomething(placed, space)) return { place: "placed", target: placed };
   if (onHome && hero) return { place: "hero", target: hero };
   if (!plan.hidden) return { place: "planned", target: plan.rect };
-  return { place: "edge", target: edgeRest(space, compact) };
+  const edge = edgeRest(space, compact);
+  /*
+   * Her body must never sit ON the conversation.
+   *
+   * The edge was called "least obstructive" and scored an overlapping chat as
+   * merely worse, so over a full-screen chat — a phone, or the Chat Universe
+   * window — every candidate overlapped it and the fallback picked one anyway,
+   * drawn ABOVE the window (CHAT_WINDOW_Z + 10). That is the reported avatar
+   * covering the messages. When the conversation leaves no clear edge, the
+   * planner's own answer stands: she steps out.
+   */
+  if (space.chat && overlaps(edge, space.chat)) return { place: "hidden", target: edge };
+  return { place: "edge", target: edge };
 }
 
 /**

@@ -113,10 +113,26 @@ test("the gate is asked before chat, not inside it", () => {
   );
 });
 
-test("skipping is a remembered, first-class answer", () => {
+test("the sign-in gate asks with email and password, and never blocks the workspace", () => {
+  /**
+   * This used to assert a remembered "skip" flag (lelu.auth.skipped). That
+   * contract was withdrawn on purpose when email + password sign-in was
+   * restored: the flag was a permanent dismissal, and the gate itself was a
+   * full-screen backdrop that swallowed every press on the workspace.
+   *
+   * What must hold now: the gate asks through the existing client, and a
+   * deployment with no accounts says nothing at all instead of asking a
+   * question that cannot be answered.
+   */
   const gate = readFileSync("src/app/scene/genesis/LeluSignInGate.tsx", "utf8");
-  assert.match(gate, /lelu\.auth\.skipped/, "the choice must persist, or it nags");
-  assert.match(gate, /Continue without an account/);
+  assert.match(gate, /data-lelu-auth-form/, "it asks with a real form");
+  assert.match(gate, /signInWithEmail/, "through the existing persistence client");
+  assert.match(gate, /authState\.status === "disabled"\) return null/, "a deployment with no accounts asks nothing");
+  assert.match(gate, /pointerEvents: "none"/, "the card is not a modal backdrop");
+  // Comments in this file QUOTE the old backdrop ("This was `inset: 0` …"),
+  // so the style check runs against the code with comments removed.
+  const live = gate.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  assert.ok(!/inset:\s*0/.test(live), "nothing covers the workspace");
 });
 
 test("the OG profile offers sign-in when signed out", () => {

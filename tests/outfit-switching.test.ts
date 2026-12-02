@@ -75,6 +75,12 @@ test("she changes on her own by occasion, and keeps a look a person chose", asyn
     assert.deepEqual(chooseLook({ hour: 14, activity: "presenting" }, looks)?.look, "rose_gold_sovereign");
     assert.deepEqual(chooseLook({ hour: 10, activity: "building", place: "lab" }, looks)?.look, "bronze_velocity");
 
+    // Start from a look that is NOT the night one. home_laidback3 became the
+    // manifest's current look, so a tick at 23:00 would have nothing to change
+    // and this asserted a self-change that could never happen.
+    await director.dress("camo_repaired", "chat", "change into your camo");
+    t += director.options.respectRequestMs + 60_000;
+
     const night = await director.tick({ hour: 23 });
     assert.equal(night.changed?.to, "home_laidback3");
     assert.equal(night.changed?.source, "self");

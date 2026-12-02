@@ -484,8 +484,22 @@ export function prefersReducedMotion(doc: Document): boolean {
  * Read the live interface. Only elements the app already marks are
  * consulted — no new markup contract, no layout writes.
  */
+/**
+ * Is this window the conversation?
+ *
+ * Two hosts publish windows: the legacy GenesisChat uses the exact id
+ * `chat`, and the Chat Universe opens each conversation through
+ * GenesisModuleHost as `chat:<conversationId>`. Reading only the first
+ * spelling is what made her stand in the transcript on a phone: the
+ * Universe window existed, but presence saw no chat and rested over it.
+ */
+function isChatWindow(element: Element): boolean {
+  const id = element.getAttribute("data-lelu-window") ?? "";
+  return id === "chat" || id.startsWith("chat:");
+}
+
 export function measureSpace(doc: Document = document): SpaceLayout {
-  const chatEl = doc.querySelector('[data-lelu-window="chat"]');
+  const chatEl = Array.from(doc.querySelectorAll("[data-lelu-window]")).find(isChatWindow) ?? null;
   const chat = rectOf(chatEl);
   // The first composer actually on screen. The Chat Universe and each chat
   // window carry the marker too (M23): before, only the old GenesisChat did,
@@ -496,7 +510,8 @@ export function measureSpace(doc: Document = document): SpaceLayout {
     if (composer) break;
   }
   const panels: Rect[] = [];
-  for (const element of Array.from(doc.querySelectorAll('[data-lelu-module-window], [data-lelu-window]:not([data-lelu-window="chat"])'))) {
+  for (const element of Array.from(doc.querySelectorAll('[data-lelu-module-window], [data-lelu-window]'))) {
+    if (isChatWindow(element)) continue;
     if (element.closest("[data-lelu-chat-window]")) continue;
     const rect = rectOf(element);
     if (rect) panels.push(rect);
