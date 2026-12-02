@@ -210,7 +210,7 @@ export default class LocalLLMAdapter {
     };
     try {
       const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
+      const timer = globalThis.setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
       let response: Response;
       try {
         response = await fetch(`${spec.baseUrl}/v1/models`, {
@@ -219,7 +219,7 @@ export default class LocalLLMAdapter {
           headers: { Accept: "application/json" },
         });
       } finally {
-        window.clearTimeout(timer);
+        globalThis.clearTimeout(timer);
       }
       if (!response.ok) {
         return { ...base, reachable: false, error: `HTTP ${response.status}` };
@@ -332,7 +332,7 @@ export default class LocalLLMAdapter {
     }
 
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), GENERATE_TIMEOUT_MS);
+    const timer = globalThis.setTimeout(() => controller.abort(), GENERATE_TIMEOUT_MS);
     let response: Response;
     try {
       response = await fetch(`${backend.baseUrl}/v1/chat/completions`, {
@@ -342,7 +342,7 @@ export default class LocalLLMAdapter {
         signal: controller.signal,
       });
     } finally {
-      window.clearTimeout(timer);
+      globalThis.clearTimeout(timer);
     }
 
     if (!response.ok) {
