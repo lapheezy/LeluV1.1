@@ -2,30 +2,38 @@
  * ==========================================================
  * LÉLU — INTERNAL ENGINEERING REASONER
  *
- * LÉLU's internal engineering workflow needs to reason about her
- * own source from INSIDE her runtime, with no browser and no signed-
+ * LÉLU's internal engineering workflow needs to reason about
+ * her own source from INSIDE her runtime, with no browser and no signed-
  * in page. This is that seam and nothing else.
  *
  * WHICH PROVIDER, AND WHY IT IS THIS SHAPE
  *
- * It uses LÉLU's existing free Groq configuration and nothing else:
+ * H1.8 hardcoded ONE provider here (Groq) and that single rung became the
+ * mission's single point of failure: when its daily token budget ran out,
+ * her engineering stopped, and nothing else could answer. H1.9 turns this
+ * seam into a factory over the providers her registry already authorises,
+ * so a second rung exists and the choice is configuration, not source:
  *
- *   • the credential chain is hers (`resolveProviderCredentials("groq")`,
- *     the same GROQ_API_KEY / _1.._n slots the browser provider uses);
- *   • the endpoint is hers (`endpointUrl("groq", …)`, so an operator who
- *     redirects Groq through the registry moves this path too);
- *   • the model is hers (`resolveModel("groq")`).
+ *   • the credential chain is hers (`resolveProviderCredentials(id)`, the
+ *     same GROQ_API_KEY / OPENROUTER_API_KEY / _1.._n slots the browser
+ *     provider uses);
+ *   • the endpoint is hers (`endpointUrl(id, …)`, so an operator who
+ *     redirects a provider through the registry moves this path too);
+ *   • the model is hers (`resolveModel(id)`);
+ *   • the failure CLASS is the registry's own (`classifyProviderFailure`),
+ *     so "quota-exhausted" means the same thing here as in the chain.
  *
- * It does not import the browser provider CLASS. Measured, not assumed:
+ * It does not import the browser provider CLASSES. Measured, not assumed:
  * `vite.config.ts` and `server.ts` are compiled by tsconfig.node.json and
  * the plugin code runs as plain Node, so a module imported from a plugin is
  * bundled statically — a runtime `import()` is not. The provider stack uses
  * extensionless relative imports and parameter properties, which Node's ESM
  * resolver and the Node project's `erasableSyntaxOnly` rule reject. Pulling
- * the class in would either break the server build or force a rewrite of a
- * dozen unrelated provider files. What is shared here instead is every piece
- * of configuration and the OpenAI-compatible request the provider itself
- * sends; only the ~40 lines of HTTP plumbing are local.
+ * those classes in would either break the server build or force a rewrite of
+ * a dozen unrelated provider files. What is shared here instead is every
+ * piece of configuration, the registry's classification, and the
+ * OpenAI-compatible request the providers themselves send; only the ~40
+ * lines of HTTP plumbing are local.
  *
  * No Anthropic path exists here, no paid API is called, no LangChain or
  * LangGraph is involved, and no dependency was added. The provider that
@@ -34,9 +42,10 @@
  * ==========================================================
  */
 
-import { resolveProviderCredentials } from "../model/ProviderCredentials.ts";
+import { resolveProviderCredentials, type CredentialProviderId } from "../model/ProviderCredentials.ts";
 import { resolveModel } from "../ProviderModels.ts";
-import { endpointUrl } from "../Endpoints.ts";
+import { endpointUrl, type EndpointId } from "../Endpoints.ts";
+import { classifyProviderFailure, type ProviderFailureKind } from "../AIProviderRegistry.ts";
 
 export interface ReasonRequest {
   system: string;
@@ -53,6 +62,24 @@ export interface ReasonRequest {
    * model's default.
    */
   reasoningEffort?: "low" | "medium" | "high";
+  /**
+   * Pin the model for this request. Used to measure two local models against
+   * the same prompt without editing configuration between runs.
+   */
+  model?: string;
+  /**
+   * Ask for a reply that must be machine-readable. The router validates it and
+   * records the verdict; a caller that needs JSON must never have to guess
+   * whether it got any.
+   */
+  expect?: "json" | "text";
+  /**
+   * Ask for an incremental reply. Only backends that really stream honour it;
+   * a backend that cannot stream answers whole and says so in its attempt.
+   */
+  stream?: boolean;
+  /** Bound for this request. Clamped by the backend's own ceiling. */
+  timeoutMs?: number;
 }
 
 export interface ReasonResult {
@@ -72,22 +99,63 @@ export interface ReasonResult {
   usage?: { promptTokens: number | null; completionTokens: number | null };
   /** Convenience: the provider said it stopped because of a length limit. */
   truncated?: boolean;
+  /**
+   * Why this attempt failed, in the registry's own vocabulary. Absent on
+   * success, so nothing downstream has to infer it from the message.
+   */
+  failureKind?: ProviderFailureKind;
+  /**
+   * Streaming stopped before the provider finished. `text` holds whatever
+   * really arrived — a partial answer is still usable evidence, and throwing
+   * it away would turn an interruption into a total loss.
+   */
+  streamInterrupted?: boolean;
 }
 
 export type ReasonFn = (request: ReasonRequest) => Promise<ReasonResult>;
 
-/** The provider this module is allowed to talk to. Nothing else is reachable. */
+/** The provider H1.8 could reach. Kept as the default for existing callers. */
 export const INTERNAL_REASONING_PROVIDER = "groq" as const;
 export const INTERNAL_REASONING_PROVIDER_LABEL = "Groq";
 
-const REQUEST_TIMEOUT_MS = 60_000;
+const DEFAULT_REQUEST_TIMEOUT_MS = 60_000;
 
-interface GroqReply {
+interface CloudReply {
   model?: string;
   choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }>;
   usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
   error?: { message?: unknown };
 }
+
+/** One authorised cloud rung of the reasoning chain. */
+export interface CloudReasoningBackend {
+  readonly id: CredentialProviderId;
+  readonly label: string;
+  readonly endpoint: EndpointId;
+  /**
+   * Whether this provider accepts an OpenAI-style `reasoning_effort`.
+   * Measured: Groq does; sending an unknown field to a provider that does not
+   * document it is a 400 waiting to happen, so it is omitted there rather
+   * than risked.
+   */
+  readonly acceptsReasoningEffort: boolean;
+}
+
+/** The cloud rungs, in the order H1.9's policy prefers them. */
+export const CLOUD_REASONING_BACKENDS: readonly CloudReasoningBackend[] = Object.freeze([
+  {
+    id: "groq",
+    label: "Groq",
+    endpoint: "groq",
+    acceptsReasoningEffort: true,
+  },
+  {
+    id: "openrouter",
+    label: "OpenRouter",
+    endpoint: "openrouter",
+    acceptsReasoningEffort: false,
+  },
+]);
 
 function count(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -98,108 +166,131 @@ function isKeySpecificRefusal(status: number): boolean {
   return status === 401 || status === 403 || status === 413 || status === 429;
 }
 
+function backendFor(id: CredentialProviderId): CloudReasoningBackend {
+  const found = CLOUD_REASONING_BACKENDS.find((backend) => backend.id === id);
+  if (!found) throw new Error(`Provider "${id}" is not an authorised reasoning rung.`);
+  return found;
+}
+
 /**
- * The production reasoning function: LÉLU's free Groq provider.
+ * The production cloud reasoning function for one provider.
  *
  * Keys are tried in the order her credential chain returns them, and only a
  * refusal that is specific to ONE key moves to the next one — a 5xx or a
  * malformed request is reported, not retried into a longer outage.
  */
-export const groqReasoner: ReasonFn = async (request) => {
-  const started = Date.now();
-  const model = resolveModel(INTERNAL_REASONING_PROVIDER);
-  const credentials = resolveProviderCredentials(INTERNAL_REASONING_PROVIDER).credentials;
-  const fail = (error: string): ReasonResult => ({
-    ok: false,
-    text: "",
-    provider: INTERNAL_REASONING_PROVIDER_LABEL,
-    model,
-    durationMs: Date.now() - started,
-    error,
-  });
+export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
+  const backend = backendFor(id);
+  return async (request) => {
+    const started = Date.now();
+    const model = request.model?.trim() || resolveModel(backend.id as "groq" | "openrouter");
+    const credentials = resolveProviderCredentials(backend.id).credentials;
+    const fail = (error: string): ReasonResult => ({
+      ok: false,
+      text: "",
+      provider: backend.label,
+      model,
+      durationMs: Date.now() - started,
+      error,
+      failureKind: classifyProviderFailure(error),
+    });
 
-  if (credentials.length === 0) {
-    return fail(
-      `Groq is not configured in this runtime: no ${INTERNAL_REASONING_PROVIDER.toUpperCase()}_API_KEY is set.`,
-    );
-  }
-
-  const body = JSON.stringify({
-    model,
-    messages: [
-      { role: "system", content: request.system },
-      { role: "user", content: request.prompt },
-    ],
-    temperature: request.temperature ?? 0,
-    max_tokens: request.maxTokens ?? 1_200,
-    stream: false,
-    ...(request.reasoningEffort ? { reasoning_effort: request.reasoningEffort } : {}),
-  });
-
-  let lastRefusal = "";
-  for (const credential of credentials) {
-    let response: Response;
-    try {
-      response = await fetch(endpointUrl(INTERNAL_REASONING_PROVIDER, "chat/completions"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          // Direct server-side call: the real header. The value is never
-          // returned, logged or attached to an error.
-          Authorization: `Bearer ${credential.key}`,
-        },
-        body,
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      });
-    } catch (error) {
+    if (credentials.length === 0) {
       return fail(
-        `Groq could not be reached: ${error instanceof Error ? error.message : String(error)}`,
+        `${backend.label} is not configured in this runtime: no ${backend.id.toUpperCase()}_API_KEY is set.`,
       );
     }
 
-    if (response.ok) {
-      let reply: GroqReply;
+    const body = JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: request.system },
+        { role: "user", content: request.prompt },
+      ],
+      temperature: request.temperature ?? 0,
+      max_tokens: request.maxTokens ?? 1_200,
+      stream: false,
+      ...(request.reasoningEffort && backend.acceptsReasoningEffort
+        ? { reasoning_effort: request.reasoningEffort }
+        : {}),
+    });
+    const timeoutMs = Math.max(1_000, Math.min(request.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS, 300_000));
+
+    let lastRefusal = "";
+    for (const credential of credentials) {
+      let response: Response;
       try {
-        reply = (await response.json()) as GroqReply;
-      } catch {
-        return fail("Groq replied with a body that is not JSON.");
+        response = await fetch(endpointUrl(backend.endpoint, "chat/completions"), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            // Direct server-side call: the real header. The value is never
+            // returned, logged or attached to an error.
+            Authorization: `Bearer ${credential.key}`,
+          },
+          body,
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+      } catch (error) {
+        return fail(
+          `${backend.label} could not be reached: ${error instanceof Error ? error.message : String(error)}`,
+        );
       }
-      const text = reply.choices?.[0]?.message?.content;
-      if (typeof text !== "string" || text.trim().length === 0) {
-        return fail("Groq returned no usable text.");
+
+      if (response.ok) {
+        let reply: CloudReply;
+        try {
+          reply = (await response.json()) as CloudReply;
+        } catch {
+          return fail(`${backend.label} replied with a body that is not JSON.`);
+        }
+        const text = reply.choices?.[0]?.message?.content;
+        if (typeof text !== "string" || text.trim().length === 0) {
+          return fail(`${backend.label} returned no usable text.`);
+        }
+        const finishReason =
+          typeof reply.choices?.[0]?.finish_reason === "string"
+            ? (reply.choices[0].finish_reason as string)
+            : undefined;
+        return {
+          ok: true,
+          text,
+          provider: backend.label,
+          model: typeof reply.model === "string" && reply.model ? reply.model : model,
+          durationMs: Date.now() - started,
+          ...(finishReason ? { finishReason } : {}),
+          usage: {
+            promptTokens: count(reply.usage?.prompt_tokens),
+            completionTokens: count(reply.usage?.completion_tokens),
+          },
+          truncated: finishReason === "length",
+        };
       }
-      const finishReason =
-        typeof reply.choices?.[0]?.finish_reason === "string"
-          ? (reply.choices[0].finish_reason as string)
-          : undefined;
-      return {
-        ok: true,
-        text,
-        provider: INTERNAL_REASONING_PROVIDER_LABEL,
-        model: typeof reply.model === "string" && reply.model ? reply.model : model,
-        durationMs: Date.now() - started,
-        ...(finishReason ? { finishReason } : {}),
-        usage: {
-          promptTokens: count(reply.usage?.prompt_tokens),
-          completionTokens: count(reply.usage?.completion_tokens),
-        },
-        truncated: finishReason === "length",
-      };
+
+      const upstream = await response
+        .json()
+        .then((value) => (value as CloudReply)?.error?.message)
+        .catch(() => undefined);
+      lastRefusal =
+        `${backend.label} replied ${response.status}` +
+        (typeof upstream === "string" && upstream ? `: ${upstream}` : "");
+      if (!isKeySpecificRefusal(response.status)) return fail(lastRefusal);
     }
 
-    const upstream = await response
-      .json()
-      .then((value) => (value as GroqReply)?.error?.message)
-      .catch(() => undefined);
-    lastRefusal =
-      `Groq replied ${response.status}` +
-      (typeof upstream === "string" && upstream ? `: ${upstream}` : "");
-    if (!isKeySpecificRefusal(response.status)) return fail(lastRefusal);
-  }
+    return fail(
+      `${lastRefusal || `${backend.label} refused every configured credential`}. ` +
+        `${credentials.length} configured credential(s) were tried.`,
+    );
+  };
+}
 
-  return fail(
-    `${lastRefusal || "Groq refused every configured credential"}. ` +
-      `${credentials.length} configured credential(s) were tried.`,
-  );
-};
+/** The provider H1.8 used: LÉLU's free Groq account. */
+export const groqReasoner: ReasonFn = createCloudReasoner("groq");
+
+/**
+ * The second cloud rung. An account-wide daily quota is a per-PROVIDER fact,
+ * so a different provider is a different budget — the same reason
+ * `AIProviderRegistry` keeps one cooldown per provider.
+ */
+export const openRouterReasoner: ReasonFn = createCloudReasoner("openrouter");

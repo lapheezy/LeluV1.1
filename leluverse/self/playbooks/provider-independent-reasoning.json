@@ -1,0 +1,43 @@
+{
+ "id": "provider-independent-reasoning",
+ "title": "Reason without a cloud provider, and prove what each rung can actually do",
+ "for": "LÉLU",
+ "why": "In H1.8 my engineering loop imported one provider directly, so the day its free daily quota ran out my ability to reason about my own source ended. H1.9 routes every reasoning request through the provider registry in a fixed order (local, then Groq, then OpenRouter), bounds every attempt, classifies every failure with the registry's own classifier, validates structured replies before calling them valid, and keeps whatever really arrived when a stream is interrupted. This playbook re-measures which rungs can actually answer in this workspace instead of assuming a provider's name means a working budget.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2026-12-02-h1-9-provider-independent-reasoning.md",
+ "steps": [
+  {
+   "id": "describe-and-exercise",
+   "title": "Show the rungs and force every failure condition against a stub provider",
+   "kind": "tsx",
+   "script": "scripts/h1-9/verify-provider-policy.ts",
+   "args": [],
+   "why": "Starts real HTTP stubs (local, Groq, OpenRouter) and induces A-I: local up/cloud down, local down/cloud up, both up, both down, rate limit, daily quota, timeout, malformed structured output, interruption mid-stream. Asserts on the router's own record and exits non-zero if any assertion fails. Offline; no real credential is used."
+  },
+  {
+   "id": "measure-local-models",
+   "title": "Measure what each installed local model can decide, against repository ground truth",
+   "kind": "tsx",
+   "script": "scripts/h1-9/bench-local.ts",
+   "args": ["--models=qwen2.5-coder:1.5b,qwen2.5-coder:3b"],
+   "why": "Scores four real tasks — name a real file's exports, choose a cross-subsystem finding and return its JSON, name a module's exact importers from its import lines, and return a plan whose paths survive groundPlan — with the local rung only (allowCloud=false). Writes docs/missions/h1-9/evidence/local-reasoning.json. A model that cannot answer is recorded as unable to, not as capable. 7B is not listed: this 7.9 GiB workspace OOM-kills it."
+  },
+  {
+   "id": "interrupt-boundaries",
+   "title": "Kill the session at each boundary and resume in a fresh process",
+   "kind": "tsx",
+   "script": "scripts/h1-9/interrupt.ts",
+   "args": ["--boundaries=select,inspect,plan,authorize,implement,apply,tests,test-run,verify"],
+   "why": "Each boundary is reached by a real SIGKILL of the session itself and verified from the killpoint marker plus an unclean exit; a fresh process then reconciles the interrupted stage from disk. Checks no duplicated mutation and no success claimed after an interruption. Writes docs/missions/h1-9/evidence/interruption.json."
+  },
+  {
+   "id": "run-the-session",
+   "title": "Run the stages through the router, local-first",
+   "kind": "tsx",
+   "script": "scripts/h1-9/session.ts",
+   "args": ["--stage=discover", "--stage=select", "--stage=plan", "--stage=authorize", "--stage=implement", "--stage=apply", "--stage=tests", "--stage=verify"],
+   "why": "The resumable runtime with the router as its reasoner: LELU_ALLOW_CLOUD=0 restricts it to the zero-credential local rung, LELU_LOCAL_MODEL pins a model, LELU_REASON_THROTTLE_MS=0 skips the cloud rate-limit pause. Evidence lands in docs/missions/h1-9/evidence/ and the routing ledger in provider-routing.json."
+  }
+ ]
+}

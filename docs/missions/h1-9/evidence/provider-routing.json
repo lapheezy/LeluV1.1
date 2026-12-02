@@ -1,0 +1,51 @@
+{
+ "mission": "H1.9",
+ "kind": "reasoning routing",
+ "at": "2026-12-02T23:07:41.536Z",
+ "policy": {
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:3b",
+   "localTimeoutMs": 180000,
+   "cloudTimeoutMs": 90000,
+   "allowCloud": false
+  },
+  "providers": [
+   {
+    "backend": "local",
+    "name": "Local (on-device)",
+    "priority": 0,
+    "requiresApiKey": false,
+    "credentials": 1,
+    "inCooldown": false
+   },
+   {
+    "backend": "groq",
+    "name": "Groq",
+    "priority": 2.5,
+    "requiresApiKey": true,
+    "credentials": 3,
+    "inCooldown": false
+   },
+   {
+    "backend": "openrouter",
+    "name": "OpenRouter",
+    "priority": 2,
+    "requiresApiKey": true,
+    "credentials": 2,
+    "inCooldown": false
+   }
+  ],
+  "localModels": [
+   "qwen2.5-coder:7b",
+   "qwen2.5-coder:3b",
+   "qwen2.5-coder:1.5b"
+  ]
+ },
+ "ledger": []
+}

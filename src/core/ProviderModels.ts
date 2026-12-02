@@ -66,6 +66,22 @@ export const MODEL_DEFAULTS = {
     fallback: "openai/gpt-oss-120b",
     note: "Groq's current production chat model; llama-3.3-70b-versatile was retired.",
   },
+  /**
+   * The local model LÉLU reasons with when no cloud provider is usable.
+   *
+   * H1.8 proved `qwen2.5-coder:1.5b` answers through Ollama; H1.9 installs it
+   * plus `qwen2.5-coder:3b` and measures what each can actually do. The default
+   * is the small one because it is the only model that fits this workspace's
+   * RAM comfortably; an operator with more memory sets LOCAL_MODEL once and the
+   * whole engineering path follows.
+   */
+  local: {
+    names: ["LOCAL_MODEL", "OLLAMA_MODEL"],
+    fallback: "qwen2.5-coder:1.5b",
+    note:
+      "Installed and measured in H1.9 through Ollama on CPU. 3b is stronger at structured plans " +
+      "but ~2x slower; pin LOCAL_MODEL to switch.",
+  },
   openrouter: {
     names: ["OPENROUTER_MODEL"],
     // Zero-spend policy (plugins/spendPolicy.ts): a concrete $0 ":free" model.

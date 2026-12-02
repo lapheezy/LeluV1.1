@@ -5,7 +5,7 @@
  * ==========================================================
  */
 
-import type { AIIntent } from "../core/router/AIIntent";
+import type { AIIntent } from "../core/router/AIIntent.ts";
 
 /**
  * The output budget a conversational request asks for when nothing named one.

@@ -58,7 +58,8 @@ import {
   runInternalEngineering,
   type InternalRunResult,
 } from "../src/core/engineering/InternalEngineeringWorkflow.ts";
-import { groqReasoner } from "../src/core/engineering/InternalEngineeringReasoner.ts";
+import { groqReasoner, type ReasonFn } from "../src/core/engineering/InternalEngineeringReasoner.ts";
+import { createReasoningRouter } from "../src/core/engineering/ReasoningRouter.ts";
 import type { EngineerAdapter } from "./engineerApi.ts";
 import { createIsolatedCopyFactory } from "./isolatedCopy.ts";
 import { loadEnvFilesIntoProcess } from "./loadEnvFiles.ts";
@@ -143,8 +144,12 @@ export interface SelfEngineeringApiOptions {
   adapter: EngineerAdapter;
   /** Test seam. Defaults to the real identity verification. */
   verifyIdentity?: typeof verifyRequestIdentity;
-  /** Test seam. Defaults to LÉLU's own Groq provider. */
-  reason?: typeof groqReasoner;
+  /**
+   * Test seam. Defaults to the provider-independent reasoning router: local
+   * first, then the cloud accounts. H1.8 finished this seam on Groq alone, so a
+   * daily quota ended her ability to reason through her own API too.
+   */
+  reason?: ReasonFn;
   persistRoot?: string;
   now?: () => number;
 }
@@ -152,7 +157,8 @@ export interface SelfEngineeringApiOptions {
 export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
   const { adapter } = options;
   const verifyIdentity = options.verifyIdentity ?? verifyRequestIdentity;
-  const reason = options.reason ?? groqReasoner;
+  const reason = options.reason ?? createReasoningRouter().reason;
+  void groqReasoner;
   const now = options.now ?? (() => Date.now());
   const persistRoot = path.resolve(
     options.persistRoot ?? path.join(adapter.workspaceRoot, ".lelu-runtime", "self-engineering"),
