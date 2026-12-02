@@ -1,0 +1,198 @@
+{
+ "mission": "h1-8",
+ "browser": "http://127.0.0.1:3010 via preview host, full browser mode",
+ "route": "/og/chat/h1-8-thread (src/App.tsx mounts OG routes under /og/*; src/og/OgRoutes.tsx path chat/:threadId renders src/og/routes/chat.$threadId.tsx -> ChatPanel)",
+ "observed": {
+  "ogRoot": true,
+  "component": "src/og/components/universe/ChatPanel.tsx loaded 200 and rendered its own empty state (\"Speak. I'm listening from the horizon.\") and composer (placeholder \"say something to the sun\u2026\")",
+  "draftWriteKey": "lelu.persistence.lelu.draft.h1-8-thread",
+  "draftSurvivedReload": true,
+  "threadWriteKey": "lelu.persistence.lelu:thread:h1-8-thread",
+  "threadSurvivedReload": true,
+  "chatRoundTrip": "one real send: a partial reply streamed, then the provider-timeout message was persisted with the thread",
+  "checkpointKey": "lelu.persistence.lelu:checkpoint:h17-eval:0 (present from the earlier H1.7 thread; the 5-message checkpoint boundary was not newly crossed in this session)",
+  "directStorageBypassInChatPanel": false,
+  "consoleErrors": "only preview-host asset 403 (manifest.webmanifest, static assets), preview-host 401s, and provider 429; no application exception"
+ },
+ "limitations": [
+  "Vite needed __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS for the preview hostname; without it every request is 403.",
+  "The composer only updates React state from real per-character input; a programmatic value assignment leaves the send button disabled."
+ ],
+ "session": {
+  "mission": "H1.8",
+  "objective": {
+   "selectedId": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "title": "ThreadStage persistence bypass",
+   "objective": "Refactor ThreadStage.tsx to route all storage accesses through MediatedStore, eliminating direct calls.",
+   "why": "#1 has highest bypass score; others (#2\u2011#4) similar but lower impact. Choosing highest ensures greatest consistency across subsystems.",
+   "subsystems": [
+    "src/app/scene",
+    "src/core/persistence"
+   ],
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts",
+   "coordination": "Replace direct store reads/writes in ThreadStage with MediatedStore API; add MediatedStore calls in its unit tests to verify behavior.",
+   "feasibility": "High \u2013 only five call sites, MediatedStore already provides needed methods.",
+   "blastRadius": [
+    "Potential UI regressions if data shape changes",
+    "Runtime errors if MediatedStore not initialized"
+   ],
+   "regressionRisks": [
+    "ThreadStage UI may break",
+    "Data not persisted correctly"
+   ],
+   "rejected": [
+    {
+     "id": "#2",
+     "why": "Lower score, same authority but different subsystem"
+    },
+    {
+     "id": "#3",
+     "why": "Different UI subsystem, less critical"
+    }
+   ],
+   "acceptance": [
+    "All previous direct storage calls removed",
+    "ThreadStage renders correctly in UI tests",
+    "Data persisted via MediatedStore matches prior behavior",
+    "No new test failures in affected subsystems"
+   ],
+   "at": "2026-12-02T20:31:12.665Z"
+  },
+  "plan": {
+   "rootCause": "ThreadStage directly manipulates window.sessionStorage and accesses core thread stores, bypassing MediatedStore, causing inconsistent persistence and testing difficulty.",
+   "hypothesis": "Replace all direct storage interactions in ThreadStage with MediatedStore API \u2192 unified persistence layer \u2192 reliable data flow and easier unit testing.",
+   "mechanism": "Identify every `window.sessionStorage` call and any direct imports from core persistence (e.g., threadContents, update) that read/write state. Replace them with `MediatedStore.get(key)` and `MediatedStore.set(key, value)`. Update imports accordingly. Adjust unit tests to mock MediatedStore instead of sessionStorage.",
+   "affectedComponents": [
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "change": "Remove sessionStorage usage; replace direct thread store calls with MediatedStore API; add MediatedStore import.",
+     "subsystem": "src/app/scene"
+    },
+    {
+     "path": "src/core/persistence/MediatedStore.ts",
+     "change": "Expose `get` and `set` methods for keys used by ThreadStage (e.g., \"lelu.browser.pending-url\").",
+     "subsystem": "src/core/persistence"
+    }
+   ],
+   "dependencies": [
+    {
+     "path": "src/core/persistence/MediatedStore.ts",
+     "symbol": "MediatedStore",
+     "role": "central persistence interface"
+    }
+   ],
+   "architecture": "ThreadStage (scene layer) depends on MediatedStore (persistence layer). All storage reads/writes flow upward through MediatedStore, eliminating direct sessionStorage coupling.",
+   "sequence": [
+    "Search ThreadStage for sessionStorage and direct store calls.",
+    "Add import { MediatedStore } from '../../../core/persistence/MediatedStore';",
+    "Replace `window.sessionStorage.setItem('lelu.browser.pending-url', url)` with `MediatedStore.set('lelu.browser.pending-url', url)`.",
+    "Replace any `window.sessionStorage.getItem` usages with `MediatedStore.get`.",
+    "If ThreadStage reads thread state via direct core imports, wrap those calls in MediatedStore.get/set as needed.",
+    "Update ThreadStage unit tests to mock MediatedStore instead of sessionStorage.",
+    "Run full test suite; ensure no regressions."
+   ],
+   "testStrategy": [
+    {
+     "file": "tests/app/scene/genesis/chat/thread/ThreadStage.test.ts",
+     "covers": "All persistence interactions in ThreadStage",
+     "asserts": "MediatedStore.set called with correct key/value when openInBrowser invoked; no sessionStorage usage; UI renders unchanged."
+    }
+   ],
+   "rollback": "Revert ThreadStage changes and restore original sessionStorage calls if tests fail.",
+   "acceptance": [
+    "No direct sessionStorage calls remain in ThreadStage.",
+    "ThreadStage renders correctly in existing UI tests.",
+    "Data persisted via MediatedStore matches previous behavior (browser URL stored).",
+    "All tests pass."
+   ],
+   "regressions": [
+    "Potential mismatch if MediatedStore implementation differs from sessionStorage semantics (e.g., expiration)."
+   ],
+   "outOfScope": [
+    "Refactoring other components that also use sessionStorage.",
+    "Changing MediatedStore internal storage mechanism."
+   ],
+   "productionSubsystems": [
+    "src/app/scene",
+    "src/core/persistence"
+   ]
+  },
+  "runId": "internal-mx6lq4qd-gx7i68",
+  "stages": [
+   {
+    "id": "discover",
+    "status": "done",
+    "startedAt": "2026-12-02T20:29:12.424Z",
+    "finishedAt": "2026-12-02T20:29:57.551Z",
+    "pid": 24329,
+    "detail": "discovered 56 finding(s); 14 ranked; 1 shared-authority cluster(s)"
+   },
+   {
+    "id": "select",
+    "status": "done",
+    "startedAt": "2026-12-02T20:30:45.436Z",
+    "finishedAt": "2026-12-02T20:31:12.665Z",
+    "pid": 26522,
+    "detail": "selected persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx across src/app/scene + src/core/persistence"
+   },
+   {
+    "id": "plan",
+    "status": "done",
+    "startedAt": "2026-12-02T20:36:13.197Z",
+    "finishedAt": "2026-12-02T20:37:45.536Z",
+    "pid": 29088,
+    "detail": "grounded plan: 2 existing file, 5 existing export, 1 addition(s), 0 unresolved"
+   },
+   {
+    "id": "apply",
+    "status": "done",
+    "startedAt": "2026-12-02T20:41:57.687Z",
+    "finishedAt": "2026-12-02T20:41:57.688Z",
+    "pid": 29442,
+    "detail": "run status failed: nothing to apply"
+   },
+   {
+    "id": "verify",
+    "status": "done",
+    "startedAt": "2026-12-02T20:41:57.688Z",
+    "finishedAt": "2026-12-02T20:42:51.868Z",
+    "pid": 29442,
+    "detail": "NOT resolved: finding still present, 5 direct call(s), tests exit null, typecheck 0"
+   },
+   {
+    "id": "implement",
+    "status": "done",
+    "startedAt": "2026-12-02T20:51:55.380Z",
+    "finishedAt": "2026-12-02T20:51:55.715Z",
+    "pid": 32078,
+    "detail": "run internal-mx6lq4qd-gx7i68 failed: no files (0 revision(s))"
+   }
+  ],
+  "reconciliations": [
+   {
+    "at": "2026-12-02T20:38:57.411Z",
+    "stage": "implement",
+    "startedAt": "2026-12-02T20:38:23.313Z",
+    "runFilePresent": false,
+    "decision": "no run record; implementation must be re-run"
+   },
+   {
+    "at": "2026-12-02T20:47:23.194Z",
+    "note": "replaced run internal-mx6l9gg5-u4kje7 with internal-mx6lgwrz-xkbxzl"
+   },
+   {
+    "at": "2026-12-02T20:49:57.434Z",
+    "note": "replaced run internal-mx6lgwrz-xkbxzl with internal-mx6ll59u-4znvmj"
+   },
+   {
+    "at": "2026-12-02T20:51:06.271Z",
+    "note": "replaced run internal-mx6ll59u-4znvmj with internal-mx6lp1d6-zq96t6"
+   },
+   {
+    "at": "2026-12-02T20:51:55.714Z",
+    "note": "replaced run internal-mx6lp1d6-zq96t6 with internal-mx6lq4qd-gx7i68"
+   }
+  ],
+  "updatedAt": "2026-12-02T20:51:55.715Z"
+ }
+}
