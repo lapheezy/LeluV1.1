@@ -67,7 +67,8 @@ A regression test was added (`tests/local-llm-adapter-node.test.ts`, 2 cases) th
 `window` exists, stubs `fetch`, and fails if a server answering `/v1/models` is reported unreachable, or
 if an unreachable one is reported available. Targeted run: **58/58 pass** across the adapter test,
 `local-only-operation`, `provider-credentials` and `self-awareness`. `tsc -b --force` exit 0; build
-exit 0 (5.62 s).
+exit 0 (5.62 s). The complete suite at `7549f132` — code, test and this journal — is **3427 tests,
+3395 pass, 0 fail, 32 skipped**: the two added cases are the new adapter test, and nothing regressed.
 
 ## The proof that matters (WP05 shape)
 
@@ -90,7 +91,7 @@ answer from a model on her own machine.
 | C. LÉLU selects her own objective | **NOT VERIFIED** | no cycle selected it; the defect was found by measurement during this audit, not by her objective loop |
 | D. Local engineering authority without Supabase | **BLOCKED** | server `request-apply`/`apply` require `verifyIdentity`; no internal principal exists in the repo |
 | E. Real repository mutations | **PARTIAL** | two source files + one test changed at `a430f355` — real, tested, but performed by the operator, not by her runtime |
-| F. Tests execute; failures addressed | **PASS** | 58/58 targeted; full suite re-running at this commit |
+| F. Tests execute; failures addressed | **PASS** | 58/58 targeted; full suite at `7549f132`: **3427 tests, 3395 pass, 0 fail, 32 skipped** |
 | G. Mutations and state survive restart | **NOT VERIFIED** | no autonomous mission state exists to recover |
 | H. Full application verification | **PARTIAL** | build + tsc + targeted tests; desktop/mobile/spatial presence not re-run this mission |
 | I. Provider outage does not disable local engineering | **PARTIAL** | cognition proven offline; mutation authorization is not (D) |
