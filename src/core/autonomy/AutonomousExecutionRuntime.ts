@@ -639,6 +639,21 @@ export interface PlanExecution {
   auditSequence: number | null;
 }
 
+export interface ProjectApplyRequest {
+  runId: string;
+  paths?: string[];
+}
+
+/**
+ * The seam that makes `apply.real-project` real.
+ *
+ * The runtime itself stays free of filesystem access: the server boot injects
+ * a handler that owns the atomic write, the stale check and the rollback. With
+ * no handler the operation keeps its old refusal, so nothing in a browser can
+ * acquire a write path by accident.
+ */
+export type ProjectApplier = (request: ProjectApplyRequest) => Promise<OperationResult>;
+
 export interface ExecutionRuntimeOptions {
   operations?: readonly ExecutionOperation[];
   authority?: ExecutionAuthority;
@@ -646,7 +661,47 @@ export interface ExecutionRuntimeOptions {
   audit?: ExecutionAuditLog;
   /** Tool execution seam. The default is the real dispatcher. */
   toolRunner?: (toolId: string, args: Record<string, unknown>) => Promise<OperationResult>;
+  /** Real project application. Without it, apply.real-project refuses. */
+  projectApplier?: ProjectApplier;
   now?: () => number;
+}
+
+/**
+ * The operation that replaces the stub when a real applier is installed.
+ *
+ * Its capability is `execute.project-write`, not `apply.consequential`: writing
+ * a validated change into LÉLU's own repository on the internal engineering
+ * principal's authority is a different act from an owner-approved L5+
+ * production change, and keeps the two separable in the audit trail.
+ */
+export function projectWriteOperation(applier: ProjectApplier): ExecutionOperation {
+  return {
+    id: "apply.real-project",
+    phase: "apply",
+    description:
+      "Write a validated engineering run into the real project on the internal engineering " +
+      "principal's authority, refusing stale targets and rolling back on any failure.",
+    resolve: () => ({ ok: true, capability: "execute.project-write" }),
+    run: async (_context, args) => {
+      const preflight = EngineeringAuthorization.getInstance().preflight();
+      if (!preflight.ready) {
+        return { ok: false, detail: `The real project was not changed. ${preflight.reason}` };
+      }
+      const runId = readString(args, "runId");
+      if (!runId) {
+        return {
+          ok: false,
+          detail:
+            "The real project was not changed. apply.real-project needs the id of a validated " +
+            "run (runId), and none was given.",
+        };
+      }
+      const paths = Array.isArray(args.paths)
+        ? (args.paths as unknown[]).filter((entry): entry is string => typeof entry === "string")
+        : undefined;
+      return applier({ runId, ...(paths && paths.length > 0 ? { paths } : {}) });
+    },
+  };
 }
 
 /* ------------------------------------------------------------------ *
@@ -668,6 +723,12 @@ export default class AutonomousExecutionRuntime {
   constructor(options: ExecutionRuntimeOptions = {}) {
     const operations = options.operations ?? EXECUTION_OPERATIONS;
     this.operations = new Map(operations.map((operation) => [operation.id, operation]));
+    // A real applier replaces the refusal for apply.real-project. It is the
+    // only operation whose behaviour depends on an injected handler, and the
+    // default (no handler) is still an explicit refusal rather than a no-op.
+    if (options.projectApplier) {
+      this.operations.set("apply.real-project", projectWriteOperation(options.projectApplier));
+    }
     this.authority = options.authority ?? ExecutionAuthority.getInstance();
     this.approvals = options.approvals ?? OperatorApprovalGate.getInstance();
     this.audit = options.audit ?? ExecutionAuditLog.getInstance();

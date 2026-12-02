@@ -287,14 +287,21 @@ test("no relevant test file is a failure, not a green run", async () => {
   assert.equal(run.approval, null, "nothing is offered for approval when a check failed");
 });
 
-test("a model that chooses no real file fails without writing anything", async () => {
+test("a model that chooses a path outside src/ or tests/ fails without writing anything", async () => {
+  // H1.5 changed one half of this rule deliberately: a path under `src/` or
+  // `tests/` that does not exist yet is now a legal CREATION target, because
+  // every "create this module" objective used to die here. The guard that
+  // still matters is the boundary: a target outside those trees is refused,
+  // and nothing is written. (Creation acceptance is covered in
+  // tests/engineering-workflow-recovery.test.ts.)
   const factory = copyFactory({ files: FILES });
-  const reason = reasoner([{ text: json({ files: ["src/core/engineering/DoesNotExist.ts"], issue: "", plan: "" }) }]);
+  const reason = reasoner([{ text: json({ files: ["config/production.ts"], issue: "", plan: "" }) }]);
 
   const run = await runInternalEngineering(OBJECTIVE, { copyFactory: factory, reason });
 
   assert.equal(run.status, "failed");
-  assert.match(run.summary, /no file that exists/);
+  assert.match(run.summary, /neither an existing source file nor a valid new path/);
+  assert.equal(run.filesChanged.length, 0);
   assert.equal(factory.last().files.get("src/core/engineering/Demo.ts"), SOURCE);
 });
 

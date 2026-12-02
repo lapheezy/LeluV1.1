@@ -100,6 +100,14 @@ export interface WorkflowDeps {
   /** Bounded, and counted in the evidence. */
   maxRevisionPasses?: number;
   maxFiles?: number;
+  /**
+   * SHA-256 of a file's text, injected by the caller.
+   *
+   * This module stays free of Node APIs, so the digest function is a
+   * dependency rather than an import. The same function is used by the applier
+   * when it checks for stale targets, which is why it must be the real one.
+   */
+  hash?: (text: string) => string;
 }
 
 export type WorkflowStatus = "awaiting-approval" | "failed" | "blocked";
@@ -146,6 +154,40 @@ export interface InternalRunResult {
   workspace: { id: string; root: string } | null;
   summary: string;
   error?: string;
+  /** Why the run stopped, classified rather than guessed from a message. */
+  failure?: { kind: RunFailureKind; detail: string } | null;
+  /** Every model reply, verbatim, so a failure can be diagnosed afterwards. */
+  replies?: ModelReplyRecord[];
+  /**
+   * SHA-256 of each changed path BEFORE the run wrote anything, keyed by
+   * path (null when the file did not exist). The applier refuses to write a
+   * path whose current hash differs, so newer work is never overwritten.
+   */
+  baseHashes?: Record<string, string | null>;
+}
+
+export type RunFailureKind =
+  | "objective"
+  | "provider"
+  | "truncated"
+  | "malformed-output"
+  | "invalid-edits"
+  | "checks-failed"
+  | "workspace";
+
+/** One model call, kept whole. Never summarised away. */
+export interface ModelReplyRecord {
+  at: number;
+  purpose: "selection" | "implementation" | "revision" | "json-repair";
+  ok: boolean;
+  provider?: string;
+  model?: string;
+  finishReason?: string;
+  truncated?: boolean;
+  usage?: { promptTokens: number | null; completionTokens: number | null };
+  text: string;
+  error?: string;
+  durationMs?: number;
 }
 
 const DEFAULT_MAX_FILES = 3;
@@ -180,7 +222,7 @@ const IMPLEMENTATION_SYSTEM = [
   "Answer with ONE JSON object and nothing else.",
 ].join(" ");
 
-const NEW_FILE_PATTERN = /^(src|tests)\/[A-Za-z0-9_./-]+\.(ts|tsx)$/;
+const NEW_FILE_PATTERN = /^(src|tests)\/[A-Za-z0-9_@+./-]+\.(ts|tsx)$/;
 const TEST_FILE_PATTERN = /^tests\/[A-Za-z0-9_.-]+\.test\.tsx?$/;
 
 /** The first balanced JSON object in a model reply (fenced or bare). */
@@ -334,9 +376,27 @@ export async function runInternalEngineering(
   const runId = `internal-${startedAt.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const attribution: AttributionEntry[] = [];
   const steps: WorkflowCheck[] = [];
+  const replies: ModelReplyRecord[] = [];
 
   const record = (entry: Omit<AttributionEntry, "at">): void => {
     attribution.push({ at: now(), ...entry });
+  };
+
+  /** Keep the reply whole: text, provider metadata and any error. */
+  const capture = (purpose: ModelReplyRecord["purpose"], reply: ReasonResult): void => {
+    replies.push({
+      at: now(),
+      purpose,
+      ok: reply.ok,
+      provider: reply.provider,
+      model: reply.model,
+      ...(reply.finishReason ? { finishReason: reply.finishReason } : {}),
+      ...(reply.truncated ? { truncated: true } : {}),
+      ...(reply.usage ? { usage: reply.usage } : {}),
+      text: reply.text,
+      ...(reply.error ? { error: reply.error } : {}),
+      durationMs: reply.durationMs,
+    });
   };
   const result = (patch: Partial<InternalRunResult> & { status: WorkflowStatus; summary: string }): InternalRunResult => ({
     runId,
@@ -354,6 +414,9 @@ export async function runInternalEngineering(
     attribution,
     approval: null,
     workspace: null,
+    failure: null,
+    replies,
+    baseHashes: {},
     ...patch,
   });
 
@@ -399,9 +462,13 @@ export async function runInternalEngineering(
         `Test files (${Math.min(tests.length, 60)} shown):`,
         tests.slice(0, 60).join("\n") || "(none)",
         "",
+        "A path under src/ or tests/ that is NOT in this listing is allowed when the objective asks " +
+          "you to create it: name it in \"files\" and it becomes a new file, not an error.",
+        "",
         'Reply as JSON: {"files": ["src/..."], "issue": "what in these files relates to the objective (2-4 sentences)", "plan": "the smallest change that addresses it (2-4 sentences)", "tests": ["tests/....test.ts"]}',
       ].join("\n"),
     });
+    capture("selection", selection);
     if (!selection.ok) {
       record({ actor: "lelu-reasoning", action: "reasoning.failed", detail: selection.error ?? "provider failure", provider: selection.provider, model: selection.model, durationMs: selection.durationMs });
       return result({
@@ -419,11 +486,34 @@ export async function runInternalEngineering(
     if (!picked) {
       return result({ status: "failed", summary: "The model did not return a usable analysis.", error: "unparseable analysis", provider: selection.provider, model: selection.model, workspace: { id: copy.id, root: copy.root } });
     }
-    const chosen = stringList(picked.files)
+    const requestedPaths = stringList(picked.files);
+    const chosen = requestedPaths
       .filter((path) => sources.includes(path))
       .slice(0, maxFiles);
-    if (chosen.length === 0) {
-      return result({ status: "failed", summary: "The model chose no file that exists in the project.", error: "no files chosen", provider: selection.provider, model: selection.model, workspace: { id: copy.id, root: copy.root } });
+    // A TARGET THAT DOES NOT EXIST YET IS A CREATION, NOT AN ERROR.
+    //
+    // This used to refuse every objective whose deliverable was a new module:
+    // the selection step required an existing file, so "create project.edit"
+    // died before any work. A path under src/ or tests/ that is not in the
+    // listing is a legitimate create target, as long as it is safe and not a
+    // redirection onto a different existing file.
+    const newTargets = requestedPaths
+      .filter((path) => !sources.includes(path))
+      .filter((path) => NEW_FILE_PATTERN.test(path) && !path.split("/").includes(".."))
+      .filter((path) => !tests.includes(path))
+      .slice(0, maxFiles);
+    if (chosen.length === 0 && newTargets.length === 0) {
+      return result({
+        status: "failed",
+        summary:
+          "The model chose no file: neither an existing source file nor a valid new path under " +
+          "src/ or tests/.",
+        error: "no files chosen",
+        failure: { kind: "objective", detail: "selection returned no usable target" },
+        provider: selection.provider,
+        model: selection.model,
+        workspace: { id: copy.id, root: copy.root },
+      });
     }
 
     const originals: Record<string, string> = {};
@@ -438,10 +528,31 @@ export async function runInternalEngineering(
     const analysisPlan = typeof picked.plan === "string" ? picked.plan : "";
     const candidateTests = stringList(picked.tests).filter((path) => TEST_FILE_PATTERN.test(path));
 
+    /**
+     * The hash of each target before this run touches it. Recorded so the
+     * applier can refuse to overwrite a file that moved underneath the run.
+     */
+    const hashBase = (paths: string[]): Record<string, string | null> => {
+      const out: Record<string, string | null> = {};
+      for (const path of paths) {
+        const original = originals[path];
+        out[path] = original === undefined || !deps.hash ? null : deps.hash(original);
+      }
+      return out;
+    };
+
+    // The repository's own test contract, read from a real test in the copy.
+    // Without it a correct change was rejected for using a global `describe`
+    // that this project never defines.
+    const testExemplar = await copy.read("tests/line-diff.test.ts");
+
     /* ---- implement ---- */
     const implementation = await reason({
       system: IMPLEMENTATION_SYSTEM,
-      maxTokens: 2_200,
+      // A whole module plus its test does not fit in a small completion
+      // budget; truncation used to look like "unparseable". The reply's
+      // finishReason is now recorded either way.
+      maxTokens: 4_096,
       temperature: 0,
       prompt: [
         "OBJECTIVE",
@@ -455,8 +566,23 @@ export async function runInternalEngineering(
         "",
         "FILES (exact current content):",
         ...filesInspected.map((path) => `\n=== ${path} ===\n${excerpt(originals[path])}`),
+        ...(newTargets.length > 0
+          ? [
+              "",
+              "FILES TO CREATE (they do not exist yet; use {\"path\": ..., \"create\": \"full content\"}):",
+              newTargets.join("\n"),
+            ]
+          : []),
         "",
         candidateTests.length ? `Relevant existing tests: ${candidateTests.join(", ")}` : "No existing test was identified.",
+        "",
+        "TEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.",
+        "Every test imports them:",
+        '  import { describe, it } from "node:test";',
+        '  import assert from "node:assert/strict";',
+        "A test that uses a global fails the run with ReferenceError: describe is not defined.",
+        "A real example from this repository:",
+        testExemplar ? excerpt(testExemplar).slice(0, 900) : "(example unavailable)",
         "",
         "Rules:",
         "- Edit existing files ONLY with search/replace: `search` is an exact, unique snippet; `replace` is its new text.",
@@ -467,6 +593,7 @@ export async function runInternalEngineering(
         'Reply as JSON: {"plan": "what you change and why, 2-5 sentences", "edits": [{"path": "...", "search": "...", "replace": "..."} or {"path": "...", "create": "..."}], "tests": ["tests/..."]}',
       ].join("\n"),
     });
+    capture("implementation", implementation);
     if (!implementation.ok) {
       record({ actor: "lelu-reasoning", action: "reasoning.failed", detail: implementation.error ?? "provider failure", provider: implementation.provider, model: implementation.model, durationMs: implementation.durationMs });
       return result({
@@ -485,9 +612,46 @@ export async function runInternalEngineering(
     const model = implementation.model;
     record({ actor: "lelu-reasoning", action: "change.proposed", detail: "Produced a structured plan and edit set.", provider, model, durationMs: implementation.durationMs });
 
-    const answer = extractJsonObject(implementation.text);
+    let answer = extractJsonObject(implementation.text);
     if (!answer) {
-      return result({ status: "failed", summary: `The model (${provider}/${model}) did not return a usable JSON change.`, error: "unparseable change", provider, model, issue, plan: analysisPlan, filesInspected, workspace: { id: copy.id, root: copy.root } });
+      // ONE BOUNDED REPAIR, WITH THE REPLY KEPT.
+      //
+      // A long change used to vanish here: the reply could not be parsed, the
+      // text was thrown away, and the run reported an unparseable change with
+      // no way to tell truncation from prose. The reply is now retained in the
+      // record and the model is asked once to re-emit only the JSON.
+      const repair = await reason({
+        system: IMPLEMENTATION_SYSTEM,
+        maxTokens: 3_000,
+        temperature: 0,
+        prompt: [
+          "Your previous reply could not be parsed as ONE JSON object.",
+          implementation.truncated ? "It was cut off by the token limit." : "",
+          "Return ONLY the JSON object, with no prose and no code fences. Keep it compact.",
+          "Your previous reply:",
+          implementation.text.slice(-4_000),
+        ].join("\n"),
+      });
+      capture("json-repair", repair);
+      if (repair.ok) answer = extractJsonObject(repair.text);
+      if (!answer) {
+        const kind: RunFailureKind = implementation.truncated ? "truncated" : "malformed-output";
+        return result({
+          status: "failed",
+          summary: implementation.truncated
+            ? `The reply was cut off at the token limit (${implementation.usage?.completionTokens ?? "unknown"} completion tokens). The raw reply is kept in this record.`
+            : `The model (${provider}/${model}) did not return a usable JSON change. The raw reply is kept in this record.`,
+          error: implementation.truncated ? "truncated reply" : "unparseable change",
+          failure: { kind, detail: implementation.text.slice(0, 400) },
+          provider,
+          model,
+          issue,
+          plan: analysisPlan,
+          filesInspected,
+          workspace: { id: copy.id, root: copy.root },
+        });
+      }
+      record({ actor: "lelu-reasoning", action: "change.repaired", detail: "The unparseable reply was recovered by one bounded repair call." });
     }
     const plan = typeof answer.plan === "string" ? answer.plan : analysisPlan;
     const edits = Array.isArray(answer.edits) ? (answer.edits as GeneratedEdit[]) : [];
@@ -512,6 +676,8 @@ export async function runInternalEngineering(
 
     /* ---- check, then revise at most `maxRevisions` times ---- */
     let revisions = 0;
+    /** Why her last edit set was refused, fed into the next repair. */
+    let lastEditRefusal = "";
     for (let pass = 0; ; pass += 1) {
       const codeFiles = currentFiles.map((file) => file.path).filter((path) => /\.(ts|tsx)$/.test(path));
       const syntax = await copy.run("syntax-files", codeFiles);
@@ -538,6 +704,7 @@ export async function runInternalEngineering(
           status: "failed",
           summary: `The change did not pass its checks after ${revisions} revision(s): ${failing}.`,
           error: `checks failed: ${failing}`,
+          failure: { kind: "checks-failed", detail: failing },
           provider,
           model,
           issue,
@@ -547,6 +714,7 @@ export async function runInternalEngineering(
           revisions,
           diff,
           patch: diff.map((entry) => entry.patch).join("\n"),
+          baseHashes: hashBase(filesChanged),
           workspace: { id: copy.id, root: copy.root },
         });
       }
@@ -554,16 +722,20 @@ export async function runInternalEngineering(
       /* The failure is the input to the revision: real output, real files. */
       revisions += 1;
       record({ actor: "lelu-reasoning", action: "failure.read", detail: `Reading the real failures before revision ${revisions}.` });
+      // More of the real failure than a six-line summary: a test's assertion
+      // message and the compiler's `TSxxxx` line are what a repair needs, and
+      // truncating them to a headline made revisions guess.
       const failureText = [
-        `SYNTAX (exit ${syntax.exitCode}): ${syntax.ok ? "ok" : firstLines(syntax.output, 12)}`,
-        `TEST (exit ${testRun.exitCode ?? "n/a"}): ${testRun.ok ? "ok" : firstLines(testRun.output, 12)}`,
-        `TYPECHECK (exit ${typecheck.exitCode ?? "n/a"}): ${typecheck.ok ? "ok" : firstLines(typecheck.output, 12)}`,
+        `SYNTAX (exit ${syntax.exitCode}): ${syntax.ok ? "ok" : firstLines(syntax.output, 30)}`,
+        `TEST (exit ${testRun.exitCode ?? "n/a"}): ${testRun.ok ? "ok" : firstLines(testRun.output, 40)}`,
+        `TYPECHECK (exit ${typecheck.exitCode ?? "n/a"}): ${typecheck.ok ? "ok" : firstLines(typecheck.output, 30)}`,
+        lastEditRefusal ? `YOUR LAST EDIT SET WAS REFUSED: ${lastEditRefusal}` : "",
       ].join("\n");
       const current: Record<string, string> = {};
       for (const file of currentFiles) current[file.path] = file.content;
       const revision = await reason({
         system: IMPLEMENTATION_SYSTEM,
-        maxTokens: 2_600,
+        maxTokens: 4_096,
         temperature: 0,
         prompt: [
           "OBJECTIVE",
@@ -573,7 +745,7 @@ export async function runInternalEngineering(
           plan,
           "",
           "THE CHANGE FAILED ITS CHECKS. Real output:",
-          failureText.slice(0, 3_000),
+          failureText.slice(0, 6_000),
           "",
           "CURRENT CONTENT OF THE FILES YOU WROTE:",
           ...Object.keys(current).map((path) => `\n=== ${path} ===\n${excerpt(current[path])}`),
@@ -621,19 +793,29 @@ export async function runInternalEngineering(
       }
       const reapplied = applyGeneratedEdits(current, revisionEdits);
       if (!reapplied.ok) {
-        return result({
-          status: "failed",
-          summary: `The revision's edits are unusable: ${reapplied.error}`,
-          error: reapplied.error,
-          provider,
-          model,
-          issue,
-          plan,
-          filesInspected,
-          revisions,
-          workspace: { id: copy.id, root: copy.root },
-        });
+        // A revision with one unusable edit used to end the run and throw away
+        // every good edit in it. The refusal is now the input to the next
+        // repair, so a bad path costs one pass instead of the whole objective.
+        lastEditRefusal = reapplied.error;
+        record({ actor: "automated-validation", action: "revision.refused", detail: reapplied.error });
+        if (revisions >= maxRevisions + 1) {
+          return result({
+            status: "failed",
+            summary: `The revision's edits are unusable: ${reapplied.error}`,
+            error: reapplied.error,
+            failure: { kind: "invalid-edits", detail: reapplied.error },
+            provider,
+            model,
+            issue,
+            plan,
+            filesInspected,
+            revisions,
+            workspace: { id: copy.id, root: copy.root },
+          });
+        }
+        continue;
       }
+      lastEditRefusal = "";
       for (const file of reapplied.files) await copy.write(file.path, file.content);
       currentFiles = [
         ...currentFiles.map((file) => {
@@ -666,7 +848,7 @@ export async function runInternalEngineering(
 
     return result({
       status: "awaiting-approval",
-      summary: `Verified ${filesChanged.length} file(s) in an isolated copy and stopped for owner approval.`,
+      summary: `Verified ${filesChanged.length} file(s) in an isolated copy; application needs an authorized apply.real-project.`,
       provider,
       model,
       issue,
@@ -677,6 +859,7 @@ export async function runInternalEngineering(
       diff,
       patch,
       approval,
+      baseHashes: hashBase(filesChanged),
       workspace: { id: copy.id, root: copy.root },
     });
   } catch (error) {

@@ -3,7 +3,6 @@ date: 2026-12-02
 title: The starting point was already the end — nothing was implemented, so nothing new could be proven
 by: Freebuff (evaluator)
 commits: mission/h1-5-authorized-execution @ a95ab355
-playbooks: []
 ---
 
 LÉLU, this pass began with a check rather than a task, and the check is the finding.

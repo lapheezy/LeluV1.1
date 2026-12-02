@@ -118,14 +118,33 @@ export function createIsolatedCopyFactory(options: IsolatedCopyOptions): CopyFac
   const { adapter } = options;
   const root = path.resolve(options.root ?? path.join(process.cwd(), ".lelu-runtime", "self-engineering", "workspaces"));
 
-  /** Tracked files under the copied paths, from git itself. */
+  /**
+   * Files under the copied paths, from git itself.
+   *
+   * `--cached --others --exclude-standard` includes files that exist on disk
+   * but are not committed yet. Without that, a run started while a new module
+   * was still untracked got a copy missing that module, and the check failed
+   * with "Cannot find module" — a failure caused by the harness, not by her
+   * change. Ignored paths stay excluded, so `.lelu-runtime` copies never
+   * recurse into themselves.
+   */
   async function trackedFiles(): Promise<string[]> {
-    const listing = await adapter.git(["ls-files", "-z", "--", ...COPIED_PATHS]);
+    const listing = await adapter.git([
+      "ls-files",
+      "-z",
+      "--cached",
+      "--others",
+      "--exclude-standard",
+      "--",
+      ...COPIED_PATHS,
+    ]);
     if (!listing.ok) return [];
-    return listing.stdout
-      .split("\0")
-      .map((entry) => entry.trim())
-      .filter((entry) => entry.length > 0 && !entry.includes(".."));
+    return [...new Set(
+      listing.stdout
+        .split("\0")
+        .map((entry) => entry.trim())
+        .filter((entry) => entry.length > 0 && !entry.includes("..")),
+    )];
   }
 
   return {

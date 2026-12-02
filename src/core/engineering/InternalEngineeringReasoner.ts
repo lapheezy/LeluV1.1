@@ -52,6 +52,16 @@ export interface ReasonResult {
   model: string;
   durationMs: number;
   error?: string;
+  /**
+   * The provider's own completion metadata. Kept so a failure can be
+   * classified instead of guessed at: `length` means the reply was cut off by
+   * the token budget, which is a different problem from prose that is not
+   * JSON, and a different problem again from a provider error.
+   */
+  finishReason?: string;
+  usage?: { promptTokens: number | null; completionTokens: number | null };
+  /** Convenience: the provider said it stopped because of a length limit. */
+  truncated?: boolean;
 }
 
 export type ReasonFn = (request: ReasonRequest) => Promise<ReasonResult>;
@@ -64,8 +74,13 @@ const REQUEST_TIMEOUT_MS = 60_000;
 
 interface GroqReply {
   model?: string;
-  choices?: Array<{ message?: { content?: unknown } }>;
+  choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }>;
+  usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
   error?: { message?: unknown };
+}
+
+function count(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
 /** A status worth trying another credential for: quota, auth, payload size. */
@@ -143,12 +158,22 @@ export const groqReasoner: ReasonFn = async (request) => {
       if (typeof text !== "string" || text.trim().length === 0) {
         return fail("Groq returned no usable text.");
       }
+      const finishReason =
+        typeof reply.choices?.[0]?.finish_reason === "string"
+          ? (reply.choices[0].finish_reason as string)
+          : undefined;
       return {
         ok: true,
         text,
         provider: INTERNAL_REASONING_PROVIDER_LABEL,
         model: typeof reply.model === "string" && reply.model ? reply.model : model,
         durationMs: Date.now() - started,
+        ...(finishReason ? { finishReason } : {}),
+        usage: {
+          promptTokens: count(reply.usage?.prompt_tokens),
+          completionTokens: count(reply.usage?.completion_tokens),
+        },
+        truncated: finishReason === "length",
       };
     }
 

@@ -33,6 +33,7 @@
 import AutonomyGate from "../cognition/AutonomyGate";
 import IdentityContext from "../identity/IdentityContext.ts";
 import { installDefaultIdentityProviders } from "../identity/defaults.ts";
+import InternalEngineeringPrincipal from "./InternalEngineeringPrincipal.ts";
 
 // Register the default providers once, at module load. This is a
 // REGISTRATION, not a dependency: the context still resolves from whatever
@@ -132,15 +133,77 @@ export default class EngineeringAuthorization {
     }
   }
 
+  /**
+   * The internal engineering principal, when one is installed.
+   *
+   * Read from its own durable record, never derived from a session. A human
+   * principal still takes precedence everywhere; this is the fallback that
+   * lets ordinary engineering work proceed without one during the capability
+   * test phase. It is deliberately NOT an identity: `identity()` stays null,
+   * so anything that resolves a human principal (operator approvals in
+   * particular) still refuses.
+   */
+  public internalPrincipal(): ReturnType<InternalEngineeringPrincipal["current"]> {
+    try {
+      return InternalEngineeringPrincipal.getInstance().current();
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * What may authorize an engineering act: the verified human principal if
+   * there is one, otherwise the internal engineering principal. Never both,
+   * and never a fabricated one.
+   */
+  public engineeringPrincipal(): { id: string; kind: "human" | "internal-engineering" } | null {
+    const human = this.identity();
+    if (human) return { id: human, kind: "human" };
+    const internal = this.internalPrincipal();
+    return internal ? { id: internal.principalId, kind: "internal-engineering" } : null;
+  }
+
+  /**
+   * May THIS runtime approve an L5+ consequential act?
+   *
+   * Only a verified human principal may, and this answer never changes because
+   * an internal principal is installed. Phase D depends on this staying false.
+   */
+  public consequentialAuthority(): { allowed: boolean; reason: string } {
+    const human = this.identity();
+    if (!human) {
+      return {
+        allowed: false,
+        reason:
+          "L5+ consequential acts can only be authorized by a verified human principal. " +
+          "The internal engineering principal never covers them.",
+      };
+    }
+    return { allowed: true, reason: `Verified human principal: ${human}.` };
+  }
+
   /** Why applying is or is not currently possible, without changing anything. */
   public preflight(): { ready: boolean; reason: string } {
     const identity = this.identity();
     if (!identity) {
+      const internal = this.internalPrincipal();
+      if (internal) {
+        // Ordinary engineering on her own repository, within the recorded
+        // scope. No browser session and no per-act human approval: the
+        // authority is the principal's own durable record.
+        return {
+          ready: true,
+          reason:
+            `Authorized by the internal engineering principal (${internal.principalId}), ` +
+            `installed ${new Date(internal.issuedAt).toISOString()} over ${internal.scope.paths.join(", ")}.`,
+        };
+      }
       return {
         ready: false,
         reason:
           "No authenticated session. Applying changes to the real project requires a verified " +
-          "LÉLU identity (a signed-in session or an owner session); sandbox work does not.",
+          "LÉLU identity (a signed-in session or an owner session) or an installed internal " +
+          "engineering principal; sandbox work does not.",
       };
     }
     if (!AutonomyGate.getInstance().can(APPLY_AUTONOMY_LEVEL)) {
@@ -167,20 +230,20 @@ export default class EngineeringAuthorization {
     if (!preflight.ready) {
       return { allowed: false, reason: preflight.reason };
     }
-    const identity = this.identity();
-    if (!identity) {
+    const issuer = this.engineeringPrincipal();
+    if (!issuer) {
       return { allowed: false, reason: "The authenticated session ended before authorization." };
     }
 
     const grant: ApplyGrant = {
       workspaceId,
-      grantedBy: identity,
+      grantedBy: issuer.id,
       grantedAt: Date.now(),
       expiresAt: Date.now() + GRANT_TTL_MS,
       paths: [...paths],
     };
     this.grants.set(workspaceId, grant);
-    return { allowed: true, reason: `Authorized by ${identity}.`, grant };
+    return { allowed: true, reason: `Authorized by ${issuer.id} (${issuer.kind}).`, grant };
   }
 
   /** Is there a live human authorization for this workspace right now? */

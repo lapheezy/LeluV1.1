@@ -80,6 +80,7 @@ export type ExecutionCapability =
   | "execute.tool-readonly"
   | "execute.tool-local"
   | "execute.tool-external"
+  | "execute.project-write"
   | "apply.consequential";
 
 export interface ExecutionCapabilityDefinition {
@@ -157,6 +158,13 @@ export const EXECUTION_CAPABILITIES: readonly ExecutionCapabilityDefinition[] = 
     phase: "execute",
     operatorOnly: false,
     description: "Run a registered tool whose risk level is 3.",
+  },
+  {
+    id: "execute.project-write",
+    phase: "apply",
+    operatorOnly: false,
+    description:
+      "Write a validated change into LÉLU's own repository, scoped to src/ and tests/, on the internal engineering principal's authority. Never covers L5+ consequential acts.",
   },
   {
     id: "apply.consequential",
