@@ -1,0 +1,56 @@
+{
+  "id": "h1-6-existing-system-autonomy",
+  "title": "Change a module that already exists, prove it with a two-process check, and apply it to the real project",
+  "for": "LÉLU",
+  "why": "H1.5 proved you could create a file. H1.6 is about changing what is already running: pick a real module with real consumers, establish what it actually does, change it without breaking the rest, add a test, and prove the outcome in a fresh process rather than only inside one. This playbook runs the same pathway you used for engineering memory: one objective end to end, an atomic apply with read-back, and a restart check that never re-installs authority.",
+  "spendsCredits": 0,
+  "params": {},
+  "learnedFrom": "journal/2026-12-02-h1-6-existing-system-autonomy.md",
+  "steps": [
+    {
+      "id": "install",
+      "title": "Install the internal engineering principal into the durable runtime store",
+      "kind": "tsx",
+      "script": "scripts/h1-5-eval/install-principal.ts",
+      "args": [],
+      "why": "Writes the principal to .lelu-runtime/engineering/runtime-store.json through MediatedStore and refuses to claim success if no durable store accepted it. Ordinary project-write authority only; it can never issue an L5+ approval."
+    },
+    {
+      "id": "baseline",
+      "title": "Establish the baseline before changing anything",
+      "kind": "note",
+      "why": "Run `npm test` once and keep the counts and the failing test names. H1.6's baseline was 3835 tests, 3791 passing, 11 failing, 33 skipped. A regression claim without a before-run is not evidence."
+    },
+    {
+      "id": "execute",
+      "title": "Run one objective against an existing module and apply the verified result",
+      "kind": "tsx",
+      "script": "scripts/h1-5-eval/execute-objective.ts",
+      "args": [
+        "State the observed symptom, where it was measured, and what must be true when it is fixed. Do not name the implementation.",
+        "--apply"
+      ],
+      "why": "Your production workflow works in a real isolated copy: it selects the files, implements with whole-line edits, runs syntax, the relevant tests and a typecheck, reads the real failures, revises up to three times, then applies through apply.real-project only if every check passed. It prints each check's exit code, every reply's finish reason, the base hashes and the apply result."
+    },
+    {
+      "id": "prove-across-processes",
+      "title": "Prove the behaviour in a second process, not just in the process that wrote it",
+      "kind": "note",
+      "why": "The defect H1.6 fixed was invisible in one process. Write the value through the production API, exit, then read it in a new process with the same runtime store installed. One entry before and one entry after is durability; one entry before and none after is the bug."
+    },
+    {
+      "id": "regression",
+      "title": "Run the authoritative suite and compare it to the baseline",
+      "kind": "note",
+      "why": "`npm test` (about eight minutes; run it detached and poll the log). Then `npm run build`. Name the pre-existing failures, name any new one, and investigate the new ones instead of skipping, deleting or weakening a test."
+    },
+    {
+      "id": "read-back",
+      "title": "Read the applied files and the authority back in a fresh process",
+      "kind": "tsx",
+      "script": "scripts/h1-5-eval/verify-restart.ts",
+      "args": [],
+      "why": "Never calls install(). Reports the recovered principal, preflight, the latest validated run and the digest of each applied file, and proves an L5+ approval is still refused to this runtime."
+    }
+  ]
+}
