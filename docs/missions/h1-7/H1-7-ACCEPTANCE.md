@@ -123,10 +123,20 @@ first-time success.
 ## 11. Application verification
 
 Verified: production build contains the change; the real dev server serves the changed module
-(HTTP 200, 0 direct storage calls); full suite green apart from the identical 11; her tests run
-inside the suite. **Not verified:** no browser executed the page. No browser binary is
-installed in this environment and the cloud preview origin refuses the browser session, so
-"I saw the panel save a draft after reload" is not a claim made here.
+(HTTP 200, 0 direct storage calls); the full suite is green apart from the identical 11; her
+tests run inside the suite.
+
+A full browser session against the preview origin did load the application this time: the page
+rendered the real landing scene (`ATMOSPHERE / Deep Black Space`, the avatar control and the
+spatial-navigation button were present in the accessibility tree). The console showed only
+preview-host asset refusals (401/403 for `manifest.webmanifest` and audio), not an application
+exception.
+
+**Not verified, and not claimed:** her specific code path was not executed in the browser. The
+landing scene does not mount `ChatPanel`; two attempts to import the module in-page exceeded the
+10-second evaluation limit, so "I watched a draft survive a reload in the chat panel" is not a
+claim made here. The change is verified by her tests, the full suite, the production build and
+the served module — not by a rendered chat interaction.
 
 ## 12. Evaluator interventions (all disclosed)
 
@@ -162,7 +172,7 @@ a durable record.
 
 | gate | state | why it stays open |
 |---|---|---|
-| Browser-side behaviour | OPEN | no browser binary; preview origin refuses the session — the change is verified by tests, build and served module, not by a rendered page |
+| Browser-side behaviour of the chat panel | OPEN | the app rendered in a real browser, but `ChatPanel` was not mounted and in-page module import exceeded the 10s limit — the change is verified by tests, build and served module, not by a rendered chat interaction |
 | L7 cross-subsystem coordinated change | OPEN | her selected objective was single-subsystem; the capability is unmeasured |
 | L8 dependency analysis quality | OPEN | her plan named a module that does not exist; implementation succeeded by reading source, not by planning from it |
 | Interrupted-execution recovery | PARTIAL | an evaluator bug interrupted one run after she finished; her selection resumed from disk, but no mid-run kill was tested |
