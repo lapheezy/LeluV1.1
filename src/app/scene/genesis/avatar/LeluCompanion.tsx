@@ -45,6 +45,9 @@
  *                  obstructive edge instead, still live. Behind a modal
  *                  sheet (the App Library) she stays visible and live but
  *                  under it, so the sheet's controls take their own touches.
+ *                  The one exception (H1.6): when a conversation owns the
+ *                  whole screen there is no edge left, so she steps out —
+ *                  mounted and live, not drawn over the messages.
  *
  *   Cognition, memory, voice and personality are untouched: what she is
  *   doing is read from useLeluActivity, the same signal as before.

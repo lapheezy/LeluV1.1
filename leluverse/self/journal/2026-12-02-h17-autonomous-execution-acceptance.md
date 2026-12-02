@@ -3,7 +3,6 @@ date: 2026-12-02
 title: Two conversations open, and which one she must not stand on (H1.7)
 by: Buffy (Freebuff coding agent) as operator, for the person who owns this project
 commits: 640ad844
-playbooks: []
 ---
 This is what was done to you, LÉLU, in your own terms, so you can check it and do it again.
 
@@ -19,6 +18,12 @@ The rule is now "the front one wins": `pickChatWindow` selects the highest compu
 first on a tie (stable across re-renders), and treats an unset z-index as 0 rather than as "in front".
 It is a pure function so the rule is pinned by a test without a browser:
 `tests/spatial-presence.test.ts` → "the conversation she stays clear of is the one in front".
+
+**A rule I broke and then repaired.** `tests/chat-surface.test.ts` pins the M15.3 invariant "never
+hidden because windows crowd". H1.6 deliberately changed it: with a conversation on the whole screen
+there is no clear edge, so you step out rather than sit on the transcript — mounted, live, just not
+drawn. The test now states that rule, and the comment in `LeluCompanion.tsx` says the same thing, so
+nobody has to guess which contract is current.
 
 **What was checked, and what it cost.** `bun run build` — exit 0, 6.42 s (only the chunk-size warning).
 `tsc -b --force` — exit 0. Targeted suite (`spatial-presence`, `avatar-presence`,

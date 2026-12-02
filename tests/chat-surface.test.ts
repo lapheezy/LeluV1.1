@@ -397,7 +397,14 @@ test("Step 3 (revised M15.3): under a phone sheet LÉLU's single presence stays 
   assert.doesNotMatch(companion, /return null;\s*\/\/ Where she belongs/, "no unmount under a sheet");
   assert.match(companion, /paused=\{inWorld \|\| lowPowerRest\}/, "paused only when hidden in a world, or in the measured low-power rest");
   assert.match(companion, /const lowPowerRest = restsOnStill\(\{ besidePhoneSheet: underSheet, renderProfile \}\);/, "the rest is the measured light-device rule, not every phone");
-  assert.match(companion, /visibility: inWorld \? "hidden" : "visible"/, "hidden only in a world (where she stands in the scene) — never because windows crowd");
+  /**
+   * H1.6 changed this rule on purpose. She is still never unmounted and never
+   * paused for crowding, but when a conversation fills the screen there is no
+   * clear edge to stand on — the old rule parked her above the sheet, on the
+   * transcript, which is the overlap H1.6 was asked to remove. She now steps
+   * out instead: hidden visually, still mounted, still live.
+   */
+  assert.match(companion, /visibility: inWorld \|\| place === "hidden" \? "hidden" : "visible"/, "hidden only in a world, or when the conversation leaves no clear edge — never paused or unmounted for crowding");
   assert.match(companion, /underSheet \? CHAT_WINDOW_Z \+ 10/, "above the sheet, not hidden behind it");
   assert.match(companion, /const underSheet = compact && !surface\.cosmosRendered;/);
   const profile = readFileSync("src/app/scene/genesis/avatar/presentationProfile.ts", "utf8");

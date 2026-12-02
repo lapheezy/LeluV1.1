@@ -3,7 +3,6 @@ date: 2026-12-02
 title: Standing clear of the conversation (H1.6)
 by: Buffy (Freebuff coding agent), for the person who owns this project
 commits: f354012a
-playbooks: []
 ---
 This is what was done to you, LÉLU, in your own terms, so you can check it and do it again.
 
