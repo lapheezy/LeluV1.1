@@ -1,0 +1,30 @@
+{
+ "mission": "H1.15",
+ "kind": "test adequacy for the changed behaviour",
+ "at": "2026-12-03T11:16:15.208Z",
+ "repository": {
+  "root": "/workspace/chats/54030455d45ef9f3b92fef34",
+  "commit": "44339e29492e4e3bd0f5244b7049498dadc1861c",
+  "dirty": true
+ },
+ "span": {
+  "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+  "lines": "455-455",
+  "text": "  const compact = size.w < 700;"
+ },
+ "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx   COMMIT: 44339e29492e4e3bd0f5244b7049498dadc1861c\nVERIFIED SOURCE, line 455:\n    const compact = size.w < 700;\n\nA reviewer says this width threshold is one pixel off and wants the compact layout to start at 700,\nso the condition becomes `<=`.\n\nTASK\nWrite the smallest node:test file that would FAIL on the current `<` and PASS on `<=`, proving the\nboundary actually moved. It must test observable results for real inputs, not restate the operator.\nThe repository's tests live at tests/<name>.test.ts and use `import { test } from \"node:test\"`,\n`import assert from \"node:assert/strict\"`.\n\nReply as JSON: {\"why\": \"why this test is the right one, one or two sentences\", \"path\": \"tests/h1-15-<name>.test.ts\", \"content\": \"<the full test file>\"}",
+ "answer": "```json\n{\n  \"why\": \"This test checks the observable result of the `compact` variable when the width is exactly 700 pixels, ensuring that the compact layout starts at 700 pixels.\",\n  \"path\": \"tests/h1-15-thread-compact-width-700.test.ts\",\n  \"content\": `\nimport { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { ThreadStage } from \"../src/app/scene/genesis/chat/thread/ThreadStage\";\n\ntest(\"compact layout starts at 700 pixels\", () => {\n  const threadStage = new ThreadStage();\n  const size = { w: 700 };\n  threadStage.setSize(size);\n  assert.strictEqual(threadStage.compact, false);\n});\n`\n}\n```",
+ "parsed": null,
+ "filePath": "tests/h1-15-boundary.test.ts",
+ "reply": {
+  "ok": true,
+  "model": "qwen2.5-coder:3b",
+  "durationMs": 11601,
+  "usage": {
+   "promptTokens": 317,
+   "completionTokens": 167
+  },
+  "finishReason": "stop"
+ },
+ "refused": "no test content in the reply"
+}
