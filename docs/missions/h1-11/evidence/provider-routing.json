@@ -1,7 +1,7 @@
 {
  "mission": "H1.11",
  "kind": "reasoning routing",
- "at": "2026-12-03T07:14:42.203Z",
+ "at": "2026-12-03T08:14:04.505Z",
  "policy": {
   "policy": {
    "order": [
@@ -50,12 +50,12 @@
  },
  "ledger": [
   {
-   "at": "2026-12-03T07:09:05.455Z",
+   "at": "2026-12-03T07:16:38.610Z",
    "backend": "local",
    "label": "Local (on-device)",
    "model": "qwen2.5-coder:3b",
    "ok": true,
-   "durationMs": 6004,
+   "durationMs": 6587,
    "chars": 385,
    "finishReason": "stop",
    "installedModels": [
@@ -66,12 +66,12 @@
    ]
   },
   {
-   "at": "2026-12-03T07:12:56.741Z",
+   "at": "2026-12-03T07:20:28.718Z",
    "backend": "local",
    "label": "Local (on-device)",
    "model": "qwen2.5-coder:3b",
    "ok": true,
-   "durationMs": 231283,
+   "durationMs": 230106,
    "chars": 7660,
    "finishReason": "length",
    "truncated": true,
@@ -83,13 +83,62 @@
    ]
   },
   {
-   "at": "2026-12-03T07:14:42.201Z",
+   "at": "2026-12-03T07:21:49.878Z",
    "backend": "local",
    "label": "Local (on-device)",
    "model": "qwen2.5-coder:3b",
    "ok": true,
-   "durationMs": 105455,
+   "durationMs": 81150,
    "chars": 3416,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-03T07:25:26.141Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 210494,
+   "chars": 4872,
+   "finishReason": "length",
+   "truncated": true,
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-03T07:26:47.242Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 76456,
+   "chars": 911,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-03T08:13:58.014Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 2825548,
+   "chars": 1052,
    "finishReason": "stop",
    "installedModels": [
     "qwen2.5:3b",
