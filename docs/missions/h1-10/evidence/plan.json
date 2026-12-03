@@ -1,0 +1,196 @@
+{
+ "mission": "H1.10",
+ "kind": "source-grounded plan",
+ "at": "2026-12-02T23:49:50.525Z",
+ "pid": 654,
+ "inspections": 1,
+ "attempts": [
+  {
+   "turn": 0,
+   "at": "2026-12-02T23:47:29.347Z",
+   "ok": true,
+   "model": "qwen2.5-coder:3b",
+   "finishReason": "stop",
+   "text": "PLAN\n\n{\n  \"rootCause\": \"Direct storage calls in ThreadStage are inefficient and prone to errors.\",\n  \"hypothesis\": \"By refactoring direct storage calls with MediatedStore, we can improve performance, reduce errors, and ensure data consistency.\",\n  \"mechanism\": \"Replace direct storage calls in ThreadStage with MediatedStore methods, which handle data retrieval and storage through a centralized MediatedStore.\",\n  \"affectedComponents\": [\n    {\"path\": \"src/app/scene/genesis/chat/thread/ThreadStage.tsx\", \"change\": \"Replace direct storage calls with MediatedStore methods.\", \"subsystem\": \"src/app/scene\"}\n  ],\n  \"dependencies\": [\n    {\"path\": \"src/core/persistence/MediatedStore.ts\", \"symbol\": \"MediatedStore\", \"role\": \"Centralized data storage and retrieval mechanism\"}\n  ],\n  \"architecture\": \"src/app/scene depends on src/core/persistence/MediatedStore for data persistence.\",\n  \"sequence\": [\n    \"Identify direct storage calls in ThreadStage.\",\n    \"Replace each direct storage call with a MediatedStore method.\",\n    \"Test the refactored code to ensure no data loss or errors.\",\n    \"Refactor other components that use direct storage calls to use MediatedStore methods.\"\n  ],\n  \"testStrategy\": [\n    {\"file\": \"tests/ThreadStage.test.ts\", \"covers\": \"Direct storage calls in ThreadStage\", \"asserts\": \"No data loss or errors observed during testing.\"}\n  ],\n  \"rollback\": \"Rollback to the previous version of ThreadStage if any tests fail or data loss is observed.\",\n  \"acceptance\": [\n    \"All direct storage calls in ThreadStage are replaced with MediatedStore methods.\",\n    \"MediatedStore methods are used consistently across the subsystems.\",\n    \"No data loss observed during testing.\",\n    \"All tests pass without errors.\"\n  ],\n  \"regressions\": [\"None expected as the refactored code should not introduce new regressions.\"],\n  \"outOfScope\": [\"No changes to other parts of the application are required.\"]\n}",
+   "error": null,
+   "parsed": "claim",
+   "observation": null
+  },
+  {
+   "turn": 1,
+   "at": "2026-12-02T23:48:05.196Z",
+   "ok": true,
+   "model": "qwen2.5-coder:3b",
+   "finishReason": "stop",
+   "text": "INSPECT read src/app/scene/genesis/chat/thread/ThreadStage.tsx\n\nPLAN\n{\n  \"rootCause\": \"Direct storage calls in ThreadStage are bypassing the MediatedStore for persistence.\",\n  \"hypothesis\": \"Refactor ThreadStage to use the MediatedStore for all persistence operations.\",\n  \"mechanism\": \"Replace direct storage calls with MediatedStore methods.\",\n  \"affectedComponents\": [\n    {\n      \"path\": \"src/app/scene/genesis/chat/thread/ThreadStage.tsx\",\n      \"change\": \"Replace direct storage calls with MediatedStore methods.\",\n      \"subsystem\": \"src/app/scene\"\n    }\n  ],\n  \"dependencies\": [\n    {\n      \"path\": \"src/core/persistence/MediatedStore.ts\",\n      \"symbol\": \"MediatedStore\",\n      \"role\": \"Persistence management\"\n    }\n  ],\n  \"architecture\": \"ThreadStage depends on MediatedStore for persistence operations.\",\n  \"sequence\": [\n    \"Identify all direct storage calls in ThreadStage.\",\n    \"Replace each direct storage call with a MediatedStore method.\",\n    \"Test the changes to ensure no data loss.\",\n    \"Refactor other components that interact with ThreadStage to use MediatedStore.\"\n  ],\n  \"testStrategy\": [\n    {\n      \"file\": \"tests/ThreadStage.test.ts\",\n      \"covers\": \"ThreadStage persistence operations\",\n      \"asserts\": \"No data loss, consistent use of MediatedStore\"\n    }\n  ],\n  \"rollback\": \"Revert changes to direct storage calls.\",\n  \"acceptance\": [\n    \"All direct storage calls in ThreadStage are replaced with MediatedStore methods.\",\n    \"MediatedStore methods are used consistently across the subsystems.\",\n    \"No data loss observed during testing.\",\n    \"All tests pass without errors.\"\n  ],\n  \"regressions\": [],\n  \"outOfScope\": []\n}",
+   "error": null,
+   "parsed": "inspect",
+   "observation": "read src/app/scene/genesis/chat/thread/ThreadStage.tsx (31983 chars)\n/**\n * ==========================================================\n * LÉLU — THE THREAD STAGE (Mission 44.9)\n *\n * One conversation, its words and its live objects together, arranged by the\n * variant the person (or LÉLU) chose: raindrop, liquid workspace, ribbon,\n * live workspace, chat + browser, or a variant LÉLU created.\n *\n *   - objects come from ThreadObjects (summoned maps, videos, pages, research)\n *     plus the images, 3D models and spatial surfaces already in the messages;\n *   - every object is a liquid shell the person can drag by its grip, resize\n *     from its corner, rotate from its knob, collapse, close and restyle\n *     (\"Shape it\"); every change is stored as that variant's transform;\n *   - LÉLU's companion stands in the variant's reserved spot\n *     (data-lelu-preview-host), never over content;\n *   - after each move the element's real rectangle is written on it\n *     (data-measured), so what a tool reports is what the page shows.\n * ==========================================================\n */\n\nimport ThreadWorld from \"../../../worlds/ThreadWorld\";\nimport { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from \"react\";\nimport {\n  adopt,\n  DEFAULT_STYLE,\n\n  remove,\n  resetLayout,\n  setThreadConversationResolver,\n  summon,\n  setTransform,\n  setVariant,\n  subscribeThread,\n  threadContents,\n  update,\n  variantFor,\n  type LiquidStyle,\n  type ThreadObject,\n} from \"../../../../../core/thread/ThreadObjects\";\nimport { layoutThread, placed, subscribeVariants, variantById, variants, type Rect } from \"../../../../../core/thread/ThreadVariants\";\nimport type { ChatActivity } from \"../../../../../core/multichat/TurnActivity\";\nimport RaindropFeed, { type FeedEntry } from \"./RaindropFeed\";\nimport ThreadMap, { FreeformMaps } from \"./ThreadMap\";\nimport YouTubeObject from \"./YouTubeObject\";\nimport DiagnosticsObject from \"./DiagnosticsObject\";\nimport NekoLive, { useNekoAvailability } from \"../../neko/NekoLive\";\nimport \"./thread.css\";\n\nconst Model3DView = lazy(() => import(\"../Model3DView\"));\n\nexport interface ThreadMessage {\n  id: string;\n  role: \"user\" | \"assistant\";\n  text: string;\n  timestamp: number;\n  attachments?: string[];\n  models?: Array<{ name: string; format: \"glb\" | \"gltf\" | \"stl\" | \"obj\"; src: string; size: number }>;\n  activity?: ChatActivity;\n}\n\nfunction useSize<T extends Element>(): [React.RefObject<T | null>, { w: number; h: number }] {\n  const ref = useRef<T | null>(null);\n  const [size, setSize] = useState({ w: 1200, h: 800 });\n  useLayoutEffect(() => {\n    if (!ref.current) return;\n    const ro = new ResizeObserver(([e]) => setSize({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) }));\n    ro.observe(ref.current);\n    return () => ro.disconnect();\n  }, []);\n  return [ref, size];\n}\n\n/** A web page in the thread. Live in Neko right here, in every thread format, not only in the Browser window. */\nfunction WebObject({ o, compact }: { o: ThreadObject; compact: boolean }) {\n  const neko = useNekoAvailability();\n  const [live, setLive] = useState(false);\n  return (\n    <div className=\"to-web\">\n      <b>{o.web?.title}</b>\n      <a href={o.web?.url} target=\"_blank\" rel=\"noreferrer\">\n        {o.web?.url}\n      </a>\n      {o.web?.snippet && !live ? <p>{o.web.snippet}</p> : null}\n      <div style={{ display: \"flex\", gap: 6, flexWrap: \"wrap\" }}>\n        {neko === \"reachable\" ? (\n          <button type=\"button\" data-neko-toggle onClick={() => setLive((v) => !v)}>\n            {live ? \"Close live\" : \"◉ Live here (Neko)\"}\n          </button>\n        ) : null}\n        <button type=\"button\" onClick={() => openInBrowser(o.web!.url)}>\n          Open in her browser\n        </button>\n      </div>\n      {live ? <NekoLive url={o.web!.url} height={compact ? 240 : 420} surface=\"thread-web\" /> : null}\n    </div>\n  );\n}\n\nexport function ObjectBody({ o, compact }: { o: ThreadObject; compact: boolean }): ReactNode {\n  switch (o.kind) {\n    case \"neural-map\":\n      return <ThreadMap object={o} compact={compact} />;\n    case \"youtube\":\n      return <YouTubeObject object={o} />;\n    case \"diagnostics\":\n      return <DiagnosticsObject object={o} />;\n    case \"image\":\n      return <img className=\"to-img\" src={o.ref?.src} alt={o.title} />;\n    case \"model3d\":\n      return o.ref?.src ? (\n        <Suspense fallback={<p className=\"tm-hint\">Loading model…</p>}>\n          <Model3DView model={{ name: o.ref.name ?? o.title, format: (o.ref.format ?? \"glb\") as \"glb\", src: o.ref.src, size: 0 }} />\n        </Suspense>\n      ) : null;\n    case \"web\":\n      return <WebObject o={o} compact={compact} />;\n    case \"research\":\n      return (\n        <div className=\"to-research\">\n          <b>{o.research?.query}</b>\n          <ol>\n            {(o.research?.sources ?? []).slice(0, 8).map((s) => (\n              <li key={s.url}>\n                <a href={s.url} target=\"_blank\" rel=\"norefer"
+  },
+  {
+   "turn": 2,
+   "at": "2026-12-02T23:48:31.992Z",
+   "ok": true,
+   "model": "qwen2.5-coder:3b",
+   "finishReason": "stop",
+   "text": "PLAN+JSON",
+   "error": null,
+   "parsed": null,
+   "observation": null
+  },
+  {
+   "turn": 3,
+   "at": "2026-12-02T23:48:59.643Z",
+   "ok": true,
+   "model": "qwen2.5-coder:3b",
+   "finishReason": "stop",
+   "text": "PLAN\n\n{\n  \"rootCause\": \"Direct storage calls in ThreadStage are inefficient and prone to errors.\",\n  \"hypothesis\": \"Refactoring to use the MediatedStore will improve performance and reliability.\",\n  \"mechanism\": \"Replace direct storage calls with MediatedStore methods.\",\n  \"affectedComponents\": [\n    {\"path\": \"src/app/scene/genesis/chat/thread/ThreadStage.tsx\", \"change\": \"Replace direct storage calls with MediatedStore methods.\", \"subsystem\": \"src/app/scene\"}\n  ],\n  \"dependencies\": [\n    {\"path\": \"src/core/persistence/MediatedStore.ts\", \"symbol\": \"MediatedStore\", \"role\": \"Data management\"}\n  ],\n  \"architecture\": \"ThreadStage depends on MediatedStore for data persistence.\",\n  \"sequence\": [\"Identify direct storage calls in ThreadStage.\", \"Replace them with MediatedStore methods.\", \"Test the refactored code.\", \"Deploy the changes.\"],\n  \"testStrategy\": [\n    {\"file\": \"tests/ThreadStage.test.ts\", \"covers\": \"Data persistence\", \"asserts\": \"No data loss observed\"}\n  ],\n  \"rollback\": \"Revert direct storage calls back to their original state.\",\n  \"acceptance\": [\n    \"All direct storage calls in ThreadStage are replaced with MediatedStore methods.\",\n    \"MediatedStore methods are used consistently across the subsystems.\",\n    \"No data loss observed during testing.\",\n    \"All tests pass without errors.\"\n  ],\n  \"regressions\": [],\n  \"outOfScope\": []\n}",
+   "error": null,
+   "parsed": "claim",
+   "observation": null,
+   "subsystems": [
+    "src/app/scene"
+   ]
+  },
+  {
+   "turn": 4,
+   "at": "2026-12-02T23:49:50.460Z",
+   "ok": true,
+   "model": "qwen2.5-coder:3b",
+   "finishReason": "stop",
+   "text": "PLAN\n\n{\n  \"rootCause\": \"The objective requires coordination across two production subsystems, but the provided plan only addresses one.\",\n  \"hypothesis\": \"To refactor persistence-bypass in ThreadStage, replace direct storage calls with MediatedStore methods, and ensure consistency across the subsystems.\",\n  \"mechanism\": \"In ThreadStage, replace direct storage calls with MediatedStore methods. In Voice system, ensure that all necessary data is retrieved and stored through the MediatedStore.\",\n  \"affectedComponents\": [\n    {\n      \"path\": \"src/app/scene/genesis/chat/thread/ThreadStage.tsx\",\n      \"change\": \"Replace direct storage calls with MediatedStore methods.\",\n      \"subsystem\": \"src/app/scene\"\n    },\n    {\n      \"path\": \"src/app/voice/system\",\n      \"change\": \"Ensure all necessary data is retrieved and stored through the MediatedStore.\",\n      \"subsystem\": \"Voice system\"\n    }\n  ],\n  \"dependencies\": [\n    {\n      \"path\": \"src/core/persistence/MediatedStore.ts\",\n      \"symbol\": \"MediatedStore\",\n      \"role\": \"shared authority\"\n    }\n  ],\n  \"architecture\": {\n    \"src/app/scene\": \"owns ThreadStage\",\n    \"Voice system\": \"owns Voice system\",\n    \"src/core/persistence/MediatedStore.ts\": \"owns MediatedStore\"\n  },\n  \"sequence\": [\n    \"Replace direct storage calls in ThreadStage with MediatedStore methods.\",\n    \"Ensure all necessary data is retrieved and stored through the MediatedStore in Voice system.\",\n    \"Test the changes to ensure no data loss and all tests pass.\"\n  ],\n  \"testStrategy\": [\n    {\n      \"file\": \"tests/ThreadStage.test.ts\",\n      \"covers\": \"ThreadStage persistence-bypass refactoring\",\n      \"asserts\": \"Direct storage calls are replaced with MediatedStore methods.\"\n    },\n    {\n      \"file\": \"tests/VoiceSystem.test.ts\",\n      \"covers\": \"Voice system persistence-bypass refactoring\",\n      \"asserts\": \"All necessary data is retrieved and stored through the MediatedStore.\"\n    }\n  ],\n  \"rollback\": \"Revert the changes in ThreadStage and Voice system, and restore direct storage calls.\",\n  \"acceptance\": [\n    \"All direct storage calls in ThreadStage are replaced with MediatedStore methods.\",\n    \"MediatedStore methods are used consistently across the subsystems.\",\n    \"No data loss observed during testing.\",\n    \"All tests pass without errors.\"\n  ],\n  \"regressions\": [],\n  \"outOfScope\": []\n}",
+   "error": null,
+   "parsed": "claim",
+   "observation": null
+  }
+ ],
+ "plan": {
+  "rootCause": "The objective requires coordination across two production subsystems, but the provided plan only addresses one.",
+  "hypothesis": "To refactor persistence-bypass in ThreadStage, replace direct storage calls with MediatedStore methods, and ensure consistency across the subsystems.",
+  "mechanism": "In ThreadStage, replace direct storage calls with MediatedStore methods. In Voice system, ensure that all necessary data is retrieved and stored through the MediatedStore.",
+  "affectedComponents": [
+   {
+    "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "change": "Replace direct storage calls with MediatedStore methods.",
+    "subsystem": "src/app/scene"
+   },
+   {
+    "path": "src/app/voice/system",
+    "change": "Ensure all necessary data is retrieved and stored through the MediatedStore.",
+    "subsystem": "Voice system"
+   }
+  ],
+  "dependencies": [
+   {
+    "path": "src/core/persistence/MediatedStore.ts",
+    "symbol": "MediatedStore",
+    "role": "shared authority"
+   }
+  ],
+  "architecture": {
+   "src/app/scene": "owns ThreadStage",
+   "Voice system": "owns Voice system",
+   "src/core/persistence/MediatedStore.ts": "owns MediatedStore"
+  },
+  "sequence": [
+   "Replace direct storage calls in ThreadStage with MediatedStore methods.",
+   "Ensure all necessary data is retrieved and stored through the MediatedStore in Voice system.",
+   "Test the changes to ensure no data loss and all tests pass."
+  ],
+  "testStrategy": [
+   {
+    "file": "tests/ThreadStage.test.ts",
+    "covers": "ThreadStage persistence-bypass refactoring",
+    "asserts": "Direct storage calls are replaced with MediatedStore methods."
+   },
+   {
+    "file": "tests/VoiceSystem.test.ts",
+    "covers": "Voice system persistence-bypass refactoring",
+    "asserts": "All necessary data is retrieved and stored through the MediatedStore."
+   }
+  ],
+  "rollback": "Revert the changes in ThreadStage and Voice system, and restore direct storage calls.",
+  "acceptance": [
+   "All direct storage calls in ThreadStage are replaced with MediatedStore methods.",
+   "MediatedStore methods are used consistently across the subsystems.",
+   "No data loss observed during testing.",
+   "All tests pass without errors."
+  ],
+  "regressions": [],
+  "outOfScope": [],
+  "productionSubsystems": [
+   "src/app/scene",
+   "src/app/voice"
+  ]
+ },
+ "grounding": {
+  "summary": {
+   "existingFile": 2,
+   "existingExport": 0,
+   "proposedNew": 3,
+   "unresolved": 0
+  },
+  "grounded": true,
+  "claims": [
+   {
+    "id": "claim-0",
+    "source": "affectedComponents",
+    "raw": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "kind": "existing-file",
+    "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "symbol": null,
+    "evidence": [],
+    "consumers": 0,
+    "reason": "src/app/scene/genesis/chat/thread/ThreadStage.tsx exists; 0 module(s) import it."
+   },
+   {
+    "id": "claim-1",
+    "source": "affectedComponents",
+    "raw": "src/app/voice/system",
+    "kind": "proposed-new",
+    "path": null,
+    "symbol": null,
+    "evidence": [],
+    "consumers": 0,
+    "reason": "Not a path or symbol; treated as prose."
+   },
+   {
+    "id": "claim-2",
+    "source": "affectedComponents",
+    "raw": "src/core/persistence/MediatedStore.ts",
+    "kind": "existing-file",
+    "path": "src/core/persistence/MediatedStore.ts",
+    "symbol": null,
+    "evidence": [
+     "src/core/agents/AgentStore.ts:15",
+     "src/core/asre/SpatialSummon.ts:41",
+     "src/core/avatar/LeluCharacterStore.ts:22"
+    ],
+    "consumers": 22,
+    "reason": "src/core/persistence/MediatedStore.ts exists; 22 module(s) import it."
+   },
+   {
+    "id": "claim-3",
+    "source": "testStrategy",
+    "raw": "tests/ThreadStage.test.ts",
+    "kind": "proposed-new",
+    "path": "tests/ThreadStage.test.ts",
+    "symbol": null,
+    "evidence": [],
+    "consumers": 0,
+    "reason": "A test file is written, not discovered; recorded as an addition."
+   },
+   {
+    "id": "claim-4",
+    "source": "testStrategy",
+    "raw": "tests/VoiceSystem.test.ts",
+    "kind": "proposed-new",
+    "path": "tests/VoiceSystem.test.ts",
+    "symbol": null,
+    "evidence": [],
+    "consumers": 0,
+    "reason": "A test file is written, not discovered; recorded as an addition."
+   }
+  ]
+ }
+}

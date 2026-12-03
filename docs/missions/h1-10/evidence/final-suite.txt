@@ -1,0 +1,6 @@
+ℹ tests 3863
+ℹ pass 3819
+ℹ fail 11
+ℹ skipped 33
+TEST_EXIT=1
+DURATION_S=667

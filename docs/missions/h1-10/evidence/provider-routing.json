@@ -1,0 +1,107 @@
+{
+ "mission": "H1.10",
+ "kind": "reasoning routing",
+ "at": "2026-12-02T23:53:25.086Z",
+ "policy": {
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:3b",
+   "localTimeoutMs": 180000,
+   "cloudTimeoutMs": 90000,
+   "allowCloud": false
+  },
+  "providers": [
+   {
+    "backend": "local",
+    "name": "Local (on-device)",
+    "priority": 0,
+    "requiresApiKey": false,
+    "credentials": 1,
+    "inCooldown": true,
+    "lastFailure": "This operation was aborted"
+   },
+   {
+    "backend": "groq",
+    "name": "Groq",
+    "priority": 2.5,
+    "requiresApiKey": true,
+    "credentials": 3,
+    "inCooldown": false
+   },
+   {
+    "backend": "openrouter",
+    "name": "OpenRouter",
+    "priority": 2,
+    "requiresApiKey": true,
+    "credentials": 2,
+    "inCooldown": false
+   }
+  ],
+  "localModels": [
+   "qwen2.5:3b",
+   "llama3.2:3b",
+   "qwen2.5-coder:3b",
+   "qwen2.5-coder:1.5b"
+  ]
+ },
+ "ledger": [
+  {
+   "at": "2026-12-02T23:50:25.051Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 32274,
+   "chars": 385,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-02T23:53:25.078Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": false,
+   "durationMs": 180009,
+   "chars": 0,
+   "error": "This operation was aborted",
+   "failureKind": "timeout",
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-02T23:53:25.079Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "",
+   "ok": false,
+   "durationMs": 0,
+   "chars": 0,
+   "skipped": "policy allowCloud=false (zero-credential path only)"
+  },
+  {
+   "at": "2026-12-02T23:53:25.079Z",
+   "backend": "openrouter",
+   "label": "OpenRouter",
+   "model": "",
+   "ok": false,
+   "durationMs": 0,
+   "chars": 0,
+   "skipped": "policy allowCloud=false (zero-credential path only)"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "h1-10-edit-form",
+  "title": "Measure the edit form before blaming the model",
+  "why": "H1.9 lost five consecutive attempts to anchors that matched zero times, and the instinct is to buy a bigger model. This procedure measures the same model on the same file under both edit forms first. Measured on 2026-12-02: qwen2.5-coder:3b failed verbatim anchors (0 matches) and produced an applied, parsing, changed edit through line-addressed lines in 9.6 s. The barrier was the form, not the size. It also shows the limit: the multi-file implement step still returned 0 revisions, so a passing benchmark is necessary, not sufficient.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "forms",
+      "title": "Run both edit forms on one real file",
+      "kind": "tsx",
+      "script": "scripts/h1-10/bench-mutation.ts",
+      "args": ["--models=qwen2.5-coder:3b"],
+      "why": "Writes docs/missions/h1-10/evidence/mutation-bench.json with json/applied/parses/changed per form; needs a local Ollama on 127.0.0.1:11434."
+    },
+    {
+      "id": "cycle",
+      "title": "Run her full cycle and read the implement detail",
+      "kind": "tsx",
+      "script": "scripts/h1-10/session.ts",
+      "args": ["--stage=implement"],
+      "why": "A passing single-file benchmark is not a completed change: check that implement reports files, not '0 revisions'."
+    },
+    {
+      "id": "suite",
+      "title": "Authoritative suite, alone, before and after",
+      "kind": "tsx",
+      "script": "scripts/h1-10/session.ts",
+      "args": ["--stage=verify"],
+      "why": "Counts only mean something with no concurrent workload; H1.9's unexplained extra failure was contention."
+    },
+    {
+      "id": "record",
+      "title": "Write the verdict as measured, including what did not work",
+      "kind": "note",
+      "why": "docs/missions/h1-10/H1-10-ACCEPTANCE.md is NOT COMPLETE. A mission that hides that teaches nothing."
+    }
+  ]
+}

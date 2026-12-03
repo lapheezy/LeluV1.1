@@ -364,9 +364,81 @@ export function rankCandidatePaths(objective: string, paths: string[], limit = M
 
 export interface GeneratedEdit {
   path: string;
+  /** Exact-anchor form (kept: it is the strictest one when it hits). */
   search?: string;
   replace?: string;
   create?: string;
+  /**
+   * LINE-ADDRESSED form, 1-based and inclusive, in the file's own numbering.
+   *
+   * H1.9 measured why this exists: a 3B local model chose a real objective and
+   * produced a grounded plan, then invented its `search` anchors
+   * (`useSyncExternalStore(...)` with the wrong arguments) and matched zero
+   * times in five attempts. Asking a small model to reproduce a long line
+   * character-for-character is asking it to copy; letting it name the lines and
+   * write only their replacement is the same edit with the copy removed.
+   */
+  lineFrom?: number;
+  lineTo?: number;
+  /** The exact text the range must become. "" deletes the range. */
+  replaceLines?: string;
+  /**
+   * Optional staleness guard: the exact first line of the range, as printed in
+   * the prompt. When present it must match, so an edit built against a file
+   * that has since changed is refused rather than applied at the wrong place.
+   */
+  expectFirst?: string;
+}
+
+/** A single edit range may not swallow a whole file: it would not be reviewable. */
+const MAX_EDIT_LINES = 60;
+
+/**
+ * A contiguous, LINE-NUMBERED view of the region an objective is about.
+ *
+ * The numbers are the file's real ones (1-based), so a line-addressed edit can
+ * be checked against them without the model having to count or copy. One
+ * contiguous window, not scattered fragments: a small model loses track of
+ * fragments, and a fragment's local numbering is not the file's.
+ */
+export function numberedWindow(
+  content: string,
+  focus = "",
+  maxLines = 150,
+): { text: string; from: number; to: number; totalLines: number } {
+  const lines = content.split("\n");
+  const totalLines = lines.length;
+  const limit = Math.max(20, Math.min(maxLines, totalLines));
+  const keywords = [...new Set((focus.toLowerCase().match(/[a-z]{5,}/g) ?? []))].filter(
+    (word) => !EXCERPT_STOPWORDS.has(word),
+  );
+  const hits: number[] = [];
+  lines.forEach((line, index) => {
+    const lower = line.toLowerCase();
+    if (keywords.some((word) => lower.includes(word))) hits.push(index);
+  });
+  const anchor = hits.length > 0 ? hits[Math.floor(hits.length / 2)] : 0;
+  const half = Math.floor(limit / 2);
+  let from = Math.max(0, anchor - half);
+  const to = Math.min(totalLines - 1, from + limit - 1);
+  from = Math.max(0, to - limit + 1);
+  const text = lines
+    .slice(from, to + 1)
+    .map((line, index) => `${from + index + 1}| ${line}`)
+    .join("\n");
+  return { text, from: from + 1, to: to + 1, totalLines };
+}
+
+/** Every import specifier a file declares. */
+function importSpecifiersOf(text: string): Set<string> {
+  const specifiers = new Set<string>();
+  for (const match of text.matchAll(/(?:^|[\s;])(?:import|export)\s[^"';]*?from\s*["']([^"']+)["']/g)) {
+    specifiers.add(match[1]);
+  }
+  for (const match of text.matchAll(/import\s*\(\s*["']([^"']+)["']\s*\)/g)) {
+    specifiers.add(match[1]);
+  }
+  return specifiers;
 }
 
 /**
@@ -472,6 +544,59 @@ export function applyGeneratedEdits(
       continue;
     }
     if (!(path in working)) return { ok: false, error: `Edit ${index + 1} targets ${path}, which was not inspected.` };
+
+    /* ---- line-addressed form ---- */
+    if (edit.lineFrom !== undefined || edit.lineTo !== undefined) {
+      const lineFrom = Number(edit.lineFrom);
+      const lineTo = Number(edit.lineTo ?? edit.lineFrom);
+      const lines = working[path].split("\n");
+      if (!Number.isInteger(lineFrom) || !Number.isInteger(lineTo)) {
+        return { ok: false, error: `Edit ${index + 1} on ${path}: lineFrom/lineTo must be whole numbers (they are the numbers printed beside the lines).` };
+      }
+      if (typeof edit.replaceLines !== "string") {
+        return { ok: false, error: `Edit ${index + 1} on ${path}: a line edit needs "replaceLines" (use "" to delete the range).` };
+      }
+      if (lineFrom < 1 || lineTo < lineFrom || lineTo > lines.length) {
+        const near = numberedWindow(working[path], "", 24);
+        return {
+          ok: false,
+          error:
+            `Edit ${index + 1} on ${path}: the range ${lineFrom}-${lineTo} is outside this file, which has ${lines.length} lines.` +
+            `\nThe file's real lines (N| text):\n${near.text}\nChoose lineFrom/lineTo from these numbers.`,
+        };
+      }
+      if (lineTo - lineFrom + 1 > MAX_EDIT_LINES) {
+        return {
+          ok: false,
+          error: `Edit ${index + 1} on ${path}: the range covers ${lineTo - lineFrom + 1} lines, more than one reviewable edit (${MAX_EDIT_LINES}). Split it into smaller ranges.`,
+        };
+      }
+      if (typeof edit.expectFirst === "string" && lines[lineFrom - 1].trimEnd() !== edit.expectFirst.trimEnd()) {
+        return {
+          ok: false,
+          error:
+            `Edit ${index + 1} on ${path}: the source has changed since it was read. Line ${lineFrom} is now:` +
+            `\n  ${lines[lineFrom - 1]}\nyou expected:\n  ${edit.expectFirst}\nRe-read the file and re-issue the edit against its current lines.`,
+        };
+      }
+      const rangeSpecifiers = importSpecifiersOf(lines.slice(lineFrom - 1, lineTo).join("\n"));
+      const outsideSpecifiers = new Set(
+        [...importSpecifiersOf(lines.join("\n"))].filter((specifier) => !rangeSpecifiers.has(specifier)),
+      );
+      const duplicated = [...importSpecifiersOf(edit.replaceLines)].filter((specifier) => outsideSpecifiers.has(specifier));
+      if (duplicated.length > 0) {
+        return {
+          ok: false,
+          error: `Edit ${index + 1} on ${path}: the replacement imports ${duplicated.join(", ")} again, but ${path} already imports it elsewhere in the file. Remove that import line from the replacement.`,
+        };
+      }
+      const replacementLines = edit.replaceLines === "" ? [] : edit.replaceLines.split("\n");
+      lines.splice(lineFrom - 1, lineTo - lineFrom + 1, ...replacementLines);
+      working[path] = lines.join("\n");
+      touched.add(path);
+      continue;
+    }
+
     if (typeof edit.search !== "string" || typeof edit.replace !== "string" || edit.search.length === 0) {
       return { ok: false, error: `Edit ${index + 1} on ${path} needs non-empty "search" and a "replace" string.` };
     }
@@ -779,8 +904,12 @@ export async function runInternalEngineering(
         "YOUR PLAN",
         analysisPlan || "(none recorded)",
         "",
-        "FILES (exact current content):",
-        ...filesInspected.map((path) => `\n=== ${path} ===\n${excerpt(originals[path], objective)}`),
+        "FILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own",
+        "(1-based); they are what a line edit must refer to, not the position inside the window.",
+        ...filesInspected.map((path) => {
+          const view = numberedWindow(originals[path], objective);
+          return `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===\n${view.text}`;
+        }),
         ...(newTargets.length > 0
           ? [
               "",
@@ -802,14 +931,17 @@ export async function runInternalEngineering(
         testExemplar ? excerpt(testExemplar).slice(0, 900) : "(example unavailable)",
         "",
         "Rules:",
-        "- Edit existing files ONLY with search/replace: `search` is an exact, unique snippet that must cover WHOLE lines",
-        "  (start at the beginning of a line, end at the end of a line); `replace` is its new text.",
+        '- Edit an existing file by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>"}.',
+        "  lineFrom/lineTo are the numbers printed beside the lines. Copy the WHOLE lines of the range into replaceLines and change only what must change;",
+        "  replaceLines must contain everything the range should become (use \"\" to delete the range). One range per edit; use several edits for several regions.",
+        "  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.",
+        "- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.",
         '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
         "- You MUST add or extend a node:test test under tests/ that exercises the change.",
         "- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.",
         "- Keep the change small; it must pass a strict TypeScript build.",
         "",
-        'Reply as JSON: {"plan": "what you change and why, 2-5 sentences", "edits": [{"path": "...", "search": "...", "replace": "..."} or {"path": "...", "create": "..."}], "tests": ["tests/..."]}',
+        'Reply as JSON: {"plan": "what you change and why, 2-5 sentences", "edits": [{"path": "...", "lineFrom": 12, "lineTo": 14, "replaceLines": "..."} or {"path": "...", "create": "..."}], "tests": ["tests/..."]}',
       ].join("\n"),
     });
     capture("implementation", implementation);
@@ -1114,8 +1246,11 @@ export async function runInternalEngineering(
           "THE CHANGE FAILED ITS CHECKS. Real output:",
           failureText.slice(0, 6_000),
           "",
-          "CURRENT CONTENT OF THE FILES YOU WROTE:",
-          ...Object.keys(current).map((path) => `\n=== ${path} ===\n${excerpt(current[path], objective)}`),
+          "CURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):",
+          ...Object.keys(current).map((path) => {
+            const view = numberedWindow(current[path], objective);
+            return `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===\n${view.text}`;
+          }),
           // When nothing was staged, she still needs the files she read.
           ...(currentFiles.length === 0
             ? [
@@ -1127,10 +1262,12 @@ export async function runInternalEngineering(
           persistenceContract,
           "",
           "Correct it with the SAME edit contract as before:",
-          "- Edit existing files ONLY with search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.",
+          '- Edit by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>"}.',
+          "  The numbers above are the file's current lines. Copy the whole range into replaceLines.",
+          "- Or search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.",
           '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
           "",
-          'Reply as JSON: {"plan": "what you corrected and why (2-5 sentences)", "edits": [{"path": "...", "search": "...", "replace": "..."}], "tests": ["tests/..."]}',
+          'Reply as JSON: {"plan": "what you corrected and why (2-5 sentences)", "edits": [{"path": "...", "lineFrom": 30, "lineTo": 32, "replaceLines": "..."}], "tests": ["tests/..."]}',
         ].join("\n"),
       });
       capture("revision", revision);

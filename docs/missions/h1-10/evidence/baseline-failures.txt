@@ -1,0 +1,12 @@
+✖ GenesisInterface does not render the placeholder overlay UI
+✖ GenesisInterface renders interactive controls for the living scene
+✖ a finished turn is durable immediately, not in 250ms
+✖ each chat window owns one expandable control tab
+✖ failing tests:
+✖ no workflow hands a provider credential to a build
+✖ skipping is a remembered, first-class answer
+✖ streaming writes are coalesced, and a finished turn is durable
+✖ the Universe composer passes documents to GenesisChat's real send path
+✖ the coat and catsuit handbags are their own nodes
+✖ the deltas do land, on their own, without anyone flushing
+✖ the three sources are ordered per component, not per source
