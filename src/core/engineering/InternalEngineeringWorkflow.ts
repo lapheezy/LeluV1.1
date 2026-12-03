@@ -460,6 +460,23 @@ export function numberedWindow(
   return { text, from: from + 1, to: to + 1, totalLines };
 }
 
+/**
+ * The lines around a number a check named, for a prompt.
+ *
+ * `numberedWindow` picks its anchor from words in the objective. When the
+ * compiler gives a line number there is nothing to infer: show that line.
+ */
+function windowAroundLine(content: string, line: number, span: number): string {
+  const lines = content.split("\n");
+  const half = Math.floor(span / 2);
+  const from = Math.max(0, Math.min(lines.length - 1, line - 1) - half);
+  const to = Math.min(lines.length - 1, from + span - 1);
+  return lines
+    .slice(from, to + 1)
+    .map((text, index) => `${from + index + 1}| ${text}`)
+    .join("\n");
+}
+
 /** Every import specifier a file declares. */
 function importSpecifiersOf(text: string): Set<string> {
   const specifiers = new Set<string>();
@@ -1428,6 +1445,20 @@ export async function runInternalEngineering(
       // every correction "targets a file that was not inspected".
       const current: Record<string, string> = { ...originals };
       for (const file of currentFiles) current[file.path] = file.content;
+      /*
+       * Show her the lines the checks actually named.
+       *
+       * The window below is centred on words from the objective, which is right
+       * for finding the code to change and wrong for a syntax error: the parser
+       * named line 467, the window showed the objective's lines, and three
+       * revisions rewrote the wrong region of the file.
+       */
+      const failureAnchors = new Map<string, number[]>();
+      for (const match of failureText.matchAll(/([\w./-]+\.tsx?):(\d+)/g)) {
+        const list = failureAnchors.get(match[1]) ?? [];
+        if (!list.includes(Number(match[2]))) list.push(Number(match[2]));
+        failureAnchors.set(match[1], list);
+      }
       const revision = await ask("revision", {
         system: IMPLEMENTATION_SYSTEM,
         maxTokens: 1_500,
@@ -1448,6 +1479,12 @@ export async function runInternalEngineering(
             const view = numberedWindow(current[path], objective);
             return `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===\n${view.text}`;
           }),
+          ...Object.keys(current).flatMap((path) =>
+            (failureAnchors.get(path) ?? []).slice(0, 3).map((line) => {
+              const around = windowAroundLine(current[path], line, 50);
+              return `\n=== ${path} AROUND THE LINE THE CHECK NAMED (line ${line}) ===\n${around}`;
+            }),
+          ),
           // When nothing was staged, she still needs the files she read.
           ...(currentFiles.length === 0
             ? [
@@ -1483,10 +1520,31 @@ export async function runInternalEngineering(
         });
       }
       record({ actor: "lelu-reasoning", action: "change.revised", detail: `Revision ${revisions} produced.`, provider: revision.provider, model: revision.model, durationMs: revision.durationMs });
-      const revisionAnswer = extractJsonObject(revision.text);
-      const revisionEdits = revisionAnswer && Array.isArray(revisionAnswer.edits)
+      let revisionAnswer = extractJsonObject(revision.text);
+      let revisionEdits = revisionAnswer && Array.isArray(revisionAnswer.edits)
         ? (revisionAnswer.edits as GeneratedEdit[])
         : [];
+      /*
+       * A REPAIR CAN BE CUT OFF TOO.
+       *
+       * H1.11 taught the implementation call to keep the complete edits a
+       * truncated reply had already written. Measured in the next run: the same
+       * limit hit a REVISION (1,500 tokens, 4,872 characters), the generic JSON
+       * parse failed, and the workflow recorded `no-edits` — throwing away every
+       * edit she had finished and calling a transport limit a refusal to repair.
+       */
+      if (revisionEdits.length === 0 && revision.truncated) {
+        const salvaged = salvageEditObjects(revision.text) as GeneratedEdit[];
+        if (salvaged.length > 0) {
+          revisionAnswer = { ...(revisionAnswer ?? {}), edits: salvaged };
+          revisionEdits = salvaged;
+          record({
+            actor: "automated-validation",
+            action: "truncation.salvaged",
+            detail: `The revision was cut off at ${revision.usage?.completionTokens ?? "unknown"} completion tokens; ${salvaged.length} complete edit(s) it had already written were kept.`,
+          });
+        }
+      }
       // A test path named in a REPAIR is held to the same contract: silently
       // dropping an unrunnable one let a run believe it had added a test.
       const revisionTests = stringList(revisionAnswer?.tests);

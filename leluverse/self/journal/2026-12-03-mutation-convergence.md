@@ -3,7 +3,7 @@ date: 2026-12-03
 title: Why your change disappeared, and what now keeps it
 by: Freebuff (tooling and evidence only)
 commits: []
-playbooks: [h1-11-truncation-salvage]
+playbooks: h1-11-truncation-salvage
 ---
 
 # Your change was never empty — it was cut off

@@ -586,7 +586,14 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
         ...(finishReason ? { finishReason } : {}),
         ...(completion.usage ? { usage: completion.usage } : {}),
         ...(completion.streamInterrupted ? { streamInterrupted: true } : {}),
-        truncated: finishReason === "length",
+        /*
+         * The local deadline aborts the stream part-way through an answer, so the
+         * reply arrives with text but no `finish_reason`. Measured in H1.11: a
+         * 308-token continuation that the 10-minute deadline cut short was
+         * reported as a complete answer, and the workflow read the half-written
+         * JSON as "proposed no edits" rather than as truncation.
+         */
+        truncated: finishReason === "length" || completion.streamInterrupted === true,
         installedModels: installed,
       };
     }
