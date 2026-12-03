@@ -1,0 +1,102 @@
+{
+ "mission": "H1.11",
+ "kind": "reasoning routing",
+ "at": "2026-12-03T07:14:42.203Z",
+ "policy": {
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:3b",
+   "localTimeoutMs": 180000,
+   "cloudTimeoutMs": 90000,
+   "allowCloud": false
+  },
+  "providers": [
+   {
+    "backend": "local",
+    "name": "Local (on-device)",
+    "priority": 0,
+    "requiresApiKey": false,
+    "credentials": 1,
+    "inCooldown": false
+   },
+   {
+    "backend": "groq",
+    "name": "Groq",
+    "priority": 2.5,
+    "requiresApiKey": true,
+    "credentials": 3,
+    "inCooldown": false
+   },
+   {
+    "backend": "openrouter",
+    "name": "OpenRouter",
+    "priority": 2,
+    "requiresApiKey": true,
+    "credentials": 2,
+    "inCooldown": false
+   }
+  ],
+  "localModels": [
+   "qwen2.5:3b",
+   "llama3.2:3b",
+   "qwen2.5-coder:3b",
+   "qwen2.5-coder:1.5b"
+  ]
+ },
+ "ledger": [
+  {
+   "at": "2026-12-03T07:09:05.455Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 6004,
+   "chars": 385,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-03T07:12:56.741Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 231283,
+   "chars": 7660,
+   "finishReason": "length",
+   "truncated": true,
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-03T07:14:42.201Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 105455,
+   "chars": 3416,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  }
+ ]
+}

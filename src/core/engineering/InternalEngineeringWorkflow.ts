@@ -171,15 +171,38 @@ export type RunFailureKind =
   | "provider"
   | "truncated"
   | "malformed-output"
+  /** A valid reply that proposed no edit at all: it was understood, not damaged. */
+  | "no-edits"
   | "invalid-edits"
   | "checks-failed"
   | "workspace";
 
-/** One model call, kept whole. Never summarised away. */
+/**
+ * One model call, kept whole. Never summarised away.
+ *
+ * H1.11: the PROMPT is kept too. H1.10 recorded the reply text but not the
+ * input, so "the model produced nothing" could not be told apart from "the
+ * source window never reached it", and the run threw both away anyway.
+ */
 export interface ModelReplyRecord {
   at: number;
   purpose: "selection" | "implementation" | "revision" | "json-repair";
   ok: boolean;
+  /** The system instruction sent, verbatim. */
+  system?: string;
+  /** The whole user prompt sent to the model, verbatim. */
+  prompt?: string;
+  maxTokens?: number;
+  /**
+   * What became of this reply, classified rather than left to a prose error:
+   *  - `no-content`     the provider returned nothing to parse
+   *  - `reasoning-only` text, but no JSON object at all
+   *  - `malformed`      JSON found but unusable for an edit set
+   *  - `no-edits`       a valid reply that proposed no edit
+   *  - `rejected`       edits existed but the applier refused them
+   *  - `proposed`       edits were produced (whether or not they were green)
+   */
+  outcome?: ReplyOutcome;
   provider?: string;
   model?: string;
   finishReason?: string;
@@ -189,6 +212,14 @@ export interface ModelReplyRecord {
   error?: string;
   durationMs?: number;
 }
+
+export type ReplyOutcome =
+  | "no-content"
+  | "reasoning-only"
+  | "malformed"
+  | "no-edits"
+  | "rejected"
+  | "proposed";
 
 const DEFAULT_MAX_FILES = 3;
 const DEFAULT_MAX_REVISIONS = 1;
@@ -521,6 +552,61 @@ export function nearestSourceLines(content: string, search: string, limit = 3): 
   return scored.map((entry) => `  line ${entry.index + 1}: ${entry.line.slice(0, 160)}`);
 }
 
+/**
+ * The edits that a CUT-OFF reply did finish writing.
+ *
+ * A 3B model asked for a multi-edit change writes them one after another and
+ * runs out of tokens mid-object. H1.10 threw the whole reply away — the run
+ * reported "no edits" for a reply that had already written five complete,
+ * valid line edits. Those edits are hers; this only recovers them, it never
+ * invents an edit of its own. An object is kept only when it parses as JSON.
+ */
+export function salvageEditObjects(text: string): unknown[] {
+  const key = text.indexOf('"edits"');
+  if (key < 0) return [];
+  const start = text.indexOf("[", key);
+  if (start < 0) return [];
+  const out: unknown[] = [];
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  let objectStart = -1;
+  for (let index = start + 1; index < text.length; index += 1) {
+    const char = text[index];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') {
+      inString = true;
+      continue;
+    }
+    if (char === "{") {
+      if (depth === 0) objectStart = index;
+      depth += 1;
+      continue;
+    }
+    if (char === "}") {
+      depth -= 1;
+      if (depth === 0 && objectStart >= 0) {
+        const body = text.slice(objectStart, index + 1);
+        try {
+          out.push(JSON.parse(body));
+        } catch {
+          /* an object that does not parse is not an edit */
+        }
+        objectStart = -1;
+      }
+      if (depth < 0) break;
+      continue;
+    }
+    if (char === "]" && depth === 0) break;
+  }
+  return out;
+}
+
 export function applyGeneratedEdits(
   originals: Record<string, string>,
   edits: GeneratedEdit[],
@@ -684,12 +770,19 @@ export async function runInternalEngineering(
     attribution.push({ at: now(), ...entry });
   };
 
-  /** Keep the reply whole: text, provider metadata and any error. */
-  const capture = (purpose: ModelReplyRecord["purpose"], reply: ReasonResult): void => {
+  /** Keep the reply whole: prompt, text, provider metadata and any error. */
+  const capture = (
+    purpose: ModelReplyRecord["purpose"],
+    reply: ReasonResult,
+    request?: { system?: string; prompt?: string; maxTokens?: number },
+  ): void => {
     replies.push({
       at: now(),
       purpose,
       ok: reply.ok,
+      ...(request?.system ? { system: request.system } : {}),
+      ...(request?.prompt ? { prompt: request.prompt } : {}),
+      ...(typeof request?.maxTokens === "number" ? { maxTokens: request.maxTokens } : {}),
       provider: reply.provider,
       model: reply.model,
       ...(reply.finishReason ? { finishReason: reply.finishReason } : {}),
@@ -700,6 +793,36 @@ export async function runInternalEngineering(
       durationMs: reply.durationMs,
     });
   };
+  /**
+   * Run one model call and keep BOTH sides of it. Every call in this loop goes
+   * through here so no exchange can be issued without being recorded.
+   */
+  const ask = async (
+    purpose: ModelReplyRecord["purpose"],
+    request: Parameters<ReasonFn>[0],
+  ): Promise<ReasonResult> => {
+    // The guard above already refused a run without reasoning; keeping the
+    // check here lets the type narrow without an assertion.
+    if (!reason) return { ok: false, text: "", provider: "none", model: "none", durationMs: 0, error: "no reasoner" };
+    const reply = await reason(request);
+    capture(purpose, reply, {
+      ...(typeof request.system === "string" ? { system: request.system } : {}),
+      ...(typeof request.prompt === "string" ? { prompt: request.prompt } : {}),
+      ...(typeof request.maxTokens === "number" ? { maxTokens: request.maxTokens } : {}),
+    });
+    return reply;
+  };
+
+  /** Classify the most recent reply of this purpose. Never left implicit. */
+  const mark = (purpose: ModelReplyRecord["purpose"], outcome: ReplyOutcome): void => {
+    for (let index = replies.length - 1; index >= 0; index -= 1) {
+      if (replies[index].purpose === purpose) {
+        replies[index].outcome = outcome;
+        return;
+      }
+    }
+  };
+
   const result = (patch: Partial<InternalRunResult> & { status: WorkflowStatus; summary: string }): InternalRunResult => ({
     runId,
     objective,
@@ -750,7 +873,7 @@ export async function runInternalEngineering(
     }
 
     const candidates = rankCandidatePaths(trimmedObjective, sources);
-    const selection = await reason({
+    const selection = await ask("selection", {
       system: SELECTION_SYSTEM,
       maxTokens: 1_200,
       temperature: 0,
@@ -770,7 +893,6 @@ export async function runInternalEngineering(
         'Reply as JSON: {"files": ["src/..."], "issue": "what in these files relates to the objective (2-4 sentences)", "plan": "the smallest change that addresses it (2-4 sentences)", "tests": ["tests/....test.ts"]}',
       ].join("\n"),
     });
-    capture("selection", selection);
     if (!selection.ok) {
       record({ actor: "lelu-reasoning", action: "reasoning.failed", detail: selection.error ?? "provider failure", provider: selection.provider, model: selection.model, durationMs: selection.durationMs });
       return result({
@@ -887,12 +1009,15 @@ export async function runInternalEngineering(
     ].join("\n");
 
     /* ---- implement ---- */
-    const implementation = await reason({
+    const implementation = await ask("implementation", {
       system: IMPLEMENTATION_SYSTEM,
-      // A whole module plus its test does not fit in a small completion
-      // budget; truncation used to look like "unparseable". The reply's
-      // finishReason is now recorded either way.
-      maxTokens: 4_096,
+      // H1.11: a 4,096-token generation on four CPU cores did not finish inside
+      // the 180 s local deadline. The call was aborted, the reply was empty, and
+      // the run reported "no files" — a timeout dressed as an empty edit set.
+      // A bounded edit set is what this step is for; the deadline is sized for
+      // the hardware and the remainder is left to the revision loop.
+      maxTokens: 2_400,
+      timeoutMs: 600_000,
       temperature: 0,
       prompt: [
         "OBJECTIVE",
@@ -940,11 +1065,11 @@ export async function runInternalEngineering(
         "- You MUST add or extend a node:test test under tests/ that exercises the change.",
         "- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.",
         "- Keep the change small; it must pass a strict TypeScript build.",
+        "- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.",
         "",
         'Reply as JSON: {"plan": "what you change and why, 2-5 sentences", "edits": [{"path": "...", "lineFrom": 12, "lineTo": 14, "replaceLines": "..."} or {"path": "...", "create": "..."}], "tests": ["tests/..."]}',
       ].join("\n"),
     });
-    capture("implementation", implementation);
     if (!implementation.ok) {
       record({ actor: "lelu-reasoning", action: "reasoning.failed", detail: implementation.error ?? "provider failure", provider: implementation.provider, model: implementation.model, durationMs: implementation.durationMs });
       return result({
@@ -971,22 +1096,53 @@ export async function runInternalEngineering(
       // text was thrown away, and the run reported an unparseable change with
       // no way to tell truncation from prose. The reply is now retained in the
       // record and the model is asked once to re-emit only the JSON.
-      const repair = await reason({
+      const repair = await ask("json-repair", {
         system: IMPLEMENTATION_SYSTEM,
-        maxTokens: 3_000,
+        maxTokens: 1_200,
+        timeoutMs: 600_000,
         temperature: 0,
         prompt: [
-          "Your previous reply could not be parsed as ONE JSON object.",
-          implementation.truncated ? "It was cut off by the token limit." : "",
-          "Return ONLY the JSON object, with no prose and no code fences. Keep it compact.",
-          "Your previous reply:",
+          implementation.truncated
+            ? "Your previous reply was CUT OFF by the token limit, so its JSON is incomplete."
+            : "Your previous reply could not be parsed as ONE JSON object.",
+          // H1.11: a truncated reply used to be repaired with "return the JSON",
+          // and the model answered with a plan and no edits — the cut-off edit
+          // was lost and the run reported "no edits". Ask for ONE complete edit.
+          implementation.truncated
+            ? "Return ONLY this JSON, with ONE complete edit and no prose and no code fences:"
+            : "Return ONLY the JSON object, with no prose and no code fences. Keep it compact.",
+          implementation.truncated
+            ? '{"plan": "one sentence", "edits": [{"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<those lines become>"}]}'
+            : "",
+          "Your previous reply (the end of it is where it stopped):",
           implementation.text.slice(-4_000),
         ].join("\n"),
       });
-      capture("json-repair", repair);
       if (repair.ok) answer = extractJsonObject(repair.text);
+      if (!answer && implementation.truncated) {
+        // A cut-off reply's finished edits are still hers: recover them before
+        // declaring that nothing was proposed (H1.11, measured: 35 complete
+        // line edits survived a reply cut off at the token limit).
+        const salvaged = salvageEditObjects(implementation.text) as GeneratedEdit[];
+        if (salvaged.length > 0) {
+          answer = { plan: analysisPlan, edits: salvaged };
+          record({
+            actor: "automated-validation",
+            action: "truncation.salvaged",
+            detail: `The reply was cut off at ${implementation.usage?.completionTokens ?? "unknown"} completion tokens; ${salvaged.length} complete edit(s) it had already written were kept.`,
+          });
+        }
+      }
       if (!answer) {
         const kind: RunFailureKind = implementation.truncated ? "truncated" : "malformed-output";
+        mark(
+          "implementation",
+          implementation.text.trim().length === 0
+            ? "no-content"
+            : implementation.truncated
+              ? "malformed"
+              : "reasoning-only",
+        );
         return result({
           status: "failed",
           summary: implementation.truncated
@@ -1005,10 +1161,49 @@ export async function runInternalEngineering(
       record({ actor: "lelu-reasoning", action: "change.repaired", detail: "The unparseable reply was recovered by one bounded repair call." });
     }
     const plan = typeof answer.plan === "string" ? answer.plan : analysisPlan;
-    const edits = Array.isArray(answer.edits) ? (answer.edits as GeneratedEdit[]) : [];
-    if (edits.length === 0) {
-      return result({ status: "failed", summary: `The model (${provider}/${model}) proposed no edits.`, error: "no edits", provider, model, issue, plan, filesInspected, workspace: { id: copy.id, root: copy.root } });
+    let edits = Array.isArray(answer.edits) ? (answer.edits as GeneratedEdit[]) : [];
+    // A reply cut off mid-edit still contains the edits it finished. Recover
+    // them rather than reporting an empty change; nothing is added by hand.
+    if (edits.length === 0 && implementation.truncated) {
+      const salvaged = salvageEditObjects(implementation.text) as GeneratedEdit[];
+      if (salvaged.length > 0) {
+        edits = salvaged;
+        record({
+          actor: "automated-validation",
+          action: "truncation.salvaged",
+          detail: `The reply was cut off at ${implementation.usage?.completionTokens ?? "unknown"} completion tokens; ${salvaged.length} complete edit(s) it had already written were kept.`,
+        });
+      }
     }
+    if (edits.length === 0) {
+      // A VALID REPLY THAT PROPOSED NOTHING IS ITS OWN OUTCOME.
+      //
+      // H1.10 lost this distinction: a reply that parsed, carried reasoning and
+      // named no edit was reported as "no files (0 revisions)", exactly like a
+      // provider failure, so nobody could tell what the model had actually done.
+      mark("implementation", "no-edits");
+      record({
+        actor: "lelu-reasoning",
+        action: "change.empty",
+        detail: `The reply parsed (${plan.slice(0, 160) || "no plan"}) but its edits array was empty.`,
+        provider,
+        model,
+        durationMs: implementation.durationMs,
+      });
+      return result({
+        status: "failed",
+        summary: `The model (${provider}/${model}) returned a usable reply that proposed no edits.`,
+        error: "no edits",
+        failure: { kind: "no-edits", detail: implementation.text.slice(0, 400) },
+        provider,
+        model,
+        issue,
+        plan,
+        filesInspected,
+        workspace: { id: copy.id, root: copy.root },
+      });
+    }
+    mark("implementation", "proposed");
 
     const staged = applyGeneratedEdits(originals, edits);
     /**
@@ -1028,6 +1223,7 @@ export async function runInternalEngineering(
       record({ actor: "lelu-tool-execution", action: "change.staged", detail: `Wrote ${currentFiles.map((file) => file.path).join(", ")} into ${copy.root}.` });
     } else {
       initialRefusal = staged.error;
+      mark("implementation", "rejected");
       record({ actor: "automated-validation", action: "change.rejected", detail: staged.error });
     }
 
@@ -1137,9 +1333,10 @@ export async function runInternalEngineering(
           : "tests/engineering-change.test.ts";
         const filesSoFar: Record<string, string> = { ...originals };
         for (const file of currentFiles) filesSoFar[file.path] = file.content;
-        const testReply = await reason({
+        const testReply = await ask("revision", {
           system: IMPLEMENTATION_SYSTEM,
-          maxTokens: 4_096,
+          maxTokens: 1_500,
+          timeoutMs: 600_000,
           temperature: 0,
           prompt: [
             "OBJECTIVE",
@@ -1159,7 +1356,6 @@ export async function runInternalEngineering(
             'Reply as JSON: {"path": "' + target + '", "create": "full content of the test file"}',
           ].join("\n"),
         });
-        capture("revision", testReply);
         const testAnswer = testReply.ok ? extractJsonObject(testReply.text) : null;
         const createdPath = typeof testAnswer?.path === "string" ? testAnswer.path : target;
         const createdContent = typeof testAnswer?.create === "string" ? testAnswer.create : "";
@@ -1232,9 +1428,10 @@ export async function runInternalEngineering(
       // every correction "targets a file that was not inspected".
       const current: Record<string, string> = { ...originals };
       for (const file of currentFiles) current[file.path] = file.content;
-      const revision = await reason({
+      const revision = await ask("revision", {
         system: IMPLEMENTATION_SYSTEM,
-        maxTokens: 4_096,
+        maxTokens: 1_500,
+        timeoutMs: 600_000,
         temperature: 0,
         prompt: [
           "OBJECTIVE",
@@ -1270,7 +1467,6 @@ export async function runInternalEngineering(
           'Reply as JSON: {"plan": "what you corrected and why (2-5 sentences)", "edits": [{"path": "...", "lineFrom": 30, "lineTo": 32, "replaceLines": "..."}], "tests": ["tests/..."]}',
         ].join("\n"),
       });
-      capture("revision", revision);
       if (!revision.ok) {
         return result({
           status: "failed",
@@ -1302,6 +1498,7 @@ export async function runInternalEngineering(
         lastEditRefusal = `You named ${invalidRevisionTests.join(", ")} as a test, but a test in this repository lives at tests/<name>.test.ts (no subdirectories). Name it there and create it with a create edit.`;
       }
       if (revisionEdits.length === 0) {
+        mark("revision", "no-edits");
         // "No code changes were required" is an answer, not a repair. It is
         // fed back once more (bounded by the same revision budget) instead of
         // ending the run on the spot.
@@ -1329,6 +1526,7 @@ export async function runInternalEngineering(
       }
       const reapplied = applyGeneratedEdits(current, revisionEdits);
       if (!reapplied.ok) {
+        mark("revision", "rejected");
         // A revision with one unusable edit used to end the run and throw away
         // every good edit in it. The refusal is now the input to the next
         // repair, so a bad path costs one pass instead of the whole objective.
@@ -1352,6 +1550,7 @@ export async function runInternalEngineering(
         continue;
       }
       lastEditRefusal = "";
+      mark("revision", "proposed");
       for (const file of reapplied.files) await copy.write(file.path, file.content);
       currentFiles = [
         ...currentFiles.map((file) => {
