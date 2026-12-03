@@ -1,0 +1,52 @@
+{
+  "id": "h1-13-semantic-edit-competence",
+  "title": "Prove you can find the line before you replace it",
+  "why": "H1.13 printed a window of her own file with a number beside every line and asked for one bounded edit. She quoted `const spec = variantById(variantId);` exactly and put it at line 502 (which is `const cycleFx = () => {`). Told what line 502 really holds, she moved the same edit to line 52 (`id: string;`). The line she wanted, 452, was printed in the same prompt. Eight understanding cases scored 1 pass, 2 partial, 5 fail, including two invented symbols and one contradiction of a line in front of her; the persisted-value probe named `localStorage` — the bypass itself — as the authoritative boundary. Quote-and-locate, not prose, is the missing capability.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "protocol",
+      "title": "An edit is inadmissible until its quoted source is verified",
+      "kind": "note",
+      "why": "path + lineFrom + lineTo + originalText are compared with the real lines before anything is applied. Stale, invented and unquoted references are refused with both strings shown; valid JSON alone is never enough. Five of five ungrounded references were refused in H1.13 and the tree stayed clean."
+    },
+    {
+      "id": "understand",
+      "title": "Score what she says the code does",
+      "kind": "tsx",
+      "script": "scripts/h1-13/semantic-protocol.ts",
+      "args": ["--probe=understand"],
+      "why": "Eight real cases from ThreadStage.tsx (state vs derived values, callback dependencies, closures, persistence writes, async error handling, conditional rendering, imports, component scope). Answers are recorded verbatim before any verdict; 8 calls, median 13 s, 405 prompt tokens."
+    },
+    {
+      "id": "persistence",
+      "title": "Ask which value is state and which is durable",
+      "kind": "tsx",
+      "script": "scripts/h1-13/semantic-protocol.ts",
+      "args": ["--probe=persistence"],
+      "why": "Classifies immersive, showTabs, fx, measuredFx, focus, worldOpen, ref/size and the stored key, then names the authoritative boundary. Measured: 4 of 8 right, boundary answered as `localStorage` — the bypass, not MediatedStore."
+    },
+    {
+      "id": "diagnose",
+      "title": "Put her own failed edits back in front of her",
+      "kind": "tsx",
+      "script": "scripts/h1-13/semantic-protocol.ts",
+      "args": ["--probe=diagnose"],
+      "why": "Six H1.12 failures with the real lines and the exact replacement she wrote. Measured: 2 of 6 partially right, the block-orphaning and state/persistence defects misdiagnosed, 0 of 3 corrections usable (2 replies were not valid JSON)."
+    },
+    {
+      "id": "edit",
+      "title": "One bounded edit, then validate it for real",
+      "kind": "tsx",
+      "script": "scripts/h1-13/semantic-protocol.ts",
+      "args": ["--probe=edit"],
+      "why": "Grounding gate first, then esbuild parse, `tsc -b --force` and the most relevant test in an isolated file. Nothing is written to the working tree unless all three pass. Measured: both attempts refused for source that is not at the named line."
+    },
+    {
+      "id": "locate",
+      "title": "Never name a line from memory",
+      "kind": "note",
+      "why": "Let the system locate a unique quote instead of trusting a recalled number, and refuse ambiguous quotes. Before editing, state which block you are inside, what closes it, and every other place in the file that names the symbol you are changing."
+    }
+  ]
+}

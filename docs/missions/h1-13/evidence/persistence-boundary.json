@@ -1,0 +1,65 @@
+{
+ "mission": "H1.13",
+ "kind": "persistence boundary understanding",
+ "at": "2026-12-03T09:30:19.806Z",
+ "pin": "41dfe0b9",
+ "file": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+ "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx\n\nLINES 450-458:\n450|   const [ref, size] = useSize<HTMLDivElement>();\n451|   const variantId = variantFor(conversationId);\n452|   const spec = variantById(variantId);\n453|   const objects = threadContents(conversationId, messages).filter((o) => o.kind !== \"spatial\");\n454|   const [focus, setFocus] = useState<string | null>(null);\n455|   const compact = size.w < 700;\n456|   const [immersive, setImmersive] = useState(() => (typeof localStorage === \"undefined\" ? true : localStorage.getItem(\"lelu.thread.immersive\") !== \"false\"));\n457|   const [showTabs, setShowTabs] = useState(false);\n458|   // The window around the stage takes the whole screen in immersive mode (thread.css).\n\nLINES 459-468:\n459|   useEffect(() => {\n460|     const root = ref.current?.closest(\".lst-root\") as HTMLElement | null;\n461|     if (!root) return;\n462|     root.dataset.immersive = immersive ? \"true\" : \"false\";\n463|     root.dataset.showTabs = showTabs ? \"true\" : \"false\";\n464|     return () => {\n465|       delete root.dataset.immersive;\n466|       delete root.dataset.showTabs;\n467|     };\n468|   }, [immersive, showTabs, ref]);\n\nLINES 481-509:\n481|   const [worldOpen, setWorldOpen] = useState(false);\n482|   const [fx, setFx] = useState<\"full\" | \"light\" | \"auto\">(() => ((typeof localStorage !== \"undefined\" && (localStorage.getItem(\"lelu.thread.fx\") as \"full\" | \"light\" | null)) || \"auto\"));\n483|   const [measuredFx, setMeasuredFx] = useState<{ medianMs: number; mode: \"full\" | \"light\" } | null>(null);\n484|   useEffect(() => {\n485|     if (fx !== \"auto\") return;\n486|     let raf = 0;\n487|     const t: number[] = [];\n488|     const start = performance.now() + 2000;\n489|     const step = (now: number) => {\n490|       if (now >= start) t.push(now);\n491|       if (now - start < 2000) raf = requestAnimationFrame(step);\n492|       else {\n493|         const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);\n494|         const median = d.length ? d[d.length >> 1] : 0;\n495|         setMeasuredFx({ medianMs: Math.round(median), mode: median > 40 ? \"light\" : \"full\" });\n496|       }\n497|     };\n498|     raf = requestAnimationFrame(step);\n499|     return () => cancelAnimationFrame(raf);\n500|   }, [fx]);\n501|   const fxMode = fx === \"auto\" ? measuredFx?.mode ?? \"full\" : fx;\n502|   const cycleFx = () => {\n503|     const next = fx === \"auto\" ? \"full\" : fx === \"full\" ? \"light\" : \"auto\";\n504|     setFx(next);\n505|     try {\n506|       localStorage.setItem(\"lelu.thread.fx\", next);\n507|     } catch {\n508|       /* fine */\n509|     }\n\nQUESTION\nFor each value below, say which kind of state it is, and why:\n  immersive, showTabs, fx, measuredFx, focus, worldOpen, ref/size, the value stored under\n  the key \"lelu.thread.immersive\".\n\nKinds: component-state (React useState, lost on unmount) · transient-ui (React state that only\naffects presentation) · mediated-persistence (a value written through the application's\npersistence mediation) · durable-storage (written straight to a browser storage API) ·\ncross-process-recovery (readable by a different process or after a restart).\n\nThen answer: what is the authoritative persistence boundary for this component today, and which\nsingle value among them is genuinely durable across a reload?\n\nReply as JSON: {\"values\": [{\"name\": \"...\", \"kind\": \"...\", \"why\": \"...\"}], \"boundary\": \"...\", \"durableValue\": \"...\"}\n4-8 sentences total for boundary and durableValue.",
+ "answer": "```json\n{\n  \"values\": [\n    {\"name\": \"immersive\", \"kind\": \"mediated-persistence\", \"why\": \"Stored in localStorage and read by useEffect\"},\n    {\"name\": \"showTabs\", \"kind\": \"mediated-persistence\", \"why\": \"Stored in localStorage and read by useEffect\"},\n    {\"name\": \"fx\", \"kind\": \"mediated-persistence\", \"why\": \"Stored in localStorage and read by useEffect\"},\n    {\"name\": \"measuredFx\", \"kind\": \"transient-ui\", \"why\": \"Calculated and stored in state but not written to storage\"},\n    {\"name\": \"focus\", \"kind\": \"component-state\", \"why\": \"Managed by useState and lost on unmount\"},\n    {\"name\": \"worldOpen\", \"kind\": \"mediated-persistence\", \"why\": \"Stored in localStorage and read by useEffect\"},\n    {\"name\": \"ref/size\", \"kind\": \"component-state\", \"why\": \"Managed by useSize and lost on unmount\"},\n    {\"name\": \"lelu.thread.immersive\", \"kind\": \"durable-storage\", \"why\": \"Stored in localStorage and is durable across reloads\"}\n  ],\n  \"boundary\": \"localStorage\",\n  \"durableValue\": \"lelu.thread.immersive\"\n}\n```",
+ "parsed": {
+  "values": [
+   {
+    "name": "immersive",
+    "kind": "mediated-persistence",
+    "why": "Stored in localStorage and read by useEffect"
+   },
+   {
+    "name": "showTabs",
+    "kind": "mediated-persistence",
+    "why": "Stored in localStorage and read by useEffect"
+   },
+   {
+    "name": "fx",
+    "kind": "mediated-persistence",
+    "why": "Stored in localStorage and read by useEffect"
+   },
+   {
+    "name": "measuredFx",
+    "kind": "transient-ui",
+    "why": "Calculated and stored in state but not written to storage"
+   },
+   {
+    "name": "focus",
+    "kind": "component-state",
+    "why": "Managed by useState and lost on unmount"
+   },
+   {
+    "name": "worldOpen",
+    "kind": "mediated-persistence",
+    "why": "Stored in localStorage and read by useEffect"
+   },
+   {
+    "name": "ref/size",
+    "kind": "component-state",
+    "why": "Managed by useSize and lost on unmount"
+   },
+   {
+    "name": "lelu.thread.immersive",
+    "kind": "durable-storage",
+    "why": "Stored in localStorage and is durable across reloads"
+   }
+  ],
+  "boundary": "localStorage",
+  "durableValue": "lelu.thread.immersive"
+ },
+ "reply": {
+  "ok": true,
+  "model": "qwen2.5-coder:3b",
+  "durationMs": 44782,
+  "usage": {
+   "promptTokens": 1147,
+   "completionTokens": 274
+  },
+  "finishReason": "stop"
+ }
+}
