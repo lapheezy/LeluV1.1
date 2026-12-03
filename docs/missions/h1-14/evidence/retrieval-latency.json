@@ -1,0 +1,10 @@
+{
+ "requests": 8,
+ "totalMs": 9522,
+ "perRequestMs": 1190.2,
+ "includes": [
+  "tsx start (~0.7s)",
+  "AST parse per file touched",
+  "git identity lookup"
+ ]
+}

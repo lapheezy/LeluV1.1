@@ -1,0 +1,44 @@
+{
+  "id": "h1-14-grounded-code-retrieval",
+  "title": "Let the system find the span, then prove you understand it",
+  "why": "H1.13 failed at arithmetic: the right text, the wrong line, twice. The retrieval layer in src/core/retrieval/GroundedSource.ts pins every span to a commit and a file digest, returns all candidates instead of the first, and re-verifies the span immediately before a mutation. Measured on 2026-12-03: 4 of 6 candidates chosen correctly (against 0 of 3 unassisted), 3 of 6 explanations correct, and the one edit that passed parse, typecheck and test changed behaviour (`<` to `<=`) while calling itself a refactor — refuted and reverted. Retrieval fixes locating; it does not supply meaning.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "layer",
+      "title": "Ask where a thing is, and accept all answers",
+      "kind": "tsx",
+      "script": "scripts/h1-14/retrieval-cli.ts",
+      "args": [],
+      "why": "Eight live requests: unique, multiple (12 candidates), none, ambiguous-symbol (4 declarations of variantId), AST nodes, plus the three refusals a mutation needs — stale text, changed file, wrong commit. ~1.2 s per request, no model."
+    },
+    {
+      "id": "locate",
+      "title": "Score choosing and explaining separately",
+      "kind": "tsx",
+      "script": "scripts/h1-14/localization-benchmark.ts",
+      "args": [],
+      "why": "Six real cases; the answer key is computed from a known line and never shown. A right span with a generic explanation is a semantic failure; a fluent explanation of the wrong span is a localization failure. Do not merge the two numbers."
+    },
+    {
+      "id": "edit",
+      "title": "One span, verified twice, three gates",
+      "kind": "tsx",
+      "script": "scripts/h1-14/controlled-edit.ts",
+      "args": [],
+      "why": "The system supplies the exact text and lines; she supplies intent and the replacement. The span is re-verified against commit, digest and text just before writing, the edit is validated at the real path so tsconfig covers it, and the file is restored if parse, typecheck or the targeted test fails."
+    },
+    {
+      "id": "green",
+      "title": "Green is not correct",
+      "kind": "note",
+      "why": "The accepted edit passed every gate and still changed behaviour at size.w === 700, because no test covers that boundary. Check the claim an edit makes about itself: identical results for every input, or it is not a refactor."
+    },
+    {
+      "id": "names",
+      "title": "Say what each candidate is before choosing it",
+      "kind": "note",
+      "why": "A parameter is not a local; immersive is not fx; useState is not a store. If your explanation of a branch would fit any file, you have not read this one."
+    }
+  ]
+}
