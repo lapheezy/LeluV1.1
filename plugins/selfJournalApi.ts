@@ -156,7 +156,16 @@ export function readJournal(root: string): JournalEntry[] {
     .reverse()
     .map((f) => {
       const { meta, body } = frontmatter(readFileSync(path.join(dir, f), "utf8"));
-      const list = (v?: string) => (v ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
+      // Frontmatter lists arrive either as `a, b` or as `[]` / `[a, b]`.
+      // An empty array literal is an empty list, not a playbook named "[]".
+      const list = (v?: string) =>
+        v
+          ? v
+              .replace(/^\s*\[|\]\s*$/g, "")
+              .split(",")
+              .map((s) => s.trim().replace(/^["']|["']$/g, ""))
+              .filter(Boolean)
+          : [];
       return { file: `journal/${f}`, date: meta.date ?? f.slice(0, 10), title: meta.title ?? f, commits: list(meta.commits), playbooks: list(meta.playbooks), text: body.trim() };
     });
 }

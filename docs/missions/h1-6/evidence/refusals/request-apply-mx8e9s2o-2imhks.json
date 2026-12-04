@@ -1,0 +1,12 @@
+{
+ "kind": "request-apply",
+ "who": {
+  "userId": "local-dev:owner",
+  "email": null,
+  "role": "owner",
+  "provider": "local-development",
+  "localDevelopment": true
+ },
+ "reason": "The local development identity may request a change but never authorize one. Sign in as the owner.",
+ "at": 1796353127520
+}

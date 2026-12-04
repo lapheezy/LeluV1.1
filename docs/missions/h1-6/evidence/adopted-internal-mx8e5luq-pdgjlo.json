@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "runId": "internal-mx8e5luq-pdgjlo",
+  "workspaceId": "h16-mx8e5luq-pdgjlo",
+  "changeSet": {
+    "id": "cs-a0674786497cc2f2b9d8",
+    "digest": "a0674786497cc2f2b9d88650a3e3ced64fa9066899ac174e79526f68a64d97b5",
+    "patchSha256": "557754fd8c76d30ec85e896007000c79d0f00aca1b35093729a7b359dec7a561",
+    "runId": "internal-mx8e5luq-pdgjlo",
+    "workspaceId": "h16-mx8e5luq-pdgjlo",
+    "files": [
+      {
+        "path": "src/core/engineering/InternalEngineeringWorkflow.ts",
+        "status": "modified",
+        "beforeSha256": "6d1e5f292f91af0e3ebe15bcfd67d7dcfbfc3b7ed96b5a4b98f70ced49150227",
+        "afterSha256": "777919b852a461c4895010547772ab2dbb4ad70adb374f09f01c0eef6dbd4d46",
+        "addedLines": 7,
+        "removedLines": 1
+      },
+      {
+        "path": "tests/rankCandidatePathsFallback.test.ts",
+        "status": "added",
+        "beforeSha256": null,
+        "afterSha256": "36ee35a9bd31eba2a4450855fe934d4148e839fe5cd57de3ec7a1499ebe15239",
+        "addedLines": 15,
+        "removedLines": 0
+      }
+    ],
+    "addedLines": 22,
+    "removedLines": 1
+  },
+  "verification": {
+    "ok": true
+  },
+  "applied": false,
+  "note": "Adoption and verification only. Applying needs an owner grant bound to this digest."
+}

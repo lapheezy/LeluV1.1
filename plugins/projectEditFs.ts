@@ -87,7 +87,10 @@ export async function editWorkspaceFiles(
 ): Promise<ProjectEditResult & { workspace: string }> {
   const root = resolveRoot(workspaceId);
   const fs = createNodeProjectEditFs(root);
-  const auditFile = options.auditFile ?? path.join(root, ".lelu-edit-audit.jsonl");
+  // NEVER inside the copy: a file written there appears in the workspace diff
+  // and would be applied to the real project with the change. The audit lives
+  // beside the copies, not in one of them.
+  const auditFile = options.auditFile ?? path.join(path.dirname(root), ".lelu-edit-audit.jsonl");
   const audit = (entry: ProjectEditAuditEntry): void => {
     try {
       appendFileSync(

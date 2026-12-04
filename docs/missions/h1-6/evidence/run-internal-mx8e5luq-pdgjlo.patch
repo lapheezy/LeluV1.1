@@ -1,0 +1,35 @@
+--- a/src/core/engineering/InternalEngineeringWorkflow.ts
++++ b/src/core/engineering/InternalEngineeringWorkflow.ts
+@@ -300,7 +300,13 @@
+   // The shortlist is topped up with the entry points of the tree so a
+   // model is never limited to a keyword coincidence.
+   const chosen = new Set(matched.map((entry) => entry.path));
+-  const filler = paths.filter((path) => !chosen.has(path) && /^src\/(core|app)\/[^/]+\.tsx?$/.test(path)).slice(0, limit - chosen.size);
++  const fillerCandidates = paths.filter((path) => !chosen.has(path) && /^src\/(core|app)\/.*\.tsx?$/.test(path));
++  const sortedFiller = fillerCandidates
++    .map((p) => ({ p, depth: p.split('/').length }))
++    .sort((a, b) => a.depth - b.depth || a.p.localeCompare(b.p))
++    .map((obj) => obj.p)
++    .slice(0, limit - chosen.size);
++  const filler = sortedFiller;
+   return [...chosen, ...filler];
+ }
+ 
+--- a/tests/rankCandidatePathsFallback.test.ts
++++ b/tests/rankCandidatePathsFallback.test.ts
+@@ -0,0 +1,15 @@
++import { describe, it } from 'node:test';
++import { strict as assert } from 'node:assert';
++import { rankCandidatePaths } from '../src/core/engineering/InternalEngineeringWorkflow';
++
++describe('rankCandidatePaths fallback includes deep files', () => {
++  it('includes deep module when no keyword overlap', () => {
++    const paths = [
++      'src/core/Util.ts',
++      'src/core/engineering/Deep.ts',
++    ];
++    const result = rankCandidatePaths('unrelatedobjective', paths, 2);
++    assert.ok(result.includes('src/core/engineering/Deep.ts'), 'deep file should be in fallback list');
++  });
++});
++

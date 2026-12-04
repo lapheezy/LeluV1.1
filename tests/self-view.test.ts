@@ -11,6 +11,8 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createHash } from "node:crypto";
+import { applyProjectEdit, type ProjectEditOperation } from "../src/core/engineering/ProjectEdit.ts";
 
 if (typeof globalThis.window === "undefined") {
   (globalThis as Record<string, unknown>).window = globalThis;
@@ -123,17 +125,40 @@ function fakeRuntime(files: Record<string, string>) {
   for (const id of ["project.read", "project.edit", "project.write"]) ToolRegistry.getInstance().updateAvailability(id, true);
   const realFetch = globalThis.fetch;
   const writes: Array<{ path: string; content: string }> = [];
+  // The edit route runs the SAME deterministic engine the server runs, over
+  // these in-memory files, so this fake cannot report a success the real route
+  // would not produce.
+  const memory = {
+    root: "/fake",
+    async read(target: string) {
+      return files[target] ?? null;
+    },
+    async write(target: string, content: string) {
+      files[target] = content;
+    },
+    async remove(target: string) {
+      delete files[target];
+    },
+    sha256: (content: string) => createHash("sha256").update(content, "utf8").digest("hex"),
+  };
   globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
-    const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, string>;
+    const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown> & { path?: string; content?: string };
     const route = String(url);
     if (route.endsWith("/api/engineer/read")) {
-      const content = files[body.path];
+      const content = body.path ? files[body.path] : undefined;
       return new Response(JSON.stringify(content === undefined ? { ok: false, error: "no such file" } : { ok: true, content }), { status: 200 });
     }
-    if (route.endsWith("/api/engineer/write")) {
-      files[body.path] = body.content;
-      writes.push({ path: body.path, content: body.content });
+    if (route.endsWith("/api/engineer/write") && body.path) {
+      files[body.path] = String(body.content ?? "");
+      writes.push({ path: body.path, content: String(body.content ?? "") });
       return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }
+    if (route.endsWith("/api/engineer/workspace") && body.action === "edit") {
+      const result = await applyProjectEdit((body.edits ?? []) as ProjectEditOperation[], { fs: memory });
+      if (result.ok) {
+        for (const file of result.files) writes.push({ path: file.path, content: files[file.path] ?? "" });
+      }
+      return new Response(JSON.stringify(result), { status: result.ok ? 200 : 422 });
     }
     return new Response(JSON.stringify({ ok: false, error: `unexpected ${route}` }), { status: 404 });
   }) as typeof fetch;
@@ -163,16 +188,16 @@ test("project_edit replaces exactly one snippet, and refuses ambiguity or absenc
   try {
     const ok = await dispatchToolCall({ id: "e1", name: "project_edit", arguments: { workspace: "ws", path: "src/panel.tsx", find: "const width = 780;", replace: "const width = Math.min(780, innerWidth - 24);" } }, "t");
     assert.equal(ok.ok, true, ok.content);
-    assert.match(ok.content, /Edited src\/panel\.tsx at line 2/);
+    assert.match(ok.content, /MODIFIED src\/panel\.tsx \(\+1\/-1\)/);
     assert.equal(runtime.writes.at(-1)?.content, "a\nconst width = Math.min(780, innerWidth - 24);\nb\nconst gap = 8;\nc\nconst gap = 8;\n");
 
     const twice = await dispatchToolCall({ id: "e2", name: "project_edit", arguments: { workspace: "ws", path: "src/panel.tsx", find: "const gap = 8;", replace: "x" } }, "t");
     assert.equal(twice.ok, false);
-    assert.match(twice.content, /occurs 2 times .* nothing was changed/);
+    assert.match(twice.content, /occurs 2 times .*unique/);
 
     const absent = await dispatchToolCall({ id: "e3", name: "project_edit", arguments: { workspace: "ws", path: "src/panel.tsx", find: "  2| const width", replace: "x" } }, "t");
     assert.equal(absent.ok, false);
-    assert.match(absent.content, /does not occur .*\(without the "N\| " line-number prefixes\)/);
+    assert.match(absent.content, /does not occur .*Copy it exactly/);
     assert.equal(runtime.writes.length, 1, "refusals write nothing");
   } finally {
     runtime.restore();

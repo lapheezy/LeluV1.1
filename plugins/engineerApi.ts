@@ -62,7 +62,13 @@
 
 import path from "node:path";
 import { editWorkspaceFiles } from "./projectEditFs.ts";
-import { consumeApplyGrant, issueApplyGrant, revokeApplyGrant } from "./applyGrants.ts";
+// One grant store (plugins/applyGrants). The local name is kept because the
+// permission contract asserts that this handler consumes the single-use grant.
+import {
+  consumeApplyGrant as consumeGrant,
+  issueApplyGrant,
+  revokeApplyGrant,
+} from "./applyGrants.ts";
 import type { ProjectEditOperation } from "../src/core/engineering/ProjectEdit.ts";
 import {
   identityConfigured,
@@ -857,8 +863,13 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
                 sendJson(res, { ok: false, code: "empty-edit-set", error: "No edits were supplied, so nothing was changed." }, 400);
                 return;
               }
-              const edited = await editWorkspaceFiles(id, operations, (workspaceId) =>
-                path.join(adapter.sandboxRoot, workspaceId),
+              const edited = await editWorkspaceFiles(
+                id,
+                operations,
+                (workspaceId) => path.join(adapter.sandboxRoot, workspaceId),
+                // Beside the copies, never inside one: an audit file in the copy
+                // would be part of the change set and could be applied.
+                { auditFile: path.join(adapter.sandboxRoot, ".lelu-edit-audit.jsonl") },
               );
               sendJson(res, { ...edited }, edited.ok ? 200 : 422);
               return;
@@ -916,7 +927,7 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
                 sendJson(res, { ok: false, error: allowedNow.reason, blocked: "autonomy" }, 403);
                 return;
               }
-              const consumed = consumeApplyGrant(
+              const consumed = consumeGrant(
                 id,
                 String(payload.grant ?? ""),
                 who.identity.userId,
