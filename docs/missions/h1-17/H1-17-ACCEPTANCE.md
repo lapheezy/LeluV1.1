@@ -14,7 +14,7 @@ instrument, and her three attempts at each were byte-identical.
 | Branch | `mission/h1-17-autonomous-engineering-adaptation` |
 | Starting branch | `mission/h1-16-behavioral-semantics` |
 | Starting commit | `22ed73210c90e60a84021180439cb906809437e3` (local = `origin`, tree clean) |
-| Ending commit | `ENDING_COMMIT_PLACEHOLDER` (this report's numbers were updated in the record commit that follows it) |
+| Ending commit | `3fac3addf5d3510386cbd5f7986d7b871d0e6eac` (this report's numbers were updated in the record commit that follows it) |
 | Reference probe | `scripts/h1-16/probes/compact-threshold.probe.ts`, sha256 `7f902dea5734ba2ac3ac6abbbc0fc2aaf26124a924583be5a5533a52129e985c`, unchanged |
 | Model | local `qwen2.5-coder:3b` only (`LELU_ALLOW_CLOUD=0`); no cloud rung attempted, no new dependency |
 | Gate state (measured before execution) | autonomy **3**, `canExecute` true, `canProjectWrite` false, `EngineeringAuthorization.preflight()` **not ready** (no session, no internal principal) |
