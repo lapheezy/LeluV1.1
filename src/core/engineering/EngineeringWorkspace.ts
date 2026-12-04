@@ -22,6 +22,7 @@ import SourceAccess from "../selfdev/SourceAccess";
 import AgentEventBus from "../agent/AgentEvents";
 import EngineeringAuthorization from "./EngineeringAuthorization";
 import SupabasePersistence from "../persistence/SupabasePersistence";
+import type { ProjectEditOperation, ProjectEditResult } from "./ProjectEdit";
 
 export type WorkspacePhase =
   | "no-runtime"
@@ -329,6 +330,32 @@ export default class EngineeringWorkspace {
     await this.refreshChanges(workspaceId);
     this.update({ phase: "modified" });
     return { ok: true };
+  }
+
+  /**
+   * Apply a typed edit set through the deterministic editor (H1.6).
+   *
+   * The server validates, matches, hashes, writes atomically and reads back;
+   * this method reports exactly what it returned. Nothing is applied to the
+   * real project, and the state's changes come from the real diff afterwards.
+   */
+  public async edit(
+    workspaceId: string,
+    operations: ProjectEditOperation[],
+  ): Promise<ProjectEditResult & { workspace: string }> {
+    const data = (await this.post("/api/engineer/workspace", {
+      action: "edit",
+      workspace: workspaceId,
+      edits: operations,
+    })) as unknown as ProjectEditResult & { workspace?: string; error?: string };
+
+    if (data.ok === true) {
+      await this.refreshChanges(workspaceId);
+      this.update({ phase: "modified", lastError: null });
+    } else if (data.ok === false) {
+      this.update({ lastError: String(data.error ?? "The edit was refused.") });
+    }
+    return { ...data, workspace: data.workspace ?? workspaceId };
   }
 
   /** Run a whitelisted validation command INSIDE the copy. */

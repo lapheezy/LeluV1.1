@@ -52,6 +52,9 @@ export interface ReasonResult {
   model: string;
   durationMs: number;
   error?: string;
+  /** Why the provider stopped: "stop" is complete, "length" means the reply was truncated. */
+  finishReason?: string;
+  usage?: { promptTokens?: number; completionTokens?: number; totalTokens?: number };
 }
 
 export type ReasonFn = (request: ReasonRequest) => Promise<ReasonResult>;
@@ -64,7 +67,8 @@ const REQUEST_TIMEOUT_MS = 60_000;
 
 interface GroqReply {
   model?: string;
-  choices?: Array<{ message?: { content?: unknown } }>;
+  choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }>;
+  usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; total_tokens?: unknown };
   error?: { message?: unknown };
 }
 
@@ -143,12 +147,32 @@ export const groqReasoner: ReasonFn = async (request) => {
       if (typeof text !== "string" || text.trim().length === 0) {
         return fail("Groq returned no usable text.");
       }
+      const finish = reply.choices?.[0]?.finish_reason;
+      const usage = reply.usage;
+      const numberOrUndefined = (value: unknown): number | undefined =>
+        typeof value === "number" && Number.isFinite(value) ? value : undefined;
       return {
         ok: true,
         text,
         provider: INTERNAL_REASONING_PROVIDER_LABEL,
         model: typeof reply.model === "string" && reply.model ? reply.model : model,
         durationMs: Date.now() - started,
+        ...(typeof finish === "string" ? { finishReason: finish } : {}),
+        ...(usage
+          ? {
+              usage: {
+                ...(numberOrUndefined(usage.prompt_tokens) !== undefined
+                  ? { promptTokens: numberOrUndefined(usage.prompt_tokens) }
+                  : {}),
+                ...(numberOrUndefined(usage.completion_tokens) !== undefined
+                  ? { completionTokens: numberOrUndefined(usage.completion_tokens) }
+                  : {}),
+                ...(numberOrUndefined(usage.total_tokens) !== undefined
+                  ? { totalTokens: numberOrUndefined(usage.total_tokens) }
+                  : {}),
+              },
+            }
+          : {}),
       };
     }
 

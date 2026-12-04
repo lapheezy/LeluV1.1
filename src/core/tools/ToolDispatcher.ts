@@ -27,6 +27,7 @@
  */
 
 import type { MeasuredCapture } from "./ClaimGrounding";
+import type { ProjectEditOperation } from "../engineering/ProjectEdit";
 import type { ToolCall } from "../../providers/AIProvider";
 import type RouterContext from "../router/RouterContext";
 import AgentEventBus from "../agent/AgentEvents";
@@ -1709,49 +1710,90 @@ ${updated ? describeArtifact(updated, 1500) : ""}`,
       type: "object",
       properties: {
         workspace: { type: "string", description: "The sandbox workspace id." },
-        path: { type: "string", description: "File path relative to the copy." },
+        path: { type: "string", description: "File path relative to the copy. Used with find/replace." },
         find: {
           type: "string",
           description: "The exact text to replace, copied from the file WITHOUT the line-number prefixes. Must occur exactly once.",
         },
         replace: { type: "string", description: "The new text that takes its place." },
+        expectedSha256: {
+          type: "string",
+          description:
+            "Optional: the SHA-256 the file must have right now. If it changed since you read it, the edit is refused as stale instead of being applied to a file you did not see.",
+        },
+        edits: {
+          type: "array",
+          description:
+            "A typed edit set instead of one find/replace. Applied all-or-nothing, in order, with unique-match and hash checks:" +
+            ' [{"op":"create","path":"src/x.ts","content":"..."},{"op":"replace","path":...,"search":...,"replace":...},' +
+            ' {"op":"patch","path":...,"hunks":[{search,replace}]},{"op":"insert","path":...,"at":"end"|"start"|{"afterLine":N},"content":...},' +
+            ' {"op":"remove","path":...,"search":...}].',
+          items: { type: "object" },
+        },
       },
-      required: ["workspace", "path", "find", "replace"],
+      required: ["workspace"],
     },
     run: async (args) => {
       const { default: EngineeringWorkspace } = await import("../engineering/EngineeringWorkspace");
       const workspace = str(args, "workspace");
-      const path = str(args, "path");
-      if (!workspace || !path) return { ok: false, content: "project.edit requires workspace and path." };
-      if (typeof args.find !== "string" || !args.find || typeof args.replace !== "string") {
-        return { ok: false, content: "project.edit needs the exact text to find and the replacement; nothing was changed." };
+      if (!workspace) return { ok: false, content: "project.edit requires a workspace id." };
+
+      // Two shapes, one engine: a typed edit set, or the single find/replace
+      // this tool has always accepted (which becomes a one-operation set).
+      const typed = Array.isArray(args.edits) ? (args.edits as ProjectEditOperation[]) : null;
+      let operations: ProjectEditOperation[];
+      if (typed && typed.length > 0) {
+        operations = typed;
+      } else {
+        const path = str(args, "path");
+        if (!path) return { ok: false, content: "project.edit requires workspace and path (or an edits array)." };
+        if (typeof args.find !== "string" || !args.find || typeof args.replace !== "string") {
+          return { ok: false, content: "project.edit needs the exact text to find and the replacement; nothing was changed." };
+        }
+        const expected = str(args, "expectedSha256");
+        operations = [
+          {
+            op: "replace",
+            path,
+            search: args.find,
+            replace: args.replace,
+            tolerantIndent: true,
+            ...(expected ? { expectedSha256: expected } : {}),
+          },
+        ];
       }
-      const find = args.find;
-      const replace = args.replace;
-      const workspaceService = EngineeringWorkspace.getInstance();
-      const current = await workspaceService.readFile(workspace, path);
-      if (!current.ok) return { ok: false, content: current.error };
-      const located = locateSnippet(current.content, find, replace);
-      if (!located.ok) {
+
+      const result = await EngineeringWorkspace.getInstance().edit(workspace, operations);
+      if (!result.ok) {
+        const code = "code" in result ? result.code : "refused";
+        const matches = "matches" in result && result.matches !== undefined ? ` (${result.matches} match(es))` : "";
         return {
           ok: false,
-          content:
-            located.count === 0
-              ? `The text to find does not occur in ${path}; nothing was changed. Copy it exactly from project_read (without the "N| " line-number prefixes).`
-              : `The text to find occurs ${located.count} times in ${path}; nothing was changed. Include more surrounding lines so it is unique.`,
+          content: `Nothing was changed: ${result.error}${matches} [${code}]`,
+          data: { code, file: "path" in result ? result.path : undefined, audit: result.audit },
         };
       }
-      const at = located.start;
-      const next = current.content.slice(0, located.start) + located.replacement + current.content.slice(located.end);
-      const written = await workspaceService.writeFile(workspace, path, next);
-      if (!written.ok) return { ok: false, content: written.error };
-      const line = current.content.slice(0, at).split("\n").length;
+
+      const lines = result.files.map(
+        (file) =>
+          `${file.status.toUpperCase()} ${file.path} (+${file.addedLines}/-${file.removedLines}) ` +
+          `${file.beforeSha256 ? file.beforeSha256.slice(0, 12) : "none"}… → ${file.afterSha256 ? file.afterSha256.slice(0, 12) : "none"}…`,
+      );
       return {
         ok: true,
         content:
-          `Edited ${path} at line ${line}: replaced ${find.split("\n").length} line(s) with ${replace.split("\n").length}` +
-          `${located.tolerant ? " (matched ignoring indentation; the replacement was re-indented to the file's)" : ""}. The real project is untouched.`,
-        data: { line },
+          `project.edit ${result.editId} wrote ${result.files.length} file(s) in workspace "${workspace}" ` +
+          `(+${result.addedLines}/-${result.removedLines} lines; change set ${result.digest.slice(0, 16)}…). ` +
+          `Verified by reading every file back. The real project is untouched.\n${lines.join("\n")}\n` +
+          `${result.patch.length > 4_000 ? `${result.patch.slice(0, 4_000)}\n…[patch truncated]` : result.patch}`,
+        data: {
+          editId: result.editId,
+          digest: result.digest,
+          files: result.files,
+          addedLines: result.addedLines,
+          removedLines: result.removedLines,
+          audit: result.audit,
+        },
       };
     },
   },

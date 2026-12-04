@@ -60,7 +60,10 @@
  * ==========================================================
  */
 
-import { randomBytes } from "node:crypto";
+import path from "node:path";
+import { editWorkspaceFiles } from "./projectEditFs.ts";
+import { consumeApplyGrant, issueApplyGrant, revokeApplyGrant } from "./applyGrants.ts";
+import type { ProjectEditOperation } from "../src/core/engineering/ProjectEdit.ts";
 import {
   identityConfigured,
   localDevelopmentIdentityStatus,
@@ -264,24 +267,9 @@ const ROUTES = [
  * against a change set the caller has already been shown. Identity is
  * what makes it an authorization.
  */
-const applyGrants = new Map<string, { nonce: string; issuedAt: number; userId: string }>();
-const GRANT_TTL_MS = 10 * 60 * 1000;
-
+/** Grants live in one server-side store (plugins/applyGrants), digest-aware. */
 function issueGrant(workspaceId: string, userId: string): string {
-  // Unguessable: a grant is an authorization token, so it comes from the CSPRNG.
-  const nonce = `grant_${randomBytes(24).toString("base64url")}`;
-  applyGrants.set(workspaceId, { nonce, issuedAt: Date.now(), userId });
-  return nonce;
-}
-
-function consumeGrant(workspaceId: string, nonce: string, userId: string): boolean {
-  const held = applyGrants.get(workspaceId);
-  if (!held) return false;
-  applyGrants.delete(workspaceId);
-  if (Date.now() - held.issuedAt > GRANT_TTL_MS) return false;
-  // A grant issued to one identity can never be redeemed by another.
-  if (held.userId !== userId) return false;
-  return held.nonce === nonce;
+  return issueApplyGrant(workspaceId, userId);
 }
 
 /** Workspace ids are ours to choose — keep them boring and safe. */
@@ -847,7 +835,7 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
             if (action === "remove") {
               const id = safeWorkspaceId(payload.workspace);
               adapter.removeWorkspace(id);
-              applyGrants.delete(id);
+              revokeApplyGrant(id);
               sendJson(res, { ok: true, workspace: id, removed: true });
               return;
             }
@@ -856,6 +844,23 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
               const id = safeWorkspaceId(payload.workspace);
               const changes = await adapter.diffWorkspace(id, payload.includePatch === true);
               sendJson(res, { ok: true, workspace: id, changes });
+              return;
+            }
+
+            if (action === "edit") {
+              // H1.6: the deterministic editor. Every operation is validated,
+              // matched uniquely, hashed and written atomically inside the
+              // workspace; nothing here can reach the real project.
+              const id = safeWorkspaceId(payload.workspace);
+              const operations = Array.isArray(payload.edits) ? (payload.edits as ProjectEditOperation[]) : [];
+              if (operations.length === 0) {
+                sendJson(res, { ok: false, code: "empty-edit-set", error: "No edits were supplied, so nothing was changed." }, 400);
+                return;
+              }
+              const edited = await editWorkspaceFiles(id, operations, (workspaceId) =>
+                path.join(adapter.sandboxRoot, workspaceId),
+              );
+              sendJson(res, { ...edited }, edited.ok ? 200 : 422);
               return;
             }
 
@@ -907,18 +912,22 @@ export function createEngineerApi(adapter: EngineerAdapter, options: EngineerApi
               // request-apply and apply revokes the pending grant's use.
               const allowedNow = autonomyAllowsApply(who.identity.userId);
               if (!allowedNow.ok) {
-                applyGrants.delete(id);
+                revokeApplyGrant(id);
                 sendJson(res, { ok: false, error: allowedNow.reason, blocked: "autonomy" }, 403);
                 return;
               }
-              if (!consumeGrant(id, String(payload.grant ?? ""), who.identity.userId)) {
+              const consumed = consumeApplyGrant(
+                id,
+                String(payload.grant ?? ""),
+                who.identity.userId,
+                typeof payload.changeSetDigest === "string" ? payload.changeSetDigest : undefined,
+              );
+              if (!consumed.ok) {
                 sendJson(
                   res,
                   {
                     ok: false,
-                    error:
-                      "Apply requires a valid, unused grant from workspace:request-apply. " +
-                      "Nothing was written to the source project.",
+                    error: `Apply requires a valid, unused grant from workspace:request-apply. ${consumed.reason}`,
                   },
                   403,
                 );

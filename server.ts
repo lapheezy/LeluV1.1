@@ -38,6 +38,7 @@ import path from "node:path";
 import { loadEnvFilesIntoProcess } from "./plugins/loadEnvFiles.ts";
 import { installRuntimePersistence } from "./plugins/runtimePersistence.ts";
 import { installAutonomousExecution } from "./plugins/autonomyExecutionBoot.ts";
+import { createEngineeringApply } from "./plugins/engineeringApply.ts";
 import {
   applyBridgeToGlobals,
   bridgeScriptBody,
@@ -116,7 +117,31 @@ console.log(`[LÉLU runtime] internal autonomy persistence: ${runtimePersistence
 // on its own at boot: this issues the process lease (or says why it cannot)
 // and starts nothing. A lease that outlives its declared scope is refused at
 // the moment of every act, not only here.
-const autonomousExecution = await installAutonomousExecution();
+// The one service that can write the real project. The runtime holds a port to
+// it; the port refuses anything that is not an exact, verified change set.
+const engineeringApply = createEngineeringApply({ adapter: createNodeEngineerAdapter("node-server") });
+const autonomousExecution = await installAutonomousExecution({
+  apply: {
+    async executeApproved(changeSetId: string) {
+      const changeSet = engineeringApply.readChangeSet(changeSetId);
+      if (!changeSet) {
+        return { ok: false, detail: `No change set "${changeSetId}" is held, so nothing was applied.` };
+      }
+      const result = await engineeringApply.execute(changeSet, "operator-approval");
+      return {
+        ok: result.ok,
+        detail: result.ok
+          ? `Applied change set ${changeSet.id} (${result.applied.length} file(s)); the real project typecheck passed.`
+          : result.error,
+        data: {
+          changeSetId: changeSet.id,
+          digest: changeSet.digest,
+          ...(result.ok ? { applied: result.applied, postApply: result.postApply } : {}),
+        },
+      };
+    },
+  },
+});
 console.log(
   `[LÉLU runtime] governed autonomous execution: ${autonomousExecution.enabled ? autonomousExecution.leaseReason : autonomousExecution.reason}`,
 );

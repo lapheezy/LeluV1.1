@@ -37,6 +37,12 @@
  */
 
 import type { ReasonFn, ReasonResult } from "./InternalEngineeringReasoner.ts";
+import {
+  planProjectEdits,
+  describeFileOutcome,
+  type ProjectEditFileOutcome,
+  type ProjectEditOperation,
+} from "./ProjectEdit.ts";
 
 export type AttributionActor =
   /** The model actually reasoning about the objective. */
@@ -97,6 +103,8 @@ export interface WorkflowDeps {
   copyFactory: CopyFactory;
   reason?: ReasonFn;
   now?: () => number;
+  /** SHA-256 of UTF-8 content. Provided by the runtime; without it hashes are omitted, never faked. */
+  sha256?: (content: string) => string;
   /** Bounded, and counted in the evidence. */
   maxRevisionPasses?: number;
   maxFiles?: number;
@@ -144,6 +152,26 @@ export interface InternalRunResult {
   attribution: AttributionEntry[];
   approval: ApprovalRequest | null;
   workspace: { id: string; root: string } | null;
+  /**
+   * The immutable description of what a verified run produced, bound to this
+   * run and its copy. Present only when the runtime supplied a hash function;
+   * the apply handoff rebuilds it from the files either way.
+   */
+  changeSet: {
+    id: string;
+    digest: string;
+    patchSha256: string;
+    files: Array<{ path: string; status: string; beforeSha256: string | null; afterSha256: string | null }>;
+  } | null;
+  /** Every model reply, kept so a truncated or malformed answer is visible rather than inferred. */
+  providerReplies: Array<{
+    stage: "selection" | "implementation" | "revision";
+    provider: string;
+    model: string;
+    finishReason?: string;
+    usage?: { promptTokens?: number; completionTokens?: number; totalTokens?: number };
+    raw: string;
+  }>;
   summary: string;
   error?: string;
 }
@@ -159,9 +187,31 @@ export const MAX_FILE_CHARS = 4_600;
  * writing that window back as the file would silently delete everything
  * after it, and no check could ever pass. Only the model's INPUT is bounded.
  */
-function excerpt(content: string): string {
+function excerpt(content: string, objective = ""): string {
   if (content.length <= MAX_FILE_CHARS) return content;
-  return `${content.slice(0, MAX_FILE_CHARS)}\n… [truncated for the prompt; the full file is preserved and edits apply to it]`;
+  // A head-only window hides the reason the model was asked to look at this
+  // file: measured, the target function began at character 9 030 while the
+  // window ended at 4 600, so every `search` snippet it produced was invented.
+  // The window is therefore centred on the most specific objective word that
+  // actually occurs in the file — deterministic, bounded, and around the code
+  // the objective names.
+  const tokens = [...new Set(objective.toLowerCase().split(/[^a-z0-9]+/))]
+    .filter((token) => token.length >= 5)
+    .sort((a, b) => b.length - a.length);
+  let focus = -1;
+  for (const token of tokens) {
+    const at = content.toLowerCase().indexOf(token);
+    if (at >= 0) {
+      focus = at;
+      break;
+    }
+  }
+  if (focus < 0) focus = 0;
+  const start = Math.max(0, Math.min(content.length - MAX_FILE_CHARS, focus - Math.floor(MAX_FILE_CHARS / 3)));
+  const end = Math.min(content.length, start + MAX_FILE_CHARS);
+  const before = start > 0 ? `… [${start} characters before this window omitted]\n` : "";
+  const after = end < content.length ? `\n… [${content.length - end} characters after this window omitted; the full file is preserved and edits apply to it]` : "";
+  return `${before}${content.slice(start, end)}${after}`;
 }
 /** Characters of the candidate listing. Selection is a shortlist, not the tree. */
 const MAX_CANDIDATE_LISTING = 40;
@@ -262,13 +312,12 @@ export interface GeneratedEdit {
 }
 
 /** Apply an edit set to the inspected contents. Pure; reports the first unusable edit. */
-export function applyGeneratedEdits(
-  originals: Record<string, string>,
+/** Turn the model's edit shape into typed project.edit operations. */
+export function editsToOperations(
   edits: GeneratedEdit[],
-): { ok: true; files: Array<{ path: string; content: string; created: boolean }> } | { ok: false; error: string } {
-  const working: Record<string, string> = { ...originals };
-  const created = new Set<string>();
-  const touched = new Set<string>();
+  originals: Record<string, string>,
+): { ok: true; operations: ProjectEditOperation[] } | { ok: false; error: string } {
+  const operations: ProjectEditOperation[] = [];
   for (const [index, edit] of edits.entries()) {
     const path = normalizeProjectPath(String(edit.path ?? ""));
     if (!path) return { ok: false, error: `Edit ${index + 1} has no path.` };
@@ -279,29 +328,93 @@ export function applyGeneratedEdits(
       if (!NEW_FILE_PATTERN.test(path) || path.split("/").includes("..")) {
         return { ok: false, error: `Edit ${index + 1} creates ${path}, outside src/ or tests/ or not a .ts/.tsx file.` };
       }
-      working[path] = edit.create;
-      created.add(path);
-      touched.add(path);
+      operations.push({ op: "create", path, content: edit.create });
       continue;
     }
-    if (!(path in working)) return { ok: false, error: `Edit ${index + 1} targets ${path}, which was not inspected.` };
+    if (!(path in originals)) return { ok: false, error: `Edit ${index + 1} targets ${path}, which was not inspected.` };
     if (typeof edit.search !== "string" || typeof edit.replace !== "string" || edit.search.length === 0) {
       return { ok: false, error: `Edit ${index + 1} on ${path} needs non-empty "search" and a "replace" string.` };
     }
-    const occurrences = working[path].split(edit.search).length - 1;
-    if (occurrences !== 1) {
-      return {
-        ok: false,
-        error: `Edit ${index + 1} on ${path}: the search text matches ${occurrences} times (it must match exactly once).`,
-      };
-    }
-    working[path] = working[path].replace(edit.search, () => edit.replace as string);
-    touched.add(path);
+    // Indentation drift is the commonest model miss; the tolerant mode still
+    // requires a unique match, and is applied by the same deterministic engine.
+    operations.push({ op: "replace", path, search: edit.search, replace: edit.replace, tolerantIndent: true });
   }
-  const files = [...touched]
-    .filter((path) => created.has(path) || working[path] !== originals[path])
-    .map((path) => ({ path, content: working[path], created: created.has(path) }));
-  return { ok: true, files };
+  return { ok: true, operations };
+}
+
+/**
+ * Validate an edit set against the inspected content — through the SAME
+ * deterministic engine the project.edit tool uses (unique match, typed refusal,
+ * ordered operations) — and return the resulting files. Pure; writes nothing.
+ */
+export function applyGeneratedEdits(
+  originals: Record<string, string>,
+  edits: GeneratedEdit[],
+): { ok: true; files: Array<{ path: string; content: string; created: boolean }> } | { ok: false; error: string } {
+  const converted = editsToOperations(edits, originals);
+  if (!converted.ok) return converted;
+  const plan = planProjectEdits(converted.operations, originals, () => "hash-unavailable");
+  if (!plan.ok) return { ok: false, error: plan.error };
+  return {
+    ok: true,
+    files: plan.files.map((file) => ({
+      path: file.path,
+      content: file.after ?? "",
+      created: file.before === null,
+    })),
+  };
+}
+
+/**
+ * Stage an edit set INTO the isolated copy: plan, write, read back, and roll the
+ * whole set back if a read-back disagrees. Returns the hashes and the patch the
+ * change set is built from.
+ */
+export async function stageIntoCopy(
+  copy: IsolatedCopy,
+  originals: Record<string, string>,
+  edits: GeneratedEdit[],
+  sha256?: (content: string) => string,
+): Promise<
+  | { ok: true; files: Array<{ path: string; content: string; created: boolean }>; outcomes: ProjectEditFileOutcome[] }
+  | { ok: false; error: string; code?: string }
+> {
+  const converted = editsToOperations(edits, originals);
+  if (!converted.ok) return converted;
+  const hash = sha256 ?? (() => "hash-unavailable");
+  const plan = planProjectEdits(converted.operations, originals, hash);
+  if (!plan.ok) return { ok: false, error: plan.error, code: plan.code };
+
+  const written: Array<{ path: string; original: string | null }> = [];
+  try {
+    for (const file of plan.files) {
+      if (file.after === null) continue;
+      await copy.write(file.path, file.after);
+      written.push({ path: file.path, original: file.before });
+    }
+  } catch (error) {
+    for (const entry of written.reverse()) {
+      if (entry.original !== null) await copy.write(entry.path, entry.original);
+    }
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  }
+
+  for (const file of plan.files) {
+    if (file.after === null) continue;
+    const actual = await copy.read(file.path);
+    if (actual !== file.after) {
+      for (const entry of written.reverse()) {
+        if (entry.original !== null) await copy.write(entry.path, entry.original);
+      }
+      return { ok: false, error: `After writing, ${file.path} did not read back as the planned content.`, code: "verification-failed" };
+    }
+  }
+
+  return {
+    ok: true,
+    files: plan.files.map((file) => ({ path: file.path, content: file.after ?? "", created: file.before === null })),
+    outcomes: plan.files.map((file) => describeFileOutcome(file, hash)),
+  };
 }
 
 function firstLines(text: string, count = 6): string {
@@ -334,6 +447,8 @@ export async function runInternalEngineering(
   const runId = `internal-${startedAt.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const attribution: AttributionEntry[] = [];
   const steps: WorkflowCheck[] = [];
+  /** Every reply, kept verbatim: truncation and drift become evidence, not guesses. */
+  const replies: InternalRunResult["providerReplies"] = [];
 
   const record = (entry: Omit<AttributionEntry, "at">): void => {
     attribution.push({ at: now(), ...entry });
@@ -354,6 +469,8 @@ export async function runInternalEngineering(
     attribution,
     approval: null,
     workspace: null,
+    changeSet: null,
+    providerReplies: replies,
     ...patch,
   });
 
@@ -385,6 +502,15 @@ export async function runInternalEngineering(
     }
 
     const candidates = rankCandidatePaths(trimmedObjective, sources);
+    // DEFECT 3.1 FIXED: an objective whose deliverable does not exist yet is a
+    // create target, not an impossible selection. The paths named in the
+    // objective are validated against the same pattern a new file must match.
+    const deliverablePaths = [...new Set(
+      (trimmedObjective.match(/(?:^|[\s("'`])((?:src|tests)\/[A-Za-z0-9_./-]+\.(?:ts|tsx))/g) ?? [])
+        .map((hit) => normalizeProjectPath(hit.replace(/^[\s("'`]+/, "")))
+        .filter((path) => NEW_FILE_PATTERN.test(path) && !path.split("/").includes("..")),
+    )];
+    const createTargets = deliverablePaths.filter((path) => !sources.includes(path) && !tests.includes(path));
     const selection = await reason({
       system: SELECTION_SYSTEM,
       maxTokens: 1_200,
@@ -398,6 +524,10 @@ export async function runInternalEngineering(
         "",
         `Test files (${Math.min(tests.length, 60)} shown):`,
         tests.slice(0, 60).join("\n") || "(none)",
+        "",
+        createTargets.length > 0
+          ? `DELIVERABLE PATHS NAMED BY THE OBJECTIVE THAT DO NOT EXIST YET (they are to be CREATED):\n${createTargets.join("\n")}`
+          : "(the objective names no not-yet-existing deliverable)",
         "",
         'Reply as JSON: {"files": ["src/..."], "issue": "what in these files relates to the objective (2-4 sentences)", "plan": "the smallest change that addresses it (2-4 sentences)", "tests": ["tests/....test.ts"]}',
       ].join("\n"),
@@ -413,17 +543,24 @@ export async function runInternalEngineering(
         workspace: { id: copy.id, root: copy.root },
       });
     }
+    replies.push({
+      stage: "selection",
+      provider: selection.provider,
+      model: selection.model,
+      ...(selection.finishReason ? { finishReason: selection.finishReason } : {}),
+      ...(selection.usage ? { usage: selection.usage } : {}),
+      raw: selection.text,
+    });
     record({ actor: "lelu-reasoning", action: "objective.analysed", detail: "Chose the files and explained the issue.", provider: selection.provider, model: selection.model, durationMs: selection.durationMs });
 
     const picked = extractJsonObject(selection.text);
     if (!picked) {
       return result({ status: "failed", summary: "The model did not return a usable analysis.", error: "unparseable analysis", provider: selection.provider, model: selection.model, workspace: { id: copy.id, root: copy.root } });
     }
-    const chosen = stringList(picked.files)
-      .filter((path) => sources.includes(path))
-      .slice(0, maxFiles);
+    const modelChosen = stringList(picked.files).filter((path) => sources.includes(path));
+    const chosen = [...new Set([...modelChosen, ...createTargets])].slice(0, maxFiles);
     if (chosen.length === 0) {
-      return result({ status: "failed", summary: "The model chose no file that exists in the project.", error: "no files chosen", provider: selection.provider, model: selection.model, workspace: { id: copy.id, root: copy.root } });
+      return result({ status: "failed", summary: "The model chose no file that exists in the project, and the objective names no deliverable to create.", error: "no files chosen", provider: selection.provider, model: selection.model, workspace: { id: copy.id, root: copy.root }, providerReplies: replies });
     }
 
     const originals: Record<string, string> = {};
@@ -441,7 +578,10 @@ export async function runInternalEngineering(
     /* ---- implement ---- */
     const implementation = await reason({
       system: IMPLEMENTATION_SYSTEM,
-      maxTokens: 2_200,
+      // 2 200 was measured to truncate a reply that has to quote a whole
+      // function in `search` (finishReason "length"). The larger budget is
+      // the same free provider; a refusal rotates credentials as before.
+      maxTokens: 5_000,
       temperature: 0,
       prompt: [
         "OBJECTIVE",
@@ -454,7 +594,7 @@ export async function runInternalEngineering(
         analysisPlan || "(none recorded)",
         "",
         "FILES (exact current content):",
-        ...filesInspected.map((path) => `\n=== ${path} ===\n${excerpt(originals[path])}`),
+        ...filesInspected.map((path) => `\n=== ${path} ===\n${excerpt(originals[path], trimmedObjective)}`),
         "",
         candidateTests.length ? `Relevant existing tests: ${candidateTests.join(", ")}` : "No existing test was identified.",
         "",
@@ -462,9 +602,11 @@ export async function runInternalEngineering(
         "- Edit existing files ONLY with search/replace: `search` is an exact, unique snippet; `replace` is its new text.",
         '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
         "- You MUST add or extend a node:test test under tests/ that exercises the change.",
+        "- TEST CONTRACT: tests import { describe, it } from \"node:test\" and { strict as assert } from \"node:assert\". There are NO global describe/it/test. A test that uses a global is invalid here.",
         "- Keep the change small; it must pass a strict TypeScript build.",
         "",
         'Reply as JSON: {"plan": "what you change and why, 2-5 sentences", "edits": [{"path": "...", "search": "...", "replace": "..."} or {"path": "...", "create": "..."}], "tests": ["tests/..."]}',
+        "Reply with the JSON object only. Do not restate lines you are not changing.",
       ].join("\n"),
     });
     if (!implementation.ok) {
@@ -483,11 +625,64 @@ export async function runInternalEngineering(
     }
     const provider = implementation.provider;
     const model = implementation.model;
+    replies.push({
+      stage: "implementation",
+      provider,
+      model,
+      ...(implementation.finishReason ? { finishReason: implementation.finishReason } : {}),
+      ...(implementation.usage ? { usage: implementation.usage } : {}),
+      raw: implementation.text,
+    });
     record({ actor: "lelu-reasoning", action: "change.proposed", detail: "Produced a structured plan and edit set.", provider, model, durationMs: implementation.durationMs });
 
-    const answer = extractJsonObject(implementation.text);
+    // A TRUNCATED REPLY IS NOT A MALFORMED ONE. The raw reply and the
+    // provider's finish reason are kept, and truncation gets one retry with a
+    // larger budget and an instruction to answer with the JSON alone.
+    let answer = extractJsonObject(implementation.text);
+    if (!answer && implementation.finishReason === "length") {
+      record({
+        actor: "lelu-reasoning",
+        action: "change.retry",
+        detail: "The provider stopped at its token limit; retrying once with a larger budget.",
+        provider,
+        model,
+      });
+      const retried = await reason({
+        system: IMPLEMENTATION_SYSTEM,
+        maxTokens: 7_000,
+        temperature: 0,
+        prompt: [
+          "OBJECTIVE",
+          trimmedObjective,
+          "",
+          "YOUR ANALYSIS",
+          issue || "(none recorded)",
+          "",
+          "FILES (exact current content):",
+          ...filesInspected.map((path) => `\n=== ${path} ===\n${excerpt(originals[path], trimmedObjective)}`),
+          "",
+          "Your previous reply was cut off by the token limit. Reply with ONE JSON object and nothing else.",
+          "Keep `search` to the smallest snippet that is still unique; do not repeat unchanged lines around it.",
+          '- {"plan": "...", "edits": [{"path": "...", "search": "...", "replace": "..."} or {"path": "...", "create": "..."}], "tests": ["tests/..."]}',
+        ].join("\n"),
+      });
+      if (retried.ok) {
+        replies.push({
+          stage: "implementation",
+          provider: retried.provider,
+          model: retried.model,
+          ...(retried.finishReason ? { finishReason: retried.finishReason } : {}),
+          ...(retried.usage ? { usage: retried.usage } : {}),
+          raw: retried.text,
+        });
+        answer = extractJsonObject(retried.text);
+      }
+    }
     if (!answer) {
-      return result({ status: "failed", summary: `The model (${provider}/${model}) did not return a usable JSON change.`, error: "unparseable change", provider, model, issue, plan: analysisPlan, filesInspected, workspace: { id: copy.id, root: copy.root } });
+      const why = implementation.finishReason === "length"
+        ? "the reply was truncated at the provider's token limit, twice"
+        : `no JSON object was found in the reply (finish reason: ${implementation.finishReason ?? "unknown"})`;
+      return result({ status: "failed", summary: `The model (${provider}/${model}) did not return a usable JSON change: ${why}.`, error: "unparseable change", provider, model, issue, plan: analysisPlan, filesInspected, workspace: { id: copy.id, root: copy.root } });
     }
     const plan = typeof answer.plan === "string" ? answer.plan : analysisPlan;
     const edits = Array.isArray(answer.edits) ? (answer.edits as GeneratedEdit[]) : [];
@@ -495,14 +690,21 @@ export async function runInternalEngineering(
       return result({ status: "failed", summary: `The model (${provider}/${model}) proposed no edits.`, error: "no edits", provider, model, issue, plan, filesInspected, workspace: { id: copy.id, root: copy.root } });
     }
 
-    const staged = applyGeneratedEdits(originals, edits);
+    const staged = await stageIntoCopy(copy, originals, edits, deps.sha256);
     if (!staged.ok) {
       record({ actor: "automated-validation", action: "change.rejected", detail: staged.error });
       return result({ status: "failed", summary: `The generated edits are unusable: ${staged.error}`, error: staged.error, provider, model, issue, plan, filesInspected, workspace: { id: copy.id, root: copy.root } });
     }
     let currentFiles = staged.files;
-    for (const file of currentFiles) await copy.write(file.path, file.content);
-    record({ actor: "lelu-tool-execution", action: "change.staged", detail: `Wrote ${currentFiles.map((file) => file.path).join(", ")} into ${copy.root}.` });
+    let currentOutcomes = staged.outcomes;
+    record({
+      actor: "lelu-tool-execution",
+      action: "change.staged",
+      detail:
+        `project.edit ${staged.outcomes.length} file(s) in ${copy.root}: ` +
+        staged.outcomes.map((outcome) => `${outcome.status} ${outcome.path} (+${outcome.addedLines}/-${outcome.removedLines})`).join(", ") +
+        ". Escapes are refused, matches must be unique, and every file was read back after writing.",
+    });
 
     let relevantTests = [...new Set([
       ...candidateTests,
@@ -563,7 +765,7 @@ export async function runInternalEngineering(
       for (const file of currentFiles) current[file.path] = file.content;
       const revision = await reason({
         system: IMPLEMENTATION_SYSTEM,
-        maxTokens: 2_600,
+        maxTokens: 5_000,
         temperature: 0,
         prompt: [
           "OBJECTIVE",
@@ -576,7 +778,7 @@ export async function runInternalEngineering(
           failureText.slice(0, 3_000),
           "",
           "CURRENT CONTENT OF THE FILES YOU WROTE:",
-          ...Object.keys(current).map((path) => `\n=== ${path} ===\n${excerpt(current[path])}`),
+          ...Object.keys(current).map((path) => `\n=== ${path} ===\n${excerpt(current[path], trimmedObjective)}`),
           "",
           "Correct it with the SAME edit contract as before:",
           "- Edit existing files ONLY with search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.",
@@ -600,6 +802,14 @@ export async function runInternalEngineering(
           workspace: { id: copy.id, root: copy.root },
         });
       }
+      replies.push({
+        stage: "revision",
+        provider: revision.provider,
+        model: revision.model,
+        ...(revision.finishReason ? { finishReason: revision.finishReason } : {}),
+        ...(revision.usage ? { usage: revision.usage } : {}),
+        raw: revision.text,
+      });
       record({ actor: "lelu-reasoning", action: "change.revised", detail: `Revision ${revisions} produced.`, provider: revision.provider, model: revision.model, durationMs: revision.durationMs });
       const revisionAnswer = extractJsonObject(revision.text);
       const revisionEdits = revisionAnswer && Array.isArray(revisionAnswer.edits)
@@ -619,7 +829,7 @@ export async function runInternalEngineering(
           workspace: { id: copy.id, root: copy.root },
         });
       }
-      const reapplied = applyGeneratedEdits(current, revisionEdits);
+      const reapplied = await stageIntoCopy(copy, current, revisionEdits, deps.sha256);
       if (!reapplied.ok) {
         return result({
           status: "failed",
@@ -634,7 +844,10 @@ export async function runInternalEngineering(
           workspace: { id: copy.id, root: copy.root },
         });
       }
-      for (const file of reapplied.files) await copy.write(file.path, file.content);
+      currentOutcomes = [
+        ...currentOutcomes.filter((outcome) => !reapplied.outcomes.some((entry) => entry.path === outcome.path)),
+        ...reapplied.outcomes,
+      ];
       currentFiles = [
         ...currentFiles.map((file) => {
           const revised = reapplied.files.find((entry) => entry.path === file.path);
@@ -651,6 +864,27 @@ export async function runInternalEngineering(
     const filesChanged = currentFiles.map((file) => file.path);
     const diff = await copy.diff(filesChanged);
     const patch = diff.map((entry) => entry.patch).join("\n");
+    const patchSha256 = deps.sha256 ? deps.sha256(patch) : null;
+    const changeSet = deps.sha256 && patchSha256
+      ? (() => {
+          const files = currentOutcomes.map((outcome) => ({
+            path: outcome.path,
+            status: outcome.status,
+            beforeSha256: outcome.beforeSha256,
+            afterSha256: outcome.afterSha256,
+          }));
+          const digest = deps.sha256!(
+            JSON.stringify({
+              version: 1,
+              runId,
+              workspaceId: copy!.id,
+              patchSha256,
+              files: [...files].sort((a, b) => a.path.localeCompare(b.path)),
+            }),
+          );
+          return { id: `cs-${digest.slice(0, 20)}`, digest, patchSha256, files };
+        })()
+      : null;
     record({ actor: "lelu-tool-execution", action: "diff.produced", detail: `${diff.length} file(s), ${diff.reduce((sum, entry) => sum + entry.addedLines, 0)} added / ${diff.reduce((sum, entry) => sum + entry.removedLines, 0)} removed line(s).` });
     record({ actor: "human-approval", action: "approval.requested", detail: "Stopped at the approval boundary; nothing was applied to the real project." });
 
@@ -677,6 +911,7 @@ export async function runInternalEngineering(
       diff,
       patch,
       approval,
+      changeSet,
       workspace: { id: copy.id, root: copy.root },
     });
   } catch (error) {

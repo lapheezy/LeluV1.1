@@ -62,6 +62,13 @@ import { groqReasoner } from "../src/core/engineering/InternalEngineeringReasone
 import type { EngineerAdapter } from "./engineerApi.ts";
 import { createIsolatedCopyFactory } from "./isolatedCopy.ts";
 import { loadEnvFilesIntoProcess } from "./loadEnvFiles.ts";
+import { createEngineeringApply } from "./engineeringApply.ts";
+import { consumeApplyGrant, issueApplyGrant } from "./applyGrants.ts";
+import {
+  createServerAutonomyStore,
+  SERVER_APPLY_LEVEL,
+  type ServerAutonomyStore,
+} from "./serverAutonomy.ts";
 
 interface Req {
   method?: string;
@@ -83,6 +90,8 @@ const ROUTES = [
   "/api/self/engineering/status",
   "/api/self/engineering/run",
   "/api/self/engineering/approve",
+  "/api/self/engineering/request-apply",
+  "/api/self/engineering/apply",
 ] as const;
 
 const MAX_BODY_BYTES = 8_192;
@@ -147,6 +156,8 @@ export interface SelfEngineeringApiOptions {
   reason?: typeof groqReasoner;
   persistRoot?: string;
   now?: () => number;
+  /** The server-stored autonomy levels (default: the real store). */
+  autonomy?: ServerAutonomyStore;
 }
 
 export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
@@ -158,6 +169,8 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
     options.persistRoot ?? path.join(adapter.workspaceRoot, ".lelu-runtime", "self-engineering"),
   );
   const copyFactory = createIsolatedCopyFactory({ adapter });
+  const autonomy = options.autonomy ?? createServerAutonomyStore();
+  const apply = createEngineeringApply({ adapter, now });
 
   // WHY THIS IS HERE: the Node server loads .env.local into process.env at
   // startup, but the Vite dev server parses it into its own `env` object and
@@ -190,6 +203,30 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
       })}\n`,
     );
     return file;
+  }
+
+  /** A refusal is evidence too: it is written down, not just returned. */
+  function recordRefusal(kind: string, who: unknown, reason: string): void {
+    try {
+      mkdirSync(path.join(persistRoot, "refusals"), { recursive: true });
+      const file = path.join(persistRoot, "refusals", `${kind}-${now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.json`);
+      writeFileSync(file, JSON.stringify({ kind, who, reason, at: now() }, null, 1));
+      appendFileSync(
+        path.join(persistRoot, "attribution.jsonl"),
+        `${JSON.stringify({ at: now(), kind, entries: [{ at: now(), actor: "human-approval", action: `${kind}.refused`, detail: reason }] })}\n`,
+      );
+    } catch {
+      /* the refusal is still returned; a failed record must not turn it into an allow */
+    }
+  }
+
+  /** A verified owner: not the development identity, and not a shared token. */
+  function ownerRefusal(identity: { role?: string | null; localDevelopment?: boolean; provider?: string } | null): string | null {
+    if (!identity) return "This requires an owner session. A shared engineering token can run checks but cannot write the real project.";
+    if (identity.localDevelopment || identity.provider === "local-development") {
+      return "The local development identity may request a change but never authorize one. Sign in as the owner.";
+    }
+    return normalizeLeluRole(identity.role) === "owner" ? null : "Only an owner identity may authorize a change to LÉLU's own source.";
   }
 
   /** The workflow is serialised: one internal run at a time per process. */
@@ -246,11 +283,36 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
                 paidProvidersUsed: [],
               },
               workflow: {
-                steps: ["receive", "inspect", "analyse", "propose", "stage", "syntax", "test", "typecheck", "revise", "diff", "request-approval"],
+                steps: [
+                  "receive",
+                  "inspect",
+                  "analyse",
+                  "propose",
+                  "stage (project.edit: unique match, hashes, read-back)",
+                  "syntax",
+                  "test",
+                  "typecheck",
+                  "revise",
+                  "diff",
+                  "change-set",
+                  "request-approval",
+                ],
                 appliesChanges: false,
                 approvesChanges: false,
                 approvalRequires: "an owner session (lelu-session or supabase); the local development identity is refused",
+                apply: {
+                  routes: ["request-apply", "apply"],
+                  requires: [
+                    "a verified owner identity (the development identity and a shared token are refused)",
+                    `server-side autonomy L${SERVER_APPLY_LEVEL}`,
+                    "a single-use grant bound to the change-set digest",
+                    "confirm:true",
+                  ],
+                  routerAvailable: true,
+                  applyServiceWired: true,
+                },
               },
+              runs: { persistRoot: path.relative(adapter.workspaceRoot, persistRoot).split(path.sep).join("/") },
             });
           } catch (error) {
             send(res, { ok: false, error: error instanceof Error ? error.message : String(error) }, 503);
@@ -312,7 +374,13 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
               return;
             }
             const run = async (): Promise<InternalRunResult> =>
-              runInternalEngineering(objective, { copyFactory, reason, now });
+              runInternalEngineering(objective, {
+                copyFactory,
+                reason,
+                now,
+                // The runtime's own hash: the workflow never invents one.
+                sha256: (content) => createHash("sha256").update(content, "utf8").digest("hex"),
+              });
             const result = queue.then(run, run);
             queue = result.catch(() => undefined);
             const finished = await result;
@@ -433,6 +501,131 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
                   ? "Apply through the owner's L5 engineering path; this endpoint never writes to the real project."
                   : "Nothing will be applied. The isolated copy remains for inspection.",
             });
+            return;
+          }
+
+          if (route === "/api/self/engineering/request-apply") {
+            // WHO first: a change set is not even materialised for a caller who
+            // could not authorize it, so a refused request leaves no workspace behind.
+            const identity = who?.identity ?? null;
+            const refusal = ownerRefusal(identity);
+            if (refusal || !identity) {
+              recordRefusal("request-apply", identity, refusal ?? "no identity");
+              send(res, { ok: false, error: refusal ?? "Identity verification failed." }, 403);
+              return;
+            }
+            const level = autonomy.get(identity.userId).level;
+            if (level < SERVER_APPLY_LEVEL) {
+              const reason =
+                `Your server-side autonomy level is L${level}; changing the real project needs L${SERVER_APPLY_LEVEL}. ` +
+                "Raise it in Settings (your password is required), then retry.";
+              recordRefusal("request-apply", identity, reason);
+              send(res, { ok: false, error: reason, blocked: "autonomy" }, 403);
+              return;
+            }
+
+            const changeSetId = String(payload.changeSetId ?? "").trim();
+            let changeSet = changeSetId ? apply.readChangeSet(changeSetId) : null;
+            if (changeSetId && !changeSet) {
+              send(res, { ok: false, error: `Unknown change set: ${changeSetId}` }, 404);
+              return;
+            }
+            if (!changeSet) {
+              const runId = String(payload.runId ?? "").trim();
+              if (!SELF_ENGINEERING_RUN_ID.test(runId)) {
+                send(res, { ok: false, error: "A runId or changeSetId is required." }, 400);
+                return;
+              }
+              const adopted = await apply.adoptRun(runId, path.join(persistRoot, "runs", `${runId}.json`));
+              if (!adopted.ok) {
+                recordRefusal("request-apply", identity, adopted.error);
+                send(res, { ok: false, code: adopted.code, error: adopted.error }, 409);
+                return;
+              }
+              changeSet = { ...adopted.changeSet, patch: adopted.patch };
+            }
+
+            const verified = await apply.verify(changeSet);
+            if (!verified.ok) {
+              recordRefusal("request-apply", identity, verified.error);
+              send(res, { ok: false, code: verified.code, error: verified.error }, 409);
+              return;
+            }
+
+            const grant = issueApplyGrant(changeSet.workspaceId, identity.userId, {
+              changeSetDigest: changeSet.digest,
+            });
+            send(res, {
+              ok: true,
+              changeSet: {
+                id: changeSet.id,
+                digest: changeSet.digest,
+                runId: changeSet.runId,
+                workspaceId: changeSet.workspaceId,
+                files: changeSet.files,
+                addedLines: changeSet.addedLines,
+                removedLines: changeSet.removedLines,
+                patchSha256: changeSet.patchSha256,
+              },
+              patch: changeSet.patch,
+              grant,
+              approvedBy: identity.email ?? identity.userId,
+              applied: false,
+              next: "POST /api/self/engineering/apply with this changeSetId, grant and confirm:true.",
+            });
+            return;
+          }
+
+          if (route === "/api/self/engineering/apply") {
+            const identity = who?.identity ?? null;
+            const refusal = ownerRefusal(identity);
+            if (refusal || !identity) {
+              recordRefusal("apply", identity, refusal ?? "no identity");
+              send(res, { ok: false, error: refusal ?? "Identity verification failed." }, 403);
+              return;
+            }
+            const level = autonomy.get(identity.userId).level;
+            if (level < SERVER_APPLY_LEVEL) {
+              const reason = `Your server-side autonomy level is L${level}; changing the real project needs L${SERVER_APPLY_LEVEL}.`;
+              recordRefusal("apply", identity, reason);
+              send(res, { ok: false, error: reason, blocked: "autonomy" }, 403);
+              return;
+            }
+            if (payload.confirm !== true) {
+              send(res, { ok: false, error: "Apply requires confirm:true." }, 403);
+              return;
+            }
+            const changeSetId = String(payload.changeSetId ?? "").trim();
+            const changeSet = apply.readChangeSet(changeSetId);
+            if (!changeSet) {
+              send(res, { ok: false, error: `Unknown change set: ${changeSetId}` }, 404);
+              return;
+            }
+            // The grant names the digest: an approval cannot be re-aimed at a
+            // change set that was edited after it was reviewed.
+            const consumed = consumeApplyGrant(
+              changeSet.workspaceId,
+              String(payload.grant ?? ""),
+              identity.userId,
+              changeSet.digest,
+            );
+            if (!consumed.ok) {
+              recordRefusal("apply", identity, consumed.reason);
+              send(res, { ok: false, error: consumed.reason }, 403);
+              return;
+            }
+            const applied = await apply.execute(changeSet, identity.email ?? identity.userId);
+            send(
+              res,
+              {
+                ...applied,
+                changeSetId: changeSet.id,
+                digest: changeSet.digest,
+                // Stated in the payload, not only in a report.
+                appliedToRealProject: applied.ok,
+              },
+              applied.ok ? 200 : 409,
+            );
             return;
           }
 

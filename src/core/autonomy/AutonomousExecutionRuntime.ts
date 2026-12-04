@@ -59,6 +59,34 @@ import ExecutionAuditLog, { digestArguments, type InterruptedOperation } from ".
  * OPERATIONS — the only things the internal runtime can do
  * ------------------------------------------------------------------ */
 
+/**
+ * The service that can actually write the real project.
+ *
+ * The runtime is deliberately not one: it can decide that an operator
+ * approved one change set, and it needs somewhere to send that decision.
+ * The server's boot bridge installs this port; a runtime without one says
+ * so instead of pretending an apply happened.
+ */
+export interface RealProjectApplyPort {
+  executeApproved(changeSetId: string): Promise<{
+    ok: boolean;
+    detail: string;
+    data?: Record<string, unknown>;
+  }>;
+}
+
+let realProjectApplyPort: RealProjectApplyPort | null = null;
+
+/** Install the apply service. Called once by the runtime that owns a project. */
+export function installRealProjectApplyPort(port: RealProjectApplyPort): void {
+  realProjectApplyPort = port;
+}
+
+/** For status surfaces: whether this runtime can write the real project at all. */
+export function realProjectApplyAvailable(): boolean {
+  return realProjectApplyPort !== null;
+}
+
 export interface OperationResolution {
   capability: ExecutionCapability;
   /** True when the act also needs a single-use operator approval. */
@@ -541,24 +569,45 @@ export const EXECUTION_OPERATIONS: readonly ExecutionOperation[] = [
     id: "apply.real-project",
     phase: "apply",
     description:
-      "Change the real project. Operator-approved, and still refused when no verified operator workspace exists.",
+      "Apply one approved, immutable change set to the real project. Operator-gated; the approval is bound to this exact change set id.",
     resolve: () => ({ ok: true, capability: "apply.consequential", operatorGated: true }),
-    run: async () => {
+    run: async (_context, args) => {
+      const changeSetId = readString(args, "changeSetId");
+      if (!changeSetId) {
+        return {
+          ok: false,
+          detail:
+            "The real project was not changed. apply.real-project names the change set it applies, " +
+            "and none was supplied.",
+        };
+      }
+
+      // The operator approval was already consumed for THIS operation and THIS
+      // argument digest by the executor above. What remains is to check that a
+      // verified principal still exists and that this runtime has an apply
+      // service — and to say precisely which is missing when it does not.
       const preflight = EngineeringAuthorization.getInstance().preflight();
       if (!preflight.ready) {
         return {
           ok: false,
           detail:
-            `The real project was not changed. It requires an explicit operator authorization, ` +
+            `The real project was not changed. It requires a verified operator authorization, ` +
             `and ${preflight.reason}`,
         };
       }
+      if (!realProjectApplyPort) {
+        return {
+          ok: false,
+          detail:
+            "The real project was not changed: this runtime has no apply service wired in, so the " +
+            "change set cannot be written from here. Nothing was executed against the project.",
+        };
+      }
+      const applied = await realProjectApplyPort.executeApproved(changeSetId);
       return {
-        ok: false,
-        detail:
-          "The real project was not changed. Applying requires an approved change set in a " +
-          "workspace copy; this runtime holds neither, and internal autonomy never applies a " +
-          "real-project change on its own authority.",
+        ok: applied.ok,
+        detail: applied.detail,
+        ...(applied.data ? { data: applied.data } : {}),
       };
     },
   },

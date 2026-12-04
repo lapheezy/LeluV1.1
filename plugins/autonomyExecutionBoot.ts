@@ -54,7 +54,18 @@ const RUNTIME_MODULE = "../src/core/autonomy/AutonomousExecutionRuntime.ts";
 
 let status: AutonomousExecutionBootStatus | null = null;
 
-export async function installAutonomousExecution(): Promise<AutonomousExecutionBootStatus> {
+/**
+ * The apply service the runtime's `apply.real-project` operation delegates to.
+ * Structural on purpose: this bridge must not pull the application graph into
+ * the server's type-check program.
+ */
+export interface AutonomousApplyPort {
+  executeApproved(changeSetId: string): Promise<{ ok: boolean; detail: string; data?: Record<string, unknown> }>;
+}
+
+export async function installAutonomousExecution(
+  options: { apply?: AutonomousApplyPort } = {},
+): Promise<AutonomousExecutionBootStatus> {
   if (status) return status;
   if (!explicitlyEnabled()) {
     // Loading the runtime pulls the tool dispatcher and the provider graph into
@@ -74,7 +85,13 @@ export async function installAutonomousExecution(): Promise<AutonomousExecutionB
   try {
     const loaded = (await import(RUNTIME_MODULE)) as {
       installAutonomousExecution: () => RuntimeInstallation;
+      installRealProjectApplyPort?: (port: AutonomousApplyPort) => void;
     };
+    // The apply service is installed BEFORE the lease, so a plan that reaches
+    // an approved apply finds a real implementation rather than a refusal.
+    if (options.apply && loaded.installRealProjectApplyPort) {
+      loaded.installRealProjectApplyPort(options.apply);
+    }
     const installation = loaded.installAutonomousExecution();
     status = {
       enabled: installation.enabled,
