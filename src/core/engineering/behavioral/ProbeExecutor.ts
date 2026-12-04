@@ -51,6 +51,8 @@ export interface ExecuteOptions {
   maxDurationMs: number;
   /** Overrides the autonomy check, for tests only. Never used by the CLI. */
   autonomyLevel?: number;
+  /** Probe directory the gate enforces. Defaults to the H1.16 root. */
+  probeRoot?: string;
 }
 
 export interface ExecuteResult {
@@ -98,7 +100,11 @@ export default class ProbeExecutor {
       return notRun("refused", `No probe exists at ${probe.path}, so there is nothing to execute.`);
     }
 
-    const validation = validateProbe(probe, source);
+    const validation = validateProbe(
+      probe,
+      source,
+      options.probeRoot ? { probeRoot: options.probeRoot } : {},
+    );
     if (!validation.ok) {
       return notRun("refused", `The probe was rejected before execution: ${validation.errors.join("; ")}`, validation.errors);
     }

@@ -1,0 +1,112 @@
+{
+ "mission": "H1.17",
+ "kind": "evaluator ground truth — computed from the real source, never shown to LÉLU",
+ "at": "2026-12-04T23:16:18.674Z",
+ "targets": {
+  "A-fx-cycle": {
+   "trial": "A",
+   "target": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "symbol": "next",
+   "line": 503,
+   "expression": "fx === \"auto\" ? \"full\" : fx === \"full\" ? \"light\" : \"auto\"",
+   "method": "extracted the real expression and evaluated it",
+   "inputs": [
+    "auto",
+    "full",
+    "light"
+   ],
+   "expected": [
+    "full",
+    "light",
+    "auto"
+   ]
+  },
+  "B-clamp-scale": {
+   "trial": "B",
+   "target": "src/core/cosmos/objects/CosmosObjectTypes.ts",
+   "symbol": "clampScale",
+   "line": 110,
+   "method": "imported the real export and called it",
+   "inputs": [
+    "NaN",
+    20,
+    0,
+    3
+   ],
+   "expected": [
+    1,
+    12,
+    0.05,
+    3
+   ]
+  },
+  "C-chat-height": {
+   "trial": "C",
+   "target": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "symbol": "chatH",
+   "line": 518,
+   "expressions": {
+    "compact": "size.w < 700",
+    "chatH": "compact ? Math.min(300, size.h * 0.42) : 260"
+   },
+   "method": "extracted both real expressions and evaluated them for each labelled viewport",
+   "inputs": {
+    "narrow-tall": {
+     "w": 699,
+     "h": 800
+    },
+    "narrow-short": {
+     "w": 699,
+     "h": 500
+    },
+    "wide-tall": {
+     "w": 900,
+     "h": 800
+    }
+   },
+   "expected": {
+    "narrow-tall": 300,
+    "narrow-short": 210,
+    "wide-tall": 260
+   }
+  },
+  "E-compact-width": {
+   "trial": "E",
+   "target": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "symbol": "compact",
+   "line": 455,
+   "expression": "size.w < 700",
+   "method": "extracted the real comparison and evaluated it at three widths",
+   "inputs": [
+    699,
+    700,
+    701
+   ],
+   "expected": [
+    true,
+    false,
+    false
+   ]
+  },
+  "D-clamp-nan": {
+   "trial": "D",
+   "target": "src/core/conversation/text.ts",
+   "symbol": "clamp",
+   "line": 25,
+   "method": "imported the real export and called it with min 0, max 1",
+   "inputs": [
+    "NaN",
+    0.5,
+    5,
+    -2
+   ],
+   "expected": [
+    0,
+    0.5,
+    1,
+    0
+   ],
+   "evaluatorPremiseInRun": "clamp(NaN, 0, 1) returns 1 because Math.min/Math.max — FALSE"
+  }
+ }
+}

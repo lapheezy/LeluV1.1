@@ -121,10 +121,17 @@ export function validatePrediction(prediction: Partial<BehavioralPrediction>): V
  * a process, reach the network, or write to the repository is an agent, and
  * an agent's output is not evidence about a prediction.
  */
-export function validateProbe(probe: Probe, source: string): ValidationResult {
+export function validateProbe(
+  probe: Probe,
+  source: string,
+  options: { probeRoot?: string } = {},
+): ValidationResult {
+  /* The root is a parameter so a later mission can point the SAME gate at its
+   * own probe directory; the default is unchanged, so H1.16's rule still holds. */
+  const probeRoot = options.probeRoot ?? PROBE_ROOT;
   const errors: string[] = [];
-  if (!probe.path.startsWith(PROBE_ROOT)) {
-    errors.push(`the probe must live under ${PROBE_ROOT} (got ${probe.path})`);
+  if (!probe.path.startsWith(probeRoot)) {
+    errors.push(`the probe must live under ${probeRoot} (got ${probe.path})`);
   }
   if (!probe.path.endsWith(".ts")) errors.push("the probe must be a .ts file");
   if (Buffer.byteLength(source, "utf8") > MAX_PROBE_BYTES) {
