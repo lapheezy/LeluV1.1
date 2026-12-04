@@ -237,7 +237,21 @@ state) and were read after the restart, not rebuilt.
 | Full authoritative suite (`scripts/h1-3/run-full-suite.sh h1-6b`) | see below |
 | `npx oxlint` | 3 errors / 278 warnings — **pre-existing** React-hooks findings, unchanged by this mission |
 
-<!-- SUITE-RESULTS -->
+**Full authoritative suite on the final tree: 391 files — 384 PASS, 7 FAIL**
+(`evidence/regression.tsv`, `evidence/regression.txt`).
+
+The first full run on this branch (`h1-6b`) reported 9 failures. Two were mine, and both
+were fixed and re-run before this final run:
+
+| Failure | Class | Cause | Resolution |
+| --- | --- | --- | --- |
+| `self-view` — project_edit replaces one snippet | **mission-introduced** | the test's fake transport served the old read/write routes; `project.edit` now uses the deterministic edit route | the fake serves the edit route with the **real engine**, and asserts the same properties (one replacement, ambiguous refusal writes nothing) |
+| `self-change-awareness` — journal names playbooks that exist | **pre-existing at the starting commit**, surfaced by the continuation's journal | `readJournal` split the literal `playbooks: []` into a playbook named `"[]"` | parser treats an empty array literal as an empty list |
+| the other seven | **pre-existing** | on the documented H1.3/H1.4 baseline, failing identically here | not touched |
+
+The two new suites run in that full pass (`h1-6-project-edit`, `h1-6-change-set-and-apply`)
+and pass. No test was skipped, weakened, deleted or rewritten to go green: the two edits
+above keep every original assertion and change only what the code now legitimately does.
 
 ---
 
@@ -284,7 +298,7 @@ service, no force-push, no history rewrite. Existing branches and reports are un
 | 4 | Authorization remains enforceable | **PASS** — §5 |
 | 5 | Unauthorized application demonstrably refused | **PASS** — §5 |
 | 6 | Restart recovery succeeds | **PASS** — §7 |
-| 7 | Regression results documented | **PASS** — §8 |
+| 7 | Regression results documented | **PASS** — §8: 391 / 384 / 7, all seven pre-existing |
 | 8 | Repository history and working tree clean | **PASS at hand-off** — commit + push recorded below |
 | 9 | Every claimed capability has executable evidence | **PASS** — tests + runtime records |
 | — | Owner-authorized application of the verified change | **BLOCKED** — §6, no principal |
