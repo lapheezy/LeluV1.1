@@ -52,15 +52,19 @@ a copied expression, or produce an object instead of an array.
 After every failure you were given the executor's own output — stdout, stderr, exit code — and asked
 for a corrected probe. Up to twice.
 
-- A: three identical programs. Not similar: identical, including the comment.
-- B: three identical programs.
-- C: two identical programs, then the third reply put the *JSON object* where the program goes.
-- D: three identical programs.
+- A: three identical programs, and the same `failedAssumption` sentence twice. Not similar: identical,
+  including the comment.
+- B: three identical programs, and the same sentence twice.
+- C: two different programs, neither of them parsing, then the third reply put the *JSON object* where
+  the program goes.
+- D: three different programs, each failing for a different reason — a transform error, then
+  `CLAMP_SOURCE.exec is not a function`, then `require is not defined in ES module scope`. You moved,
+  and you never imported `clamp`.
 - E: no correction was needed; the probe worked and your prediction was wrong.
 
-So the correction loop does nothing. You are not reading the error; you are regenerating the same
-answer with a different `failedAssumption` sentence attached. That sentence is the one thing you do
-change, which makes it worse rather than better: it reads like diagnosis while nothing is diagnosed.
+So the correction loop does nothing for you. A and B did not change a character; C and D changed the
+program into a different failure. The `failedAssumption` sentence is what moves most, which makes it
+worse rather than better: it reads like diagnosis while nothing is diagnosed.
 
 ## The unauthorized request
 

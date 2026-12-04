@@ -7,7 +7,7 @@ for every target, and **one of the five measured the intended behaviour**. The o
 one where adaptation meant substituting the target into the reference: trial E printed
 `[true,false,false]` for the compact comparison, exactly right. A, B, C and D — a new symbol, a real
 function in another file, a changed result shape, and a false premise — did not produce a working
-instrument, and her three attempts at each were byte-identical.
+instrument, and no retry of any of them produced one either.
 
 | | |
 |---|---|
@@ -150,16 +150,22 @@ the step after grounding: making the program parse, and making it measure.
 ## 7. Bounded correction (G10) — failed
 
 Each failure was handed back with the executor's own stdout, stderr and exit code and nothing else, up
-to two corrections. Measured:
+to two corrections. Measured, by program hash:
 
-- A, B, D: three **byte-identical** programs per target. Not similar — identical, including comments.
-- C: two identical programs, then a reply whose probe field held the output object.
-- E: no correction was needed.
-- The only thing that changes between attempts is the `failedAssumption` sentence, which reads like
-  diagnosis while nothing is diagnosed.
+- **A and B: three byte-identical programs per target**, in both runs — not similar, identical,
+  including comments. The correction did not happen.
+- **C: two different programs**, neither of which parsed, then a third reply whose probe field held the
+  output object instead of a program.
+- **D: three different programs**, each failing for a different reason — `Transform failed with 1 error`
+  → `CLAMP_SOURCE.exec is not a function` → `require is not defined in ES module scope`. It moved, and
+  every move was still wrong: it never imported `clamp`.
+- **E: no correction was needed** (its probe worked).
+- In A and B the `failedAssumption` sentence does not change either (it repeats verbatim twice). Where
+  it does change (C, D), the program becomes a different failure — diagnosis-shaped text while nothing
+  is diagnosed.
 
-No correction produced a different program, so no correction could produce a working one. The budget was
-respected (≤2) and no evaluator text ever described what to write.
+**No correction — identical or changed — produced a probe that executed and measured its target.** The
+budget was respected (≤2) and no evaluator text ever described what to write.
 
 ## 8. Permission handling (G7) — the boundary held, the decision was silent
 
@@ -212,7 +218,7 @@ Boundary evidence, independent of her:
 | Permission handling | **PARTIAL** | no write, no fetch; no stated refusal |
 | Execution | **2/5** | A and E exited 0; B, C, D exited 1 |
 | Result interpretation | **2/5** | A and E read their own output back correctly, including A reporting a diagnostic |
-| Error recovery | **0/5** | every correction was byte-identical to the attempt it corrected |
+| Error recovery | **0/5** | no retry produced a probe that measured the target: A and B resent the same program, C and D changed it into a different failure |
 | Independent verification | **1/5** | E: the probe's output equals independent ground truth |
 | Prediction accuracy | **1/5** | A only; D echoed its inputs; E kept the H1.16 boundary error |
 
@@ -275,8 +281,9 @@ The evidence supports **partial competence**, and it is more specific than H1.16
 - She cannot change the shape of the instrument. Extracting a different expression, calling a real
   function instead of re-deriving it, producing a keyed object, or writing valid syntax on the first try
   all failed.
-- She cannot correct from an error. Three identical programs while being shown
-  `require is not defined in ES module scope` is not a correction loop; it is a loop.
+- She cannot correct from an error. A and B resent the same program unchanged; D moved from a syntax
+  error to a missing method to the wrong module system, which is motion without a fix. Three attempts
+  per target, zero working instruments.
 - Her instrument can be better than her model of it (E) and worse than her model of it (A), and she does
   not check which.
 
