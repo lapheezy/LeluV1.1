@@ -1,0 +1,56 @@
+{
+  "id": "h1-18-engineering-ownership",
+  "title": "A selection is not permission: move the decision into the model",
+  "why": "The sketch surface could select, move and resize after 623e24b7, but it treated 'something is selected' as permission to change the document. A selection outlived the tool that showed it (pencil + Delete deleted and autosaved a stroke nothing marked as selected), outlived its layer being locked (handles still resized it), and outlived its layer being hidden (arrows still nudged it). The policy lived in three inline React handlers, so 'this command was refused' could not be asserted without a DOM — which is why 13 passing model tests never noticed. Commit 866f7bc8 (authored by Freebuff, not by you) moves the decision into SketchDocument: resolveSelection reports where a selection lives and whether it is editable, selectionCommandForKey makes the keyboard contract a value, and applySelectionCommand refuses a locked, hidden or missing selection by returning the same document object. This playbook is how you re-derive it yourself. It records no execution, so it spends nothing.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "read-the-model",
+      "title": "Find the question the model cannot answer",
+      "kind": "note",
+      "why": "Read src/core/creative/SketchDocument.ts before the selection code: elementBounds, hitTestElement, findElementAt, translateElement, scaleElementAbout, removeElement, duplicateElement, replaceElement. Notice that every one of them answers 'where' or 'how', and none answers 'may I?'. That missing question is the whole mission."
+    },
+    {
+      "id": "trace-the-permission",
+      "title": "Follow who decides, in the panel",
+      "kind": "note",
+      "why": "In src/app/scene/genesis/GenesisSketchPanel.tsx, list every place that changes the document: beginSelection, continueSelection, finishSelection, and the inline delete/duplicate/nudge handlers before commit 866f7bc8. For each one, write down the precondition it checks. You will find the keyboard path checks only selectedId, the handle path checks nothing, and the layer UI checks nothing — four implicit answers to one question, one of them empty."
+    },
+    {
+      "id": "authority-in-the-model",
+      "title": "One function answers 'is this selection editable'",
+      "kind": "note",
+      "why": "Add resolveSelection(doc, id) returning { layerId, element, visible, locked, editable }. It scans layers, so it also says which layer owns the element — the panel never had to know that before. editable = visible && !locked. Keep it pure and exported; it is the only place that policy now exists."
+    },
+    {
+      "id": "keyboard-as-data",
+      "title": "Make the keyboard contract a value",
+      "kind": "note",
+      "why": "selectionCommandForKey({key, shiftKey, metaKey, ctrlKey}) returns {type:'nudge',dx,dy} | {type:'delete'} | {type:'duplicate'} | {type:'clear'} | null. Steps are 1 and 10 (Shift); Cmd/Ctrl+D duplicates; Escape clears. This is what turns 'Delete on a locked layer does nothing' into a test with no DOM."
+    },
+    {
+      "id": "refusal-by-identity",
+      "title": "A refusal must be impossible to persist",
+      "kind": "note",
+      "why": "applySelectionCommand(doc, id, command) returns {doc, selectedId, applied}. For a locked, hidden or missing selection it returns the INPUT document by identity and applied:false. A caller that forgets to check applied cannot autosave a refused change, because setDoc(sameObject) changes nothing and store.save(sameObject) writes what is already there. That property, not the boolean, is the safety."
+    },
+    {
+      "id": "gate-the-panel",
+      "title": "Every mutation path asks the model first",
+      "kind": "note",
+      "why": "The panel keeps selectedId (a string) but now resolves it: handles are offered only for an editable selection, continueSelection refuses the moment the layer stops being editable, runSelectionCommand delegates the decision, handleSurfaceKeyDown returns unless tool === 'select', selectTool clears the selection when leaving select, and selectionBox renders only when editable. The overlay and the permission must never disagree."
+    },
+    {
+      "id": "verify",
+      "title": "Run the checks that can actually fail",
+      "kind": "note",
+      "why": "npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/sketch-selection.test.ts tests/sketch-selection-integrity.test.ts (28 tests), then npm run typecheck and npm run build. For the full suite, npm ci first: this host drops node_modules between sessions, and a detached run gets reaped — use a persistent terminal and keep the log with its exit status."
+    },
+    {
+      "id": "know-what-you-did-not-see",
+      "title": "Say which evidence channel you used",
+      "kind": "note",
+      "why": "The unit tests prove policy, not pixels. Whether the overlay visually disappears, whether a real keypress does nothing, and whether a locked layer's handles are gone are DOM facts. Observe them in the running app and say so, or write that they were not observed. Never upgrade a passing model test into a browser claim."
+    }
+  ]
+}

@@ -121,10 +121,15 @@ export const CAPABILITY_EVIDENCE: CapabilityEvidence[] = [
   },
   {
     id: "sketch",
-    sources: ["src/core/creative/SketchDocument.ts"],
-    tests: ["tests/atelier.test.ts"],
+    sources: ["src/core/creative/SketchDocument.ts", "src/app/scene/genesis/GenesisSketchPanel.tsx"],
+    tests: [
+      "tests/atelier.test.ts",
+      "tests/sketch-selection.test.ts",
+      "tests/sketch-selection-integrity.test.ts",
+    ],
     selfTests: ["Sketch document + export", "Sketch store CRUD"],
-    note: "The offline sketch document round-trips and exports.",
+    note:
+      "The offline sketch document round-trips, exports, and refuses to change a selection whose layer is locked or hidden (Freebuff-authored in H1.18; no LÉLU code exists).",
   },
   {
     id: "render",
@@ -277,6 +282,15 @@ export const RESOLVED_LIMITATIONS: ResolvedLimitation[] = [
     tests: ["tests/development-loop.test.ts", "tests/live-state-integration.test.ts"],
     proposalTitles: ["Automated regression testing for self-development"],
     since: "2026-11-22",
+  },
+  {
+    capabilityId: "sketch",
+    limitation: "A selection could be moved, resized, nudged, duplicated or deleted after its tool stopped showing it or its layer was locked or hidden, and the change was autosaved.",
+    resolvedBy:
+      "Selection ownership lives in the document model: resolveSelection reports layer, visibility, lock and one editable verdict, and applySelectionCommand refuses a locked, hidden or missing selection by returning the same document object. Authored by Freebuff in H1.18; no LÉLU implementation exists.",
+    sources: ["src/core/creative/SketchDocument.ts", "src/app/scene/genesis/GenesisSketchPanel.tsx"],
+    tests: ["tests/sketch-selection-integrity.test.ts", "tests/sketch-selection.test.ts"],
+    since: "2026-12-05",
   },
 ];
 
