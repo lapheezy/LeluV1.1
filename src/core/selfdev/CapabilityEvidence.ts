@@ -65,10 +65,21 @@ export const CAPABILITY_EVIDENCE: CapabilityEvidence[] = [
   },
   {
     id: "memory",
-    sources: ["src/brain/PatternMemory.ts", "src/core/memory/providers.ts"],
-    tests: ["tests/memory-model.test.ts", "tests/conversation-memory.test.ts"],
+    sources: [
+      "src/brain/PatternMemory.ts",
+      "src/core/memory/providers.ts",
+      "src/core/selfdev/EngineeringMemory.ts",
+      "src/core/persistence/FilePersistenceProvider.ts",
+    ],
+    tests: [
+      "tests/memory-model.test.ts",
+      "tests/conversation-memory.test.ts",
+      "tests/engineering-memory-persistence.test.ts",
+      "tests/persistence-process-restart.test.ts",
+    ],
     selfTests: ["KvStore roundtrip"],
-    note: "Persistent memory with retrieval, exercised by the memory suites.",
+    note:
+      "Persistent memory with retrieval, exercised by the memory suites. Engineering memory also survives an independent headless process through a file-backed provider, and each record carries the provider and durability it was written with (Freebuff-authored in H1.19; no LÉLU execution exists).",
   },
   {
     id: "cognition",
@@ -126,10 +137,11 @@ export const CAPABILITY_EVIDENCE: CapabilityEvidence[] = [
       "tests/atelier.test.ts",
       "tests/sketch-selection.test.ts",
       "tests/sketch-selection-integrity.test.ts",
+      "tests/sketch-visibility-integrity.test.ts",
     ],
     selfTests: ["Sketch document + export", "Sketch store CRUD"],
     note:
-      "The offline sketch document round-trips, exports, and refuses to change a selection whose layer is locked or hidden (Freebuff-authored in H1.18; no LÉLU code exists).",
+      "The offline sketch document round-trips, exports, and refuses to change a selection whose layer is locked, hidden or not drawn: one predicate now answers visibility for the canvas pass, the SVG export, hit-testing and selection (Freebuff-authored in H1.18 and H1.19; no LÉLU code exists).",
   },
   {
     id: "render",

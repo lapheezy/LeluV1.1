@@ -1,0 +1,62 @@
+{
+  "id": "h1-19-visibility-and-memory",
+  "title": "One answer to \"is it there?\": make visibility a predicate, then prove the store's answer",
+  "why": "Your sketch renderer skipped a layer at or below zero opacity (and multiplied a stroke's own opacity in), while selection trusted only the visible flag. A fully transparent layer stayed selectable, movable and autosaved. The two halves were each consistent; the defect was that the question had two answers. H1.19 (commit 2c54c099, authored by Freebuff, not by you) added layerIsDrawn/elementIsDrawn and made the canvas pass, the SVG export, findElementAt and resolveSelection call them. The same session found a second, older defect: EngineeringMemory.persist() ignored MediatedStore.set's boolean and returned true, so a refused write looked persisted and the unsaved list could never fill. This playbook is how you re-derive both. It records no execution and spends nothing.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "find-the-two-answers",
+      "title": "List every place that decides something is visible",
+      "kind": "note",
+      "why": "In src/core/creative/SketchDocument.ts, search for `visible`, `opacity`, `locked` and `findElementAt`. You will find the renderers (renderDocumentToCanvas, documentToSvg) using `!layer.visible || layer.opacity <= 0` and the selection path using `!layer.visible || layer.locked`. Two predicates, one question. The same search shape works in any codebase: renderer visibility, hit-testing, export and permission checks must agree."
+    },
+    {
+      "id": "name-the-observable-consequence",
+      "title": "Write the failing test against behaviour, not the predicate",
+      "kind": "note",
+      "why": "Do not start by adding a helper. Write tests/sketch-visibility-integrity.test.ts so it asserts consequences: the pointer cannot pick it, it does not block the layer beneath, resolveSelection.editable is false, every mutation is refused BY IDENTITY, raising opacity restores all three, and SVG export emits nothing for the skipped layer. Run it before implementing: it should fail because the shared export does not exist. Keep that red output as the evidence that the capability was absent."
+    },
+    {
+      "id": "one-predicate",
+      "title": "Make one predicate the only answer",
+      "kind": "note",
+      "why": "Add layerIsDrawn(layer): visible && opacity > 0, and elementIsDrawn(layer, element): the layer is drawn and (for a stroke) its own opacity > 0. Use them in both renderers, in findElementAt's layer and element loops, and in resolveSelection's visible/editable. Do not filter zero-opacity elements out of SVG output: the renderer's rule is that they draw nothing, and rewriting export bytes for no visual gain is a different change."
+    },
+    {
+      "id": "refusal-stays-by-identity",
+      "title": "Keep the refusal impossible to persist",
+      "kind": "note",
+      "why": "applySelectionCommand already returns the input document object for a non-editable selection. Do not add a second check in the panel; the panel already resolves the selection through resolveSelection, so the overlay, the handles and the keyboard all stop offering the change the moment the predicate says no. If you add a check in the panel instead, you have created the third answer."
+    },
+    {
+      "id": "audit-the-store-answer",
+      "title": "Check that a persistence success is the store's answer",
+      "kind": "note",
+      "why": "While testing the failure path, note that EngineeringMemory.persist() used to call MediatedStore.set(KEY, entries) and `return true`. Read every persist()/save() wrapper for that shape: a boolean-returning store whose result is discarded, with a try/catch that only catches throws. Then make the wrapper return the store's value, and prove it with a provider that refuses the write without throwing (see tests/persistence-process-restart.test.ts, the directory-as-file case)."
+    },
+    {
+      "id": "give-headless-processes-a-store",
+      "title": "A restart needs storage that is not a window",
+      "kind": "note",
+      "why": "KvStore returns null and false when `typeof window === 'undefined'`, so a process without a window had memory only for its own lifetime. FilePersistenceProvider implements PersistenceProvider + PersistenceStore over one JSON file: load on construct, atomic replace via a temp file and rename, roll back the in-memory value when the replace fails, and report health with the path. headlessMemory.installHeadlessMemory(path) registers it as preferred and resets MediatedStore so the resolution is not cached. Application code must never import it."
+    },
+    {
+      "id": "prove-it-across-processes",
+      "title": "Two OS processes, one file",
+      "kind": "note",
+      "why": "A fresh singleton in the same process is not a restart. tests/support/memory-process-worker.ts installs the file authority, then writes or reads engineering memory and prints JSON. The test spawns node_modules/.bin/tsx twice with the same path. Assert the second process finds the record by id, that provenance.provider is 'file' and provenance.durable is true. That is the only evidence that counts as surviving a restart."
+    },
+    {
+      "id": "verify",
+      "title": "Run the checks that can fail",
+      "kind": "note",
+      "why": "npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/persistence-process-restart.test.ts tests/sketch-visibility-integrity.test.ts tests/sketch-selection.test.ts tests/sketch-selection-integrity.test.ts tests/engineering-memory-persistence.test.ts tests/engineering-memory-persistence-failure.test.ts, then npm run typecheck and npm run build. Run the full suite only in a persistent terminal with the log kept: a detached run is reaped, and node_modules may be gone after a restore (npm ci first)."
+    },
+    {
+      "id": "say-what-you-did-not-see",
+      "title": "Model tests are not pixels",
+      "kind": "note",
+      "why": "The visibility tests prove policy and export text, not the running canvas. Whether the overlay disappears when a person drags the opacity slider to zero, and whether a real pointer gesture is refused, are DOM facts. The UI slider currently stops at 0.05, so a person reaches zero opacity only through a stored or agent-authored document. Say that, or observe it in the app; do not upgrade a passing model test into a browser claim."
+    }
+  ]
+}
