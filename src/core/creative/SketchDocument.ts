@@ -303,6 +303,127 @@ export function replaceElement(doc: SketchDocument, next: SketchElement): Sketch
   };
 }
 
+/**
+ * ==========================================================
+ * SELECTION OWNERSHIP
+ *
+ * A selection is transient UI state, but it is not ownerless: it points at
+ * one element in one layer, and that layer can be hidden or locked while the
+ * selection survives. The panel used to ask only "is something selected?",
+ * so a hidden, locked or no-longer-on-screen selection could still be moved,
+ * resized, nudged or deleted — and the change was autosaved.
+ *
+ * These functions answer the question a mutation actually needs answered:
+ * "is this selection still something the person can see and edit?"
+ * ==========================================================
+ */
+
+export interface SketchSelection {
+  layerId: string;
+  element: SketchElement;
+  /** The layer still draws it. */
+  visible: boolean;
+  /** The layer forbids editing it. */
+  locked: boolean;
+  /** Visible and unlocked: the only state in which a change may be committed. */
+  editable: boolean;
+}
+
+/** Where a selection lives, and whether it may be changed. Null when the id is not in the document. */
+export function resolveSelection(doc: SketchDocument, elementId: string | null): SketchSelection | null {
+  if (!elementId) {
+    return null;
+  }
+  for (const layer of doc.layers) {
+    const element = layer.elements.find((item) => item.id === elementId);
+    if (element) {
+      return {
+        layerId: layer.id,
+        element,
+        visible: layer.visible,
+        locked: layer.locked,
+        editable: layer.visible && !layer.locked,
+      };
+    }
+  }
+  return null;
+}
+
+export type SelectionCommand =
+  | { type: "nudge"; dx: number; dy: number }
+  | { type: "delete" }
+  | { type: "duplicate" }
+  | { type: "clear" };
+
+/**
+ * The keyboard contract, kept as a value so it can be proven without a DOM.
+ * Shift changes the nudge step; Cmd/Ctrl+D duplicates; Escape lets go.
+ */
+export function selectionCommandForKey(input: {
+  key: string;
+  shiftKey?: boolean;
+  metaKey?: boolean;
+  ctrlKey?: boolean;
+}): SelectionCommand | null {
+  if (input.key === "Escape") {
+    return { type: "clear" };
+  }
+  if ((input.metaKey || input.ctrlKey) && input.key.toLowerCase() === "d") {
+    return { type: "duplicate" };
+  }
+  if (input.key === "Delete" || input.key === "Backspace") {
+    return { type: "delete" };
+  }
+  const step = input.shiftKey ? 10 : 1;
+  if (input.key === "ArrowLeft") {
+    return { type: "nudge", dx: -step, dy: 0 };
+  }
+  if (input.key === "ArrowRight") {
+    return { type: "nudge", dx: step, dy: 0 };
+  }
+  if (input.key === "ArrowUp") {
+    return { type: "nudge", dx: 0, dy: -step };
+  }
+  if (input.key === "ArrowDown") {
+    return { type: "nudge", dx: 0, dy: step };
+  }
+  return null;
+}
+
+/**
+ * Apply one selection command, or refuse it.
+ *
+ * A refusal returns the document **by identity**, not a copy, so no caller can
+ * persist an unauthorised change even by forgetting to inspect `applied`.
+ */
+export function applySelectionCommand(
+  doc: SketchDocument,
+  elementId: string | null,
+  command: SelectionCommand,
+): { doc: SketchDocument; selectedId: string | null; applied: boolean } {
+  if (command.type === "clear") {
+    return { doc, selectedId: null, applied: true };
+  }
+  const selection = resolveSelection(doc, elementId);
+  if (!selection || !selection.editable) {
+    return { doc, selectedId: elementId, applied: false };
+  }
+  if (command.type === "delete") {
+    return { doc: removeElement(doc, selection.element.id), selectedId: null, applied: true };
+  }
+  if (command.type === "duplicate") {
+    const result = duplicateElement(doc, selection.element.id);
+    return result.elementId
+      ? { doc: result.doc, selectedId: result.elementId, applied: true }
+      : { doc, selectedId: elementId, applied: false };
+  }
+  return {
+    doc: replaceElement(doc, translateElement(selection.element, command.dx, command.dy)),
+    selectedId: elementId,
+    applied: true,
+  };
+}
+
 
 type Listener = (documents: SketchDocument[]) => void;
 

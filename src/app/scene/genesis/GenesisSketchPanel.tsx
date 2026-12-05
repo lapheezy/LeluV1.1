@@ -25,14 +25,17 @@ import SketchStore, {
   findElementAt,
   translateElement,
   scaleElementAbout,
-  removeElement,
-  duplicateElement,
   replaceElement,
+  resolveSelection,
+  selectionCommandForKey,
+  applySelectionCommand,
+  type SelectionCommand,
   type SketchDocument,
   type SketchLayer,
   type SketchStroke,
   type SketchElement,
   type SketchPoint,
+  type SketchSelection,
   type SketchStrokeTool,
 } from "../../../core/creative/SketchDocument";
 import { executeToolCommand, toolCommandExamples } from "../../../core/creative/CreativeToolInterface";
@@ -237,14 +240,14 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
     };
   }
 
-  /** The selected element, wherever it lives in the document. */
-  function selectedElementOf(document: SketchDocument | null): SketchElement | null {
-    if (!document || !selectedId) return null;
-    for (const layer of document.layers) {
-      const found = layer.elements.find((element) => element.id === selectedId);
-      if (found) return found;
-    }
-    return null;
+  /**
+   * The selection and whether it is still actionable. The panel used to ask
+   * only "is something selected?" — so a selection could outlive the thing
+   * that made it valid (its layer locked or hidden, or the tool changed) and
+   * still be moved, resized, nudged or deleted.
+   */
+  function currentSelection(document: SketchDocument | null): SketchSelection | null {
+    return document ? resolveSelection(document, selectedId) : null;
   }
 
   /** Which resize corner (if any) a document-space point is grabbing. */
@@ -274,16 +277,16 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
   function beginSelection(event: ReactPointerEvent<HTMLCanvasElement>, point: SketchPoint): boolean {
     const document_ = docRef.current;
     if (!document_) return false;
-    const current = selectedElementOf(document_);
-    if (current) {
-      const box = elementBounds(current);
+    const current = currentSelection(document_);
+    if (current?.editable) {
+      const box = elementBounds(current.element);
       const corner = cornerAt(box, point);
       if (corner) {
         commit();
         selectionDragRef.current = {
           mode: "scale",
           start: point,
-          base: current,
+          base: current.element,
           origin: oppositeCorner(box, corner),
           reach: Math.max(8, Math.hypot(box.width, box.height) / 2),
         };
@@ -307,6 +310,15 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
     const drag = selectionDragRef.current;
     const document_ = docRef.current;
     if (!drag || !document_) return false;
+    // A gesture that started on an editable layer stops being applied the
+    // moment the layer stops being editable (locked or hidden mid-gesture).
+    // Put the element back where the gesture started, so what is on screen
+    // matches what was last saved instead of showing an unsaved half-move.
+    if (!currentSelection(document_)?.editable) {
+      selectionDragRef.current = null;
+      setDoc(replaceElement(document_, drag.base));
+      return true;
+    }
     if (drag.mode === "move") {
       const next = replaceElement(document_, translateElement(drag.base, point.x - drag.start.x, point.y - drag.start.y));
       setDoc(next);
@@ -324,64 +336,52 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
     if (!selectionDragRef.current) return false;
     selectionDragRef.current = null;
     const document_ = docRef.current;
-    if (document_) {
+    if (document_ && currentSelection(document_)?.editable) {
       store.save(document_);
       setSavedAt(new Date().toLocaleTimeString());
     }
     return true;
   }
 
-  function deleteSelection() {
+  /**
+   * Run one selection command through the model, so the policy that decides
+   * whether a change is allowed lives in one testable place. A refused
+   * command never reaches the undo stack or the autosave.
+   */
+  function runSelectionCommand(command: SelectionCommand): boolean {
     const document_ = docRef.current;
-    if (!document_ || !selectedId) return;
-    commit();
-    const next = removeElement(document_, selectedId);
-    mutate(next);
-    setSelectedId(null);
-  }
-
-  function duplicateSelection() {
-    const document_ = docRef.current;
-    if (!document_ || !selectedId) return;
-    commit();
-    const result = duplicateElement(document_, selectedId);
-    if (!result.elementId) return;
-    mutate(result.doc);
-    setSelectedId(result.elementId);
-  }
-
-  function nudgeSelection(dx: number, dy: number) {
-    const document_ = docRef.current;
-    const current = selectedElementOf(document_);
-    if (!document_ || !current) return;
-    commit();
-    mutate(replaceElement(document_, translateElement(current, dx, dy)));
+    if (!document_) return false;
+    const result = applySelectionCommand(document_, selectedId, command);
+    if (!result.applied) return false;
+    if (result.doc !== document_) {
+      commit();
+      mutate(result.doc);
+    }
+    setSelectedId(result.selectedId);
+    return true;
   }
 
   function handleSurfaceKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (!selectedId) return;
-    const step = event.shiftKey ? 10 : 1;
-    if (event.key === "Delete" || event.key === "Backspace") {
-      event.preventDefault();
-      deleteSelection();
-    } else if (event.key === "Escape") {
+    // Selection keys belong to the tool that shows the selection. They used
+    // to run under every tool: select a stroke, switch to the pencil, press
+    // Delete, and a stroke nothing on screen showed as selected was deleted
+    // and autosaved.
+    if (tool !== "select" || !selectedId) return;
+    const command = selectionCommandForKey({
+      key: event.key,
+      shiftKey: event.shiftKey,
+      metaKey: event.metaKey,
+      ctrlKey: event.ctrlKey,
+    });
+    if (!command) return;
+    if (command.type === "clear") {
       setSelectedId(null);
-    } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "d") {
-      event.preventDefault();
-      duplicateSelection();
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      nudgeSelection(-step, 0);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      nudgeSelection(step, 0);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      nudgeSelection(0, -step);
-    } else if (event.key === "ArrowDown") {
-      event.preventDefault();
-      nudgeSelection(0, step);
+      return;
     }
+    // Consume the key even when the model refuses it: an arrow key that no
+    // longer nudges should not scroll the page instead.
+    event.preventDefault();
+    runSelectionCommand(command);
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
@@ -644,6 +644,11 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
   }
 
   function selectTool(nextTool: ToolId) {
+    // Leaving the select tool ends the selection: a selection that no tool
+    // shows must not stay actionable underneath the pencil.
+    if (nextTool !== "select") {
+      setSelectedId(null);
+    }
     setTool(nextTool);
     if (nextTool === "brush") {
       setBrushSize(8);
@@ -660,10 +665,13 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
     }
   }
 
-  const selectionBox = tool === "select" ? (() => {
-    const current = selectedElementOf(doc);
-    return current ? elementBounds(current) : null;
-  })() : null;
+  // The box and its handles are drawn only when the selection can actually be
+  // edited: a box you can grab but not change is a lie about state.
+  const selectionBox = (() => {
+    if (tool !== "select") return null;
+    const current = currentSelection(doc);
+    return current?.editable ? elementBounds(current.element) : null;
+  })();
 
   function createDocument() {
     // A native prompt blocks the browser (and every automated acceptance
