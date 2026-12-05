@@ -1,0 +1,251 @@
+{
+ "instrumentation": "scripts/h1-21/cycle.ts",
+ "resultAuthor": "LÉLU",
+ "inspection": {
+  "repository": {
+   "origin": "NODE FILESYSTEM — the served engineering runtime is unreachable (Failed to parse URL from /api/engineer/status), so her source is being read from the real workspace instead.\nNODE FILESYSTEM — real files under \"/workspace/chats/c8145ecbf7a296501b000620\" (no served engineering runtime is in use). Paths outside that root are refused.",
+   "files": 1299,
+   "tests": 405,
+   "bytes": 19085201,
+   "lines": 386574,
+   "coreShare": 0.57,
+   "census": {
+    "silentCatchSites": 388,
+    "documentedSilentCatchSites": 388,
+    "undocumentedSilentCatchSites": 0,
+    "persistenceBypassSites": 29
+   }
+  },
+  "architecture": {
+   "subsystems": 13,
+   "declaredFiles": 77,
+   "staleDeclaredPaths": [],
+   "knownCapabilities": 26
+  },
+  "dependencies": {
+   "readable": true,
+   "runtime": [
+    "@anthropic-ai/sdk",
+    "@capacitor/core",
+    "@excalidraw/excalidraw",
+    "@radix-ui/react-alert-dialog",
+    "@radix-ui/react-dialog",
+    "@radix-ui/react-label",
+    "@radix-ui/react-separator",
+    "@radix-ui/react-slot",
+    "@radix-ui/react-toggle",
+    "@radix-ui/react-tooltip",
+    "@react-three/drei",
+    "@react-three/fiber",
+    "@supabase/supabase-js",
+    "@tailwindcss/vite",
+    "@tanstack/react-query",
+    "@vly-ai/integrations",
+    "@xyflow/react",
+    "class-variance-authority",
+    "clsx",
+    "docx",
+    "exceljs",
+    "framer-motion",
+    "gsap",
+    "jszip",
+    "livekit-client",
+    "livekit-server-sdk",
+    "lucide-react",
+    "mediabunny",
+    "mermaid",
+    "openai",
+    "pdf-lib",
+    "pptxgenjs",
+    "react",
+    "react-dom",
+    "react-markdown",
+    "react-router-dom",
+    "remark-gfm",
+    "sonner",
+    "tailwind-merge",
+    "tailwindcss",
+    "three",
+    "tw-animate-css",
+    "zustand"
+   ],
+   "development": [
+    "@capacitor/android",
+    "@capacitor/assets",
+    "@capacitor/cli",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@vitejs/plugin-react",
+    "glslify",
+    "oxlint",
+    "playwright",
+    "tsx",
+    "typescript",
+    "vite",
+    "vite-plugin-glsl"
+   ],
+   "note": "43 runtime and 14 development dependencies declared."
+  },
+  "tests": {
+   "files": 405,
+   "coveredModules": 622,
+   "note": "622 source module(s) are imported directly by a test."
+  },
+  "performance": {
+   "scanMs": 2597,
+   "filesPerSecond": 500,
+   "typecheck": {
+    "available": true,
+    "command": "typecheck",
+    "exitCode": 0,
+    "durationMs": 32024,
+    "summary": "Workspace typecheck passed."
+   },
+   "note": "Typecheck probe: Workspace typecheck passed."
+  }
+ },
+ "selected": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+ "hypothesis": {
+  "statement": "5 direct browser-storage call(s) in src/app/scene/genesis/chat/thread/ThreadStage.tsx (4 via localStorage and 1 via sessionStorage) address key lelu.browser.pending-url, lelu.thread.immersive, lelu.thread.fx outside src/core/storage/KvStore.ts (with src/core/persistence/MediatedStore.ts). Those calls bypass the key namespace, quota and exception handling, origin scoping and cloud sync the owning layer implements, so the same logical setting can be durable in one place and silently lost in another.",
+  "mechanism": "The owning layer is the only code that knows every backend, the prefix, the write acknowledgement and the failure reporting. A direct call has none of that context and cannot report that a write failed.",
+  "proposedSolution": "Replace each direct call with the owning layer's read/write/remove: keep lelu.browser.pending-url, lelu.thread.immersive, lelu.thread.fx exactly as written so stored values are still read, and preserve the existing backend precedence (localStorage first, sessionStorage as the in-tab fallback). Where a value is deliberately session-only, say so explicitly at the call site.",
+  "expectedOutcome": "All storage in src/app/scene/genesis/chat/thread/ThreadStage.tsx goes through one authority, so quota failure, private-mode blocking and partitioning are reported instead of disappearing.",
+  "successCriteria": [
+   {
+    "metric": "direct storage calls outside the persistence owner",
+    "baseline": 5,
+    "target": 0,
+    "unit": "calls",
+    "method": "Search src/app/scene/genesis/chat/thread/ThreadStage.tsx for localStorage/sessionStorage calls; count the ones left."
+   },
+   {
+    "metric": "call sites exercised by a migration test",
+    "baseline": 0,
+    "target": 5,
+    "unit": "sites",
+    "method": "Round-trip the recorded key through the owning layer and assert the value survives where the old call kept it."
+   },
+   {
+    "metric": "workspace typecheck exit code",
+    "baseline": 0,
+    "target": 0,
+    "unit": "exit code",
+    "method": "npx tsc -b --force"
+   },
+   {
+    "metric": "detector re-run for this finding",
+    "baseline": 5,
+    "target": 0,
+    "unit": "calls",
+    "method": "npx tsx scripts/h1-6/run-cognition.ts (recorded finding id must reproduce with the new count)"
+   }
+  ],
+  "falsification": "If a migrated key reads back a different value after reload (or loses its value where it was previously kept), the migration changed behaviour and the hypothesis is wrong for that key.",
+  "assumptions": [
+   "lelu.browser.pending-url, lelu.thread.immersive, lelu.thread.fx is the key still in use; it is re-checked at the call site before it is moved.",
+   "Both backends hold the same logical value today, so collapsing them into one authority is a behaviour change that must be tested after reload."
+  ]
+ },
+ "plan": {
+  "findingId": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+  "title": "Route 5 storage call(s) in src/app/scene/genesis/chat/thread/ThreadStage.tsx through the persistence owner",
+  "owners": [
+   {
+    "id": "ui",
+    "name": "Frontend & interface",
+    "kind": "frontend",
+    "dependents": [
+     "Visual environment"
+    ],
+    "capabilities": [
+     "ui",
+     "navigation",
+     "chat-ui"
+    ],
+    "matchedFiles": [
+     "src/app/scene/genesis/GenesisCore.tsx",
+     "src/app/scene/genesis/GenesisInterface.tsx",
+     "src/app/scene/genesis/GenesisScene.tsx",
+     "src/app/scene/genesis/GenesisDock.tsx",
+     "src/app/scene/genesis/GenesisCommandPalette.tsx",
+     "src/app/scene/genesis/GenesisWindowFrame.tsx",
+     "src/app/scene/genesis/GenesisTheme.ts",
+     "src/app/scene/genesis/GenesisNavIcons.tsx"
+    ],
+    "curated": true
+   }
+  ],
+  "affectedFiles": [
+   {
+    "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "sites": 5,
+    "lines": [
+     140,
+     456,
+     472,
+     482,
+     506
+    ],
+    "role": "Route the direct storage calls in src/app/scene/genesis/chat/thread/ThreadStage.tsx through the persistence owner, preserving key literals."
+   }
+  ],
+  "existingSystems": [
+   "src/core/storage/KvStore.ts",
+   "src/core/persistence/MediatedStore.ts",
+   "ui",
+   "navigation",
+   "chat-ui"
+  ],
+  "risks": [
+   {
+    "risk": "Moving a key changes where the value lives unless the exact key is preserved.",
+    "severity": "high",
+    "evidence": "The owning layer prefixes keys; the migration must keep existing values readable."
+   },
+   {
+    "risk": "The same key is written through two backends today, so collapsing them into one authority changes which value wins after reload.",
+    "severity": "high",
+    "evidence": "4 localStorage call(s) and 1 sessionStorage call(s) carry the same key expression in this finding."
+   },
+   {
+    "risk": "The change is verified by typecheck and targeted tests, not by a full runtime replay.",
+    "severity": "low",
+    "evidence": "The typecheck probe ran through the engineering runtime."
+   }
+  ],
+  "dependencies": [
+   "src/core/storage/KvStore.ts",
+   "src/core/persistence/MediatedStore.ts",
+   "capability:ui",
+   "capability:navigation",
+   "capability:chat-ui",
+   "no new package dependency"
+  ],
+  "verification": [
+   {
+    "command": "npx tsc -b --force",
+    "expectation": "Exit 0 with no new diagnostics."
+   },
+   {
+    "command": "./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/h1-6-autonomous-engineering-cognition.test.ts",
+    "expectation": "The cognition suite passes, including this finding's detector."
+   },
+   {
+    "command": "npx tsx scripts/h1-6/run-cognition.ts",
+    "expectation": "The selected finding's primary metric reaches its target (0)."
+   },
+   {
+    "command": "npx tsx scripts/h1-6/run-cognition.ts --verify",
+    "expectation": "The evidence re-run matches the recorded tree digest and selection."
+   }
+  ],
+  "outOfScope": [
+   "No dependency upgrade and no new third-party service.",
+   "No change to the owning layer's key namespace or persistence contract beyond what the migrated sites need.",
+   "No background scheduling: this work package ends at a reviewed implementation plan."
+  ],
+  "estimatedSites": 5
+ },
+ "objective": "Replace each direct call with the owning layer's read/write/remove: keep lelu.browser.pending-url, lelu.thread.immersive, lelu.thread.fx exactly as written so stored values are still read, and preserve the existing backend precedence (localStorage first, sessionStorage as the in-tab fallback). Where a value is deliberately session-only, say so explicitly at the call site."
+}

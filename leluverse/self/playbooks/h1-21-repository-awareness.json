@@ -1,0 +1,65 @@
+{
+  "id": "h1-21-repository-awareness",
+  "title": "Read your real repository headless, then judge a change by whether it touches the defect",
+  "why": "H1.20 ended because your headless cognition saw an empty tree. H1.21 gave the existing repository port a Node filesystem rung, and measured the result: 1,299 source files and 57 findings where there had been zero. It also found the next gap — your plan's files were never passed to the mutation stage, so two changes passed every check and fixed nothing. This playbook repeats both measurements and keeps the verdict rules that stopped a green check from being called success. It makes no model calls of its own and spends no credits; the cycle steps call the provider rung your runtime selects.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "install-real-source",
+      "title": "Install the filesystem rung before asking her anything",
+      "kind": "note",
+      "why": "Call installWorkspace(process.cwd()) from src/core/selfdev/headlessWorkspace.ts, then installHeadlessMemory(<file>). Without the first, SourceAccessRepository falls back to the build-time snapshot, which is empty outside Vite, and her inspection will read 0 files and throw 'that is a detector failure'. Confirm the origin string in her run says NODE FILESYSTEM and names the root; if it says STATIC SNAPSHOT, stop — every number after that is meaningless."
+    },
+    {
+      "id": "measure-the-restoration",
+      "title": "Measure files, lines, findings and the typecheck probe",
+      "kind": "script",
+      "script": "scripts/h1-21/objective.ts",
+      "why": "Run `npx tsx scripts/h1-21/objective.ts --label after`. Record filesInspected, testsInspected, linesInspected, findings and inspection.performance.typecheck. In H1.21 that was 1,299 / 405 / 386,547 / 57 with typecheck exit 0 in ~41 s. Compare against the previous mission's run rather than against a hope."
+    },
+    {
+      "id": "verify-her-sites-by-hand",
+      "title": "Open the file and check her line numbers yourself",
+      "kind": "note",
+      "why": "For the selected finding, take each evidence site and grep the real file for the claimed key. H1.21 checked five sites at lines 140/456/472/482/506 of ThreadStage.tsx and all five were exact. A finding is only 'verified' if the bytes agree; a plausible sentence is not evidence."
+    },
+    {
+      "id": "investigate-with-convergence",
+      "title": "Let her investigate, with repeats refused and closing gated",
+      "kind": "script",
+      "script": "scripts/h1-21/investigate.ts",
+      "why": "Run `npx tsx scripts/h1-21/investigate.ts --tag=<tag> --steps=<n> --rungs=<rungs>`. The mission text must be HER objective from chosen-objective-after.txt — never write one for her. A repeated action is refused rather than re-served; `done` is refused with no notes or with a note citing a path she neither read nor saw in a search hit. Resume with `--resume` after an interruption; state lives in .mission/h1-21/investigation-<tag>.json."
+    },
+    {
+      "id": "diagnose-the-harness-first",
+      "title": "Before blaming the model, read the transcript",
+      "kind": "note",
+      "why": "Three failures in H1.21 were instrument bugs: unranked grep returning .agents/ docs, a repeat that was described and then executed anyway, and a line-anchored parser that swallowed 'ACTION:' written at the end of a THOUGHT line. Read reply text in the steps JSONL before concluding the model cannot act. Fix the instrument, then re-run the same question."
+    },
+    {
+      "id": "run-the-cycle",
+      "title": "Run discovery, mutation in an isolated copy, then stop at authorization",
+      "kind": "script",
+      "script": "scripts/h1-21/cycle.ts",
+      "why": "Run `npx tsx scripts/h1-21/cycle.ts --rungs=<rungs>`; `--resume` continues from the first incomplete stage and never repeats a completed one. Nothing is written to the real project without H1_21_OWNER_APPROVAL=apply AND a principal whose scope covers every changed path. Let the refusal happen: in H1.21 the principal refused src/core/access/LeluSession.ts and that was correct behaviour."
+    },
+    {
+      "id": "judge-by-the-defect",
+      "title": "A green change that misses the selected file is a failure",
+      "kind": "note",
+      "why": "The engineer stage passes only when at least one changed file is the file her own selection named. Sample 1 of H1.21 passed syntax, test and typecheck in the isolated copy while adding three unused direct-storage wrappers to a session module and touching nothing that was defective. Check the diff against the finding before you read the checkmarks."
+    },
+    {
+      "id": "revert-on-red",
+      "title": "Never leave a failed change in the tree",
+      "kind": "note",
+      "why": "If typecheck or the covering tests fail after apply, call revertAppliedRun({workspaceRoot, persistRoot, runId}) and record the failure. Then write the outcome to EngineeringMemory with kind 'lesson'. A failed run that leaves the tree clean is a usable result; a red tree is not."
+    },
+    {
+      "id": "do-not-fake-the-ui",
+      "title": "Report a 401 as a 401",
+      "kind": "note",
+      "why": "Serving the app on this branch works (`npx vite --host 0.0.0.0 --port 3000`), and the build stamp names the branch. But in H1.21 /api/engineer/status answered 401 behind cloud sign-in, so the self-development panel could not be observed. Say that plainly, with the screenshot, instead of substituting terminal output for a UI pass."
+    }
+  ]
+}

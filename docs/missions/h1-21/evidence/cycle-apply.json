@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "runId": "internal-mxayuolq-sdida0",
+ "detail": "The internal engineering principal's scope does not cover \"src/core/access/LeluSession.ts\". Nothing was written.",
+ "applied": [],
+ "hashes": {},
+ "backupDir": null,
+ "rolledBack": false,
+ "refused": {
+  "reason": "The internal engineering principal's scope does not cover \"src/core/access/LeluSession.ts\". Nothing was written.",
+  "path": "src/core/access/LeluSession.ts"
+ }
+}

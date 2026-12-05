@@ -1,0 +1,1 @@
+Replace each direct call with the owning layer's read/write/remove: keep lelu.browser.pending-url, lelu.thread.immersive, lelu.thread.fx exactly as written so stored values are still read, and preserve the existing backend precedence (localStorage first, sessionStorage as the in-tab fallback). Where a value is deliberately session-only, say so explicitly at the call site.

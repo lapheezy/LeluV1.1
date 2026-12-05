@@ -95,6 +95,18 @@ export interface CopyFactory {
 
 export interface WorkflowDeps {
   copyFactory: CopyFactory;
+  /**
+   * Files HER OWN cognition already named as affected, offered to the file
+   * selection before keyword ranking.
+   *
+   * H1.21 measured the gap this closes: her plan named
+   * `src/app/scene/genesis/chat/thread/ThreadStage.tsx`, but the shortlist was
+   * built from objective keywords alone, so that path never reached the model.
+   * Two independent runs then "fixed" a storage objective by editing a session
+   * module instead, leaving every selected defect in place. The plan was not
+   * wrong; it was never passed on.
+   */
+  focusFiles?: string[];
   reason?: ReasonFn;
   now?: () => number;
   /** Bounded, and counted in the evidence. */
@@ -374,8 +386,16 @@ function stringList(value: unknown): string[] {
  * overlap the objective — and the model still makes the final choice
  * from the shortlist. It never sees a path it cannot open.
  */
-export function rankCandidatePaths(objective: string, paths: string[], limit = MAX_CANDIDATE_LISTING): string[] {
+export function rankCandidatePaths(
+  objective: string,
+  paths: string[],
+  limit = MAX_CANDIDATE_LISTING,
+  focus: string[] = [],
+): string[] {
   const tokens = [...new Set(objective.toLowerCase().split(/[^a-z0-9]+/))].filter((token) => token.length > 2);
+  // Her plan's files lead the shortlist and are never crowded out by it.
+  const known = new Set(paths);
+  const pinned = [...new Set(focus.map(normalizeProjectPath))].filter((path) => known.has(path));
   const scored = paths.map((path) => {
     const lower = path.toLowerCase();
     let score = 0;
@@ -384,13 +404,16 @@ export function rankCandidatePaths(objective: string, paths: string[], limit = M
     }
     return { path, score };
   });
-  const matched = scored.filter((entry) => entry.score > 0).sort((a, b) => b.score - a.score || a.path.localeCompare(b.path));
-  if (matched.length >= limit) return matched.slice(0, limit).map((entry) => entry.path);
+  const matched = scored
+    .filter((entry) => entry.score > 0 && !pinned.includes(entry.path))
+    .sort((a, b) => b.score - a.score || a.path.localeCompare(b.path));
+  const ordered = [...pinned, ...matched.map((entry) => entry.path)];
+  if (ordered.length >= limit) return ordered.slice(0, limit);
   // The shortlist is topped up with the entry points of the tree so a
   // model is never limited to a keyword coincidence.
-  const chosen = new Set(matched.map((entry) => entry.path));
+  const chosen = new Set(ordered);
   const filler = paths.filter((path) => !chosen.has(path) && /^src\/(core|app)\/[^/]+\.tsx?$/.test(path)).slice(0, limit - chosen.size);
-  return [...chosen, ...filler];
+  return [...ordered, ...filler];
 }
 
 export interface GeneratedEdit {
@@ -889,7 +912,8 @@ export async function runInternalEngineering(
       return result({ status: "failed", summary: "The isolated copy contained no source files.", error: "empty copy", workspace: { id: copy.id, root: copy.root } });
     }
 
-    const candidates = rankCandidatePaths(trimmedObjective, sources);
+    const focus = (deps.focusFiles ?? []).map(normalizeProjectPath);
+    const candidates = rankCandidatePaths(trimmedObjective, sources, undefined, focus);
     const selection = await ask("selection", {
       system: SELECTION_SYSTEM,
       maxTokens: 1_200,
@@ -900,6 +924,9 @@ export async function runInternalEngineering(
         "",
         `CANDIDATE SOURCE FILES (${candidates.length} of ${sources.length}; only these are real):`,
         candidates.join("\n"),
+        ...(focus.length > 0
+          ? ["", `HER OWN ENGINEERING PLAN named these files as affected: ${focus.join(", ")}. They are listed first for that reason, not as an instruction to change them.`]
+          : []),
         "",
         `Test files (${Math.min(tests.length, 60)} shown):`,
         tests.slice(0, 60).join("\n") || "(none)",
