@@ -151,3 +151,34 @@ her.
 - The two mission artifacts were supplied as paths because four runs did not find them. A runtime with a working
   inspection loop (item 3 above) would not need that help, and the score for investigation would then measure her
   rather than the hand-off.
+
+---
+
+## 10. Repository advancement during this mission (mission §2)
+
+Reconciliation at mission start found `mission/h1-18-autonomous-engineering-ownership` at `95a5f4a7` with **no
+commits beyond the starting SHA** — i.e. the previous H1.18 execution had produced nothing. That was true when
+measured (17:2x UTC).
+
+**While this mission was running, that branch advanced.** It now holds three commits that I did not author, in the
+other chat's worktree (`/workspace/chats/c8145ecbf7a296501b000620`), and it is on `origin` at `03fd9653`:
+
+| SHA | Subject |
+|---|---|
+| `866f7bc8` | Give a sketch selection an owner instead of assuming it has one |
+| `c0a4ce76` | Record what H1.18 changed and admit who changed it |
+| `03fd9653` | Record the SHA the mission branch was pushed at |
+
+What this means for the record:
+
+- My starting SHA `95a5f4a76d4c2969ec50ecc68d252fea230f25d6` is unchanged and is an ancestor of my HEAD (verified
+  with `git merge-base --is-ancestor`). My branch does not contain those three commits and does not depend on them.
+- They postdate the reconciliation, so they are **not** evidence about the previous H1.18 execution that this
+  report evaluates; they are a later, separate attempt in a different worktree.
+- I did not merge them, cherry-pick them, inspect their contents, or assess their authorship. The subjects are
+  quoted here as repository state, nothing more.
+- No branch was overwritten: `mission/cosmos-creative-runtime-integration` remains at `95a5f4a7`,
+  `mission/h1-17-autonomous-engineering-adaptation` remains at `ff2e858a`.
+
+If those commits claim LÉLU authorship, that claim belongs to the other session and must be verified there. This
+mission's finding stands on its own artifacts, which are committed on `mission/h1-18-r-lelu-ownership`.
