@@ -119,7 +119,7 @@ executed. A gate is only PASS where the evidence exists in this branch.
 | G19 | Persistence and recovery | NOT VERIFIED | **PARTIAL** | sketch autosave + JSON round-trip test; no crash/reload drill |
 | G20 | Chat ↔ workspace continuity | NOT VERIFIED | **NOT VERIFIED** | not exercised |
 | G21 | Mobile & desktop performance | NOT VERIFIED | **NOT VERIFIED** | no mobile run, no measurement |
-| G22 | Regression, typecheck, build | NOT VERIFIED | **PARTIAL** | typecheck + build PASS; suite 11 pre-existing failures |
+| G22 | Regression, typecheck, build | NOT VERIFIED | **PARTIAL** | typecheck + build PASS; 145/145 creative/studio tests; full suite still carries 11 pre-existing failures and did not complete after the change within the host limit |
 | G23 | Learning & reproduction tests | NOT VERIFIED | **FAIL** | no LÉLU attempt exists |
 | G24 | Independent evaluation | NOT VERIFIED | **PARTIAL** | this report |
 | G25 | All evidence & documentation | NOT VERIFIED | **PARTIAL** | deliverables present; four visual areas missing |
@@ -134,7 +134,8 @@ to LÉLU.
 | `npx tsx --test tests/sketch-selection.test.ts` | **13/13 PASS** |
 | `npm run typecheck` | **PASS** |
 | `npm run build` | **PASS** |
-| Full `npm test` | 3899 tests, 11 failures — same identities as baseline (not re-diffed test-by-test) |
+| Full `npm test` after the change | **not completed** — killed by this host's 5-minute command cap at 1315 passing tests. The one failure reached was the same pre-existing `no workflow hands a provider credential to a build`. |
+| Focused creative/studio suites after the change | **145/145 pass** (`creative-*`, `creation-studio*`, `studio*`, `sketch-selection`) |
 | Visual | sketch drawn, selected, moved — three screenshots |
 
 Not run: browser/mobile E2E, performance budget, accessibility, WebGL fallback, render/export
