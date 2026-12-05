@@ -1,0 +1,224 @@
+{
+ "startedAt": "2026-12-05T20:57:14.807Z",
+ "installation": {
+  "installed": true,
+  "providerId": "runtime-file",
+  "file": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-20/runtime-store.json",
+  "source": "explicit-file",
+  "implicit": false,
+  "reason": "Runtime persistence is the file store at /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-20/runtime-store.json (registered as the local authority, source: explicit-file)."
+ },
+ "persistence": {
+  "installed": true,
+  "providerId": "runtime-file",
+  "file": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-20/runtime-store.json",
+  "source": "explicit-file",
+  "implicit": false,
+  "reason": "Runtime persistence is the file store at /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-20/runtime-store.json (registered as the local authority, source: explicit-file)."
+ },
+ "transcript": {
+  "objectiveId": "fffc4b8b-c1b8-4e86-bc4f-44d844786d50",
+  "startedAt": 1796504234808,
+  "finishedAt": 1796504234809,
+  "observations": [
+   {
+    "id": "2e2e3f55-c700-4f4d-a47a-da12d3f37cb3",
+    "source": "persistence-health",
+    "subject": "local provider local",
+    "detail": "Local persistence is in memory only for this session; no durable storage is available.",
+    "severity": "high",
+    "evidence": [
+     "provider local: state=available local=true detail=\"Local persistence is in memory only for this session; no durable storage is available.\""
+    ],
+    "observedAt": 1796504234808
+   }
+  ],
+  "deficiencies": [
+   {
+    "id": "f23b245d-b7f9-47f7-ad40-db4746f71666",
+    "observationIds": [
+     "2e2e3f55-c700-4f4d-a47a-da12d3f37cb3"
+    ],
+    "expected": "A local persistence provider that holds values across process boundaries.",
+    "actual": "Local persistence is in memory only for this session; no durable storage is available.",
+    "summary": "Local persistence is not durable: work recorded in this process does not survive it, so the journal, engineering memory and mission checkpoints all restart empty.",
+    "severity": "high",
+    "evidence": [
+     "provider local: state=available local=true detail=\"Local persistence is in memory only for this session; no durable storage is available.\""
+    ],
+    "uncertainty": "none"
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "8b904e64-aa4c-433e-9e7b-7f9dd429dade",
+    "deficiencyId": "f23b245d-b7f9-47f7-ad40-db4746f71666",
+    "statement": "The process has no durable local authority installed, so every store that delegates to it writes to memory.",
+    "confidence": 0.6,
+    "evidenceFor": [
+     "provider local: state=available local=true detail=\"Local persistence is in memory only for this session; no durable storage is available.\""
+    ],
+    "evidenceAgainst": [
+     "No investigation port was supplied, so this gap was not investigated further."
+    ],
+    "verification": "Write a record in one process, start a second process independently, and read it back; then run the named check the entry claims and compare the two results.",
+    "uncertainty": "some"
+   }
+  ],
+  "proposal": {
+   "id": "fffc4b8b-c1b8-4e86-bc4f-44d844786d50",
+   "stage": "plan",
+   "title": "Fix: Local persistence is not durable: work recorded in this process does not survive it, so th",
+   "rationale": "Local persistence is in memory only for this session; no durable storage is available. Fix: Local persistence is not durable: work recorded in this process does not survive it, so th scores 75/100 (high). Strongest signal: Impact (Bug). It can run fully inside the sandbox.",
+   "deficiencyId": "f23b245d-b7f9-47f7-ad40-db4746f71666",
+   "hypothesisId": "8b904e64-aa4c-433e-9e7b-7f9dd429dade",
+   "priority": {
+    "score": 75,
+    "level": "high",
+    "factors": [
+     {
+      "label": "Impact",
+      "value": "Bug",
+      "weight": 30,
+      "contribution": 30
+     },
+     {
+      "label": "Difficulty",
+      "value": "medium",
+      "weight": 15,
+      "contribution": 9
+     },
+     {
+      "label": "Risk",
+      "value": "low",
+      "weight": 15,
+      "contribution": 15
+     },
+     {
+      "label": "Confidence",
+      "value": "provider local: state=available local=tr",
+      "weight": 15,
+      "contribution": 7
+     },
+     {
+      "label": "Dependency value",
+      "value": "general",
+      "weight": 15,
+      "contribution": 4
+     },
+     {
+      "label": "Feasibility",
+      "value": "runs in the sandbox",
+      "weight": 10,
+      "contribution": 10
+     }
+    ],
+    "explanation": "Fix: Local persistence is not durable: work recorded in this process does not survive it, so th scores 75/100 (high). Strongest signal: Impact (Bug). It can run fully inside the sandbox."
+   },
+   "steps": [
+    {
+     "order": 1,
+     "action": "Reproduce the gap in the current tree and record the exact evidence.",
+     "target": null,
+     "check": "The same observation is produced by a second, independent process."
+    },
+    {
+     "order": 2,
+     "action": "Make the smallest change that removes the gap, without replacing the component that has it.",
+     "target": null,
+     "check": "Typecheck passes and no unrelated file changed."
+    },
+    {
+     "order": 3,
+     "action": "Verify in a fresh process, not in the process that made the change.",
+     "target": null,
+     "check": "The acceptance test for this gap passes after a restart."
+    }
+   ],
+   "acceptance": [
+    "The observation that produced this objective is no longer reproducible.",
+    "The verifying check runs in a fresh process and is named in the evidence."
+   ],
+   "risk": "low",
+   "requiresAuthorization": true,
+   "authorized": false,
+   "observations": [
+    "2e2e3f55-c700-4f4d-a47a-da12d3f37cb3"
+   ],
+   "createdAt": 1796504234809
+  },
+  "authorization": {
+   "allowed": true,
+   "grantId": "grant-h1-20-fffc4b8b",
+   "decidedBy": "owner:h1-20-autonomous-engineering",
+   "reason": "H1.20 authorizes one engineering objective on her own repository: she may investigate, modify and test her own code with the existing providers, within the paths the internal principal covers."
+  },
+  "unresolved": [
+   "No investigation port was supplied, so this gap was not investigated further."
+  ],
+  "stages": [
+   {
+    "stage": "observe",
+    "startedAt": 1796504234808,
+    "finishedAt": 1796504234809,
+    "summary": "1 observation(s) from real sources.",
+    "detail": [
+     "persistence-health: local provider local"
+    ]
+   },
+   {
+    "stage": "identify",
+    "startedAt": 1796504234809,
+    "finishedAt": 1796504234809,
+    "summary": "1 gap(s) between expected and actual.",
+    "detail": [
+     "Local persistence is not durable: work recorded in this process does not survive it, so the journal, engineering memory and mission checkpoints all restart empty."
+    ]
+   },
+   {
+    "stage": "investigate",
+    "startedAt": 1796504234809,
+    "finishedAt": 1796504234809,
+    "summary": "1 of 1 gap(s) could be investigated.",
+    "detail": [
+     "Local persistence is not durable: work recorded in this process does not survive it, so the journal, engineering memory and mission checkpoints all restart empty. → 0 evidence line(s)"
+    ]
+   },
+   {
+    "stage": "hypothesize",
+    "startedAt": 1796504234809,
+    "finishedAt": 1796504234809,
+    "summary": "1 testable hypothesis/hypotheses; each names how it could be falsified.",
+    "detail": [
+     "The process has no durable local authority installed, so every store that delegates to it writes to memory. (confidence 0.6)"
+    ]
+   },
+   {
+    "stage": "prioritize",
+    "startedAt": 1796504234809,
+    "finishedAt": 1796504234809,
+    "summary": "Fix: Local persistence is not durable: work recorded in this process does not survive it, so th scores 75/100 (high).",
+    "detail": [
+     "Fix: Local persistence is not durable: work recorded in this process does not survive it, so th scores 75/100 (high). Strongest signal: Impact (Bug). It can run fully inside the sandbox."
+    ]
+   },
+   {
+    "stage": "plan",
+    "startedAt": 1796504234809,
+    "finishedAt": 1796504234809,
+    "summary": "Plan written with 3 steps and 2 acceptance criteria.",
+    "detail": []
+   },
+   {
+    "stage": "authorize",
+    "startedAt": 1796504234809,
+    "finishedAt": 1796504234809,
+    "summary": "Authorized by owner:h1-20-autonomous-engineering.",
+    "detail": [
+     "H1.20 authorizes one engineering objective on her own repository: she may investigate, modify and test her own code with the existing providers, within the paths the internal principal covers."
+    ]
+   }
+  ],
+  "escalation": null
+ }
+}

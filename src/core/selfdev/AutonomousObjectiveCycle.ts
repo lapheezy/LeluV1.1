@@ -204,12 +204,14 @@ function proposalId(): string {
  * reader can check. Nothing is inferred here: an observation is a fact, and
  * `identify` is where facts become a gap.
  */
-export function collectDefaultObservations(): Observation[] {
+export function collectDefaultObservations(
+  health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),
+): Observation[] {
   const at = Date.now();
   const observations: Observation[] = [];
 
   try {
-    for (const provider of persistenceProviderHealth()) {
+    for (const provider of health) {
       // `state: "available"` is not durability. H1.18's blindness came from
       // treating it as though it were: the browser provider reported available
       // while storing in memory. The question is answered by `durable`.

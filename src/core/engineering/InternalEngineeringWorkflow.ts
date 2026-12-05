@@ -301,7 +301,7 @@ const IMPLEMENTATION_SYSTEM = [
   "Answer with ONE JSON object and nothing else.",
 ].join(" ");
 
-const NEW_FILE_PATTERN = /^(src|tests)\/[A-Za-z0-9_@+./-]+\.(ts|tsx)$/;
+const NEW_FILE_PATTERN = /^(src|tests|plugins|scripts)\/[A-Za-z0-9_@+./-]+\.(ts|tsx)$/;
 const TEST_FILE_PATTERN = /^tests\/[A-Za-z0-9_.-]+\.test\.tsx?$/;
 
 /** The first balanced JSON object in a model reply (fenced or bare). */
@@ -766,6 +766,63 @@ function saysProviderUnavailable(result: ReasonResult): boolean {
 }
 
 /**
+ * Did the provider refuse the REQUEST SIZE rather than the work?
+ *
+ * H1.20's third live run chose three real files, built a grounded prompt of
+ * 7,933 input tokens, and was answered `413 Request too large ... ITPM: Limit
+ * 7000`. `saysProviderUnavailable` matched that 413, the run ended "blocked"
+ * and nothing was written — but a size refusal is the one provider failure the
+ * pathway can repair by itself: send less. Classifying it separately is what
+ * lets the implementation step retry instead of stopping.
+ */
+function isContextOverflow(result: ReasonResult): boolean {
+  return /413|request too large|too many tokens|context (length|window)|maximum context|ITPM|tokens per minute|input tokens/i.test(
+    result.error ?? "",
+  );
+}
+
+/** How much of the repository goes into ONE prompt. `LELU_ENGINEERING_CONTEXT_CHARS` overrides it. */
+const IMPLEMENTATION_CONTEXT_CHARS = Number(process.env.LELU_ENGINEERING_CONTEXT_CHARS ?? "10000");
+
+/**
+ * Distribute a character budget across the files she chose.
+ *
+ * `numberedWindow` bounds each file (150 lines) but nothing bounded the sum, so
+ * three inspected files plus the measured contracts overflowed a 7k-token
+ * provider budget. A window that does not fit loses its middle and keeps its
+ * head and tail, whose printed numbers are still the file's real ones, so a
+ * line-addressed edit still grounds in reality.
+ */
+export function budgetedWindows(
+  paths: readonly string[],
+  files: Readonly<Record<string, string>>,
+  objective: string,
+  budget: number,
+): string[] {
+  if (paths.length === 0) return [];
+  const share = Math.max(2_000, Math.floor(budget / paths.length));
+  return paths
+    .map((path) => {
+      const content = files[path];
+      if (content === undefined) return "";
+      const view = numberedWindow(content, objective);
+      const header = `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===`;
+      if (view.text.length <= share) return `${header}\n${view.text}`;
+      const rows = view.text.split("\n");
+      const keep = Math.max(24, Math.floor(rows.length * (share / view.text.length)));
+      const head = rows.slice(0, Math.ceil(keep * 0.6));
+      const tail = rows.slice(Math.max(head.length, rows.length - Math.max(8, keep - head.length)));
+      const elided = rows.length - head.length - tail.length;
+      return (
+        `${header}\n${head.join("\n")}\n` +
+        `... ${elided} line(s) elided here to fit the provider's context; the numbers above and below are the file's real ones ...\n` +
+        `${tail.join("\n")}`
+      );
+    })
+    .filter((block) => block.length > 0);
+}
+
+/**
  * The loop. Every branch that stops records WHY, in the result and in the
  * attribution trail, so a run can be replayed from its own evidence.
  */
@@ -878,12 +935,43 @@ export async function runInternalEngineering(
   try {
     record({ actor: "lelu-tool-execution", action: "workspace.copy", detail: "Creating an isolated working copy of the tracked source." });
     copy = await deps.copyFactory.create(runId);
-    const sources = (await copy.list("src")).filter((path) => /\.(ts|tsx)$/.test(path) && !path.endsWith(".d.ts"));
+    /**
+     * THE CODE SURFACE THIS REPOSITORY ACTUALLY BUILDS.
+     *
+     * H1.19 listed `src` only. An objective naming `plugins/runtimePersistence.ts`
+     * therefore had no real candidate in front of the model, and the model — told
+     * that only the listed paths were real — answered
+     * `src/plugins/runtimePersistence.ts`, which has never existed. The workflow
+     * accepted that as a CREATE target, so it reported a successful selection,
+     * inspected nothing and staged no edit. A listing that omits half the
+     * repository manufactures the hallucination it then reports as a model
+     * limitation.
+     */
+    const isCodeFile = (path: string): boolean => /\.(ts|tsx)$/.test(path) && !path.endsWith(".d.ts");
+    const sources: string[] = [];
+    for (const root of ["src", "plugins", "scripts"]) {
+      for (const file of await copy.list(root)) {
+        if (isCodeFile(file)) sources.push(file);
+      }
+    }
+    // Root-level TypeScript that belongs to a build program (server.ts).
+    for (const file of await copy.list("")) {
+      if (isCodeFile(file) && !file.includes("/")) sources.push(file);
+    }
     const tests = (await copy.list("tests")).filter((path) => TEST_FILE_PATTERN.test(path));
+    // Every directory that really exists among the listed files, so a create
+    // target can be checked against the tree instead of trusted.
+    const directories = new Set<string>();
+    for (const file of [...sources, ...tests]) {
+      const parts = file.split("/");
+      for (let index = 1; index < parts.length; index += 1) directories.add(parts.slice(0, index).join("/"));
+    }
     record({
       actor: "lelu-tool-execution",
       action: "repository.inspected",
-      detail: `${sources.length} source files and ${tests.length} test files listed in ${copy.root}.`,
+      detail:
+        `${sources.length} code files (src, plugins, scripts and root) and ${tests.length} test files ` +
+        `listed in ${copy.root}, across ${directories.size} real directories.`,
     });
     if (sources.length === 0) {
       return result({ status: "failed", summary: "The isolated copy contained no source files.", error: "empty copy", workspace: { id: copy.id, root: copy.root } });
@@ -904,8 +992,10 @@ export async function runInternalEngineering(
         `Test files (${Math.min(tests.length, 60)} shown):`,
         tests.slice(0, 60).join("\n") || "(none)",
         "",
-        "A path under src/ or tests/ that is NOT in this listing is allowed when the objective asks " +
-          "you to create it: name it in \"files\" and it becomes a new file, not an error.",
+        "Only paths in this listing are real. If the objective names a file, find its EXACT path here " +
+          "and copy it character for character: do not add or remove a directory prefix.",
+        "A path that is not listed is treated as a request to CREATE a file, and is only accepted when " +
+          "its parent directory already exists in this repository.",
         "",
         'Reply as JSON: {"files": ["src/..."], "issue": "what in these files relates to the objective (2-4 sentences)", "plan": "the smallest change that addresses it (2-4 sentences)", "tests": ["tests/....test.ts"]}',
       ].join("\n"),
@@ -931,8 +1021,35 @@ export async function runInternalEngineering(
     // An EXISTING TEST is inspectable too: a later change can invalidate the
     // test that used to prove the old behaviour, and a loop that can only add
     // tests can never maintain one.
-    const chosen = requestedPaths
-      .filter((path) => sources.includes(path) || tests.includes(path))
+    /**
+     * A NEAR-MISS PATH IS CORRECTED TO THE REAL FILE, NOT TREATED AS A CREATION.
+     *
+     * Measured in H1.19: the objective said `plugins/runtimePersistence.ts`, the
+     * listing contained only `src/**`, and the model answered
+     * `src/plugins/runtimePersistence.ts`. That path is not a new module she
+     * decided to write; it is the real file with an invented prefix. Resolving by
+     * a UNIQUE file name repairs the model-to-edit translation while leaving a
+     * genuine create target (a name that matches nothing) as a creation. The
+     * correction is recorded, so it is visible rather than silent.
+     */
+    const resolved = requestedPaths.map((path) => {
+      if (sources.includes(path) || tests.includes(path)) return { path, requested: path };
+      const basename = path.split("/").pop() ?? path;
+      const matches = [...sources, ...tests].filter((candidate) => (candidate.split("/").pop() ?? candidate) === basename);
+      return matches.length === 1 ? { path: matches[0], requested: path } : { path, requested: path };
+    });
+    for (const entry of resolved) {
+      if (entry.path !== entry.requested) {
+        record({
+          actor: "lelu-tool-execution",
+          action: "path.corrected",
+          detail: `${entry.requested} is not a path in this repository; resolved to ${entry.path} by its unique file name.`,
+        });
+      }
+    }
+    const chosen = resolved
+      .filter((entry) => sources.includes(entry.path) || tests.includes(entry.path))
+      .map((entry) => entry.path)
       .slice(0, maxFiles);
     // A TARGET THAT DOES NOT EXIST YET IS A CREATION, NOT AN ERROR.
     //
@@ -941,18 +1058,48 @@ export async function runInternalEngineering(
     // died before any work. A path under src/ or tests/ that is not in the
     // listing is a legitimate create target, as long as it is safe and not a
     // redirection onto a different existing file.
-    const newTargets = requestedPaths
-      .filter((path) => !sources.includes(path) && !tests.includes(path))
-      .filter((path) => NEW_FILE_PATTERN.test(path) && !path.split("/").includes(".."))
-      .slice(0, maxFiles);
+    const parentOf = (path: string): string => path.split("/").slice(0, -1).join("/");
+    /**
+     * Does this directory really exist in the copy?
+     *
+     * A creation needs a real parent. Without that rule an invented
+     * `src/plugins/...` was accepted as a target under a tree that does not
+     * exist, and the run inspected nothing while reporting a choice. The
+     * derived set alone is not enough to answer it: a real directory that holds
+     * no `.ts` file never appears in the listing, so the copy itself is asked.
+     * It lists what is on disk, and a phantom directory lists nothing.
+     */
+    // Captured after the null check above, because the narrowing does not
+    // survive into an async closure.
+    const workingCopy = copy;
+    const directoryExists = async (directory: string): Promise<boolean> => {
+      if (directory === "" || directories.has(directory)) return true;
+      try {
+        return (await workingCopy.list(directory)).length > 0;
+      } catch {
+        return false;
+      }
+    };
+
+    const newTargets: string[] = [];
+    for (const entry of resolved) {
+      if (newTargets.length >= maxFiles) break;
+      if (sources.includes(entry.path) || tests.includes(entry.path)) continue;
+      if (!NEW_FILE_PATTERN.test(entry.path)) continue;
+      if (entry.path.split("/").includes("..")) continue;
+      if (!(await directoryExists(parentOf(entry.path)))) continue;
+      newTargets.push(entry.path);
+    }
     if (chosen.length === 0 && newTargets.length === 0) {
+      const rejected = requestedPaths
+        .filter((path) => !chosen.includes(path) && !newTargets.includes(path))
+        .map((path) => `${path} (not a listed file, and ${parentOf(path) || "its parent"} is not a real directory)`);
       return result({
         status: "failed",
         summary:
-          "The model chose no file: neither an existing source file nor a valid new path under " +
-          "src/ or tests/.",
+          "The model chose no usable file. Rejected: " + (rejected.join("; ") || "(no paths requested)") + ".",
         error: "no files chosen",
-        failure: { kind: "objective", detail: "selection returned no usable target" },
+        failure: { kind: "objective", detail: `selection returned no usable target: ${rejected.join("; ")}` },
         provider: selection.provider,
         model: selection.model,
         workspace: { id: copy.id, root: copy.root },
@@ -1026,7 +1173,11 @@ export async function runInternalEngineering(
     ].join("\n");
 
     /* ---- implement ---- */
-    const implementation = await ask("implementation", {
+    // One prompt, built from a bounded context. The retry below is why this is a
+    // closure: the same request is made again with less context rather than a
+    // second, differently-worded one.
+    const askImplementation = (paths: readonly string[], budget: number): ReturnType<typeof ask> =>
+      ask("implementation", {
       system: IMPLEMENTATION_SYSTEM,
       // H1.11: a 4,096-token generation on four CPU cores did not finish inside
       // the 180 s local deadline. The call was aborted, the reply was empty, and
@@ -1048,10 +1199,7 @@ export async function runInternalEngineering(
         "",
         "FILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own",
         "(1-based); they are what a line edit must refer to, not the position inside the window.",
-        ...filesInspected.map((path) => {
-          const view = numberedWindow(originals[path], objective);
-          return `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===\n${view.text}`;
-        }),
+        ...budgetedWindows(paths, originals, objective, budget),
         ...(newTargets.length > 0
           ? [
               "",
@@ -1086,7 +1234,23 @@ export async function runInternalEngineering(
         "",
         'Reply as JSON: {"plan": "what you change and why, 2-5 sentences", "edits": [{"path": "...", "lineFrom": 12, "lineTo": 14, "replaceLines": "..."} or {"path": "...", "create": "..."}], "tests": ["tests/..."]}',
       ].join("\n"),
-    });
+      });
+
+    let implementation = await askImplementation(filesInspected, IMPLEMENTATION_CONTEXT_CHARS);
+    if (!implementation.ok && isContextOverflow(implementation)) {
+      // A 413 is recoverable: the selected files stay, the context shrinks.
+      record({
+        actor: "lelu-reasoning",
+        action: "reasoning.retried",
+        detail:
+          `The provider refused the request size (${(implementation.error ?? "").slice(0, 180)}); ` +
+          `retrying with ${filesInspected.slice(0, 1).join(", ") || "no files"} and a third of the context.`,
+      });
+      implementation = await askImplementation(
+        filesInspected.slice(0, 1),
+        Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)),
+      );
+    }
     if (!implementation.ok) {
       record({ actor: "lelu-reasoning", action: "reasoning.failed", detail: implementation.error ?? "provider failure", provider: implementation.provider, model: implementation.model, durationMs: implementation.durationMs });
       return result({
@@ -1459,7 +1623,11 @@ export async function runInternalEngineering(
         if (!list.includes(Number(match[2]))) list.push(Number(match[2]));
         failureAnchors.set(match[1], list);
       }
-      const revision = await ask("revision", {
+      // Same bounded context as the implementation step, for the same measured
+      // reason: the revision prompt carried every written file plus the lines
+      // the checks named, and the provider answered 413 with an empty reply.
+      const askRevision = (budget: number): ReturnType<typeof ask> =>
+        ask("revision", {
         system: IMPLEMENTATION_SYSTEM,
         maxTokens: 1_500,
         timeoutMs: 600_000,
@@ -1475,16 +1643,18 @@ export async function runInternalEngineering(
           failureText.slice(0, 6_000),
           "",
           "CURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):",
-          ...Object.keys(current).map((path) => {
-            const view = numberedWindow(current[path], objective);
-            return `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===\n${view.text}`;
-          }),
-          ...Object.keys(current).flatMap((path) =>
-            (failureAnchors.get(path) ?? []).slice(0, 3).map((line) => {
-              const around = windowAroundLine(current[path], line, 50);
-              return `\n=== ${path} AROUND THE LINE THE CHECK NAMED (line ${line}) ===\n${around}`;
-            }),
-          ),
+          ...budgetedWindows(Object.keys(current), current, objective, budget),
+          // The anchored windows are the most valuable part of a repair, so they
+          // are added only to the full-budget request; the reduced retry keeps
+          // room for them by citing the failure text alone.
+          ...(budget >= IMPLEMENTATION_CONTEXT_CHARS
+            ? Object.keys(current).flatMap((path) =>
+                (failureAnchors.get(path) ?? []).slice(0, 3).map((line) => {
+                  const around = windowAroundLine(current[path], line, 50);
+                  return `\n=== ${path} AROUND THE LINE THE CHECK NAMED (line ${line}) ===\n${around}`;
+                }),
+              )
+            : []),
           // When nothing was staged, she still needs the files she read.
           ...(currentFiles.length === 0
             ? [
@@ -1503,7 +1673,17 @@ export async function runInternalEngineering(
           "",
           'Reply as JSON: {"plan": "what you corrected and why (2-5 sentences)", "edits": [{"path": "...", "lineFrom": 30, "lineTo": 32, "replaceLines": "..."}], "tests": ["tests/..."]}',
         ].join("\n"),
-      });
+        });
+
+      let revision = await askRevision(IMPLEMENTATION_CONTEXT_CHARS);
+      if (!revision.ok && isContextOverflow(revision)) {
+        record({
+          actor: "lelu-reasoning",
+          action: "reasoning.retried",
+          detail: `The revision request was refused for size (${(revision.error ?? "").slice(0, 180)}); retrying with a third of the context.`,
+        });
+        revision = await askRevision(Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)));
+      }
       if (!revision.ok) {
         return result({
           status: "failed",

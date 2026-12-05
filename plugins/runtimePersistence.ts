@@ -197,6 +197,11 @@ export class RuntimeFileStore implements PersistenceProvider, PersistenceStore {
     this.persist();
   }
 
+  public keys(): string[] {
+    this.load();
+    return Array.from(this.values.keys()).sort();
+  }
+
   public health(): PersistenceHealth {
     this.load();
     return {

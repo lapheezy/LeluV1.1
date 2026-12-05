@@ -230,7 +230,20 @@ export function createIsolatedCopyFactory(options: IsolatedCopyOptions): CopyFac
             // `tsc -b` writes a build-info file into node_modules/.tmp, which
             // is the SHARED module tree. `-p … --noEmit` typechecks the same
             // source with no shared state.
-            return run(["npx", "tsc", "-p", "tsconfig.app.json", "--noEmit"], copyRoot, 240_000);
+            //
+            // H1.20: `tsconfig.app.json` includes ONLY `src`, so an edit to
+            // plugins/ or server.ts was never typechecked at all — the check
+            // could pass green while the change did not compile. Both programs
+            // are checked now; the node program reaches plugins/ through
+            // server.ts's import graph.
+            const app = await run(["npx", "tsc", "-p", "tsconfig.app.json", "--noEmit"], copyRoot, 240_000);
+            if (!app.ok) return app;
+            const node = await run(["npx", "tsc", "-p", "tsconfig.node.json", "--noEmit"], copyRoot, 240_000);
+            return {
+              ...node,
+              command: `${app.command} && ${node.command}`,
+              durationMs: app.durationMs + node.durationMs,
+            };
           }
           if (operation === "syntax-files") {
             if (safeFiles.length === 0) {

@@ -74,7 +74,19 @@ export interface ApplyOutcome {
   refused?: { reason: string; path?: string };
 }
 
-const SAFE_PATH = /^(src|tests)\/[A-Za-z0-9_@+./-]+\.(ts|tsx)$/;
+/**
+ * Shape safety, not authority.
+ *
+ * This used to be `^(src|tests)/`, which made the applier STRICTER than the
+ * authorization it runs under: `InternalEngineeringPrincipal`'s recorded scope
+ * already permits `plugins/` and `scripts/`, but no change there could ever be
+ * applied, so a validated edit to the runtime's own plugin code was refused
+ * after passing every check. H1.20 measured that: LÉLU produced and verified a
+ * change to plugins/runtimePersistence.ts and the apply path could not accept
+ * it. Authority stays where it belongs — `principal.covers(path)` — and this
+ * pattern only rejects traversal, binaries and anything outside code roots.
+ */
+const SAFE_PATH = /^(src|tests|plugins|scripts)\/[A-Za-z0-9_@+./-]+\.(ts|tsx)$/;
 
 /** Raw-content SHA-256, so a file's hash means the file, not its JSON. */
 export function fileDigest(content: string): string {
