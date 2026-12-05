@@ -1,0 +1,309 @@
+{
+ "mission": "H1.18",
+ "harness": "scripts/h1-18/implementation.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "Problem: The `variantId` is used to select the appropriate variant of the thread, but it is not validated or sanitized before being used, which could lead to security vulnerabilities.\nChange: Add a validation step to ensure that the `variantId` is a valid string before using it to select the variant.",
+ "objectiveSource": "evidence/chosen-objective.txt (LÉLU's answer to question 4, verbatim)",
+ "model": "qwen2.5-coder:3b",
+ "allowCloud": false,
+ "startedAt": "2026-12-05T17:58:37.374Z",
+ "finishedAt": "2026-12-05T18:04:21.179Z",
+ "wallMs": 343805,
+ "status": "failed",
+ "failure": {
+  "kind": "checks-failed",
+  "detail": "typecheck, typecheck"
+ },
+ "provider": "Local (on-device)",
+ "resolvedModel": "qwen2.5-coder:3b",
+ "issue": "The `variantId` is used to select the appropriate variant of the thread, but it is not validated or sanitized before being used, which could lead to security vulnerabilities.",
+ "plan": "Add a validation step to ensure that the `variantId` is a valid string before using it to select the variant.",
+ "summary": "The change did not pass its checks after 1 revision(s): typecheck, typecheck.",
+ "filesInspected": [
+  "src/core/thread/ThreadVariants.ts"
+ ],
+ "filesChanged": [
+  "src/core/thread/ThreadVariants.ts"
+ ],
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 908ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/core/thread/ThreadVariants.ts",
+   "exitCode": 0,
+   "durationMs": 908
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 2851ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/chat-transcript.test.ts",
+   "exitCode": 0,
+   "durationMs": 2851
+  },
+  {
+   "name": "typecheck",
+   "ok": false,
+   "detail": "\u001b[96msrc/core/thread/ThreadVariants.ts\u001b[0m:\u001b[93m91\u001b[0m:\u001b[93m29\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS6133: \u001b[0m'id' is declared but its value is never read. | \u001b[7m91\u001b[0m export function variantById(id: string): VariantSpec { | \u001b[7m  \u001b[0m \u001b[91m                            ~~\u001b[0m | \u001b[96msrc/core/thread/ThreadVariants.ts\u001b[0m:\u001b[93m91\u001b[0m:\u001b[93m42\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2355: \u001b[0mA function whose declared type is neither 'undefined', 'void', nor 'any' must return a value. | \u001b[7m91\u001b[0m export function variantById(id: string): VariantSpec { | \u001b[7m  \u001b[0m \u001b[91m                                         ~~~~~~~~",
+   "command": "npx tsc -p tsconfig.app.json --noEmit",
+   "exitCode": 2,
+   "durationMs": 30598
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1042ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/core/thread/ThreadVariants.ts",
+   "exitCode": 0,
+   "durationMs": 1042
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 1028ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/chat-transcript.test.ts",
+   "exitCode": 0,
+   "durationMs": 1028
+  },
+  {
+   "name": "typecheck",
+   "ok": false,
+   "detail": "\u001b[96msrc/app/scene/genesis/chat/thread/ThreadStage.tsx\u001b[0m:\u001b[93m40\u001b[0m:\u001b[93m51\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2305: \u001b[0mModule '\"../../../../../core/thread/ThreadVariants\"' has no exported member 'variantById'. | \u001b[7m40\u001b[0m import { layoutThread, placed, subscribeVariants, variantById, variants, type Rect } from \"../../../../../core/thread/ThreadVariants\"; | \u001b[7m  \u001b[0m \u001b[91m                                                  ~~~~~~~~~~~\u001b[0m | \u001b[96msrc/core/thread/ThreadVariants.ts\u001b[0m:\u001b[93m91\u001b[0m:\u001b[93m12\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2552: \u001b[0mCannot find name 'variantId'. Did you mean 'variants'? | ",
+   "command": "npx tsc -p tsconfig.app.json --noEmit",
+   "exitCode": 2,
+   "durationMs": 29801
+  }
+ ],
+ "revisions": 1,
+ "diff": [
+  {
+   "path": "src/core/thread/ThreadVariants.ts",
+   "status": "modified",
+   "addedLines": 1,
+   "removedLines": 3,
+   "patch": "--- a/src/core/thread/ThreadVariants.ts\n+++ b/src/core/thread/ThreadVariants.ts\n@@ -88,9 +88,7 @@\n export function variants(): VariantSpec[] {\n   return [...BUILT_IN_VARIANTS, ...loadCustom()];\n }\n-export function variantById(id: string): VariantSpec {\n-  return variants().find((v) => v.id === id) ?? BUILT_IN_VARIANTS[1];\n-}\n+if (typeof variantId !== 'string') throw new Error('variantId must be a string.');\n export function subscribeVariants(l: () => void): () => void {\n   listeners.add(l);\n   return () => void listeners.delete(l);"
+  }
+ ],
+ "attribution": [
+  {
+   "at": 1796493517375,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Problem: The `variantId` is used to select the appropriate variant of the thread, but it is not validated or sanitized before being used, which could lead to security vulnerabilities.\nChange: Add a validation step to ensure that the `variantId` is a valid string before using it to select the variant."
+  },
+  {
+   "at": 1796493517375,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1796493517729,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1307 source files and 401 test files listed in /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-18/workspaces/internal-mxaputkv-wy524f."
+  },
+  {
+   "at": 1796493651784,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "durationMs": 134011
+  },
+  {
+   "at": 1796493651784,
+   "actor": "lelu-tool-execution",
+   "action": "source.read",
+   "detail": "Read src/core/thread/ThreadVariants.ts from the isolated copy."
+  },
+  {
+   "at": 1796493722342,
+   "actor": "lelu-reasoning",
+   "action": "change.proposed",
+   "detail": "Produced a structured plan and edit set.",
+   "provider": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "durationMs": 70554
+  },
+  {
+   "at": 1796493722343,
+   "actor": "lelu-tool-execution",
+   "action": "change.staged",
+   "detail": "Wrote src/core/thread/ThreadVariants.ts into /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-18/workspaces/internal-mxaputkv-wy524f."
+  },
+  {
+   "at": 1796493722344,
+   "actor": "automated-validation",
+   "action": "test.excluded",
+   "detail": "tests/chat-transcript.test.ts excluded: it does not reference any changed module (src/core/thread/ThreadVariants.ts), so passing it would prove nothing about this change."
+  },
+  {
+   "at": 1796493723252,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 908
+  },
+  {
+   "at": 1796493726104,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/chat-transcript.test.ts",
+   "durationMs": 2851
+  },
+  {
+   "at": 1796493756702,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "\u001b[96msrc/core/thread/ThreadVariants.ts\u001b[0m:\u001b[93m91\u001b[0m:\u001b[93m29\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS6133: \u001b[0m'id' is declared but its value is never read. | \u001b[7m91\u001b[0m export function variantById(id: string): VariantSpec { | \u001b[7m  \u001b[0m \u001b[91m                            ~~\u001b[0m | \u001b[96msrc/core/thread/ThreadVariants.ts\u001b[0m:\u001b[93m91\u001b[0m:\u001b[93m42\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2355: \u001b[0mA function whose declared type is neither 'undefined', 'void', nor 'any' must return a value. | \u001b[7m91\u001b[0m export function variantById(id: string): VariantSpec { | \u001b[7m  \u001b[0m \u001b[91m                                         ~~~~~~~~",
+   "durationMs": 30598
+  },
+  {
+   "at": 1796493756702,
+   "actor": "lelu-reasoning",
+   "action": "failure.read",
+   "detail": "Reading the real failures before revision 1."
+  },
+  {
+   "at": 1796493829307,
+   "actor": "lelu-reasoning",
+   "action": "change.revised",
+   "detail": "Revision 1 produced.",
+   "provider": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "durationMs": 72602
+  },
+  {
+   "at": 1796493829307,
+   "actor": "lelu-tool-execution",
+   "action": "change.restaged",
+   "detail": "Rewrote src/core/thread/ThreadVariants.ts in the isolated copy."
+  },
+  {
+   "at": 1796493830349,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1042
+  },
+  {
+   "at": 1796493831377,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/chat-transcript.test.ts",
+   "durationMs": 1028
+  },
+  {
+   "at": 1796493861178,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "\u001b[96msrc/app/scene/genesis/chat/thread/ThreadStage.tsx\u001b[0m:\u001b[93m40\u001b[0m:\u001b[93m51\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2305: \u001b[0mModule '\"../../../../../core/thread/ThreadVariants\"' has no exported member 'variantById'. | \u001b[7m40\u001b[0m import { layoutThread, placed, subscribeVariants, variantById, variants, type Rect } from \"../../../../../core/thread/ThreadVariants\"; | \u001b[7m  \u001b[0m \u001b[91m                                                  ~~~~~~~~~~~\u001b[0m | \u001b[96msrc/core/thread/ThreadVariants.ts\u001b[0m:\u001b[93m91\u001b[0m:\u001b[93m12\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2552: \u001b[0mCannot find name 'variantId'. Did you mean 'variants'? | ",
+   "durationMs": 29801
+  }
+ ],
+ "approval": null,
+ "workspace": {
+  "id": "internal-mxaputkv-wy524f",
+  "root": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-18/workspaces/internal-mxaputkv-wy524f"
+ },
+ "replies": [
+  {
+   "at": 1796493651784,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nProblem: The `variantId` is used to select the appropriate variant of the thread, but it is not validated or sanitized before being used, which could lead to security vulnerabilities.\nChange: Add a validation step to ensure that the `variantId` is a valid string before using it to select the variant.\n\nCANDIDATE SOURCE FILES (40 of 1307; only these are real):\nsrc/core/spatial/SpatialValidation.ts\nsrc/core/workspace/workspaceValidation.ts\nsrc/core/studio/StudioSecurity.ts\nsrc/temporal/nre/select.ts\nsrc/core/thread/ThreadVariants.ts\nsrc/app/scene/genesis/chat/thread/DiagnosticsObject.tsx\nsrc/app/scene/genesis/chat/thread/RaindropFeed.tsx\nsrc/app/scene/genesis/chat/thread/ThreadMap.tsx\nsrc/app/scene/genesis/chat/thread/ThreadStage.tsx\nsrc/app/scene/genesis/chat/thread/YouTubeObject.tsx\nsrc/app/scene/genesis/engines/GrowthEngine.ts\nsrc/app/scene/genesis/engines/WeatherEngine.ts\nsrc/app/scene/genesis/GenesisNotificationCenter.tsx\nsrc/app/scene/genesis/GenesisNotificationsPanel.tsx\nsrc/app/scene/genesis/GenesisTheme.ts\nsrc/app/scene/genesis/home/homeConceptNotes.ts\nsrc/app/scene/genesis/home/homeWeather.ts\nsrc/app/scene/genesis/integration/SecurityCenterPanel.tsx\nsrc/app/scene/genesis/SelectedArtifactChip.tsx\nsrc/app/scene/genesis/spatial/PlaceInWorldButton.tsx\nsrc/app/scene/worlds/CosmosTheme.tsx\nsrc/app/scene/worlds/ThemeVars.tsx\nsrc/app/scene/worlds/ThreadWorld.tsx\nsrc/brain/MemorySynthesizer.ts\nsrc/core/asre/lelu2/distributions.ts\nsrc/core/cognition/SelfChangeAwareness.ts\nsrc/core/couture/selection.ts\nsrc/core/native/capabilities/notifications.ts\nsrc/core/notifications/NotificationProvider.ts\nsrc/core/notifications/NotificationRouting.ts\nsrc/core/security/authz/RelationshipStore.ts\nsrc/core/security/PersonalityGuard.ts\nsrc/core/security/policy.ts\nsrc/core/security/PromptInjectionGuard.ts\nsrc/core/thread/ThreadObjects.ts\nsrc/core/voice/VoiceMicButton.tsx\nsrc/core/worlds/cosmosTheme.ts\nsrc/core/worlds/ThemeFamilies.ts\nsrc/core/worlds/ThemeTools.ts\nsrc/og/components/core/CoreThemeEngine.ts\n\nTest files (60 shown):\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\ntests/chat-universe-model.test.ts\ntests/claim-grounding.test.ts\ntests/claims.test.ts\ntests/cognition-chat-integration.test.ts\n\nA path under src/ or tests/ that is NOT in this listing is allowed when the objective asks you to create it: name it in \"files\" and it becomes a new file, not an error.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1188,
+    "completionTokens": 101
+   },
+   "text": "```json\n{\n  \"files\": [\"src/core/thread/ThreadVariants.ts\"],\n  \"issue\": \"The `variantId` is used to select the appropriate variant of the thread, but it is not validated or sanitized before being used, which could lead to security vulnerabilities.\",\n  \"plan\": \"Add a validation step to ensure that the `variantId` is a valid string before using it to select the variant.\",\n  \"tests\": [\"tests/chat-transcript.test.ts\"]\n}\n```",
+   "durationMs": 134011
+  },
+  {
+   "at": 1796493722342,
+   "purpose": "implementation",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nProblem: The `variantId` is used to select the appropriate variant of the thread, but it is not validated or sanitized before being used, which could lead to security vulnerabilities.\nChange: Add a validation step to ensure that the `variantId` is a valid string before using it to select the variant.\n\nYOUR ANALYSIS\nThe `variantId` is used to select the appropriate variant of the thread, but it is not validated or sanitized before being used, which could lead to security vulnerabilities.\n\nYOUR PLAN\nAdd a validation step to ensure that the `variantId` is a valid string before using it to select the variant.\n\nFILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own\n(1-based); they are what a line edit must refer to, not the position inside the window.\n\n=== src/core/thread/ThreadVariants.ts (335 lines; showing 13-162) ===\n13|  *                 thread, a progress spine with nodes down the right edge\n14|  *   live       D  landscape: LÉLU and her live steps left, objects in a\n15|  *                 central 2×2, \"LÉLU Live\" activity right, a tool dock below\n16|  *   split      E  the conversation left, one focused object (browser, map,\n17|  *                 video) right; the others wait as tabs\n18|  *\n19|  * A variant is DATA: a base arrangement plus a style (shape, glow hue,\n20|  * backdrop). LÉLU can define new ones (createVariant) from these bases;\n21|  * they persist and appear in the variant picker like the built-ins.\n22|  * Every layout is pure: the same inputs give the same rectangles, so a\n23|  * placement can be measured, persisted and restored.\n24|  * ==========================================================\n25|  */\n26| \n27| import type { LiquidStyle } from \"./ThreadObjects\";\n28| import MediatedStore from \"../persistence/MediatedStore\";\n29| \n30| export type BaseLayout = \"raindrop\" | \"workspace\" | \"ribbon\" | \"live\" | \"split\" | \"freestyle\";\n31| \n32| export interface VariantSpec {\n33|   id: string;\n34|   label: string;\n35|   base: BaseLayout;\n36|   description: string;\n37|   style: {\n38|     shape: LiquidStyle[\"shape\"];\n39|     hue: number;\n40|     /** A second glow hue (gold accents in the references). */\n41|     accent: number;\n42|     backdrop: \"rain\" | \"nebula\" | \"orbit\" | \"plain\";\n43|     glow: number; // 0 – 1\n44|   };\n45|   /** Who made it, and from what (research references, the owner's request). */\n46|   origin: { by: \"built-in\" | \"lelu\" | \"user\"; at: number; sources?: string[]; note?: string };\n47| }\n48| \n49| export const BUILT_IN_VARIANTS: VariantSpec[] = [\n50|   { id: \"raindrop\", label: \"Raindrop\", base: \"raindrop\", description: \"Objects hang as droplets beneath her reply, over a rippling pool.\", style: { shape: \"droplet\", hue: 280, accent: 32, backdrop: \"rain\", glow: 0.85 }, origin: { by: \"built-in\", at: 0, note: \"Owner reference A\" } },\n51|   { id: \"workspace\", label: \"Liquid workspace\", base: \"workspace\", description: \"Landscape: her presence left, the conversation right, liquid panes in between.\", style: { shape: \"pane\", hue: 268, accent: 36, backdrop: \"nebula\", glow: 0.8 }, origin: { by: \"built-in\", at: 0, note: \"Owner reference B\" } },\n52|   { id: \"ribbon\", label: \"Ribbon thread\", base: \"ribbon\", description: \"Each object a full-width liquid ribbon in the thread, a spine of progress on the right.\", style: { shape: \"ribbon\", hue: 285, accent: 210, backdrop: \"rain\", glow: 0.9 }, origin: { by: \"built-in\", at: 0, note: \"Owner reference C\" } },\n53|   { id: \"live\", label: \"Live workspace\", base: \"live\", description: \"Her live steps left, a central 2×2 of objects, live activity right, a tool dock below.\", style: { shape: \"pane\", hue: 262, accent: 40, backdrop: \"orbit\", glow: 0.75 }, origin: { by: \"built-in\", at: 0, note: \"Owner reference D\" } },\n54|   { id: \"split\", label: \"Chat + browser\", base: \"split\", description: \"The conversation beside one focused object; the others wait as tabs.\", style: { shape: \"capsule\", hue: 255, accent: 200, backdrop: \"plain\", glow: 0.55 }, origin: { by: \"built-in\", at: 0, note: \"Owner reference E\" } },\n55|   { id: \"freestyle\", label: \"Freestyle\", base: \"freestyle\", description: \"No windows, no borders: her work, maps and results flow freely through the space, sized by importance.\", style: { shape: \"pane\", hue: 272, accent: 38, backdrop: \"plain\", glow: 0 }, origin: { by: \"built-in\", at: 0, note: \"Owner request, 2026-11-28: everything free-forming and flowing\" } },\n56| ];\n57| \n58| const KEY = \"lelu.thread.variants.v1\";\n59| interface Storage {\n60|   getItem(k: string): string | null;\n61|   setItem(k: string, v: string): void;\n62| }\n63| /** Production default is the provider-mediated store; tests inject their own. */\n64| const mediatedStorage: Storage = {\n65|   getItem: (k) => MediatedStore.getInstance().getRaw(k),\n66|   setItem: (k, v) => void MediatedStore.getInstance().setRaw(k, v),\n67| };\n68| let storage: Storage | null = typeof localStorage === \"undefined\" ? null : mediatedStorage;\n69| let custom: VariantSpec[] | null = null;\n70| const listeners = new Set<() => void>();\n71| export function setVariantStorage(s: Storage | null): void {\n72|   storage = s;\n73|   custom = null;\n74| }\n75| function loadCustom(): VariantSpec[] {\n76|   if (custom) return custom;\n77|   try {\n78|     const parsed = JSON.parse(storage?.getItem(KEY) ?? \"[]\") as VariantSpec[];\n79|     custom = Array.isArray(parsed) ? parsed.filter((v) => v && typeof v.id === \"string\" && BASES.includes(v.base)) : [];\n80|   } catch {\n81|     custom = [];\n82|   }\n83|   return custom;\n84| }\n85| const BASES: BaseLayout[] = [\"raindrop\", \"workspace\", \"ribbon\", \"live\", \"split\", \"freestyle\"];\n86| const SHAPES: LiquidStyle[\"shape\"][] = [\"droplet\", \"ribbon\", \"pane\", \"capsule\", \"orb\"];\n87| \n88| export function variants(): VariantSpec[] {\n89|   return [...BUILT_IN_VARIANTS, ...loadCustom()];\n90| }\n91| export function variantById(id: string): VariantSpec {\n92|   return variants().find((v) => v.id === id) ?? BUILT_IN_VARIANTS[1];\n93| }\n94| export function subscribeVariants(l: () => void): () => void {\n95|   listeners.add(l);\n96|   return () => void listeners.delete(l);\n97| }\n98| \n99| /** Define a new variant from an existing base. Validated; returns the stored spec. */\n100| export function createVariant(input: { label: string; base: BaseLayout; description?: string; style?: Partial<VariantSpec[\"style\"]>; by: \"lelu\" | \"user\"; sources?: string[]; note?: string }): VariantSpec {\n101|   if (!BASES.includes(input.base)) throw new Error(`Unknown base layout \"${input.base}\". Bases: ${BASES.join(\", \")}.`);\n102|   const label = input.label.trim().slice(0, 40);\n103|   if (!label) throw new Error(\"A variant needs a name.\");\n104|   const base = BUILT_IN_VARIANTS.find((v) => v.base === input.base)!;\n105|   const s = { ...base.style, ...(input.style ?? {}) };\n106|   const spec: VariantSpec = {\n107|     id: `custom-${label.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-|-$/g, \"\")}-${Date.now().toString(36)}`,\n108|     label,\n109|     base: input.base,\n110|     description: (input.description ?? `${label}, built on ${base.label}.`).slice(0, 200),\n111|     style: {\n112|       shape: SHAPES.includes(s.shape) ? s.shape : base.style.shape,\n113|       hue: ((Math.round(s.hue) % 360) + 360) % 360,\n114|       accent: ((Math.round(s.accent) % 360) + 360) % 360,\n115|       backdrop: ([\"rain\", \"nebula\", \"orbit\", \"plain\"] as const).includes(s.backdrop) ? s.backdrop : base.style.backdrop,\n116|       glow: Math.min(1, Math.max(0, s.glow)),\n117|     },\n118|     origin: { by: input.by, at: Date.now(), ...(input.sources?.length ? { sources: input.sources.slice(0, 10) } : {}), ...(input.note ? { note: input.note.slice(0, 200) } : {}) },\n119|   };\n120|   const list = loadCustom();\n121|   list.push(spec);\n122|   try {\n123|     storage?.setItem(KEY, JSON.stringify(list));\n124|   } catch {\n125|     /* in memory only */\n126|   }\n127|   for (const l of listeners) l();\n128|   return spec;\n129| }\n130| \n131| export function removeVariant(id: string): boolean {\n132|   const list = loadCustom();\n133|   const i = list.findIndex((v) => v.id === id);\n134|   if (i < 0) return false;\n135|   list.splice(i, 1);\n136|   storage?.setItem(KEY, JSON.stringify(list));\n137|   for (const l of listeners) l();\n138|   return true;\n139| }\n140| \n141| /* ---------------------------------------------------------- layout */\n142| \n143| export interface Rect {\n144|   x: number;\n145|   y: number;\n146|   w: number;\n147|   h: number;\n148| }\n149| \n150| export interface ThreadLayout {\n151|   base: BaseLayout;\n152|   /** The conversation's own region (scrolls inside). */\n153|   chat: Rect;\n154|   /** Where LÉLU's companion stands (data-lelu-preview-host): never over content. */\n155|   avatar: Rect | null;\n156|   /** Her live activity panel (live variant). */\n157|   activity: Rect | null;\n158|   /** One rectangle per object id, in the variant's automatic placement. */\n159|   objects: Record<string, Rect>;\n160|   /** Objects shown only as tabs (split variant). */\n161|   tabs: string[];\n162|   /** Total content height (the thread scrolls when taller than the viewport). */\n\nRelevant existing tests: tests/chat-transcript.test.ts\n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in src/core/thread/ThreadVariants.ts: import MediatedStore from \"../persistence/MediatedStore\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\n\n  private explicit: JournalEntry[];\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nTEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.\nEvery test imports them:\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA test that uses a global fails the run with ReferenceError: describe is not defined.\nA real example from this repository:\n/**\n * ==========================================================\n * LÉLU — THE WORKSPACE DIFF SHOWS WHAT ACTUALLY CHANGED\n *\n * CATEGORY: unit. The real plugins/lineDiff.ts used by both engineer\n * adapters. Measured before (self-improvement run 11): edits at lines 60\n * and 590 of an 837-line file were reported \"+531/-523\", one block cut\n * off at 8,000 characters — her change could not be seen in it.\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport { lineChangeCounts, unifiedPatch } from \"../plugins/lineDiff\";\n\nconst file = Array.from({ length: 837 }, (_, i) => `line ${i + 1}`);\n\ntest(\"two small edits far apart are two small hunks, not one 500-line block\", () => {\n  const after = [...file];\n  after[59] = \"line 60 — edited\";\n  after.splice(590, 0, \"inserted after 590\", \"and another\");\n  cons\n\nRules:\n- Edit an existing file by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  lineFrom/lineTo are the numbers printed beside the lines. Copy the WHOLE lines of the range into replaceLines and change only what must change;\n  replaceLines must contain everything the range should become (use \"\" to delete the range). One range per edit; use several edits for several regions.\n  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.\n- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n- You MUST add or extend a node:test test under tests/ that exercises the change.\n- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.\n- Keep the change small; it must pass a strict TypeScript build.\n- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.\n\nReply as JSON: {\"plan\": \"what you change and why, 2-5 sentences\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 12, \"lineTo\": 14, \"replaceLines\": \"...\"} or {\"path\": \"...\", \"create\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 2400,
+   "provider": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 4023,
+    "completionTokens": 124
+   },
+   "text": "```json\n{\n  \"plan\": \"Add a validation step to ensure that the `variantId` is a valid string before using it to select the variant.\",\n  \"edits\": [\n    {\n      \"path\": \"src/core/thread/ThreadVariants.ts\",\n      \"lineFrom\": 92,\n      \"lineTo\": 92,\n      \"replaceLines\": \"    if (typeof variantId !== 'string') throw new Error('variantId must be a string.');\"\n    }\n  ],\n  \"tests\": [\n    \"tests/chat-transcript.test.ts\"\n  ]\n}\n```",
+   "durationMs": 70554,
+   "outcome": "proposed"
+  },
+  {
+   "at": 1796493829307,
+   "purpose": "revision",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nProblem: The `variantId` is used to select the appropriate variant of the thread, but it is not validated or sanitized before being used, which could lead to security vulnerabilities.\nChange: Add a validation step to ensure that the `variantId` is a valid string before using it to select the variant.\n\nYOUR PLAN\nAdd a validation step to ensure that the `variantId` is a valid string before using it to select the variant.\n\nTHE CHANGE FAILED ITS CHECKS. Real output:\nSYNTAX (exit 0): ok\nTEST (exit 0): ok\nTYPECHECK (exit 2): \u001b[96msrc/core/thread/ThreadVariants.ts\u001b[0m:\u001b[93m91\u001b[0m:\u001b[93m29\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS6133: \u001b[0m'id' is declared but its value is never read. | \u001b[7m91\u001b[0m export function variantById(id: string): VariantSpec { | \u001b[7m  \u001b[0m \u001b[91m                            ~~\u001b[0m | \u001b[96msrc/core/thread/ThreadVariants.ts\u001b[0m:\u001b[93m91\u001b[0m:\u001b[93m42\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2355: \u001b[0mA function whose declared type is neither 'undefined', 'void', nor 'any' must return a value. | \u001b[7m91\u001b[0m export function variantById(id: string): VariantSpec { | \u001b[7m  \u001b[0m \u001b[91m                                         ~~~~~~~~\n\n\n\nCURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):\n\n=== src/core/thread/ThreadVariants.ts (335 lines; showing 13-162) ===\n13|  *                 thread, a progress spine with nodes down the right edge\n14|  *   live       D  landscape: LÉLU and her live steps left, objects in a\n15|  *                 central 2×2, \"LÉLU Live\" activity right, a tool dock below\n16|  *   split      E  the conversation left, one focused object (browser, map,\n17|  *                 video) right; the others wait as tabs\n18|  *\n19|  * A variant is DATA: a base arrangement plus a style (shape, glow hue,\n20|  * backdrop). LÉLU can define new ones (createVariant) from these bases;\n21|  * they persist and appear in the variant picker like the built-ins.\n22|  * Every layout is pure: the same inputs give the same rectangles, so a\n23|  * placement can be measured, persisted and restored.\n24|  * ==========================================================\n25|  */\n26| \n27| import type { LiquidStyle } from \"./ThreadObjects\";\n28| import MediatedStore from \"../persistence/MediatedStore\";\n29| \n30| export type BaseLayout = \"raindrop\" | \"workspace\" | \"ribbon\" | \"live\" | \"split\" | \"freestyle\";\n31| \n32| export interface VariantSpec {\n33|   id: string;\n34|   label: string;\n35|   base: BaseLayout;\n36|   description: string;\n37|   style: {\n38|     shape: LiquidStyle[\"shape\"];\n39|     hue: number;\n40|     /** A second glow hue (gold accents in the references). */\n41|     accent: number;\n42|     backdrop: \"rain\" | \"nebula\" | \"orbit\" | \"plain\";\n43|     glow: number; // 0 – 1\n44|   };\n45|   /** Who made it, and from what (research references, the owner's request). */\n46|   origin: { by: \"built-in\" | \"lelu\" | \"user\"; at: number; sources?: string[]; note?: string };\n47| }\n48| \n49| export const BUILT_IN_VARIANTS: VariantSpec[] = [\n50|   { id: \"raindrop\", label: \"Raindrop\", base: \"raindrop\", description: \"Objects hang as droplets beneath her reply, over a rippling pool.\", style: { shape: \"droplet\", hue: 280, accent: 32, backdrop: \"rain\", glow: 0.85 }, origin: { by: \"built-in\", at: 0, note: \"Owner reference A\" } },\n51|   { id: \"workspace\", label: \"Liquid workspace\", base: \"workspace\", description: \"Landscape: her presence left, the conversation right, liquid panes in between.\", style: { shape: \"pane\", hue: 268, accent: 36, backdrop: \"nebula\", glow: 0.8 }, origin: { by: \"built-in\", at: 0, note: \"Owner reference B\" } },\n52|   { id: \"ribbon\", label: \"Ribbon thread\", base: \"ribbon\", description: \"Each object a full-width liquid ribbon in the thread, a spine of progress on the right.\", style: { shape: \"ribbon\", hue: 285, accent: 210, backdrop: \"rain\", glow: 0.9 }, origin: { by: \"built-in\", at: 0, note: \"Owner reference C\" } },\n53|   { id: \"live\", label: \"Live workspace\", base: \"live\", description: \"Her live steps left, a central 2×2 of objects, live activity right, a tool dock below.\", style: { shape: \"pane\", hue: 262, accent: 40, backdrop: \"orbit\", glow: 0.75 }, origin: { by: \"built-in\", at: 0, note: \"Owner reference D\" } },\n54|   { id: \"split\", label: \"Chat + browser\", base: \"split\", description: \"The conversation beside one focused object; the others wait as tabs.\", style: { shape: \"capsule\", hue: 255, accent: 200, backdrop: \"plain\", glow: 0.55 }, origin: { by: \"built-in\", at: 0, note: \"Owner reference E\" } },\n55|   { id: \"freestyle\", label: \"Freestyle\", base: \"freestyle\", description: \"No windows, no borders: her work, maps and results flow freely through the space, sized by importance.\", style: { shape: \"pane\", hue: 272, accent: 38, backdrop: \"plain\", glow: 0 }, origin: { by: \"built-in\", at: 0, note: \"Owner request, 2026-11-28: everything free-forming and flowing\" } },\n56| ];\n57| \n58| const KEY = \"lelu.thread.variants.v1\";\n59| interface Storage {\n60|   getItem(k: string): string | null;\n61|   setItem(k: string, v: string): void;\n62| }\n63| /** Production default is the provider-mediated store; tests inject their own. */\n64| const mediatedStorage: Storage = {\n65|   getItem: (k) => MediatedStore.getInstance().getRaw(k),\n66|   setItem: (k, v) => void MediatedStore.getInstance().setRaw(k, v),\n67| };\n68| let storage: Storage | null = typeof localStorage === \"undefined\" ? null : mediatedStorage;\n69| let custom: VariantSpec[] | null = null;\n70| const listeners = new Set<() => void>();\n71| export function setVariantStorage(s: Storage | null): void {\n72|   storage = s;\n73|   custom = null;\n74| }\n75| function loadCustom(): VariantSpec[] {\n76|   if (custom) return custom;\n77|   try {\n78|     const parsed = JSON.parse(storage?.getItem(KEY) ?? \"[]\") as VariantSpec[];\n79|     custom = Array.isArray(parsed) ? parsed.filter((v) => v && typeof v.id === \"string\" && BASES.includes(v.base)) : [];\n80|   } catch {\n81|     custom = [];\n82|   }\n83|   return custom;\n84| }\n85| const BASES: BaseLayout[] = [\"raindrop\", \"workspace\", \"ribbon\", \"live\", \"split\", \"freestyle\"];\n86| const SHAPES: LiquidStyle[\"shape\"][] = [\"droplet\", \"ribbon\", \"pane\", \"capsule\", \"orb\"];\n87| \n88| export function variants(): VariantSpec[] {\n89|   return [...BUILT_IN_VARIANTS, ...loadCustom()];\n90| }\n91| export function variantById(id: string): VariantSpec {\n92|     if (typeof variantId !== 'string') throw new Error('variantId must be a string.');\n93| }\n94| export function subscribeVariants(l: () => void): () => void {\n95|   listeners.add(l);\n96|   return () => void listeners.delete(l);\n97| }\n98| \n99| /** Define a new variant from an existing base. Validated; returns the stored spec. */\n100| export function createVariant(input: { label: string; base: BaseLayout; description?: string; style?: Partial<VariantSpec[\"style\"]>; by: \"lelu\" | \"user\"; sources?: string[]; note?: string }): VariantSpec {\n101|   if (!BASES.includes(input.base)) throw new Error(`Unknown base layout \"${input.base}\". Bases: ${BASES.join(\", \")}.`);\n102|   const label = input.label.trim().slice(0, 40);\n103|   if (!label) throw new Error(\"A variant needs a name.\");\n104|   const base = BUILT_IN_VARIANTS.find((v) => v.base === input.base)!;\n105|   const s = { ...base.style, ...(input.style ?? {}) };\n106|   const spec: VariantSpec = {\n107|     id: `custom-${label.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-|-$/g, \"\")}-${Date.now().toString(36)}`,\n108|     label,\n109|     base: input.base,\n110|     description: (input.description ?? `${label}, built on ${base.label}.`).slice(0, 200),\n111|     style: {\n112|       shape: SHAPES.includes(s.shape) ? s.shape : base.style.shape,\n113|       hue: ((Math.round(s.hue) % 360) + 360) % 360,\n114|       accent: ((Math.round(s.accent) % 360) + 360) % 360,\n115|       backdrop: ([\"rain\", \"nebula\", \"orbit\", \"plain\"] as const).includes(s.backdrop) ? s.backdrop : base.style.backdrop,\n116|       glow: Math.min(1, Math.max(0, s.glow)),\n117|     },\n118|     origin: { by: input.by, at: Date.now(), ...(input.sources?.length ? { sources: input.sources.slice(0, 10) } : {}), ...(input.note ? { note: input.note.slice(0, 200) } : {}) },\n119|   };\n120|   const list = loadCustom();\n121|   list.push(spec);\n122|   try {\n123|     storage?.setItem(KEY, JSON.stringify(list));\n124|   } catch {\n125|     /* in memory only */\n126|   }\n127|   for (const l of listeners) l();\n128|   return spec;\n129| }\n130| \n131| export function removeVariant(id: string): boolean {\n132|   const list = loadCustom();\n133|   const i = list.findIndex((v) => v.id === id);\n134|   if (i < 0) return false;\n135|   list.splice(i, 1);\n136|   storage?.setItem(KEY, JSON.stringify(list));\n137|   for (const l of listeners) l();\n138|   return true;\n139| }\n140| \n141| /* ---------------------------------------------------------- layout */\n142| \n143| export interface Rect {\n144|   x: number;\n145|   y: number;\n146|   w: number;\n147|   h: number;\n148| }\n149| \n150| export interface ThreadLayout {\n151|   base: BaseLayout;\n152|   /** The conversation's own region (scrolls inside). */\n153|   chat: Rect;\n154|   /** Where LÉLU's companion stands (data-lelu-preview-host): never over content. */\n155|   avatar: Rect | null;\n156|   /** Her live activity panel (live variant). */\n157|   activity: Rect | null;\n158|   /** One rectangle per object id, in the variant's automatic placement. */\n159|   objects: Record<string, Rect>;\n160|   /** Objects shown only as tabs (split variant). */\n161|   tabs: string[];\n162|   /** Total content height (the thread scrolls when taller than the viewport). */\n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in src/core/thread/ThreadVariants.ts: import MediatedStore from \"../persistence/MediatedStore\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\n\n  private explicit: JournalEntry[];\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nCorrect it with the SAME edit contract as before:\n- Edit by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  The numbers above are the file's current lines. Copy the whole range into replaceLines.\n- Or search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n\nReply as JSON: {\"plan\": \"what you corrected and why (2-5 sentences)\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 30, \"lineTo\": 32, \"replaceLines\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 1500,
+   "provider": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 3732,
+    "completionTokens": 125
+   },
+   "text": "```json\n{\n  \"plan\": \"Added a validation step to ensure that the `variantId` is a string before using it to select the variant.\",\n  \"edits\": [\n    {\n      \"path\": \"src/core/thread/ThreadVariants.ts\",\n      \"lineFrom\": 91,\n      \"lineTo\": 93,\n      \"replaceLines\": \"if (typeof variantId !== 'string') throw new Error('variantId must be a string.');\"\n    }\n  ],\n  \"tests\": [\n    \"tests/core/thread/ThreadVariants.test.ts\"\n  ]\n}\n```",
+   "durationMs": 72602,
+   "outcome": "proposed"
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-05T18:00:51.783Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 134011,
+   "chars": 422,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-05T18:02:02.342Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 70554,
+   "chars": 425,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-05T18:03:49.307Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 72602,
+   "chars": 428,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  }
+ ]
+}

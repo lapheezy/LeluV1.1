@@ -1,0 +1,2 @@
+Problem: The `variantId` is used to select the appropriate variant of the thread, but it is not validated or sanitized before being used, which could lead to security vulnerabilities.
+Change: Add a validation step to ensure that the `variantId` is a valid string before using it to select the variant.

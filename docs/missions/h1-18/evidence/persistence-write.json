@@ -1,0 +1,58 @@
+{
+ "mode": "write",
+ "marker": "h1-18-mark-1796492309",
+ "wrote": {
+  "title": "H1.18: the sketch-selection decision is not reachable by a probe that copies it [h1-18-mark-1796492309]",
+  "detail": "Recorded by LÉLU during H1.18 to test whether an engineering discovery survives a process restart.",
+  "capabilities": [
+   "autonomous-engineering",
+   "persistent-learning"
+  ],
+  "evidence": [
+   "docs/missions/h1-18/LELU-AUTONOMOUS-VALIDATION.md"
+  ],
+  "verified": false,
+  "kind": "lesson",
+  "id": "e37c352a-6cb1-49b0-8646-043b69b9ef93",
+  "at": 1796492310405,
+  "source": "explicit"
+ },
+ "entriesBefore": 3,
+ "entriesAfter": 4,
+ "readBackInSameProcess": true,
+ "readBackSource": "explicit",
+ "storage": {
+  "pid": 9984,
+  "startedAt": "2026-12-05T17:38:30.407Z",
+  "node": "v24.22.1",
+  "hasWindow": false,
+  "hasLocalStorage": false,
+  "hasIndexedDB": false,
+  "persistenceProviderHealth": [
+   {
+    "id": "local",
+    "label": "This device",
+    "kind": "local",
+    "state": "available",
+    "local": true,
+    "remote": false,
+    "authenticated": false,
+    "detail": "Local persistence is in memory only for this session; no durable storage is available."
+   },
+   {
+    "id": "supabase",
+    "label": "Supabase (cloud)",
+    "kind": "cloud",
+    "state": "unconfigured",
+    "local": true,
+    "remote": false,
+    "authenticated": false,
+    "detail": "No Supabase project is configured; this domain is local-only."
+   }
+  ],
+  "persistenceProviderHealthError": null,
+  "persistDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-18-persistence",
+  "persistDirExists": true,
+  "persistDirEntries": []
+ }
+}
