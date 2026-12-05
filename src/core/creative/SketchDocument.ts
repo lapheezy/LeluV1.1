@@ -197,7 +197,39 @@ export function hitTestElement(element: SketchElement, x: number, y: number, tol
 }
 
 /**
- * The topmost element at a point, from the visible, unlocked layers —
+ * ==========================================================
+ * VISIBILITY TRUTH
+ *
+ * Both renderers already agreed about what is drawn: the canvas pass and the
+ * SVG export skip a layer that is hidden or at or below zero opacity, and
+ * both multiply a stroke's own opacity in. Selection and hit-testing asked a
+ * different question — "is the layer flagged visible and unlocked?" — so a
+ * fully transparent layer, and a stroke with zero opacity, stayed selectable,
+ * movable and autosaved while nothing was drawn there.
+ *
+ * These two predicates are that agreement written once. Drawing, picking and
+ * mutation all ask them, so visibility cannot drift between the three.
+ * ==========================================================
+ */
+
+/** Hidden, or at or below zero alpha: the renderer draws none of this layer. */
+export function layerIsDrawn(layer: SketchLayer): boolean {
+  return layer.visible && layer.opacity > 0;
+}
+
+/**
+ * Individually drawn inside a drawn layer. Only strokes carry their own
+ * opacity, and both renderers multiply it into the layer's.
+ */
+export function elementIsDrawn(layer: SketchLayer, element: SketchElement): boolean {
+  if (!layerIsDrawn(layer)) {
+    return false;
+  }
+  return element.kind !== "stroke" || element.opacity > 0;
+}
+
+/**
+ * The topmost element at a point, from the drawn, unlocked layers —
  * the same precedence the renderer uses (later layers and later
  * elements are drawn on top).
  */
@@ -209,11 +241,16 @@ export function findElementAt(
 ): { layerId: string; element: SketchElement } | null {
   for (let layerIndex = doc.layers.length - 1; layerIndex >= 0; layerIndex -= 1) {
     const layer = doc.layers[layerIndex];
-    if (!layer.visible || layer.locked) {
+    // A locked layer cannot be picked; an undrawn one is not in the paint
+    // order at all, so the pointer reaches what is actually beneath it.
+    if (!layerIsDrawn(layer) || layer.locked) {
       continue;
     }
     for (let elementIndex = layer.elements.length - 1; elementIndex >= 0; elementIndex -= 1) {
       const element = layer.elements[elementIndex];
+      if (!elementIsDrawn(layer, element)) {
+        continue;
+      }
       if (hitTestElement(element, x, y, tolerance)) {
         return { layerId: layer.id, element };
       }
@@ -321,7 +358,10 @@ export function replaceElement(doc: SketchDocument, next: SketchElement): Sketch
 export interface SketchSelection {
   layerId: string;
   element: SketchElement;
-  /** The layer still draws it. */
+  /**
+   * The document actually draws it: its layer is drawn and, for a stroke,
+   * its own opacity is above zero.
+   */
   visible: boolean;
   /** The layer forbids editing it. */
   locked: boolean;
@@ -337,12 +377,13 @@ export function resolveSelection(doc: SketchDocument, elementId: string | null):
   for (const layer of doc.layers) {
     const element = layer.elements.find((item) => item.id === elementId);
     if (element) {
+      const drawn = elementIsDrawn(layer, element);
       return {
         layerId: layer.id,
         element,
-        visible: layer.visible,
+        visible: drawn,
         locked: layer.locked,
-        editable: layer.visible && !layer.locked,
+        editable: drawn && !layer.locked,
       };
     }
   }
@@ -471,7 +512,7 @@ export function renderDocumentToCanvas(doc: SketchDocument): HTMLCanvasElement |
   ctx.fillRect(0, 0, doc.width, doc.height);
 
   for (const layer of doc.layers) {
-    if (!layer.visible || layer.opacity <= 0) {
+    if (!layerIsDrawn(layer)) {
       continue;
     }
     ctx.save();
@@ -631,7 +672,7 @@ function documentToSvg(doc: SketchDocument): string {
     `<rect width="${doc.width}" height="${doc.height}" fill="${doc.background}"/>`,
   ];
   for (const layer of doc.layers) {
-    if (!layer.visible || layer.opacity <= 0) {
+    if (!layerIsDrawn(layer)) {
       continue;
     }
     parts.push(`<g opacity="${layer.opacity}">`);

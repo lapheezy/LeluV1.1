@@ -38,6 +38,18 @@ export interface EngineeringMemoryEntry {
   improvementId?: string;
   version?: string;
   timestamp: number;
+  /**
+   * Which persistence provider accepted the write, and whether it can hold
+   * it across a restart. Absent on records written before this field existed.
+   */
+  provenance?: EngineeringMemoryProvenance;
+}
+
+export interface EngineeringMemoryProvenance {
+  /** The provider that served the write (`file`, `local`, …). */
+  provider: string;
+  /** True only when that provider reported a location it can read back. */
+  durable: boolean;
 }
 
 const KEY = "lelu.selfdev.engineering-memory.v1";
@@ -70,23 +82,32 @@ export default class EngineeringMemory {
 
   private persist(): boolean {
     try {
-      MediatedStore.getInstance().set(KEY, this.entries);
-      return true;
+      // The store's answer IS the answer. This used to return true after
+      // calling set(), so a refused write was reported as persisted and the
+      // `unsaved` path below could never fire.
+      return MediatedStore.getInstance().set(KEY, this.entries);
     } catch {
-      // best-effort
       return false;
     }
   }
 
-  public record(input: Omit<EngineeringMemoryEntry, "id" | "timestamp">): EngineeringMemoryEntry {
+  public record(input: Omit<EngineeringMemoryEntry, "id" | "timestamp" | "provenance">): EngineeringMemoryEntry {
+    const store = MediatedStore.getInstance();
+    const provenance: EngineeringMemoryProvenance = {
+      provider: store.providerId(),
+      durable: store.providerDurable(),
+    };
     const entry: EngineeringMemoryEntry = {
       ...input,
+      provenance,
       id: crypto.randomUUID(),
       timestamp: Date.now(),
     };
     this.entries = [entry, ...this.entries].slice(0, MAX_ENTRIES);
     const persisted = this.persist();
     if (!persisted) {
+      // The provider looked able to hold writes, but this one did not land.
+      entry.provenance = { ...provenance, durable: false };
       this.unsaved.push(entry);
     }
     return entry;

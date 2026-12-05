@@ -97,6 +97,23 @@ export default class MediatedStore implements MediatedStoreSurface {
     return this.provider() !== null;
   }
 
+  /**
+   * Whether the provider that would serve a write can hold it across a
+   * restart. A provider that does not report durability is not claimed as
+   * durable: "no answer" is not "yes".
+   */
+  public providerDurable(): boolean {
+    const provider = this.provider() as
+      | (PersistenceProvider & PersistenceStore & { durable?: () => boolean })
+      | null;
+    if (!provider || typeof provider.durable !== "function") return false;
+    try {
+      return provider.durable();
+    } catch {
+      return false;
+    }
+  }
+
   private provider(): (PersistenceProvider & PersistenceStore) | null {
     const registry = PersistenceRegistry.getInstance();
     const candidates = registry.local();
