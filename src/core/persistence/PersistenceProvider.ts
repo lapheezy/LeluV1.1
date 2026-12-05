@@ -33,6 +33,20 @@ export interface PersistenceHealth {
   remote: boolean;
   /** Has a verified session for the remote half. */
   authenticated: boolean;
+  /**
+   * A value written now will still be there after this process ends.
+   *
+   * This is NOT the same question as `state`, and conflating the two is what
+   * made H1.18 unsolvable from the outside: the browser local provider reported
+   * `state: "available"`, `local: true` while its own detail said "in memory
+   * only for this session", because with no window it has nowhere to write.
+   * A caller that wants continuity asks THIS field.
+   *
+   * Required on purpose: a provider that will not answer the question is a
+   * provider whose durability is unknown, and unknown must be visible rather
+   * than default to true.
+   */
+  durable: boolean;
   detail: string;
 }
 
@@ -162,6 +176,7 @@ export default class PersistenceRegistry {
           local: false,
           remote: false,
           authenticated: false,
+          durable: false,
           detail: `The ${provider.label} provider failed to report: ${
             error instanceof Error ? error.message : String(error)
           }`,

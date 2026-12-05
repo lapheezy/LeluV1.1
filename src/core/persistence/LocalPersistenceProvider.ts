@@ -244,6 +244,7 @@ export class LocalPersistenceProvider implements PersistenceProvider {
         local: true,
         remote: false,
         authenticated: false,
+        durable,
         detail: `Local persistence is usable but a write failed: ${this.failure}`,
       };
     }
@@ -252,6 +253,7 @@ export class LocalPersistenceProvider implements PersistenceProvider {
       local: true,
       remote: false,
       authenticated: false,
+      durable,
       detail: durable
         ? "Local persistence is available on this device through the application's own store."
         : "Local persistence is in memory only for this session; no durable storage is available.",

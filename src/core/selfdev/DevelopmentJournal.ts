@@ -20,6 +20,7 @@
  */
 
 import MediatedStore from "../persistence/MediatedStore";
+import { persistenceProviderHealth } from "../persistence/defaultProviders";
 import DailyRecord from "../identity/DailyRecord";
 import EngineeringMemory from "./EngineeringMemory";
 import VersionHistory, { type VersionRecord } from "./VersionHistory";
@@ -87,6 +88,20 @@ export const MISSION_LEDGER: MissionRecord[] = [
     summary: "Objects keep their identity across visits and the camera remembers where they are.",
   },
   {
+    id: "mission-h1-19",
+    title: "Autonomous runtime enablement: continuity, loop control, objective generation",
+    capabilities: ["memory", "engineering", "self-development"],
+    evidence: [
+      "tests/h1-19-persistent-memory.test.ts",
+      "tests/h1-19-investigation-guard.test.ts",
+      "tests/h1-19-objective-cycle.test.ts",
+      "tests/h1-19-mission-checkpoint.test.ts",
+    ],
+    at: Date.parse("2026-12-05T00:00:00Z"),
+    summary:
+      "Local persistence is durable by default and the contract now answers whether a value survives the process; an investigation has a finite budget, a refusal budget and evidence identity; objectives are originated from observed deficiencies and separated structurally from authorization; mission checkpoints refuse to resume a privileged stage. Partial acceptance: the local model still emits no edits and does not ground a path.",
+  },
+  {
     id: "mission-41",
     title: "Orbital navigation & self-awareness reconciliation",
     capabilities: ["cosmos-navigation", "self-model", "self-development", "self-diagnostics"],
@@ -144,6 +159,20 @@ function executionEntry(proposal: ImprovementProposal): JournalEntry[] {
 export default class DevelopmentJournal {
   private static instance: DevelopmentJournal | null = null;
   private explicit: JournalEntry[];
+  /**
+   * What the LAST write actually did.
+   *
+   * `record()` returned an entry whether or not the store accepted it, which
+   * is how a journal entry can look recorded while existing only in this
+   * process's memory — the exact confusion H1.18 measured from the outside.
+   * The write result is now kept so a caller (and the dashboard) can tell a
+   * recorded entry from a durable one instead of inferring it.
+   */
+  private lastPersist: { ok: boolean; at: number; detail: string } = {
+    ok: false,
+    at: 0,
+    detail: "No write has been attempted in this process.",
+  };
 
   private constructor() {
     this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];
@@ -159,12 +188,50 @@ export default class DevelopmentJournal {
     DevelopmentJournal.instance = null;
   }
 
-  private persist(): void {
+  private persist(): boolean {
     try {
-      MediatedStore.getInstance().set(KEY, this.explicit);
-    } catch {
-      // best-effort
+      const stored = MediatedStore.getInstance().set(KEY, this.explicit);
+      this.lastPersist = {
+        ok: stored,
+        at: Date.now(),
+        detail: stored
+          ? `The provider accepted the write (${MediatedStore.getInstance().providerId()}).`
+          : `The provider refused the write (${MediatedStore.getInstance().providerId()}); this entry is in this process's memory only.`,
+      };
+      return stored;
+    } catch (error) {
+      this.lastPersist = {
+        ok: false,
+        at: Date.now(),
+        detail: `The store threw while writing: ${error instanceof Error ? error.message : String(error)}`,
+      };
+      return false;
     }
+  }
+
+  /**
+   * Is this journal's memory durable, and did its last write land?
+   *
+   * A journal that cannot say this is a journal a reader has to take on trust;
+   * H1.18 is what that costs. `durable` is true only when the runtime file
+   * store is the provider AND it is healthy — a browser provider is durable for
+   * a tab, which is not what continuity means here.
+   */
+  public durability(): { providerId: string; mediated: boolean; durable: boolean; lastWrite: { ok: boolean; at: number; detail: string } } {
+    let providerId = "kvstore-direct";
+    let mediated = false;
+    let durable = false;
+    try {
+      const store = MediatedStore.getInstance();
+      providerId = store.providerId();
+      mediated = store.mediated();
+      const local = persistenceProviderHealth().filter((provider) => provider.kind === "local");
+      const serving = local.find((provider) => provider.id === providerId) ?? local[0];
+      durable = serving?.durable === true && this.lastPersist.ok;
+    } catch {
+      // reported below as not durable
+    }
+    return { providerId, mediated, durable, lastWrite: { ...this.lastPersist } };
   }
 
   /** Record something that has no other home (a reconciliation, a decision). */

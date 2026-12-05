@@ -42,6 +42,7 @@ export class SupabasePersistenceProvider implements PersistenceProvider {
           local: true,
           remote: false,
           authenticated: false,
+          durable: false,
           detail: "No Supabase project is configured; this domain is local-only.",
         };
       case "connecting":
@@ -50,6 +51,7 @@ export class SupabasePersistenceProvider implements PersistenceProvider {
           local: true,
           remote: false,
           authenticated: false,
+          durable: false,
           detail: "Supabase is connecting; local copies remain authoritative until it answers.",
         };
       case "signed_out":
@@ -58,6 +60,7 @@ export class SupabasePersistenceProvider implements PersistenceProvider {
           local: true,
           remote: false,
           authenticated: false,
+          durable: false,
           detail: "Supabase is configured but no session is signed in.",
         };
       case "degraded":
@@ -66,6 +69,7 @@ export class SupabasePersistenceProvider implements PersistenceProvider {
           local: true,
           remote: false,
           authenticated: true,
+          durable: false,
           detail: "Supabase is signed in but some cloud writes are failing; local copies are authoritative.",
         };
       case "connected":
@@ -74,6 +78,7 @@ export class SupabasePersistenceProvider implements PersistenceProvider {
           local: true,
           remote: true,
           authenticated: true,
+          durable: true,
           detail:
             "Supabase is connected for its configured stores. Connectivity alone does not prove every store reconciled.",
         };
@@ -83,6 +88,7 @@ export class SupabasePersistenceProvider implements PersistenceProvider {
           local: true,
           remote: false,
           authenticated: false,
+          durable: false,
           detail: "Supabase reported an unrecognised status.",
         };
     }
