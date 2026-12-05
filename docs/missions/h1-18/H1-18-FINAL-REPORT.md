@@ -3,7 +3,7 @@
 **Mission branch:** `mission/h1-18-autonomous-engineering-ownership`
 **Base:** `95a5f4a76d4c2969ec50ecc68d252fea230f25d6` (`mission/cosmos-creative-runtime-integration`, local = remote, clean tree)
 **Implementation commit:** `866f7bc8`
-**Documents commit:** this commit
+**Documents commit:** `c0a4ce76`
 **Environment:** Node 24.22.1, npm 11.19.1, `npm ci` from `package-lock.json` (998 packages), no `bun`
 
 > **Verdict in one sentence.** The mission's engineering outcome is real and verified; the mission's
@@ -205,6 +205,12 @@ editable.*
 
 ## 11. Branch and remote
 
-Mission branch pushed; the remote SHA is recorded in the follow-up commit and in the session's push
-verification (`git ls-remote origin refs/heads/mission/h1-18-autonomous-engineering-ownership` equals
-local `HEAD`). **Not merged, not deployed** — both require authorisation the mission did not grant.
+Mission branch pushed to `origin`.
+
+```
+LOCAL:  c0a4ce7634b2002a1aaaf00bde5e20ebb5cc1056   (commit holding this report)
+REMOTE: c0a4ce7634b2002a1aaaf00bde5e20ebb5cc1056   (git ls-remote origin refs/heads/…)
+```
+
+A later commit on the same branch only records this verification; it changes no code, no test and no
+claim. **Not merged, not deployed** — both require authorisation the mission did not grant.
