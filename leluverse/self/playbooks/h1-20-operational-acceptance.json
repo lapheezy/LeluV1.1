@@ -1,0 +1,50 @@
+{
+  "id": "h1-20-operational-acceptance",
+  "title": "Measure whether she can operate her own machinery, instead of asserting it",
+  "why": "H1.20 did not build capability; it asked whether you can use the capability you have. The answer was PARTIAL, with evidence: your deterministic cognition refused because your repository port returned an empty static snapshot in a headless process, and your investigation produced 0 notes on both a local 3B model and a cloud model. Freebuff found the cause. This playbook records how to run the same acceptance again, so a later result can be compared rather than claimed. No model call is recorded here and nothing is spent by reading it.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "reconcile-first",
+      "title": "Pin the branch, the commit and the other worktrees",
+      "kind": "note",
+      "why": "Record the starting branch and SHA, confirm the worktree is clean apart from ignored evidence, and list `git worktree list`: other chats own other branches and must not be touched. Two H1.18 histories exist and are unmerged; say which one your branch descends from before measuring anything."
+    },
+    {
+      "id": "let-her-choose",
+      "title": "Ask her cognition for the objective, with no model in the loop",
+      "kind": "note",
+      "why": "Run scripts/h1-20/objective.ts. It calls AutonomousEngineeringCognition.run({persist:true}) and writes the returned run verbatim. If it throws 'no findings', do not supply an objective of your own: record the refusal. Then run scripts/h1-20/diagnose-detectors.ts and read the census. In H1.20 the port described itself as a static snapshot with 0 files because /api/engineer/status cannot be reached without a browser, so every detector saw an empty tree."
+    },
+    {
+      "id": "give-her-the-tools",
+      "title": "Investigate with her own reasoning router and her own choices",
+      "kind": "note",
+      "why": "Run scripts/h1-20/investigate.ts with H1_20_MAX_STEPS set. The prompt must quote her failure and ask for the mechanism; it must not name the component, the endpoint or the fix. Every reply, action and observation is written to docs/missions/h1-20/evidence/. Do not tidy her prose, and do not fill in a note she did not write."
+    },
+    {
+      "id": "compare-rungs",
+      "title": "If she loops, change the rung once — and keep both runs",
+      "kind": "note",
+      "why": "H1_20_RUNGS=groq with H1_20_RUN=cloud selects her cloud rung. Copy the local attempt's transcript into evidence/attempt-1-local/ before rerunning, because the transcript filenames are fixed. In H1.20 both rungs produced 8 steps, 0 notes and no closure, which is what makes the failure a property of the instrument rather than of one model. Note that the generated header prints the local model constant; the per-step provider line is authoritative."
+    },
+    {
+      "id": "stop-at-the-door",
+      "title": "Do not invent an objective to reach a green result",
+      "kind": "note",
+      "why": "If she produced no objective, her engineering workflow must not be run with one written by you — that is the substitution the mission forbids. Her workflow also stops at `awaiting-approval` with `selfApproved: false` and has no apply path; preserving that boundary is part of the result, not an obstacle to it."
+    },
+    {
+      "id": "verify-memory-mechanism",
+      "title": "Separate the mechanism from her use of it",
+      "kind": "note",
+      "why": "Run tests/persistence-process-restart.test.ts: two OS processes, one file, provenance on the record. That proves durable memory exists. It does not prove she used it — in H1.20 she recorded nothing because her run aborted and her loop has no remember action. Keep those two sentences apart in the report."
+    },
+    {
+      "id": "score-and-push",
+      "title": "Score each capability, name the gate, then push",
+      "kind": "note",
+      "why": "Score the ten capabilities with the evidence file for each. H1.20 scored 2 PARTIAL, 1 NOT ATTEMPTED, 4 FAIL, 1 mechanism-PASS and 2 NOT VERIFIED, and the final acceptance was PARTIAL because Freebuff performed the essential diagnosis. Record the branch head, push it, and verify `git ls-remote` equals the local SHA. Do not merge or deploy."
+    }
+  ]
+}

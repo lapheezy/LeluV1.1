@@ -1,0 +1,19 @@
+{
+ "mission": "H1.20",
+ "instrumentationAuthor": "Freebuff",
+ "repository": "STATIC SNAPSHOT — the engineering runtime is unreachable (Failed to parse URL from /api/engineer/status). 0 build-time file(s) readable; live files, directory listings, commands and runtime state are NOT available.",
+ "sourceFilesListed": 0,
+ "sourceFilesRead": 0,
+ "testFilesListed": 0,
+ "testFilesRead": 0,
+ "census": {
+  "silentCatchSites": 0,
+  "documentedSilentCatchSites": 0,
+  "undocumentedSilentCatchSites": 0,
+  "persistenceBypassSites": 0
+ },
+ "coveredModules": 0,
+ "findings": 0,
+ "byKind": {},
+ "limits": "see DETECTOR_LIMITS in src/core/selfdev/RepositoryAnalyzers.ts"
+}
