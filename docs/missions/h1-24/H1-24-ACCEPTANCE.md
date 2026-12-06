@@ -4,7 +4,7 @@
 **Worktree:** `/workspace/chats/54030455d45ef9f3b92fef34` (this chat's own worktree; no other branch checked out)
 **Starting commit:** `2b2025441c16509325be5387ae4fe668ba5f51df`
 **Recorded ending commit from H1.23, resolved:** `b9c550082946739d8088e4bace224bdc994fbfe1` — verified an **ancestor** of HEAD (`git merge-base --is-ancestor` → true); HEAD is the report-fill commit on top of it.
-**Ending commit:** `FILLED_BELOW`
+**Ending commit:** `5f781453face088b9fd31e3311add3fa065c0e85` (this commit; the SHA fill is the only change after it)
 **Pushed / merged:** no. The branch has no upstream and no destination ancestry was verified.
 
 ---
@@ -23,7 +23,7 @@
 
 Application at launch (captured immediately after opening, before any change):
 
-![Application at launch](01-launch.jpeg)
+![Application at launch](../../../artifacts/ui/h1-24/01-launch.jpeg)
 
 The H1.23 conversation is intact — her card still shows "Exchange 5 of five — back on the core chat, confirmed." — so the previous mission's work survived the restart.
 
@@ -148,35 +148,35 @@ Instrumented on the live page (a wrapper over `window.dispatchEvent` recording e
 
 Exchange 1 (typed → sent → answered):
 
-![Exchange 1 typed](02-exchange1-typed.jpeg)
-![Exchange 1 sent](03-exchange1-sent.jpeg)
-![Exchange 1 reply](04-exchange1-reply.jpeg)
+![Exchange 1 typed](../../../artifacts/ui/h1-24/02-exchange1-typed.jpeg)
+![Exchange 1 sent](../../../artifacts/ui/h1-24/03-exchange1-sent.jpeg)
+![Exchange 1 reply](../../../artifacts/ui/h1-24/04-exchange1-reply.jpeg)
 
 Exchange 2 (visible Send button; provider failure reported explicitly, nothing lost):
 
-![Exchange 2 typed](05-exchange2-typed.jpeg)
-![Exchange 2 after clicking Send](06-exchange2-sent.jpeg)
-![Exchange 2 explicit failure](07-exchange2-reply.jpeg)
+![Exchange 2 typed](../../../artifacts/ui/h1-24/05-exchange2-typed.jpeg)
+![Exchange 2 after clicking Send](../../../artifacts/ui/h1-24/06-exchange2-sent.jpeg)
+![Exchange 2 explicit failure](../../../artifacts/ui/h1-24/07-exchange2-reply.jpeg)
 
 Exchange 3 (Enter):
 
-![Exchange 3 typed](08-exchange3-typed.jpeg)
-![Exchange 3 sent](09-exchange3-sent.jpeg)
-![Exchange 3 state](10-exchange3-reply.jpeg)
+![Exchange 3 typed](../../../artifacts/ui/h1-24/08-exchange3-typed.jpeg)
+![Exchange 3 sent](../../../artifacts/ui/h1-24/09-exchange3-sent.jpeg)
+![Exchange 3 state](../../../artifacts/ui/h1-24/10-exchange3-reply.jpeg)
 
 Exchange 4 (visible Send button, answered):
 
-![Exchange 4 typed](11-exchange4-typed.jpeg)
-![Exchange 4 after clicking Send](12-exchange4-sent.jpeg)
-![Exchange 4 reply](13-exchange4-reply.jpeg)
+![Exchange 4 typed](../../../artifacts/ui/h1-24/11-exchange4-typed.jpeg)
+![Exchange 4 after clicking Send](../../../artifacts/ui/h1-24/12-exchange4-sent.jpeg)
+![Exchange 4 reply](../../../artifacts/ui/h1-24/13-exchange4-reply.jpeg)
 
 Exchange 5 (Enter) and the final state:
 
-![Exchange 5 typed](14-exchange5-typed.jpeg)
-![Exchange 5 sent](15-exchange5-sent.jpeg)
-![Exchange 5 state](16-exchange5-reply.jpeg)
-![Final application state](17-final-state.jpeg)
-![Final conversation](18-final-conversation.jpeg)
+![Exchange 5 typed](../../../artifacts/ui/h1-24/14-exchange5-typed.jpeg)
+![Exchange 5 sent](../../../artifacts/ui/h1-24/15-exchange5-sent.jpeg)
+![Exchange 5 state](../../../artifacts/ui/h1-24/16-exchange5-reply.jpeg)
+![Final application state](../../../artifacts/ui/h1-24/17-final-state.jpeg)
+![Final conversation](../../../artifacts/ui/h1-24/18-final-conversation.jpeg)
 
 The final transcript confirms correct routing to conversation `ac2096ee…` and that a failed generation is shown as a failure, not as a sent-and-answered turn.
 
