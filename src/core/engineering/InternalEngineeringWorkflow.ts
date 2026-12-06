@@ -108,6 +108,18 @@ export interface WorkflowDeps {
    * when it checks for stale targets, which is why it must be the real one.
    */
   hash?: (text: string) => string;
+  /**
+   * The hash of a real path as it was when the run STARTED, for a file the run
+   * did not inspect before writing it.
+   *
+   * H1.21: a step rewrote a test file that already existed in the tree but was
+   * not among the inspected files, so `hashBase` recorded `null` ("absent") and
+   * the applier — correctly — refused to overwrite a file it could not prove was
+   * unchanged. The refusal was safe but wrong about the tree. The caller now
+   * supplies a start-of-run snapshot of the real paths, so the base is honest
+   * for every target, not only the ones that were read.
+   */
+  baselineHash?: (path: string) => string | null;
 }
 
 export type WorkflowStatus = "awaiting-approval" | "failed" | "blocked";
@@ -298,6 +310,13 @@ const IMPLEMENTATION_SYSTEM = [
   "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase.",
   "You implement ONE objective as a small, concrete, reviewable change.",
   "Never invent imports or APIs that are not in the files shown, except new files you create.",
+  // H1.21 measured this: an objective phrased as a procedure ("read the file,
+  // then append a test and save it") was answered with a tool call written as
+  // text — no edit at all, twice, in under five seconds. There are no tools
+  // here: the caller reads the files and writes the change. Saying so is what
+  // turns a narrated tool call into an edit.
+  "You have NO tools. You cannot read a file, run a command, search or save anything.",
+  "Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving.",
   "Answer with ONE JSON object and nothing else.",
 ].join(" ");
 
@@ -357,7 +376,15 @@ export function importSpecifier(fromFile: string, toFileWithoutExtension: string
   while (shared < from.length && shared < to.length && from[shared] === to[shared]) shared += 1;
   const up = from.length - shared;
   const prefix = up === 0 ? "./" : "../".repeat(up);
-  return `${prefix}${to.slice(shared).join("/")}`;
+  const specifier = `${prefix}${to.slice(shared).join("/")}`;
+  /**
+   * `plugins/` and `scripts/` are compiled with node16/nodenext resolution, where
+   * a relative ESM import must name the emitted file. H1.21: the right module was
+   * found for labEngine.ts and the edit still failed with TS2835 because the
+   * specifier had no `.js` — a fact about this repository's compiler settings,
+   * so it is measured here rather than guessed by her.
+   */
+  return /^(plugins|scripts)\//.test(fromFile) ? `${specifier}.js` : specifier;
 }
 
 function stringList(value: unknown): string[] {
@@ -448,7 +475,20 @@ export function numberedWindow(
     const lower = line.toLowerCase();
     if (keywords.some((word) => lower.includes(word))) hits.push(index);
   });
-  const anchor = hits.length > 0 ? hits[Math.floor(hits.length / 2)] : 0;
+  /**
+   * AN OBJECTIVE THAT NAMES A LINE IS NOT A GUESS.
+   *
+   * H1.21: LÉLU's own objectives say "replace the local regex at line 273". The
+   * window was centred on the MEDIAN keyword hit instead, landed on lines
+   * 155-204 of a 300-line file, and she reported that she could not see the line
+   * she was told to change. A number the objective states outranks a keyword
+   * coincidence, so it is used as the anchor when it is inside the file.
+   */
+  const named =
+    focus.match(/\bline\s+(\d{1,6})\b/i) ?? focus.match(/\b[A-Za-z0-9_./-]+\.(?:ts|tsx|js|mjs|cjs):(\d{1,6})\b/);
+  const namedLine = named ? Number(named[1]) - 1 : -1;
+  const anchor =
+    namedLine >= 0 && namedLine < totalLines ? namedLine : hits.length > 0 ? hits[Math.floor(hits.length / 2)] : 0;
   const half = Math.floor(limit / 2);
   let from = Math.max(0, anchor - half);
   const to = Math.min(totalLines - 1, from + limit - 1);
@@ -668,6 +708,51 @@ export function applyGeneratedEdits(
             `\nThe file's real lines (N| text):\n${near.text}\nChoose lineFrom/lineTo from these numbers.`,
         };
       }
+      /**
+       * A RANGE THAT CUTS THROUGH A BLOCK COMMENT IS NOT A RANGE.
+       *
+       * H1.21 measured this three times on the same file: an edit named lines
+       * 1-10 to insert an import, and line 8 was the opening of a JSDoc block,
+       * so the replacement left an unterminated comment and the file no longer
+       * parsed — three passes in a row. The range boundaries are checked here
+       * and the refusal names the comment and the lines it covers, which is a
+       * fact the next attempt can act on.
+       */
+      const commentState = (upto: number): { inside: boolean; openedAt: number } => {
+        let inside = false;
+        let openedAt = 0;
+        for (let index = 0; index < upto; index += 1) {
+          const text = lines[index];
+          const opens = text.lastIndexOf("/*");
+          const closes = text.lastIndexOf("*/");
+          if (!inside && opens >= 0 && opens > closes) {
+            inside = true;
+            openedAt = index + 1;
+          } else if (inside && closes >= 0) {
+            inside = false;
+          }
+        }
+        return { inside, openedAt };
+      };
+      const startsInComment = commentState(lineFrom - 1);
+      if (startsInComment.inside) {
+        return {
+          ok: false,
+          error:
+            `Edit ${index + 1} on ${path}: line ${lineFrom} is inside a block comment that opens at line ${startsInComment.openedAt}, ` +
+            `so replacing from there leaves the comment unterminated and the file no longer parses. ` +
+            `Start the range at or after the comment's closing line, or include the whole comment.`,
+        };
+      }
+      const endsInComment = commentState(lineTo);
+      if (endsInComment.inside) {
+        return {
+          ok: false,
+          error:
+            `Edit ${index + 1} on ${path}: the range ends at line ${lineTo}, which is inside a block comment that opens at line ${endsInComment.openedAt} ` +
+            `and closes later. The replacement would split the comment. Extend the range to the comment's closing line, or end before it opens.`,
+        };
+      }
       if (lineTo - lineFrom + 1 > MAX_EDIT_LINES) {
         return {
           ok: false,
@@ -776,13 +861,32 @@ function saysProviderUnavailable(result: ReasonResult): boolean {
  * lets the implementation step retry instead of stopping.
  */
 function isContextOverflow(result: ReasonResult): boolean {
-  return /413|request too large|too many tokens|context (length|window)|maximum context|ITPM|tokens per minute|input tokens/i.test(
+  // H1.21 measured the second shape of the same refusal: a 429 whose body names
+  // an input-tokens-per-minute budget (`Used 3951, Requested 6470`) is not a
+  // quota that a smaller request cannot fix — it is the request being too big
+  // for the window. It belongs on the same repair path as the 413.
+  return /413|429|request too large|too many tokens|context (length|window)|maximum context|ITPM|tokens per minute|input tokens/i.test(
     result.error ?? "",
   );
 }
 
 /** How much of the repository goes into ONE prompt. `LELU_ENGINEERING_CONTEXT_CHARS` overrides it. */
 const IMPLEMENTATION_CONTEXT_CHARS = Number(process.env.LELU_ENGINEERING_CONTEXT_CHARS ?? "10000");
+
+/**
+ * THE PROVIDER'S PER-MINUTE OUTPUT CEILING, NOT A STYLE CHOICE.
+ *
+ * H1.21: on Groq's free tier the implementation ask was 2,400 output tokens and
+ * the provider refused the request outright — "Requested 1461 ... Limit 1000" —
+ * before any code was written. A request the tier will not accept is not a
+ * failed edit; it is a budget the pathway never checked. The ask is bounded to
+ * what the tier accepts and the revision loop covers the remainder.
+ */
+const IMPLEMENTATION_OUTPUT_TOKENS = Math.max(
+  400,
+  Math.min(2_400, Number(process.env.LELU_ENGINEERING_MAX_OUTPUT_TOKENS ?? "2400")),
+);
+const REVISION_OUTPUT_TOKENS = Math.min(IMPLEMENTATION_OUTPUT_TOKENS, 1_500);
 
 /**
  * Distribute a character budget across the files she chose.
@@ -805,18 +909,50 @@ export function budgetedWindows(
     .map((path) => {
       const content = files[path];
       if (content === undefined) return "";
-      const view = numberedWindow(content, objective);
+      /**
+       * THE WINDOW IS SIZED TO FIT INSTEAD OF BEING CUT AFTERWARDS.
+       *
+       * H1.21 measured the cost of cutting afterwards: with a 6,000-character
+       * budget shared by two files, the middle of each numbered window was
+       * elided — and the middle is exactly the anchor the objective matched, so
+       * the model reported "I cannot see the lines I must change" and produced
+       * an import with no use. A window that fits by construction has no middle
+       * to lose; the anchor stays, and what is dropped is the far end of the
+       * file, which the header says is not shown.
+       */
+      const fitLines = Math.max(40, Math.min(150, Math.floor(share / 60)));
+      const view = numberedWindow(content, objective, fitLines);
       const header = `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===`;
-      if (view.text.length <= share) return `${header}\n${view.text}`;
-      const rows = view.text.split("\n");
-      const keep = Math.max(24, Math.floor(rows.length * (share / view.text.length)));
-      const head = rows.slice(0, Math.ceil(keep * 0.6));
-      const tail = rows.slice(Math.max(head.length, rows.length - Math.max(8, keep - head.length)));
-      const elided = rows.length - head.length - tail.length;
+      /**
+       * TWO DISTANT REGIONS ARE OFTEN REQUIRED, AND ONE WINDOW CANNOT HOLD BOTH.
+       *
+       * H1.21: her objective named line 273 and the edit also needed an import
+       * at the top of a 300-line file. With only the anchored window she changed
+       * the usage and could not add the import — three passes, then a precise
+       * diagnosis ("the function is used but not imported"). The top of the file
+       * is therefore sent as well when the window does not already cover it:
+       * small, numbered with its real line numbers, and labelled as the region
+       * imports live in.
+       */
+      const allLines = content.split("\n");
+      const headCount = view.from > 14 ? Math.min(30, view.from - 1) : 0;
+      const headBlock =
+        headCount > 0
+          ? `\n--- ${path} lines 1-${headCount} (top of the file: imports and first declarations) ---\n` +
+            allLines
+              .slice(0, headCount)
+              .map((text, index) => `${index + 1}| ${text}`)
+              .join("\n") +
+            `\n--- the region the objective is about ---`
+          : "";
+      if (view.text.length <= share) return `${header}${headBlock}\n${view.text}`;
+      // A pathological line length can still overflow. Keep the MIDDLE — the
+      // anchor — and say how much is missing at each end.
+      const overflow = view.text.length - share;
+      const head = Math.floor(overflow / 2);
       return (
-        `${header}\n${head.join("\n")}\n` +
-        `... ${elided} line(s) elided here to fit the provider's context; the numbers above and below are the file's real ones ...\n` +
-        `${tail.join("\n")}`
+        `${header}\n... ${head} character(s) omitted from the start of this window ...\n` +
+        `${view.text.slice(head, head + share - 200)}\n... the rest of this window was omitted to fit the provider's context ...`
       );
     })
     .filter((block) => block.length > 0);
@@ -1090,6 +1226,26 @@ export async function runInternalEngineering(
       if (!(await directoryExists(parentOf(entry.path)))) continue;
       newTargets.push(entry.path);
     }
+    /**
+     * A PATH THAT IS ON DISK IS REAL, EVEN IF THE FILTERED LISTING MISSED IT.
+     *
+     * H1.21: an objective naming an existing test file resolved to zero files and
+     * the run failed with "no files chosen" before reading anything. The listing
+     * is a filtered view of the tree; the copy is the tree. Each requested path is
+     * asked for directly, and only one that the copy really returns is inspected.
+     * A path that is not there is still refused below.
+     */
+    if (chosen.length === 0) {
+      for (const entry of resolved.slice(0, maxFiles)) {
+        if ((await copy.read(entry.path)) === null) continue;
+        chosen.push(entry.path);
+        record({
+          actor: "lelu-tool-execution",
+          action: "file.resolved",
+          detail: `${entry.path} was not in the listing but exists in the copy; inspecting it.`,
+        });
+      }
+    }
     if (chosen.length === 0 && newTargets.length === 0) {
       const rejected = requestedPaths
         .filter((path) => !chosen.includes(path) && !newTargets.includes(path))
@@ -1126,7 +1282,11 @@ export async function runInternalEngineering(
       const out: Record<string, string | null> = {};
       for (const path of paths) {
         const original = originals[path];
-        out[path] = original === undefined || !deps.hash ? null : deps.hash(original);
+        if (original !== undefined && deps.hash) {
+          out[path] = deps.hash(original);
+          continue;
+        }
+        out[path] = deps.baselineHash ? deps.baselineHash(path) : null;
       }
       return out;
     };
@@ -1172,6 +1332,104 @@ export async function runInternalEngineering(
       persistPattern || "(no consumer excerpt available)",
     ].join("\n");
 
+    /**
+     * WHERE THE SYMBOLS THE OBJECTIVE NAMES ACTUALLY LIVE.
+     *
+     * H1.21 measured the gap: an objective said "install a durable provider with
+     * `installRuntimePersistence({ file })`" and the model wrote
+     * `src/core/persistence/runtimeFileProvider` — a module that has never
+     * existed. The persistence contract below only ever named MediatedStore, so
+     * the one import the new test needed was a guess. The objective's own
+     * identifier tokens are resolved against the EXPORTS of the modules in the
+     * copy, and the specifier from the file being written is computed, not
+     * remembered. Nothing here proposes a call: it states where a name is
+     * defined and what the import line looks like from here.
+     */
+    const MODULE_HINT = /persistence|provider|journal|checkpoint|runtime|store|mission/i;
+    /**
+     * THE DECLARATION, NOT JUST THE NAME.
+     *
+     * H1.21: the shared helper `countTechnicalDebtMarkers(lines: string[])` was
+     * named in the objective, so the model imported it and called it with a list
+     * of FILE PATHS — the name was in front of it, the parameter type was not.
+     * The index now carries the real declaration line, so a call site can be
+     * checked against the signature instead of guessed from the name.
+     */
+    const exportedDeclarations = (text: string): Array<{ name: string; signature: string }> => {
+      const found: Array<{ name: string; signature: string }> = [];
+      for (const match of text.matchAll(
+        /^\s*export\s+(?:default\s+)?(?:abstract\s+)?(?:async\s+)?(?:function|const|class|interface|type)\s+([A-Za-z0-9_]+)[^\n]*/gm,
+      )) {
+        found.push({ name: match[1], signature: match[0].trim().slice(0, 180) });
+      }
+      return found;
+    };
+    const exportedNames = (text: string): string[] => exportedDeclarations(text).map((entry) => entry.name);
+    const objectiveIdentifiers = [...new Set(trimmedObjective.match(/\b[a-z][A-Za-z0-9_]{7,}\b/g) ?? [])].slice(0, 24);
+    const exportMap = new Map<string, { file: string; signature: string }>();
+    /**
+     * The index covers the files she chose as well as the persistence-shaped
+     * modules. H1.21: the helper she was told to use lived in
+     * `src/core/utils/`, which MODULE_HINT never matched, so the one module the
+     * objective named was the one module the index could not describe.
+     */
+    const indexSources = [
+      ...new Set([...filesInspected, ...sources.filter((path) => MODULE_HINT.test(path))]),
+    ].slice(0, 80);
+    for (const file of indexSources) {
+      const text = await workingCopy.read(file);
+      if (!text) continue;
+      for (const declaration of exportedDeclarations(text)) {
+        if (!exportMap.has(declaration.name)) exportMap.set(declaration.name, { file, signature: declaration.signature });
+      }
+    }
+    const referencingFile = newTargets[0] ?? filesInspected[0] ?? "tests/new.test.ts";
+    const moduleIndex = objectiveIdentifiers
+      .map((token) => {
+        const entry = exportMap.get(token);
+        if (!entry) return null;
+        return `  ${token} is declared in ${entry.file} as \`${entry.signature}\`; from ${referencingFile}: import { ${token} } from "${importSpecifier(referencingFile, entry.file.replace(/\.ts$/, ""))}";`;
+      })
+      .filter((line): line is string => line !== null)
+      .slice(0, 8);
+    /**
+     * The persistence stack's REAL import surface.
+     *
+     * H1.21: an objective about durability kept producing invented modules
+     * (`src/core/persistence/runtimeFileProvider`, `src/core/persistence/persistence`)
+     * because the only specifier the prompt ever named was MediatedStore's. These
+     * are the five modules that own durability in this repository and their
+     * actual exports, with the specifier from the file being written. It is a
+     * symbol index, not a design: which of them to use is the objective's job.
+     */
+    const INFRASTRUCTURE_MODULES = [
+      "plugins/runtimePersistence.ts",
+      "src/core/persistence/defaultProviders.ts",
+      "src/core/persistence/MediatedStore.ts",
+      "src/core/selfdev/DevelopmentJournal.ts",
+      "src/core/selfdev/MissionCheckpoint.ts",
+    ];
+    const infrastructureLines: string[] = [];
+    for (const file of INFRASTRUCTURE_MODULES) {
+      const text = await workingCopy.read(file);
+      if (!text) continue;
+      const specifier = importSpecifier(referencingFile, file.replace(/\.ts$/, ""));
+      const names = exportedNames(text).slice(0, 4);
+      const defaultName = text.match(/export\s+default\s+(?:class|function|const)\s+([A-Za-z0-9_]+)/)?.[1];
+      const parts = [
+        defaultName ? `import ${defaultName} from "${specifier}"` : "",
+        names.length > 0 ? `import { ${names.join(", ")} } from "${specifier}"` : "",
+      ].filter(Boolean);
+      if (parts.length > 0) infrastructureLines.push(`  ${file}: ${parts.join(" | ")}`);
+    }
+    const moduleIndexBlock = [
+      "MODULES THE OBJECTIVE NAMES (export names measured from this copy — do not invent a path)",
+      moduleIndex.length > 0 ? moduleIndex.join("\n") : "(no symbol named in the objective is exported by a module this search covered)",
+      "",
+      "THE PERSISTENCE STACK'S REAL IMPORTS (measured; these paths exist, no others do)",
+      infrastructureLines.length > 0 ? infrastructureLines.join("\n") : "(none of these modules were found in the copy)",
+    ].join("\n");
+
     /* ---- implement ---- */
     // One prompt, built from a bounded context. The retry below is why this is a
     // closure: the same request is made again with less context rather than a
@@ -1184,7 +1442,7 @@ export async function runInternalEngineering(
       // the run reported "no files" — a timeout dressed as an empty edit set.
       // A bounded edit set is what this step is for; the deadline is sized for
       // the hardware and the remainder is left to the revision loop.
-      maxTokens: 2_400,
+      maxTokens: IMPLEMENTATION_OUTPUT_TOKENS,
       timeoutMs: 600_000,
       temperature: 0,
       prompt: [
@@ -1210,6 +1468,8 @@ export async function runInternalEngineering(
         "",
         candidateTests.length ? `Relevant existing tests: ${candidateTests.join(", ")}` : "No existing test was identified.",
         "",
+        moduleIndexBlock,
+        "",
         persistenceContract,
         "",
         "TEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.",
@@ -1229,6 +1489,7 @@ export async function runInternalEngineering(
         '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
         "- You MUST add or extend a node:test test under tests/ that exercises the change.",
         "- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.",
+        "- An objective that says \"read the file\" or \"save the file\" is describing steps this caller already did: the lines are below and the edit is applied for you.",
         "- Keep the change small; it must pass a strict TypeScript build.",
         "- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.",
         "",
@@ -1279,7 +1540,7 @@ export async function runInternalEngineering(
       // record and the model is asked once to re-emit only the JSON.
       const repair = await ask("json-repair", {
         system: IMPLEMENTATION_SYSTEM,
-        maxTokens: 1_200,
+        maxTokens: Math.min(REVISION_OUTPUT_TOKENS, 1_200),
         timeoutMs: 600_000,
         temperature: 0,
         prompt: [
@@ -1516,7 +1777,7 @@ export async function runInternalEngineering(
         for (const file of currentFiles) filesSoFar[file.path] = file.content;
         const testReply = await ask("revision", {
           system: IMPLEMENTATION_SYSTEM,
-          maxTokens: 1_500,
+          maxTokens: REVISION_OUTPUT_TOKENS,
           timeoutMs: 600_000,
           temperature: 0,
           prompt: [
@@ -1629,7 +1890,7 @@ export async function runInternalEngineering(
       const askRevision = (budget: number): ReturnType<typeof ask> =>
         ask("revision", {
         system: IMPLEMENTATION_SYSTEM,
-        maxTokens: 1_500,
+        maxTokens: REVISION_OUTPUT_TOKENS,
         timeoutMs: 600_000,
         temperature: 0,
         prompt: [

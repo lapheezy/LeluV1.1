@@ -1,0 +1,37 @@
+{
+ "at": "2026-12-05T22:19:51.883Z",
+ "parsed": {
+  "lesson": "The plan hypothesis was partially correct in identifying the conflation of unattempted and failed writes, but the execution revealed that the fix was already present in the tree. The primary failure was not in the code logic but in the planning phase: I generated steps to implement a fix that was already applied and steps to run tests that are outside the scope of the code-change pathway (the caller handles verification). I conflated 'implementing the fix' with 'verifying the fix' and 'planning the fix' with 'executing the fix'.",
+  "worked": "The diagnosis correctly identified that `durability()` needed to distinguish between unattempted and failed writes, and the applied files (`DevelopmentJournal.ts` and `development-journal.test.ts`) reflect this change. The advisor's warning about removing the `lastPersist` gate was heeded, preventing a regression.",
+  "failed": "Steps 1, 4, and 5 were abandoned because they were either redundant (code already changed) or out of scope (running tests is the caller's job). Steps 2, 3, 6, and 7 remain pending or unverified because the plan assumed a linear implementation-verification flow that does not match the actual execution model where the caller handles verification. The plan did not account for the pre-existing state of the codebase.",
+  "doNext": "Before planning code changes, always verify the current state of the target files to ensure the fix is not already applied. Separate 'code change' steps from 'verification' steps explicitly, and mark verification steps as 'caller-handled' if they fall outside the code-change pathway. Re-evaluate the plan after each step to adjust for pre-existing conditions.",
+  "confidence": "medium"
+ },
+ "allGreen": false,
+ "entryId": "c4c644fe-d118-4b5c-ad86-20d8ed3d30c8",
+ "journalDurability": {
+  "providerId": "runtime-file",
+  "mediated": true,
+  "durable": true,
+  "lastWrite": {
+   "ok": true,
+   "at": 1796509191882,
+   "detail": "The provider accepted the write (runtime-file)."
+  }
+ },
+ "router": [
+  {
+   "at": "2026-12-05T22:19:51.881Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 3023,
+   "chars": 1716,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  }
+ ]
+}

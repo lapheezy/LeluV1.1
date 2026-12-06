@@ -1,0 +1,93 @@
+{
+ "at": "2026-12-05T22:39:38.864Z",
+ "targets": [
+  "plugins/labEngine.ts",
+  "src/core/cognition/StudyAgentRouter.ts",
+  "src/core/engineering/SandboxFS.ts"
+ ],
+ "fileSizes": [
+  {
+   "path": "plugins/labEngine.ts",
+   "chars": 63085
+  },
+  {
+   "path": "src/core/cognition/StudyAgentRouter.ts",
+   "chars": 23824
+  },
+  {
+   "path": "src/core/engineering/SandboxFS.ts",
+   "chars": 12591
+  }
+ ],
+ "ok": true,
+ "error": null,
+ "refusals": [
+  "step 5: target \"project-wide\" is outside the code roots"
+ ],
+ "result": {
+  "approach": "Create a shared utility `src/core/technicalDebt.ts` that exports a canonical regex pattern and a helper function `countTechnicalDebtMarkers`. Update the three identified files (`plugins/labEngine.ts`, `src/core/cognition/StudyAgentRouter.ts`, `src/core/engineering/SandboxFS.ts`) to import and use this shared utility, replacing their local inconsistent regexes. This ensures a single source of truth for technical debt detection.",
+  "hypothesis": "The inconsistency arises because each module independently defined its own regex pattern for technical debt markers without a shared abstraction. The fix is to centralize the pattern in a shared utility and update all consumers to use it. The last step proves this by verifying that all three files now import from the shared utility and that the typecheck passes, confirming no local regexes remain for this purpose.",
+  "steps": [
+   {
+    "order": 1,
+    "goal": "Create shared technical debt utility",
+    "objective": "Create a new file `src/core/technicalDebt.ts` that exports a constant `TECHNICAL_DEBT_PATTERN` with the regex `/\\b(TODO|FIXME|XXX|HACK|not implemented|placeholder)\\b/gi` and a function `countTechnicalDebtMarkers(content: string): number` that returns the count of matches.",
+    "target": "src/core/technicalDebt.ts",
+    "verification": "The file exists and exports the pattern and function. A simple unit test or manual check confirms the function counts markers correctly.",
+    "done": "The file `src/core/technicalDebt.ts` is created with the shared regex and helper function."
+   },
+   {
+    "order": 2,
+    "goal": "Update labEngine.ts to use shared utility",
+    "objective": "In `plugins/labEngine.ts`, import `countTechnicalDebtMarkers` from `../src/core/technicalDebt.ts` (adjusting the relative path as needed). Replace the local regex `\\b(TODO|FIXME|XXX|not implemented|placeholder)\\b/gi` at line 876 with a call to `countTechnicalDebtMarkers(scanned, root)` or equivalent logic using the shared pattern.",
+    "target": "plugins/labEngine.ts",
+    "verification": "The file no longer contains the local regex pattern for technical debt markers. The import is present and the typecheck passes.",
+    "done": "`plugins/labEngine.ts` uses the shared utility for technical debt detection."
+   },
+   {
+    "order": 3,
+    "goal": "Update StudyAgentRouter.ts to use shared utility",
+    "objective": "In `src/core/cognition/StudyAgentRouter.ts`, import `countTechnicalDebtMarkers` or the `TECHNICAL_DEBT_PATTERN` from `../technicalDebt.ts`. Replace the local regex `\\b(TODO|FIXME|HACK|not implemented)\\b/i` at line 273 with the shared pattern or helper function.",
+    "target": "src/core/cognition/StudyAgentRouter.ts",
+    "verification": "The file no longer contains the local regex pattern for technical debt markers. The import is present and the typecheck passes.",
+    "done": "`src/core/cognition/StudyAgentRouter.ts` uses the shared utility for technical debt detection."
+   },
+   {
+    "order": 4,
+    "goal": "Update SandboxFS.ts to use shared utility",
+    "objective": "In `src/core/engineering/SandboxFS.ts`, import `countTechnicalDebtMarkers` or the `TECHNICAL_DEBT_PATTERN` from `../technicalDebt.ts`. Replace the local regex `/TODO|FIXME/g` at line 282 with the shared pattern or helper function.",
+    "target": "src/core/engineering/SandboxFS.ts",
+    "verification": "The file no longer contains the local regex pattern for technical debt markers. The import is present and the typecheck passes.",
+    "done": "`src/core/engineering/SandboxFS.ts` uses the shared utility for technical debt detection."
+   }
+  ],
+  "risks": [
+   "The shared utility path might be incorrect if the directory structure differs from the assumed layout.",
+   "The regex pattern in the shared utility might not cover all edge cases that the local patterns handled, leading to missed markers."
+  ],
+  "lessonsApplied": [
+   "d1bb53bc-e8a8-407e-9fb3-ee90854e7016"
+  ],
+  "reply": {
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "durationMs": 2791,
+   "text": "{\n  \"approach\": \"Create a shared utility `src/core/technicalDebt.ts` that exports a canonical regex pattern and a helper function `countTechnicalDebtMarkers`. Update the three identified files (`plugins/labEngine.ts`, `src/core/cognition/StudyAgentRouter.ts`, `src/core/engineering/SandboxFS.ts`) to import and use this shared utility, replacing their local inconsistent regexes. This ensures a single source of truth for technical debt detection.\",\n  \"hypothesis\": \"The inconsistency arises because each module independently defined its own regex pattern for technical debt markers without a shared abstraction. The fix is to centralize the pattern in a shared utility and update all consumers to use it. The last step proves this by verifying that all three files now import from the shared utility and that the typecheck passes, confirming no local regexes remain for this purpose.\",\n  \"steps\": [\n    {\n      \"goal\": \"Create shared technical debt utility\",\n      \"objective\": \"Create a new file `src/core/technicalDebt.ts` that exports a constant `TECHNICAL_DEBT_PATTERN` with the regex `/\\\\b(TODO|FIXME|XXX|HACK|not implemented|placeholder)\\\\b/gi` and a function `countTechnicalDebtMarkers(content: string): number` that returns the count of matches.\",\n      \"target\": \"src/core/technicalDebt.ts\",\n      \"verification\": \"The file exists and exports the pattern and function. A simple unit test or manual check confirms the function counts markers correctly.\",\n      \"done\": \"The file `src/core/technicalDebt.ts` is created with the shared regex and helper function.\"\n    },\n    {\n      \"goal\": \"Update labEngine.ts to use shared utility\",\n      \"objective\": \"In `plugins/labEngine.ts`, import `countTechnicalDebtMarkers` from `../src/core/technicalDebt.ts` (adjusting the relative path as needed). Replace the local regex `\\\\b(TODO|FIXME|XXX|not implemented|placeholder)\\\\b/gi` at line 876 with a call to `countTechnicalDebtMarkers(scanned, root)` or equivalent logic using the shared pattern.\",\n      \"target\": \"plugins/labEngine.ts\",\n      \"verification\": \"The file no longer contains the local regex pattern for technical debt markers. The import is present and the typecheck passes.\",\n      \"done\": \"`plugins/labEngine.ts` uses the shared utility for technical debt detection.\"\n    },\n    {\n      \"goal\": \"Update StudyAgentRouter.ts to use shared utility\",\n      \"objective\": \"In `src/core/cognition/StudyAgentRouter.ts`, import `countTechnicalDebtMarkers` or the `TECHNICAL_DEBT_PATTERN` from `../technicalDebt.ts`. Replace the local regex `\\\\b(TODO|FIXME|HACK|not implemented)\\\\b/i` at line 273 with the shared pattern or helper function.\",\n      \"target\": \"src/core/cognition/StudyAgentRouter.ts\",\n      \"verification\": \"The file no longer contains the local regex pattern for technical debt markers. The import is present and the typecheck passes.\",\n      \"done\": \"`src/core/cognition/StudyAgentRouter.ts` uses the shared utility for technical debt detection.\"\n    },\n    {\n      \"goal\": \"Update SandboxFS.ts to use shared utility\",\n      \"objective\": \"In `src/core/engineering/SandboxFS.ts`, import `countTechnicalDebtMarkers` or the `TECHNICAL_DEBT_PATTERN` from `../technicalDebt.ts`. Replace the local regex `/TODO|FIXME/g` at line 282 with the shared pattern or helper function.\",\n      \"target\": \"src/core/engineering/SandboxFS.ts\",\n      \"verification\": \"The file no longer contains the local regex pattern for technical debt markers. The import is present and the typecheck passes.\",\n      \"done\": \"`src/core/engineering/SandboxFS.ts` uses the shared utility for technical debt detection.\"\n    },\n    {\n      \"goal\": \"Verify consistency and typecheck\",\n      \"objective\": \"Run the project's typecheck command (`npx tsc -b --force`) to ensure no type errors were introduced. Grep the codebase for the old regex patterns to confirm they are no longer present in the three target files.\",\n      \"target\": \"project-wide\",\n      \"verification\": \"The typecheck passes. A grep for the old patterns in the three files returns no results.\",\n      \"done\": \"The project typechecks and the old inconsistent regexes are removed from the target files.\"\n    }\n  ],\n  \"risks\": [\n    \"The shared utility path might be incorrect if the directory structure differs from the assumed layout.\",\n    \"The regex pattern in the shared utility might not cover all edge cases that the local patterns handled, leading to missed markers.\"\n  ],\n  \"lessonsApplied\": [\n    \"d1bb53bc-e8a8-407e-9fb3-ee90854e7016\"\n  ]\n}"
+  }
+ },
+ "router": [
+  {
+   "at": "2026-12-05T22:39:38.862Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 2791,
+   "chars": 4505,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  }
+ ]
+}

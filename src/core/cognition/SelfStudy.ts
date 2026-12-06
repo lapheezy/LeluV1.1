@@ -1,3 +1,5 @@
+import { countTechnicalDebtMarkers } from "../utils/technicalDebt";
+
 /**
  * ==========================================================
  * LÉLU
@@ -634,7 +636,7 @@ export default class SelfStudy {
   private summarizeSource(path: string, content: string): string {
     const lines = content.split("\n");
     const exports = lines.filter((line) => /^\s*(export|public|private)\s/.test(line)).length;
-    const todos = lines.filter((line) => /TODO|FIXME|HACK/.test(line)).length;
+const todos = countTechnicalDebtMarkers(lines);
     return `${lines.length} lines, ${exports} declarations${todos > 0 ? `, ${todos} TODO/FIXME` : ""} — ${path}`;
   }
 

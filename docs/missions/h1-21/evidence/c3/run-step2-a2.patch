@@ -1,0 +1,27 @@
+--- a/src/core/selfdev/DevelopmentJournal.ts
++++ b/src/core/selfdev/DevelopmentJournal.ts
+@@ -210,6 +210,10 @@
+     }
+   }
+ 
++  /** Whether a write has been attempted in this process. */
++  public get hasWriteAttempted(): boolean {
++    return this.writeAttempted;
++  }
+   /**
+    * Is this journal's memory durable, and did its last write land?
+    *
+@@ -226,10 +230,9 @@
+       const store = MediatedStore.getInstance();
+       providerId = store.providerId();
+       mediated = store.mediated();
+-      const local = persistenceProviderHealth().filter((provider) => provider.kind === "local");
+-      const serving = local.find((provider) => provider.id === providerId) ?? local[0];
+-      durable = serving?.durable === true && (this.writeAttempted ? this.lastPersist.ok : true);
+-    } catch {
++        const local = persistenceProviderHealth().filter((provider) => provider.kind === "local");
++        const serving = local.find((provider) => provider.id === providerId) ?? local[0];
++        durable = this.writeAttempted ? (serving?.durable === true && this.lastPersist.ok) : true;
+       // reported below as not durable
+     }
+     return { providerId, mediated, durable, lastWrite: { ...this.lastPersist } };

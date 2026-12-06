@@ -1,0 +1,32 @@
+DIRECTED OBJECTIVE (H1.21 completion, section 2 — assigned by the mission, not discovered by you)
+
+Your repaired durability test fails in the real suite.
+
+Measured, from the full run of this repository's own `npm test`
+(3,960 tests, 3,912 pass, 15 fail):
+
+    ✖ durability reports true before any write
+      AssertionError [ERR_ASSERTION]: Durability should be true before any write attempt
+      at tests/development-journal.test.ts
+
+The same file passes when it is run alone. So the test is not measuring your
+code; it is measuring whichever persistence provider the process happens to
+have. `durability()` requires a durable serving provider
+(`serving?.durable === true`), and in the full-suite process nothing has
+installed the runtime file store, so `durable` is false for a reason that has
+nothing to do with the defect.
+
+What the test must do instead:
+- install its own durable provider for the duration of the test
+  (`installRuntimePersistence` from `plugins/runtimePersistence.ts` with a
+  throwaway file under the OS temp directory), and restore the previous state
+  afterwards so it cannot leak into other tests
+- then assert, in that explicit environment: `durability().durable === true`
+  before any write, and `false` after a write the provider refuses
+- it must still fail when the durability expression is the old one
+  (`&& this.lastPersist.ok` with no write-attempt distinction); do not weaken
+  or delete any existing assertion
+
+It is done when:
+- `tests/development-journal.test.ts` passes under `npm test` (not only alone),
+  fails against the old expression, and the project still typechecks.

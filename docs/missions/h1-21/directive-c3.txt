@@ -1,0 +1,26 @@
+DIRECTED OBJECTIVE (H1.21 completion, section 2 — assigned by the mission, not discovered by you)
+
+Your regression test for the `DevelopmentJournal` durability defect does not catch
+the defect it was written for.
+
+Measured, not claimed: the pre-fix expression
+    durable = serving?.durable === true && this.lastPersist.ok;
+was restored into `src/core/selfdev/DevelopmentJournal.ts` for one run, and
+`tests/development-journal.test.ts` still passed (exit 0, 1/1 tests). The file was
+then restored byte-identically (sha256 verified). A test that passes while the
+defect is present proves nothing about the defect.
+
+Your current test only asserts that a private flag (`writeAttempted`) flips after
+a write. The user-visible defect was that `durability().durable` reported `false`
+in a fresh process BEFORE any write had been attempted, even though the serving
+provider is durable.
+
+What the test must do instead:
+- assert the behaviour through the public surface (`durability()`), not a private field
+- fail when the durability expression is the old one, and pass with the current one
+- after a write that the provider refuses, `durable` must be false
+- do not weaken or delete the existing assertion; extend the file
+
+It is done when:
+- `tests/development-journal.test.ts` fails against the old expression and passes
+  against the current one, and the project still typechecks.

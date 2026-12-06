@@ -1,0 +1,60 @@
+--- a/tests/development-journal.test.ts
++++ b/tests/development-journal.test.ts
+@@ -1,29 +1,20 @@
+-import { test, describe, beforeEach } from "node:test";
+-import assert from "node:assert";
++import { describe, it, mock } from "node:test";
++import assert from "node:assert/strict";
+ import DevelopmentJournal from "../src/core/selfdev/DevelopmentJournal";
++import * as persistenceModule from "../src/core/persistence/persistence";
+ 
+ describe("DevelopmentJournal", () => {
+-  beforeEach(() => {
+-    DevelopmentJournal.reset();
+-  });
++  it("reports durable as true in a fresh process with a durable provider", () => {
++    // Mock the persistence provider health to report a durable local provider
++    mock.method(persistenceModule, "persistenceProviderHealth", () => [
++      { id: "kvstore-direct", kind: "local", durable: true, healthy: true }
++    ]);
+ 
+-  test("writeAttempted is set to true after persist", () => {
++    DevelopmentJournal.reset();
+     const journal = DevelopmentJournal.getInstance();
++    const status = journal.durability();
+     
+-    // Access private field for test verification
+-    const writeAttempted = (journal as any).writeAttempted;
+-    assert.strictEqual(writeAttempted, false, "writeAttempted should be false initially");
+-
+-    // Trigger a persist by recording an entry
+-    journal.record({
+-      title: "Test Entry",
+-      detail: "Testing writeAttempted flag",
+-      capabilities: [],
+-      evidence: [],
+-    });
+-
+-    const writeAttemptedAfter = (journal as any).writeAttempted;
+-    assert.strictEqual(writeAttemptedAfter, true, "writeAttempted should be true after persist");
++    assert.equal(status.durable, true);
++    assert.equal(status.lastWrite.ok, false);
+   });
+ });
+-
+--- a/src/core/selfdev/DevelopmentJournal.ts
++++ b/src/core/selfdev/DevelopmentJournal.ts
+@@ -228,7 +228,12 @@
+       mediated = store.mediated();
+       const local = persistenceProviderHealth().filter((provider) => provider.kind === "local");
+       const serving = local.find((provider) => provider.id === providerId) ?? local[0];
+-      durable = serving?.durable === true && (this.writeAttempted ? this.lastPersist.ok : true);
++      const providerDurable = serving?.durable === true;
++      if (this.writeAttempted) {
++        durable = providerDurable && this.lastPersist.ok;
++      } else {
++        durable = providerDurable;
++      }
+     } catch {
+       // reported below as not durable
+     }

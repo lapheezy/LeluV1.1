@@ -1,0 +1,36 @@
+{
+ "at": "2026-12-06T00:45:13.390Z",
+ "principal": {
+  "previousScope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "wasInstalled": true,
+  "revoked": true,
+  "scope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "issuedBy": "owner:h1-21-independent-engineering"
+ },
+ "runId": "internal-mxb4be0a-hbh5fx",
+ "outcome": {
+  "ok": true,
+  "runId": "internal-mxb4be0a-hbh5fx",
+  "detail": "Applied 2 file(s) from run internal-mxb4be0a-hbh5fx and read each one back: tests/development-journal.test.ts, src/core/selfdev/DevelopmentJournal.ts. Backups are in /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxb4be0a-hbh5fx.",
+  "applied": [
+   "tests/development-journal.test.ts",
+   "src/core/selfdev/DevelopmentJournal.ts"
+  ],
+  "hashes": {
+   "tests/development-journal.test.ts": "c70811242c429917d06ded388e60bef4532893673a595b09af62cbb0b3857cf5",
+   "src/core/selfdev/DevelopmentJournal.ts": "a86f0321c1f8e2af7966113a92f9476b5dc75b0107df4d6169ff5d623c5b47f8"
+  },
+  "backupDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxb4be0a-hbh5fx",
+  "rolledBack": false
+ }
+}

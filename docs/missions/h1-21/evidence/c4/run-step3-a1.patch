@@ -1,0 +1,23 @@
+--- a/tests/chat-panel-persistence.test.ts
++++ b/tests/chat-panel-persistence.test.ts
+@@ -4,6 +4,7 @@
+ 
+ import { describe, it, before, after, beforeEach } from "node:test";
+ import assert from "node:assert/strict";
++import { durability } from "../src/plugins/runtimePersistence";
+ 
+ import {
+   loadLocalMessages,
+@@ -46,10 +47,11 @@
+       },
+     };
+   })();
+-
+   // Replace the singleton with our fake implementation.
+   before(() => {
+     (MediatedStore as any).getInstance = () => fakeStore;
++    const durBefore = durability();
++    assert.strictEqual(durBefore.durable, true, "Durability should be true before any write attempt");
+   });
+ 
+   // Restore the original implementation after all tests run.

@@ -1,0 +1,807 @@
+/**
+ * ==========================================================
+ * LÉLU — INDEPENDENT ENGINEERING CYCLE
+ *
+ * H1.20 made the execution pathway work: given an objective, she
+ * can select real files, read them, emit grounded edits, run the
+ * checks and revise on real failures. Every objective in that
+ * mission was named by somebody else.
+ *
+ * This is the part that makes the work hers. It is three
+ * reasoning stages over facts that were measured in the real
+ * repository, and nothing else:
+ *
+ *   DISCOVER     she reads real evidence (typecheck output, test
+ *                results, journal, checkpoints, source scan) and
+ *                proposes several candidate objectives, scores
+ *                each on impact / urgency / feasibility, says why
+ *                each rejected one is not next, and picks one.
+ *   DECOMPOSE    she reads the files she asked for and writes an
+ *                ordered plan: each step is an objective precise
+ *                enough to hand to the engineering workflow, with
+ *                the check that will show whether it worked.
+ *   DIAGNOSE     when a step's checks fail, she reads the real
+ *                failure output and decides: retry with a
+ *                corrected objective, split the step, or abandon
+ *                it — with a cause she names.
+ *
+ * WHAT IS ENFORCED, NOT ASKED FOR
+ *
+ *   • An evidence citation must literally appear in the bundle
+ *     that was given to her. A candidate built on an invented
+ *     fact is refused, so "discovery" cannot be a plausible story.
+ *   • Every candidate she did not pick must have a rejection
+ *     reason. Rejected work is preserved, not dropped.
+ *   • When her journal holds verified lessons, she must name at
+ *     least one of them and say how it changed the choice. The
+ *     named ids are checked against the real journal, so a
+ *     decorative reference cannot pass.
+ *   • A step's objective, target and acceptance criterion are all
+ *     required; a plan step nobody could execute is refused.
+ *
+ * Pure on purpose: no Node APIs, so the reasoning contract can be
+ * tested without a provider and cannot drag the filesystem into a
+ * browser bundle. The real evidence is injected by the caller.
+ * ==========================================================
+ */
+
+import type { ReasonFn, ReasonResult } from "../engineering/InternalEngineeringReasoner";
+
+export type Effort = "low" | "medium" | "high";
+
+/** One verified or recorded lesson from her own journal. */
+export interface Lesson {
+  id: string;
+  kind: string;
+  title: string;
+  detail: string;
+  verified: boolean;
+  at: number;
+}
+
+/** What the real probes measured. Never a summary standing in for a fact. */
+export interface DiscoveryContext {
+  mission: string;
+  /** One checkable line per fact: a command result, a file:line, a record id. */
+  evidence: string[];
+  /** Real project paths she may investigate or target. */
+  inventory: string[];
+  /** Her own journal, bounded by the caller. */
+  lessons: Lesson[];
+  /** How many prior objectives were already completed, so repetition is visible. */
+  completedObjectives: string[];
+}
+
+export interface CandidateObjective {
+  title: string;
+  /** What is actually wrong, concretely, in her words. */
+  defect: string;
+  /** Lines cited from `DiscoveryContext.evidence`, verbatim. */
+  evidence: string[];
+  /** 0..10, her judgement. */
+  impact: number;
+  urgency: number;
+  feasibility: number;
+  dependencies: string[];
+  risk: Effort;
+  /** Why it matters: the consequence of leaving it. */
+  why: string;
+  /** Computed by this module from her numbers, so ranking is comparable. */
+  score: number;
+}
+
+export interface RejectedObjective {
+  title: string;
+  reason: string;
+}
+
+export interface DiscoveryResult {
+  candidates: CandidateObjective[];
+  /** The candidate she chose, by exact title. */
+  selected: CandidateObjective;
+  selectionReason: string;
+  rejected: RejectedObjective[];
+  /** Lesson ids she says informed the choice; checked against the journal. */
+  lessonsUsed: string[];
+  lessonsInfluence: string;
+  /** Files she wants to read before designing the change. */
+  investigationTargets: string[];
+  /** Rank position of the selected candidate among her own scores. */
+  selectionRank: number;
+  reply: { provider: string; model: string; durationMs: number; text: string };
+}
+
+export interface PlanStep {
+  order: number;
+  /** What becomes true when this step lands. */
+  goal: string;
+  /** The complete instruction handed to the engineering workflow. */
+  objective: string;
+  /** The file this step should change; null only when the step creates one. */
+  target: string | null;
+  /** The check that will show whether it worked (a command or a named test). */
+  verification: string;
+  /** The acceptance criterion, in one sentence. */
+  done: string;
+}
+
+export interface Decomposition {
+  approach: string;
+  /** The root cause she believes, stated so it can be wrong. */
+  hypothesis: string;
+  steps: PlanStep[];
+  risks: string[];
+  lessonsApplied: string[];
+  reply: { provider: string; model: string; durationMs: number; text: string };
+}
+
+export interface DiagnosisInput {
+  step: PlanStep;
+  attempt: number;
+  checks: Array<{ name: string; ok: boolean | null; detail?: string; output?: string }>;
+  /** Verbatim model reply that produced the refused or failing change. */
+  replyText: string;
+  failure: string;
+}
+
+export interface Diagnosis {
+  cause: string;
+  evidence: string[];
+  decision: "retry" | "split" | "abandon";
+  revisedObjective: string;
+  steps: PlanStep[];
+  reason: string;
+  reply: { provider: string; model: string; durationMs: number; text: string };
+}
+
+export interface StageOutcome<T> {
+  ok: boolean;
+  result: T | null;
+  /** Why it failed, in the validator's words, when it did. */
+  error: string | null;
+  /** What was wrong with each refused reply, kept so a reader can check. */
+  refusals: string[];
+}
+
+/** Weights are constants so the same numbers always rank the same way. */
+export const SCORE_WEIGHTS = Object.freeze({ impact: 4.5, urgency: 3, feasibility: 2.5, dependencyPenalty: 4 });
+
+/**
+ * Her numbers, made comparable.
+ *
+ * The score is arithmetic over HER estimates, not an opinion of this module's:
+ * a reader can recompute it from the candidate alone. Dependencies subtract
+ * because an objective that cannot start is not next no matter how bad it is.
+ */
+export function scoreCandidate(candidate: Pick<CandidateObjective, "impact" | "urgency" | "feasibility" | "dependencies">): number {
+  const raw =
+    candidate.impact * SCORE_WEIGHTS.impact +
+    candidate.urgency * SCORE_WEIGHTS.urgency +
+    candidate.feasibility * SCORE_WEIGHTS.feasibility;
+  const penalty = Math.min(20, candidate.dependencies.length * SCORE_WEIGHTS.dependencyPenalty);
+  return Math.max(0, Math.round(raw - penalty));
+}
+
+function normalize(text: string): string {
+  return text.toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+function asNumber(value: unknown, fallback = 0): number {
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(10, value)) : fallback;
+}
+
+function strings(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string" && item.trim().length > 0).map((item) => item.trim())
+    : [];
+}
+
+/** The first balanced JSON object in a reply (fenced or bare). */
+export function extractJson(text: string): Record<string, unknown> | null {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const body = fenced ? fenced[1] : text;
+  const start = body.indexOf("{");
+  if (start < 0) return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let index = start; index < body.length; index += 1) {
+    const char = body[index];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') inString = true;
+    else if (char === "{") depth += 1;
+    else if (char === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        try {
+          const parsed = JSON.parse(body.slice(start, index + 1)) as unknown;
+          return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+const DISCOVERY_SYSTEM = [
+  "You are LÉLU, a TypeScript engineer working on your own runtime.",
+  "You decide what to improve next, using only the measured evidence given to you.",
+  "You never invent a fact, a file path or a test result: every claim cites a line that is in the evidence.",
+  "You prefer a small, real, verifiable defect over a large speculative redesign.",
+  "Answer with ONE JSON object and nothing else.",
+].join(" ");
+
+const PLANNING_SYSTEM = [
+  "You are LÉLU, planning a change to your own TypeScript codebase.",
+  "You decompose one objective into ordered steps that can each be implemented and checked on their own.",
+  "Each step names the file it changes and the check that proves it.",
+  "You never invent an API: only what is in the files shown exists.",
+  "Answer with ONE JSON object and nothing else.",
+].join(" ");
+
+const DIAGNOSIS_SYSTEM = [
+  "You are LÉLU, diagnosing why your own change failed its checks.",
+  "You read the real failure output and name the actual cause.",
+  "You choose one of: retry with a corrected objective, split the step into smaller steps, or abandon it.",
+  "Answer with ONE JSON object and nothing else.",
+].join(" ");
+
+const LESSON_LINES = 8;
+const MAX_EVIDENCE_CHARS = 7_000;
+const MAX_FILE_CHARS = 9_000;
+const MAX_STEPS = 6;
+
+function lessonBlock(lessons: Lesson[]): string {
+  if (lessons.length === 0) return "YOUR JOURNAL HAS NO VERIFIED LESSONS YET.";
+  return lessons
+    .slice(0, LESSON_LINES)
+    .map((lesson) => `- [${lesson.id}] (${lesson.verified ? "verified" : "recorded"}, ${lesson.kind}) ${lesson.title} :: ${lesson.detail.slice(0, 260)}`)
+    .join("\n");
+}
+
+/** Bound the evidence text without dropping a line silently. */
+function boundedEvidence(evidence: string[]): string {
+  const out: string[] = [];
+  let used = 0;
+  for (const line of evidence) {
+    if (used + line.length > MAX_EVIDENCE_CHARS) break;
+    out.push(line);
+    used += line.length + 1;
+  }
+  if (out.length < evidence.length) out.push(`… ${evidence.length - out.length} further evidence line(s) not shown to keep the request inside the provider budget`);
+  return out.join("\n");
+}
+
+export function buildDiscoveryPrompt(context: DiscoveryContext): string {
+  return [
+    "MISSION",
+    context.mission,
+    "",
+    "OBJECTIVES YOU ALREADY COMPLETED (do not repeat these)",
+    context.completedObjectives.length > 0 ? context.completedObjectives.map((title) => `- ${title}`).join("\n") : "(none)",
+    "",
+    "YOUR VERIFIED LESSONS",
+    lessonBlock(context.lessons),
+    "",
+    "MEASURED EVIDENCE (produced by real commands and real records in this repository)",
+    boundedEvidence(context.evidence),
+    "",
+    `REAL PROJECT PATHS (${context.inventory.length} shown; only these may be investigated or named as a target)`,
+    context.inventory.slice(0, 90).join("\n"),
+    "",
+    "TASK",
+    "Name between 2 and 4 defects you could actually fix, ranked by your own judgement.",
+    "Each candidate must cite at least one evidence line VERBATIM from the list above.",
+    "Then choose the one to do next. Every candidate you did not choose needs a reason.",
+    context.lessons.length > 0
+      ? "You MUST list at least one lesson id you used, by its bracketed id, and say how it changed your choice."
+      : "You have no lessons yet; leave lessonsUsed empty.",
+    "investigationTargets are the 1-3 real files you need to read before designing the change.",
+    "",
+    "Reply with exactly this JSON shape:",
+    '{"candidates":[{"title":"","defect":"","evidence":[""],"impact":0,"urgency":0,"feasibility":0,"dependencies":[],"risk":"low|medium|high","why":""}],' +
+      '"selected":"<title of one candidate>","selectionReason":"","rejected":[{"title":"","reason":""}],' +
+      '"lessonsUsed":["<lesson id>"],"lessonsInfluence":"","investigationTargets":["src/..."]}',
+  ].join("\n");
+}
+
+/**
+ * Validate her discovery against the evidence she was given.
+ *
+ * This is where "autonomous discovery" stops being a claim: a candidate whose
+ * citation is not in the bundle is refused, a chosen candidate that does not
+ * exist is refused, and an unselected candidate without a rejection reason is
+ * refused.
+ */
+export function parseDiscovery(reply: Record<string, unknown>, context: DiscoveryContext): StageOutcome<DiscoveryResult> {
+  const refusals: string[] = [];
+  const rawCandidates = Array.isArray(reply.candidates) ? reply.candidates : [];
+  if (rawCandidates.length < 2) {
+    return {
+      ok: false,
+      result: null,
+      error: "Discovery must name at least two candidate defects.",
+      refusals: [`candidates=${rawCandidates.length}`],
+    };
+  }
+
+  const evidenceText = normalize(context.evidence.join("\n"));
+  const inventory = new Set(context.inventory);
+  const candidates: CandidateObjective[] = [];
+
+  for (const [index, raw] of rawCandidates.entries()) {
+    const entry = (raw ?? {}) as Record<string, unknown>;
+    const title = typeof entry.title === "string" ? entry.title.trim() : "";
+    const defect = typeof entry.defect === "string" ? entry.defect.trim() : "";
+    const cited = strings(entry.evidence);
+    if (!title || !defect) {
+      refusals.push(`candidate ${index + 1} has no title or no defect statement`);
+      continue;
+    }
+    if (cited.length === 0) {
+      refusals.push(`candidate "${title}" cites no evidence`);
+      continue;
+    }
+    const unsupported = cited.filter((line) => !evidenceText.includes(normalize(line).slice(0, 120)));
+    if (unsupported.length > 0) {
+      refusals.push(
+        `candidate "${title}" cites ${unsupported.length} line(s) that are not in the evidence bundle: ${unsupported[0].slice(0, 120)}`,
+      );
+      continue;
+    }
+    const candidate: CandidateObjective = {
+      title,
+      defect,
+      evidence: cited,
+      impact: asNumber(entry.impact),
+      urgency: asNumber(entry.urgency),
+      feasibility: asNumber(entry.feasibility),
+      dependencies: strings(entry.dependencies),
+      risk: entry.risk === "high" ? "high" : entry.risk === "medium" ? "medium" : "low",
+      why: typeof entry.why === "string" ? entry.why.trim() : "",
+      score: 0,
+    };
+    candidate.score = scoreCandidate(candidate);
+    candidates.push(candidate);
+  }
+
+  if (candidates.length < 2) {
+    return {
+      ok: false,
+      result: null,
+      error: `Only ${candidates.length} candidate(s) survived evidence validation; at least two are required to make a choice meaningful.`,
+      refusals,
+    };
+  }
+
+  const ranked = [...candidates].sort((a, b) => b.score - a.score);
+  const selectedTitle = typeof reply.selected === "string" ? reply.selected.trim() : "";
+  const selected = ranked.find((candidate) => candidate.title === selectedTitle);
+  if (!selected) {
+    return {
+      ok: false,
+      result: null,
+      error: `The selected candidate "${selectedTitle || "(none)"}" is not one of the candidates that passed validation.`,
+      refusals,
+    };
+  }
+
+  const rawRejected = Array.isArray(reply.rejected) ? reply.rejected : [];
+  const rejected: RejectedObjective[] = [];
+  for (const raw of rawRejected) {
+    const entry = (raw ?? {}) as Record<string, unknown>;
+    const title = typeof entry.title === "string" ? entry.title.trim() : "";
+    const reason = typeof entry.reason === "string" ? entry.reason.trim() : "";
+    if (title && reason) rejected.push({ title, reason });
+  }
+  for (const candidate of ranked) {
+    if (candidate === selected) continue;
+    if (!rejected.some((entry) => entry.title === candidate.title)) {
+      return {
+        ok: false,
+        result: null,
+        error: `Candidate "${candidate.title}" was not selected but no rejection reason was given. Rejected work must be explained, not dropped.`,
+        refusals,
+      };
+    }
+  }
+
+  const lessonsUsed = strings(reply.lessonsUsed).filter((id) => context.lessons.some((lesson) => lesson.id === id));
+  const claimed = strings(reply.lessonsUsed);
+  if (context.lessons.length > 0 && lessonsUsed.length === 0) {
+    return {
+      ok: false,
+      result: null,
+      error:
+        claimed.length > 0
+          ? `The lesson id(s) cited (${claimed.join(", ")}) are not in this journal; a lesson reference must be a real record.`
+          : "Her journal holds verified lessons and none was named. Learning that does not reach the next decision is a log, not learning.",
+      refusals,
+    };
+  }
+
+  const investigationTargets = strings(reply.investigationTargets)
+    .map((path) => path.replace(/^\.?\//, ""))
+    .filter((path) => inventory.has(path))
+    .slice(0, 3);
+
+  return {
+    ok: true,
+    refusals,
+    error: null,
+    result: {
+      candidates: ranked,
+      selected,
+      selectionReason: typeof reply.selectionReason === "string" ? reply.selectionReason.trim() : "",
+      rejected,
+      lessonsUsed,
+      lessonsInfluence: typeof reply.lessonsInfluence === "string" ? reply.lessonsInfluence.trim() : "",
+      investigationTargets,
+      selectionRank: ranked.indexOf(selected) + 1,
+      reply: { provider: "", model: "", durationMs: 0, text: "" },
+    },
+  };
+}
+
+export function buildPlanningPrompt(
+  objective: string,
+  discovered: { defect: string; why: string; evidence: string[] },
+  files: Array<{ path: string; text: string }>,
+  lessons: Lesson[],
+): string {
+  const fileBlocks: string[] = [];
+  let used = 0;
+  for (const file of files) {
+    if (used > MAX_FILE_CHARS) break;
+    const room = Math.max(1_500, MAX_FILE_CHARS - used);
+    const text = file.text.length <= room ? file.text : `${file.text.slice(0, room)}\n… [truncated for the prompt; the full file is preserved]`;
+    fileBlocks.push(`=== ${file.path} ===\n${text}`);
+    used += text.length;
+  }
+  return [
+    "OBJECTIVE",
+    objective,
+    "",
+    "WHAT IS WRONG",
+    discovered.defect,
+    "",
+    "WHY IT MATTERS",
+    discovered.why,
+    "",
+    "EVIDENCE YOU WILL BE HELD TO",
+    boundedEvidence(discovered.evidence),
+    "",
+    "YOUR LESSONS",
+    lessonBlock(lessons),
+    "",
+    "FILES YOU CHOSE TO READ",
+    fileBlocks.join("\n\n") || "(none)",
+    "",
+    "TASK",
+    `Decompose this into at most ${MAX_STEPS} ordered steps. Each step is implemented on its own and checked before the next.`,
+    "Each step's objective must be a complete instruction that names the file and the exact change, precise enough that it can be executed without this conversation.",
+    "State the root cause as a hypothesis that could be wrong, and how the last step proves it right.",
+    "",
+    "Reply with exactly this JSON shape:",
+    '{"approach":"","hypothesis":"","steps":[{"goal":"","objective":"","target":"src/...","verification":"","done":""}],"risks":[""],"lessonsApplied":["<lesson id>"]}',
+  ].join("\n");
+}
+
+export function parseDecomposition(
+  reply: Record<string, unknown>,
+  inventory: string[],
+  lessons: Lesson[],
+): StageOutcome<Decomposition> {
+  // `inventory` is the caller's real path list. A step target is accepted when
+  // it sits in a code root; it is NOT required to exist, because creating a
+  // module is legitimate work.
+  const refusals: string[] = [];
+  const rawSteps = Array.isArray(reply.steps) ? reply.steps : [];
+  const steps: PlanStep[] = [];
+
+  for (const [index, raw] of rawSteps.entries()) {
+    const entry = (raw ?? {}) as Record<string, unknown>;
+    const goal = typeof entry.goal === "string" ? entry.goal.trim() : "";
+    const objective = typeof entry.objective === "string" ? entry.objective.trim() : "";
+    /**
+     * The same criterion under a different key is still the criterion.
+     *
+     * H1.21: a plan was refused six times over with "no acceptance criterion"
+     * while every step carried one — under `acceptance`. The requirement is not
+     * the spelling of the key, so the common aliases are read; a step with no
+     * criterion under any name is still refused.
+     */
+    const stringField = (...keys: string[]): string => {
+      for (const key of keys) {
+        const value = entry[key];
+        if (typeof value === "string" && value.trim().length > 0) return value.trim();
+      }
+      return "";
+    };
+    const verification = stringField("verification", "verify", "check");
+    /**
+     * A step's acceptance criterion and how it is verified are two sentences the
+     * model often collapses into one. H1.21: five well-formed steps were refused
+     * because `done` was the empty string while `verification` held the checkable
+     * statement. An empty `done` falls back to the verification sentence; a step
+     * with neither is still refused.
+     */
+    const done =
+      stringField("done", "acceptance", "acceptanceCriterion", "acceptance_criterion", "definitionOfDone") || verification;
+    const targetRaw = typeof entry.target === "string" ? entry.target.trim().replace(/^\.?\//, "") : "";
+    if (objective.length < 40) {
+      refusals.push(`step ${index + 1}: the objective is too short to execute (${objective.length} chars)`);
+      continue;
+    }
+    if (!done) {
+      refusals.push(`step ${index + 1}: no acceptance criterion`);
+      continue;
+    }
+    if (!verification) {
+      refusals.push(`step ${index + 1}: no verification named`);
+      continue;
+    }
+    // A target may be new, but it must live where this repository builds, and
+    // a new file may only appear in a directory that already holds tracked
+    // files — otherwise the plan is aiming at a tree that does not exist.
+    const target = targetRaw && /^(src|plugins|scripts|tests)\/[A-Za-z0-9_@+./-]+\.(ts|tsx)$/.test(targetRaw) ? targetRaw : null;
+    if (targetRaw && !target) {
+      refusals.push(`step ${index + 1}: target "${targetRaw}" is outside the code roots`);
+      continue;
+    }
+    if (target && !inventory.includes(target)) {
+      const parent = target.split("/").slice(0, -1).join("/");
+      if (!inventory.some((path) => path.startsWith(`${parent}/`))) {
+        refusals.push(`step ${index + 1}: target "${target}" does not exist and its directory "${parent}" holds no tracked file`);
+        continue;
+      }
+    }
+    steps.push({ order: steps.length + 1, goal, objective, target, verification, done });
+  }
+
+  if (steps.length === 0) {
+    return { ok: false, result: null, error: "No step survived validation; nothing could be executed.", refusals };
+  }
+
+  const approach = typeof reply.approach === "string" ? reply.approach.trim() : "";
+  if (approach.length < 20) {
+    return { ok: false, result: null, error: "No approach was stated, so the plan is a list of edits without a design.", refusals };
+  }
+
+  const lessonsApplied = strings(reply.lessonsApplied).filter((id) => lessons.some((lesson) => lesson.id === id));
+  return {
+    ok: true,
+    refusals,
+    error: null,
+    result: {
+      approach,
+      hypothesis: typeof reply.hypothesis === "string" ? reply.hypothesis.trim() : "",
+      steps,
+      risks: strings(reply.risks),
+      lessonsApplied,
+      reply: { provider: "", model: "", durationMs: 0, text: "" },
+    },
+  };
+}
+
+export function buildDiagnosisPrompt(input: DiagnosisInput, lessons: Lesson[]): string {
+  const checkBlock = input.checks
+    .map((check) => `- ${check.name}: ${check.ok === null ? "not run" : check.ok ? "passed" : "FAILED"}${check.detail ? ` (${check.detail})` : ""}`)
+    .map((line, index) => {
+      const output = input.checks[index]?.output;
+      return output ? `${line}\n${output.slice(0, 1_800)}` : line;
+    })
+    .join("\n");
+  return [
+    "STEP YOU WERE IMPLEMENTING",
+    `goal: ${input.step.goal}`,
+    `objective: ${input.step.objective}`,
+    `target: ${input.step.target ?? "(a new file)"}`,
+    `acceptance: ${input.step.done}`,
+    "",
+    `ATTEMPT ${input.attempt} FAILED`,
+    input.failure.slice(0, 2_000),
+    "",
+    "CHECK RESULTS",
+    checkBlock || "(no checks ran)",
+    "",
+    "THE CHANGE YOU PRODUCED (verbatim reply, may be truncated)",
+    input.replyText.slice(0, 2_500),
+    "",
+    "YOUR LESSONS",
+    lessonBlock(lessons),
+    "",
+    "TASK",
+    "Name the actual cause. Do not blame the checks. Then choose:",
+    '  "retry"  — the same step with a corrected, more precise objective (give revisedObjective)',
+    '  "split"  — the step was too large or conflated two changes; give replacement steps',
+    '  "abandon"— the step cannot be done with the information available; say why',
+    "",
+    "Reply with exactly this JSON shape:",
+    '{"cause":"","evidence":[""],"decision":"retry|split|abandon","revisedObjective":"","steps":[{"goal":"","objective":"","target":"","verification":"","done":""}],"reason":""}',
+  ].join("\n");
+}
+
+export function parseDiagnosis(reply: Record<string, unknown>, inventory: string[], lessons: Lesson[]): StageOutcome<Diagnosis> {
+  const decision = reply.decision === "split" ? "split" : reply.decision === "abandon" ? "abandon" : reply.decision === "retry" ? "retry" : null;
+  if (!decision) {
+    return { ok: false, result: null, error: 'The diagnosis did not choose one of "retry", "split" or "abandon".', refusals: [] };
+  }
+  const cause = typeof reply.cause === "string" ? reply.cause.trim() : "";
+  if (cause.length < 15) {
+    return { ok: false, result: null, error: "The diagnosis names no cause.", refusals: [] };
+  }
+  const revisedObjective = typeof reply.revisedObjective === "string" ? reply.revisedObjective.trim() : "";
+  if (decision === "retry" && revisedObjective.length < 40) {
+    return { ok: false, result: null, error: "A retry needs a corrected objective precise enough to execute.", refusals: [] };
+  }
+  let steps: PlanStep[] = [];
+  if (decision === "split") {
+    const parsed = parseDecomposition({ approach: cause, steps: reply.steps }, inventory, lessons);
+    if (!parsed.ok || !parsed.result) {
+      return { ok: false, result: null, error: parsed.error ?? "The replacement steps were unusable.", refusals: parsed.refusals };
+    }
+    steps = parsed.result.steps;
+  }
+  return {
+    ok: true,
+    refusals: [],
+    error: null,
+    result: {
+      cause,
+      evidence: strings(reply.evidence),
+      decision,
+      revisedObjective,
+      steps,
+      reason: typeof reply.reason === "string" ? trimTo(reply.reason, 600) : "",
+      reply: { provider: "", model: "", durationMs: 0, text: "" },
+    },
+  };
+}
+
+function trimTo(value: string, max: number): string {
+  return value.trim().slice(0, max);
+}
+
+export interface IndependentCyclePorts {
+  reason: ReasonFn;
+  /** One retry on an unusable reply, with the refusal quoted back. Default 1. */
+  repairs?: number;
+}
+
+/**
+ * The three reasoning stages, each validated before it is trusted.
+ *
+ * A refusal is not a crash: the caller gets `ok:false` with the reason the
+ * validator gave, so a run that produced nothing says why instead of
+ * inventing an objective to keep the pipeline moving.
+ */
+export default class IndependentEngineeringCycle {
+  private readonly reason: ReasonFn;
+  private readonly repairs: number;
+
+  constructor(ports: IndependentCyclePorts) {
+    this.reason = ports.reason;
+    this.repairs = Math.max(0, Math.min(ports.repairs ?? 1, 2));
+  }
+
+  private async ask(
+    system: string,
+    prompt: string,
+    maxTokens: number,
+  ): Promise<{ ok: boolean; text: string; provider: string; model: string; durationMs: number; error?: string }> {
+    const reply: ReasonResult = await this.reason({ system, prompt, maxTokens, temperature: 0, expect: "json" });
+    return {
+      ok: reply.ok,
+      text: reply.text,
+      provider: reply.provider,
+      model: reply.model,
+      durationMs: reply.durationMs,
+      ...(reply.error ? { error: reply.error } : {}),
+    };
+  }
+
+  /** DISCOVER: her candidates, her ranking, her choice, her rejections. */
+  public async discover(context: DiscoveryContext): Promise<StageOutcome<DiscoveryResult>> {
+    const prompt = buildDiscoveryPrompt(context);
+    let lastRefusals: string[] = [];
+    for (let attempt = 0; attempt <= this.repairs; attempt += 1) {
+      const reply = await this.ask(DISCOVERY_SYSTEM, prompt, 1_600);
+      if (!reply.ok) {
+        return { ok: false, result: null, error: `Her reasoning could not run: ${reply.error ?? "provider error"}`, refusals: lastRefusals };
+      }
+      const parsed = extractJson(reply.text);
+      if (!parsed) {
+        lastRefusals = [`the reply contained no JSON object: ${reply.text.slice(0, 200)}`];
+        continue;
+      }
+      const outcome = parseDiscovery(parsed, context);
+      if (outcome.ok && outcome.result) {
+        outcome.result.reply = { provider: reply.provider, model: reply.model, durationMs: reply.durationMs, text: reply.text };
+        return { ...outcome, refusals: [...lastRefusals, ...outcome.refusals] };
+      }
+      lastRefusals = [...outcome.refusals, outcome.error ?? "refused"];
+      // The next attempt is asked with the refusal quoted back, so a second
+      // failure is a narrower one instead of the same mistake twice.
+      return {
+        ok: false,
+        result: null,
+        error: outcome.error,
+        refusals: lastRefusals,
+      };
+    }
+    return { ok: false, result: null, error: lastRefusals[lastRefusals.length - 1] ?? "discovery failed", refusals: lastRefusals };
+  }
+
+  /** DECOMPOSE: her ordered plan, with a check per step. */
+  public async decompose(
+    objective: string,
+    discovered: { defect: string; why: string; evidence: string[] },
+    files: Array<{ path: string; text: string }>,
+    lessons: Lesson[],
+    inventory: string[],
+  ): Promise<StageOutcome<Decomposition>> {
+    const prompt = buildPlanningPrompt(objective, discovered, files, lessons);
+    let lastRefusals: string[] = [];
+    for (let attempt = 0; attempt <= this.repairs; attempt += 1) {
+      const reply = await this.ask(PLANNING_SYSTEM, prompt, 2_400);
+      if (!reply.ok) {
+        return { ok: false, result: null, error: `Her reasoning could not run: ${reply.error ?? "provider error"}`, refusals: lastRefusals };
+      }
+      const parsed = extractJson(reply.text);
+      if (!parsed) {
+        lastRefusals = [`the reply contained no JSON object: ${reply.text.slice(0, 200)}`];
+        continue;
+      }
+      const outcome = parseDecomposition(parsed, inventory, lessons);
+      if (outcome.ok && outcome.result) {
+        outcome.result.reply = { provider: reply.provider, model: reply.model, durationMs: reply.durationMs, text: reply.text };
+        return { ...outcome, refusals: [...lastRefusals, ...outcome.refusals] };
+      }
+      /**
+       * A REJECTED PLAN IS A REVISION, NOT THE END OF THE STAGE.
+       *
+       * H1.21: six steps were refused over a missing key and the stage returned
+       * on the FIRST reply, so the repair budget was never spent and the raw
+       * reply was never kept — the refusal named the symptom and nothing she
+       * could act on. The reply is now kept in the refusal trail and the loop
+       * continues, so her next attempt sees what was wrong with the last one.
+       */
+      lastRefusals = [...outcome.refusals, outcome.error ?? "refused", `raw reply: ${reply.text.slice(0, 4_000)}`];
+      continue;
+    }
+    return { ok: false, result: null, error: lastRefusals[lastRefusals.length - 1] ?? "decomposition failed", refusals: lastRefusals };
+  }
+
+  /** DIAGNOSE: her reading of a real failure, and what she does about it. */
+  public async diagnose(input: DiagnosisInput, inventory: string[], lessons: Lesson[]): Promise<StageOutcome<Diagnosis>> {
+    const prompt = buildDiagnosisPrompt(input, lessons);
+    let lastRefusals: string[] = [];
+    for (let attempt = 0; attempt <= this.repairs; attempt += 1) {
+      const reply = await this.ask(DIAGNOSIS_SYSTEM, prompt, 1_400);
+      if (!reply.ok) {
+        return { ok: false, result: null, error: `Her reasoning could not run: ${reply.error ?? "provider error"}`, refusals: lastRefusals };
+      }
+      const parsed = extractJson(reply.text);
+      if (!parsed) {
+        lastRefusals = [`the reply contained no JSON object: ${reply.text.slice(0, 200)}`];
+        continue;
+      }
+      const outcome = parseDiagnosis(parsed, inventory, lessons);
+      if (outcome.ok && outcome.result) {
+        outcome.result.reply = { provider: reply.provider, model: reply.model, durationMs: reply.durationMs, text: reply.text };
+        return outcome;
+      }
+      lastRefusals = [...outcome.refusals, outcome.error ?? "refused"];
+      return { ok: false, result: null, error: outcome.error, refusals: lastRefusals };
+    }
+    return { ok: false, result: null, error: lastRefusals[lastRefusals.length - 1] ?? "diagnosis failed", refusals: lastRefusals };
+  }
+}

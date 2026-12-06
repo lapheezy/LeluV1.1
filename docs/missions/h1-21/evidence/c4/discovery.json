@@ -1,0 +1,10 @@
+{
+ "mode": "directed",
+ "directiveSource": "H1.21 completion section 2 (mission-assigned), evidence: full npm test run",
+ "targets": [
+  "plugins/runtimePersistence.ts",
+  "src/app/scene/genesis/GenesisChat.tsx",
+  "src/app/scene/genesis/GenesisEngineeringCommandPanel.tsx"
+ ],
+ "note": "No discovery reasoning was performed: the mission assigned this objective."
+}

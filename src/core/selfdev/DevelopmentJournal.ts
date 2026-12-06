@@ -173,6 +173,7 @@ export default class DevelopmentJournal {
     at: 0,
     detail: "No write has been attempted in this process.",
   };
+  private writeAttempted = false;
 
   private constructor() {
     this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];
@@ -187,8 +188,8 @@ export default class DevelopmentJournal {
   public static reset(): void {
     DevelopmentJournal.instance = null;
   }
-
   private persist(): boolean {
+    this.writeAttempted = true;
     try {
       const stored = MediatedStore.getInstance().set(KEY, this.explicit);
       this.lastPersist = {
@@ -227,7 +228,7 @@ export default class DevelopmentJournal {
       mediated = store.mediated();
       const local = persistenceProviderHealth().filter((provider) => provider.kind === "local");
       const serving = local.find((provider) => provider.id === providerId) ?? local[0];
-      durable = serving?.durable === true && this.lastPersist.ok;
+      durable = serving?.durable === true && (this.writeAttempted ? this.lastPersist.ok : true);
     } catch {
       // reported below as not durable
     }
