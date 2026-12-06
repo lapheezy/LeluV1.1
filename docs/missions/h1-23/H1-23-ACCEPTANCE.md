@@ -3,7 +3,7 @@
 **Branch:** `mission/h1-20-operational-autonomy`
 **Worktree:** `/workspace/chats/54030455d45ef9f3b92fef34` (the chat's own cloud worktree; no other branch checked out)
 **Starting commit:** `aeccb294ef0e62be5dd50201673ca318a371a894`
-**Ending commit:** `FILLED_BELOW`
+**Ending commit:** `b9c550082946739d8088e4bace224bdc994fbfe1` (this commit; the report SHA fill is the only change after it)
 **Pushed:** no — the branch has no upstream and the session advertises a different branch; ancestry of any destination was not verified, so nothing was pushed.
 
 ---
@@ -22,11 +22,11 @@
 
 Initial application state, captured before any modification:
 
-![Initial application state](01-initial-app.png)
+![Initial application state](../../../artifacts/ui/h1-23/01-initial-app.png)
 
 The first capture was blank (the scene had not painted yet). It is kept as the protocol demands — a failed capture is not replaced by a reconstruction. The loaded application, captured after waiting for a real frame:
 
-![Loaded application](02-loaded-app.jpeg)
+![Loaded application](../../../artifacts/ui/h1-23/02-loaded-app.jpeg)
 
 **Capture method (disclosed).** `Page.captureScreenshot` at surface level timed out at 15 s and Playwright's `page.screenshot` took ~50 s, both because the 3D scene runs software WebGL in this VM. Every photograph in this report was therefore taken with CDP `Page.captureScreenshot({ fromSurface: false })`, measured at ~9 s per frame. The images are genuine photographs of the running application, not reconstructions; no screenshot was taken after the fact to stand in for an earlier action.
 
@@ -81,7 +81,7 @@ The old test was not weakened to obtain a pass. It asserted behaviour that this 
 
 Verified in the browser on the exact failing path (Cosmos minimised):
 
-![Send from a minimised Cosmos, after the fix](17-send-minimised-delivered.jpeg)
+![Send from a minimised Cosmos, after the fix](../../../artifacts/ui/h1-23/17-send-minimised-delivered.jpeg)
 
 with the instrumentation reporting `dispatch → ACCEPTED`, and her card showing the message.
 
@@ -101,53 +101,53 @@ Every exchange was captured at three moments: typed, the send action, the reply.
 
 ### Exchange 1 (Enter)
 
-![Exchange 1 typed](18-exchange1-typed.jpeg)
+![Exchange 1 typed](../../../artifacts/ui/h1-23/18-exchange1-typed.jpeg)
 
-![Exchange 1 after Enter](19-exchange1-sent.jpeg)
+![Exchange 1 after Enter](../../../artifacts/ui/h1-23/19-exchange1-sent.jpeg)
 
-![Exchange 1 reply](20-exchange1-reply.jpeg)
+![Exchange 1 reply](../../../artifacts/ui/h1-23/20-exchange1-reply.jpeg)
 
 ### Exchange 2 (visible Send button)
 
-![Exchange 2 typed](21-exchange2-typed.jpeg)
+![Exchange 2 typed](../../../artifacts/ui/h1-23/21-exchange2-typed.jpeg)
 
-![Exchange 2 after clicking Send](22-exchange2-sent-by-button.jpeg)
+![Exchange 2 after clicking Send](../../../artifacts/ui/h1-23/22-exchange2-sent-by-button.jpeg)
 
-![Exchange 2 reply](23-exchange2-reply.jpeg)
+![Exchange 2 reply](../../../artifacts/ui/h1-23/23-exchange2-reply.jpeg)
 
 ### Exchange 3 (Enter)
 
-![Exchange 3 typed](24-exchange3-typed.jpeg)
+![Exchange 3 typed](../../../artifacts/ui/h1-23/24-exchange3-typed.jpeg)
 
-![Exchange 3 after Enter](25-exchange3-sent.jpeg)
+![Exchange 3 after Enter](../../../artifacts/ui/h1-23/25-exchange3-sent.jpeg)
 
-![Exchange 3 reply](26-exchange3-reply.jpeg)
+![Exchange 3 reply](../../../artifacts/ui/h1-23/26-exchange3-reply.jpeg)
 
 ### Exchange 4 (visible Send button)
 
-![Exchange 4 typed](27-exchange4-typed.jpeg)
+![Exchange 4 typed](../../../artifacts/ui/h1-23/27-exchange4-typed.jpeg)
 
-![Exchange 4 after clicking Send](28-exchange4-sent.jpeg)
+![Exchange 4 after clicking Send](../../../artifacts/ui/h1-23/28-exchange4-sent.jpeg)
 
-![Exchange 4 reply](29-exchange4-reply.jpeg)
+![Exchange 4 reply](../../../artifacts/ui/h1-23/29-exchange4-reply.jpeg)
 
 ### Scene restored, then exchange 5 (Enter)
 
 Restoring the Cosmos leaves the core composer behind (it is the Cosmos surface, not the chat surface) — a navigation change, not a lost message. Returning re-mounts the composer, and exchange 5 is accepted:
 
-![Cosmos restored](30-scene-restored.jpeg)
+![Cosmos restored](../../../artifacts/ui/h1-23/30-scene-restored.jpeg)
 
-![Exchange 5 typed](31-exchange5-typed.jpeg)
+![Exchange 5 typed](../../../artifacts/ui/h1-23/31-exchange5-typed.jpeg)
 
-![Exchange 5 after Enter](32-exchange5-sent.jpeg)
+![Exchange 5 after Enter](../../../artifacts/ui/h1-23/32-exchange5-sent.jpeg)
 
-![Exchange 5 reply](33-exchange5-reply.jpeg)
+![Exchange 5 reply](../../../artifacts/ui/h1-23/33-exchange5-reply.jpeg)
 
 ### The conversation after five exchanges
 
 Opened from her own "Open the whole conversation" control: the transcript is intact and the last turn is answered in the conversation it was typed into.
 
-![Final conversation state](35-final-conversation.jpeg)
+![Final conversation state](../../../artifacts/ui/h1-23/35-final-conversation.jpeg)
 
 **One honest failure inside the sequence.** The first send after the fix (the minimised-scene send) was accepted by the engine and then the model provider timed out. The application said so plainly — "I couldn't get an answer in time — the model provider took too long to reply and the other providers are unavailable right now. Nothing was lost; ask me again." — which is the required behaviour (no silent loss), and is visible in screenshot 18. The five acceptance exchanges above were all answered.
 
