@@ -142,7 +142,14 @@ const router = createReasoningRouter({
   order: [(process.env.H1_21_PROVIDER ?? "groq") as "local" | "groq"],
   allowCloud: (process.env.H1_21_PROVIDER ?? "groq") !== "local",
   localModel: LOCAL_MODEL,
-  localTimeoutMs: 300_000,
+  /**
+   * A 3B model on four CPU cores reads prompts at ~38 tokens/s and writes at
+   * ~11.7 tokens/s (measured H1.25): a 5,600-token planning prompt plus a
+   * 2,400-token reply is ~6 minutes of work, so the old fixed 300,000 ms budget
+   * aborted every plan at exactly the moment it was about to answer. The budget
+   * is now the environment's decision, and the default is what was measured.
+   */
+  localTimeoutMs: Number(process.env.H1_21_LOCAL_TIMEOUT_MS ?? 300_000),
   cloudTimeoutMs: 180_000,
 });
 const cycle = new IndependentEngineeringCycle({ reason: router.reason });
@@ -181,11 +188,22 @@ function resolveDirectiveTargets(directive: string, inventory: string[]): string
    * never become a target and could not even be inspected for a search/replace
    * edit. A real path in the directive is used as written; symbols still resolve
    * through git grep.
+   *
+   * H1.25: the directive listed its two files in a plain list, unbackticked. Only
+   * backticked tokens were read, so no path was found and symbol resolution for
+   * `mkdtempSync` / `tmpdir` handed her three unrelated `src/app/scene/...` files
+   * — a plan for a file the mission never assigned, through every structural
+   * check. A path in a directive is a path whether or not it is quoted; a
+   * directive that assigns a NEW test file names a target that does not exist in
+   * the inventory yet, and that is still the only file the step may create.
    */
-  const namedPaths = [...new Set((directive.match(/`([A-Za-z0-9_./-]+\.(?:ts|tsx))`/g) ?? []).map((token) => token.replace(/`/g, "")))]
-    .filter((candidate) => inventory.includes(candidate));
+  const namedPaths = [...new Set(directive.match(/[A-Za-z0-9_./-]+\.(?:ts|tsx)\b/g) ?? [])]
+    .map((candidate) => candidate.replace(/^\.?\//, ""))
+    .filter((candidate) => inventory.includes(candidate) || /^tests\/[A-Za-z0-9_.-]+\.test\.ts$/.test(candidate));
+  if (namedPaths.length > 0) return namedPaths.slice(0, 3);
+
   const symbols = [...new Set((directive.match(/`([A-Za-z0-9_.]{4,})`/g) ?? []).map((token) => token.replace(/`/g, "")))];
-  const targets: string[] = [...namedPaths];
+  const targets: string[] = [];
   for (const symbol of symbols.slice(0, 4)) {
     const found = shell("git", ["grep", "-l", "--no-color", "-F", symbol, "--", "src"]);
     for (const file of found.output.split("\n").map((line) => line.trim()).filter(Boolean)) {
@@ -193,6 +211,21 @@ function resolveDirectiveTargets(directive: string, inventory: string[]): string
     }
   }
   return targets.slice(0, 3);
+}
+
+/**
+ * The paths a directive assigns: real files, plus the new test file it names.
+ *
+ * H1.25: `realTargets()` keeps only inventory hits, so the file the mission
+ * asked her to CREATE was dropped from the objective and no step could legally
+ * name it. Whether a path exists is a different question from whether the
+ * directive assigned it.
+ */
+function directedTargets(candidates: string[], inventory: string[]): string[] {
+  const known = new Set(inventory);
+  return [...new Set(candidates.map((candidate) => candidate.replace(/^\.?\//, "")))]
+    .filter((candidate) => known.has(candidate) || /^tests\/[A-Za-z0-9_.-]+\.test\.ts$/.test(candidate))
+    .slice(0, 3);
 }
 
 /**
@@ -229,6 +262,55 @@ function snapshotHashes(): Record<string, string> {
   };
   for (const dir of ["src", "tests", "plugins", "scripts"]) walk(dir);
   return out;
+}
+
+/**
+ * Where an addition belongs, measured instead of inferred.
+ *
+ * H1.25: the directive says "add the new function directly after markerHits".
+ * The 3B model was shown a window containing that function and still produced
+ * line-range edits that consumed the declarations below it — three times —
+ * because "replace line 57 with the function" asks it to retype line 57 after
+ * its own replacement. The closing brace of the named symbol is a fact this
+ * program can compute from the real file, so the step is told the line and the
+ * insert form that cannot consume it. The function's text is hers.
+ */
+function insertionAnchor(target: string, directive: string): { line: number; symbol: string } | null {
+  const relative = directive.match(/\b(?:directly\s+)?(?:after|following)\s+`?([A-Za-z_$][A-Za-z0-9_$]{2,})/i);
+  if (!relative) return null;
+  const absolute = path.join(ROOT, target);
+  if (!existsSync(absolute)) return null;
+  const lines = readFileSync(absolute, "utf8").split("\n");
+  const name = relative[1];
+  const declaration = new RegExp(
+    `^\\s*(?:export\\s+)?(?:default\\s+)?(?:async\\s+)?(?:function|const|let|var|class|interface|type|enum)\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+  );
+  const start = lines.findIndex((line) => declaration.test(line));
+  if (start < 0) return null;
+  /**
+   * THE BODY BRACE IS THE LAST `{` ON THE DECLARATION LINE.
+   *
+   * H1.25: `markerHits` declares its return type inline —
+   * `Array<{ file: string; count: number }>` — and counting every brace from
+   * the first one returned at the type's closing brace on line 42, so the step
+   * was told the function ended there. The body opens at the last `{` of the
+   * declaration; only from there does a count mean nesting.
+   */
+  const opening = lines[start];
+  const column = opening.lastIndexOf("{");
+  if (column < 0) return null;
+  let depth = 0;
+  for (let index = start; index < lines.length; index += 1) {
+    const text = index === start ? opening.slice(column) : lines[index];
+    for (const char of text) {
+      if (char === "{") depth += 1;
+      else if (char === "}") {
+        depth -= 1;
+        if (depth === 0) return { line: index + 1, symbol: name };
+      }
+    }
+  }
+  return null;
 }
 
 function stepContext(state: CycleState): string {
@@ -379,7 +461,7 @@ async function discover(): Promise<void> {
       rejected: [],
       lessonsUsed: [],
       lessonsInfluence: "",
-      targets: realTargets(targets, bundle.inventory),
+      targets: directedTargets(targets, bundle.inventory),
     };
     writeEvidence(LABEL, "discovery.json", { mode: "directed", directiveSource: state.directive.source, targets: state.objective.targets, note: "No discovery reasoning was performed: the mission assigned this objective." });
   } else {
@@ -472,10 +554,49 @@ async function plan(): Promise<void> {
     return { path: file, text: existsSync(absolute) ? readFileSync(absolute, "utf8") : "" };
   });
 
-  const outcome = await cycle.decompose(state.objective.text, { defect: state.objective.defect, why: state.objective.why, evidence: state.objective.evidence }, files, lessons, bundle.inventory);
+  let outcome = await cycle.decompose(state.objective.text, { defect: state.objective.defect, why: state.objective.why, evidence: state.objective.evidence }, files, lessons, bundle.inventory);
+  /**
+   * THE DIRECTIVE'S TARGETS BIND THE PLAN.
+   *
+   * H1.25: the objective named `plugins/labEngine.ts` and the test file to
+   * create; the first plan named three unrelated `src/app/scene/...` files and
+   * was accepted, because a target only had to be a real path. The directive is
+   * re-asked once with the allowed paths at the top of the prompt, and a plan
+   * that still leaves the directive is refused rather than executed.
+   *
+   * This is the advisor's repair of the pathway, not her plan: what to change
+   * inside those files, and how, remains hers.
+   */
+  const allowed = state.mode === "directed" ? state.objective.targets : [];
+  const outsideDirective = (): string[] =>
+    allowed.length === 0 || !outcome.result
+      ? []
+      : [...new Set(outcome.result.steps.filter((entry) => entry.target === null || !allowed.includes(entry.target)).map((entry) => entry.target ?? "(no target)"))];
+  const rejections: string[][] = [];
+  if (outsideDirective().length > 0) {
+    const rejected = outsideDirective();
+    rejections.push(rejected);
+    writeEvidence(LABEL, "plan-rejected-1.json", {
+      at: new Date().toISOString(),
+      allowed,
+      rejected,
+      steps: outcome.result?.steps ?? [],
+      refusals: outcome.refusals,
+    });
+    const correction = [
+      "YOUR PREVIOUS PLAN WAS REJECTED: it named step targets this mission forbids.",
+      `Forbidden targets: ${rejected.join(", ")}`,
+      `Allowed targets, exactly as written: ${allowed.join(", ")}`,
+      "Every step's `target` must be one of those strings and no other. Plan again.",
+      "",
+    ].join("\n");
+    outcome = await cycle.decompose(`${correction}${state.objective.text}`, { defect: state.objective.defect, why: state.objective.why, evidence: state.objective.evidence }, files, lessons, bundle.inventory);
+  }
   writeEvidence(LABEL, "plan.json", {
     at: new Date().toISOString(),
     targets,
+    allowedTargets: allowed,
+    rejections,
     fileSizes: files.map((file) => ({ path: file.path, chars: file.text.length })),
     ok: outcome.ok,
     error: outcome.error,
@@ -485,6 +606,13 @@ async function plan(): Promise<void> {
   });
   if (!outcome.ok || !outcome.result) {
     process.stdout.write(`[h1.21:${LABEL}] plan REFUSED: ${outcome.error}\n${outcome.refusals.map((line) => `  - ${line}`).join("\n")}\n`);
+    process.exitCode = 6;
+    return;
+  }
+  if (outsideDirective().length > 0) {
+    process.stdout.write(
+      `[h1.21:${LABEL}] plan REFUSED: step targets outside the directive: ${outsideDirective().join(", ")} (allowed: ${allowed.join(", ") || "none"})\n`,
+    );
     process.exitCode = 6;
     return;
   }
@@ -543,7 +671,21 @@ async function step(): Promise<void> {
     .filter((match): match is RegExpMatchArray => match !== null && match[1] === current.step.target)
     .map((match) => `Measured location in this repository: ${match[1]}:${match[2]}`)
     .slice(0, 3);
-  const objective = [current.step.objective, ...measuredLocations, context, `Acceptance: ${current.step.done}`].join("\n\n");
+  const addition =
+    state.mode === "directed" && current.step.target
+      ? insertionAnchor(current.step.target, state.directive?.text ?? current.step.objective)
+      : null;
+  const insertion = addition
+    ? [
+        "THIS CHANGE IS AN INSERTION, AND THE POSITION IS MEASURED:",
+        `Line ${addition.line} is the closing brace of ${addition.symbol} in ${current.step.target}.`,
+        `Use exactly this edit form, which adds lines and keeps every existing line:\n{"path": "${current.step.target}", "insertAfterLine": ${addition.line}, "text": "<the new function lines, verbatim>"}`,
+        "Do not use lineFrom/lineTo for this change: a line range would consume the lines that follow.",
+      ].join("\n")
+    : "";
+  const objective = [current.step.objective, ...measuredLocations, insertion, context, `Acceptance: ${current.step.done}`]
+    .filter(Boolean)
+    .join("\n\n");
 
   const adapter = createNodeEngineerAdapter("node");
   const copyFactory = createIsolatedCopyFactory({ adapter, root: path.join(RUNTIME, "workspaces") });

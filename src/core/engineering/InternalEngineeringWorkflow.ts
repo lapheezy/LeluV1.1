@@ -317,6 +317,12 @@ const IMPLEMENTATION_SYSTEM = [
   // turns a narrated tool call into an edit.
   "You have NO tools. You cannot read a file, run a command, search or save anything.",
   "Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving.",
+  // H1.25: told to add a function "directly after markerHits", the model put
+  // one inside an object literal at line 702, then inside `readJson` at line
+  // 130 — a new function's home is the line after a definition's closing
+  // brace, and an edit that replaces an existing declaration is always wrong
+  // here.
+  "When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration.",
   "Answer with ONE JSON object and nothing else.",
 ].join(" ");
 
@@ -441,6 +447,20 @@ export interface GeneratedEdit {
   /** The exact text the range must become. "" deletes the range. */
   replaceLines?: string;
   /**
+   * INSERT form: add lines after a line number without consuming any existing
+   * line.
+   *
+   * H1.25 measured why this exists: told to add one function after another, a 3B
+   * model used the line-range form twice and both times removed the following
+   * declarations instead of inserting before them (the two `LAB_DIR` exports
+   * disappeared), because "replace line 57 with the function" asks it to retype
+   * line 57 at the end of its own replacement. An insert has no such
+   * arithmetic.
+   */
+  insertAfterLine?: number;
+  /** The lines an insert adds, verbatim. */
+  text?: string;
+  /**
    * Optional staleness guard: the exact first line of the range, as printed in
    * the prompt. When present it must match, so an edit built against a file
    * that has since changed is refused rather than applied at the wrong place.
@@ -466,7 +486,6 @@ export function numberedWindow(
 ): { text: string; from: number; to: number; totalLines: number } {
   const lines = content.split("\n");
   const totalLines = lines.length;
-  const limit = Math.max(20, Math.min(maxLines, totalLines));
   const keywords = [...new Set((focus.toLowerCase().match(/[a-z]{5,}/g) ?? []))].filter(
     (word) => !EXCERPT_STOPWORDS.has(word),
   );
@@ -487,8 +506,43 @@ export function numberedWindow(
   const named =
     focus.match(/\bline\s+(\d{1,6})\b/i) ?? focus.match(/\b[A-Za-z0-9_./-]+\.(?:ts|tsx|js|mjs|cjs):(\d{1,6})\b/);
   const namedLine = named ? Number(named[1]) - 1 : -1;
+  /**
+   * A DIRECTIVE THAT SAYS "AFTER <symbol>" HAS ALREADY NAMED THE ANCHOR.
+   *
+   * H1.25: the objective read "add the new function directly after
+   * markerHits". The median keyword hit was line 702 of a 1,600-line file,
+   * inside an unrelated object literal, so the model — told to add a function —
+   * put an `async function` inside that object and a constructor into the
+   * import list: three syntax errors over three passes. The definition of a
+   * symbol the objective names is a location, not a coincidence.
+   */
+  const relative = focus.match(/\b(?:directly\s+)?(?:after|before|below|above|following)\s+`?([A-Za-z_$][A-Za-z0-9_$]{2,})/i);
+  let symbolLine = -1;
+  if (relative) {
+    const name = relative[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const declaration = new RegExp(
+      `^\\s*(?:export\\s+)?(?:default\\s+)?(?:async\\s+)?(?:function|const|let|var|class|interface|type|enum)\\s+${name}\\b`,
+    );
+    symbolLine = lines.findIndex((line) => declaration.test(line));
+  }
   const anchor =
-    namedLine >= 0 && namedLine < totalLines ? namedLine : hits.length > 0 ? hits[Math.floor(hits.length / 2)] : 0;
+    namedLine >= 0 && namedLine < totalLines
+      ? namedLine
+      : symbolLine >= 0
+        ? symbolLine
+        : hits.length > 0
+          ? hits[Math.floor(hits.length / 2)]
+          : 0;
+  /**
+   * A RELATIVE ANCHOR NARROWS THE WINDOW.
+   *
+   * H1.25: with the right anchor the 150-line window still showed an unrelated
+   * `readJson` at line 130 in the same window, and the model inserted the new
+   * function inside it — twice. When the directive names a symbol ("after
+   * markerHits"), the only lines needed are that definition and its
+   * neighbours, so the window is one screen instead of the whole file head.
+   */
+  const limit = Math.max(20, Math.min(relative && symbolLine >= 0 && namedLine < 0 ? 60 : maxLines, totalLines));
   const half = Math.floor(limit / 2);
   let from = Math.max(0, anchor - half);
   const to = Math.min(totalLines - 1, from + limit - 1);
@@ -687,6 +741,26 @@ export function applyGeneratedEdits(
       continue;
     }
     if (!(path in working)) return { ok: false, error: `Edit ${index + 1} targets ${path}, which was not inspected.` };
+
+    /* ---- insert form: add lines without consuming any existing line ---- */
+    if (edit.insertAfterLine !== undefined) {
+      const lines = working[path].split("\n");
+      const after = Number(edit.insertAfterLine);
+      if (!Number.isInteger(after) || after < 0 || after > lines.length) {
+        return {
+          ok: false,
+          error: `Edit ${index + 1} on ${path}: insertAfterLine must be a whole number from 0 to ${lines.length} (the file's own line numbers).`,
+        };
+      }
+      const text = typeof edit.text === "string" ? edit.text : "";
+      if (text.trim().length === 0) {
+        return { ok: false, error: `Edit ${index + 1} on ${path}: an insert needs non-empty "text" (the lines to add).` };
+      }
+      lines.splice(after, 0, ...text.split("\n"));
+      working[path] = lines.join("\n");
+      touched.add(path);
+      continue;
+    }
 
     /* ---- line-addressed form ---- */
     if (edit.lineFrom !== undefined || edit.lineTo !== undefined) {
@@ -1487,9 +1561,11 @@ export async function runInternalEngineering(
         "  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.",
         "- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.",
         '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
+        '- To ADD lines without changing any existing line: {"path": "...", "insertAfterLine": <line>, "text": "<the new lines>"}. Use this to put a new function after an existing function: insertAfterLine is that function\'s closing-brace line.',
         "- You MUST add or extend a node:test test under tests/ that exercises the change.",
         "- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.",
         "- An objective that says \"read the file\" or \"save the file\" is describing steps this caller already did: the lines are below and the edit is applied for you.",
+        '- Every string value is double-quoted JSON. To put code or a file body in a string, write its line breaks as \\n; never wrap a value in backticks.',
         "- Keep the change small; it must pass a strict TypeScript build.",
         "- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.",
         "",
@@ -1553,6 +1629,10 @@ export async function runInternalEngineering(
           implementation.truncated
             ? "Return ONLY this JSON, with ONE complete edit and no prose and no code fences:"
             : "Return ONLY the JSON object, with no prose and no code fences. Keep it compact.",
+          // H1.25: the reply was the right change with every value in
+          // backticks, so it could not be parsed at all; the retry repeated it
+          // word for word. The quoting rule is stated where the repair is asked.
+          "Every string value MUST be double-quoted JSON. Never wrap a value in backticks or template literals; write a line break inside a string as \\n.",
           implementation.truncated
             ? '{"plan": "one sentence", "edits": [{"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<those lines become>"}]}'
             : "",
@@ -1931,6 +2011,7 @@ export async function runInternalEngineering(
           "  The numbers above are the file's current lines. Copy the whole range into replaceLines.",
           "- Or search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.",
           '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
+          '- To ADD lines without changing any existing line: {"path": "...", "insertAfterLine": <line>, "text": "<the new lines>"}.',
           "",
           'Reply as JSON: {"plan": "what you corrected and why (2-5 sentences)", "edits": [{"path": "...", "lineFrom": 30, "lineTo": 32, "replaceLines": "..."}], "tests": ["tests/..."]}',
         ].join("\n"),

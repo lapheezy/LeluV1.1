@@ -1,0 +1,9 @@
+{
+ "mode": "directed",
+ "directiveSource": "H1.25 mission section 2",
+ "targets": [
+  "plugins/labEngine.ts",
+  "tests/labEngineMarkers.test.ts"
+ ],
+ "note": "No discovery reasoning was performed: the mission assigned this objective."
+}

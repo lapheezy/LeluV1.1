@@ -54,6 +54,12 @@ export function markerHits(files: string[], root: string): Array<{ file: string;
   }
   return hits.sort((a, b) => b.count - a.count);
 }
+export function markerTotals(files: string[], root: string): { files: number; markers: number } {
+  const hits = markerHits(files, root);
+  const filesCount = hits.length;
+  const markers = hits.reduce((sum, h) => sum + h.count, 0);
+  return { files: filesCount, markers };
+}
 
 
 export const LAB_DIR = ".lelu-lab";
