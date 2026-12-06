@@ -143,7 +143,7 @@ are historical, not a measurement of this commit.
 | Genuine screenshots after every meaningful action | **PASS for what was done** — 15 files, each captured immediately after its action; no reconstruction. Screenshots 01–08 are PNG; 09 is JPEG because the PNG capture timed out on the 3D scene |
 | Both TypeScript checks pass | **PASS** — fresh, exit 0 each |
 | Targeted tests and full suite, exact totals | **PARTIAL** — targeted 12/12 fresh; full suite not measured this session |
-| Commit verified changes locally, no push | **PASS** — committed at `__COMMIT__`; nothing pushed (branch has no upstream and the session's advertised branch differs) |
+| Commit verified changes locally, no push | **PASS** — committed at `98f710b5621e77509401c6f958659efc187212b5`; nothing pushed (branch has no upstream and the session's advertised branch differs) |
 
 ## 6. Open defect, stated for the next mission
 
