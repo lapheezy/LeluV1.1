@@ -1,0 +1,45 @@
+--- a/plugins/labEngine.ts
++++ b/plugins/labEngine.ts
+@@ -1592,13 +1592,20 @@
+         }
+       },
+ 
+-      conclude(id: string, status: "verified" | "abandoned", note?: string) {
+-        const experiment = experimentIndex(id);
+-        const updated = patchExperiment(id, { status });
+-        appendJournal({ at: Date.now(), kind: "experiment-concluded", id, status, note: note ?? "", commit: experiment.commit?.sha ?? null });
+-        return updated;
++        conclude(id: string, status: "verified" | "abandoned", note?: string) {
++          const experiment = experimentIndex(id);
++          const updated = patchExperiment(id, { status });
++          appendJournal({ at: Date.now(), kind: "experiment-concluded", id, status, note: note ?? "", commit: experiment.commit?.sha ?? null });
++          return updated;
++        },
+       },
+-    },
+-  };
++    };
++  }
++
++export function markerTotals(files: string[], root: string): { totalFiles: number; totalMarkers: number } {
++  const hits = markerHits(files, root);
++  const totalFiles = hits.length;
++  const totalMarkers = hits.reduce((sum, h) => sum + h.count, 0);
++  return { totalFiles, totalMarkers };
+ }
+ 
+--- a/tests/marker-totals.test.ts
++++ b/tests/marker-totals.test.ts
+@@ -0,0 +1,12 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import { markerHits, markerTotals } from "../plugins/labEngine";
++
++test("markerTotals matches aggregation of markerHits on empty input", () => {
++  const files: string[] = [];
++  const root = process.cwd();
++  const hits = markerHits(files, root);
++  const totals = markerTotals(files, root);
++  assert.deepEqual(hits, []);
++  assert.deepEqual(totals, { totalFiles: 0, totalMarkers: 0 });
++});

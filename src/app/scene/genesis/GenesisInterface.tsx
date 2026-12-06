@@ -1052,15 +1052,19 @@ export default function GenesisInterface() {
           rather than unmounting it: a reply still streaming belongs to the
           mounted chat that sent it, and unmounting mid-turn left the
           reopened chat with no Stop control, no streamed text and a turn
-          queue that no longer knew the turn was running. It unmounts only
-          when the whole interface is minimized. Its own boundary logs a
-          render error and offers to reopen the conversation. */}
-      {state.minimized ? null : (
-        <ChatErrorBoundary onLeave={handleExitChat}>
-          {/* Send engine only — draws nothing. The Chat Universe is the chat. */}
-          <GenesisChat hidden />
-        </ChatErrorBoundary>
-      )}
+          queue that no longer knew the turn was running. Its own boundary logs
+          a render error and offers to reopen the conversation.
+
+          It also stays mounted while the Cosmos is MINIMISED. `state.minimized`
+          hides the scene, not the interface: the core chat box keeps its
+          composer on screen and every composer sends through this engine, the
+          event's only handler. Unmounting it there made every send from a
+          minimised scene vanish with the draft already cleared — measured in
+          H1.23, and now reported to the composer instead of lost. */}
+      <ChatErrorBoundary onLeave={handleExitChat}>
+        {/* Send engine only — draws nothing. The Chat Universe is the chat. */}
+        <GenesisChat hidden />
+      </ChatErrorBoundary>
 
       {/* The Universe is the workspace. Looking at the Cosmos is not the
           workspace: entering it (CosmosObjectsDock) closes the Universe's

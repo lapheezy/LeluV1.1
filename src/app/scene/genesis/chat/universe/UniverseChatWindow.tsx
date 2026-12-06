@@ -31,7 +31,7 @@ import ChatMarkdown from "../ChatMarkdown";
 import StudioArtifactCards from "../../studio/StudioArtifactCards";
 import { currentActivity, subscribeActivity } from "../activityRecorder";
 import GenesisExecutionTimeline from "../../GenesisExecutionTimeline";
-import { UNIVERSE_SEND_EVENT } from "./ChatUniverse";
+import { dispatchUniverseSend } from "./ChatUniverse";
 import VoiceMicButton from "../../../../../core/voice/VoiceMicButton";
 import { CircularControl } from "../../../../../core/interaction";
 import { SlidersHorizontal } from "lucide-react";
@@ -210,7 +210,8 @@ export default function UniverseChatWindow({
     const text = draft.trim();
     if (!text && attached.length === 0) return;
     if (conversation.id !== MultiChatStore.getInstance().getActiveId()) genesis.switchConversation(conversation.id);
-    window.dispatchEvent(new CustomEvent(UNIVERSE_SEND_EVENT, { detail: { text, conversationId: conversation.id, files: attached } }));
+    // Keep the words when no engine is mounted to receive them (H1.23).
+    if (!dispatchUniverseSend({ text, conversationId: conversation.id, files: attached })) return;
     setDraft("");
     setAttached([]);
   };

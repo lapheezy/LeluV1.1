@@ -188,13 +188,22 @@ test("typing is the composer's own state, never a global dialogue phase", () => 
   assert.match(onChange, /setInput\(event\.target\.value\)/);
 });
 
-test("closing chat hides it; it is unmounted only with the whole interface", () => {
+test("closing chat hides it; the send engine outlives the minimised Cosmos", () => {
   const ui = code("src/app/scene/genesis/GenesisInterface.tsx");
+  // The send engine stays mounted (always hidden — the Chat Universe is the
+  // chat). It must ALSO survive `state.minimized`, which hides the Cosmos and
+  // not the interface: the core chat box keeps its composer on screen, and
+  // that composer's send is an event this engine is the only handler for.
+  // Until H1.23 it was unmounted there, so a send from a minimised scene
+  // cleared the draft and delivered nothing (measured in the browser).
   assert.match(
     ui,
-    // The send engine stays mounted (always hidden — the Chat Universe is
-    // the chat) and unmounts only with the whole interface.
-    /\{state\.minimized \? null : \(\s*<ChatErrorBoundary onLeave=\{handleExitChat\}>[\s\S]{0,160}<GenesisChat hidden \/>/,
+    /<ChatErrorBoundary onLeave=\{handleExitChat\}>[\s\S]{0,200}<GenesisChat hidden \/>/,
+    "the send engine must be mounted",
+  );
+  assert.ok(
+    !/\{state\.minimized \? null : \(\s*<ChatErrorBoundary/.test(ui),
+    "the send engine must not unmount when the Cosmos is minimised",
   );
   const chat = code("src/app/scene/genesis/GenesisChat.tsx");
   assert.match(chat, /display: hidden \? "none" : "flex"/);
@@ -202,6 +211,37 @@ test("closing chat hides it; it is unmounted only with the whole interface", () 
   assert.match(chat, /!hidden && shownQuestion\?\.status === "pending"/, "a question is not marked seen while hidden");
   // Re-showing does not reset a turn that is still running.
   assert.match(chat, /if \(!liveTurnsRef\.current\.has\(MultiChatStore\.getInstance\(\)\.getActiveId\(\)\)\) \{\s*setDialogueRef\.current\("listening"\);/);
+});
+
+test("a composer clears its draft only when the send engine took the words", () => {
+  // H1.23: a send with no mounted handler resolved like any other dispatch, so
+  // every composer erased what the person typed and delivered nothing. The
+  // engine now cancels the event once it has accepted the turn, and the
+  // composers send through one helper that reports whether it was accepted.
+  const universe = code("src/app/scene/genesis/chat/universe/ChatUniverse.tsx");
+  assert.match(universe, /export function dispatchUniverseSend\(/, "one shared send helper");
+  assert.match(universe, /new CustomEvent\(UNIVERSE_SEND_EVENT, \{ detail, cancelable: true \}\)/, "the send event must be cancelable to report delivery");
+  assert.match(universe, /return event\.defaultPrevented;/, "delivery is what the engine cancelled");
+
+  const chat = code("src/app/scene/genesis/GenesisChat.tsx");
+  assert.match(
+    chat,
+    /universeFilesRef\.current = files;\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*event\.preventDefault\(\);\s*\n\s*retry\(/,
+    "the engine accepts the turn before it can be reported as delivered",
+  );
+  assert.ok(
+    !/if \(detail\?\.conversationId && MultiChatStore\.getInstance\(\)\.getActiveId\(\) !== detail\.conversationId\) return;/.test(chat),
+    "a message for another conversation is routed to it, never dropped",
+  );
+  assert.match(chat, /switchConversation\(detail\.conversationId\);/, "the named conversation is the destination");
+
+  for (const file of [
+    "src/app/scene/genesis/home/CoreChat.tsx",
+    "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+  ]) {
+    const src = code(file);
+    assert.match(src, /if \(!dispatchUniverseSend\(\{[^}]*\}\)\) (\{\s*setNotice\(|return;)/, `${file} must not clear a message no engine received`);
+  }
 });
 
 test("the phone chat is edge to edge: no dock inset, 100vw × 100dvh, keyboard-aware", () => {

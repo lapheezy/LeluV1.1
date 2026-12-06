@@ -234,7 +234,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   const { state } = useGenesisState();
   // Actions come from the STABLE actions context, so a simulation tick does
   // not re-render the conversation; only the state it draws does.
-  const { openPanel, addMessage, upsertMessage, setDialogue, notify, crossChatReference, createConversation, minimize } = useGenesisActions();
+  const { openPanel, addMessage, upsertMessage, setDialogue, notify, crossChatReference, createConversation, minimize, switchConversation } = useGenesisActions();
   const voiceView = useVoice();
   const navigate = useNavigate();
 
@@ -1468,9 +1468,18 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       const files = Array.isArray(detail?.files) ? detail.files : [];
       const text = detail?.text?.trim() || (media.length ? defaultMediaPrompt(media) : "");
       if (!text && media.length === 0 && files.length === 0) return;
-      if (detail?.conversationId && MultiChatStore.getInstance().getActiveId() !== detail.conversationId) return;
+      // The composer names the conversation it typed into: switch to it and
+      // deliver. Returning here dropped the words whenever the store had not
+      // caught up with the composer's own switch, and the composer had already
+      // cleared its draft (measured in H1.23).
+      if (detail?.conversationId && MultiChatStore.getInstance().getActiveId() !== detail.conversationId) {
+        switchConversation(detail.conversationId);
+      }
       universeMediaRef.current = media;
       universeFilesRef.current = files;
+      // Tells the composer these words were taken, so it clears its draft only
+      // when a mounted engine actually received them.
+      event.preventDefault();
       retry(text || "Please read the attached file(s).");
     };
     window.addEventListener("lelu-universe-send", onUniverseSend);

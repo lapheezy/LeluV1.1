@@ -1,0 +1,41 @@
+diff --git a/plugins/labEngine.ts b/plugins/labEngine.ts
+index 687a483b..a46c0ee8 100644
+--- a/plugins/labEngine.ts
++++ b/plugins/labEngine.ts
+@@ -668,7 +668,8 @@ export function createLabEngine(rootInput: string): LabEngine {
+           return JSON.parse(line) as Record<string, unknown>;
+         } catch {
+           return null;
+-        }
++}
++
+       })
+       .filter((entry): entry is Record<string, unknown> => entry !== null)
+       .slice(-limit)
+@@ -1592,12 +1593,19 @@ export function createLabEngine(rootInput: string): LabEngine {
+         }
+       },
+ 
+-      conclude(id: string, status: "verified" | "abandoned", note?: string) {
+-        const experiment = experimentIndex(id);
+-        const updated = patchExperiment(id, { status });
+-        appendJournal({ at: Date.now(), kind: "experiment-concluded", id, status, note: note ?? "", commit: experiment.commit?.sha ?? null });
+-        return updated;
++        conclude(id: string, status: "verified" | "abandoned", note?: string) {
++          const experiment = experimentIndex(id);
++          const updated = patchExperiment(id, { status });
++          appendJournal({ at: Date.now(), kind: "experiment-concluded", id, status, note: note ?? "", commit: experiment.commit?.sha ?? null });
++          return updated;
++        },
+       },
+-    },
+-  };
++    };
++  }
++
++export function markerTotals(files: string[], root: string): { totalFiles: number; totalMarkers: number } {
++  const hits = markerHits(files, root);
++  const totalFiles = hits.length;
++  const totalMarkers = hits.reduce((sum, h) => sum + h.count, 0);
++  return { totalFiles, totalMarkers };
+ }

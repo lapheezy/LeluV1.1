@@ -1,0 +1,24 @@
+Observed by the advisor (measurements, not opinions):
+
+1. plugins/labEngine.ts now exports markerTotals, but its return shape is
+   { totalFiles, totalMarkers }. The objective names { files, markers }.
+
+2. tests/marker-totals.test.ts only calls markerTotals with an EMPTY file list.
+   The advisor replaced `sum + h.count` with `sum + 1` inside your reduce, ran
+   your test, and it still passed (1 pass / 0 fail, exit 0). A test that stays
+   green while the summation is wrong cannot fail for the reason it exists, so
+   it is not evidence that the function works.
+
+3. The objective asked for tests/labEngineMarkers.test.ts building a temporary
+   directory: a.ts with two markers, b.ts with none, c.md with a marker (.md is
+   not a scanned extension), asserting { files: 1, markers: 2 }.
+
+What you must do yourself, in these files only:
+
+- Correct the return shape to the one the objective names.
+- Replace the vacuous test with the fixture the objective describes, so that a
+  wrong summation makes it FAIL.
+- Prove the test can fail: after it passes, temporarily break the summation,
+  observe the failure, restore the correct line, and observe the pass. Record
+  both runs as evidence.
+- Touch no other file and do not weaken any existing test.

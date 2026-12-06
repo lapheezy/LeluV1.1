@@ -68,6 +68,27 @@ import "./chatUniverse.css";
 export const OPEN_UNIVERSE_EVENT = "lelu-open-universe";
 export const UNIVERSE_SEND_EVENT = "lelu-universe-send";
 
+/**
+ * Send through the one send engine, and say whether it took the words.
+ *
+ * The event has exactly one handler: the hidden GenesisChat send engine. When
+ * that engine is not mounted, `dispatchEvent` still succeeds — so a composer
+ * that clears its draft afterwards loses the message with no error at all.
+ * The engine calls `preventDefault()` once it has accepted the turn; anything
+ * else is a message nobody received (measured in H1.23: with the Cosmos
+ * minimised the engine was unmounted and the words vanished silently).
+ */
+export function dispatchUniverseSend(detail: {
+  text?: string;
+  conversationId?: string;
+  media?: unknown[];
+  files?: unknown[];
+}): boolean {
+  const event = new CustomEvent(UNIVERSE_SEND_EVENT, { detail, cancelable: true });
+  window.dispatchEvent(event);
+  return event.defaultPrevented;
+}
+
 /** Open the Universe; `draft` (optional) is put in its composer for the person to send. */
 export function openChatUniverse(draft?: string): void {
   window.dispatchEvent(new CustomEvent(OPEN_UNIVERSE_EVENT, draft ? { detail: { draft } } : undefined));
@@ -322,11 +343,8 @@ export default function ChatUniverse() {
     const target = focused ?? byId.get(activeConversationId) ?? null;
     if ((!text && attached.length === 0) || !target) return;
     if (target.id !== MultiChatStore.getInstance().getActiveId()) genesis.switchConversation(target.id);
-    window.dispatchEvent(
-      new CustomEvent(UNIVERSE_SEND_EVENT, {
-        detail: { text, conversationId: target.id, media: attached, files: attachedFiles },
-      }),
-    );
+    // Nothing is cleared unless the engine took the words (H1.23).
+    if (!dispatchUniverseSend({ text, conversationId: target.id, media: attached, files: attachedFiles })) return;
     setAttached([]);
     setAttachedFiles([]);
     setDraft("");

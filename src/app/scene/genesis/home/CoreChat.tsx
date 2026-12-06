@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useGenesis } from "../GenesisCore";
 import { openChatWorkspace, showNeuralMap } from "./chatWorkspace";
-import { UNIVERSE_SEND_EVENT } from "../chat/universe/ChatUniverse";
+import { dispatchUniverseSend } from "../chat/universe/ChatUniverse";
 import { setUniverseOpen } from "../chat/universe/universeOpen";
 import { prepareAttachments, type ChatFile } from "../chat/universe/attachments";
 import VoiceMicButton from "../../../../core/voice/VoiceMicButton";
@@ -70,7 +70,14 @@ export default function CoreChat() {
     const text = draft.trim() || (media.length === 0 && files.length > 0 ? "Please read the attached file(s)." : "");
     if (!id || (!text && media.length === 0)) return;
     if (id !== activeConversationId) genesis.switchConversation(id);
-    window.dispatchEvent(new CustomEvent(UNIVERSE_SEND_EVENT, { detail: { text, conversationId: id, media, files } }));
+    // Clear the box only when the engine took the words: an event nobody
+    // received used to look exactly like a sent turn (measured in H1.23, with
+    // the Cosmos minimised).
+    if (!dispatchUniverseSend({ text, conversationId: id, media, files })) {
+      setNotice("LÉLU's send engine is not running, so this message was not sent. It is still in the box — press Send again.");
+      return;
+    }
+    setNotice(null);
     setDraft("");
     setMedia([]);
     setFiles([]);

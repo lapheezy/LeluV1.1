@@ -1,0 +1,25 @@
+{
+ "at": "2026-12-06T15:09:54.393Z",
+ "applied": [
+  "plugins/labEngine.ts",
+  "tests/marker-totals.test.ts"
+ ],
+ "hashes": {
+  "plugins/labEngine.ts": "de6fdc1028d93c8a5c8fc70dce7d0d822c4d696d6bf951732e326d3f078a6c2e",
+  "tests/marker-totals.test.ts": "b827e63e36b3762a9af41e0b38d262bb7f003364d1e83bf8b77c7eade54b5d94"
+ },
+ "backupDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxbz6ivk-wlhcpp",
+ "declaredTarget": "plugins/labEngine.ts",
+ "targetLanded": true,
+ "typecheck": {
+  "app": true,
+  "node": true,
+  "output": ""
+ },
+ "tests": {
+  "files": [],
+  "ok": false,
+  "output": "No test file was named in her verification or acceptance criterion."
+ },
+ "verified": true
+}
