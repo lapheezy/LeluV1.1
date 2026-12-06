@@ -1,0 +1,73 @@
+✔ on every phone viewport, open chat owns the screen and Cosmos is not rendered (1.594947ms)
+✔ Cosmos is Home: closing chat on a phone renders it again (0.249064ms)
+✔ a desktop or tablet chat is a window over Cosmos, not the whole screen (0.263853ms)
+✔ the modes are explicit: home, chat, workspace, agent, notifications (0.210627ms)
+✔ no surface but phone chat takes Cosmos away (0.188767ms)
+✔ the router renders no scene while chat owns the screen (0.552969ms)
+✔ the AI bridges belong to the app, not to the v1 scene (0.293012ms)
+✔ the interface leaves out Cosmos chrome while chat owns the screen (1.208161ms)
+✔ typing is the composer's own state, never a global dialogue phase (0.972357ms)
+✔ closing chat hides it; it is unmounted only with the whole interface (1.090513ms)
+✔ the phone chat is edge to edge: no dock inset, 100vw × 100dvh, keyboard-aware (0.803388ms)
+✔ an open keyboard is measured: visible height and where the visible area starts (0.395709ms)
+✔ nothing is toasted over a phone chat; it goes to the Chats panel's notifications (0.206946ms)
+✔ a thrown value is described in words — never the word undefined (0.369637ms)
+✔ a boundary that caught `undefined` stays caught instead of re-rendering the child (0.225762ms)
+✔ on a phone a visible workspace owns the screen; chat waits underneath (0.492757ms)
+✔ the LÉLU menu sheet sits above its own backdrop (0.438056ms)
+✔ framed panels scroll with one finger at 1×; pinch zoom still works (0.563801ms)
+✔ LÉLU reading a page for a chat never opens the Browser over it (0.247537ms)
+✔ the chat is one tap away from a phone workspace (0.293222ms)
+✔ the chat is never counted as a module window (0.103774ms)
+✔ a panel inside a module window is a body, not a second window (0.537406ms)
+✔ nothing is toasted over a full-screen phone workspace either (0.13611ms)
+✔ an open Chat Universe (workspace mode) owns a phone screen: no Cosmos, no Home (0.126484ms)
+✔ the surface reads the Universe's open state from one shared store (0.295596ms)
+✔ Home and the spatial nav leave the tree (not hidden) while a conversation owns the phone (0.397703ms)
+✔ on a phone a conversation window is the full visual viewport; one composer; apps above the chat panel (0.586112ms)
+✔ a phone sheet owns the screen and the Universe stays one tap away (no stacked headers) (0.476356ms)
+✔ Step 3 (revised M15.3): under a phone sheet LÉLU's single presence stays mounted and LIVE; she rests on a still only on a measured light device (no unmount, no hidden WebGL) (0.514254ms)
+✔ Universe replies render markdown with the shared renderer and never overflow the conversation (0.434774ms)
+✔ LÉLU's shared model fits its textures once at parse (the 2048² fit measured 240 → 96 MB per mount on iPhone 13; the budget is now 1024²) (0.267351ms)
+[perf] APP_START @ 4770ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✖ GenesisInterface does not render the placeholder overlay UI (18.708653ms)
+✖ GenesisInterface renders interactive controls for the living scene (2.464974ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 31
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6822.704766
+
+✖ failing tests:
+
+test at tests/genesis-interface.test.tsx:1:625
+✖ GenesisInterface does not render the placeholder overlay UI (18.708653ms)
+  ReferenceError [Error]: document is not defined
+      at CoreChat (/workspace/chats/c8145ecbf7a296501b000620/src/app/scene/genesis/home/CoreChat.tsx:182:5)
+      at Object.react_stack_bottom_frame (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:9808:18)
+      at renderWithHooks (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5062:19)
+      at renderElement (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5497:23)
+      at retryNode (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6417:31)
+      at renderNodeDestructive (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)
+      at renderNode (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6905:18)
+      at renderChildrenArray (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6674:11)
+      at retryNode (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6441:13)
+      at renderNodeDestructive (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)
+
+test at tests/genesis-interface.test.tsx:1:803
+✖ GenesisInterface renders interactive controls for the living scene (2.464974ms)
+  ReferenceError [Error]: document is not defined
+      at CoreChat (/workspace/chats/c8145ecbf7a296501b000620/src/app/scene/genesis/home/CoreChat.tsx:182:5)
+      at Object.react_stack_bottom_frame (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:9808:18)
+      at renderWithHooks (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5062:19)
+      at renderElement (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5497:23)
+      at retryNode (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6417:31)
+      at renderNodeDestructive (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)
+      at renderNode (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6905:18)
+      at renderChildrenArray (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6674:11)
+      at retryNode (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6441:13)
+      at renderNodeDestructive (/workspace/chats/c8145ecbf7a296501b000620/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)

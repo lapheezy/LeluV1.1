@@ -1,0 +1,4 @@
+[h1.22] env files read: .env.local; credential names present: GROQ_API_KEY_1, GROQ_API_KEY_2, GROQ_API_KEY_3, OPENROUTER_API_KEY, OPENROUTER_API_KEY_2, OPENROUTER_API_KEY_7
+[h1.22] restore2: objective = Expanding the minimized Cosmos destroys the chat composer and leaves no usable surface.
+[h1.22] restore2/engineer: failed — workflow returned "failed": The change did not pass its checks after 3 revision(s): test, test, test, test.
+CYCLE_EXIT=0

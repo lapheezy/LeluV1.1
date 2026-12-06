@@ -1,0 +1,4 @@
+[h1.22] env files read: .env.local; credential names present: GROQ_API_KEY_1, GROQ_API_KEY_2, GROQ_API_KEY_3, OPENROUTER_API_KEY, OPENROUTER_API_KEY_2, OPENROUTER_API_KEY_7
+[h1.22] restore5: objective = Expand after Minimize leaves no composer and no home surface.
+[h1.22] restore5/engineer: failed — workflow returned "failed": The change did not pass its checks after 3 revision(s): test, test, test, test.
+CYCLE_EXIT=0

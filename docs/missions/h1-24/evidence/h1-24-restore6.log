@@ -1,0 +1,10 @@
+[h1.22] env files read: .env.local; credential names present: GROQ_API_KEY_1, GROQ_API_KEY_2, GROQ_API_KEY_3, OPENROUTER_API_KEY, OPENROUTER_API_KEY_2, OPENROUTER_API_KEY_7
+[h1.22] restore6: objective = Expand after Minimize leaves no composer and no home surface.
+[AIProviderRegistry] Skipping Groq during failure cooldown. {
+  retryInMs: 1209921,
+  reason: 'Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199689, Requested 3121. Please try again in 20m13.92s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.',
+  credentialRefused: false
+}
+[AIProviderRegistry] Groq declared a reset at 2026-12-06T20:35:49.037Z; not probing before it.
+[h1.22] restore6/engineer: failed — workflow returned "failed": The revision could not be generated: every reasoning rung failed — Groq skipped=in failure cooldown: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199689, Requested 3121. Please try again in 20m13.92s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.
+CYCLE_EXIT=0
