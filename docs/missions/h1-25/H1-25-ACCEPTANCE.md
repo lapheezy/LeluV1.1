@@ -419,9 +419,16 @@ full run and passes (`✔ markerTotals aggregates markerHits correctly`).
 
 ### Ending state
 
-Code commit: `14fba57f90ff81608b930c7b91fc3031c92d18de` — the commit that carries her change, the harness repairs, the evidence,
-the journal and the screenshots. The report itself is committed immediately after it; that report
-commit is the HEAD that adds this file. Nothing was pushed, merged or deployed.
+* Start: `62d9ccebcf0e85ea5056d1cfbf12a925d669bca4`
+* Code commit (her change, harness repairs, evidence, journal, screenshots):
+  `14fba57f90ff81608b930c7b91fc3031c92d18de`
+* Report commit: `ee807373a5bc4b758d2817303c21cece80d4e973`
+* Final-state screenshot commit: `58a22baef83a1cd76c3adfcaf23ba17af5b88e0d`
+* Ending SHA: the commit that carries this paragraph — `git rev-parse HEAD` is the authority, and it is
+the only commit after `58a22bae`.
+
+Nothing was pushed, merged or deployed: the branch has no upstream and no destination ancestry was
+verified.
 
 ---
 
