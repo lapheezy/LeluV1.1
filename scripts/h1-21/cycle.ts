@@ -234,6 +234,19 @@ function snapshotHashes(): Record<string, string> {
 function stepContext(state: CycleState): string {
   const parts = [
     state.objective?.title ? `Objective: ${state.objective.title}` : "",
+    /**
+     * THE CONTRACT, VERBATIM.
+     *
+     * H1.23: the implementation prompt carried only her own paraphrase of the
+     * step, so the exact signature the mission named — `{ files, markers }` —
+     * never reached the model that wrote the code, and she returned
+     * `{ totalFiles, totalMarkers }` twice while every check stayed green. The
+     * directive is the contract: it is repeated here word for word, and the
+     * step's own acceptance is added after it.
+     */
+    state.directive?.text
+      ? `THE MISSION'S DIRECTIVE, VERBATIM — THIS IS THE CONTRACT YOU MUST MATCH EXACTLY:\n${state.directive.text}`
+      : "",
     state.plan?.hypothesis ? `Your hypothesis: ${state.plan.hypothesis}` : "",
     state.plan?.approach ? `Your approach: ${state.plan.approach}` : "",
     state.objective?.lessonsUsed.length
@@ -958,7 +971,70 @@ function markMode(): void {
   process.stdout.write(`[h1.21:${LABEL}] step ${index + 1} marked ${status}: ${reason}\n`);
 }
 
-if (MODE === "discover") await discover();
+/**
+ * PROBE: prove that her test can fail.
+ *
+ * Not a stage of her cycle and not part of her implementation: this changes ONE
+ * exact substring of one file, runs the test file she wrote, and REQUIRES the
+ * test to fail. The file is restored from the bytes read before the mutation,
+ * and the restore is verified by sha256 before the command returns, so a probe
+ * can never leave the tree changed. The result is written next to the run
+ * evidence, because "my test passes" is not evidence until it has failed.
+ */
+function probeMode(): void {
+  const file = arg("file");
+  const find = arg("find");
+  const replace = arg("replace");
+  const test = arg("test");
+  if (!file || !find || !replace || !test) throw new Error("probe needs --file --find --replace --test");
+  const absolute = path.join(ROOT, file);
+  if (!existsSync(absolute)) throw new Error(`probe target missing: ${file}`);
+  const before = readFileSync(absolute, "utf8");
+  const beforeHash = createHash("sha256").update(before).digest("hex");
+  if (!before.includes(find)) throw new Error(`the probe text is not present in ${file}; nothing was mutated`);
+
+  let exitCode = 0;
+  let output = "";
+  try {
+    writeFileSync(absolute, before.replace(find, replace), "utf8");
+    try {
+      output = execFileSync(
+        path.join(ROOT, "node_modules/.bin/tsx"),
+        ["--tsconfig", "tsconfig.test.json", "--import", "./tests/support/ignore-css.mjs", "--test", "--test-concurrency=1", test],
+        { cwd: ROOT, encoding: "utf8", stdio: "pipe" },
+      );
+    } catch (error) {
+      const failure = error as { status?: number; stdout?: string; stderr?: string };
+      exitCode = failure.status ?? 1;
+      output = `${failure.stdout ?? ""}${failure.stderr ?? ""}`;
+    }
+  } finally {
+    writeFileSync(absolute, before, "utf8");
+  }
+
+  const afterHash = createHash("sha256").update(readFileSync(absolute, "utf8")).digest("hex");
+  const restored = afterHash === beforeHash;
+  const caught = exitCode !== 0 && restored;
+  const evidence = writeEvidence(LABEL, `probe-${Date.now()}.json`, {
+    at: new Date().toISOString(),
+    file,
+    find,
+    replace,
+    test,
+    exitCode,
+    restored,
+    caught,
+    tail: output.slice(-2_000),
+  });
+  process.stdout.write(
+    `[h1.21:${LABEL}] probe ${file}: test=${test} exit=${exitCode} restored=${restored} caught=${caught}\n` +
+      `  evidence: ${path.relative(ROOT, evidence)}\n`,
+  );
+  if (!caught) process.exitCode = 9;
+}
+
+if (MODE === "probe") probeMode();
+else if (MODE === "discover") await discover();
 else if (MODE === "plan") await plan();
 else if (MODE === "mark") markMode();
 else if (MODE === "step") await step();

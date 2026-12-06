@@ -230,6 +230,22 @@ export function extractJson(text: string): Record<string, unknown> | null {
   return null;
 }
 
+/**
+ * Was her reply CUT OFF, rather than merely unparseable?
+ *
+ * `extractJson` refuses an object that never closes, which is right: a partial
+ * plan must never be executed. But the two failures need different remedies —
+ * an unbalanced reply ran out of output budget and needs a larger one and
+ * shorter strings; a balanced reply that will not parse is a mistake in the
+ * JSON itself. H1.23 conflated them, so every retry re-sent the identical
+ * prompt with the identical budget and truncated the same way.
+ */
+export function cutOff(text: string): boolean {
+  const open = (text.match(/\{/g) ?? []).length;
+  const close = (text.match(/\}/g) ?? []).length;
+  return open > close;
+}
+
 const DISCOVERY_SYSTEM = [
   "You are LÉLU, a TypeScript engineer working on your own runtime.",
   "You decide what to improve next, using only the measured evidence given to you.",
@@ -455,6 +471,18 @@ export function buildPlanningPrompt(
   discovered: { defect: string; why: string; evidence: string[] },
   files: Array<{ path: string; text: string }>,
   lessons: Lesson[],
+  /**
+   * REAL PATHS, so a step can name one.
+   *
+   * H1.24: every target in her plan was invented — `src/plugins/labEngine.ts`,
+   * `src/tests/...` — for a repository whose files are `plugins/labEngine.ts`
+   * and `tests/...`. The validator refused all six and the stage produced no
+   * plan at all, though her reading of the task was correct. The inventory was
+   * already being passed to decompose() and was silently dropped here; the
+   * paths she may name are now in the prompt, next to the directories they are
+   * in, so a prefix cannot be guessed into existence.
+   */
+  realPaths: string[] = [],
 ): string {
   const fileBlocks: string[] = [];
   let used = 0;
@@ -483,6 +511,10 @@ export function buildPlanningPrompt(
     "",
     "FILES YOU CHOSE TO READ",
     fileBlocks.join("\n\n") || "(none)",
+    "",
+    "REAL PATHS IN THIS REPOSITORY",
+    "A step's `target` must be copied from this list character for character. A new file is allowed only under tests/ and must end .test.ts.",
+    realPaths.length > 0 ? realPaths.join("\n") : "(none listed)",
     "",
     "TASK",
     `Decompose this into at most ${MAX_STEPS} ordered steps. Each step is implemented on its own and checked before the next.`,
@@ -748,16 +780,48 @@ export default class IndependentEngineeringCycle {
     lessons: Lesson[],
     inventory: string[],
   ): Promise<StageOutcome<Decomposition>> {
-    const prompt = buildPlanningPrompt(objective, discovered, files, lessons);
+    // The paths she may name: the files she chose, plus the files that share
+    // their directories — enough to show that `plugins/` and `tests/` exist
+    // at the root, without pasting 2,000 paths into the prompt.
+    const dirOf = (value: string): string => (value.includes("/") ? value.slice(0, value.lastIndexOf("/")) : "");
+    const directories = new Set(files.map((file) => dirOf(file.path)));
+    const realPaths = [...files.map((file) => file.path), ...inventory.filter((candidate) => directories.has(dirOf(candidate)))]
+      .filter((value, index, all) => all.indexOf(value) === index)
+      .slice(0, 60);
+    const basePrompt = buildPlanningPrompt(objective, discovered, files, lessons, realPaths);
     let lastRefusals: string[] = [];
     for (let attempt = 0; attempt <= this.repairs; attempt += 1) {
-      const reply = await this.ask(PLANNING_SYSTEM, prompt, 2_400);
+      /**
+       * A CUT-OFF PLAN IS RE-PLANNED, NEVER EXECUTED.
+       *
+       * The retry now differs from the attempt that failed in the two ways a
+       * model can act on: it is told the reply was cut off, and told to keep
+       * strings short and the plan small; and the output budget grows. A reply
+       * that is still truncated fails the stage honestly — it is never parsed
+       * as a partial plan.
+       */
+      const previous = lastRefusals[lastRefusals.length - 1];
+      const prompt =
+        attempt === 0
+          ? basePrompt
+          : [
+              basePrompt,
+              "",
+              `YOUR PREVIOUS REPLY COULD NOT BE USED: ${previous ?? "unparseable"}`,
+              "Reply with ONE JSON object and nothing else. No prose before or after it.",
+              `Keep every string under 120 characters. Use at most ${previous && /cut off/i.test(previous) ? 3 : 4} steps.`,
+            ].join("\n");
+      const reply = await this.ask(PLANNING_SYSTEM, prompt, attempt === 0 ? 2_400 : 3_600);
       if (!reply.ok) {
         return { ok: false, result: null, error: `Her reasoning could not run: ${reply.error ?? "provider error"}`, refusals: lastRefusals };
       }
       const parsed = extractJson(reply.text);
       if (!parsed) {
-        lastRefusals = [`the reply contained no JSON object: ${reply.text.slice(0, 200)}`];
+        lastRefusals = [
+          cutOff(reply.text)
+            ? `the reply was cut off before the JSON object closed (${reply.text.length} chars): ${reply.text.slice(0, 200)}`
+            : `the reply contained no JSON object: ${reply.text.slice(0, 200)}`,
+        ];
         continue;
       }
       const outcome = parseDecomposition(parsed, inventory, lessons);
