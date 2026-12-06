@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "detail": "typecheck exit 0; tests tests/auth-nonblocking.test.ts exit 0",
+ "changed": [
+  "src/app/scene/genesis/home/RetroTerminal.tsx",
+  "tests/accountIntentRequest.test.ts"
+ ],
+ "typecheck": {
+  "exitCode": 0,
+  "output": ""
+ },
+ "testRun": {
+  "exitCode": 0,
+  "output": "▶ the answer is remembered\n  ✔ persists the dismissal through the project's own offline store (0.798742ms)\n  ✔ a remembered 'not now' renders nothing at all (0.340885ms)\n✔ the answer is remembered (2.422773ms)\n▶ the card does not block\n  ✔ is a positioned card, not a full-screen backdrop (0.519008ms)\n  ✔ shows the form only after the person asks (0.295781ms)\n✔ the card does not block (1.012877ms)\n▶ every way in\n  ✔ Settings can open the sign-in card (0.421385ms)\n  ✔ the home's cloud badge asks at the point of need (0.290647ms)\n  ✔ the memory surface says what an account buys (0.264445ms)\n  ✔ the terminal's cloud badge asks at the point of need too (0.218508ms)\n  ✔ the project workflow says what an account buys, on a mounted surface (0.269097ms)\n  ✔ the prompt lives on surfaces the app actually mounts (0.384148ms)\n✔ every way in (2.410601ms)\nℹ tests 10\nℹ suites 3\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 241.195276"
+ }
+}

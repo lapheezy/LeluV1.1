@@ -19,6 +19,8 @@ import AgentStore from "../../../core/agents/AgentStore";
 import RenderStore, { type RenderOutput } from "../../../core/creative/RenderStore";
 import SketchStore, { type SketchDocument } from "../../../core/creative/SketchDocument";
 import AIService from "../../../core/AIService";
+import SupabasePersistence from "../../../core/persistence/SupabasePersistence";
+import AccountIntent from "./authIntent";
 import { Archive, ArchiveRestore, Image as ImageIcon, MoreHorizontal, Pause, Play, Plus, StickyNote, Trash2, Upload } from "lucide-react";
 import { CircularControl, type RadialMenuDefinition, type RadialMenuItemSpec } from "../../../core/interaction";
 
@@ -229,6 +231,57 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
         onClose={() => setNeural(false)}
         style={{ width: "100%", maxWidth: 560, maxHeight: 420, marginBottom: 10 }}
       />
+      {/*
+        THE PROJECT WORKFLOW'S ACCOUNT-DEPENDENT FACT.
+
+        A project, its agents and its attachment records live on THIS device.
+        Signing in is what puts them on the others. Said here, at the project
+        surface where that difference is felt, in one dismissible line — the
+        projects themselves never wait for an answer.
+      */}
+      {SupabasePersistence.getInstance().getAuthState().session === null ? (
+        <div
+          data-lelu-project-account
+          style={{
+            display: "flex",
+            gap: 8,
+            alignItems: "center",
+            flexWrap: "wrap",
+            border: "1px solid rgba(125, 211, 252, 0.22)",
+            borderRadius: 10,
+            background: "rgba(34, 211, 238, 0.06)",
+            padding: "7px 9px",
+            marginBottom: 12,
+            fontSize: 11.5,
+            lineHeight: 1.45,
+          }}
+        >
+          <span style={{ flex: 1, minWidth: 180 }}>
+            These projects are stored on this device only while you are signed out.
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              AccountIntent.getInstance().request(
+                "Your projects are stored on this device only. Signing in carries them to your other devices.",
+              )
+            }
+            style={{
+              border: "1px solid rgba(125, 211, 252, 0.42)",
+              borderRadius: 7,
+              background: "rgba(34, 211, 238, 0.14)",
+              color: "white",
+              padding: "4px 9px",
+              fontSize: 11.5,
+              cursor: "pointer",
+              fontFamily: "inherit",
+            }}
+          >
+            Carry them across devices
+          </button>
+        </div>
+      ) : null}
+
       <div data-lelu-reflow="columns" style={{ display: "flex", gap: 14, minHeight: "min(70svh, 660px)" }}>
         {/* ---------------------------------------------- project list */}
         <div

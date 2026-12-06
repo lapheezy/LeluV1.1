@@ -122,7 +122,7 @@ const DEFAULT_REQUEST_TIMEOUT_MS = 60_000;
 
 interface CloudReply {
   model?: string;
-  choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }>;
+  choices?: Array<{ message?: { content?: unknown; reasoning?: unknown }; finish_reason?: unknown }>;
   usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
   error?: { message?: unknown };
 }
@@ -247,6 +247,29 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
         }
         const text = reply.choices?.[0]?.message?.content;
         if (typeof text !== "string" || text.trim().length === 0) {
+          /*
+           * A REASONING MODEL CAN SPEND THE WHOLE BUDGET THINKING.
+           *
+           * `openai/gpt-oss-120b` counts its internal reasoning against
+           * `max_tokens`. With a budget smaller than it wants, the reply is
+           * HTTP 200, `content: ""`, `finish_reason: "length"` and every
+           * token in `message.reasoning` — measured directly against the
+           * provider: 8 tokens and 1,200 tokens both came back that way.
+           *
+           * Reporting that as "returned no usable text" reads as a broken
+           * provider and sends the next attempt looking in the wrong place.
+           * It is a truncated call, a larger budget or a lower reasoning
+           * effort is the repair, and the message now says which.
+           */
+          const reasoning = reply.choices?.[0]?.message?.reasoning;
+          const spent = count(reply.usage?.completion_tokens);
+          if (typeof reasoning === "string" && reasoning.trim().length > 0) {
+            return fail(
+              `${backend.label} used the whole ${request.maxTokens ?? 1_200}-token budget on internal reasoning ` +
+                `(${spent ?? "unknown"} completion tokens) and returned no answer text. ` +
+                "This model reasons before it answers inside the same budget: raise max_tokens or lower the reasoning effort.",
+            );
+          }
           return fail(`${backend.label} returned no usable text.`);
         }
         const finishReason =

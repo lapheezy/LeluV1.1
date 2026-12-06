@@ -28,6 +28,7 @@ import ProactiveCore, {
 } from "../../../core/proactive/ProactiveCore";
 import type { LocalRuntimeStatus } from "../../../core/runtime/local/LocalRuntimeTypes";
 import SupabasePersistence, { type SupabaseAuthState } from "../../../core/persistence/SupabasePersistence";
+import AccountIntent from "./authIntent";
 import { getEnvironment } from "../../../core/Environment";
 import VoiceEngine from "../../../core/voice/VoiceEngine";
 import UsageSection from "./UsageSection";
@@ -410,8 +411,28 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
               ? `Signed in${authState.displayName ? ` as ${authState.displayName}` : authState.email ? ` as ${authState.email}` : ""}. Cloud memory and runtime state follow this account.`
               : authState.status === "disabled"
                 ? "Cloud identity is not configured. Local cognition remains available."
-                : "Use your email to persist LÉLU's memory, projects, questions, and runtime state across devices."}
+                : "Local: everything here works without an account and stays on this device. Account: your memory, projects, questions and runtime state follow you to your other devices."}
           </div>
+          {authState.session ? null : (
+            <button
+              type="button"
+              data-settings-open-signin
+              onClick={() => AccountIntent.getInstance().open()}
+              style={{
+                border: "1px solid rgba(125, 211, 252, 0.32)",
+                borderRadius: 8,
+                background: "transparent",
+                color: "rgba(186, 230, 253, 0.95)",
+                padding: "7px 11px",
+                fontSize: 11.5,
+                cursor: "pointer",
+                fontFamily: "inherit",
+                marginBottom: 10,
+              }}
+            >
+              Open the sign-in card
+            </button>
+          )}
           {authState.session ? (
             <button
               type="button"

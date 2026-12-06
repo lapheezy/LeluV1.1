@@ -33,6 +33,7 @@ import { HomeIcon, useHomeSignals } from "./HomeModules";
 import HomeComposition from "./HomeComposition";
 import { TEMPLATES, deviceClassFor, layoutOf, type DeviceClass, type TemplateId } from "./homeComposition";
 import { resolveStyle } from "./homeStyle";
+import AccountIntent from "../authIntent";
 import "./cosmosHome.css";
 
 // The studio is only for arranging: it loads when opened, never with the Home.
@@ -155,9 +156,24 @@ export default function CosmosHome({ onOpenLibrary, onOpenWindows }: { onOpenLib
           <button
             type="button"
             className="lch-round"
-            aria-label={cloudOn ? `Cloud sync on${cloud.email ? ` — ${cloud.email}` : ""}` : "Cloud sync off — open settings"}
+            aria-label={cloudOn ? `Cloud sync on${cloud.email ? ` — ${cloud.email}` : ""}` : "Cloud sync off — sign in or open settings"}
             title={cloudOn ? "Cloud sync on" : "Cloud sync off"}
-            onClick={(e) => open("settings", e.currentTarget)}
+            /*
+             * THE POINT OF NEED, ON THE HOME.
+             *
+             * Pressing the cloud badge while signed out is the moment a person
+             * is asking about sync, so that is where the account question is
+             * asked — as the same dismissible line, never as a wall. Settings
+             * still opens, because that is where the full identity block lives.
+             */
+            onClick={(e) => {
+              if (!cloudOn) {
+                AccountIntent.getInstance().request(
+                  "Cloud sync is off. Everything on this device works without an account; signing in is what carries it to your others.",
+                );
+              }
+              open("settings", e.currentTarget);
+            }}
           >
             <HomeIcon name={cloudOn ? "Cloud" : "CloudOff"} />
             <span className="lch-dot" data-on={cloudOn ? "true" : "false"} />

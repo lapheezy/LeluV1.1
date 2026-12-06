@@ -115,8 +115,13 @@ test("the gate is asked before chat, not inside it", () => {
 
 test("skipping is a remembered, first-class answer", () => {
   const gate = readFileSync("src/app/scene/genesis/LeluSignInGate.tsx", "utf8");
-  assert.match(gate, /lelu\.auth\.skipped/, "the choice must persist, or it nags");
+  // H1.22 moved the key into the intent store that also serves Settings, the
+  // home's cloud badge and the account prompts; the gate must still honour a
+  // remembered answer, and still offer the way out.
+  const intent = readFileSync("src/app/scene/genesis/authIntent.ts", "utf8");
+  assert.match(intent, /lelu\.auth\.skipped/, "the choice must persist, or it nags");
   assert.match(gate, /Continue without an account/);
+  assert.match(gate, /intent\.dismissed/, "the gate must read the remembered answer, not mint its own");
 });
 
 test("the OG profile offers sign-in when signed out", () => {

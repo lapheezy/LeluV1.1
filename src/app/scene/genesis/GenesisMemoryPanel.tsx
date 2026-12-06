@@ -28,6 +28,8 @@ import { genesisTheme } from "./GenesisTheme";
 import AIService from "../../../core/AIService";
 import type { ResidueReport } from "../../../core/memory/ResidueMigration";
 import GenesisWindowFrame from "./GenesisWindowFrame";
+import SupabasePersistence from "../../../core/persistence/SupabasePersistence";
+import AccountIntent from "./authIntent";
 
 const ai = AIService.getInstance();
 
@@ -207,6 +209,57 @@ export default function GenesisMemoryPanel({ onClose }: GenesisMemoryPanelProps)
       onClose={onClose}
       width="min(92vw, 560px)"
     >
+      {/*
+        THE CHAT'S MEMORY IS ACCOUNT-DEPENDENT, AND SAYS SO HERE.
+
+        Browsing and forgetting work on this device with no account. What an
+        account buys is that these memories exist on the other device too. The
+        line is asked for at the surface where that difference is felt, it is
+        one line high, and it can be closed like any other prompt.
+      */}
+      {SupabasePersistence.getInstance().getAuthState().session === null ? (
+        <div
+          data-lelu-memory-account
+          style={{
+            display: "flex",
+            gap: 8,
+            alignItems: "center",
+            flexWrap: "wrap",
+            border: "1px solid rgba(125, 211, 252, 0.22)",
+            borderRadius: 10,
+            background: "rgba(34, 211, 238, 0.06)",
+            padding: "7px 9px",
+            marginBottom: 10,
+            fontSize: 11.5,
+            lineHeight: 1.45,
+          }}
+        >
+          <span style={{ flex: 1, minWidth: 160 }}>
+            These memories are stored on this device only while you are signed out.
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              AccountIntent.getInstance().request(
+                "Your memories are stored on this device only. Signing in carries them to your other devices.",
+              )
+            }
+            style={{
+              border: "1px solid rgba(125, 211, 252, 0.42)",
+              borderRadius: 7,
+              background: "rgba(34, 211, 238, 0.14)",
+              color: "white",
+              padding: "4px 9px",
+              fontSize: 11.5,
+              cursor: "pointer",
+              fontFamily: "inherit",
+            }}
+          >
+            Carry them across devices
+          </button>
+        </div>
+      ) : null}
+
       <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
         <input
           value={query}

@@ -1,0 +1,51 @@
+{
+  "id": "h1-22-bounded-repair",
+  "title": "Repair one bounded defect in an isolated copy, with the guards that stop a patch from destroying its own module",
+  "why": "H1.21 measured that you could not change your own source safely: twice, in two processes, you deleted `export interface ThreadMessage` from ThreadStage.tsx with a line edit whose range covered lines the prompt had never printed, then sent the identical patch again. H1.22 found the cause in the instrument, not in you: the prompt showed one 150-line window of a 645-line file and asked you to name numbers for lines you had not read. This playbook runs one bounded repair with four deterministic guards in front of the write (shown ranges, exported declarations, placeholders and side-effect imports, module-scope hooks) plus a rewrite check, and it keeps the two rules that matter at the end: a change is applied only with an out-of-band owner grant, and a red verification reverts it. Each engineer step calls the provider rung the runtime selects, so it spends credits on that account; the harness itself calls nothing.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "name-one-defect-with-its-guard",
+      "title": "Write the objective and the test that fails without the fix",
+      "kind": "note",
+      "why": "One defect, one file, one test that already fails. In H1.22 that was `RetroTerminal.tsx`'s cloud badge (the terminal never asked the account question at the point of need while the cosmos home did) with the assertion in tests/auth-nonblocking.test.ts. Run the test first and record it red: `npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/<file>`. A test written after the change cannot tell you whether the change did anything."
+    },
+    {
+      "id": "run-the-bounded-cycle",
+      "title": "Run the engineer stage and stop at authorization",
+      "kind": "script",
+      "script": "scripts/h1-22/cycle.ts",
+      "why": "`npx tsx scripts/h1-22/cycle.ts --label=<label> --objective-file=<file> --focus=<path> --verify-tests=<test> --rungs=groq --revisions=4`. It reads the project's env files through plugins/loadEnvFilesIntoProcess and prints credential NAMES only. Without H1_22_OWNER_APPROVAL nothing is written to the real tree; the run stops at `authorize` and says so. Evidence lands in docs/missions/h1-22/evidence/<label>-engineer.json and the state in .mission/h1-22/<label>.json."
+    },
+    {
+      "id": "read-the-refusal-not-the-checkmarks",
+      "title": "Read WHY a patch was refused before changing the prompt",
+      "kind": "note",
+      "why": "Each refusal names one fact: lines never shown, an exported declaration a range would delete, a range rewritten rather than edited, a side-effect import removed, a TODO shipped in place of behaviour, a hook at module scope. In H1.22 the sequence was: duplicate imports, invented anchor, mid-line anchor, wrong import form, wrong member name, then quiet collateral damage. Every one of those was visible in `attribution` in the engineer JSON. Fix the instrument only when the refusal itself is wrong."
+    },
+    {
+      "id": "check-the-model-budget-before-the-model",
+      "title": "A reasoning model spends max_tokens on thinking",
+      "kind": "note",
+      "why": "`openai/gpt-oss-120b` on Groq returns HTTP 200 with empty `content` and every token in `message.reasoning` when the budget is smaller than it wants, and Groq's free tier refuses a prompt over 8,000 tokens per minute with a 413. Both read like provider failures. The reasoner now names the reasoning-only truncation, the workflow sends `reasoning_effort: \"low\"`, and the windows are capped. Check the attempt's `error` string before concluding the provider is down: a measured 413 names its own limit."
+    },
+    {
+      "id": "authorize-then-apply",
+      "title": "Grant out of band, then write to the real tree",
+      "kind": "note",
+      "why": "Re-run with `H1_22_OWNER_APPROVAL=<label>` and `--resume`. The principal is installed at that moment with a scope no wider than the directories of the files the run named. applyPersistedRun refuses a file whose hash moved since the run read it, and writes a backup directory first."
+    },
+    {
+      "id": "verify-on-the-real-tree",
+      "title": "Typecheck and the covering test, or revert",
+      "kind": "note",
+      "why": "The verify stage runs `npx tsc -b --force` and the named tests against the real tree. If either is red it calls revertAppliedRun and records the failure as a lesson. Do not re-run a green check on unchanged files, and do not call a compile a behaviour test."
+    },
+    {
+      "id": "keep-the-account-question-optional",
+      "title": "Never let the sign-in question become a wall",
+      "kind": "note",
+      "why": "The card is a positioned line with a close control, never a backdrop; the form appears only after `Sign in`; `Continue without an account` persists `lelu.auth.skipped.v1` through KvStore and the card renders nothing at all while that answer stands. Account-dependent surfaces ask at the point of need through AccountIntent.getInstance().request(reason) — Settings, the home and terminal cloud badges, the memory panel and the projects panel — and the prompt they raise is the same dismissible line. Settings still opens the form whenever the person chooses."
+    }
+  ]
+}

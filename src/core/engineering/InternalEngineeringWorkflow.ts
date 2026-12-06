@@ -111,6 +111,27 @@ export interface WorkflowDeps {
   now?: () => number;
   /** Bounded, and counted in the evidence. */
   maxRevisionPasses?: number;
+  /**
+   * Tests that MUST run, named by whoever set the objective.
+   *
+   * H1.22 measured why this is a dependency and not a suggestion: she reached
+   * `awaiting-approval` with syntax, typecheck and "test" all green because the
+   * only test in her set was one she wrote herself, exercising `AccountIntent`
+   * directly — while the surface she was asked to change was broken (the cloud
+   * button nested inside another button, and its condition inverted). A change
+   * is not verified by the test it brought with it.
+   */
+  requiredTests?: string[];
+  /**
+   * How hard a reasoning model may think before it answers.
+   *
+   * `openai/gpt-oss-120b` spends its internal reasoning inside `max_tokens`,
+   * measured against the provider: at 1,200 tokens the reply was HTTP 200 with
+   * empty `content` and every token in `message.reasoning`. Every call this
+   * workflow makes wants a short JSON answer, not an essay, so the default is
+   * "low" — and the caller can still ask for more.
+   */
+  reasoningEffort?: "low" | "medium" | "high";
   maxFiles?: number;
   /**
    * SHA-256 of a file's text, injected by the caller.
@@ -447,6 +468,241 @@ export interface GeneratedEdit {
 /** A single edit range may not swallow a whole file: it would not be reviewable. */
 const MAX_EDIT_LINES = 60;
 
+/* ==================================================================
+ * EDIT SAFETY — what a patch may not silently destroy
+ * ==================================================================
+ *
+ * H1.21 measured the same failure twice, byte for byte (runs 5 and 7). Asked
+ * to route storage reads in `ThreadStage.tsx` through the owning layer, she
+ * produced a line edit whose range covered lines she had never been shown —
+ * the module's exported `ThreadMessage` interface — and replaced it with two
+ * constants. The syntax check reported an unterminated `<>` and the typecheck
+ * reported an unused import; neither said "you deleted the interface every
+ * consumer imports". Two revisions later the identical patch came back.
+ *
+ * Three facts about a candidate patch decide that, and none of them needs the
+ * model to be right:
+ *
+ *   1. a line edit may only cover lines this run actually displayed;
+ *   2. an exported declaration present before an edit and absent after it is
+ *      a deletion, whoever wrote it;
+ *   3. a hook called at module scope is not a component.
+ *
+ * Each is a refusal whose text is itself the repair prompt.
+ */
+
+export interface SourceDeclaration {
+  name: string;
+  kind: "interface" | "type" | "function" | "class" | "const" | "let" | "var" | "enum";
+  exported: boolean;
+  /** 1-based, inclusive, in the file's own numbering. */
+  from: number;
+  to: number;
+  /** The declaration's first line, trimmed — what a reader recognises. */
+  header: string;
+}
+
+const DECLARATION_START =
+  /^(export\s+)?(default\s+)?(declare\s+)?(async\s+)?(abstract\s+)?(interface|type|function|class|const|let|var|enum)\s+([A-Za-z_$][\w$]*)/;
+
+/** Balance of {}, () and [] across the lines of one declaration. */
+function opensBlock(text: string): boolean {
+  let depth = 0;
+  for (const char of text) {
+    if (char === "{" || char === "(" || char === "[") depth += 1;
+    else if (char === "}" || char === ")" || char === "]") depth -= 1;
+  }
+  return depth > 0;
+}
+
+/**
+ * Every TOP-LEVEL declaration in a module, with its real line span.
+ *
+ * Top level means column 0: an indented `const` is inside a function and is
+ * not part of the module's contract. The span is capped at the next
+ * declaration's first line, so a stray brace in a string can never make one
+ * declaration claim the rest of the file.
+ */
+export function topLevelDeclarations(content: string): SourceDeclaration[] {
+  const lines = content.split("\n");
+  const starts: Array<{ index: number; declaration: Omit<SourceDeclaration, "to"> }> = [];
+  lines.forEach((line, index) => {
+    const match = DECLARATION_START.exec(line);
+    if (!match) return;
+    starts.push({
+      index,
+      declaration: {
+        name: match[7],
+        kind: match[6] as SourceDeclaration["kind"],
+        exported: Boolean(match[1]),
+        from: index + 1,
+        header: line.trim(),
+      },
+    });
+  });
+  return starts.map((entry, position) => {
+    let end = entry.index;
+    if (opensBlock(lines[entry.index])) {
+      let depth = 0;
+      for (let cursor = entry.index; cursor < lines.length; cursor += 1) {
+        for (const char of lines[cursor]) {
+          if (char === "{" || char === "(" || char === "[") depth += 1;
+          else if (char === "}" || char === ")" || char === "]") depth -= 1;
+        }
+        end = cursor;
+        if (depth <= 0) break;
+      }
+      // A column-0 closing brace is the declaration's own end; text after it
+      // on a later line belongs to whatever comes next.
+      while (end > entry.index && lines[end].trim() === "") end -= 1;
+    }
+    const nextStart = starts[position + 1] ? starts[position + 1].index - 1 : lines.length - 1;
+    return { ...entry.declaration, to: Math.min(end, Math.max(entry.index, nextStart)) + 1 };
+  });
+}
+
+/**
+ * Exported declarations the edit removed.
+ *
+ * A name that is still declared but no longer exported counts: the consumer's
+ * import breaks exactly the same way.
+ */
+export function removedExports(before: string, after: string): SourceDeclaration[] {
+  const kept = new Set(topLevelDeclarations(after).filter((entry) => entry.exported).map((entry) => entry.name));
+  return topLevelDeclarations(before).filter((entry) => entry.exported && !kept.has(entry.name));
+}
+
+const HOOK_CALL = /\b(use[A-Z][\w$]*)\s*[<(]/g;
+
+/**
+ * Hook names called with no enclosing block: module scope, where a hook is a
+ * runtime error ("Invalid hook call"). Returned by name, because a count is
+ * what the comparison needs.
+ */
+export function moduleScopeHookCalls(content: string): string[] {
+  const found: string[] = [];
+  let depth = 0;
+  for (const line of content.split("\n")) {
+    if (depth === 0) {
+      for (const match of line.matchAll(HOOK_CALL)) {
+        // A declaration line (`function useSize<…>()`) defines a hook, it does
+        // not call one.
+        if (/\b(function|interface|type|class)\s+$/.test(line.slice(0, match.index))) continue;
+        found.push(match[1]);
+      }
+    }
+    for (const char of line) {
+      if (char === "{") depth += 1;
+      else if (char === "}") depth = Math.max(0, depth - 1);
+    }
+  }
+  return found;
+}
+
+/**
+ * The one safety question an edited body has to answer.
+ *
+ * Exported here because the checks belong to the editor, not to the prompt:
+ * a patch is refused before it is written into the copy, so nothing that
+ * destroys a module's contract ever reaches a typecheck.
+ */
+export function editSafetyIssue(
+  before: string,
+  after: string,
+  preserveExports: boolean,
+): string | null {
+  if (preserveExports) {
+    const lost = removedExports(before, after);
+    if (lost.length > 0) {
+      const named = lost.map((entry) => `\`${entry.name}\` (lines ${entry.from}-${entry.to})`).join(", ");
+      return (
+        `this edit would delete the exported declaration${lost.length > 1 ? "s" : ""} ${named}, which other modules import. ` +
+        `Delete${lost.length > 1 ? "" : "s"} like this break every consumer. Keep ${lost.length > 1 ? "them" : "it"} declared and exported, ` +
+        "and change only the lines you actually need."
+      );
+    }
+  }
+  /*
+   * A PLACEHOLDER IS NOT A REPAIR.
+   *
+   * H1.22: rather than change the cloud badge, she replaced a working
+   * notifications handler with `onClick={() => { /* TODO: open notifications *\/ }}`.
+   * That compiles, passes its checks, and deletes a feature. A replacement
+   * that carries a TODO/FIXME/"not implemented" anywhere is refused, because
+   * the change would ship the note instead of the behaviour.
+   */
+  const placeholder = /\b(TODO|FIXME|not implemented|unimplemented)\b/i.exec(after);
+  if (placeholder && !/\b(TODO|FIXME|not implemented|unimplemented)\b/i.test(before)) {
+    return (
+      `the replacement introduces "${placeholder[0]}", which is a note about work not done rather than the work. ` +
+      "A change that leaves a placeholder has removed behaviour it did not replace: write the behaviour, or leave that line alone."
+    );
+  }
+
+  /*
+   * A SIDE-EFFECT IMPORT EXISTS FOR ITS EFFECT.
+   *
+   * `import "./retroTerminal.css"` binds no name, so nothing in a typecheck
+   * complains when it goes — but the surface it styles does. H1.22 removed it
+   * while editing a button 570 lines below. No repair to a symbol needs to
+   * delete another module's side effect, so it is refused.
+   */
+  const sideEffects = (text: string): string[] =>
+    [...text.matchAll(/^\s*import\s+["']([^"']+)["']\s*;?\s*$/gm)].map((match) => match[1]);
+  const removedSideEffects = sideEffects(before).filter((specifier) => !sideEffects(after).includes(specifier));
+  if (removedSideEffects.length > 0) {
+    return (
+      `this edit removes the side-effect import${removedSideEffects.length > 1 ? "s" : ""} ${removedSideEffects
+        .map((entry) => `\`import "${entry}"\``)
+        .join(", ")}. Those bind no name, so nothing in a typecheck fails — they exist for what they load. ` +
+      "Keep them; change only the lines your objective is about."
+    );
+  }
+
+  const beforeCalls = moduleScopeHookCalls(before);
+  const afterCalls = moduleScopeHookCalls(after);
+  const introduced = [...new Set(afterCalls)].filter(
+    (name) => afterCalls.filter((entry) => entry === name).length > beforeCalls.filter((entry) => entry === name).length,
+  );
+  if (introduced.length > 0) {
+    return (
+      `the replacement calls ${introduced.join(", ")} at module scope, outside any component. ` +
+      "A React hook must be called inside the component's own body; at the module's top level it throws " +
+      '"Invalid hook call" the first time it runs. Put the call inside the component.'
+    );
+  }
+  return null;
+}
+
+/** Optional guards, passed by the workflow that built the prompt. */
+export interface EditSafetyOptions {
+  /** Per path, the 1-based inclusive line ranges this run actually displayed. */
+  shownRanges?: Record<string, Array<[number, number]>>;
+  /** Refuse an edit that removes a top-level export. */
+  preserveExports?: boolean;
+}
+
+/**
+ * Is this range a REWRITE rather than an edit?
+ *
+ * Measured, not judged: the fraction of the original range's lines that survive
+ * verbatim in the replacement. H1.22's last attempt changed the cloud badge
+ * correctly and, in the same range, deleted a stylesheet import and replaced a
+ * notifications handler — 2 of 5 original lines survived. A repair changes what
+ * must change; a rewrite is how neighbouring behaviour disappears.
+ *
+ * Only applied to a range of three lines or more, so a one- or two-line edit is
+ * never second-guessed, and exposed so the threshold can be tested.
+ */
+export function isRewrite(originalRange: string[], replacementLines: string[]): boolean {
+  if (originalRange.length < 3) return false;
+  const kept = new Set(replacementLines.map((line) => line.trim()).filter((line) => line.length > 0));
+  const meaningful = originalRange.map((line) => line.trim()).filter((line) => line.length > 0);
+  if (meaningful.length === 0) return false;
+  const survived = meaningful.filter((line) => kept.has(line)).length;
+  return survived / meaningful.length < 0.5;
+}
+
 /**
  * A contiguous, LINE-NUMBERED view of the region an objective is about.
  *
@@ -481,6 +737,70 @@ export function numberedWindow(
     .map((line, index) => `${from + index + 1}| ${line}`)
     .join("\n");
   return { text, from: from + 1, to: to + 1, totalLines };
+}
+
+/**
+ * SEVERAL contiguous, line-numbered windows — one per cluster of hits.
+ *
+ * H1.22 measured why one window is not enough for a large module. Asked to
+ * make `RetroTerminal.tsx`'s cloud badge ask for an account, the objective's
+ * words hit a dozen unrelated lines, the single window was placed at the
+ * MEDIAN hit, and the button at line 613 was never printed. Every one of her
+ * four attempts then wrote an anchor from memory: three were refused for
+ * matching zero times, one for starting mid-line, and she could not correct
+ * an anchor for a line she had not been shown.
+ *
+ * Hits are grouped into clusters (a cluster is hits within 30 lines of each
+ * other), the biggest clusters are shown, and each window is a real numbered
+ * view of that part of the file. Nothing about it is guessed: an edit range
+ * outside these windows is still refused.
+ */
+export function numberedWindows(
+  content: string,
+  focus = "",
+  maxLines = 90,
+  limit = 2,
+): Array<{ text: string; from: number; to: number; totalLines: number }> {
+  const lines = content.split("\n");
+  const totalLines = lines.length;
+  const span = Math.max(30, Math.min(maxLines, totalLines));
+  const keywords = [...new Set((focus.toLowerCase().match(/[a-z]{5,}/g) ?? []))].filter(
+    (word) => !EXCERPT_STOPWORDS.has(word),
+  );
+  const hits: number[] = [];
+  lines.forEach((line, index) => {
+    const lower = line.toLowerCase();
+    if (keywords.some((word) => lower.includes(word))) hits.push(index);
+  });
+  if (hits.length === 0) hits.push(0);
+
+  const clusters: number[][] = [];
+  for (const hit of hits) {
+    const last = clusters[clusters.length - 1];
+    if (last && hit - last[last.length - 1] <= 30) last.push(hit);
+    else clusters.push([hit]);
+  }
+
+  const windows: Array<{ text: string; from: number; to: number; totalLines: number }> = [];
+  const ranked = [...clusters].sort((a, b) => b.length - a.length).slice(0, limit);
+  for (const cluster of ranked) {
+    const anchor = cluster[Math.floor(cluster.length / 2)];
+    const half = Math.floor(span / 2);
+    let from = Math.max(0, anchor - half);
+    const to = Math.min(totalLines - 1, from + span - 1);
+    from = Math.max(0, to - span + 1);
+    if (windows.some((window) => from + 1 <= window.to && to + 1 >= window.from)) continue;
+    windows.push({
+      text: lines
+        .slice(from, to + 1)
+        .map((line, index) => `${from + index + 1}| ${line}`)
+        .join("\n"),
+      from: from + 1,
+      to: to + 1,
+      totalLines,
+    });
+  }
+  return windows.sort((a, b) => a.from - b.from);
 }
 
 /**
@@ -650,6 +970,7 @@ export function salvageEditObjects(text: string): unknown[] {
 export function applyGeneratedEdits(
   originals: Record<string, string>,
   edits: GeneratedEdit[],
+  options: EditSafetyOptions = {},
 ): { ok: true; files: Array<{ path: string; content: string; created: boolean }> } | { ok: false; error: string } {
   const working: Record<string, string> = { ...originals };
   const created = new Set<string>();
@@ -697,6 +1018,30 @@ export function applyGeneratedEdits(
           error: `Edit ${index + 1} on ${path}: the range covers ${lineTo - lineFrom + 1} lines, more than one reviewable edit (${MAX_EDIT_LINES}). Split it into smaller ranges.`,
         };
       }
+      /*
+       * A RANGE SHE WAS NEVER SHOWN.
+       *
+       * H1.21 runs 5 and 7 deleted `export interface ThreadMessage` with a
+       * line edit: the prompt showed lines 300-449 of a 645-line file, and the
+       * range covered 50-60. She was not malicious or careless with a thing
+       * she could see — she was asked to name numbers for lines that were
+       * never in front of her. A range outside the displayed window is refused
+       * now, and the refusal says exactly which lines were on screen.
+       */
+      const shown = options.shownRanges?.[path];
+      if (shown && shown.length > 0) {
+        const covered = shown.some(([from, to]) => lineFrom >= from && lineTo <= to);
+        if (!covered) {
+          const ranges = shown.map(([from, to]) => `${from}-${to}`).join(", ");
+          return {
+            ok: false,
+            error:
+              `Edit ${index + 1} on ${path}: lines ${lineFrom}-${lineTo} were never shown to you in this run. ` +
+              `The lines you were shown are ${ranges} of ${lines.length}. A range over lines you have not read is ` +
+              "how a module's own declarations get deleted by accident. Edit only the lines you were shown.",
+          };
+        }
+      }
       if (typeof edit.expectFirst === "string" && lines[lineFrom - 1].trimEnd() !== edit.expectFirst.trimEnd()) {
         return {
           ok: false,
@@ -717,8 +1062,50 @@ export function applyGeneratedEdits(
         };
       }
       const replacementLines = edit.replaceLines === "" ? [] : edit.replaceLines.split("\n");
+      const originalRange = lines.slice(lineFrom - 1, lineTo);
+      const beforeLines = working[path];
       lines.splice(lineFrom - 1, lineTo - lineFrom + 1, ...replacementLines);
-      working[path] = lines.join("\n");
+      const afterLines = lines.join("\n");
+      const rangeIssue = editSafetyIssue(beforeLines, afterLines, options.preserveExports === true);
+      if (rangeIssue) {
+        return { ok: false, error: `Edit ${index + 1} on ${path}: ${rangeIssue}` };
+      }
+        /*
+       * AN INTERACTIVE ELEMENT MAY NOT CONTAIN ANOTHER.
+       *
+       * H1.22 run 7 reached `awaiting-approval` by putting the cloud button
+       * inside the Appearance button: `<button studio …><button cloud …></button></button>`.
+       * JSX parses it and the typecheck accepts it — HTML does not: nested
+       * controls are invalid, the inner one is unreachable by keyboard, and the
+       * outer one submits or toggles on the inner one's click. The provider's
+       * own test exercised a store, not the surface, so nothing caught it.
+       */
+      const nestedControl = (text: string): boolean =>
+        /<button\b[^>]*>(?:(?!<\/button>)[\s\S])*?<button\b/.test(text);
+      if (!nestedControl(beforeLines) && nestedControl(afterLines)) {
+        return {
+          ok: false,
+          error:
+            `Edit ${index + 1} on ${path}: the replacement nests a <button> inside another <button>. HTML forbids ` +
+            "nested interactive controls: the inner one cannot be focused, and a click on it also hits the outer one. " +
+            "Close the element you edited before opening the next, and put the new button beside it, not inside it.",
+        };
+      }
+      if (options.preserveExports === true && isRewrite(originalRange, replacementLines)) {
+        const discards = originalRange
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0 && !replacementLines.some((entry) => entry.trim() === line))
+          .slice(0, 4);
+        return {
+          ok: false,
+          error:
+            `Edit ${index + 1} on ${path}: lines ${lineFrom}-${lineTo} are being REWRITTEN, not edited — less than half of the ` +
+            `original lines survive. A repair changes the lines it must and leaves the rest. Lines your replacement discards:\n  ${discards.join(
+              "\n  ",
+            )}\nNarrow the range to the lines that actually change, and copy every other line of the range through unchanged.`,
+        };
+      }
+      working[path] = afterLines;
       touched.add(path);
       continue;
     }
@@ -765,7 +1152,13 @@ export function applyGeneratedEdits(
           "file would contain it twice. Replace only the lines that change; the text after the match stays where it is.",
       };
     }
-    working[path] = working[path].replace(edit.search, () => edit.replace as string);
+    const beforeSearch = working[path];
+    const afterSearch = working[path].replace(edit.search, () => edit.replace as string);
+    const searchIssue = editSafetyIssue(beforeSearch, afterSearch, options.preserveExports === true);
+    if (searchIssue) {
+      return { ok: false, error: `Edit ${index + 1} on ${path}: ${searchIssue}` };
+    }
+    working[path] = afterSearch;
     touched.add(path);
   }
   const files = [...touched]
@@ -844,7 +1237,37 @@ export async function runInternalEngineering(
     // The guard above already refused a run without reasoning; keeping the
     // check here lets the type narrow without an assertion.
     if (!reason) return { ok: false, text: "", provider: "none", model: "none", durationMs: 0, error: "no reasoner" };
-    const reply = await reason(request);
+    let reply = await reason({
+      ...request,
+      reasoningEffort: request.reasoningEffort ?? deps.reasoningEffort ?? "low",
+    });
+    /*
+     * A PER-MINUTE LIMIT IS TRANSIENT, AND SAID SO.
+     *
+     * H1.22 hit Groq's 8,000-token/minute tier between the selection call and
+     * the implementation call: `429 ... Used 5838, Requested 6382 ... try again
+     * in 31.65s`. Every one of the three credentials belongs to the same
+     * organisation, so all three refuse for the same minute — and reporting
+     * that as "reasoning could not produce a change" is a lie about her
+     * capability. It waits the time the provider named, once, and records the
+     * wait so the run shows what happened.
+     */
+    if (!reply.ok && /\b429\b|rate limit|tokens per minute/i.test(reply.error ?? "")) {
+      const named = Number(/try again in\s*([\d.]+)\s*s/i.exec(reply.error ?? "")?.[1] ?? "0");
+      const waitMs = Math.min(65_000, Math.max(4_000, Math.ceil((Number.isFinite(named) ? named : 0) * 1_000) + 2_000));
+      record({
+        actor: "external-harness",
+        action: "provider.rateLimited",
+        detail: `The provider's per-minute limit refused this call${named > 0 ? ` and named ${named}s` : ""}; waiting ${Math.round(
+          waitMs / 1000,
+        )}s and retrying once. This is the account's budget, not her reasoning.`,
+      });
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      reply = await reason({
+        ...request,
+        reasoningEffort: request.reasoningEffort ?? deps.reasoningEffort ?? "low",
+      });
+    }
     capture(purpose, reply, {
       ...(typeof request.system === "string" ? { system: request.system } : {}),
       ...(typeof request.prompt === "string" ? { prompt: request.prompt } : {}),
@@ -994,6 +1417,177 @@ export async function runInternalEngineering(
     const filesInspected = Object.keys(originals);
     record({ actor: "lelu-tool-execution", action: "source.read", detail: `Read ${filesInspected.join(", ")} from the isolated copy.` });
 
+    /**
+     * WHAT SHE WAS SHOWN, AND WHAT THE MODULE PROMISES.
+     *
+     * The prompt used to be one 150-line window chosen by words from the
+     * objective. In a 645-line component that is a sixth of the file, and it
+     * contained neither the imports at the top nor the exported interface every
+     * consumer imports — so a line edit had to name numbers for lines nobody
+     * had printed. Two runs did exactly that and deleted the interface.
+     *
+     * Two additions, both measured from the file itself rather than supplied by
+     * the model: a numbered HEAD (the imports and the first declarations, so the
+     * top of a big module is in front of her) and a CONTRACT listing every
+     * top-level declaration with its real lines. Every range printed is
+     * recorded, and `applyGeneratedEdits` refuses a range outside them.
+     */
+    const HEAD_LINES = 48;
+    const shownRanges: Record<string, Array<[number, number]>> = {};
+    const markShown = (path: string, from: number, to: number): void => {
+      const list = shownRanges[path] ?? (shownRanges[path] = []);
+      const clipped: [number, number] = [Math.max(1, from), Math.max(1, to)];
+      const overlapping = list.find(([start, end]) => clipped[0] <= end + 1 && clipped[1] >= start - 1);
+      if (!overlapping) {
+        list.push(clipped);
+        return;
+      }
+      overlapping[0] = Math.min(overlapping[0], clipped[0]);
+      overlapping[1] = Math.max(overlapping[1], clipped[1]);
+    };
+    const numberedLines = (path: string, from: number, to: number): string =>
+      originals[path]
+        .split("\n")
+        .slice(from - 1, to)
+        .map((line, index) => `${from + index}| ${line}`)
+        .join("\n");
+    const fileHead = (path: string, total: number): { text: string; to: number } => {
+      const to = Math.min(total, HEAD_LINES);
+      return { text: numberedLines(path, 1, to), to };
+    };
+    /**
+     * The module's contract: every top-level declaration, with its real lines —
+     * and, for a class, the signatures of its members.
+     *
+     * H1.22: told to raise the account prompt "through AccountIntent", she found
+     * the right call site, fixed her own wrong import, and then invented
+     * `AccountIntent.raise({ reason })` twice. The typecheck said
+     * `Property 'raise' does not exist on type 'typeof AccountIntent'` — true,
+     * and useless without the real member list. A class's contract is its
+     * methods, not its name.
+     */
+    const moduleContract = (text: string): string => {
+      const lines = text.split("\n");
+      const declarations = topLevelDeclarations(text);
+      if (declarations.length === 0) return "  (no top-level declarations)";
+      return declarations
+        .map((entry) => {
+          const header = `  ${entry.from}-${entry.to}  ${entry.exported ? "export " : ""}${entry.kind} ${entry.name}`;
+          if (entry.kind !== "class") return header;
+          const members = lines
+            .slice(entry.from, entry.to)
+            .map((line, index) => ({ line, number: entry.from + index + 1 }))
+            .filter(({ line }) => /^\s{2}(public\s+|private\s+|protected\s+)?(static\s+)?(async\s+)?[A-Za-z_$][\w$]*\s*[(<]/.test(line))
+            .filter(({ line }) => !/^\s*\/\//.test(line))
+            .map(({ line, number }) => `       ${number}  ${line.trim()}`);
+          return members.length > 0 ? [header, "     members:", ...members].join("\n") : header;
+        })
+        .join("\n");
+    };
+    /**
+     * The modules the OBJECTIVE names, resolved against the real tree and shown
+     * with their own contract.
+     *
+     * Both forms are read: a quoted relative specifier (`"../authIntent"`) is
+     * resolved from the directory of the file being edited, and an explicit
+     * `src/...` path is taken as written. Nothing is guessed and nothing is
+     * invented: a name that does not resolve to a real file is simply absent,
+     * and the run says which ones it could not resolve.
+     */
+    const namedModulePaths = (): { resolved: string[]; unresolved: string[] } => {
+      const specifiers = new Set<string>();
+      for (const match of trimmedObjective.matchAll(/["'`](\.{1,2}\/[\w./-]+)["'`]/g)) specifiers.add(match[1]);
+      for (const match of trimmedObjective.matchAll(/\b(src\/[\w./-]+\.tsx?)\b/g)) specifiers.add(match[1]);
+      const resolved: string[] = [];
+      const unresolved: string[] = [];
+      for (const specifier of specifiers) {
+        if (specifier.startsWith("src/")) {
+          const direct = sources.find((path) => path === specifier || path === `${specifier}.ts` || path === `${specifier}.tsx`);
+          if (direct) resolved.push(direct);
+          else unresolved.push(specifier);
+          continue;
+        }
+        const bases = filesInspected.length > 0 ? filesInspected : ["src/"];
+        const joinRelative = (fromFile: string, relative: string): string => {
+          const segments = [...fromFile.split("/").slice(0, -1), ...relative.split("/")];
+          const out: string[] = [];
+          for (const segment of segments) {
+            if (segment === "" || segment === ".") continue;
+            if (segment === "..") out.pop();
+            else out.push(segment);
+          }
+          return out.join("/");
+        };
+        let hit: string | undefined;
+        for (const base of bases) {
+          const joined = joinRelative(base, specifier);
+          hit = sources.find((candidate) => candidate === joined || candidate === `${joined}.ts` || candidate === `${joined}.tsx` || candidate === `${joined}/index.ts`);
+          if (hit) break;
+        }
+        if (hit) resolved.push(hit);
+        else unresolved.push(specifier);
+      }
+      return { resolved: [...new Set(resolved)].filter((entry) => !filesInspected.includes(entry)).slice(0, 2), unresolved };
+    };
+    const namedModules = namedModulePaths();
+    const namedModuleText: Record<string, string> = {};
+    for (const modulePath of namedModules.resolved) {
+      const content = await copy.read(modulePath);
+      if (content !== null) namedModuleText[modulePath] = content;
+    }
+    record({
+      actor: "lelu-tool-execution",
+      action: "contracts.read",
+      detail:
+        Object.keys(namedModuleText).length > 0
+          ? `Read the contract of ${Object.keys(namedModuleText).join(", ")} because the objective names it.`
+          : `No module named by the objective resolved to a source file${namedModules.unresolved.length > 0 ? ` (unresolved: ${namedModules.unresolved.join(", ")})` : ""}.`,
+    });
+    /** The named modules' contracts and heads, as one prompt block. */
+    const namedModuleBlock = (): string[] => {
+      const paths = Object.keys(namedModuleText);
+      if (paths.length === 0) return [];
+      return [
+        "",
+        "MODULES THE OBJECTIVE NAMES — read from the working copy, real lines. Their API is what you may call:",
+        ...paths.flatMap((modulePath) => {
+          const text = namedModuleText[modulePath];
+          const total = text.split("\n").length;
+          const headTo = Math.min(total, 40);
+          markShown(modulePath, 1, headTo);
+          return [
+            `\n=== ${modulePath} (${total} lines) ===`,
+            "CONTRACT:",
+            moduleContract(text),
+            `\nHEAD (real lines 1-${headTo}):`,
+            text
+              .split("\n")
+              .slice(0, headTo)
+              .map((line, index) => `${index + 1}| ${line}`)
+              .join("\n"),
+          ];
+        }),
+      ];
+    };
+
+    const textDigest = (text: string): string => {
+      let hash = 2_166_136_261;
+      for (let index = 0; index < text.length; index += 1) {
+        hash ^= text.charCodeAt(index);
+        hash = Math.imul(hash, 16_777_619);
+      }
+      return (hash >>> 0).toString(36);
+    };
+    /** A change's identity, so "the same patch again" can be told from a repair. */
+    const fingerprintOf = (files: Array<{ path: string; content: string }>): string =>
+      files
+        .slice()
+        .sort((a, b) => a.path.localeCompare(b.path))
+        .map((file) => `${file.path}:${textDigest(file.content)}`)
+        .join("|");
+    /** States this run has already measured as failing their checks. */
+    const failedStates = new Set<string>();
+
     const issue = typeof picked.issue === "string" ? picked.issue : "";
     const analysisPlan = typeof picked.plan === "string" ? picked.plan : "";
     const candidateTests = stringList(picked.tests).filter((path) => TEST_FILE_PATTERN.test(path));
@@ -1075,9 +1669,22 @@ export async function runInternalEngineering(
         "",
         "FILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own",
         "(1-based); they are what a line edit must refer to, not the position inside the window.",
+        "Above each window is that file's CONTRACT: every top-level declaration it has, with its real line range.",
+        "`export` means another module imports that name — deleting it breaks them, and the edit is refused.",
+        "A line edit may ONLY cover lines printed here (the HEAD, or the WINDOW). A range over unprinted lines is refused.",
         ...filesInspected.map((path) => {
-          const view = numberedWindow(originals[path], objective);
-          return `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===\n${view.text}`;
+          const views = numberedWindows(originals[path], objective);
+          const totalLines = views[0]?.totalLines ?? originals[path].split("\n").length;
+          const head = views.some((view) => view.from === 1) ? null : fileHead(path, totalLines);
+          for (const view of views) markShown(path, view.from, view.to);
+          if (head) markShown(path, 1, head.to);
+          return [
+            `\n=== ${path} (${totalLines} lines) ===`,
+            "CONTRACT:",
+            moduleContract(originals[path]),
+            ...(head ? [`\nHEAD (real lines 1-${head.to}):\n${head.text}`] : []),
+            ...views.map((view) => `\nWINDOW (real lines ${view.from}-${view.to}):\n${view.text}`),
+          ].join("\n");
         }),
         ...(newTargets.length > 0
           ? [
@@ -1086,6 +1693,7 @@ export async function runInternalEngineering(
               newTargets.join("\n"),
             ]
           : []),
+        ...namedModuleBlock(),
         "",
         candidateTests.length ? `Relevant existing tests: ${candidateTests.join(", ")}` : "No existing test was identified.",
         "",
@@ -1249,7 +1857,7 @@ export async function runInternalEngineering(
     }
     mark("implementation", "proposed");
 
-    const staged = applyGeneratedEdits(originals, edits);
+    const staged = applyGeneratedEdits(originals, edits, { shownRanges, preserveExports: true });
     /**
      * A REFUSED FIRST EDIT SET IS A FAILURE TO READ, NOT THE END OF THE RUN.
      *
@@ -1310,6 +1918,7 @@ export async function runInternalEngineering(
       });
     }
     let relevantTests = [...new Set([
+      ...(deps.requiredTests ?? []).filter((path) => copyTests.has(path)),
       ...namedTests.filter(testIsRunnable),
       ...candidateTests.filter((path) => copyTests.has(path) && relatedTest(path)),
       ...currentFiles.filter((file) => file.created && TEST_FILE_PATTERN.test(file.path)).map((file) => file.path),
@@ -1326,6 +1935,14 @@ export async function runInternalEngineering(
 
     /* ---- check, then revise at most `maxRevisions` times ---- */
     let revisions = 0;
+    /**
+     * A refusal she has already been given, verbatim.
+     *
+     * H1.22: four attempts, three refusals, and two of them were the same
+     * refusal about the same invented anchor. Repeating it a third time in the
+     * same words is not a repair, so the repeat is named.
+     */
+    let previousRefusal = "";
     /** Why her last edit set was refused, fed into the next repair. */
     let lastEditRefusal = initialRefusal || (invalidNamedTests.length
       ? `You named ${invalidNamedTests.join(", ")} as a test, but a test in this repository lives at tests/<name>.test.ts (no subdirectories). Name it there and create it with a create edit.`
@@ -1362,6 +1979,9 @@ export async function runInternalEngineering(
       // checks of an untouched copy and be handed over as validated work.
       const green = currentFiles.length > 0 && syntax.ok && testRun.ok && typecheck.ok;
       if (green) break;
+      // This exact state has now been measured as failing. Remembering it is
+      // what lets the next pass tell a repair from a repeat.
+      failedStates.add(fingerprintOf(currentFiles));
 
       const onlyTheTestIsMissing =
         !testOnlyRepairUsed &&
@@ -1499,19 +2119,32 @@ export async function runInternalEngineering(
           plan,
           "",
           "THE CHANGE FAILED ITS CHECKS. Real output:",
-          failureText.slice(0, 6_000),
+          failureText.slice(0, 3_000),
           "",
           "CURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):",
           ...Object.keys(current).map((path) => {
-            const view = numberedWindow(current[path], objective);
-            return `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===\n${view.text}`;
+            // A repair needs the failure and the region it names, not the whole module:
+            // the provider budget is per-minute and the failure text is the other half.
+            const views = numberedWindows(current[path], objective, 70, 1);
+            const totalLines = views[0]?.totalLines ?? current[path].split("\n").length;
+            for (const view of views) markShown(path, view.from, view.to);
+            return [
+              `\n=== ${path} (${totalLines} lines; showing ${views.map((view) => `${view.from}-${view.to}`).join(", ")}) ===`,
+              "CONTRACT:",
+              moduleContract(current[path]),
+              ...views.map((view) => view.text),
+            ].join("\n");
           }),
           ...Object.keys(current).flatMap((path) =>
             (failureAnchors.get(path) ?? []).slice(0, 3).map((line) => {
               const around = windowAroundLine(current[path], line, 50);
+              const total = current[path].split("\n").length;
+              const from = Math.max(0, Math.min(total - 1, line - 1) - 25);
+              markShown(path, from + 1, Math.min(total, from + 50));
               return `\n=== ${path} AROUND THE LINE THE CHECK NAMED (line ${line}) ===\n${around}`;
             }),
           ),
+          ...namedModuleBlock(),
           // When nothing was staged, she still needs the files she read.
           ...(currentFiles.length === 0
             ? [
@@ -1519,8 +2152,6 @@ export async function runInternalEngineering(
                 ...filesInspected.map((path) => `\n=== ${path} ===\n${excerpt(originals[path], objective)}`),
               ]
             : []),
-          "",
-          persistenceContract,
           "",
           "Correct it with the SAME edit contract as before:",
           '- Edit by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>"}.',
@@ -1609,13 +2240,26 @@ export async function runInternalEngineering(
         }
         continue;
       }
-      const reapplied = applyGeneratedEdits(current, revisionEdits);
+      const reapplied = applyGeneratedEdits(current, revisionEdits, { shownRanges, preserveExports: true });
       if (!reapplied.ok) {
         mark("revision", "rejected");
         // A revision with one unusable edit used to end the run and throw away
         // every good edit in it. The refusal is now the input to the next
         // repair, so a bad path costs one pass instead of the whole objective.
         lastEditRefusal = reapplied.error;
+        if (previousRefusal && reapplied.error === previousRefusal) {
+          lastEditRefusal +=
+            "\n\nThis is the SAME refusal as your previous attempt: the edit you sent changed nothing about it. " +
+            "Do not resend it. Copy the real lines quoted above character for character, or choose a line range from the " +
+            "WINDOW you were shown, and change only what the objective needs.";
+          mark("revision", "rejected");
+          record({
+            actor: "automated-validation",
+            action: "revision.refusal.repeated",
+            detail: "The revision was refused for exactly the same reason as the previous one.",
+          });
+        }
+        previousRefusal = reapplied.error;
         record({ actor: "automated-validation", action: "revision.refused", detail: reapplied.error });
         if (revisions >= maxRevisions + 1) {
           return result({
@@ -1652,6 +2296,44 @@ export async function runInternalEngineering(
         ...relevantTests,
         ...stringList(revisionAnswer?.tests).filter((path) => TEST_FILE_PATTERN.test(path) && testIsRunnable(path)),
       ])];
+      /*
+       * AN IDENTICAL PATCH IS NOT A REPAIR.
+       *
+       * H1.21 runs 5 and 7 produced the same patch byte for byte, in two
+       * separate processes, and each answered the same failing typecheck with
+       * the same five lines. Asking again with the same input cannot help, so
+       * the repeat is named as a repeat and counts against the budget instead
+       * of being quietly measured a third time.
+       */
+      if (failedStates.has(fingerprintOf(currentFiles))) {
+        mark("revision", "rejected");
+        lastEditRefusal =
+          "This revision is byte-for-byte the identical change that already failed its checks above. Nothing about it differs, " +
+          "so every error returns exactly the same. Read the failure output and change the specific thing it names — a different " +
+          "line, a different value, or a different file — instead of resending the same lines.";
+        record({
+          actor: "automated-validation",
+          action: "revision.duplicate",
+          detail: "The revision reproduced a change this run had already measured as failing; it was not measured again.",
+        });
+        if (revisions >= maxRevisions + 1) {
+          return result({
+            status: "failed",
+            summary: `The revision repeated a change that had already failed: ${lastEditRefusal}`,
+            error: "duplicate revision",
+            failure: { kind: "invalid-edits", detail: lastEditRefusal },
+            provider,
+            model,
+            issue,
+            plan,
+            filesInspected,
+            filesChanged: currentFiles.map((file) => file.path),
+            revisions,
+            workspace: { id: copy.id, root: copy.root },
+          });
+        }
+        continue;
+      }
       if (missingNamedTests().length === 0 && invalidNamedTests.length === 0) lastEditRefusal = "";
       record({ actor: "lelu-tool-execution", action: "change.restaged", detail: `Rewrote ${reapplied.files.map((file) => file.path).join(", ")} in the isolated copy.` });
     }

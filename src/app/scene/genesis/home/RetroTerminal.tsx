@@ -43,7 +43,7 @@ import InfiniteCosmos, { type ChunkCoord } from "../engines/InfiniteCosmos";
 import WorldLifecycle from "../engines/WorldLifecycle";
 import { cosmosScaleStore, flyCosmosScale, SCALE_ORDER, SCALE_PRESETS, type SpatialScale } from "../cosmos/CosmosScales";
 import "./retroTerminal.css";
-
+import AccountIntent from "../authIntent";
 const TerminalAppearanceStudio = lazy(() => import("./TerminalAppearanceStudio"));
 
 /** The scene draws its destinations at this depth (CosmosRooms3D.Z_OFFSET). */
@@ -610,7 +610,7 @@ export default function RetroTerminal({ presentation, device, editing, signals, 
             <HomeIcon name="Palette" size={18} />
             {unsaved ? <span className="rt-badge" aria-hidden>*</span> : null}
           </button>
-          <button type="button" className="rt-icon rt-hide-phone" aria-label={cloudOn ? "Cloud sync on" : "Cloud sync off — open settings"} title={cloudOn ? "Cloud sync on" : "Cloud sync off"} onClick={(e) => open("settings", e.currentTarget)}>
+          <button type="button" className="rt-icon rt-hide-phone" aria-label={cloudOn ? "Cloud sync on" : "Sign in or open settings"} title={cloudOn ? "Cloud sync on" : "Cloud sync off"} onClick={(e) => { if (cloudOn) open("settings", e.currentTarget); else AccountIntent.getInstance().request("Cloud sync is off – everything works on this device"); }}>
             <HomeIcon name={cloudOn ? "Cloud" : "CloudOff"} size={18} />
           </button>
           <button type="button" className="rt-icon" aria-label={`Notifications${notes.unread ? `, ${notes.unread} unread` : ""}`} onClick={(e) => open("notifications", e.currentTarget)}>
