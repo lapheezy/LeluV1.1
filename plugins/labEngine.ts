@@ -38,6 +38,23 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { countTechnicalDebtMarkers } from "../src/core/utils/technicalDebt.js";
+export function markerHits(files: string[], root: string): Array<{ file: string; count: number }> {
+  const hits: Array<{ file: string; count: number }> = [];
+  for (const file of files) {
+    if (!/\.(ts|tsx|mjs|js)$/.test(file)) continue;
+    let text: string;
+    try {
+      text = readFileSync(path.join(root, file), "utf8");
+    } catch {
+      continue;
+    }
+    const count = countTechnicalDebtMarkers(text.split("\n"));
+    if (count > 0) hits.push({ file, count });
+  }
+  return hits.sort((a, b) => b.count - a.count);
+}
+
 
 export const LAB_DIR = ".lelu-lab";
 export const LAB_STATE_DIR = path.join(LAB_DIR, "state");
@@ -388,22 +405,6 @@ function findDuplicateModules(files: string[], root: string): Array<{ symbol: st
     .filter(([, list]) => list.length > 1)
     .map(([symbol, list]) => ({ symbol, files: list }))
     .sort((a, b) => b.files.length - a.files.length);
-}
-
-function countPattern(files: string[], root: string, pattern: RegExp): Array<{ file: string; count: number }> {
-  const hits: Array<{ file: string; count: number }> = [];
-  for (const file of files) {
-    if (!/\.(ts|tsx|mjs|js)$/.test(file)) continue;
-    let text: string;
-    try {
-      text = readFileSync(path.join(root, file), "utf8");
-    } catch {
-      continue;
-    }
-    const count = [...text.matchAll(pattern)].length;
-    if (count > 0) hits.push({ file, count });
-  }
-  return hits.sort((a, b) => b.count - a.count);
 }
 
 const SEVERITY_WEIGHT: Record<FindingSeverity, number> = { info: 4, low: 10, medium: 22, high: 40 };
@@ -873,7 +874,7 @@ export function createLabEngine(rootInput: string): LabEngine {
     }
 
     const scanned = filesInspected.size > 0 ? [...filesInspected] : allFiles.filter((file) => file.startsWith("src/"));
-    const markers = countPattern(scanned, root, /\b(TODO|FIXME|XXX|not implemented|placeholder)\b/gi);
+    const markers = markerHits(scanned, root);
     if (markers.length > 0) {
       findings.push({
         id: "unfinished-markers",

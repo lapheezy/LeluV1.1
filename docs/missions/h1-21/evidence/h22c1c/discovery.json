@@ -1,0 +1,8 @@
+{
+ "mode": "directed",
+ "directiveSource": "H1.22 section 1 (re-scoped after her step 2 test failure)",
+ "targets": [
+  "plugins/labEngine.ts"
+ ],
+ "note": "No discovery reasoning was performed: the mission assigned this objective."
+}

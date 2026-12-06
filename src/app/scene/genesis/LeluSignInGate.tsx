@@ -40,6 +40,16 @@ export default function LeluSignInGate() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /**
+   * The card is optional, so it must be closable.
+   *
+   * It is positioned over the bottom of the workspace, which is where every
+   * chat composer lives: measured in H1.22 with `elementFromPoint`, the point
+   * in the middle of the chat's own composer resolved to this card, so the
+   * draft could not be read or reached. A question that cannot be answered
+   * without blocking the product has to be answerable by closing it.
+   */
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => persistence.subscribeAuth(setAuthState), []);
 
@@ -96,8 +106,9 @@ export default function LeluSignInGate() {
     [email, password],
   );
 
-  // Already signed in, already answered, or still working it out — say nothing.
-  if (authState.session) return null;
+  // Already signed in, answered, closed by the person, or still working it
+  // out — say nothing.
+  if (authState.session || dismissed) return null;
   // Say nothing until persistence has actually answered. Showing the
   // unconfigured message while still connecting is how a working deployment
   // got told it had none.
@@ -171,6 +182,9 @@ export default function LeluSignInGate() {
       >
         <div
           style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
             fontSize: 10.5,
             textTransform: "uppercase",
             letterSpacing: "0.22em",
@@ -178,7 +192,27 @@ export default function LeluSignInGate() {
             marginBottom: 10,
           }}
         >
-          LÉLU · cloud identity
+          <span style={{ flex: 1 }}>LÉLU · cloud identity</span>
+          <button
+            type="button"
+            data-lelu-signin-dismiss
+            onClick={() => setDismissed(true)}
+            aria-label="Dismiss sign-in"
+            title="Not now — keep using LÉLU on this device"
+            style={{
+              border: 0,
+              background: "transparent",
+              color: "inherit",
+              fontSize: 15,
+              lineHeight: 1,
+              padding: "2px 6px",
+              cursor: "pointer",
+              fontFamily: "inherit",
+              opacity: 0.85,
+            }}
+          >
+            ✕
+          </button>
         </div>
 
         <>

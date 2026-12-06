@@ -1,0 +1,96 @@
+{
+ "at": "2026-12-06T08:46:18.751Z",
+ "targets": [
+  "plugins/labEngine.ts",
+  "src/core/utils/technicalDebt.ts"
+ ],
+ "fileSizes": [
+  {
+   "path": "plugins/labEngine.ts",
+   "chars": 63085
+  },
+  {
+   "path": "src/core/utils/technicalDebt.ts",
+   "chars": 1667
+  }
+ ],
+ "ok": true,
+ "error": null,
+ "refusals": [],
+ "result": {
+  "approach": "Migrate labEngine's technical‑debt detection to the shared utility by importing the helper, adding a thin wrapper, and replacing the inline regex usage.",
+  "hypothesis": "labEngine still builds its own TODO/FIXME regex, so technical‑debt markers are counted locally instead of using the shared `countTechnicalDebtMarkers` implementation, causing duplicated logic and potential mismatches.",
+  "steps": [
+   {
+    "order": 1,
+    "goal": "Import shared marker counter",
+    "objective": "In `plugins/labEngine.ts` add the line `import { countTechnicalDebtMarkers } from \"../src/core/utils/technicalDebt.js\";` immediately after the existing `import path from \"node:path\";` statement.",
+    "target": "plugins/labEngine.ts",
+    "verification": "Search the file for the exact import line; ensure it appears once and ends with `.js`.",
+    "done": "Search the file for the exact import line; ensure it appears once and ends with `.js`."
+   },
+   {
+    "order": 2,
+    "goal": "Add wrapper helper `markerHits`",
+    "objective": "Insert the `markerHits` function (as provided) next to the existing `countPattern` helper, leaving `countPattern` unchanged. The function must reference `countTechnicalDebtMarkers` and return a sorted array of `{file, count}` objects.",
+    "target": "plugins/labEngine.ts",
+    "verification": "The file contains a function named `markerHits` with the exact body shown, and it calls `countTechnicalDebtMarkers`.",
+    "done": "The file contains a function named `markerHits` with the exact body shown, and it calls `countTechnicalDebtMarkers`."
+   },
+   {
+    "order": 3,
+    "goal": "Replace inline regex call",
+    "objective": "Locate the line `const markers = countPattern(scanned, root, /\\b(TODO|FIXME|XXX|not implemented|placeholder)\\b/gi);` (around line 876) and replace it with `const markers = markerHits(scanned, root);`.",
+    "target": "plugins/labEngine.ts",
+    "verification": "The file no longer contains the regex literal `/\\b(TODO|FIXME|XXX|not implemented|placeholder)\\b/gi` and now contains the new assignment line.",
+    "done": "The file no longer contains the regex literal `/\\b(TODO|FIXME|XXX|not implemented|placeholder)\\b/gi` and now contains the new assignment line."
+   },
+   {
+    "order": 4,
+    "goal": "Guard against duplicate `const markers`",
+    "objective": "Confirm that after the replacement there is only one declaration of `const markers` in the surrounding scope.",
+    "target": "plugins/labEngine.ts",
+    "verification": "Search the file for `const markers =` and verify exactly one match.",
+    "done": "Search the file for `const markers =` and verify exactly one match."
+   },
+   {
+    "order": 5,
+    "goal": "Verify TypeScript compilation",
+    "objective": "Run the node‑target TypeScript project compilation: `npx tsc -p tsconfig.node.json --noEmit`. The command must exit with status 0.",
+    "target": "plugins/labEngine.ts",
+    "verification": "The command finishes without errors; exit code 0.",
+    "done": "The command finishes without errors; exit code 0."
+   }
+  ],
+  "risks": [
+   "Missing the required `.js` extension in the import could cause module resolution failures under Node's ES‑M mode.",
+   "Placing the new helper in the wrong location might break existing code ordering or cause duplicate identifiers.",
+   "If the regex line is not fully replaced, the old literal could remain, failing the final check."
+  ],
+  "lessonsApplied": [
+   "d1bb53bc-e8a8-407e-9fb3-ee90854e7016",
+   "7d61259b-2f8e-419f-a680-dcb76c0d1a56"
+  ],
+  "reply": {
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 2982,
+   "text": "{\n  \"approach\": \"Migrate labEngine's technical‑debt detection to the shared utility by importing the helper, adding a thin wrapper, and replacing the inline regex usage.\",\n  \"hypothesis\": \"labEngine still builds its own TODO/FIXME regex, so technical‑debt markers are counted locally instead of using the shared `countTechnicalDebtMarkers` implementation, causing duplicated logic and potential mismatches.\",\n  \"steps\": [\n    {\n      \"goal\": \"Import shared marker counter\",\n      \"objective\": \"In `plugins/labEngine.ts` add the line `import { countTechnicalDebtMarkers } from \\\"../src/core/utils/technicalDebt.js\\\";` immediately after the existing `import path from \\\"node:path\\\";` statement.\",\n      \"target\": \"plugins/labEngine.ts\",\n      \"verification\": \"Search the file for the exact import line; ensure it appears once and ends with `.js`.\",\n      \"done\": \"\"\n    },\n    {\n      \"goal\": \"Add wrapper helper `markerHits`\",\n      \"objective\": \"Insert the `markerHits` function (as provided) next to the existing `countPattern` helper, leaving `countPattern` unchanged. The function must reference `countTechnicalDebtMarkers` and return a sorted array of `{file, count}` objects.\",\n      \"target\": \"plugins/labEngine.ts\",\n      \"verification\": \"The file contains a function named `markerHits` with the exact body shown, and it calls `countTechnicalDebtMarkers`.\",\n      \"done\": \"\"\n    },\n    {\n      \"goal\": \"Replace inline regex call\",\n      \"objective\": \"Locate the line `const markers = countPattern(scanned, root, /\\\\b(TODO|FIXME|XXX|not implemented|placeholder)\\\\b/gi);` (around line 876) and replace it with `const markers = markerHits(scanned, root);`.\",\n      \"target\": \"plugins/labEngine.ts\",\n      \"verification\": \"The file no longer contains the regex literal `/\\\\b(TODO|FIXME|XXX|not implemented|placeholder)\\\\b/gi` and now contains the new assignment line.\",\n      \"done\": \"\"\n    },\n    {\n      \"goal\": \"Guard against duplicate `const markers`\",\n      \"objective\": \"Confirm that after the replacement there is only one declaration of `const markers` in the surrounding scope.\",\n      \"target\": \"plugins/labEngine.ts\",\n      \"verification\": \"Search the file for `const markers =` and verify exactly one match.\",\n      \"done\": \"\"\n    },\n    {\n      \"goal\": \"Verify TypeScript compilation\",\n      \"objective\": \"Run the node‑target TypeScript project compilation: `npx tsc -p tsconfig.node.json --noEmit`. The command must exit with status 0.\",\n      \"target\": \"plugins/labEngine.ts\",\n      \"verification\": \"The command finishes without errors; exit code 0.\",\n      \"done\": \"\"\n    }\n  ],\n  \"risks\": [\n    \"Missing the required `.js` extension in the import could cause module resolution failures under Node's ES‑M mode.\",\n    \"Placing the new helper in the wrong location might break existing code ordering or cause duplicate identifiers.\",\n    \"If the regex line is not fully replaced, the old literal could remain, failing the final check.\"\n  ],\n  \"lessonsApplied\": [\n    \"d1bb53bc-e8a8-407e-9fb3-ee90854e7016\",\n    \"7d61259b-2f8e-419f-a680-dcb76c0d1a56\"\n  ]\n}"
+  }
+ },
+ "router": [
+  {
+   "at": "2026-12-06T08:46:18.749Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2982,
+   "chars": 3072,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  }
+ ]
+}

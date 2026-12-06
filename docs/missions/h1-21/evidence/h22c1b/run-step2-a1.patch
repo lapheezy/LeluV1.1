@@ -1,0 +1,38 @@
+--- a/plugins/labEngine.ts
++++ b/plugins/labEngine.ts
+@@ -405,6 +405,12 @@
+     if (count > 0) hits.push({ file, count });
+   }
+   return hits.sort((a, b) => b.count - a.count);
++  return hits.sort((a, b) => b.count - a.count);
++}
++
++export function markerHits(files: string[], root: string): Array<{ file: string; count: number }> {
++  const pattern = /\b(?:TODO|FIXME|XXX)\b/g;
++  return countPattern(files, root, pattern);
+ }
+ 
+ const SEVERITY_WEIGHT: Record<FindingSeverity, number> = { info: 4, low: 10, medium: 22, high: 40 };
+--- a/tests/markerHits.test.ts
++++ b/tests/markerHits.test.ts
+@@ -0,0 +1,20 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
++import { join } from "node:path";
++import { markerHits } from "../plugins/labEngine.js";
++
++const tmpDir = mkdtempSync(join(process.cwd(), "tmp-markerhits-"));
++const filePath = join(tmpDir, "src/example.ts");
++mkdirSync(join(tmpDir, "src"), { recursive: true });
++writeFileSync(filePath, "// TODO: first\nconst x = 1; // FIXME second\n");
++
++test("markerHits counts TODO and FIXME markers", () => {
++  const results = markerHits(["src/example.ts"], tmpDir);
++  assert.equal(results.length, 1);
++  assert.equal(results[0].file, "src/example.ts");
++  assert.equal(results[0].count, 2);
++});
++
++// Clean up after test run
++rmSync(tmpDir, { recursive: true, force: true });
