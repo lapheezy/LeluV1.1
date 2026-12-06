@@ -41,7 +41,7 @@
       "title": "Run discovery, mutation in an isolated copy, then stop at authorization",
       "kind": "script",
       "script": "scripts/h1-21/cycle.ts",
-      "why": "Run `npx tsx scripts/h1-21/cycle.ts --rungs=<rungs>`; `--resume` continues from the first incomplete stage and never repeats a completed one. Nothing is written to the real project without H1_21_OWNER_APPROVAL=apply AND a principal whose scope covers every changed path. Let the refusal happen: in H1.21 the principal refused src/core/access/LeluSession.ts and that was correct behaviour."
+      "why": "Run `npx tsx scripts/h1-21/cycle.ts --rungs=<rungs>`; `--resume` continues from the first incomplete stage and never repeats a completed one. Nothing is written to the real project without H1_21_OWNER_APPROVAL=apply AND a principal whose scope covers every changed path. Let the refusal happen: in H1.21 the principal refused src/core/access/LeluSession.ts and that was correct behaviour. The cycle reads the project's env files through plugins/loadEnvFilesIntoProcess and prints credential NAMES only; if that line says 'credential names present: none', a later 'no usable text' is an environment fault and not her reasoning."
     },
     {
       "id": "judge-by-the-defect",

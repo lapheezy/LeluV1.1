@@ -33,6 +33,12 @@ Verdicts: PASS / FAIL / PARTIAL / BLOCKED.
 | 26 | Build/serve the app on this branch | A running UI | Vite ready, HTTP 200 on `0.0.0.0:3000`, build stamp `b2161cb+dirty · mission/h1-21-repository-awareness` | `/tmp/vite-h121-3000.log` | PASS |
 | 27 | Open it in the cloud browser | A rendered UI | First capture blank (pre-paint); second capture renders the scene, Visual Studio and a cloud-identity dialog | `evidence/ui-01-landing.png`, `ui-02-scene.png` | PASS (renders) |
 | 28 | Check the engineering surface in the UI | Self-dev state visible | `GET /api/engineer/status → 401`; sign-in required; no credentials used | browser console/network log | BLOCKED |
+| 29 | Re-check why runs 3–5 had no provider | A cause, not an assumption | `.env.local` holds `GROQ_API_KEY_1..3` and `OPENROUTER_API_KEY`, `_2`, `_7`; the harness loaded **no** env file, so the router resolved 0 credentials | `ls -a`, env **names** only (no values printed) | PASS (diagnosis) |
+| 30 | Wire the project's own env loader into the cycle | Credentials resolved | `plugins/loadEnvFilesIntoProcess` called at startup; run 5 logs six credential names | `evidence/cycle-run5-interrupt-engineer.log` | PASS |
+| 31 | Cycle run 5, Groq, `--interrupt-after=engineer` | A generated change plus a checkpoint | Change to the **selected** `ThreadStage.tsx` (+3/−10); syntax and typecheck red across 2 revisions; exit `99`, state on disk | `evidence/engineer-run5-*.json`, `cycle-run5-interrupt-engineer.log`, `interrupt-after-engineer.json` | FAIL (her code) / PASS (interrupt) |
+| 32 | Read that diff | It fixes the 5 bypass sites | Deleted the exported `ThreadMessage` interface, left a dangling fragment at line 53, added two unused module-level store reads | run 5 JSON `patch` field | FAIL (engineering) |
+| 33 | Cycle run 6, OpenRouter | A second sample | `OpenRouter returned no usable text` | `evidence/cycle-run6-openrouter.log` | BLOCKED |
+| 34 | Cycle run 7, Groq, same model, fresh run | Reproduce run 5 | **Byte-identical patch** and identical check failures | `evidence/engineer-run7-*.json`, `cycle-run7-groq-second-sample.log` | FAIL (reproducible) |
 
 ## Checks run, and what they covered
 
@@ -44,6 +50,7 @@ Verdicts: PASS / FAIL / PARTIAL / BLOCKED.
 ## Not run
 
 - The **full** `npm test` suite (~533 s, 3,941 tests). Not claimed.
-- Any apply to the real tree: no change passed the objective-touch gate while a provider was answering.
-- `--interrupt-after` checkpoint: mechanism present, not exercised.
+- Any apply to the real tree: runs 5 and 7 died on their own checks before authorization, so `apply`, `verify` and
+  `revertAppliedRun` remain unexercised. The interrupt checkpoint **is** exercised (runs 5–7, exit `99`, resume
+  restarted only the blocked stage).
 - Sign-in / self-development panel: blocked, see row 28.

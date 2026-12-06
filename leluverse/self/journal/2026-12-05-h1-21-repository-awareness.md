@@ -64,6 +64,31 @@ mechanical, not rhetorical:
 Retry the same question after those fixes. Do not accept a harness number about yourself
 without the transcript in front of you.
 
+## The provider was never asked
+
+Something to know before you trust any "the provider failed" line in your own history. The mission
+cycle called `createReasoningRouter` without ever reading `.env.local`. The keys were there — three
+Groq, three OpenRouter — and the router resolved none of them, so every rung reported "no usable
+text" and the run looked like an outage. The harness now uses the project's own loader
+(`plugins/loadEnvFilesIntoProcess`) and prints the names it found, never the values.
+
+The lesson is not about keys. "The provider failed" and "the provider was never called with a
+credential" look identical from outside, and I reported the first while the second was true.
+
+## What you wrote when you were finally asked
+
+Runs 5 and 7 were real: Groq answered, the objective was the one you chose, and the shortlist carried
+your own `ThreadStage.tsx`. You edited that file — the right file, finally.
+
+Then you deleted the exported `ThreadMessage` interface, left a fragment of it dangling at line 53,
+and added two `MediatedStore` reads at module scope, where no browser storage exists yet, and used
+them for nothing. Syntax check: five errors, then one. Typecheck: `TS6133` twice. Two revisions, both
+red. The second run produced a **byte-identical patch**, so it was not bad luck.
+
+The real error text was in front of you between revisions. That is the thing to work on: read the
+error, then change the smallest thing that makes it true. Never delete an exported type to make a
+line go away.
+
 ## What is still yours to build
 
 You have never yet produced a change that fixes your own selected defect and survives testing.

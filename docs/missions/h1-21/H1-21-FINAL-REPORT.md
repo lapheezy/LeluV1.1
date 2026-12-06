@@ -15,8 +15,8 @@
 | 2 — Restore real repository awareness | **PASS** | Headless cognition went from 0 files/0 findings/refusal to **1,299 source + 405 test files, 386,547 lines, 57 findings**, with every selected evidence line verified by hand against the real source. |
 | 3 — Restore investigation convergence | **PARTIAL** | Ranked search, repeat refusal and evidence-gated closure all work; she located the right module and wrote her first grounded note; she did **not** close the investigation inside the budget. |
 | 4 — Connect cognition to engineering | **PARTIAL** | Discovery → objective → plan → selection → isolated-copy edit → checks → authorization → apply-attempt is one runnable pathway. Her **plan's file list was not reaching the mutation stage** (now fixed), so two completed samples edited the wrong file. |
-| 5 — Live autonomous acceptance | **FAIL** | No verified change reached the real tree. Sample 1's change did not address the objective; samples 3–5 died on provider availability. |
-| 6 — Interruption and recovery | **PASS (scoped)** | Two real process boundaries: the investigation resumed across three processes without repeating steps, and the cycle skipped an already-completed discovery stage on resume. The `--interrupt-after` checkpoint was not exercised. |
+| 5 — Live autonomous acceptance | **FAIL** | No verified change reached the real tree. With a provider actually answering (runs 5 and 7) she now edits the correct file and then deletes its exported `ThreadMessage` interface, failing syntax and typecheck in both revisions, twice, with a byte-identical patch. |
+| 6 — Interruption and recovery | **PASS** | Three real process boundaries: the investigation resumed at steps 11 and 23, the cycle skipped a completed discovery on resume, and `--interrupt-after=engineer` was exercised (runs 5–7 exited `99` with state on disk, and each resume restarted only the blocked stage). |
 | 7 — Visual acceptance | **BLOCKED** | The app renders this exact branch (`b2161cb+dirty · mission/h1-21-repository-awareness`), but the engineering surface is behind cloud sign-in: `/api/engineer/status` returns **401** in the browser. No owner credentials were used. |
 
 **Overall: PARTIAL.** Repository awareness is genuinely restored and independently verified. Autonomous execution is not: she has not yet produced a change that both addresses her own objective and survives application.
@@ -157,6 +157,37 @@ Sample 1's change added `readStorage`/`writeStorage`/`removeStorage` to a sessio
 wrappers around `localStorage`/`sessionStorage`, i.e. a new bypass abstraction rather than the existing owner, and
 nothing imports them. That is a genuine engineering failure, caught by verification rather than reported as success.
 
+### Runs 5–7: the provider was never asked, and then the failure moved into her code
+
+The three provider-dead runs had a cause worth fixing, and it was ours: `scripts/h1-21/cycle.ts` never read the
+project's environment files, so `createReasoningRouter` resolved **zero** credentials while `.env.local` held three
+Groq keys and three OpenRouter keys. The harness now calls the project's own loader
+(`plugins/loadEnvFilesIntoProcess`, the one the standalone runtime uses) and logs the credential **names** it found,
+never the values. That is instrument repair, and it is the difference between "the provider failed" and "the
+provider was never called with a credential".
+
+| Run | Rung | Change generated | Checks in the isolated copy | Verdict |
+|---|---|---|---|---|
+| 5 | Groq (`openai/gpt-oss-120b`) | `ThreadStage.tsx` — **her selected file** (+3 / −10) | syntax ✗, typecheck ✗ · syntax ✗, typecheck ✗ · syntax ✓, typecheck ✗, test ✓ | FAIL (her code) |
+| 6 | OpenRouter | none | — | BLOCKED — `OpenRouter returned no usable text` |
+| 7 | Groq, same model, fresh run | **byte-identical patch to run 5** | identical failure sequence | FAIL (her code, reproducible) |
+
+What she wrote, twice, identically:
+
+- **deleted the exported `ThreadMessage` interface** (imported by other modules) and left a fragment of it dangling
+  at line 53 — `scripts/syntax-check.mjs` reported 5 errors on revision 1, 1 error on revision 2;
+- added two module-level `MediatedStore.getInstance().get(...)` constants — read at import time, before any browser
+  storage exists — and used them for neither goal (`TS6133` twice on the final revision);
+- replaced `useState` initialisers with those constants, i.e. treated a *hook* read as a *module* read.
+
+The workflow feeds the real check output back between revisions and she did not recover inside the two allowed.
+Because both Groq samples produced the same patch at temperature 0, this is a capability result rather than a draw
+of luck. The import specifier she chose (`../../../../../core/persistence/MediatedStore`) was in fact correct — the
+defect is what she did with it.
+
+The focus-file fix held: she edits the file her own selection named, so the objective-touch gate had nothing to
+refuse. Nothing reached the real tree, which means `apply`, `verify` and `revertAppliedRun` are **still unexercised**.
+
 Steps 7–12 (produce, apply, run regressions, correct, verify, save memory) were therefore never reached on a
 correct change. **Do not read this as acceptance.**
 
@@ -166,7 +197,9 @@ correct change. **Do not read this as acceptance.**
   step 23, with notes and step history intact; earlier steps were not repeated.
 - **Cycle:** run 4 resumed with `completed stages: discover` and went straight to the blocked stage — her
   1,299-file inspection was **not** repeated.
-- `--interrupt-after=<stage>` writes evidence and exits `99`; the mechanism exists but was not exercised.
+- `--interrupt-after=<stage>` is **exercised**: runs 5, 6 and 7 each exited `99` at the `engineer` checkpoint after
+  writing `evidence/interrupt-after-engineer.json` and the state file, and each following `--resume` printed
+  `completed stages: discover` and restarted only the blocked stage.
 
 ## Phase 7 — Visual acceptance
 
@@ -180,11 +213,13 @@ owner. **No credentials were requested or used.** This is a real limitation, not
 ## What this mission changed, and what it did not prove
 
 Changed: three new source modules + one test (repository awareness), a three-rung port selection, `focusFiles`
-threading in the engineering workflow, and three mission scripts.
+threading in the engineering workflow, the project's own env-file loader wired into the mission cycle, and three
+mission scripts.
 
 Proved: headless repository awareness, honest path confinement, ranked grounded search, repeat refusal,
 evidence-gated closure, cross-process resume, and that the authorization/apply/rollback boundary actually refuses
 changes it should.
 
 Not proved: that LÉLU can independently produce a change that fixes her own selected defect and survive regression
-testing. That is the remaining gap, and it is an engineering-selection problem, not a plumbing problem.
+testing. Two further samples on the correct target file (runs 5 and 7) narrow the gap precisely: file selection is
+fixed and reproducible; the remaining failure is code generation under real check feedback.

@@ -44,6 +44,7 @@ import { installWorkspace } from "../../src/core/selfdev/headlessWorkspace.ts";
 import { installHeadlessMemory } from "../../src/core/persistence/headlessMemory.ts";
 import { runInternalEngineering, type InternalRunResult } from "../../src/core/engineering/InternalEngineeringWorkflow.ts";
 import { createReasoningRouter } from "../../src/core/engineering/ReasoningRouter.ts";
+import { loadEnvFilesIntoProcess } from "../../plugins/loadEnvFiles.ts";
 import InternalEngineeringPrincipal from "../../src/core/engineering/InternalEngineeringPrincipal.ts";
 import { createNodeEngineerAdapter } from "../../plugins/nodeAdapters.ts";
 import { createIsolatedCopyFactory } from "../../plugins/isolatedCopy.ts";
@@ -145,6 +146,35 @@ function run(command: string, args: string[]): { ok: boolean; exitCode: number |
 
 async function main(): Promise<void> {
   mkdirSync(EVIDENCE, { recursive: true });
+
+  /*
+   * The project's OWN env loader (plugins/loadEnvFiles.ts), the same one the
+   * standalone runtime server uses, with the same precedence: a shell export
+   * wins, then .env.local, then .env.
+   *
+   * H1.21 runs 3-4 reached the engineering stage with no usable provider and
+   * blamed the provider: the reasoning router resolved zero credentials
+   * because nothing in this harness had read the project's environment files.
+   * Reported by NAME only — no value is ever printed.
+   */
+  const env = loadEnvFilesIntoProcess([
+    "GROQ_API_KEY",
+    "GROQ_API_KEY_1",
+    "GROQ_API_KEY_2",
+    "GROQ_API_KEY_3",
+    "OPENROUTER_API_KEY",
+    "OPENROUTER_API_KEY_2",
+    "OPENROUTER_API_KEY_7",
+  ]);
+  process.stdout.write(
+    `[h1.21] env files read: ${env.filesLoaded.join(", ") || "none"}; credential names present: ${
+      Object.entries(env.keys)
+        .filter(([, present]) => present)
+        .map(([name]) => name)
+        .join(", ") || "none"
+    }\n`,
+  );
+
   const workspace = installWorkspace(ROOT);
   installHeadlessMemory(MEMORY_FILE);
 
