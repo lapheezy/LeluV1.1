@@ -360,6 +360,12 @@ Two real UI findings are recorded rather than smoothed over:
 ![Final thread, bottom](../../../artifacts/ui/h1-25/14-final-thread-bottom.jpeg)
 ![Final thread, top](../../../artifacts/ui/h1-25/15-final-thread-top.jpeg)
 
+After both commits, the application was restarted and verified again. Its footer names the committed
+HEAD (`LÉLU ee80737 · mission/h1-20-operational-autonomy`), the composer is live, and the last exchange
+is still answered in the thread:
+
+![Final application state after the commits](../../../artifacts/ui/h1-25/16-final-state.jpeg)
+
 ---
 
 ## 7. Checks
