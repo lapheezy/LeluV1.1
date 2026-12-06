@@ -1,0 +1,30 @@
+Expanding the minimized interface leaves no chat composer and no home surface.
+
+Measured at 1024x768, twice: after Expand, `[data-core-chat]` is null, the textarea
+count is 0, `[data-cosmos-home]` is null, `[data-panel="chat"]` exists, and
+`leluImmersive` is "true". Before Minimize the composer is there. So Expand leaves the
+interface on a panel that draws nothing at this width.
+
+`src/app/scene/genesis/GenesisCore.tsx` holds `minimize()` and `expand()`. `minimize()`
+clears the panel and `expand()` chooses one. In `GenesisInterface.tsx` the first-screen
+chat box (`CoreChat`) mounts only while `activePanel === "none"` and the surface is not
+owned by chat or a workspace; `CosmosHome` also needs `activePanel === "none"`. Nothing
+renders `activePanel === "chat"` at desktop width — opening chat goes through the Chat
+Universe event instead (`openPanel("chat")`). `chatFillsScreen` is false at 1024x768, so
+`chatOwnsScreen` and `workspaceOwnsScreen` are false and the composer belongs under the
+first screen.
+
+Your job: make Expand produce the state in which the first-screen chat is mounted
+again, changing only what Expand writes. Read the two methods and the render conditions
+first and confirm this diagnosis in your plan. This module is a plain store with no
+viewport access, so a repair that reads the viewport is the wrong repair. Do not add
+state fields, files, hooks, imports, props, events or components; do not touch phone
+behaviour; do not rewrite comments you do not need to change.
+
+Applier rules: use the LINE-ADDRESSED form (`lineFrom`, `lineTo`, `replaceLines`), not
+`search` anchors. The range must be the fewest whole lines (one line is enough). The
+file is double-spaced: `sed -n '<from>,<to>p'` the raw bytes first, and `replaceLines`
+must be exactly what that range becomes — do not repeat text that follows it. Never
+drop a property from the object literal (TS2741).
+
+Do not write a test in this run. The diff must include no other file.

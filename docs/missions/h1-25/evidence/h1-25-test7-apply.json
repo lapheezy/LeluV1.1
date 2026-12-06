@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "runId": "internal-mxcf2xjj-wwdwiq",
+ "detail": "Applied 1 file(s) from run internal-mxcf2xjj-wwdwiq and read each one back: tests/chat-surface.test.ts. Backups are in /workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/engineering/backups/internal-mxcf2xjj-wwdwiq.",
+ "applied": [
+  "tests/chat-surface.test.ts"
+ ],
+ "hashes": {
+  "tests/chat-surface.test.ts": "f2d6d202de653a1686b9656dcf6c03f6a8f88efbeb51351148939ed07e1c5bce"
+ },
+ "backupDir": "/workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/engineering/backups/internal-mxcf2xjj-wwdwiq",
+ "rolledBack": false
+}

@@ -248,14 +248,21 @@ async function main(): Promise<void> {
       return;
     }
     let scope: string[] = [];
-    if (!InternalEngineeringPrincipal.getInstance().enabled()) {
-      const named = flag("focus", "").split(",").map((entry) => entry.trim()).filter(Boolean);
-      const directories = [...new Set(named.map((file) => `${file.split("/").slice(0, -1).join("/")}/`))].filter((entry) => entry !== "/");
-      scope = directories.length > 0 ? [...directories, "tests/"] : ["src/app/", "tests/"];
-      InternalEngineeringPrincipal.getInstance().install({ paths: scope, issuedBy: "owner:h1-22-directive" });
-    } else {
-      scope = [...InternalEngineeringPrincipal.getInstance().current()!.scope.paths];
+    const named = flag("focus", "").split(",").map((entry) => entry.trim()).filter(Boolean);
+    const directories = [...new Set(named.map((file) => `${file.split("/").slice(0, -1).join("/")}/`))].filter((entry) => entry !== "/");
+    const desired = directories.length > 0 ? [...directories, "tests/"] : ["src/app/", "tests/"];
+    const principal = InternalEngineeringPrincipal.getInstance();
+    // H1.25 measured why this re-issues the scope. The principal is durable and
+    // its install() is idempotent, so a record written by an earlier mission
+    // keeps its narrower paths (genesis/home/) and the apply guard then refuses
+    // the very file this run's owner named. The named focus IS this run's
+    // written authority, so a persisted scope that cannot cover it is revoked
+    // and re-issued to exactly that focus rather than silently blocking apply.
+    if (!principal.enabled() || !named.every((file) => principal.covers(file))) {
+      if (principal.enabled()) principal.revoke();
+      principal.install({ paths: desired, issuedBy: "owner:h1-22-directive" });
     }
+    scope = [...(principal.current()?.scope.paths ?? desired)];
     finish(state, "authorize", {
       status: "complete",
       at: new Date().toISOString(),

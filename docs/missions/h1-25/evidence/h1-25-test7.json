@@ -1,0 +1,97 @@
+{
+ "mission": "H1.22",
+ "label": "h1-25-test7",
+ "startedAt": "2026-12-06T22:32:32.330Z",
+ "updatedAt": "2026-12-06T22:39:14.736Z",
+ "stages": {
+  "engineer": {
+   "status": "complete",
+   "at": "2026-12-06T22:38:40.145Z",
+   "detail": "1 file(s) changed in isolated copy internal-mxcf2xjj-wwdwiq; 2 revision(s); checks: syntax=true, test=false, typecheck=true, syntax=true, test=false, typecheck=true, syntax=true, test=true, typecheck=true",
+   "data": {
+    "runId": "internal-mxcf2xjj-wwdwiq",
+    "filesChanged": [
+     "tests/chat-surface.test.ts"
+    ],
+    "provider": "OpenRouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "revisions": 2,
+    "diff": [
+     {
+      "path": "tests/chat-surface.test.ts",
+      "added": 20,
+      "removed": 1
+     }
+    ]
+   }
+  },
+  "authorize": {
+   "status": "complete",
+   "at": "2026-12-06T22:38:40.146Z",
+   "detail": "owner authorized h1-25-test7 out of band; principal scope: src/app/scene/genesis/, tests/",
+   "data": {
+    "runId": "internal-mxcf2xjj-wwdwiq",
+    "grant": "h1-25-test7",
+    "scope": [
+     "src/app/scene/genesis/",
+     "tests/"
+    ]
+   }
+  },
+  "apply": {
+   "status": "complete",
+   "at": "2026-12-06T22:38:40.149Z",
+   "detail": "applied 1 file(s): tests/chat-surface.test.ts; backup /workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/engineering/backups/internal-mxcf2xjj-wwdwiq",
+   "data": {
+    "ok": true,
+    "runId": "internal-mxcf2xjj-wwdwiq",
+    "detail": "Applied 1 file(s) from run internal-mxcf2xjj-wwdwiq and read each one back: tests/chat-surface.test.ts. Backups are in /workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/engineering/backups/internal-mxcf2xjj-wwdwiq.",
+    "applied": [
+     "tests/chat-surface.test.ts"
+    ],
+    "hashes": {
+     "tests/chat-surface.test.ts": "f2d6d202de653a1686b9656dcf6c03f6a8f88efbeb51351148939ed07e1c5bce"
+    },
+    "backupDir": "/workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/engineering/backups/internal-mxcf2xjj-wwdwiq",
+    "rolledBack": false
+   }
+  },
+  "verify": {
+   "status": "complete",
+   "at": "2026-12-06T22:39:14.735Z",
+   "detail": "typecheck exit 0; tests tests/chat-surface.test.ts exit 0",
+   "data": {
+    "tests": [
+     "tests/chat-surface.test.ts"
+    ]
+   }
+  },
+  "memory": {
+   "status": "complete",
+   "at": "2026-12-06T22:39:14.736Z",
+   "detail": "memory entry 159d0db5-7a84-4802-a51c-340fe0c37ca1 written (durable=true)",
+   "data": {
+    "kind": "upgrade",
+    "topic": "h1-22-h1-25-test7",
+    "summary": "Applied and verified a bounded repair to tests/chat-surface.test.ts.",
+    "outcome": "success",
+    "detail": "{\"runId\":\"internal-mxcf2xjj-wwdwiq\",\"applied\":[\"tests/chat-surface.test.ts\"],\"verification\":{\"ok\":true,\"detail\":\"typecheck exit 0; tests tests/chat-surface.test.ts exit 0\"},\"objective\":\"Append ONE regression test to the END of `tests/chat-surface.test.ts`. That file has 464\\nlines plus a final empty line, so the edit is `lineFrom: 464, lineTo: 465`: line 464 is the\\nclosing `});` of the last test and line 465 is empty. `replaceLines` must contain line 464,\\nthen your new test after it. Show the TAIL window to read those bytes. Do not change any\\nexisting test, import or helper, and create no new file. No JSX (it is a .ts file).\\n\\nThe repair this locks in: `expand()` in `src/app/scene/genesis/GenesisCore.tsx` now\\nrestores the panel on which the first-screen chat mounts. The store cannot be imported here\\n(React provider, no DOM), so the test reads that source the way this test file already\\nreads the source tree, and resolves the surface with the existing `surfaceAt` helper.\\n\\nAssert all four:\\n1. The `activePanel` value inside `expand()` is `\\\"none\\\"` and not `\\\"chat\\\"`, taken from the\\n   source text, not a constant compared with itself.\\n2. At 1024x768 with that value, `surfaceAt` gives `mode === \\\"home\\\"` and\\n   `cosmosRendered === true`, so the composer is mounted under the first screen.\\n3. `minimize()` and `expand()` agree on the panel, and `expand()` sits inside a `setState`\\n   that spreads `...current`, so a second minimize→expand cycle lands on the same panel.\\n4. Neither `minimize()` nor `expand()` writes `activeConversationId`, `conversations` or\\n   `messages`, so conversation identity survives restoration.\\n\\nStyle: `test(\\\"...\\\", () => {...})` with `assert.equal` / `assert.match` from the imports\\nalready present. Under 35 lines. It must pass with\\n`npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/chat-surface.test.ts`\\nand typecheck. A test that would still pass with the old `activePanel:\\\"chat\\\"` is not a\\nregression test.\"}",
+    "provenance": {
+     "provider": "file",
+     "durable": true
+    },
+    "id": "159d0db5-7a84-4802-a51c-340fe0c37ca1",
+    "timestamp": 1796596754736
+   }
+  }
+ },
+ "objective": "Append ONE regression test to the END of `tests/chat-surface.test.ts`. That file has 464\nlines plus a final empty line, so the edit is `lineFrom: 464, lineTo: 465`: line 464 is the\nclosing `});` of the last test and line 465 is empty. `replaceLines` must contain line 464,\nthen your new test after it. Show the TAIL window to read those bytes. Do not change any\nexisting test, import or helper, and create no new file. No JSX (it is a .ts file).\n\nThe repair this locks in: `expand()` in `src/app/scene/genesis/GenesisCore.tsx` now\nrestores the panel on which the first-screen chat mounts. The store cannot be imported here\n(React provider, no DOM), so the test reads that source the way this test file already\nreads the source tree, and resolves the surface with the existing `surfaceAt` helper.\n\nAssert all four:\n1. The `activePanel` value inside `expand()` is `\"none\"` and not `\"chat\"`, taken from the\n   source text, not a constant compared with itself.\n2. At 1024x768 with that value, `surfaceAt` gives `mode === \"home\"` and\n   `cosmosRendered === true`, so the composer is mounted under the first screen.\n3. `minimize()` and `expand()` agree on the panel, and `expand()` sits inside a `setState`\n   that spreads `...current`, so a second minimize→expand cycle lands on the same panel.\n4. Neither `minimize()` nor `expand()` writes `activeConversationId`, `conversations` or\n   `messages`, so conversation identity survives restoration.\n\nStyle: `test(\"...\", () => {...})` with `assert.equal` / `assert.match` from the imports\nalready present. Under 35 lines. It must pass with\n`npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/chat-surface.test.ts`\nand typecheck. A test that would still pass with the old `activePanel:\"chat\"` is not a\nregression test.",
+ "runId": "internal-mxcf2xjj-wwdwiq",
+ "applied": [
+  "tests/chat-surface.test.ts"
+ ],
+ "verification": {
+  "ok": true,
+  "detail": "typecheck exit 0; tests tests/chat-surface.test.ts exit 0"
+ }
+}

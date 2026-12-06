@@ -782,14 +782,12 @@ export function numberedWindows(
   }
 
   const windows: Array<{ text: string; from: number; to: number; totalLines: number }> = [];
-  const ranked = [...clusters].sort((a, b) => b.length - a.length).slice(0, limit);
-  for (const cluster of ranked) {
-    const anchor = cluster[Math.floor(cluster.length / 2)];
+  const showAt = (anchor: number): void => {
     const half = Math.floor(span / 2);
     let from = Math.max(0, anchor - half);
     const to = Math.min(totalLines - 1, from + span - 1);
     from = Math.max(0, to - span + 1);
-    if (windows.some((window) => from + 1 <= window.to && to + 1 >= window.from)) continue;
+    if (windows.some((window) => from + 1 <= window.to && to + 1 >= window.from)) return;
     windows.push({
       text: lines
         .slice(from, to + 1)
@@ -799,6 +797,20 @@ export function numberedWindows(
       to: to + 1,
       totalLines,
     });
+  };
+  const ranked = [...clusters].sort((a, b) => b.length - a.length).slice(0, limit);
+  for (const cluster of ranked) showAt(cluster[Math.floor(cluster.length / 2)]);
+  // H1.25 measured why the objective's OWN line numbers are shown too. The
+  // objective said "lines 2323-2346 ... the panel is chosen on line 2340", but
+  // word clusters landed on 507-596 and 2085-2174, so 2340 was never printed and
+  // the applier refused her correct one-line edit for covering an unshown line.
+  // A number in the objective is not a guess to be ranked: it is a line to show.
+  for (const match of focus.matchAll(/\blines?\s+(\d+)(?:\s*[-–]\s*(\d+))?/gi)) {
+    const first = Number(match[1]);
+    const last = match[2] ? Number(match[2]) : first;
+    if (!Number.isFinite(first) || first < 1 || first > totalLines) continue;
+    const middle = Number.isFinite(last) ? Math.round((first + last) / 2) : first;
+    showAt(Math.min(totalLines, Math.max(1, middle)) - 1);
   }
   return windows.sort((a, b) => a.from - b.from);
 }
@@ -1654,7 +1666,11 @@ export async function runInternalEngineering(
       // the run reported "no files" — a timeout dressed as an empty edit set.
       // A bounded edit set is what this step is for; the deadline is sized for
       // the hardware and the remainder is left to the revision loop.
-      maxTokens: 2_400,
+      // H1.25: a cloud REASONING model spends this budget on hidden reasoning
+      // before it writes a token — measured twice at exactly 2,400 completion
+      // tokens with no answer text. The cap is a ceiling, not a target, so it is
+      // raised for every rung rather than special-cased by provider.
+      maxTokens: 8_000,
       timeoutMs: 600_000,
       temperature: 0,
       prompt: [
@@ -1678,12 +1694,20 @@ export async function runInternalEngineering(
           const head = views.some((view) => view.from === 1) ? null : fileHead(path, totalLines);
           for (const view of views) markShown(path, view.from, view.to);
           if (head) markShown(path, 1, head.to);
+          // H1.25: an APPENDING edit needs the END of the file. Measured twice on
+          // tests/chat-surface.test.ts: she chose its last line and the applier
+          // refused it as never shown, because word clusters only reached the
+          // middle. The tail is printed and recorded like any other window.
+          const tailFrom = Math.max(1, totalLines - 24);
+          const tail = views.some((view) => view.to >= totalLines - 1) ? null : numberedLines(path, tailFrom, totalLines);
+          if (tail) markShown(path, tailFrom, totalLines);
           return [
             `\n=== ${path} (${totalLines} lines) ===`,
             "CONTRACT:",
             moduleContract(originals[path]),
             ...(head ? [`\nHEAD (real lines 1-${head.to}):\n${head.text}`] : []),
             ...views.map((view) => `\nWINDOW (real lines ${view.from}-${view.to}):\n${view.text}`),
+            ...(tail ? [`\nTAIL (real lines ${tailFrom}-${totalLines}):\n${tail}`] : []),
           ].join("\n");
         }),
         ...(newTargets.length > 0
@@ -2108,7 +2132,9 @@ export async function runInternalEngineering(
       }
       const revision = await ask("revision", {
         system: IMPLEMENTATION_SYSTEM,
-        maxTokens: 1_500,
+        // H1.25: a cloud reasoning model can spend a small cap entirely on its
+        // hidden reasoning and answer with nothing. 1,500 was measured doing it.
+        maxTokens: 4_000,
         timeoutMs: 600_000,
         temperature: 0,
         prompt: [

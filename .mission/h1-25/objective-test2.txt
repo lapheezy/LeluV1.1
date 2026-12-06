@@ -1,0 +1,27 @@
+Append ONE regression test to the END of `tests/chat-surface.test.ts`. Do not change any
+existing test, import, or helper in that file. No new file. No JSX (it is a .ts file).
+
+The repair this test locks in: `expand()` in `src/app/scene/genesis/GenesisCore.tsx` now
+restores the panel on which the first-screen chat mounts. The file is double-spaced, so
+slice from `expand(){` to the following `focusWorkspace` to read its body.
+
+The store cannot be imported here (React provider, no DOM), so the test reads the source —
+the same way this file already reads the source tree — and resolves the surface with the
+existing `surfaceAt` helper. It must assert:
+
+1. The `activePanel` value assigned inside `expand()` is `"none"` and is not `"chat"`,
+   using the value extracted from the source, not a constant compared to itself.
+2. At 1024x768 with that value, `surfaceAt` gives `mode === "home"` and
+   `cosmosRendered === true`, so the composer is mounted under the first screen.
+3. `minimize()` and `expand()` agree on the panel, and `expand()` lies inside a `setState`
+   that spreads `...current`, so a second minimize→expand cycle lands on the same panel.
+4. Neither `minimize()` nor `expand()` writes `activeConversationId`, `conversations` or
+   `messages`, so conversation identity survives.
+
+Add it with the file's normal style: `test("...", () => { ... })`, `assert.equal` /
+`assert.match` from the imports already present. Keep it under 35 lines. It must pass with
+`npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/chat-surface.test.ts`.
+
+Applier rules: LINE-ADDRESSED form (`lineFrom`, `lineTo`, `replaceLines`) on the last lines
+of the test file. The range is the fewest whole lines that let you append. `replaceLines`
+is exactly what that range becomes; do not repeat text that follows it.

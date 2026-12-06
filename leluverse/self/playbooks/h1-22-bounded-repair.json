@@ -24,6 +24,18 @@
       "why": "Each refusal names one fact: lines never shown, an exported declaration a range would delete, a range rewritten rather than edited, a side-effect import removed, a TODO shipped in place of behaviour, a hook at module scope. In H1.22 the sequence was: duplicate imports, invented anchor, mid-line anchor, wrong import form, wrong member name, then quiet collateral damage. Every one of those was visible in `attribution` in the engineer JSON. Fix the instrument only when the refusal itself is wrong."
     },
     {
+      "id": "check-the-rung-budget-first",
+      "title": "Groq's free tier is a shared daily budget, not a per-key one",
+      "kind": "note",
+      "why": "Three GROQ_API_KEY_* values in one organisation share 200,000 tokens per day, and the running app spends from it too. A run that starts at 195,743 used gets HTTP 429 on every key and reads like a broken provider. Probe the provider before the run (a one-token completion), or use the free OpenRouter rung — nvidia/nemotron-3.5-lightning:free or nvidia/nemotron-3-ultra-550b-a55b:free, which cost $0 and was the rung that wrote in H1.25. OPENROUTER_MODEL selects another free model; never a paid one without the owner."
+    },
+    {
+      "id": "name-the-line-in-the-objective",
+      "title": "The prompt must print the line the objective names",
+      "kind": "note",
+      "why": "Word clusters miss the line an objective names in prose. numberedWindows now also prints a window around every \"line N\" / \"lines N-M\" in the objective, and the implementation prompt prints each file's TAIL so an appending edit has the end of the file in front of it. If an edit is refused with \"lines X were never shown to you\", that is the instrument rather than the engineer: name the lines in the objective and re-run."
+    },
+    {
       "id": "check-the-model-budget-before-the-model",
       "title": "A reasoning model spends max_tokens on thinking",
       "kind": "note",
@@ -47,5 +59,6 @@
       "kind": "note",
       "why": "The card is a positioned line with a close control, never a backdrop; the form appears only after `Sign in`; `Continue without an account` persists `lelu.auth.skipped.v1` through KvStore and the card renders nothing at all while that answer stands. Account-dependent surfaces ask at the point of need through AccountIntent.getInstance().request(reason) — Settings, the home and terminal cloud badges, the memory panel and the projects panel — and the prompt they raise is the same dismissible line. Settings still opens the form whenever the person chooses."
     }
-  ]
+  ],
+  "learnedFrom": "H1.25: a correct one-line edit was refused three times for instrument reasons — the prompt showed windows from objective words and never the named line, the durable principal kept an older narrower scope, and a cloud reasoning model spent the whole completion budget thinking. All three are measured in docs/missions/h1-25/evidence."
 }

@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "runId": "internal-mxcdq9wo-d71p3h",
+ "detail": "Applied 1 file(s) from run internal-mxcdq9wo-d71p3h and read each one back: src/app/scene/genesis/GenesisCore.tsx. Backups are in /workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/engineering/backups/internal-mxcdq9wo-d71p3h.",
+ "applied": [
+  "src/app/scene/genesis/GenesisCore.tsx"
+ ],
+ "hashes": {
+  "src/app/scene/genesis/GenesisCore.tsx": "9e53aa89434efbbb270de3f32675d149360c1a03d3a231897ea2b2090566d8d5"
+ },
+ "backupDir": "/workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/engineering/backups/internal-mxcdq9wo-d71p3h",
+ "rolledBack": false
+}

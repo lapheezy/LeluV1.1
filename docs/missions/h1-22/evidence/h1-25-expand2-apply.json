@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "runId": "internal-mxcd2tj5-4pnzl3",
+ "detail": "The internal engineering principal's scope does not cover \"src/app/scene/genesis/GenesisCore.tsx\". Nothing was written.",
+ "applied": [],
+ "hashes": {},
+ "backupDir": null,
+ "rolledBack": false,
+ "refused": {
+  "reason": "The internal engineering principal's scope does not cover \"src/app/scene/genesis/GenesisCore.tsx\". Nothing was written.",
+  "path": "src/app/scene/genesis/GenesisCore.tsx"
+ }
+}

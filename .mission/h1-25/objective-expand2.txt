@@ -1,0 +1,37 @@
+Expanding the minimized interface leaves no chat composer and no home surface.
+
+Measured at 1024x768, twice: after Expand, `[data-core-chat]` is null, the textarea
+count is 0, `[data-cosmos-home]` is null, `[data-panel="chat"]` exists, and
+`leluImmersive` is "true". Before Minimize the composer is there.
+
+The defect is inside `expand()` in `src/app/scene/genesis/GenesisCore.tsx`, lines
+2323-2346. Read those raw bytes first with `sed -n '2323,2346p'`. `minimize()` clears
+the panel; `expand()` chooses one, and the panel is chosen on line 2340.
+`minimize()` itself is correct and must not change.
+
+Why that panel is wrong: in `GenesisInterface.tsx` the first-screen chat box
+(`CoreChat`) mounts only while `activePanel === "none"` and the surface is not owned by
+chat or a workspace; `CosmosHome` also needs `activePanel === "none"`. Nothing renders
+`activePanel === "chat"` at desktop width — opening chat goes through the Chat Universe
+event instead (`openPanel("chat")`). `chatFillsScreen` is false at 1024x768, so
+`chatOwnsScreen` and `workspaceOwnsScreen` are false and the composer belongs under the
+first screen.
+
+Your job: make `expand()` produce the state in which the first-screen chat is mounted
+again. Decide the value from the render conditions above; read them yourself before you
+edit. This module is a plain store with no viewport access, so a repair that reads the
+viewport is the wrong repair. Do not add state fields, files, hooks, imports, props,
+events or components. Do not touch phone behaviour.
+
+THE CHANGE IS ONE LINE: line 2340 only. `lineFrom: 2340, lineTo: 2340`, and
+`replaceLines` is that one line with its own indentation. Do not touch lines
+2138-2179 (the module and `conversationIdOf(id)` transitions), `minimize()`, the three
+comment lines above 2340, or any other file. A diff larger than one line removed and
+one line added is the wrong diff.
+
+Applier rules: use LINE-ADDRESSED form (`lineFrom`, `lineTo`, `replaceLines`), not
+`search` anchors. The file is double-spaced; `replaceLines` becomes exactly the range
+and must not repeat text that follows it. Never drop a property from the object literal
+(TS2741).
+
+Do not write a test in this run.

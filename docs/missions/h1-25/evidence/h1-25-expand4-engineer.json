@@ -1,0 +1,332 @@
+{
+ "runId": "internal-mxcdgv7z-8x7kz7",
+ "objective": "Expanding the minimized interface leaves no chat composer and no home surface.\n\nMeasured at 1024x768, twice: after Expand, `[data-core-chat]` is null, the textarea\ncount is 0, `[data-cosmos-home]` is null, `[data-panel=\"chat\"]` exists, and\n`leluImmersive` is \"true\". Before Minimize the composer is there.\n\nThe defect is inside `expand()` in `src/app/scene/genesis/GenesisCore.tsx`, lines\n2323-2346. Read those raw bytes first with `sed -n '2323,2346p'`. `minimize()` clears\nthe panel; `expand()` chooses one, and the panel is chosen on line 2340.\n`minimize()` itself is correct and must not change.\n\nWhy that panel is wrong: in `GenesisInterface.tsx` the first-screen chat box\n(`CoreChat`) mounts only while `activePanel === \"none\"` and the surface is not owned by\nchat or a workspace; `CosmosHome` also needs `activePanel === \"none\"`. Nothing renders\n`activePanel === \"chat\"` at desktop width — opening chat goes through the Chat Universe\nevent instead (`openPanel(\"chat\")`). `chatFillsScreen` is false at 1024x768, so\n`chatOwnsScreen` and `workspaceOwnsScreen` are false and the composer belongs under the\nfirst screen.\n\nYour job: make `expand()` produce the state in which the first-screen chat is mounted\nagain. Decide the value from the render conditions above; read them yourself before you\nedit. This module is a plain store with no viewport access, so a repair that reads the\nviewport is the wrong repair. Do not add state fields, files, hooks, imports, props,\nevents or components. Do not touch phone behaviour.\n\nTHE CHANGE IS ONE LINE: line 2340 only. `lineFrom: 2340, lineTo: 2340`, and\n`replaceLines` is that one line with its own indentation. Do not touch lines\n2138-2179 (the module and `conversationIdOf(id)` transitions), `minimize()`, the three\ncomment lines above 2340, or any other file. A diff larger than one line removed and\none line added is the wrong diff.\n\nApplier rules: use LINE-ADDRESSED form (`lineFrom`, `lineTo`, `replaceLines`), not\n`search` anchors. The file is double-spaced; `replaceLines` becomes exactly the range\nand must not repeat text that follows it. Never drop a property from the object literal\n(TS2741).\n\nDo not write a test in this run.",
+ "startedAt": 1796593643279,
+ "finishedAt": 1796593815009,
+ "issue": "The expand() function in GenesisCore.tsx line 2340 sets activePanel to 'chat', but at desktop width (1024x768) the first-screen chat composer (CoreChat) and home surface (CosmosHome) only render when activePanel === 'none'. Since chatFillsScreen is false at this viewport, chatOwnsScreen and workspaceOwnsScreen are false, meaning the composer belongs under the first screen with activePanel === 'none'.",
+ "plan": "The expand() function at line 2340 sets activePanel to 'chat', but at desktop width the first-screen chat composer (CoreChat) and home surface (CosmosHome) only render when activePanel === 'none'. Since chatFillsScreen is false at 1024x768, the composer belongs under the first screen with activePanel === 'none'. Changing line 2340 from 'chat' to 'none' restores the correct panel state after expanding from minimized.",
+ "filesInspected": [
+  "src/app/scene/genesis/GenesisCore.tsx"
+ ],
+ "filesChanged": [],
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 0ms",
+   "command": "(no files)",
+   "exitCode": 0,
+   "durationMs": 0
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 663ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/chat-surface.test.ts",
+   "exitCode": 0,
+   "durationMs": 663
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 47779ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 47779
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 0ms",
+   "command": "(no files)",
+   "exitCode": 0,
+   "durationMs": 0
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 656ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/chat-surface.test.ts",
+   "exitCode": 0,
+   "durationMs": 656
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 49852ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 49852
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 0ms",
+   "command": "(no files)",
+   "exitCode": 0,
+   "durationMs": 0
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 812ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/chat-surface.test.ts",
+   "exitCode": 0,
+   "durationMs": 812
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 44689ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 44689
+  }
+ ],
+ "revisions": 2,
+ "diff": [],
+ "patch": "",
+ "attribution": [
+  {
+   "at": 1796593643280,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Expanding the minimized interface leaves no chat composer and no home surface.\n\nMeasured at 1024x768, twice: after Expand, `[data-core-chat]` is null, the textarea\ncount is 0, `[data-cosmos-home]` is null, `[data-panel=\"chat\"]` exists, and\n`leluImmersive` is \"true\". Before Minimize the composer is there.\n\nThe defect is inside `expand()` in `src/app/scene/genesis/GenesisCore.tsx`, lines\n2323-2346. Read those raw bytes first with `sed -n '2323,2346p'`. `minimize()` clears\nthe panel; `expand()` cho"
+  },
+  {
+   "at": 1796593643280,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1796593643831,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1313 source files and 407 test files listed in /workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/workspaces/internal-mxcdgv7z-8x7kz7."
+  },
+  {
+   "at": 1796593654795,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "durationMs": 10933
+  },
+  {
+   "at": 1796593654796,
+   "actor": "lelu-tool-execution",
+   "action": "source.read",
+   "detail": "Read src/app/scene/genesis/GenesisCore.tsx from the isolated copy."
+  },
+  {
+   "at": 1796593654796,
+   "actor": "lelu-tool-execution",
+   "action": "contracts.read",
+   "detail": "No module named by the objective resolved to a source file."
+  },
+  {
+   "at": 1796593663907,
+   "actor": "lelu-reasoning",
+   "action": "change.proposed",
+   "detail": "Produced a structured plan and edit set.",
+   "provider": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "durationMs": 9101
+  },
+  {
+   "at": 1796593663908,
+   "actor": "automated-validation",
+   "action": "change.rejected",
+   "detail": "Edit 1 on src/app/scene/genesis/GenesisCore.tsx: lines 2340-2340 were never shown to you in this run. The lines you were shown are 507-596, 2085-2174, 1-48 of 2611. A range over lines you have not read is how a module's own declarations get deleted by accident. Edit only the lines you were shown."
+  },
+  {
+   "at": 1796593663908,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 0
+  },
+  {
+   "at": 1796593664571,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/chat-surface.test.ts",
+   "durationMs": 663
+  },
+  {
+   "at": 1796593712350,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 47779
+  },
+  {
+   "at": 1796593712350,
+   "actor": "lelu-reasoning",
+   "action": "failure.read",
+   "detail": "Reading the real failures before revision 1."
+  },
+  {
+   "at": 1796593714737,
+   "actor": "lelu-reasoning",
+   "action": "change.revised",
+   "detail": "Revision 1 produced.",
+   "provider": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "durationMs": 2378
+  },
+  {
+   "at": 1796593714737,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 0
+  },
+  {
+   "at": 1796593715393,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/chat-surface.test.ts",
+   "durationMs": 656
+  },
+  {
+   "at": 1796593765245,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 49852
+  },
+  {
+   "at": 1796593765245,
+   "actor": "lelu-reasoning",
+   "action": "failure.read",
+   "detail": "Reading the real failures before revision 2."
+  },
+  {
+   "at": 1796593769507,
+   "actor": "lelu-reasoning",
+   "action": "change.revised",
+   "detail": "Revision 2 produced.",
+   "provider": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "durationMs": 4249
+  },
+  {
+   "at": 1796593769508,
+   "actor": "automated-validation",
+   "action": "revision.refused",
+   "detail": "Edit 1 on src/app/scene/genesis/GenesisCore.tsx: lines 2340-2340 were never shown to you in this run. The lines you were shown are 507-596, 2085-2174, 1-48 of 2611. A range over lines you have not read is how a module's own declarations get deleted by accident. Edit only the lines you were shown."
+  },
+  {
+   "at": 1796593769508,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 0
+  },
+  {
+   "at": 1796593770320,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/chat-surface.test.ts",
+   "durationMs": 812
+  },
+  {
+   "at": 1796593815009,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 44689
+  }
+ ],
+ "approval": null,
+ "workspace": {
+  "id": "internal-mxcdgv7z-8x7kz7",
+  "root": "/workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/workspaces/internal-mxcdgv7z-8x7kz7"
+ },
+ "failure": {
+  "kind": "checks-failed",
+  "detail": ""
+ },
+ "replies": [
+  {
+   "at": 1796593654795,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nExpanding the minimized interface leaves no chat composer and no home surface.\n\nMeasured at 1024x768, twice: after Expand, `[data-core-chat]` is null, the textarea\ncount is 0, `[data-cosmos-home]` is null, `[data-panel=\"chat\"]` exists, and\n`leluImmersive` is \"true\". Before Minimize the composer is there.\n\nThe defect is inside `expand()` in `src/app/scene/genesis/GenesisCore.tsx`, lines\n2323-2346. Read those raw bytes first with `sed -n '2323,2346p'`. `minimize()` clears\nthe panel; `expand()` chooses one, and the panel is chosen on line 2340.\n`minimize()` itself is correct and must not change.\n\nWhy that panel is wrong: in `GenesisInterface.tsx` the first-screen chat box\n(`CoreChat`) mounts only while `activePanel === \"none\"` and the surface is not owned by\nchat or a workspace; `CosmosHome` also needs `activePanel === \"none\"`. Nothing renders\n`activePanel === \"chat\"` at desktop width — opening chat goes through the Chat Universe\nevent instead (`openPanel(\"chat\")`). `chatFillsScreen` is false at 1024x768, so\n`chatOwnsScreen` and `workspaceOwnsScreen` are false and the composer belongs under the\nfirst screen.\n\nYour job: make `expand()` produce the state in which the first-screen chat is mounted\nagain. Decide the value from the render conditions above; read them yourself before you\nedit. This module is a plain store with no viewport access, so a repair that reads the\nviewport is the wrong repair. Do not add state fields, files, hooks, imports, props,\nevents or components. Do not touch phone behaviour.\n\nTHE CHANGE IS ONE LINE: line 2340 only. `lineFrom: 2340, lineTo: 2340`, and\n`replaceLines` is that one line with its own indentation. Do not touch lines\n2138-2179 (the module and `conversationIdOf(id)` transitions), `minimize()`, the three\ncomment lines above 2340, or any other file. A diff larger than one line removed and\none line added is the wrong diff.\n\nApplier rules: use LINE-ADDRESSED form (`lineFrom`, `lineTo`, `replaceLines`), not\n`search` anchors. The file is double-spaced; `replaceLines` becomes exactly the range\nand must not repeat text that follows it. Never drop a property from the object literal\n(TS2741).\n\nDo not write a test in this run.\n\nCANDIDATE SOURCE FILES (40 of 1313; only these are real):\nsrc/app/scene/genesis/GenesisCore.tsx\nsrc/app/scene/genesis/home/CoreChat.tsx\nsrc/app/scene/genesis/home/CosmosHome.tsx\nsrc/app/scene/genesis/chat/chatExpand.ts\nsrc/app/scene/genesis/chat/thread/YouTubeObject.tsx\nsrc/app/scene/genesis/GenesisInterface.tsx\nsrc/app/scene/genesis/materials/GenesisCore.tsx\nsrc/app/scene/genesis/chat/thread/DiagnosticsObject.tsx\nsrc/app/scene/genesis/cosmos/CosmosWorkspacePanel.tsx\nsrc/app/scene/genesis/home/CosmosWorkspace.tsx\nsrc/og/components/core/panels/FilesPanel.tsx\nsrc/app/scene/genesis/chat/ChatMarkdown.tsx\nsrc/app/scene/genesis/chat/SpatialSurface.tsx\nsrc/app/scene/genesis/chat/universe/ChatUniverse.tsx\nsrc/app/scene/genesis/CosmosSkyBackdrop.tsx\nsrc/app/scene/genesis/GenesisChatSurface.tsx\nsrc/app/scene/genesis/GenesisCosmosPanel.tsx\nsrc/app/scene/genesis/GenesisEngineeringCommandPanel.tsx\nsrc/app/scene/genesis/GenesisNotificationsPanel.tsx\nsrc/app/scene/genesis/GenesisRenderPanel.tsx\nsrc/app/scene/genesis/home/chatWorkspace.ts\nsrc/app/scene/genesis/layout/ModuleLayoutStore.ts\nsrc/app/scene/genesis/render/CoreVisualState.ts\nsrc/app/scene/genesis/spatial/RenderWorkspace.tsx\nsrc/og/components/core/panels/ResearchPanel.tsx\nsrc/og/components/universe/ChatPanel.tsx\nsrc/app/scene/genesis/chat/thread/RaindropFeed.tsx\nsrc/app/scene/genesis/chat/thread/ThreadStage.tsx\nsrc/app/scene/genesis/cosmos/CosmosStore.ts\nsrc/app/scene/genesis/environment/AuroraCosmos.tsx\nsrc/app/scene/genesis/environment/CosmicBackdrop.tsx\nsrc/app/scene/genesis/environment/Cosmos.tsx\nsrc/app/scene/genesis/GenesisAgentsPanel.tsx\nsrc/app/scene/genesis/GenesisAvatarPanel.tsx\nsrc/app/scene/genesis/GenesisBriefingsPanel.tsx\nsrc/app/scene/genesis/GenesisBrowserPanel.tsx\nsrc/app/scene/genesis/GenesisChat.tsx\nsrc/app/scene/genesis/GenesisCognitionPanel.tsx\nsrc/app/scene/genesis/GenesisCognitiveTracePanel.tsx\nsrc/app/scene/genesis/GenesisDevicePanel.tsx\n\nHER OWN ENGINEERING PLAN named these files as affected: src/app/scene/genesis/GenesisCore.tsx. They are listed first for that reason, not as an instruction to change them.\n\nTest files (60 shown):\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/auth-nonblocking.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\ntests/chat-universe-model.test.ts\ntests/claim-grounding.test.ts\ntests/claims.test.ts\n\nA path under src/ or tests/ that is NOT in this listing is allowed when the objective asks you to create it: name it in \"files\" and it becomes a new file, not an error.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1900,
+    "completionTokens": 456
+   },
+   "text": "{\"files\": [\"src/app/scene/genesis/GenesisCore.tsx\"], \"issue\": \"The expand() function in GenesisCore.tsx line 2340 sets activePanel to 'chat', but at desktop width (1024x768) the first-screen chat composer (CoreChat) and home surface (CosmosHome) only render when activePanel === 'none'. Since chatFillsScreen is false at this viewport, chatOwnsScreen and workspaceOwnsScreen are false, meaning the composer belongs under the first screen with activePanel === 'none'.\", \"plan\": \"Change line 2340 in expand() from setting activePanel to 'chat' to setting it to 'none', so that after expanding from minimized state, the first-screen chat composer and home surface are properly mounted again. This is a single-line change that restores the correct panel state for desktop width.\", \"tests\": []}",
+   "durationMs": 10933
+  },
+  {
+   "at": 1796593663907,
+   "purpose": "implementation",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nExpanding the minimized interface leaves no chat composer and no home surface.\n\nMeasured at 1024x768, twice: after Expand, `[data-core-chat]` is null, the textarea\ncount is 0, `[data-cosmos-home]` is null, `[data-panel=\"chat\"]` exists, and\n`leluImmersive` is \"true\". Before Minimize the composer is there.\n\nThe defect is inside `expand()` in `src/app/scene/genesis/GenesisCore.tsx`, lines\n2323-2346. Read those raw bytes first with `sed -n '2323,2346p'`. `minimize()` clears\nthe panel; `expand()` chooses one, and the panel is chosen on line 2340.\n`minimize()` itself is correct and must not change.\n\nWhy that panel is wrong: in `GenesisInterface.tsx` the first-screen chat box\n(`CoreChat`) mounts only while `activePanel === \"none\"` and the surface is not owned by\nchat or a workspace; `CosmosHome` also needs `activePanel === \"none\"`. Nothing renders\n`activePanel === \"chat\"` at desktop width — opening chat goes through the Chat Universe\nevent instead (`openPanel(\"chat\")`). `chatFillsScreen` is false at 1024x768, so\n`chatOwnsScreen` and `workspaceOwnsScreen` are false and the composer belongs under the\nfirst screen.\n\nYour job: make `expand()` produce the state in which the first-screen chat is mounted\nagain. Decide the value from the render conditions above; read them yourself before you\nedit. This module is a plain store with no viewport access, so a repair that reads the\nviewport is the wrong repair. Do not add state fields, files, hooks, imports, props,\nevents or components. Do not touch phone behaviour.\n\nTHE CHANGE IS ONE LINE: line 2340 only. `lineFrom: 2340, lineTo: 2340`, and\n`replaceLines` is that one line with its own indentation. Do not touch lines\n2138-2179 (the module and `conversationIdOf(id)` transitions), `minimize()`, the three\ncomment lines above 2340, or any other file. A diff larger than one line removed and\none line added is the wrong diff.\n\nApplier rules: use LINE-ADDRESSED form (`lineFrom`, `lineTo`, `replaceLines`), not\n`search` anchors. The file is double-spaced; `replaceLines` becomes exactly the range\nand must not repeat text that follows it. Never drop a property from the object literal\n(TS2741).\n\nDo not write a test in this run.\n\nYOUR ANALYSIS\nThe expand() function in GenesisCore.tsx line 2340 sets activePanel to 'chat', but at desktop width (1024x768) the first-screen chat composer (CoreChat) and home surface (CosmosHome) only render when activePanel === 'none'. Since chatFillsScreen is false at this viewport, chatOwnsScreen and workspaceOwnsScreen are false, meaning the composer belongs under the first screen with activePanel === 'none'.\n\nYOUR PLAN\nChange line 2340 in expand() from setting activePanel to 'chat' to setting it to 'none', so that after expanding from minimized state, the first-screen chat composer and home surface are properly mounted again. This is a single-line change that restores the correct panel state for desktop width.\n\nFILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own\n(1-based); they are what a line edit must refer to, not the position inside the window.\nAbove each window is that file's CONTRACT: every top-level declaration it has, with its real line range.\n`export` means another module imports that name — deleting it breaks them, and the edit is refused.\nA line edit may ONLY cover lines printed here (the HEAD, or the WINDOW). A range over unprinted lines is refused.\n\n=== src/app/scene/genesis/GenesisCore.tsx (2611 lines) ===\nCONTRACT:\n  96-96  const multiChat\n  100-100  const crossChat\n  111-111  let genesisCoreMountCount\n  115-115  export type GenesisMode\n  129-129  export type GenesisPanel\n  236-236  export const CHAT_WINDOW_PREFIX\n  238-240  export function chatWindowId\n  243-245  export function conversationIdOf\n  252-252  export const CHAT_WINDOW_Z\n  259-259  export const APP_WINDOW_Z\n  266-268  export function floatsAboveChat\n  270-270  export type ModulePresentation\n  276-276  export type ModuleStatus\n  278-292  export interface ModuleState\n  295-302  export interface ModuleLayoutTarget\n  305-305  export type UiControlMode\n  316-316  export type DialoguePhase\n  334-368  export interface GenesisMessage\n  374-384  export interface GenesisNotification\n  390-402  export interface GenesisCognitionState\n  408-422  export interface GenesisEcosystemState\n  428-483  export interface GenesisUIState\n  489-741  export interface GenesisContextValue\n  748-748  export type GenesisStateValue\n  751-751  type GenesisActions\n  756-756  export const GenesisContext\n  769-769  export const GenesisStateContext\n  779-779  export const GenesisActionsContext\n  781-787  export function useGenesisActions\n  789-795  export function useGenesisState\n  801-832  export function useGenesis\n  838-842  interface GenesisCoreProps\n  849-862  function sameEngineStatuses\n  864-2611  export function GenesisCore\n\nHEAD (real lines 1-48):\n1| /**\n2|  * ==========================================================\n3|  * LÉLUVERSE\n4|  * GENESIS CORE\n5|  *\n6|  * Living interface + universe state bridge.\n7|  *\n8|  * Controls:\n9|  * - UI state\n10|  * - chat\n11|  * - panels\n12|  * - cognition\n13|  * - universe simulation state\n14|  *\n15|  * Optimized:\n16|  * - live engine mutation ref\n17|  * - reactive universe snapshots\n18|  * - simulation friendly updates\n19|  * ==========================================================\n20|  */\n21| \n22| \n23| import type { ChatActivity } from \"../../../core/multichat/TurnActivity\";\n24| import { persistWorkspacePreference, readWorkspacePreference } from \"../../../core/storage/workspacePreference\";\n25| import {\n26| \n27|   createContext,\n28| \n29|   useContext,\n30| \n31|   useEffect,\n32| \n33|   useMemo,\n34| \n35|   useCallback,\n36| \n37|   useState,\n38| \n39|   useRef,\n40| \n41|   type ReactNode,\n42| \n43| } from \"react\";\n44| \n45| \n46| import EventBus from \"../../../core/EventBus\";\n47| \n48| import EngineRuntime from \"./engines/EngineRuntime\";\n\nWINDOW (real lines 507-596):\n507|   runtimeReady:boolean;\n508| \n509|   activeDestination:string | null;\n510| \n511|   eventBus:EventBus;\n512| \n513|   dispatch(event:string, payload?:unknown):void;\n514| \n515|   selectDestination(destination:GenesisTarget):void;\n516| \n517| \n518|   updateUniverse(\n519| \n520|     updater:\n521| \n522|     (\n523| \n524|       state:UniverseState,\n525| \n526|     )=>void,\n527| \n528|   ):void;\n529| \n530| \n531| \n532|   setMode(\n533| \n534|     mode:GenesisMode,\n535| \n536|   ):void;\n537| \n538| \n539| \n540|   addMessage(\n541| \n542|     message:GenesisMessage,\n543| \n544|   ):void;\n545| \n546| \n547| \n548|   /** Replace-by-id or append — used for streaming assistant output. */\n549| \n550|   upsertMessage(\n551| \n552|     message:GenesisMessage,\n553| \n554|   ):void;\n555| \n556| \n557| \n558|   clearConversation():void;\n559| \n560| \n561|   /** Multi-Chat workspace — one LÉLU cognition, many conversations. */\n562|   createConversation(title?:string):string;\n563| \n564|   switchConversation(id:string):void;\n565| \n566|   renameConversation(id:string,title:string):void;\n567| \n568|   closeConversation(id:string):void;\n569| \n570|   archiveConversation(id:string):void;\n571| \n572|   unarchiveConversation(id:string):void;\n573| \n574|   duplicateConversation(id:string):void;\n575| \n576|   /**\n577|    * A new chat holding the histories of two or more conversations, each\n578|    * message labelled by the chat it came from. The originals stay\n579|    * unchanged. Returns the merged chat's id (\"\" when it could not be made).\n580|    */\n581|   mergeConversations(ids:string[],title?:string):string;\n582| \n583|   pinConversation(id:string):void;\n584| \n585|   linkConversations(a:string,b:string):void;\n586| \n587|   unlinkConversations(a:string,b:string):void;\n588| \n589|   setConversationProject(id:string,projectId:string|null):void;\n590| \n591|   reorderConversations(ids:string[]):void;\n592| \n593|   searchConversations(query:string,scope?:ConversationSearchScope):ConversationSearchHit[];\n594| \n595|   /**\n596|    * Compact cross-chat context for a conversation/query. A turn passes its\n\nWINDOW (real lines 2085-2174):\n2085|         /* -------- unified module presentation (one instance per module) -------- */\n2086| \n2087|         setModulePresentation(id, presentation){\n2088|           setState(current=>{\n2089|             // Persisted/legacy callers may still send the retired detached\n2090|             // mode. Collapse it into the canonical inline window instead of\n2091|             // allowing a second tab presentation to reappear.\n2092|             const normalizedPresentation = presentation === (\"detached\" as ModulePresentation) ? \"inline\" : presentation;\n2093|             const modules = {\n2094|               ...current.modules,\n2095|               [id]: {\n2096|                 ...current.modules[id],\n2097|                 presentation: normalizedPresentation,\n2098|                 status: current.modules[id]?.status ?? \"idle\",\n2099|                 updatedAt: Date.now(),\n2100|               },\n2101|             };\n2102|             const anyOpen = Object.values(modules).some(m=>m.presentation !== \"closed\");\n2103|             return {\n2104|               ...current,\n2105|               modules,\n2106|               minimized:false,\n2107|               activePanel: conversationIdOf(id)\n2108|                 ? current.activePanel\n2109|                 : normalizedPresentation === \"closed\"\n2110|                   ? (anyOpen ? current.activePanel : \"none\")\n2111|                   : (id as GenesisPanel),\n2112|             };\n2113|           });\n2114|         },\n2115| \n2116|         openModule(id){\n2117|           setState(current=>{\n2118|             const currentPresentation = current.modules[id]?.presentation;\n2119|             const presentation: ModulePresentation =\n2120|               currentPresentation === \"minimized\"\n2121|                 ? \"expanded\"\n2122|                 : currentPresentation && currentPresentation !== \"closed\"\n2123|                   ? currentPresentation\n2124|                   : typeof window !== \"undefined\" && window.innerWidth < 768\n2125|                     ? \"expanded\"\n2126|                     : \"inline\";\n2127|             // Opening brings it to the front: the Workspace Steward orders\n2128|             // windows by this, so what was just opened is what you see.\n2129|             const floor = floatsAboveChat(id) ? CHAT_WINDOW_Z : APP_WINDOW_Z;\n2130|             const top = Math.max(floor, ...Object.values(current.modules).map(m => m.zIndex ?? floor)) + 1;\n2131|             const modules = {\n2132|               ...current.modules,\n2133|               [id]: { ...current.modules[id], presentation, status: current.modules[id]?.status ?? \"idle\", updatedAt: Date.now(), zIndex: top },\n2134|             };\n2135|             // A chat window is not an application panel: opening it must not\n2136|             // take the panel slot from the app behind it (that slot drives\n2137|             // the home and the single-chat surface).\n2138|             return { ...current, modules, minimized:false, activePanel:conversationIdOf(id) ? current.activePanel : id as GenesisPanel };\n2139|           });\n2140|         },\n2141| \n2142|         expandModule(id){\n2143|           setState(current=>{\n2144|             const modules = {\n2145|               ...current.modules,\n2146|               [id]: { ...current.modules[id], presentation:\"expanded\" as ModulePresentation, status: current.modules[id]?.status ?? \"idle\", updatedAt: Date.now(),\n2147|                 zIndex: Math.max(floatsAboveChat(id) ? CHAT_WINDOW_Z : APP_WINDOW_Z, ...Object.values(current.modules).map(m => m.zIndex ?? 0)) + 1 },\n2148|             };\n2149|             return { ...current, modules, minimized:false, activePanel:conversationIdOf(id) ? current.activePanel : id as GenesisPanel };\n2150|           });\n2151|         },\n2152| \n2153|         minimizeModule(id){\n2154|           setState(current=>{\n2155|             const modules = {\n2156|               ...current.modules,\n2157|               [id]: { ...current.modules[id], presentation:\"minimized\" as ModulePresentation, status: current.modules[id]?.status ?? \"idle\", updatedAt: Date.now() },\n2158|             };\n2159|             return { ...current, modules, activePanel:id as GenesisPanel };\n2160|           });\n2161|         },\n2162| \n2163|         closeModule(id){\n2164|           setState(current=>{\n2165|             const modules = { ...current.modules };\n2166|             delete modules[id];\n2167|             const anyOpen = Object.values(modules).some(m=>m.presentation !== \"closed\");\n2168|             return { ...current, modules, activePanel:conversationIdOf(id) || anyOpen ? current.activePanel : \"none\" };\n2169|           });\n2170|         },\n2171| \n2172|         restoreModule(id){\n2173|           setState(current=>{\n2174|             const modules = {\n\nNo existing test was identified.\n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in src/app/scene/genesis/GenesisCore.tsx: import MediatedStore from \"../../../core/persistence/MediatedStore\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\n\n  private explicit: JournalEntry[];\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nTEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.\nEvery test imports them:\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA test that uses a global fails the run with ReferenceError: describe is not defined.\nA real example from this repository:\n/**\n * ==========================================================\n * LÉLU — THE WORKSPACE DIFF SHOWS WHAT ACTUALLY CHANGED\n *\n * CATEGORY: unit. The real plugins/lineDiff.ts used by both engineer\n * adapters. Measured before (self-improvement run 11): edits at lines 60\n * and 590 of an 837-line file were reported \"+531/-523\", one block cut\n * off at 8,000 characters — her change could not be seen in it.\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport { lineChangeCounts, unifiedPatch } from \"../plugins/lineDiff\";\n\nconst file = Array.from({ length: 837 }, (_, i) => `line ${i + 1}`);\n\ntest(\"two small edits far apart are two small hunks, not one 500-line block\", () => {\n  const after = [...file];\n  after[59] = \"line 60 — edited\";\n  after.splice(590, 0, \"inserted after 590\", \"and another\");\n  cons\n\nRules:\n- Edit an existing file by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  lineFrom/lineTo are the numbers printed beside the lines. Copy the WHOLE lines of the range into replaceLines and change only what must change;\n  replaceLines must contain everything the range should become (use \"\" to delete the range). One range per edit; use several edits for several regions.\n  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.\n- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n- You MUST add or extend a node:test test under tests/ that exercises the change.\n- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.\n- Keep the change small; it must pass a strict TypeScript build.\n- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.\n\nReply as JSON: {\"plan\": \"what you change and why, 2-5 sentences\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 12, \"lineTo\": 14, \"replaceLines\": \"...\"} or {\"path\": \"...\", \"create\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 2400,
+   "provider": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 5181,
+    "completionTokens": 390
+   },
+   "text": "{\"plan\": \"The expand() function at line 2340 sets activePanel to 'chat', but at desktop width the first-screen chat composer (CoreChat) and home surface (CosmosHome) only render when activePanel === 'none'. Since chatFillsScreen is false at 1024x768, the composer belongs under the first screen with activePanel === 'none'. Changing line 2340 from 'chat' to 'none' restores the correct panel state after expanding from minimized.\", \"edits\": [{\"path\": \"src/app/scene/genesis/GenesisCore.tsx\", \"lineFrom\": 2340, \"lineTo\": 2340, \"replaceLines\": \"            activePanel: \\\"none\\\",\"}], \"tests\": []}",
+   "durationMs": 9101,
+   "outcome": "rejected"
+  },
+  {
+   "at": 1796593714737,
+   "purpose": "revision",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nExpanding the minimized interface leaves no chat composer and no home surface.\n\nMeasured at 1024x768, twice: after Expand, `[data-core-chat]` is null, the textarea\ncount is 0, `[data-cosmos-home]` is null, `[data-panel=\"chat\"]` exists, and\n`leluImmersive` is \"true\". Before Minimize the composer is there.\n\nThe defect is inside `expand()` in `src/app/scene/genesis/GenesisCore.tsx`, lines\n2323-2346. Read those raw bytes first with `sed -n '2323,2346p'`. `minimize()` clears\nthe panel; `expand()` chooses one, and the panel is chosen on line 2340.\n`minimize()` itself is correct and must not change.\n\nWhy that panel is wrong: in `GenesisInterface.tsx` the first-screen chat box\n(`CoreChat`) mounts only while `activePanel === \"none\"` and the surface is not owned by\nchat or a workspace; `CosmosHome` also needs `activePanel === \"none\"`. Nothing renders\n`activePanel === \"chat\"` at desktop width — opening chat goes through the Chat Universe\nevent instead (`openPanel(\"chat\")`). `chatFillsScreen` is false at 1024x768, so\n`chatOwnsScreen` and `workspaceOwnsScreen` are false and the composer belongs under the\nfirst screen.\n\nYour job: make `expand()` produce the state in which the first-screen chat is mounted\nagain. Decide the value from the render conditions above; read them yourself before you\nedit. This module is a plain store with no viewport access, so a repair that reads the\nviewport is the wrong repair. Do not add state fields, files, hooks, imports, props,\nevents or components. Do not touch phone behaviour.\n\nTHE CHANGE IS ONE LINE: line 2340 only. `lineFrom: 2340, lineTo: 2340`, and\n`replaceLines` is that one line with its own indentation. Do not touch lines\n2138-2179 (the module and `conversationIdOf(id)` transitions), `minimize()`, the three\ncomment lines above 2340, or any other file. A diff larger than one line removed and\none line added is the wrong diff.\n\nApplier rules: use LINE-ADDRESSED form (`lineFrom`, `lineTo`, `replaceLines`), not\n`search` anchors. The file is double-spaced; `replaceLines` becomes exactly the range\nand must not repeat text that follows it. Never drop a property from the object literal\n(TS2741).\n\nDo not write a test in this run.\n\nYOUR PLAN\nThe expand() function at line 2340 sets activePanel to 'chat', but at desktop width the first-screen chat composer (CoreChat) and home surface (CosmosHome) only render when activePanel === 'none'. Since chatFillsScreen is false at 1024x768, the composer belongs under the first screen with activePanel === 'none'. Changing line 2340 from 'chat' to 'none' restores the correct panel state after expanding from minimized.\n\nTHE CHANGE FAILED ITS CHECKS. Real output:\nSYNTAX (exit 0): ok\nTEST (exit 0): ok\nTYPECHECK (exit 0): ok\nYOUR LAST EDIT SET WAS REFUSED: Edit 1 on src/app/scene/genesis/GenesisCore.tsx: lines 2340-2340 were never shown to you in this run. The lines you were shown are 507-596, 2085-2174, 1-48 of 2611. A range over lines you have not read is how a module's own declarations get deleted by accident. Edit only the lines you were shown.\n\n\nCURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):\n\n=== src/app/scene/genesis/GenesisCore.tsx (2611 lines; showing 517-586) ===\nCONTRACT:\n  96-96  const multiChat\n  100-100  const crossChat\n  111-111  let genesisCoreMountCount\n  115-115  export type GenesisMode\n  129-129  export type GenesisPanel\n  236-236  export const CHAT_WINDOW_PREFIX\n  238-240  export function chatWindowId\n  243-245  export function conversationIdOf\n  252-252  export const CHAT_WINDOW_Z\n  259-259  export const APP_WINDOW_Z\n  266-268  export function floatsAboveChat\n  270-270  export type ModulePresentation\n  276-276  export type ModuleStatus\n  278-292  export interface ModuleState\n  295-302  export interface ModuleLayoutTarget\n  305-305  export type UiControlMode\n  316-316  export type DialoguePhase\n  334-368  export interface GenesisMessage\n  374-384  export interface GenesisNotification\n  390-402  export interface GenesisCognitionState\n  408-422  export interface GenesisEcosystemState\n  428-483  export interface GenesisUIState\n  489-741  export interface GenesisContextValue\n  748-748  export type GenesisStateValue\n  751-751  type GenesisActions\n  756-756  export const GenesisContext\n  769-769  export const GenesisStateContext\n  779-779  export const GenesisActionsContext\n  781-787  export function useGenesisActions\n  789-795  export function useGenesisState\n  801-832  export function useGenesis\n  838-842  interface GenesisCoreProps\n  849-862  function sameEngineStatuses\n  864-2611  export function GenesisCore\n517| \n518|   updateUniverse(\n519| \n520|     updater:\n521| \n522|     (\n523| \n524|       state:UniverseState,\n525| \n526|     )=>void,\n527| \n528|   ):void;\n529| \n530| \n531| \n532|   setMode(\n533| \n534|     mode:GenesisMode,\n535| \n536|   ):void;\n537| \n538| \n539| \n540|   addMessage(\n541| \n542|     message:GenesisMessage,\n543| \n544|   ):void;\n545| \n546| \n547| \n548|   /** Replace-by-id or append — used for streaming assistant output. */\n549| \n550|   upsertMessage(\n551| \n552|     message:GenesisMessage,\n553| \n554|   ):void;\n555| \n556| \n557| \n558|   clearConversation():void;\n559| \n560| \n561|   /** Multi-Chat workspace — one LÉLU cognition, many conversations. */\n562|   createConversation(title?:string):string;\n563| \n564|   switchConversation(id:string):void;\n565| \n566|   renameConversation(id:string,title:string):void;\n567| \n568|   closeConversation(id:string):void;\n569| \n570|   archiveConversation(id:string):void;\n571| \n572|   unarchiveConversation(id:string):void;\n573| \n574|   duplicateConversation(id:string):void;\n575| \n576|   /**\n577|    * A new chat holding the histories of two or more conversations, each\n578|    * message labelled by the chat it came from. The originals stay\n579|    * unchanged. Returns the merged chat's id (\"\" when it could not be made).\n580|    */\n581|   mergeConversations(ids:string[],title?:string):string;\n582| \n583|   pinConversation(id:string):void;\n584| \n585|   linkConversations(a:string,b:string):void;\n586| \nNO FILE WAS WRITTEN YET. THE FILES YOU WERE READING:\n\n=== src/app/scene/genesis/GenesisCore.tsx ===\n/**\n * ==========================================================\n * LÉLUVERSE\n * GENESIS CORE\n *\n * Living interface + universe state bridge.\n *\n * Controls:\n * - UI state\n * - chat\n * - panels\n * - cognition\n * - universe simulation state\n *\n * Optimized:\n * - live engine mutation ref\n * - reactive universe snapshots\n * - simulation friendly updates\n * ==========================================================\n */\n\n\nimport type { ChatActivity } from \"../../../core/multichat/TurnActivity\";\nimport { persistWorkspacePreference, readWorkspacePreference } from \"../../../core/storage/workspacePreference\";\nimport {\n\n  createContext,\n\n  useContext,\n\n  useEffect,\n\n  useMemo,\n\n  useCallback,\n\n  useState,\n\n  useRef,\n\n  type ReactNode,\n\n} from \"react\";\n\n\nimport EventBus from \"../../../core/EventBus\";\n\nimport EngineRuntime from \"./engines/EngineRuntime\";\n\nimport type { EngineStatus } from \"./engines/EngineRegistry\";\n\nimport {\n\n  defaultGenesisState,\n\n  type GenesisState as UniverseState,\n\n} from \"./state/GenesisState\";\n\n\nimport type {\n\n  GenesisAction,\n\n  GenesisActionStatus,\n\n} from \"./GenesisActions\";\n\nimport type { GenesisTarget } from \"./GenesisNavigator\";\n\nimport type { VoicePhase } from \"../../../core/voice/VoiceEngine\";\n\nimport MultiChatStore, {\n\n  type ChatConversation,\n\n  type ConversationSearchScope,\n\n  type ConversationSearchHit,\n\n} from \"../../../core/multichat/MultiChatStore\";\n\nimport CrossChatResolver, { type CrossChatReference } from \"../../../core/multichat/CrossChatResolver\";\n\nimport NotificationProvider from \"../../../core/notifications/NotificationProvider\";\nimport { startNotificationRouting } from \"../../../core/notifications/NotificationRouting\";\n\nimport VisualEngine from \"../../../core/visual/VisualEngine\";\nimport { ownerForMessage } from \"../../../core/multichat/TurnOwnership\";\nimport { GenesisSce\n… [start of file above; the regions the objective is about follow]\n… [lines 1-113, selected because they match this objective]\n/**\n * ==========================================================\n * LÉLUVERSE\n * GENESIS CORE\n *\n * Living interface + universe state bridge.\n *\n * Controls:\n * - UI state\n * - chat\n * - panels\n * - cognition\n * - universe simulation state\n *\n * Optimized:\n * - live engine mutation ref\n * - reactive universe snapshots\n * - simulation friendly updates\n * ==========================================================\n */\n\n\nimport type { ChatActivity } from \"../../../core/multichat/TurnActivity\";\nimport { persistWorkspacePreference, readWorkspacePreference } from \"../../../core/storage/workspacePreference\";\nimport {\n\n  createContext,\n\n  useContext,\n\n  useEffect,\n\n  useMemo,\n\n  useCallback,\n\n  useState,\n\n  useRef,\n\n  type ReactNode,\n\n} from \"react\";\n\n\nimport EventBus from \"../../../core/EventBus\";\n\nimport EngineRuntime from \"./engines/EngineRuntime\";\n\nimport type { EngineStatus } from \"./engines/EngineRegistry\";\n\nimport {\n\n  defaultGenesisState,\n\n  type GenesisState as UniverseState,\n\n} from \"./state/GenesisState\";\n\n\nimport type {\n\n  GenesisAction,\n\n  GenesisActionStatus,\n\n} from \"./GenesisActions\";\n\nimport type { GenesisTarget } from \"./GenesisNavigator\";\n\nimport type { VoicePhase } from \"../../../core/voice/VoiceEngine\";\n\nimport MultiChatStore, {\n\n  type ChatConversation,\n\n  type ConversationSearchScope,\n\n  type ConversationSearchHit,\n\n} from \"../../../core/multichat/MultiChatStore\";\n\nimport CrossChatResolver, { type CrossChatReference } from \"../../../core/multichat/CrossChatResolver\";\n\nimport NotificationProvider from \"../../../core/notifications/NotificationProvider\";\nimport { startNotificationRouting } from \"../../../core/notifications/NotificationRouting\";\n\nimport VisualEngine from \"../../../core/visual/VisualEngine\";\nimport { ownerForMessage } from \"../../../core/multichat/TurnOwnership\";\nimport { GenesisSceneContext, countRender, type GenesisSceneValue } from \"./useGenesisScene\";\n\n\n\n\n\nconst multiChat =\n\n  MultiChatStore.getInstance();\n\nconst crossChat =\n\n  CrossChatResolver.getInstance();\n\n\n/* Singleton guard — there must be exactly ONE GenesisCore (one LÉLU\n   runtime, one chat, one cognition). Development-only: if a second\n   instance ever mounts, it is a duplicate-runtime bug and gets flagged\n   immediately instead of silently racing the first. StrictMode's\n   mount→unmount→mount dev cycle keeps the count at 1, so only genuine\n   simultaneous duplicates trigger the warning. */\nlet genesisCoreMountCount = 0;\n\n\n… [full file preserved; edits apply to it]\n\nCorrect it with the SAME edit contract as before:\n- Edit by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  The numbers above are the file's current lines. Copy the whole range into replaceLines.\n- Or search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n\nReply as JSON: {\"plan\": \"what you corrected and why (2-5 sentences)\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 30, \"lineTo\": 32, \"replaceLines\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 1500,
+   "provider": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 3337,
+    "completionTokens": 172
+   },
+   "text": "{\"plan\": \"I need to first read the actual lines around 2340 in GenesisCore.tsx to see the expand() function and line 2340 specifically, then make the correct one-line edit.\", \"edits\": [], \"tests\": []}",
+   "durationMs": 2378,
+   "outcome": "no-edits"
+  },
+  {
+   "at": 1796593769507,
+   "purpose": "revision",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nExpanding the minimized interface leaves no chat composer and no home surface.\n\nMeasured at 1024x768, twice: after Expand, `[data-core-chat]` is null, the textarea\ncount is 0, `[data-cosmos-home]` is null, `[data-panel=\"chat\"]` exists, and\n`leluImmersive` is \"true\". Before Minimize the composer is there.\n\nThe defect is inside `expand()` in `src/app/scene/genesis/GenesisCore.tsx`, lines\n2323-2346. Read those raw bytes first with `sed -n '2323,2346p'`. `minimize()` clears\nthe panel; `expand()` chooses one, and the panel is chosen on line 2340.\n`minimize()` itself is correct and must not change.\n\nWhy that panel is wrong: in `GenesisInterface.tsx` the first-screen chat box\n(`CoreChat`) mounts only while `activePanel === \"none\"` and the surface is not owned by\nchat or a workspace; `CosmosHome` also needs `activePanel === \"none\"`. Nothing renders\n`activePanel === \"chat\"` at desktop width — opening chat goes through the Chat Universe\nevent instead (`openPanel(\"chat\")`). `chatFillsScreen` is false at 1024x768, so\n`chatOwnsScreen` and `workspaceOwnsScreen` are false and the composer belongs under the\nfirst screen.\n\nYour job: make `expand()` produce the state in which the first-screen chat is mounted\nagain. Decide the value from the render conditions above; read them yourself before you\nedit. This module is a plain store with no viewport access, so a repair that reads the\nviewport is the wrong repair. Do not add state fields, files, hooks, imports, props,\nevents or components. Do not touch phone behaviour.\n\nTHE CHANGE IS ONE LINE: line 2340 only. `lineFrom: 2340, lineTo: 2340`, and\n`replaceLines` is that one line with its own indentation. Do not touch lines\n2138-2179 (the module and `conversationIdOf(id)` transitions), `minimize()`, the three\ncomment lines above 2340, or any other file. A diff larger than one line removed and\none line added is the wrong diff.\n\nApplier rules: use LINE-ADDRESSED form (`lineFrom`, `lineTo`, `replaceLines`), not\n`search` anchors. The file is double-spaced; `replaceLines` becomes exactly the range\nand must not repeat text that follows it. Never drop a property from the object literal\n(TS2741).\n\nDo not write a test in this run.\n\nYOUR PLAN\nThe expand() function at line 2340 sets activePanel to 'chat', but at desktop width the first-screen chat composer (CoreChat) and home surface (CosmosHome) only render when activePanel === 'none'. Since chatFillsScreen is false at 1024x768, the composer belongs under the first screen with activePanel === 'none'. Changing line 2340 from 'chat' to 'none' restores the correct panel state after expanding from minimized.\n\nTHE CHANGE FAILED ITS CHECKS. Real output:\nSYNTAX (exit 0): ok\nTEST (exit 0): ok\nTYPECHECK (exit 0): ok\nYOUR LAST EDIT SET WAS REFUSED: The revision proposed no edits. Propose the edits that address the failure above.\n\n\nCURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):\n\n=== src/app/scene/genesis/GenesisCore.tsx (2611 lines; showing 517-586) ===\nCONTRACT:\n  96-96  const multiChat\n  100-100  const crossChat\n  111-111  let genesisCoreMountCount\n  115-115  export type GenesisMode\n  129-129  export type GenesisPanel\n  236-236  export const CHAT_WINDOW_PREFIX\n  238-240  export function chatWindowId\n  243-245  export function conversationIdOf\n  252-252  export const CHAT_WINDOW_Z\n  259-259  export const APP_WINDOW_Z\n  266-268  export function floatsAboveChat\n  270-270  export type ModulePresentation\n  276-276  export type ModuleStatus\n  278-292  export interface ModuleState\n  295-302  export interface ModuleLayoutTarget\n  305-305  export type UiControlMode\n  316-316  export type DialoguePhase\n  334-368  export interface GenesisMessage\n  374-384  export interface GenesisNotification\n  390-402  export interface GenesisCognitionState\n  408-422  export interface GenesisEcosystemState\n  428-483  export interface GenesisUIState\n  489-741  export interface GenesisContextValue\n  748-748  export type GenesisStateValue\n  751-751  type GenesisActions\n  756-756  export const GenesisContext\n  769-769  export const GenesisStateContext\n  779-779  export const GenesisActionsContext\n  781-787  export function useGenesisActions\n  789-795  export function useGenesisState\n  801-832  export function useGenesis\n  838-842  interface GenesisCoreProps\n  849-862  function sameEngineStatuses\n  864-2611  export function GenesisCore\n517| \n518|   updateUniverse(\n519| \n520|     updater:\n521| \n522|     (\n523| \n524|       state:UniverseState,\n525| \n526|     )=>void,\n527| \n528|   ):void;\n529| \n530| \n531| \n532|   setMode(\n533| \n534|     mode:GenesisMode,\n535| \n536|   ):void;\n537| \n538| \n539| \n540|   addMessage(\n541| \n542|     message:GenesisMessage,\n543| \n544|   ):void;\n545| \n546| \n547| \n548|   /** Replace-by-id or append — used for streaming assistant output. */\n549| \n550|   upsertMessage(\n551| \n552|     message:GenesisMessage,\n553| \n554|   ):void;\n555| \n556| \n557| \n558|   clearConversation():void;\n559| \n560| \n561|   /** Multi-Chat workspace — one LÉLU cognition, many conversations. */\n562|   createConversation(title?:string):string;\n563| \n564|   switchConversation(id:string):void;\n565| \n566|   renameConversation(id:string,title:string):void;\n567| \n568|   closeConversation(id:string):void;\n569| \n570|   archiveConversation(id:string):void;\n571| \n572|   unarchiveConversation(id:string):void;\n573| \n574|   duplicateConversation(id:string):void;\n575| \n576|   /**\n577|    * A new chat holding the histories of two or more conversations, each\n578|    * message labelled by the chat it came from. The originals stay\n579|    * unchanged. Returns the merged chat's id (\"\" when it could not be made).\n580|    */\n581|   mergeConversations(ids:string[],title?:string):string;\n582| \n583|   pinConversation(id:string):void;\n584| \n585|   linkConversations(a:string,b:string):void;\n586| \nNO FILE WAS WRITTEN YET. THE FILES YOU WERE READING:\n\n=== src/app/scene/genesis/GenesisCore.tsx ===\n/**\n * ==========================================================\n * LÉLUVERSE\n * GENESIS CORE\n *\n * Living interface + universe state bridge.\n *\n * Controls:\n * - UI state\n * - chat\n * - panels\n * - cognition\n * - universe simulation state\n *\n * Optimized:\n * - live engine mutation ref\n * - reactive universe snapshots\n * - simulation friendly updates\n * ==========================================================\n */\n\n\nimport type { ChatActivity } from \"../../../core/multichat/TurnActivity\";\nimport { persistWorkspacePreference, readWorkspacePreference } from \"../../../core/storage/workspacePreference\";\nimport {\n\n  createContext,\n\n  useContext,\n\n  useEffect,\n\n  useMemo,\n\n  useCallback,\n\n  useState,\n\n  useRef,\n\n  type ReactNode,\n\n} from \"react\";\n\n\nimport EventBus from \"../../../core/EventBus\";\n\nimport EngineRuntime from \"./engines/EngineRuntime\";\n\nimport type { EngineStatus } from \"./engines/EngineRegistry\";\n\nimport {\n\n  defaultGenesisState,\n\n  type GenesisState as UniverseState,\n\n} from \"./state/GenesisState\";\n\n\nimport type {\n\n  GenesisAction,\n\n  GenesisActionStatus,\n\n} from \"./GenesisActions\";\n\nimport type { GenesisTarget } from \"./GenesisNavigator\";\n\nimport type { VoicePhase } from \"../../../core/voice/VoiceEngine\";\n\nimport MultiChatStore, {\n\n  type ChatConversation,\n\n  type ConversationSearchScope,\n\n  type ConversationSearchHit,\n\n} from \"../../../core/multichat/MultiChatStore\";\n\nimport CrossChatResolver, { type CrossChatReference } from \"../../../core/multichat/CrossChatResolver\";\n\nimport NotificationProvider from \"../../../core/notifications/NotificationProvider\";\nimport { startNotificationRouting } from \"../../../core/notifications/NotificationRouting\";\n\nimport VisualEngine from \"../../../core/visual/VisualEngine\";\nimport { ownerForMessage } from \"../../../core/multichat/TurnOwnership\";\nimport { GenesisSce\n… [start of file above; the regions the objective is about follow]\n… [lines 1-113, selected because they match this objective]\n/**\n * ==========================================================\n * LÉLUVERSE\n * GENESIS CORE\n *\n * Living interface + universe state bridge.\n *\n * Controls:\n * - UI state\n * - chat\n * - panels\n * - cognition\n * - universe simulation state\n *\n * Optimized:\n * - live engine mutation ref\n * - reactive universe snapshots\n * - simulation friendly updates\n * ==========================================================\n */\n\n\nimport type { ChatActivity } from \"../../../core/multichat/TurnActivity\";\nimport { persistWorkspacePreference, readWorkspacePreference } from \"../../../core/storage/workspacePreference\";\nimport {\n\n  createContext,\n\n  useContext,\n\n  useEffect,\n\n  useMemo,\n\n  useCallback,\n\n  useState,\n\n  useRef,\n\n  type ReactNode,\n\n} from \"react\";\n\n\nimport EventBus from \"../../../core/EventBus\";\n\nimport EngineRuntime from \"./engines/EngineRuntime\";\n\nimport type { EngineStatus } from \"./engines/EngineRegistry\";\n\nimport {\n\n  defaultGenesisState,\n\n  type GenesisState as UniverseState,\n\n} from \"./state/GenesisState\";\n\n\nimport type {\n\n  GenesisAction,\n\n  GenesisActionStatus,\n\n} from \"./GenesisActions\";\n\nimport type { GenesisTarget } from \"./GenesisNavigator\";\n\nimport type { VoicePhase } from \"../../../core/voice/VoiceEngine\";\n\nimport MultiChatStore, {\n\n  type ChatConversation,\n\n  type ConversationSearchScope,\n\n  type ConversationSearchHit,\n\n} from \"../../../core/multichat/MultiChatStore\";\n\nimport CrossChatResolver, { type CrossChatReference } from \"../../../core/multichat/CrossChatResolver\";\n\nimport NotificationProvider from \"../../../core/notifications/NotificationProvider\";\nimport { startNotificationRouting } from \"../../../core/notifications/NotificationRouting\";\n\nimport VisualEngine from \"../../../core/visual/VisualEngine\";\nimport { ownerForMessage } from \"../../../core/multichat/TurnOwnership\";\nimport { GenesisSceneContext, countRender, type GenesisSceneValue } from \"./useGenesisScene\";\n\n\n\n\n\nconst multiChat =\n\n  MultiChatStore.getInstance();\n\nconst crossChat =\n\n  CrossChatResolver.getInstance();\n\n\n/* Singleton guard — there must be exactly ONE GenesisCore (one LÉLU\n   runtime, one chat, one cognition). Development-only: if a second\n   instance ever mounts, it is a duplicate-runtime bug and gets flagged\n   immediately instead of silently racing the first. StrictMode's\n   mount→unmount→mount dev cycle keeps the count at 1, so only genuine\n   simultaneous duplicates trigger the warning. */\nlet genesisCoreMountCount = 0;\n\n\n… [full file preserved; edits apply to it]\n\nCorrect it with the SAME edit contract as before:\n- Edit by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  The numbers above are the file's current lines. Copy the whole range into replaceLines.\n- Or search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n\nReply as JSON: {\"plan\": \"what you corrected and why (2-5 sentences)\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 30, \"lineTo\": 32, \"replaceLines\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 1500,
+   "provider": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 3252,
+    "completionTokens": 292
+   },
+   "text": "{\"plan\": \"The expand() function at line 2340 sets activePanel to 'chat', but at desktop width the first-screen chat composer (CoreChat) and home surface (CosmosHome) only render when activePanel === 'none'. Since chatFillsScreen is false at 1024x768, the composer belongs under the first screen with activePanel === 'none'. Changing line 2340 from 'chat' to 'none' restores the correct panel state after expanding from minimized.\", \"edits\": [{\"path\": \"src/app/scene/genesis/GenesisCore.tsx\", \"lineFrom\": 2340, \"lineTo\": 2340, \"replaceLines\": \"      activePanel: \\\"none\\\",\"}], \"tests\": []}",
+   "durationMs": 4249,
+   "outcome": "rejected"
+  }
+ ],
+ "baseHashes": {},
+ "status": "failed",
+ "summary": "The change did not pass its checks after 2 revision(s): .",
+ "error": "checks failed: ",
+ "provider": "OpenRouter",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free"
+}

@@ -462,3 +462,23 @@ test("LÉLU's shared model fits its textures once at parse (the 2048² fit measu
   assert.match(body, /export const SHARED_TEXTURE_LIMIT = 1024;/);
   assert.match(body, /new GLTFLoader\(\)\.parseAsync\(bytes, ""\)\.then\(async \(gltf\) => \{\s*const resized = await fitTexturesTo\(gltf\.scene, SHARED_TEXTURE_LIMIT\);/);
 });
+test("expand() restores the first-screen chat panel and preserves conversation identity", () => {
+  const core = code("src/app/scene/genesis/GenesisCore.tsx");
+  // 1. expand() uses activePanel: "none" (not "chat") for first-screen chat mount
+  assert.match(core, /expand\([\s\S]{0,1000}?activePanel:\s*"none"/, "expand restores panel=none");
+  assert.doesNotMatch(core, /expand\([\s\S]{0,1000}?activePanel:\s*"chat"/, "expand does not hardcode chat");
+  // 2. At 1024x768 with panel=none, surface resolves to home with cosmos rendered
+  const surface = surfaceAt(1024, 768, "none");
+  assert.equal(surface.mode, "home");
+  assert.equal(surface.cosmosRendered, true);
+  // 3. minimize() and expand() agree on the panel; expand spreads ...current
+  assert.match(core, /minimize\([\s\S]{0,1000}?activePanel:\s*"none"/, "minimize uses panel=none");
+  assert.match(core, /expand\([\s\S]{0,1000}?setState\([\s\S]{0,200}\.\.\.current/, "expand spreads current state");
+  // 4. Neither minimize nor expand writes conversation identity fields
+  assert.doesNotMatch(core, /minimize\([\s\S]{0,1500}?activeConversationId/, "minimize does not write activeConversationId");
+  assert.doesNotMatch(core, /minimize\([\s\S]{0,1500}?conversations:/, "minimize does not write conversations");
+  assert.doesNotMatch(core, /minimize\([\s\S]{0,1500}?messages:/, "minimize does not write messages");
+  assert.doesNotMatch(core, /expand\([\s\S]{0,1500}?activeConversationId/, "expand does not write activeConversationId");
+  assert.doesNotMatch(core, /expand\([\s\S]{0,1500}?conversations:/, "expand does not write conversations");
+  assert.doesNotMatch(core, /expand\([\s\S]{0,1500}?messages:/, "expand does not write messages");
+});

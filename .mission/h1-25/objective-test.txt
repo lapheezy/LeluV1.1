@@ -1,0 +1,36 @@
+Add ONE focused regression test that locks in the Expand repair you just made.
+
+The repair changed `expand()` in `src/app/scene/genesis/GenesisCore.tsx` to restore the
+panel on which the first-screen chat mounts. The covering test file is
+`tests/chat-surface.test.ts` (node:test, `assert` from node:assert/strict, no JSX — it is
+a .ts file). Extend it; do not create a new file and do not change any test that is already
+there.
+
+The new test must prove all four, from real data rather than a restated constant:
+
+1. The panel `expand()` produces is the one `CoreChat` and `CosmosHome` mount on:
+   read the raw `expand()` body out of `src/app/scene/genesis/GenesisCore.tsx` (it is
+   double-spaced; slice from `expand(){` to the `focusWorkspace` that follows), pull the
+   `activePanel` value it assigns, and assert it equals the value the interface layer
+   requires (`"none"`). Assert it is not `"chat"` — nothing renders that panel at desktop
+   width. Do not hardcode the passing value and compare it with itself.
+2. At 1024x768 with that value, `resolveSurface` (already imported in this file) reports
+   `mode === "home"` and `cosmosRendered === true`, with `chatOwnsScreen` and
+   `workspaceOwnsScreen` false, so the composer is mounted under the first screen. Use the
+   existing `surfaceAt` helper in this file.
+3. Two cycles — minimize, expand, minimize, expand — end on that same panel, so the
+   surface is not restored once and lost on the second round. The store is not importable
+   here (it is a React provider), so assert the invariant the source guarantees: the
+   `expand()` assignment is the same on every call (no state-dependent branch around it)
+   and `minimize()` and `expand()` do not disagree about the panel.
+4. Conversation identity survives: `expand()` spreads the current state, and neither
+   `minimize()` nor `expand()` writes `activeConversationId`, `conversations` or
+   `messages`.
+
+A test that would still pass if the repair were reverted is not a regression test.
+
+Applier rules: LINE-ADDRESSED form only (`lineFrom`, `lineTo`, `replaceLines`) at the END
+of `tests/chat-surface.test.ts`, after the last existing test. The file is one line per
+line — copy the raw bytes of the final lines with `sed -n` and use `replaceLines` for
+exactly that range. Keep it under 40 lines. It must typecheck under
+`tsc -p tsconfig.test.json --noEmit` (no unused imports, no JSX, no `any` problems).

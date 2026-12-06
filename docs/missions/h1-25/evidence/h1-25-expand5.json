@@ -1,0 +1,97 @@
+{
+ "mission": "H1.22",
+ "label": "h1-25-expand5",
+ "startedAt": "2026-12-06T21:54:42.207Z",
+ "updatedAt": "2026-12-06T21:56:48.701Z",
+ "stages": {
+  "engineer": {
+   "status": "complete",
+   "at": "2026-12-06T21:55:52.223Z",
+   "detail": "1 file(s) changed in isolated copy internal-mxcdq9wo-d71p3h; 0 revision(s); checks: syntax=true, test=true, typecheck=true",
+   "data": {
+    "runId": "internal-mxcdq9wo-d71p3h",
+    "filesChanged": [
+     "src/app/scene/genesis/GenesisCore.tsx"
+    ],
+    "provider": "OpenRouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "revisions": 0,
+    "diff": [
+     {
+      "path": "src/app/scene/genesis/GenesisCore.tsx",
+      "added": 1,
+      "removed": 1
+     }
+    ]
+   }
+  },
+  "authorize": {
+   "status": "complete",
+   "at": "2026-12-06T21:55:52.225Z",
+   "detail": "owner authorized h1-25-expand5 out of band; principal scope: src/app/scene/genesis/, tests/",
+   "data": {
+    "runId": "internal-mxcdq9wo-d71p3h",
+    "grant": "h1-25-expand5",
+    "scope": [
+     "src/app/scene/genesis/",
+     "tests/"
+    ]
+   }
+  },
+  "apply": {
+   "status": "complete",
+   "at": "2026-12-06T21:55:52.228Z",
+   "detail": "applied 1 file(s): src/app/scene/genesis/GenesisCore.tsx; backup /workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/engineering/backups/internal-mxcdq9wo-d71p3h",
+   "data": {
+    "ok": true,
+    "runId": "internal-mxcdq9wo-d71p3h",
+    "detail": "Applied 1 file(s) from run internal-mxcdq9wo-d71p3h and read each one back: src/app/scene/genesis/GenesisCore.tsx. Backups are in /workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/engineering/backups/internal-mxcdq9wo-d71p3h.",
+    "applied": [
+     "src/app/scene/genesis/GenesisCore.tsx"
+    ],
+    "hashes": {
+     "src/app/scene/genesis/GenesisCore.tsx": "9e53aa89434efbbb270de3f32675d149360c1a03d3a231897ea2b2090566d8d5"
+    },
+    "backupDir": "/workspace/chats/c8145ecbf7a296501b000620/.mission/h1-22/engineering/backups/internal-mxcdq9wo-d71p3h",
+    "rolledBack": false
+   }
+  },
+  "verify": {
+   "status": "complete",
+   "at": "2026-12-06T21:56:48.700Z",
+   "detail": "typecheck exit 0; tests tests/chat-surface.test.ts exit 0",
+   "data": {
+    "tests": [
+     "tests/chat-surface.test.ts"
+    ]
+   }
+  },
+  "memory": {
+   "status": "complete",
+   "at": "2026-12-06T21:56:48.701Z",
+   "detail": "memory entry 50e29e2d-d309-434e-a9cf-37dfadec720d written (durable=true)",
+   "data": {
+    "kind": "upgrade",
+    "topic": "h1-22-h1-25-expand5",
+    "summary": "Applied and verified a bounded repair to src/app/scene/genesis/GenesisCore.tsx.",
+    "outcome": "success",
+    "detail": "{\"runId\":\"internal-mxcdq9wo-d71p3h\",\"applied\":[\"src/app/scene/genesis/GenesisCore.tsx\"],\"verification\":{\"ok\":true,\"detail\":\"typecheck exit 0; tests tests/chat-surface.test.ts exit 0\"},\"objective\":\"Expanding the minimized interface leaves no chat composer and no home surface.\\n\\nMeasured at 1024x768, twice: after Expand, `[data-core-chat]` is null, the textarea\\ncount is 0, `[data-cosmos-home]` is null, `[data-panel=\\\"chat\\\"]` exists, and\\n`leluImmersive` is \\\"true\\\". Before Minimize the composer is there.\\n\\nThe defect is inside `expand()` in `src/app/scene/genesis/GenesisCore.tsx`, lines\\n2323-2346. Read those raw bytes first with `sed -n '2323,2346p'`. `minimize()` clears\\nthe panel; `expand()` chooses one, and the panel is chosen on line 2340.\\n`minimize()` itself is correct and must not change.\\n\\nWhy that panel is wrong: in `GenesisInterface.tsx` the first-screen chat box\\n(`CoreChat`) mounts only while `activePanel === \\\"none\\\"` and the surface is not owned by\\nchat or a workspace; `CosmosHome` also needs `activePanel === \\\"none\\\"`. Nothing renders\\n`activePanel === \\\"chat\\\"` at desktop width — opening chat goes through the Chat Universe\\nevent instead (`openPanel(\\\"chat\\\")`). `chatFillsScreen` is false at 1024x768, so\\n`chatOwnsScreen` and `workspaceOwnsScreen` are false and the composer belongs under the\\nfirst screen.\\n\\nYour job: make `expand()` produce the state in which the first-screen chat is mounted\\nagain. Decide the value from the render conditions above; read them yourself before you\\nedit. This module is a plain store with no viewport access, so a repair that reads the\\nviewport is the wrong repair. Do not add state fields, files, hooks, imports, props,\\nevents or components. Do not touch phone behaviour.\\n\\nTHE CHANGE IS ONE LINE: line 2340 only. `lineFrom: 2340, lineTo: 2340`, and\\n`replaceLines` is that one line with its own indentation. Do not touch lines\\n2138-2179 (the module and `conversationIdOf(id)` transitions), `minimize()`, the three\\ncomment lines above 2340, or any other file. A diff larger than one line removed and\\none line added is the wrong diff.\\n\\nApplier rules: use LINE-ADDRESSED form (`lineFrom`, `lineTo`, `replaceLines`), not\\n`search` anchors. The file is double-spaced; `replaceLines` becomes exactly the range\\nand must not repeat text that follows it. Never drop a property from the object literal\\n(TS2741).\\n\\nDo not write a test in this run.\"}",
+    "provenance": {
+     "provider": "file",
+     "durable": true
+    },
+    "id": "50e29e2d-d309-434e-a9cf-37dfadec720d",
+    "timestamp": 1796594208701
+   }
+  }
+ },
+ "objective": "Expanding the minimized interface leaves no chat composer and no home surface.\n\nMeasured at 1024x768, twice: after Expand, `[data-core-chat]` is null, the textarea\ncount is 0, `[data-cosmos-home]` is null, `[data-panel=\"chat\"]` exists, and\n`leluImmersive` is \"true\". Before Minimize the composer is there.\n\nThe defect is inside `expand()` in `src/app/scene/genesis/GenesisCore.tsx`, lines\n2323-2346. Read those raw bytes first with `sed -n '2323,2346p'`. `minimize()` clears\nthe panel; `expand()` chooses one, and the panel is chosen on line 2340.\n`minimize()` itself is correct and must not change.\n\nWhy that panel is wrong: in `GenesisInterface.tsx` the first-screen chat box\n(`CoreChat`) mounts only while `activePanel === \"none\"` and the surface is not owned by\nchat or a workspace; `CosmosHome` also needs `activePanel === \"none\"`. Nothing renders\n`activePanel === \"chat\"` at desktop width — opening chat goes through the Chat Universe\nevent instead (`openPanel(\"chat\")`). `chatFillsScreen` is false at 1024x768, so\n`chatOwnsScreen` and `workspaceOwnsScreen` are false and the composer belongs under the\nfirst screen.\n\nYour job: make `expand()` produce the state in which the first-screen chat is mounted\nagain. Decide the value from the render conditions above; read them yourself before you\nedit. This module is a plain store with no viewport access, so a repair that reads the\nviewport is the wrong repair. Do not add state fields, files, hooks, imports, props,\nevents or components. Do not touch phone behaviour.\n\nTHE CHANGE IS ONE LINE: line 2340 only. `lineFrom: 2340, lineTo: 2340`, and\n`replaceLines` is that one line with its own indentation. Do not touch lines\n2138-2179 (the module and `conversationIdOf(id)` transitions), `minimize()`, the three\ncomment lines above 2340, or any other file. A diff larger than one line removed and\none line added is the wrong diff.\n\nApplier rules: use LINE-ADDRESSED form (`lineFrom`, `lineTo`, `replaceLines`), not\n`search` anchors. The file is double-spaced; `replaceLines` becomes exactly the range\nand must not repeat text that follows it. Never drop a property from the object literal\n(TS2741).\n\nDo not write a test in this run.",
+ "runId": "internal-mxcdq9wo-d71p3h",
+ "applied": [
+  "src/app/scene/genesis/GenesisCore.tsx"
+ ],
+ "verification": {
+  "ok": true,
+  "detail": "typecheck exit 0; tests tests/chat-surface.test.ts exit 0"
+ }
+}
