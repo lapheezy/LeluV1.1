@@ -1392,6 +1392,12 @@ export default class AIService {
     usageConversationId?: string,
     /** WP13: a dialogue turn — answered by a model, never by a keyword stage. */
     conversationOnly = false,
+    /**
+     * H1.21: this agent's OWN earned development block, appended to its
+     * system prompt. Passed by AgentRunner, which owns agent lifecycle;
+     * AIService never reads personality storage itself.
+     */
+    development?: string,
   ): Promise<AIResponse> {
     const message = task.trim();
     const events = AgentEventBus.getInstance();
@@ -1417,7 +1423,7 @@ export default class AIService {
       label: `${agent.name}: ${message.slice(0, 90)}`,
     });
 
-    const systemContent = agentSystemPrompt(agent);
+    const systemContent = agentSystemPrompt(agent, development);
     const request: AIRequest = {
       messages: [
         { role: "system", content: systemContent },
