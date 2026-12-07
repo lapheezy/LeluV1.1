@@ -221,3 +221,45 @@ test("a diagnosis must name a cause and choose one of the three decisions", () =
   assert.equal(retry.ok, true);
   assert.equal(retry.result?.decision, "retry");
 });
+
+test("a refused discovery spends the repair budget and quotes the refusal back", async () => {
+  const { default: IndependentEngineeringCycle } = await import("../src/core/selfdev/IndependentEngineeringCycle.ts");
+  const prompts: string[] = [];
+  const replies = [
+    JSON.stringify({
+      candidates: [
+        candidate({ evidence: ["lesson-123"] }),
+        candidate({ title: "Second", evidence: ["lesson-123"] }),
+      ],
+      selected: "Second",
+      rejected: [{ title: "Fix the failing batch test", reason: "cited a lesson id where an evidence line was required" }],
+      lessonsUsed: [],
+    }),
+    JSON.stringify({
+      candidates: [candidate(), candidate({ title: "Second", impact: 1 })],
+      selected: "Fix the failing batch test",
+      rejected: [{ title: "Second", reason: "lower impact, so it waits" }],
+      lessonsUsed: [],
+    }),
+  ];
+  const cycle = new IndependentEngineeringCycle({
+    repairs: 1,
+    reason: async (request) => {
+      prompts.push(request.prompt);
+      return {
+        ok: true,
+        text: replies[Math.min(prompts.length - 1, replies.length - 1)],
+        provider: "stub",
+        model: "stub",
+        durationMs: 1,
+      };
+    },
+  });
+  const outcome = await cycle.discover(context);
+  assert.equal(prompts.length, 2, "the refused first reply must be revised, not accepted as the end of the stage");
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.result?.selected.title, "Fix the failing batch test");
+  assert.match(prompts[1], /COULD NOT BE USED/);
+  assert.match(prompts[1], /not in the evidence bundle/);
+  assert.match(prompts[1], /A lesson id in brackets is not an evidence line/);
+});

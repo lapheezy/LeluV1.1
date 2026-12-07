@@ -742,16 +742,30 @@ export default class IndependentEngineeringCycle {
 
   /** DISCOVER: her candidates, her ranking, her choice, her rejections. */
   public async discover(context: DiscoveryContext): Promise<StageOutcome<DiscoveryResult>> {
-    const prompt = buildDiscoveryPrompt(context);
+    const basePrompt = buildDiscoveryPrompt(context);
     let lastRefusals: string[] = [];
+    /** What the retry is told, in the validator's words rather than a raw reply. */
+    let previousReason = "";
     for (let attempt = 0; attempt <= this.repairs; attempt += 1) {
-      const reply = await this.ask(DISCOVERY_SYSTEM, prompt, 1_600);
+      const prompt =
+        attempt === 0
+          ? basePrompt
+          : [
+              basePrompt,
+              "",
+              `YOUR PREVIOUS REPLY COULD NOT BE USED: ${previousReason || "unparseable"}`,
+              'Every entry in "evidence" must be copied VERBATIM from MEASURED EVIDENCE above.',
+              "A lesson id in brackets is not an evidence line.",
+              "Reply with ONE JSON object and nothing else.",
+            ].join("\n");
+      const reply = await this.ask(DISCOVERY_SYSTEM, prompt, attempt === 0 ? 1_600 : 2_400);
       if (!reply.ok) {
         return { ok: false, result: null, error: `Her reasoning could not run: ${reply.error ?? "provider error"}`, refusals: lastRefusals };
       }
       const parsed = extractJson(reply.text);
       if (!parsed) {
         lastRefusals = [`the reply contained no JSON object: ${reply.text.slice(0, 200)}`];
+        previousReason = lastRefusals[0];
         continue;
       }
       const outcome = parseDiscovery(parsed, context);
@@ -759,15 +773,19 @@ export default class IndependentEngineeringCycle {
         outcome.result.reply = { provider: reply.provider, model: reply.model, durationMs: reply.durationMs, text: reply.text };
         return { ...outcome, refusals: [...lastRefusals, ...outcome.refusals] };
       }
-      lastRefusals = [...outcome.refusals, outcome.error ?? "refused"];
-      // The next attempt is asked with the refusal quoted back, so a second
-      // failure is a narrower one instead of the same mistake twice.
-      return {
-        ok: false,
-        result: null,
-        error: outcome.error,
-        refusals: lastRefusals,
-      };
+      /**
+       * A REFUSED DISCOVERY IS A REVISION, NOT THE END OF THE STAGE.
+       *
+       * H1.26: her local run produced a well-formed reply whose candidates cited
+       * a lesson id where an evidence line was required. This branch returned on
+       * that first refusal, so the repair budget was never spent and the raw
+       * reply was never kept — the journal shows one router record for a run that
+       * had repairs available. The loop now continues, and the retry is told the
+       * verbatim-citation rule it broke plus the refusal that named it.
+       */
+      lastRefusals = [...outcome.refusals, outcome.error ?? "refused", `raw reply: ${reply.text.slice(0, 4_000)}`];
+      previousReason = [...outcome.refusals, outcome.error ?? "refused"].slice(0, 3).join(" | ");
+      continue;
     }
     return { ok: false, result: null, error: lastRefusals[lastRefusals.length - 1] ?? "discovery failed", refusals: lastRefusals };
   }
