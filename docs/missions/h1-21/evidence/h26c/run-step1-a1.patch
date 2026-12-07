@@ -1,0 +1,20 @@
+--- a/src/core/selfdev/IndependentEngineeringCycle.ts
++++ b/src/core/selfdev/IndependentEngineeringCycle.ts
+@@ -400,7 +400,7 @@
+   const ranked = [...candidates].sort((a, b) => b.score - a.score);
+   const selectedTitle = typeof reply.selected === "string" ? reply.selected.trim() : "";
+   const selected = ranked.find((candidate) => candidate.title === selectedTitle);
+-  if (!selected) {
++if (!investigationTargets.length) return { ok: false, result: null, error: 'No investigation targets provided.', refusals };
+     return {
+       ok: false,
+       result: null,
+@@ -464,7 +464,7 @@
+       reply: { provider: "", model: "", durationMs: 0, text: "" },
+     },
+   };
+-}
++if (!investigationTargets.length) return { ok: false, result: null, error: 'No investigation targets provided.', refusals };
+ 
+ export function buildPlanningPrompt(
+   objective: string,

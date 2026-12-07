@@ -1,0 +1,9 @@
+{
+ "mode": "directed",
+ "directiveSource": "docs/missions/h1-26/directive-h26.md (Freebuff-directed; her discovery was refused)",
+ "targets": [
+  "src/core/selfdev/IndependentEngineeringCycle.ts",
+  "tests/h1-21-independent-cycle.test.ts"
+ ],
+ "note": "No discovery reasoning was performed: the mission assigned this objective."
+}
