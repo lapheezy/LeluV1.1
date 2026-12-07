@@ -118,7 +118,7 @@ no parallel runtime, no LangChain/LangGraph, no new paid dependency.
 | Typecheck | `npx tsc -b --force` | **PASS** (exit 0) |
 | Acceptance suite | `npx tsx … --test tests/agent-personality-h1-21.test.ts` | **10 / 10 pass**, 0 fail |
 | Targeted regression (agents, identity, routing, board) | 5 files incl. `agent-bounds`, `shaman-routing`, `executive-board-status`, `personality-development` | **57 / 57 pass**, 0 fail |
-| Full suite | `npm test` (408 test files) | Not completed within the 5-minute command cap; run detached to `/tmp/h121-full.log`. See §5 for the recorded outcome. |
+| Full suite | `npm test` (408 files) | **3949 tests: 3903 pass, 13 fail** (~10 min, run detached). All 13 reproduce on the untouched baseline. **Zero regressions.** See §5. |
 
 The acceptance suite proves, mechanically: all 26 authored identities survive a full
 develop-accept cycle; two agents develop independently; no proposal without evidence and
@@ -155,8 +155,41 @@ Stated plainly, because none of these are implemented yet:
    whether a given provider's replies actually become more mature has not been measured,
    and no result here should be read as claiming that.
 
-## 5. Full-suite record
+## 5. Full-suite record (measured, not estimated)
 
-Recorded from the detached run at `/tmp/h121-full.log`; the final tally is appended when
-the run completes. Until then this section reports only what the log shows, and the
-mission's "where resources permit" clause applies.
+`npm test` over 408 test files: **3949 tests — 3903 pass, 13 fail, 0 cancelled.**
+The run takes about ten minutes, so it was run detached with output to
+`/tmp/h121-full.log` (the 5-minute command cap only affects the foreground).
+
+The 13 failures are all outside this mission's surface:
+
+```
+credential-exposure.test.ts        no workflow hands a provider credential to a build
+foundry-m25c.test.ts               the coat and catsuit handbags are their own nodes
+foundry.test.ts                    the three sources are ordered per component, per source
+genesis-interface.test.tsx         (2) placeholder overlay / interactive controls
+h1-4-internal-engineering.test.ts  a model that chooses a path outside src/ or tests/…
+mission11-integration.test.ts      the Universe composer passes documents to GenesisChat…
+self-change-awareness.test.ts      playbook step runnable / script exists
+streaming-persistence.test.ts      (3) durability and coalescing assertions
+supabase-config.test.ts            skipping is a remembered, first-class answer
+```
+
+**Parity was verified, not assumed.** The same nine files were run against an
+untouched export of the baseline commit (`git archive 378830a1`), sharing this
+worktree's `node_modules`:
+
+- baseline: 79 tests, 65 pass, **14 fail**
+- with H1.21: 79 tests, 66 pass, **13 fail**
+- regressions introduced by H1.21: **none** (set difference is empty)
+
+The one extra baseline failure was `self-change-awareness`'s "her change list is git
+itself", which cannot pass in a `git archive` export because there is no `.git` there;
+it passes in the live worktree. So the honest statement is: the same 13 pre-existing
+failures, unchanged.
+
+### Checkpoint
+
+Committed locally as `af7a54ae` on `freebuff/2d4eb23678b614abecb0a95e` (not pushed).
+Nothing was force-pushed, rebased or reset; the baseline commit `378830a1` remains an
+ancestor of this work.
