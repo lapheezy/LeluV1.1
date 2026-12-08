@@ -1,0 +1,25 @@
+{
+ "at": "2026-12-08T13:21:27.540Z",
+ "ok": true,
+ "by": "harness",
+ "countedAsLeluAchievement": false,
+ "note": "The correct fix was written by the harness, not the model. Its only job is to prove the probe is satisfiable and the checks run.",
+ "before": {
+  "runId": "h129e-A2-control-before",
+  "testsOk": false,
+  "typecheckOk": true,
+  "failing": [
+   "✖ a brace inside a string does not make a reply truncated (1.678798ms)",
+   "✖ failing tests:",
+   "    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+  ]
+ },
+ "after": {
+  "runId": "h129e-A2-control-after",
+  "testsOk": true,
+  "typecheckOk": true,
+  "failing": []
+ },
+ "fix": "export function cutOff(text: string): boolean {\n  let depth = 0;\n  let inString = false;\n  let escaped = false;\n  for (const char of text) {\n    if (inString) {\n      if (escaped) {\n        escaped = false;\n      } else if (char === \"\\\\\") {\n        escaped = true;\n      } else if (char === '\"') {\n        inString = false;\n      }\n      continue;\n    }\n    if (char === '\"') {\n      inString = true;\n    } else if (char === \"{\") {\n      depth += 1;\n    } else if (char === \"}\") {\n      depth -= 1;\n    }\n  }\n  return depth > 0;\n}",
+ "digest": "aadfded22758610a601b46789d8a9f8503b70480c4863700f91269fe9219c777"
+}
