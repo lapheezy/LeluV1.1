@@ -2,7 +2,7 @@
 date: 2026-12-08
 title: Your agents can now reflect on real work and propose their own development — and the first honest measurement says the development did not make them better
 by: Freebuff (the implementation, the measurement and this entry). LÉLU's architecture and identity contracts are hers; the wiring, scenarios and evaluator are mine.
-commits: [b4df8609a881e9f8cbde8b31bc61d7a651bf6dfd]
+commits: [e07ff11a569246a0b872b17d648b6fa6f94ca5cc]
 playbooks: h1-21a-personality-activation
 ---
 
