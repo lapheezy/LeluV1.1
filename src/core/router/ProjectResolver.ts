@@ -413,6 +413,18 @@ export default class ProjectResolver {
   ): Promise<ProviderResult> {
     const project = this.findProjectFromText(text);
     if (!project) {
+      // An unnamed "run project" is not a licence to choose for the user.
+      if (/^(?:please\s+)?(?:run|execute)\s+(?:the\s+)?project\b/.test(text)) {
+        const names = this.store
+          .list()
+          .filter((candidate) => candidate.status === "active")
+          .map((candidate) => `“${candidate.name}”`)
+          .join(", ");
+        return this.respond(
+          names ? `Which project? ${names}` : "You have no active projects yet. Say \"start a project...\" to create one.",
+          context.started,
+        );
+      }
       return this.respond(
         "I couldn't find a project matching that name. Try saying \"start a project...\" to create one.",
         context.started,
@@ -603,11 +615,10 @@ export default class ProjectResolver {
       return this.store.findByName(broad[1].trim());
     }
 
-    // "run project" is a useful shorthand for the most recently updated
-    // active project; named commands above still take precedence.
-    if (/^(?:run|execute)\s+(?:the\s+)?project\b/.test(text)) {
-      return this.store.list().find((candidate) => candidate.status === "active");
-    }
+    // A bare "run project" used to pick whichever project had been touched
+    // most recently, which quietly made one project the default subject of
+    // every unnamed command. No project is anyone's default: handleRun
+    // asks which one instead.
     return undefined;
   }
 

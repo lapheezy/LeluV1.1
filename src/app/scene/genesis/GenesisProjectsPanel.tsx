@@ -19,6 +19,7 @@ import AgentStore from "../../../core/agents/AgentStore";
 import RenderStore, { type RenderOutput } from "../../../core/creative/RenderStore";
 import SketchStore, { type SketchDocument } from "../../../core/creative/SketchDocument";
 import AIService from "../../../core/AIService";
+import { brief, ensureDirection, recordDecision, type AtelierBrief } from "../../../core/projects/ProjectAtelier";
 import { Archive, ArchiveRestore, Image as ImageIcon, MoreHorizontal, Pause, Play, Plus, StickyNote, Trash2, Upload } from "lucide-react";
 import { CircularControl, type RadialMenuDefinition, type RadialMenuItemSpec } from "../../../core/interaction";
 
@@ -49,6 +50,108 @@ interface GenesisProjectsPanelProps {
   onClose: () => void;
 }
 
+const kindLabel: Record<string, string> = {
+  construction: "Construction",
+  material: "Material",
+  component: "Component",
+  combination: "Combination",
+  improvement: "Improvement",
+  variation: "Variation",
+  test: "Test",
+};
+
+/**
+ * The atelier half of a project: what it is for, what has been decided,
+ * and the next three moves that build on it.
+ *
+ * Renders nothing at all for a project with no creative domain — a
+ * research or engineering project keeps the workspace it has always had.
+ */
+function AtelierSection({ project, onDecide }: { project: LeluProject; onDecide: () => void }) {
+  const summary: AtelierBrief | null = brief(project);
+  if (!summary) return null;
+
+  const develop = (id: string) => {
+    if (recordDecision(project.id, id)) onDecide();
+  };
+
+  return (
+    <div style={{ border: "1px solid rgba(125,211,252,0.28)", borderRadius: 14, padding: 12, background: "rgba(34,211,238,0.04)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
+        <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.7 }}>
+          {summary.label} · {summary.decisions.length} decision(s) · {summary.groundedIn} record(s) read
+        </div>
+        <div style={{ fontSize: 11, color: "#9be8ff" }}>Next · {summary.nextAction.title}</div>
+      </div>
+
+      <div style={{ fontSize: 12, opacity: 0.8, marginTop: 6, overflowWrap: "anywhere" }}>{summary.purpose}</div>
+
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 9 }}>
+        {summary.concepts.map((concept) => (
+          <span
+            key={concept.id}
+            title={concept.premise}
+            style={{
+              fontSize: 10.5,
+              borderRadius: 999,
+              padding: "4px 9px",
+              border: concept.status === "committed" ? "1px solid rgba(125,211,252,0.45)" : "1px solid rgba(255,255,255,0.12)",
+              background: concept.status === "committed" ? "rgba(34,211,238,0.16)" : "rgba(255,255,255,0.03)",
+              opacity: concept.status === "committed" ? 1 : 0.7,
+            }}
+          >
+            {concept.status === "committed" ? "● " : "○ "}
+            {concept.title}
+          </span>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
+        {summary.suggestions.map((suggestion) => (
+          <div
+            key={suggestion.id}
+            style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "9px 10px", background: "rgba(255,255,255,0.02)" }}
+          >
+            <div style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
+              <span style={{ fontSize: 9.5, textTransform: "uppercase", letterSpacing: "0.08em", color: "#9be8ff" }}>
+                {kindLabel[suggestion.kind] ?? suggestion.kind}
+              </span>
+              <span style={{ fontSize: 12.5, fontWeight: 600 }}>{suggestion.title}</span>
+            </div>
+            <div style={{ fontSize: 11.5, opacity: 0.78, marginTop: 3, overflowWrap: "anywhere" }}>{suggestion.detail}</div>
+            <div style={{ fontSize: 10.5, opacity: 0.55, marginTop: 4, overflowWrap: "anywhere" }}>{suggestion.why}</div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 6, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 11, opacity: 0.8, flex: 1, minWidth: 160 }}>▸ {suggestion.nextAction}</span>
+              <button
+                type="button"
+                onClick={() => develop(suggestion.id)}
+                style={{ ...chipButton, background: "rgba(34, 211, 238, 0.18)", border: "1px solid rgba(125,211,252,0.45)" }}
+              >
+                Develop →
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {summary.decisions.length > 0 ? (
+        <div style={{ marginTop: 10 }}>
+          <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6, marginBottom: 5 }}>
+            Design history
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            {summary.decisions.slice(-4).reverse().map((decision) => (
+              <div key={decision.id} style={{ fontSize: 11, opacity: 0.72, overflowWrap: "anywhere" }}>
+                {new Date(decision.at).toLocaleDateString()} · decided “{decision.title}”
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelProps) {
   const store = useMemo(() => ProjectStore.getInstance(), []);
   const agents = useMemo(() => AgentStore.getInstance(), []);
@@ -64,7 +167,16 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
    * no way to receive: the panel adopts it here and keeps it while the store
    * still holds that project.
    */
-  const [projectId, setProjectId] = useState<string | null>(() => store.focusedProject()?.id ?? store.list()[0]?.id ?? null);
+  /*
+   * A workspace opens on its hub, not on one project.
+   *
+   * This used to adopt `store.list()[0]` — the most recently updated
+   * project — so whichever project had been touched last owned the
+   * screen, and the two seeded ones owned it on a fresh install. No
+   * project is primary: selection happens when someone picks one or
+   * navigation asks for one by name.
+   */
+  const [projectId, setProjectId] = useState<string | null>(() => store.focusedProject()?.id ?? null);
   const [newName, setNewName] = useState("");
   // M17.2-WP02: the Neural Map card inside Projects.
   const [neural, setNeural] = useState(false);
@@ -83,7 +195,7 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
         /* An explicit navigation request outranks the selection on screen. */
         const focused = store.focusedProject()?.id;
         if (focused) return focused;
-        return current && next.some((project) => project.id === current) ? current : (next[0]?.id ?? null);
+        return current && next.some((project) => project.id === current) ? current : null;
       });
     });
   }, [store]);
@@ -104,6 +216,18 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
   }, []);
 
   const project = projects.find((item) => item.id === projectId) ?? null;
+
+  /*
+   * A creative project gets its standing direction the first time its
+   * workspace is opened, so it can never be the empty project cognition
+   * asks "what should I prioritize there?" about. Idempotent: it writes
+   * only when objective and next action are both empty, never over a
+   * direction already set.
+   */
+  useEffect(() => {
+    if (!project) return;
+    if (ensureDirection(project.id)) setProjects(store.list());
+  }, [project, store]);
 
   /*
    * A project's lifecycle and its "add" actions are rings held from one
@@ -288,7 +412,62 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
 
         {/* ---------------------------------------------- project detail */}
         {!project ? (
-          <div style={{ flex: 1, opacity: 0.6, fontSize: 12.5 }}>Create a project to start organizing work.</div>
+          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6 }}>
+              The hub · {projects.length} project(s), each independent
+            </div>
+            {projects.length === 0 ? (
+              <div style={{ opacity: 0.6, fontSize: 12.5 }}>Create a project to start organizing work.</div>
+            ) : (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 10 }}>
+                {projects.map((item) => {
+                  const summary = brief(item);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setProjectId(item.id)}
+                      style={{
+                        textAlign: "left",
+                        borderRadius: 12,
+                        padding: "12px 13px",
+                        border: "1px solid rgba(255,255,255,0.12)",
+                        background: "rgba(255,255,255,0.03)",
+                        color: "white",
+                        cursor: "pointer",
+                        fontFamily: "inherit",
+                        opacity: item.status === "archived" ? 0.55 : 1,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 5,
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
+                        <span style={{ fontSize: 13.5, fontWeight: 700 }}>{item.name}</span>
+                        <span style={{ fontSize: 9.5, opacity: 0.55 }}>{item.status}</span>
+                      </div>
+                      {summary ? (
+                        <span style={{ fontSize: 9.5, textTransform: "uppercase", letterSpacing: "0.1em", color: "#9be8ff" }}>
+                          {summary.label}
+                        </span>
+                      ) : null}
+                      <span style={{ fontSize: 11.5, opacity: 0.75, overflowWrap: "anywhere" }}>
+                        {(item.objective || item.description || "No direction recorded yet.").slice(0, 150)}
+                      </span>
+                      {summary ? (
+                        <span style={{ fontSize: 10.5, opacity: 0.6, marginTop: 2 }}>
+                          Next · {summary.nextAction.title}
+                        </span>
+                      ) : null}
+                      <span style={{ fontSize: 10, opacity: 0.5, marginTop: 2 }}>
+                        {item.items.length} item(s) · {item.agentIds.length} agent(s)
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         ) : (
           <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 12, overflowY: "auto", paddingRight: 4 }}>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
@@ -345,6 +524,9 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
                 })}
               </div>
             </div>
+
+            {/* creative direction — only for a project that has an atelier */}
+            <AtelierSection project={project} onDecide={() => setProjects(store.list())} />
 
             {/* objective + tasks */}
             {(project.objective || project.actionableTasks?.length) ? (

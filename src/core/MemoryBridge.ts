@@ -644,20 +644,34 @@ Rules:
     return output.join("\n");
   }
 
-  /** Active projects this turn may see, newest first, capped and labelled. */
+  /**
+   * Active projects this turn may see, newest first, capped and labelled.
+   *
+   * A project used to be skipped when it had no items, so a workspace with
+   * a real objective and a recorded next step was invisible to cognition —
+   * which is precisely how “Fashion has no defined next outcome” was able
+   * to keep being asked about a project whose atelier knew what to do. The
+   * line now carries the direction and the next concrete step, from the
+   * same fields ProjectIntent reads.
+   */
   private formatProjects(access: ProjectAccess): string {
     const decisions: ProjectDecisionRecord[] = [];
     const lines: string[] = [];
     for (const project of ProjectStore.getInstance().list()) {
-      if (project.status !== "active" || project.items.length === 0) continue;
+      if (project.status !== "active") continue;
+      const direction = (project.objective ?? project.description ?? "").trim();
+      if (project.items.length === 0 && direction.length === 0) continue;
       const decision = decideProject(project, access);
       decisions.push(decision);
       if (decision.decision === "REJECT" || decision.decision === "DEFER") continue;
       if (lines.length >= 4) continue;
       const kinds = [...new Set(project.items.map((item) => item.kind))].join(", ");
       const label = projectLabel(project, access.conversationId);
+      const next = (project.checkpoint?.nextAction ?? "").trim() || (project.actionableTasks ?? [])[0] || "";
       lines.push(
-        `- ${label ? `${label} ` : ""}${project.name}${project.description ? ` — ${project.description}` : ""} (${project.items.length} item(s): ${kinds})`,
+        `- ${label ? `${label} ` : ""}${project.name}${direction ? ` — ${direction.slice(0, 220)}` : ""}` +
+          `${project.items.length > 0 ? ` (${project.items.length} item(s): ${kinds})` : ""}` +
+          `${next ? ` · next: ${next.slice(0, 160)}` : ""}`,
       );
     }
 
