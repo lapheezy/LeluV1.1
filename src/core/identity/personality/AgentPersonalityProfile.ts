@@ -26,6 +26,12 @@
 
 import type { TraitStatus } from "../LeluIdentity";
 import {
+  copyProcedure,
+  renderProcedure,
+  validProcedureFor,
+  type BehaviourProcedure,
+} from "./BehaviourProcedures";
+import {
   seedValues,
   type AgentRoleClass,
   type AuthoredIdentity,
@@ -104,9 +110,24 @@ export interface PersonalityProposal {
   evidenceIds: string[];
   status: ProposalStatus;
   at: number;
+  /**
+   * H1.21B: the operational half of the proposal. A proposal without one
+   * is a label, and a label changes no decision, so it is not proposed.
+   */
+  procedure?: BehaviourProcedure;
   decidedAt?: number;
   decidedBy?: string;
   rejectionReason?: string;
+}
+
+/** A procedure that survived a decision. Frozen at acceptance time. */
+export interface AcceptedProcedure {
+  traitId: string;
+  proposalId: string;
+  acceptedAt: number;
+  /** The revision the acceptance created; history is keyed by it. */
+  revision: number;
+  procedure: BehaviourProcedure;
 }
 
 export interface ProfileSnapshot {
@@ -115,6 +136,7 @@ export interface ProfileSnapshot {
   summary: string;
   state: {
     traits: PersonalityTrait[];
+    procedures: AcceptedProcedure[];
     values: string[];
     motivations: string[];
     expression: ExpressionEnvelope;
@@ -139,6 +161,8 @@ export interface AgentPersonalityProfile {
   authored: AuthoredIdentity;
   contractFingerprint: string;
   traits: PersonalityTrait[];
+  /** Procedures installed by accepted proposals. Empty until one is accepted. */
+  procedures: AcceptedProcedure[];
   values: string[];
   motivations: string[];
   expression: ExpressionEnvelope;
@@ -188,6 +212,7 @@ export function createProfile(contract: IdentityContract, at = nowClock()): Agen
     authored: { ...contract.authored, capabilities: [...contract.authored.capabilities], knowledge: [...contract.authored.knowledge] },
     contractFingerprint: contract.fingerprint,
     traits: contract.traitSeeds.map((seed) => seedTrait(seed, at)),
+    procedures: [],
     values: seedValues(contract.roleClass),
     motivations: [],
     expression: { ...contract.expression, avoid: [...contract.expression.avoid] },
@@ -349,6 +374,8 @@ export interface DevelopmentHypothesis {
   contradictions: number;
   blocked: boolean;
   blockedReason?: string;
+  /** What acceptance would install. Absence blocks the hypothesis. */
+  procedure?: BehaviourProcedure;
 }
 
 /**
@@ -364,6 +391,9 @@ export function deriveHypotheses(profile: AgentPersonalityProfile): DevelopmentH
     const supporting = profile.evidence.filter((item) => item.traitId === trait.id && !item.contradiction);
     const opposing = profile.evidence.filter((item) => item.traitId === trait.id && item.contradiction);
     if (supporting.length === 0 && opposing.length === 0) continue;
+    // The procedure is resolved at hypothesis time, so what a proposal would
+    // install is visible in the review surface before any decision.
+    const procedure = validProcedureFor(profile.roleClass, trait.id) ?? undefined;
 
     const decided = supporting.length + opposing.length;
     const contradictionShare = opposing.length / decided;
@@ -380,6 +410,7 @@ export function deriveHypotheses(profile: AgentPersonalityProfile): DevelopmentH
         contradictions: opposing.length,
         blocked: true,
         blockedReason: "Contradictory evidence dominates; no change is proposed.",
+        ...(procedure ? { procedure } : {}),
       });
       continue;
     }
@@ -390,6 +421,24 @@ export function deriveHypotheses(profile: AgentPersonalityProfile): DevelopmentH
       trait.confidence >= PROFILE_THRESHOLDS.emergingConfidence;
     if (!readyForEmerging) continue;
 
+    // H1.21B: evidence is not enough to propose anything. What is proposed
+    // must be a procedure a reviewer can test, or the change would be a
+    // stronger word attached to the same behaviour.
+    if (!procedure) {
+      hypotheses.push({
+        traitId: trait.id,
+        traitName: trait.name,
+        kind: "trait",
+        rationale: `${supporting.length} supporting observation(s), confidence ${trait.confidence.toFixed(2)} — but no tested procedure exists for this trait in the ${profile.roleClass} role.`,
+        evidenceIds: supporting.map((item) => item.id),
+        confidence: trait.confidence,
+        contradictions: opposing.length,
+        blocked: true,
+        blockedReason: "A trait label without a procedure changes no decision; no change is proposed.",
+      });
+      continue;
+    }
+
     hypotheses.push({
       traitId: trait.id,
       traitName: trait.name,
@@ -399,6 +448,7 @@ export function deriveHypotheses(profile: AgentPersonalityProfile): DevelopmentH
       confidence: trait.confidence,
       contradictions: opposing.length,
       blocked: false,
+      procedure,
     });
   }
   return hypotheses;
@@ -412,6 +462,9 @@ export function buildProposal(
 ): { profile: AgentPersonalityProfile; proposal?: PersonalityProposal; reason?: string } {
   if (hypothesis.blocked) return { profile, reason: hypothesis.blockedReason ?? "Blocked by contradictory evidence." };
   if (hypothesis.evidenceIds.length === 0) return { profile, reason: "A change without evidence is not proposed." };
+  if (!hypothesis.procedure) {
+    return { profile, reason: "A proposal without a procedure would change wording, not behaviour; none is made." };
+  }
 
   const duplicate = profile.proposals.some(
     (proposal) => proposal.traitId === hypothesis.traitId && proposal.status === "pending",
@@ -426,6 +479,7 @@ export function buildProposal(
     evidenceIds: [...hypothesis.evidenceIds],
     status: "pending",
     at,
+    procedure: copyProcedure(hypothesis.procedure),
   };
   return {
     profile: {
@@ -455,6 +509,7 @@ function snapshotOf(profile: AgentPersonalityProfile, summary: string, at: numbe
     summary,
     state: {
       traits: profile.traits.map((trait) => ({ ...trait, observations: [...trait.observations] })),
+      procedures: [...(profile.procedures ?? [])],
       values: [...profile.values],
       motivations: [...profile.motivations],
       expression: { ...profile.expression, avoid: [...profile.expression.avoid] },
@@ -507,9 +562,25 @@ export function acceptProposal(
     decidedAt: at,
     decidedBy: input.decidedBy,
   };
+  // Acceptance installs the procedure, not just the status. Re-accepting a
+  // later proposal for the same trait replaces the installed one; the same
+  // trait never carries two competing procedures.
+  const acceptedProcedure: AcceptedProcedure | null = proposal.procedure
+    ? {
+        traitId: trait.id,
+        proposalId: proposal.id,
+        acceptedAt: at,
+        revision: profile.revision + 1,
+        procedure: copyProcedure(proposal.procedure),
+      }
+    : null;
+  const procedures = acceptedProcedure
+    ? [...(profile.procedures ?? []).filter((item) => item.traitId !== trait.id), acceptedProcedure]
+    : [...(profile.procedures ?? [])];
   const next: AgentPersonalityProfile = {
     ...profile,
     traits: profile.traits.map((item) => (item.id === trait.id ? promoted : item)),
+    procedures,
     proposals: profile.proposals.map((item) => (item.id === proposal.id ? accepted : item)),
     history: [...profile.history, before].slice(-PROFILE_LIMITS.maxHistory),
     revision: profile.revision + 1,
@@ -570,6 +641,9 @@ export function restoreRevision(
   const restored: AgentPersonalityProfile = {
     ...profile,
     traits: snapshot.state.traits.map((trait) => ({ ...trait, observations: [...trait.observations] })),
+    // A restored revision carries the procedures that revision had. Otherwise
+    // "restore" would leave the behaviour of the mistake in place.
+    procedures: [...(snapshot.state.procedures ?? [])],
     values: [...snapshot.state.values],
     motivations: [...snapshot.state.motivations],
     expression: { ...snapshot.state.expression, avoid: [...snapshot.state.expression.avoid] },
@@ -608,8 +682,13 @@ export function renderPersonalityPrompt(
    * H1.21A: the behavioural-proof harness needs the authored envelope
    * WITHOUT anything the agent earned, so an improvement can be attributed
    * to development rather than to restating the role. Default is unchanged.
+   *
+   * H1.21B: `includeProcedures` separates the two halves of an accepted
+   * change, so a run can be measured with the trait label alone (the
+   * control) and with its procedure (the treatment). Production includes
+   * both.
    */
-  options: { includeEarned?: boolean } = {},
+  options: { includeEarned?: boolean; includeProcedures?: boolean } = {},
 ): string {
   // Only earned traits are claimed. A contested ("evolving") or declining
   // trait is evidence AGAINST a claim, so presenting it as developed would
@@ -638,6 +717,19 @@ export function renderPersonalityPrompt(
         .join(", ")}. Do not present these as strengths.`,
     );
   }
+  // The operational half. A trait name tells a model nothing it did not
+  // already know; a procedure tells it what to do in a named situation and
+  // how a reviewer will judge the result.
+  if (earned.length > 0 && options.includeProcedures !== false) {
+    const earnedNames = new Map(earned.map((trait) => [trait.id, trait.name]));
+    for (const accepted of profile.procedures ?? []) {
+      const traitName = earnedNames.get(accepted.traitId);
+      // A procedure whose trait is not currently claimed is not rendered:
+      // a demoted trait's procedure would be development the record denies.
+      if (!traitName) continue;
+      lines.push(...renderProcedure(accepted.procedure, traitName));
+    }
+  }
   if (profile.values.length > 0) lines.push(`Values you act on: ${profile.values.join(", ")}.`);
   lines.push(
     `Expression: ${profile.expression.register}; humour ${profile.expression.humor}; challenge ${profile.expression.challenge}.`,
@@ -647,5 +739,8 @@ export function renderPersonalityPrompt(
   );
   if (profile.regulation.escalateTo) lines.push(`Escalate beyond your authority to ${profile.regulation.escalateTo}.`);
   lines.push("This is who you are, not a script. Do not recite it.");
+  if (earned.length > 0 && options.includeProcedures !== false && (profile.procedures ?? []).length > 0) {
+    lines.push("Where a procedure's trigger applies, follow it; it is an instruction, not a phrase to quote.");
+  }
   return lines.join("\n");
 }

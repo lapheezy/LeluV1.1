@@ -232,6 +232,53 @@ export default function GenesisAgentDevelopment({ agent }: GenesisAgentDevelopme
         </div>
       </div>
 
+      {/* accepted procedures: what the agent is actually given */}
+      <div data-testid="agent-development-procedures">
+        <div style={eyebrow}>
+          Procedures given to this agent · {profile.procedures.length}
+        </div>
+        {profile.procedures.length === 0 ? (
+          <div style={{ fontSize: 11.5, opacity: 0.55 }}>
+            None yet. A trait is only installed as a procedure, so no accepted change can be a label without one.
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {profile.procedures.map((accepted) => {
+              const trait = profile.traits.find((item) => item.id === accepted.traitId);
+              const procedure = accepted.procedure;
+              return (
+                <div
+                  key={`${accepted.traitId}-${accepted.revision}`}
+                  style={{ border: "1px solid rgba(74,222,128,0.32)", borderRadius: 12, padding: 10, background: "rgba(74,222,128,0.05)" }}
+                >
+                  <div style={{ fontSize: 12.5, fontWeight: 600 }}>
+                    {trait?.name ?? accepted.traitId} · {procedure.roleClass} procedure
+                    <span style={{ fontWeight: 400, opacity: 0.6 }}> · revision {accepted.revision} · {accepted.proposalId}</span>
+                  </div>
+                  <div style={{ fontSize: 11, opacity: 0.8, marginTop: 5, lineHeight: 1.5 }}>
+                    <strong>When:</strong> {procedure.trigger}
+                  </div>
+                  <ol style={{ margin: "4px 0 0 16px", padding: 0, fontSize: 11, opacity: 0.85, lineHeight: 1.5 }}>
+                    {procedure.steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                  <div style={{ fontSize: 11, opacity: 0.8, marginTop: 4, lineHeight: 1.5 }}>
+                    <strong>Change the decision if:</strong> {procedure.decisionEvidence.join(" ")}
+                  </div>
+                  <div style={{ fontSize: 11, opacity: 0.8, lineHeight: 1.5 }}>
+                    <strong>Done when:</strong> {procedure.successCriterion}
+                  </div>
+                  <div style={{ fontSize: 11, opacity: 0.65, lineHeight: 1.5 }}>
+                    <strong>Not for:</strong> {procedure.boundaries.join(" ")}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
       {/* review queue */}
       <div data-testid="agent-development-proposals">
         <div style={eyebrow}>Proposals awaiting your review · {pending.length}</div>
@@ -285,6 +332,32 @@ export default function GenesisAgentDevelopment({ agent }: GenesisAgentDevelopme
                   </button>
                 </div>
                 <div style={{ fontSize: 11.5, opacity: 0.8, marginTop: 6, lineHeight: 1.5 }}>{proposal.rationale}</div>
+                {proposal.procedure ? (
+                  <div
+                    data-testid={`agent-development-procedure-${proposal.id}`}
+                    style={{ marginTop: 6, borderLeft: "2px solid rgba(125,211,252,0.55)", paddingLeft: 8, fontSize: 11, opacity: 0.85, lineHeight: 1.5 }}
+                  >
+                    <div style={{ textTransform: "uppercase", letterSpacing: "0.12em", fontSize: 9.5, opacity: 0.7 }}>
+                      Procedure it would install
+                    </div>
+                    <div>
+                      <strong>When:</strong> {proposal.procedure.trigger}
+                    </div>
+                    <div>
+                      <strong>Does:</strong> {proposal.procedure.steps.join(" ")}
+                    </div>
+                    <div>
+                      <strong>Done when:</strong> {proposal.procedure.successCriterion}
+                    </div>
+                    <div style={{ opacity: 0.8 }}>
+                      <strong>Not for:</strong> {proposal.procedure.boundaries.join(" ")}
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ marginTop: 6, fontSize: 11, color: "#fca5a5" }}>
+                    No procedure: accepting this would change wording, not behaviour.
+                  </div>
+                )}
                 {open ? (
                   <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 4 }}>
                     {supporting.map((item) => (

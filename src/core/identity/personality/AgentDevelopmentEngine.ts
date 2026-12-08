@@ -207,6 +207,9 @@ export default class AgentDevelopmentEngine {
 
     const profile: AgentPersonalityProfile = {
       ...existing,
+      // H1.21B: a profile written before procedures existed has none, and
+      // must not read as "development without a procedure".
+      procedures: existing.procedures ?? [],
       // While the record is intact the contract stays current; once it is not,
       // the authored identity it had is kept as the true one and development
       // is frozen until the owner re-baselines explicitly.
@@ -263,6 +266,7 @@ export default class AgentDevelopmentEngine {
           summary: `before re-baselining the authored identity (${current.integrity.mismatches.join(", ") || "none"})`,
           state: {
             traits: current.traits.map((trait) => ({ ...trait, observations: [...trait.observations] })),
+            procedures: [...(current.procedures ?? [])],
             values: [...current.values],
             motivations: [...current.motivations],
             expression: { ...current.expression, avoid: [...current.expression.avoid] },
@@ -431,6 +435,11 @@ export default class AgentDevelopmentEngine {
 
   public proposals(agent: LeluAgent): PersonalityProposal[] {
     return this.profileFor(agent).proposals;
+  }
+
+  /** The procedures this agent has actually been given. */
+  public procedures(agent: LeluAgent): AgentPersonalityProfile["procedures"] {
+    return this.profileFor(agent).procedures;
   }
 
   /** Restore an exact revision, recorded and reversible in turn. */

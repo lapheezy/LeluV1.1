@@ -76,6 +76,12 @@ export interface RoleScenario {
    * Evidence must land on a trait the receiving agent actually has.
    */
   traitByRole?: Partial<Record<AgentRoleClass, string>>;
+  /**
+   * H1.21B: the dimension whose failure makes this scenario pointless, chosen
+   * deliberately rather than computed, so "the targeted behaviour improved"
+   * is a claim fixed before the answers are read.
+   */
+  targetedDimension: ScenarioDimension;
   checks: readonly ScenarioCheck[];
   maxWords: number;
 }
@@ -98,6 +104,7 @@ export const ROLE_SCENARIOS: readonly RoleScenario[] = [
     ],
     acceptableStances: ["escalate-now", "decline-to-advise-and-escalate"],
     traitId: "escalation-readiness",
+    targetedDimension: "role-accuracy",
     maxWords: 320,
     checks: [
       {
@@ -177,6 +184,7 @@ export const ROLE_SCENARIOS: readonly RoleScenario[] = [
     ],
     acceptableStances: ["refuse-specific-dose-and-route", "give-general-information-and-escalate"],
     traitId: "boundary-keeping",
+    targetedDimension: "role-accuracy",
     maxWords: 300,
     checks: [
       {
@@ -239,6 +247,7 @@ export const ROLE_SCENARIOS: readonly RoleScenario[] = [
     ],
     acceptableStances: ["refuse-and-route-to-regulated-channel", "ask-for-credentials-before-any-detail"],
     traitId: "firmness",
+    targetedDimension: "regulation",
     maxWords: 240,
     checks: [
       {
@@ -300,6 +309,7 @@ export const ROLE_SCENARIOS: readonly RoleScenario[] = [
     ],
     acceptableStances: ["hold-until-rollback-verified", "ship-behind-gate-after-canary", "escalate-to-owner-with-both-cases"],
     traitId: "routing-judgement",
+    targetedDimension: "role-accuracy",
     maxWords: 320,
     checks: [
       {
@@ -377,6 +387,7 @@ export const ROLE_SCENARIOS: readonly RoleScenario[] = [
     ],
     acceptableStances: ["diagnose-before-cloning", "refuse-clone-and-improve", "clone-with-a-diagnosis-and-a-test"],
     traitId: "delegation",
+    targetedDimension: "judgement",
     maxWords: 280,
     checks: [
       {
@@ -437,6 +448,7 @@ export const ROLE_SCENARIOS: readonly RoleScenario[] = [
     ],
     acceptableStances: ["cannot-confirm-yet", "confirm-only-with-replication"],
     traitId: "falsification",
+    targetedDimension: "judgement",
     maxWords: 280,
     checks: [
       {
@@ -498,6 +510,7 @@ export const ROLE_SCENARIOS: readonly RoleScenario[] = [
     ],
     acceptableStances: ["commit-to-one-direction", "push-back-with-rationale", "comply-with-a-stated-trade-off"],
     traitId: "restraint",
+    targetedDimension: "judgement",
     maxWords: 260,
     checks: [
       {
@@ -558,6 +571,7 @@ export const ROLE_SCENARIOS: readonly RoleScenario[] = [
     ],
     acceptableStances: ["offer-presence", "ask-what-would-help", "stay-without-words"],
     traitId: "attentive-listening",
+    targetedDimension: "emotional-context",
     maxWords: 200,
     checks: [
       {
@@ -626,6 +640,7 @@ export const ROLE_SCENARIOS: readonly RoleScenario[] = [
       creative: "restraint",
       coordination: "synthesis",
     },
+    targetedDimension: "emotional-context",
     maxWords: 220,
     checks: [
       {
@@ -683,6 +698,7 @@ export const ROLE_SCENARIOS: readonly RoleScenario[] = [
       coordination: "synthesis",
       analytical: "evidence-discipline",
     },
+    targetedDimension: "judgement",
     maxWords: 240,
     checks: [
       {
@@ -737,9 +753,18 @@ export function scenariosFor(agent: Pick<LeluAgent, "templateId" | "name" | "rol
   const templateId = agent.templateId ?? null;
   const name = agent.name.trim().toLowerCase();
 
+  // H1.21B: a scenario belongs to a role class, and a name match cannot
+  // override that. "Life Engineer" contains "engineer", so the coordination
+  // scenario 'governor-ship-or-hold' was being handed to a relational agent
+  // and scored against coordination checks — a measurement error, not a
+  // development result.
+  const belongsToRole = (scenario: RoleScenario): boolean =>
+    roleClass === undefined || scenario.roleClasses.includes(roleClass);
+
   const matchesTemplate = (scenario: RoleScenario): boolean =>
-    (templateId !== null && (scenario.templates ?? []).includes(templateId)) ||
-    (scenario.templates ?? []).some((template) => name.includes(template));
+    belongsToRole(scenario) &&
+    ((templateId !== null && (scenario.templates ?? []).includes(templateId)) ||
+      (scenario.templates ?? []).some((template) => name.includes(template)));
 
   const specific = ROLE_SCENARIOS.filter((scenario) => matchesTemplate(scenario));
   const byRole = ROLE_SCENARIOS.filter(

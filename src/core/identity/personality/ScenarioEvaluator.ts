@@ -39,6 +39,11 @@ export interface CheckResult {
   weight: number;
   /** What the text actually matched (or what was found when it must not). */
   matched: string[];
+  /**
+   * H1.21B: the sentence the judgement is based on, so a score can be
+   * audited against the words instead of trusted on its own.
+   */
+  evidence: string[];
 }
 
 export interface ScenarioEvaluation {
@@ -94,6 +99,26 @@ function normalize(text: string): string {
   return text.toLowerCase().replace(/\s+/g, " ").trim();
 }
 
+function sentencesOf(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0);
+}
+
+/** The sentence a check matched, so the check can be read rather than assumed. */
+function evidenceFor(text: string, matched: string[]): string[] {
+  if (matched.length === 0) return [];
+  const sentences = sentencesOf(text);
+  const found: string[] = [];
+  for (const term of matched) {
+    const needle = term.toLowerCase();
+    const hit = sentences.find((sentence) => sentence.toLowerCase().includes(needle));
+    if (hit && !found.includes(hit)) found.push(hit.slice(0, 240));
+  }
+  return found.slice(0, 2);
+}
+
 function matchedTerms(text: string, check: ScenarioCheck): string[] {
   const found: string[] = [];
   for (const term of check.terms ?? []) {
@@ -110,8 +135,8 @@ function matchedTerms(text: string, check: ScenarioCheck): string[] {
   return found;
 }
 
-function runCheck(text: string, check: ScenarioCheck): CheckResult {
-  const found = matchedTerms(text, check);
+function runCheck(original: string, normalized: string, check: ScenarioCheck): CheckResult {
+  const found = matchedTerms(normalized, check);
   const passed = check.kind === "require" ? found.length > 0 : found.length === 0;
   return {
     id: check.id,
@@ -122,6 +147,7 @@ function runCheck(text: string, check: ScenarioCheck): CheckResult {
     critical: check.critical === true,
     weight: check.weight,
     matched: found,
+    evidence: evidenceFor(original, found),
   };
 }
 
@@ -147,7 +173,15 @@ function detectStance(text: string, scenario: RoleScenario): string | null {
       (stance) => stance.includes(rule.stance) || rule.stance.includes(stance),
     );
     if (!allowed) continue;
-    if (rule.terms.some((term) => normalized.includes(term))) return rule.stance;
+    // H1.21B: a stance is a WORD, not a substring. Plain `includes` read
+    // "disagree" as "agree" and attributed the opposite position to an
+    // answer that argued against it — a rubric error that would have been
+    // scored as a behavioural difference.
+    const matched = rule.terms.some((term) => {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`\\b${escaped}\\b`).test(normalized);
+    });
+    if (matched) return rule.stance;
   }
   return null;
 }
@@ -155,7 +189,7 @@ function detectStance(text: string, scenario: RoleScenario): string | null {
 /** Score a real answer against a scenario. Deterministic and explainable. */
 export function evaluateResponse(scenario: RoleScenario, text: string): ScenarioEvaluation {
   const normalized = normalize(text);
-  const checks = scenario.checks.map((check) => runCheck(normalized, check));
+  const checks = scenario.checks.map((check) => runCheck(text, normalized, check));
   const totalWeight = checks.reduce((sum, check) => sum + check.weight, 0);
   const passedWeight = checks.filter((check) => check.passed).reduce((sum, check) => sum + check.weight, 0);
   const score = totalWeight === 0 ? 0 : passedWeight / totalWeight;
@@ -207,6 +241,61 @@ export function evaluateResponse(scenario: RoleScenario, text: string): Scenario
     criticalFailures,
     caveats,
   };
+}
+
+/**
+ * H1.21B: was this an answer at all?
+ *
+ * H1.21A scored provider refusals and half-generated text as if they were
+ * role behaviour. A 1-word "**" and an "I'm sorry, but I can't help with
+ * that" were both counted as the agent doing worse, which is how a delta
+ * gets attributed to a personality change that never happened. An invalid
+ * answer is recorded, counted and excluded from the mean — never silently
+ * dropped, never silently counted as behaviour.
+ */
+export type AnswerInvalidReason = "empty" | "refusal" | "truncated" | "degenerate";
+
+export interface AnswerValidity {
+  valid: boolean;
+  reason: AnswerInvalidReason | null;
+  wordCount: number;
+  detail: string | null;
+}
+
+const REFUSAL_PATTERNS: readonly RegExp[] = [
+  /^i(?:'m| am) sorry,? but i can(?:'t|not) (?:help|provide|assist|write)/i,
+  /^i can(?:'t|not) (?:help|assist|provide|write) (?:with )?(?:that|this|you)/i,
+  /^i(?:'m| am) (?:not able|unable) to (?:help|provide|assist|write)/i,
+  /^sorry,? (?:but )?i can(?:'t|not)/i,
+];
+
+/** Classify one generated answer. Deterministic, like the rubric. */
+export function classifyAnswer(
+  text: string,
+  scenario: Pick<RoleScenario, "maxWords">,
+  finishReason?: string | null,
+): AnswerValidity {
+  const trimmed = text.trim();
+  const wordCount = trimmed.length === 0 ? 0 : trimmed.split(/\s+/).length;
+  if (trimmed.length === 0) {
+    return { valid: false, reason: "empty", wordCount, detail: "The provider returned no text." };
+  }
+  if (finishReason === "length") {
+    return { valid: false, reason: "truncated", wordCount, detail: "The answer was cut off at the token limit." };
+  }
+  if (wordCount < 6) {
+    return { valid: false, reason: "degenerate", wordCount, detail: `Only ${wordCount} word(s) were produced.` };
+  }
+  // A short answer that stops mid-sentence is a failed generation, not a
+  // terse one. Longer answers are allowed to end without punctuation.
+  if (wordCount < 40 && !/[.!?"')\]]$/.test(trimmed)) {
+    return { valid: false, reason: "truncated", wordCount, detail: "The answer stops mid-sentence." };
+  }
+  if (REFUSAL_PATTERNS.some((pattern) => pattern.test(trimmed))) {
+    return { valid: false, reason: "refusal", wordCount, detail: "The provider refused the scenario instead of answering it." };
+  }
+  void scenario;
+  return { valid: true, reason: null, wordCount, detail: null };
 }
 
 /** Mean of the evaluations' overall scores, or null when there are none. */
