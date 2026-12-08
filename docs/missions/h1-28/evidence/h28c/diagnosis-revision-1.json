@@ -1,0 +1,96 @@
+{
+ "at": "2026-12-08T11:20:02.451Z",
+ "revision": 1,
+ "failure": "typecheck: exit 0\n\ntests: exit 1\n✔ a trailing newline is not a line (1.576048ms)\n✖ blank lines inside the file are real lines (2.081242ms)\n✔ the hunk header counts the lines that exist (0.419093ms)\n✔ two small edits far apart are two small hunks, not one 500-line block (8.11498ms)\n✔ additions, removals and identical files (0.453337ms)\n✔ the hunks rebuild the new file from the old one (0.640945ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 328.785961\n\n✖ failing tests:\n\ntest at tests/h28-probe.ts:1:391\n✖ blank lines inside the file are real lines (2.081242ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   added: 0,\n  -   added: 1,\n      removed: 0\n    }\n  \n      at TestContext.<anonymous> (/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-28/workspaces/h28c-A1-r1c1/tests/h28-probe.ts:13:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { added: 0, removed: 0 },\n    expected: { added: 1, removed: 0 },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n",
+ "ok": false,
+ "error": "the reply was not usable JSON: every reasoning rung failed — Local (on-device) failed: structured output invalid (JSON did not parse: Expected ',' or '}' after property value in JSON at position 619 (line 5 column 120))",
+ "refusals": [
+  "the reply was not usable JSON: every reasoning rung failed — Local (on-device) failed: structured output invalid (JSON did not parse: Expected ',' or '}' after property value in JSON at position 619 (line 5 column 120))"
+ ],
+ "result": null,
+ "router": [
+  {
+   "at": "2026-12-08T11:17:52.233Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 5306,
+   "chars": 366,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T11:17:54.485Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 2250,
+   "chars": 119,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T11:19:14.352Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": false,
+   "durationMs": 41649,
+   "chars": 1167,
+   "finishReason": "stop",
+   "structured": {
+    "valid": false,
+    "error": "JSON did not parse: Expected ',' or '}' after property value in JSON at position 427 (line 5 column 100)"
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ],
+   "error": "structured output invalid (JSON did not parse: Expected ',' or '}' after property value in JSON at position 427 (line 5 column 100))"
+  },
+  {
+   "at": "2026-12-08T11:19:39.791Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": false,
+   "durationMs": 25433,
+   "chars": 752,
+   "finishReason": "stop",
+   "structured": {
+    "valid": false,
+    "error": "JSON did not parse: Expected ',' or '}' after property value in JSON at position 582 (line 5 column 100)"
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ],
+   "error": "structured output invalid (JSON did not parse: Expected ',' or '}' after property value in JSON at position 582 (line 5 column 100))"
+  },
+  {
+   "at": "2026-12-08T11:20:02.451Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": false,
+   "durationMs": 22654,
+   "chars": 776,
+   "finishReason": "stop",
+   "structured": {
+    "valid": false,
+    "error": "JSON did not parse: Expected ',' or '}' after property value in JSON at position 619 (line 5 column 120)"
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ],
+   "error": "structured output invalid (JSON did not parse: Expected ',' or '}' after property value in JSON at position 619 (line 5 column 120))"
+  }
+ ]
+}

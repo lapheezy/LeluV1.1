@@ -1,0 +1,38 @@
+{
+  "id": "h1-28-anchored-repair",
+  "title": "Repair one measured defect through a harness-proven anchor, and keep the last verified bytes",
+  "why": "H1.28 measured that selecting a defect from evidence is no longer the obstacle, and that a small model still cannot copy a path and a line out of that evidence. This playbook moves the provenance work into the harness and keeps the reasoning with you: three deterministic probes decide what is defective, the harness resolves and re-checks the anchor against the bytes it read, you choose among the proven candidates and write ONE bounded replacement, and only a complete check set run twice — in two fresh disposable copies, under two run ids, neither of them the run that wrote the change — can move the immutable last-known-good candidate. Measured 2026-12-08 on branch mission/h1-20-operational-autonomy from ad378640, provider local (Ollama) / qwen2.5-coder:3b, allowCloud=false: six runs, every one selected the same measured defect (A1, a trailing newline counted as an added line); ten replacement attempts, all compiling, none passing the probe; nothing was promoted and the vault ended with no candidate and no pointer. That is a FAIL on the autonomy criterion and a PASS on protection: the failing revisions could not damage verified state. Read docs/missions/h1-28/H1-28-ACCEPTANCE.md before repeating it.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "measure",
+      "title": "Measure which defects are real, and resolve the anchors yourself",
+      "kind": "tsx",
+      "script": "scripts/h1-28/anchored.ts",
+      "args": ["measure", "--label", "playbook"],
+      "why": "Runs three deterministic probes over the real modules — the trailing-newline line count in plugins/lineDiff.ts, the brace counting in cutOff(), and the last-brace slice in validateStructured() — and keeps only the probes that FAIL. For each one it finds the declaration span by text, counts to the closing brace, and resolves the anchor with resolveAnchor(), which refuses a wrong file, an out-of-range line, a fabricated quote, a quote that moved (stale), and a repeated quote without a line (ambiguous). Writes docs/missions/h1-28/evidence/<label>/measurement.json with the measurements, the anchors, and the probes that passed and were therefore not candidates."
+    },
+    {
+      "id": "run",
+      "title": "Choose one candidate and write the bounded replacement, then let the checks decide",
+      "kind": "tsx",
+      "script": "scripts/h1-28/anchored.ts",
+      "args": ["run", "--label", "playbook"],
+      "why": "MEASURE, then ask the local model to select one candidate and say why it matters (validated against the offered ids, a reason, and a hypothesis). The replacement prompt contains a numbered window of real source with the span marked >>>, the instruction and the acceptance criterion — never a path or a line to copy. A reply that is a numbered listing, a diff, a truncated text or a no-op is refused (two attempts). Each revision is a disposable copy from verified bytes; a fresh disposable copy of the real tree then runs tsc for both programs and the probe together, and a failing probe is diagnosed from the real output through IndependentEngineeringCycle.diagnose (the cause must be quoted from that output) before one corrected revision. Three revisions maximum; a second, independent check run on a NEW copy under a different run id must also pass before promotion. On success the byte-identical file is applied to the real tree by applyPersistedRun with its stale-hash check."
+    },
+    {
+      "id": "apply",
+      "title": "Apply only what was promoted, atomically, through the existing applier",
+      "kind": "tsx",
+      "script": "scripts/h1-28/anchored.ts",
+      "args": ["apply", "--label", "playbook"],
+      "why": "Reads accepted.json (written after promotion) and checks.json for the verified copy, records a persisted run with the original sha256 as its base hash, installs the internal principal's scope, and calls applyPersistedRun — which refuses a stale file, writes through temp-file + rename, reads every file back and re-hashes it, and rolls back on any failure. Nothing here re-asks a model."
+    },
+    {
+      "id": "gate",
+      "title": "Believe the run only if the suite and the chat surface still say the same thing",
+      "kind": "note",
+      "why": "Run tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 over tests/h1-28-verified-state.test.ts (11 tests), tests/h1-28-evidence-anchor.test.ts (15) and tests/h1-28-recovery.test.ts (6), plus npm run typecheck. Then run the whole suite and compare the failing test IDENTITIES with docs/missions/h1-24/evidence/full-suite.log — this mission's 14 are identical to that baseline and a strict subset of H1.27's 15. Finally run tests/chat-surface.test.ts (33/33, including 'expand() restores the first-screen chat panel and preserves conversation identity'); the four GenesisInterface/composer failures in the full suite are pre-existing and appear in the same baseline log."
+    }
+  ]
+}

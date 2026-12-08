@@ -1,0 +1,81 @@
+{
+ "at": "2026-12-08T11:36:26.257Z",
+ "ok": false,
+ "reason": "no revision passed the complete checks within 3",
+ "revisions": [
+  {
+   "revision": 1,
+   "digest": "bc4cb2ca1c0b40ded7c7883d1c33518875e866a678d40c7e937feb8a52f3e5a0",
+   "copyId": "h28f-A1-r1-613fe1e2",
+   "chars": 4999,
+   "checks": [
+    {
+     "name": "typecheck",
+     "ok": true
+    },
+    {
+     "name": "tests",
+     "ok": false
+    }
+   ],
+   "replacementAttempts": 1,
+   "diagnosis": {
+    "decision": "retry",
+    "cause": "The test 'blank lines inside the file are real lines' failed because the actual output was {added: 0, removed: 0} but the expected output was {added: 1, removed: 0}.",
+    "evidence": [
+     "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: + actual - expected\n{\n  +   added: 0,\n  -   added: 1,\n      removed: 0\n}\n  at TestContext.<anonymous> (/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-28/workspaces/h28f-A1-r1c1/tests/h28-probe.ts:13:10)"
+    ]
+   }
+  },
+  {
+   "revision": 2,
+   "digest": "ad924d62dddead41f5daf48257fca2b3826d0da8cb059bef62482372919ff2b3",
+   "copyId": "h28f-A1-r2-613fe1e2",
+   "chars": 4967,
+   "checks": [
+    {
+     "name": "typecheck",
+     "ok": true
+    },
+    {
+     "name": "tests",
+     "ok": false
+    }
+   ],
+   "replacementAttempts": 1,
+   "diagnosis": {
+    "decision": "retry",
+    "cause": "The function `split` is incorrectly splitting the input string by newline characters, resulting in incorrect line counts.",
+    "evidence": [
+     "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: + actual - expected"
+    ]
+   }
+  },
+  {
+   "revision": 3,
+   "digest": "6cb6e0e42f9efa049feafb55b13859587c236dad84fbdf02d8c509019fd6fcf7",
+   "copyId": "h28f-A1-r3-613fe1e2",
+   "chars": 4970,
+   "checks": [
+    {
+     "name": "typecheck",
+     "ok": true
+    },
+    {
+     "name": "tests",
+     "ok": false
+    }
+   ],
+   "replacementAttempts": 1,
+   "diagnosis": {
+    "decision": "retry",
+    "cause": "The function `split` is incorrectly splitting the text by `\\r?\\n`, which does not handle Windows-style line endings (`\\r\\n`).",
+    "evidence": [
+     "test at tests/h28-probe.ts:1:134",
+     "test at tests/h28-probe.ts:1:391"
+    ]
+   }
+  }
+ ],
+ "protected": null
+}
