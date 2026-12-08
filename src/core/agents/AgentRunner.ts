@@ -227,9 +227,13 @@ export default class AgentRunner {
         completedAt: Date.now(),
         executionId: execution.id,
       });
-      // Experience → evidence for THIS agent. Contained: a task that ran
-      // successfully is not undone because development recording failed.
-      this.recordDevelopment(agent, task, true);
+      // Experience → evidence for THIS agent. A provider that answered
+      // "offline" produced no work by this agent, and an empty answer is not
+      // a completed task: neither is evidence about its role. Contained: a
+      // task that ran successfully is not undone because development
+      // recording failed.
+      const realAnswer = response.provider !== "offline" && response.text.trim().length > 0;
+      this.recordDevelopment(agent, task, realAnswer ? true : "degraded");
       registry.message(registryId, "out");
       registry.settle(registryId, { ok: response.provider !== "offline", error: response.provider === "offline" ? "no provider answered (offline)" : undefined, end: !options.dialogue });
       // The agent's result RETURNS to the runtime here, rather than
@@ -340,7 +344,7 @@ export default class AgentRunner {
   }
 
   /** Record a run as evidence against the agent's own role traits. */
-  private recordDevelopment(agent: LeluAgent, task: string, ok: boolean): void {
+  private recordDevelopment(agent: LeluAgent, task: string, ok: boolean | "degraded"): void {
     try {
       AgentDevelopmentEngine.getInstance().observeTaskOutcome(agent, task, ok);
     } catch {

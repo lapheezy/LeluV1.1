@@ -34,9 +34,11 @@
 
 import MediatedStore from "../../persistence/MediatedStore";
 import PersonalityGuard from "../../security/PersonalityGuard";
+import AgentKnowledgeExchange from "../../agents/AgentKnowledgeExchange";
 import type { LeluAgent } from "../../agents/AgentTypes";
 import { contractFor, verifyAuthoredIdentity, type IdentityContract } from "./AgentIdentityContract";
 import {
+  PROFILE_LIMITS,
   acceptProposal,
   buildProposal,
   createProfile,
@@ -129,6 +131,8 @@ export default class AgentDevelopmentEngine {
 
   private constructor(
     private readonly store: PersonalityStore = MediatedStore.getInstance(),
+    /** Injectable so a test can share one store between engine and exchange. */
+    private readonly exchange: AgentKnowledgeExchange = AgentKnowledgeExchange.getInstance(),
   ) {}
 
   public static getInstance(): AgentDevelopmentEngine {
@@ -139,8 +143,8 @@ export default class AgentDevelopmentEngine {
   }
 
   /** Test seam: a fresh engine over an injected store (e.g. a new process). */
-  public static create(store: PersonalityStore): AgentDevelopmentEngine {
-    return new AgentDevelopmentEngine(store);
+  public static create(store: PersonalityStore, exchange?: AgentKnowledgeExchange): AgentDevelopmentEngine {
+    return new AgentDevelopmentEngine(store, exchange);
   }
 
   public static resetForTests(): void {
@@ -176,22 +180,40 @@ export default class AgentDevelopmentEngine {
     const contract = contractFor(agent);
     const state = this.load();
     const existing = state.profiles[agent.id];
-    const integrity = verifyAuthoredIdentity(contract, agent);
 
     if (!existing) {
       const created = createProfile(contract);
-      created.integrity = { ...integrity, checkedAt: Date.now() };
+      created.integrity = { ...verifyAuthoredIdentity(contract, agent), checkedAt: Date.now() };
       return this.persistProfile(created);
     }
 
+    // THE STORED CONTRACT IS THE AUTHORITY, NOT THE AGENT RECORD.
+    //
+    // This used to compare a freshly derived contract against the record it
+    // was derived from, which is true by construction: an agent rewritten in
+    // AgentStore simply re-authored its own contract and the mismatch was
+    // invisible. Integrity is a comparison against what was authored when the
+    // profile was created — so overwriting the agent no longer silently
+    // replaces who it is.
+    const mismatches: string[] = [];
+    const stored = existing.authored;
+    if (contract.authored.name !== stored.name) mismatches.push("name");
+    if (contract.authored.role !== stored.role) mismatches.push("role");
+    if (contract.authored.description !== stored.description) mismatches.push("description");
+    if (contract.authored.personality !== stored.personality) mismatches.push("personality");
+    if ((contract.authored.templateId ?? null) !== (stored.templateId ?? null)) mismatches.push("templateId");
+    if (contract.fingerprint !== existing.contractFingerprint) mismatches.push("fingerprint");
+    const ok = mismatches.length === 0;
+
     const profile: AgentPersonalityProfile = {
       ...existing,
-      // The contract is authoritative for the authored identity: if the
-      // agent record and the profile disagree, the agent record wins and
-      // the mismatch is reported rather than silently accepted.
-      authored: { ...contract.authored, capabilities: [...contract.authored.capabilities], knowledge: [...contract.authored.knowledge] },
-      contractFingerprint: contract.fingerprint,
-      integrity: { ...integrity, checkedAt: Date.now() },
+      // While the record is intact the contract stays current; once it is not,
+      // the authored identity it had is kept as the true one and development
+      // is frozen until the owner re-baselines explicitly.
+      authored: ok
+        ? { ...contract.authored, capabilities: [...contract.authored.capabilities], knowledge: [...contract.authored.knowledge] }
+        : { ...stored, capabilities: [...stored.capabilities], knowledge: [...stored.knowledge] },
+      integrity: { ok, mismatches, checkedAt: Date.now() },
     };
     return this.persistProfile(profile);
   }
@@ -202,13 +224,66 @@ export default class AgentDevelopmentEngine {
 
   /** Do not touch an agent that was rewritten behind its contract. */
   private integrityRefusal(agent: LeluAgent): DecisionOutcome | null {
-    const integrity = verifyAuthoredIdentity(contractFor(agent), agent);
-    if (integrity.ok) return null;
+    const profile = this.profileFor(agent);
+    if (profile.integrity.ok) return null;
     return {
       ok: false,
-      profile: this.profileFor(agent),
-      reason: `Authored identity changed (${integrity.mismatches.join(", ")}). Development is refused; restore the agent record first.`,
+      profile,
+      reason: `Authored identity changed (${profile.integrity.mismatches.join(", ")}). Development is refused; restore the agent record, or re-baseline the contract deliberately.`,
     };
+  }
+
+  /**
+   * Deliberately accept a changed authored identity, after the owner has
+   * edited the agent on purpose.
+   *
+   * Immutability protects against SILENT rewrites. An owner editing the
+   * record is not a silent rewrite, but it is not nothing either: it is
+   * recorded through PersonalityGuard and costs a revision, so the identity
+   * change appears in the same history as every development decision.
+   */
+  public reauthor(agent: LeluAgent, by = "owner"): DecisionOutcome {
+    const current = this.profileFor(agent);
+    const contract = contractFor(agent);
+    const at = Date.now();
+    const next: AgentPersonalityProfile = {
+      ...current,
+      authored: {
+        ...contract.authored,
+        capabilities: [...contract.authored.capabilities],
+        knowledge: [...contract.authored.knowledge],
+      },
+      contractFingerprint: contract.fingerprint,
+      integrity: { ok: true, mismatches: [], checkedAt: at },
+      history: [
+        ...current.history,
+        {
+          revision: current.revision,
+          at,
+          summary: `before re-baselining the authored identity (${current.integrity.mismatches.join(", ") || "none"})`,
+          state: {
+            traits: current.traits.map((trait) => ({ ...trait, observations: [...trait.observations] })),
+            values: [...current.values],
+            motivations: [...current.motivations],
+            expression: { ...current.expression, avoid: [...current.expression.avoid] },
+            regulation: { ...current.regulation },
+          },
+        },
+      ].slice(-PROFILE_LIMITS.maxHistory),
+      revision: current.revision + 1,
+      updatedAt: at,
+    };
+    this.persistProfile(next);
+    PersonalityGuard.getInstance().record({
+      source: "user",
+      target: `agent:${agent.id}`,
+      trigger: "agent-personality-reauthor",
+      reason: `Authored identity re-baselined by ${by}.`,
+      confidence: 1,
+      summary: `${agent.name}: identity contract re-baselined (revision ${next.revision})`.slice(0, 200),
+      restore: () => this.persistProfile(current),
+    });
+    return { ok: true, profile: next, summary: `Authored identity re-baselined (revision ${next.revision}).` };
   }
 
   /** Record an experience against a trait. */
@@ -225,8 +300,15 @@ export default class AgentDevelopmentEngine {
     return { ok: true, profile: this.persistProfile(result.profile) };
   }
 
-  /** A completed task is evidence — for the agent's own role traits only. */
-  public observeTaskOutcome(agent: LeluAgent, task: string, ok: boolean): void {
+  /**
+   * A completed task is evidence — for the agent's own role traits only.
+   *
+   * "degraded" is not a failure. A provider that refused or went offline
+   * produced no work by this agent, so recording a contradiction would
+   * punish the agent for the runtime. It records nothing.
+   */
+  public observeTaskOutcome(agent: LeluAgent, task: string, ok: boolean | "degraded"): void {
+    if (ok === "degraded") return;
     const profile = this.profileFor(agent);
     const trait = profile.traits.find((item) => item.id === primaryTraitFor(profile)) ?? profile.traits[0];
     if (!trait) return;
@@ -241,6 +323,48 @@ export default class AgentDevelopmentEngine {
     } catch {
       // Development observation must never fail a task that already ran.
     }
+  }
+
+  /**
+   * Apply knowledge received from another agent to THIS agent's own loop.
+   *
+   * H1.21's exchange could hand a claim over and record an application, but
+   * nothing carried that application into the receiving agent's evidence, so
+   * shared knowledge never reached development. This is that join: the
+   * exchange still enforces provenance, role-naming and no-verbatim-copying,
+   * and only a real application becomes evidence — on the receiver's own
+   * trait, in the receiver's own history.
+   */
+  public applyKnowledge(
+    agent: LeluAgent,
+    claimId: string,
+    application: string,
+    options: { traitId?: string } = {},
+  ): { ok: boolean; reason?: string; traitId?: string } {
+    const refusal = this.integrityRefusal(agent);
+    if (refusal) return { ok: false, reason: refusal.reason };
+
+    const profile = this.profileFor(agent);
+    const traitId =
+      options.traitId && profile.traits.some((trait) => trait.id === options.traitId)
+        ? options.traitId
+        : profile.traits.find((trait) => trait.id === "perspective-taking")?.id ?? profile.traits[0]?.id;
+    if (!traitId) return { ok: false, reason: "This agent has no trait to record the lesson against." };
+
+    const result = this.exchange.recordApplication(agent, claimId, application, { traitId });
+    if (!result.ok) return { ok: false, reason: result.refusal };
+
+    const observed = this.observe(agent, {
+      kind: result.evidence.kind,
+      traitId,
+      detail: result.evidence.detail,
+      outcome: result.evidence.outcome,
+      contradiction: false,
+      provenance: result.evidence.provenance,
+      at: result.evidence.at,
+    });
+    if (!observed.ok) return { ok: false, reason: observed.reason, traitId };
+    return { ok: true, traitId };
   }
 
   /**
@@ -403,21 +527,28 @@ export default class AgentDevelopmentEngine {
 /**
  * The trait a task outcome speaks to. Deterministic per role class, so an
  * agent's experience accrues where its role is actually judged.
+ *
+ * H1.21A corrected this mapping. It used to point at a general quality
+ * ("precision" for safety, "iteration" for creative, "synthesis" for
+ * coordination), which meant the trait an agent earned from its work was not
+ * the trait its role scenarios test — so development could never be visible in
+ * the behaviour it was supposed to improve. Each role now accrues on its
+ * JUDGEMENT trait: the one its work is actually judged on.
  */
 function primaryTraitFor(profile: AgentPersonalityProfile): string {
   switch (profile.roleClass) {
     case "safety":
-      return "precision";
+      return "escalation-readiness";
     case "protective":
-      return "threat-modelling";
+      return "firmness";
     case "relational":
       return "attentive-listening";
     case "analytical":
-      return "evidence-discipline";
+      return "falsification";
     case "creative":
-      return "iteration";
+      return "restraint";
     case "coordination":
-      return "synthesis";
+      return "routing-judgement";
   }
 }
 

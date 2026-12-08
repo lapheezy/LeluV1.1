@@ -602,10 +602,25 @@ export function restoreRevision(
  * regulation rule. Deliberately short — a profile is who the agent is,
  * not a second set of instructions competing with its authored ones.
  */
-export function renderPersonalityPrompt(profile: AgentPersonalityProfile): string {
-  const earned = profile.traits.filter(
-    (trait) => trait.status === "emerging" || trait.status === "established" || trait.status === "evolving",
-  );
+export function renderPersonalityPrompt(
+  profile: AgentPersonalityProfile,
+  /**
+   * H1.21A: the behavioural-proof harness needs the authored envelope
+   * WITHOUT anything the agent earned, so an improvement can be attributed
+   * to development rather than to restating the role. Default is unchanged.
+   */
+  options: { includeEarned?: boolean } = {},
+): string {
+  // Only earned traits are claimed. A contested ("evolving") or declining
+  // trait is evidence AGAINST a claim, so presenting it as developed would
+  // tell the agent it has something the record says it has not earned.
+  const claimed = options.includeEarned === false
+    ? []
+    : profile.traits.filter((trait) => trait.status === "emerging" || trait.status === "established");
+  const earned = claimed;
+  const contested = options.includeEarned === false
+    ? []
+    : profile.traits.filter((trait) => trait.status === "evolving" || trait.status === "declining");
   const lines = [`Identity: ${profile.authored.name} — ${profile.authored.role}. ${profile.authored.personality}`];
   if (earned.length > 0) {
     lines.push(
@@ -615,6 +630,13 @@ export function renderPersonalityPrompt(profile: AgentPersonalityProfile): strin
     );
   } else {
     lines.push("Developed traits: none yet — this is your authored identity, not a developed one.");
+  }
+  if (contested.length > 0) {
+    lines.push(
+      `Traits under question (contested, NOT claimed): ${contested
+        .map((trait) => `${trait.name.toLowerCase()} (${trait.status})`)
+        .join(", ")}. Do not present these as strengths.`,
+    );
   }
   if (profile.values.length > 0) lines.push(`Values you act on: ${profile.values.join(", ")}.`);
   lines.push(

@@ -123,6 +123,16 @@ export default class AgentKnowledgeExchange {
     return new AgentKnowledgeExchange(store);
   }
 
+  /**
+   * Bind shared knowledge to the durable store the profiles live in. Called
+   * once at runtime start; without it the singleton falls back to memory and
+   * a claim would not survive a reload.
+   */
+  public static configure(store: PersonalityStore): AgentKnowledgeExchange {
+    AgentKnowledgeExchange.instance = new AgentKnowledgeExchange(store);
+    return AgentKnowledgeExchange.instance;
+  }
+
   public static resetForTests(): void {
     AgentKnowledgeExchange.instance = null;
   }
