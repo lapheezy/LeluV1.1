@@ -835,8 +835,27 @@ export default class IndependentEngineeringCycle {
     system: string,
     prompt: string,
     maxTokens: number,
+    /**
+     * "json" asks the router to refuse a reply that is not one JSON object.
+     * "text" accepts the reply and lets THIS module decide, with `extractJson`,
+     * which already finds the first balanced object and ignores prose around it.
+     *
+     * H1.28 measured why the diagnosis stage needs the second: the 3B model
+     * answered with a complete object followed by a sentence, the router's
+     * stricter slice ran to the last brace in that sentence, and a usable
+     * diagnosis was recorded as unparseable three times in a row. The defect in
+     * that slice is a measured candidate (A3), not something to route around
+     * silently — but a diagnosis must not depend on it either.
+     */
+    expect: "json" | "text" = "json",
   ): Promise<{ ok: boolean; text: string; provider: string; model: string; durationMs: number; error?: string }> {
-    const reply: ReasonResult = await this.reason({ system, prompt, maxTokens, temperature: 0, expect: "json" });
+    const reply: ReasonResult = await this.reason({
+      system,
+      prompt,
+      maxTokens,
+      temperature: 0,
+      ...(expect === "json" ? { expect: "json" as const } : {}),
+    });
     return {
       ok: reply.ok,
       text: reply.text,
@@ -990,26 +1009,52 @@ export default class IndependentEngineeringCycle {
      * had already been taught to spend their repair budget; this one had not.
      * The retry now states the exact JSON shape and the one-line minimum, and
      * the refusal is kept where a reader can check it.
+     *
+     * H1.28: the retry used to quote back the LAST refusal entry, which is the
+     * raw reply. Three attempts in a row therefore saw a copy of their own text
+     * instead of the reason it was refused, and repeated the same paraphrase.
+     * The actionable refusal is now what the next attempt is told, and the
+     * verbatim-citation rule is stated where the model can act on it.
      */
+    let previousReason = "";
     for (let attempt = 0; attempt <= this.repairs; attempt += 1) {
-      const previous = lastRefusals[lastRefusals.length - 1];
       const attemptPrompt =
         attempt === 0
           ? prompt
           : [
               prompt,
               "",
-              `YOUR PREVIOUS REPLY COULD NOT BE USED: ${previous ?? "unparseable"}`,
+              `YOUR PREVIOUS REPLY COULD NOT BE USED: ${previousReason || "unparseable"}`,
               "Reply with ONE JSON object and nothing else, in exactly the shape above.",
+              "Every entry in \"evidence\" must be COPIED VERBATIM from CHECK RESULTS or ATTEMPT FAILED. A paraphrase, even a correct one, is refused.",
+              "Keep every value on one line. If a value needs quotation marks, use single quotes inside the string; a raw line break inside a value makes the JSON invalid.",
               'The smallest usable reply is: {"cause":"<what actually failed, one sentence>","evidence":["<a line copied from CHECK RESULTS or ATTEMPT FAILED>"],"decision":"retry","revisedObjective":"<the corrected objective, one sentence>","steps":[],"reason":""}',
             ].join("\n");
-      const reply = await this.ask(DIAGNOSIS_SYSTEM, attemptPrompt, attempt === 0 ? 1_800 : 2_400);
+      const reply = await this.ask(DIAGNOSIS_SYSTEM, attemptPrompt, attempt === 0 ? 1_800 : 2_400, "text");
       if (!reply.ok) {
+        /**
+         * A REPLY THAT IS NOT VALID JSON IS AN UNUSABLE REPLY, NOT A DEAD PROVIDER.
+         *
+         * H1.28 measured this exactly: the local model answered the diagnosis
+         * with a value containing a raw line break, the router's structured
+         * check refused it, and the loop returned "her reasoning could not run"
+         * on the FIRST attempt — so the repair budget was never spent and a
+         * recoverable formatting mistake ended the recovery arm. The provider
+         * answered; what it said could not be parsed. That is what a repair is
+         * for.
+         */
+        const unusable = /structured output invalid|JSON did not parse|no JSON object|contained no JSON/i.test(reply.error ?? "");
+        if (unusable) {
+          lastRefusals = [`the reply was not usable JSON: ${reply.error}`];
+          previousReason = lastRefusals[0];
+          continue;
+        }
         return { ok: false, result: null, error: `Her reasoning could not run: ${reply.error ?? "provider error"}`, refusals: lastRefusals };
       }
       const parsed = extractJson(reply.text);
       if (!parsed) {
         lastRefusals = [`the reply contained no JSON object: ${reply.text.slice(0, 300)}`];
+        previousReason = lastRefusals[0];
         continue;
       }
       const outcome = parseDiagnosis(parsed, inventory, lessons, grounding);
@@ -1018,6 +1063,7 @@ export default class IndependentEngineeringCycle {
         return outcome;
       }
       lastRefusals = [...outcome.refusals, outcome.error ?? "refused", `raw reply: ${reply.text.slice(0, 1_500)}`];
+      previousReason = [...outcome.refusals, outcome.error ?? "refused"].slice(0, 3).join(" | ");
       continue;
     }
     return { ok: false, result: null, error: lastRefusals[lastRefusals.length - 1] ?? "diagnosis failed", refusals: lastRefusals };
