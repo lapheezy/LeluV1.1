@@ -1,0 +1,25 @@
+H1-26 evidence — her first completed engineer attempt (run internal-mxe7hgl0-0arc5k)
+
+status: failed
+summary: The change did not pass its checks after 3 revision(s): test, test, test, typecheck, test, typecheck.
+filesChanged: ['tests/threadstage-import.test.ts', 'src/app/scene/genesis/chat/thread/ThreadStage.tsx', 'src/core/access/MediatedStore.ts']
+- syntax: ok=True exit=0 npx tsx scripts/syntax-check.mjs tests/threadstage-import.test.ts
+- test: ok=False exit=1 npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/chat-panel-persistence.test.ts tests/threadstage-import.test.ts
+- typecheck: ok=True exit=0 npx tsc -p tsconfig.app.json --noEmit
+- syntax: ok=True exit=0 npx tsx scripts/syntax-check.mjs tests/threadstage-import.test.ts
+- test: ok=False exit=1 npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/chat-panel-persistence.test.ts tests/threadstage-import.test.ts
+- typecheck: ok=True exit=0 npx tsc -p tsconfig.app.json --noEmit
+- syntax: ok=True exit=0 npx tsx scripts/syntax-check.mjs tests/threadstage-import.test.ts src/app/scene/genesis/chat/thread/ThreadStage.tsx
+- test: ok=False exit=1 npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/chat-panel-persistence.test.ts tests/threadstage-import.test.ts
+- typecheck: ok=False exit=2 npx tsc -p tsconfig.app.json --noEmit
+- syntax: ok=True exit=0 npx tsx scripts/syntax-check.mjs tests/threadstage-import.test.ts src/app/scene/genesis/chat/thread/ThreadStage.tsx src/core/access/MediatedStore.ts
+- test: ok=False exit=1 npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/chat-panel-persistence.test.ts tests/threadstage-import.test.ts
+- typecheck: ok=False exit=2 npx tsc -p tsconfig.app.json --noEmit
+
+--- the failing test, re-run in her isolated copy ---
+SyntaxError: Identifier 'readStore' has already been declared
+✖ tests/threadstage-import.test.ts (212.920364ms)
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ tests/threadstage-import.test.ts (212.920364ms)

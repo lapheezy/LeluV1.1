@@ -1,0 +1,51 @@
+H1-26 engineer-stage ledger — every attempt LÉLU's cycle made on 2026-12-07/08
+
+run: internal-mxe55pdi-o5vqm4
+  status: failed
+  summary: LÉLU's reasoning could not produce a change: every reasoning rung failed — Local (on-device) network: fetch failed (the local runner failed twice)
+  filesChanged: []
+  replies: [('selection', 'qwen2.5-coder:3b', True), ('implementation', '', False)]
+  checks: []
+
+run: internal-mxe5qni7-bqjfus
+  status: failed
+  summary: LÉLU's reasoning could not run: every reasoning rung failed — OpenRouter unknown: OpenRouter returned no usable text.
+  filesChanged: []
+  replies: [('selection', '', False)]
+  checks: []
+
+run: internal-mxe6cyon-u0ardd
+  status: failed
+  summary: LÉLU's reasoning could not produce a change: every reasoning rung failed — Local (on-device) network: fetch failed (the local runner failed twice)
+  filesChanged: []
+  replies: [('selection', 'qwen2.5-coder:3b', True), ('implementation', '', False)]
+  checks: []
+
+run: internal-mxe7hgl0-0arc5k
+  status: failed
+  summary: The change did not pass its checks after 3 revision(s): test, test, test, typecheck, test, typecheck.
+  filesChanged: ['tests/threadstage-import.test.ts', 'src/app/scene/genesis/chat/thread/ThreadStage.tsx', 'src/core/access/MediatedStore.ts']
+  replies: [('selection', 'openai/gpt-oss-120b', True), ('implementation', 'openai/gpt-oss-120b', True), ('revision', 'openai/gpt-oss-120b', True), ('revision', 'openai/gpt-oss-120b', True), ('revision', 'openai/gpt-oss-120b', True)]
+  checks: [('syntax', True, 0), ('test', False, 1), ('typecheck', True, 0), ('syntax', True, 0), ('test', False, 1), ('typecheck', True, 0), ('syntax', True, 0), ('test', False, 1), ('typecheck', False, 2), ('syntax', True, 0), ('test', False, 1), ('typecheck', False, 2)]
+
+run: internal-mxe80ncj-nghwz0
+  status: failed
+  summary: The change did not pass its checks after 3 revision(s): syntax, typecheck.
+  filesChanged: ['src/app/scene/genesis/chat/thread/ThreadStage.tsx']
+  replies: [('selection', 'openai/gpt-oss-120b', True), ('implementation', 'openai/gpt-oss-120b', True), ('revision', 'openai/gpt-oss-120b', True), ('revision', 'openai/gpt-oss-120b', True), ('revision', 'openai/gpt-oss-120b', True)]
+  checks: [('syntax', True, 0), ('test', True, 0), ('typecheck', True, 0), ('syntax', True, 0), ('test', True, 0), ('typecheck', True, 0), ('syntax', True, 0), ('test', True, 0), ('typecheck', True, 0), ('syntax', False, 1), ('test', True, 0), ('typecheck', False, 2)]
+
+run: internal-mxe86jwz-rfrit2
+  status: failed
+  summary: The change did not pass its checks after 1 revision(s): typecheck.
+  filesChanged: ['src/app/scene/genesis/chat/thread/ThreadStage.tsx']
+  replies: [('selection', 'openai/gpt-oss-120b', True), ('implementation', 'openai/gpt-oss-120b', True), ('revision', 'openai/gpt-oss-120b', True)]
+  checks: [('syntax', True, 0), ('test', True, 0), ('typecheck', True, 0), ('syntax', True, 0), ('test', True, 0), ('typecheck', False, 2)]
+
+run: internal-mxe8d0gz-h1tmkk
+  status: failed
+  summary: The change did not pass its checks after 0 revision(s): .
+  filesChanged: []
+  replies: [('selection', 'openai/gpt-oss-120b', True), ('implementation', 'openai/gpt-oss-120b', True)]
+  checks: [('syntax', True, 0), ('test', True, 0), ('typecheck', True, 0)]
+
