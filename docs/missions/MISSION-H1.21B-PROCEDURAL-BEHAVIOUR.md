@@ -6,6 +6,7 @@
 **Remote:** `origin https://github.com/lapheezy/LeluV1.1.git` (nothing pushed)
 **Provider:** Groq `openai/gpt-oss-20b`, temperature 0.35, `reasoning_effort: low`, `max_tokens` 1300
 **Evidence:** `docs/missions/evidence/h1.21b-procedural-proof.json` (90 live calls, 0 invalid answers)
+**Work commit:** `848e2cbb9ee47b732f52d816a9e5194021f6a420`
 
 ---
 
@@ -469,3 +470,17 @@ Do not expand the procedure catalogue next. Instead:
 * The UI profiles were seeded from the real engine for the screenshot session (disclosed); the
   **Accept** click and `decide()` were real, and the resulting revision 2 and second procedure are
   in the app's own storage.
+
+---
+
+## 12. Commit and worktree
+
+| Item | Value |
+| --- | --- |
+| Branch | `freebuff/2d4eb23678b614abecb0a95e` |
+| Baseline (unchanged) | `dd88d4e68a2b2f21cacd0d7e2a82570e23ffa250` |
+| Work commit | `848e2cbb9ee47b732f52d816a9e5194021f6a420` |
+| Remote | `origin https://github.com/lapheezy/LeluV1.1.git` — **nothing pushed** |
+| History rewritten | no (no reset, rebase, merge, amend of existing commits) |
+| Worktree | clean after the follow-up commit that records this SHA |
+| Temporary files | removed (`tmp/h121b-probe.ts`, `tmp/h121b-ui-seed.*`); logs are gitignored |
