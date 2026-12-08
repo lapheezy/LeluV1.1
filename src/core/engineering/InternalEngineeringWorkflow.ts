@@ -718,6 +718,63 @@ export function salvageEditObjects(text: string): unknown[] {
   return out;
 }
 
+/**
+ * ==========================================================
+ * H1.27 — AN EDIT IS REFUSED BEFORE IT DESTROYS ITS SCOPE
+ * ==========================================================
+ * H1.26 measured the local model's change exactly: it inserted
+ * `if (!investigationTargets.length) return …` before the line that declares
+ * `investigationTargets` (TS2448 — used before declaration), and again after
+ * the closing brace of `parseDiscovery`, at module scope, where `return` has no
+ * function to return from. Both were well-formed edits; both failed their
+ * checks. The applier already knows the file's real lines and the edit's exact
+ * position, so it can refuse those two shapes with a reason the next attempt
+ * can act on, instead of spending a whole check cycle to learn them.
+ */
+function moduleDepthAt(lines: string[], beforeLine: number): number {
+  let depth = 0;
+  for (let index = 0; index < beforeLine - 1 && index < lines.length; index += 1) {
+    const text = lines[index].replace(/\/\/.*$/, "").replace(/\/\*.*?\*\//g, "");
+    for (const char of text) {
+      if (char === "{") depth += 1;
+      else if (char === "}") depth = Math.max(0, depth - 1);
+    }
+  }
+  return depth;
+}
+
+/** A statement added at module scope that returns from nothing. */
+export function escapesItsScope(content: string, atLine: number, added: string): string | null {
+  if (moduleDepthAt(content.split("\n"), atLine) > 0) return null;
+  if (!/\breturn\b/.test(added)) return null;
+  // A complete function or arrow declaration carries its own scope.
+  if (/\bfunction\b|=>/.test(added)) return null;
+  return "the added text returns from module scope, where there is no function to return from";
+}
+
+/** A name used above the line that declares it. */
+export function usesLaterDeclaration(
+  content: string,
+  fromLine: number,
+  toLine: number,
+  added: string,
+): { name: string; line: number } | null {
+  const declared = new Map<string, number>();
+  for (const [index, text] of content.split("\n").entries()) {
+    const match = text.match(/^\s*(?:export\s+)?(?:const|let)\s+([A-Za-z_$][\w$]*)\s*[=:]/);
+    if (!match) continue;
+    declared.set(match[1], declared.has(match[1]) ? -1 : index + 1);
+  }
+  // A name the edit declares itself is not "later".
+  for (const match of added.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)/g)) declared.delete(match[1]);
+  for (const [name, line] of declared) {
+    if (line < 0 || line < fromLine || line <= toLine) continue;
+    const pattern = new RegExp(`(?<![.\\w$])${name.replace(/\$/g, "\\$")}(?![\\w$])`);
+    if (pattern.test(added)) return { name, line };
+  }
+  return null;
+}
+
 export function applyGeneratedEdits(
   originals: Record<string, string>,
   edits: GeneratedEdit[],
@@ -755,6 +812,17 @@ export function applyGeneratedEdits(
       const text = typeof edit.text === "string" ? edit.text : "";
       if (text.trim().length === 0) {
         return { ok: false, error: `Edit ${index + 1} on ${path}: an insert needs non-empty "text" (the lines to add).` };
+      }
+      const insertEscape = escapesItsScope(working[path], after + 1, text);
+      if (insertEscape) {
+        return { ok: false, error: `Edit ${index + 1} on ${path}: ${insertEscape}. Line ${after + 1} is at module scope; insert the statement inside the function that owns the state it uses, or add a complete declaration.` };
+      }
+      const insertLater = usesLaterDeclaration(working[path], after + 1, after, text);
+      if (insertLater) {
+        return {
+          ok: false,
+          error: `Edit ${index + 1} on ${path}: the inserted text uses "${insertLater.name}" before its declaration at line ${insertLater.line}. Insert after that declaration, or inside the function where it is already in scope.`,
+        };
       }
       lines.splice(after, 0, ...text.split("\n"));
       working[path] = lines.join("\n");
@@ -853,6 +921,17 @@ export function applyGeneratedEdits(
         };
       }
       const replacementLines = edit.replaceLines === "" ? [] : edit.replaceLines.split("\n");
+      const replaceEscape = escapesItsScope(working[path], lineFrom, edit.replaceLines);
+      if (replaceEscape) {
+        return { ok: false, error: `Edit ${index + 1} on ${path}: ${replaceEscape}. The range starts at module scope; put the statement inside the function that owns the state it uses.` };
+      }
+      const replaceLater = usesLaterDeclaration(working[path], lineFrom, lineTo, edit.replaceLines);
+      if (replaceLater) {
+        return {
+          ok: false,
+          error: `Edit ${index + 1} on ${path}: the replacement uses "${replaceLater.name}" before its declaration at line ${replaceLater.line}. Start the range after that declaration, or inside the function where it is already in scope.`,
+        };
+      }
       lines.splice(lineFrom - 1, lineTo - lineFrom + 1, ...replacementLines);
       working[path] = lines.join("\n");
       touched.add(path);

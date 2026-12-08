@@ -295,7 +295,31 @@ function boundedEvidence(evidence: string[]): string {
   return out.join("\n");
 }
 
+/**
+ * THE EVIDENCE LINES, EACH WITH A STABLE ID.
+ *
+ * H1.26 measured the local failure precisely: her candidates cited a JOURNAL
+ * LESSON id where an evidence line was required, twice, and no retry text made
+ * the distinction actionable. A 3B model is asked to copy long command lines
+ * verbatim; the validator then normalises whitespace and compares the first 120
+ * characters, so a near-copy fails with no usable signal. An id is short, exact
+ * and checkable: the prompt prints `E1| <line>`, a citation is `E1`, and the
+ * validator resolves it to the real line before storing it. A lesson id can
+ * never satisfy it, so provenance stops being a wording problem.
+ */
+export function evidenceLines(evidence: string[]): Array<{ id: string; line: string }> {
+  const out: Array<{ id: string; line: string }> = [];
+  let used = 0;
+  for (const line of evidence) {
+    if (used + line.length > MAX_EVIDENCE_CHARS) break;
+    out.push({ id: `E${out.length + 1}`, line });
+    used += line.length + 1;
+  }
+  return out;
+}
+
 export function buildDiscoveryPrompt(context: DiscoveryContext): string {
+  const numbered = evidenceLines(context.evidence);
   return [
     "MISSION",
     context.mission,
@@ -307,14 +331,18 @@ export function buildDiscoveryPrompt(context: DiscoveryContext): string {
     lessonBlock(context.lessons),
     "",
     "MEASURED EVIDENCE (produced by real commands and real records in this repository)",
-    boundedEvidence(context.evidence),
+    numbered.map((entry) => `${entry.id}| ${entry.line}`).join("\n") +
+      (numbered.length < context.evidence.length
+        ? `\n… ${context.evidence.length - numbered.length} further evidence line(s) not shown to keep the request inside the provider budget`
+        : ""),
     "",
     `REAL PROJECT PATHS (${context.inventory.length} shown; only these may be investigated or named as a target)`,
     context.inventory.slice(0, 90).join("\n"),
     "",
     "TASK",
     "Name between 2 and 4 defects you could actually fix, ranked by your own judgement.",
-    "Each candidate must cite at least one evidence line VERBATIM from the list above.",
+    "Each candidate must cite at least one evidence line by its id (E1, E2, …) or copy that line VERBATIM from the list above.",
+    "A journal lesson id is not an evidence line: lessons may only appear in lessonsUsed.",
     "Then choose the one to do next. Every candidate you did not choose needs a reason.",
     context.lessons.length > 0
       ? "You MUST list at least one lesson id you used, by its bracketed id, and say how it changed your choice."
@@ -349,8 +377,18 @@ export function parseDiscovery(reply: Record<string, unknown>, context: Discover
   }
 
   const evidenceText = normalize(context.evidence.join("\n"));
+  const numbered = new Map(evidenceLines(context.evidence).map((entry) => [entry.id, entry.line]));
+  const lessonIds = new Set(context.lessons.map((lesson) => lesson.id));
   const inventory = new Set(context.inventory);
   const candidates: CandidateObjective[] = [];
+  /** An id resolves to its real line; a verbatim line resolves to itself; anything else is unsupported. */
+  const resolveCitation = (line: string): string | null => {
+    const trimmed = line.trim();
+    const id = trimmed.toUpperCase();
+    if (numbered.has(id)) return numbered.get(id) ?? null;
+    if (lessonIds.has(trimmed) || /^\[?[0-9a-f]{8}-[0-9a-f-]{8,}\]?$/i.test(trimmed)) return null;
+    return trimmed.length >= 12 && evidenceText.includes(normalize(trimmed).slice(0, 120)) ? trimmed : null;
+  };
 
   for (const [index, raw] of rawCandidates.entries()) {
     const entry = (raw ?? {}) as Record<string, unknown>;
@@ -365,17 +403,20 @@ export function parseDiscovery(reply: Record<string, unknown>, context: Discover
       refusals.push(`candidate "${title}" cites no evidence`);
       continue;
     }
-    const unsupported = cited.filter((line) => !evidenceText.includes(normalize(line).slice(0, 120)));
+    const unsupported = cited.filter((line) => resolveCitation(line) === null);
     if (unsupported.length > 0) {
+      const lessonCited = unsupported.find((line) => lessonIds.has(line.trim()));
       refusals.push(
-        `candidate "${title}" cites ${unsupported.length} line(s) that are not in the evidence bundle: ${unsupported[0].slice(0, 120)}`,
+        lessonCited
+          ? `candidate "${title}" cites the journal lesson id "${lessonCited}" where an evidence id (E1, E2, …) or a verbatim evidence line is required`
+          : `candidate "${title}" cites ${unsupported.length} line(s) that are not in the evidence bundle: ${unsupported[0].slice(0, 120)}`,
       );
       continue;
     }
     const candidate: CandidateObjective = {
       title,
       defect,
-      evidence: cited,
+      evidence: cited.map((line) => resolveCitation(line) as string),
       impact: asNumber(entry.impact),
       urgency: asNumber(entry.urgency),
       feasibility: asNumber(entry.feasibility),
@@ -443,10 +484,28 @@ export function parseDiscovery(reply: Record<string, unknown>, context: Discover
     };
   }
 
-  const investigationTargets = strings(reply.investigationTargets)
-    .map((path) => path.replace(/^\.?\//, ""))
-    .filter((path) => inventory.has(path))
-    .slice(0, 3);
+  /**
+   * ONE TO THREE REAL FILES, ENFORCED.
+   *
+   * H1.26: a discovery passed with zero investigation targets, so the plan was
+   * designed from a prompt that contained no source at all — the edit it then
+   * wrote was anchored on a remembered line. Reading is not optional for a
+   * change to source, so an empty or wholly invented target list is refused
+   * here rather than discovered later as a bad diff.
+   */
+  const proposedTargets = strings(reply.investigationTargets).map((path) => path.replace(/^\.?\//, ""));
+  const investigationTargets = proposedTargets.filter((path) => inventory.has(path)).slice(0, 3);
+  if (investigationTargets.length === 0) {
+    return {
+      ok: false,
+      result: null,
+      error:
+        proposedTargets.length === 0
+          ? "Discovery named no investigation target: 1-3 real files must be read before the change is designed."
+          : `None of the ${proposedTargets.length} investigation target(s) named is a real project path (${proposedTargets.slice(0, 3).join(", ")}); name 1-3 paths from the inventory.`,
+      refusals,
+    };
+  }
 
   return {
     ok: true,
@@ -537,6 +596,7 @@ export function parseDecomposition(
   const refusals: string[] = [];
   const rawSteps = Array.isArray(reply.steps) ? reply.steps : [];
   const steps: PlanStep[] = [];
+  const seenObjectives = new Set<string>();
 
   for (const [index, raw] of rawSteps.entries()) {
     const entry = (raw ?? {}) as Record<string, unknown>;
@@ -595,6 +655,25 @@ export function parseDecomposition(
         continue;
       }
     }
+    /**
+     * A PLAN IS A SEQUENCE, NOT A LIST OF THE SAME STEP.
+     *
+     * H1.26 produced six steps over one file whose objectives restated the same
+     * change, and executing step 1 was meant to make step 2 already done. A
+     * repeated objective is refused, and a step must name the real target it
+     * claims to change so the edit is anchored in a measured source location
+     * rather than a remembered one.
+     */
+    const stepKey = normalize(objective);
+    if (seenObjectives.has(stepKey)) {
+      refusals.push(`step ${index + 1}: repeats an earlier step's objective verbatim, so it would redo work already planned`);
+      continue;
+    }
+    if (target && !objective.includes(target)) {
+      refusals.push(`step ${index + 1}: the objective does not name its target ${target}, so the change has no verified source location`);
+      continue;
+    }
+    seenObjectives.add(stepKey);
     steps.push({ order: steps.length + 1, goal, objective, target, verification, done });
   }
 
@@ -661,7 +740,13 @@ export function buildDiagnosisPrompt(input: DiagnosisInput, lessons: Lesson[]): 
   ].join("\n");
 }
 
-export function parseDiagnosis(reply: Record<string, unknown>, inventory: string[], lessons: Lesson[]): StageOutcome<Diagnosis> {
+export function parseDiagnosis(
+  reply: Record<string, unknown>,
+  inventory: string[],
+  lessons: Lesson[],
+  /** The real failure output and check text the cause must be quoted from. */
+  grounding = "",
+): StageOutcome<Diagnosis> {
   const decision = reply.decision === "split" ? "split" : reply.decision === "abandon" ? "abandon" : reply.decision === "retry" ? "retry" : null;
   if (!decision) {
     return { ok: false, result: null, error: 'The diagnosis did not choose one of "retry", "split" or "abandon".', refusals: [] };
@@ -671,6 +756,28 @@ export function parseDiagnosis(reply: Record<string, unknown>, inventory: string
     return { ok: false, result: null, error: "The diagnosis names no cause.", refusals: [] };
   }
   const revisedObjective = typeof reply.revisedObjective === "string" ? reply.revisedObjective.trim() : "";
+  /**
+   * A CAUSE MUST BE QUOTED FROM THE FAILURE IT EXPLAINS.
+   *
+   * Without this, a diagnosis is a plausible story beside a failed check. The
+   * cited lines are resolved against the failure output, the step's check
+   * results and her own refused reply — the only text she was given — and a
+   * diagnosis whose citations all come from somewhere else is refused.
+   */
+  const citedEvidence = strings(reply.evidence);
+  const groundingText = normalize(grounding);
+  const groundedEvidence =
+    groundingText.length > 0 && citedEvidence.length > 0
+      ? citedEvidence.filter((line) => groundingText.includes(normalize(line).slice(0, 80)))
+      : citedEvidence;
+  if (groundingText.length > 0 && citedEvidence.length > 0 && groundedEvidence.length === 0) {
+    return {
+      ok: false,
+      result: null,
+      error: `The diagnosis cites ${citedEvidence.length} line(s) that are not in the failure output or check results; a cause must be quoted from the failure it explains.`,
+      refusals: [],
+    };
+  }
   if (decision === "retry" && revisedObjective.length < 40) {
     return { ok: false, result: null, error: "A retry needs a corrected objective precise enough to execute.", refusals: [] };
   }
@@ -688,7 +795,7 @@ export function parseDiagnosis(reply: Record<string, unknown>, inventory: string
     error: null,
     result: {
       cause,
-      evidence: strings(reply.evidence),
+      evidence: groundedEvidence,
       decision,
       revisedObjective,
       steps,
@@ -865,24 +972,53 @@ export default class IndependentEngineeringCycle {
   /** DIAGNOSE: her reading of a real failure, and what she does about it. */
   public async diagnose(input: DiagnosisInput, inventory: string[], lessons: Lesson[]): Promise<StageOutcome<Diagnosis>> {
     const prompt = buildDiagnosisPrompt(input, lessons);
+    /**
+     * The only text a cause may be quoted from: what actually failed.
+     */
+    const grounding = [
+      input.failure,
+      ...input.checks.map((check) => `${check.name}: ${check.detail ?? ""}\n${check.output ?? ""}`),
+      input.replyText,
+    ].join("\n");
     let lastRefusals: string[] = [];
+    /**
+     * A REFUSED DIAGNOSIS IS ALSO A REVISION.
+     *
+     * H1.26 ended here: the local model's reply held no JSON object, diagnose()
+     * returned on the FIRST unusable reply, and the whole recovery arm of the
+     * cycle died with "structured output invalid". discover() and decompose()
+     * had already been taught to spend their repair budget; this one had not.
+     * The retry now states the exact JSON shape and the one-line minimum, and
+     * the refusal is kept where a reader can check it.
+     */
     for (let attempt = 0; attempt <= this.repairs; attempt += 1) {
-      const reply = await this.ask(DIAGNOSIS_SYSTEM, prompt, 1_400);
+      const previous = lastRefusals[lastRefusals.length - 1];
+      const attemptPrompt =
+        attempt === 0
+          ? prompt
+          : [
+              prompt,
+              "",
+              `YOUR PREVIOUS REPLY COULD NOT BE USED: ${previous ?? "unparseable"}`,
+              "Reply with ONE JSON object and nothing else, in exactly the shape above.",
+              'The smallest usable reply is: {"cause":"<what actually failed, one sentence>","evidence":["<a line copied from CHECK RESULTS or ATTEMPT FAILED>"],"decision":"retry","revisedObjective":"<the corrected objective, one sentence>","steps":[],"reason":""}',
+            ].join("\n");
+      const reply = await this.ask(DIAGNOSIS_SYSTEM, attemptPrompt, attempt === 0 ? 1_800 : 2_400);
       if (!reply.ok) {
         return { ok: false, result: null, error: `Her reasoning could not run: ${reply.error ?? "provider error"}`, refusals: lastRefusals };
       }
       const parsed = extractJson(reply.text);
       if (!parsed) {
-        lastRefusals = [`the reply contained no JSON object: ${reply.text.slice(0, 200)}`];
+        lastRefusals = [`the reply contained no JSON object: ${reply.text.slice(0, 300)}`];
         continue;
       }
-      const outcome = parseDiagnosis(parsed, inventory, lessons);
+      const outcome = parseDiagnosis(parsed, inventory, lessons, grounding);
       if (outcome.ok && outcome.result) {
         outcome.result.reply = { provider: reply.provider, model: reply.model, durationMs: reply.durationMs, text: reply.text };
         return outcome;
       }
-      lastRefusals = [...outcome.refusals, outcome.error ?? "refused"];
-      return { ok: false, result: null, error: outcome.error, refusals: lastRefusals };
+      lastRefusals = [...outcome.refusals, outcome.error ?? "refused", `raw reply: ${reply.text.slice(0, 1_500)}`];
+      continue;
     }
     return { ok: false, result: null, error: lastRefusals[lastRefusals.length - 1] ?? "diagnosis failed", refusals: lastRefusals };
   }

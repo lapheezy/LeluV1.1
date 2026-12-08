@@ -266,3 +266,56 @@ test("a refused first edit set is fed back and repaired, not fatal", async () =>
   assert.equal(written.get("src/only.ts"), "export const only = 2;\n");
   assert.ok((run.replies ?? []).some((reply) => reply.purpose === "revision"));
 });
+
+/**
+ * H1.27 — the two edits H1.26 actually produced, refused before the checks.
+ *
+ * Her diff put `if (!investigationTargets.length) return …` above the line that
+ * declares `investigationTargets`, and again after the function's closing brace
+ * at module scope. Both were well-formed edits that only failed once a whole
+ * syntax check had run. The applier knows the file and the position, so it
+ * refuses them with the reason and the declaration line.
+ */
+const guardSource = [
+  "export function parseDiscovery() {",
+  "  const ranked = candidates.sort();",
+  "  if (!selected) {",
+  "    return null;",
+  "  }",
+  "  const investigationTargets = [];",
+  "  return investigationTargets;",
+  "}",
+].join("\n");
+
+test("an edit that returns from module scope is refused before it is applied", () => {
+  const outcome = applyGeneratedEdits(
+    { "src/cycle.ts": guardSource },
+    [{ path: "src/cycle.ts", insertAfterLine: 8, text: "if (!investigationTargets.length) return null;" }],
+  );
+  assert.equal(outcome.ok, false);
+  assert.match(outcome.ok ? "" : outcome.error, /returns from module scope/);
+});
+
+test("an edit that uses a name above its declaration is refused with the declaration line", () => {
+  const outcome = applyGeneratedEdits(
+    { "src/cycle.ts": guardSource },
+    [
+      {
+        path: "src/cycle.ts",
+        lineFrom: 3,
+        lineTo: 4,
+        replaceLines: "  if (!investigationTargets.length) return null;\n  if (!selected) {",
+      },
+    ],
+  );
+  assert.equal(outcome.ok, false);
+  assert.match(outcome.ok ? "" : outcome.error, /before its declaration at line 6/);
+});
+
+test("an anchored edit inside the function still applies", () => {
+  const outcome = applyGeneratedEdits(
+    { "src/cycle.ts": guardSource },
+    [{ path: "src/cycle.ts", lineFrom: 7, lineTo: 7, replaceLines: "  return investigationTargets.slice(0, 3);" }],
+  );
+  assert.equal(outcome.ok, true);
+});

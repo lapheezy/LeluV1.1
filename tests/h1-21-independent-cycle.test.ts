@@ -154,6 +154,7 @@ test("a real lesson citation is accepted and kept with the decision", () => {
       rejected: [{ title: "Second", reason: "lower impact" }],
       lessonsUsed: [lesson.id],
       lessonsInfluence: "The prior anchor failure is why this candidate names a line range.",
+      investigationTargets: ["src/core/selfdev/DevelopmentJournal.ts"],
     },
     withLessons,
   );
@@ -240,6 +241,7 @@ test("a refused discovery spends the repair budget and quotes the refusal back",
       selected: "Fix the failing batch test",
       rejected: [{ title: "Second", reason: "lower impact, so it waits" }],
       lessonsUsed: [],
+      investigationTargets: ["src/core/selfdev/DevelopmentJournal.ts"],
     }),
   ];
   const cycle = new IndependentEngineeringCycle({
@@ -262,4 +264,140 @@ test("a refused discovery spends the repair budget and quotes the refusal back",
   assert.match(prompts[1], /COULD NOT BE USED/);
   assert.match(prompts[1], /not in the evidence bundle/);
   assert.match(prompts[1], /A lesson id in brackets is not an evidence line/);
+});
+
+test("evidence is cited by id and resolved to its real line; a journal lesson id is refused", () => {
+  const uuidLesson: Lesson = { ...lesson, id: "5222e720-e1ef-4ced-bbe9-f807b9dcbdc3" };
+  const withLessons: DiscoveryContext = { ...context, lessons: [uuidLesson] };
+  const refused = parseDiscovery(
+    {
+      candidates: [candidate({ evidence: [uuidLesson.id] }), candidate({ title: "Second", evidence: ["E1"] })],
+      selected: "Second",
+      rejected: [{ title: "Fix the failing batch test", reason: "cited a lesson id where an evidence id was required" }],
+      lessonsUsed: [uuidLesson.id],
+      lessonsInfluence: "the lesson is what taught the id form",
+      investigationTargets: ["src/core/selfdev/DevelopmentJournal.ts"],
+    },
+    withLessons,
+  );
+  assert.equal(refused.ok, false);
+  assert.match(refused.refusals.join(" "), /cites the journal lesson id/);
+
+  const accepted = parseDiscovery(
+    {
+      candidates: [candidate({ evidence: ["E1"] }), candidate({ title: "Second", evidence: ["E2"] })],
+      selected: "Fix the failing batch test",
+      rejected: [{ title: "Second", reason: "lower impact" }],
+      lessonsUsed: [uuidLesson.id],
+      lessonsInfluence: "the lesson is what taught the id form",
+      investigationTargets: ["src/core/selfdev/DevelopmentJournal.ts"],
+    },
+    withLessons,
+  );
+  assert.equal(accepted.ok, true);
+  assert.equal(
+    accepted.result?.candidates.find((entry) => entry.title === "Fix the failing batch test")?.evidence[0],
+    context.evidence[0],
+    "the id is stored as the real evidence line, not as the id",
+  );
+});
+
+test("a discovery that names no real investigation target is refused", () => {
+  const outcome = parseDiscovery(
+    {
+      candidates: [candidate(), candidate({ title: "Second", impact: 1 })],
+      selected: "Fix the failing batch test",
+      rejected: [{ title: "Second", reason: "lower impact" }],
+      investigationTargets: ["src/invented/nowhere.ts"],
+    },
+    context,
+  );
+  assert.equal(outcome.ok, false);
+  assert.match(outcome.error ?? "", /investigation target/);
+});
+
+test("a plan that repeats itself or does not name its target is refused", () => {
+  const objective =
+    "In src/core/selfdev/DevelopmentJournal.ts change durability() so an unattempted write is neutral rather than failed.";
+  const repeated = parseDecomposition(
+    {
+      approach: "Make durability answer for writes that actually happened.",
+      steps: [
+        { goal: "a", objective, target: "src/core/selfdev/DevelopmentJournal.ts", verification: "tests/x.test.ts", done: "durable is true" },
+        { goal: "b", objective, target: "src/core/selfdev/DevelopmentJournal.ts", verification: "tests/x.test.ts", done: "durable is true" },
+      ],
+    },
+    context.inventory,
+    [],
+  );
+  assert.equal(repeated.ok, true);
+  assert.equal(repeated.result?.steps.length, 1, "the repeated step must be dropped, not executed twice");
+  assert.ok(repeated.refusals.some((line) => /repeats an earlier step/.test(line)));
+
+  const unanchored = parseDecomposition(
+    {
+      approach: "Make durability answer for writes that actually happened.",
+      steps: [
+        {
+          goal: "a",
+          objective: "Change the durability method so an unattempted write is neutral rather than failed.",
+          target: "src/core/selfdev/DevelopmentJournal.ts",
+          verification: "tests/x.test.ts",
+          done: "durable is true",
+        },
+      ],
+    },
+    context.inventory,
+    [],
+  );
+  assert.equal(unanchored.ok, false);
+  assert.ok(unanchored.refusals.some((line) => /does not name its target/.test(line)));
+});
+
+test("a refused diagnosis spends the repair budget and quotes the failure back", async () => {
+  const { default: IndependentEngineeringCycle } = await import("../src/core/selfdev/IndependentEngineeringCycle.ts");
+  const prompts: string[] = [];
+  const replies = [
+    "The anchor was probably wrong, so the edit failed. I would move it.",
+    JSON.stringify({
+      cause: "The change used investigationTargets before its declaration, so the file did not parse.",
+      evidence: ["TS2448: Block-scoped variable used before its declaration"],
+      decision: "retry",
+      revisedObjective:
+        "In src/core/selfdev/IndependentEngineeringCycle.ts, add the guard after the investigationTargets declaration so the name is in scope.",
+      steps: [],
+      reason: "the guard moves below its declaration",
+    }),
+  ];
+  const cycle = new IndependentEngineeringCycle({
+    repairs: 1,
+    reason: async (request) => {
+      prompts.push(request.prompt);
+      return { ok: true, text: replies[Math.min(prompts.length - 1, replies.length - 1)], provider: "stub", model: "stub", durationMs: 1 };
+    },
+  });
+  const outcome = await cycle.diagnose(
+    {
+      step: {
+        order: 1,
+        goal: "guard discovery",
+        objective:
+          "Add the guard to parseDiscovery in src/core/selfdev/IndependentEngineeringCycle.ts after the declaration.",
+        target: "src/core/selfdev/IndependentEngineeringCycle.ts",
+        verification: "tests/h1-21-independent-cycle.test.ts",
+        done: "the guard runs",
+      },
+      attempt: 1,
+      checks: [{ name: "syntax", ok: false, detail: "exit 1 — TS2448" }],
+      replyText: "partial reply",
+      failure: "syntax: exit 1 — TS2448: Block-scoped variable used before its declaration",
+    },
+    context.inventory,
+    [],
+  );
+  assert.equal(prompts.length, 2, "an unusable diagnosis must be revised, not end the recovery stage");
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.result?.decision, "retry");
+  assert.match(prompts[1], /COULD NOT BE USED/);
+  assert.match(prompts[1], /ONE JSON object/);
 });

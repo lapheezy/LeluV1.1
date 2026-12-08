@@ -2337,7 +2337,7 @@ export default function GenesisCore({
             // Tapping the Core/Genesis chip opens the interface AND
             // shows the chat — the user expects the chat to appear
             // when they open the interface, not just the bare scene.
-            activePanel:"chat",
+            activePanel:"none",
 
           }));
 
