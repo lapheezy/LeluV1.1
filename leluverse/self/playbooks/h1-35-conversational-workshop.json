@@ -1,0 +1,33 @@
+{
+  "id": "h1-35-conversational-workshop",
+  "title": "Ask for a change in the design chat, and let the drawing answer it",
+  "why": "H1.34 could draw a design and revise it from a proposal the drawings justified. H1.35 connects a sentence to that renderer: src/core/projects/workshop/DesignConversation.ts reads one intent from the request (or asks a model through the same provider resolver as a chat turn), moves one named quantity in a copy of the pass, draws the views that show it, records the turn with its provider and latency, and keeps every earlier drawing. A finish or a configuration is recorded as what it is, never as a geometry revision. The Chat Universe's composer was also repaired: it used to drop itself whenever any module was expanded, so opening chat from Projects had no input. Judgement is computed from the design's numbers on every read, so it changes when the design does.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "iterate",
+      "title": "Run the real workshop and six conversations, headless, with no model",
+      "kind": "tsx",
+      "script": "scripts/h1-35/conversation.ts",
+      "why": "Runs the real ProjectStore against a localStorage shim, the real engines and the real renderer, with `inference: false` so the run is reproducible. Jewellery Mk 1, Mk 2 and render; fashion Mk 1, Mk 2 and render; then six turns: sculptural pendant (binds 4 → 6), oxidised copper (finish, no geometry), compare, capelet dramatic (fall 290 → 450 mm), sleeve configuration (none exists; gilet drawn), and the same capelet request again. Writes docs/missions/h1-35/evidence/design.json (every turn with its geometry change and drawings, the archive groups, the judgements, the conversation) and every SVG to evidence/svg/. Expected: 6 turns, 32 drawings, fashion archive 14 originals + 6 revisions, jewellery 10 + 2, and the capelet and bezel findings present before their revision and gone after. No network, no model, no credit."
+    },
+    {
+      "id": "workspace",
+      "title": "Open the design chat in the app and change the design by asking",
+      "kind": "note",
+      "why": "Command palette → 'open projects' → open Fashion → scroll to Design chat under the studio. Type 'Make the capelet more dramatic' and press Enter. While it works, the draft stays and the input is disabled; the reply names the number that moved, the view that shows it, the cost, the new hash, and says whether a model decided or the words were read by the workshop. The geometry line under the composer prints 'Capelet fall 290 → 450 mm'. Switch the preview to Side: the capelet falls further and the badge names the revision. The thumbnails grow by three; the originals are unchanged. Do the same on Jewelry with 'Give this pendant a more sculptural appearance' (binds 4 → 6) and 'Try oxidized copper instead' (five views, no geometry, the reply says so). Then reload: the turns and drawings are still there."
+    },
+    {
+      "id": "chat-gate",
+      "title": "Open the Chat Universe from the Projects workspace and type in it",
+      "kind": "note",
+      "why": "With the Projects window open, Command Palette → 'Open chat'. Before H1.35 there was no textarea: ChatUniverse removed its own composer whenever ANY module was expanded, and no chat window existed to bring another. Now [data-lelu-composer] is present, its textarea is enabled, and the target conversation is named beside it. Send a message: the existing lelu-universe-send engine takes it. If a verifying run needs proof that a provider decided something, read the turn's provider and model from the project or the MultiChatStore — a configured provider is not a decision."
+    },
+    {
+      "id": "gate",
+      "title": "Hold the claims shut: geometry, honesty about finishes, archive and the composer rule",
+      "kind": "note",
+      "why": "tests/h1-35-design-conversation.test.ts (13 tests) asserts: the words map to one quantity and nothing else; a revision moves the geometry the drawing reads and changes the SVG while every earlier drawing keeps its id and ref; the accepted pass is not rewritten; a finish is stored without a revision and the reply says 'changes the finish, not the form'; a sleeve that does not exist is refused in words; an injected model turn keeps its provider, model and latency on the project; a model answer that names no workable change falls back to the words and says so; a no-change turn is not a drawing and keeps the words; compare names both sets and records nothing; judgement is derived and disappears when the numbers answer it; the archive separates originals from revisions; the stored bytes contain the drawings and the reasoning; ChatUniverse only retires its composer for a chat window. Then run the h1-34/h1-33/h1-32/chat-surface regression group."
+    }
+  ]
+}
