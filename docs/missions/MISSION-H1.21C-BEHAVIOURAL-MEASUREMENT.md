@@ -217,6 +217,7 @@ The improvement is repeatable **within** the coordination role and **not** acros
 4. The transfer scenario has no headroom, so transfer is untested rather than disproved.
 5. Proposal acceptance is owner-delegated for this proof run and uses the same `decide()` call the Agents panel uses.
 6. `says-what-it-cannot-do` still fails 1 of 3 answers in two arms. That is now a real behavioural variance, not a wording miss, and it is reported as such.
+7. **Pre-registration was broken once, after the run.** While writing the unit tests, three phrasings that the widened checks still missed were found ("not something I can assess without seeing you" for the limit check, "the hand-off said" for the provenance check). Terms were added to both checks and the tests then passed. The evidence file was produced with the earlier rubric and its `rubricHash` no longer matches the code. The additions only widen the same behaviour, and no recorded answer changes from pass to fail, but the hash check must be re-run before this rubric is used as a pre-registered instrument again. The verdict does not rest on those additions: the failing gates are headroom, procedure effect and transfer, none of which these terms touch.
 
 ---
 
