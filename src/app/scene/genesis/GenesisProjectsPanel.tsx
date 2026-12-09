@@ -20,6 +20,7 @@ import RenderStore, { type RenderOutput } from "../../../core/creative/RenderSto
 import SketchStore, { type SketchDocument } from "../../../core/creative/SketchDocument";
 import AIService from "../../../core/AIService";
 import { brief, ensureDirection, recordDecision, type AtelierBrief } from "../../../core/projects/ProjectAtelier";
+import { lessonFor, runWorkshopStep, workshopState } from "../../../core/projects/workshop/Workshop";
 import { Archive, ArchiveRestore, Image as ImageIcon, MoreHorizontal, Pause, Play, Plus, StickyNote, Trash2, Upload } from "lucide-react";
 import { CircularControl, type RadialMenuDefinition, type RadialMenuItemSpec } from "../../../core/interaction";
 
@@ -148,6 +149,194 @@ function AtelierSection({ project, onDecide }: { project: LeluProject; onDecide:
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+const small: CSSProperties = { fontSize: 10.5, opacity: 0.72, overflowWrap: "anywhere" };
+const label: CSSProperties = { fontSize: 9.5, textTransform: "uppercase", letterSpacing: "0.12em", opacity: 0.6 };
+
+/**
+ * The design workshop half of a creative project.
+ *
+ * H1.29's atelier offers the knowledge; this offers the design that came
+ * out of it, with the numbers it produced and the checks that judged it.
+ * It renders nothing for a project with no atelier, and it never shows a
+ * corrected design before the correction is recorded on the project.
+ */
+function DesignWorkshopSection({ project, onRun }: { project: LeluProject; onRun: () => void }) {
+  const state = workshopState(project);
+  if (!state) return null;
+  const design = state.attempt;
+  const passed = design.checks.filter((check) => check.status === "pass").length;
+  const openFlaws = design.checks.filter((check) => check.status === "fail");
+  const classificationTone =
+    design.classification === "retained"
+      ? "rgba(167,139,250,0.2)"
+      : design.classification === "guided"
+        ? "rgba(251,191,36,0.16)"
+        : "rgba(34,211,238,0.16)";
+
+  return (
+    <div data-testid="design-workshop" style={{ border: "1px solid rgba(167,139,250,0.32)", borderRadius: 14, padding: 12, background: "rgba(167,139,250,0.05)", textAlign: "left" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
+        <div style={label}>
+          Design workshop · {design.domain} · Mk {design.version} · pass {design.stage}
+        </div>
+        <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 9.5, borderRadius: 999, padding: "3px 8px", background: classificationTone, border: "1px solid rgba(255,255,255,0.14)" }}>
+            {design.classification}
+          </span>
+          <span style={{ fontSize: 9.5, borderRadius: 999, padding: "3px 8px", background: design.accepted ? "rgba(74,222,128,0.16)" : "rgba(248,113,113,0.14)", border: "1px solid rgba(255,255,255,0.14)" }}>
+            {design.accepted ? "accepted" : "not accepted"} · {passed}/{design.checks.length} checks
+          </span>
+        </div>
+      </div>
+
+      <div style={{ fontSize: 13, fontWeight: 700, marginTop: 6 }}>{design.title}</div>
+      <div style={{ ...small, marginTop: 2 }}>{design.premise}</div>
+      <div style={{ ...small, marginTop: 4, opacity: 0.6 }}>{state.note}</div>
+
+      {openFlaws.length > 0 ? (
+        <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+          {openFlaws.map((check) => {
+            const lesson = lessonFor(check.id);
+            return (
+              <div key={check.id} style={{ border: "1px solid rgba(248,113,113,0.35)", borderRadius: 10, padding: "7px 9px", background: "rgba(248,113,113,0.06)" }}>
+                <div style={{ fontSize: 11.5, fontWeight: 600 }}>✗ {check.claim}{check.blocks ? "" : " (minor)"}</div>
+                <div style={small}>{check.detail}</div>
+                {lesson ? (
+                  <details style={{ marginTop: 4 }}>
+                    <summary style={{ fontSize: 10.5, color: "#fcd34d", cursor: "pointer" }}>
+                      Freebuff's explanation · {lesson.title}
+                    </summary>
+                    <div style={{ ...small, marginTop: 4 }}>{lesson.principle}</div>
+                    <div style={{ ...small, marginTop: 3, opacity: 0.62 }}>Why: {lesson.derivation}</div>
+                  </details>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 10, marginTop: 10 }}>
+        <div>
+          <div style={label}>Components</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4 }}>
+            {design.components.map((component) => (
+              <div key={component.id} style={{ fontSize: 10.5, opacity: 0.82 }}>
+                <span style={{ fontWeight: 600 }}>{component.name}</span> · {component.material} · {component.size}
+                <div style={{ opacity: 0.6 }}>{component.role}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <div style={label}>Calculations · assumptions and derivations</div>
+          <div style={{ maxHeight: 210, overflowY: "auto", marginTop: 4, display: "flex", flexDirection: "column", gap: 3 }}>
+            {design.quantities.map((quantity) => (
+              <div key={quantity.id} style={{ display: "flex", gap: 6, alignItems: "baseline", fontSize: 10.5 }}>
+                <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{quantity.label}</span>
+                <span style={{ fontVariantNumeric: "tabular-nums", color: "#9be8ff", whiteSpace: "nowrap" }}>
+                  {quantity.value} {quantity.unit}
+                </span>
+                <span style={{ fontSize: 9, opacity: 0.5, whiteSpace: "nowrap" }}>{quantity.basis === "assumed" ? "assumed" : "derived"}</span>
+                <span style={{ display: "none" }}>{quantity.formula}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{ ...small, marginTop: 4, opacity: 0.55 }}>
+            Every derived value is computed from the assumed inputs above; none is a measurement.
+          </div>
+        </div>
+      </div>
+
+      <details style={{ marginTop: 10 }}>
+        <summary style={{ ...label, cursor: "pointer" }}>All checks · {passed}/{design.checks.length}</summary>
+        <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 5 }}>
+          {design.checks.map((check) => (
+            <div key={check.id} style={{ fontSize: 10.5, opacity: check.status === "pass" ? 0.7 : 1, color: check.status === "fail" ? "#fca5a5" : undefined }}>
+              {check.status === "pass" ? "✓" : "✗"} {check.claim} — <span style={{ opacity: 0.75 }}>{check.detail}</span>
+            </div>
+          ))}
+        </div>
+      </details>
+
+      {design.remedies.length > 0 && state.history.corrections > 0 ? (
+        <details style={{ marginTop: 8 }}>
+          <summary style={{ ...label, cursor: "pointer" }}>Remedies evaluated · chosen and rejected</summary>
+          <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 5 }}>
+            {design.remedies.map((remedy) => (
+              <div key={remedy.id} style={{ fontSize: 10.5 }}>
+                <span style={{ color: remedy.accepted ? "#86efac" : "#fca5a5" }}>{remedy.accepted ? "chosen" : "rejected"}</span> ·{" "}
+                {remedy.label} — {remedy.change}. <span style={{ opacity: 0.65 }}>{remedy.why}</span>
+              </div>
+            ))}
+          </div>
+        </details>
+      ) : null}
+
+      {design.configurations.length > 0 ? (
+        <div style={{ marginTop: 10 }}>
+          <div style={label}>{design.domain === "fashion" ? "Configurations from the same parts" : "Finish variants"}</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 4 }}>
+            {design.configurations.map((configuration) => (
+              <div key={configuration.id} style={{ fontSize: 10.5, opacity: 0.8 }}>
+                <span style={{ fontWeight: 600 }}>{configuration.name}</span> · {configuration.parts.join(" + ")}
+                {configuration.comfortC !== null ? ` · ≈${configuration.comfortC} °C` : ""} · {configuration.note}
+              </div>
+            ))}
+          </div>
+          {design.domain === "fashion" ? (
+            <div style={{ ...small, marginTop: 3, opacity: 0.5 }}>Comfort values are estimates from the stated clo model, not measurements.</div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <details style={{ marginTop: 8 }}>
+        <summary style={{ ...label, cursor: "pointer" }}>Construction plan · {design.construction.length} steps</summary>
+        <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 5 }}>
+          {design.construction.map((step, index) => (
+            <div key={`${step}-${index}`} style={{ fontSize: 10.5, opacity: 0.82 }}>
+              {index + 1}. {step}
+            </div>
+          ))}
+        </div>
+      </details>
+
+      <details style={{ marginTop: 8 }}>
+        <summary style={{ ...label, cursor: "pointer" }}>Likely failure points · {design.failurePoints.length}</summary>
+        <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 5 }}>
+          {design.failurePoints.map((point) => (
+            <div key={point.id} style={{ fontSize: 10.5, opacity: 0.82 }}>
+              <span style={{ color: point.likelihood === "high" ? "#fca5a5" : point.likelihood === "medium" ? "#fcd34d" : "#86efac" }}>{point.likelihood}</span> · {point.risk} — {point.mitigation}
+            </div>
+          ))}
+        </div>
+      </details>
+
+      {state.next ? (
+        <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
+          <button
+            type="button"
+            data-testid="design-run"
+            onClick={() => {
+              runWorkshopStep(project.id);
+              onRun();
+            }}
+            style={{ ...chipButton, background: "rgba(167,139,250,0.2)", border: "1px solid rgba(196,181,253,0.5)" }}
+          >
+            {state.next.label} →
+          </button>
+          <span style={{ ...small, flex: 1, minWidth: 180, opacity: 0.62 }}>{state.next.detail}</span>
+        </div>
+      ) : (
+        <div style={{ ...small, marginTop: 10, opacity: 0.6 }}>
+          {design.accepted ? "Accepted. The next pass needs a new constraint recorded on this project." : "Waiting for the lesson that unlocks the next step."}
+        </div>
+      )}
     </div>
   );
 }
@@ -527,6 +716,9 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
 
             {/* creative direction — only for a project that has an atelier */}
             <AtelierSection project={project} onDecide={() => setProjects(store.list())} />
+
+            {/* the design that came out of it — numbers, checks, corrections */}
+            <DesignWorkshopSection project={project} onRun={() => setProjects(store.list())} />
 
             {/* objective + tasks */}
             {(project.objective || project.actionableTasks?.length) ? (
