@@ -39,6 +39,14 @@ export interface ProjectItem {
   text?: string;
   /** Optional attached asset ids (sketch/render/video ids). */
   assetIds?: string[];
+  /**
+   * Small scalar fields that make an item self-describing.
+   *
+   * H1.34 stores a drawing as an SVG in `ref`; the view, colourway, the pass
+   * it belongs to and the revision it carries live here, so the gallery can
+   * read them back without parsing the markup.
+   */
+  meta?: Record<string, string | number>;
   createdAt: number;
   updatedAt: number;
 }

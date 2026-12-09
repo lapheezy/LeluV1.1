@@ -37,6 +37,15 @@ import {
   FASHION_SECOND_DEFAULTS,
 } from "./Second";
 import { failing, type DesignAttempt, type Lesson } from "./WorkshopTypes";
+import {
+  renderDesign,
+  renderRevision,
+  visualPlan,
+  visualPlanSummary,
+  visualRevision,
+  type DesignRender,
+  type VisualRevision,
+} from "./Visual";
 
 /* --------------------------------- tags --------------------------------- */
 
@@ -47,6 +56,8 @@ const CORRECTION = "Correction · ";
 const RETENTION = "Retention · ";
 const IMPROVEMENT = "Improvement · ";
 const APPLICATION = "Lesson applied · ";
+const RENDER = "Render · ";
+const VISUAL = "Visual revision · ";
 
 const LESSONS: Record<string, Lesson> = {
   ...FASHION_LESSONS,
@@ -169,7 +180,7 @@ export function temperatureTarget(project: LeluProject): { celsius: number; sour
 
 /* -------------------------------- state --------------------------------- */
 
-export type WorkshopActionId = "attempt" | "correct" | "retain" | "attempt2" | "improve" | "correct2" | "retain2";
+export type WorkshopActionId = "attempt" | "correct" | "retain" | "attempt2" | "improve" | "correct2" | "retain2" | "render" | "visualise";
 
 export interface WorkshopAction {
   id: WorkshopActionId;
@@ -190,6 +201,61 @@ export interface WorkshopState {
   coaching: Array<{ flawId: string; lesson: Lesson }>;
   /** A short reason the design is where it is. */
   note: string;
+  /** H1.34: drawings recorded on the project for this exact pass. */
+  visuals: RecordedVisual[];
+  /** What the drawings themselves say should change, when they say anything. */
+  revision: VisualRevision | null;
+  /** The revision has been drawn and recorded, beside the accepted design. */
+  revisionRecorded: boolean;
+  /** Accepted and drawn: passing checks alone do not make a design visually complete. */
+  visuallyComplete: boolean;
+}
+
+/** One drawing as it is stored on the project, tied to the pass it came from. */
+export interface RecordedVisual {
+  itemId: string;
+  passKey: string;
+  view: DesignRender["view"];
+  viewLabel: string;
+  variant: string;
+  variantLabel: string;
+  configuration: string;
+  kind: DesignRender["kind"];
+  svg: string;
+  note: string;
+  revision: string | null;
+  createdAt: number;
+}
+
+/** Identity of one pass, so a drawing can never attach itself to another design. */
+export function passKey(design: DesignAttempt): string {
+  return `${design.domain}-mk${design.version}-${design.stage}-gen${design.generation ?? 1}-rev${design.engineRevision ?? 0}`;
+}
+
+/** Every drawing recorded on the project, newest first; filtered to one pass when asked. */
+export function workshopVisuals(project: LeluProject, key?: string): RecordedVisual[] {
+  const found: RecordedVisual[] = [];
+  for (const item of project.items) {
+    if (item.kind !== "render" || !item.ref || item.meta?.source !== "design-render") continue;
+    const stored = item.meta.passKey;
+    if (typeof stored !== "string") continue;
+    if (key && stored !== key) continue;
+    found.push({
+      itemId: item.id,
+      passKey: stored,
+      view: (item.meta.view as DesignRender["view"]) ?? "front",
+      viewLabel: String(item.meta.viewLabel ?? "Front"),
+      variant: String(item.meta.variant ?? "midnight"),
+      variantLabel: String(item.meta.variantLabel ?? "Midnight"),
+      configuration: String(item.meta.configuration ?? "shell"),
+      kind: (item.meta.kind as DesignRender["kind"]) ?? "concept",
+      svg: item.ref,
+      note: item.text ?? "",
+      revision: typeof item.meta.revision === "string" ? item.meta.revision : null,
+      createdAt: item.createdAt,
+    });
+  }
+  return found.sort((a, b) => a.createdAt - b.createdAt);
 }
 
 function mk1Stage(history: WorkshopHistory): FashionStage {
@@ -216,6 +282,27 @@ function secondStage(history: WorkshopHistory): "attempt" | "corrected" | "retai
  */
 function secondRevision(history: WorkshopHistory): 1 | 2 {
   return history.mk2Corrections > 0 || history.mk2Retentions > 0 ? 2 : 1;
+}
+
+/**
+ * What the project has drawn for this exact pass, and what the drawings say.
+ *
+ * A drawing is recorded against a pass key, so a later design never inherits
+ * an earlier design's pictures. `visuallyComplete` needs both an accepted
+ * design and its drawings: passing maths is not evidence that anything was
+ * ever seen.
+ */
+function visualState(project: LeluProject, design: DesignAttempt) {
+  const key = passKey(design);
+  const visuals = workshopVisuals(project, key);
+  const revision = design.accepted ? visualRevision(design) : null;
+  const revisionRecorded = project.items.some((item) => item.title.startsWith(VISUAL) && item.meta?.passKey === key);
+  return {
+    visuals,
+    revision,
+    revisionRecorded,
+    visuallyComplete: design.accepted && visuals.length >= visualPlan(design).views.length && (!revision || revisionRecorded),
+  };
 }
 
 /**
@@ -275,7 +362,20 @@ export function workshopState(project: LeluProject): WorkshopState | null {
         detail: "The tape on an armhole follows the curve, not the chord — the copper lesson on a consumable that did not exist in Mk 1.",
       };
     }
+    const visual = visualState(project, attempt);
+    if (!next && attempt.accepted) {
+      if (visual.visuals.length === 0) {
+        next = {
+          id: "render",
+          label: "Render the design",
+          detail: `${visualPlan(attempt).views.length} views drawn from this record's own numbers — front, back, side, detail, and the configurations.`,
+        };
+      } else if (visual.revision && !visual.revisionRecorded) {
+        next = { id: "visualise", label: "Inspect the drawings and revise", detail: `${visual.revision.title}. ${visual.revision.change}` };
+      }
+    }
     return {
+      ...visual,
       domain,
       attempt,
       earlier: second ? [mk1] : [],
@@ -322,7 +422,20 @@ export function workshopState(project: LeluProject): WorkshopState | null {
       detail: "A braid is a path: three strands over one length take more wire than the collar's chord.",
     };
   }
+  const visual = visualState(project, attempt);
+  if (!next && attempt.accepted) {
+    if (visual.visuals.length === 0) {
+      next = {
+        id: "render",
+        label: "Render the piece",
+        detail: `${visualPlan(attempt).views.length} views drawn from this record's own numbers — front, side, bail top, bezel detail and the faceted variant.`,
+      };
+    } else if (visual.revision && !visual.revisionRecorded) {
+      next = { id: "visualise", label: "Inspect the drawings and revise", detail: `${visual.revision.title}. ${visual.revision.change}` };
+    }
+  }
   return {
+    ...visual,
     domain,
     attempt,
     earlier: second ? [mk1] : [],
@@ -536,6 +649,87 @@ export function runWorkshopStep(projectId: string): WorkshopResult {
         ? "The accepted design stands. A new pass needs a new constraint recorded on the project."
         : "Nothing to run: the next step needs a lesson that has not been taught yet.",
     };
+  }
+
+  /* ------------------------- visual representation ------------------------- */
+
+  if (state.next.id === "render" || state.next.id === "visualise") {
+    const design = state.attempt;
+    const key = passKey(design);
+
+    if (state.next.id === "render") {
+      const renders = renderDesign(design);
+      if (renders.length === 0) return { ok: false, message: "The renderer produced no geometry for this design; nothing was recorded." };
+      for (const render of renders) {
+        store.addItem(project.id, {
+          kind: "render",
+          title: `${RENDER}${design.title} · ${render.viewLabel} · ${render.variantLabel}`,
+          ref: render.svg,
+          text: `${render.note} ${render.geometry.map((entry) => `${entry.label} ${entry.value} ${entry.unit}`).join(" · ")}`,
+          meta: {
+            source: "design-render",
+            passKey: key,
+            view: render.view,
+            viewLabel: render.viewLabel,
+            variant: render.variant,
+            variantLabel: render.variantLabel,
+            configuration: render.configuration,
+            kind: render.kind,
+            hash: render.hash,
+          },
+        });
+      }
+      const first = renders[0];
+      store.addNote(
+        project.id,
+        `${RENDER}${design.title} · ${renders.length} views`,
+        [
+          `${visualPlanSummary(design)} drawn from this pass (${key}).`,
+          `Geometry: ${first ? first.geometry.map((entry) => `${entry.label} ${entry.value} ${entry.unit} [${entry.source}]`).join("; ") : "none"}.`,
+          `Every view is vector geometry computed from the design record. No image model was used, and no photograph or stock image is shown as a render.`,
+        ].join("\n"),
+      );
+      return { ok: true, message: `Recorded ${renders.length} drawings for ${design.title}: ${renders.map((render) => render.viewLabel).join(", ")}.` };
+    }
+
+    const revision = visualRevision(design);
+    if (!revision) {
+      return { ok: false, message: "The drawings show no proportional conflict that a revision would fix; nothing was drawn." };
+    }
+    const revised = renderRevision(design, revision).filter((render) => render.note.includes("Revision:"));
+    for (const render of revised) {
+      store.addItem(project.id, {
+        kind: "render",
+        title: `${VISUAL}${design.title} · ${render.viewLabel} · revised`,
+        ref: render.svg,
+        text: `${render.note} ${revision.evidence}`,
+        meta: {
+          source: "design-render",
+          passKey: key,
+          view: render.view,
+          viewLabel: render.viewLabel,
+          variant: render.variant,
+          variantLabel: render.variantLabel,
+          configuration: render.configuration,
+          kind: render.kind,
+          hash: render.hash,
+          revision: revision.id,
+        },
+      });
+    }
+    store.addNote(
+      project.id,
+      `${VISUAL}${revision.title}`,
+      [
+        `Observation: ${revision.observation}`,
+        `Evidence: ${revision.evidence}`,
+        `Change: ${revision.change}`,
+        `Cost: ${revision.cost}`,
+        `Drawn: ${revised.map((render) => render.viewLabel).join(", ")}. The earlier drawings stay on the project unchanged; this revision is drawn beside them.`,
+        `Ownership: the drawings are generated by the project's own renderer from its design record; the renderer code was written by Freebuff and is classified guided.`,
+      ].join("\n\n"),
+    );
+    return { ok: true, message: `Visual revision recorded: ${revision.title}. ${revised.length} revised drawing(s) kept beside the originals.` };
   }
 
   const passNumber = state.history.passes + 1;

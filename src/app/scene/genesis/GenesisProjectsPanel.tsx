@@ -21,6 +21,7 @@ import SketchStore, { type SketchDocument } from "../../../core/creative/SketchD
 import AIService from "../../../core/AIService";
 import { brief, ensureDirection, recordDecision, type AtelierBrief } from "../../../core/projects/ProjectAtelier";
 import { lessonFor, runWorkshopStep, workshopState } from "../../../core/projects/workshop/Workshop";
+import DesignVisualStudio from "./DesignVisualStudio";
 import { Archive, ArchiveRestore, Image as ImageIcon, MoreHorizontal, Pause, Play, Plus, StickyNote, Trash2, Upload } from "lucide-react";
 import { CircularControl, type RadialMenuDefinition, type RadialMenuItemSpec } from "../../../core/interaction";
 
@@ -207,6 +208,14 @@ function DesignWorkshopSection({ project, onRun }: { project: LeluProject; onRun
         </details>
       ) : null}
 
+      <DesignVisualStudio
+        design={design}
+        earlier={state.earlier}
+        visuals={state.visuals}
+        revision={state.revision}
+        visuallyComplete={state.visuallyComplete}
+      />
+
       {openFlaws.length > 0 ? (
         <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
           {openFlaws.map((check) => {
@@ -362,7 +371,11 @@ function DesignWorkshopSection({ project, onRun }: { project: LeluProject; onRun
         </div>
       ) : (
         <div style={{ ...small, marginTop: 10, opacity: 0.6 }}>
-          {design.accepted ? "Accepted. The next pass needs a new constraint recorded on this project." : "Waiting for the lesson that unlocks the next step."}
+          {design.accepted
+            ? state.visuallyComplete
+              ? "Accepted and drawn. The next pass needs a new constraint recorded on this project."
+              : "Accepted by its checks, but not visually complete: no drawings are recorded for this pass yet."
+            : "Waiting for the lesson that unlocks the next step."}
         </div>
       )}
     </div>
