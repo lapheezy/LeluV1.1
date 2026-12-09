@@ -1,0 +1,33 @@
+{
+  "capturedAt": "2026-12-09T20:55:00.000Z",
+  "build": "LÉLU 14900fa+dirty · mission/h1-20-operational-autonomy · development · built 2026-12-09 19:46Z (worktree dirty with the H1.34 changes)",
+  "where": "real app at https://pv-54030455d45e-agent37-b4dc3fd7-079b-444b-b959-750aa733fcff.freebuff.site/ (Vite dev server 0.0.0.0:3010, LELU_ALLOWED_HOSTS set to that host), Freebuff Cloud browser",
+  "howStateWasProduced": [
+    "opened Projects from the command palette (Ctrl/Cmd-K → 'open projects' → Enter)",
+    "Fashion was already the accepted Mk 2 design from H1.33; its workshop offered 'Render the design'",
+    "Fashion: 'Render the design' → badge 'drawn · revision open', 7 drawings recorded; 'Inspect the drawings and revise' → badge 'visually complete', 11 drawings, no run button",
+    "Jewelry: 'Render the piece' → 5 drawings; 'Inspect the drawings and revise' → 7 drawings, 'visually complete'",
+    "a full page reload was followed by reopening Projects and Jewelry: the studio returned 'visually complete' with 7 recorded drawings and no step re-run",
+    "the compare toggle paired the original and the revised drawing of the same view (bezel detail: 4 binds / 9.5 mm against 6 binds / 6.3 mm)"
+  ],
+  "observations": {
+    "fashionRecorded": 11,
+    "jewelryRecorded": 7,
+    "fashionBadge": "visually complete",
+    "jewelryBadge": "visually complete",
+    "revisedFlatFashion": "original Front flat prints capelet hem 1100 mm; revised Front flat prints capelet hem 1140 mm; the two refs differ",
+    "persistenceAfterReload": "7 jewelry drawings and 'visually complete' read back from lelu.projects.v1",
+    "desktop": "1024x768, Cloud browser viewport; a 1440x1000 override did not persist across CDP reconnects",
+    "mobile": "390x844 through Emulation.setDeviceMetricsOverride, mobile: true; the studio grid resolved to a single 308 px column",
+    "chat": "/api/model/status: openrouter COMPLETION_VERIFIED, groq CONFIGURED. Command palette offered 'Open chat'; after running it the page had 0 textarea and 0 contenteditable elements, so no composer was available and no chat turn was produced."
+  },
+  "correction": "The first recorded set (18 drawings) came from an earlier renderer whose revision only added a badge to an unchanged picture. Those 18 items were removed through the project store and the two visual steps were run again with the final renderer. Design passes, notes and checks were not touched.",
+  "screenshots": [
+    "02-fashion-visual-studio.png",
+    "03-jewelry-visual-studio.png",
+    "06-fashion-compare-original-revised.png",
+    "07-jewelry-compare-original-revised.png",
+    "04-mobile-390x844.png",
+    "05-mobile-visual-studio-390x844.png"
+  ]
+}

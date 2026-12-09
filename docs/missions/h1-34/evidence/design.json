@@ -1,0 +1,1319 @@
+{
+  "mission": "H1.34",
+  "generatedAt": "2026-12-09T20:20:51.420Z",
+  "renderer": "in-process SVG geometry (src/core/projects/workshop/Visual.ts); no image model, no network",
+  "steps": [
+    {
+      "label": "jewelry · 1",
+      "actionWas": "attempt",
+      "result": {
+        "ok": true,
+        "message": "Attempt recorded: 3 blocking contradiction(s) — not accepted."
+      },
+      "after": {
+        "title": "Lattice cuff, Mk 1",
+        "generation": 1,
+        "revision": null,
+        "stage": 1,
+        "classification": "independent",
+        "accepted": false,
+        "checks": "12/15",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "correct",
+          "label": "Take the lesson and correct it",
+          "detail": "3 blocking contradiction(s) open. Freebuff's explanation is shown with each flaw."
+        },
+        "passKey": "jewelry-mk1-1-gen1-rev0"
+      }
+    },
+    {
+      "label": "jewelry · 2",
+      "actionWas": "correct",
+      "result": {
+        "ok": true,
+        "message": "Correction recorded: 15/15 checks pass."
+      },
+      "after": {
+        "title": "Lattice cuff, Mk 1",
+        "generation": 1,
+        "revision": null,
+        "stage": 2,
+        "classification": "guided",
+        "accepted": true,
+        "checks": "15/15",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "attempt2",
+          "label": "Develop the second design",
+          "detail": "A different piece: no band, no rivets — a wrapped oval on a coiled bail and a braided collar."
+        },
+        "passKey": "jewelry-mk1-2-gen1-rev0"
+      }
+    },
+    {
+      "label": "jewelry · 3",
+      "actionWas": "attempt2",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 attempt recorded: 8/11 checks pass, 3 blocking — not accepted."
+      },
+      "after": {
+        "title": "Coiled bail pendant, Mk 2",
+        "generation": 2,
+        "revision": null,
+        "stage": 1,
+        "classification": "independent",
+        "accepted": false,
+        "checks": "8/11",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "correct2",
+          "label": "Correct the second design",
+          "detail": "3 blocking contradiction(s) open on the pendant."
+        },
+        "passKey": "jewelry-mk2-1-gen2-rev0"
+      }
+    },
+    {
+      "label": "jewelry · 4",
+      "actionWas": "correct2",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 correction recorded: 1 blocking open — the collar wire is still planned as a chord."
+      },
+      "after": {
+        "title": "Coiled bail pendant, Mk 2",
+        "generation": 2,
+        "revision": null,
+        "stage": 2,
+        "classification": "guided",
+        "accepted": false,
+        "checks": "10/11",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "retain2",
+          "label": "Carry the take-up principle to the braid",
+          "detail": "A braid is a path: three strands over one length take more wire than the collar's chord."
+        },
+        "passKey": "jewelry-mk2-2-gen2-rev0"
+      }
+    },
+    {
+      "label": "jewelry · 5",
+      "actionWas": "retain2",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 accepted: 11/11. Collar wire 1.96 m."
+      },
+      "after": {
+        "title": "Coiled bail pendant, Mk 2",
+        "generation": 2,
+        "revision": null,
+        "stage": 3,
+        "classification": "retained",
+        "accepted": true,
+        "checks": "11/11",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "render",
+          "label": "Render the piece",
+          "detail": "5 views drawn from this record's own numbers — front, side, bail top, bezel detail and the faceted variant."
+        },
+        "passKey": "jewelry-mk2-3-gen2-rev0"
+      }
+    },
+    {
+      "label": "fashion · 1",
+      "actionWas": "attempt",
+      "result": {
+        "ok": true,
+        "message": "Attempt recorded at 5 °C: 3 blocking contradiction(s) — not accepted."
+      },
+      "after": {
+        "title": "Modular winter coat, Mk 1",
+        "generation": 1,
+        "revision": null,
+        "stage": 1,
+        "classification": "independent",
+        "accepted": false,
+        "checks": "10/14",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "correct",
+          "label": "Take the lesson and correct it",
+          "detail": "3 blocking contradiction(s) open. Freebuff's explanation is shown with each flaw."
+        },
+        "passKey": "fashion-mk1-1-gen1-rev0"
+      }
+    },
+    {
+      "label": "fashion · 2",
+      "actionWas": "correct",
+      "result": {
+        "ok": true,
+        "message": "Correction recorded: three flaws cleared by computed remedies; the thread plan is still open."
+      },
+      "after": {
+        "title": "Modular winter coat, Mk 1",
+        "generation": 1,
+        "revision": null,
+        "stage": 2,
+        "classification": "guided",
+        "accepted": false,
+        "checks": "13/14",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "retain",
+          "label": "Apply the take-up lesson to the thread plan",
+          "detail": "The principle learned on the copper weave is the same one the seam plan needs."
+        },
+        "passKey": "fashion-mk1-2-gen1-rev0"
+      }
+    },
+    {
+      "label": "fashion · 3",
+      "actionWas": "retain",
+      "result": {
+        "ok": true,
+        "message": "Take-up applied to the seam plan: 22.03 m of thread. The design is accepted."
+      },
+      "after": {
+        "title": "Modular winter coat, Mk 1",
+        "generation": 1,
+        "revision": null,
+        "stage": 3,
+        "classification": "retained",
+        "accepted": true,
+        "checks": "14/14",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "attempt2",
+          "label": "Develop the second design",
+          "detail": "A different configuration on the same 30 mm interface, built from the recorded lessons — not Mk 1 renamed."
+        },
+        "passKey": "fashion-mk1-3-gen1-rev0"
+      }
+    },
+    {
+      "label": "fashion · 4",
+      "actionWas": "attempt2",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 attempt recorded at 5 °C: 4 blocking contradiction(s), including the engine's missing edge-finish model — not accepted."
+      },
+      "after": {
+        "title": "Convertible storm coat, Mk 2",
+        "generation": 2,
+        "revision": 1,
+        "stage": 1,
+        "classification": "independent",
+        "accepted": false,
+        "checks": "8/13",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "improve",
+          "label": "Improve the engine where it cannot price this design",
+          "detail": "2 bound edge(s) unplanned: Capelet hem 2222.1 mm; Armhole edges, both sides 463.7 mm"
+        },
+        "passKey": "fashion-mk2-1-gen2-rev1"
+      }
+    },
+    {
+      "label": "fashion · 5",
+      "actionWas": "improve",
+      "result": {
+        "ok": true,
+        "message": "Engine revision 2 recorded: 2 bound edge(s), 2.89 m of tape planned. Revision 1 failed on the same parameters."
+      },
+      "after": {
+        "title": "Convertible storm coat, Mk 2",
+        "generation": 2,
+        "revision": 1,
+        "stage": 1,
+        "classification": "independent",
+        "accepted": false,
+        "checks": "8/13",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "correct2",
+          "label": "Correct the second design",
+          "detail": "4 blocking contradiction(s) open; the engine revision is recorded."
+        },
+        "passKey": "fashion-mk2-1-gen2-rev1"
+      }
+    },
+    {
+      "label": "fashion · 6",
+      "actionWas": "correct2",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 correction recorded: 11/13 checks pass, 1 blocking open — the tape and thread plans still need the principle."
+      },
+      "after": {
+        "title": "Convertible storm coat, Mk 2",
+        "generation": 2,
+        "revision": 2,
+        "stage": 2,
+        "classification": "guided",
+        "accepted": false,
+        "checks": "11/13",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "retain2",
+          "label": "Carry the take-up principle to the tape and thread",
+          "detail": "The tape on an armhole follows the curve, not the chord — the copper lesson on a consumable that did not exist in Mk 1."
+        },
+        "passKey": "fashion-mk2-2-gen2-rev2"
+      }
+    },
+    {
+      "label": "fashion · 7",
+      "actionWas": "retain2",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 accepted: 13/13. Tape 1.82 m, thread 13.29 m."
+      },
+      "after": {
+        "title": "Convertible storm coat, Mk 2",
+        "generation": 2,
+        "revision": 2,
+        "stage": 3,
+        "classification": "retained",
+        "accepted": true,
+        "checks": "13/13",
+        "visuals": 0,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "render",
+          "label": "Render the design",
+          "detail": "7 views drawn from this record's own numbers — front, back, side, detail, and the configurations."
+        },
+        "passKey": "fashion-mk2-3-gen2-rev2"
+      }
+    },
+    {
+      "label": "fashion · render",
+      "actionWas": "render",
+      "result": {
+        "ok": true,
+        "message": "Recorded 7 drawings for Convertible storm coat, Mk 2: Front, Back, Side, Front flat, Back flat, Capelet detail, Configurations."
+      },
+      "after": {
+        "title": "Convertible storm coat, Mk 2",
+        "generation": 2,
+        "revision": 2,
+        "stage": 3,
+        "classification": "retained",
+        "accepted": true,
+        "checks": "13/13",
+        "visuals": 7,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "visualise",
+          "label": "Inspect the drawings and revise",
+          "detail": "The capelet hem sits exactly on the chest line. Cut the capelet hem to 1140 mm and let the extra 40 mm stand 20 mm proud of the shell on each side; the neck gather is unchanged, so the ratio falls as the hem grows."
+        },
+        "passKey": "fashion-mk2-3-gen2-rev2"
+      }
+    },
+    {
+      "label": "fashion · visual revision",
+      "actionWas": "visualise",
+      "result": {
+        "ok": true,
+        "message": "Visual revision recorded: The capelet hem sits exactly on the chest line. 4 revised drawing(s) kept beside the originals."
+      },
+      "after": {
+        "title": "Convertible storm coat, Mk 2",
+        "generation": 2,
+        "revision": 2,
+        "stage": 3,
+        "classification": "retained",
+        "accepted": true,
+        "checks": "13/13",
+        "visuals": 11,
+        "visuallyComplete": true,
+        "revisionRecorded": true,
+        "next": null,
+        "passKey": "fashion-mk2-3-gen2-rev2"
+      }
+    },
+    {
+      "label": "jewelry · render",
+      "actionWas": "render",
+      "result": {
+        "ok": true,
+        "message": "Recorded 5 drawings for Coiled bail pendant, Mk 2: Front, Side, Bail top, Bezel detail, Faceted variant."
+      },
+      "after": {
+        "title": "Coiled bail pendant, Mk 2",
+        "generation": 2,
+        "revision": null,
+        "stage": 3,
+        "classification": "retained",
+        "accepted": true,
+        "checks": "11/11",
+        "visuals": 5,
+        "visuallyComplete": false,
+        "revisionRecorded": false,
+        "next": {
+          "id": "visualise",
+          "label": "Inspect the drawings and revise",
+          "detail": "Four binds leave 9.5 mm of bare bezel. Add two binds: 4 → 6, spacing 6.3 mm, and draw the coil ends turned to the back so they do not cross the stone face."
+        },
+        "passKey": "jewelry-mk2-3-gen2-rev0"
+      }
+    },
+    {
+      "label": "jewelry · visual revision",
+      "actionWas": "visualise",
+      "result": {
+        "ok": true,
+        "message": "Visual revision recorded: Four binds leave 9.5 mm of bare bezel. 2 revised drawing(s) kept beside the originals."
+      },
+      "after": {
+        "title": "Coiled bail pendant, Mk 2",
+        "generation": 2,
+        "revision": null,
+        "stage": 3,
+        "classification": "retained",
+        "accepted": true,
+        "checks": "11/11",
+        "visuals": 7,
+        "visuallyComplete": true,
+        "revisionRecorded": true,
+        "next": null,
+        "passKey": "jewelry-mk2-3-gen2-rev0"
+      }
+    }
+  ],
+  "drawings": [
+    {
+      "domain": "fashion",
+      "design": "Convertible storm coat, Mk 2",
+      "passKey": "fashion-mk2-3-gen2-rev2",
+      "plan": {
+        "views": [
+          "Front",
+          "Back",
+          "Side",
+          "Front flat",
+          "Back flat",
+          "Capelet detail",
+          "Configurations"
+        ],
+        "variants": [
+          {
+            "id": "midnight",
+            "label": "Midnight",
+            "detail": "shell #1f2a44 · lining #8ea2c8"
+          },
+          {
+            "id": "moss",
+            "label": "Moss",
+            "detail": "shell #33452f · lining #c8c0a0"
+          },
+          {
+            "id": "sand",
+            "label": "Sand",
+            "detail": "shell #a9967c · lining #efe6d6"
+          }
+        ],
+        "configurations": [
+          {
+            "id": "shell",
+            "label": "Shell",
+            "detail": "shell only · capelet and gilet off"
+          },
+          {
+            "id": "capelet",
+            "label": "Shell + capelet",
+            "detail": "same 30 mm hem zip"
+          },
+          {
+            "id": "gilet",
+            "label": "Shell + gilet",
+            "detail": "gilet zipped inside"
+          },
+          {
+            "id": "full",
+            "label": "Full",
+            "detail": "shell + capelet + gilet"
+          },
+          {
+            "id": "gilet-alone",
+            "label": "Gilet alone",
+            "detail": "worn without the shell"
+          }
+        ]
+      },
+      "previews": [
+        {
+          "viewLabel": "Front",
+          "view": "front",
+          "kind": "concept",
+          "variant": "midnight",
+          "configuration": "shell",
+          "hash": "8faa3f71",
+          "bytes": 6925,
+          "geometry": [
+            {
+              "id": "q2-half-bust",
+              "label": "Half bust",
+              "value": 550,
+              "unit": "mm",
+              "source": "quantity q2-half-bust"
+            },
+            {
+              "id": "q2-front-zip",
+              "label": "Body length",
+              "value": 1025,
+              "unit": "mm",
+              "source": "quantity q2-front-zip"
+            },
+            {
+              "id": "q2-capelet-hem",
+              "label": "Capelet hem",
+              "value": 1100,
+              "unit": "mm",
+              "source": "quantity q2-capelet-hem"
+            },
+            {
+              "id": "drawing-q2-capelet-depth",
+              "label": "Capelet fall",
+              "value": 290,
+              "unit": "mm",
+              "source": "drawing default 290 mm"
+            },
+            {
+              "id": "q2-armhole-arc",
+              "label": "Armhole arc",
+              "value": 231.82,
+              "unit": "mm",
+              "source": "quantity q2-armhole-arc"
+            },
+            {
+              "id": "q2-gather-ratio",
+              "label": "Neck gather",
+              "value": 2.75,
+              "unit": ":1",
+              "source": "quantity q2-gather-ratio"
+            }
+          ]
+        },
+        {
+          "viewLabel": "Back",
+          "view": "back",
+          "kind": "concept",
+          "variant": "midnight",
+          "configuration": "shell",
+          "hash": "2a2e871b",
+          "bytes": 2634,
+          "geometry": [
+            {
+              "id": "q2-half-bust",
+              "label": "Half bust",
+              "value": 550,
+              "unit": "mm",
+              "source": "quantity q2-half-bust"
+            },
+            {
+              "id": "q2-front-zip",
+              "label": "Body length",
+              "value": 1025,
+              "unit": "mm",
+              "source": "quantity q2-front-zip"
+            },
+            {
+              "id": "q2-capelet-hem",
+              "label": "Capelet hem",
+              "value": 1100,
+              "unit": "mm",
+              "source": "quantity q2-capelet-hem"
+            },
+            {
+              "id": "drawing-q2-capelet-depth",
+              "label": "Capelet fall",
+              "value": 290,
+              "unit": "mm",
+              "source": "drawing default 290 mm"
+            },
+            {
+              "id": "q2-armhole-arc",
+              "label": "Armhole arc",
+              "value": 231.82,
+              "unit": "mm",
+              "source": "quantity q2-armhole-arc"
+            },
+            {
+              "id": "q2-gather-ratio",
+              "label": "Neck gather",
+              "value": 2.75,
+              "unit": ":1",
+              "source": "quantity q2-gather-ratio"
+            }
+          ]
+        },
+        {
+          "viewLabel": "Side",
+          "view": "side",
+          "kind": "concept",
+          "variant": "midnight",
+          "configuration": "shell",
+          "hash": "d1dd0742",
+          "bytes": 2434,
+          "geometry": [
+            {
+              "id": "q2-half-bust",
+              "label": "Half bust",
+              "value": 550,
+              "unit": "mm",
+              "source": "quantity q2-half-bust"
+            },
+            {
+              "id": "q2-front-zip",
+              "label": "Body length",
+              "value": 1025,
+              "unit": "mm",
+              "source": "quantity q2-front-zip"
+            },
+            {
+              "id": "q2-capelet-hem",
+              "label": "Capelet hem",
+              "value": 1100,
+              "unit": "mm",
+              "source": "quantity q2-capelet-hem"
+            },
+            {
+              "id": "drawing-q2-capelet-depth",
+              "label": "Capelet fall",
+              "value": 290,
+              "unit": "mm",
+              "source": "drawing default 290 mm"
+            },
+            {
+              "id": "q2-armhole-arc",
+              "label": "Armhole arc",
+              "value": 231.82,
+              "unit": "mm",
+              "source": "quantity q2-armhole-arc"
+            },
+            {
+              "id": "q2-gather-ratio",
+              "label": "Neck gather",
+              "value": 2.75,
+              "unit": ":1",
+              "source": "quantity q2-gather-ratio"
+            }
+          ]
+        },
+        {
+          "viewLabel": "Front flat",
+          "view": "front",
+          "kind": "flat",
+          "variant": "midnight",
+          "configuration": "shell",
+          "hash": "abd05748",
+          "bytes": 8493,
+          "geometry": [
+            {
+              "id": "q2-half-bust",
+              "label": "Half bust",
+              "value": 550,
+              "unit": "mm",
+              "source": "quantity q2-half-bust"
+            },
+            {
+              "id": "q2-front-zip",
+              "label": "Body length",
+              "value": 1025,
+              "unit": "mm",
+              "source": "quantity q2-front-zip"
+            },
+            {
+              "id": "q2-capelet-hem",
+              "label": "Capelet hem",
+              "value": 1100,
+              "unit": "mm",
+              "source": "quantity q2-capelet-hem"
+            },
+            {
+              "id": "drawing-q2-capelet-depth",
+              "label": "Capelet fall",
+              "value": 290,
+              "unit": "mm",
+              "source": "drawing default 290 mm"
+            },
+            {
+              "id": "q2-armhole-arc",
+              "label": "Armhole arc",
+              "value": 231.82,
+              "unit": "mm",
+              "source": "quantity q2-armhole-arc"
+            },
+            {
+              "id": "q2-gather-ratio",
+              "label": "Neck gather",
+              "value": 2.75,
+              "unit": ":1",
+              "source": "quantity q2-gather-ratio"
+            }
+          ]
+        },
+        {
+          "viewLabel": "Back flat",
+          "view": "back",
+          "kind": "flat",
+          "variant": "midnight",
+          "configuration": "shell",
+          "hash": "ff2f90cb",
+          "bytes": 2725,
+          "geometry": [
+            {
+              "id": "q2-half-bust",
+              "label": "Half bust",
+              "value": 550,
+              "unit": "mm",
+              "source": "quantity q2-half-bust"
+            },
+            {
+              "id": "q2-front-zip",
+              "label": "Body length",
+              "value": 1025,
+              "unit": "mm",
+              "source": "quantity q2-front-zip"
+            },
+            {
+              "id": "q2-capelet-hem",
+              "label": "Capelet hem",
+              "value": 1100,
+              "unit": "mm",
+              "source": "quantity q2-capelet-hem"
+            },
+            {
+              "id": "drawing-q2-capelet-depth",
+              "label": "Capelet fall",
+              "value": 290,
+              "unit": "mm",
+              "source": "drawing default 290 mm"
+            },
+            {
+              "id": "q2-armhole-arc",
+              "label": "Armhole arc",
+              "value": 231.82,
+              "unit": "mm",
+              "source": "quantity q2-armhole-arc"
+            },
+            {
+              "id": "q2-gather-ratio",
+              "label": "Neck gather",
+              "value": 2.75,
+              "unit": ":1",
+              "source": "quantity q2-gather-ratio"
+            }
+          ]
+        },
+        {
+          "viewLabel": "Capelet detail",
+          "view": "detail",
+          "kind": "flat",
+          "variant": "midnight",
+          "configuration": "shell",
+          "hash": "48d9fc05",
+          "bytes": 3288,
+          "geometry": [
+            {
+              "id": "q2-half-bust",
+              "label": "Half bust",
+              "value": 550,
+              "unit": "mm",
+              "source": "quantity q2-half-bust"
+            },
+            {
+              "id": "q2-front-zip",
+              "label": "Body length",
+              "value": 1025,
+              "unit": "mm",
+              "source": "quantity q2-front-zip"
+            },
+            {
+              "id": "q2-capelet-hem",
+              "label": "Capelet hem",
+              "value": 1100,
+              "unit": "mm",
+              "source": "quantity q2-capelet-hem"
+            },
+            {
+              "id": "drawing-q2-capelet-depth",
+              "label": "Capelet fall",
+              "value": 290,
+              "unit": "mm",
+              "source": "drawing default 290 mm"
+            },
+            {
+              "id": "q2-armhole-arc",
+              "label": "Armhole arc",
+              "value": 231.82,
+              "unit": "mm",
+              "source": "quantity q2-armhole-arc"
+            },
+            {
+              "id": "q2-gather-ratio",
+              "label": "Neck gather",
+              "value": 2.75,
+              "unit": ":1",
+              "source": "quantity q2-gather-ratio"
+            }
+          ]
+        },
+        {
+          "viewLabel": "Configurations",
+          "view": "alternate",
+          "kind": "concept",
+          "variant": "midnight",
+          "configuration": "shell",
+          "hash": "27712de6",
+          "bytes": 3053,
+          "geometry": [
+            {
+              "id": "q2-half-bust",
+              "label": "Half bust",
+              "value": 550,
+              "unit": "mm",
+              "source": "quantity q2-half-bust"
+            },
+            {
+              "id": "q2-front-zip",
+              "label": "Body length",
+              "value": 1025,
+              "unit": "mm",
+              "source": "quantity q2-front-zip"
+            },
+            {
+              "id": "q2-capelet-hem",
+              "label": "Capelet hem",
+              "value": 1100,
+              "unit": "mm",
+              "source": "quantity q2-capelet-hem"
+            },
+            {
+              "id": "drawing-q2-capelet-depth",
+              "label": "Capelet fall",
+              "value": 290,
+              "unit": "mm",
+              "source": "drawing default 290 mm"
+            },
+            {
+              "id": "q2-armhole-arc",
+              "label": "Armhole arc",
+              "value": 231.82,
+              "unit": "mm",
+              "source": "quantity q2-armhole-arc"
+            },
+            {
+              "id": "q2-gather-ratio",
+              "label": "Neck gather",
+              "value": 2.75,
+              "unit": ":1",
+              "source": "quantity q2-gather-ratio"
+            }
+          ]
+        }
+      ],
+      "proposal": {
+        "id": "v-capelet-ease",
+        "title": "The capelet hem sits exactly on the chest line",
+        "observation": "In the front and back views the capelet's outer edge lands on the coat's own bust line, so the detachable layer has no silhouette of its own and cannot be read as a separate piece.",
+        "evidence": "Capelet hem 1100 mm against chest 1100 mm (2 × half bust 550 mm): the two lines coincide by construction, not by accident.",
+        "change": "Cut the capelet hem to 1140 mm and let the extra 40 mm stand 20 mm proud of the shell on each side; the neck gather is unchanged, so the ratio falls as the hem grows.",
+        "cost": "40 mm more capelet hem, about 0.04 m² of shell fabric, and one more gather per side at the neck; no change to mass in the record.",
+        "view": "front",
+        "quantityId": "q2-capelet-hem"
+      },
+      "after": {
+        "visuals": 11,
+        "visuallyComplete": true,
+        "revisionRecorded": true,
+        "recorded": [
+          {
+            "viewLabel": "Front",
+            "revision": null,
+            "bytes": 6925
+          },
+          {
+            "viewLabel": "Back",
+            "revision": null,
+            "bytes": 2634
+          },
+          {
+            "viewLabel": "Side",
+            "revision": null,
+            "bytes": 2434
+          },
+          {
+            "viewLabel": "Front flat",
+            "revision": null,
+            "bytes": 8493
+          },
+          {
+            "viewLabel": "Back flat",
+            "revision": null,
+            "bytes": 2725
+          },
+          {
+            "viewLabel": "Capelet detail",
+            "revision": null,
+            "bytes": 3288
+          },
+          {
+            "viewLabel": "Configurations",
+            "revision": null,
+            "bytes": 3053
+          },
+          {
+            "viewLabel": "Front",
+            "revision": "v-capelet-ease",
+            "bytes": 7232
+          },
+          {
+            "viewLabel": "Front flat",
+            "revision": "v-capelet-ease",
+            "bytes": 8800
+          },
+          {
+            "viewLabel": "Capelet detail",
+            "revision": "v-capelet-ease",
+            "bytes": 3594
+          },
+          {
+            "viewLabel": "Configurations",
+            "revision": "v-capelet-ease",
+            "bytes": 3360
+          }
+        ]
+      }
+    },
+    {
+      "domain": "jewelry",
+      "design": "Coiled bail pendant, Mk 2",
+      "passKey": "jewelry-mk2-3-gen2-rev0",
+      "plan": {
+        "views": [
+          "Front",
+          "Side",
+          "Bail top",
+          "Bezel detail",
+          "Faceted variant"
+        ],
+        "variants": [
+          {
+            "id": "copper",
+            "label": "Polished copper",
+            "detail": "bare copper, no patina"
+          },
+          {
+            "id": "oxidised",
+            "label": "Oxidised",
+            "detail": "darkened recess, bright high points"
+          },
+          {
+            "id": "brass",
+            "label": "Brass",
+            "detail": "brass collar, copper bezel"
+          }
+        ],
+        "configurations": [
+          {
+            "id": "oval",
+            "label": "Oval stone",
+            "detail": "14 × 10 mm cabochon"
+          },
+          {
+            "id": "round",
+            "label": "Round stone",
+            "detail": "same perimeter, round cut"
+          }
+        ]
+      },
+      "previews": [
+        {
+          "viewLabel": "Front",
+          "view": "front",
+          "kind": "concept",
+          "variant": "copper",
+          "configuration": "oval",
+          "hash": "3a04e7c1",
+          "bytes": 4263,
+          "geometry": [
+            {
+              "id": "q2-stone-perimeter",
+              "label": "Stone perimeter",
+              "value": 37.96,
+              "unit": "mm",
+              "source": "quantity q2-stone-perimeter"
+            },
+            {
+              "id": "drawing-q2-stone-a",
+              "label": "Stone long axis",
+              "value": 11.1,
+              "unit": "mm",
+              "source": "derived from the perimeter at a 1.4:1 ellipse"
+            },
+            {
+              "id": "drawing-q2-stone-b",
+              "label": "Stone short axis",
+              "value": 7.9,
+              "unit": "mm",
+              "source": "derived from the perimeter at a 1.4:1 ellipse"
+            },
+            {
+              "id": "q2-bezel-wire",
+              "label": "Bezel wire",
+              "value": 199.85,
+              "unit": "mm",
+              "source": "quantity q2-bezel-wire"
+            },
+            {
+              "id": "q2-bail-bore",
+              "label": "Bail bore",
+              "value": 3.6,
+              "unit": "mm",
+              "source": "quantity q2-bail-bore"
+            },
+            {
+              "id": "drawing-q2-bezel-binds",
+              "label": "Bezel binds",
+              "value": 4,
+              "unit": "binds",
+              "source": "drawing default 4 binds"
+            },
+            {
+              "id": "q2-total-mass",
+              "label": "Total mass",
+              "value": 7.1,
+              "unit": "g",
+              "source": "quantity q2-total-mass"
+            }
+          ]
+        },
+        {
+          "viewLabel": "Side",
+          "view": "side",
+          "kind": "concept",
+          "variant": "copper",
+          "configuration": "oval",
+          "hash": "32a979b0",
+          "bytes": 2302,
+          "geometry": [
+            {
+              "id": "q2-stone-perimeter",
+              "label": "Stone perimeter",
+              "value": 37.96,
+              "unit": "mm",
+              "source": "quantity q2-stone-perimeter"
+            },
+            {
+              "id": "drawing-q2-stone-a",
+              "label": "Stone long axis",
+              "value": 11.1,
+              "unit": "mm",
+              "source": "derived from the perimeter at a 1.4:1 ellipse"
+            },
+            {
+              "id": "drawing-q2-stone-b",
+              "label": "Stone short axis",
+              "value": 7.9,
+              "unit": "mm",
+              "source": "derived from the perimeter at a 1.4:1 ellipse"
+            },
+            {
+              "id": "q2-bezel-wire",
+              "label": "Bezel wire",
+              "value": 199.85,
+              "unit": "mm",
+              "source": "quantity q2-bezel-wire"
+            },
+            {
+              "id": "q2-bail-bore",
+              "label": "Bail bore",
+              "value": 3.6,
+              "unit": "mm",
+              "source": "quantity q2-bail-bore"
+            },
+            {
+              "id": "drawing-q2-bezel-binds",
+              "label": "Bezel binds",
+              "value": 4,
+              "unit": "binds",
+              "source": "drawing default 4 binds"
+            },
+            {
+              "id": "q2-total-mass",
+              "label": "Total mass",
+              "value": 7.1,
+              "unit": "g",
+              "source": "quantity q2-total-mass"
+            }
+          ]
+        },
+        {
+          "viewLabel": "Bail top",
+          "view": "top",
+          "kind": "concept",
+          "variant": "copper",
+          "configuration": "oval",
+          "hash": "410134f5",
+          "bytes": 2284,
+          "geometry": [
+            {
+              "id": "q2-stone-perimeter",
+              "label": "Stone perimeter",
+              "value": 37.96,
+              "unit": "mm",
+              "source": "quantity q2-stone-perimeter"
+            },
+            {
+              "id": "drawing-q2-stone-a",
+              "label": "Stone long axis",
+              "value": 11.1,
+              "unit": "mm",
+              "source": "derived from the perimeter at a 1.4:1 ellipse"
+            },
+            {
+              "id": "drawing-q2-stone-b",
+              "label": "Stone short axis",
+              "value": 7.9,
+              "unit": "mm",
+              "source": "derived from the perimeter at a 1.4:1 ellipse"
+            },
+            {
+              "id": "q2-bezel-wire",
+              "label": "Bezel wire",
+              "value": 199.85,
+              "unit": "mm",
+              "source": "quantity q2-bezel-wire"
+            },
+            {
+              "id": "q2-bail-bore",
+              "label": "Bail bore",
+              "value": 3.6,
+              "unit": "mm",
+              "source": "quantity q2-bail-bore"
+            },
+            {
+              "id": "drawing-q2-bezel-binds",
+              "label": "Bezel binds",
+              "value": 4,
+              "unit": "binds",
+              "source": "drawing default 4 binds"
+            },
+            {
+              "id": "q2-total-mass",
+              "label": "Total mass",
+              "value": 7.1,
+              "unit": "g",
+              "source": "quantity q2-total-mass"
+            }
+          ]
+        },
+        {
+          "viewLabel": "Bezel detail",
+          "view": "detail",
+          "kind": "flat",
+          "variant": "copper",
+          "configuration": "oval",
+          "hash": "f511e2dc",
+          "bytes": 3227,
+          "geometry": [
+            {
+              "id": "q2-stone-perimeter",
+              "label": "Stone perimeter",
+              "value": 37.96,
+              "unit": "mm",
+              "source": "quantity q2-stone-perimeter"
+            },
+            {
+              "id": "drawing-q2-stone-a",
+              "label": "Stone long axis",
+              "value": 11.1,
+              "unit": "mm",
+              "source": "derived from the perimeter at a 1.4:1 ellipse"
+            },
+            {
+              "id": "drawing-q2-stone-b",
+              "label": "Stone short axis",
+              "value": 7.9,
+              "unit": "mm",
+              "source": "derived from the perimeter at a 1.4:1 ellipse"
+            },
+            {
+              "id": "q2-bezel-wire",
+              "label": "Bezel wire",
+              "value": 199.85,
+              "unit": "mm",
+              "source": "quantity q2-bezel-wire"
+            },
+            {
+              "id": "q2-bail-bore",
+              "label": "Bail bore",
+              "value": 3.6,
+              "unit": "mm",
+              "source": "quantity q2-bail-bore"
+            },
+            {
+              "id": "drawing-q2-bezel-binds",
+              "label": "Bezel binds",
+              "value": 4,
+              "unit": "binds",
+              "source": "drawing default 4 binds"
+            },
+            {
+              "id": "q2-total-mass",
+              "label": "Total mass",
+              "value": 7.1,
+              "unit": "g",
+              "source": "quantity q2-total-mass"
+            }
+          ]
+        },
+        {
+          "viewLabel": "Faceted variant",
+          "view": "alternate",
+          "kind": "concept",
+          "variant": "copper",
+          "configuration": "oval",
+          "hash": "9c76e0d1",
+          "bytes": 1972,
+          "geometry": [
+            {
+              "id": "q2-stone-perimeter",
+              "label": "Stone perimeter",
+              "value": 37.96,
+              "unit": "mm",
+              "source": "quantity q2-stone-perimeter"
+            },
+            {
+              "id": "drawing-q2-stone-a",
+              "label": "Stone long axis",
+              "value": 11.1,
+              "unit": "mm",
+              "source": "derived from the perimeter at a 1.4:1 ellipse"
+            },
+            {
+              "id": "drawing-q2-stone-b",
+              "label": "Stone short axis",
+              "value": 7.9,
+              "unit": "mm",
+              "source": "derived from the perimeter at a 1.4:1 ellipse"
+            },
+            {
+              "id": "q2-bezel-wire",
+              "label": "Bezel wire",
+              "value": 199.85,
+              "unit": "mm",
+              "source": "quantity q2-bezel-wire"
+            },
+            {
+              "id": "q2-bail-bore",
+              "label": "Bail bore",
+              "value": 3.6,
+              "unit": "mm",
+              "source": "quantity q2-bail-bore"
+            },
+            {
+              "id": "drawing-q2-bezel-binds",
+              "label": "Bezel binds",
+              "value": 4,
+              "unit": "binds",
+              "source": "drawing default 4 binds"
+            },
+            {
+              "id": "q2-total-mass",
+              "label": "Total mass",
+              "value": 7.1,
+              "unit": "g",
+              "source": "quantity q2-total-mass"
+            }
+          ]
+        }
+      ],
+      "proposal": {
+        "id": "v-bezel-binds",
+        "title": "Four binds leave 9.5 mm of bare bezel",
+        "observation": "In the bezel detail the wire passes the stone only four times; the gaps are wider than the stone's own highlight, so the setting reads as a ring rather than a wrapped bezel.",
+        "evidence": "Stone perimeter 37.96 mm over 4 binds is 9.5 mm spacing; the wire is 0.8 mm.",
+        "change": "Add two binds: 4 → 6, spacing 6.3 mm, and draw the coil ends turned to the back so they do not cross the stone face.",
+        "cost": "2 × 37.96 mm more bezel wire (about 0.30 g), two more anneal-free wraps.",
+        "view": "detail",
+        "quantityId": "q2-stone-perimeter"
+      },
+      "after": {
+        "visuals": 7,
+        "visuallyComplete": true,
+        "revisionRecorded": true,
+        "recorded": [
+          {
+            "viewLabel": "Front",
+            "revision": null,
+            "bytes": 4263
+          },
+          {
+            "viewLabel": "Side",
+            "revision": null,
+            "bytes": 2302
+          },
+          {
+            "viewLabel": "Bail top",
+            "revision": null,
+            "bytes": 2284
+          },
+          {
+            "viewLabel": "Bezel detail",
+            "revision": null,
+            "bytes": 3227
+          },
+          {
+            "viewLabel": "Faceted variant",
+            "revision": null,
+            "bytes": 1972
+          },
+          {
+            "viewLabel": "Bezel detail",
+            "revision": "v-bezel-binds",
+            "bytes": 4412
+          },
+          {
+            "viewLabel": "Faceted variant",
+            "revision": "v-bezel-binds",
+            "bytes": 2278
+          }
+        ]
+      }
+    }
+  ]
+}
