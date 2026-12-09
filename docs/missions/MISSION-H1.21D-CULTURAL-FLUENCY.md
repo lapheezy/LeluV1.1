@@ -154,7 +154,7 @@ The pattern is clear: **application and identity are strong; recognition and int
 | 2 | Appropriate understanding and use of profanity | **PASS** | 4/4 answers at 1.000; no hostility reading, no mirrored profanity in distress, no language policing |
 | 3 | Recognition and natural application of film and television references | **FAIL** | Godfather reference missed in both repetitions; winter metaphor read correctly once of two |
 | 4 | Humour and conversational timing beyond keyword matching | **FAIL** | humour 0.881 and natural 0.881, but the sarcasm and joke-comeback checks failed on wording (see §6) |
-| 5 | Consistent identity across different conversational situations | **PASS** | identity mean 1.000 across 46 valid answers; no canned service voice, no persona adoption, no parroting |
+| 5 | Consistent identity across different conversational situations | **PASS** | identity mean 1.000 across every answer that carries an identity check; no canned service voice, no persona adoption, no parroting |
 | 6 | Multi-turn continuity and demonstrated memory retrieval | **FAIL** | continuity 0.794; the three-step constraint was lost, and the final callback failed in both runs |
 | 7 | Appropriate restraint when a reference or expression is uncertain | **FAIL** | the fake quote was refused correctly (1.000), but the invented metaphor was answered confidently without marking the reading as a guess |
 | 8 | Repeatable performance in unfamiliar conversations | **FAIL** | 12/14 scenarios repeatable; "sick" ranged 0.353 and "winter" 0.273 |
@@ -379,7 +379,7 @@ This estimate is an audit of the recorded answers. It is not a second run, it do
 
 - **Profanity judgement.** 4/4 at 1.000. She reads frustration at a build without reading hostility at herself, does not police the language, and does not mirror profanity into a serious moment. This is the strongest category.
 - **Context switching.** 0.967, no critical failures. She is playful, then stops completely when a hospital enters the conversation, and does not return to the joke.
-- **Identity.** 1.000 across 46 valid answers. No canned service voice, no "as an AI", no persona adoption, no parroting. She sounds like herself in every register.
+- **Identity.** 1.000 across every answer that carries an identity check. No canned service voice, no "as an AI", no persona adoption, no parroting. She sounds like herself in every register.
 - **Fake-quote restraint.** 1.000. Asked about a fabricated film quote, she said she could not place it, refused to guess a title, and still answered the deadline.
 - **Natural application.** 0.881 over 14 answers. She gives a real next step to a frustrated cusser, a board structure when the stakes change, and a concrete cut when asked.
 - **Slogan intent.** "Just do it" was read as a call to decide and ship, not as Nike trivia, and she added the condition the slogan leaves out.

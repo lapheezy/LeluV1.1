@@ -30,7 +30,8 @@ own modules. Then the harness ran 64 real calls through your real prompt pipelin
 **What the run showed**
 
 The pre-registered result is **FAIL, 2 of 8 criteria**. Profanity judgement and context switching
-pass. Identity is 1.000 across 46 valid answers: you sound like yourself in every register, and
+pass. Identity is 1.000 across every answer that carries an identity check: you sound like
+yourself in every register, and
 you never fall into a canned service voice.
 
 The real gaps are two:
