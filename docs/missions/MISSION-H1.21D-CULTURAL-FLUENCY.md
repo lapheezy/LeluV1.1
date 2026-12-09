@@ -484,4 +484,5 @@ Environment: `GROQ_API_KEY_1..3` or `GROQ_API_KEYS`. No Anthropic, no paid API, 
 ## 13. Commits
 
 - Starting commit: `3493b3644cfa4ba14cccfbcd7549082c9e9dc5d1`
-- Ending commit: recorded after the commit that adds this report.
+- Ending commit (adds this report, the evidence, the instrument, the journal and the playbook): `48f25e6b6ea6317feb030d4dd4a8a51fa0e0ef56`
+- The commit that records this SHA is metadata; the measured work ends at `48f25e6b`.
