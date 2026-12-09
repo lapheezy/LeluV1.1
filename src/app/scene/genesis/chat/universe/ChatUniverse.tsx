@@ -208,9 +208,13 @@ export default function ChatUniverse() {
 
   // On a phone an open conversation window fills the screen and has its own
   // composer; the Universe's composer leaves the tree so there is exactly one.
-  // Any window on screen owns the workspace (the Workspace Steward lays them
-  // out over the Universe); each chat window brings its own composer.
-  const sheetOpen = Object.values(modules).some((m) => m.presentation === "inline" || m.presentation === "expanded");
+  // A chat window only. This used to count EVERY module, so opening "Open chat"
+  // from the Projects window (an expanded module) removed the Universe's
+  // composer and no chat window existed to bring another: the Universe opened
+  // with no input at all (measured in H1.34, fixed in H1.35).
+  const sheetOpen = Object.entries(modules).some(
+    ([id, m]) => conversationIdOf(id) !== null && (m.presentation === "inline" || m.presentation === "expanded"),
+  );
   const geometryKey = useMemo(
     () =>
       Object.entries(modules)

@@ -22,6 +22,7 @@ import AIService from "../../../core/AIService";
 import { brief, ensureDirection, recordDecision, type AtelierBrief } from "../../../core/projects/ProjectAtelier";
 import { lessonFor, runWorkshopStep, workshopState } from "../../../core/projects/workshop/Workshop";
 import DesignVisualStudio from "./DesignVisualStudio";
+import DesignStudioChat from "./DesignStudioChat";
 import { Archive, ArchiveRestore, Image as ImageIcon, MoreHorizontal, Pause, Play, Plus, StickyNote, Trash2, Upload } from "lucide-react";
 import { CircularControl, type RadialMenuDefinition, type RadialMenuItemSpec } from "../../../core/interaction";
 
@@ -215,6 +216,8 @@ function DesignWorkshopSection({ project, onRun }: { project: LeluProject; onRun
         revision={state.revision}
         visuallyComplete={state.visuallyComplete}
       />
+
+      <DesignStudioChat project={project} design={design} onChanged={onRun} />
 
       {openFlaws.length > 0 ? (
         <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>

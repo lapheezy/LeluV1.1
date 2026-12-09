@@ -1716,7 +1716,7 @@ export default class AIService {
 
   public async reason(
     prompt: string,
-    options: { system?: string; model?: string; temperature?: number; maxTokens?: number; operation?: string } = {},
+    options: { system?: string; model?: string; temperature?: number; maxTokens?: number; operation?: string; signal?: AbortSignal } = {},
   ): Promise<AIResponse> {
     if (!this.initialized) {
       await this.initialize();
@@ -1742,6 +1742,7 @@ export default class AIService {
         temperature: options.temperature,
         maxTokens: options.maxTokens,
         ...(options.operation ? { operation: options.operation } : {}),
+        ...(options.signal ? { signal: options.signal } : {}),
         timestamp: Date.now(),
       });
     } catch (error) {

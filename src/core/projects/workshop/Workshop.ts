@@ -224,6 +224,8 @@ export interface RecordedVisual {
   svg: string;
   note: string;
   revision: string | null;
+  /** The drawing's stable hash, so two versions are named by their own bytes. */
+  hash: string;
   createdAt: number;
 }
 
@@ -252,6 +254,7 @@ export function workshopVisuals(project: LeluProject, key?: string): RecordedVis
       svg: item.ref,
       note: item.text ?? "",
       revision: typeof item.meta.revision === "string" ? item.meta.revision : null,
+      hash: typeof item.meta.hash === "string" ? item.meta.hash : "",
       createdAt: item.createdAt,
     });
   }

@@ -94,6 +94,11 @@ export interface VisualRevision {
   view: RenderView;
   /** The quantity the change is measured against. */
   quantityId: string;
+  /** H1.35: the value the revision sets. When present the drawing is built from it. */
+  targetValue?: number;
+  /** H1.35: the quantity's own label and unit, for a number the design did not carry. */
+  quantityLabel?: string;
+  unit?: string;
 }
 
 /* ------------------------------ palette ------------------------------- */
@@ -878,6 +883,30 @@ export function revisionDesign(design: DesignAttempt, revision: VisualRevision):
         ...design.quantities,
         { id: "q2-bezel-binds", label: "Bezel binds (revised)", value: 6, unit: "binds", basis: "derived" as const, formula: "4 binds + 2 revision" },
       ],
+    };
+  }
+  /* H1.35: a revision asked for in words sets one quantity to its new value.
+     The value is written into the design the drawing reads, so the shape moves;
+     the accepted design record on the project is not touched. */
+  if (typeof revision.targetValue === "number" && Number.isFinite(revision.targetValue)) {
+    const exists = design.quantities.some((entry) => entry.id === revision.quantityId);
+    const written = {
+      id: revision.quantityId,
+      label: revision.quantityLabel ?? revision.quantityId,
+      value: revision.targetValue,
+      unit: revision.unit ?? "",
+      basis: "assumed" as const,
+      formula: `set by a requested revision: ${revision.title}`,
+    };
+    return {
+      ...design,
+      quantities: exists
+        ? design.quantities.map((entry) =>
+            entry.id === revision.quantityId
+              ? { ...entry, value: revision.targetValue as number, formula: `${entry.formula} → ${revision.targetValue} ${revision.unit ?? entry.unit}` }
+              : entry,
+          )
+        : [...design.quantities, written],
     };
   }
   return design;

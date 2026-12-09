@@ -72,7 +72,10 @@ export default function DesignVisualStudio({ design, earlier, visuals, revision,
   const [variant, setVariant] = useState<string>(visualPlan(design).variants[0]?.id ?? "midnight");
   const [configuration, setConfiguration] = useState<string>("");
   const [storedId, setStoredId] = useState<string | null>(null);
-  const [compare, setCompare] = useState(false);
+  /* H1.35: compare any two recorded drawings, not only the first pair. */
+  const [compareA, setCompareA] = useState<string | null>(null);
+  const [compareB, setCompareB] = useState<string | null>(null);
+  const compare = compareA !== null && compareB !== null;
 
   const active = generation === "current" ? design : earlier.find((entry) => `gen-${entry.version}-${entry.stage}` === generation) ?? design;
   const plan = visualPlan(active);
@@ -86,6 +89,9 @@ export default function DesignVisualStudio({ design, earlier, visuals, revision,
   const available = useMemo(() => new Set(live.map((entry) => `${entry.kind}-${entry.view}-${entry.viewLabel}`)), [live]);
 
   const recorded = visuals;
+  const compareWith = (id: string | null) => recorded.find((entry) => entry.itemId === id) ?? null;
+  const left = compareWith(compareA);
+  const right = compareWith(compareB);
   const stored = storedId ? recorded.find((entry) => entry.itemId === storedId) ?? null : null;
   const current: DesignRender | undefined = live.find((entry) => entry.viewLabel === spec?.label) ?? live[0];
   const preview = stored ? { svg: stored.svg, label: `${stored.viewLabel} · recorded`, note: stored.note } : current ? { svg: current.svg, label: `${current.viewLabel} · ${current.kind}`, note: current.note } : null;
@@ -230,10 +236,18 @@ export default function DesignVisualStudio({ design, earlier, visuals, revision,
                 <button
                   type="button"
                   data-testid="visual-compare"
-                  onClick={() => setCompare((value) => !value)}
+                  onClick={() => {
+                    if (compare) {
+                      setCompareA(null);
+                      setCompareB(null);
+                      return;
+                    }
+                    setCompareA(firstRecorded?.itemId ?? recorded[0]?.itemId ?? null);
+                    setCompareB((touched[0] ?? recorded[recorded.length - 1])?.itemId ?? null);
+                  }}
                   style={{ ...chip(compare), fontSize: 9.5, padding: "3px 8px" }}
                 >
-                  {compare ? "hide compare" : "compare original / revision"}
+                  {compare ? "hide compare" : "compare two versions"}
                 </button>
               </div>
               <div className="dvw-strip" data-testid="visual-history" style={{ marginTop: 5 }}>
@@ -250,17 +264,51 @@ export default function DesignVisualStudio({ design, earlier, visuals, revision,
                   </button>
                 ))}
               </div>
-              {compare && firstRecorded && touched[0] ? (
-                <div className="dvw-compare" data-testid="visual-compare-pair" style={{ marginTop: 6 }}>
-                  <div>
-                    <img src={svgDataUrl(firstRecorded.svg)} alt="original render" />
-                    <div style={{ ...small, fontSize: 9 }}>original · {firstRecorded.viewLabel}</div>
+              {compare && left && right ? (
+                <>
+                  <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
+                    <select
+                      data-testid="visual-compare-a"
+                      aria-label="First drawing to compare"
+                      value={compareA ?? ""}
+                      onChange={(event) => setCompareA(event.target.value)}
+                      style={{ flex: 1, minWidth: 0, fontSize: 9.5, background: "rgba(255,255,255,0.08)", color: "white", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 6, padding: "3px 4px" }}
+                    >
+                      {recorded.map((entry) => (
+                        <option key={entry.itemId} value={entry.itemId}>
+                          {entry.viewLabel} · {entry.variantLabel}{entry.revision ? ` · ${entry.revision}` : " · original"} · {entry.hash}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      data-testid="visual-compare-b"
+                      aria-label="Second drawing to compare"
+                      value={compareB ?? ""}
+                      onChange={(event) => setCompareB(event.target.value)}
+                      style={{ flex: 1, minWidth: 0, fontSize: 9.5, background: "rgba(255,255,255,0.08)", color: "white", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 6, padding: "3px 4px" }}
+                    >
+                      {recorded.map((entry) => (
+                        <option key={entry.itemId} value={entry.itemId}>
+                          {entry.viewLabel} · {entry.variantLabel}{entry.revision ? ` · ${entry.revision}` : " · original"} · {entry.hash}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                  <div>
-                    <img src={svgDataUrl(touched[0].svg)} alt="revised render" />
-                    <div style={{ ...small, fontSize: 9 }}>revised · {touched[0].viewLabel}</div>
+                  <div className="dvw-compare" data-testid="visual-compare-pair" style={{ marginTop: 6 }}>
+                    <div>
+                      <img src={svgDataUrl(left.svg)} alt="first compared render" />
+                      <div style={{ ...small, fontSize: 9 }}>
+                        {left.revision ? "revised" : "original"} · {left.viewLabel} · {left.variantLabel}
+                      </div>
+                    </div>
+                    <div>
+                      <img src={svgDataUrl(right.svg)} alt="second compared render" />
+                      <div style={{ ...small, fontSize: 9 }}>
+                        {right.revision ? "revised" : "original"} · {right.viewLabel} · {right.variantLabel}
+                      </div>
+                    </div>
                   </div>
-                </div>
+                </>
               ) : null}
             </>
           ) : (
