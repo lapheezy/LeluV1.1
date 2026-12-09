@@ -1,0 +1,27 @@
+{
+  "id": "h1-33-second-generation",
+  "title": "Design the second piece, find the engine's limit, and carry the lesson to a new consumable",
+  "why": "H1.32 built one design per craft and stopped: a second design needs its own attempt/correct loop, and a second design is also the cheapest way to test the engine itself. H1.33 adds src/core/projects/workshop/Second.ts: a storm coat with a set-in two-piece sleeve, a panelled capelet on the coat's own hem zip and a gilet liner, and a bail pendant with a four-bind oval bezel, a coiled bail and a braided collar. The storm coat's bound edges exposed a real limitation in the H1.32 model — it has no consumable for a bound edge, so no check could ever fail on missing tape — and planFinishes() revision 2 closes it, with revision 1 kept as the failing side of the same test. Both retention steps apply the copper take-up principle to a consumable it was never taught on: bias tape on a curve and wire in a braid. This playbook reproduces the numbers and the record with no model and no network.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "iterate",
+      "title": "Compute both second designs, the engine revision and every pass",
+      "kind": "tsx",
+      "script": "scripts/h1-33/iteration.ts",
+      "why": "Runs the real ProjectStore against a localStorage shim and the real engines in the order a project lives in: jewellery Mk 1 attempt and correction (which teaches the take-up lesson), fashion Mk 1 attempt, correction and retention, fashion Mk 2 attempt, the engine revision, the Mk 2 correction and retention, then the jewellery Mk 2 attempt, correction and retention. Writes docs/missions/h1-33/evidence/design.json with each pass's classification, every check and its numbers, every quantity with its basis, the remedy table, the revision's before/after pair on identical parameters, the arc and ellipse probes, and the stored items. Expected: fashion Mk 2 attempt 8/13 with capelet 2,222.1 mm against a 1,100 mm hem and a 200 mm cap against a 231.82 mm armhole arc; revision 1 fails f2-edge-finish at 0 m of tape and revision 2 passes at 2.89 m; corrected 11/13; retained 13/13 at 1.82 m of tape and 13.29 m of thread. Jewellery Mk 2 attempt 8/11 (collar 1.45 m against 1.70 m, bore 1.6 mm against 2.4 mm, 2 wraps), corrected 10/11, retained 11/11 at 1.96 m of collar wire. No network, no model, no credit."
+    },
+    {
+      "id": "workspace",
+      "title": "Advance Mk 2 in the running app and read the engine finding",
+      "kind": "note",
+      "why": "Command palette → 'Open Projects'. Open Fashion: Mk 1 is accepted and the button offers 'Develop the second design'. Each press advances exactly one pass: attempt, then 'Improve the engine where it cannot price this design' (the card shows the limitation, the plan and the verification), then correction, then 'Carry the take-up principle to the tape and thread'. The card header shows Mk 2 and the engine revision each pass was measured with; the earlier generation is listed below and is never recomputed. Jewelry advances attempt, correction, retention with its own checks. Reload: the passes and both accepted designs are still on the projects. Note: because the live value of state lives in localStorage, two runs of the same project will not be identical unless the store is cleared."
+    },
+    {
+      "id": "gate",
+      "title": "Hold both layers shut: behaviour on identical parameters, and the suite's failing identities",
+      "kind": "note",
+      "why": "tests/h1-33-second-generation.test.ts asserts: the second design is a different part list and premise; the attempt fails on its own numbers; planFinishes revision 1 fails and revision 2 passes on the same defaults while the seam total is unchanged; the flat tape plan is short until the curve factor is applied; the remedy that breaks another check loses on its own numbers; arc 200×50 = 231.82 mm and ellipse 14×10 = 37.96 mm by hand; the transfer works on a straight and a curved edge with no lesson-specific branch; Mk 2 is refused before Mk 1 is accepted; the full flow records independent, guided and retained passes, the improvement note and the application note; Mk 1 keeps its own pass and numbers; the jewellery piece has no band and no rivets; and one project never writes into the other. Then run npm test and compare failing test IDENTITIES with the H1.29 baseline, not only the count. Dressing must leave leluverse/assets/characters/lelu_character/manifests/character.json byte-identical — that is now pinned by a case in tests/forge-wardrobe.test.ts."
+    }
+  ]
+}

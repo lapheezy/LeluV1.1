@@ -1,0 +1,13 @@
+jewelry-mk1-attempt {"ok":true,"message":"Attempt recorded: 3 blocking contradiction(s) — not accepted."}
+jewelry-mk1-correction {"ok":true,"message":"Correction recorded: 15/15 checks pass."}
+fashion-mk1-attempt {"ok":true,"message":"Attempt recorded at 5 °C: 3 blocking contradiction(s) — not accepted."}
+fashion-mk1-correction {"ok":true,"message":"Correction recorded: three flaws cleared by computed remedies; the thread plan is still open."}
+fashion-mk1-retention {"ok":true,"message":"Take-up applied to the seam plan: 22.03 m of thread. The design is accepted."}
+fashion-mk2-attempt {"ok":true,"message":"Mk 2 attempt recorded at 5 °C: 4 blocking contradiction(s), including the engine's missing edge-finish model — not accepted."}
+fashion-mk2-improvement {"ok":true,"message":"Engine revision 2 recorded: 2 bound edge(s), 2.89 m of tape planned. Revision 1 failed on the same parameters."}
+fashion-mk2-correction {"ok":true,"message":"Mk 2 correction recorded: 11/13 checks pass, 1 blocking open — the tape and thread plans still need the principle."}
+fashion-mk2-retention {"ok":true,"message":"Mk 2 accepted: 13/13. Tape 1.82 m, thread 13.29 m."}
+jewelry-mk2-attempt {"ok":true,"message":"Mk 2 attempt recorded: 8/11 checks pass, 3 blocking — not accepted."}
+jewelry-mk2-correction {"ok":true,"message":"Mk 2 correction recorded: 1 blocking open — the collar wire is still planned as a chord."}
+jewelry-mk2-retention {"ok":true,"message":"Mk 2 accepted: 11/11. Collar wire 1.96 m."}
+wrote /workspace/chats/54030455d45ef9f3b92fef34/docs/missions/h1-33/evidence/design.json
