@@ -1,0 +1,56 @@
+{
+  "id": "h1-21d-conversation-fluency",
+  "title": "Test the conversation, not the vocabulary",
+  "why": "H1.21D asked whether LÉLU can understand and take part in real conversation: slang, profanity, film references, slogans, sarcasm, callbacks, context switching and unfamiliar expressions. The pre-registered run scored FAIL, 2 of 8 criteria. The audit found that 12 of 17 critical failures were the rubric's fault: a correct answer failed because it used a different word. The corrected estimate is PARTIAL, 6 of 8. Two real gaps remain: she does not name the film behind an indirect quote, and she drifts from a multi-turn constraint. The memory experiment found that a taught term is stored only when double-quoted, its meaning is not extracted from the sentence that explains it, and a correction is counted rather than learned. A category score is unreadable until every critical failure has been read against the answer.",
+  "spendsCredits": 1,
+  "steps": [
+    {
+      "id": "unit",
+      "title": "Run the instrument tests",
+      "kind": "note",
+      "why": "npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/conversation-h1-21d.test.ts — the rubric covers all nine categories, word boundaries stop 'mid' matching 'middle', parroting fails the identity check, invalid answers are classified, and the language observer stores a quoted term without inventing a meaning."
+    },
+    {
+      "id": "proposal",
+      "title": "Let LÉLU propose the experiment first",
+      "kind": "tsx",
+      "script": "scripts/h121d-proposal.ts",
+      "args": [],
+      "spend": 1,
+      "why": "One real call. It gives her a digest of the modules that produce her language, voice, memory and personality, and stores her proposal verbatim at docs/missions/evidence/h1.21d-lelu-proposal.json. Do not write the rubric before this runs."
+    },
+    {
+      "id": "measure",
+      "title": "Run the conversation proof",
+      "kind": "tsx",
+      "script": "scripts/h121d-conversation-proof.ts",
+      "args": ["--budget=90", "--reps=2"],
+      "spend": 1,
+      "why": "Real Groq calls (GROQ_API_KEY_1..3), paced at 6600 tokens/minute and charged on actual usage. Set H121D_MODEL=qwen/qwen3.8-27b. It writes docs/missions/evidence/h1.21d-rubric.json before the first call and docs/missions/evidence/h1.21d-conversation-proof.json after the last. 64 calls, 121,734 tokens, 1,244 ms mean latency."
+    },
+    {
+      "id": "audit",
+      "title": "Read every critical failure against the answer",
+      "kind": "note",
+      "why": "Do not read the category table first. For each critical failure, read the answer text and decide: did the behaviour fail, or did the check demand a word? In H1.21D, 12 of 17 were wording. Report both the pre-registered result and the corrected estimate, and label the estimate as an audit, not a re-run."
+    },
+    {
+      "id": "memory",
+      "title": "Read the memory result as an architecture finding",
+      "kind": "note",
+      "why": "The memory section is not a score. It says which paths exist: double-quoted terms are stored, single-quoted and unquoted ones are not; the meaning is not extracted from prose; a correction is counted, not learned; one meaning per term; retrieval needs three or more exposures. Fix LanguageObserver before claiming cultural learning."
+    },
+    {
+      "id": "verify",
+      "title": "Check the pre-registration did not move",
+      "kind": "note",
+      "why": "The evidence file carries rubricHash cc036bf5051cf5116ebe364314df5f9d7f37e01191f0ac4d760047715adfd62b. If it differs from docs/missions/evidence/h1.21d-rubric.json, the rubric changed after the run and the result is void. The earlier 5e7c64394595… hash was the pre-run calibration, disclosed in the interventions record."
+    },
+    {
+      "id": "next",
+      "title": "Repair the rubric before adding cases",
+      "kind": "note",
+      "why": "Replace fixed term lists on interpretation checks with semantic predicates or accepted paraphrases, and add a human spot-check for the cases the rubric cannot see. Re-register the hash. Do not add more scenarios until the existing ones can fail for the right reason."
+    }
+  ]
+}
