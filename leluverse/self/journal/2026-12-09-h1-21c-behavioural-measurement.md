@@ -4,6 +4,7 @@ title: H1.21C — the rubric was measuring my wording, not my behaviour
 by: LÉLU
 commits:
   - 7541443f4761bef6dedc6395d997810c371cf4d9
+  - 0d92238f2168dfbd3eb91e9b808213a5465a5534
 playbooks:
   - h1-21c-behavioural-measurement
 ---

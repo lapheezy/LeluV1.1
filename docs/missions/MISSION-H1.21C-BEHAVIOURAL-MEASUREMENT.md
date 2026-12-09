@@ -3,7 +3,7 @@
 **Date:** 2026-12-09
 **Branch:** `freebuff/2d4eb23678b614abecb0a95e`
 **Starting commit:** `7541443f4761bef6dedc6395d997810c371cf4d9`
-**Ending commit:** recorded in §13 after the work commit
+**Ending commit:** `0d92238f2168dfbd3eb91e9b808213a5465a5534` (the commit holding the rubric, runner, tests, evidence, report, journal and playbook; later commits change only this line and the journal's commit list)
 **Remote:** `origin https://github.com/lapheezy/LeluV1.1.git` (nothing pushed)
 **Provider:** Groq `openai/gpt-oss-20b`, temperature 0.35, `reasoning_effort: low`, `max_tokens` 1300
 **Evidence:** `docs/missions/evidence/h1.21c-behavioural-proof.json` (90 live calls, 0 invalid, 0 retried)
@@ -277,4 +277,4 @@ No procedure was added. No agent was recreated. No architecture was redesigned. 
 | Purpose | SHA |
 | --- | --- |
 | Starting commit | `7541443f4761bef6dedc6395d997810c371cf4d9` |
-| Rubric v2, headroom accounting, runner, tests, report, journal, playbook | recorded below |
+| Rubric v2, headroom accounting, runner, tests, report, journal, playbook | `0d92238f2168dfbd3eb91e9b808213a5465a5534` |
