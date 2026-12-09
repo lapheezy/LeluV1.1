@@ -1,0 +1,41 @@
+{
+  "id": "h1-21c-behavioural-measurement",
+  "title": "Read the ceiling before you believe a zero",
+  "why": "H1.21B reported two checks that never passed and one procedure effect that looked like a failure. Both were measurement defects: the checks demanded exact phrases, and a single mean hid scenarios that were already at ceiling. H1.21C rewrote the checks to measure behaviour, added a companion forbid check so a widened limit check cannot pass a certain diagnosis, and made the harness report per-check outcomes, ceiling, floor and headroom. Result: coordination +0.137 across two scenarios, safety and relational 0.000 because six of ten scenarios were at ceiling, transfer untested for the same reason. A zero procedure effect is unreadable until you know the control's headroom.",
+  "spendsCredits": 1,
+  "steps": [
+    {
+      "id": "unit",
+      "title": "Run the measurement tests",
+      "kind": "note",
+      "why": "npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/agent-personality-h1-21c.test.ts tests/agent-personality-h1-21b.test.ts — the repaired checks accept a limit or an attribution in different words, the companion forbid check catches a certain diagnosis, and the harness reports ceiling, floor and headroom."
+    },
+    {
+      "id": "measure",
+      "title": "Run the four-arm behavioural proof",
+      "kind": "tsx",
+      "script": "scripts/h121c-behavioural-proof.ts",
+      "args": ["--budget=130", "--reps=3"],
+      "spend": 1,
+      "why": "Real Groq calls (GROQ_API_KEY_1..3), paced at 6600 tokens/minute and charged on actual usage. Model openai/gpt-oss-20b, temperature 0.35, reasoning_effort low, max_tokens 1300. It writes docs/missions/evidence/h1.21c-rubric-v2.json before the first call and docs/missions/evidence/h1.21c-behavioural-proof.json after the last."
+    },
+    {
+      "id": "read",
+      "title": "Read headroom before procedureGain",
+      "kind": "note",
+      "why": "For each scenario read rubric[].headroom first. Zero means the control already passes everything and the scenario cannot answer the question. Then read rubric[].checks[].byArm for the per-check counts, and targeted.treatedProcedureGain for the claim. Never read a single mean as the result."
+    },
+    {
+      "id": "verify",
+      "title": "Check the pre-registration did not move",
+      "kind": "note",
+      "why": "The evidence file carries rubricVersion 2 and rubricHash d6f714d033aab0408ddbe155115172c00d097d2550d2f1b733f56935cb28b9d5. If the hash in the evidence file differs from docs/missions/evidence/h1.21c-rubric-v2.json, the rubric was changed after the run and the result is void."
+    },
+    {
+      "id": "next",
+      "title": "Write a scenario that can fail before adding a procedure",
+      "kind": "note",
+      "why": "Six of ten scenarios were at ceiling. The coordination pair is the model: a real disagreement where a competent answer can still erase one side. Do not add a procedure until a baseline answer fails a critical check in the scenario it is meant to improve."
+    }
+  ]
+}

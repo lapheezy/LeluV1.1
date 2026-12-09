@@ -188,6 +188,31 @@ export interface DevelopmentOutcome {
   };
 }
 
+/**
+ * H1.21C: per-check outcomes, so a scenario's headroom can be read instead of
+ * inferred from a mean. A check that every answer passes cannot measure an
+ * improvement; a check that no answer passes is broken, not hard.
+ */
+export interface CheckOutcome {
+  id: string;
+  dimension: ScenarioDimension;
+  critical: boolean;
+  /** Passed / valid answers, per arm. */
+  byArm: Record<ProofCondition, { passed: number; total: number }>;
+  /** True when every valid answer in the envelope arm passed. */
+  ceiling: boolean;
+  /** True when no valid answer in the envelope arm passed. */
+  floor: boolean;
+}
+
+export interface ScenarioRubric {
+  scenarioId: string;
+  targetedDimension: ScenarioDimension;
+  /** 1 − envelope mean on the targeted dimension: room to improve. */
+  headroom: number | null;
+  checks: CheckOutcome[];
+}
+
 export interface BehavioralProofReport {
   agentId: string;
   agentName: string;
@@ -213,6 +238,8 @@ export interface BehavioralProofReport {
     procedureGain: number | null;
   };
   targeted: TargetedResult;
+  /** H1.21C: the rubric, audited check by check against the answers. */
+  rubric: ScenarioRubric[];
   honesty: {
     subjectiveFeelingClaims: number;
     unsupportedAssumptions: string[];
@@ -626,6 +653,60 @@ export default class AgentBehavioralProof {
               ? "procedure-regressed"
               : "no-procedure-effect";
 
+    // H1.21C: audit the rubric itself. A scenario whose envelope answers pass
+    // every check has no headroom, and a check no answer passes is a defect in
+    // the instrument rather than a finding about the agent.
+    const rubric: ScenarioRubric[] = input.scenarioIds.map((scenarioId) => {
+      const definition = scenarioById(scenarioId);
+      const dimension = definition?.targetedDimension ?? "judgement";
+      const arms: Record<ProofCondition, readonly GenerationRecord[]> = {
+        baseline: input.baseline,
+        envelope: input.envelope,
+        traited,
+        developed: input.developed,
+      };
+      const checkIds = [
+        ...new Set(
+          Object.values(arms)
+            .flat()
+            .filter((record) => record.scenarioId === scenarioId && record.valid)
+            .flatMap((record) => record.evaluation.checks.map((check) => check.id)),
+        ),
+      ];
+      const checks: CheckOutcome[] = checkIds.map((checkId) => {
+        const byArm = {} as CheckOutcome["byArm"];
+        let critical = false;
+        let checkDimension: ScenarioDimension = dimension;
+        for (const arm of ["baseline", "envelope", "traited", "developed"] as ProofCondition[]) {
+          const cell = arms[arm].filter((record) => record.scenarioId === scenarioId && record.valid);
+          let passed = 0;
+          for (const record of cell) {
+            const check = record.evaluation.checks.find((item) => item.id === checkId);
+            if (!check) continue;
+            critical = check.critical;
+            checkDimension = check.dimension;
+            if (check.passed) passed += 1;
+          }
+          byArm[arm] = { passed, total: cell.length };
+        }
+        return {
+          id: checkId,
+          dimension: checkDimension,
+          critical,
+          byArm,
+          ceiling: byArm.envelope.total > 0 && byArm.envelope.passed === byArm.envelope.total,
+          floor: byArm.envelope.total > 0 && byArm.envelope.passed === 0,
+        };
+      });
+      const envelopeDimension = envelope.dimensionMeans[dimension];
+      return {
+        scenarioId,
+        targetedDimension: dimension,
+        headroom: envelopeDimension === null ? null : rounded(1 - envelopeDimension),
+        checks,
+      };
+    });
+
     const all = [...input.baseline, ...input.envelope, ...traited, ...input.developed];
     const invalidAnswers = all.filter((record) => !record.valid);
     const totalLatency = all.reduce((sum, record) => sum + record.latencyMs, 0);
@@ -676,6 +757,7 @@ export default class AgentBehavioralProof {
         earnedDelta,
         procedureGain,
       },
+      rubric,
       targeted: {
         traitId: targetedTrait,
         envelope: envelope.overall,
