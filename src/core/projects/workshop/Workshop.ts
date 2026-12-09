@@ -29,6 +29,13 @@ import ProjectStore, { type LeluProject } from "../ProjectStore";
 import { detectDomain, type AtelierDomain } from "../ProjectAtelier";
 import { bodyLengthFor, designFashion, FASHION_LESSONS, type FashionStage } from "./Fashion";
 import { designCopper, COPPER_LESSONS, type CopperStage } from "./Copper";
+import {
+  designCopperSecond,
+  designFashionSecond,
+  evaluateFashionSecond,
+  ENGINE_FINDINGS,
+  FASHION_SECOND_DEFAULTS,
+} from "./Second";
 import { failing, type DesignAttempt, type Lesson } from "./WorkshopTypes";
 
 /* --------------------------------- tags --------------------------------- */
@@ -38,6 +45,8 @@ const FLAW = "Flaw · ";
 const LESSON = "Lesson · ";
 const CORRECTION = "Correction · ";
 const RETENTION = "Retention · ";
+const IMPROVEMENT = "Improvement · ";
+const APPLICATION = "Lesson applied · ";
 
 const LESSONS: Record<string, Lesson> = {
   ...FASHION_LESSONS,
@@ -55,6 +64,15 @@ export interface WorkshopHistory {
   acceptedPass: boolean;
   /** Temperature of the last recorded fashion pass, when it recorded one. */
   recordedTemperature: number | null;
+  /** H1.33: passes of the second design (Mk 2), and how far they went. */
+  mk2Passes: number;
+  mk2Corrections: number;
+  mk2Retentions: number;
+  mk2Accepted: boolean;
+  /** Engine revisions proposed and recorded by her, with the before/after evidence. */
+  improvements: number;
+  /** Lessons carried to a different design or discipline, with the new application. */
+  applications: number;
 }
 
 export function workshopHistory(project: LeluProject): WorkshopHistory {
@@ -63,12 +81,26 @@ export function workshopHistory(project: LeluProject): WorkshopHistory {
   let retentions = 0;
   let acceptedPass = false;
   let recordedTemperature: number | null = null;
+  let mk2Passes = 0;
+  let mk2Corrections = 0;
+  let mk2Retentions = 0;
+  let mk2Accepted = false;
+  let improvements = 0;
+  let applications = 0;
   const lessons = new Set<string>();
   for (const item of project.items) {
     if (item.title.startsWith(PASS)) {
       passes += 1;
       /* Segments are exact: "not accepted" is not "accepted". */
-      if (item.title.split(" · ").includes("accepted")) acceptedPass = true;
+      const segments = item.title.split(" · ");
+      const accepted = segments.includes("accepted");
+      if (accepted) acceptedPass = true;
+      if (segments.includes("Mk 2")) {
+        mk2Passes += 1;
+        if (accepted) mk2Accepted = true;
+        if (segments.includes("corrected")) mk2Corrections += 1;
+        if (segments.includes("retained")) mk2Retentions += 1;
+      }
       const match = /temp=(-?\d+)/.exec(item.text ?? "");
       if (match) recordedTemperature = Number(match[1]);
     } else if (item.title.startsWith(CORRECTION)) {
@@ -78,6 +110,10 @@ export function workshopHistory(project: LeluProject): WorkshopHistory {
     } else if (item.title.startsWith(LESSON)) {
       const id = item.title.slice(LESSON.length).split(" ")[0];
       if (id) lessons.add(id);
+    } else if (item.title.startsWith(IMPROVEMENT)) {
+      improvements += 1;
+    } else if (item.title.startsWith(APPLICATION)) {
+      applications += 1;
     }
   }
   return {
@@ -87,6 +123,12 @@ export function workshopHistory(project: LeluProject): WorkshopHistory {
     retentions,
     acceptedPass,
     recordedTemperature,
+    mk2Passes,
+    mk2Corrections,
+    mk2Retentions,
+    mk2Accepted,
+    improvements,
+    applications,
   };
 }
 
@@ -127,7 +169,7 @@ export function temperatureTarget(project: LeluProject): { celsius: number; sour
 
 /* -------------------------------- state --------------------------------- */
 
-export type WorkshopActionId = "attempt" | "correct" | "retain";
+export type WorkshopActionId = "attempt" | "correct" | "retain" | "attempt2" | "improve" | "correct2" | "retain2";
 
 export interface WorkshopAction {
   id: WorkshopActionId;
@@ -138,38 +180,43 @@ export interface WorkshopAction {
 export interface WorkshopState {
   domain: AtelierDomain;
   attempt: DesignAttempt;
+  /** Earlier generations, kept so Mk 1 is never replaced by its successor. */
+  earlier: DesignAttempt[];
   history: WorkshopHistory;
   next: WorkshopAction | null;
+  /** What the engine cannot do yet, when a design pass has proved it. */
+  engineFinding: { id: string; title: string; limitation: string; plan: string; verification: string } | null;
   /** Freebuff's explanation for each flaw that is still open. */
   coaching: Array<{ flawId: string; lesson: Lesson }>;
   /** A short reason the design is where it is. */
   note: string;
 }
 
-function fashionStage(history: WorkshopHistory): FashionStage {
+function mk1Stage(history: WorkshopHistory): FashionStage {
   if (history.passes === 0 || history.corrections === 0) return "attempt";
-  if (history.retentions > 0) return "retained";
-  return "corrected";
-}
-
-/**
- * The design's Mk number.
- *
- * It stays 1 through the attempt, the correction and the retention,
- * because those are three passes at ONE design. Starting a second design
- * is not offered: a new design needs its own attempt/correct loop, and
- * presenting the same numbers as "Mk 2" would claim work that did not
- * happen.
- */
-function designVersion(): number {
-  return 1;
+  return history.retentions > 0 ? "retained" : "corrected";
 }
 
 function copperStage(history: WorkshopHistory): CopperStage {
   return history.passes === 0 || history.corrections === 0 ? "attempt" : "corrected";
 }
 
+/** The Mk 2 pass a project has reached, from its own record. */
+function secondStage(history: WorkshopHistory): "attempt" | "corrected" | "retained" {
+  if (history.mk2Retentions > 0) return "retained";
+  return history.mk2Corrections > 0 ? "corrected" : "attempt";
+}
 
+/**
+ * The revision the Mk 2 numbers are computed with.
+ *
+ * Revision 2 exists only after the improvement is recorded, and the Mk 2
+ * attempt keeps the revision it was recorded with: an accepted pass is
+ * never recomputed under a newer model and shown as if it had passed then.
+ */
+function secondRevision(history: WorkshopHistory): 1 | 2 {
+  return history.mk2Corrections > 0 || history.mk2Retentions > 0 ? 2 : 1;
+}
 
 /**
  * Where the design stands, computed from the project's own record.
@@ -181,70 +228,118 @@ export function workshopState(project: LeluProject): WorkshopState | null {
   if (!domain) return null;
   const history = workshopHistory(project);
   const taught = lessonsTaught();
+  const secondStarted = history.mk2Passes > 0;
 
   if (domain === "fashion") {
     const target = temperatureTarget(project);
-    const stage = fashionStage(history);
-    const attempt = designFashion({
-      stage,
-      version: designVersion(),
-      temperatureC: target.celsius,
-    });
+    const mk1 = designFashion({ stage: mk1Stage(history), version: 1, temperatureC: target.celsius });
+    const second = secondStarted
+      ? designFashionSecond({ stage: secondStage(history), version: 2, revision: secondRevision(history), temperatureC: target.celsius })
+      : null;
+    const attempt = second ?? mk1;
     const blocking = failing(attempt.checks, true);
+    const engineGap = secondStarted ? second?.checks.find((check) => check.id === "f2-edge-finish" && check.status === "fail") : undefined;
     let next: WorkshopAction | null = null;
-    if (history.passes === 0) {
-      next = { id: "attempt", label: "Attempt the design", detail: `Independent pass at ${target.celsius} °C — ${target.source}.` };
-    } else if (history.corrections === 0) {
-      next = { id: "correct", label: "Take the lesson and correct it", detail: `${blocking.length} blocking contradiction(s) open. Freebuff's explanation is shown with each flaw.` };
-    } else if (history.retentions === 0) {
+    if (!secondStarted) {
+      if (history.passes === 0) {
+        next = { id: "attempt", label: "Attempt the design", detail: `Independent pass at ${target.celsius} °C — ${target.source}.` };
+      } else if (history.corrections === 0) {
+        next = { id: "correct", label: "Take the lesson and correct it", detail: `${blocking.length} blocking contradiction(s) open. Freebuff's explanation is shown with each flaw.` };
+      } else if (history.retentions === 0) {
+        next = {
+          id: "retain",
+          label: "Apply the take-up lesson to the thread plan",
+          detail: taught.includes("geometry-take-up")
+            ? "The principle learned on the copper weave is the same one the seam plan needs."
+            : "This needs the take-up lesson on the copper first: the seam plan is the same geometry. Attempting it now is refused, not faked.",
+        };
+      } else {
+        next = {
+          id: "attempt2",
+          label: "Develop the second design",
+          detail: "A different configuration on the same 30 mm interface, built from the recorded lessons — not Mk 1 renamed.",
+        };
+      }
+    } else if (history.improvements === 0) {
       next = {
-        id: "retain",
-        label: "Apply the take-up lesson to the thread plan",
-        detail: taught.includes("geometry-take-up")
-          ? "The principle learned on the copper weave is the same one the seam plan needs."
-          : "This needs the take-up lesson on the copper first: the seam plan is the same geometry. Attempting it now is refused, not faked.",
+        id: "improve",
+        label: "Improve the engine where it cannot price this design",
+        detail: engineGap?.detail ?? "The Mk 2 attempt exposed a limit in the design engine.",
+      };
+    } else if (history.mk2Corrections === 0) {
+      next = { id: "correct2", label: "Correct the second design", detail: `${blocking.length} blocking contradiction(s) open; the engine revision is recorded.` };
+    } else if (history.mk2Retentions === 0) {
+      next = {
+        id: "retain2",
+        label: "Carry the take-up principle to the tape and thread",
+        detail: "The tape on an armhole follows the curve, not the chord — the copper lesson on a consumable that did not exist in Mk 1.",
       };
     }
     return {
       domain,
       attempt,
+      earlier: second ? [mk1] : [],
       history,
       next,
+      engineFinding: engineGap ? ENGINE_FINDINGS["f-edge-finish"] : null,
       coaching: blocking.map((check) => ({ flawId: `flaw-${check.id}`, lesson: lessonForFlaw(check.id) })).filter((entry): entry is { flawId: string; lesson: Lesson } => Boolean(entry.lesson)),
       note:
-        history.passes === 0
-          ? "No design pass recorded yet. The atelier's knowledge is unchanged; this pass is hers."
-          : history.acceptedPass
-            ? "The accepted design stands at this target; a second design is not started from the same constraint."
-            : history.corrections > 0
-              ? "Corrected after the checks rejected the attempt. Still not accepted until the thread plan is right."
-              : "Attempt recorded and rejected by its own checks. No correction has been applied yet.",
+        !secondStarted
+          ? history.passes === 0
+            ? "No design pass recorded yet. The atelier's knowledge is unchanged; this pass is hers."
+            : history.acceptedPass
+              ? "Mk 1 is accepted. A second design is a new configuration, not the same numbers under a new name."
+              : "Attempt recorded and rejected by its own checks. No correction has been applied yet."
+          : history.mk2Accepted
+            ? "Mk 2 accepted. Mk 1's passes and this one stay on the project side by side."
+            : "Mk 2 in progress. Its passes are separate from Mk 1's and are never merged into them.",
     };
   }
 
-  const stage = copperStage(history);
-  const attempt = designCopper({ stage, version: designVersion() });
+  const mk1 = designCopper({ stage: copperStage(history), version: 1 });
+  const second = secondStarted ? designCopperSecond({ stage: secondStage(history), version: 2 }) : null;
+  const attempt = second ?? mk1;
   const blocking = failing(attempt.checks, true);
   let next: WorkshopAction | null = null;
-  if (history.passes === 0) {
-    next = { id: "attempt", label: "Attempt the design", detail: "Independent pass on the copper cuff." };
-  } else if (history.corrections === 0) {
-    next = { id: "correct", label: "Take the lesson and correct it", detail: `${blocking.length} blocking contradiction(s) open. Freebuff's explanation is shown with each flaw.` };
+  if (!secondStarted) {
+    if (history.passes === 0) {
+      next = { id: "attempt", label: "Attempt the design", detail: "Independent pass on the copper cuff." };
+    } else if (history.corrections === 0) {
+      next = { id: "correct", label: "Take the lesson and correct it", detail: `${blocking.length} blocking contradiction(s) open. Freebuff's explanation is shown with each flaw.` };
+    } else {
+      next = {
+        id: "attempt2",
+        label: "Develop the second design",
+        detail: "A different piece: no band, no rivets — a wrapped oval on a coiled bail and a braided collar.",
+      };
+    }
+  } else if (history.mk2Corrections === 0) {
+    next = { id: "correct2", label: "Correct the second design", detail: `${blocking.length} blocking contradiction(s) open on the pendant.` };
+  } else if (history.mk2Retentions === 0) {
+    next = {
+      id: "retain2",
+      label: "Carry the take-up principle to the braid",
+      detail: "A braid is a path: three strands over one length take more wire than the collar's chord.",
+    };
   }
   return {
     domain,
     attempt,
+    earlier: second ? [mk1] : [],
     history,
     next,
+    engineFinding: null,
     coaching: blocking.map((check) => ({ flawId: `flaw-${check.id}`, lesson: lessonForFlaw(check.id) })).filter((entry): entry is { flawId: string; lesson: Lesson } => Boolean(entry.lesson)),
     note:
-      history.passes === 0
-        ? "No design pass recorded yet. The atelier's wirework knowledge is the starting point, not the answer."
-        : history.acceptedPass
-          ? "Accepted after correction; the corrections and their rejected alternatives stay on the project."
-          : history.corrections > 0
-            ? "Corrected after the checks rejected the attempt."
-            : "Attempt recorded and rejected by its own checks. No correction has been applied yet.",
+      !secondStarted
+        ? history.passes === 0
+          ? "No design pass recorded yet. The atelier's wirework knowledge is the starting point, not the answer."
+          : history.acceptedPass
+            ? "Mk 1 accepted. The second piece is a different geometry and a different join."
+            : "Attempt recorded and rejected by its own checks. No correction has been applied yet."
+        : history.mk2Accepted
+          ? "Mk 2 accepted. The cuff and the pendant keep separate passes and separate numbers."
+          : "Mk 2 in progress: a new geometry, judged by its own checks.",
   };
 }
 
@@ -263,7 +358,18 @@ function lessonForFlaw(checkId: string): Lesson | null {
     case "j-rivet-wall":
       return LESSONS["joint-wall"] ?? null;
     case "f-thread-reserve":
+    case "f2-thread-reserve":
+    case "f2-tape-reserve":
+    case "j2-collar-takeup":
       return LESSONS["geometry-take-up"] ?? null;
+    case "f2-armhole-match":
+      return LESSONS["edge-length-matching"] ?? null;
+    case "f2-capelet-interface":
+      return LESSONS["layer-clearance"] ?? null;
+    case "j2-bail-bore":
+      return LESSONS["material-clearance"] ?? null;
+    case "j2-joint-wraps":
+      return LESSONS["joint-wall"] ?? null;
     default:
       return null;
   }
@@ -274,11 +380,24 @@ function lessonForFlaw(checkId: string): Lesson | null {
 function summaryText(design: DesignAttempt, temperature?: number): string {
   const passed = design.checks.filter((check) => check.status === "pass").length;
   const blocking = failing(design.checks, true).length;
-  const key = design.domain === "fashion"
+  const key = design.domain === "fashion" && design.generation === 2
+    ? [
+        `shell fabric ${design.quantities.find((q) => q.id === "q2-shell-fabric")?.value ?? 0} m`,
+        `total mass ${design.quantities.find((q) => q.id === "q2-total-weight")?.value ?? 0} g`,
+        `tape ${design.quantities.find((q) => q.id === "q2-tape")?.value ?? 0} m`,
+        `thread ${design.quantities.find((q) => q.id === "q2-thread")?.value ?? 0} m`,
+      ]
+    : design.domain === "fashion"
     ? [
         `shell fabric ${design.quantities.find((q) => q.id === "q-shell-fabric")?.value ?? 0} m`,
         `total mass ${design.quantities.find((q) => q.id === "q-total-weight")?.value ?? 0} g`,
         `thread ${design.quantities.find((q) => q.id === "q-thread")?.value ?? 0} m`,
+      ]
+    : design.generation === 2
+    ? [
+        `collar wire ${design.quantities.find((q) => q.id === "q2-collar-wire")?.value ?? 0} m`,
+        `mass ${design.quantities.find((q) => q.id === "q2-total-mass")?.value ?? 0} g`,
+        `bail bore ${design.quantities.find((q) => q.id === "q2-bail-bore")?.value ?? 0} mm`,
       ]
     : [
         `weave ${design.quantities.find((q) => q.id === "q-weave-total")?.value ?? 0} m`,
@@ -312,12 +431,14 @@ function writePass(
   stageLabel: "attempt" | "corrected" | "retained",
   temperature?: number,
   before?: DesignAttempt,
+  retention?: { title: string; text: string },
 ): void {
   const store = ProjectStore.getInstance();
   const acceptedLabel = design.accepted ? "accepted" : "not accepted";
+  const revision = design.generation === 2 && design.engineRevision ? ` · rev ${design.engineRevision}` : "";
   store.addNote(
     project.id,
-    `${PASS}${passNumber} · ${design.domain} · ${stageLabel} · ${acceptedLabel} · Mk ${design.version}`,
+    `${PASS}${passNumber} · ${design.domain} · ${stageLabel} · ${acceptedLabel} · Mk ${design.version}${revision}`,
     summaryText(design, temperature),
   );
 
@@ -355,11 +476,12 @@ function writePass(
       }
     }
     if (stageLabel === "retained") {
-      store.addNote(
-        project.id,
-        `${RETENTION}geometry-take-up → seam thread plan`,
-        `Thread plan multiplied by 2 threads × 1.08 stitch take-up × 1.15 waste = ${design.quantities.find((q) => q.id === "q-thread")?.value} m. No further instruction was given; the same principle was applied to a different design.`,
-      );
+      const note =
+        retention ?? {
+          title: "geometry-take-up → seam thread plan",
+          text: `Thread plan multiplied by 2 threads × 1.08 stitch take-up × 1.15 waste = ${design.quantities.find((q) => q.id === "q-thread")?.value} m. No further instruction was given; the same principle was applied to a different design.`,
+        };
+      store.addNote(project.id, `${RETENTION}${note.title}`, note.text);
     }
   }
 
@@ -441,6 +563,69 @@ export function runWorkshopStep(projectId: string): WorkshopResult {
       writePass(project, design, passNumber, "retained", target.celsius);
       return { ok: true, message: `Take-up applied to the seam plan: ${design.quantities.find((q) => q.id === "q-thread")?.value} m of thread. The design is accepted.` };
     }
+
+    /* ------------------------- second generation ------------------------- */
+
+    if (state.next.id === "attempt2") {
+      const design = designFashionSecond({ stage: "attempt", version: 2, revision: 1, temperatureC: target.celsius });
+      writePass(project, design, passNumber, "attempt", target.celsius);
+      const blocking = failing(design.checks, true).length;
+      return { ok: true, message: `Mk 2 attempt recorded at ${target.celsius} °C: ${blocking} blocking contradiction(s), including the engine's missing edge-finish model — not accepted.` };
+    }
+
+    if (state.next.id === "improve") {
+      const before = evaluateFashionSecond(FASHION_SECOND_DEFAULTS, { revision: 1, curveTakeUp: false });
+      const after = evaluateFashionSecond(FASHION_SECOND_DEFAULTS, { revision: 2, curveTakeUp: false });
+      const beforeCheck = before.checks.find((check) => check.id === "f2-edge-finish");
+      const afterCheck = after.checks.find((check) => check.id === "f2-edge-finish");
+      if (beforeCheck?.status !== "fail" || afterCheck?.status !== "pass") {
+        return { ok: false, message: "The engine revision changes nothing on identical parameters; nothing was recorded." };
+      }
+      const finding = ENGINE_FINDINGS["f-edge-finish"];
+      store.addNote(
+        project.id,
+        `${IMPROVEMENT}f-edge-finish — the engine can price a bound edge`,
+        [
+          `Limitation: ${finding.limitation}`,
+          `Evidence at revision 1: ${beforeCheck.detail}`,
+          `Plan: ${finding.plan}`,
+          `After revision 2: ${afterCheck.detail}`,
+          `Verification: identical parameters, two revisions — revision 1 fails f2-edge-finish, revision 2 passes. ${finding.verification}`,
+          `Ownership: the limitation was found by this project's own pass and the before/after run is its evidence; the code change was written by Freebuff and is classified guided.`,
+        ].join("\n\n"),
+      );
+      return { ok: true, message: `Engine revision 2 recorded: ${afterCheck.detail}. Revision 1 failed on the same parameters.` };
+    }
+
+    if (state.next.id === "correct2") {
+      const before = designFashionSecond({ stage: "attempt", version: 2, revision: 2, temperatureC: target.celsius });
+      const design = designFashionSecond({ stage: "corrected", version: 2, revision: 2, temperatureC: target.celsius });
+      writePass(project, design, passNumber, "corrected", target.celsius, before);
+      const blocking = failing(design.checks, true).length;
+      const open = design.checks.filter((check) => check.status === "fail").length;
+      return { ok: true, message: `Mk 2 correction recorded: ${design.checks.length - open}/${design.checks.length} checks pass, ${blocking} blocking open — the tape and thread plans still need the principle.` };
+    }
+
+    if (state.next.id === "retain2") {
+      if (!taught.includes("geometry-take-up")) {
+        return { ok: false, message: "The take-up lesson has not been taught on any project yet." };
+      }
+      const design = designFashionSecond({ stage: "retained", version: 2, revision: 2, temperatureC: target.celsius });
+      const tape = design.quantities.find((quantity) => quantity.id === "q2-tape")?.value ?? 0;
+      const required = design.quantities.find((quantity) => quantity.id === "q2-tape-required")?.value ?? 0;
+      const thread = design.quantities.find((quantity) => quantity.id === "q2-thread")?.value ?? 0;
+      const armhole = design.quantities.find((quantity) => quantity.id === "q2-armhole-arc")?.value ?? 0;
+      writePass(project, design, passNumber, "retained", target.celsius, undefined, {
+        title: "geometry-take-up → binding tape on a curve",
+        text: `The armhole edge is ${armhole} mm on its arc; tape crossing it at R ${Math.round((armhole * armhole) / (8 * 50) + 25)} mm is (R + 10)/R longer than the edge. Tape plan ${tape} m against ${required} m required; thread plan ${thread} m at 2 × 1.08 × 1.15. The principle was learned on the copper weave; a bound edge is a consumable Mk 1 never had.`,
+      });
+      store.addNote(
+        project.id,
+        `${APPLICATION}geometry-take-up → binding tape and seam thread on Mk 2`,
+        `Same principle, two new consumables: tape on a curve, and thread on a seam. No new instruction was given; the check f2-tape-reserve is the test.`,
+      );
+      return { ok: true, message: `Mk 2 accepted: ${design.checks.filter((check) => check.status === "pass").length}/${design.checks.length}. Tape ${tape} m, thread ${thread} m.` };
+    }
   }
 
   if (state.domain === "jewelry") {
@@ -455,6 +640,37 @@ export function runWorkshopStep(projectId: string): WorkshopResult {
       const design = designCopper({ stage: "corrected", version: 1 });
       writePass(project, design, passNumber, "corrected", undefined, before);
       return { ok: true, message: `Correction recorded: ${design.checks.filter((check) => check.status === "pass").length}/${design.checks.length} checks pass.` };
+    }
+    if (state.next.id === "attempt2") {
+      const design = designCopperSecond({ stage: "attempt", version: 2 });
+      writePass(project, design, passNumber, "attempt");
+      const blocking = failing(design.checks, true).length;
+      return { ok: true, message: `Mk 2 attempt recorded: ${design.checks.length - design.checks.filter((check) => check.status === "fail").length}/${design.checks.length} checks pass, ${blocking} blocking — not accepted.` };
+    }
+    if (state.next.id === "correct2") {
+      const before = designCopperSecond({ stage: "attempt", version: 2 });
+      const design = designCopperSecond({ stage: "corrected", version: 2 });
+      writePass(project, design, passNumber, "corrected", undefined, before);
+      const blocking = failing(design.checks, true).length;
+      return { ok: true, message: `Mk 2 correction recorded: ${blocking} blocking open — the collar wire is still planned as a chord.` };
+    }
+    if (state.next.id === "retain2") {
+      if (!taught.includes("geometry-take-up")) {
+        return { ok: false, message: "The take-up lesson has not been taught on any project yet." };
+      }
+      const design = designCopperSecond({ stage: "retained", version: 2 });
+      const wire = design.quantities.find((quantity) => quantity.id === "q2-collar-wire")?.value ?? 0;
+      const required = design.quantities.find((quantity) => quantity.id === "q2-collar-required")?.value ?? 0;
+      writePass(project, design, passNumber, "retained", undefined, undefined, {
+        title: "geometry-take-up → braided collar wire",
+        text: `Three strands over a ${design.quantities.find((quantity) => quantity.id === "q2-collar-length")?.value ?? 0} mm collar travel 1.35 × their chord. Wire plan ${wire} m against ${required} m required. The principle was learned on the woven cuff; a braid is a new path, not the old weave.`,
+      });
+      store.addNote(
+        project.id,
+        `${APPLICATION}geometry-take-up → braided collar on Mk 2`,
+        `Same principle, a different path: a three-strand braid, not a band weave. The check j2-collar-takeup is the test; the plan was 1.45 m before the transfer.`,
+      );
+      return { ok: true, message: `Mk 2 accepted: ${design.checks.filter((check) => check.status === "pass").length}/${design.checks.length}. Collar wire ${wire} m.` };
     }
   }
 

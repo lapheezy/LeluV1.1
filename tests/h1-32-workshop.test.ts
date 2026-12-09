@@ -202,7 +202,10 @@ test("retention applies the take-up lesson to the thread plan and accepts the de
   const thread = state.attempt.quantities.find((quantity) => quantity.id === "q-thread")!;
   const seams = state.attempt.quantities.find((quantity) => quantity.id === "q-seam-total")!;
   assert.ok(Math.abs(thread.value - (seams.value * 2 * 1.08 * 1.15) / 1000) < 0.05, "thread = seam × 2 threads × 1.08 take-up × 1.15 waste");
-  assert.equal(runWorkshopStep(project.id).ok, false, "an accepted design is not re-run for no reason");
+  /* H1.33 adds the next generation, so after acceptance the next action is a
+     NEW design, not a re-run of the accepted one. */
+  assert.equal(workshopState(projects.get(project.id)!)!.next?.id, "attempt2");
+  assert.equal(workshopHistory(projects.get(project.id)!).mk2Passes, 0, "nothing of the next generation is recorded yet");
 });
 
 /* ----------------------------- continuity ----------------------------- */

@@ -181,7 +181,8 @@ function DesignWorkshopSection({ project, onRun }: { project: LeluProject; onRun
     <div data-testid="design-workshop" style={{ border: "1px solid rgba(167,139,250,0.32)", borderRadius: 14, padding: 12, background: "rgba(167,139,250,0.05)", textAlign: "left" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
         <div style={label}>
-          Design workshop · {design.domain} · Mk {design.version} · pass {design.stage}
+          Design workshop · {design.domain} · Mk {design.version}
+          {design.generation === 2 && design.engineRevision ? ` · engine rev ${design.engineRevision}` : ""} · pass {design.stage}
         </div>
         <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
           <span style={{ fontSize: 9.5, borderRadius: 999, padding: "3px 8px", background: classificationTone, border: "1px solid rgba(255,255,255,0.14)" }}>
@@ -196,6 +197,15 @@ function DesignWorkshopSection({ project, onRun }: { project: LeluProject; onRun
       <div style={{ fontSize: 13, fontWeight: 700, marginTop: 6 }}>{design.title}</div>
       <div style={{ ...small, marginTop: 2 }}>{design.premise}</div>
       <div style={{ ...small, marginTop: 4, opacity: 0.6 }}>{state.note}</div>
+
+      {state.engineFinding ? (
+        <details data-testid="engine-finding" style={{ marginTop: 8, border: "1px solid rgba(251,191,36,0.36)", borderRadius: 10, padding: "7px 9px", background: "rgba(251,191,36,0.06)" }} open>
+          <summary style={{ fontSize: 11.5, fontWeight: 600, cursor: "pointer" }}>Engine limit found by this pass · {state.engineFinding.title}</summary>
+          <div style={{ ...small, marginTop: 4 }}>{state.engineFinding.limitation}</div>
+          <div style={{ ...small, marginTop: 3, opacity: 0.72 }}>Plan: {state.engineFinding.plan}</div>
+          <div style={{ ...small, marginTop: 3, opacity: 0.62 }}>Verification: {state.engineFinding.verification}</div>
+        </details>
+      ) : null}
 
       {openFlaws.length > 0 ? (
         <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
@@ -316,6 +326,24 @@ function DesignWorkshopSection({ project, onRun }: { project: LeluProject; onRun
           ))}
         </div>
       </details>
+
+      {state.earlier.length > 0 ? (
+        <details style={{ marginTop: 8 }}>
+          <summary style={{ ...label, cursor: "pointer" }}>Earlier generation · {state.earlier.length} design(s) kept</summary>
+          <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 5 }}>
+            {state.earlier.map((earlier) => (
+              <div key={`${earlier.title}-${earlier.version}`} style={{ fontSize: 10.5, opacity: 0.82 }}>
+                <span style={{ fontWeight: 600 }}>{earlier.title}</span> · {earlier.classification} ·{" "}
+                {earlier.accepted ? "accepted" : "not accepted"} · {earlier.checks.filter((check) => check.status === "pass").length}/{earlier.checks.length} checks ·{" "}
+                {earlier.construction.length} construction steps
+              </div>
+            ))}
+            <div style={{ ...small, marginTop: 2, opacity: 0.55 }}>
+              The earlier passes stay on the project with the numbers they were recorded with; the new engine revision is not applied to them.
+            </div>
+          </div>
+        </details>
+      ) : null}
 
       {state.next ? (
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>

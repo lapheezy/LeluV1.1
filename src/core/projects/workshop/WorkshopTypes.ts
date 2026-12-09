@@ -113,6 +113,10 @@ export interface DesignAttempt {
   stage: number;
   /** Mk number: increments when a previous design was accepted. */
   version: number;
+  /** Which generation of the workshop's model produced it (H1.33). */
+  generation?: 1 | 2;
+  /** The engine revision the numbers were computed with, when recorded. */
+  engineRevision?: number;
   classification: Classification;
   title: string;
   premise: string;

@@ -147,7 +147,7 @@ export function comfortFor(clo: number): number {
 
 /* -------------------------------- panels -------------------------------- */
 
-interface Panel {
+export interface Panel {
   id: string;
   name: string;
   width: number;
@@ -190,7 +190,7 @@ function linerPanels(params: FashionParams): Panel[] {
  * The result is the honest consumption of this panel set: what does not
  * fit in a strip starts a new one.
  */
-function packPanels(panels: Panel[], boltWidth: number): { metres: number; strips: number; utilisation: number } {
+export function packPanels(panels: Panel[], boltWidth: number): { metres: number; strips: number; utilisation: number } {
   const usable = boltWidth - 20; // 10 mm selvedge each side
   const sorted = [...panels].sort((a, b) => b.length - a.length || b.width - a.width);
   const strips: Array<{ length: number; remaining: number }> = [];
@@ -211,7 +211,7 @@ function packPanels(panels: Panel[], boltWidth: number): { metres: number; strip
 }
 
 /** Seam allowance area: perimeter × allowance, less 25% for edges on a fold. */
-function allowanceArea(panels: Panel[], seamAllowance: number): number {
+export function allowanceArea(panels: Panel[], seamAllowance: number): number {
   const perimeter = panels.reduce((total, panel) => total + 2 * (panel.width + panel.length), 0);
   return perimeter * seamAllowance * 0.75;
 }
