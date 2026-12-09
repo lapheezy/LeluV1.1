@@ -1,0 +1,1651 @@
+{
+  "ranAt": "2026-12-09T10:59:55.396Z",
+  "lessonsTaught": [
+    "geometry-take-up",
+    "layer-clearance",
+    "edge-length-matching",
+    "joint-wall",
+    "material-clearance"
+  ],
+  "projects": {
+    "fashion": "b12cbb21-0bd8-4e57-80d0-529097470d6d",
+    "jewelry": "03624a9f-91b3-490b-94f7-39dd2f6cb7c6"
+  },
+  "steps": [
+    {
+      "project": "jewelry attempt",
+      "result": {
+        "ok": true,
+        "message": "Attempt recorded: 3 blocking contradiction(s) — not accepted."
+      },
+      "state": {
+        "domain": "jewelry",
+        "stage": 1,
+        "classification": "independent",
+        "accepted": false,
+        "checks": [
+          {
+            "id": "j-wire-reserve",
+            "status": "fail",
+            "detail": "planned 0.67 m vs the path it travels: 2.14 m per pass × 3 = 6.41 m"
+          },
+          {
+            "id": "j-weave-pitch",
+            "status": "pass",
+            "detail": "pitch 1.1 mm vs 2 × 0.6 = 1.2 mm"
+          },
+          {
+            "id": "j-weave-coverage",
+            "status": "pass",
+            "detail": "3 passes × 1.2 mm = 3.6 mm of 12 mm (30%)"
+          },
+          {
+            "id": "j-gauge-family",
+            "status": "pass",
+            "detail": "weave 0.6 mm vs frame 1.5 mm (limit 0.8 mm)"
+          },
+          {
+            "id": "j-stone-clearance",
+            "status": "fail",
+            "detail": "band 12 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6))"
+          },
+          {
+            "id": "j-stone-presence",
+            "status": "pass",
+            "detail": "stone 10 mm"
+          },
+          {
+            "id": "j-setting-catch",
+            "status": "pass",
+            "detail": "rise 1.4 mm vs 3 mm limit"
+          },
+          {
+            "id": "j-rivet-wall",
+            "status": "fail",
+            "detail": "(1.5 − 1) / 2 = 0.3 mm wall"
+          },
+          {
+            "id": "j-rivet-edge",
+            "status": "pass",
+            "detail": "edge distance 3.5 mm vs 3 mm"
+          },
+          {
+            "id": "j-rivet-strength",
+            "status": "pass",
+            "detail": "118 N available (π r² × 150 N/mm² copper shear) vs 20 N required"
+          },
+          {
+            "id": "j-clasp-fit",
+            "status": "pass",
+            "detail": "band 195 mm vs wrist 170 mm + 15–25 mm"
+          },
+          {
+            "id": "j-anneal-plan",
+            "status": "pass",
+            "detail": "6 anneals at every 30 mm over 195 mm"
+          },
+          {
+            "id": "j-no-solder",
+            "status": "pass",
+            "detail": "frame, weave, wrap and four rivets only; solder would soften the annealed weave"
+          },
+          {
+            "id": "j-mass",
+            "status": "pass",
+            "detail": "11.9 g vs 35 g"
+          },
+          {
+            "id": "j-skin-statement",
+            "status": "pass",
+            "detail": "23.4 cm² of bare copper on the skin; care card states green marking, no nickel, dry cloth after wear — an assumption about a wearer, not a measurement"
+          }
+        ],
+        "flaws": [
+          "Weave-wire plan covers the path the wire actually travels, plus 15%",
+          "The band is wide enough to carry the stone, its setting and its wrap",
+          "A rivet hole leaves at least 0.35 mm of wall in the frame wire"
+        ],
+        "remedies": [
+          {
+            "id": "weave-plan-path",
+            "target": "j-wire-reserve",
+            "accepted": true,
+            "why": "clears j-wire-reserve (planned 7.37 m vs the path it travels: 2.14 m per pass × 3 = 6.41 m); adds 8.4 g"
+          },
+          {
+            "id": "weave-widen-pitch",
+            "target": "j-wire-reserve",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): pitch 2.4 mm vs 2 × 0.6 = 1.2 mm"
+          },
+          {
+            "id": "weave-two-pass",
+            "target": "j-wire-reserve",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): 2 passes × 1.2 mm = 2.4 mm of 12 mm (20%)"
+          },
+          {
+            "id": "stone-widen-band",
+            "target": "j-stone-clearance",
+            "accepted": true,
+            "why": "clears j-stone-clearance (band 13 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6))); adds 0 g"
+          },
+          {
+            "id": "stone-smaller",
+            "target": "j-stone-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): stone 8 mm"
+          },
+          {
+            "id": "stone-raise-setting",
+            "target": "j-stone-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): rise 4 mm vs 3 mm limit"
+          },
+          {
+            "id": "rivet-0.8",
+            "target": "j-rivet-wall",
+            "accepted": true,
+            "why": "clears j-rivet-wall ((1.5 − 0.8) / 2 = 0.4 mm wall); adds 0 g"
+          },
+          {
+            "id": "rivet-solder",
+            "target": "j-rivet-wall",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): a solder joint would soften the annealed weave and cannot be re-annealed in place"
+          },
+          {
+            "id": "rivet-1.2",
+            "target": "j-rivet-wall",
+            "accepted": false,
+            "why": "leaves j-rivet-wall failing ((1.5 − 1.2) / 2 = 0.2 mm wall)"
+          }
+        ],
+        "next": {
+          "id": "correct",
+          "label": "Take the lesson and correct it",
+          "detail": "3 blocking contradiction(s) open. Freebuff's explanation is shown with each flaw."
+        },
+        "quantities": [
+          {
+            "id": "q-band-length",
+            "label": "Band length",
+            "value": 195,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "wrist 170 + ease 15 + overlap 10"
+          },
+          {
+            "id": "q-path-factor",
+            "label": "Weave take-up applied in the plan",
+            "value": 1,
+            "unit": "mm/mm",
+            "basis": "assumed",
+            "formula": "√(pitch² + width²) / pitch = √(1.1² + 12²) / 1.1"
+          },
+          {
+            "id": "q-path-physical",
+            "label": "Take-up the wire actually takes",
+            "value": 10.95,
+            "unit": "mm/mm",
+            "basis": "derived",
+            "formula": "√(pitch² + width²) / pitch — geometry, independent of the plan"
+          },
+          {
+            "id": "q-weave-required",
+            "label": "Weave wire required (no reserve)",
+            "value": 6.41,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "2.14 m per pass × 3"
+          },
+          {
+            "id": "q-weave-pass",
+            "label": "Weave wire per pass",
+            "value": 2.14,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "195 mm × 1"
+          },
+          {
+            "id": "q-weave-total",
+            "label": "Weave wire planned (with reserve)",
+            "value": 0.67,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "2.14 m × 3 × 1.15"
+          },
+          {
+            "id": "q-weave-mass",
+            "label": "Weave wire mass",
+            "value": 0.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "length × π(0.3)²/2 × 8.96 g/cm³"
+          },
+          {
+            "id": "q-base-wire",
+            "label": "Frame wire (1.5 mm square)",
+            "value": 450,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2 × (band + 30 ends)"
+          },
+          {
+            "id": "q-base-mass",
+            "label": "Frame wire mass",
+            "value": 9.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "450 mm × 2.25 mm² × 8.96 g/cm³"
+          },
+          {
+            "id": "q-binding",
+            "label": "Edge binding wire",
+            "value": 478.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2 × band × 1.15 corner take-up + 30 tails"
+          },
+          {
+            "id": "q-stone-wrap",
+            "label": "Stone wrap wire",
+            "value": 258.7,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "6 wraps × π(10 + 2 × 0.8) + 40 tails"
+          },
+          {
+            "id": "q-rivets",
+            "label": "Rivet wire",
+            "value": 18,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "4 × (1.5 + 3)"
+          },
+          {
+            "id": "q-crossings",
+            "label": "Weave crossings",
+            "value": 177,
+            "unit": "crossings",
+            "basis": "derived",
+            "formula": "band 195 / pitch 1.1"
+          },
+          {
+            "id": "q-coverage",
+            "label": "Weave coverage",
+            "value": 30,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "passes × 2d / width"
+          },
+          {
+            "id": "q-total-mass",
+            "label": "Total copper mass",
+            "value": 11.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "weave + frame + binding + wrap + rivets"
+          },
+          {
+            "id": "q-cost",
+            "label": "Material cost at 22 USD/kg",
+            "value": 0.26,
+            "unit": "USD",
+            "basis": "derived",
+            "formula": "11.9 g / 1000 × 22"
+          },
+          {
+            "id": "q-anneals",
+            "label": "Anneal stops",
+            "value": 6,
+            "unit": "stops",
+            "basis": "derived",
+            "formula": "floor(195 / 30)"
+          },
+          {
+            "id": "q-rivet-wall",
+            "label": "Rivet wall thickness",
+            "value": 0.3,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(frame 1.5 − rivet 1) / 2"
+          },
+          {
+            "id": "q-width-needed",
+            "label": "Band width needed for the stone",
+            "value": 12.8,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stone + 2 × (setting + wrap)"
+          },
+          {
+            "id": "q-skin-area",
+            "label": "Skin-contact area",
+            "value": 23.4,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "band 195 × width 12"
+          }
+        ],
+        "title": "Lattice cuff, Mk 1"
+      }
+    },
+    {
+      "project": "jewelry correction",
+      "result": {
+        "ok": true,
+        "message": "Correction recorded: 15/15 checks pass."
+      },
+      "state": {
+        "domain": "jewelry",
+        "stage": 2,
+        "classification": "guided",
+        "accepted": true,
+        "checks": [
+          {
+            "id": "j-wire-reserve",
+            "status": "pass",
+            "detail": "planned 7.98 m vs the path it travels: 2.31 m per pass × 3 = 6.94 m"
+          },
+          {
+            "id": "j-weave-pitch",
+            "status": "pass",
+            "detail": "pitch 1.1 mm vs 2 × 0.6 = 1.2 mm"
+          },
+          {
+            "id": "j-weave-coverage",
+            "status": "pass",
+            "detail": "3 passes × 1.2 mm = 3.6 mm of 13 mm (28%)"
+          },
+          {
+            "id": "j-gauge-family",
+            "status": "pass",
+            "detail": "weave 0.6 mm vs frame 1.5 mm (limit 0.8 mm)"
+          },
+          {
+            "id": "j-stone-clearance",
+            "status": "pass",
+            "detail": "band 13 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6))"
+          },
+          {
+            "id": "j-stone-presence",
+            "status": "pass",
+            "detail": "stone 10 mm"
+          },
+          {
+            "id": "j-setting-catch",
+            "status": "pass",
+            "detail": "rise 1.4 mm vs 3 mm limit"
+          },
+          {
+            "id": "j-rivet-wall",
+            "status": "pass",
+            "detail": "(1.5 − 0.8) / 2 = 0.4 mm wall"
+          },
+          {
+            "id": "j-rivet-edge",
+            "status": "pass",
+            "detail": "edge distance 3.5 mm vs 3 mm"
+          },
+          {
+            "id": "j-rivet-strength",
+            "status": "pass",
+            "detail": "75 N available (π r² × 150 N/mm² copper shear) vs 20 N required"
+          },
+          {
+            "id": "j-clasp-fit",
+            "status": "pass",
+            "detail": "band 195 mm vs wrist 170 mm + 15–25 mm"
+          },
+          {
+            "id": "j-anneal-plan",
+            "status": "pass",
+            "detail": "6 anneals at every 30 mm over 195 mm"
+          },
+          {
+            "id": "j-no-solder",
+            "status": "pass",
+            "detail": "frame, weave, wrap and four rivets only; solder would soften the annealed weave"
+          },
+          {
+            "id": "j-mass",
+            "status": "pass",
+            "detail": "21.1 g vs 35 g"
+          },
+          {
+            "id": "j-skin-statement",
+            "status": "pass",
+            "detail": "25.35 cm² of bare copper on the skin; care card states green marking, no nickel, dry cloth after wear — an assumption about a wearer, not a measurement"
+          }
+        ],
+        "flaws": [],
+        "remedies": [
+          {
+            "id": "weave-plan-path",
+            "target": "j-wire-reserve",
+            "accepted": true,
+            "why": "clears j-wire-reserve (planned 7.37 m vs the path it travels: 2.14 m per pass × 3 = 6.41 m); adds 8.4 g"
+          },
+          {
+            "id": "weave-widen-pitch",
+            "target": "j-wire-reserve",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): pitch 2.4 mm vs 2 × 0.6 = 1.2 mm"
+          },
+          {
+            "id": "weave-two-pass",
+            "target": "j-wire-reserve",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): 2 passes × 1.2 mm = 2.4 mm of 12 mm (20%)"
+          },
+          {
+            "id": "stone-widen-band",
+            "target": "j-stone-clearance",
+            "accepted": true,
+            "why": "clears j-stone-clearance (band 13 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6))); adds 0 g"
+          },
+          {
+            "id": "stone-smaller",
+            "target": "j-stone-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): stone 8 mm"
+          },
+          {
+            "id": "stone-raise-setting",
+            "target": "j-stone-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): rise 4 mm vs 3 mm limit"
+          },
+          {
+            "id": "rivet-0.8",
+            "target": "j-rivet-wall",
+            "accepted": true,
+            "why": "clears j-rivet-wall ((1.5 − 0.8) / 2 = 0.4 mm wall); adds 0 g"
+          },
+          {
+            "id": "rivet-solder",
+            "target": "j-rivet-wall",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): a solder joint would soften the annealed weave and cannot be re-annealed in place"
+          },
+          {
+            "id": "rivet-1.2",
+            "target": "j-rivet-wall",
+            "accepted": false,
+            "why": "leaves j-rivet-wall failing ((1.5 − 1.2) / 2 = 0.2 mm wall)"
+          }
+        ],
+        "next": null,
+        "quantities": [
+          {
+            "id": "q-band-length",
+            "label": "Band length",
+            "value": 195,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "wrist 170 + ease 15 + overlap 10"
+          },
+          {
+            "id": "q-path-factor",
+            "label": "Weave take-up applied in the plan",
+            "value": 11.86,
+            "unit": "mm/mm",
+            "basis": "derived",
+            "formula": "√(pitch² + width²) / pitch = √(1.1² + 13²) / 1.1"
+          },
+          {
+            "id": "q-path-physical",
+            "label": "Take-up the wire actually takes",
+            "value": 11.86,
+            "unit": "mm/mm",
+            "basis": "derived",
+            "formula": "√(pitch² + width²) / pitch — geometry, independent of the plan"
+          },
+          {
+            "id": "q-weave-required",
+            "label": "Weave wire required (no reserve)",
+            "value": 6.94,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "2.31 m per pass × 3"
+          },
+          {
+            "id": "q-weave-pass",
+            "label": "Weave wire per pass",
+            "value": 2.31,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "195 mm × 11.86"
+          },
+          {
+            "id": "q-weave-total",
+            "label": "Weave wire planned (with reserve)",
+            "value": 7.98,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "2.31 m × 3 × 1.15"
+          },
+          {
+            "id": "q-weave-mass",
+            "label": "Weave wire mass",
+            "value": 10.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "length × π(0.3)²/2 × 8.96 g/cm³"
+          },
+          {
+            "id": "q-base-wire",
+            "label": "Frame wire (1.5 mm square)",
+            "value": 450,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2 × (band + 30 ends)"
+          },
+          {
+            "id": "q-base-mass",
+            "label": "Frame wire mass",
+            "value": 9.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "450 mm × 2.25 mm² × 8.96 g/cm³"
+          },
+          {
+            "id": "q-binding",
+            "label": "Edge binding wire",
+            "value": 478.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2 × band × 1.15 corner take-up + 30 tails"
+          },
+          {
+            "id": "q-stone-wrap",
+            "label": "Stone wrap wire",
+            "value": 258.7,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "6 wraps × π(10 + 2 × 0.8) + 40 tails"
+          },
+          {
+            "id": "q-rivets",
+            "label": "Rivet wire",
+            "value": 18,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "4 × (1.5 + 3)"
+          },
+          {
+            "id": "q-crossings",
+            "label": "Weave crossings",
+            "value": 177,
+            "unit": "crossings",
+            "basis": "derived",
+            "formula": "band 195 / pitch 1.1"
+          },
+          {
+            "id": "q-coverage",
+            "label": "Weave coverage",
+            "value": 28,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "passes × 2d / width"
+          },
+          {
+            "id": "q-total-mass",
+            "label": "Total copper mass",
+            "value": 21.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "weave + frame + binding + wrap + rivets"
+          },
+          {
+            "id": "q-cost",
+            "label": "Material cost at 22 USD/kg",
+            "value": 0.46,
+            "unit": "USD",
+            "basis": "derived",
+            "formula": "21.1 g / 1000 × 22"
+          },
+          {
+            "id": "q-anneals",
+            "label": "Anneal stops",
+            "value": 6,
+            "unit": "stops",
+            "basis": "derived",
+            "formula": "floor(195 / 30)"
+          },
+          {
+            "id": "q-rivet-wall",
+            "label": "Rivet wall thickness",
+            "value": 0.4,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(frame 1.5 − rivet 0.8) / 2"
+          },
+          {
+            "id": "q-width-needed",
+            "label": "Band width needed for the stone",
+            "value": 12.8,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stone + 2 × (setting + wrap)"
+          },
+          {
+            "id": "q-skin-area",
+            "label": "Skin-contact area",
+            "value": 25.35,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "band 195 × width 13"
+          }
+        ],
+        "title": "Lattice cuff, Mk 1"
+      }
+    },
+    {
+      "project": "fashion attempt",
+      "result": {
+        "ok": true,
+        "message": "Attempt recorded at 5 °C: 3 blocking contradiction(s) — not accepted."
+      },
+      "state": {
+        "domain": "fashion",
+        "stage": 1,
+        "classification": "independent",
+        "accepted": false,
+        "checks": [
+          {
+            "id": "f-seam-standard",
+            "status": "pass",
+            "detail": "12 mm allowance; flat-felled seam needs 10–20 mm"
+          },
+          {
+            "id": "f-front-closure",
+            "status": "pass",
+            "detail": "zip 1030 mm vs opening 1010 mm + 20 mm ends"
+          },
+          {
+            "id": "f-hood-neckline",
+            "status": "fail",
+            "detail": "hood neckline 660 mm vs stand 400 mm — difference 260 mm"
+          },
+          {
+            "id": "f-hood-face",
+            "status": "pass",
+            "detail": "face opening 840 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-hood-width",
+            "status": "pass",
+            "detail": "2 × 330 = 660 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-collar-fit",
+            "status": "pass",
+            "detail": "stand 400 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck"
+          },
+          {
+            "id": "f-fit-ease",
+            "status": "pass",
+            "detail": "ease 160 mm"
+          },
+          {
+            "id": "f-length-plan",
+            "status": "pass",
+            "detail": "length 1050 mm at 5 °C"
+          },
+          {
+            "id": "f-liner-clearance",
+            "status": "fail",
+            "detail": "liner 0 mm smaller than the shell's 1120 mm circumference"
+          },
+          {
+            "id": "f-skirt-layering",
+            "status": "fail",
+            "detail": "module 1120 mm vs shell hem 1120 mm — spare 0 mm"
+          },
+          {
+            "id": "f-interface-standard",
+            "status": "pass",
+            "detail": "interface 30 mm; hood zip 420 mm; joins: front, hood, hem"
+          },
+          {
+            "id": "f-fabric-width",
+            "status": "pass",
+            "detail": "widest panel 560 mm vs usable 1430 mm"
+          },
+          {
+            "id": "f-weight",
+            "status": "pass",
+            "detail": "1307.6 g vs 1800 g"
+          },
+          {
+            "id": "f-thread-reserve",
+            "status": "fail",
+            "detail": "plan 9.08 m vs required 22.55 m for 9080 mm of seam"
+          }
+        ],
+        "flaws": [
+          "Hood neckline and collar stand are the same length within 10 mm",
+          "The liner is 20–60 mm smaller in circumference than the shell",
+          "The hem module closes over the shell's hem with 20 mm to spare",
+          "Thread plan covers two threads, stitch take-up and 15% waste"
+        ],
+        "remedies": [
+          {
+            "id": "hood-pleat",
+            "target": "f-hood-neckline",
+            "accepted": true,
+            "why": "clears f-hood-neckline (hood neckline 390 mm vs stand 400 mm — difference -10 mm); adds 0 g"
+          },
+          {
+            "id": "hood-recut",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): 2 × 200 = 400 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "hood-extend-stand",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): stand 660 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck"
+          },
+          {
+            "id": "liner-reduce",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds -8.2 g"
+          },
+          {
+            "id": "liner-pleat",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds 27.6 g"
+          },
+          {
+            "id": "liner-shell-ease",
+            "target": "f-liner-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): ease 220 mm"
+          },
+          {
+            "id": "skirt-flare",
+            "target": "f-skirt-layering",
+            "accepted": true,
+            "why": "clears f-skirt-layering (module 1180 mm vs shell hem 1120 mm — spare 60 mm); adds 8.4 g"
+          },
+          {
+            "id": "skirt-shorten-shell",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)"
+          },
+          {
+            "id": "skirt-facing",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)"
+          }
+        ],
+        "next": {
+          "id": "correct",
+          "label": "Take the lesson and correct it",
+          "detail": "3 blocking contradiction(s) open. Freebuff's explanation is shown with each flaw."
+        },
+        "quantities": [
+          {
+            "id": "q-bust-ease",
+            "label": "Bust ease",
+            "value": 160,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen for a layered coat"
+          },
+          {
+            "id": "q-body-length",
+            "label": "Shell body length",
+            "value": 1050,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "bodyLengthFor(temperature)"
+          },
+          {
+            "id": "q-half-bust",
+            "label": "Half bust (shell panel)",
+            "value": 560,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(bust 960 + ease 160) / 2"
+          },
+          {
+            "id": "q-shell-area",
+            "label": "Shell fabric area with allowances",
+            "value": 2.15,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+          },
+          {
+            "id": "q-shell-fabric",
+            "label": "Shell fabric on a 1450 mm bolt",
+            "value": 2.05,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing, 3 strip(s), 68% used"
+          },
+          {
+            "id": "q-liner-fabric",
+            "label": "Liner face + back fabric",
+            "value": 1.8,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing of 5 panels, 55% used"
+          },
+          {
+            "id": "q-wadding",
+            "label": "Wadding area",
+            "value": 1.48,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "liner area × 0.98"
+          },
+          {
+            "id": "q-shell-weight",
+            "label": "Shell mass",
+            "value": 688.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.15 m² × 320 gsm"
+          },
+          {
+            "id": "q-liner-weight",
+            "label": "Liner mass",
+            "value": 450.3,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1.51 m² × (180 + 40 gsm) + 1.48 m² × 80 gsm"
+          },
+          {
+            "id": "q-hardware",
+            "label": "Hardware and zips",
+            "value": 168.5,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.59 m zip × 55 g/m + 26 g pulls"
+          },
+          {
+            "id": "q-total-weight",
+            "label": "Total system mass",
+            "value": 1307.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + liner + hardware"
+          },
+          {
+            "id": "q-seam-total",
+            "label": "Total seam length",
+            "value": 9080,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "8 seam groups"
+          },
+          {
+            "id": "q-thread",
+            "label": "Thread plan",
+            "value": 9.08,
+            "unit": "m",
+            "basis": "assumed",
+            "formula": "seam 9080 mm × take-up 1 (thread used equals seam sewn)"
+          },
+          {
+            "id": "q-front-zip",
+            "label": "Front zip",
+            "value": 1030,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "length − stand 40 + 20 ends"
+          },
+          {
+            "id": "q-hem-zip",
+            "label": "Hem module zip",
+            "value": 1140,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "module circumference + 20 ends"
+          },
+          {
+            "id": "q-hood-zip",
+            "label": "Hood zip",
+            "value": 420,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stand length + 20 ends"
+          }
+        ],
+        "title": "Modular winter coat, Mk 1"
+      }
+    },
+    {
+      "project": "fashion correction",
+      "result": {
+        "ok": true,
+        "message": "Correction recorded: three flaws cleared by computed remedies; the thread plan is still open."
+      },
+      "state": {
+        "domain": "fashion",
+        "stage": 2,
+        "classification": "guided",
+        "accepted": false,
+        "checks": [
+          {
+            "id": "f-seam-standard",
+            "status": "pass",
+            "detail": "12 mm allowance; flat-felled seam needs 10–20 mm"
+          },
+          {
+            "id": "f-front-closure",
+            "status": "pass",
+            "detail": "zip 1030 mm vs opening 1010 mm + 20 mm ends"
+          },
+          {
+            "id": "f-hood-neckline",
+            "status": "pass",
+            "detail": "hood neckline 390 mm vs stand 400 mm — difference -10 mm"
+          },
+          {
+            "id": "f-hood-face",
+            "status": "pass",
+            "detail": "face opening 840 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-hood-width",
+            "status": "pass",
+            "detail": "2 × 330 = 660 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-collar-fit",
+            "status": "pass",
+            "detail": "stand 400 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck"
+          },
+          {
+            "id": "f-fit-ease",
+            "status": "pass",
+            "detail": "ease 160 mm"
+          },
+          {
+            "id": "f-length-plan",
+            "status": "pass",
+            "detail": "length 1050 mm at 5 °C"
+          },
+          {
+            "id": "f-liner-clearance",
+            "status": "pass",
+            "detail": "liner 20 mm smaller than the shell's 1120 mm circumference"
+          },
+          {
+            "id": "f-skirt-layering",
+            "status": "pass",
+            "detail": "module 1180 mm vs shell hem 1120 mm — spare 60 mm"
+          },
+          {
+            "id": "f-interface-standard",
+            "status": "pass",
+            "detail": "interface 30 mm; hood zip 420 mm; joins: front, hood, hem"
+          },
+          {
+            "id": "f-fabric-width",
+            "status": "pass",
+            "detail": "widest panel 590 mm vs usable 1430 mm"
+          },
+          {
+            "id": "f-weight",
+            "status": "pass",
+            "detail": "1343.6 g vs 1800 g"
+          },
+          {
+            "id": "f-thread-reserve",
+            "status": "fail",
+            "detail": "plan 8.87 m vs required 22.03 m for 8870 mm of seam"
+          }
+        ],
+        "flaws": [
+          "Thread plan covers two threads, stitch take-up and 15% waste"
+        ],
+        "remedies": [
+          {
+            "id": "hood-pleat",
+            "target": "f-hood-neckline",
+            "accepted": true,
+            "why": "clears f-hood-neckline (hood neckline 390 mm vs stand 400 mm — difference -10 mm); adds 0 g"
+          },
+          {
+            "id": "hood-recut",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): 2 × 200 = 400 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "hood-extend-stand",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): stand 660 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck"
+          },
+          {
+            "id": "liner-reduce",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds -8.2 g"
+          },
+          {
+            "id": "liner-pleat",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds 27.6 g"
+          },
+          {
+            "id": "liner-shell-ease",
+            "target": "f-liner-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): ease 220 mm"
+          },
+          {
+            "id": "skirt-flare",
+            "target": "f-skirt-layering",
+            "accepted": true,
+            "why": "clears f-skirt-layering (module 1180 mm vs shell hem 1120 mm — spare 60 mm); adds 8.4 g"
+          },
+          {
+            "id": "skirt-shorten-shell",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)"
+          },
+          {
+            "id": "skirt-facing",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)"
+          }
+        ],
+        "next": {
+          "id": "retain",
+          "label": "Apply the take-up lesson to the thread plan",
+          "detail": "The principle learned on the copper weave is the same one the seam plan needs."
+        },
+        "quantities": [
+          {
+            "id": "q-bust-ease",
+            "label": "Bust ease",
+            "value": 160,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen for a layered coat"
+          },
+          {
+            "id": "q-body-length",
+            "label": "Shell body length",
+            "value": 1050,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "bodyLengthFor(temperature)"
+          },
+          {
+            "id": "q-half-bust",
+            "label": "Half bust (shell panel)",
+            "value": 560,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(bust 960 + ease 160) / 2"
+          },
+          {
+            "id": "q-shell-area",
+            "label": "Shell fabric area with allowances",
+            "value": 2.17,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+          },
+          {
+            "id": "q-shell-fabric",
+            "label": "Shell fabric on a 1450 mm bolt",
+            "value": 2.05,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing, 3 strip(s), 68% used"
+          },
+          {
+            "id": "q-liner-fabric",
+            "label": "Liner face + back fabric",
+            "value": 1.8,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing of 5 panels, 53% used"
+          },
+          {
+            "id": "q-wadding",
+            "label": "Wadding area",
+            "value": 1.46,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "liner area × 0.98"
+          },
+          {
+            "id": "q-shell-weight",
+            "label": "Shell mass",
+            "value": 693.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.17 m² × 320 gsm"
+          },
+          {
+            "id": "q-liner-weight",
+            "label": "Liner mass",
+            "value": 442.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1.48 m² × (180 + 40 gsm) + 1.46 m² × 80 gsm"
+          },
+          {
+            "id": "q-hardware",
+            "label": "Hardware and zips",
+            "value": 206.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.65 m zip × 55 g/m + 26 g pulls"
+          },
+          {
+            "id": "q-total-weight",
+            "label": "Total system mass",
+            "value": 1343.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + liner + hardware"
+          },
+          {
+            "id": "q-seam-total",
+            "label": "Total seam length",
+            "value": 8870,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "8 seam groups"
+          },
+          {
+            "id": "q-thread",
+            "label": "Thread plan",
+            "value": 8.87,
+            "unit": "m",
+            "basis": "assumed",
+            "formula": "seam 8870 mm × take-up 1 (thread used equals seam sewn)"
+          },
+          {
+            "id": "q-front-zip",
+            "label": "Front zip",
+            "value": 1030,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "length − stand 40 + 20 ends"
+          },
+          {
+            "id": "q-hem-zip",
+            "label": "Hem module zip",
+            "value": 1200,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "module circumference + 20 ends"
+          },
+          {
+            "id": "q-hood-zip",
+            "label": "Hood zip",
+            "value": 420,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stand length + 20 ends"
+          }
+        ],
+        "title": "Modular winter coat, Mk 1"
+      }
+    },
+    {
+      "project": "fashion retention",
+      "result": {
+        "ok": true,
+        "message": "Take-up applied to the seam plan: 22.03 m of thread. The design is accepted."
+      },
+      "state": {
+        "domain": "fashion",
+        "stage": 3,
+        "classification": "retained",
+        "accepted": true,
+        "checks": [
+          {
+            "id": "f-seam-standard",
+            "status": "pass",
+            "detail": "12 mm allowance; flat-felled seam needs 10–20 mm"
+          },
+          {
+            "id": "f-front-closure",
+            "status": "pass",
+            "detail": "zip 1030 mm vs opening 1010 mm + 20 mm ends"
+          },
+          {
+            "id": "f-hood-neckline",
+            "status": "pass",
+            "detail": "hood neckline 390 mm vs stand 400 mm — difference -10 mm"
+          },
+          {
+            "id": "f-hood-face",
+            "status": "pass",
+            "detail": "face opening 840 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-hood-width",
+            "status": "pass",
+            "detail": "2 × 330 = 660 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-collar-fit",
+            "status": "pass",
+            "detail": "stand 400 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck"
+          },
+          {
+            "id": "f-fit-ease",
+            "status": "pass",
+            "detail": "ease 160 mm"
+          },
+          {
+            "id": "f-length-plan",
+            "status": "pass",
+            "detail": "length 1050 mm at 5 °C"
+          },
+          {
+            "id": "f-liner-clearance",
+            "status": "pass",
+            "detail": "liner 20 mm smaller than the shell's 1120 mm circumference"
+          },
+          {
+            "id": "f-skirt-layering",
+            "status": "pass",
+            "detail": "module 1180 mm vs shell hem 1120 mm — spare 60 mm"
+          },
+          {
+            "id": "f-interface-standard",
+            "status": "pass",
+            "detail": "interface 30 mm; hood zip 420 mm; joins: front, hood, hem"
+          },
+          {
+            "id": "f-fabric-width",
+            "status": "pass",
+            "detail": "widest panel 590 mm vs usable 1430 mm"
+          },
+          {
+            "id": "f-weight",
+            "status": "pass",
+            "detail": "1343.6 g vs 1800 g"
+          },
+          {
+            "id": "f-thread-reserve",
+            "status": "pass",
+            "detail": "plan 22.03 m vs required 22.03 m for 8870 mm of seam"
+          }
+        ],
+        "flaws": [],
+        "remedies": [
+          {
+            "id": "hood-pleat",
+            "target": "f-hood-neckline",
+            "accepted": true,
+            "why": "clears f-hood-neckline (hood neckline 390 mm vs stand 400 mm — difference -10 mm); adds 0 g"
+          },
+          {
+            "id": "hood-recut",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): 2 × 200 = 400 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "hood-extend-stand",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): stand 660 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck"
+          },
+          {
+            "id": "liner-reduce",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds -8.2 g"
+          },
+          {
+            "id": "liner-pleat",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds 27.6 g"
+          },
+          {
+            "id": "liner-shell-ease",
+            "target": "f-liner-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): ease 220 mm"
+          },
+          {
+            "id": "skirt-flare",
+            "target": "f-skirt-layering",
+            "accepted": true,
+            "why": "clears f-skirt-layering (module 1180 mm vs shell hem 1120 mm — spare 60 mm); adds 8.4 g"
+          },
+          {
+            "id": "skirt-shorten-shell",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)"
+          },
+          {
+            "id": "skirt-facing",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)"
+          }
+        ],
+        "next": null,
+        "quantities": [
+          {
+            "id": "q-bust-ease",
+            "label": "Bust ease",
+            "value": 160,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen for a layered coat"
+          },
+          {
+            "id": "q-body-length",
+            "label": "Shell body length",
+            "value": 1050,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "bodyLengthFor(temperature)"
+          },
+          {
+            "id": "q-half-bust",
+            "label": "Half bust (shell panel)",
+            "value": 560,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(bust 960 + ease 160) / 2"
+          },
+          {
+            "id": "q-shell-area",
+            "label": "Shell fabric area with allowances",
+            "value": 2.17,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+          },
+          {
+            "id": "q-shell-fabric",
+            "label": "Shell fabric on a 1450 mm bolt",
+            "value": 2.05,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing, 3 strip(s), 68% used"
+          },
+          {
+            "id": "q-liner-fabric",
+            "label": "Liner face + back fabric",
+            "value": 1.8,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing of 5 panels, 53% used"
+          },
+          {
+            "id": "q-wadding",
+            "label": "Wadding area",
+            "value": 1.46,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "liner area × 0.98"
+          },
+          {
+            "id": "q-shell-weight",
+            "label": "Shell mass",
+            "value": 693.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.17 m² × 320 gsm"
+          },
+          {
+            "id": "q-liner-weight",
+            "label": "Liner mass",
+            "value": 442.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1.48 m² × (180 + 40 gsm) + 1.46 m² × 80 gsm"
+          },
+          {
+            "id": "q-hardware",
+            "label": "Hardware and zips",
+            "value": 206.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.65 m zip × 55 g/m + 26 g pulls"
+          },
+          {
+            "id": "q-total-weight",
+            "label": "Total system mass",
+            "value": 1343.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + liner + hardware"
+          },
+          {
+            "id": "q-seam-total",
+            "label": "Total seam length",
+            "value": 8870,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "8 seam groups"
+          },
+          {
+            "id": "q-thread",
+            "label": "Thread plan",
+            "value": 22.03,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "seam 8870 mm × 2 threads × 1.08 take-up × 1.15 waste = 2.48"
+          },
+          {
+            "id": "q-front-zip",
+            "label": "Front zip",
+            "value": 1030,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "length − stand 40 + 20 ends"
+          },
+          {
+            "id": "q-hem-zip",
+            "label": "Hem module zip",
+            "value": 1200,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "module circumference + 20 ends"
+          },
+          {
+            "id": "q-hood-zip",
+            "label": "Hood zip",
+            "value": 420,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stand length + 20 ends"
+          }
+        ],
+        "title": "Modular winter coat, Mk 1"
+      }
+    }
+  ],
+  "finalItems": {
+    "fashion": [
+      {
+        "kind": "note",
+        "title": "Retention · geometry-take-up → seam thread plan",
+        "text": "Thread plan multiplied by 2 threads × 1.08 stitch take-up × 1.15 waste = 22.03 m. No further instruction was given; the same principle was applied to a different design."
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · geometry-take-up — taught by Freebuff",
+        "text": "Wire used is the path it travels, not the distance it covers\nA binding, weave or thread travels a longer path than the edge it covers. Multiply by the path factor before you buy: for a weave that crosses a band of width W at pitch p, each crossing costs √(p² + W²) while advancing p. Any consumable length computed from covered distance alone will run out.\nWhy: W = 12 mm, p = 1.1 mm → √(1.1² + 12²) = 12.05 mm per crossing, advancing 1.1 mm → path factor 10.96. A 195 mm band needs 195 × 10.96 = 2,137 mm per pass, not 195 mm. Three passes = 6,411 mm, plus 15% reserve = 7,372 mm. The flat plan of 0.67 m is short by 6.7 m.\nTransfers to: thread for seams, gathering, edge binding, any coiled or woven wire"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 3 · fashion · retained · accepted · Mk 1",
+        "text": "Modular winter coat, Mk 1 — One shell, one hem module, one reversible liner and one hood on a single 30 mm interface: the coat becomes a jacket, and the liner becomes a jacket of its own.\nchecks 14/14 · blocking 0 · temp=5\nshell fabric 2.05 m · total mass 1343.6 g · thread 22.03 m\nclassification: retained"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · The hem module closes over the shell's hem with 20 mm to spare",
+        "text": "Chosen: Flare each hem-module panel by 30 mm — module 1120 → 1180 mm circumference. clears f-skirt-layering (module 1180 mm vs shell hem 1120 mm — spare 60 mm); adds 8.4 g. Rejected: Take 40 mm off the shell body instead (leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)); Add a hem facing and leave the circumference alone (leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm))"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · The liner is 20–60 mm smaller in circumference than the shell",
+        "text": "Chosen: Cut the liner 20 mm smaller in circumference — liner panels 10 mm narrower each side. clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds -8.2 g. Rejected: Add 60 mm to the shell's bust ease instead (introduces 1 new blocking failure(s): ease 220 mm)"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · Hood neckline and collar stand are the same length within 10 mm",
+        "text": "Chosen: Three 45 mm pleats along the hood neckline — absorbs 270 mm of hood edge before the zip. clears f-hood-neckline (hood neckline 390 mm vs stand 400 mm — difference -10 mm); adds 0 g. Rejected: Recut the hood halves to 200 mm each (introduces 1 new blocking failure(s): 2 × 200 = 400 mm vs head 560 + 20 mm); Lengthen the collar stand to reach the hood (introduces 1 new blocking failure(s): stand 660 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck)"
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · layer-clearance — taught by Freebuff",
+        "text": "A layer worn inside another must be smaller, and a layer worn over must be larger\nClearance is a dimension, not a feeling. An inner layer needs 20–60 mm less circumference than the shell; an outer module needs at least 20 mm more than the edge it closes over. Cut equal and the inner layer bunches, the outer one strains.\nWhy: Shell bust circumference = 960 + 160 = 1120 mm. Liner cut at the same 1120 mm has zero clearance → bunching at the raglan. Cut at 1100 mm it has 20 mm. Hem module at 1120 mm against a 1120 mm hem has 0 mm of overlap → the zip cannot close over the shell; flaring each panel 30 mm gives 1180 mm, a 60 mm spare.\nTransfers to: any nested layer: linings, covers, sleeves inside sleeves"
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · edge-length-matching — taught by Freebuff",
+        "text": "Two edges that are joined must be the same length\nA seam joins equal lengths. If a curved edge is longer than the straight edge it meets, the excess must be absorbed by pleats, darts or gathering — or the shorter edge must grow. Difference of more than about 10 mm on a neckline reads as a pucker.\nWhy: Hood neckline = 2 × 330 mm = 660 mm. Collar stand top edge = neck 380 mm + 20 mm ease = 400 mm. Difference = 260 mm. A pleat of depth d removes 2d from the joined edge, so three 45 mm pleats remove 3 × 2 × 45 = 270 mm, leaving 660 − 270 = 390 mm against 400 mm — 10 mm, inside tolerance.\nTransfers to: any join between a curved module edge and a straight frame or stand"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 2 · fashion · corrected · not accepted · Mk 1",
+        "text": "Modular winter coat, Mk 1 — One shell, one hem module, one reversible liner and one hood on a single 30 mm interface: the coat becomes a jacket, and the liner becomes a jacket of its own.\nchecks 13/14 · blocking 0 · temp=5\nshell fabric 2.05 m · total mass 1343.6 g · thread 8.87 m\nclassification: guided"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · Thread plan covers two threads, stitch take-up and 15% waste",
+        "text": "plan 9.08 m vs required 22.55 m for 9080 mm of seam [minor]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · The hem module closes over the shell's hem with 20 mm to spare",
+        "text": "module 1120 mm vs shell hem 1120 mm — spare 0 mm [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · The liner is 20–60 mm smaller in circumference than the shell",
+        "text": "liner 0 mm smaller than the shell's 1120 mm circumference [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · Hood neckline and collar stand are the same length within 10 mm",
+        "text": "hood neckline 660 mm vs stand 400 mm — difference 260 mm [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 1 · fashion · attempt · not accepted · Mk 1",
+        "text": "Modular winter coat, Mk 1 — One shell, one hem module, one reversible liner and one hood on a single 30 mm interface: the coat becomes a jacket, and the liner becomes a jacket of its own.\nchecks 10/14 · blocking 3 · temp=5\nshell fabric 2.05 m · total mass 1307.6 g · thread 9.08 m\nclassification: independent"
+      }
+    ],
+    "jewelry": [
+      {
+        "kind": "note",
+        "title": "Correction · A rivet hole leaves at least 0.35 mm of wall in the frame wire",
+        "text": "Chosen: Rivet at 0.8 mm — rivet 1.0 → 0.8 mm; wall 0.25 → 0.35 mm. clears j-rivet-wall ((1.5 − 0.8) / 2 = 0.4 mm wall); adds 0 g. Rejected: Solder the terminal instead of riveting (introduces 1 new blocking failure(s): a solder joint would soften the annealed weave and cannot be re-annealed in place); Drill for a heavier 1.2 mm rivet (leaves j-rivet-wall failing ((1.5 − 1.2) / 2 = 0.2 mm wall))"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · The band is wide enough to carry the stone, its setting and its wrap",
+        "text": "Chosen: Widen the band to 13 mm — band 12 → 13 mm; weave wire grows by 8.3%. clears j-stone-clearance (band 13 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6))); adds 0 g. Rejected: Set an 8 mm stone instead (introduces 1 new blocking failure(s): stone 8 mm); Keep the band and raise the setting on a 4 mm riser (introduces 1 new blocking failure(s): rise 4 mm vs 3 mm limit)"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · Weave-wire plan covers the path the wire actually travels, plus 15%",
+        "text": "Chosen: Plan the weave wire by the path it travels — weave wire 0.67 m → 7.4 m; the design is unchanged. clears j-wire-reserve (planned 7.37 m vs the path it travels: 2.14 m per pass × 3 = 6.41 m); adds 8.4 g. Rejected: Space the weave out to 2.4 mm instead (introduces 1 new blocking failure(s): pitch 2.4 mm vs 2 × 0.6 = 1.2 mm); Weave only two passes instead of three (introduces 1 new blocking failure(s): 2 passes × 1.2 mm = 2.4 mm of 12 mm (20%))"
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · joint-wall — taught by Freebuff",
+        "text": "A hole in a wire must leave a wall that can hold\nA rivet hole removes material from both sides. The remaining wall is (wire − hole) / 2 and it must be at least 0.35 mm in annealed copper, or the end splits when the rivet is set.\nWhy: Frame 1.5 mm square, rivet 1.0 mm → (1.5 − 1.0)/2 = 0.25 mm wall — under the limit. A 0.8 mm rivet gives 0.35 mm and still carries π(0.4)² × 150 = 75 N in shear against the 20 N the terminal sees.\nTransfers to: rivets, eyelets and drilled holes in any wire or narrow strip"
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · material-clearance — taught by Freebuff",
+        "text": "A setting needs its own width, not the band's\nThe stone does not sit on the band's width; it sits on the setting wire plus the wrap thickness on both sides. Add those before choosing a band, or the wrap has nowhere to land.\nWhy: Stone 10 mm + 2 × (setting wire 0.8 + wrap 0.6) = 12.8 mm. A 12 mm band is 0.8 mm short, so the wrap crosses the band's edge and rides up. A 13 mm band clears it with 0.2 mm to spare.\nTransfers to: any framed or wrapped element mounted on a strip"
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · geometry-take-up — taught by Freebuff",
+        "text": "Wire used is the path it travels, not the distance it covers\nA binding, weave or thread travels a longer path than the edge it covers. Multiply by the path factor before you buy: for a weave that crosses a band of width W at pitch p, each crossing costs √(p² + W²) while advancing p. Any consumable length computed from covered distance alone will run out.\nWhy: W = 12 mm, p = 1.1 mm → √(1.1² + 12²) = 12.05 mm per crossing, advancing 1.1 mm → path factor 10.96. A 195 mm band needs 195 × 10.96 = 2,137 mm per pass, not 195 mm. Three passes = 6,411 mm, plus 15% reserve = 7,372 mm. The flat plan of 0.67 m is short by 6.7 m.\nTransfers to: thread for seams, gathering, edge binding, any coiled or woven wire"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 2 · jewelry · corrected · accepted · Mk 1",
+        "text": "Lattice cuff, Mk 1 — A woven copper cuff that holds a wrapped stone: the weave is the structure, the riveted terminal replaces the loop that always opens, and the finish is decided on offcuts before it touches the piece.\nchecks 15/15 · blocking 0\nweave 7.98 m · mass 21.1 g · 6 anneals\nclassification: guided"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · A rivet hole leaves at least 0.35 mm of wall in the frame wire",
+        "text": "(1.5 − 1) / 2 = 0.3 mm wall [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · The band is wide enough to carry the stone, its setting and its wrap",
+        "text": "band 12 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6)) [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · Weave-wire plan covers the path the wire actually travels, plus 15%",
+        "text": "planned 0.67 m vs the path it travels: 2.14 m per pass × 3 = 6.41 m [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 1 · jewelry · attempt · not accepted · Mk 1",
+        "text": "Lattice cuff, Mk 1 — A woven copper cuff that holds a wrapped stone: the weave is the structure, the riveted terminal replaces the loop that always opens, and the finish is decided on offcuts before it touches the piece.\nchecks 12/15 · blocking 3\nweave 0.67 m · mass 11.9 g · 6 anneals\nclassification: independent"
+      }
+    ]
+  },
+  "checkpoints": {
+    "fashion": {
+      "status": "active",
+      "summary": "Modular winter coat, Mk 1 · 14/14 checks",
+      "completed": [
+        "Three 45 mm pleats along the hood neckline",
+        "Cut the liner 20 mm smaller in circumference",
+        "Keep the liner's cut and pleat its centre back",
+        "Flare each hem-module panel by 30 mm"
+      ],
+      "pending": [
+        "Cut the shell: back 560 × 1050 mm, front halves 300 and 260 mm, each with 12 mm allowance.",
+        "Cut two raglan sleeves 200 × 640 mm; mark the front raglan notch 60 mm from the neck point.",
+        "Set the hood zip: 40 mm stand, zip start 40 mm off centre back, 420 mm zip."
+      ],
+      "blockers": [],
+      "nextAction": "Cut the shell: back 560 × 1050 mm, front halves 300 and 260 mm, each with 12 mm allowance.",
+      "updatedAt": 1796813995447
+    },
+    "jewelry": {
+      "status": "active",
+      "summary": "Lattice cuff, Mk 1 · 15/15 checks",
+      "completed": [
+        "Plan the weave wire by the path it travels",
+        "Widen the band to 13 mm",
+        "Rivet at 0.8 mm"
+      ],
+      "pending": [
+        "Cut two 1.5 mm square frame wires at 225 mm each and file both ends flat.",
+        "Anneal the frame, then bend to a 195 mm band with a 15 mm ease gap; check it passes the wrist.",
+        "Weave 3 passes of 0.6 mm half-round at 1.1 mm pitch: 177 crossings per pass."
+      ],
+      "blockers": [],
+      "nextAction": "Cut two 1.5 mm square frame wires at 225 mm each and file both ends flat.",
+      "updatedAt": 1796813995410
+    }
+  }
+}

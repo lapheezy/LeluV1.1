@@ -1,0 +1,29 @@
+{
+  "capturedAt": "2026-12-09T10:40:00.000Z",
+  "build": "LÉLU c0aa6a3+dirty · mission/h1-20-operational-autonomy · development · built 2026-12-09 10:05Z (full SHA c0aa6a35e28d7ce72dac786459abc452465d9073, worktree dirty with the H1.32 changes)",
+  "where": "real app at https://pv-54030455d45e-agent37-b4dc3fd7-079b-444b-b959-750aa733fcff.freebuff.site/ (Vite dev server 0.0.0.0:3010, LELU_ALLOWED_HOSTS set to that host), Cloud browser, Chrome at 1280×900, 1024×768 and 390×844",
+  "howStateWasProduced": [
+    "opened Projects from the command palette (Ctrl/Cmd-K → 'projects' → Open Projects); the hub listed Fashion, Jewelry and Ceramics and selected none",
+    "opened Fashion: the Design workshop showed the independent attempt, 10/14 checks, three blocking contradictions with their numbers and Freebuff's explanation",
+    "clicked 'Attempt the design': the app wrote 'Design pass · 1 · fashion · attempt · not accepted · Mk 1' plus four Flaw items to the Fashion project",
+    "clicked 'Take the lesson and correct it': the app wrote three Correction items (with the rejected alternatives), the two Lesson items, and 'Design pass · 2 · fashion · corrected · not accepted · Mk 1' (thread plan still open)",
+    "opened Jewelry, clicked 'Attempt the design' then 'Take the lesson and correct it': three Flaw items, three Corrections, three Lessons (geometry-take-up, material-clearance, joint-wall) and 'Design pass · 2 · jewelry · corrected · accepted · Mk 1', 15/15",
+    "returned to Fashion and clicked 'Apply the take-up lesson to the thread plan': the app wrote the Retention item and 'Design pass · 3 · fashion · retained · accepted · Mk 1', 14/14",
+    "reloaded the page: Projects reopened on the hub with no project selected, Fashion 17 items and Jewelry 13 items, both accepted designs still present",
+    "repeated the panel at 390×844: hub with three independent cards, and the Fashion workshop showing retained/accepted 14/14"
+  ],
+  "projectStateAtEnd": {
+    "Fashion": { "items": 17, "passes": 3, "classification": "retained", "checks": "14/14", "objective": "Modular winter coat, Mk 1 — One shell, one hem module, one reversible liner and one hood on a single 30 mm interface: the coat becomes a jacket, and the liner becomes a jacket of its own." },
+    "Jewelry": { "items": 13, "passes": 2, "classification": "guided", "checks": "15/15", "objective": "Lattice cuff, Mk 1 — A woven copper cuff that holds a wrapped stone: the weave is the structure, the riveted terminal replaces the loop that always opens, and the finish is decided on offcuts before it touches the piece." },
+    "Ceramics": { "items": 0, "workshop": null }
+  },
+  "captureNotes": [
+    "the WebGL canvas was set to visibility:hidden before each capture so the frame is stable; the panel DOM is real and unmodified except for that canvas hiding",
+    "the viewport must be set in the same Playwright call as the screenshot: a fresh context reports no viewport",
+    "the Cloud Identity modal was dismissed by its own close button before each shot",
+    "screenshot attempts were retried when the renderer stalled; no image was edited or composited"
+  ],
+  "notDemonstrated": [
+    "a live chat reply about the design: the chat composer opened ('Message LÉLU…'), a question was typed, but no model provider was reachable (no Ollama binary in the VM, cloud providers not permitted) and no grounded offline answer appeared in the run. No chat answer is claimed."
+  ]
+}
