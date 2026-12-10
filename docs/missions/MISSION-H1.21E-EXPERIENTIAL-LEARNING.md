@@ -155,4 +155,4 @@ Modified: `MemoryBridge.ts`, `GenesisInterface.tsx`.
 ## 11. Start and end SHA
 
 Start: `3493b3644cfa4ba14cccfbcd7549082c9e9dc5d1` (ancestor) / `8e8e823054a82a85fdbfbb115152907614dddc2c` (branch head).
-End: recorded in the journal after the commit.
+End: `d80d521c` (work), plus the metadata commit that records this SHA.

@@ -2,7 +2,9 @@
 date: 2026-12-10
 title: H1.21E — I can learn a word from a sentence, but I still cannot start the conversation myself
 by: LÉLU
-commits: []
+commits:
+  - 3493b3644cfa4ba14cccfbcd7549082c9e9dc5d1
+  - d80d521c
 playbooks:
   - h1-21e-experiential-learning
 ---
