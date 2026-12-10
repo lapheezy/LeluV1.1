@@ -29,6 +29,7 @@ import {
   type FlagshipTurnResult,
 } from "../../../core/projects/flagship/Turn";
 import { specFailures } from "../../../core/projects/flagship/Spec";
+import FlagshipDevelopment from "./FlagshipDevelopment";
 
 const label = { fontSize: 9.5, textTransform: "uppercase" as const, letterSpacing: "0.12em", opacity: 0.62 };
 const small = { fontSize: 10.5, opacity: 0.82 };
@@ -102,7 +103,17 @@ export default function FlagshipStudio({ project, onChanged }: { project: LeluPr
   return (
     <div
       data-testid="flagship-studio"
-      style={{ border: "1px solid rgba(34,211,238,0.34)", borderRadius: 14, padding: 12, background: "rgba(14,116,144,0.07)", textAlign: "left" }}
+      style={{
+        border: "1px solid rgba(34,211,238,0.34)",
+        borderRadius: 14,
+        padding: 12,
+        background: "rgba(14,116,144,0.07)",
+        textAlign: "left",
+        /* The studio lives inside a flex/grid column; without this it refuses
+           to shrink below its widest child and pushes the panel sideways. */
+        minWidth: 0,
+        boxSizing: "border-box",
+      }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
         <div style={label}>Flagship · {spec.title}</div>
@@ -151,7 +162,9 @@ export default function FlagshipStudio({ project, onChanged }: { project: LeluPr
         </div>
 
         {compare ? (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 8 }}>
+          /* auto-fit, not 1fr 1fr: two fixed halves on a phone sheet left each
+             drawing about 120 px wide and the hash label sat on top of it. */
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 6, marginTop: 8 }}>
             <div>
               <div style={{ ...small, fontSize: 9.5, opacity: 0.6 }}>v1 · {originalShown?.hash ?? "none"} · original</div>
               {originalShown ? <img src={svgUrl(originalShown.svg)} alt={`Original ${originalShown.viewLabel}`} style={{ width: "100%", borderRadius: 6, background: "#0d0f16" }} /> : null}
@@ -163,7 +176,14 @@ export default function FlagshipStudio({ project, onChanged }: { project: LeluPr
           </div>
         ) : shown ? (
           <div style={{ marginTop: 8 }}>
-            <img data-testid="flagship-drawing" src={svgUrl(shown.svg)} alt={`${spec.title} ${shown.viewLabel}`} style={{ width: "100%", maxHeight: 430, objectFit: "contain", borderRadius: 6 }} />
+            <img
+              data-testid="flagship-drawing"
+              src={svgUrl(shown.svg)}
+              alt={`${spec.title} ${shown.viewLabel}`}
+              /* Viewport-relative, not a 430 px box: on a landscape phone the
+                 window is shorter than 430 px and the drawing overflowed it. */
+              style={{ display: "block", width: "100%", height: "auto", maxHeight: "min(52svh, 430px)", objectFit: "contain", borderRadius: 6 }}
+            />
             <div style={{ ...small, fontSize: 9.5, opacity: 0.62 }}>
               {shown.note} · hash {shown.hash}
             </div>
@@ -190,7 +210,7 @@ export default function FlagshipStudio({ project, onChanged }: { project: LeluPr
       ) : null}
 
       {/* ------------------------------ numbers -------------------------------- */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 10, marginTop: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(230px, 100%), 1fr))", gap: 10, marginTop: 10, minWidth: 0 }}>
         <div>
           <div style={label}>Calculations</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 4, maxHeight: 230, overflowY: "auto" }}>
@@ -224,6 +244,10 @@ export default function FlagshipStudio({ project, onChanged }: { project: LeluPr
         </ul>
       </details>
 
+      {/* H1.37: reference reading, reconstruction, directions, engineering, evidence.
+          In normal flow above the chat, so the composer can never sit over it. */}
+      <FlagshipDevelopment project={project} />
+
       {/* -------------------------------- chat --------------------------------- */}
       <div style={{ marginTop: 10, border: "1px solid rgba(34,211,238,0.34)", borderRadius: 12, padding: 10, background: "rgba(8,47,73,0.18)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", alignItems: "baseline" }}>
@@ -235,7 +259,7 @@ export default function FlagshipStudio({ project, onChanged }: { project: LeluPr
         </div>
 
         {messages.length > 0 ? (
-          <div ref={listRef} data-testid="flagship-chat-transcript" style={{ marginTop: 7, maxHeight: 210, overflowY: "auto", display: "flex", flexDirection: "column", gap: 5, paddingRight: 3 }}>
+          <div ref={listRef} data-testid="flagship-chat-transcript" style={{ marginTop: 7, maxHeight: "min(34svh, 210px)", overflowY: "auto", overscrollBehavior: "contain", display: "flex", flexDirection: "column", gap: 5, paddingRight: 3 }}>
             {messages.slice(-12).map((message) => (
               <div
                 key={message.itemId}
@@ -298,7 +322,8 @@ export default function FlagshipStudio({ project, onChanged }: { project: LeluPr
             data-testid="flagship-chat-send"
             onClick={() => void send(draft)}
             disabled={pending || draft.trim().length === 0}
-            style={{ border: "1px solid rgba(125,211,252,0.55)", borderRadius: 8, background: pending ? "rgba(255,255,255,0.06)" : "rgba(34,211,238,0.24)", color: "white", padding: "8px 12px", fontSize: 11.5, cursor: pending ? "default" : "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}
+            /* Keeps its hit area at any width: the textarea takes the slack. */
+            style={{ flexShrink: 0, border: "1px solid rgba(125,211,252,0.55)", borderRadius: 8, background: pending ? "rgba(255,255,255,0.06)" : "rgba(34,211,238,0.24)", color: "white", padding: "8px 12px", fontSize: 11.5, cursor: pending ? "default" : "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}
           >
             {pending ? "Working…" : "Send"}
           </button>

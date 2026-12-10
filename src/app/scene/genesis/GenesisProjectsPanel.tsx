@@ -587,7 +587,7 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
         onClose={() => setNeural(false)}
         style={{ width: "100%", maxWidth: 560, maxHeight: 420, marginBottom: 10 }}
       />
-      <div data-lelu-reflow="columns" style={{ display: "flex", gap: 14, minHeight: "min(70svh, 660px)" }}>
+      <div data-lelu-reflow="columns" style={{ display: "flex", gap: 14, minHeight: "min(70svh, 660px)", minWidth: 0 }}>
         {/* ---------------------------------------------- project list */}
         <div
           style={{
@@ -600,7 +600,12 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
             borderRadius: 14,
             padding: 12,
             background: "rgba(255,255,255,0.03)",
+            /* Without minHeight the column is never shorter than its content,
+               so `overflowY: auto` cannot engage and the whole window scrolls
+               the project list away instead of the list scrolling itself. */
+            minHeight: 0,
             overflowY: "auto",
+            overscrollBehavior: "contain",
           }}
         >
           <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6 }}>
@@ -703,7 +708,7 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
             )}
           </div>
         ) : (
-          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 12, overflowY: "auto", paddingRight: 4 }}>
+          <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", gap: 12, overflowY: "auto", overscrollBehavior: "contain", paddingRight: 4 }}>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
               <div style={{ flex: 1, minWidth: 200 }}>
                 <input
