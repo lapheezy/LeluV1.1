@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><title>LÉLU EEG Sensor Pendant · board</title><style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #08090b; color: #ece9e2; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.board { width: 1400px; padding: 56px 56px 44px; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid rgba(236,233,226,0.18); padding-bottom: 22px; }
+.kicker { font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; color: #8fd9c6; }
+h1 { font-size: 46px; margin: 10px 0 4px; letter-spacing: -0.02em; font-weight: 650; }
+.sub { font-size: 14px; color: rgba(236,233,226,0.6); max-width: 780px; line-height: 1.5; }
+.meta { text-align: right; font-family: ui-monospace, monospace; font-size: 11px; color: rgba(236,233,226,0.5); line-height: 1.7; }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; margin-top: 22px; }
+figure { margin: 0; position: relative; border-radius: 10px; overflow: hidden; background: #111317; border: 1px solid rgba(236,233,226,0.1); }
+figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+figure.wide { grid-column: span 12; }
+figure.half { grid-column: span 6; }
+figure.third { grid-column: span 4; }
+figure .cap { position: absolute; left: 10px; bottom: 8px; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.85); background: rgba(0,0,0,0.45); padding: 3px 7px; border-radius: 999px; }
+.two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; margin-top: 26px; }
+h2 { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(236,233,226,0.55); margin: 0 0 10px; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+td { padding: 7px 0; border-bottom: 1px solid rgba(236,233,226,0.09); vertical-align: top; }
+td.num { font-family: ui-monospace, monospace; text-align: right; white-space: nowrap; color: #cfeee4; }
+td.formula { color: rgba(236,233,226,0.5); font-size: 11px; font-family: ui-monospace, monospace; }
+ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.6; color: rgba(236,233,226,0.82); }
+li { margin-bottom: 7px; }
+.checks { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.check { display: flex; gap: 8px; align-items: baseline; padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(236,233,226,0.09); }
+.check.fail { border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.07); }
+.mark { width: 14px; text-align: center; }
+.sig { margin-top: 28px; border-top: 1px solid rgba(236,233,226,0.16); padding-top: 14px; font-family: ui-monospace, monospace; font-size: 10.5px; color: rgba(236,233,226,0.45); line-height: 1.7; }
+</style></head><body>
+<div class="board">
+  <div class="head">
+    <div>
+      <div class="kicker">Flagship 01 · neural jewellery</div>
+      <h1>LÉLU EEG Sensor Pendant – Artful Neuro‑Wearable</h1>
+      <div class="sub">Elegant copper meets precise brain‑wave capture A sculptural copper teardrop that hangs like a modern amulet, its polished dark‑gloss face cradles a circular OLED display framed by a blue‑lit LÉLU glyph, while discreet side sensors and a hidden microcontroller turn the pendant into a seamless brain‑wave interface.</div>
+    </div>
+    <div class="meta">
+      LÉLU EEG Sensor Pendant<br>
+      specification v2 · b853cb97<br>
+      intent accepted from Groq / openai/gpt-oss-120b<br>
+      2873 ms · 2854 characters
+    </div>
+  </div>
+  <div class="grid"><figure class="wide"><img src="pendant/p-hero.jpg" alt="Hero"><span class="cap">Hero</span></figure><figure class="wide"><img src="pendant/p-turnaround-v2.jpg" alt="Turnaround"><span class="cap">Turnaround</span></figure><figure class="third"><img src="pendant/p-worn.jpg" alt="Worn"><span class="cap">Worn</span></figure><figure class="third"><img src="pendant/p-macro.jpg" alt="Dry contact macro"><span class="cap">Dry contact macro</span></figure><figure class="third"><img src="pendant/p-exploded.jpg" alt="Exploded assembly"><span class="cap">Exploded assembly</span></figure><figure class="third"><img src="pendant/p-electronics.jpg" alt="Electronics"><span class="cap">Electronics</span></figure><figure class="third"><img src="pendant/p-bail.jpg" alt="Bail and chain"><span class="cap">Bail and chain</span></figure><figure class="third"><img src="pendant/p-side-v2.jpg" alt="Side (rejected)"><span class="cap">Side (rejected)</span></figure></div>
+  <div class="two">
+    <div>
+      <h2>Calculations · from the specification's own parameters</h2>
+      <table><tr><td>Teardrop envelope</td><td class="num">38 mm</td><td class="formula">height 38 × width 28 × depth 9.2</td></tr><tr><td>Total mass</td><td class="num">30.9 g</td><td class="formula">shell + display + chain + cell + board + pads</td></tr><tr><td>Runtime</td><td class="num">19.9 h</td><td class="formula">666 mWh / 33.4 mW</td></tr><tr><td>Sensor field across</td><td class="num">43 mm</td><td class="formula">(6 − 1) × 8 + 3</td></tr><tr><td>Skin contact area</td><td class="num">0.42 cm²</td><td class="formula">6 × π(3/2)²</td></tr><tr><td>Cavity volume</td><td class="num">3.41 cm³</td><td class="formula">(width − 2 wall) × (height − 2 wall) × (depth − 2 wall) × 0.55</td></tr><tr><td>Packed electronics volume</td><td class="num">5.9 cm³</td><td class="formula">display stack + board + cell, each with its own clearance</td></tr><tr><td>Chain length</td><td class="num">650 mm</td><td class="formula">chosen so the piece sits at the sternum</td></tr></table>
+      <h2 style="margin-top:22px">Checks</h2>
+      <div class="checks"><div class="check pass"><span class="mark">✓</span><span><strong>The recess leaves a wall that can hold a thread and a gasket land</strong><br><span style="color:rgba(236,233,226,0.6)">Wall 1.2 mm; a recessed back plate needs at least 0.9 mm of copper for the gasket land.</span></span></div><div class="check pass"><span class="mark">✓</span><span><strong>The bail bore passes the chain without trapping it</strong><br><span style="color:rgba(236,233,226,0.6)">Bore 3 mm against a 1.2 mm chain wire: 2.5 × the wire, and 2 × is the minimum for free movement.</span></span></div><div class="check fail"><span class="mark">✗</span><span><strong>The sensor field fits the inner face</strong><br><span style="color:rgba(236,233,226,0.6)">Field 43 mm across 6 pads at 8 mm pitch; the inner face is 23.6 mm wide.</span></span></div><div class="check pass"><span class="mark">✓</span><span><strong>The display fits with a bezel on each side</strong><br><span style="color:rgba(236,233,226,0.6)">Display 20 mm + 2 × wall 1.2 + 3 mm bezel = 25.4 mm against 28 mm width.</span></span></div><div class="check fail"><span class="mark">✗</span><span><strong>The cavity holds the board, the cell and the display stack</strong><br><span style="color:rgba(236,233,226,0.6)">Cavity 3.41 cm³ against a packed stack of 5.9 cm³.</span></span></div><div class="check pass"><span class="mark">✓</span><span><strong>The cell runs the display, the radio and the sensor for a working day</strong><br><span style="color:rgba(236,233,226,0.6)">Runtime 19.9 h at 33.4 mW average load from 666 mWh.</span></span></div><div class="check fail"><span class="mark">✗</span><span><strong>The pendant stays wearable on a fine chain</strong><br><span style="color:rgba(236,233,226,0.6)">Total mass 30.9 g; above 25 g a 1.2 mm chain digs into the neck over a day.</span></span></div></div>
+    </div>
+    <div>
+      <h2>Expansion · decided by her, set by the accepted intent</h2>
+      <ul><li>stacked rigid‑flex PCB for compact routing of sensor traces and power</li><li>magnetic latch system for tool‑free opening of the enclosure</li><li>silicone gasket liner to seal the cavity and improve skin contact comfort</li><li>integrated wireless Qi charging coil beneath the display</li><li>Bluetooth Low Energy module with OTA firmware updates</li><li>haptic micro‑motor for subtle alerts</li><li>replaceable sensor pad cartridges with gold‑plated contacts</li><li>dual‑cell lithium‑polymer battery split across the bail for balance</li></ul>
+      <h2 style="margin-top:22px">What this does not establish</h2>
+      <ul><li>heat generated by wireless charging may affect sensor adhesion if not thermally isolated</li><li>copper oxidation over time could alter electrical continuity of side sensors</li><li>tight tolerances for bail bore may cause chain wear or difficulty threading</li><li>limited battery capacity restricts continuous recording to under 6 hours</li><li>magnetic latch could be dislodged by strong external magnets</li><li>A dry-contact EEG reading at the sternum is not established; the contact area and spacing are computed, the signal quality is not.</li><li>The thermal path from the display and cell to the skin is not modelled.</li><li>Water resistance is claimed by a gasket land only; no ingress test has been done.</li></ul>
+      <h2 style="margin-top:22px">What the design conversation changed afterwards</h2>
+       <div style="font-size:12.5px;line-height:1.65;color:rgba(236,233,226,0.82)">The renders on this board are from the model's design pass (v2, b853cb97). In LÉLU's own project chat, four provider turns moved 9 parameter(s) and reached v5 (195d8e1f): accepted, all checks pass.<br><span style="font-family:ui-monospace,monospace;font-size:11px;color:rgba(236,233,226,0.55)">teardropHeightMm 38 → 34 · shellDepthMm 9.2 → 14 · wallMm 1.2 → 1.1 · displayDiaMm 20 → 17 · sensorCount 6 → 4 · sensorSpacingMm 8 → 5 · bailBoreMm 3 → 2.6 · chainLengthMm 650 → 400 · batteryMah 180 → 90</span></div>
+    </div>
+  </div>
+  <div class="sig">
+    Front and three-quarter are the design's face: copper teardrop, black display, blue three-bar mark.<br>Six gold pads are specified; the generated rear view shows five. The drawing, not the photograph, carries the count.<br>The side and rear photographs disagree with the hero on component placement. They are kept as rejected attempts, not as evidence of consistency.<br>
+    Photographs: hosted image model through renderer support, from the brief in renders/briefs.json. Technical drawings: vector geometry computed from the same specification.<br>
+    H1.36 · evidence under docs/missions/h1-36. Not a validated medical device.
+  </div>
+</div></body></html>

@@ -1,0 +1,18 @@
+{
+  "eeg-pendant": {
+    "interpretedBy": "model",
+    "hash": "b853cb97",
+    "version": 2,
+    "failures": [
+      "ch-sensor-field",
+      "ch-cavity",
+      "ch-mass"
+    ]
+  },
+  "slime-vest": {
+    "interpretedBy": "model",
+    "hash": "1805ba80",
+    "version": 2,
+    "failures": []
+  }
+}
