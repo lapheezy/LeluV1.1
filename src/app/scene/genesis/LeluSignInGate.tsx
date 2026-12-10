@@ -152,6 +152,7 @@ export default function LeluSignInGate() {
       }}
     >
       <div
+        data-lelu-signin
         style={{
           width: workspace.compact ? "100%" : "min(92vw, 420px)",
           maxWidth: 420,

@@ -155,7 +155,11 @@ export default function CoreChat() {
       ) : null}
       {notice ? <p className="ccx-notice" role="status">{notice}</p> : null}
 
-      <form className="ccx-bar" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      {/* Marked as THE composer so floating panels and her presence measure
+          the box that is actually on screen. The landing composer lived in a
+          different surface than GenesisChat's dock and was unmarked, so the
+          restore offer could not see it (H1.21F, measured in the browser). */}
+      <form className="ccx-bar" data-lelu-composer onSubmit={(e) => { e.preventDefault(); send(); }}>
         <button type="button" className="ccx-plus" aria-label="Chat controls" aria-expanded={controls} data-on={controls ? "true" : "false"} onClick={() => setControls((v) => !v)}>+</button>
         <textarea
           rows={1}

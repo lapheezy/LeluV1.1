@@ -34,6 +34,7 @@ import type { ReasoningResult } from "./reasoning/ReasoningEngine";
 import type { Plan } from "./planning/PlanningEngine";
 import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
 import { currentSessionId } from "./memory/MemorySovereignty";
+import { composeVoice } from "./identity/voice/VoiceComposer";
 import { resolveTurnHistory } from "./memory/SharedWindowAdapter";
 import ResidueMigration, { type ResidueReport } from "./memory/ResidueMigration";
 import MemoryHealing, { type HealingStatus } from "./memory/MemoryHealing";
@@ -362,6 +363,71 @@ export default class AIService {
    * had no reply to attach to, and the chat looked as if it never finished.
    * The same channel and shape as every other reply; returns its id.
    */
+  /**
+   * COMPOSE A TURN SHE STARTS (H1.21F, WP01/WP04).
+   *
+   * An opening line, or the continuation spoken after the person restores an
+   * earlier conversation, has to come from her model through the same path a
+   * reply does: MemoryBridge.enrich (recall, voice, live state) and then
+   * AIRuntime.process (the real provider chain). H1.21E assembled the opening
+   * from stored records and dispatched an event nobody listened to, so the
+   * restore ended with no model call at all.
+   *
+   * The instruction is INTERNAL: it is not recorded as the person's turn and
+   * its text is never stored in the conversation. Only the composed line is
+   * returned, and the caller appends it as her message. Tools stay off — this
+   * is a sentence in an existing conversation, not a task run.
+   */
+  public async speakInConversation(input: {
+    instruction: string;
+    history?: ReadonlyArray<{ role: "user" | "assistant"; content: string }>;
+    conversationId?: string;
+    purpose: "opening" | "continuation";
+  }): Promise<{
+    text: string;
+    provider: string;
+    model: string;
+    latencyMs: number;
+    usage: unknown;
+    failed: boolean;
+  }> {
+    const instruction = input.instruction.trim();
+    if (!instruction) throw new Error("speakInConversation needs an instruction.");
+    // HER VOICE, composed for this sentence. The provider reads it through
+    // leluSystemPrompt(request), so the line is written in her identity, not
+    // in whatever house style the chosen model has.
+    let voice: string | undefined;
+    try {
+      voice = composeVoice({ prompt: instruction, recentMessages: [] }).text;
+    } catch {
+      voice = undefined;
+    }
+    const request: AIRequest = {
+      messages: [...(input.history ?? []).map((turn) => ({ role: turn.role, content: turn.content })), { role: "user", content: instruction }],
+      prompt: instruction,
+      timestamp: Date.now(),
+      ...(voice ? { voice } : {}),
+      // The grounded record travels as context, already quoted. MemoryBridge's
+      // full enrichment (archive search, reflection, project sweep) is skipped
+      // here on purpose: it measured ~30 s on this build, and an opening line
+      // that arrives after the provider timeout does not exist. What must be
+      // real is the model and her identity, and both are.
+      context: `## Records for this sentence\nThese are the only facts you may use.\n${instruction}`,
+      ...(input.conversationId ? { conversationId: input.conversationId } : {}),
+    };
+    const startedAt = Date.now();
+    const response = await this.runtime.process(request);
+    const failed = response.provider === "offline" || response.metadata?.success === false;
+    return {
+      text: response.text,
+      provider: response.provider,
+      model: response.model,
+      latencyMs: response.processingTime || Date.now() - startedAt,
+      usage: (response.metadata?.usage as unknown) ?? null,
+      failed,
+    };
+  }
+
   public deliverReply(text: string, conversationId?: string, provider = "orchestrator"): string {
     const id = crypto.randomUUID();
     if (conversationId) bindMessage(id, conversationId);

@@ -46,6 +46,14 @@ const EXTRA_CONTROLS = [
   "[data-lelu-fullscreen] textarea",
   "[data-lelu-fullscreen] form",
   "[data-lelu-module-window] > header",
+  // H1.21F: floating panels and the restore offer are controls too. She
+  // used to be placed before the offer existed and never heard about it,
+  // so the two could sit on each other. One marker, one rule: any floating
+  // element that takes touches is a region she stands clear of.
+  "[data-h121f-offer]",
+  "[data-lelu-floating]",
+  "[data-spatial-control]",
+  "[data-lelu-signin]",
   "[data-lelu-graph-editor] .lst-toolbar",
   "[data-lelu-drawing-editor] .lst-toolbar",
   ".excalidraw .App-toolbar",
