@@ -7,7 +7,7 @@ starting HEAD. The recorded verified ancestor `3493b3644cfa4ba14cccfbcd7549082c9
 ancestor. Both checks are in section 2.
 **Worktree at start:** 4 modified files and the untracked H1.21F modules from the interrupted first pass.
 They were kept; nothing was reset, overwritten or discarded. H1.21E is intact.
-**Ending SHA:** recorded in the final commit of this mission.
+**Ending work SHA:** `ad563cba10c72bb3272fe3e33a4c3a030d395739` (25 files, 11,717 insertions, 49 deletions). The commit after it records this SHA in the report and the journal; run `git rev-parse HEAD` for the exact branch head at hand-off.
 **Date:** 2026-12-10
 
 **Result: PARTIAL.** The model-written opening, permission-based restore, genuine model continuation,
