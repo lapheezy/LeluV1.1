@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="Front elevation">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#39c98a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(232,228,220,0.3)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(125,211,252,0.35)" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="rgba(232,228,220,0.62)"/>
+    </marker>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.4">FRONT ELEVATION</text>
+  <text x="34" y="68" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.2">Reconstruction · eight views, one parameter set</text>
+  <text x="686" y="46" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">LÉLU EEG Sensor Pendant · v1 · 9844569c</text>
+  <g><path d="M 360 190 C 431.61 197.14 475.5 318.52 475.5 375.64 C 475.5 468.46000000000004 413.13 532.72 360 547 C 306.87 532.72 244.5 468.46000000000004 244.5 375.64 C 244.5 318.52 288.39 197.14 360 190 Z" fill="url(#copper)" stroke="#f6d3b6" stroke-width="1.1"/><path d="M 360 190 C 431.61 197.14 475.5 318.52 475.5 375.64 C 475.5 468.46000000000004 413.13 532.72 360 547 C 306.87 532.72 244.5 468.46000000000004 244.5 375.64 C 244.5 318.52 288.39 197.14 360 190 Z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="4"/><circle cx="360" cy="159.85" r="28.15" fill="none" stroke="url(#copper)" stroke-width="3.4"/><circle cx="360" cy="159.85" r="24.15" fill="#0a0b0d" stroke="rgba(232,228,220,0.35)" stroke-width="0.8"/><circle cx="360" cy="382.78" r="95.25" fill="#1b0f0a"/><circle cx="360" cy="382.78" r="89.25" fill="#0b1116" stroke="rgba(255,255,255,0.22)" stroke-width="1"/><rect x="311.849625" y="353.77374999999995" width="19.72425" height="58.0125" rx="6.706245000000001" fill="#59b7ff"/><rect x="350.137875" y="361.89549999999997" width="19.72425" height="41.769" rx="6.706245000000001" fill="#59b7ff"/><rect x="388.426125" y="369.437125" width="19.72425" height="26.685750000000002" rx="6.706245000000001" fill="#59b7ff"/><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="194.5" y1="190" x2="202.5" y2="190"/>
+    <line x1="194.5" y1="547" x2="202.5" y2="547"/>
+    <line x1="198.5" y1="190" x2="198.5" y2="547" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="191.5" y="368.5" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end" transform="rotate(-90 191.5 368.5)">34 mm</text><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="244.5" y1="597" x2="244.5" y2="605"/>
+    <line x1="475.5" y1="597" x2="475.5" y2="605"/>
+    <line x1="244.5" y1="601" x2="475.5" y2="601" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="360" y="594" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="middle">22 mm</text><g><line x1="422.475" y1="320.30499999999995" x2="535.5" y2="312.78" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="422.475" cy="320.30499999999995" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  <text x="541.5" y="308.78" fill="rgba(232,228,220,0.76)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="start">Ø 17 mm display</text></g><g><line x1="360" y1="382.78" x2="535.5" y2="452.78" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="360" cy="382.78" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  <text x="541.5" y="448.78" fill="rgba(232,228,220,0.76)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="start">three-bar mark, edge lit</text></g><g><line x1="360" y1="159.85" x2="535.5" y2="100" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="360" cy="159.85" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  <text x="541.5" y="96" fill="rgba(232,228,220,0.76)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="start">bail bore Ø 2.6 mm</text></g><text x="34" y="750" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10">ORTHOGRAPHIC · FRONT · scale 1:1 at 10.5 px/mm · one parameter set drives all eight views</text></g>
+  <text x="34" y="808" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5">TECHNICAL DRAWING — vector geometry computed from the specification. Not a photograph.</text>
+  <text x="34" y="828" fill="rgba(232,228,220,0.62)" font-family="ui-sans-serif, system-ui" font-size="11.5">The face: copper teardrop, round display, illuminated mark, coil bail. What it does not show is the contact face.</text>
+</svg>

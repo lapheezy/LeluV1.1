@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="Side profile">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#39c98a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(232,228,220,0.3)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(125,211,252,0.35)" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="rgba(232,228,220,0.62)"/>
+    </marker>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.4">SIDE PROFILE</text>
+  <text x="34" y="68" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.2">Reconstruction · eight views, one parameter set</text>
+  <text x="686" y="46" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">LÉLU EEG Sensor Pendant · v1 · 9844569c</text>
+  <g><path d="M 311.7 247.12 L 408.3 375.64 L 311.7 497.02 Z" fill="url(#copper)" stroke="#f6d3b6" stroke-width="1"/><path d="M 311.7 247.12 C 334.884 311.38 334.884 447.03999999999996 311.7 497.02" fill="none" stroke="rgba(20,10,6,0.4)" stroke-width="1.2"/><rect x="303.825" y="404.2" width="15.75" height="53.55" fill="url(#copper)" stroke="#f3d0b3" stroke-width="0.7"/><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="506" y1="247.12" x2="514" y2="247.12"/>
+    <line x1="506" y1="497.02" x2="514" y2="497.02"/>
+    <line x1="510" y1="247.12" x2="510" y2="497.02" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="503" y="372.07" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end" transform="rotate(-90 503 372.07)">9.2 mm deep</text><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="311.7" y1="193.14" x2="311.7" y2="201.14"/>
+    <line x1="408.3" y1="193.14" x2="408.3" y2="201.14"/>
+    <line x1="311.7" y1="197.14" x2="408.3" y2="197.14" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="360" y="190.14" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="middle">depth 9.2 mm</text><g><line x1="311.7" y1="439.9" x2="560" y2="468.46000000000004" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="311.7" cy="439.9" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  <text x="566" y="464.46000000000004" fill="rgba(232,228,220,0.76)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="start">pad stands 3 mm proud of the flat back</text></g><g><line x1="350.34" y1="368.5" x2="560" y2="261.4" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="350.34" cy="368.5" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  <text x="566" y="257.4" fill="rgba(232,228,220,0.76)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="start">side band 7 mm wide</text></g><text x="34" y="750" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10">ORTHOGRAPHIC · RIGHT · convex face, flat skin back</text></g>
+  <text x="34" y="808" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5">TECHNICAL DRAWING — vector geometry computed from the specification. Not a photograph.</text>
+  <text x="34" y="828" fill="rgba(232,228,220,0.62)" font-family="ui-sans-serif, system-ui" font-size="11.5">The side view is where the pendant's real problem shows: the band is the only place a contact can sit without widening the back.</text>
+</svg>

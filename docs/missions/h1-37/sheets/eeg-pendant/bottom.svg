@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="bottom plan">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#39c98a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(232,228,220,0.3)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(125,211,252,0.35)" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="rgba(232,228,220,0.62)"/>
+    </marker>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.4">BOTTOM PLAN</text>
+  <text x="34" y="68" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.2">Reconstruction · eight views, one parameter set</text>
+  <text x="686" y="46" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">LÉLU EEG Sensor Pendant · v1 · 9844569c</text>
+  <g><ellipse cx="360" cy="420" rx="121" ry="50.599999999999994" fill="url(#copper)" stroke="#f6d3b6" stroke-width="1.1"/><ellipse cx="360" cy="420" rx="101.64" ry="35.419999999999995" fill="none" stroke="rgba(20,10,6,0.32)" stroke-width="0.9"/><circle cx="236.25" cy="432.65" r="16.5" fill="none" stroke="rgba(232,228,220,0.55)" stroke-width="0.9" stroke-dasharray="3 3"/><circle cx="318.75" cy="432.65" r="16.5" fill="none" stroke="rgba(232,228,220,0.55)" stroke-width="0.9" stroke-dasharray="3 3"/><circle cx="401.25" cy="432.65" r="16.5" fill="none" stroke="rgba(232,228,220,0.55)" stroke-width="0.9" stroke-dasharray="3 3"/><circle cx="483.75" cy="432.65" r="16.5" fill="none" stroke="rgba(232,228,220,0.55)" stroke-width="0.9" stroke-dasharray="3 3"/><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="239" y1="512.6" x2="239" y2="520.6"/>
+    <line x1="481" y1="512.6" x2="481" y2="520.6"/>
+    <line x1="239" y1="516.6" x2="481" y2="516.6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="360" y="509.6" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="middle">22 mm</text><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="523" y1="369.4" x2="531" y2="369.4"/>
+    <line x1="523" y1="470.6" x2="531" y2="470.6"/>
+    <line x1="527" y1="369.4" x2="527" y2="470.6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="520" y="420" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end" transform="rotate(-90 520 420)">9.2 mm</text><g><line x1="360" y1="420" x2="551" y2="380" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="360" cy="420" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  <text x="557" y="376" fill="rgba(232,228,220,0.76)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="start">pads hidden: dotted</text></g><text x="34" y="750" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10">ORTHOGRAPHIC · BOTTOM · plan view of the same shell</text></g>
+  <text x="34" y="808" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5">TECHNICAL DRAWING — vector geometry computed from the specification. Not a photograph.</text>
+  <text x="34" y="828" fill="rgba(232,228,220,0.62)" font-family="ui-sans-serif, system-ui" font-size="11.5">From below, the back plate and its pad row are visible as hidden edges.</text>
+</svg>

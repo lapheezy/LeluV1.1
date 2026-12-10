@@ -1,0 +1,53 @@
+{
+  "id": "h1-37-reference-led-development",
+  "title": "Read a reference honestly, rebuild it eight ways, engineer it, improve it, and refuse the pictures that lie",
+  "why": "H1.36 built two specifications with numbers and a conversation, and compared them to a reference it had never seen. H1.37 starts by naming the inputs (src/core/projects/flagship/Reference.ts): each one has a kind, what it actually contained, and whether it can support a fidelity claim. With no original photograph, fidelityPossible is false, the studio shows it, and the acceptance table fails that category instead of softening it. On top of the reading sit an engineering package (Engineering.ts: parts table, mass roll-up, exploded order, cross-section, placement map, electrical rails, materials, risks, feasibility), a direction engine that recomputes every improvement in grams and parts (Directions.ts), eleven sheets per product from one parameter set (DevelopmentDrawings.ts), and a package that scores ten acceptance categories from its own data (Development.ts). Photographs are made from geometry plates derived from the sheets, so the drawing controls the picture; the model still misses counts, so five of eleven were refused and kept.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "reference-reading",
+      "title": "Ask the provider to read the reference and keep the answer verbatim",
+      "kind": "tsx",
+      "script": "scripts/h1-37/reading.ts",
+      "why": "Two provider passes per product. The first asks for the interpretation, the traits she must not lose, facet notes, count confidence, uncertainties and the photographs she would ask for; the second asks her to rank the engine-computed directions and defend the one she would build. Writes docs/missions/h1-37/evidence/reference-reading-<project>.json, directions-review-<project>.json and package-<project>.json (the whole computed package, so every number in the record can be re-derived). Expected on a healthy provider: one attempt each, Groq gpt-oss-120b, 2-3 seconds, JSON parsed. If no provider answers, both files record the failure and nothing is claimed as her judgement."
+    },
+    {
+      "id": "sheets",
+      "title": "Draw the eleven sheets, then strip them into plates",
+      "kind": "tsx",
+      "script": "scripts/h1-37/sheets.ts",
+      "why": "Writes eight reconstruction views plus the exploded, section and placement sheets as SVG and PNG at 1200 px into docs/missions/h1-37/sheets/<project>/. Every view is computed from the specification's own parameters, so the rear cannot disagree with the front about the pad count. After it, run scripts/h1-37/plates.ts: it removes the lettering from the five interesting sheets and writes 1024 px plates to docs/missions/h1-37/plates/<project>/, plus a 2 x 2 montage for the turnaround. Those plates are what the image model is given."
+    },
+    {
+      "id": "renders",
+      "title": "Generate from the plate, judge against the sheet, keep the refusals",
+      "kind": "note",
+      "why": "Give the image model a plate as its image input and a prompt that sets only material, light and finish, never the geometry. Look at every result and compare it to the sheet: pad count, where the core dock sits, whether the web is strands or a panel with holes. Accept what holds, reject what does not, and write the reason in the note. Superseded files stay in the folder. The single-canvas montage is the only method that has held one object across four views; separate calls drift into different garments."
+    },
+    {
+      "id": "render-trail",
+      "title": "Hash every raster and record the plate it came from",
+      "kind": "node",
+      "script": "scripts/h1-37/records.mjs",
+      "why": "Writes renders/briefs.json (the prompt and the plate for each image, plus its verdict) and renders/provenance.json (SHA-256 of every render and plate). Expected: 11 renders, 12 plates, 0 missing, 0 unmatched. If a render is missing from the folder the record lists it instead of passing."
+    },
+    {
+      "id": "engineering",
+      "title": "Let the section and the placement map say no",
+      "kind": "note",
+      "why": "engineeringPackage builds the parts table and computes the mass roll-up against the specification's own total, the cross-section against the shell depth, the node map against the core clearance, the rails against the specification's load, and a ranked risk register with a feasibility verdict. The pendant fails its section at v1 (11.6 mm in 9.2 mm) and its pad row (25.5 mm on 17.8 mm); the service direction fixes the first, the crown direction the second. Do not adjust the numbers to make the verdict look better: report the gap."
+    },
+    {
+      "id": "interface",
+      "title": "Measure the layout, then move the thing that covers it",
+      "kind": "note",
+      "why": "Open a flagship project, then measure with getBoundingClientRect at 1440 x 900, 834 x 1112 and 390 x 844: the sign-in gate against the studio, the development panel and the composer; document scrollWidth against innerWidth; and whether the engineering panel and filmstrip scroll inside themselves. The sign-in gate used to cover 109 470 px^2 of the development panel at desktop and 73 800 px^2 of the project list at phone. It is now a 108 x 35 pill that expands only when pressed (data-lelu-signin-compact). Save a screenshot at each size under renders/ui-*.png."
+    },
+    {
+      "id": "gate",
+      "title": "Hold the claims shut",
+      "kind": "note",
+      "why": "tests/h1-37-development.test.ts (20 tests): no original is claimed, every observation cites a declared input, an assumed count is never counted as verified, the parts table adds to the mass it reports, section layers sum to their stack, the electrical rails reproduce the specification load, each direction pays for itself in grams and parts, the vest keeps a real win and a real refusal, 8 + 3 sheets per product, sheets are deterministic and parameter-driven, the package scores ten categories, and every render record names a file that exists. Then npx tsc -b --force, then the full suite, and compare the failing identities with the previous mission's list before saying nothing regressed."
+    }
+  ]
+}

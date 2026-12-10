@@ -1,0 +1,112 @@
+{
+  "project": "eeg-pendant",
+  "specHash": "9844569c",
+  "attempts": [
+    {
+      "round": 0,
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 3433,
+      "chars": 3870,
+      "text": "{\n  \"interpretation\": \"The LÉLU EEG Sensor Pendant is a copper teardrop‑shaped wearable that houses a near‑black OLED display with a blue illuminated mark, dry EEG contact pads on the skin‑facing side, side‑mounted sensor elements, and a single coil bail attached to a copper chain; this reading comes from the written design reference and derived measurements, not from any visual photograph.\",\n  \"signatureTraits\": [\n    \"copper teardrop silhouette\",\n    \"dark glossy display with blue illuminated mark\",\n    \"dry EEG contact pads\",\n    \"side‑mounted sensor elements\",\n    \"single‑coil bail brazed to shell\",\n    \"copper chain\"\n  ],\n  \"facetNotes\": [\n    {\n      \"facet\": \"geometry\",\n      \"note\": \"Front teardrop shape and shallow dome profile are described, but exact curvature and depth are unverified without a photo.\"\n    },\n    {\n      \"facet\": \"proportion\",\n      \"note\": \"Display occupies roughly the upper two‑thirds of the face per description; tip lacks features, yet precise ratios are assumed.\"\n    },\n    {\n      \"facet\": \"material\",\n      \"note\": \"Copper shell polished on bezel and hand‑planished on body; material is specified, finish quality cannot be confirmed visually.\"\n    },\n    {\n      \"facet\": \"colour\",\n      \"note\": \"Warm copper, near‑black display, and blue mark are stated; exact hue and saturation are unknown.\"\n    },\n    {\n      \"facet\": \"texture\",\n      \"note\": \"Planished copper grain, glossy glass, matte gold pads are listed; surface texture details need visual confirmation.\"\n    },\n    {\n      \"facet\": \"construction\",\n      \"note\": \"Separate back plate, gasket, and brazed bail are mentioned, but joint methods and tolerances are unverified.\"\n    },\n    {\n      \"facet\": \"placement\",\n      \"note\": \"Contacts positioned below display centre line for sternum rest; side sensors exist, yet exact spacing is uncertain.\"\n    },\n    {\n      \"facet\": \"function\",\n      \"note\": \"Blue mark lit from behind via LEDs and light guide; dry contacts rely on weight, but internal circuitry layout is assumed.\"\n    }\n  ],\n  \"countConfidence\": [\n    {\n      \"name\": \"dry EEG contact pads\",\n      \"count\": 4,\n      \"confidence\": \"assumed\",\n      \"why\": \"Number inferred from typical EEG designs, not explicitly confirmed.\"\n    },\n    {\n      \"name\": \"bail\",\n      \"count\": 1,\n      \"confidence\": \"stated\",\n      \"why\": \"Reference explicitly mentions a single bail.\"\n    },\n    {\n      \"name\": \"bars in the LÉLU mark\",\n      \"count\": 3,\n      \"confidence\": \"stated\",\n      \"why\": \"Design brief lists three bars.\"\n    },\n    {\n      \"name\": \"light‑guide LEDs behind the mark\",\n      \"count\": 6,\n      \"confidence\": \"assumed\",\n      \"why\": \"Estimated based on typical illumination needs.\"\n    },\n    {\n      \"name\": \"chain links\",\n      \"count\": 220,\n      \"confidence\": \"estimated\",\n      \"why\": \"Derived from assumed chain length and link size.\"\n    },\n    {\n      \"name\": \"shell parts\",\n      \"count\": 2,\n      \"confidence\": \"assumed\",\n      \"why\": \"Assumes front shell and back plate as separate components.\"\n    }\n  ],\n  \"uncertainties\": [\n    \"Exact curvature and depth of the shallow dome profile.\",\n    \"Precise dimensions of the display bezel and overall pendant.\",\n    \"Verification of the bail being a single coil and its brazing method.\",\n    \"Actual number and layout of LEDs inside the blue mark.\",\n    \"Exact material finish (polish vs planish grain) on visible surfaces.\",\n    \"Detailed arrangement of the dry EEG contacts and sensor elements.\"\n  ],\n  \"nextObservation\": [\n    \"Front full‑view photograph showing overall teardrop shape and display.\",\n    \"Side photograph highlighting the side‑mounted sensor elements and bail.\",\n    \"Rear photograph displaying the dry EEG contact pads and back plate.\",\n    \"Close‑up of the bail and its attachment to the shell.\",\n    \"Close‑up of the illuminated blue mark with LEDs visible.\"\n  ]\n}"
+    }
+  ],
+  "answer": {
+    "interpretation": "The LÉLU EEG Sensor Pendant is a copper teardrop‑shaped wearable that houses a near‑black OLED display with a blue illuminated mark, dry EEG contact pads on the skin‑facing side, side‑mounted sensor elements, and a single coil bail attached to a copper chain; this reading comes from the written design reference and derived measurements, not from any visual photograph.",
+    "signatureTraits": [
+      "copper teardrop silhouette",
+      "dark glossy display with blue illuminated mark",
+      "dry EEG contact pads",
+      "side‑mounted sensor elements",
+      "single‑coil bail brazed to shell",
+      "copper chain"
+    ],
+    "facetNotes": [
+      {
+        "facet": "geometry",
+        "note": "Front teardrop shape and shallow dome profile are described, but exact curvature and depth are unverified without a photo."
+      },
+      {
+        "facet": "proportion",
+        "note": "Display occupies roughly the upper two‑thirds of the face per description; tip lacks features, yet precise ratios are assumed."
+      },
+      {
+        "facet": "material",
+        "note": "Copper shell polished on bezel and hand‑planished on body; material is specified, finish quality cannot be confirmed visually."
+      },
+      {
+        "facet": "colour",
+        "note": "Warm copper, near‑black display, and blue mark are stated; exact hue and saturation are unknown."
+      },
+      {
+        "facet": "texture",
+        "note": "Planished copper grain, glossy glass, matte gold pads are listed; surface texture details need visual confirmation."
+      },
+      {
+        "facet": "construction",
+        "note": "Separate back plate, gasket, and brazed bail are mentioned, but joint methods and tolerances are unverified."
+      },
+      {
+        "facet": "placement",
+        "note": "Contacts positioned below display centre line for sternum rest; side sensors exist, yet exact spacing is uncertain."
+      },
+      {
+        "facet": "function",
+        "note": "Blue mark lit from behind via LEDs and light guide; dry contacts rely on weight, but internal circuitry layout is assumed."
+      }
+    ],
+    "countConfidence": [
+      {
+        "name": "dry EEG contact pads",
+        "count": 4,
+        "confidence": "assumed",
+        "why": "Number inferred from typical EEG designs, not explicitly confirmed."
+      },
+      {
+        "name": "bail",
+        "count": 1,
+        "confidence": "stated",
+        "why": "Reference explicitly mentions a single bail."
+      },
+      {
+        "name": "bars in the LÉLU mark",
+        "count": 3,
+        "confidence": "stated",
+        "why": "Design brief lists three bars."
+      },
+      {
+        "name": "light‑guide LEDs behind the mark",
+        "count": 6,
+        "confidence": "assumed",
+        "why": "Estimated based on typical illumination needs."
+      },
+      {
+        "name": "chain links",
+        "count": 220,
+        "confidence": "estimated",
+        "why": "Derived from assumed chain length and link size."
+      },
+      {
+        "name": "shell parts",
+        "count": 2,
+        "confidence": "assumed",
+        "why": "Assumes front shell and back plate as separate components."
+      }
+    ],
+    "uncertainties": [
+      "Exact curvature and depth of the shallow dome profile.",
+      "Precise dimensions of the display bezel and overall pendant.",
+      "Verification of the bail being a single coil and its brazing method.",
+      "Actual number and layout of LEDs inside the blue mark.",
+      "Exact material finish (polish vs planish grain) on visible surfaces.",
+      "Detailed arrangement of the dry EEG contacts and sensor elements."
+    ],
+    "nextObservation": [
+      "Front full‑view photograph showing overall teardrop shape and display.",
+      "Side photograph highlighting the side‑mounted sensor elements and bail.",
+      "Rear photograph displaying the dry EEG contact pads and back plate.",
+      "Close‑up of the bail and its attachment to the shell.",
+      "Close‑up of the illuminated blue mark with LEDs visible."
+    ]
+  }
+}

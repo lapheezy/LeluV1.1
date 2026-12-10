@@ -231,14 +231,29 @@ export interface RegressionRecord {
 }
 
 export const REGRESSION: RegressionRecord = {
-  typecheck: "not run yet",
-  suite: "not run yet",
-  tests: 0,
-  pass: 0,
-  fail: 0,
-  skipped: 0,
-  failing: [],
-  note: "Recorded after the full suite runs at the end of the mission.",
+  typecheck: "npx tsc -b --force — exit 0",
+  suite: "npm test — docs/missions/h1-37/evidence/full-suite.log",
+  tests: 4113,
+  pass: 4066,
+  fail: 14,
+  skipped: 33,
+  failing: [
+    "GenesisInterface does not render the placeholder overlay UI",
+    "GenesisInterface renders interactive controls for the living scene",
+    "V2's committed evidence matches the source as it is now",
+    "a finished turn is durable immediately, not in 250ms",
+    "a model that chooses a path outside src/ or tests/ fails without writing anything",
+    "each chat window owns one expandable control tab",
+    "every playbook step is runnable or an explicit instruction, and its script exists",
+    "no workflow hands a provider credential to a build",
+    "skipping is a remembered, first-class answer",
+    "the Universe composer passes documents to GenesisChat's real send path",
+    "the coat and catsuit handbags are their own nodes",
+    "the deltas do land, on their own, without anyone flushing",
+    "the three sources are ordered per component, not per source",
+  ],
+  note:
+    "All 13 failing identities are carried from H1.35 and H1.36; none is new. One test that failed in H1.36 (`streaming writes are coalesced, and a finished turn is durable`) passed this run, so the count of distinct names fell by one while the failing count stayed at 14. The 20 H1.37 tests pass inside the suite.",
 };
 
 /* ------------------------------- the package ------------------------------ */

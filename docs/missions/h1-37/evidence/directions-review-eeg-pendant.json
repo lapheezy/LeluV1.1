@@ -1,0 +1,61 @@
+{
+  "project": "eeg-pendant",
+  "specHash": "9844569c",
+  "attempts": [
+    {
+      "round": 0,
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 2289,
+      "chars": 1840,
+      "text": "{\n  \"ranking\": [\n    {\"id\": \"dir-p-clad\", \"rank\": 1, \"verdict\": \"build\", \"reason\": \"Cuts mass enough to meet the target and keeps the copper face for brand identity. The galvanic risk can be mitigated with a thin barrier coating.\"},\n    {\"id\": \"dir-p-service\", \"rank\": 2, \"verdict\": \"test\", \"reason\": \"Adds negligible mass while enabling field service, but deepens the shell and introduces a leak path that needs validation.\"},\n    {\"id\": \"dir-p-crown\", \"rank\": 3, \"verdict\": \"test\", \"reason\": \"Improves ergonomics by moving contacts to the side band, yet adds mass and raises cleaning concerns.\"},\n    {\"id\": \"dir-p-monoface\", \"rank\": 4, \"verdict\": \"refuse\", \"reason\": \"Drops the unique glanceable display, compromising core user value and runtime.\"},\n    {\"id\": \"dir-p-coreless\", \"rank\": 5, \"verdict\": \"refuse\", \"reason\": \"Makes the device disposable and risks total loss on casting defects, contrary to sustainability goals.\"}\n  ],\n  \"best\": \"I would build dir-p-clad first because it directly solves the mass shortfall, preserves the distinctive copper face for brand recognition, and adds only a manageable corrosion mitigation step.\",\n  \"refusals\": [\n    {\"id\": \"dir-p-monoface\", \"because\": \"eliminates glanceable information and reduces runtime below a working day\"},\n    {\"id\": \"dir-p-coreless\", \"because\": \"makes the product non‑serviceable and introduces catastrophic casting risk\"}\n  ],\n  \"openQuestion\": \"Can a reliable, thin barrier layer between titanium and copper survive repeated flexing and sweat exposure over the product’s lifetime?\",\n  \"defence\": \"The titanium‑copper hybrid hits the mass budget while keeping the visual cue that defines the pendant. Its weakest point is galvanic corrosion, but a proven PVD coating can neutralize that risk. Even with the coating, the design remains manufacturable and serviceable.\"\n}"
+    }
+  ],
+  "answer": {
+    "ranking": [
+      {
+        "id": "dir-p-clad",
+        "rank": 1,
+        "verdict": "build",
+        "reason": "Cuts mass enough to meet the target and keeps the copper face for brand identity. The galvanic risk can be mitigated with a thin barrier coating."
+      },
+      {
+        "id": "dir-p-service",
+        "rank": 2,
+        "verdict": "test",
+        "reason": "Adds negligible mass while enabling field service, but deepens the shell and introduces a leak path that needs validation."
+      },
+      {
+        "id": "dir-p-crown",
+        "rank": 3,
+        "verdict": "test",
+        "reason": "Improves ergonomics by moving contacts to the side band, yet adds mass and raises cleaning concerns."
+      },
+      {
+        "id": "dir-p-monoface",
+        "rank": 4,
+        "verdict": "refuse",
+        "reason": "Drops the unique glanceable display, compromising core user value and runtime."
+      },
+      {
+        "id": "dir-p-coreless",
+        "rank": 5,
+        "verdict": "refuse",
+        "reason": "Makes the device disposable and risks total loss on casting defects, contrary to sustainability goals."
+      }
+    ],
+    "best": "I would build dir-p-clad first because it directly solves the mass shortfall, preserves the distinctive copper face for brand recognition, and adds only a manageable corrosion mitigation step.",
+    "refusals": [
+      {
+        "id": "dir-p-monoface",
+        "because": "eliminates glanceable information and reduces runtime below a working day"
+      },
+      {
+        "id": "dir-p-coreless",
+        "because": "makes the product non‑serviceable and introduces catastrophic casting risk"
+      }
+    ],
+    "openQuestion": "Can a reliable, thin barrier layer between titanium and copper survive repeated flexing and sweat exposure over the product’s lifetime?",
+    "defence": "The titanium‑copper hybrid hits the mass budget while keeping the visual cue that defines the pendant. Its weakest point is galvanic corrosion, but a proven PVD coating can neutralize that risk. Even with the coating, the design remains manufacturable and serviceable."
+  }
+}
