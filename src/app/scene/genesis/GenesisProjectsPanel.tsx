@@ -23,6 +23,7 @@ import { brief, ensureDirection, recordDecision, type AtelierBrief } from "../..
 import { lessonFor, runWorkshopStep, workshopState } from "../../../core/projects/workshop/Workshop";
 import DesignVisualStudio from "./DesignVisualStudio";
 import DesignStudioChat from "./DesignStudioChat";
+import FlagshipStudio from "./FlagshipStudio";
 import { Archive, ArchiveRestore, Image as ImageIcon, MoreHorizontal, Pause, Play, Plus, StickyNote, Trash2, Upload } from "lucide-react";
 import { CircularControl, type RadialMenuDefinition, type RadialMenuItemSpec } from "../../../core/interaction";
 
@@ -763,6 +764,9 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
 
             {/* the design that came out of it — numbers, checks, corrections */}
             <DesignWorkshopSection project={project} onRun={() => setProjects(store.list())} />
+
+            {/* H1.36 flagship products: own specification, own drawings, own conversation */}
+            <FlagshipStudio project={project} onChanged={() => setProjects(store.list())} />
 
             {/* objective + tasks */}
             {(project.objective || project.actionableTasks?.length) ? (
