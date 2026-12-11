@@ -14,7 +14,7 @@ copied from the documents.
 | Runtime | `batteryMah × 0.8 ÷ loadMa` against `runtimeH` | Pendant 8.18 h. Vest 31.48 h. Both match. |
 | Cross-references | Every `dependsOn`, `connectsTo`, assembly part, BOM ref and net endpoint resolved against the component register | 0 dangling references after the fix in section 3. |
 | Assembly coverage | Every component must appear in at least one step | **Failed at first pass**: 8 pendant parts and 2 vest parts were never installed. Fixed. |
-| Documents | Files exist and contain every required section | Two packages, 423 and 469 lines, plus a 39-line roadmap. |
+| Documents | Files exist and contain every required section | Two packages, 423 and 468 lines, plus a 39-line roadmap. |
 | Drawings | Six sheets exist and render from the same data | 3 per product: dimensioned elevation, wiring, assembly. |
 | Honesty of the labels | Read every entry labelled `observed` against the photographs | Mostly sound. One entry is over-claimed (section 4). |
 
@@ -22,7 +22,7 @@ copied from the documents.
 
 | Requirement | Pendant | Vest |
 |---|---|---|
-| 1. Visual and structural analysis | Covered: 17 observations, 8 surfaces, 7 visible ratios | Covered: 9 counted features, 9 surfaces, 16 inferred entries |
+| 1. Visual and structural analysis | Covered: 8 surfaces and 7 visible ratios, each labelled observed | Covered: 9 surfaces, 9 counted features and 16 inferred entries |
 | 2. Complete specifications | Covered: 47 dimensions with tolerances and basis | Covered: 57 dimensions with tolerances and basis |
 | 3. Component breakdown | Covered: 32 components, purpose, interfaces, dependencies | Covered: 37 components, same fields |
 | 4. Engineering and construction | Covered: 13 fabrication records, 22-step sequence with checks | Covered: 15 records, 24-step sequence |
