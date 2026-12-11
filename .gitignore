@@ -155,3 +155,6 @@ public/lelu2-evidence/
 reference-39/
 reference/
 deploy/neko/local/ca-bundle.crt
+
+# Playwright browsers installed for one capture attempt; rebuildable, never committed.
+.cache/

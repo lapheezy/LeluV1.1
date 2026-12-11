@@ -100,3 +100,39 @@ in either package.
 
 Nothing in this report changes the packages. It records where they can be trusted and where they
 cannot yet.
+
+## 8. The reproduction run (added 2026-12-11, after section 7)
+
+The first pass of this mission had the packages drafted through helper passes, so LÉLU did not own
+the analysis. That gap is now closed for the analysis, and only for the analysis: her own configured
+chat provider ran nine stages from the same reference brief and wrote 15 399 words into
+`lelu/LELU-REPRODUCTION.md`. Nothing of it is merged into the two packages.
+
+What the run measured:
+
+| Event | Detail |
+|---|---|
+| Provider ladder | Groq answered stage 1 in 4.7 s, then hit its 200 000 token daily ceiling. The run fell to OpenRouter free models, which then hit `free-models-per-day`. Every hop is in `evidence/run/provider-hops.log`. |
+| Stages | 9 of 9 complete: 7 on `nvidia/nemotron-3-ultra-550b-a55b:free`, 2 re-run after an empty stream. |
+| Output | 83 715 characters, 15 399 words, 836 s of stage time. |
+| Images | No browser can start here: the Playwright headless shell needs `libglib-2.0` and there is no root; the cloud browser refuses 127.0.0.1 and `file://`. The frames in `evidence/screens/` are rebuilt from `run-log.jsonl` and say so in their footer. They are not browser captures. |
+
+Three findings from reading her output against the packages:
+
+1. **She labelled a proposed count as observed.** Pendant row P27 gives three sensor pads and the
+   basis cell says "observed: brief describes a raised pad (singular) but EEG requires minimum 3
+   contacts". That is a proposal dressed as an observation, exactly the error the four labels exist
+   to prevent. The package keeps four pads, also proposed.
+2. **She read the vest as light-only.** Her verdict calls the vest "no-go for production" because the
+   gel web sags at its openings, which the sheet does show. The package goes further and specifies
+   twelve sensing nodes; the sheet cannot support that, and neither her reading nor the package can
+   settle it without the garment in hand.
+3. **She defended the 3 mm chain.** The package's own H1.37 render note says the heavy links were
+   right and the 1.2 mm wire was wrong; she defends keeping the heavy link and proposes halving the
+   wire, which contradicts neither, but it shows her working from the brief and not from the render
+   history.
+
+One defect found by looking at a rendered sheet rather than at its code: the pendant's dimensioned
+elevation in `sheets/pendant-dimensioned-front.svg` draws a **circle** for a teardrop body whose own
+row P02 states a 1.3:1 aspect. The ratio is right and the drawing that illustrates it is wrong. It is
+not fixed here; it is now the first item on the drawing backlog, ahead of any new sheet.
