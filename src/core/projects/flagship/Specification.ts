@@ -1,0 +1,439 @@
+/**
+ * ==========================================================
+ * LÉLU — PRODUCT SPECIFICATION PACKAGES (H1.38)
+ *
+ * H1.37 proved she can read a reference and score herself against it.
+ * H1.38 is the harder ask: take two photographs and turn each into a
+ * package an engineer could build from — every component, every interface,
+ * every tolerance, every test, every stage, every cost.
+ *
+ * The one rule this file enforces is the label. Nothing in a package may
+ * exist without saying what kind of knowledge it is:
+ *
+ *   observed              seen in the reference photograph
+ *   inferred              follows from what was seen
+ *   proposed               chosen by this design, not by the reference
+ *   requires-measurement  nobody knows yet, and here is how to find out
+ *
+ * A dimension with no basis, a test with no pass condition, a bill of
+ * materials whose lines do not add up, or an assembly step that names a
+ * part the component register does not contain, is a defect. The
+ * validator below finds them, so a package can be checked instead of
+ * believed.
+ * ==========================================================
+ */
+
+import type { FlagshipId } from "./Spec";
+
+/* --------------------------------- labels --------------------------------- */
+
+export type Basis = "observed" | "inferred" | "proposed" | "requires-measurement";
+
+export const BASIS_LABEL: Record<Basis, string> = {
+  observed: "Directly observed",
+  inferred: "Inferred",
+  proposed: "Proposed engineering specification",
+  "requires-measurement": "Requires measurement or research",
+};
+
+export const BASIS_ORDER: Basis[] = ["observed", "inferred", "proposed", "requires-measurement"];
+
+/** A number in a package: value, unit, where it came from, and why. */
+export interface Dimension {
+  id: string;
+  name: string;
+  /** `null` when the value is unknown and the entry exists to say so. */
+  value: number | null;
+  unit: string;
+  /** Tolerance as a string, e.g. "±0.15". Empty when none is proposed. */
+  tolerance: string;
+  basis: Basis;
+  note: string;
+}
+
+/* -------------------------------- components ------------------------------ */
+
+export interface Component {
+  /** Part number, unique in the package. */
+  ref: string;
+  name: string;
+  qty: number;
+  /** What it does. One sentence. */
+  purpose: string;
+  /** How it is made: process, and the shape it is made to. */
+  construction: string;
+  material: string;
+  /** Named interfaces: connectors, fits, bonds, seams. */
+  interfaces: string[];
+  /** Refs this part cannot be assembled without. */
+  dependsOn: string[];
+  /** Refs this part physically touches or connects to. */
+  connectsTo: string[];
+  basis: Basis;
+  note: string;
+}
+
+/* --------------------------------- surfaces ------------------------------- */
+
+export interface Surface {
+  id: string;
+  area: string;
+  finish: string;
+  colour: string;
+  texture: string;
+  basis: Basis;
+  note: string;
+}
+
+/* -------------------------------- fabrication ----------------------------- */
+
+export interface Fabrication {
+  id: string;
+  part: string;
+  method: string;
+  /** Pattern, mould or jig this method needs, in plain words. */
+  patternOrMould: string;
+  equipment: string;
+  tolerance: string;
+  /** Batch size the method suits. */
+  batch: string;
+  basis: Basis;
+  note: string;
+}
+
+export interface AssemblyStep {
+  order: number;
+  id: string;
+  action: string;
+  parts: string[];
+  method: string;
+  tooling: string;
+  /** How the operator knows the step is right. */
+  check: string;
+  minutes: number;
+  risk: string;
+}
+
+/* --------------------------------- power ---------------------------------- */
+
+export interface ElectricalBlock {
+  id: string;
+  name: string;
+  role: string;
+  part: string;
+  /** Bus or net it sits on. */
+  interface: string;
+  /** Supply rail, e.g. "3V0". */
+  rail: string;
+  currentMa: number;
+  basis: Basis;
+  note: string;
+}
+
+export interface Net {
+  id: string;
+  name: string;
+  from: string;
+  to: string[];
+  signal: string;
+  /** Why it matters if this net is wrong. */
+  risk: string;
+}
+
+export interface PowerBudget {
+  batteryMah: number;
+  nominalV: number;
+  /** Hours at the summed load. */
+  runtimeH: number;
+  /** Sum of the block currents, mA. */
+  loadMa: number;
+  note: string;
+}
+
+export interface Electrical {
+  blocks: ElectricalBlock[];
+  nets: Net[];
+  power: PowerBudget;
+  /** Safety requirements that are not optional. */
+  safety: string[];
+  thermal: string[];
+  connectivity: string;
+  basis: Basis;
+  note: string;
+}
+
+/* ------------------------------- wearability ------------------------------ */
+
+export interface SizingRow {
+  size: string;
+  /** Body dimension the size is cut for, mm. */
+  bodyMm: number;
+  /** Finished garment or product dimension, mm. */
+  productMm: number;
+  massG: number;
+  note: string;
+}
+
+export interface Wearability {
+  sizing: SizingRow[];
+  weightDistribution: string;
+  contact: string;
+  mobility: string;
+  durability: string;
+  maintenance: string;
+  accessibility: string;
+  basis: Basis;
+  note: string;
+}
+
+/* -------------------------------- bill of materials ----------------------- */
+
+export interface BomEntry {
+  ref: string;
+  name: string;
+  qty: number;
+  /** What to buy, as a purchaser would read it. */
+  spec: string;
+  /** Realistic sourcing class: catalogue, custom, commodity. */
+  sourcing: string;
+  unitCostAud: number;
+  /** `verified` only when a price was seen at a supplier. */
+  costBasis: "verified" | "estimate";
+  leadTimeDays: number;
+  note: string;
+}
+
+/* ---------------------------------- tests --------------------------------- */
+
+export interface TestSpec {
+  id: string;
+  name: string;
+  type: "functional" | "durability" | "safety" | "manufacturing";
+  /** The measurable condition. No adjective without a number. */
+  criterion: string;
+  method: string;
+  equipment: string;
+  /** What counts as failure. */
+  failsWhen: string;
+  basis: Basis;
+}
+
+/* --------------------------------- planning -------------------------------- */
+
+export interface StagePlan {
+  id: string;
+  name: string;
+  weeks: number;
+  deliverables: string[];
+  dependencies: string[];
+  resources: string[];
+  /** The gate: what must be true before the next stage starts. */
+  exitCriterion: string;
+}
+
+export interface StandardRef {
+  id: string;
+  code: string;
+  title: string;
+  appliesTo: string;
+  /** `cited` when the source was read for this package; `to-verify` otherwise. */
+  status: "cited" | "to-verify";
+  source: string;
+}
+
+/* --------------------------------- package -------------------------------- */
+
+export interface ProductSpecification {
+  id: FlagshipId;
+  title: string;
+  /** One paragraph: what this product is and what it must do. */
+  summary: string;
+  /** The reference inputs this package was built from. */
+  references: string[];
+  /** Decorative or functional: the honest answer, with the reason. */
+  productClass: string;
+  dimensions: Dimension[];
+  surfaces: Surface[];
+  components: Component[];
+  fabrication: Fabrication[];
+  assembly: AssemblyStep[];
+  electrical: Electrical;
+  wearability: Wearability;
+  bom: BomEntry[];
+  tests: TestSpec[];
+  stages: StagePlan[];
+  standards: StandardRef[];
+  /** What is still unknown, each with the measurement that would settle it. */
+  openQuestions: string[];
+  risks: string[];
+  /** Assembled mass from the bill of materials, grams. */
+  massG: number;
+  /** Money, AUD, sum of the bill of materials. */
+  costAud: number;
+  /** Parts with a verified price. */
+  verifiedPrices: number;
+}
+
+/* --------------------------------- checking -------------------------------- */
+
+export interface Finding {
+  id: string;
+  severity: "blocker" | "major" | "minor";
+  where: string;
+  problem: string;
+}
+
+const REQUIRED_SECTIONS: Array<{ key: keyof ProductSpecification; label: string }> = [
+  { key: "dimensions", label: "Dimensions and proportions" },
+  { key: "surfaces", label: "Surfaces, finishes and colours" },
+  { key: "components", label: "Component breakdown" },
+  { key: "fabrication", label: "Fabrication and tooling" },
+  { key: "assembly", label: "Assembly sequence" },
+  { key: "electrical", label: "Electrical and electronic specification" },
+  { key: "wearability", label: "Wearability and ergonomics" },
+  { key: "bom", label: "Bill of materials" },
+  { key: "tests", label: "Testing and validation" },
+  { key: "stages", label: "Manufacturing and implementation plan" },
+  { key: "standards", label: "Standards and references" },
+];
+
+/**
+ * What a package must contain before anyone may call it a specification.
+ * These are structural: they do not judge the design, only whether the
+ * paperwork can be acted on.
+ */
+export function validateSpecification(spec: ProductSpecification): Finding[] {
+  const findings: Finding[] = [];
+  const add = (severity: Finding["severity"], where: string, problem: string) =>
+    findings.push({ id: `v-${findings.length + 1}`, severity, where, problem });
+
+  for (const section of REQUIRED_SECTIONS) {
+    const value = spec[section.key];
+    const empty = Array.isArray(value) ? value.length === 0 : value === null || value === undefined;
+    if (empty) add("blocker", section.label, "Section is empty: nothing to build from, nothing to check.");
+  }
+
+  /* Dimensions: a number must carry a basis, a tolerance and a unit. */
+  for (const dimension of spec.dimensions) {
+    if (!BASIS_LABEL[dimension.basis]) add("blocker", `dimension ${dimension.id}`, "No basis label.");
+    if (!dimension.unit) add("major", `dimension ${dimension.id}`, "No unit.");
+    if (dimension.value !== null && !dimension.tolerance) add("minor", `dimension ${dimension.id}`, "No tolerance proposed.");
+    if (dimension.value === null && dimension.basis !== "requires-measurement") {
+      add("major", `dimension ${dimension.id}`, "Value is null but the basis is not 'requires-measurement'.");
+    }
+    if (dimension.value !== null && dimension.basis === "requires-measurement") {
+      add("major", `dimension ${dimension.id}`, "A value is given for something labelled unknown: pick one story.");
+    }
+  }
+
+  /* Components: unique refs, resolvable dependencies, named interfaces. */
+  const refs = new Set(spec.components.map((component) => component.ref));
+  if (refs.size !== spec.components.length) add("blocker", "components", "Duplicate part numbers.");
+  for (const component of spec.components) {
+    if (component.interfaces.length === 0) add("major", component.ref, "No interface named: how does it connect?");
+    for (const dependency of component.dependsOn) {
+      if (dependency === component.ref) continue;
+      if (!refs.has(dependency)) add("blocker", component.ref, `Depends on ${dependency}, which is not in the register.`);
+    }
+    for (const connection of component.connectsTo) {
+      if (!refs.has(connection)) add("major", component.ref, `Connects to ${connection}, which is not in the register.`);
+    }
+    if (component.purpose.length < 10) add("minor", component.ref, "Purpose is too short to be useful.");
+  }
+
+  /* Assembly: ordered, every part known, every step has a check. */
+  const orders = spec.assembly.map((step) => step.order);
+  if (new Set(orders).size !== orders.length) add("blocker", "assembly", "Two steps share an order number.");
+  if (Math.min(...orders) !== 1) add("major", "assembly", "The sequence does not start at 1.");
+  for (const step of spec.assembly) {
+    for (const part of step.parts) {
+      if (!refs.has(part)) add("blocker", step.id, `Names part ${part}, which is not in the register.`);
+    }
+    if (step.check.length < 10) add("major", step.id, "No way for the operator to know the step is right.");
+    if (step.minutes <= 0) add("minor", step.id, "No time allowed.");
+  }
+
+  /* Bill of materials: total must match its own lines; costs labelled. */
+  const bomTotal = spec.bom.reduce((sum, entry) => sum + entry.unitCostAud * entry.qty, 0);
+  if (Math.abs(bomTotal - spec.costAud) > 0.05) {
+    add("blocker", "bill of materials", `Lines total ${bomTotal.toFixed(2)} but the package reports ${spec.costAud.toFixed(2)}.`);
+  }
+  const verified = spec.bom.filter((entry) => entry.costBasis === "verified").length;
+  if (verified !== spec.verifiedPrices) {
+    add("major", "bill of materials", `Package says ${spec.verifiedPrices} verified prices; the lines hold ${verified}.`);
+  }
+  for (const entry of spec.bom) {
+    if (!refs.has(entry.ref)) add("major", entry.ref, "Bill line with no component in the register.");
+    if (entry.unitCostAud <= 0) add("minor", entry.ref, "No cost: even a free sample is a decision.");
+  }
+
+  /* Electrical: nets must point at real blocks, load must sum. */
+  const blockIds = new Set(spec.electrical.blocks.map((block) => block.id));
+  for (const net of spec.electrical.nets) {
+    if (!blockIds.has(net.from)) add("major", net.id, `Net starts at ${net.from}, which is not a block.`);
+    for (const to of net.to) {
+      if (!blockIds.has(to)) add("major", net.id, `Net ends at ${to}, which is not a block.`);
+    }
+  }
+  const load = spec.electrical.blocks.reduce((sum, block) => sum + block.currentMa, 0);
+  if (Math.abs(load - spec.electrical.power.loadMa) > 1) {
+    add("blocker", "electrical", `Blocks sum to ${load} mA but the budget says ${spec.electrical.power.loadMa} mA.`);
+  }
+  if (spec.electrical.power.runtimeH <= 0) add("blocker", "electrical", "No runtime.");
+  if (spec.electrical.safety.length === 0) add("blocker", "electrical", "No safety requirement.");
+
+  /* Tests: a criterion with a number, and a failure condition. */
+  for (const test of spec.tests) {
+    if (!/\d/.test(test.criterion)) add("major", test.id, "Criterion has no measurable number.");
+    if (test.failsWhen.length < 10) add("major", test.id, "No failure condition.");
+  }
+  const types = new Set(spec.tests.map((test) => test.type));
+  for (const required of ["functional", "durability", "safety"] as const) {
+    if (!types.has(required)) add("blocker", "tests", `No ${required} test is defined.`);
+  }
+
+  /* Plan: dependencies must point at earlier stages. */
+  const stageIds = new Set(spec.stages.map((stage) => stage.id));
+  const seen = new Set<string>();
+  for (const stage of spec.stages) {
+    for (const dependency of stage.dependencies) {
+      if (!stageIds.has(dependency)) add("major", stage.id, `Depends on ${dependency}, which is not a stage.`);
+      if (!seen.has(dependency)) add("major", stage.id, `Depends on ${dependency}, which is not earlier in the plan.`);
+    }
+    if (stage.exitCriterion.length < 20) add("major", stage.id, "No exit criterion: the gate cannot be closed.");
+    seen.add(stage.id);
+  }
+
+  if (spec.standards.length === 0) add("blocker", "standards", "No standard is named for a product people wear.");
+  if (spec.standards.every((standard) => standard.status === "to-verify")) {
+    add("minor", "standards", "Every standard is unverified: the list is a to-do, not a reference.");
+  }
+  if (spec.openQuestions.length === 0) add("major", "open questions", "A package with no open questions is not honest.");
+  for (const question of spec.openQuestions) {
+    if (!/measure|test|ask|trace|weigh|source|verify|photograph/i.test(question)) {
+      add("minor", "open questions", `"${question.slice(0, 40)}…" does not say how it would be settled.`);
+    }
+  }
+
+  return findings;
+}
+
+/** Counts by severity, for a one-line verdict. */
+export function findingTally(findings: Finding[]): { blocker: number; major: number; minor: number } {
+  return {
+    blocker: findings.filter((finding) => finding.severity === "blocker").length,
+    major: findings.filter((finding) => finding.severity === "major").length,
+    minor: findings.filter((finding) => finding.severity === "minor").length,
+  };
+}
+
+/** Coverage by basis, so a package can say how much of itself is guesswork. */
+export function basisCoverage(spec: ProductSpecification): Record<Basis, number> {
+  const counts: Record<Basis, number> = { observed: 0, inferred: 0, proposed: 0, "requires-measurement": 0 };
+  for (const dimension of spec.dimensions) counts[dimension.basis] += 1;
+  for (const surface of spec.surfaces) counts[surface.basis] += 1;
+  for (const component of spec.components) counts[component.basis] += 1;
+  for (const fabrication of spec.fabrication) counts[fabrication.basis] += 1;
+  for (const test of spec.tests) counts[test.basis] += 1;
+  return counts;
+}

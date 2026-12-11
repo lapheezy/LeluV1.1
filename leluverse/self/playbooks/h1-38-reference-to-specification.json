@@ -1,0 +1,46 @@
+{
+  "id": "h1-38-reference-to-specification",
+  "title": "Turn two reference photographs into two buildable specification packages, then verify them against the photographs",
+  "why": "H1.37 read the references and scored a reconstruction. H1.38 asks for packages an engineer could build from: every component, interface, tolerance, test and stage, with each claim labelled observed, inferred, proposed or requires-measurement. The schema and the validator live in src/core/projects/flagship/Specification.ts, the data in src/core/projects/flagship/spec/, and the documents and drawings are generated from that data by two scripts, so a number in the markdown is the number the engine holds. Freebuff's independent audit is docs/missions/h1-38/VERIFICATION.md: it recomputes the totals, resolves every cross-reference and reports what the packages still cannot claim.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "label-everything",
+      "title": "Write the data with a label on every value",
+      "kind": "note",
+      "why": "Open src/core/projects/flagship/Specification.ts first: it defines Dimension, Component, Surface, Fabrication, AssemblyStep, Electrical, Wearability, BomEntry, TestSpec, StagePlan and StandardRef, and it enforces one rule — nothing exists without a basis. A photograph with no scale can support a ratio or a count (observed), not a millimetre. Absolute sizes are proposed or requires-measurement, with the measurement that would settle them written into the note. Do not put a value on an entry you marked unknown: the validator rejects that, and so should you."
+    },
+    {
+      "id": "assemble",
+      "title": "Write the assembly before the tests",
+      "kind": "note",
+      "why": "Writing the steps is the cheapest way to find out that a part is never installed. The first pass of this mission left the pendant's front end, crystal, passives, regulator, charger, fuel gauge, antenna and coating out of the sequence, and the vest's thread and coating too: ten parts bought and never fitted. Walk the register against the steps, then walk the steps against the bill."
+    },
+    {
+      "id": "render-packages",
+      "title": "Generate the two documents and the roadmap from the data",
+      "kind": "tsx",
+      "script": "scripts/h1-38/render-packages.mts",
+      "why": "Writes docs/missions/h1-38/EEG-PENDANT-SPEC.md, SLIME-VEST-SPEC.md and ROADMAP.md. Nothing in the markdown is typed by hand: the tables are the arrays, the totals are recomputed, and the validator's findings are printed into section 13 so a failing package publishes its own failure. Run it again after every data change; a document that disagrees with the data is a stale document."
+    },
+    {
+      "id": "render-sheets",
+      "title": "Draw the wiring and assembly sheets",
+      "kind": "tsx",
+      "script": "scripts/h1-38/render-sheets.mts",
+      "why": "Writes three sheets per product into docs/missions/h1-38/sheets/: a dimensioned elevation, a wiring diagram built from the electrical blocks and nets, and the assembly sequence. They are SVGs, not PNGs, because this workspace has no fonts installed and any rasterised SVG would show boxes instead of labels."
+    },
+    {
+      "id": "verify",
+      "title": "Recompute the package instead of reading it",
+      "kind": "note",
+      "why": "The validator checks structure; it cannot check the design. Re-sum the bill, re-add the block currents, recompute runtime as battery times 0.8 over load, and resolve every dependency, connection, net endpoint and stage dependency against its register. Then read every entry labelled observed against the photograph and ask whether the picture really shows it. Write what fails into VERIFICATION.md with the severity, and fix only what is a real defect; leave the honest limitations standing."
+    },
+    {
+      "id": "gate",
+      "title": "Hold the gate shut",
+      "kind": "note",
+      "why": "tests/h1-38-specification.test.ts checks that both packages pass with no blocker and no major finding, that every part is both bought and installed, that the money and the milliamp-hours add up, that no reference dangles, that nothing observed is stated in millimetres, that every test can be failed, that the documents and six sheets exist, and that the pendant says out loud it is not yet an EEG device. Then npx tsc -b --force. A green test means the paperwork is buildable, not that the product is good."
+    }
+  ]
+}
