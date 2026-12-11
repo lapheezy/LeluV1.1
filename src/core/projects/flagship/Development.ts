@@ -65,7 +65,7 @@ export const RENDER_RECORDS: Record<FlagshipId, RenderRecord[]> = {
       source: "provider-from-reconstruction",
       controlling: "Front elevation sheet, lettering stripped, as the image input",
       verdict: "accepted",
-      note: "Silhouette, display proportion and three-bar mark hold to the sheet. Two defects: the chain links read at two or three times the specified 1.2 mm wire, and the finish is rose-gold rather than C110 copper.",
+      note: "Silhouette and display proportion hold to the sheet. The chain links read heavy, at two or three times the 1.2 mm wire the specification chose, and the finish is rose-gold rather than C110 copper. The photograph has since shown that the heavy oval links are right and the 1.2 mm choice was wrong, so the gauge defect belongs to the specification, not to this render.",
       sha256: "181f4725bb01d551c68df5233853fa20f0c3e23bc871d3467e4a3a078b96eb9a",
     },
     {
@@ -315,10 +315,10 @@ function acceptance(
       evidence: [
         `${reference.inputs.length} input(s) declared, ${reference.inputs.filter((input) => input.kind === "original-photo").length} of them an original photograph.`,
         ...reference.inputs.map((input) => `${input.name} — ${input.kind}: ${input.received}`),
-        `${reference.verifiedObservations} of ${reference.observations.length} observations rest on a stated input.`,
+        `${reference.verifiedObservations} of ${reference.observations.length} observations rest on a stated input; ${reference.fromPhotograph} are read from the photograph and carry the estimated basis.`,
       ],
       reason: reference.fidelityPossible
-        ? "An original is present and every observation cites it."
+        ? "Both photographs arrived in the conversation on 2026-12-11 and were read. They are not files in this workspace, so the reading is visual: no pixel measurement, no automatic outline trace. Every figure taken from them is marked estimated and no document claims otherwise."
         : "No original photograph or drawing reached the workspace. The two-line document that did arrive names the products and shows nothing. Ingestion of an original is therefore not verified, and no document claims it.",
     },
     {
@@ -465,7 +465,7 @@ export function developmentPackage(spec: FlagshipSpec): DevelopmentPackage {
     acceptance: categories,
     tally: tally(categories),
     summary: [
-      `${reference.verifiedObservations} of ${reference.observations.length} reference observations rest on a stated input.`,
+      `${reference.fromPhotograph} of ${reference.observations.length} reference observations are read from the photograph, ${reference.verifiedObservations} rest on a stated input.`,
       `${drawings.filter((drawing) => drawing.reconstruction).length} reconstruction sheets and ${drawings.length - drawings.filter((drawing) => drawing.reconstruction).length} engineering sheets from one parameter set.`,
       `${directions.length} directions, ${directions.filter((direction) => direction.verdict === "recommended").length} recommended.`,
       `${engineering.bom.length} parts, ${engineering.mass.sumG} g, feasibility ${engineering.feasibility.verdict}.`,

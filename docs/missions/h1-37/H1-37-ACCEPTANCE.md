@@ -272,3 +272,52 @@ in the studio's Evidence tab.
 Nothing was pushed. Two commits are local: the code and tests, then these records. Push requires the owner's
 explicit approval, and the reference photographs — if the owner sends them — would justify a second pass that
 compares reconstructions against originals rather than against a description.
+
+---
+
+## Addendum, 2026-12-11 — the two photographs arrived
+
+H1.37 closed with both fidelity categories at FAIL because no picture existed. On
+2026-12-11 the owner put both pictures into the conversation and they were read.
+
+**What arrived, and its limit.** Two pictures, seen in the chat: the copper EEG
+pendant (front view) and the LÉLU Slime Vest product sheet. They were not written
+into this workspace as files, so the reading is visual. No pixel measurement, no
+outline trace and no automated diff were possible. Every figure taken from a
+picture is marked `estimated`, and `verifiedObservations` stays 0 for the pendant,
+because nothing on it was stated in words or measured.
+
+**What the photograph corrected.** These were wrong in the H1.37 reading:
+
+| Trait | H1.37 said | The photograph shows |
+|---|---|---|
+| Emblem | three parallel bars | a triangle, a circle across it and a horizontal bar, cyan to violet |
+| Side features | pads on both side walls | one engraved sensor pad on the left, one micro-controller module on the right, at different heights |
+| Bail | a wire coil | a flat strap bail on a jumper ring on a brazed eyelet |
+| Chain | 1.2 mm cable chain | large oval links, about 4 mm, roughly 3 × the chosen gauge |
+| Display share | 0.62 of the height (unverified) | about 0.58 |
+| Vest hem | below the waist | above the navel: it is cropped |
+| Vest web | an even 58 mm lattice | irregular openings, 30 to 90 mm, between strands 10 to 25 mm |
+| Vest core | a Ø72 mm round dock | a black 45 × 25 mm module on a short strap |
+| Vest nodes | nine, assumed | twelve visible (six front, six back) |
+
+**Re-scored, computed from the data (not typed):**
+
+| Product | PASS | PARTIAL PASS | FAIL |
+|---|---|---|---|
+| EEG pendant | 4 | 6 | 0 |
+| Slime vest | 5 | 5 | 0 |
+
+Pendant: reference-ingestion PASS (the photograph exists and was read),
+reconstruction-comparison PARTIAL PASS — 0 of 8 deviations settled, 8 open,
+3 blocking. Vest: 3 of 6 settled, 3 open, 2 blocking.
+
+**Why this is not a clean pass.** A blocking deviation means the reconstruction
+cannot be called faithful while it stands. The pendant still draws three bars
+where the emblem is a triangle and circle, has no right-wall module, and puts the
+sensor field on the back. Counts stay PARTIAL: the back face is not shown, so the
+four-pad row is still assumed.
+
+**Still open.** The photograph's file, so a pixel diff and a true scale can be
+had; the back face of the pendant; the vest's sides; a side elevation for the
+pendant; and the direction work that closes the three blocking pendant deviations.

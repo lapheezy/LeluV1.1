@@ -33,13 +33,20 @@ const VEST = baseSpecFor("slime-vest");
 
 /* ------------------------------- reference -------------------------------- */
 
-test("H1.37 no original photograph is declared, and the record says so", () => {
+test("H1.37 an original photograph is declared, and the record says it was read, not measured", () => {
   for (const id of ["eeg-pendant", "slime-vest"] as const) {
     const reference = referenceSpec(id);
     const originals = REFERENCE_INPUTS[id].filter((input) => input.kind === "original-photo");
-    assert.equal(originals.length, 0, `${id} claims an original it does not have`);
-    assert.equal(reference.fidelityPossible, false);
-    assert.ok(reference.note.toLowerCase().includes("no original"));
+    assert.ok(originals.length >= 1, `${id} has no original photograph`);
+    assert.ok(originals.every((input) => input.usableForFidelity));
+    assert.equal(reference.fidelityPossible, true);
+    assert.ok(reference.note.toLowerCase().includes("measured"));
+    /* The picture was seen in the conversation, not stored here: no measurement is possible. */
+    assert.ok(originals.every((input) => input.path === null));
+    assert.ok(
+      reference.observations.every((entry) => entry.basis !== "measured"),
+      `${id} claims a pixel measurement it cannot have made`,
+    );
   }
 });
 
@@ -72,23 +79,27 @@ test("H1.37 the count ledger separates a stated count from an assumed one", () =
 test("H1.37 facet coverage is computed, not asserted", () => {
   const reference = referenceSpec("eeg-pendant");
   assert.equal(reference.facets.length, 8);
-  assert.ok(reference.coveredFacets >= 5, `only ${reference.coveredFacets} facets are covered by a stated observation`);
-  assert.ok(reference.verifiedObservations > 0);
-  /* Proportion, construction and function are inferred: no photograph can confirm them here. */
+  /* Every facet now rests on the photograph, and none of it was measured. */
+  const empty = reference.facets.filter((facet) => facet.written === 0);
+  assert.equal(empty.length, 0, `no observation for ${empty.map((facet) => facet.facet).join(", ")}`);
+  const fromPhoto = reference.observations.filter((entry) => entry.source === "in-pendant-photo");
+  assert.ok(fromPhoto.length >= 10, `only ${fromPhoto.length} observations cite the photograph`);
+  assert.equal(reference.facets.filter((facet) => facet.status === "covered").length, 0, "nothing was measured, so nothing is covered");
+  assert.equal(reference.verifiedObservations, 0);
   const unverified = reference.facets.filter((facet) => facet.status === "unverified");
-  assert.ok(unverified.length >= 2, "with no original, some facets must be unverified");
   assert.ok(unverified.every((facet) => facet.note.toLowerCase().includes("nothing here")));
-  assert.equal(reference.facets.find((facet) => facet.facet === "colour")?.status, "covered");
   assert.ok(reference.unresolved.length >= 5);
 });
 
-test("H1.37 the pendant comparison reports the side-sensor deviation as blocking", () => {
+test("H1.37 the pendant comparison now names what the photograph contradicts", () => {
   const comparison = comparisonFor("eeg-pendant");
-  assert.equal(comparison.against, "against-written-reading");
+  assert.equal(comparison.against, "against-original");
   const blocking = comparison.deviations.filter((entry) => entry.severity === "blocking" && !entry.resolved);
-  assert.ok(blocking.length >= 1);
-  assert.ok(blocking.some((entry) => entry.trait.includes("Side")));
-  assert.ok(comparison.verdict.includes("written"));
+  assert.ok(blocking.length >= 3, `only ${blocking.length} blocking deviations`);
+  assert.ok(blocking.some((entry) => entry.trait.includes("Side sensor")), "the side sensor pad is not recorded as blocking");
+  assert.ok(blocking.some((entry) => entry.trait.includes("emblem")), "the wrong emblem is not recorded as blocking");
+  assert.ok(blocking.some((entry) => entry.trait.includes("micro-controller")), "the missing side module is not recorded as blocking");
+  assert.ok(comparison.verdict.includes("photograph"));
   assert.equal(deviationsFor("slime-vest").length, comparisonFor("slime-vest").deviations.length);
   assert.ok(unreadViews("eeg-pendant").length <= 8);
 });
@@ -278,7 +289,9 @@ test("H1.37 the package scores each acceptance category from its own data", () =
     assert.equal(pkg.tally.pass + pkg.tally.partial + pkg.tally.fail, 10);
   }
   const pendant = developmentPackage(PENDANT);
-  assert.equal(pendant.acceptance.find((category) => category.id === "reference-ingestion")?.status, "FAIL");
+  /* The photograph arrived, so ingestion passes; the comparison stays partial because deviations are open. */
+  assert.equal(pendant.acceptance.find((category) => category.id === "reference-ingestion")?.status, "PASS");
+  assert.equal(pendant.acceptance.find((category) => category.id === "reconstruction-comparison")?.status, "PARTIAL PASS");
   assert.equal(pendant.acceptance.find((category) => category.id === "specs-drawings")?.status, "PASS");
 });
 
