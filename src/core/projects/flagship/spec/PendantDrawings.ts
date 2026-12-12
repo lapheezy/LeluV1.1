@@ -188,7 +188,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
     title: "Detail: bail, bore and jumper ring",
     subtitle: "The suspension at 8:1. The bore grew to 1.8 mm because this fit failed its worst case at 1.6 mm.",
     scale: "8:1 at 80 px/mm",
-    dimensionIds: ["dim-bail-bore", "dim-bail-width", "dim-jumper-od", "dim-eyelet-od"],
+    dimensionIds: ["dim-bail-bore", "dim-bail-width", "dim-jumper-od", "dim-eyelet-od", "dim-link-length"],
     callouts: [
       callout("PN-20", "Bail, C110 strip"),
       callout("PN-21", "Jumper ring, brazed seam"),
@@ -203,7 +203,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
     title: "Detail: the module button and its seal",
     subtitle: "Section through the right module at 8:1: the cap, the pocket, the boot that seals it and the travel it needs.",
     scale: "8:1 at 32 px/mm",
-    dimensionIds: ["dim-button-dia", "dim-button-travel", "dim-button-pocket", "dim-button-seal"],
+    dimensionIds: ["dim-button-dia", "dim-button-travel", "dim-button-pocket", "dim-button-seal", "dim-module-width"],
     callouts: [
       callout("PN-34", "Module button, sealed with a boot"),
       callout("PN-18", "Micro-controller module, cut through the pocket"),

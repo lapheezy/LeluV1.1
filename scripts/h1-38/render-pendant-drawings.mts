@@ -530,6 +530,9 @@ function buttonDetail(): { svg: string; drawn: string[] } {
   body.push(label(pocketX - 68, faceY + pocketH / 2 + 4, `POCKET ${valueText("dim-button-pocket")}`, INK, 9.5, "end"));
   body.push(dimLine(pocketX, faceY + pocketH + 34, pocketX + seal * k, faceY + pocketH + 34));
   body.push(label(pocketX + seal * k + 10, faceY + pocketH + 38, `SEAL ${valueText("dim-button-seal")}`, ACCENT, 9.5));
+  /* The module block itself, so the button has a body to sit in. */
+  body.push(dimLine(180, blockTop + blockH + 26, 620, blockTop + blockH + 26));
+  body.push(label(400, blockTop + blockH + 42, `MODULE WIDTH ${valueText("dim-module-width")}`, INK, 9.5, "middle"));
 
   const drawn = ["PN-34", "PN-18", "PN-14"];
   body.push(leader(pocketX + pocketW / 2, faceY - capH / 2, 120, 200), label(116, 204, "PN-34 button", INK, 9.5, "end"));

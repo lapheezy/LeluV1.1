@@ -88,6 +88,9 @@ closed in this environment, with the reason in the last column.
 | 63 | The metal is decided: copper | `spec/PendantSpecification.ts` `sf-sealer` | done | Heru decided C110 copper on 2026-12-12. Bare copper sealed with clear acrylic lacquer; the verified price stands; no bronze in the package |
 | 64 | Computed rows instead of waiting | `dim-cavity-depth` 7.25 ±0.25, `dim-glass-rise` 1.3 ±0.15 | done | Every input cited by id; two stacks closed; the vest seam width stays open because the spec has no seam load row |
 | 65 | LÉLU derives the cavity depth herself | `leluverse/self/engineering/2026-12-12-cavity-depth.md` | done | Physics sound, record-keeping invalid as written: two inputs had no row. Both rows added, her value stands |
+| 73 | An independent audit of the package | `FINAL-REPORT.md` §10 | done | 20 claims traced, 6 checkers broken on purpose, counts verified, 6 defects found and fixed, 2 gaps recorded |
+| 74 | The cavity tolerance carried into every stack that leans on it | `spec/fits.ts` | done | `fit-cell-shell` and `fit-pcb-shell` moved from ±0.25 to ±0.35; worst cases 1.83 mm and 4.53 mm |
+| 75 | Every proposed dimension drawn on a sheet | `dim-module-width`, `dim-link-length` | done | Module width on the button detail, link length on the bail detail |
 | 70 | A work instruction for every open row | `spec/measurements.ts`, 24 rows | done | What, where, instrument, resolution, repeats, validity, and what it unlocks. A test fails if any open row has no job |
 | 71 | An inspection sheet per product | `sheets/pendant-inspection.png` 2000 × 2365, `sheets/vest-inspection.png` 2000 × 1465 | done | 17 and 7 numbered points, a leader each, and four fill-in boxes per row so it works on paper |
 | 72 | A return form that takes the numbers back | `evidence/MEASUREMENT-RETURN.md` | done | Empty by design. Same order as the sheets, so a reading types straight into the package |

@@ -23,26 +23,28 @@ not production-ready.
 | Verified price components | 1 | 2 |
 | Drawing sheets | 11 | 9 |
 | Test plan rows | 28 | 25 |
-| Rows blocked | 2 | 2 |
+| Rows blocked | 1 | 2 |
 | Rows passed | 0 | 0 |
-| Rows not started | 26 | 23 |
+| Rows not started | 27 | 23 |
 | Rows with no number at all | 14 | 6 |
 | Assembly steps | 22 | 24 |
 
 The engine behind both: `src/core/projects/flagship/Specification.ts` (types, validator, mass rollup,
-tolerance stacks), `DrawingChecks.ts` (eight drawing checkers), `TestChecks.ts` (four test-plan
+tolerance stacks), `DrawingChecks.ts` (ten drawing checkers), `TestChecks.ts` (four test-plan
 checkers), and the spec data in `spec/`.
 
 ## 2. Every number has a basis
 
-Each row in each package carries one of four labels, and the label is checked:
+Each row in each package carries one of five labels, and the label is checked. The counts below cover
+every labelled row: dimensions, components, surfaces, fabrication, electrical blocks, tests and stages.
 
 | Label | Meaning | Pendant | Vest |
 |---|---|---|---|
-| `observed` | Countable or visible on the reference sheet | 18 | 21 |
-| `inferred` | Follows from what is visible, but is not itself visible | 24 | 19 |
-| `proposed` | This package's engineering decision | 96 | 74 |
-| `requires-measurement` | Nobody knows, and here is how to find out | 16 | 6 |
+| `observed` | Countable or visible on the reference sheet | 22 | 23 |
+| `inferred` | Follows from what is visible, but is not itself visible | 3 | 17 |
+| `proposed` | This package's engineering decision | 110 | 114 |
+| `computed` | Arithmetic on cited inputs, checkable line by line | 2 | 2 |
+| `requires-measurement` | Nobody knows, and here is how to find out | 14 | 6 |
 
 A `requires-measurement` row carries **no number**. It carries a measurement plan instead: what to
 measure, on what part, with what instrument, and to what tolerance. The validator refuses a row that
@@ -101,7 +103,7 @@ Every picture here is an SVG generated from data and rasterised at 2000 px wide.
 
 | | Rows | Blocked | Passed | Not started |
 |---|---|---|---|---|
-| Pendant | 28 | 2 | 0 | 26 |
+| Pendant | 28 | 1 | 0 | 27 |
 | Vest | 25 | 2 | 0 | 23 |
 
 Every row carries: the failure it guards, the method, the instrument, the calibration that instrument
@@ -112,14 +114,16 @@ proves, and the assembly step it runs after.
 cite. A `passed` row without a file is the one thing a test plan must never contain, and a checker
 refuses it.
 
-Four rows are blocked, each on a row that is still open:
+Three rows are blocked, each on a row that is still open:
 
 | Row | Blocked on |
 |---|---|
-| `t-fit-cavity` | `dim-cavity-depth` |
 | `t-fit-pad` | `dim-pad-proud` |
 | `t-v-24` | `d-v-204` |
 | `t-v-25` | `d-v-205` |
+
+`t-fit-cavity` was blocked on `dim-cavity-depth` until that row became computed. It now runs against
+7.25 ±0.35 mm and is not blocked.
 
 Coverage: **0** critical dimensions without a test, **0** tolerance stacks without a test. Fifteen
 tests prove a behaviour rather than a dimension (radio, session, colour, latency, leakage,
@@ -153,19 +157,22 @@ inside a guess.
 | `V-01` front panel | A$11.04 | 0.127 kg × A$86.90/kg | Dalchem Silastomer P35, 5 kg kit A$434.50 incl. GST, read 12 Dec 2026 |
 | `V-02` back panel | A$9.56 | 0.110 kg × A$86.90/kg | Same source |
 
-**3 verified components out of 71 bill lines. 0 lines fully verified. 71 lines estimated.** Every line
+**3 verified components out of 72 bill lines. 0 lines fully verified. 72 lines estimated.** Every line
 says which part is verified and which part is not.
 
 ## 7. What is blocked, and what unblocks it
 
 | Blocked | Why | What unblocks it |
 |---|---|---|
-| `dim-cavity-depth` | The cavity depth is behind the back plate | Open the back plate and measure it, or a section drawing from the maker |
-| `dim-pad-proud` | The pad stand-off cannot be read from a picture | Measure the pad step on the physical piece |
-| `dim-glass-rise` | The lens dome is visible; its rise is not | Depth gauge on the removed glass |
-| `d-v-201` to `d-v-206` | Vest drape, sag, stack height, buckle model, node protrusion, seam width | Measure the reference vest, or a specification from its maker |
-| Vest manufacturing tests | 1 of 23 started | A bench, a rig, a saline torso and a test house |
-| Pendant fits | Two stacks wait on the two blockers above | The same measurements |
+| `dim-pad-proud` | The pad stand-off cannot be read from a picture | Point 6 on the pendant inspection sheet: depth micrometer on the tab |
+| `d-v-201` to `d-v-206` | Chest, opening geometry, gel hardness, node stack, buckle model, gel colour | Points 1 to 6 on the vest inspection sheet |
+| `t-fit-pad` | It proves `dim-pad-proud`, which is open | The same reading |
+| `t-v-24`, `t-v-25` | They prove `d-v-204` and `d-v-205`, which are open | The same readings |
+| Vest manufacturing tests | 0 of 25 started | A bench, a rig, a saline torso and a test house |
+| Pendant fits | One stack, `fit-pad-skin`, waits on `dim-pad-proud` | The same reading |
+
+`dim-cavity-depth` and `dim-glass-rise` are no longer blocked: both are computed, and points 16 and 17
+on the pendant sheet check them against the part.
 
 A reference file with a scale would close the measurement rows. Nothing else will, and a picture
 without a scale never will.
@@ -323,3 +330,132 @@ pendant rows are checks on computed values, not blockers.
 reopens the row. A real seam pull test would replace the 2.5 dynamic factor with a measured one, and a
 caliper cannot. `d-v-seam-share` 35 ±5 % is a design choice; it changes only if a wearer is seen hanging
 the vest by one shoulder, which is an observation, not a measurement.
+
+## 10. Independent audit, 2026-12-12
+
+This section was written by checking the package against itself, not by reading it. Every number below
+came out of the source file named beside it. Five defects were found and fixed in this turn; they are
+listed at the end, with what they were.
+
+### 10.1 Twenty claims, traced
+
+| # | Claim | Source id | File | Verdict |
+|---|---|---|---|---|
+| 1 | Pendant shipped mass 58.59 g | `sumMassG(bom)` | `spec/PendantSpecification.ts:1750` | holds: the bill sums to 58.59 |
+| 2 | Pendant worn mass 46.59 g | `wornMassG` | `spec/PendantSpecification.ts:1751` | holds: the validator compares it with the bill |
+| 3 | Pendant cost A$135.79 | `costAud` | `spec/PendantSpecification.ts:1753` | holds: 34 lines sum to 135.79 |
+| 4 | Vest shipped mass 903.90 g | `sumMassG(bom)` | `spec/VestSpecification.ts:820` | holds: the bill sums to 903.9 |
+| 5 | Vest worn mass 847.90 g | `wornMassG` | `spec/VestSpecification.ts:821` | holds |
+| 6 | Vest cost A$1 180.70 | `costAud` | `spec/VestSpecification.ts:823` | holds: 38 lines sum to 1 180.70 |
+| 7 | `PN-01` verified A$5.05 | `price[].aud` | `spec/PendantSpecification.ts:1604` | holds: arithmetic on the same line gives 5.05 |
+| 8 | `V-01` verified A$11.04 | `price[].aud` | `spec/VestSpecification.ts:647` | holds: 0.127 kg × 86.90 |
+| 9 | `V-02` verified A$9.56 | `price[].aud` | `spec/VestSpecification.ts:669` | holds: 0.110 kg × 86.90 |
+| 10 | Bill lines 34 and 38 | `bom.length` | both spec files | holds |
+| 11 | Sheets 11 and 9 | `PENDANT_SHEETS`, `VEST_SHEETS` | `spec/PendantDrawings.ts` | holds: 11 + 9 + 2 inspection = 22 PNG files on disk |
+| 12 | Test rows 28 and 25 | `tests.length` | both spec files | holds |
+| 13 | Rows blocked 1 and 2 | `plan.status` | both spec files | **was wrong** (said 2 and 2); fixed |
+| 14 | `dim-cavity-depth` 7.25 ±0.35 computed | `dim-cavity-depth` | `spec/PendantSpecification.ts:184` | holds: gate `[]` |
+| 15 | `d-v-seam-load` 7.76 ±2.8 N | `d-v-seam-load` | `spec/VestSpecification.ts:81` | holds: 903.9 × 9.81/1000 × 0.35 × 2.5 |
+| 16 | `d-v-seam-width` 46 ±2 mm | `d-v-seam-width` | `spec/VestSpecification.ts:93` | holds: 10.88 ÷ 0.36 × 1.5 = 45.3, rounded up |
+| 17 | Ten drawing checkers | `CHECKER_RULES` | `DrawingChecks.ts:416` | holds: length 10 |
+| 18 | 24 measurement work rows | `ALL_MEASUREMENT_WORK` | `spec/measurements.ts` | holds: 17 + 7 |
+| 19 | `PN-25` mass ≤1 g | `massMaxG` | `spec/PendantSpecification.ts` | holds: null mass, ceiling 1 |
+| 20 | `V-31` mass ≤30 g | `massMaxG` | `spec/VestSpecification.ts` | holds: null mass, ceiling 30 |
+
+### 10.2 Six checkers, broken on purpose
+
+Each break was made in a fresh copy of the real package. The finding text is quoted as the checker
+produced it.
+
+| Checker | Break | Finding text |
+|---|---|---|
+| `drawing-to-table` | a sheet cites `dim-does-not-exist` | `[drawing-to-table] pendant-elevation-front: dim-does-not-exist :: Dimension id on the sheet is not in section 2.` |
+| `bom-to-assembly` | a bill line `PN-99` that no step installs | `[bom-to-assembly] PN-99 :: On the bill but no assembly step installs it.` |
+| `counts` | `PN-01` register quantity set to 7 | `[counts] PN-01 :: Register says 7, the bill says 1.` |
+| `unsupported-measurements` | `d-v-201` loses its measurement plan | `[unsupported-measurements] d-v-201 :: Unknown with no plan.` |
+| `bill-on-sheet` | `PN-01` removed from every callout | `[bill-on-sheet] PN-01 :: bill line appears on no sheet: the drawing set cannot show where it goes` |
+| `computed-inputs` | `d-v-seam-load` cites `dim-nope` | `[computed-inputs] d-v-seam-load :: cites dim-nope, which is not a dimension or a part` |
+
+The clean tree then returns `[]` for both packages: `checkPackage(pendant)` and `checkPackage(vest)` are
+empty arrays. Silence here means "no finding", not "the product passes".
+
+### 10.3 Counts, verified against the source
+
+| Count | Report says | Source says |
+|---|---|---|
+| Pendant bill lines | 34 | 34 |
+| Vest bill lines | 38 | 38 |
+| Bill lines, both | 72 | 72 |
+| Pendant sheets | 11 | 11 |
+| Vest sheets | 9 | 9 |
+| Inspection sheets | 2 | 2 |
+| PNG files on disk | 22 | 22 |
+| Pendant test rows | 28 | 28 (27 not started, 1 blocked, 0 passed) |
+| Vest test rows | 25 | 25 (23 not started, 2 blocked, 0 passed) |
+| Drawing checkers | 10 | 10 |
+| Test-plan checkers | 4 | 4 |
+| Measurement work rows | 24 | 24 |
+| Verified price components | 3 | 3 (A$5.05, A$11.04, A$9.56) |
+| Lines fully verified | 0 | 0 |
+| Pendant labelled rows | 159 | 159 |
+| Vest labelled rows | 170 | 170 |
+| Suite | 64 tests | 64 pass, 0 fail |
+
+### 10.4 Rows that could be read as a pass, and why none is one
+
+| Row | Could read as | Why it is not a pass |
+|---|---|---|
+| `fit-window`, `fit-chain-bail`, `fit-cell-shell`, `fit-pcb-shell` | "pass" | The verdict is arithmetic on proposed tolerances. No part was measured, so it says the design closes on paper, not that a part closes. |
+| `fit-cell-shell`, `fit-pcb-shell` | "pass" | Both were computed against a cavity of ±0.25 mm until this turn. They now use ±0.35 mm and still close, at 1.8 mm and 4.5 mm worst case. |
+| `dim-cavity-depth`, `dim-glass-rise`, `d-v-seam-load`, `d-v-seam-width` | "computed" | Arithmetic on cited inputs. A computed row is checkable, not tested. |
+| 7 pendant and 9 vest `observed` rows | "seen" | Seen in a photograph. A photograph has no scale and no depth. |
+| 3 verified price components | "verified" | A price was seen at a supplier on a stated date. Nothing about the part was verified. |
+| Every test row | "planned" | Status is `not started` or `blocked`. No evidence file exists, and a `passed` row without one is refused by `checkTestStatus`. |
+| Ten checkers returning `[]` | "clean" | No finding is not a pass. The checkers test the record, not the product. |
+| `d-v-seam-width` 46 ±2 mm | "tested" | Derived from a peel acceptance. A peel test is not a shear test, and `t-v-09` now says which mode it measures. |
+
+### 10.5 Drawings against the bill, counted
+
+| Question | Count |
+|---|---|
+| Bill lines with a drawing callout | 72 of 72 |
+| Sheets with a dimension table | 20 of 20 (11 pendant, 9 vest) |
+| Table rows that exist in section 2 | all; `drawing-to-table` returns `[]` |
+| Dimensions with an owner (a sheet, a fit, a test, a work row or a computed row's inputs) | **90 of 121** |
+| Critical dimensions drawn on a sheet | all; the checker returns `[]` |
+| Bill lines with no sheet | 0 |
+
+The 31 dimensions with no drawing owner are not drawing dimensions, and they fall into three groups:
+
+| Group | Count | What owns them |
+|---|---|---|
+| Pendant ratio rows (`dim-ratio-*`) | 7 | The reference index: each is a proportion read off the reference sheet |
+| Vest count and ratio rows (`d-v-001` to `d-v-018`) | 17 | The reference index: counts and proportions read off the reference sheet |
+| Vest performance requirements (`d-v-117`, `122`, `126`, `127`, `128`, `132`, `133`) | 7 | Nothing yet. This is a real gap: the tests that would prove them exist, but none cites them by id |
+
+Two of the 31 were a real defect and are now fixed: `dim-module-width` and `dim-link-length` were proposed
+dimensions with no sheet. They are now drawn on the button detail and the bail detail.
+
+### 10.6 What this audit found, and what was fixed
+
+| # | Defect | Severity | Fix |
+|---|---|---|---|
+| 1 | `fit-cell-shell` and `fit-pcb-shell` still used a cavity of ±0.25 mm after the row became ±0.35 mm, so both stacks understated their worst case | blocker | Tolerance set to 0.35; worst cases recomputed to 1.83 mm and 4.53 mm; notes say why the band widened |
+| 2 | The report said 2 pendant rows blocked and 26 not started; the source says 1 and 27 | major | Table and §4 corrected |
+| 3 | The report said four blocked test rows and listed `t-fit-cavity`, which is no longer blocked | major | Now three rows: `t-fit-pad`, `t-v-24`, `t-v-25` |
+| 4 | The report said "3 verified components out of 71 bill lines"; the bills hold 72 | major | Corrected to 72 |
+| 5 | §2 said "four labels" and omitted `computed`, and its counts were stale (18/24/96/16 against 22/3/110/2/14) | major | Five labels, real counts, and the row set the counts cover is stated |
+| 6 | `dim-module-width` and `dim-link-length` were proposed dimensions drawn on no sheet, so nothing owned them | major | `dim-link-length` added to the bail detail table, `dim-module-width` drawn on the button detail; both re-rendered |
+
+Two gaps are recorded and not fixed. **Seven vest performance requirements are cited by no test row**
+(`d-v-117`, `122`, `126`, `127`, `128`, `132`, `133`). The tests that would prove them exist, but their
+`proves` lists do not name these ids, so the link from requirement to test is missing. That is the next
+turn's work, and it needs a reading of each test's method before an id is added.
+
+**The vest has no tolerance stacks.** Its interfaces are soft — gel,
+fabric, a bonded seam — and the only rigid stack is the node, which waits on `d-v-204`. The vest's
+critical interfaces are covered by computed rows and by tests instead. A stack built on an unmeasured
+node would be arithmetic on a guess, which is worse than no stack.
+
+Nothing in this audit is a measurement, a test result or a photograph used as evidence. Copper stays.
+The vest stays prototype stage 1.
