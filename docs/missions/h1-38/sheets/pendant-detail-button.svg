@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 580" width="1160" height="580" role="img" aria-label="Detail: the module button and its seal">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(232,228,220,0.05)" stroke-width="1"/>
+    </pattern>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#f0b98a"/>
+    </marker>
+    <marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3">
+      <circle cx="3" cy="3" r="2" fill="#f0b98a"/>
+    </marker>
+  </defs>
+  <rect width="1160" height="580" fill="#0a0b0d"/>
+  <rect width="1160" height="580" fill="url(#grid)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.1">DETAIL: THE MODULE BUTTON AND ITS SEAL</text>
+  <text x="34" y="70" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10.5" letter-spacing="0.9">Section through the right module at 8:1: the cap, the pocket, the boot that seals it and the travel it needs.</text>
+  <line x1="34" y1="86" x2="1126" y2="86" stroke="rgba(232,228,220,0.16)"/>
+  <rect x="180" y="280" width="440" height="160" fill="rgba(240,185,138,0.10)" stroke="#f0b98a" stroke-width="2"/>
+  <rect x="300" y="280" width="192" height="38.4" fill="#07080a" stroke="#f0b98a" stroke-width="1.2"/>
+  <rect x="300" y="280" width="19.2" height="38.4" fill="rgba(125,211,252,0.35)" stroke="#7dd3fc" stroke-width="1"/>
+  <rect x="472.8" y="280" width="19.2" height="38.4" fill="rgba(125,211,252,0.35)" stroke="#7dd3fc" stroke-width="1"/>
+  <rect x="300" y="318.4" width="192" height="14" fill="rgba(125,211,252,0.35)" stroke="#7dd3fc" stroke-width="1"/>
+  <rect x="300" y="232" width="192" height="48" rx="6" fill="rgba(232,228,220,0.16)" stroke="#e8e4dc" stroke-width="2"/>
+  <rect x="540" y="280" width="50" height="60" fill="none" stroke="rgba(232,228,220,0.45)" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <line x1="300" y1="214" x2="492" y2="214" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="396" y="208" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle">DIA 6 mm ±0.1</text>
+  <line x1="278" y1="232" x2="278" y2="318.4" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="270" y="246" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">TRAVEL 1.5 mm ±0.2</text>
+  <line x1="240" y1="280" x2="240" y2="318.4" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="232" y="303.2" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">POCKET 1.2 mm ±0.1</text>
+  <line x1="300" y1="352.4" x2="319.2" y2="352.4" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="329.2" y="356.4" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">SEAL 0.6 mm ±0.05</text>
+  <path d="M 396 256 L 120 200" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="116" y="204" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">PN-34 button</text>
+  <path d="M 210 420 L 120 460" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="116" y="464" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">PN-18 module</text>
+  <path d="M 565 300 L 660 360" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="664" y="364" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-14 port</text>
+  <text x="300" y="388.4" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9" text-anchor="start">BOOT SQUEEZED BY THE POCKET, NOT GLUED: THE SEAL IS A WALL</text>
+  <text x="300" y="406.4" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9" text-anchor="start">CAP 6 mm · TRAVEL 1.5 mm · POCKET 1.2 mm · WALL 0.6 mm</text>
+  <text x="740" y="200" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" text-anchor="start">DIMENSIONS ON THIS SHEET (SECTION 2)</text>
+  <text x="740" y="220" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">dim-button-dia</text>
+  <text x="890" y="220" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">6 mm ±0.1</text>
+  <text x="1040" y="220" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="740" y="237" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">dim-button-travel</text>
+  <text x="890" y="237" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">1.5 mm ±0.2</text>
+  <text x="1040" y="237" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="740" y="254" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">dim-button-pocket</text>
+  <text x="890" y="254" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">1.2 mm ±0.1</text>
+  <text x="1040" y="254" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="740" y="271" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">dim-button-seal</text>
+  <text x="890" y="271" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">0.6 mm ±0.05</text>
+  <text x="1040" y="271" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="740" y="320" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.1">CALLOUTS — 3 ROWS, EACH DRAWN ON THIS SHEET</text>
+  <text x="740" y="340" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-34</text>
+  <text x="786" y="340" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Module button, sealed with a boot</text>
+  <text x="740" y="362" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-18</text>
+  <text x="786" y="362" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Micro-controller module, cut through the pocket</text>
+  <text x="740" y="384" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-14</text>
+  <text x="786" y="384" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">USB-C receptacle, beside the button</text>
+  <text x="34" y="562" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
+</svg>

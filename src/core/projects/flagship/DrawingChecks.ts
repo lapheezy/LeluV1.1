@@ -338,6 +338,26 @@ export function checkStructural(spec: ProductSpecification): CheckFinding[] {
   return found;
 }
 
+/* 9 --------------------------- bill on a sheet ----------------------------- */
+
+/**
+ * Every bill line must appear on at least one sheet by id. A part that appears
+ * only in the bill and the exploded list has no view, no size and no place: the
+ * builder cannot find it, and nobody notices until it is missing from the piece.
+ */
+export function checkBillOnSheet(spec: ProductSpecification, sheets: DrawingSheet[]): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  const drawn = new Set(sheets.flatMap((sheet) => sheet.callouts.map((entry) => entry.ref)));
+  for (const line of spec.bom) {
+    if (!drawn.has(line.ref)) {
+      out.push(
+        finding("bill-on-sheet", line.ref, "bill line appears on no sheet: the drawing set cannot show where it goes"),
+      );
+    }
+  }
+  return out;
+}
+
 /** Run every checker, for a one-line gate. */
 export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[], criticalIds: string[]): CheckFinding[] {
   return [
@@ -349,6 +369,7 @@ export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[],
     ...checkMissingTolerances(spec),
     ...checkElectrical(spec, sheets),
     ...checkStructural(spec),
+    ...checkBillOnSheet(spec, sheets),
   ];
 }
 
@@ -361,6 +382,7 @@ export const CHECKER_RULES = [
   "missing-tolerances",
   "electrical",
   "structural",
+  "bill-on-sheet",
 ] as const;
 
 export type CheckerRule = (typeof CHECKER_RULES)[number];

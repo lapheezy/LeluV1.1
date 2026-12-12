@@ -40,6 +40,7 @@ model, so the rows are the leaders.
 | `pendant-section-cavity.png` | 2000 × 1452 | B–B on the centre line: pane, gasket, cell, thermal pad, board, back plate, and the cavity depth drawn open with a question mark |
 | `pendant-detail-point.png` | 2000 × 1385 | R8 point at 4:1 and the pad stack with its 3 mm contact disc |
 | `pendant-detail-bail.png` | 2000 × 1636 | Bail 8.5, bore 1.8, ring Ø6, eyelet Ø4, first link 4, and the worst case that forced the bore change |
+| `pendant-detail-button.png` | 2000 × 1000 | Section through the right module at 8:1: cap Ø6, travel 1.5, pocket 1.2, boot wall 0.6, and the port beside it |
 | `pendant-exploded.png` | 2000 × 1297 | All 34 bill lines with quantity and mass; the table is the bill |
 | `pendant-wiring.png` | 2000 × 1280 | Every block on its rail, every net, with a callout row per block part |
 | `pendant-assembly.png` | 2000 × 1366 | 22 steps with parts, checks and the test id each step triggers; a callout row per part |
@@ -78,7 +79,7 @@ The pendant assembly sheet was relaid out the same way in H1.41 to carry its tes
 
 | File | Pixels | What it shows |
 |---|---|---|
-| `gallery/pendant-sheets.png` | 2000 × 1845 | All 10 pendant sheets, in package order, each with its file name and title |
+| `gallery/pendant-sheets.png` | 2000 × 1845 | All 11 pendant sheets, in package order, each with its file name and title |
 | `gallery/vest-sheets.png` | 2000 × 1433 | All 9 vest sheets, in package order, each with its file name and title |
 
 Both are built by `scripts/h1-38/build-gallery.mts` from whatever the renderer last wrote, so a gallery

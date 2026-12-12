@@ -487,10 +487,63 @@ function explodedSheet(): { svg: string; drawn: string[] } {
   return { svg: frame("Exploded view with bill callouts", model.subtitle, 1200, 130 + perCol * rowH + 70, body.join("\n  ")), drawn };
 }
 
+
+function buttonDetail(): { svg: string; drawn: string[] } {
+  const k = 32;
+  const body: string[] = [];
+  const dia = val("dim-button-dia", 6);
+  const travel = val("dim-button-travel", 1.5);
+  const pocket = val("dim-button-pocket", 1.2);
+  const seal = val("dim-button-seal", 0.6);
+
+  /* The module, cut through the button pocket. Face on top. */
+  const faceY = 280;
+  const blockTop = faceY;
+  const blockH = 160;
+  const pocketW = dia * k;
+  const pocketX = 300;
+  const pocketY = faceY;
+  const pocketH = pocket * k;
+  const capH = travel * k;
+  body.push(`<rect x="180" y="${blockTop}" width="440" height="${blockH}" fill="rgba(240,185,138,0.10)" stroke="${WARM}" stroke-width="2"/>`);
+  body.push(`<rect x="${pocketX}" y="${pocketY}" width="${nf(pocketW)}" height="${nf(pocketH)}" fill="#07080a" stroke="${WARM}" stroke-width="1.2"/>`);
+  /* The boot: two walls of seal, squeezed by the pocket. */
+  body.push(`<rect x="${pocketX}" y="${pocketY}" width="${nf(seal * k)}" height="${nf(pocketH)}" fill="rgba(125,211,252,0.35)" stroke="${ACCENT}" stroke-width="1"/>`);
+  body.push(`<rect x="${nf(pocketX + pocketW - seal * k)}" y="${pocketY}" width="${nf(seal * k)}" height="${nf(pocketH)}" fill="rgba(125,211,252,0.35)" stroke="${ACCENT}" stroke-width="1"/>`);
+  body.push(`<rect x="${pocketX}" y="${nf(pocketY + pocketH)}" width="${nf(pocketW)}" height="14" fill="rgba(125,211,252,0.35)" stroke="${ACCENT}" stroke-width="1"/>`);
+  /* The cap, above the face. */
+  body.push(`<rect x="${pocketX}" y="${nf(faceY - capH)}" width="${nf(pocketW)}" height="${nf(capH)}" rx="6" fill="rgba(232,228,220,0.16)" stroke="${INK}" stroke-width="2"/>`);
+  /* The port, beside it. */
+  body.push(`<rect x="540" y="${faceY}" width="50" height="60" fill="none" stroke="${DIM}" stroke-width="1.4" stroke-dasharray="5 4"/>`);
+
+  /* Dimensions. */
+  body.push(dimLine(pocketX, faceY - capH - 18, pocketX + pocketW, faceY - capH - 18));
+  body.push(label(pocketX + pocketW / 2, faceY - capH - 24, `DIA ${valueText("dim-button-dia")}`, INK, 9.5, "middle"));
+  body.push(dimLine(pocketX - 22, faceY - capH, pocketX - 22, faceY + pocketH));
+  body.push(label(pocketX - 30, faceY - capH + 14, `TRAVEL ${valueText("dim-button-travel")}`, INK, 9.5, "end"));
+  body.push(dimLine(pocketX - 60, faceY, pocketX - 60, faceY + pocketH));
+  body.push(label(pocketX - 68, faceY + pocketH / 2 + 4, `POCKET ${valueText("dim-button-pocket")}`, INK, 9.5, "end"));
+  body.push(dimLine(pocketX, faceY + pocketH + 34, pocketX + seal * k, faceY + pocketH + 34));
+  body.push(label(pocketX + seal * k + 10, faceY + pocketH + 38, `SEAL ${valueText("dim-button-seal")}`, ACCENT, 9.5));
+
+  const drawn = ["PN-34", "PN-18", "PN-14"];
+  body.push(leader(pocketX + pocketW / 2, faceY - capH / 2, 120, 200), label(116, 204, "PN-34 button", INK, 9.5, "end"));
+  body.push(leader(210, faceY + blockH - 20, 120, faceY + blockH + 20), label(116, faceY + blockH + 24, "PN-18 module", INK, 9.5, "end"));
+  body.push(leader(565, faceY + 20, 660, 360), label(664, 364, "PN-14 port", DIM, 9.5));
+  body.push(label(300, faceY + pocketH + 70, "BOOT SQUEEZED BY THE POCKET, NOT GLUED: THE SEAL IS A WALL", DIM, 9));
+  body.push(label(300, faceY + pocketH + 88, `CAP 6 mm · TRAVEL ${travel} mm · POCKET ${pocket} mm · WALL ${seal} mm`, ACCENT, 9));
+
+  const body2 = [...body, dimensionTable(sheet("pendant-detail-button").dimensionIds, 740, 200), table("pendant-detail-button", drawn, 740, 320, 380, 1)];
+  return {
+    svg: frame("Detail: the module button and its seal", sheet("pendant-detail-button").subtitle, 1160, 580, body2.join("\n  ")),
+    drawn,
+  };
+}
+
 /* --------------------------------- write ---------------------------------- */
 
 mkdirSync(OUT, { recursive: true });
-const sheets = [sideSheet(), rearSheet(), bandSection(), cavitySection(), pointDetail(), bailDetail(), explodedSheet()];
-const files = ["pendant-elevation-side.svg", "pendant-elevation-rear.svg", "pendant-section-band.svg", "pendant-section-cavity.svg", "pendant-detail-point.svg", "pendant-detail-bail.svg", "pendant-exploded.svg"];
+const sheets = [sideSheet(), rearSheet(), bandSection(), cavitySection(), pointDetail(), bailDetail(), buttonDetail(), explodedSheet()];
+const files = ["pendant-elevation-side.svg", "pendant-elevation-rear.svg", "pendant-section-band.svg", "pendant-section-cavity.svg", "pendant-detail-point.svg", "pendant-detail-bail.svg", "pendant-detail-button.svg", "pendant-exploded.svg"];
 sheets.forEach((entry, index) => writeFileSync(join(OUT, files[index]), entry.svg));
 console.log(`wrote ${sheets.length} sheets to ${OUT}`);

@@ -21,7 +21,7 @@ not production-ready.
 | Cost at one-off quantities | A$135.79 | A$1 180.70 |
 | Lines with a fully verified price | 0 | 0 |
 | Verified price components | 1 | 2 |
-| Drawing sheets | 10 | 9 |
+| Drawing sheets | 11 | 9 |
 | Test plan rows | 28 | 25 |
 | Rows blocked | 2 | 2 |
 | Rows passed | 0 | 0 |
@@ -54,7 +54,7 @@ Every sheet is generated from the package data. Each carries a dimension table r
 a callout table read from the sheet model, and the renderer stops if a leader has no row or a row has
 no leader.
 
-### Pendant — 10 sheets
+### Pendant — 11 sheets
 
 | Sheet | Pixels | What it proves |
 |---|---|---|
@@ -65,6 +65,7 @@ no leader.
 | `pendant-section-cavity.png` | 2000 × 1452 | B–B on the centre line, with the cavity depth drawn open |
 | `pendant-detail-point.png` | 2000 × 1385 | R8 point at 4:1 and the pad stack with its 3 mm contact disc |
 | `pendant-detail-bail.png` | 2000 × 1636 | Bail 8.5, bore 1.8, ring Ø6, eyelet Ø4, first link 4, and the worst case that forced the bore change |
+| `pendant-detail-button.png` | 2000 × 1000 | Section through the right module at 8:1: cap Ø6 ±0.1, travel 1.5 ±0.2, pocket 1.2 ±0.1, boot wall 0.6 ±0.05, port beside it |
 | `pendant-exploded.png` | 2000 × 1297 | All 34 bill lines with quantity and mass |
 | `pendant-wiring.png` | 2000 × 1280 | Every block on its rail, every net, a callout row per block part |
 | `pendant-assembly.png` | 2000 × 1366 | 22 steps with parts, checks and the test id each step triggers |
@@ -171,12 +172,23 @@ without a scale never will.
 
 ## 8. The checkers
 
-Twelve, all green on both packages, each proved by breaking a copy of a real package:
+Thirteen, all green on both packages, each proved by breaking a copy of a real package:
 
-**Drawing (8):** drawing-to-table, bom-to-assembly, counts, evidence-classes, unsupported-measurements,
-missing-tolerances, electrical, structural.
+**Drawing (9):** drawing-to-table, bom-to-assembly, counts, evidence-classes, unsupported-measurements,
+missing-tolerances, electrical, structural, bill-on-sheet. The last one is new: every bill line must
+appear on at least one sheet by id, and it fails when `PN-34` is stripped from every sheet.
 
 **Test plan (4):** test-acceptance, test-coverage, test-status, test-steps.
+
+## 8b. The finish question, for Heru
+
+The reference reads bronze. The priced material is C110 copper, and that price is verified. The
+package does not decide the finish:
+
+> The reference reads bronze, but the priced material is C110 copper. Is the finish bare copper,
+> bronze, or a bronze patina over copper? Ask Heru to decide the finish. The finish changes no
+> dimension and no mass basis; it changes the price line, so if it is bronze, verify the price against
+> a bronze supplier before the bill is quoted.
 
 ## 9. The plain statement
 

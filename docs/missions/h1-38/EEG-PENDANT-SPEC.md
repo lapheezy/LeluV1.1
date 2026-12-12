@@ -24,11 +24,11 @@ A 40 mm copper teardrop worn on a 500 mm chain, carrying a lit emblem, a wall-mo
 |---|---|---|
 | Directly observed | seen in the reference photograph | 22 |
 | Inferred | follows from what was seen, without a number on the picture | 3 |
-| Proposed engineering specification | a choice made by this design | 93 |
+| Proposed engineering specification | a choice made by this design | 97 |
 | Requires measurement or research | unknown; the entry says how to settle it | 16 |
-| **Total labelled entries** | | **134** |
+| **Total labelled entries** | | **138** |
 
-**81 % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
+**82 % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
 
 ## 1. Visual and structural analysis
 
@@ -84,6 +84,10 @@ A 40 mm copper teardrop worn on a 500 mm chain, carrying a lit emblem, a wall-mo
 | `dim-proposed-height` | Proposed body height | 40 mm | ±0.2 | Proposed engineering specification | Chosen so a 20 mm coin cell or a 90 mAh pouch fits behind a 23 mm window. A design decision, not a reading. |
 | `dim-proposed-width` | Proposed body width | 25 mm | ±0.2 | Proposed engineering specification | Set by the observed 0.63 ratio: 25 / 40 = 0.625. |
 | `dim-proposed-depth` | Proposed body depth | 9.5 mm | ±0.15 | Proposed engineering specification | Holds a 6.2 mm electronics stack with a 0.6 mm gasket and 1.1 mm walls. Deep enough to be honest, thin enough to sit on a sternum. |
+| `dim-button-dia` | Module button diameter | 6 mm | ±0.1 | Proposed engineering specification | A 6 mm cap is the smallest that a thumb finds without looking. The reference shows a small round button; the size is this package's choice. |
+| `dim-button-travel` | Module button travel | 1.5 mm | ±0.2 | Proposed engineering specification | Enough travel to feel a click through a silicone boot, and short enough that the cap cannot sit proud of the module face. |
+| `dim-button-pocket` | Button pocket depth | 1.2 mm | ±0.1 | Proposed engineering specification | The pocket holds the boot under compression, so the seal does not rely on the cap. |
+| `dim-button-seal` | Button boot wall | 0.6 mm | ±0.05 | Proposed engineering specification | A 0.6 mm silicone wall around the cap is the seal. It is a wall thickness, not a gap: the boot is squeezed by the pocket, not glued. |
 | `dim-proposed-wall` | Proposed frame wall | 1.1 mm | ±0.05 | Proposed engineering specification | C110 copper at 1.1 mm can be hand-finished and still take a thread insert. Thinner distorts when the back plate is torqued. |
 | `dim-glass-rise` | Glass dome rise | **unknown** mm | — | Requires measurement or research | The reference shows a domed lens: the highlight curves. How far it rises cannot be read from a picture with no scale, so it is drawn open. |
 | `dim-proposed-glass` | Proposed inset glass thickness | 0.7 mm | ±0.05 | Proposed engineering specification | Chemically strengthened glass, printed on the back face so the emblem cannot be scratched off. |
@@ -532,6 +536,7 @@ The research read these pages for this package:
 - What chain gauge and length? Measure the links and the chain on the bench.
 - Can a dry wall pad hold under 50 kΩ on skin? Test it on 10 subjects before committing to the electrode geometry.
 - Where does the radio radiate from inside a copper teardrop? Measure the antenna efficiency with the shell on.
+- The reference reads bronze, but the priced material is C110 copper. Is the finish bare copper, bronze, or a bronze patina over copper? Ask Heru to decide the finish. The finish changes no dimension and no mass basis; it changes the price line, so if it is bronze, verify the price against a bronze supplier before the bill is quoted.
 - What does the module actually contain? Photograph the open module; a port is this design's reading.
 - Which standard applies if it is sold as a wellness device rather than a medical one? Ask a test house and get the answer in writing.
 

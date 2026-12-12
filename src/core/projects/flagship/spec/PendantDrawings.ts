@@ -197,6 +197,20 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
     ],
   },
   {
+    id: "pendant-detail-button",
+    view: "detail",
+    file: "pendant-detail-button.svg",
+    title: "Detail: the module button and its seal",
+    subtitle: "Section through the right module at 8:1: the cap, the pocket, the boot that seals it and the travel it needs.",
+    scale: "8:1 at 32 px/mm",
+    dimensionIds: ["dim-button-dia", "dim-button-travel", "dim-button-pocket", "dim-button-seal"],
+    callouts: [
+      callout("PN-34", "Module button, sealed with a boot"),
+      callout("PN-18", "Micro-controller module, cut through the pocket"),
+      callout("PN-14", "USB-C receptacle, beside the button"),
+    ],
+  },
+  {
     id: "pendant-exploded",
     view: "exploded",
     file: "pendant-exploded.svg",

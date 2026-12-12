@@ -177,10 +177,15 @@
   <text x="686" y="627" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.05 g</text>
   <rect x="590" y="640" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
   <line x1="616" y1="651" x2="642" y2="651" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
-  <text x="648" y="649" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-33</text>
-  <text x="686" y="649" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Packaging set × 1</text>
-  <text x="686" y="661" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">12.00 g</text>
+  <text x="648" y="649" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-34</text>
+  <text x="686" y="649" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Module button × 1</text>
+  <text x="686" y="661" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.20 g</text>
+  <rect x="590" y="674" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="685" x2="642" y2="685" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="683" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-33</text>
+  <text x="686" y="683" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Packaging set × 1</text>
+  <text x="686" y="695" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">12.00 g</text>
   <text x="70" y="112" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">EXPLODED ALONG THE ASSEMBLY AXIS — LEADERS FOLLOW BILL ORDER, TABLE IS THE BILL</text>
-  <text x="590" y="112" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">SHIPPED 58.39 g · WORN 46.39 g · 33 LINES</text>
+  <text x="590" y="112" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">SHIPPED 58.59 g · WORN 46.59 g · 34 LINES</text>
   <text x="34" y="760" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
 </svg>

@@ -20,6 +20,7 @@ import {
   checkEvidenceClasses,
   checkMissingTolerances,
   checkPackage,
+  checkBillOnSheet,
   checkStructural,
   checkUnsupportedMeasurements,
   type CheckFinding,
@@ -43,11 +44,11 @@ function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
   return hit;
 }
 
-test("H1.40 all eight checkers exist and are named", () => {
-  assert.equal(CHECKER_RULES.length, 8);
+test("H1.40 all nine checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 9);
   assert.deepEqual(
     [...CHECKER_RULES].sort(),
-    ["bom-to-assembly", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "structural", "unsupported-measurements"],
+    ["bill-on-sheet", "bom-to-assembly", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "structural", "unsupported-measurements"],
   );
 });
 
@@ -197,6 +198,22 @@ test("H1.40 a stated total mass is the bill sum, not a memory of one", () => {
   stale.dimensions.find((entry) => entry.id === "d-v-129")!.value = 1506;
   const row = stale.dimensions.find((entry) => entry.id === "d-v-129")!;
   assert.ok(Math.abs((row.value as number) - stale.massG) > 1);
+});
+
+test("H1.40 bill-on-sheet: a bill line that no sheet draws fails", () => {
+  assert.deepEqual(checkBillOnSheet(PENDANT_SPECIFICATION, PENDANT_SHEETS), []);
+  assert.deepEqual(checkBillOnSheet(VEST_SPECIFICATION, VEST_SHEETS), []);
+
+  /* Drop the button from every sheet: the bill still has it, the drawing set does not. */
+  const stripped = PENDANT_SHEETS.map((sheet) => ({
+    ...sheet,
+    callouts: sheet.callouts.filter((entry) => entry.ref !== "PN-34"),
+  }));
+  const findings = checkBillOnSheet(PENDANT_SPECIFICATION, stripped);
+  assert.ok(
+    findings.some((entry) => entry.rule === "bill-on-sheet" && entry.where === "PN-34"),
+    "the checker missed a bill line that no sheet draws",
+  );
 });
 
 test("H1.40 the whole package is clean, and a broken copy is not", () => {

@@ -82,6 +82,9 @@ closed in this environment, with the reason in the last column.
 | 56 | The two reference pictures recorded as quality reference only | `evidence/REFERENCE-INDEX.md` | done | Dated 2026-12-12: no file, no hash, no scale, no dimension read from them, no blocker closed |
 | 57 | Pendant features the reference shows, added or corrected | `spec/PendantSpecification.ts`, `spec/testplans.ts` | done | Faceted shoulders and bezel named; lens is a slumped dark dome with `dim-glass-rise` open; sensor pad is a tab; new `PN-34` button, 0.2 g, at step 7 |
 | 58 | Vest web described as the picture shows it | `spec/VestSpecification.ts` V-01 | done | Strands around large open organic holes, lower edges drawn into frozen drips |
+| 60 | The button gets its own dimensioned detail | `sheets/pendant-detail-button.svg` | done | 2000 × 1000: cap Ø6 ±0.1, travel 1.5 ±0.2, pocket 1.2 ±0.1, boot wall 0.6 ±0.05, with the port beside it |
+| 61 | A checker that every bill line is on a sheet | `DrawingChecks.ts` `checkBillOnSheet` | done | Ninth drawing checker; proved by stripping `PN-34` from every sheet, which fails |
+| 62 | The finish is Heru's call, not the package's | `spec/PendantSpecification.ts` open questions | done | C110 copper stays the priced material; the bronze look is an open finish question that changes no dimension and no mass basis |
 | 59 | The consolidated report | `FINAL-REPORT.md` | done | Numbers with basis, 19 sheets with pixel sizes, test counts, contradictions and who was right, price split, blockers, the plain statement |
 
 ## Repairs made in the first pass (H1.39a)
