@@ -743,3 +743,119 @@ The checker list is now fourteen, and the pendant is unaffected: it has no `proc
 No measurement and no test is claimed. `V-31`, `d-v-201`…`d-v-206`, `PN-25` and `dim-pad-proud` are
 still unmeasured, `t-v-24`, `t-v-25`, `t-fit-pad` and the new `t-v-32` are still `not started`, and the
 vest is still prototype stage 1.
+
+## 14. The bill follows the design, 2026-12-12
+
+PIECE 16 changed a panel from one casting to four. The drawing and the stack moved; the bill did not.
+This section moves it, and leaves a checker behind so the next change cannot move one without the other.
+
+### 14.1 What the bill now says about segments
+
+One line per panel, kept, because a bonded panel is bought as one panel. What changed is that the line
+now names what it covers:
+
+| Line | `spec` | `pieces` | `cavities` | Note |
+|---|---|---|---|---|
+| `V-01` | "one panel in 4 cast segments bonded on 12 mm laps" | 4 | 4 | "eight castings per garment with V-02. The mass below is the bonded panel, 4 × 31.75 g" |
+| `V-02` | same | 4 | 4 | "four mirrored cavities; shares the eight-cavity family with V-01" |
+
+Eight castings per garment, named on both lines, not hidden behind the word "panel". Mass is unchanged
+at **903.90 g** because each panel is still one bonded part of 127 g and 110 g; the split is in the
+pieces, not in the grams. `panel-envelope` now fails a line whose `pieces` or `cavities` disagree with
+the component's `segments`, so a "panel" that hides castings cannot pass.
+
+**One correction to the brief.** The garment has **four lap joints, not eight**: a 2 × 2 grid makes one
+vertical and one horizontal lap per panel, and the lap is counted once per line. Eight is the number of
+**castings** per garment. The bonded area used in `d-v-143` (20 832 mm²) is 4 joints × 434 mm average
+length × 12 mm. The tests below sample that geometry, and say four.
+
+### 14.2 Tooling, before and after
+
+| Row | What | Before | After | Basis |
+|---|---|---|---|---|
+| `tl-v-01` | Panel mould set | A$2 400 (2 cavities, one per panel) | **A$9 600 (8 cavities, four per panel)** | A$1 200 per cavity: this package's allowance, not a quote. No shop found publishes a cavity price |
+| `tl-v-02` | Lap bonding jig and flat platen, 600 × 400 mm | A$0 (no lap existed) | **A$1 800** | allowance, not a quote; no shop publishes a jig price |
+
+What the old figure assumed: one cavity per panel, A$1 200 a cavity, and no second operation. That
+A$2 400 was **never stated on its own** — it sat inside the per-panel "casting, trimming and mould
+amortisation" estimate and was only implied by the note "one mould set serves 5 000 casts". The tooling
+rows now exist, so the assumption is visible and can be wrong in public rather than in private.
+
+Per-unit effect: the amortisation component of each panel line is now A$1.92 (9 600 ÷ 5 000) where it
+was A$0.48 (2 400 ÷ 5 000), and the panel line's parts sum is still A$210.00 and A$195.00 because the
+rest of the earlier estimate was an unquoted process allowance. That allowance is now its own labelled
+component: A$165.45 and A$151.93, "overhead, yield and packing, the balance of the earlier estimate".
+Nothing was invented to make the total look better; the total did not move.
+
+### 14.3 Labour, at a published rate
+
+The bill carries **no assembly labour**, and that is now a recorded decision, not an omission.
+
+| Field | Value |
+|---|---|
+| Rate | **A$33.85/h** |
+| Basis | Published award minimum: Fair Work Pay Guide, Manufacturing and Associated Industries and Occupations Award **MA000010**, C12 casual, effective 1 July 2026, published 2026-07-28 |
+| Assembly minutes | 277 min, summed from the 24 steps in code, not typed |
+| Assembly cost | **A$156.27** at that rate |
+| In `costAud` | No: the bill price is parts and process only |
+
+Why excluded: a published award minimum is a floor, not a shop rate, and quoting it as a product cost
+would understate what a builder charges. The number is stated so the effect of the design is visible:
+the segment route moved `a-v-01` from 6 to 26 minutes, which is **+20 min = A$11.28** at this rate. The
+panel lines now also carry 56 min each of casting, trimming and bonding at the same rate, A$31.59, where
+the old line had one unnamed process figure.
+
+### 14.4 Tests that now touch a joint
+
+| Row | What it now does |
+|---|---|
+| `t-v-32` joint peel | Coupons from both panels, both joint directions; five coupons cover the four joints. 4 N per 25 mm, no gap at 30 % stretch. Proves `d-v-138` and `d-v-142` |
+| `t-v-07` wash | One of the three samples is now **a jointed panel with two 12 mm laps**, and laps are checked every fifth cycle with nodes and seams. Proves `d-v-138` |
+| `t-v-09` seam peel | Peels the side seam **and** a segment lap, both at 30 % stretch, and now proves `d-v-138` as well as `d-v-107` |
+| `fit-v-joint` | The drawn lap against the joint load: 12 ±1 mm against 2.9 mm required, 8.1 mm margin |
+
+No test is claimed as run. All four rows are `not started`.
+
+### 14.5 The fifteenth checker
+
+`change-propagation` compares every row to `spec/dimensionBaseline.ts`, the recorded value of all 125
+dimensions at the last accepted change, and builds the dependency graph from the `inputs` field. If a
+row moved and a row that cites it did not, it fails and names the dependent:
+
+> `d-v-flat-width`: cites `d-v-seam-width`, which moved from 48 to 46, but this row still holds 538
+
+It also fails a row that has no baseline value at all, so a new dimension cannot slip in unrecorded.
+
+Proved in `tests/h1-40-checkers.test.ts`, "H1.51 change-propagation":
+1. `d-v-seam-width` set to 46 alone → fails on `d-v-flat-width` and on `d-v-143`, which both cite it.
+2. A new row with no baseline entry → fails "no baseline value".
+3. Both real packages → silent.
+
+### 14.6 Legibility, at two sizes
+
+| View | Result |
+|---|---|
+| Both elevations at 2000 px | Joint labels and the lap callout read clearly: `4 SEGMENTS · 281 ±2 × 177 ±2`, `SEGMENT JOINT 12 ±1` |
+| Both elevations at 390 px (phone width) | **Not legible.** 9 px type at 0.195 scale is 1.8 px. The sheet reads as a shape, not a drawing |
+
+Fix: a new tenth vest sheet, `vest-detail-joint`, built on a 900 px canvas with 14 to 20 px type. At
+390 px its title, "ONE PANEL, FOUR SEGMENTS", `LAP 12 mm ±1`, `0.2 ±0.05 mm bond line`, `PANEL FLAT 538
+±2 × 330 ±5` and its five fact lines are all readable. The elevations keep their 9 px callouts, which is
+right for a drawing; the phone view has a sheet made for it.
+
+### 14.7 Counts, after this turn
+
+| | Before | After |
+|---|---|---|
+| Vest sheets | 9 | **10** |
+| Package checkers | 14 | **15** |
+| Bill lines | 38 | 38 |
+| Priced tools | 0 | **2** |
+| Labour basis rows | 0 | **1** |
+| Vest mass | 903.90 g | 903.90 g |
+| Vest cost, parts and process | A$1 180.70 | A$1 180.70 |
+| Assembly labour, excluded by decision | none stated | **A$156.27** at A$33.85/h |
+| Test rows | 32 | 32 |
+
+`V-31` is still unmeasured, the vest is still prototype stage 1, and copper is unchanged. No measurement
+and no test is claimed.

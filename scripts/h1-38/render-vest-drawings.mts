@@ -214,6 +214,55 @@ function frontSheet(): { svg: string; drawn: string[] } {
   return { svg: frame("Dimensioned front elevation", sheet("vest-dimensioned-front").subtitle, 1240, sheetHeight, body2.join("\n  ")), drawn };
 }
 
+/* --------------------------- segment joint sheet -------------------------- */
+
+/**
+ * A small canvas with large type. The elevations carry the joint as a 9 px
+ * label, which is right for a drawing and unreadable on a phone; this sheet
+ * carries the same facts at 15 to 20 px on a 900 px canvas, so they survive a
+ * 390 px view.
+ */
+function jointDetailSheet(): { svg: string; drawn: string[] } {
+  const body: string[] = [];
+  const x0 = 120;
+  const y0 = 230;
+  const w = 380;
+  const h = 230;
+
+  body.push(`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="2.5"/>`);
+  body.push(`<line x1="${x0 + w / 2}" y1="${y0}" x2="${x0 + w / 2}" y2="${y0 + h}" stroke="${WARM}" stroke-width="4" stroke-dasharray="12 7"/>`);
+  body.push(`<line x1="${x0}" y1="${y0 + h / 2}" x2="${x0 + w}" y2="${y0 + h / 2}" stroke="${WARM}" stroke-width="4" stroke-dasharray="12 7"/>`);
+  body.push(label(x0, y0 - 40, "ONE PANEL, FOUR SEGMENTS", INK, 20, "start"));
+  body.push(label(x0, y0 - 18, `${val("d-v-144", 4)} segments · 2 columns · 2 rows`, WARM, 15, "start"));
+  body.push(label(x0 + w / 2 + 20, y0 + h / 2 + 36, `LAP ${valueText("d-v-138")}`, WARM, 16, "start"));
+  body.push(label(x0 + w + 18, y0 + h / 2 - 6, `BOND ${valueText("d-v-141")}`, DIM, 15, "start"));
+  body.push(label(x0 + w + 18, y0 + h / 2 + 18, "SEGMENTS BONDED", DIM, 15, "start"));
+  body.push(dimLine(x0, y0 + h + 30, x0 + w, y0 + h + 30));
+  body.push(label(x0 + w / 2, y0 + h + 52, `PANEL FLAT ${valueText("d-v-flat-width")} × ${valueText("d-v-flat-height")}`, INK, 15, "middle"));
+
+  const facts = [
+    `SEGMENT ${valueText("d-v-139")} × ${valueText("d-v-140")} flat`,
+    "8 CAVITIES · 8 CASTINGS PER GARMENT",
+    `4 LAP JOINTS · ${valueText("d-v-142")} of adhesive`,
+    "TOOL tl-v-01 · BOND JIG tl-v-02",
+    "TEST t-v-32 · 4 N per 25 mm of lap",
+  ];
+  facts.forEach((fact, index) => {
+    body.push(label(x0, y0 + h + 96 + index * 26, fact, index === 0 ? INK : ACCENT, 15, "start"));
+  });
+
+  const drawn = ["V-01"];
+  const tableY = y0 + h + 96 + facts.length * 26 + 40;
+  const calloutY = tableY + 40 + sheet("vest-detail-joint").dimensionIds.length * 17 + 10;
+  const body2 = [
+    ...body,
+    dimensionTable(sheet("vest-detail-joint").dimensionIds, x0, tableY),
+    table("vest-detail-joint", drawn, x0, calloutY, 420, 1),
+  ];
+  const height = calloutY + 40 + drawn.length * 17 + 40;
+  return { svg: frame(sheet("vest-detail-joint").title, sheet("vest-detail-joint").subtitle, 900, height, body2.join("\n  ")), drawn };
+}
+
 /* ------------------------------- rear sheet ------------------------------- */
 
 function rearSheet(): { svg: string; drawn: string[] } {
@@ -470,7 +519,7 @@ function explodedSheet(): { svg: string; drawn: string[] } {
 /* --------------------------------- write ---------------------------------- */
 
 mkdirSync(OUT, { recursive: true });
-const sheets = [frontSheet(), rearSheet(), sideSheet(), gelSection(), electrodeDetail(), connectorDetail(), explodedSheet()];
+const sheets = [frontSheet(), rearSheet(), sideSheet(), gelSection(), electrodeDetail(), connectorDetail(), explodedSheet(), jointDetailSheet()];
 const files = [
   "vest-dimensioned-front.svg",
   "vest-elevation-rear.svg",
@@ -479,6 +528,7 @@ const files = [
   "vest-detail-electrode.svg",
   "vest-detail-connector.svg",
   "vest-exploded.svg",
+  "vest-detail-joint.svg",
 ];
 sheets.forEach((entry, index) => writeFileSync(join(OUT, files[index]), entry.svg));
 console.log(`wrote ${sheets.length} vest sheets to ${OUT}`);

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 975" width="900" height="975" role="img" aria-label="Segment joint detail">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(232,228,220,0.05)" stroke-width="1"/>
+    </pattern>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#f0b98a"/>
+    </marker>
+    <marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3">
+      <circle cx="3" cy="3" r="2" fill="#f0b98a"/>
+    </marker>
+  </defs>
+  <rect width="900" height="975" fill="#0a0b0d"/>
+  <rect width="900" height="975" fill="url(#grid)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.1">SEGMENT JOINT DETAIL</text>
+  <text x="34" y="70" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10.5" letter-spacing="0.9">One panel in four segments, the 12 mm lap and the bond line, drawn with type large enough to read on a phone.</text>
+  <line x1="34" y1="86" x2="866" y2="86" stroke="rgba(232,228,220,0.16)"/>
+  <rect x="120" y="230" width="380" height="230" fill="none" stroke="#e8e4dc" stroke-width="2.5"/>
+  <line x1="310" y1="230" x2="310" y2="460" stroke="#f0b98a" stroke-width="4" stroke-dasharray="12 7"/>
+  <line x1="120" y1="345" x2="500" y2="345" stroke="#f0b98a" stroke-width="4" stroke-dasharray="12 7"/>
+  <text x="120" y="190" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="20" text-anchor="start">ONE PANEL, FOUR SEGMENTS</text>
+  <text x="120" y="212" fill="#f0b98a" font-family="ui-monospace, monospace" font-size="15" text-anchor="start">4 segments · 2 columns · 2 rows</text>
+  <text x="330" y="381" fill="#f0b98a" font-family="ui-monospace, monospace" font-size="16" text-anchor="start">LAP 12 mm ±1</text>
+  <text x="518" y="339" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="15" text-anchor="start">BOND 0.2 mm ±0.05</text>
+  <text x="518" y="363" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="15" text-anchor="start">SEGMENTS BONDED</text>
+  <line x1="120" y1="490" x2="500" y2="490" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="310" y="512" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="15" text-anchor="middle">PANEL FLAT 538 mm ±2 × 330 mm ±5</text>
+  <text x="120" y="556" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="15" text-anchor="start">SEGMENT 281 mm ±2 × 177 mm ±2 flat</text>
+  <text x="120" y="582" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="15" text-anchor="start">8 CAVITIES · 8 CASTINGS PER GARMENT</text>
+  <text x="120" y="608" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="15" text-anchor="start">4 LAP JOINTS · 5.7 g ±1.4 of adhesive</text>
+  <text x="120" y="634" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="15" text-anchor="start">TOOL tl-v-01 · BOND JIG tl-v-02</text>
+  <text x="120" y="660" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="15" text-anchor="start">TEST t-v-32 · 4 N per 25 mm of lap</text>
+  <text x="120" y="726" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" text-anchor="start">DIMENSIONS ON THIS SHEET (SECTION 2)</text>
+  <text x="120" y="746" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-138</text>
+  <text x="240" y="746" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">12 mm ±1</text>
+  <text x="520" y="746" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="120" y="763" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-139</text>
+  <text x="240" y="763" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">281 mm ±2</text>
+  <text x="520" y="763" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">COMPUTED</text>
+  <text x="120" y="780" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-140</text>
+  <text x="240" y="780" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">177 mm ±2</text>
+  <text x="520" y="780" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">COMPUTED</text>
+  <text x="120" y="797" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-141</text>
+  <text x="240" y="797" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">0.2 mm ±0.05</text>
+  <text x="520" y="797" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="120" y="814" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-142</text>
+  <text x="240" y="814" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">5.7 g ±1.4</text>
+  <text x="520" y="814" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">COMPUTED</text>
+  <text x="120" y="831" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-144</text>
+  <text x="240" y="831" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">4 count ±0</text>
+  <text x="520" y="831" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="120" y="878" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.1">CALLOUTS — 1 ROWS, EACH DRAWN ON THIS SHEET</text>
+  <text x="120" y="898" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-01</text>
+  <text x="166" y="898" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Front gel web panel</text>
+  <text x="34" y="957" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
+</svg>

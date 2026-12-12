@@ -376,6 +376,16 @@ export const VEST_SHEETS: DrawingSheet[] = [
     dimensionIds: [],
     callouts: VEST_SPECIFICATION.components.map((component) => callout(component.ref, component.name)),
   },
+  {
+    id: "vest-detail-joint",
+    view: "detail",
+    file: "vest-detail-joint.svg",
+    title: "Segment joint detail",
+    subtitle: "One panel in four segments, the 12 mm lap and the bond line, drawn with type large enough to read on a phone.",
+    scale: "1:2 on A4",
+    dimensionIds: ["d-v-138", "d-v-139", "d-v-140", "d-v-141", "d-v-142", "d-v-144"],
+    callouts: [callout("V-01", "Front gel web panel")],
+  },
 ];
 
 export const VEST_CRITICAL_DIMENSIONS = [

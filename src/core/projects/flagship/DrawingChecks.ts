@@ -22,6 +22,7 @@
 import type { ProductSpecification } from "./Specification";
 import { buildToleranceStack, sumMassG, lineMassG } from "./Specification";
 import { REFERENCE_ROWS } from "./spec/referenceRows";
+import { DIMENSION_BASELINE } from "./spec/dimensionBaseline";
 
 export type SheetView =
   | "front"
@@ -535,6 +536,78 @@ export function checkPanelEnvelope(spec: ProductSpecification): CheckFinding[] {
     if (!envelope.source || envelope.source.trim().length < 20) {
       out.push(finding("panel-envelope", part.ref, "the envelope has no source that can be read"));
     }
+    const line = spec.bom.find((entry) => entry.ref === part.ref);
+    if (line) {
+      if (line.pieces !== pieces) {
+        out.push(
+          finding(
+            "panel-envelope",
+            part.ref,
+            `the bill line says ${line.pieces ?? 1} piece(s) but the part is cast in ${pieces}`,
+          ),
+        );
+      }
+      if ((line.cavities ?? 1) < pieces) {
+        out.push(
+          finding(
+            "panel-envelope",
+            part.ref,
+            `the bill line claims ${line.cavities ?? 1} cavities for a part cast in ${pieces} pieces`,
+          ),
+        );
+      }
+    }
+  }
+  return out;
+}
+
+/* 15 -------------------------- change propagation -------------------------- */
+
+export type DimensionBaseline = Record<string, number | null>;
+
+/**
+ * When a row that others cite changes value, every row that cites it has to
+ * change too, in the same commit. A value that moves alone is the start of a
+ * package that contradicts itself. `DIMENSION_BASELINE` is the memory of the
+ * last accepted values; this checker compares the tree to it and names the row
+ * that was left behind.
+ */
+export function checkChangePropagation(
+  spec: ProductSpecification,
+  baseline: DimensionBaseline = DIMENSION_BASELINE,
+): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  const known = new Set(spec.dimensions.map((dim) => dim.id));
+  const changed = new Set<string>();
+
+  for (const dim of spec.dimensions) {
+    if (!(dim.id in baseline)) {
+      out.push(finding("change-propagation", dim.id, "has no baseline value, so a change to it cannot be seen"));
+      continue;
+    }
+    if (baseline[dim.id] !== dim.value) changed.add(dim.id);
+  }
+
+  const dependents = new Map<string, string[]>();
+  for (const dim of spec.dimensions) {
+    for (const input of dim.inputs ?? []) {
+      if (!known.has(input)) continue;
+      dependents.set(input, [...(dependents.get(input) ?? []), dim.id]);
+    }
+  }
+
+  for (const id of changed) {
+    for (const dependent of dependents.get(id) ?? []) {
+      if (changed.has(dependent)) continue;
+      const row = spec.dimensions.find((dim) => dim.id === dependent)!;
+      out.push(
+        finding(
+          "change-propagation",
+          dependent,
+          `cites ${id}, which moved from ${baseline[id]} to ${spec.dimensions.find((dim) => dim.id === id)!.value}, but this row still holds ${row.value}`,
+        ),
+      );
+    }
   }
   return out;
 }
@@ -556,6 +629,7 @@ export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[],
     ...checkRequirementCoverage(spec),
     ...checkReferenceOwnership(spec),
     ...checkPanelEnvelope(spec),
+    ...checkChangePropagation(spec),
   ];
 }
 
@@ -574,6 +648,7 @@ export const CHECKER_RULES = [
   "requirement-coverage",
   "reference-ownership",
   "panel-envelope",
+  "change-propagation",
 ] as const;
 
 export type CheckerRule = (typeof CHECKER_RULES)[number];

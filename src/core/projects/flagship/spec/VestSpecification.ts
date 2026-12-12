@@ -579,6 +579,8 @@ const ASSEMBLY: AssemblyStep[] = [
   { order: 24, id: "a-v-24", action: "Charge, pair and pack", parts: ["V-27", "V-09", "V-38"], method: "Charge to 60 percent, pair to a test phone, weigh, pack with the charger, plugs and insert", tooling: "Charging bench, pairing station, 1 g balance", check: "Charge current 1 A plus or minus 0.1, pairing under 30 s, shipped mass 904 g plus or minus 20 g", minutes: 6, risk: "Shipping at a high state of charge is a transport-regulation problem." },
 ];
 
+const ASSEMBLY_MINUTES = ASSEMBLY.reduce((sum, step) => sum + step.minutes, 0);
+
 /* -------------------------------- electrical ------------------------------ */
 
 const ELECTRICAL: Electrical = {
@@ -664,12 +666,14 @@ const BOM: BomEntry[] = [
     ref: "V-01",
     name: "Front gel web panel",
     qty: 1,
-    spec: "Cast silicone 35A, lime, M size",
+    spec: "Cast silicone 35A, lime, M size - one panel in 4 cast segments bonded on 12 mm laps",
     sourcing: "Custom cast",
     unitCostAud: 210,
     costBasis: "estimate",
     leadTimeDays: 28,
-    note: "Tooling amortised over the first 50 units. The silicone is verified; the casting and the mould are not.",
+    pieces: 4,
+    cavities: 4,
+    note: "One bonded panel, four cast pieces, four cavities: eight castings per garment with V-02. The mass below is the bonded panel, 4 x 31.75 g. Tooling is priced on its own row, not inside this line.",
     price: [
       {
         label: "Platinum-cure silicone, 35 Shore A",
@@ -679,19 +683,41 @@ const BOM: BomEntry[] = [
         checkedOn: "2026-12-12",
         arithmetic: "panel 127 g = 0.127 kg; A$434.50 ÷ 5 kg = A$86.90/kg; 0.127 × 86.90 = A$11.04",
       },
-      { label: "Casting, trimming and mould amortisation", aud: 198.96, basis: "estimate" },
+      {
+        label: "Casting, trimming and bonding labour, 56 min at the published casual minimum",
+        aud: 31.59,
+        basis: "estimate",
+        source: "Fair Work Pay Guide MA000010, C12 casual A$33.85/h, effective 1 July 2026, published 2026-07-28",
+        checkedOn: "2026-12-12",
+        arithmetic: "4 segments at 8 casts/h = 30 min, trim 6 min, bond 2 laps 20 min = 56 min; 56 / 60 x 33.85 = A$31.59",
+      },
+      {
+        label: "Tool amortisation, eight-cavity set at A$9 600 over 5 000 panels",
+        aud: 1.92,
+        basis: "estimate",
+        checkedOn: "2026-12-12",
+        arithmetic: "9 600 / 5 000 = 1.92 per panel",
+      },
+      {
+        label: "Unquoted process allowance: overhead, yield and packing, the balance of the earlier A$198.96",
+        aud: 165.45,
+        basis: "estimate",
+        arithmetic: "210.00 - 11.04 silicone - 31.59 labour - 1.92 tooling = 165.45",
+      },
     ],
   },
   {
     ref: "V-02",
     name: "Back gel web panel",
     qty: 1,
-    spec: "Cast silicone 35A, lime, M size",
+    spec: "Cast silicone 35A, lime, M size - one panel in 4 cast segments bonded on 12 mm laps",
     sourcing: "Custom cast",
     unitCostAud: 195,
     costBasis: "estimate",
     leadTimeDays: 28,
-    note: "Shares the mould family with V-01. The silicone is verified; the casting is not.",
+    pieces: 4,
+    cavities: 4,
+    note: "Shares the eight-cavity mould family with V-01: four mirrored cavities. One bonded panel, four cast pieces. The silicone is verified; the casting and the tooling are not.",
     price: [
       {
         label: "Platinum-cure silicone, 35 Shore A",
@@ -701,7 +727,27 @@ const BOM: BomEntry[] = [
         checkedOn: "2026-12-12",
         arithmetic: "panel 110 g = 0.110 kg; A$434.50 ÷ 5 kg = A$86.90/kg; 0.110 × 86.90 = A$9.56",
       },
-      { label: "Casting, trimming and mould amortisation", aud: 185.44, basis: "estimate" },
+      {
+        label: "Casting, trimming and bonding labour, 56 min at the published casual minimum",
+        aud: 31.59,
+        basis: "estimate",
+        source: "Fair Work Pay Guide MA000010, C12 casual A$33.85/h, effective 1 July 2026, published 2026-07-28",
+        checkedOn: "2026-12-12",
+        arithmetic: "4 segments at 8 casts/h = 30 min, trim 6 min, bond 2 laps 20 min = 56 min; 56 / 60 x 33.85 = A$31.59",
+      },
+      {
+        label: "Tool amortisation, eight-cavity set at A$9 600 over 5 000 panels",
+        aud: 1.92,
+        basis: "estimate",
+        checkedOn: "2026-12-12",
+        arithmetic: "9 600 / 5 000 = 1.92 per panel",
+      },
+      {
+        label: "Unquoted process allowance: overhead, yield and packing, the balance of the earlier A$185.44",
+        aud: 151.93,
+        basis: "estimate",
+        arithmetic: "195.00 - 9.56 silicone - 31.59 labour - 1.92 tooling = 151.93",
+      },
     ],
   },
   { ref: "V-03", name: "Strand junction doubler", qty: 12, spec: "Integral cast boss", sourcing: "Custom cast", unitCostAud: 3.2, costBasis: "estimate", leadTimeDays: 28, note: "No separate part: the cost is the mould boss it needs." },
@@ -846,6 +892,38 @@ export const VEST_SPECIFICATION: ProductSpecification = {
     process: "Silicone compression moulding",
     source:
       "Formero, silicone compression moulding page, practical size range about 300 x 300 x 150 mm, read 2026-12-12; https://formero.com.au/silicone-compression-moulding",
+  },
+  tooling: [
+    {
+      id: "tl-v-01",
+      what: "Panel mould set: eight cavities, four per panel, each 281 x 177 mm flat with its own lap edge",
+      aud: 9600,
+      basis: "estimate",
+      cavities: 8,
+      previousAud: 2400,
+      previousAssumption:
+        "One cavity per panel, A$1 200 per cavity, 2 cavities: A$2 400. That figure sat inside the A$198.96 'casting, trimming and mould amortisation' line and was never stated on its own.",
+      note: "A$1 200 per cavity is this package's allowance, not a quote: no shop found publishes a cavity price. It moved by a factor of four because the cavity count went from 2 to 8, and cavity count is what drives EDM and polishing time.",
+    },
+    {
+      id: "tl-v-02",
+      what: "Lap bonding jig and flat platen for the 12 mm segment laps, 600 x 400 mm working area",
+      aud: 1800,
+      basis: "estimate",
+      previousAud: 0,
+      previousAssumption: "No lap existed before the four-segment decision, so no second-operation tool existed either.",
+      note: "New second-operation tooling the segment route needs. No shop publishes a price for a bonding jig; A$1 800 is this package's allowance.",
+    },
+  ],
+  labour: {
+    rateAudPerHour: 33.85,
+    basis: "published-minimum",
+    source:
+      "Fair Work Pay Guide, Manufacturing and Associated Industries and Occupations Award MA000010, C12 casual A$33.85/h, effective 1 July 2026, published 2026-07-28",
+    assemblyMinutes: ASSEMBLY_MINUTES,
+    assemblyCostAud: Math.round((ASSEMBLY_MINUTES / 60) * 33.85 * 100) / 100,
+    includedInCostAud: false,
+    note: "The bill price is parts and process only. Assembly labour is stated here and excluded from costAud, as a recorded decision of this turn: a published award minimum is a floor, not a shop rate, and quoting it as a product cost would understate what a builder charges. The segment route adds 20 minutes to a-v-01 (6 to 26), which is A$11.28 at this rate.",
   },
   toleranceStacks: VEST_FITS,
   performanceRequirements: [

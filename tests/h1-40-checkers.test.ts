@@ -23,6 +23,7 @@ import {
   checkPanelEnvelope,
   checkPackage,
   checkBillOnSheet,
+  checkChangePropagation,
   checkComputedInputs,
   checkReferenceOwnership,
   checkRequirementCoverage,
@@ -52,11 +53,11 @@ function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
   return hit;
 }
 
-test("H1.40 all fourteen checkers exist and are named", () => {
-  assert.equal(CHECKER_RULES.length, 14);
+test("H1.40 all fifteen checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 15);
   assert.deepEqual(
     [...CHECKER_RULES].sort(),
-    ["bill-on-sheet", "bom-to-assembly", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "panel-envelope", "reference-ownership", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
+    ["bill-on-sheet", "bom-to-assembly", "change-propagation", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "panel-envelope", "reference-ownership", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
   );
 });
 
@@ -384,4 +385,51 @@ test("H1.50 panel-envelope: a panel bigger than the mould, made in one piece, fa
   );
 
   assert.deepEqual(checkPanelEnvelope(VEST_SPECIFICATION), []);
+});
+
+/* ---------------------------------------------------------------------------
+ * H1.50 — the bill may not hide castings, and a value may not move alone.
+ * ------------------------------------------------------------------------- */
+
+test("H1.50 panel-envelope: the bill line must say how many pieces and cavities a panel needs", () => {
+  const silent = cloneSpec(VEST_SPECIFICATION);
+  const line = silent.bom.find((entry) => entry.ref === "V-01")!;
+  line.pieces = 1;
+  assert.ok(
+    checkPanelEnvelope(silent).some((entry) => /bill line says 1 piece/.test(entry.problem)),
+    "a bill line that says one piece for a four-piece panel must fail",
+  );
+
+  const thin = cloneSpec(VEST_SPECIFICATION);
+  thin.bom.find((entry) => entry.ref === "V-02")!.cavities = 2;
+  assert.ok(
+    checkPanelEnvelope(thin).some((entry) => /2 cavities for a part cast in 4/.test(entry.problem)),
+    "four pieces from two cavities must fail",
+  );
+
+  assert.deepEqual(checkPanelEnvelope(VEST_SPECIFICATION), []);
+});
+
+test("H1.51 change-propagation: a value that moves alone fails, and names the row left behind", () => {
+  const alone = cloneSpec(VEST_SPECIFICATION);
+  alone.dimensions.find((dim) => dim.id === "d-v-seam-width")!.value = 46;
+  const findings = checkChangePropagation(alone);
+  assert.ok(
+    findings.some((entry) => entry.where === "d-v-flat-width" && /cites d-v-seam-width/.test(entry.problem)),
+    "changing the seam width alone must fail on the flat width that cites it",
+  );
+  assert.ok(
+    findings.some((entry) => entry.where === "d-v-143"),
+    "the bonded-area row cites the seam width too",
+  );
+
+  const unrecorded = cloneSpec(VEST_SPECIFICATION);
+  unrecorded.dimensions.push({ ...unrecorded.dimensions[0], id: "d-v-not-in-baseline" });
+  assert.ok(
+    checkChangePropagation(unrecorded).some((entry) => /no baseline value/.test(entry.problem)),
+    "a new row with no baseline entry must fail",
+  );
+
+  assert.deepEqual(checkChangePropagation(PENDANT_SPECIFICATION), []);
+  assert.deepEqual(checkChangePropagation(VEST_SPECIFICATION), []);
 });

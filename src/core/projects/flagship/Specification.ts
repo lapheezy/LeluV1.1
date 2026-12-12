@@ -305,6 +305,34 @@ export interface CostComponent {
   arithmetic?: string;
 }
 
+/** One tool, priced as its own row. A tool is bought once; the bill is per garment. */
+export interface ToolingRow {
+  id: string;
+  what: string;
+  aud: number;
+  basis: "estimate" | "verified";
+  /** Cavities the tool carries, when that is what moved the price. */
+  cavities?: number;
+  /** What the figure was before the design changed, when it moved. */
+  previousAud?: number;
+  /** What the previous figure assumed. */
+  previousAssumption?: string;
+  note: string;
+}
+
+/** What the assembly costs at a stated rate. */
+export interface LabourBasis {
+  rateAudPerHour: number;
+  /** `published-minimum` means the rate is in a published pay guide, not a shop's quote. */
+  basis: "published-minimum" | "estimate";
+  source: string;
+  assemblyMinutes: number;
+  assemblyCostAud: number;
+  /** True only when `assemblyCostAud` is already inside `costAud`. */
+  includedInCostAud: boolean;
+  note: string;
+}
+
 export interface BomEntry {
   ref: string;
   name: string;
@@ -320,6 +348,13 @@ export interface BomEntry {
   note: string;
   /** Material and work, when the line has been taken apart. Must sum to `unitCostAud`. */
   price?: CostComponent[];
+  /**
+   * Cast pieces this one line covers, and the cavities the tool needs for them.
+   * A line for a bonded panel must say four, not hide eight castings behind the
+   * word "panel".
+   */
+  pieces?: number;
+  cavities?: number;
   /** Grams per unit, from the mass table. */
   massG?: number | null;
   massBasis?: MassEntry["basis"];
@@ -621,6 +656,10 @@ export interface ProductSpecification {
    * part bigger than this must be segmented, and the checker enforces it.
    */
   processEnvelope?: { widthMm: number; heightMm: number; process: string; source: string };
+  /** Tools, each priced on its own. Not part of the per-unit bill. */
+  tooling?: ToolingRow[];
+  /** What the assembly costs at a stated rate, and whether the bill carries it. */
+  labour?: LabourBasis;
   /** Mass groups this product must account for. */
   requiredMassGroups?: MassGroup[];
   /** Assembled mass from the bill of materials, grams. Never typed: a sum. */

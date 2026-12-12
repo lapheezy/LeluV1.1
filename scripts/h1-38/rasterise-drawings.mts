@@ -17,7 +17,7 @@ import { basename, dirname, extname, join } from "node:path";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 
-const WIDTH = 2000;
+const WIDTH = Number(process.env.RASTER_WIDTH ?? 2000);
 
 const inputs = process.argv.slice(2);
 if (inputs.length === 0) {
