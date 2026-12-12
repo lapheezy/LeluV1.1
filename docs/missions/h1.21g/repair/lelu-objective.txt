@@ -1,0 +1,24 @@
+Make two simultaneous calls to ContinuationRuntime.continueAfterRestore for the same conversation share one provider call.
+
+Do it with three small edits in src/app/scene/genesis/conversation/ContinuationRuntime.ts, so no edit is larger than 60 lines:
+
+1. Next to the existing `private readonly pending = new Map<string, Promise<OpeningRecord>>();` field, add:
+   private readonly continuing = new Map<string, Promise<ContinuationResult>>();
+
+2. Rename the existing public method `continueAfterRestore` to `private async continueAfterRestoreOnce`. Change only its name and visibility; keep its body exactly as it is.
+
+3. Add a new public method immediately before `continueAfterRestoreOnce`:
+   public async continueAfterRestore(conversationId: string): Promise<ContinuationResult> {
+     const running = this.continuing.get(conversationId);
+     if (running) {
+       const result = await running;
+       return { ...result, alreadyPresent: true };
+     }
+     const work = this.continueAfterRestoreOnce(conversationId).finally(() => this.continuing.delete(conversationId));
+     this.continuing.set(conversationId, work);
+     return work;
+   }
+
+Do not invent a helper that does not exist. Do not change the body of continueAfterRestoreOnce. Do not add a dependency.
+
+Then create tests/continuation-concurrency-h1-21g.test.ts with node:test. Stub AIService.speakInConversation with a short delay, call continueAfterRestore twice with Promise.all on one conversation, and assert: the provider was called once, the conversation holds one continuation message, both results name the same message id, and the second result has alreadyPresent true.

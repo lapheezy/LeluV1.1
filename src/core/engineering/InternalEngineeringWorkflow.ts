@@ -982,6 +982,10 @@ export async function runInternalEngineering(
       system: SELECTION_SYSTEM,
       maxTokens: 1_200,
       temperature: 0,
+      // H1.21G measured a selection reply cut at 127 characters with
+      // `finishReason: length`: the hidden reasoning used the whole budget.
+      // The answer is one small JSON object, so it can ask for less.
+      reasoningEffort: "low",
       prompt: [
         "OBJECTIVE",
         trimmedObjective,
@@ -1187,6 +1191,12 @@ export async function runInternalEngineering(
       maxTokens: 2_400,
       timeoutMs: 600_000,
       temperature: 0,
+      // H1.21G measured three empty implementation replies from Groq and
+      // OpenRouter on a 500-line file: the model spent the whole budget on
+      // hidden reasoning and returned no text. This reply is a structured
+      // JSON edit set, so it can ask for less reasoning; the selection step
+      // already does. Without this the run fails before any edit exists.
+      reasoningEffort: "low",
       prompt: [
         "OBJECTIVE",
         trimmedObjective,
@@ -1632,6 +1642,7 @@ export async function runInternalEngineering(
         maxTokens: 1_500,
         timeoutMs: 600_000,
         temperature: 0,
+        reasoningEffort: "low",
         prompt: [
           "OBJECTIVE",
           trimmedObjective,

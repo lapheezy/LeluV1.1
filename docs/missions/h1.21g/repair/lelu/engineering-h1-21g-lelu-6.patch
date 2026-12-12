@@ -1,0 +1,43 @@
+--- a/src/app/scene/genesis/conversation/ContinuationRuntime.ts
++++ b/src/app/scene/genesis/conversation/ContinuationRuntime.ts
+@@ -132,6 +132,8 @@
+ 
+   private readonly store = MediatedStore.getInstance();
+   private readonly pending = new Map<string, Promise<OpeningRecord>>();
++  // Track ongoing continuation calls per conversation so concurrent callers share one provider request
++  private readonly continuing = new Map<string, Promise<ContinuationResult>>();
+ 
+   public static getInstance(): ContinuationRuntime {
+     if (!ContinuationRuntime.instance) ContinuationRuntime.instance = new ContinuationRuntime();
+@@ -307,11 +309,30 @@
+   /* ------------------------------ continuation ----------------------------- */
+ 
+   /**
++   * Public entry that coalesces concurrent calls for the same conversation.
++   * Returns the continuation result, marking `alreadyPresent` true for callers
++   * that waited for an in‑flight request.
++   */
++  public async continueAfterRestore(conversationId: string): Promise<ContinuationResult> {
++    const running = this.continuing.get(conversationId);
++    if (running) {
++      const result = await running;
++      return { ...result, alreadyPresent: true };
++    }
++    const work = this.continueAfterRestoreOnce(conversationId).finally(() => this.continuing.delete(conversationId));
++    this.continuing.set(conversationId, work);
++    return work;
++  }
++
++  // Original implementation renamed to a private helper
++  private async continueAfterRestoreOnce(conversationId: string): Promise<ContinuationResult> {
++
++  /**
+    * After "Yes, Restore". The conversation is already active. Her model reads
+    * the real thread and writes the next thing she says; it is appended ONCE,
+    * with a stable id, so a re-render or a second press cannot duplicate it.
+    */
+-  public async continueAfterRestore(conversationId: string): Promise<ContinuationResult> {
++  private async continueAfterRestoreOnce(conversationId: string): Promise<ContinuationResult> {
+     const store = MultiChatStore.getInstance();
+     const conversation = store.get(conversationId);
+     if (!conversation) {

@@ -1,0 +1,38 @@
+{
+  "id": "h1-21g-continuation-repair",
+  "title": "Prove a restore speaks once, and measure the offer at 1440x900",
+  "why": "H1.21G found that a second restore appended a second continuation because the message id was derived from the last message, which was the continuation itself. The repair anchors the id to the last real turn and adds a guard for stored nested ids. This playbook repeats the unit check, the live provider check and the real 1440x900 browser measurement, and states what each one proves.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "unit",
+      "title": "Run the idempotence test",
+      "kind": "note",
+      "why": "npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/continuation-idempotence-h1-21g.test.ts — two tests: a repeat appends nothing and calls no provider; a stored nested id is recognised. Both must pass."
+    },
+    {
+      "id": "old-code",
+      "title": "Reproduce the original defect",
+      "kind": "note",
+      "why": "Copy ContinuationRuntime.ts aside, run git checkout -- on that one file to return it to 0598e087, run the same test, and confirm the first test fails. Restore the repaired file afterwards. A test that never failed on the old code proves nothing."
+    },
+    {
+      "id": "live",
+      "title": "Measure a real provider repeat",
+      "kind": "note",
+      "why": "npx tsx --tsconfig tsconfig.test.json docs/missions/h1.21g/repair/verify-fix.ts — one conversation, two restores. Expect counts 1 -> 2 -> 2, one continuation id, and alreadyPresent true on the second call. Evidence: docs/missions/h1.21g/repair/live-repeat-restore.json. A provider refusal is NOT TESTED, not a pass."
+    },
+    {
+      "id": "browser",
+      "title": "Measure the offer at a true 1440x900",
+      "kind": "note",
+      "why": "The VM needs Chromium libraries and fonts. Set LD_LIBRARY_PATH to the extracted library directories and FONTCONFIG_FILE to the generated fonts.conf, then run node docs/missions/h1.21g/repair/wp03-visual.mjs. Expect the panel inside 1440x900, buttons not clipped, no horizontal overflow, and repeat counts 1 -> 2 -> 2. Evidence: wp03-1440x900.json and the four PNGs. Without fonts every text box has zero height and the panel looks empty; that is the harness."
+    },
+    {
+      "id": "limits",
+      "title": "State what is not proven",
+      "kind": "note",
+      "why": "The browser run is signed out and the provider may answer from a fallback rung; the click's own continuation was not captured in the first run. Two simultaneous restores still call the provider twice. Say all three in the report."
+    }
+  ]
+}
