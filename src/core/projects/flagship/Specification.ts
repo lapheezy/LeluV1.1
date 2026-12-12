@@ -595,6 +595,12 @@ export interface ProductSpecification {
   risks: string[];
   /** Critical fits, worst-cased. Optional: a product with no stack says nothing. */
   toleranceStacks?: ToleranceStack[];
+  /**
+   * Dimension ids that state a performance requirement rather than a geometry.
+   * Each must be proved by a test row, or its own note must say why it cannot be
+   * tested. A requirement with no test is a gap, not a feature.
+   */
+  performanceRequirements?: string[];
   /** Mass groups this product must account for. */
   requiredMassGroups?: MassGroup[];
   /** Assembled mass from the bill of materials, grams. Never typed: a sum. */

@@ -22,10 +22,10 @@ not production-ready.
 | Lines with a fully verified price | 0 | 0 |
 | Verified price components | 1 | 2 |
 | Drawing sheets | 11 | 9 |
-| Test plan rows | 28 | 25 |
+| Test plan rows | 28 | 31 |
 | Rows blocked | 1 | 2 |
 | Rows passed | 0 | 0 |
-| Rows not started | 27 | 23 |
+| Rows not started | 27 | 29 |
 | Rows with no number at all | 14 | 6 |
 | Assembly steps | 22 | 24 |
 
@@ -42,8 +42,8 @@ every labelled row: dimensions, components, surfaces, fabrication, electrical bl
 |---|---|---|---|
 | `observed` | Countable or visible on the reference sheet | 22 | 23 |
 | `inferred` | Follows from what is visible, but is not itself visible | 3 | 17 |
-| `proposed` | This package's engineering decision | 110 | 114 |
-| `computed` | Arithmetic on cited inputs, checkable line by line | 2 | 2 |
+| `proposed` | This package's engineering decision | 110 | 123 |
+| `computed` | Arithmetic on cited inputs, checkable line by line | 2 | 3 |
 | `requires-measurement` | Nobody knows, and here is how to find out | 14 | 6 |
 
 A `requires-measurement` row carries **no number**. It carries a measurement plan instead: what to
@@ -104,7 +104,7 @@ Every picture here is an SVG generated from data and rasterised at 2000 px wide.
 | | Rows | Blocked | Passed | Not started |
 |---|---|---|---|---|
 | Pendant | 28 | 1 | 0 | 27 |
-| Vest | 25 | 2 | 0 | 23 |
+| Vest | 31 | 2 | 0 | 29 |
 
 Every row carries: the failure it guards, the method, the instrument, the calibration that instrument
 needs, the sample size, an acceptance number with a tolerance and a unit, the dimension or fit it
@@ -391,14 +391,14 @@ empty arrays. Silence here means "no finding", not "the product passes".
 | Inspection sheets | 2 | 2 |
 | PNG files on disk | 22 | 22 |
 | Pendant test rows | 28 | 28 (27 not started, 1 blocked, 0 passed) |
-| Vest test rows | 25 | 25 (23 not started, 2 blocked, 0 passed) |
+| Vest test rows | 31 | 31 (29 not started, 2 blocked, 0 passed) |
 | Drawing checkers | 10 | 10 |
 | Test-plan checkers | 4 | 4 |
 | Measurement work rows | 24 | 24 |
 | Verified price components | 3 | 3 (A$5.05, A$11.04, A$9.56) |
 | Lines fully verified | 0 | 0 |
 | Pendant labelled rows | 159 | 159 |
-| Vest labelled rows | 170 | 170 |
+| Vest labelled rows | 180 | 180 |
 | Suite | 64 tests | 64 pass, 0 fail |
 
 ### 10.4 Rows that could be read as a pass, and why none is one
@@ -421,20 +421,14 @@ empty arrays. Silence here means "no finding", not "the product passes".
 | Bill lines with a drawing callout | 72 of 72 |
 | Sheets with a dimension table | 20 of 20 (11 pendant, 9 vest) |
 | Table rows that exist in section 2 | all; `drawing-to-table` returns `[]` |
-| Dimensions with an owner (a sheet, a fit, a test, a work row or a computed row's inputs) | **90 of 121** |
+| Dimensions with an owner (a sheet, a fit, a test, a work row or a computed row's inputs) | **101 of 125** |
 | Critical dimensions drawn on a sheet | all; the checker returns `[]` |
 | Bill lines with no sheet | 0 |
 
-The 31 dimensions with no drawing owner are not drawing dimensions, and they fall into three groups:
-
-| Group | Count | What owns them |
-|---|---|---|
-| Pendant ratio rows (`dim-ratio-*`) | 7 | The reference index: each is a proportion read off the reference sheet |
-| Vest count and ratio rows (`d-v-001` to `d-v-018`) | 17 | The reference index: counts and proportions read off the reference sheet |
-| Vest performance requirements (`d-v-117`, `122`, `126`, `127`, `128`, `132`, `133`) | 7 | Nothing yet. This is a real gap: the tests that would prove them exist, but none cites them by id |
-
-Two of the 31 were a real defect and are now fixed: `dim-module-width` and `dim-link-length` were proposed
-dimensions with no sheet. They are now drawn on the button detail and the bail detail.
+The 24 dimensions with no drawing owner are not drawing dimensions: 7 pendant ratio rows and 17 vest
+count and ratio rows, each a proportion or a count read off the reference sheet and owned by the reference
+index. The seven vest performance requirements that this audit found uncovered are now proved by test rows
+— see §11.
 
 ### 10.6 What this audit found, and what was fixed
 
@@ -447,15 +441,86 @@ dimensions with no sheet. They are now drawn on the button detail and the bail d
 | 5 | §2 said "four labels" and omitted `computed`, and its counts were stale (18/24/96/16 against 22/3/110/2/14) | major | Five labels, real counts, and the row set the counts cover is stated |
 | 6 | `dim-module-width` and `dim-link-length` were proposed dimensions drawn on no sheet, so nothing owned them | major | `dim-link-length` added to the bail detail table, `dim-module-width` drawn on the button detail; both re-rendered |
 
-Two gaps are recorded and not fixed. **Seven vest performance requirements are cited by no test row**
-(`d-v-117`, `122`, `126`, `127`, `128`, `132`, `133`). The tests that would prove them exist, but their
-`proves` lists do not name these ids, so the link from requirement to test is missing. That is the next
-turn's work, and it needs a reading of each test's method before an id is added.
-
-**The vest has no tolerance stacks.** Its interfaces are soft — gel,
-fabric, a bonded seam — and the only rigid stack is the node, which waits on `d-v-204`. The vest's
-critical interfaces are covered by computed rows and by tests instead. A stack built on an unmeasured
-node would be arithmetic on a guess, which is worse than no stack.
+Both gaps this audit recorded — seven uncovered vest requirements and no vest tolerance stacks — were
+closed in the next turn. §11 is the record.
 
 Nothing in this audit is a measurement, a test result or a photograph used as evidence. Copper stays.
 The vest stays prototype stage 1.
+
+## 11. The vest stacks and the seven uncovered requirements, 2026-12-12
+
+This section closes the two gaps §10 recorded: the vest had no tolerance stacks, and seven of its
+performance requirements were proved by no test row.
+
+### 11.1 Five vest stacks
+
+Every stack is built by `buildToleranceStack`, so the nominal, the band and the margin are arithmetic,
+not text. Every contributor that is written as an id must resolve to a real dimension. A contributor
+with no tolerance stops the stack and names the row that owns it.
+
+| Stack | Nominal | Worst case | Limit | Margin | Verdict |
+|---|---|---|---|---|---|
+| `fit-v-node-skin` — electrode dome to skin through the node stack | 4.3 mm | blocked | ≥ 0.5 mm | — | **blocked on `d-v-204`** |
+| `fit-v-gel-liner` — doubled strand over the liner | 10.5 mm | 9.7 mm | ≥ 6.5 mm | 3.2 mm | pass |
+| `fit-v-module-dock` — core module inside the dock pocket | 1.0 mm | 0.3 mm | ≥ 0.2 mm | 0.1 mm | pass |
+| `fit-v-buckle` — webbing through the buckle slot | 0.4 mm | 0.2 mm | ≥ 0.1 mm | 0.1 mm | pass |
+| `fit-v-seam` — bonded seam width against the load it carries | 2.7 mm | 0.7 mm | ≥ 0 mm | 0.7 mm | pass |
+
+Four pass, one is blocked on `d-v-204`, the node internal stack height, which nobody has measured. The
+dome sits on top of that stack, so a stack that assumed a height would be arithmetic on a guess.
+
+**The seam stack found a real defect.** LÉLU's 46 ±2 mm was the worst case rounded up, but the ±2 of
+dispense tolerance sat on top of the rounded figure, so the narrowest bond was 44 mm — 1.3 mm below the
+45.3 mm that the worst case load and the weakest peel strength require. The stack failed. The design
+value is now **48 ±2 mm**, the narrowest bond is 46 mm, and the rear elevation follows the row. The floor
+is its own row, `d-v-seam-required` 45.3 ±0 mm, so the stack compares two numbers instead of one number
+and a sentence.
+
+**Three new proposed rows** were needed because the fits had nothing to stand on: `d-v-135` dock pocket
+depth 15 ±0.3 mm, `d-v-136` webbing thickness 1.4 ±0.1 mm, `d-v-137` buckle slot height 1.8 ±0.1 mm.
+Each states why the value was chosen. No tolerance was invented: each is a design decision with a note.
+
+### 11.2 The seven requirements, and what each now has
+
+| Requirement | What it is | Now |
+|---|---|---|
+| `d-v-117` | Core module mass 96 ±6 g | Test `t-v-26`, balance 0.01 g, 5 modules, within |
+| `d-v-122` | Gel elongation at break 450 ±50 % | Test `t-v-27`, ASTM D412 die C, 5 coupons, at-least |
+| `d-v-126` | Battery nominal voltage 3.7 ±0.05 V | Test `t-v-28`, multimeter, 10 cells, within |
+| `d-v-127` | Runtime 31.5 ±10 % h | Test `t-v-29`, discharge rig, 3 units, at-least |
+| `d-v-128` | Charge time 2.5 ±0.5 h | Test `t-v-30`, charge logger, 3 units, within |
+| `d-v-132` | 25 wash cycles before rejection | Test `t-v-07`, the existing wash test, which now names it |
+| `d-v-133` | Cold start at 5 °C | Test `t-v-31`, climate chamber, 3 units, at-most |
+
+Six new test rows and one existing test that now cites the requirement it already measured. Every row is
+`not started`: no bench exists, and nothing here claims a result. The vest test plan went from 25 rows to
+31, and the count of blocked rows did not move.
+
+### 11.3 Two new checkers
+
+`CHECKER_RULES` is now twelve. Both new checkers are proved by breaking a copy of the real vest.
+
+| Checker | Break | Finding text |
+|---|---|---|
+| `vest-stacks` | stored result changed to 99 | `fit-v-node-skin :: stored result blocked 99 does not match a fresh build blocked 4.3` |
+| `vest-stacks` | one contributor loses its tolerance | `fit-v-gel-liner :: 1 contributor(s) have no tolerance but the stack is not blocked` |
+| `vest-stacks` | a contributor renamed `d-v-nope` | `fit-v-gel-liner :: contributor d-v-nope is not a dimension id` |
+| `requirement-coverage` | the runtime test removed | `d-v-127 :: Runtime at nominal load: no test row proves it and the note gives no reason` |
+
+`requirement-coverage` also accepts a written reason: a requirement whose note says it cannot be tested
+is not a finding. Both checkers return `[]` on the real package, and the clean tree still returns `[]`
+for both products.
+
+### 11.4 Counts, after this turn
+
+| Count | Before | Now |
+|---|---|---|
+| Vest tolerance stacks | 0 | 5 |
+| Vest test rows | 25 | 31 |
+| Vest dimensions | 63 | 67 |
+| Vest labelled rows | 170 | 180 |
+| Drawing checkers | 10 | 12 |
+| Dimensions with an owner | 90 of 121 | 101 of 125 |
+| Requirements with no test | 7 | 0 |
+
+Nothing in this section is a measurement or a test result. Copper stays. The vest stays prototype stage 1.

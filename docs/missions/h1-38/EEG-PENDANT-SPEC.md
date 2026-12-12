@@ -131,8 +131,8 @@ Nominal and worst case are computed from the contributors below by `buildToleran
 | Inset pane inside the frame bezel | 1.6 | 1.425 to 1.775 | 1.2 mm or more | **pass**, margin 0.225 mm | Worst-case maximum bezel is 1.78 mm, inside the 2.0 mm upper bound, so the pane keeps more than 0.9 of the observed inset ratio at the loosest stack. |
 | Wall sensor pad to skin | 1.25 | stopped at dim-pad-proud | 0.5 mm or more | **blocked** (dim-pad-proud) | Blocked at dim-pad-proud, which is unknown until the pad is measured on the piece. The stand-off is a design number; the tilt is not. A hanging pendant turns, and how far it turns at the pad decides whether the pad or the shell touches. That needs the real step height and a wear trial with pressure film, so the stack stops here rather than assuming a tilt. |
 | Jumper ring through the bail bore | 0.6 | 0.45 to 0.75 | 0.2 mm or more | **pass**, margin 0.25 mm | Before this stack the bore was 1.6 ±0.2 mm, which gives a worst case of 0.15 mm: below the limit, so the ring could bind on a tight bail. The bore is now 1.8 ±0.1 mm. This is the fit LÉLU warned about when she called the ring the weak point of the suspension. |
-| Pouch cell inside the cavity | 2.45 | 1.9 to 3 | 0 mm or more | **pass**, margin 1.9 mm | The cavity depth is now computed at 7.25 ±0.25 mm (dim-cavity-depth), so this stack closes: 7.25 − 4 − 0.5 − 0.3 = 2.45 mm nominal, and 7.01 − 4.15 − 0.55 − 0.4 = 1.91 mm at worst case, against a limit of 0 mm. |
-| Main board inside the cavity | 5.1 | 4.6 to 5.6 | 0.2 mm or more | **pass**, margin 4.4 mm | Same cavity, same result: 7.25 − 0.8 − 1.2 − 0.15 = 5.1 mm nominal, and 7.01 − 0.9 − 1.3 − 0.2 = 4.61 mm at worst case, against a limit of 0.2 mm. |
+| Pouch cell inside the cavity | 2.45 | 1.8 to 3.1 | 0 mm or more | **pass**, margin 1.8 mm | The cavity depth is computed at 7.25 ±0.35 mm (dim-cavity-depth), so this stack closes: 7.25 − 4 − 0.5 − 0.3 = 2.45 mm nominal, and 6.93 − 4.15 − 0.55 − 0.4 = 1.83 mm at worst case, against a limit of 0 mm. The band widened when LÉLU resubmitted the cavity with its real tolerance terms. |
+| Main board inside the cavity | 5.1 | 4.5 to 5.7 | 0.2 mm or more | **pass**, margin 4.3 mm | Same cavity, same result: 7.25 − 0.8 − 1.2 − 0.15 = 5.1 mm nominal, and 6.93 − 0.9 − 1.3 − 0.2 = 4.53 mm at worst case, against a limit of 0.2 mm. |
 
 | Fit | Contributor | Nominal (mm) | Tolerance (mm) | Basis |
 |---|---|---|---|---|
@@ -143,11 +143,11 @@ Nominal and worst case are computed from the contributors below by `buildToleran
 | Wall sensor pad to skin | Tilt of the hanging body at the pad | 0 | unknown — dim-pad-proud | Requires measurement or research |
 | Jumper ring through the bail bore | Bail bore | 1.8 | ±0.1 | Proposed engineering specification |
 | Jumper ring through the bail bore | Jumper ring wire diameter | 1.2 | ±0.05 | Proposed engineering specification |
-| Pouch cell inside the cavity | Cavity depth behind the inset | 7.25 | ±0.25 | Computed from cited inputs |
+| Pouch cell inside the cavity | Cavity depth behind the inset | 7.25 | ±0.35 | Computed from cited inputs |
 | Pouch cell inside the cavity | Pack thickness with tabs | 4 | ±0.15 | Proposed engineering specification |
 | Pouch cell inside the cavity | Thermal pad | 0.5 | ±0.05 | Proposed engineering specification |
 | Pouch cell inside the cavity | Lead clearance | 0.3 | ±0.1 | Proposed engineering specification |
-| Main board inside the cavity | Cavity depth behind the inset | 7.25 | ±0.25 | Computed from cited inputs |
+| Main board inside the cavity | Cavity depth behind the inset | 7.25 | ±0.35 | Computed from cited inputs |
 | Main board inside the cavity | Board thickness | 0.8 | ±0.1 | Proposed engineering specification |
 | Main board inside the cavity | Mount stand-off | 1.2 | ±0.1 | Proposed engineering specification |
 | Main board inside the cavity | Gasket compression allowance | 0.15 | ±0.05 | Proposed engineering specification |

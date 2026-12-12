@@ -7,8 +7,8 @@ Generated from the two packages, not written separately from them.
 | | EEG pendant | Slime vest |
 |---|---|---|
 | Components | 34 | 38 |
-| Dimensions | 58 | 63 |
-| Tests | 28 | 25 |
+| Dimensions | 58 | 67 |
+| Tests | 28 | 31 |
 | Bill of materials | 34 lines, A$135.79 | 38 lines, A$1180.70 |
 | Mass | 58.59 g | 903.9 g |
 | Verified prices | 0 | 0 |

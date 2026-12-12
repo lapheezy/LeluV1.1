@@ -22,8 +22,10 @@ import {
   checkPackage,
   checkBillOnSheet,
   checkComputedInputs,
+  checkRequirementCoverage,
   checkStructural,
   checkUnsupportedMeasurements,
+  checkVestStacks,
   type CheckFinding,
 } from "../src/core/projects/flagship/DrawingChecks";
 import { PENDANT_SPECIFICATION } from "../src/core/projects/flagship/spec/PendantSpecification";
@@ -45,11 +47,11 @@ function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
   return hit;
 }
 
-test("H1.40 all ten checkers exist and are named", () => {
-  assert.equal(CHECKER_RULES.length, 10);
+test("H1.40 all twelve checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 12);
   assert.deepEqual(
     [...CHECKER_RULES].sort(),
-    ["bill-on-sheet", "bom-to-assembly", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "structural", "unsupported-measurements"],
+    ["bill-on-sheet", "bom-to-assembly", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
   );
 });
 
@@ -256,4 +258,40 @@ test("H1.40 the whole package is clean, and a broken copy is not", () => {
   const broken = cloneSpec(PENDANT_SPECIFICATION);
   broken.bom = broken.bom.filter((entry) => entry.ref !== "PN-33");
   assert.ok(checkPackage(broken, PENDANT_SHEETS, PENDANT_CRITICAL_DIMENSIONS).length > 0);
+});
+
+/* ---------------------------------------------------------------------------
+ * H1.48 — the two vest checkers, each proved able to fail.
+ * ------------------------------------------------------------------------- */
+
+test("H1.48 vest-stacks: a stale stored result, an untolerated contributor and an untraceable contributor all fail", () => {
+  const stale = cloneSpec(VEST_SPECIFICATION);
+  stale.toleranceStacks![0].computed.nominal = 99;
+  assert.ok(checkVestStacks(stale).some((entry) => /does not match a fresh build/.test(entry.problem)), "a stale stored result must fail");
+
+  const untolerated = cloneSpec(VEST_SPECIFICATION);
+  const stack = untolerated.toleranceStacks!.find((entry) => entry.computed.verdict === "pass")!;
+  stack.contributors[0].tolerance = null;
+  stack.contributors[0].blockedBy = "d-v-109";
+  assert.ok(checkVestStacks(untolerated).some((entry) => /have no tolerance but the stack is not blocked/.test(entry.problem)), "an untolerated contributor must fail");
+
+  const untraceable = cloneSpec(VEST_SPECIFICATION);
+  untraceable.toleranceStacks![1].contributors[0].name = "d-v-nope";
+  assert.ok(checkVestStacks(untraceable).some((entry) => /is not a dimension id/.test(entry.problem)), "an untraceable contributor must fail");
+});
+
+test("H1.48 requirement-coverage: a requirement with no test and no reason fails, and the real vest is clean", () => {
+  const broken = cloneSpec(VEST_SPECIFICATION);
+  broken.tests = broken.tests.filter((test) => !test.plan?.proves.includes("d-v-127"));
+  expectRule(checkRequirementCoverage(broken), "requirement-coverage", /d-v-127/);
+
+  const reasoned = cloneSpec(VEST_SPECIFICATION);
+  reasoned.tests = reasoned.tests.filter((test) => !test.plan?.proves.includes("d-v-122"));
+  const row = reasoned.dimensions.find((dim) => dim.id === "d-v-122")!;
+  assert.ok(checkRequirementCoverage(reasoned).some((entry) => entry.where === "d-v-122"), "an uncovered requirement must fail first");
+  row.note = "Cannot be tested before the gel batch exists.";
+  assert.deepEqual(checkRequirementCoverage(reasoned), [], "a written reason must clear the finding");
+
+  assert.deepEqual(checkRequirementCoverage(VEST_SPECIFICATION), []);
+  assert.deepEqual(checkVestStacks(VEST_SPECIFICATION), []);
 });

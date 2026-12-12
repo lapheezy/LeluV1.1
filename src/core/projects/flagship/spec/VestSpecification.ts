@@ -41,6 +41,7 @@ import type {
 import { withMass, withTestPlan, withTestSteps } from "../Specification";
 import { VEST_TEST_PLAN, VEST_EXTRA_TESTS } from "./testplans";
 import { VEST_MASS } from "./masses";
+import { VEST_FITS } from "./vestFits";
 
 /* ------------------------------- dimensions ------------------------------- */
 
@@ -90,17 +91,32 @@ const DIMENSIONS: Dimension[] = [
     note: "The shipped mass is used, not the worn mass, so the load is conservative: the packaging is counted as if it hung from the seam. Every term is a design choice with an id, and the dynamic factor is the one to argue about.",
   },
   {
-    id: "d-v-seam-width",
-    name: "Side seam bond width",
-    value: 46,
+    id: "d-v-seam-required",
+    name: "Seam width the load requires at worst case",
+    value: 45.3,
     unit: "mm",
-    tolerance: "±2",
+    tolerance: "±0",
     basis: "computed",
     inputs: ["d-v-seam-load", "d-v-peel-strength", "d-v-seam-margin"],
     derivation:
-      "7.76 N (d-v-seam-load) ÷ 0.40 N/mm (d-v-peel-strength 10 N per 25 mm) = 19.4 mm; × 1.5 (d-v-seam-margin) = 29.1 mm nominal. Worst case: 10.88 ÷ 0.36 × 1.5 = 45.3 mm; narrowest: 5.20 ÷ 0.44 × 1.5 = 17.7 mm. The design value is the worst case rounded up, 46 mm, and the ±2 is the dispense tolerance on the bond, not the calculation band.",
-    note: "Derived by LÉLU on 2026-12-12 from the seam load and the peel strength the package already requires. The drawing carried no seam width at all, so this is a new dimension, not a change to one. The ±2 is the process tolerance on a hand-dispensed bond; the band of required minimums is 17.7 to 45.3 mm, and the design value takes the top of it.",
+      "Worst case load 10.88 N (d-v-seam-load band top) ÷ weakest peel 0.36 N/mm (d-v-peel-strength band bottom) = 30.2 mm; × 1.5 (d-v-seam-margin) = 45.3 mm. The narrowest case, 5.20 ÷ 0.44 × 1.5 = 17.7 mm, is not the one that sizes the bond.",
+    note: "This is the floor the drawn width must clear at its narrowest dispensed value, not the design value. It exists as its own row so the seam stack can compare two numbers instead of one number and a sentence.",
   },
+  {
+    id: "d-v-seam-width",
+    name: "Side seam bond width",
+    value: 48,
+    unit: "mm",
+    tolerance: "±2",
+    basis: "computed",
+    inputs: ["d-v-seam-required"],
+    derivation:
+      "Required width 45.3 mm (d-v-seam-required) + 2 mm dispense tolerance = 47.3 mm, rounded up to 48 mm. The narrowest bond is then 48 − 2 = 46 mm, which clears the 45.3 mm floor by 0.7 mm.",
+    note: "LÉLU derived 46 ±2 mm on 2026-12-12 by rounding the worst case up, but she attached the dispense tolerance to that rounded figure, so the narrowest bond was 44 mm — 1.3 mm below the floor. The seam stack caught it. The design value is now 48 ±2 mm and the drawing follows the row.",
+  },
+  { id: "d-v-135", name: "Dock pocket depth", value: 15, unit: "mm", tolerance: "±0.3", basis: "proposed", note: "Chosen so the 14 mm core module sits 1.0 mm below the dock face at nominal, and 0.3 mm at worst case. New row: the dock had no depth before the vest stacks were built." },
+  { id: "d-v-136", name: "Webbing thickness", value: 1.4, unit: "mm", tolerance: "±0.1", basis: "proposed", note: "Standard 20 mm polyester webbing at 1.4 mm. New row: the buckle fit needs a thickness, and the package only had a width." },
+  { id: "d-v-137", name: "Buckle slot height", value: 1.8, unit: "mm", tolerance: "±0.1", basis: "proposed", note: "Slot 0.4 mm taller than the webbing at nominal, so it threads cold and wet. New row, paired with d-v-136." },
   { id: "d-v-107", name: "Nominal strand width", value: 16, unit: "mm", tolerance: "±2", basis: "proposed", note: "Between the sheet's thin and thick strands; wide enough to hide the bus." },
   { id: "d-v-108", name: "Minimum strand width", value: 9, unit: "mm", tolerance: "±1", basis: "proposed", note: "Floor set by tear strength, not by looks." },
   { id: "d-v-109", name: "Gel skin thickness", value: 3.5, unit: "mm", tolerance: "±0.3", basis: "proposed", note: "Thick enough to mould, thin enough to drape." },
@@ -811,6 +827,17 @@ export const VEST_SPECIFICATION: ProductSpecification = {
   electrical: ELECTRICAL,
   wearability: WEARABILITY,
   bom: withMass(BOM, VEST_MASS),
+  toleranceStacks: VEST_FITS,
+  performanceRequirements: [
+    "d-v-117",
+    "d-v-122",
+    "d-v-126",
+    "d-v-127",
+    "d-v-128",
+    "d-v-132",
+    "d-v-133",
+    "d-v-134",
+  ],
   tests: withTestPlan([...TESTS, ...VEST_EXTRA_TESTS], VEST_TEST_PLAN),
   stages: STAGES,
   standards: STANDARDS,

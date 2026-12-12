@@ -397,6 +397,77 @@ export function checkComputedInputs(spec: ProductSpecification): CheckFinding[] 
   return out;
 }
 
+/* 11 ----------------------------- vest stacks ------------------------------ */
+
+/**
+ * A tolerance stack is arithmetic, so it can be recomputed. This checker does
+ * that: every stack's stored verdict must equal a fresh build, every contributor
+ * must name a real dimension id, and a contributor with no tolerance must stop
+ * the stack and name the row that owns the unknown.
+ */
+export function checkVestStacks(spec: ProductSpecification): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  const ids = new Set(spec.dimensions.map((dim) => dim.id));
+  for (const stack of spec.toleranceStacks ?? []) {
+    const fresh = buildToleranceStack(stack).computed;
+    const stored = stack.computed;
+    if (
+      fresh.verdict !== stored.verdict ||
+      fresh.nominal !== stored.nominal ||
+      fresh.worstCaseMin !== stored.worstCaseMin ||
+      fresh.worstCaseMax !== stored.worstCaseMax
+    ) {
+      out.push(
+        finding("vest-stacks", stack.id, `stored result ${stored.verdict} ${stored.nominal} does not match a fresh build ${fresh.verdict} ${fresh.nominal}`),
+      );
+    }
+    const unknown = stack.contributors.filter((entry) => entry.tolerance === null);
+    /* The record must not claim a pass while a term is unknown. */
+    if (unknown.length > 0 && stored.verdict !== "blocked") {
+      out.push(finding("vest-stacks", stack.id, `${unknown.length} contributor(s) have no tolerance but the stack is not blocked`));
+    }
+    for (const entry of unknown) {
+      if (!entry.blockedBy) out.push(finding("vest-stacks", stack.id, `${entry.name} has no tolerance and names no row`));
+      else if (!ids.has(entry.blockedBy)) out.push(finding("vest-stacks", stack.id, `blocked by ${entry.blockedBy}, which is not a dimension`));
+    }
+    if (stored.verdict === "blocked" && !stored.blockedBy) {
+      out.push(finding("vest-stacks", stack.id, "blocked with no row named"));
+    }
+    for (const entry of stack.contributors) {
+      /* A contributor written in plain words is a description; one written as an
+         id is a citation, and a citation must resolve. */
+      const looksLikeId = /^(dim-|d-v-|PN-|V-)/.test(entry.name);
+      if (looksLikeId && !ids.has(entry.name) && !spec.components.some((part) => part.ref === entry.name)) {
+        out.push(finding("vest-stacks", stack.id, `contributor ${entry.name} is not a dimension id`));
+      }
+    }
+    if (stack.contributors.length < 2) out.push(finding("vest-stacks", stack.id, "a fit needs at least two contributors"));
+  }
+  return out;
+}
+
+/* 12 ------------------------ requirement coverage -------------------------- */
+
+/**
+ * Every stated performance requirement must be proved by a test row, or say in
+ * its own note why it cannot be tested. Silence is the one answer refused.
+ */
+export function checkRequirementCoverage(spec: ProductSpecification): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  const proved = new Set(spec.tests.flatMap((test) => test.plan?.proves ?? []));
+  for (const id of spec.performanceRequirements ?? []) {
+    const dimension = spec.dimensions.find((entry) => entry.id === id);
+    if (!dimension) {
+      out.push(finding("requirement-coverage", id, "listed as a requirement but not in section 2"));
+      continue;
+    }
+    if (proved.has(id)) continue;
+    if (/cannot be tested/i.test(dimension.note)) continue;
+    out.push(finding("requirement-coverage", id, `${dimension.name}: no test row proves it and the note gives no reason`));
+  }
+  return out;
+}
+
 /** Run every checker, for a one-line gate. */
 export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[], criticalIds: string[]): CheckFinding[] {
   return [
@@ -410,6 +481,8 @@ export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[],
     ...checkStructural(spec),
     ...checkBillOnSheet(spec, sheets),
     ...checkComputedInputs(spec),
+    ...checkVestStacks(spec),
+    ...checkRequirementCoverage(spec),
   ];
 }
 
@@ -424,6 +497,8 @@ export const CHECKER_RULES = [
   "structural",
   "bill-on-sheet",
   "computed-inputs",
+  "vest-stacks",
+  "requirement-coverage",
 ] as const;
 
 export type CheckerRule = (typeof CHECKER_RULES)[number];

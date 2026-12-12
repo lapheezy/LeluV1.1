@@ -23,7 +23,7 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 |---|---|---|
 | Directly observed | seen in the reference photograph | 23 |
 | Inferred | follows from what was seen, without a number on the picture | 17 |
-| Proposed engineering specification | a choice made by this design | 103 |
+| Proposed engineering specification | a choice made by this design | 112 |
 | Computed from cited inputs | undefined | NaN |
 | Requires measurement or research | unknown; the entry says how to settle it | 6 |
 | **Total labelled entries** | | **NaN** |
@@ -102,7 +102,11 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 | `d-v-peel-strength` | Required seam peel strength | 10 N per 25 mm | ±1 | Proposed engineering specification | The acceptance the seam test already states: 10 N per 25 mm of bond width. It is the strength the bond must reach, so it is also the strength the width is sized against. |
 | `d-v-seam-margin` | Seam width margin | 1.5 × | ±0 | Proposed engineering specification | A 50 % margin over the calculated minimum, because the peel figure is an acceptance floor and the adhesive is hand-dispensed. |
 | `d-v-seam-load` | Load one side seam carries | 7.76 N | ±2.8 | Computed from cited inputs | The shipped mass is used, not the worn mass, so the load is conservative: the packaging is counted as if it hung from the seam. Every term is a design choice with an id, and the dynamic factor is the one to argue about. |
-| `d-v-seam-width` | Side seam bond width | 46 mm | ±2 | Computed from cited inputs | Derived by LÉLU on 2026-12-12 from the seam load and the peel strength the package already requires. The drawing carried no seam width at all, so this is a new dimension, not a change to one. The ±2 is the process tolerance on a hand-dispensed bond; the band of required minimums is 17.7 to 45.3 mm, and the design value takes the top of it. |
+| `d-v-seam-required` | Seam width the load requires at worst case | 45.3 mm | ±0 | Computed from cited inputs | This is the floor the drawn width must clear at its narrowest dispensed value, not the design value. It exists as its own row so the seam stack can compare two numbers instead of one number and a sentence. |
+| `d-v-seam-width` | Side seam bond width | 48 mm | ±2 | Computed from cited inputs | LÉLU derived 46 ±2 mm on 2026-12-12 by rounding the worst case up, but she attached the dispense tolerance to that rounded figure, so the narrowest bond was 44 mm — 1.3 mm below the floor. The seam stack caught it. The design value is now 48 ±2 mm and the drawing follows the row. |
+| `d-v-135` | Dock pocket depth | 15 mm | ±0.3 | Proposed engineering specification | Chosen so the 14 mm core module sits 1.0 mm below the dock face at nominal, and 0.3 mm at worst case. New row: the dock had no depth before the vest stacks were built. |
+| `d-v-136` | Webbing thickness | 1.4 mm | ±0.1 | Proposed engineering specification | Standard 20 mm polyester webbing at 1.4 mm. New row: the buckle fit needs a thickness, and the package only had a width. |
+| `d-v-137` | Buckle slot height | 1.8 mm | ±0.1 | Proposed engineering specification | Slot 0.4 mm taller than the webbing at nominal, so it threads cold and wet. New row, paired with d-v-136. |
 | `d-v-107` | Nominal strand width | 16 mm | ±2 | Proposed engineering specification | Between the sheet's thin and thick strands; wide enough to hide the bus. |
 | `d-v-108` | Minimum strand width | 9 mm | ±1 | Proposed engineering specification | Floor set by tear strength, not by looks. |
 | `d-v-109` | Gel skin thickness | 3.5 mm | ±0.3 | Proposed engineering specification | Thick enough to mould, thin enough to drape. |
@@ -139,6 +143,32 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 | `d-v-206` | True gel colour under neutral light | **unknown** hex | — | Requires measurement or research | The sheet is lit for advertising. Colour-pick a sample under D65 light with a colour meter. |
 
 Mass target: **903.9 g** from the bill of materials. Cost target: **A$1180.70** at one-off quantities, of which **0** prices were verified against a supplier.
+
+### Critical fits, worst-cased
+
+Nominal and worst case are computed from the contributors below by `buildToleranceStack`; a contributor with no tolerance stops the stack at the row that owns the unknown.
+
+| Fit | Nominal (mm) | Worst case (mm) | Limit | Verdict | What the result means |
+|---|---|---|---|---|---|
+| Electrode dome to skin through the node stack | 4.3 | stopped at d-v-204 | 0.5 mm or more | **blocked** (d-v-204) | Blocked at d-v-204, the node internal stack height, which nobody has measured. The dome protrusion and the gel skin are design numbers; the stack height is not, and the dome sits on top of it. A stack that assumed a stack height would be arithmetic on a guess, so it stops here and names the row. |
+| Doubled strand over the liner | 10.5 | 9.7 to 11.3 | 6.5 mm or more | **pass**, margin 3.2 mm | Both terms are proposed moulding numbers with a stated tolerance, so the stack closes: 10.5 mm nominal, 9.7 mm at worst case, against a 6.5 mm floor. The floor is the point where a compressed strand lets the dome bottom on the liner and stop reading skin. |
+| Core module inside the dock pocket | 1 | 0.3 to 1.7 | 0.2 mm or more | **pass**, margin 0.1 mm | The dock pocket is a new proposed row, d-v-135, chosen so the module sits 1.0 mm below the face at nominal. Worst case is 0.3 mm, still inside the 0.2 mm limit, so the stack closes with 0.1 mm to spare. That is thin, and the note says so rather than rounding it away. |
+| Webbing through the buckle slot | 0.4 | 0.2 to 0.6 | 0.1 mm or more | **pass**, margin 0.1 mm | Webbing thickness and slot height are both new proposed rows, d-v-136 and d-v-137. Nominal clearance is 0.4 mm and worst case 0.2 mm, against a 0.1 mm floor. The floor exists because a slot tighter than 0.1 mm will not thread with cold hands, and a slot much looser lets the buckle cock and slip. |
+| Bonded side seam width against the load it carries | 2.7 | 0.7 to 4.7 | 0 mm or more | **pass**, margin 0.7 mm | This stack is why the seam moved from 46 to 48 mm. At 46 ±2 the narrowest bond is 44 mm, below the 45.3 mm the load and the weakest peel strength require, so the stack failed by 1.3 mm. The design value is now 45.3 + 2 = 47.3, rounded to 48, and the narrowest bond is 46 mm with 0.7 mm to spare. |
+
+| Fit | Contributor | Nominal (mm) | Tolerance (mm) | Basis |
+|---|---|---|---|---|
+| Electrode dome to skin through the node stack | d-v-124 | 0.8 | ±0.2 | Proposed engineering specification |
+| Electrode dome to skin through the node stack | d-v-109 | 3.5 | ±0.3 | Proposed engineering specification |
+| Electrode dome to skin through the node stack | d-v-204 | 0 | unknown — d-v-204 | Requires measurement or research |
+| Doubled strand over the liner | d-v-110 | 7 | ±0.5 | Proposed engineering specification |
+| Doubled strand over the liner | d-v-109 | 3.5 | ±0.3 | Proposed engineering specification |
+| Core module inside the dock pocket | d-v-135 | 15 | ±0.3 | Proposed engineering specification |
+| Core module inside the dock pocket | d-v-116 | 14 | ±0.4 | Proposed engineering specification |
+| Webbing through the buckle slot | d-v-137 | 1.8 | ±0.1 | Proposed engineering specification |
+| Webbing through the buckle slot | d-v-136 | 1.4 | ±0.1 | Proposed engineering specification |
+| Bonded side seam width against the load it carries | d-v-seam-width | 48 | ±2 | Computed from cited inputs |
+| Bonded side seam width against the load it carries | d-v-seam-required | 45.3 | ±0 | Computed from cited inputs |
 
 ### How each of the 6 unknowns would be settled
 
@@ -439,14 +469,20 @@ The dimensioned sheet in this package is drawn from the dimensions in section 2,
 | `t-v-21` | Drop | durability | 1 m drop onto concrete, 6 faces, core docked, no loss of function | Drop rig onto a concrete slab, then repeat the functional check | The core unseats, a node cracks, or the self-test fails | Proposed engineering specification |
 | `t-v-22` | End-of-line check | manufacturing | Every unit passes 24 recorded steps, a shipped mass of 904 g ±20 g and a 12-node self-test before packing | Traveller sheet, a 1 g balance and the rig self-test, stored against the serial number | Any step is unsigned, the mass is outside 884 to 924 g, or a node reads open at end of line | Proposed engineering specification |
 | `t-v-23` | Wear trial | functional | 5 wearers, 8 h each, no pressure mark over 15 mm and no node lost contact for more than 5 min | Supervised wear with a contact log and a skin check at 2 h intervals | A wearer stops the trial for discomfort, or contact is lost for more than 5 min | Proposed engineering specification |
+| `t-v-26` | Core module mass | manufacturing | Each V-09 core module weighs 96 g ±6 g | Weigh each module on a balance before it is docked | A module is outside 90 to 102 g, which moves the worn mass and the seam load | Proposed engineering specification |
+| `t-v-27` | Gel elongation at break | durability | Elongation at break of at least 450 % on cast coupons | Tensile test to ASTM D412 die C at 500 mm per minute on 5 coupons from each batch | Any coupon breaks below 450 %, which would tear a strand before the seam load is reached | Proposed engineering specification |
+| `t-v-28` | Cell nominal voltage | manufacturing | Open-circuit voltage of 3.7 V ±0.05 V on every cell received | Measure open-circuit voltage on each cell of the incoming lot | Any cell reads outside 3.65 to 3.75 V, which changes the runtime figure | Proposed engineering specification |
+| `t-v-29` | Runtime at nominal load | functional | At least 31.5 h from full charge to cut-off at the nominal load | Discharge a docked core at the summed block load to the cut-off voltage, logging time | Runtime falls below 31.5 h, which is the figure the wearability row quotes | Proposed engineering specification |
+| `t-v-30` | Charge time from empty | functional | Full charge from cut-off in 2.5 h ±0.5 h | Charge a cut-off pack with the supplied charger, logging time to full | Charge takes longer than 3 h, which is the figure the maintenance row quotes | Proposed engineering specification |
+| `t-v-31` | Cold start | functional | Starts and runs for 1 h at 5 °C ambient with no loss of function | Soak a docked vest in a chamber at 5 °C for 2 h, then start it and run a session | It fails to start, drops a node, or the runtime falls by more than 20 % | Proposed engineering specification |
 | `t-v-24` | Node stack height | manufacturing | Stack height at or below 11 mm ±0.3 mm inside the puck | Section one node and measure the internal stack against the puck height | The stack is taller than the puck, so the dome cannot reach skin | Proposed engineering specification |
 | `t-v-25` | Buckle model and pull | durability | V-17 buckle holds 150 N and matches the model in the package | Pull the fitted buckle to 150 N, then compare make and model with the package | The buckle parts under 150 N, or it is not the model the load figures assume | Proposed engineering specification |
 
-Breakdown: 6 functional, 11 durability, 6 safety, 2 manufacturing.
+Breakdown: 9 functional, 12 durability, 6 safety, 4 manufacturing.
 
 ### The plan, row by row
 
-**25 rows — 2 blocked — 0 passed — 23 not started.** No row is passed: there is no bench, no rig and no reference part, so no evidence file exists to cite.
+**31 rows — 2 blocked — 0 passed — 29 not started.** No row is passed: there is no bench, no rig and no reference part, so no evidence file exists to cite.
 
 | Id | Guards | Instrument | Calibration | n | Acceptance | Proves | After step | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -456,7 +492,7 @@ Breakdown: 6 functional, 11 durability, 6 safety, 2 manufacturing.
 | `t-v-04` | A state colour that does not match the swatch on the sheet | Spectrophotometer | Annual, against a white tile | 3 | ≤ 3 ΔE | — | `a-v-24` | not started |
 | `t-v-05` | A haptic tap that arrives after the wearer has looked | Accelerometer and logic analyser | Analyser self-test each session | 3 | ≤ 120 ms | — | `a-v-24` | not started |
 | `t-v-06` | A dock that stops making contact after repeated seating | Dock rig and milliohm meter | Meter annual | 3 | ≤ 1 Ω rise | `d-v-116` | `a-v-09` | not started |
-| `t-v-07` | A vest that fails in the wash | Washing machine and seam gauge | Machine cycle verified once per lot | 3 | ≥ 25 cycles | `d-v-109`, `d-v-110` | `a-v-24` | not started |
+| `t-v-07` | A vest that fails in the wash | Washing machine and seam gauge | Machine cycle verified once per lot | 3 | ≥ 25 cycles | `d-v-109`, `d-v-110`, `d-v-132` | `a-v-24` | not started |
 | `t-v-08` | A silicone carrier that peels off the knit | Tensile tester | Annual load cell certificate | 5 | ≥ 8 N per 25 mm | `d-v-107` | `a-v-03` | not started |
 | `t-v-09` | A side seam that opens under stretch | Tensile tester and light table | Annual load cell certificate | 5 | ≥ 10 N per 25 mm | `d-v-107` | `a-v-12` | not started |
 | `t-v-10` | A closure anchor that tears out of the gel | Universal tester | Annual load cell certificate | 5 | ≥ 150 N | `d-v-118` | `a-v-14` | not started |
@@ -473,6 +509,12 @@ Breakdown: 6 functional, 11 durability, 6 safety, 2 manufacturing.
 | `t-v-21` | A core that breaks loose when the vest is dropped | Drop rig | Height gauge annual | 3 | ≥ 1 m | `d-v-116` | `a-v-24` | not started |
 | `t-v-22` | A unit that ships with a step missed, a wrong mass or a wrong size | Line record system, balance and tape measure | Balance and tape annual | 5 | ≤ 20 g from 903.9 g | `d-v-101`, `d-v-102`, `d-v-103`, `d-v-104`, `d-v-105`, `d-v-106`, `d-v-112`, `d-v-114`, `d-v-115`, `d-v-129`, `d-v-130` | `a-v-24` | not started |
 | `t-v-23` | A vest that marks skin or loses contact in real wear | Pressure film and contact log | Film from a dated batch | 5 | ≤ 15 mm pressure mark | `d-v-111`, `d-v-113`, `d-v-124` | `a-v-24` | not started |
+| `t-v-26` | A core module heavier than the mass model assumes | Balance, 0.01 g | Daily check weight | 5 | = 96 ±6 g | `d-v-117` | `a-v-22` | not started |
+| `t-v-27` | A gel that tears before the seam load is reached | Tensile tester with an extensometer | Annual load cell certificate | 5 | ≥ 450 % elongation | `d-v-122` | `a-v-03` | not started |
+| `t-v-28` | A cell whose voltage moves the runtime figure | Digital multimeter, 0.001 V | Annual, against a voltage reference | 10 | = 3.7 ±0.05 V | `d-v-126` | `a-v-22` | not started |
+| `t-v-29` | A runtime shorter than the wearability row quotes | Discharge rig and logger | Annual, against a calibrated load | 3 | ≥ 31.5 h | `d-v-127` | `a-v-22` | not started |
+| `t-v-30` | A charge time longer than the maintenance row quotes | Charge logger | Annual, against a calibrated clock | 3 | = 2.5 ±0.5 h | `d-v-128` | `a-v-22` | not started |
+| `t-v-31` | A vest that will not start in the cold | Climate chamber | Annual chamber certificate | 3 | ≤ 5 °C | `d-v-133` | `a-v-24` | not started |
 | `t-v-24` | A node stack that is taller than the puck, so the dome never reaches skin | Optical comparator | Annual, against a stage micrometer | 3 | ≤ 11 ±0.3 mm stack | `d-v-204`, `d-v-112` | `a-v-05` | blocked on `d-v-204` |
 | `t-v-25` | A buckle that is not the one the load figures were argued on | Universal tester | Annual load cell certificate | 5 | ≥ 150 N | `d-v-205`, `d-v-118` | `a-v-13` | blocked on `d-v-205` |
 
