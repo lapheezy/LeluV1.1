@@ -88,6 +88,10 @@ closed in this environment, with the reason in the last column.
 | 63 | The metal is decided: copper | `spec/PendantSpecification.ts` `sf-sealer` | done | Heru decided C110 copper on 2026-12-12. Bare copper sealed with clear acrylic lacquer; the verified price stands; no bronze in the package |
 | 64 | Computed rows instead of waiting | `dim-cavity-depth` 7.25 ±0.25, `dim-glass-rise` 1.3 ±0.15 | done | Every input cited by id; two stacks closed; the vest seam width stays open because the spec has no seam load row |
 | 65 | LÉLU derives the cavity depth herself | `leluverse/self/engineering/2026-12-12-cavity-depth.md` | done | Physics sound, record-keeping invalid as written: two inputs had no row. Both rows added, her value stands |
+| 80 | A quote pack for the four unpriced parts | `evidence/rfq/` — four one-page packs | done | Material, grade, quantity, process, finish, tolerances by id, drawing SHA-256, inspection, and what the quote must contain |
+| 81 | Real suppliers, with what each publishes | `evidence/SUPPLIERS.md`, 12 shops | done | Twelve Australian shops. Not one publishes a per-part rate; Elite CNC's A$197 job-design floor is recorded and not used |
+| 82 | An owner for every unowned dimension | `spec/referenceRows.ts`, 24 rows | done | Seven pendant proportions and seventeen vest counts and proportions, each naming its index row. 24 → 0 unowned |
+| 83 | A checker that an owned-by-reference row must name its row | `reference-ownership`, the thirteenth | done | Four breaks proved, plus a test that the index document carries every id |
 | 76 | Five vest tolerance stacks, built like the pendant's | `spec/vestFits.ts` | done | Node-skin blocked on `d-v-204`; gel-liner 3.2 mm, dock 0.1 mm, buckle 0.1 mm, seam 0.7 mm |
 | 77 | The seam stack's finding | `d-v-seam-width` 46 → 48 ±2 mm | done | 46 ±2 let the bond come out at 44 mm, 1.3 mm under the 45.3 mm floor. The floor is now its own row |
 | 78 | A test row for every vest performance requirement | `t-v-26` to `t-v-31`, plus `t-v-07` | done | Six new rows, one existing row now cites `d-v-132`. Vest plan 25 → 31 rows, all not started |

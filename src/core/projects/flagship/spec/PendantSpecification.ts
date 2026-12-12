@@ -48,6 +48,8 @@ const DIMENSIONS: Dimension[] = [
     unit: "ratio",
     tolerance: "±0.02",
     basis: "observed",
+    ownedBy: "reference-index",
+    referenceRow: "REF-dim-ratio-body",
     note: "Measured off the photograph as a ratio only. The pendant is clearly taller than it is wide, and not by much.",
   },
   {
@@ -57,6 +59,8 @@ const DIMENSIONS: Dimension[] = [
     unit: "ratio",
     tolerance: "±0.02",
     basis: "observed",
+    ownedBy: "reference-index",
+    referenceRow: "REF-dim-ratio-inset",
     note: "The copper band below the inset is a real band, about two fifths of the body, not a thin lip.",
   },
   {
@@ -66,6 +70,8 @@ const DIMENSIONS: Dimension[] = [
     unit: "ratio",
     tolerance: "±0.02",
     basis: "observed",
+    ownedBy: "reference-index",
+    referenceRow: "REF-dim-ratio-emblem",
     note: "The emblem is centred with clear black margin above and below it.",
   },
   {
@@ -75,6 +81,8 @@ const DIMENSIONS: Dimension[] = [
     unit: "ratio",
     tolerance: "±0.03",
     basis: "observed",
+    ownedBy: "reference-index",
+    referenceRow: "REF-dim-ratio-sidepad",
     note: "The pad runs from the shoulder down past mid-height on the left wall.",
   },
   {
@@ -84,6 +92,8 @@ const DIMENSIONS: Dimension[] = [
     unit: "ratio",
     tolerance: "±0.03",
     basis: "observed",
+    ownedBy: "reference-index",
+    referenceRow: "REF-dim-ratio-module",
     note: "The module is shorter than the pad opposite it and sits lower, so the two sides do not mirror.",
   },
   {
@@ -93,6 +103,8 @@ const DIMENSIONS: Dimension[] = [
     unit: "ratio",
     tolerance: "±0.03",
     basis: "observed",
+    ownedBy: "reference-index",
+    referenceRow: "REF-dim-ratio-bail",
     note: "The bail is a wide flat strap, not a thin loop.",
   },
   {
@@ -102,6 +114,8 @@ const DIMENSIONS: Dimension[] = [
     unit: "ratio",
     tolerance: "±0.01",
     basis: "observed",
+    ownedBy: "reference-index",
+    referenceRow: "REF-dim-ratio-link",
     note: "The links are large: each is about a tenth of the pendant's height.",
   },
   {

@@ -60,3 +60,40 @@ recorded as `observed`:
 - No blocker. `dim-cavity-depth`, `dim-pad-proud`, `dim-glass-rise`, `d-v-201` to `d-v-206` are all
   still open.
 - No test result. Every test row is still `not started` or `blocked`.
+
+## The twenty-four rows the pictures own
+
+Twenty-four dimensions are read from the reference pictures rather than drawn on a sheet: seven pendant
+proportions and seventeen vest counts and proportions. Each one now names the row below as its owner, and
+each row says what it will be checked against.
+
+A proportion has no unit, so a picture without a scale can carry it. A count is countable, so a picture
+can carry that too. What a picture cannot carry is any number with a unit, and none of these rows has
+one.
+
+| Reference row | Dimension | What it is checked against |
+|---|---|---|
+| `REF-dim-ratio-body` | `dim-ratio-body` | The pendant reference picture: body width ÷ body height, read as a proportion. It closes when dim-width and dim-height are measured, and it must then agree within the ±0.05 stated on the row. |
+| `REF-dim-ratio-inset` | `dim-ratio-inset` | The pendant reference picture: black inset height ÷ body height. It closes against the measured dim-height and the measured pane height once dim-height and dim-inset-thickness are in. |
+| `REF-dim-ratio-emblem` | `dim-ratio-emblem` | The pendant reference picture: emblem height ÷ inset height. It closes against the measured window height and the measured engraving cap height, not against the picture. |
+| `REF-dim-ratio-sidepad` | `dim-ratio-sidepad` | The pendant reference picture: left sensor tab height ÷ body height. It closes against the measured dim-pad-proud and dim-height, which are both still open. |
+| `REF-dim-ratio-module` | `dim-ratio-module` | The pendant reference picture: right module height ÷ body height. It closes against dim-module-width and dim-height once the module is measured. |
+| `REF-dim-ratio-bail` | `dim-ratio-bail` | The pendant reference picture: bail width ÷ body width. It closes against the measured dim-bail-width and dim-width. |
+| `REF-dim-ratio-link` | `dim-ratio-link` | The pendant reference picture: chain link length ÷ body height. It closes against the measured dim-link-length and dim-height, and against the chain length row. |
+| `REF-d-v-001` | `d-v-001` | The vest reference picture: the six node pucks visible on the front. A count is countable on any picture, so this row is the one kind of number a photograph can settle, and it is settled: six. |
+| `REF-d-v-002` | `d-v-002` | The vest reference picture: the six node pucks visible on the back. Counted, not measured: six. |
+| `REF-d-v-003` | `d-v-003` | The vest reference picture: the six named LED states. Counted: six. The colour of each state is a separate row, d-v-206, which a picture cannot settle. |
+| `REF-d-v-004` | `d-v-004` | The vest reference picture: one core module at the chest. Counted: one. |
+| `REF-d-v-005` | `d-v-005` | The vest reference picture: one buckle per side. Counted: one each side. |
+| `REF-d-v-006` | `d-v-006` | The vest reference picture: four detail crops on the sheet. Counted: four. |
+| `REF-d-v-007` | `d-v-007` | The vest reference picture: eight capability icons. Counted: eight. |
+| `REF-d-v-008` | `d-v-008` | The vest reference picture: two armholes. Counted: two. |
+| `REF-d-v-009` | `d-v-009` | The vest reference picture: two gel panels, front and back. Counted: two. |
+| `REF-d-v-011` | `d-v-011` | The vest reference picture: node diameter ÷ chest width. It closes against the measured d-v-111 and d-v-201, and both are open. |
+| `REF-d-v-012` | `d-v-012` | The vest reference picture: opening height ÷ chest width. It closes against the measured d-v-202 and d-v-201. |
+| `REF-d-v-013` | `d-v-013` | The vest reference picture: strand width ÷ opening height. It closes against the measured d-v-107 and d-v-202. |
+| `REF-d-v-014` | `d-v-014` | The vest reference picture: core module width ÷ node diameter. It closes against the measured d-v-114 and d-v-111. |
+| `REF-d-v-015` | `d-v-015` | The vest reference picture: hem line ÷ garment length. It closes against the measured d-v-102. |
+| `REF-d-v-016` | `d-v-016` | The vest reference picture: open area ÷ panel area. It closes against the measured d-v-202 opening geometry and the panel outline. |
+| `REF-d-v-017` | `d-v-017` | The vest reference picture: front node count ÷ back node count. Both are counted, so this ratio is already settled at 1.0, and it is listed so nothing depends on it twice. |
+| `REF-d-v-018` | `d-v-018` | The vest reference picture: strap width ÷ core width. It closes against the measured d-v-104 and d-v-114. |

@@ -21,6 +21,7 @@
 
 import type { ProductSpecification } from "./Specification";
 import { buildToleranceStack, sumMassG, lineMassG } from "./Specification";
+import { REFERENCE_ROWS } from "./spec/referenceRows";
 
 export type SheetView =
   | "front"
@@ -468,6 +469,41 @@ export function checkRequirementCoverage(spec: ProductSpecification): CheckFindi
   return out;
 }
 
+/* 13 ------------------------ reference ownership -------------------------- */
+
+/**
+ * A row read from a reference picture must name the index row that owns it, and
+ * that row must exist and own this same dimension. "Seen in the picture" is an
+ * owner only when a reader can find the sentence that says what it will be
+ * checked against.
+ */
+export function checkReferenceOwnership(spec: ProductSpecification): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  for (const dimension of spec.dimensions) {
+    if (dimension.ownedBy !== "reference-index") continue;
+    const id = dimension.referenceRow;
+    if (!id) {
+      out.push(finding("reference-ownership", dimension.id, "owned by the reference index but names no row"));
+      continue;
+    }
+    const row = REFERENCE_ROWS.find((entry) => entry.id === id);
+    if (!row) out.push(finding("reference-ownership", dimension.id, `names ${id}, which is not in the reference index`));
+    else if (row.dimensionId !== dimension.id) {
+      out.push(finding("reference-ownership", dimension.id, `names ${id}, which owns ${row.dimensionId}`));
+    }
+  }
+  for (const row of REFERENCE_ROWS) {
+    const dimension = spec.dimensions.find((entry) => entry.id === row.dimensionId);
+    if (dimension && dimension.ownedBy !== "reference-index") {
+      out.push(finding("reference-ownership", row.id, `owns ${row.dimensionId}, which does not claim the reference index`));
+    }
+    if (!row.checkedAgainst || row.checkedAgainst.trim().length < 20) {
+      out.push(finding("reference-ownership", row.id, "does not say what it is checked against"));
+    }
+  }
+  return out;
+}
+
 /** Run every checker, for a one-line gate. */
 export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[], criticalIds: string[]): CheckFinding[] {
   return [
@@ -483,6 +519,7 @@ export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[],
     ...checkComputedInputs(spec),
     ...checkVestStacks(spec),
     ...checkRequirementCoverage(spec),
+    ...checkReferenceOwnership(spec),
   ];
 }
 
@@ -499,6 +536,7 @@ export const CHECKER_RULES = [
   "computed-inputs",
   "vest-stacks",
   "requirement-coverage",
+  "reference-ownership",
 ] as const;
 
 export type CheckerRule = (typeof CHECKER_RULES)[number];

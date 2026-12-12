@@ -9,6 +9,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import type { ProductSpecification } from "../src/core/projects/flagship/Specification";
 import type { DrawingSheet } from "../src/core/projects/flagship/DrawingChecks";
 import {
@@ -22,12 +23,15 @@ import {
   checkPackage,
   checkBillOnSheet,
   checkComputedInputs,
+  checkReferenceOwnership,
   checkRequirementCoverage,
   checkStructural,
   checkUnsupportedMeasurements,
   checkVestStacks,
   type CheckFinding,
 } from "../src/core/projects/flagship/DrawingChecks";
+import { REFERENCE_ROWS } from "../src/core/projects/flagship/spec/referenceRows";
+import { PENDANT_MEASUREMENT_WORK, VEST_MEASUREMENT_WORK } from "../src/core/projects/flagship/spec/measurements";
 import { PENDANT_SPECIFICATION } from "../src/core/projects/flagship/spec/PendantSpecification";
 import { VEST_SPECIFICATION } from "../src/core/projects/flagship/spec/VestSpecification";
 import {
@@ -47,11 +51,11 @@ function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
   return hit;
 }
 
-test("H1.40 all twelve checkers exist and are named", () => {
-  assert.equal(CHECKER_RULES.length, 12);
+test("H1.40 all thirteen checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 13);
   assert.deepEqual(
     [...CHECKER_RULES].sort(),
-    ["bill-on-sheet", "bom-to-assembly", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
+    ["bill-on-sheet", "bom-to-assembly", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "reference-ownership", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
   );
 });
 
@@ -294,4 +298,63 @@ test("H1.48 requirement-coverage: a requirement with no test and no reason fails
 
   assert.deepEqual(checkRequirementCoverage(VEST_SPECIFICATION), []);
   assert.deepEqual(checkVestStacks(VEST_SPECIFICATION), []);
+});
+
+/* ---------------------------------------------------------------------------
+ * H1.49 — a row read from a picture must name the index row that owns it.
+ * ------------------------------------------------------------------------- */
+
+test("H1.49 reference-ownership: a missing row, a wrong row and a silent index all fail", () => {
+  const unnamed = cloneSpec(VEST_SPECIFICATION);
+  const row = unnamed.dimensions.find((dim) => dim.ownedBy === "reference-index")!;
+  row.referenceRow = undefined;
+  assert.ok(
+    checkReferenceOwnership(unnamed).some((entry) => /names no row/.test(entry.problem)),
+    "a reference-owned row with no reference row must fail",
+  );
+
+  const wrong = cloneSpec(PENDANT_SPECIFICATION);
+  const ratio = wrong.dimensions.find((dim) => dim.id === "dim-ratio-body")!;
+  ratio.referenceRow = "REF-d-v-001";
+  assert.ok(
+    checkReferenceOwnership(wrong).some((entry) => /which owns/.test(entry.problem)),
+    "a reference row that owns another dimension must fail",
+  );
+
+  const missing = cloneSpec(PENDANT_SPECIFICATION);
+  const other = missing.dimensions.find((dim) => dim.id === "dim-ratio-bail")!;
+  other.referenceRow = "REF-does-not-exist";
+  assert.ok(
+    checkReferenceOwnership(missing).some((entry) => /is not in the reference index/.test(entry.problem)),
+    "a reference row that does not exist must fail",
+  );
+
+  assert.deepEqual(checkReferenceOwnership(PENDANT_SPECIFICATION), []);
+  assert.deepEqual(checkReferenceOwnership(VEST_SPECIFICATION), []);
+});
+
+test("H1.49 the index document carries every reference row, and every dimension has an owner", () => {
+  const index = readFileSync("docs/missions/h1-38/evidence/REFERENCE-INDEX.md", "utf8");
+  for (const row of REFERENCE_ROWS) {
+    assert.ok(index.includes(`\`${row.id}\``), `the reference index is missing ${row.id}`);
+  }
+  for (const [name, spec, work, sheets] of [
+    ["pendant", PENDANT_SPECIFICATION, PENDANT_MEASUREMENT_WORK, PENDANT_SHEETS],
+    ["vest", VEST_SPECIFICATION, VEST_MEASUREMENT_WORK, VEST_SHEETS],
+  ] as const) {
+    const cited = new Set(spec.dimensions.flatMap((dim) => dim.inputs ?? []));
+    const drawn = new Set(sheets.flatMap((sheet) => sheet.dimensionIds));
+    for (const dim of spec.dimensions) {
+      const owned =
+        dim.ownedBy === "reference-index" ||
+        drawn.has(dim.id) ||
+        cited.has(dim.id) ||
+        work.some((row) => row.id === dim.id) ||
+        spec.toleranceStacks?.some((stack) => stack.contributors.some((c) => c.name === dim.id || c.name === dim.name)) ||
+        spec.tests.some((test) => test.plan?.proves.includes(dim.id)) ||
+        spec.toleranceStacks?.some((stack) => stack.id === dim.id) ||
+        dim.inputs?.length > 0;
+      assert.ok(owned, `${name}: ${dim.id} has no owner`);
+    }
+  }
 });

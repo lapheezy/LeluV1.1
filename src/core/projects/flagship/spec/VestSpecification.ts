@@ -47,25 +47,25 @@ import { VEST_FITS } from "./vestFits";
 
 const DIMENSIONS: Dimension[] = [
   /* Observed: countable on the sheet. */
-  { id: "d-v-001", name: "Nodes visible on the front", value: 6, unit: "count", tolerance: "±0", basis: "observed", note: "Counted on the front view; the sheet does not show the sides." },
-  { id: "d-v-002", name: "Nodes visible on the back", value: 6, unit: "count", tolerance: "±0", basis: "observed", note: "Counted on the back view crop." },
-  { id: "d-v-003", name: "Named LED state colours", value: 6, unit: "count", tolerance: "±0", basis: "observed", note: "Calm, focused, happy, stressed, fatigued, recovering." },
-  { id: "d-v-004", name: "Core modules visible", value: 1, unit: "count", tolerance: "±0", basis: "observed", note: "One black vertical module at the sternum." },
-  { id: "d-v-005", name: "Buckles visible per side", value: 1, unit: "count", tolerance: "±0", basis: "observed", note: "One buckle is visible on each side; the sheet's text claims two fastenings per side, which the picture cannot confirm." },
-  { id: "d-v-006", name: "Detail crops on the sheet", value: 4, unit: "count", tolerance: "±0", basis: "observed", note: "Gel polymer, core dock, side secure system, and the back view." },
-  { id: "d-v-007", name: "Capability icons", value: 8, unit: "count", tolerance: "±0", basis: "observed", note: "Emotion, heart rate, breath, movement, environment, AI adaptation, secure communication, energy." },
-  { id: "d-v-008", name: "Armholes", value: 2, unit: "count", tolerance: "±0", basis: "observed", note: "Deep, unrestricted armholes." },
-  { id: "d-v-009", name: "Gel panels", value: 2, unit: "count", tolerance: "±0", basis: "observed", note: "A front panel and a back panel joined at the sides." },
+  { id: "d-v-001", name: "Nodes visible on the front", value: 6, unit: "count", tolerance: "±0", basis: "observed", ownedBy: "reference-index", referenceRow: "REF-d-v-001", note: "Counted on the front view; the sheet does not show the sides." },
+  { id: "d-v-002", name: "Nodes visible on the back", value: 6, unit: "count", tolerance: "±0", basis: "observed", ownedBy: "reference-index", referenceRow: "REF-d-v-002", note: "Counted on the back view crop." },
+  { id: "d-v-003", name: "Named LED state colours", value: 6, unit: "count", tolerance: "±0", basis: "observed", ownedBy: "reference-index", referenceRow: "REF-d-v-003", note: "Calm, focused, happy, stressed, fatigued, recovering." },
+  { id: "d-v-004", name: "Core modules visible", value: 1, unit: "count", tolerance: "±0", basis: "observed", ownedBy: "reference-index", referenceRow: "REF-d-v-004", note: "One black vertical module at the sternum." },
+  { id: "d-v-005", name: "Buckles visible per side", value: 1, unit: "count", tolerance: "±0", basis: "observed", ownedBy: "reference-index", referenceRow: "REF-d-v-005", note: "One buckle is visible on each side; the sheet's text claims two fastenings per side, which the picture cannot confirm." },
+  { id: "d-v-006", name: "Detail crops on the sheet", value: 4, unit: "count", tolerance: "±0", basis: "observed", ownedBy: "reference-index", referenceRow: "REF-d-v-006", note: "Gel polymer, core dock, side secure system, and the back view." },
+  { id: "d-v-007", name: "Capability icons", value: 8, unit: "count", tolerance: "±0", basis: "observed", ownedBy: "reference-index", referenceRow: "REF-d-v-007", note: "Emotion, heart rate, breath, movement, environment, AI adaptation, secure communication, energy." },
+  { id: "d-v-008", name: "Armholes", value: 2, unit: "count", tolerance: "±0", basis: "observed", ownedBy: "reference-index", referenceRow: "REF-d-v-008", note: "Deep, unrestricted armholes." },
+  { id: "d-v-009", name: "Gel panels", value: 2, unit: "count", tolerance: "±0", basis: "observed", ownedBy: "reference-index", referenceRow: "REF-d-v-009", note: "A front panel and a back panel joined at the sides." },
 
   /* Inferred: proportions read off the picture, no absolute scale. */
-  { id: "d-v-011", name: "Node diameter over chest width", value: 0.071, unit: "ratio", tolerance: "±0.008", basis: "inferred", note: "A node is roughly one fourteenth of the model's chest width." },
-  { id: "d-v-012", name: "Opening height over chest width", value: 0.125, unit: "ratio", tolerance: "±0.04", basis: "inferred", note: "Openings run from about a sixteenth to about a fifth of the chest width." },
-  { id: "d-v-013", name: "Strand width over opening height", value: 0.3, unit: "ratio", tolerance: "±0.1", basis: "inferred", note: "Strands are a third of a cell tall at the thin points and near the full cell height where they meet." },
-  { id: "d-v-014", name: "Core module width over node diameter", value: 0.74, unit: "ratio", tolerance: "±0.1", basis: "inferred", note: "The core is narrower than a node but taller." },
-  { id: "d-v-015", name: "Hem line over garment length", value: 0.86, unit: "ratio", tolerance: "±0.05", basis: "inferred", note: "The hem sits above the navel with a hand's width of midriff showing." },
-  { id: "d-v-016", name: "Open area fraction of the web", value: 0.58, unit: "ratio", tolerance: "±0.1", basis: "inferred", note: "More than half of the front panel is opening, not gel." },
-  { id: "d-v-017", name: "Front-to-back node ratio", value: 1, unit: "ratio", tolerance: "±0.1", basis: "inferred", note: "Both faces carry the same number of nodes." },
-  { id: "d-v-018", name: "Strap width over core width", value: 0.4, unit: "ratio", tolerance: "±0.1", basis: "inferred", note: "The core hangs on a narrow strap, not a lanyard." },
+  { id: "d-v-011", name: "Node diameter over chest width", value: 0.071, unit: "ratio", tolerance: "±0.008", basis: "inferred", ownedBy: "reference-index", referenceRow: "REF-d-v-011", note: "A node is roughly one fourteenth of the model's chest width." },
+  { id: "d-v-012", name: "Opening height over chest width", value: 0.125, unit: "ratio", tolerance: "±0.04", basis: "inferred", ownedBy: "reference-index", referenceRow: "REF-d-v-012", note: "Openings run from about a sixteenth to about a fifth of the chest width." },
+  { id: "d-v-013", name: "Strand width over opening height", value: 0.3, unit: "ratio", tolerance: "±0.1", basis: "inferred", ownedBy: "reference-index", referenceRow: "REF-d-v-013", note: "Strands are a third of a cell tall at the thin points and near the full cell height where they meet." },
+  { id: "d-v-014", name: "Core module width over node diameter", value: 0.74, unit: "ratio", tolerance: "±0.1", basis: "inferred", ownedBy: "reference-index", referenceRow: "REF-d-v-014", note: "The core is narrower than a node but taller." },
+  { id: "d-v-015", name: "Hem line over garment length", value: 0.86, unit: "ratio", tolerance: "±0.05", basis: "inferred", ownedBy: "reference-index", referenceRow: "REF-d-v-015", note: "The hem sits above the navel with a hand's width of midriff showing." },
+  { id: "d-v-016", name: "Open area fraction of the web", value: 0.58, unit: "ratio", tolerance: "±0.1", basis: "inferred", ownedBy: "reference-index", referenceRow: "REF-d-v-016", note: "More than half of the front panel is opening, not gel." },
+  { id: "d-v-017", name: "Front-to-back node ratio", value: 1, unit: "ratio", tolerance: "±0.1", basis: "inferred", ownedBy: "reference-index", referenceRow: "REF-d-v-017", note: "Both faces carry the same number of nodes." },
+  { id: "d-v-018", name: "Strap width over core width", value: 0.4, unit: "ratio", tolerance: "±0.1", basis: "inferred", ownedBy: "reference-index", referenceRow: "REF-d-v-018", note: "The core hangs on a narrow strap, not a lanyard." },
 
   /* Proposed: this design's own numbers. */
   { id: "d-v-101", name: "Chest circumference, size M", value: 980, unit: "mm", tolerance: "±10", basis: "proposed", note: "Body measurement the M pattern is cut for." },

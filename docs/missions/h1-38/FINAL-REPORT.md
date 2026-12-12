@@ -421,7 +421,7 @@ empty arrays. Silence here means "no finding", not "the product passes".
 | Bill lines with a drawing callout | 72 of 72 |
 | Sheets with a dimension table | 20 of 20 (11 pendant, 9 vest) |
 | Table rows that exist in section 2 | all; `drawing-to-table` returns `[]` |
-| Dimensions with an owner (a sheet, a fit, a test, a work row or a computed row's inputs) | **101 of 125** |
+| Dimensions with an owner (a sheet, a fit, a test, a work row, a computed row's inputs or the reference index) | **125 of 125** — see §12 |
 | Critical dimensions drawn on a sheet | all; the checker returns `[]` |
 | Bill lines with no sheet | 0 |
 
@@ -524,3 +524,98 @@ for both products.
 | Requirements with no test | 7 | 0 |
 
 Nothing in this section is a measurement or a test result. Copper stays. The vest stays prototype stage 1.
+
+## 12. Quote packs and the last unowned rows, 2026-12-12
+
+Two things were soft: the work nobody has quoted, and twenty-four rows that answered to nobody. Both are
+now addressed, and one of them could not be improved — because no shop publishes a rate.
+
+### 12.1 Four request-for-quotation packs
+
+Each pack is one page, complete, and ready to send without editing.
+
+| Pack | Part | What it asks for |
+|---|---|---|
+| `evidence/rfq/RFQ-V-01-front-panel.md` | `V-01` front gel panel, cast 35 Shore A silicone | Price at 1, 10 and 50; mould cost separately; lead time; grade certificate; which of five inspections it can certify |
+| `evidence/rfq/RFQ-V-02-back-panel.md` | `V-02` back gel panel | The same, plus node seat flatness to 0.3 mm |
+| `evidence/rfq/RFQ-PN-01-frame.md` | `PN-01` C110 copper frame, milled from 12 mm plate | Price with and without buyer-supplied stock; programming separately; CMM report |
+| `evidence/rfq/RFQ-PN-20-bail.md` | `PN-20` C110 copper bail, formed and bored | Price at 1, 10 and 50; the 1.8 ±0.10 mm bore called out as the fit that decides the part |
+
+Every pack carries the material, the grade, the quantity, the process, the finish, the tolerances by id,
+the drawing reference and its SHA-256, the inspection the part must pass, and one sentence the reader
+cannot miss: **no measurement has been taken on the reference part.**
+
+`V-01` and `V-02` also ask how the panel is made at 980 mm around the chest, because the largest silicone
+moulding envelope found is about 300 × 300 × 150 mm.
+
+### 12.2 The supplier search
+
+Twelve Australian shops were found. The register is `evidence/SUPPLIERS.md`, read 2026-12-12.
+
+| Process | Shops found | Publishes a per-part rate |
+|---|---|---|
+| Silicone moulding | Baron Rubber (Sydney), Dorlen Rubber (Adelaide), MOR Industries (Dandenong), Formero, Gulf Rubber | **None** |
+| Copper machining | ArpTech (Mulgrave), Southside Engineering (Melbourne), JFD Manufacturing (Minto), Accufab (Sydney), CNC Precision Machining (Ingleburn), Elite CNC (Sydney), Leussink | **None** |
+
+One shop publishes any figure at all: **Elite CNC lists "Job design prices start from $197"**. That is a
+starting price for job design, not a per-part rate, and it cannot be turned into one without inventing a
+relationship between the two. It is recorded and it is not used.
+
+Two shops were checked and rejected: Forge Labs casts polyurethane, not platinum-cure silicone, and
+Myka pours silicone moulds rather than silicone parts.
+
+**Verified price components: 3 before, 3 after.** No price was invented to fill the gap. The four
+estimate components — A$12.95, A$1.60, A$198.96, A$185.44 — stay labelled `estimate` until a shop
+answers.
+
+### 12.3 The twenty-four unowned rows
+
+All twenty-four were rows read from a picture: seven pendant proportions and seventeen vest counts and
+proportions. Each now carries `ownedBy: "reference-index"` and names a row in
+`evidence/REFERENCE-INDEX.md` that says what it will be checked against.
+
+| Group | Rows | Owner named |
+|---|---|---|
+| Pendant proportions | 7 | `REF-dim-ratio-body` through `REF-dim-ratio-link` |
+| Vest counts | 9 | `REF-d-v-001` through `REF-d-v-009` |
+| Vest proportions | 8 | `REF-d-v-011` through `REF-d-v-018` |
+
+The index now carries a table of all twenty-four, with one sentence each: what the row is checked
+against, and which measured dimension will close it. A count is countable on any picture, so those nine
+are already settled. A proportion has no unit, so a picture without a scale can carry it, and each one
+closes against measured dimensions that are named.
+
+**Dimensions with no owner: 24 before, 0 after.** All 125 dimensions now answer to a sheet, a fit, a
+test, a work row, a computed row's inputs, or the reference index.
+
+### 12.4 The thirteenth checker
+
+`reference-ownership` refuses a row that claims the reference index without naming a row, names a row
+that does not exist, names a row that owns a different dimension, or whose index row has no sentence
+saying what it is checked against. It also refuses the reverse: an index row that owns a dimension which
+does not claim it.
+
+| Break | Finding text |
+|---|---|
+| a reference-owned row with no row named | `d-v-001 :: owned by the reference index but names no row` |
+| a row that owns another dimension | `dim-ratio-body :: names REF-d-v-001, which owns d-v-001` |
+| a row that does not exist | `dim-ratio-bail :: names REF-does-not-exist, which is not in the reference index` |
+| an index row whose dimension does not claim it | `REF-d-v-001 :: owns d-v-001, which does not claim the reference index` |
+
+A second test reads `REFERENCE-INDEX.md` and fails if any of the twenty-four ids is missing from it, so
+the document and the registry cannot drift apart.
+
+### 12.5 Counts
+
+| Count | Before | Now |
+|---|---|---|
+| Quotation packs | 0 | 4 |
+| Suppliers recorded | 0 | 12 |
+| Shops publishing a per-part rate | — | 0 |
+| Verified price components | 3 | 3 |
+| Dimensions with no owner | 24 | 0 |
+| Reference index rows | 0 | 24 |
+| Drawing checkers | 12 | 13 |
+
+No price, lead time or supplier was invented. No measurement or test is claimed. Copper stays. The vest
+stays prototype stage 1.

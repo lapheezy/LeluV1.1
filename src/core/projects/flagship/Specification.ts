@@ -70,6 +70,13 @@ export interface Dimension {
   inputs?: string[];
   /** Required when `basis` is `computed`: the arithmetic, with its terms named. */
   derivation?: string;
+  /**
+   * Who answers for this row. `reference-index` means the row is read from a
+   * reference picture, and `referenceRow` must name the index row that says what
+   * it will be checked against.
+   */
+  ownedBy?: "reference-index";
+  referenceRow?: string;
   note: string;
 }
 
