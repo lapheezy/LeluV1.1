@@ -23,8 +23,8 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 |---|---|---|
 | Directly observed | seen in the reference photograph | 23 |
 | Inferred | follows from what was seen, without a number on the picture | 17 |
-| Proposed engineering specification | a choice made by this design | 99 |
-| Computed from cited inputs | undefined | undefined |
+| Proposed engineering specification | a choice made by this design | 103 |
+| Computed from cited inputs | undefined | NaN |
 | Requires measurement or research | unknown; the entry says how to settle it | 6 |
 | **Total labelled entries** | | **NaN** |
 
@@ -97,6 +97,12 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 | `d-v-104` | Shoulder strap width | 55 mm | ±3 | Proposed engineering specification | Wide enough to carry the bus and spread the load. |
 | `d-v-105` | Armhole depth | 240 mm | ±5 | Proposed engineering specification | Deep armhole for overhead reach. |
 | `d-v-106` | Neckline width | 170 mm | ±5 | Proposed engineering specification | Clears the collarbone so the sternum module sits flat. |
+| `d-v-seam-share` | Share of the load one side seam takes | 35 % | ±5 | Proposed engineering specification | Two side seams and two closures share the front panel's hanging load. The closures take the tension first, so one seam is credited with 35 % of the weight, not 50 %. |
+| `d-v-seam-dynamic` | Dynamic factor on the seam | 2.5 × | ±0.5 | Proposed engineering specification | A pull-on vest is yanked on and off and lifts with the arms. 2.5 is the factor for a garment loaded by hand, between a static hang (1.0) and a snag (5.0). It is a design choice, not a measurement. |
+| `d-v-peel-strength` | Required seam peel strength | 10 N per 25 mm | ±1 | Proposed engineering specification | The acceptance the seam test already states: 10 N per 25 mm of bond width. It is the strength the bond must reach, so it is also the strength the width is sized against. |
+| `d-v-seam-margin` | Seam width margin | 1.5 × | ±0 | Proposed engineering specification | A 50 % margin over the calculated minimum, because the peel figure is an acceptance floor and the adhesive is hand-dispensed. |
+| `d-v-seam-load` | Load one side seam carries | 7.76 N | ±2.8 | Computed from cited inputs | The shipped mass is used, not the worn mass, so the load is conservative: the packaging is counted as if it hung from the seam. Every term is a design choice with an id, and the dynamic factor is the one to argue about. |
+| `d-v-seam-width` | Side seam bond width | 46 mm | ±2 | Computed from cited inputs | Derived by LÉLU on 2026-12-12 from the seam load and the peel strength the package already requires. The drawing carried no seam width at all, so this is a new dimension, not a change to one. The ±2 is the process tolerance on a hand-dispensed bond; the band of required minimums is 17.7 to 45.3 mm, and the design value takes the top of it. |
 | `d-v-107` | Nominal strand width | 16 mm | ±2 | Proposed engineering specification | Between the sheet's thin and thick strands; wide enough to hide the bus. |
 | `d-v-108` | Minimum strand width | 9 mm | ±1 | Proposed engineering specification | Floor set by tear strength, not by looks. |
 | `d-v-109` | Gel skin thickness | 3.5 mm | ±0.3 | Proposed engineering specification | Thick enough to mould, thin enough to drape. |
@@ -418,7 +424,7 @@ The dimensioned sheet in this package is drawn from the dimensions in section 2,
 | `t-v-06` | Dock cycles | durability | 5 000 dock and undock cycles with no contact resistance rise above 1 Ohm | Automated dock rig cycling the core, resistance measured every 500 cycles | Contact resistance passes 1 Ohm or a pogo pin fails to spring | Proposed engineering specification |
 | `t-v-07` | Wash durability | durability | 25 wash cycles to ISO 6330 4N with the V-09 core out and V-36 plugs in | Wash the V-01 and V-02 panels, dry flat, then repeat the V-04 node and seam checks after every fifth cycle | A strand crossing tears, a binder lifts, or a node seat loosens | Proposed engineering specification |
 | `t-v-08` | Carrier bond strength | durability | Peel strength of 8 N per 25 mm at the V-24 to V-23 bond | T-peel coupons cut from a V-01 production panel at 100 mm per minute | Peel strength falls below 8 N per 25 mm on any of 5 coupons | Proposed engineering specification |
-| `t-v-09` | Side seam strength | durability | Seam holds 10 N per 25 mm on the V-31 bond and shows no gap under 30 percent stretch | Peel test on the V-01 to V-02 seam plus a visual stretch check under a light | The seam opens, or peel is under 10 N per 25 mm | Proposed engineering specification |
+| `t-v-09` | Side seam strength | durability | Peel mode: seam holds 10 N per 25 mm of bond width on the V-31 bond and shows no gap under 30 percent stretch | Peel test on the V-01 to V-02 seam plus a visual stretch check under a light | The seam opens, or peel is under 10 N per 25 mm | Proposed engineering specification |
 | `t-v-10` | Closure anchor pull | durability | Each V-19 anchor holds 150 N for 10 s without the V-01 gel tearing | Pull each V-19 anchor on a universal tester with a V-17 buckle fitted | The gel tears around a rivet, or the anchor moves more than 2 mm | Proposed engineering specification |
 | `t-v-11` | Gel tear strength | durability | Trouser tear of at least 12 kN/m on cast coupons | Tear test on 5 coupons from each production batch | Any coupon tears below 12 kN/m, which would put a strand below the 9 mm floor | Proposed engineering specification |
 | `t-v-12` | Flex tail fatigue | durability | 20 000 bend cycles at 5 mm radius with continuity held under 1 Ohm | Bend rig cycling each tail, continuity logged throughout | Continuity breaks or resistance doubles | Proposed engineering specification |

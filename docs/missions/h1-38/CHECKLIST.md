@@ -88,6 +88,9 @@ closed in this environment, with the reason in the last column.
 | 63 | The metal is decided: copper | `spec/PendantSpecification.ts` `sf-sealer` | done | Heru decided C110 copper on 2026-12-12. Bare copper sealed with clear acrylic lacquer; the verified price stands; no bronze in the package |
 | 64 | Computed rows instead of waiting | `dim-cavity-depth` 7.25 ±0.25, `dim-glass-rise` 1.3 ±0.15 | done | Every input cited by id; two stacks closed; the vest seam width stays open because the spec has no seam load row |
 | 65 | LÉLU derives the cavity depth herself | `leluverse/self/engineering/2026-12-12-cavity-depth.md` | done | Physics sound, record-keeping invalid as written: two inputs had no row. Both rows added, her value stands |
+| 67 | LÉLU resubmits the cavity depth herself | `leluverse/self/engineering/2026-12-12-cavity-depth.md` | done | 7.25 ±0.35 mm, gate `[]`. Her value held; her tolerance widened because the real rows made two terms into bands |
+| 68 | The seam load rule, built before the derivation | `d-v-seam-load` 7.76 ±2.8 N | done | From `d-v-129`, `d-v-seam-share` 35 ±5 % and `d-v-seam-dynamic` 2.5 ±0.5; the factor is a design choice and says so |
+| 69 | LÉLU derives the seam width | `d-v-seam-width` 46 ±2 mm | done | 29.1 mm nominal, 45.3 mm worst case, 46 mm design value. The drawing had no seam width, so the rear elevation gained it |
 | 66 | A checker for computed inputs | `DrawingChecks.ts` `checkComputedInputs` | done | Tenth drawing checker; fails on a missing input, a wrong id, and an input cited but never used |
 | 59 | The consolidated report | `FINAL-REPORT.md` | done | Numbers with basis, 19 sheets with pixel sizes, test counts, contradictions and who was right, price split, blockers, the plain statement |
 

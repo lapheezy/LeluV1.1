@@ -223,6 +223,10 @@ function rearSheet(): { svg: string; drawn: string[] } {
   body.push(ext(x0 + w, y0, x0 + w + 34, y0), ext(x0 + w, y0 + h, x0 + w + 34, y0 + h));
   body.push(dimLine(x0 + w + 26, y0, x0 + w + 26, y0 + h));
   body.push(label(x0 + w + 34, y0 + h / 2, `LENGTH ${valueText("d-v-102")}`, INK, 9.5, "middle", -90));
+  /* The seam bond width, across the panel edge at the waist. */
+  const seam = val("d-v-seam-width", 46) * s;
+  body.push(dimLine(x0 + w - seam, y0 + h * 0.62, x0 + w, y0 + h * 0.62));
+  body.push(label(x0 + w - seam / 2, y0 + h * 0.62 - 8, `SEAM ${valueText("d-v-seam-width")}`, ACCENT, 9, "middle"));
   body.push(dimLine(x0, y0 + h * 0.18, x0, y0 + h * 0.18 + val("d-v-105", 240) * s));
   body.push(label(x0 - 8, y0 + h * 0.18 + (val("d-v-105", 240) * s) / 2, `ARMHOLE ${valueText("d-v-105")}`, INK, 9, "end"));
   body.push(dimLine(x0 + w * 0.64, y0 + h * 0.34, x0 + w * 0.64, y0 + h * 0.34 + val("d-v-113", 92) * s));

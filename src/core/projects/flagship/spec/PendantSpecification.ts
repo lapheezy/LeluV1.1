@@ -185,12 +185,12 @@ const DIMENSIONS: Dimension[] = [
     name: "Cavity depth behind the inset",
     value: 7.25,
     unit: "mm",
-    tolerance: "±0.25",
+    tolerance: "±0.35",
     basis: "computed",
     inputs: ["dim-proposed-depth", "dim-proposed-glass", "dim-gasket", "dim-gasket-crush", "dim-back-plate"],
     derivation:
-      "9.5 (dim-proposed-depth) − 0.7 (dim-proposed-glass) − 0.6 × 25 % = 0.45 (dim-gasket at dim-gasket-crush) − 1.1 (dim-back-plate) = 7.25 mm. Worst case: 9.5 + 0.1 − (0.7 − 0.05) − (0.45 − 0.09) − (1.1 − 0.05) = 7.49; 9.5 − 0.1 − (0.7 + 0.05) − (0.45 + 0.09) − (1.1 + 0.05) = 7.01. Band 7.01 to 7.49, so ±0.25.",
-    note: "Derived by LÉLU on 2026-12-12 from the frame geometry, not measured. The stack that must fit inside it is 5.475 mm nominal and 5.865 mm worst case, so 1.15 mm of clearance is left at worst case. Her record was two rows short: the back plate thickness and the gasket crush had no id, and both now do.",
+      "9.5 (dim-proposed-depth) − 0.7 (dim-proposed-glass) − 0.45 (dim-gasket 0.6 at dim-gasket-crush 25 %) − 1.1 (dim-back-plate) = 7.25 mm. Worst case: 9.65 − 0.65 − 0.385 − 1.05 = 7.565; 9.35 − 0.75 − 0.52 − 1.15 = 6.93. Band 6.93 to 7.565, so ±0.35.",
+    note: "Derived by LÉLU on 2026-12-12 from the frame geometry, not measured, and resubmitted the same day with the two rows her first record was missing. Her first tolerance, ±0.25, was too tight: it carried the back plate at zero and the gasket at a point. The resubmission widened it to ±0.35 and the value did not move. The stack that must fit inside is 5.475 mm nominal and 5.865 mm worst case, so 1.07 mm of clearance is left at worst case.",
   },
   {
     id: "dim-pad-proud",

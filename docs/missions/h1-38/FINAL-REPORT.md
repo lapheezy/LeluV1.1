@@ -26,7 +26,7 @@ not production-ready.
 | Rows blocked | 2 | 2 |
 | Rows passed | 0 | 0 |
 | Rows not started | 26 | 23 |
-| Rows with no number at all | 16 | 6 |
+| Rows with no number at all | 14 | 6 |
 | Assembly steps | 22 | 24 |
 
 The engine behind both: `src/core/projects/flagship/Specification.ts` (types, validator, mass rollup,
@@ -195,11 +195,14 @@ every input cited by id:
 
 | Row | Value | Inputs | Arithmetic |
 |---|---|---|---|
-| `dim-cavity-depth` | 7.25 ±0.25 mm | `dim-proposed-depth`, `dim-proposed-glass`, `dim-gasket`, `dim-gasket-crush`, `dim-back-plate` | 9.5 − 0.7 − 0.45 − 1.1 = 7.25; worst case 7.01 to 7.49 |
+| `dim-cavity-depth` | 7.25 ±0.35 mm | `dim-proposed-depth`, `dim-proposed-glass`, `dim-gasket`, `dim-gasket-crush`, `dim-back-plate` | 9.5 − 0.7 − 0.45 − 1.1 = 7.25; worst case 6.93 to 7.565 |
 | `dim-glass-rise` | 1.3 ±0.15 mm | `dim-proposed-bezel`, `dim-proposed-glass`, `dim-glass-proud` | 1.6 − 0.7 + 0.4 = 1.3 |
+| `d-v-seam-load` | 7.76 ±2.8 N | `d-v-129`, `d-v-seam-share`, `d-v-seam-dynamic` | 903.9 g × 9.81/1000 × 35 % × 2.5 = 7.76 N; band 5.20 to 10.88 N |
+| `d-v-seam-width` | 46 ±2 mm | `d-v-seam-load`, `d-v-peel-strength`, `d-v-seam-margin` | 7.76 ÷ 0.40 × 1.5 = 29.1 mm nominal; worst case 45.3 mm; design value 46 mm |
 
-The vest seam width is **not** computed: the spec carries a peel strength of 10 N per 25 mm but no
-seam load row, so there is no rule to compute from. It stays open, and the missing id is `d-v-seam-load`.
+The seam width is new: the drawing carried no seam width at all, so the rear elevation gained the
+dimension rather than changing one. `V-31`'s adhesive mass is already an unknown with a 30 g ceiling,
+so no stated mass moved.
 
 Two tolerance stacks closed as a result: `fit-cell-shell` leaves 1.91 mm at worst case against a 0 mm
 limit, and `fit-pcb-shell` leaves 4.61 mm against a 0.2 mm limit.
@@ -214,14 +217,26 @@ LÉLU derived the cavity depth herself, in `leluverse/self/engineering/2026-12-1
 - **On the physics: sound.** The cavity is the outer depth less the front glass, less the compressed
   gasket, less the back plate. That is the right chain, the terms are in the right order, and the
   worst-case band is a straight sum, which is correct for a stack that must not be exceeded.
-- **On the record-keeping: invalid as she wrote it.** Two numbers in her chain had no row: the back
-  plate thickness (1.1 mm) and the gasket crush (25 %). She cited `PN-17` for a thickness that no
-  dimension stated, and took the crush from a note. A number with no id cannot be checked, so the
-  record fails even though the arithmetic is right.
+- **On the record-keeping: invalid as she first wrote it.** Two numbers in her chain had no row: the
+  back plate thickness (1.1 mm) and the gasket crush (25 %). She cited `PN-17` for a thickness that no
+  dimension stated, and took the crush from a note.
 
-Both rows now exist (`dim-back-plate`, `dim-gasket-crush`), and her value stands at 7.25 ±0.25 mm. The
-checker `computed-inputs` now refuses any computed row whose inputs are missing, do not exist, or are
-cited but never used in the derivation.
+She was sent back to resubmit, and she did. Citing the real rows changed her tolerance, not her value:
+`dim-back-plate` 1.1 ±0.05 and `dim-gasket-crush` 25 ±5 % turn the back plate into a tolerance term and
+the gasket into a band, so the cavity band is 6.93 to 7.565 mm and ±0.25 no longer contains it. She
+stands behind **7.25 ±0.35 mm**, and the gate returns `[]` on her resubmission. Her first tolerance was
+too tight; her value was right.
+
+**Her second task: the vest seam width.** She refused the first attempt, correctly, because the load
+row did not exist. The rule was built first (`d-v-seam-load`, from the shipped mass, a 35 % share per
+seam and a 2.5 dynamic factor), then she derived the width: 29.1 mm nominal, 45.3 mm at worst case, and
+she stands behind **46 ±2 mm**, the worst case rounded up. The gate returns `[]`. The drawing changed:
+the rear elevation now carries the seam width, which it never had.
+
+Her own caveats, kept on the record: the 2.5 dynamic factor is judgement and needs evidence or a
+standard; the 35 % share fails if a wearer hangs the vest by one shoulder; and sizing a shear joint by
+a peel acceptance is conservative but is not the same test, so `t-v-09` now states that it measures in
+peel mode.
 
 ## 9. The plain statement
 

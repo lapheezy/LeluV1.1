@@ -270,7 +270,7 @@ export const VEST_SHEETS: DrawingSheet[] = [
     title: "Dimensioned rear elevation",
     subtitle: "Six back nodes, the core strap and the side closure, with the armhole and side seam dimensioned.",
     scale: "1:1 at 1.1 px/mm",
-    dimensionIds: ["d-v-101", "d-v-103", "d-v-105", "d-v-111", "d-v-113"],
+    dimensionIds: ["d-v-101", "d-v-103", "d-v-105", "d-v-111", "d-v-113", "d-v-seam-width"],
     callouts: [
       callout("V-02", "Back gel web panel"),
       callout("V-04", "Biofeedback node puck"),
