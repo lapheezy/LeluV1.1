@@ -25,6 +25,7 @@ import {
   checkBillOnSheet,
   checkChangePropagation,
   checkCatalogueBasis,
+  checkVariantBasis,
   checkLineBasis,
   checkLineTotals,
   checkPhoneLegibility,
@@ -37,6 +38,7 @@ import {
   type CheckFinding,
 } from "../src/core/projects/flagship/DrawingChecks";
 import { priceFigures } from "../src/core/projects/flagship/Specification";
+import { VALUE_SUBSTITUTIONS, buildVariant } from "../src/core/projects/flagship/spec/variants";
 import { REFERENCE_ROWS } from "../src/core/projects/flagship/spec/referenceRows";
 import { PENDANT_MEASUREMENT_WORK, VEST_MEASUREMENT_WORK } from "../src/core/projects/flagship/spec/measurements";
 import { PENDANT_SPECIFICATION } from "../src/core/projects/flagship/spec/PendantSpecification";
@@ -58,15 +60,15 @@ function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
   return hit;
 }
 
-test("H1.40 all nineteen checkers exist and are named", () => {
-  assert.equal(CHECKER_RULES.length, 19);
+test("H1.40 all twenty checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 20);
   assert.deepEqual(
     [...CHECKER_RULES].sort(),
     [
       "bill-on-sheet", "bom-to-assembly", "catalogue-basis", "change-propagation", "computed-inputs",
       "counts", "drawing-to-table", "electrical", "evidence-classes", "line-basis", "line-total",
       "missing-tolerances", "panel-envelope", "phone-legibility", "reference-ownership",
-      "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks",
+      "requirement-coverage", "structural", "unsupported-measurements", "variant-basis", "vest-stacks",
     ],
   );
 });
@@ -589,6 +591,49 @@ test("H1.54 every catalogue line is verified or carries a reason", () => {
       for (const part of entry.price ?? []) {
         assert.ok(part.source && part.checkedOn, `${spec.id} ${entry.ref}: verified part with no source`);
       }
+    }
+  }
+});
+
+/* ---------------------------------------------------------------------------
+ * H1.55 — two builds from one parts list, and every swap names its requirement.
+ * ------------------------------------------------------------------------- */
+
+test("H1.55 variant-basis: a swapped part with no requirement named fails", () => {
+  const saved = VALUE_SUBSTITUTIONS["V-15"].requirement;
+  try {
+    VALUE_SUBSTITUTIONS["V-15"].requirement = "";
+    assert.ok(
+      checkVariantBasis(VEST_SPECIFICATION).some(
+        (entry) => entry.where === "V-15" && /names no requirement/.test(entry.problem),
+      ),
+      "a swapped part with no requirement must fail",
+    );
+    VALUE_SUBSTITUTIONS["V-15"].requirement = "d-not-a-row";
+    assert.ok(
+      checkVariantBasis(VEST_SPECIFICATION).some(
+        (entry) => entry.where === "V-15" && /not a dimension or a test/.test(entry.problem),
+      ),
+      "a swapped part naming an unknown requirement must fail",
+    );
+  } finally {
+    VALUE_SUBSTITUTIONS["V-15"].requirement = saved;
+  }
+  assert.deepEqual(checkVariantBasis(PENDANT_SPECIFICATION), []);
+  assert.deepEqual(checkVariantBasis(VEST_SPECIFICATION), []);
+});
+
+test("H1.55 both variants come from the same rows, and the value build is cheaper and lighter", () => {
+  for (const spec of [PENDANT_SPECIFICATION, VEST_SPECIFICATION]) {
+    const current = buildVariant(spec, "current");
+    const value = buildVariant(spec, "value");
+    assert.deepEqual(value.rows.map((row) => row.ref), current.rows.map((row) => row.ref));
+    assert.equal(current.rows.length, spec.bom.length);
+    assert.equal(current.pricedAud, spec.costAud, `${spec.id}: the current build is not the bill`);
+    assert.ok(value.pricedAud < current.pricedAud, `${spec.id}: the value build is not cheaper`);
+    assert.ok(value.massG <= current.massG, `${spec.id}: the value build is heavier`);
+    for (const row of value.rows.filter((entry) => entry.changed)) {
+      assert.ok(row.requirement, `${spec.id} ${row.ref}: swapped with no requirement`);
     }
   }
 });

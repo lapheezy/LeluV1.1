@@ -24,6 +24,7 @@ import { buildToleranceStack, sumMassG, lineMassG } from "./Specification";
 import { REFERENCE_ROWS } from "./spec/referenceRows";
 import { DIMENSION_BASELINE } from "./spec/dimensionBaseline";
 import { priceFigures } from "./Specification";
+import { buildVariant } from "./spec/variants";
 
 export type SheetView =
   | "front"
@@ -649,6 +650,42 @@ export function checkCatalogueBasis(spec: ProductSpecification): CheckFinding[] 
   return out;
 }
 
+/* 20 ------------------------------ variants -------------------------------- */
+
+/**
+ * Two builds, one parts list. The value build must be generated from the same
+ * rows as the current build, and every part it swaps must name the requirement
+ * it still meets. A cheaper part with no requirement named is a cost cut.
+ */
+export function checkVariantBasis(spec: ProductSpecification): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  const current = buildVariant(spec, "current");
+  const value = buildVariant(spec, "value");
+  if (current.rows.length !== spec.bom.length || value.rows.length !== spec.bom.length) {
+    out.push(finding("variant-basis", spec.id, "a variant does not carry one row per bill line"));
+  }
+  const refs = spec.bom.map((entry) => entry.ref).join(",");
+  if (current.rows.map((row) => row.ref).join(",") !== refs) {
+    out.push(finding("variant-basis", spec.id, "the current build does not follow the bill order"));
+  }
+  if (value.rows.map((row) => row.ref).join(",") !== refs) {
+    out.push(finding("variant-basis", spec.id, "the value build does not follow the bill order"));
+  }
+  const known = new Set([...spec.dimensions.map((entry) => entry.id), ...spec.tests.map((entry) => entry.id)]);
+  for (const row of value.rows) {
+    if (!row.changed) continue;
+    if (!row.requirement) {
+      out.push(finding("variant-basis", row.ref, "is swapped in the value build but names no requirement"));
+    } else if (!known.has(row.requirement)) {
+      out.push(finding("variant-basis", row.ref, `names ${row.requirement}, which is not a dimension or a test`));
+    }
+  }
+  if (Math.abs(value.pricedAud - value.rows.reduce((sum, row) => sum + row.lineAud, 0)) > 0.005) {
+    out.push(finding("variant-basis", spec.id, "the value build total is not the sum of its rows"));
+  }
+  return out;
+}
+
 /* 16 ------------------------------ line totals ----------------------------- */
 
 /** 9 px is the smallest type that reads on a 390 px wide phone at arm's length. */
@@ -792,6 +829,7 @@ export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[],
     ...checkPhoneLegibility(sheets),
     ...checkLineBasis(spec),
     ...checkCatalogueBasis(spec),
+    ...checkVariantBasis(spec),
   ];
 }
 
@@ -815,6 +853,7 @@ export const CHECKER_RULES = [
   "phone-legibility",
   "line-basis",
   "catalogue-basis",
+  "variant-basis",
 ] as const;
 
 export type CheckerRule = (typeof CHECKER_RULES)[number];

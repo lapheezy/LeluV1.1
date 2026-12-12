@@ -183,4 +183,12 @@ closed in this environment, with the reason in the last column.
 | 118 | Shocks reported with both figures | report §17.4 | done | 26 lines over 2x or under 0.5x; worst is the coating at 27.9x |
 | 119 | Four figures before and after | report §17.5 | done | Vest A$181.93 to A$341.93, pendant A$18.03 to A$134.40 |
 | 120 | A price read card for a phone | `price-position-read.png`, 2000 x 2345 | done | Generated from `priceFigures()`, 28 px type at 800 px wide |
+| 121 | Priced lines ranked by value, top ten with shares | report §18.1 | done | Top ten are A$322.73, 67.8 % of the A$476.33 pair |
+| 122 | A real cheaper part sought for every top-ten line | report §18.2 | done | Four found and taken, six kept with the reason stated |
+| 123 | Every cheaper part states its trade | `spec/variants.ts` | done | Audible ERM, no stretch, 350 mA peaks, steel-filled epoxy |
+| 124 | Two variants from one source, not a second bill | `buildVariant(spec, id)` | done | Both read the same 72 rows in the same order |
+| 125 | Variant totals and masses | report §18.3 | done | Pair A$476.33 to A$402.86, 962.49 g to 960.29 g |
+| 126 | Mass adds up and the stacks still pass | report §18.4 | done | No stack moves; fit-v-gel-liner keeps 3.2 mm, fit-pcb-shell 4.33 mm |
+| 127 | A checker that a swap names its requirement | `variant-basis`, the twentieth | done | Proved by clearing V-15's requirement and by naming a row that does not exist |
+| 128 | A phone read card for the two builds | `variant-read.png`, 2000 x 2367 | done | Both totals, both masses, three levers with their trade |
 
