@@ -8,7 +8,7 @@ Generated from the two packages, not written separately from them.
 |---|---|---|
 | Components | 33 | 38 |
 | Dimensions | 50 | 57 |
-| Tests | 21 | 23 |
+| Tests | 28 | 25 |
 | Bill of materials | 33 lines, A$134.59 | 38 lines, A$1180.70 |
 | Mass | 58.39 g | 903.9 g |
 | Verified prices | 0 | 0 |

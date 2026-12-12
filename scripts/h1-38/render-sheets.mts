@@ -348,9 +348,9 @@ function assemblySheet(spec: ProductSpecification): string {
   const steps = [...spec.assembly].sort((a, b) => a.order - b.order);
   const perColumn = 8;
   const columns = Math.ceil(steps.length / perColumn);
-  const rowH = 66;
-  const colW = 330;
-  const width = Math.max(1000, 60 + columns * colW);
+  const rowH = 84;
+  const colW = 560;
+  const width = Math.max(1000, 60 + columns * colW + 40);
   const height = 150 + perColumn * rowH + 60;
   const body: string[] = [];
   steps.forEach((step, index) => {
@@ -360,19 +360,32 @@ function assemblySheet(spec: ProductSpecification): string {
     const y = 140 + row * rowH;
     body.push(`<circle cx="${x + 16}" cy="${y + 14}" r="13" fill="none" stroke="${WARM}" stroke-width="1.3"/>`);
     body.push(`<text x="${x + 16}" y="${y + 19}" text-anchor="middle" fill="${INK}" font-family="ui-monospace, monospace" font-size="12">${step.order}</text>`);
-    body.push(`<text x="${x + 40}" y="${y + 12}" fill="${INK}" font-family="ui-sans-serif, system-ui" font-size="11.5">${esc(step.action.slice(0, 44))}</text>`);
-    body.push(`<text x="${x + 40}" y="${y + 30}" fill="${ACCENT}" font-family="ui-monospace, monospace" font-size="10">${esc(step.parts.slice(0, 3).join(" "))}${step.parts.length > 3 ? " …" : ""} · ${step.minutes} min</text>`);
-    body.push(`<text x="${x + 40}" y="${y + 46}" fill="${DIM}" font-family="ui-monospace, monospace" font-size="9.5">${esc(step.check.slice(0, 52))}</text>`);
+    const words = step.action.split(" ");
+    const lines: string[] = [];
+    for (const word of words) {
+      const last = lines.length - 1;
+      if (last >= 0 && (lines[last] + " " + word).length <= 28) lines[last] += " " + word;
+      else if (lines.length < 2) lines.push(word);
+    }
+    lines.forEach((line, index) => {
+      body.push(`<text x="${x + 34}" y="${y + 12 + index * 14}" fill="${INK}" font-family="ui-sans-serif, system-ui" font-size="11.5">${esc(line)}</text>`);
+    });
+    body.push(`<text x="${x + 34}" y="${y + 44}" fill="${ACCENT}" font-family="ui-monospace, monospace" font-size="10">${esc(step.parts.slice(0, 3).join(" "))}${step.parts.length > 3 ? " …" : ""} · ${step.minutes} min</text>`);
+    body.push(`<text x="${x + 34}" y="${y + 60}" fill="${DIM}" font-family="ui-monospace, monospace" font-size="9.5">${esc(step.check.slice(0, 34))}</text>`);
+    if (step.testIds?.length) {
+      body.push(`<text x="${x + 34}" y="${y + 76}" fill="${ACCENT}" font-family="ui-monospace, monospace" font-size="9.5">TEST ${esc(step.testIds.slice(0, 4).join(" "))}${step.testIds.length > 4 ? " …" : ""}</text>`);
+    }
   });
-  const total = steps.reduce((sum, step) => sum + step.minutes, 0);
-  body.push(`<text x="60" y="${height - 52}" fill="${INK}" font-family="ui-monospace, monospace" font-size="12">${steps.length} STEPS — ${total} min — each step carries the operator check from section 4</text>`);
   const assemblyId = `${prefixOf(spec)}-assembly`;
+  const total = steps.reduce((sum, step) => sum + step.minutes, 0);
+  const tested = steps.filter((step) => step.testIds?.length).length;
+  body.push(`<text x="60" y="${140 + perColumn * rowH + 40 + calloutTableHeight(modelOf(assemblyId), 22, 3) + 26}" fill="${INK}" font-family="ui-monospace, monospace" font-size="12">${steps.length} STEPS — ${total} min — ${tested} carry a test id from section 9 — every step carries its operator check</text>`);
   const assemblyTable = sheetTable(assemblyId, 60, 140 + perColumn * rowH + 20, width - 120, 3);
   return frame(
     `${spec.title} — assembly sequence`,
     `${steps.length} operations in order, with the sub-assembly each step closes.`,
     width,
-    140 + perColumn * rowH + 40 + calloutTableHeight(modelOf(assemblyId), 22, 3),
+    140 + perColumn * rowH + 40 + calloutTableHeight(modelOf(assemblyId), 22, 3) + 80,
     [...body, assemblyTable].join("\n  "),
   );
 }

@@ -33,7 +33,8 @@ import type {
   TestSpec,
   Wearability,
 } from "../Specification";
-import { withMass } from "../Specification";
+import { withMass, withTestPlan, withTestSteps } from "../Specification";
+import { PENDANT_TEST_PLAN, PENDANT_EXTRA_TESTS } from "./testplans";
 import { PENDANT_MASS } from "./masses";
 import { PENDANT_FITS } from "./fits";
 
@@ -1616,11 +1617,12 @@ export const PENDANT_SPECIFICATION: ProductSpecification = {
   surfaces: SURFACES,
   components: COMPONENTS,
   fabrication: FABRICATION,
-  assembly: ASSEMBLY,
+  assembly: withTestSteps(ASSEMBLY, PENDANT_TEST_PLAN),
   electrical: ELECTRICAL,
   wearability: WEARABILITY,
   bom: withMass(BOM, PENDANT_MASS),
-  tests: TESTS,
+  tests: withTestPlan([...TESTS, ...PENDANT_EXTRA_TESTS], PENDANT_TEST_PLAN),
+  fits: PENDANT_FITS,
   stages: STAGES,
   standards: STANDARDS,
   openQuestions: [

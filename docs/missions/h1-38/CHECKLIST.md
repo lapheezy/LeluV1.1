@@ -73,6 +73,11 @@ closed in this environment, with the reason in the last column.
 | 47 | Vest: gel section, electrode detail, connector detail | three sheets | done | Gel 3.5, doubled 7, dome Ø9, protrusion 0.8; stack height open at `d-v-204`; buckle model open at `d-v-205` |
 | 48 | Vest: exploded view, wiring and assembly sheets | three sheets | done | 38 bill lines with quantity and mass; every block and net; 24 steps |
 | 49 | Two more verified price components | `spec/VestSpecification.ts` V-01, V-02 | done | Silicone at A$86.90/kg from a 5 kg kit: 127 g = A$11.04, 110 g = A$9.56; casting stays an estimate on both lines |
+| 50 | Vest: all tests defined as a plan | `spec/testplans.ts` `VEST_TEST_PLAN` | done | 25 rows: 23 from the package plus `t-v-24` and `t-v-25` for the two critical dimensions that had no test. 2 blocked, 0 passed, 23 not started |
+| 51 | Pendant: all tests defined as a plan | `spec/testplans.ts` `PENDANT_TEST_PLAN` | done | 28 rows: 21 from the package plus torsion, cavity fit, pad fit, cell retention, skin contact, pane fit and envelope. 2 blocked, 0 passed, 26 not started |
+| 52 | Three test-plan checkers, each proved by a broken copy | `TestChecks.ts`, `tests/h1-41-testplan.test.ts` | done | Acceptance number, coverage both ways, honest status; plus a fourth for the step link. 15 tests, all green |
+| 53 | Test ids on the assembly sheets | `sheets/*-assembly.svg` | done | 10 of 24 vest steps and 14 of 22 pendant steps carry the test they trigger |
+| 54 | Coverage result written down | `VERIFICATION.md` §13 | done | 0 critical dimensions without a test on either package; 9 pendant and 6 vest tests prove no dimension, and say so |
 
 ## Repairs made in the first pass (H1.39a)
 

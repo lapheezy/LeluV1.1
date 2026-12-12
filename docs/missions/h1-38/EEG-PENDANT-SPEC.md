@@ -24,11 +24,11 @@ A 40 mm copper teardrop worn on a 500 mm chain, carrying a lit emblem, a wall-mo
 |---|---|---|
 | Directly observed | seen in the reference photograph | 21 |
 | Inferred | follows from what was seen, without a number on the picture | 3 |
-| Proposed engineering specification | a choice made by this design | 86 |
+| Proposed engineering specification | a choice made by this design | 93 |
 | Requires measurement or research | unknown; the entry says how to settle it | 15 |
-| **Total labelled entries** | | **125** |
+| **Total labelled entries** | | **132** |
 
-**81 % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
+**82 % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
 
 ## 1. Visual and structural analysis
 
@@ -428,8 +428,52 @@ The dimensioned sheet in this package is drawn from the dimensions in section 2,
 | `t-torque` | Seal torque | manufacturing | 4 PN-27 screws at 0.45 ±0.05 N·m and PN-16 compression 25 ±5 % | Torque driver on every unit, shim check on the first of each batch | Any screw is outside the window or compression is outside 20 to 30 % | Proposed engineering specification |
 | `t-mask` | Emblem alignment | manufacturing | Emblem within 0.3 mm of the drawing datum in both axes | Optical comparator against the printed overlay | Offset exceeds 0.3 mm in either axis | Proposed engineering specification |
 | `t-serial` | Traceability | manufacturing | 100 % of units carry a serial and an impedance record | Audit the build log against the shipped serials | Any shipped unit has no record | Proposed engineering specification |
+| `t-torsion` | Chain torsion | durability | 2 N·m of torsion held for 60 s with no link opened more than 0.2 mm | Clamp the chain at both ends, twist to 2 N·m, hold 60 s, measure every link | A link opens more than 0.2 mm, or the chain takes a permanent twist | Proposed engineering specification |
+| `t-fit-cavity` | Cavity and stack fit | manufacturing | 0 mm or more of clearance left in the cavity after the cell, pad, board and stand-offs, within 0.2 mm | Measure the cavity depth, then stack the parts and measure the remaining clearance | The stack is taller than the cavity, or the clearance is under 0 mm | Proposed engineering specification |
+| `t-fit-pad` | Pad to skin fit | manufacturing | Pad stands 0.5 mm or more proud of the shell at the wear point | Measure the pad step, then run a pressure-film wear trial with the pendant hanging | The shell touches skin before the pad, or the step is under 0.5 mm | Proposed engineering specification |
+| `t-cellretain` | Cell retention | durability | PN-11 cell holds 20 N on its leads after 2 h at 10 g vibration | Vibrate the assembled unit, then pull the cell leads to 20 N | The cell moves in the shell, or a lead parts under 20 N | Proposed engineering specification |
+| `t-skincontact` | Skin contact pressure | safety | Contact pressure at the pad at or below 10 kPa on five wearers over 30 min | Pressure film at the pad, read with a densitometer | Any wearer reads above 10 kPa, or the pad leaves a mark | Proposed engineering specification |
+| `t-fit-window` | Pane to bezel fit | manufacturing | Pane sits 1.2 mm or more inside the bezel with no rattle | Measure the bezel step and the pane thickness on the assembled unit | The pane stands proud of the bezel, or moves when pressed | Proposed engineering specification |
+| `t-envelope` | Shell envelope | manufacturing | Height, width, module height, bail bore, bail width and point radius within 0.2 mm of the drawing | Measure every envelope dimension on the finished shell | Any dimension is more than 0.2 mm off the drawing | Proposed engineering specification |
 
-Breakdown: 5 functional, 6 durability, 5 safety, 5 manufacturing.
+Breakdown: 5 functional, 8 durability, 6 safety, 9 manufacturing.
+
+### The plan, row by row
+
+**28 rows — 2 blocked — 0 passed — 26 not started.** No row is passed: there is no bench, no rig and no reference part, so no evidence file exists to cite.
+
+| Id | Guards | Instrument | Calibration | n | Acceptance | Proves | After step | Status |
+|---|---|---|---|---|---|---|---|---|
+| `t-emblem` | A segment that never lights, or one too dim to read in daylight | Photometer | Annual, traceable to a luminance standard | 3 | ≥ 3 cd/m² | `dim-engraving-height` | `as-flash` | not started |
+| `t-sample` | A stream that drops samples or drifts off the 250 Hz rate | Signal generator and logic analyser | Generator annual; analyser self-test each session | 3 | = 250 ±1 Hz | — | `as-electrode` | not started |
+| `t-ble` | A radio link that will not hold at arm's length | Phone with a link log | None: the log is the record | 3 | ≤ 3 s to connect | — | `as-flash` | not started |
+| `t-charge` | A charge that takes longer than a wearer will wait | USB power meter with a time log | Annual, against a reference shunt | 3 | ≤ 150 min | `dim-battery` | `as-flash` | not started |
+| `t-gauge` | A fuel gauge that reports charge it does not have | Coulomb counter | Annual, traceable | 3 | ≤ 5 % | `dim-battery` | `as-flash` | not started |
+| `t-drop` | A pendant that dies or opens when it is dropped on a hard floor | Drop rig with a release height gauge | Height gauge annual | 3 | ≥ 6 drops without loss | `dim-chain-length-proposed` | `as-final` | not started |
+| `t-chainpull` | A chain or bail that opens under a snag | Tensile tester | Annual load cell certificate | 5 | ≥ 100 N | `dim-bail-width`, `dim-link-wire-proposed` | `as-chain` | not started |
+| `t-ringseam` | A brazed ring seam that opens before the chain does | Tensile tester and 10x loupe | Annual load cell certificate | 5 | ≥ 100 N | `fit-chain-bail`, `dim-jumper-od` | `as-chain` | not started |
+| `t-flex` | A flex tail that cracks at the bend | Bend rig and continuity meter | Meter self-test each session | 5 | ≥ 500 cycles | — | `as-board` | not started |
+| `t-wear` | Contacts that corrode against sweat | Environmental chamber | Chamber temperature and humidity annual | 3 | ≥ 500 h | — | `as-final` | not started |
+| `t-gasketage` | A gasket that takes a set and stops sealing after repeated opening | Torque driver and micrometer | Torque driver annual; micrometer annual | 3 | ≤ 20 % set | `dim-gasket` | `as-back` | not started |
+| `t-temp` | A shell that gets too hot against skin while charging | Thermocouple logger | Annual, ice-point check | 3 | ≤ 43 °C | — | `as-flash` | not started |
+| `t-leak` | Water reaching the cell or the board | Pressure vessel and balance | Balance annual | 3 | ≥ 1 m depth | — | `as-leak` | not started |
+| `t-battery` | A cell that is over-charged or over-discharged | Bench supply and electronic load | Annual, against a reference meter | 3 | ≤ 4.25 ±0.05 V | `dim-battery` | `as-cell` | not started |
+| `t-nickel` | Nickel release above the skin-contact limit | ICP-MS at an accredited lab | Lab accreditation certificate | 3 | ≤ 0.5 µg/cm²/week | — | `as-final` | not started |
+| `t-insulation` | A conductive path from the electrode circuit to the shell | Insulation tester | Annual certificate | 5 | ≥ 10 MΩ | — | `as-leak` | not started |
+| `t-impedance` | A contact that is too dry or too small to read a signal | Impedance analyser | Annual, against a reference resistor | 5 | ≤ 50 kΩ | `dim-contact-dia` | `as-electrode` | not started |
+| `t-mass` | A unit heavier than the neck load the sizing rows assume | Balance, 0.01 g resolution | Annual, traceable | 5 | = 46.4 ±1.5 g | `dim-mass-proposed` | `as-final` | not started |
+| `t-torque` | A back plate that leaks because a screw was never tightened to the window | Torque driver and shim set | Torque driver annual | 5 | = 0.45 ±0.05 N·m | `dim-gasket`, `dim-fastener-size` | `as-torque` | not started |
+| `t-mask` | An emblem printed off the drawing datum | Shadowgraph | Annual, against a stage micrometer | 5 | ≤ 0.3 mm | `dim-engraving-height` | `as-engrave` | not started |
+| `t-serial` | A unit that cannot be traced to its own measurements | Line record system | None: the record is the evidence | 5 | ≥ 100 % of units | — | `as-final` | not started |
+| `t-torsion` | A chain that twists open when the pendant spins on the neck | Torsion rig | Annual torque certificate | 5 | ≥ 2 N·m | `dim-chain-length-proposed` | `as-chain` | not started |
+| `t-fit-cavity` | A cell or board that does not fit the cavity once the depth is known | Depth gauge and height gauge | Both annual, against gauge blocks | 5 | ≥ 0 ±0.2 mm clearance | `dim-cavity-depth`, `dim-proposed-depth`, `dim-proposed-wall`, `fit-cell-shell`, `fit-pcb-shell` | `as-stack` | blocked on `dim-cavity-depth` |
+| `t-fit-pad` | A wall pad that never touches skin because the shell touches first | Depth gauge and pressure film | Depth gauge annual; film from a dated batch | 5 | ≥ 0.5 mm proud | `dim-pad-proud-proposed`, `dim-pad-length`, `dim-pad-width`, `fit-pad-skin` | `as-pad` | blocked on `dim-pad-proud` |
+| `t-cellretain` | A cell that moves inside the shell and wears its own leads | Vibration table and tensile tester | Both annual | 3 | ≥ 20 N | `dim-proposed-depth` | `as-cell` | not started |
+| `t-skincontact` | A contact that presses hard enough to mark skin, or too lightly to read | Pressure film and a film densitometer | Densitometer annual | 5 | ≤ 10 kPa | `dim-contact-dia`, `dim-pad-proud-proposed` | `as-electrode` | not started |
+| `t-fit-window` | A pane that sits proud of the bezel or rattles in it | Depth gauge and micrometer | Both annual, against gauge blocks | 5 | ≥ 1.2 mm inset | `dim-proposed-bezel`, `dim-proposed-glass`, `dim-window-height`, `dim-window-width`, `dim-point-radius`, `fit-window` | `as-glass` | not started |
+| `t-envelope` | A shell that does not match the drawing it was sold against | Vernier calipers and a radius gauge | Calipers annual, against gauge blocks | 5 | ≤ 0.2 mm deviation | `dim-proposed-height`, `dim-proposed-width`, `dim-module-height`, `dim-bail-bore`, `dim-bail-width`, `dim-point-radius` | `as-frame` | not started |
+
+Coverage: 0 critical dimensions with no test, 9 tests that prove no dimension (t-sample, t-ble, t-flex, t-wear, t-temp, t-leak, t-nickel, t-insulation, t-serial).
 
 ## 10. Manufacturing and implementation plan
 

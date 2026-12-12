@@ -23,9 +23,9 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 |---|---|---|
 | Directly observed | seen in the reference photograph | 23 |
 | Inferred | follows from what was seen, without a number on the picture | 17 |
-| Proposed engineering specification | a choice made by this design | 97 |
+| Proposed engineering specification | a choice made by this design | 99 |
 | Requires measurement or research | unknown; the entry says how to settle it | 6 |
-| **Total labelled entries** | | **143** |
+| **Total labelled entries** | | **145** |
 
 **72 % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
 
@@ -432,8 +432,44 @@ The dimensioned sheet in this package is drawn from the dimensions in section 2,
 | `t-v-21` | Drop | durability | 1 m drop onto concrete, 6 faces, core docked, no loss of function | Drop rig onto a concrete slab, then repeat the functional check | The core unseats, a node cracks, or the self-test fails | Proposed engineering specification |
 | `t-v-22` | End-of-line check | manufacturing | Every unit passes 24 recorded steps, a shipped mass of 904 g ±20 g and a 12-node self-test before packing | Traveller sheet, a 1 g balance and the rig self-test, stored against the serial number | Any step is unsigned, the mass is outside 884 to 924 g, or a node reads open at end of line | Proposed engineering specification |
 | `t-v-23` | Wear trial | functional | 5 wearers, 8 h each, no pressure mark over 15 mm and no node lost contact for more than 5 min | Supervised wear with a contact log and a skin check at 2 h intervals | A wearer stops the trial for discomfort, or contact is lost for more than 5 min | Proposed engineering specification |
+| `t-v-24` | Node stack height | manufacturing | Stack height at or below 11 mm ±0.3 mm inside the puck | Section one node and measure the internal stack against the puck height | The stack is taller than the puck, so the dome cannot reach skin | Proposed engineering specification |
+| `t-v-25` | Buckle model and pull | durability | V-17 buckle holds 150 N and matches the model in the package | Pull the fitted buckle to 150 N, then compare make and model with the package | The buckle parts under 150 N, or it is not the model the load figures assume | Proposed engineering specification |
 
-Breakdown: 6 functional, 10 durability, 6 safety, 1 manufacturing.
+Breakdown: 6 functional, 11 durability, 6 safety, 2 manufacturing.
+
+### The plan, row by row
+
+**25 rows — 2 blocked — 0 passed — 23 not started.** No row is passed: there is no bench, no rig and no reference part, so no evidence file exists to cite.
+
+| Id | Guards | Instrument | Calibration | n | Acceptance | Proves | After step | Status |
+|---|---|---|---|---|---|---|---|---|
+| `t-v-01` | A node that cannot read skin because the contact is too dry | Impedance analyser | Annual, against a reference resistor | 3 | ≤ 20 kΩ | `d-v-123`, `d-v-124` | `a-v-24` | not started |
+| `t-v-02` | A radio link that drops when the wearer turns away | Phone with a link log | None: the log is the record | 3 | ≥ 10 m | — | `a-v-24` | not started |
+| `t-v-03` | A session that loses samples while the wearer moves | Session logger | None: the log is the record | 3 | ≤ 0.5 % samples lost | — | `a-v-24` | not started |
+| `t-v-04` | A state colour that does not match the swatch on the sheet | Spectrophotometer | Annual, against a white tile | 3 | ≤ 3 ΔE | — | `a-v-24` | not started |
+| `t-v-05` | A haptic tap that arrives after the wearer has looked | Accelerometer and logic analyser | Analyser self-test each session | 3 | ≤ 120 ms | — | `a-v-24` | not started |
+| `t-v-06` | A dock that stops making contact after repeated seating | Dock rig and milliohm meter | Meter annual | 3 | ≤ 1 Ω rise | `d-v-116` | `a-v-09` | not started |
+| `t-v-07` | A vest that fails in the wash | Washing machine and seam gauge | Machine cycle verified once per lot | 3 | ≥ 25 cycles | `d-v-109`, `d-v-110` | `a-v-24` | not started |
+| `t-v-08` | A silicone carrier that peels off the knit | Tensile tester | Annual load cell certificate | 5 | ≥ 8 N per 25 mm | `d-v-107` | `a-v-03` | not started |
+| `t-v-09` | A side seam that opens under stretch | Tensile tester and light table | Annual load cell certificate | 5 | ≥ 10 N per 25 mm | `d-v-107` | `a-v-12` | not started |
+| `t-v-10` | A closure anchor that tears out of the gel | Universal tester | Annual load cell certificate | 5 | ≥ 150 N | `d-v-118` | `a-v-14` | not started |
+| `t-v-11` | A gel that tears at a strand crossing | Tensile tester | Annual load cell certificate | 5 | ≥ 12 kN/m | `d-v-121` | `a-v-01` | not started |
+| `t-v-12` | A flex tail that cracks where it leaves the node | Bend rig and milliohm meter | Meter annual | 5 | ≥ 20000 cycles | `d-v-107` | `a-v-06` | not started |
+| `t-v-13` | A buckle that lets go while the vest is worn | Buckle rig | Rig load cell annual | 3 | ≥ 5000 cycles | `d-v-118`, `d-v-119` | `a-v-13` | not started |
+| `t-v-14` | A gel surface that wears through to the bus | Abrasion rig | Stroke length and load verified each session | 3 | ≥ 10000 rubs | `d-v-109` | `a-v-24` | not started |
+| `t-v-15` | Water reaching the core or the dock in rain | Spray rig | Nozzle flow verified each session | 3 | ≥ 4 IP second digit | `d-v-131` | `a-v-24` | not started |
+| `t-v-16` | A cell that vents or burns when abused | Abuse test house | Test house accreditation | 5 | ≤ 0 thermal events | `d-v-125` | `a-v-08` | not started |
+| `t-v-17` | A skin contact that gets hot without the rails cutting | Thermocouple and timer | Thermocouple annual | 3 | ≤ 60 s to cut | `d-v-134` | `a-v-24` | not started |
+| `t-v-18` | Leakage current through a wearer | Electrical safety analyser | Annual, accredited | 3 | ≤ 100 µA | — | `a-v-24` | not started |
+| `t-v-19` | A skin sensitisation reaction to a contact material | Biological test house | Test house accreditation | 3 | ≤ 0 reactions | — | `a-v-24` | not started |
+| `t-v-20` | A core that runs hot against the sternum | Thermocouple logger | Annual, ice-point check | 3 | ≤ 38 °C housing | `d-v-134` | `a-v-24` | not started |
+| `t-v-21` | A core that breaks loose when the vest is dropped | Drop rig | Height gauge annual | 3 | ≥ 1 m | `d-v-116` | `a-v-24` | not started |
+| `t-v-22` | A unit that ships with a step missed, a wrong mass or a wrong size | Line record system, balance and tape measure | Balance and tape annual | 5 | ≤ 20 g from 903.9 g | `d-v-101`, `d-v-102`, `d-v-103`, `d-v-104`, `d-v-105`, `d-v-106`, `d-v-112`, `d-v-114`, `d-v-115`, `d-v-129`, `d-v-130` | `a-v-24` | not started |
+| `t-v-23` | A vest that marks skin or loses contact in real wear | Pressure film and contact log | Film from a dated batch | 5 | ≤ 15 mm pressure mark | `d-v-111`, `d-v-113`, `d-v-124` | `a-v-24` | not started |
+| `t-v-24` | A node stack that is taller than the puck, so the dome never reaches skin | Optical comparator | Annual, against a stage micrometer | 3 | ≤ 11 ±0.3 mm stack | `d-v-204`, `d-v-112` | `a-v-05` | blocked on `d-v-204` |
+| `t-v-25` | A buckle that is not the one the load figures were argued on | Universal tester | Annual load cell certificate | 5 | ≥ 150 N | `d-v-205`, `d-v-118` | `a-v-13` | blocked on `d-v-205` |
+
+Coverage: 0 critical dimensions with no test, 6 tests that prove no dimension (t-v-02, t-v-03, t-v-04, t-v-05, t-v-18, t-v-19).
 
 ## 10. Manufacturing and implementation plan
 

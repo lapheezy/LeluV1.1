@@ -38,7 +38,8 @@ import type {
   TestSpec,
   Wearability,
 } from "../Specification";
-import { withMass } from "../Specification";
+import { withMass, withTestPlan, withTestSteps } from "../Specification";
+import { VEST_TEST_PLAN, VEST_EXTRA_TESTS } from "./testplans";
 import { VEST_MASS } from "./masses";
 
 /* ------------------------------- dimensions ------------------------------- */
@@ -778,11 +779,11 @@ export const VEST_SPECIFICATION: ProductSpecification = {
   surfaces: SURFACES,
   components: COMPONENTS,
   fabrication: FABRICATION,
-  assembly: ASSEMBLY,
+  assembly: withTestSteps(ASSEMBLY, VEST_TEST_PLAN),
   electrical: ELECTRICAL,
   wearability: WEARABILITY,
   bom: withMass(BOM, VEST_MASS),
-  tests: TESTS,
+  tests: withTestPlan([...TESTS, ...VEST_EXTRA_TESTS], VEST_TEST_PLAN),
   stages: STAGES,
   standards: STANDARDS,
   openQuestions: OPEN_QUESTIONS,

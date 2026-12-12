@@ -64,12 +64,15 @@ dimension table read from section 2 and a callout table read from the sheet mode
 | `vest-detail-connector.png` | 2000 × 1323 | Core 25 × 45 × 14, dock insert, pogo block, cable channel, buckle 38, webbing 20, buckle model open at `d-v-205` |
 | `vest-exploded.png` | 2000 × 1365 | All 38 bill lines with quantity and mass; the table is the bill |
 | `vest-wiring.png` | 2000 × 1320 | Every block on its rail, every net, a callout row per block part |
-| `vest-assembly.png` | 2000 × 1931 | 24 steps with parts and checks, a callout row per part |
+| `vest-assembly.png` | 2000 × 1391 | 24 steps with parts, checks and the test id each step triggers; a callout row per part |
 
 Sheets relaid out after the first render: the front and rear elevations (tables moved below the
 drawing), the side elevation (panel thickness exaggerated 5× and labelled), the gel section (12:1
 instead of 4:1), the electrode detail (labels moved off the puck) and the connector detail (drawing
 shifted right so the buckle label was not clipped).
+
+The pendant assembly sheet was relaid out the same way in H1.41 to carry its test ids:
+`pendant-assembly.png` is 2000 × 1342.
 
 ## Why there are no browser screenshots (measured, not assumed)
 

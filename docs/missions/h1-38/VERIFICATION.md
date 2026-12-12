@@ -301,6 +301,66 @@ verified, and the line now says which is which:
 So the package reports 1 verified price component out of 71 lines, and does not claim a verified
 line price it cannot support. The method is the same for the other 71.
 
+## 13. H1.41: the manufacturing and QC plan
+
+Added 2026-12-12. Baseline `52e55a763f70be335023a4f0b72deccd11e87326`.
+
+### Counts
+
+| | Rows | Blocked | Passed | Not started |
+|---|---|---|---|---|
+| Vest | 25 | 2 | 0 | 23 |
+| Pendant | 28 | 2 | 0 | 26 |
+
+No row is passed. There is no bench, no rig and no reference part, so no evidence file exists to
+cite, and a `passed` row would be a claim nobody could check.
+
+### The rows
+
+Every row carries: the failure it guards, the method, the instrument, the calibration that
+instrument needs, the sample size, an acceptance number with a tolerance and a unit, the dimension or
+fit it proves, the assembly step it runs after, and a status. The tables are in `spec/testplans.ts`
+and are printed into section 9 of both packages.
+
+The vest has 25 rows, not 23: `t-v-24` proves the node stack height (`d-v-204`) and `t-v-25` proves the
+buckle model (`d-v-205`), and neither critical dimension had a test. The pendant has 28 rows, not 21:
+torsion, the cavity fit, the pad fit, cell retention, skin contact pressure, the pane fit and a
+dimensional check of the shell were all implied by the stacks and the load cases and none was written.
+
+### Blocked rows
+
+- `t-fit-cavity` on `dim-cavity-depth`, `t-fit-pad` on `dim-pad-proud` (pendant).
+- `t-v-24` on `d-v-204`, `t-v-25` on `d-v-205` (vest).
+
+All four blockers are still open: they need a reference part or a photograph with a scale.
+
+### The three checkers, and their failing proofs
+
+| Checker | What it refuses | Proof |
+|---|---|---|
+| `test-acceptance` | A row with no number, no tolerance, no unit, no instrument, no calibration, no sample size, or a method that says only "inspect" | `t-v-01` given a string instead of a number; `t-nickel` given "Inspect the surfaces"; `t-v-24` with its blocker id removed |
+| `test-coverage` | A row that proves a row that does not exist, a critical dimension no test proves, a stack no test proves | `d-v-123` stripped of every test; `t-mass` given `dim-not-a-real-row`; `fit-window` stripped of every test |
+| `test-status` | A pass with no file, a pass with no path, a blocked row whose blocker is settled, a not-started row that cites a file | `t-v-02` marked passed with a missing file; `t-drop` marked passed with no path; `t-v-25` blocked on `d-v-101`, which is known |
+
+A fourth checker, `test-steps`, refuses a row that runs after a step that does not exist, or a step
+that does not carry the test id. Proof: `t-v-10` pointed at `a-v-99`, and `as-torque` stripped of its
+ids.
+
+### Coverage result
+
+- Critical dimensions with no test: **0** on both packages.
+- Tests that prove no dimension: 9 pendant (`t-sample`, `t-ble`, `t-flex`, `t-wear`, `t-temp`,
+  `t-leak`, `t-nickel`, `t-insulation`, `t-serial`) and 6 vest (`t-v-02`, `t-v-03`, `t-v-04`,
+  `t-v-05`, `t-v-18`, `t-v-19`). These are radio, session, colour, latency, leakage and
+  biocompatibility tests: they prove a behaviour, not a dimension, and the package says so.
+- Tolerance stacks with no test: 0. Every one of the five pendant stacks is proved by a fit test.
+
+### The sheets
+
+Both assembly sheets now print the test id under each step that triggers one: 10 of 24 vest steps and
+14 of 22 pendant steps. The step link is checked, not typed: the renderer stamps the id from the plan
+row, and `test-steps` fails if a step loses it.
+
 ## 12. H1.40b: the vest gets the same treatment
 
 Added 2026-12-12. Baseline `4b189fe36e5458745d79c2d6a8280f3929d743e1`.

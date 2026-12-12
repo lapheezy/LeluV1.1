@@ -127,6 +127,8 @@ export interface AssemblyStep {
   tooling: string;
   /** How the operator knows the step is right. */
   check: string;
+  /** Tests that run after this step. Stamped from the test plan. */
+  testIds?: string[];
   minutes: number;
   risk: string;
 }
@@ -476,6 +478,66 @@ export interface TestSpec {
   /** What counts as failure. */
   failsWhen: string;
   basis: Basis;
+  /** The plan row: what is measured, with what, and where it stands. */
+  plan?: TestPlanRow;
+}
+
+/** A number with a tolerance and a direction. No test row is complete without one. */
+export interface Acceptance {
+  value: number;
+  tolerance: number;
+  unit: string;
+  direction: "at-least" | "at-most" | "within";
+}
+
+export type TestStatus = "not started" | "blocked" | "passed";
+
+/**
+ * One row of the manufacturing and QC plan. A row is a plan, never a result:
+ * `passed` needs an evidence file that exists, and nothing here has one.
+ */
+export interface TestPlanRow {
+  id: string;
+  /** The failure this test guards against, in plain words. */
+  guards: string;
+  method: string;
+  instrument: string;
+  /** What the instrument needs before its number means anything. */
+  calibration: string;
+  sampleSize: number;
+  acceptance: Acceptance;
+  /** Dimension ids, fit ids or bill refs this test proves. */
+  proves: string[];
+  /** The assembly step this test runs after. */
+  afterStep: string;
+  status: TestStatus;
+  /** Set only when status is `blocked`: the row that stops it. */
+  blockerId?: string;
+  /** Set only when status is `passed`: the file that proves it. */
+  evidencePath?: string;
+}
+
+/** Attach the plan rows to the tests they describe. */
+export function withTestPlan(tests: TestSpec[], plan: TestPlanRow[]): TestSpec[] {
+  const byId = new Map(plan.map((entry) => [entry.id, entry]));
+  return tests.map((test) => {
+    const entry = byId.get(test.id);
+    return entry ? { ...test, plan: entry } : test;
+  });
+}
+
+/** Stamp each assembly step with the test it triggers, if any. */
+export function withTestSteps(steps: AssemblyStep[], plan: TestPlanRow[]): AssemblyStep[] {
+  const byStep = new Map<string, string[]>();
+  for (const entry of plan) {
+    const list = byStep.get(entry.afterStep) ?? [];
+    list.push(entry.id);
+    byStep.set(entry.afterStep, list);
+  }
+  return steps.map((step) => {
+    const ids = byStep.get(step.id);
+    return ids ? { ...step, testIds: ids } : step;
+  });
 }
 
 /* --------------------------------- planning -------------------------------- */

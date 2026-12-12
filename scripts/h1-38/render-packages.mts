@@ -27,6 +27,19 @@ import {
 } from "../../src/core/projects/flagship/Specification";
 import { PENDANT_SPECIFICATION } from "../../src/core/projects/flagship/spec/PendantSpecification";
 import { VEST_SPECIFICATION } from "../../src/core/projects/flagship/spec/VestSpecification";
+import {
+  planCounts,
+  planRows,
+  coverageReport,
+} from "../../src/core/projects/flagship/TestChecks";
+import {
+  PENDANT_CRITICAL_DIMENSIONS,
+  VEST_CRITICAL_DIMENSIONS,
+} from "../../src/core/projects/flagship/spec/PendantDrawings";
+
+/** The critical dimension ids for a package, from its sheet model. */
+const criticalIdsOf = (spec: ProductSpecification): string[] =>
+  spec.id === "eeg-pendant" ? PENDANT_CRITICAL_DIMENSIONS : VEST_CRITICAL_DIMENSIONS;
 
 const OUT = join("docs", "missions", "h1-38");
 const BASIS_OF = new Map<string, Basis>();
@@ -357,6 +370,32 @@ function packageMarkdown(spec: ProductSpecification): string {
   const byType = new Map<string, number>();
   for (const test of spec.tests) byType.set(test.type, (byType.get(test.type) ?? 0) + 1);
   lines.push(`Breakdown: ${[...byType.entries()].map(([type, count]) => `${count} ${type}`).join(", ")}.`);
+  lines.push("");
+
+  /* 9b — the plan, row by row */
+  const counts = planCounts(spec);
+  lines.push("### The plan, row by row");
+  lines.push("");
+  lines.push(
+    `**${counts.rows} rows — ${counts.blocked} blocked — ${counts.passed} passed — ${counts.notStarted} not started.** No row is passed: there is no bench, no rig and no reference part, so no evidence file exists to cite.`,
+  );
+  lines.push("");
+  lines.push("| Id | Guards | Instrument | Calibration | n | Acceptance | Proves | After step | Status |");
+  lines.push("|---|---|---|---|---|---|---|---|---|");
+  for (const row of planRows(spec)) {
+    const { value, tolerance, unit, direction } = row.acceptance;
+    const sign = direction === "at-least" ? "≥" : direction === "at-most" ? "≤" : "=";
+    const acceptance = `${sign} ${value}${tolerance ? ` ±${tolerance}` : ""} ${unit}`;
+    const status = row.status === "blocked" ? `blocked on \`${row.blockerId}\`` : row.status;
+    lines.push(
+      `| \`${row.id}\` | ${esc(row.guards)} | ${esc(row.instrument)} | ${esc(row.calibration)} | ${row.sampleSize} | ${acceptance} | ${row.proves.map((id) => `\`${id}\``).join(", ") || "—"} | \`${row.afterStep}\` | ${status} |`,
+    );
+  }
+  lines.push("");
+  const testCoverage = coverageReport(spec, criticalIdsOf(spec));
+  lines.push(
+    `Coverage: ${testCoverage.untestedDimensions.length} critical dimensions with no test, ${testCoverage.dimensionlessTests.length} tests that prove no dimension (${testCoverage.dimensionlessTests.join(", ") || "none"}).`,
+  );
   lines.push("");
 
   /* 10 — plan */
