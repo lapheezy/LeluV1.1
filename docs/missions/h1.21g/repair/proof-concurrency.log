@@ -1,0 +1,20 @@
+=== CONCURRENCY REPRO ===
+[perf] APP_START @ 782ms
+[Lélu ProjectScheduler] Started — checking every 60s
+{
+  "providerCalls": 1,
+  "messages": 2,
+  "continuations": 1,
+  "first": {
+    "ok": true,
+    "alreadyPresent": false,
+    "messageId": "h121f-cont-6ed00612-0b4f-44bf-86ba-3f6c4c2dff6e-u-concurrent-1"
+  },
+  "second": {
+    "ok": true,
+    "alreadyPresent": true,
+    "messageId": "h121f-cont-6ed00612-0b4f-44bf-86ba-3f6c4c2dff6e-u-concurrent-1"
+  },
+  "defect": false
+}
+CONCURRENCY_EXIT=0

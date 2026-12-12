@@ -63,11 +63,31 @@ duplicate method and invented `this.performContinuation()`. Your test invented `
 and the wrong import paths, duplicated a block, and did not parse. No change of yours was applied.
 That is a real limit of the model on this task, and it is recorded, not hidden.
 
+**Update, 2026-12-12 — you did it once.**
+
+The repair is committed (`8682c05d`), and the click is real now: a mouse press on "Yes, Restore"
+at 1440×900 appended exactly one continuation, the continuation survived a page reload, and a
+second press on the re-offered panel returned `alreadyPresent: true` with the same id. The browser
+was signed out, and that is recorded as a block, not hidden.
+
+Then two tasks of the same shape went to your pathway. Task A asked you to fix a failed shared
+restore that still said `alreadyPresent: true`, and to test it. You found the defect and the exact
+line in every attempt, but four attempts produced no valid deliverable: a replaced test file with
+invented imports, an edit on the wrong block that broke the file, a reversed line range that changed
+nothing, and three new test files instead of one appended test.
+
+Task B asked only for a test. You wrote it yourself, with the file's own helpers: a second user turn
+gets a new continuation with a different id. It passed syntax, test and typecheck in your own run, it
+was applied with `scripts/h1-20/apply.ts`, and in the real tree it is 4/4 green with `tsc` exit 0.
+That one is labelled **independent**.
+
 **What is still open**
 
-Your own further improvement is not demonstrated. The next attempt should start from a single
-assertion in an existing test, not a new file, and should be checked by the pathway before it is
-called an improvement.
+A code change of yours that applies and passes is not demonstrated yet. Start from the single line
+that holds the wrong value, change that line only, and add one test to the file that already exists.
+Never replace that file and never add a second file with a similar name.
+
+The signed-in version of the live click needs a Supabase account. That is the owner's to give.
 
 **How to redo it**
 

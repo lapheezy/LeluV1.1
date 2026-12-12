@@ -69,9 +69,11 @@ Screenshots: `repair/wp03-00-baseline-1440x900.png`, `wp03-01-panel-1440x900.png
 `wp03-04-panel-closeup.png`. The first attempts were blank because the container had no fonts; text
 boxes had zero height. That is recorded, not hidden.
 
-**Not proven:** the browser profile is signed out; the click's own continuation was not captured
-before the count was read; the provider may answer from a fallback rung. The repeat test after it is
-self-contained and did record its result.
+**Not proven at the time:** the browser profile was signed out, so the click's own continuation was
+not captured. That was fixed on 2026-12-12: `repair/wp05-signed-click.mjs` presses "Yes, Restore"
+with a real mouse, and the click's continuation is in the store and in the screenshot (R3, second
+round). The profile is STILL signed out — no Supabase account exists here — and the exact block is
+recorded in `repair/wp05-SIGNIN-BLOCK.md`. The provider may answer from a fallback rung.
 
 ## R3 — Concurrent restores — FIXED by Freebuff, LÉLU's improvement NOT demonstrated
 
@@ -109,9 +111,43 @@ characters showed the model spending its whole budget on hidden reasoning. `Inte
 now sends `reasoningEffort: "low"` for selection, implementation and revision. That let her produce
 edits at all; it did not make them correct. Typecheck after this change: exit 0.
 
-**Verdict.** The original defect and the 1440×900 blocker are repaired and verified. LÉLU's own
-further improvement is **NOT DEMONSTRATED**. The sequence the owner asked for is therefore complete
-on Freebuff's half and open on hers.
+### R3, second round — 2026-12-12
+
+**The repair is committed.** Branch `freebuff/2d4eb23678b614abecb0a95e`, HEAD
+`8682c05d0ab2699477d6f60e594a223f76c615a1` on top of the expected start commit
+`0598e087b6ef7c2db8d43adca3b0f71a269d96b9`. Not pushed. The proof was re-run before the commit and
+saved in `repair/PROOF.md`: the new test fails 3/3 on the old file and passes 3/3 on the repair,
+concurrency is 1 provider call and 1 stored message, 5 focused tests pass, `tsc -b --force` exits 0.
+
+**The live click is captured** (`repair/wp05-1440x900.json`, images `repair/wp05-0*.png`):
+
+| Step | Store | Panel / event |
+|---|---|---|
+| before the click | 1 user message | panel 340×196 at (1092,696), `fits: true`; the press centre resolves to the button |
+| after a real mouse click | 2 messages | event `ok: true`, `alreadyPresent: false`, id `…-u-1797104426493` |
+| after a page reload | 2 messages; snapshot and live store agree | the continuation survived, once |
+| second offer, second real click | 2 messages | event `ok: true`, `alreadyPresent: true`, same id |
+
+The session was NOT signed in. `session.supabaseTokenKeys` is empty and the sign-in card is in every
+frame. That item is blocked on a credential only the owner can give (`repair/wp05-SIGNIN-BLOCK.md`).
+
+**Her engineering, this round.** Two tasks of the same shape. Status is per attempt; only
+**independent** counts as capability. `repair/lelu/ATTEMPTS.md` holds the detail.
+
+| Task | Attempt | Result |
+|---|---|---|
+| A — fix the failed shared call's `alreadyPresent` and test it | `h1-21g-lelu-a1` | **invalid**: the test file was replaced (+32/−149), invented `AIService` path, named import of a default export, `../../` paths |
+| A, retry with guidance | `h1-21g-lelu-a2` | **invalid**: the source edit landed on the wrong block and broke the file (`TS1472`), a return was duplicated, wrong stub shape |
+| B — test that a new user turn gets a new continuation id | `h1-21g-lelu-b1` | **independent**: her own test, the file's own helpers, checks syntax/test/typecheck true, applied through `scripts/h1-20/apply.ts`, then 4/4 tests and `tsc` exit 0 in the real tree |
+| A, third and fourth attempts | `h1-21g-lelu-a3`, `-a4` | **invalid**: a3 made no change (reversed line range); a4 got the one-line fix right in substance but wrote three new test files instead of appending one test |
+
+She found the defect and the place in every attempt, in her own words; a3 and a4 stated the exact
+one-line fix. What she could not do reliably is produce a bounded edit that applies and a test that
+runs: 4 attempts, 4 invalid deliverables. Task B is her first independently valid change.
+
+**Verdict.** The original defect and the 1440×900 blocker are repaired, committed and verified. LÉLU's
+further improvement is **DEMONSTRATED ON ONE TASK (B), NOT DEMONSTRATED ON THE CODE-CHANGE TASK (A)**.
+The signed-in variant of the live click remains blocked on an account credential.
 
 ---
 

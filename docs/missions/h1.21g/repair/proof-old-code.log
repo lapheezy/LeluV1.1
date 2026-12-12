@@ -1,0 +1,74 @@
+=== OLD CODE RUN ===
+[perf] APP_START @ 1148ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✖ H1.21G a second restore appends nothing and calls no provider (18.127812ms)
+✖ H1.21G two simultaneous restores share one provider call (12.450179ms)
+✖ H1.21G a stored nested id from the old code is recognised, not appended to (1.503653ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2671.866002
+
+✖ failing tests:
+
+test at tests/continuation-idempotence-h1-21g.test.ts:1:2188
+✖ H1.21G a second restore appends nothing and calls no provider (18.127812ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at <anonymous> (/workspace/chats/2d4eb23678b614abecb0a95e/tests/continuation-idempotence-h1-21g.test.ts:113:12)
+      at async withStub (/workspace/chats/2d4eb23678b614abecb0a95e/tests/continuation-idempotence-h1-21g.test.ts:94:12)
+      at async TestContext.<anonymous> (/workspace/chats/2d4eb23678b614abecb0a95e/tests/continuation-idempotence-h1-21g.test.ts:104:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/continuation-idempotence-h1-21g.test.ts:1:3075
+✖ H1.21G two simultaneous restores share one provider call (12.450179ms)
+  AssertionError [ERR_ASSERTION]: one provider call for two callers
+  
+  2 !== 1
+  
+      at <anonymous> (/workspace/chats/2d4eb23678b614abecb0a95e/tests/continuation-idempotence-h1-21g.test.ts:127:12)
+      at async withStub (/workspace/chats/2d4eb23678b614abecb0a95e/tests/continuation-idempotence-h1-21g.test.ts:94:12)
+      at async TestContext.<anonymous> (/workspace/chats/2d4eb23678b614abecb0a95e/tests/continuation-idempotence-h1-21g.test.ts:125:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/continuation-idempotence-h1-21g.test.ts:1:3720
+✖ H1.21G a stored nested id from the old code is recognised, not appended to (1.503653ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at <anonymous> (/workspace/chats/2d4eb23678b614abecb0a95e/tests/continuation-idempotence-h1-21g.test.ts:152:12)
+      at async withStub (/workspace/chats/2d4eb23678b614abecb0a95e/tests/continuation-idempotence-h1-21g.test.ts:94:12)
+      at async TestContext.<anonymous> (/workspace/chats/2d4eb23678b614abecb0a95e/tests/continuation-idempotence-h1-21g.test.ts:149:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+OLD_EXIT=1
