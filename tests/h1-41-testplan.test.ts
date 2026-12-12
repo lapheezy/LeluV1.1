@@ -9,9 +9,13 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 import { PENDANT_SPECIFICATION } from "../src/core/projects/flagship/spec/PendantSpecification";
+import {
+  PENDANT_MEASUREMENT_WORK,
+  VEST_MEASUREMENT_WORK,
+} from "../src/core/projects/flagship/spec/measurements";
 import { VEST_SPECIFICATION } from "../src/core/projects/flagship/spec/VestSpecification";
 import {
   PENDANT_CRITICAL_DIMENSIONS,
@@ -211,4 +215,64 @@ test("the coverage report names what is missing", () => {
   assert.deepEqual(vest.untestedDimensions, []);
   const pendant = coverageReport(PENDANT_SPECIFICATION, PENDANT_CRITICAL_DIMENSIONS);
   assert.deepEqual(pendant.untestedDimensions, []);
+});
+
+/* ---------------------------------------------------------------------------
+ * H1.46 — the measurement work instruction.
+ *
+ * A row that waits on a caliper must have a job written for it, or the wait is
+ * just a gap. These tests keep the instruction and the package in step: every
+ * open row is covered, every work row points at something real, the points run
+ * 1..n in sheet order, and the return form lists every id.
+ * ------------------------------------------------------------------------- */
+
+test("every open row has a measurement work instruction", () => {
+  const pairs = [
+    [PENDANT_SPECIFICATION, PENDANT_MEASUREMENT_WORK],
+    [VEST_SPECIFICATION, VEST_MEASUREMENT_WORK],
+  ] as const;
+
+  for (const [spec, work] of pairs) {
+    const open = spec.dimensions.filter((d) => d.basis === "requires-measurement").map((d) => d.id);
+    const unknownMass = spec.bom
+      .filter((line) => line.massG === null || line.massG === undefined)
+      .map((line) => line.ref);
+    const covered = new Set(work.map((row) => row.id));
+
+    for (const id of [...open, ...unknownMass]) {
+      assert.ok(covered.has(id), `${spec.id}: ${id} waits on a reading but has no work row`);
+    }
+
+    const real = new Set([
+      ...spec.dimensions.map((d) => d.id),
+      ...spec.bom.map((line) => line.ref),
+    ]);
+    for (const row of work) {
+      assert.ok(real.has(row.id), `${spec.id}: work row ${row.id} is not in the package`);
+    }
+
+    work.forEach((row, index) => {
+      assert.equal(row.point, index + 1, `${spec.id}: points must run 1..n in sheet order`);
+      assert.ok(row.instrument.length > 3, `${row.id}: no instrument`);
+      assert.ok(row.resolution.length > 1, `${row.id}: no resolution`);
+      assert.ok(row.repeats.length > 3, `${row.id}: no repeat count`);
+      assert.ok(row.valid.length > 10, `${row.id}: no validity rule`);
+      assert.ok(row.unlocks.length > 10, `${row.id}: does not say what it unlocks`);
+      assert.ok(row.where.length > 10, `${row.id}: does not say where on the part`);
+    });
+  }
+});
+
+test("the return form lists every work row, and claims no reading", () => {
+  const form = readFileSync("docs/missions/h1-38/evidence/MEASUREMENT-RETURN.md", "utf8");
+  for (const row of [...PENDANT_MEASUREMENT_WORK, ...VEST_MEASUREMENT_WORK]) {
+    assert.ok(form.includes(`\`${row.id}\``), `the return form is missing ${row.id}`);
+  }
+  assert.match(form, /No reading has been taken/i);
+  /* Every reading box is empty: a filled box would be a claim nobody made. */
+  const filled = form
+    .split("\n")
+    .filter((line) => /^\| \d+ \| `/.test(line))
+    .filter((line) => /\|\s*\d+(\.\d+)?\s*\|/.test(line.split("|").slice(4, 8).join("|")));
+  assert.deepEqual(filled, [], "the return form already holds numbers");
 });

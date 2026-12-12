@@ -246,3 +246,80 @@ plan, and it has no evidence that any of it works. The pendant is the same, one 
 because its frame material price is verified.
 
 The next honest step is a bench and a reference part, not another document.
+
+## 9. The measurement work instruction
+
+Twenty-four rows wait on a person at a table: seventeen on the pendant, seven on the vest. A wait with
+no job written for it is just a gap, so every open row now has a work instruction: what to measure, where on the part,
+which instrument, the resolution, how many readings, what makes a reading valid, and what the answer
+changes in the package.
+
+Two inspection sheets carry the points. The number on the drawing is the row number in the table and in
+the return form, so a reading can be typed straight back in.
+
+| Sheet | Points | Size |
+|---|---|---|
+| `sheets/pendant-inspection.png` | 17 | 2000 × 2365 |
+| `sheets/vest-inspection.png` | 7 | 2000 × 1465 |
+
+Each row has four empty boxes on the sheet — reading, date, instrument, initials — so the sheet works
+printed on paper. The return form is `evidence/MEASUREMENT-RETURN.md`, and it is empty: **no reading has
+been taken.**
+
+### The open rows, and what each one unlocks
+
+| Row | Instrument | Unlocks |
+|---|---|---|
+| `dim-height` | Digital caliper | Every ratio row, the front sheet outline, the chain length |
+| `dim-width` | Digital caliper | The width ratio, the front sheet, the pad position |
+| `dim-depth` | Caliper with a depth bar | The cavity chain, the side elevation, the module stand-off |
+| `dim-wall` | Ball caliper or ultrasonic gauge | The wall row, the insert depth, the frame mass |
+| `dim-inset-thickness` | Ultrasonic gauge — **part opened** | The bezel step, the pane fit stack, the dome check |
+| `dim-pad-proud` | Depth micrometer | The pad-to-skin stack, `t-fit-pad`, the side elevation |
+| `dim-module-proud` | Depth micrometer | The side elevation, the module stand-off, the button pocket |
+| `dim-fastener-size` | Loupe with a reticle | The fastener row, the torque figure, the module drawing |
+| `dim-chain-length` | Steel rule | The chain mass, the neck load, the drop height |
+| `dim-link-wire` | Digital caliper | The chain mass, the pull figure |
+| `dim-bezel-width` | Caliper or comparator | The bezel row, the window size, the pane fit stack |
+| `dim-engraving-height` | Loupe with a reticle | The engraving row, the mask artwork, the emblem test |
+| `dim-luminance` | Photometer | The luminance row, the emblem acceptance |
+| `dim-mass-actual` | Balance 0.01 g | The mass row, the neck load, every mass ratio |
+| `PN-25` | Balance 0.01 g | The one unknown mass line in the pendant bill |
+| `dim-cavity-depth` | Depth micrometer — **part opened** | Checks the computed 7.25 ±0.35 mm |
+| `dim-glass-rise` | Depth gauge — **part opened** | Checks the computed 1.3 ±0.15 mm |
+| `d-v-201` | Tape measure | The chest row, the size table, every node position |
+| `d-v-202` | Steel rule | The strand width, the open area, the gel mass |
+| `d-v-203` | Shore 00 durometer | The hardness row, the gel grade, the tear tests |
+| `d-v-204` | Depth micrometer — **part opened** | The stack height row, `t-v-24`, the electrode detail |
+| `d-v-205` | Macro photo, then caliper | The buckle row, `t-v-25`, the closure pull figure |
+| `d-v-206` | Colour meter under D65 | The colour row, the state swatches, the colour test |
+| `V-31` | Balance 0.01 g | The one unknown mass line in the vest bill, the 30 g ceiling |
+
+### What a picture can never settle
+
+A photograph has no scale and no depth. It cannot give a thickness, a height above a surface, a
+hardness, a mass, a colour under a stated light, or a part number. A picture with a rule in the same
+plane can bound a flat length to about 1 mm, and that is all. So no photograph of the reference closes
+a thickness row, however good it is.
+
+### What one caliper reading settles at once
+
+One reading on a real part closes a row outright. `dim-height`, `dim-width`, `dim-depth`,
+`dim-pad-proud`, `dim-module-proud`, `dim-bezel-width`, `dim-link-wire`, `d-v-201` and `d-v-202` each
+need one number and nothing else. When those arrive, the ratio rows, the fit stacks and the sheet
+outlines stop being proposals in the same minute.
+
+### Rows that need the part opened
+
+Four rows need the part opened, and the sheet says so in warm type before anyone starts:
+`dim-inset-thickness` (glass out or sectioned), `dim-cavity-depth` (back plate and gasket off),
+`dim-glass-rise` (glass off the frame), and `d-v-204` (one node cut through the centre). The two
+pendant rows are checks on computed values, not blockers.
+
+### What is already closed, and what would reopen it
+
+`dim-cavity-depth` 7.25 ±0.35 mm, `dim-glass-rise` 1.3 ±0.15 mm, `d-v-seam-load` 7.76 ±2.8 N and
+`d-v-seam-width` 46 ±2 mm are computed. Points 16 and 17 check the first two; a reading outside the band
+reopens the row. A real seam pull test would replace the 2.5 dynamic factor with a measured one, and a
+caliper cannot. `d-v-seam-share` 35 ±5 % is a design choice; it changes only if a wearer is seen hanging
+the vest by one shoulder, which is an observation, not a measurement.
