@@ -983,3 +983,162 @@ each card beside its sheet.
 
 `V-31` is still unmeasured, the vest is still prototype stage 1, copper is unchanged. No measurement and
 no test is claimed.
+## 16. Every line gets a basis, 2026-12-12
+
+Section 15 left 36 vest lines and 33 pendant lines as one estimate each, with no parts and nothing to
+sum. That is the same disease as the plug, one step earlier: a number with no basis. This section gives
+every line one of three states, and only three.
+
+### 16.1 The three states
+
+| State | What it means | In the priced total |
+|---|---|---|
+| `verified` | A real listing, with the page, the part number and the date it was read | Yes |
+| `estimate` | A sum of material and process time at the stated rate | Yes |
+| `unquoted` | No supplier price is held. The line carries no money | **No** |
+
+### 16.2 The four figures
+
+| Figure | Vest | Pendant |
+|---|---|---|
+| Priced and verified | **A$84.11** (5 lines) | **A$0.00** (0 lines) |
+| Priced but estimated | **A$97.82** (4 lines) | **A$18.03** (1 line) |
+| Priced total, verified + estimated | **A$181.93** | **A$18.03** |
+| Unquoted | **29 lines, A$0.00** | **33 lines, A$0.00** |
+| Assembly labour, stated separately | A$156.27 (277 min at A$33.85/h) | not stated |
+| Tooling, stated separately | A$11 400 (A$9 600 mould set + A$1 800 lap jig) | not stated |
+
+The vest price falls from A$863.32 to **A$181.93**, and the pendant from A$135.82 to **A$18.03**. The
+fall is not a saving. It is 62 lines that were carrying a guessed number and now carry none.
+
+### 16.3 Every line, what it became, and the change
+
+Old and new are per garment, quantity included. A negative change means the guessed figure left the
+priced total; it is not a price cut.
+
+| Line | What it is | Became | Old A$ | New A$ | Change | Source |
+|---|---|---|---|---|---|---|
+## vest: verified 84.11 (5 lines), estimated 97.82 (4), priced 181.93, unquoted 29 lines, unquoted money 0
+| `V-01` | Front gel web panel | estimate | 44.55 | 44.55 | +0.00 | Dalchem (Australia), Silastomer P35 addition-cure silicone,  |
+| `V-02` | Back gel web panel | estimate | 43.07 | 43.07 | +0.00 | Dalchem (Australia), Silastomer P35 addition-cure silicone,  |
+| `V-03` | Strand junction doubler | unquoted | 3.20 | 0.00 | -3.20 |  |
+| `V-04` | Biofeedback node puck | unquoted | 6.50 | 0.00 | -6.50 |  |
+| `V-05` | Electrode dome pair | unquoted | 2.10 | 0.00 | -2.10 |  |
+| `V-06` | Node PCB | unquoted | 4.80 | 0.00 | -4.80 |  |
+| `V-07` | Node flex tail | unquoted | 1.40 | 0.00 | -1.40 |  |
+| `V-08` | Conductive knit bus | unquoted | 34.00 | 0.00 | -34.00 |  |
+| `V-09` | Core module housing | unquoted | 22.00 | 0.00 | -22.00 |  |
+| `V-10` | Core PCB | unquoted | 68.00 | 0.00 | -68.00 |  |
+| `V-11` | Lithium-polymer cell | verified | 46.00 | 10.95 | -35.05 | Ecocell, SKU LIP2-200, code LIPO-2200-604560, A$10.95 inc GS |
+| `V-12` | Core strap | unquoted | 9.00 | 0.00 | -9.00 |  |
+| `V-13` | Dock recess insert | unquoted | 12.00 | 0.00 | -12.00 |  |
+| `V-14` | Pogo pin block | unquoted | 7.50 | 0.00 | -7.50 |  |
+| `V-15` | Haptic actuator | unquoted | 11.00 | 0.00 | -11.00 |  |
+| `V-16` | LED zone strip | verified | 4.60 | 37.80 | +33.20 | Core Electronics, SKU CE04853, 5 m WS2812B 30 per metre whit |
+| `V-17` | Side buckle | verified | 8.50 | 2.00 | -6.50 | Cams Cords, Webbing Side Release Buckle Black 20 mm, A$1.00  |
+| `V-18` | Closure webbing | verified | 1.90 | 1.36 | -0.54 | Vardhman Threads, Polyester Light Duty Ribbed Webbing Black  |
+| `V-19` | Closure anchor plate | unquoted | 2.40 | 0.00 | -2.40 |  |
+| `V-20` | Hem and neckline binder | unquoted | 6.00 | 0.00 | -6.00 |  |
+| `V-21` | Armhole binder | unquoted | 3.50 | 0.00 | -3.50 |  |
+| `V-22` | Skin-contact liner patch | unquoted | 1.10 | 0.00 | -1.10 |  |
+| `V-23` | Knit carrier panel | unquoted | 24.00 | 0.00 | -24.00 |  |
+| `V-24` | Silicone overmould | estimate | 96.00 | 7.47 | -88.53 | Dalchem (Australia), Silastomer P35 addition-cure silicone,  |
+| `V-25` | Cable channel tube | estimate | 5.00 | 2.73 | -2.27 | Dalchem (Australia), Silastomer P35 addition-cure silicone,  |
+| `V-26` | Charge port plug | unquoted | 2.50 | 0.00 | -2.50 |  |
+| `V-27` | Magnetic charger puck | unquoted | 18.00 | 0.00 | -18.00 |  |
+| `V-28` | Strap slider | unquoted | 3.00 | 0.00 | -3.00 |  |
+| `V-29` | Logo plate | unquoted | 4.50 | 0.00 | -4.50 |  |
+| `V-30` | PTFE thread | unquoted | 6.00 | 0.00 | -6.00 |  |
+| `V-31` | Medical silicone adhesive | verified | 14.00 | 32.00 | +18.00 | Sydney Tools, Sika 535464 300 ml Sikasil SG20 glazing adhesi |
+| `V-32` | Conformal coating | unquoted | 8.00 | 0.00 | -8.00 |  |
+| `V-33` | Thermal pad | unquoted | 2.20 | 0.00 | -2.20 |  |
+| `V-34` | Antenna flex | unquoted | 6.80 | 0.00 | -6.80 |  |
+| `V-35` | Protection and monitoring IC | unquoted | 3.40 | 0.00 | -3.40 |  |
+| `V-36` | Washing plug set | unquoted | 5.50 | 0.00 | -5.50 |  |
+| `V-37` | Size and care label | unquoted | 0.80 | 0.00 | -0.80 |  |
+| `V-38` | Packaging set | unquoted | 5.50 | 0.00 | -5.50 |  |
+## pendant: verified 0 (0 lines), estimated 18.03 (1), priced 18.03, unquoted 33 lines, unquoted money 0
+| `PN-01` | Frame, teardrop | estimate | 18.03 | 18.03 | +0.00 | materialpricebook.com, C110 copper plate 3/16 in, US$10.85/l |
+| `PN-02` | Inset glass | unquoted | 6.50 | 0.00 | -6.50 |  |
+| `PN-03` | Light guide | unquoted | 2.20 | 0.00 | -2.20 |  |
+| `PN-04` | LED array | unquoted | 3.40 | 0.00 | -3.40 |  |
+| `PN-05` | Main PCB | unquoted | 5.80 | 0.00 | -5.80 |  |
+| `PN-06` | Radio module | unquoted | 9.60 | 0.00 | -9.60 |  |
+| `PN-07` | Biopotential front end | unquoted | 28.00 | 0.00 | -28.00 |  |
+| `PN-08` | Reference crystal | unquoted | 0.45 | 0.00 | -0.45 |  |
+| `PN-09` | Passive set | unquoted | 1.80 | 0.00 | -1.80 |  |
+| `PN-10` | Low-noise regulator | unquoted | 1.10 | 0.00 | -1.10 |  |
+| `PN-11` | Pouch cell | unquoted | 6.20 | 0.00 | -6.20 |  |
+| `PN-12` | Fuel gauge | unquoted | 2.40 | 0.00 | -2.40 |  |
+| `PN-13` | Charger | unquoted | 1.30 | 0.00 | -1.30 |  |
+| `PN-14` | USB-C receptacle | unquoted | 2.10 | 0.00 | -2.10 |  |
+| `PN-15` | Skin contact pads | unquoted | 0.35 | 0.00 | -0.35 |  |
+| `PN-16` | Gasket | unquoted | 1.20 | 0.00 | -1.20 |  |
+| `PN-17` | Back plate | unquoted | 7.40 | 0.00 | -7.40 |  |
+| `PN-18` | Micro-controller module | unquoted | 9.20 | 0.00 | -9.20 |  |
+| `PN-19` | Module fasteners | unquoted | 0.18 | 0.00 | -0.18 |  |
+| `PN-20` | Bail | unquoted | 1.60 | 0.00 | -1.60 |  |
+| `PN-21` | Jumper ring | unquoted | 0.55 | 0.00 | -0.55 |  |
+| `PN-22` | Eyelet | unquoted | 0.40 | 0.00 | -0.40 |  |
+| `PN-23` | Chain | unquoted | 11.50 | 0.00 | -11.50 |  |
+| `PN-24` | Sensor pad | unquoted | 3.10 | 0.00 | -3.10 |  |
+| `PN-25` | Structural adhesive | unquoted | 1.40 | 0.00 | -1.40 |  |
+| `PN-26` | Conformal coating | unquoted | 1.10 | 0.00 | -1.10 |  |
+| `PN-27` | Frame screws | unquoted | 0.15 | 0.00 | -0.15 |  |
+| `PN-28` | Thread inserts | unquoted | 0.22 | 0.00 | -0.22 |  |
+| `PN-29` | Thermal and cushion pad | unquoted | 0.35 | 0.00 | -0.35 |  |
+| `PN-30` | Chip antenna | unquoted | 0.90 | 0.00 | -0.90 |  |
+| `PN-31` | Battery protection board | unquoted | 0.75 | 0.00 | -0.75 |  |
+| `PN-32` | Port O-ring | unquoted | 0.30 | 0.00 | -0.30 |  |
+| `PN-34` | Module button | unquoted | 1.20 | 0.00 | -1.20 |  |
+| `PN-33` | Packaging set | unquoted | 2.40 | 0.00 | -2.40 |  |
+
+### 16.4 The five verified listings
+
+| Line | Listing | Price | Read |
+|---|---|---|---|
+| `V-11` | Ecocell LIP2-200, LiPo 2200 mAh 3.7 V, JST-PH | A$10.95 inc GST | 2026-12-12 |
+| `V-16` | Core Electronics CE04853, WS2812B 5 m, 30 per metre | A$31.50 inc GST, A$6.30/m | 2026-12-12 |
+| `V-17` | Cams Cords 20 mm webbing side-release buckle | A$1.00 each | 2026-12-12 |
+| `V-18` | Vardhman 20 mm polyester webbing, 10 m | A$15.60, A$1.56/m | 2026-12-12 |
+| `V-31` | Sydney Tools Sika 535464, Sikasil SG-20 300 ml | A$32.00 | 2026-12-12 |
+
+Two of these moved a price up: the adhesive was A$14.00 as an estimate and is A$32.00 as a listing, and
+the LED strip was A$18.00 as an estimate and is A$37.80 for six metres. A real price is allowed to be
+worse than the guess.
+
+### 16.5 What is unquoted, and what a quote must cover
+
+29 vest lines and 33 pendant lines. They are the custom and assembled parts: pucks, housings, PCBs,
+flexes, domes, knit, binder, pogo block, actuator, charger, packaging, and every pendant electronic
+module. Each line now says "Unquoted: ..." and carries A$0.00.
+
+A quote for each must state: the part number or drawing revision, the quantity, the material and grade,
+the process, the tolerance, the finish, the inspection, the lead time and the tooling separately. The
+four RFQ packs in `evidence/rfq/` already carry those fields.
+
+### 16.6 The eighteenth checker
+
+`line-basis` fails when:
+1. a line has no components and is not marked `unquoted`;
+2. an `unquoted` line carries money;
+3. a `verified` line has a component that is not verified or names no source;
+4. the priced total is not the sum of the verified and estimated lines.
+
+Proof, `H1.53`: an unquoted line is dressed as `verified` with A$50.00 → fails "has no components and is
+marked verified", and the priced total no longer matches `costAud`. An unquoted line given A$25.00 →
+fails "is unquoted but carries A$25.00". Both real packages are silent.
+
+### 16.7 Counts, after this turn
+
+| | Before | After |
+|---|---|---|
+| Package checkers | 17 | **18** |
+| Vest verified lines | 0 | **5** |
+| Vest unquoted lines | 0 | **29** |
+| Vest priced total | A$863.32 | **A$181.93** |
+| Pendant priced total | A$135.82 | **A$18.03** |
+| Vest mass | 903.90 g | 903.90 g |
+
+`V-31` is still unmeasured, the vest is still prototype stage 1, copper is unchanged. No measurement and
+no test is claimed.

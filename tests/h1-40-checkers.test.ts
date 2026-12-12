@@ -24,6 +24,7 @@ import {
   checkPackage,
   checkBillOnSheet,
   checkChangePropagation,
+  checkLineBasis,
   checkLineTotals,
   checkPhoneLegibility,
   checkComputedInputs,
@@ -34,6 +35,7 @@ import {
   checkVestStacks,
   type CheckFinding,
 } from "../src/core/projects/flagship/DrawingChecks";
+import { priceFigures } from "../src/core/projects/flagship/Specification";
 import { REFERENCE_ROWS } from "../src/core/projects/flagship/spec/referenceRows";
 import { PENDANT_MEASUREMENT_WORK, VEST_MEASUREMENT_WORK } from "../src/core/projects/flagship/spec/measurements";
 import { PENDANT_SPECIFICATION } from "../src/core/projects/flagship/spec/PendantSpecification";
@@ -55,11 +57,11 @@ function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
   return hit;
 }
 
-test("H1.40 all seventeen checkers exist and are named", () => {
-  assert.equal(CHECKER_RULES.length, 17);
+test("H1.40 all eighteen checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 18);
   assert.deepEqual(
     [...CHECKER_RULES].sort(),
-    ["bill-on-sheet", "bom-to-assembly", "change-propagation", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "line-total", "missing-tolerances", "panel-envelope", "phone-legibility", "reference-ownership", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
+    ["bill-on-sheet", "bom-to-assembly", "change-propagation", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "line-basis", "line-total", "missing-tolerances", "panel-envelope", "phone-legibility", "reference-ownership", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
   );
 });
 
@@ -491,5 +493,50 @@ test("H1.52 every read card exists, is 800 px wide and keeps its type at 20 px o
       assert.ok(sizes.length > 0, `${sheet.id}-read.svg has no text`);
       assert.ok(Math.min(...sizes) >= 20, `${sheet.id}-read.svg has type below 20 px: ${Math.min(...sizes)}`);
     }
+  }
+});
+
+/* ---------------------------------------------------------------------------
+ * H1.53 — a line with no parts is unquoted, and an unquoted line is not money.
+ * ------------------------------------------------------------------------- */
+
+test("H1.53 line-basis: an unquoted line summed into the verified total fails", () => {
+  const summed = cloneSpec(VEST_SPECIFICATION);
+  const line = summed.bom.find((entry) => entry.costBasis === "unquoted")!;
+  line.costBasis = "verified";
+  line.unitCostAud = 50;
+  const findings = checkLineBasis(summed);
+  assert.ok(
+    findings.some((entry) => entry.where === line.ref && /has no components and is marked verified/.test(entry.problem)),
+    "an unquoted line dressed as verified must fail",
+  );
+  assert.ok(
+    findings.some((entry) => /priced lines sum to/.test(entry.problem)),
+    "the priced total must no longer match costAud",
+  );
+
+  const carrying = cloneSpec(VEST_SPECIFICATION);
+  const other = carrying.bom.find((entry) => entry.costBasis === "unquoted")!;
+  other.unitCostAud = 25;
+  assert.ok(
+    checkLineBasis(carrying).some((entry) => /is unquoted but carries A\$25.00/.test(entry.problem)),
+    "an unquoted line that carries money must fail",
+  );
+
+  assert.deepEqual(checkLineBasis(PENDANT_SPECIFICATION), []);
+  assert.deepEqual(checkLineBasis(VEST_SPECIFICATION), []);
+});
+
+test("H1.53 the four figures are computed, and the unquoted lines carry nothing", () => {
+  for (const spec of [PENDANT_SPECIFICATION, VEST_SPECIFICATION]) {
+    const figures = priceFigures(spec);
+    assert.equal(figures.unquotedAud, 0, `${spec.id}: unquoted lines carry money`);
+    assert.equal(
+      Math.round((figures.verifiedAud + figures.estimatedAud) * 100) / 100,
+      figures.pricedAud,
+      `${spec.id}: the priced total is not verified plus estimated`,
+    );
+    assert.equal(figures.pricedAud, spec.costAud, `${spec.id}: costAud is not the priced total`);
+    assert.ok(figures.unquotedCount > 0, `${spec.id}: no unquoted lines, which would be surprising`);
   }
 });

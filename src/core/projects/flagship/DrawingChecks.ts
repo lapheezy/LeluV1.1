@@ -23,6 +23,7 @@ import type { ProductSpecification } from "./Specification";
 import { buildToleranceStack, sumMassG, lineMassG } from "./Specification";
 import { REFERENCE_ROWS } from "./spec/referenceRows";
 import { DIMENSION_BASELINE } from "./spec/dimensionBaseline";
+import { priceFigures } from "./Specification";
 
 export type SheetView =
   | "front"
@@ -567,6 +568,53 @@ export function checkPanelEnvelope(spec: ProductSpecification): CheckFinding[] {
   return out;
 }
 
+/* 18 ------------------------------- line basis ------------------------------ */
+
+/**
+ * A line with no components is not a price, it is a wish. Such a line must be
+ * marked `unquoted`, must carry no money, and must stay out of the priced
+ * total. A verified line must have every component read at a source.
+ */
+export function checkLineBasis(spec: ProductSpecification): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  for (const line of spec.bom) {
+    const hasParts = Boolean(line.price && line.price.length > 0);
+    if (!hasParts && line.costBasis !== "unquoted") {
+      out.push(
+        finding(
+          "line-basis",
+          line.ref,
+          `has no components and is marked ${line.costBasis}; a line with no parts must be unquoted`,
+        ),
+      );
+    }
+    if (line.costBasis === "unquoted" && line.unitCostAud !== 0) {
+      out.push(finding("line-basis", line.ref, `is unquoted but carries A$${line.unitCostAud.toFixed(2)}`));
+    }
+    if (line.costBasis === "verified") {
+      for (const part of line.price ?? []) {
+        if (part.basis !== "verified" || !part.source) {
+          out.push(finding("line-basis", line.ref, `is verified but "${part.label}" is not`));
+        }
+      }
+    }
+  }
+  const figures = priceFigures(spec);
+  if (Math.abs(figures.unquotedAud) > 0.005) {
+    out.push(finding("line-basis", spec.id, `unquoted lines carry A$${figures.unquotedAud.toFixed(2)} between them`));
+  }
+  if (Math.abs(figures.pricedAud - spec.costAud) > 0.005) {
+    out.push(
+      finding(
+        "line-basis",
+        spec.id,
+        `priced lines sum to A$${figures.pricedAud.toFixed(2)} but costAud states A$${spec.costAud.toFixed(2)}`,
+      ),
+    );
+  }
+  return out;
+}
+
 /* 16 ------------------------------ line totals ----------------------------- */
 
 /** 9 px is the smallest type that reads on a 390 px wide phone at arm's length. */
@@ -708,6 +756,7 @@ export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[],
     ...checkChangePropagation(spec),
     ...checkLineTotals(spec),
     ...checkPhoneLegibility(sheets),
+    ...checkLineBasis(spec),
   ];
 }
 
@@ -729,6 +778,7 @@ export const CHECKER_RULES = [
   "change-propagation",
   "line-total",
   "phone-legibility",
+  "line-basis",
 ] as const;
 
 export type CheckerRule = (typeof CHECKER_RULES)[number];

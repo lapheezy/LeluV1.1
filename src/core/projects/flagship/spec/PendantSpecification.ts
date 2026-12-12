@@ -37,6 +37,7 @@ import { withMass, withTestPlan, withTestSteps } from "../Specification";
 import { PENDANT_TEST_PLAN, PENDANT_EXTRA_TESTS } from "./testplans";
 import { PENDANT_MASS } from "./masses";
 import { PENDANT_FITS } from "./fits";
+import { PENDANT_LINE_BASIS } from "./lineBasis";
 
 /* ------------------------------- dimensions ------------------------------- */
 
@@ -1720,6 +1721,26 @@ const STANDARDS: StandardRef[] = [
 
 /* ---------------------------------- the spec ------------------------------- */
 
+const BOM_BASED: BomEntry[] = BOM.map((entry) => {
+  const row = PENDANT_LINE_BASIS[entry.ref];
+  if (!row) {
+    if (entry.price && entry.price.length > 0) return entry;
+    return {
+      ...entry,
+      costBasis: "unquoted",
+      unitCostAud: 0,
+      note: `${entry.note} Unquoted: no supplier price is held, so the line carries no money and is outside the priced total.`,
+    };
+  }
+  return {
+    ...entry,
+    costBasis: row.basis,
+    unitCostAud: row.aud,
+    price: row.price ?? entry.price,
+    note: `${entry.note} ${row.note}`,
+  };
+});
+
 export const PENDANT_SPECIFICATION: ProductSpecification = {
   id: "eeg-pendant",
   title: "LÉLU EEG Sensor Pendant",
@@ -1739,7 +1760,7 @@ export const PENDANT_SPECIFICATION: ProductSpecification = {
   assembly: withTestSteps(ASSEMBLY, PENDANT_TEST_PLAN),
   electrical: ELECTRICAL,
   wearability: WEARABILITY,
-  bom: withMass(BOM, PENDANT_MASS),
+  bom: withMass(BOM_BASED, PENDANT_MASS),
   tests: withTestPlan([...TESTS, ...PENDANT_EXTRA_TESTS], PENDANT_TEST_PLAN),
   fits: PENDANT_FITS,
   stages: STAGES,
@@ -1771,8 +1792,8 @@ export const PENDANT_SPECIFICATION: ProductSpecification = {
   massG: 58.59,
   wornMassG: 46.59,
   massUnknownMaxG: 1,
-  costAud: Math.round(BOM.reduce((sum, entry) => sum + entry.unitCostAud * entry.qty, 0) * 100) / 100,
-  verifiedPrices: 0,
+  costAud: Math.round(BOM_BASED.reduce((sum, entry) => sum + entry.unitCostAud * entry.qty, 0) * 100) / 100,
+  verifiedPrices: BOM_BASED.filter((entry) => entry.costBasis === "verified").length,
   verifiedCostComponents: 1,
 };
 

@@ -168,3 +168,10 @@ closed in this environment, with the reason in the last column.
 | 103 | A rule that every sheet reads at 390 px, or has a companion | `phone-legibility`, the seventeenth | done | Computes key text at 390 px, requires 9 px or a read card. Stripping the flags fails every vest sheet |
 | 104 | A read card for every sheet that fails, shown in the gallery | `scripts/h1-38/render-readcards.mts`, 20 cards | done | 800 px canvas, no type below 20 px, so 9.75 px at 390 px. A test checks every card's smallest font |
 | 105 | Suite and every checker rerun | 74 tests, 17 checkers | done | All pass; both packages clean |
+| 106 | Every line has a basis, or loses its pretence | `spec/lineBasis.ts`, 71 lines | done | 5 verified, 5 estimated, 62 unquoted. An unquoted line carries A$0.00 and is outside the priced total |
+| 107 | Real listings with part number, page and date | `V-11`, `V-16`, `V-17`, `V-18`, `V-31` | done | Ecocell, Core Electronics, Cams Cords, Vardhman, Sydney Tools, all read 2026-12-12 |
+| 108 | Four figures, not three | `priceFigures()` | done | Verified A$84.11, estimated A$97.82, priced A$181.93, unquoted 29 lines at A$0.00; assembly A$156.27 and tooling A$11 400 kept apart |
+| 109 | A checker that an unquoted line is never money | `line-basis`, the eighteenth | done | Proved by dressing an unquoted line as verified with A$50.00, and by giving one A$25.00 |
+| 110 | The price moves and the reason is stated | report §16.2 | done | Vest A$863.32 → A$181.93, pendant A$135.82 → A$18.03: 62 guessed figures removed, not a saving |
+| 111 | Two verified prices rose above their guesses | `V-31`, `V-16` | done | Adhesive A$14.00 → A$32.00, LED strip A$18.00 → A$37.80. A real price may be worse than the guess |
+| 112 | Suite and every checker rerun | 76 tests, 18 checkers | done | All pass; both packages clean |

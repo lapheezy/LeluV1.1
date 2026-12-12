@@ -42,6 +42,7 @@ import { withMass, withTestPlan, withTestSteps } from "../Specification";
 import { VEST_TEST_PLAN, VEST_EXTRA_TESTS } from "./testplans";
 import { VEST_MASS } from "./masses";
 import { VEST_FITS } from "./vestFits";
+import { VEST_LINE_BASIS } from "./lineBasis";
 
 /* ------------------------------- dimensions ------------------------------- */
 
@@ -776,6 +777,26 @@ const BOM: BomEntry[] = [
   { ref: "V-38", name: "Packaging set", qty: 1, spec: "Mailer, moulded pulp insert, dessicant", sourcing: "Packaging supplier", unitCostAud: 5.5, costBasis: "estimate", leadTimeDays: 10, note: "Not worn: excluded from the worn mass and from the strap load." },
 ];
 
+const BOM_BASED: BomEntry[] = BOM.map((entry) => {
+  const row = VEST_LINE_BASIS[entry.ref];
+  if (!row) {
+    if (entry.price && entry.price.length > 0) return entry;
+    return {
+      ...entry,
+      costBasis: "unquoted",
+      unitCostAud: 0,
+      note: `${entry.note} Unquoted: no supplier price is held, so the line carries no money and is outside the priced total.`,
+    };
+  }
+  return {
+    ...entry,
+    costBasis: row.basis,
+    unitCostAud: row.aud,
+    price: row.price ?? entry.price,
+    note: `${entry.note} ${row.note}`,
+  };
+});
+
 /* ---------------------------------- tests --------------------------------- */
 
 const TESTS: TestSpec[] = [
@@ -873,7 +894,7 @@ export const VEST_SPECIFICATION: ProductSpecification = {
   assembly: withTestSteps(ASSEMBLY, VEST_TEST_PLAN),
   electrical: ELECTRICAL,
   wearability: WEARABILITY,
-  bom: withMass(BOM, VEST_MASS),
+  bom: withMass(BOM_BASED, VEST_MASS),
   processEnvelope: {
     widthMm: 300,
     heightMm: 300,
@@ -933,7 +954,7 @@ export const VEST_SPECIFICATION: ProductSpecification = {
   massG: 903.9,
   wornMassG: 847.9,
   massUnknownMaxG: 30,
-  costAud: Math.round(BOM.reduce((sum, entry) => sum + entry.unitCostAud * entry.qty, 0) * 100) / 100,
-  verifiedPrices: 0,
-  verifiedCostComponents: 2,
+  costAud: Math.round(BOM_BASED.reduce((sum, entry) => sum + entry.unitCostAud * entry.qty, 0) * 100) / 100,
+  verifiedPrices: BOM_BASED.filter((entry) => entry.costBasis === "verified").length,
+  verifiedCostComponents: BOM_BASED.reduce((count, entry) => count + (entry.price ?? []).filter((part) => part.basis === "verified").length, 0),
 };

@@ -343,7 +343,7 @@ export interface BomEntry {
   sourcing: string;
   unitCostAud: number;
   /** `verified` only when a price was seen at a supplier. */
-  costBasis: "verified" | "estimate";
+  costBasis: "verified" | "estimate" | "unquoted";
   leadTimeDays: number;
   note: string;
   /** Material and work, when the line has been taken apart. Must sum to `unitCostAud`. */
@@ -668,12 +668,46 @@ export interface ProductSpecification {
   wornMassG: number;
   /** Upper bound of the bill lines whose mass nobody can weigh yet. */
   massUnknownMaxG: number;
-  /** Money, AUD, sum of the bill of materials. */
+  /** Money, AUD, sum of the priced lines only. Unquoted lines are not in it. */
   costAud: number;
   /** Parts with a verified price. */
   verifiedPrices: number;
   /** Price components whose figure was read at a source, across the whole bill. */
   verifiedCostComponents: number;
+}
+
+/** The four figures a priced package has to keep apart. */
+export interface PriceFigures {
+  /** Lines whose every component was read at a source. */
+  verifiedAud: number;
+  verifiedLines: number;
+  /** Lines that are a sum of material and process time at the stated rate. */
+  estimatedAud: number;
+  estimatedLines: number;
+  /** verified + estimated. This is the only total the package may call a price. */
+  pricedAud: number;
+  /** Lines with no supplier price. They carry no money. */
+  unquotedCount: number;
+  unquotedAud: number;
+}
+
+export function priceFigures(spec: ProductSpecification): PriceFigures {
+  const round = (value: number) => Math.round(value * 100) / 100;
+  const lines = spec.bom;
+  const of = (basis: BomEntry["costBasis"]) => lines.filter((entry) => entry.costBasis === basis);
+  const sum = (entries: BomEntry[]) => round(entries.reduce((total, entry) => total + entry.unitCostAud * entry.qty, 0));
+  const verified = of("verified");
+  const estimated = of("estimate");
+  const unquoted = of("unquoted");
+  return {
+    verifiedAud: sum(verified),
+    verifiedLines: verified.length,
+    estimatedAud: sum(estimated),
+    estimatedLines: estimated.length,
+    pricedAud: round(sum(verified) + sum(estimated)),
+    unquotedCount: unquoted.length,
+    unquotedAud: sum(unquoted),
+  };
 }
 
 /* --------------------------------- checking -------------------------------- */
@@ -817,7 +851,9 @@ export function validateSpecification(spec: ProductSpecification): Finding[] {
   }
   for (const entry of spec.bom) {
     if (!refs.has(entry.ref)) add("major", entry.ref, "Bill line with no component in the register.");
-    if (entry.unitCostAud <= 0) add("minor", entry.ref, "No cost: even a free sample is a decision.");
+    if (entry.unitCostAud <= 0 && entry.costBasis !== "unquoted") {
+      add("minor", entry.ref, "No cost: even a free sample is a decision.");
+    }
     if (entry.price) {
       const sum = Number(entry.price.reduce((total, part) => total + part.aud, 0).toFixed(2));
       if (Math.abs(sum - entry.unitCostAud) > 0.01) {
