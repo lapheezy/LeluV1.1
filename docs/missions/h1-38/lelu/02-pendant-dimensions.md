@@ -26,11 +26,12 @@
 | P20 | bail inner height (vertical clearance) | 4.0 | mm | ±0.2 | proposed: allows two link thicknesses + articulation | digital calipers (0.01 mm) |
 | P21 | jumper ring wire diameter | 1.0 | mm | ±0.05 | proposed: fine commercial jump ring, ~1/3 link wire gauge | digital calipers (0.01 mm) |
 | P22 | jumper ring inner diameter | 4.0 | mm | ±0.15 | proposed: passes bail strap and link wire, standard 4 mm ID | digital calipers (0.01 mm) |
-| P23 | chain link wire diameter | 3.2 | mm | ±0.1 | proposed: brief reads ~3 mm or more, 3.2 mm standard heavy gauge | digital calipers (0.01 mm) |
-| P24 | chain link inner length (major axis) | 12.0 | mm | ±0.3 | proposed: ~3× wire diameter, oval proportion 1.5:1 | digital calipers (0.01 mm) |
+| P23 | chain link wire diameter | — | mm | — | requires-measurement: 3.2 mm was proposed from a 1:13 wire-to-width ratio that was read out of the written description, not from an image. A 3 mm wire cannot pass a 4 mm link, and 500 mm of 3.2 mm links would weigh about 84 g. Caliper three links (**corrected 2026-12-12**, see CORRECTIONS.md) | digital calipers (0.01 mm) |
+| P24 | chain link inner length (major axis) | 12.0 | mm | ±0.3 | proposed, conditional on P23: 12 mm follows from a 3.2 mm wire at a 3:1 rule; at 1.2 mm wire the same rule gives 3.6 mm | digital calipers (0.01 mm) |
 | P25 | chain link inner width (minor axis) | 8.0 | mm | ±0.2 | proposed: major axis × 0.67, clears bail inner width | digital calipers (0.01 mm) |
 | P26 | chain total length (unstretched, clasp to clasp) | 600 | mm | ±5 | proposed: standard 24″ necklace, heavy links sit high on chest | steel rule (1 mm) |
-| P27 | sensor pad count (left wall, engraved "EEG SENSOR") | 3 | – | 0 | observed: brief describes a raised pad (singular) but EEG requires minimum 3 contacts | visual inspection + datasheet |
+| P27 | sensor pads visible on the left wall, engraved "EEG SENSOR" | 1 | count | 0 | observed: one raised pad is visible. The second and third contacts in the first version were added from EEG requirements, not seen (**corrected 2026-12-12**, see CORRECTIONS.md) | visual inspection |
+| P27a | skin contacts in the proposed build (one on the wall pad, three on the back plate) | 4 | count | 0 | proposed: a design choice, not a count on the photograph | measured on the physical piece |
 | P28 | sensor pad diameter (each) | 4.0 | mm | ±0.1 | proposed: standard Ag/AgCl snap size, fits wall curvature | digital calipers (0.01 mm) |
 | P29 | sensor pad spacing (center to center, arc) | 10.0 | mm | ±0.2 | proposed: 2.5× diameter, matches 10-20 system forehead montage | digital calipers (0.01 mm) |
 | P30 | microcontroller module width (right wall) | 18.0 | mm | ±0.2 | proposed: fits two connector heads + MCU + BLE antenna keepout | digital calipers (0.01 mm) |

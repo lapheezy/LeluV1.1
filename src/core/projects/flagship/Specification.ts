@@ -38,6 +38,21 @@ export const BASIS_LABEL: Record<Basis, string> = {
 
 export const BASIS_ORDER: Basis[] = ["observed", "inferred", "proposed", "requires-measurement"];
 
+/**
+ * How an unknown would be settled. A `requires-measurement` row without this
+ * is a dead end: it names a hole and no way to fill it.
+ */
+export interface MeasurementPlan {
+  /** Exactly what is measured, in one sentence with no adjectives. */
+  quantity: string;
+  /** The part or reference it is measured on. */
+  part: string;
+  /** The instrument or source that produces the number. */
+  instrument: string;
+  /** How closely it must be known before the value can be used. */
+  tolerance: string;
+}
+
 /** A number in a package: value, unit, where it came from, and why. */
 export interface Dimension {
   id: string;
@@ -48,6 +63,8 @@ export interface Dimension {
   /** Tolerance as a string, e.g. "±0.15". Empty when none is proposed. */
   tolerance: string;
   basis: Basis;
+  /** Required when `basis` is `requires-measurement`. */
+  measurement?: MeasurementPlan;
   note: string;
 }
 
@@ -283,6 +300,29 @@ export interface Finding {
   problem: string;
 }
 
+/**
+ * Why an `observed` row may not be labelled observed.
+ *
+ * The label means one thing: the picture shows it. A note that says the number
+ * was required, chosen or assumed is the row admitting the label is wrong, and
+ * that is exactly how a proposal gets dressed as an observation. Returned as a
+ * short reason so the validator can print it, or `null` when the row is sound.
+ */
+export function observedContradiction(basis: Basis, note: string): string | null {
+  if (basis !== "observed") return null;
+  const rules: Array<{ pattern: RegExp; why: string }> = [
+    {
+      pattern: /\b(requir\w*|need\w*|minimum|at least|no fewer than|datasheet|standard)\b[^.]{0,80}\d/i,
+      why: "the note says the quantity is required or specified, not seen",
+    },
+    { pattern: /\b(not visible|not measurable|not shown|unknown|no scale|cannot be (seen|measured))\b/i, why: "the note says the quantity cannot be seen" },
+    { pattern: /\b(propos\w*|infer\w*|assum\w*|design choice|this design'?s?)\b/i, why: "the note names another basis for the number" },
+    { pattern: /\b(extrapolat\w*|estimated? from)\b/i, why: "the note says the number was worked out, not read" },
+  ];
+  for (const rule of rules) if (rule.pattern.test(note)) return rule.why;
+  return null;
+}
+
 const REQUIRED_SECTIONS: Array<{ key: keyof ProductSpecification; label: string }> = [
   { key: "dimensions", label: "Dimensions and proportions" },
   { key: "surfaces", label: "Surfaces, finishes and colours" },
@@ -324,6 +364,34 @@ export function validateSpecification(spec: ProductSpecification): Finding[] {
     if (dimension.value !== null && dimension.basis === "requires-measurement") {
       add("major", `dimension ${dimension.id}`, "A value is given for something labelled unknown: pick one story.");
     }
+    /* An unknown must say what to measure, on what, with what, to what tolerance. */
+    if (dimension.basis === "requires-measurement") {
+      const plan = dimension.measurement;
+      if (!plan) {
+        add("blocker", `dimension ${dimension.id}`, "Unknown with no measurement plan: nothing says how to settle it.");
+      } else {
+        for (const field of ["quantity", "part", "instrument", "tolerance"] as const) {
+          if (!plan[field] || plan[field].trim().length < 3) {
+            add("major", `dimension ${dimension.id}`, `Measurement plan has no ${field}.`);
+          }
+        }
+      }
+    }
+    /* A label that its own note contradicts is worse than no label. */
+    const contradiction = observedContradiction(dimension.basis, dimension.note);
+    if (contradiction) add("blocker", `dimension ${dimension.id}`, `Labelled observed, but ${contradiction}.`);
+    /* With no scale on the reference, only ratios and counts can be observed. */
+    if (dimension.basis === "observed" && !["ratio", "count"].includes(dimension.unit)) {
+      add("major", `dimension ${dimension.id}`, `Observed in ${dimension.unit}: an unscaled photograph cannot give that.`);
+    }
+  }
+  for (const surface of spec.surfaces) {
+    const contradiction = observedContradiction(surface.basis, surface.note);
+    if (contradiction) add("major", `surface ${surface.id}`, `Labelled observed, but ${contradiction}.`);
+  }
+  for (const component of spec.components) {
+    const contradiction = observedContradiction(component.basis, component.note);
+    if (contradiction) add("major", `${component.ref}`, `Labelled observed, but ${contradiction}.`);
   }
 
   /* Components: unique refs, resolvable dependencies, named interfaces. */

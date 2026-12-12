@@ -74,7 +74,7 @@ A separate mechanical module, not integral to the copper shell. Two connector he
 
 Bail: flat strap, formed, on a small round jumper ring. The strap width reads roughly 1:5 against pendant width (observed ratio). The jumper ring inner diameter reads roughly 1:2 against strap width. The strap is formed (bent/stamped) not cast — implies sheet metal thickness in the 0.5–1.0 mm range (proposed, typical for formed copper bail).
 
-Chain: large oval links, heavy wire. Link wire diameter ~1:13 of pendant width (observed ratio from description). If pendant width is ~40 mm (description), wire ~3 mm (description). A 3 mm copper wire link has a safe working load well above pendant mass even if pendant is solid copper (proposed). The chain is over-specified for static hang — implies either aesthetic choice or dynamic load (movement, snag). The jumper ring is the weak link: a small round ring in copper at ~1.5–2 mm wire (estimated from ratio) will yield before the chain.
+Chain: large oval links, heavy wire. The first version claimed a link wire diameter of about 1:13 of pendant width, which would be ~3 mm, and called the ratio observed. **Corrected 2026-12-12:** the ratio came from the written description, not from any image, so it is unsupported and the gauge is unknown. What each gauge would mean is arithmetic: at 1.2 mm wire, 500 mm of 4 mm links is 13.3 g and breaks near 237 N; at 3.2 mm the links must be at least 9 mm long, the chain weighs about 84 g and the pendant becomes a 112 g necklace. That is a comfort failure, not a feature. The package therefore keeps 1.2 mm until the links are calipered. The jumper ring is still the weak link: a small round ring in copper at ~1.5–2 mm wire (estimated from ratio) will yield before the chain.
 
 **What can be said:** Chain wire/pendant width ratio observed; bail formed not cast observed; jumper ring is probable failure point inferred.
 **What cannot be said:** Actual pendant mass; bail sheet thickness; jumper ring wire diameter; whether chain is pure copper or plated steel; clasp type; dynamic load in use.
@@ -135,7 +135,7 @@ Chain: large oval links, heavy wire. Link wire diameter ~1:13 of pendant width (
 | Bezel wider at point than flanks | observed |
 | Mass concentrated in copper shell | inferred |
 | Bail on vertical centreline at broad end | observed |
-| Chain link wire : pendant width ≈ 1:13 | observed |
+| Chain link wire : pendant width ≈ 1:13 | unsupported (from the written brief, not an image ratio; corrected 2026-12-12) |
 | Copper body: satin faces, polished edges | observed |
 | Bezel inner lip: bright polished | observed |
 | Black inset: glossy | observed |
@@ -160,7 +160,7 @@ Chain: large oval links, heavy wire. Link wire diameter ~1:13 of pendant width (
 | Bail strap width : pendant width ≈ 1:5 | observed |
 | Jumper ring ID : bail strap width ≈ 1:2 | observed |
 | Bail sheet thickness 0.5–1.0 mm | proposed |
-| Chain wire ~3 mm if pendant ~40 mm | proposed (from description) |
+| Chain wire ~3 mm if pendant ~40 mm | unsupported (arithmetic, no measurement; corrected 2026-12-12) |
 | Jumper ring is mechanical weak link | inferred |
 | Pendant mass | requires-measurement |
 | Clasp type | requires-measurement |
@@ -199,11 +199,12 @@ Chain: large oval links, heavy wire. Link wire diameter ~1:13 of pendant width (
 | P20 | bail inner height (vertical clearance) | 4.0 | mm | ±0.2 | proposed: allows two link thicknesses + articulation | digital calipers (0.01 mm) |
 | P21 | jumper ring wire diameter | 1.0 | mm | ±0.05 | proposed: fine commercial jump ring, ~1/3 link wire gauge | digital calipers (0.01 mm) |
 | P22 | jumper ring inner diameter | 4.0 | mm | ±0.15 | proposed: passes bail strap and link wire, standard 4 mm ID | digital calipers (0.01 mm) |
-| P23 | chain link wire diameter | 3.2 | mm | ±0.1 | proposed: brief reads ~3 mm or more, 3.2 mm standard heavy gauge | digital calipers (0.01 mm) |
-| P24 | chain link inner length (major axis) | 12.0 | mm | ±0.3 | proposed: ~3× wire diameter, oval proportion 1.5:1 | digital calipers (0.01 mm) |
+| P23 | chain link wire diameter | — | mm | — | requires-measurement: 3.2 mm was proposed from a 1:13 wire-to-width ratio that was read out of the written description, not from an image. A 3 mm wire cannot pass a 4 mm link, and 500 mm of 3.2 mm links would weigh about 84 g. Caliper three links (**corrected 2026-12-12**, see CORRECTIONS.md) | digital calipers (0.01 mm) |
+| P24 | chain link inner length (major axis) | 12.0 | mm | ±0.3 | proposed, conditional on P23: 12 mm follows from a 3.2 mm wire at a 3:1 rule; at 1.2 mm wire the same rule gives 3.6 mm | digital calipers (0.01 mm) |
 | P25 | chain link inner width (minor axis) | 8.0 | mm | ±0.2 | proposed: major axis × 0.67, clears bail inner width | digital calipers (0.01 mm) |
 | P26 | chain total length (unstretched, clasp to clasp) | 600 | mm | ±5 | proposed: standard 24″ necklace, heavy links sit high on chest | steel rule (1 mm) |
-| P27 | sensor pad count (left wall, engraved "EEG SENSOR") | 3 | – | 0 | observed: brief describes a raised pad (singular) but EEG requires minimum 3 contacts | visual inspection + datasheet |
+| P27 | sensor pads visible on the left wall, engraved "EEG SENSOR" | 1 | count | 0 | observed: one raised pad is visible. The second and third contacts in the first version were added from EEG requirements, not seen (**corrected 2026-12-12**, see CORRECTIONS.md) | visual inspection |
+| P27a | skin contacts in the proposed build (one on the wall pad, three on the back plate) | 4 | count | 0 | proposed: a design choice, not a count on the photograph | measured on the physical piece |
 | P28 | sensor pad diameter (each) | 4.0 | mm | ±0.1 | proposed: standard Ag/AgCl snap size, fits wall curvature | digital calipers (0.01 mm) |
 | P29 | sensor pad spacing (center to center, arc) | 10.0 | mm | ±0.2 | proposed: 2.5× diameter, matches 10-20 system forehead montage | digital calipers (0.01 mm) |
 | P30 | microcontroller module width (right wall) | 18.0 | mm | ±0.2 | proposed: fits two connector heads + MCU + BLE antenna keepout | digital calipers (0.01 mm) |
@@ -1022,7 +1023,7 @@ D4. Slime vest: core module at sternum, not distributed — *observed* (single b
 D5. Both: copper/gel colourway locked — *observed* (brand identity, no engineering cost).
 
 **Lose**  
-L1. EEG pendant: chain link wire ≥ 3 mm — *observed* (excessive mass, poor comfort; *proposed* reduction to 1.5 mm).  
+L1. EEG pendant: chain link wire ≥ 3 mm — *unsupported* (the ratio behind it came from the written description, not an image; at 3.2 mm the chain would weigh about 84 g over 500 mm, so if the gauge is real the chain is a comfort failure; *proposed* 1.2 mm until the links are measured).  
 L2. EEG pendant: flat strap bail on single jumper ring — *observed* (single-point failure; *proposed* dual-bail or integrated loop).  
 L3. Slime vest: gel web as primary structure — *inferred* (sag *observed*; *proposed* internal mesh reinforcement).  
 L4. Slime vest: buckles anchored only to gel — *observed* (peel risk; *proposed* load-spread plates bonded to base layer).  

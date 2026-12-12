@@ -66,7 +66,7 @@
   <text x="406" y="291" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">11</text>
   <text x="430" y="284" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Seat the PCB on its two mounts and connect t</text>
   <text x="430" y="302" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-05 PN-11 PN-04 … · 15 min</text>
-  <text x="430" y="318" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Every connector latched; all four pogos travel 0.4 m</text>
+  <text x="430" y="318" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Every connector latched; all five pogos travel 0.4 m</text>
   <circle cx="406" cy="352" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
   <text x="406" y="357" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">12</text>
   <text x="430" y="350" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Fit the light guide over the LEDs and check </text>
@@ -116,12 +116,12 @@
   <text x="736" y="423" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">21</text>
   <text x="760" y="416" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Measure electrode impedance on a saline phan</text>
   <text x="760" y="434" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-15 PN-24 · 25 min</text>
-  <text x="760" y="450" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Contact impedance below 50 kΩ at 10 Hz on all four p</text>
+  <text x="760" y="450" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Contact impedance below 50 kΩ at 10 Hz on all five p</text>
   <circle cx="736" cy="484" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
   <text x="736" y="489" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">22</text>
   <text x="760" y="482" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Final inspection, serial laser mark and pack</text>
   <text x="760" y="500" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-01 PN-17 · 12 min</text>
-  <text x="760" y="516" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Mass 38.6 ±1.5 g, no burr, serial logged with the im</text>
+  <text x="760" y="516" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Mass 41.8 ±1.5 g, no burr, serial logged with the im</text>
   <text x="60" y="686" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">22 STEPS — 340 min — each step carries the operator check from section 4</text>
   <text x="34" y="716" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
 </svg>

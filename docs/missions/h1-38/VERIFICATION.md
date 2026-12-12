@@ -132,7 +132,52 @@ Three findings from reading her output against the packages:
    wire, which contradicts neither, but it shows her working from the brief and not from the render
    history.
 
-One defect found by looking at a rendered sheet rather than at its code: the pendant's dimensioned
-elevation in `sheets/pendant-dimensioned-front.svg` draws a **circle** for a teardrop body whose own
+One defect found by looking at a rendered sheet rather than at its code: the pendant's dimensioned elevation in `sheets/pendant-dimensioned-front.svg` draws a **circle** for a teardrop body whose own
 row P02 states a 1.3:1 aspect. The ratio is right and the drawing that illustrates it is wrong. It is
 not fixed here; it is now the first item on the drawing backlog, ahead of any new sheet.
+
+## 9. H1.39: the four defects repaired, and what the audit found besides
+
+Added 2026-12-12. The baseline is `89991ba1f63e6b6fe9a369696ead65780e8a914f`. Nothing was deleted;
+every change below is an in-place edit under git. The backlog and its states live in
+[CHECKLIST.md](CHECKLIST.md), which is the authoritative list from now on.
+
+### The four defects this turn was told to fix
+
+| Defect | What was wrong | What was done | Proof |
+|---|---|---|---|
+| P27 classification | Three pads labelled `observed` while the row's own text admitted one is visible | One observed pad (P27) plus a proposed row (P27a). `observedContradiction()` now rejects an observed row whose note names a requirement, a proposal or an inference. The old text became a test fixture that must fail | `tests/h1-39-repairs.test.ts`, `lelu/CORRECTIONS.md` |
+| Pendant teardrop | A circle drawn for a 0.63 aspect body | The sheet is now generated from the geometry in §2: R12.5 dome, tangent sides, R8 point, tapered pane, pad and module on the wall. Every dimension line ends on a drawn feature | `evidence/drawings/pendant-dimensioned-front-before.png` against `-after.png`, both real renders at 2000 px |
+| 3 mm chain link | A 25 kg working load on a 1.2 mm wire, and a link mass that matched no geometry | `evidence/chain-derivation.md`: chain 13.3 g, break 238 N, working load 59 N at 4:1, heavy gauges costed (3.2 mm → 96 g). The pull test fell from 200 N to 100 N. LÉLU's claim is marked unsupported | `dim-link-wire-proposed` note, `t-chainpull`, the derivation note |
+| 21 unknown rows | Each said "measure it" | Each carries the quantity, the part, the instrument and the accuracy needed, printed as a table in §2 and enforced by the validator | §2 "How each of the unknowns would be settled" in both documents |
+
+### Contradictions the audit found and fixed
+
+1. **The window did not fit its own body.** A 19 mm wide pane with a 1.6 mm bezel needed a 22.2 mm
+   body at the 0.58 line; the teardrop is 18.9 mm wide there at a 2.5 mm point radius. The pane is
+   now the body inset by the stated bezel: 21.8 mm at the waist, 17.4 mm at the band line, 23.1 mm
+   tall, over an 8 mm point radius. Both figures are derived, not chosen.
+2. **Five contacts, not four.** Two differential pairs need four and the bias path needs a fifth, so
+   the four-pad figure could not support the two-channel front end it was wired to. PN-15 is now 5
+   (one wall, four back), and the cost, the pogo count, the assembly check and the impedance test
+   follow. Cost moves A$131.84 → A$132.19.
+3. **The chain mass was 10.1 g; geometry says 13.3 g.** Total mass moves 38.6 g → 41.8 g, and the
+   three sizing rows, the mass test and the final assembly check move with it.
+4. **Runtime disagreed with itself.** §2 said 8.2 h and §5 said 8.18 h. Both say 8.18 h now.
+5. **Ten `observed` rows had notes that named another basis.** Five per product. Each was either
+   relabelled to the basis its note already admitted (pendant PN-02 glass → inferred, vest V-16
+   zones → inferred) or rewritten to say only what is visible. The validator now fails this class.
+6. **The vest claimed a lens nobody has seen.** A frosted lens was `observed`; the sheet shows light.
+   The glow is observed and the lens is a separate proposed row.
+7. **A block total printed as `8.800000000000002`.** Rounded before printing.
+
+### What this does not change
+
+- **No test has been run on hardware.** Twenty pendant and 23 vest tests are specifications. A
+  document that describes a test is not a test result.
+- **The vest is not production-ready.** Its gel web is still unvalidated for wash and drape, and it
+  stays at prototype stage 1.
+- **The pendant is still decorative.** Nothing in this turn makes it an EEG device.
+- **No price is verified and no standard is cited.** 0 of 69 BOM lines, 17 of 17 standards `to-verify`.
+- **The mass is still not a sum.** 41.8 g = 28.5 g body (no per-part column) + 13.3 g chain (derived).
+  The body figure is the next mechanical defect to close.

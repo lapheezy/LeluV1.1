@@ -21,22 +21,22 @@
   <text x="124" y="360" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12" transform="rotate(-90 124 360)">HEIGHT — not to scale</text>
   <text x="620" y="134" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="11">DIMENSIONS FROM THE PACKAGE (SECTION 2)</text>
   <text x="620" y="158" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="13">Nodes visible on the front</text>
-  <text x="620" y="178" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">6 count ± ±0</text>
+  <text x="620" y="178" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">6 count ±0</text>
   <text x="900" y="158" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">OBSERVED</text>
   <text x="620" y="216" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="13">Nodes visible on the back</text>
-  <text x="620" y="236" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">6 count ± ±0</text>
+  <text x="620" y="236" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">6 count ±0</text>
   <text x="900" y="216" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">OBSERVED</text>
   <text x="620" y="274" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="13">Named LED state colours</text>
-  <text x="620" y="294" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">6 count ± ±0</text>
+  <text x="620" y="294" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">6 count ±0</text>
   <text x="900" y="274" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">OBSERVED</text>
   <text x="620" y="332" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="13">Core modules visible</text>
-  <text x="620" y="352" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">1 count ± ±0</text>
+  <text x="620" y="352" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">1 count ±0</text>
   <text x="900" y="332" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">OBSERVED</text>
   <text x="620" y="390" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="13">Buckles visible per side</text>
-  <text x="620" y="410" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">1 count ± ±0</text>
+  <text x="620" y="410" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">1 count ±0</text>
   <text x="900" y="390" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">OBSERVED</text>
   <text x="620" y="448" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="13">Detail crops on the sheet</text>
-  <text x="620" y="468" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">4 count ± ±0</text>
+  <text x="620" y="468" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13">4 count ±0</text>
   <text x="900" y="448" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">OBSERVED</text>
   <text x="34" y="698" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
 </svg>

@@ -119,6 +119,23 @@ function packageMarkdown(spec: ProductSpecification): string {
     `Mass target: **${spec.massG} g** from the bill of materials. Cost target: **${money(spec.costAud)}** at one-off quantities, of which **${spec.verifiedPrices}** prices were verified against a supplier.`,
   );
   lines.push("");
+  const unknowns = spec.dimensions.filter((entry) => entry.basis === "requires-measurement");
+  if (unknowns.length > 0) {
+    lines.push(`### How each of the ${unknowns.length} unknowns would be settled`);
+    lines.push("");
+    lines.push("No row below has a value. Each one names the measurement that would produce it, the part it is taken on, the instrument, and the accuracy the design needs. A number from any other route is not a measurement.");
+    lines.push("");
+    lines.push("| Id | Measure | On what part | Instrument or reference | Accuracy needed |");
+    lines.push("|---|---|---|---|---|");
+    for (const entry of unknowns) {
+      const plan = entry.measurement;
+      lines.push(
+        `| \`${entry.id}\` | ${esc(plan?.quantity ?? "no plan")} | ${esc(plan?.part ?? "—")} | ${esc(plan?.instrument ?? "—")} | ${esc(plan?.tolerance ?? "—")} |`,
+      );
+    }
+    lines.push("");
+  }
+  lines.push("");
 
   /* 3 — components */
   lines.push("## 3. Component breakdown");
@@ -172,7 +189,7 @@ function packageMarkdown(spec: ProductSpecification): string {
       `| \`${block.id}\` | ${esc(block.name)} | ${esc(block.role)} | ${esc(block.part)} | ${esc(block.interface)} | ${block.rail} | ${block.currentMa} | ${BASIS_LABEL[block.basis]} |`,
     );
   }
-  const load = electrical.blocks.reduce((sum, block) => sum + block.currentMa, 0);
+  const load = Number(electrical.blocks.reduce((sum, block) => sum + block.currentMa, 0).toFixed(3));
   lines.push(
     `| | **Total** | | | | | **${load}** | *sum of the blocks* |`,
   );

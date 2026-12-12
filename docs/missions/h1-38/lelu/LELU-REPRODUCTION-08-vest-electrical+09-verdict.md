@@ -169,7 +169,7 @@ D4. Slime vest: core module at sternum, not distributed — *observed* (single b
 D5. Both: copper/gel colourway locked — *observed* (brand identity, no engineering cost).
 
 **Lose**  
-L1. EEG pendant: chain link wire ≥ 3 mm — *observed* (excessive mass, poor comfort; *proposed* reduction to 1.5 mm).  
+L1. EEG pendant: chain link wire ≥ 3 mm — *unsupported* (the ratio behind it came from the written description, not an image; at 3.2 mm the chain would weigh about 84 g over 500 mm, so if the gauge is real the chain is a comfort failure; *proposed* 1.2 mm until the links are measured).  
 L2. EEG pendant: flat strap bail on single jumper ring — *observed* (single-point failure; *proposed* dual-bail or integrated loop).  
 L3. Slime vest: gel web as primary structure — *inferred* (sag *observed*; *proposed* internal mesh reinforcement).  
 L4. Slime vest: buckles anchored only to gel — *observed* (peel risk; *proposed* load-spread plates bonded to base layer).  

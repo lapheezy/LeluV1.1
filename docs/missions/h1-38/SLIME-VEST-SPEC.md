@@ -21,11 +21,11 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 
 | Label | Meaning | Count |
 |---|---|---|
-| Directly observed | seen in the reference photograph | 24 |
-| Inferred | follows from what was seen, without a number on the picture | 16 |
-| Proposed engineering specification | a choice made by this design | 95 |
+| Directly observed | seen in the reference photograph | 23 |
+| Inferred | follows from what was seen, without a number on the picture | 17 |
+| Proposed engineering specification | a choice made by this design | 96 |
 | Requires measurement or research | unknown; the entry says how to settle it | 6 |
-| **Total labelled entries** | | **141** |
+| **Total labelled entries** | | **142** |
 
 **72 % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
 
@@ -65,7 +65,8 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 | Core housing | Two-shot moulded, soft-touch | Black | Satin with a moulded leaf mark | Directly observed | The leaf mark is visible on the core. |
 | Buckle and webbing | Moulded plastic and woven tape | Black | Ribbed frame, plain webbing | Directly observed | Side secure system crop. |
 | Armhole and hem edge | Bonded silicone binder | Lime, slightly translucent | Rolled edge about 4 mm thick | Inferred | An edge roll is implied by the rounded silhouette; its thickness is proposed in d-v-109. |
-| LED diffuser inside the gel | Frosted lens cast into the strand | State colour, six options | Diffuse, no visible LED point | Directly observed | The swatches show a diffuse glow, not dots. |
+| Light inside the gel | Not resolvable at the sheet's scale | State colour, six options | Diffuse glow, no LED point | Directly observed | The swatches show a diffuse glow with no LED point; the source sits behind the gel. |
+| LED diffuser inside the gel | Frosted lens cast into the strand, one per state zone | Tinted to the state colour | Diffuse, no hot spot | Proposed engineering specification | The sheet shows light, not a lens. A cast frosted lens is this design's way to get a diffuse glow without a visible LED point. |
 | Skin-contact liner | Woven, low friction | Skin tone neutral | Knit | Proposed engineering specification | Not visible on the sheet; added so the bus and flex tails do not chafe. |
 
 ## 2. Complete dimensions and proportions
@@ -132,6 +133,20 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 
 Mass target: **1506 g** from the bill of materials. Cost target: **A$1175.20** at one-off quantities, of which **0** prices were verified against a supplier.
 
+### How each of the 6 unknowns would be settled
+
+No row below has a value. Each one names the measurement that would produce it, the part it is taken on, the instrument, and the accuracy the design needs. A number from any other route is not a measurement.
+
+| Id | Measure | On what part | Instrument or reference | Accuracy needed |
+|---|---|---|---|---|
+| `d-v-201` | Chest circumference of the person wearing the vest in the sheet | the model, or the vest's own chest measurement taken flat | tape measure 1 mm on a person, or pit-to-pit × 2 on a flat-lay | ±10 mm |
+| `d-v-202` | Width and height of ten openings across the front panel, and the strand width between them | the vest laid flat, front panel | steel rule 1 mm on a flat-lay photograph taken with a scale bar in the same plane | ±2 mm |
+| `d-v-203` | Durometer hardness of a strand section, five readings | a coupon cut from the hem of the physical vest | Shore 00 durometer to ASTM D2240, measured within 1 s of contact | ±5 Shore |
+| `d-v-204` | Height from the PCB face to the top of the dome inside one node | one opened node, from a sample the owner is willing to cut | depth micrometer 0.01 mm | ±0.1 mm |
+| `d-v-205` | Make and model of the side buckle, or its webbing width and frame dimensions if the maker cannot be read | the side closure of the physical vest | macro photograph of the maker's mark, plus caliper 0.01 mm on the webbing width | exact part match, or ±0.5 mm on the webbing |
+| `d-v-206` | Gel colour of the front panel with the LEDs off | the front panel, unlit, on a neutral background | colour meter under D65, three spots, averaged | ΔE ≤ 2 against the chosen master |
+
+
 ## 3. Component breakdown
 
 37 components. Every part number below is used by the assembly sequence and the bill of materials.
@@ -153,7 +168,7 @@ Mass target: **1506 g** from the bill of materials. Cost target: **A$1175.20** a
 | `V-13` | Dock recess insert | 1 | Gives the core a repeatable seat and seals the opening when the core is out. | Cast silicone insert with a moulded lip and a blind gasket face. | Silicone, Shore 50A | Bonded into V-01; Dock lip of V-09; Pogo window for V-14 | `V-01`, `V-14` | Directly observed |
 | `V-14` | Pogo pin block | 1 | Passes power and data from the core into the bus when docked. | 6-pin spring contact block, gold plated, overmoulded into a silicone collar. | Brass pins, gold over nickel | Pogo window in V-13; Crimped to V-08; Contact pads on V-10 | `V-08`, `V-10`, `V-13` | Inferred |
 | `V-15` | Haptic actuator | 4 | Gives a silent tap on the chest for state changes and alarms. | Linear resonant actuator, 8 mm, potted into the doubler pockets. | LRA with brass mass | Two-wire lead to V-08; Pocket in V-03 | `V-03`, `V-08` | Proposed engineering specification |
-| `V-16` | LED zone strip | 6 | Shows state through the gel without a visible point source. | Flex strip with four side-firing LEDs per zone, cast under a frosted lens. | Flex PCB with silicone lens | Lead to V-08; Moulded lens in the strand | `V-08` | Directly observed |
+| `V-16` | LED zone strip | 6 | Shows state through the gel without a visible point source. | Flex strip with four side-firing LEDs per zone, cast under a frosted lens. | Flex PCB with silicone lens | Lead to V-08; Moulded lens in the strand | `V-08` | Inferred |
 | `V-17` | Side buckle | 2 | Closes the vest at the waist and sets the fit. | Injection-moulded side-release buckle with a metal spring bar. | POM with stainless spring | Webbing through bar; Anchor plate on V-19 | `V-18`, `V-19` | Directly observed |
 | `V-18` | Closure webbing | 4 | Lets the wearer set the girth within a 60 mm range per side. | Woven tape, heat-sealed ends, bar-tacked to the anchor. | Polyester webbing, 20 mm | Through V-17; Bar-tack to V-19 | `V-17`, `V-19` | Directly observed |
 | `V-19` | Closure anchor plate | 4 | Spreads the closure load into the gel so a pulled buckle cannot tear a strand. | Stainless plate, 1.2 mm, laser cut, two rivets and a bonded pad. | 304 stainless steel | Riveted through V-01/V-02; Bar-tack for V-18 | `V-01`, `V-02` | Inferred |

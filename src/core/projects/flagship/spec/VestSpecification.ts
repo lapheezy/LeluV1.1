@@ -100,12 +100,12 @@ const DIMENSIONS: Dimension[] = [
   { id: "d-v-134", name: "Operating temperature, high", value: 40, unit: "°C", tolerance: "±1", basis: "proposed", note: "Skin contact above this is a comfort and a burn-risk question." },
 
   /* Unknown: no number may be given. */
-  { id: "d-v-201", name: "Chest of the model in the sheet", value: null, unit: "mm", tolerance: "", basis: "requires-measurement", note: "There is no scale in the picture. Measure the model, or ask the photographer for the fit size worn." },
-  { id: "d-v-202", name: "Opening geometry of the reference web", value: null, unit: "mm", tolerance: "", basis: "requires-measurement", note: "Trace each opening from a flat-lay photograph against a ruler to get the real cell shapes." },
-  { id: "d-v-203", name: "Hardness of the reference gel", value: null, unit: "Shore A", tolerance: "", basis: "requires-measurement", note: "A durometer reading on a physical sample, or a compression test on a cast coupon, is the only way." },
-  { id: "d-v-204", name: "Node internal stack height", value: null, unit: "mm", tolerance: "", basis: "requires-measurement", note: "Open a node on a physical sample and measure the PCB-to-dome stack." },
-  { id: "d-v-205", name: "Buckle make and model", value: null, unit: "part", tolerance: "", basis: "requires-measurement", note: "Ask the owner for the physical vest, or identify the buckle from a macro photograph of the side system." },
-  { id: "d-v-206", name: "True gel colour under neutral light", value: null, unit: "hex", tolerance: "", basis: "requires-measurement", note: "The sheet is lit for advertising. Colour-pick a sample under D65 light with a colour meter." },
+  { id: "d-v-201", name: "Chest of the model in the sheet", value: null, unit: "mm", tolerance: "", basis: "requires-measurement", measurement: { quantity: "Chest circumference of the person wearing the vest in the sheet", part: "the model, or the vest's own chest measurement taken flat", instrument: "tape measure 1 mm on a person, or pit-to-pit × 2 on a flat-lay", tolerance: "±10 mm" }, note: "There is no scale in the picture. Measure the model, or ask the photographer for the fit size worn." },
+  { id: "d-v-202", name: "Opening geometry of the reference web", value: null, unit: "mm", tolerance: "", basis: "requires-measurement", measurement: { quantity: "Width and height of ten openings across the front panel, and the strand width between them", part: "the vest laid flat, front panel", instrument: "steel rule 1 mm on a flat-lay photograph taken with a scale bar in the same plane", tolerance: "±2 mm" }, note: "Trace each opening from a flat-lay photograph against a ruler to get the real cell shapes." },
+  { id: "d-v-203", name: "Hardness of the reference gel", value: null, unit: "Shore A", tolerance: "", basis: "requires-measurement", measurement: { quantity: "Durometer hardness of a strand section, five readings", part: "a coupon cut from the hem of the physical vest", instrument: "Shore 00 durometer to ASTM D2240, measured within 1 s of contact", tolerance: "±5 Shore" }, note: "A durometer reading on a physical sample, or a compression test on a cast coupon, is the only way." },
+  { id: "d-v-204", name: "Node internal stack height", value: null, unit: "mm", tolerance: "", basis: "requires-measurement", measurement: { quantity: "Height from the PCB face to the top of the dome inside one node", part: "one opened node, from a sample the owner is willing to cut", instrument: "depth micrometer 0.01 mm", tolerance: "±0.1 mm" }, note: "Open a node on a physical sample and measure the PCB-to-dome stack." },
+  { id: "d-v-205", name: "Buckle make and model", value: null, unit: "part", tolerance: "", basis: "requires-measurement", measurement: { quantity: "Make and model of the side buckle, or its webbing width and frame dimensions if the maker cannot be read", part: "the side closure of the physical vest", instrument: "macro photograph of the maker's mark, plus caliper 0.01 mm on the webbing width", tolerance: "exact part match, or ±0.5 mm on the webbing" }, note: "Ask the owner for the physical vest, or identify the buckle from a macro photograph of the side system." },
+  { id: "d-v-206", name: "True gel colour under neutral light", value: null, unit: "hex", tolerance: "", basis: "requires-measurement", measurement: { quantity: "Gel colour of the front panel with the LEDs off", part: "the front panel, unlit, on a neutral background", instrument: "colour meter under D65, three spots, averaged", tolerance: "ΔE ≤ 2 against the chosen master" }, note: "The sheet is lit for advertising. Colour-pick a sample under D65 light with a colour meter." },
 ];
 
 /* -------------------------------- surfaces -------------------------------- */
@@ -118,7 +118,8 @@ const SURFACES: Surface[] = [
   { id: "s-v-05", area: "Core housing", finish: "Two-shot moulded, soft-touch", colour: "Black", texture: "Satin with a moulded leaf mark", basis: "observed", note: "The leaf mark is visible on the core." },
   { id: "s-v-06", area: "Buckle and webbing", finish: "Moulded plastic and woven tape", colour: "Black", texture: "Ribbed frame, plain webbing", basis: "observed", note: "Side secure system crop." },
   { id: "s-v-07", area: "Armhole and hem edge", finish: "Bonded silicone binder", colour: "Lime, slightly translucent", texture: "Rolled edge about 4 mm thick", basis: "inferred", note: "An edge roll is implied by the rounded silhouette; its thickness is proposed in d-v-109." },
-  { id: "s-v-08", area: "LED diffuser inside the gel", finish: "Frosted lens cast into the strand", colour: "State colour, six options", texture: "Diffuse, no visible LED point", basis: "observed", note: "The swatches show a diffuse glow, not dots." },
+  { id: "s-v-08", area: "Light inside the gel", finish: "Not resolvable at the sheet's scale", colour: "State colour, six options", texture: "Diffuse glow, no LED point", basis: "observed", note: "The swatches show a diffuse glow with no LED point; the source sits behind the gel." },
+  { id: "s-v-10", area: "LED diffuser inside the gel", finish: "Frosted lens cast into the strand, one per state zone", colour: "Tinted to the state colour", texture: "Diffuse, no hot spot", basis: "proposed", note: "The sheet shows light, not a lens. A cast frosted lens is this design's way to get a diffuse glow without a visible LED point." },
   { id: "s-v-09", area: "Skin-contact liner", finish: "Woven, low friction", colour: "Skin tone neutral", texture: "Knit", basis: "proposed", note: "Not visible on the sheet; added so the bus and flex tails do not chafe." },
 ];
 
@@ -168,7 +169,7 @@ const COMPONENTS: Component[] = [
     material: "316L stainless steel",
     interfaces: ["Press fit into V-04", "Solder tab to V-06"],
     dependsOn: ["V-04"], connectsTo: ["V-04", "V-06"],
-    basis: "observed", note: "Bright domes are visible; the alloy is proposed.",
+    basis: "observed", note: "Bright domes are visible on the inner face of each node; only their presence and shape are read here.",
   },
   {
     ref: "V-06", name: "Node PCB", qty: 12,
@@ -204,7 +205,7 @@ const COMPONENTS: Component[] = [
     material: "PC-ABS with TPE overmould",
     interfaces: ["Dock lip into V-13", "Gasket land", "Charge port for V-26"],
     dependsOn: ["V-10", "V-11", "V-13"], connectsTo: ["V-10", "V-13", "V-26", "V-29", "V-33"],
-    basis: "observed", note: "The module is visible; its split line and gasket are inferred.",
+    basis: "observed", note: "A single black module is visible at the sternum; its construction sits behind the outer face.",
   },
   {
     ref: "V-10", name: "Core PCB", qty: 1,
@@ -240,7 +241,7 @@ const COMPONENTS: Component[] = [
     material: "Silicone, Shore 50A",
     interfaces: ["Bonded into V-01", "Dock lip of V-09", "Pogo window for V-14"],
     dependsOn: ["V-01", "V-14"], connectsTo: ["V-01", "V-09", "V-14"],
-    basis: "observed", note: "The recess is visible in the core-node dock crop; its depth is proposed.",
+    basis: "observed", note: "The recess is visible in the core-node dock crop; only its presence is read here, and the depth is d-v-204.",
   },
   {
     ref: "V-14", name: "Pogo pin block", qty: 1,
@@ -267,7 +268,7 @@ const COMPONENTS: Component[] = [
     material: "Flex PCB with silicone lens",
     interfaces: ["Lead to V-08", "Moulded lens in the strand"],
     dependsOn: ["V-08"], connectsTo: ["V-01", "V-02", "V-08", "V-24"],
-    basis: "observed", note: "Six state colours are shown; six physical zones is this design's mapping.",
+    basis: "inferred", note: "Six state colours are shown on the sheet. That six physical zones produce them is a mapping this design chose, not a count on the garment.",
   },
   {
     ref: "V-17", name: "Side buckle", qty: 2,
@@ -285,7 +286,7 @@ const COMPONENTS: Component[] = [
     material: "Polyester webbing, 20 mm",
     interfaces: ["Through V-17", "Bar-tack to V-19"],
     dependsOn: ["V-17", "V-19"], connectsTo: ["V-17", "V-19"],
-    basis: "observed", note: "Black webbing is visible; its width is proposed.",
+    basis: "observed", note: "Black webbing is visible through the buckle; only its presence is read here.",
   },
   {
     ref: "V-19", name: "Closure anchor plate", qty: 4,

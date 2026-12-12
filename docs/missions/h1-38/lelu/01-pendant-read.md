@@ -63,7 +63,7 @@ A separate mechanical module, not integral to the copper shell. Two connector he
 
 Bail: flat strap, formed, on a small round jumper ring. The strap width reads roughly 1:5 against pendant width (observed ratio). The jumper ring inner diameter reads roughly 1:2 against strap width. The strap is formed (bent/stamped) not cast — implies sheet metal thickness in the 0.5–1.0 mm range (proposed, typical for formed copper bail).
 
-Chain: large oval links, heavy wire. Link wire diameter ~1:13 of pendant width (observed ratio from description). If pendant width is ~40 mm (description), wire ~3 mm (description). A 3 mm copper wire link has a safe working load well above pendant mass even if pendant is solid copper (proposed). The chain is over-specified for static hang — implies either aesthetic choice or dynamic load (movement, snag). The jumper ring is the weak link: a small round ring in copper at ~1.5–2 mm wire (estimated from ratio) will yield before the chain.
+Chain: large oval links, heavy wire. The first version claimed a link wire diameter of about 1:13 of pendant width, which would be ~3 mm, and called the ratio observed. **Corrected 2026-12-12:** the ratio came from the written description, not from any image, so it is unsupported and the gauge is unknown. What each gauge would mean is arithmetic: at 1.2 mm wire, 500 mm of 4 mm links is 13.3 g and breaks near 237 N; at 3.2 mm the links must be at least 9 mm long, the chain weighs about 84 g and the pendant becomes a 112 g necklace. That is a comfort failure, not a feature. The package therefore keeps 1.2 mm until the links are calipered. The jumper ring is still the weak link: a small round ring in copper at ~1.5–2 mm wire (estimated from ratio) will yield before the chain.
 
 **What can be said:** Chain wire/pendant width ratio observed; bail formed not cast observed; jumper ring is probable failure point inferred.
 **What cannot be said:** Actual pendant mass; bail sheet thickness; jumper ring wire diameter; whether chain is pure copper or plated steel; clasp type; dynamic load in use.
@@ -124,7 +124,7 @@ Chain: large oval links, heavy wire. Link wire diameter ~1:13 of pendant width (
 | Bezel wider at point than flanks | observed |
 | Mass concentrated in copper shell | inferred |
 | Bail on vertical centreline at broad end | observed |
-| Chain link wire : pendant width ≈ 1:13 | observed |
+| Chain link wire : pendant width ≈ 1:13 | unsupported (from the written brief, not an image ratio; corrected 2026-12-12) |
 | Copper body: satin faces, polished edges | observed |
 | Bezel inner lip: bright polished | observed |
 | Black inset: glossy | observed |
@@ -149,7 +149,7 @@ Chain: large oval links, heavy wire. Link wire diameter ~1:13 of pendant width (
 | Bail strap width : pendant width ≈ 1:5 | observed |
 | Jumper ring ID : bail strap width ≈ 1:2 | observed |
 | Bail sheet thickness 0.5–1.0 mm | proposed |
-| Chain wire ~3 mm if pendant ~40 mm | proposed (from description) |
+| Chain wire ~3 mm if pendant ~40 mm | unsupported (arithmetic, no measurement; corrected 2026-12-12) |
 | Jumper ring is mechanical weak link | inferred |
 | Pendant mass | requires-measurement |
 | Clasp type | requires-measurement |
