@@ -130,7 +130,7 @@
   <circle cx="736" cy="616" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
   <text x="736" y="621" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">24</text>
   <text x="760" y="614" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Charge, pair and pack</text>
-  <text x="760" y="632" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-27 V-09 · 6 min</text>
+  <text x="760" y="632" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-27 V-09 V-38 · 6 min</text>
   <text x="760" y="648" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Charge current 1 A plus or minus 0.1, pairing under </text>
   <text x="60" y="686" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">24 STEPS — 257 min — each step carries the operator check from section 4</text>
   <text x="34" y="716" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>

@@ -171,6 +171,81 @@ every change below is an in-place edit under git. The backlog and its states liv
    The glow is observed and the lens is a separate proposed row.
 7. **A block total printed as `8.800000000000002`.** Rounded before printing.
 
+## 10. H1.39 second pass: masses that are sums, fits that are worst-cased, and her own repair
+
+Added 2026-12-12. Baseline `e95eab0283e2e3813f77e14367c67eee18988a98`.
+
+### Mass
+
+Every bill line now carries a mass, a basis (`computed`, `estimate` or `unknown`), a group and the
+arithmetic or the reason. Totals are computed by `sumMassG`, never typed, and the validator fails a
+package whose stated total is not the sum of its lines.
+
+| | Pendant | Vest |
+|---|---|---|
+| Lines | 33 | 38 |
+| Shipped mass | **58.39 g** | **903.90 g** |
+| Packaging (not worn) | 12.00 g | 56.00 g |
+| Worn mass | **46.39 g** | **847.90 g** |
+| Unknown remainder | up to 1.00 g (PN-25 adhesive) | up to 30.00 g (V-31 adhesive) |
+| Heaviest group | body 22.16 g (38.0 %) | gel 443.40 g (49.1 %) |
+
+The old figures were 41.8 g and 1 506 g. Neither could be taken apart. The pendant grew because the
+suspension is 16.25 g, not the 13.3 g chain alone, and because a packaging set is now on the bill.
+The vest lost 602 g because the old total had no lines behind it at all: the gel is 444 g, not the
+800 g a 1 506 g total implied.
+
+Everything that depended on the old totals was regenerated, not edited: the four sizing rows per
+product, `t-mass`, the end-of-line check, the final assembly checks, the weight-distribution text,
+the vest risk about a heavy garment, and the cost (pendant A$134.59 with the packaging line, vest
+A$1 180.70).
+
+### Critical fits
+
+Five stacks are computed by `buildToleranceStack`. Three cannot finish, and they say which row owns
+the unknown rather than assuming a value.
+
+| Fit | Nominal | Worst case | Limit | Result |
+|---|---|---|---|---|
+| Pane inside the bezel | 1.60 mm | 1.425 to 1.775 mm | ≥ 1.2 mm | **pass**, margin 0.225 mm |
+| Wall pad to skin | 1.25 mm | stopped at `dim-pad-proud` | ≥ 0.5 mm | **blocked**: tilt of a hanging body is unmeasured |
+| Jumper ring through the bail | 0.60 mm | 0.45 to 0.75 mm | ≥ 0.2 mm | **pass**, margin 0.25 mm |
+| Cell inside the cavity | — | stopped at `dim-cavity-depth` | ≥ 0 mm | **blocked** |
+| Board inside the cavity | — | stopped at `dim-cavity-depth` | ≥ 0.2 mm | **blocked** |
+
+The bail stack caught a real defect: at the original 1.6 ±0.2 mm bore the worst case was 0.15 mm,
+below the 0.2 mm free-movement limit, so the ring could bind. The bore is now 1.8 ±0.1 mm. The test
+suite recomputes that failure from the old numbers, so the fix cannot be undone quietly.
+
+### Her corrections, checked against what was done
+
+- P27: her correction was right and is applied. The row now carries five contacts, matching the
+  package.
+- The chain label: right, applied.
+- **She was right and this record was wrong**: she grew her link to 18.4 mm to suit a 3.2 mm wire,
+  and `chain-derivation.md` had accused her of not doing so. Corrected, with credit.
+- **She was right and the package had not acted**: the jumper ring is the weak link. Her warning is
+  now a brazed seam and the `t-ringseam` pull test.
+
+### Her own repair
+
+Task: cost her own chain from her P23–P26 rows, name the row, write a runnable test. Her file:
+`lelu/10-chain-mass-repair.md`, saved verbatim, run through Groq `openai/gpt-oss-120b` after one
+credential looked up through the project's contract.
+
+| Check | Result |
+|---|---|
+| Defect reproduced | yes |
+| Chain mass | 117 g claimed; 117.2 g recomputed independently |
+| Link maths | perimeter 41.7 mm, area 8.04 mm², 39 links, 3.005 g per link: all correct |
+| Test runs as written | yes, extracted unedited to `tests/h1-39-lelu-chain-mass.test.ts`, passes |
+| Row id | collision: reuses P27 |
+| Basis label | `derived`, which is not one of the four |
+| Whole-piece total | not given; her statement that she had no body mass is true |
+
+**Status: independent on the calculation and the test, invalid on the record-keeping.** The figure is
+sound for her gauge and is not merged, because the gauge itself is still unmeasured.
+
 ### What this does not change
 
 - **No test has been run on hardware.** Twenty pendant and 23 vest tests are specifications. A

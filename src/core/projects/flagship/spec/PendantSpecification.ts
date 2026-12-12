@@ -33,6 +33,9 @@ import type {
   TestSpec,
   Wearability,
 } from "../Specification";
+import { withMass } from "../Specification";
+import { PENDANT_MASS } from "./masses";
+import { PENDANT_FITS } from "./fits";
 
 /* ------------------------------- dimensions ------------------------------- */
 
@@ -395,6 +398,15 @@ const DIMENSIONS: Dimension[] = [
     note: "Deeper than the pad because the receptacle needs 2.4 mm of engagement with the plug shell.",
   },
   {
+    id: "dim-bail-bore",
+    name: "Proposed bail bore",
+    value: 1.8,
+    unit: "mm",
+    tolerance: "±0.10",
+    basis: "proposed",
+    note: "Worst-cased against the 1.2 ±0.05 mm ring wire in fit-chain-bail: 1.8 − 1.2 = 0.6 mm nominal, 0.45 mm at worst, against a 0.2 mm free-movement limit. The first proposal was 1.6 ±0.2 mm, which fails at 0.15 mm.",
+  },
+  {
     id: "dim-bail-width",
     name: "Proposed bail width",
     value: 8.5,
@@ -450,12 +462,12 @@ const DIMENSIONS: Dimension[] = [
   },
   {
     id: "dim-mass-proposed",
-    name: "Proposed total mass",
-    value: 41.8,
+    name: "Proposed worn mass",
+    value: 46.4,
     unit: "g",
-    tolerance: "±1.5",
+    tolerance: "±2.0",
     basis: "proposed",
-    note: "28.5 g pendant body plus 13.3 g of chain. The chain figure was 10.1 g until H1.39 recomputed it from link geometry; 500 mm of 4 mm links at 1.2 mm wire is about 179 links at 74 mg each. The body mass is still an estimate with no per-part column behind it.",
+    note: "The sum of the bill lines, less packaging: 58.4 g shipped, 12.0 g of that is the packaging set. Body 22.2 g, suspension and chain 16.3 g, electronics 7.0 g, fixings 1.0 g, plus up to 1.0 g of unweighed adhesive. The previous 41.8 g came from two typed numbers, not from the lines.",
   },
   {
     id: "dim-contact-dia",
@@ -636,7 +648,7 @@ const FABRICATION: Fabrication[] = [
     method: "Form the flat bail from 1.5 mm copper strip around a 6 mm mandrel, anneal, then bend the ends to the eyelet",
     patternOrMould: "6 mm steel mandrel and a hardwood forming block",
     equipment: "Torch, mandrel, rawhide mallet",
-    tolerance: "±0.20 on the bore",
+    tolerance: "±0.10 on the bore",
     batch: "1 to 100",
     basis: "proposed",
     note: "The photograph shows a flat strap bail, so the strap must be formed, not cast.",
@@ -975,9 +987,9 @@ const COMPONENTS: Component[] = [
     name: "Bail",
     qty: 1,
     purpose: "Takes the chain and hangs the pendant.",
-    construction: "Flat copper strap, 1.5 mm, formed over a mandrel into a closed loop with a 1.6 mm section bore",
+    construction: "Flat copper strap, 1.5 mm, formed over a mandrel into a closed loop with a 1.8 mm section bore",
     material: "C110 copper strip",
-    interfaces: ["Passes through the jumper ring", "Flat faces sized for a 1.2 mm ring wire"],
+    interfaces: ["Passes through the jumper ring", "1.8 mm bore against a 1.2 mm ring wire"],
     dependsOn: ["PN-21"],
     connectsTo: ["PN-21"],
     basis: "observed",
@@ -988,13 +1000,13 @@ const COMPONENTS: Component[] = [
     name: "Jumper ring",
     qty: 1,
     purpose: "Lets the bail swivel so the pendant hangs flat.",
-    construction: "6 mm outside diameter ring in 1.2 mm copper wire, closed and soldered",
+    construction: "6 mm outside diameter ring in 1.2 mm copper wire, closed and silver-brazed, seam dressed flush",
     material: "Copper wire",
     interfaces: ["Through the bail", "Through the eyelet"],
     dependsOn: ["PN-20", "PN-22"],
     connectsTo: ["PN-20", "PN-22"],
     basis: "observed",
-    note: "The small ring between bail and eyelet is visible, and it is round.",
+    note: "The small ring between bail and eyelet is visible, and it is round. The seam, not the wire, is the weak point: a soft-soldered 0.5 mm² lap carries about 20 N at 40 MPa against a 59 N working load, so it is brazed instead. LÉLU called the ring the weak link before this package did.",
   },
   {
     ref: "PN-22",
@@ -1138,6 +1150,19 @@ const COMPONENTS: Component[] = [
     connectsTo: ["PN-14"],
     basis: "proposed",
     note: "A flap would be cheaper and would tear off within a month of gym use.",
+  },
+  {
+    ref: "PN-33",
+    name: "Packaging set",
+    qty: 1,
+    purpose: "Protects the finished piece in transit and carries the serial record with it.",
+    construction: "ESD bag with a desiccant sachet and a die-cut foam insert in a printed carton",
+    material: "PE bag, PU foam",
+    interfaces: ["Holds the pendant with the chain coiled", "Serial label inside the lid"],
+    dependsOn: ["PN-01"],
+    connectsTo: ["PN-23", "PN-17"],
+    basis: "proposed",
+    note: "Not part of the worn mass. It is on the bill because a finished package includes what it ships in, and because a total that ignores packaging is a total for a part, not a product.",
   },
 ];
 
@@ -1379,10 +1404,10 @@ const ASSEMBLY: AssemblyStep[] = [
     order: 22,
     id: "as-final",
     action: "Final inspection, serial laser mark and pack",
-    parts: ["PN-01", "PN-17"],
-    method: "Visual under 10× loupe, mass check, mark on the back plate, record the serial",
+    parts: ["PN-01", "PN-17", "PN-33"],
+    method: "Visual under 10× loupe, mass check, mark on the back plate, record the serial, pack in the ESD bag and insert",
     tooling: "Loupe, scale, laser marker",
-    check: "Mass 41.8 ±1.5 g, no burr, serial logged with the impedance record",
+    check: "Worn mass 46.4 ±1.5 g, no burr, serial logged with the impedance record",
     minutes: 12,
     risk: "Shipping without the impedance record means no baseline for a warranty claim.",
   },
@@ -1446,12 +1471,12 @@ const ELECTRICAL: Electrical = {
 
 const WEARABILITY: Wearability = {
   sizing: [
-    { size: "Short chain", bodyMm: 155, productMm: 450, massG: 40.5, note: "Chain 450 mm; sits higher on the chest, easier to read for a wearer of 155 cm." },
-    { size: "Standard", bodyMm: 170, productMm: 500, massG: 41.8, note: "Chain 500 mm; sternum height on a 170 cm wearer. This is the reference size." },
-    { size: "Long chain", bodyMm: 185, productMm: 550, massG: 43.1, note: "Chain 550 mm; hangs below the sternum and swings more, which adds motion artefact." },
-    { size: "Pendant only", bodyMm: 0, productMm: 40, massG: 28.5, note: "Body height 40 mm without chain; the pendant alone is 28.5 g, which is the number that matters on a neck." },
+    { size: "Short chain", bodyMm: 155, productMm: 450, massG: 44.8, note: "Chain 450 mm: the suspension group scales by 0.9, so 14.6 g, which is 44.8 g worn and easier to read for a wearer of 155 cm." },
+    { size: "Standard", bodyMm: 170, productMm: 500, massG: 46.4, note: "Chain 500 mm; sternum height on a 170 cm wearer. This is the reference size, and its 46.4 g is the bill sum less packaging." },
+    { size: "Long chain", bodyMm: 185, productMm: 550, massG: 48, note: "Chain 550 mm: the suspension group scales by 1.1, so 17.9 g, which is 48.0 g worn and swings more, adding motion artefact." },
+    { size: "Pendant only", bodyMm: 0, productMm: 40, massG: 30.1, note: "No chain: body, electronics and fixings only, 30.1 g. This is the mass that presses on a neck without the chain's spread." },
   ],
-  weightDistribution: "28.5 g of the 41.8 g is the pendant body and 13.3 g is the chain, recomputed from link geometry in H1.39. The bail sits at the top centre, so the teardrop hangs point down and the load passes through the eyelet and the brace joint. A 28.5 g pendant on a 1.2 mm chain is heavy enough that a short chain and a wide bail are needed to stop it turning.",
+  weightDistribution: "Of 46.4 g worn, the body and structure are 22.2 g, the suspension and chain 16.3 g, electronics 7.0 g and fixings 1.0 g. The 12.0 g packaging set is excluded. The bail sits at the top centre, so the teardrop hangs point down and the load passes through the eyelet and the brace joint. The chain is now the heaviest group after the body, which is why a short chain and a wide bail matter more than the pendant's own mass.",
   contact: "Two contact paths: the gold contact on the left wall pad presses against the chest when the pendant turns; the four back pads touch the skin when it lies flat. A 1.2 mm stand-off on the pad and 0.05 mm proud contacts keep the metal frame off the skin, which is what makes it wearable for hours.",
   mobility: "The chain and jumper ring let the piece hang flat; the wall pad does not lock it. Expect movement artefact while walking and none while sitting. Run, climb or lie face down and the contact will be intermittent.",
   durability: "Copper patinates and stays wearable; the glass is 0.7 mm and will chip at the tip if the piece is dropped on stone. The gasket is the first thing to age, then the pouch cell, then the gold plate.",
@@ -1496,6 +1521,7 @@ const BOM: BomEntry[] = [
   { ref: "PN-30", name: "Chip antenna", qty: 1, spec: "2.4 GHz ceramic, 50 Ω", sourcing: "Distributor", unitCostAud: 0.9, costBasis: "estimate", leadTimeDays: 14, note: "Only needed if the module's own antenna is blocked by copper." },
   { ref: "PN-31", name: "Battery protection board", qty: 1, spec: "PCM with 2 A fuse, 4.25 V cut-off", sourcing: "Battery supplier", unitCostAud: 0.75, costBasis: "estimate", leadTimeDays: 14, note: "Mandatory for a cell worn on skin." },
   { ref: "PN-32", name: "Port O-ring", qty: 1, spec: "Silicone 70 Shore A, 1.0 mm section, 6 mm ID", sourcing: "Seal supplier", unitCostAud: 0.3, costBasis: "estimate", leadTimeDays: 7, note: "Buy an assortment; a twisted ring is a scrap part." },
+  { ref: "PN-33", name: "Packaging set", qty: 1, spec: "ESD bag, foam insert, carton, serial label", sourcing: "Packaging supplier", unitCostAud: 2.4, costBasis: "estimate", leadTimeDays: 10, note: "Not worn: kept out of the worn mass and out of the neck load." },
 ];
 
 /* ---------------------------------- tests ---------------------------------- */
@@ -1508,6 +1534,7 @@ const TESTS: TestSpec[] = [
   { id: "t-gauge", name: "Fuel gauge accuracy", type: "functional", criterion: "Reported charge within 5 % of a coulomb reference over one full cycle", method: "Log both counters through a 1 A discharge at 0.2 C", equipment: "Electronic load, logger", failsWhen: "Error exceeds 5 % at any point after the first 10 %", basis: "proposed" },
   { id: "t-drop", name: "Drop", type: "durability", criterion: "6 drops from 1.0 m onto ceramic tile, chain attached, no loss of function and glass intact", method: "Drop rig, 3 orientations, 2 drops each, function check after each", equipment: "Drop rig, tile plate", failsWhen: "Glass cracks, the bail opens, or a channel stops", basis: "proposed" },
   { id: "t-chainpull", name: "Chain and bail pull", type: "durability", criterion: "100 N held for 60 s with 0.2 mm or less permanent set", method: "Tensile machine on the chain with the frame fixed", equipment: "Tensile tester", failsWhen: "Joint opens, eyelet cracks, or set exceeds 0.2 mm", basis: "proposed" },
+  { id: "t-ringseam", name: "Jumper ring seam", type: "durability", criterion: "100 N held for 60 s on the brazed seam, opening 0.1 mm or less", method: "Pull the ring on a mandrel through the bore and measure the seam before and after", equipment: "Tensile tester, 10x loupe", failsWhen: "The seam opens, or the ring distorts more than 0.2 mm across the bore", basis: "proposed" },
   { id: "t-flex", name: "FPC flex", type: "durability", criterion: "500 cycles at a 1 mm bend radius with 0 open circuits", method: "Flex jig with continuity monitoring", equipment: "Flex jig, multimeter", failsWhen: "Resistance rises above 1 Ω or opens", basis: "proposed" },
   { id: "t-wear", name: "Simulated wear", type: "durability", criterion: "500 h at 0.5 mL sweat per hour with 0 visible corrosion on contacts", method: "Artificial sweat per EN 1811, 37 °C chamber, weekly inspection", equipment: "Environmental chamber", failsWhen: "Pitting or discolouration on a contact face", basis: "proposed" },
   { id: "t-gasketage", name: "Gasket ageing", type: "durability", criterion: "Compression set 20 % or less after 200 open and close cycles at 0.45 N·m", method: "Cycle the back plate, measure the gasket section after each 50", equipment: "Torque driver, micrometer", failsWhen: "Set exceeds 20 % or the leak test then fails", basis: "proposed" },
@@ -1517,7 +1544,7 @@ const TESTS: TestSpec[] = [
   { id: "t-nickel", name: "Nickel release", type: "safety", criterion: "Nickel release at or below 0.5 µg/cm²/week on every skin-contact surface", method: "EN 1811 extraction and ICP analysis", equipment: "External lab", failsWhen: "Any surface exceeds 0.5 µg/cm²/week", basis: "proposed" },
   { id: "t-insulation", name: "Insulation", type: "safety", criterion: "10 MΩ or more between the electrode circuit and the USB shell at 500 V DC", method: "Insulation tester with the unit assembled and the port wetted", equipment: "Insulation tester", failsWhen: "Resistance falls below 10 MΩ", basis: "proposed" },
   { id: "t-impedance", name: "Contact impedance", type: "manufacturing", criterion: "50 kΩ or less at 10 Hz on all 5 pads", method: "Two-electrode sweep against a saline felt phantom", equipment: "Impedance analyser", failsWhen: "Any pad exceeds 50 kΩ", basis: "proposed" },
-  { id: "t-mass", name: "Mass check", type: "manufacturing", criterion: "41.8 g ±1.5 g assembled", method: "Weigh on a 0.01 g balance with the chain fitted", equipment: "Balance", failsWhen: "Mass is outside 40.3 to 43.3 g", basis: "proposed" },
+  { id: "t-mass", name: "Mass check", type: "manufacturing", criterion: "46.4 g ±1.5 g worn, packaging excluded", method: "Weigh on a 0.01 g balance with the chain fitted and the packaging set aside", equipment: "Balance", failsWhen: "Mass is outside 44.9 to 47.9 g", basis: "proposed" },
   { id: "t-torque", name: "Seal torque", type: "manufacturing", criterion: "4 screws at 0.45 ±0.05 N·m and gasket compression 25 ±5 %", method: "Torque driver on every unit, shim check on the first of each batch", equipment: "Torque driver, shim set", failsWhen: "Any screw is outside the window or compression is outside 20 to 30 %", basis: "proposed" },
   { id: "t-mask", name: "Emblem alignment", type: "manufacturing", criterion: "Emblem within 0.3 mm of the drawing datum in both axes", method: "Optical comparator against the printed overlay", equipment: "Comparator", failsWhen: "Offset exceeds 0.3 mm in either axis", basis: "proposed" },
   { id: "t-serial", name: "Traceability", type: "manufacturing", criterion: "100 % of units carry a serial and an impedance record", method: "Audit the build log against the shipped serials", equipment: "Build log", failsWhen: "Any shipped unit has no record", basis: "proposed" },
@@ -1570,7 +1597,7 @@ export const PENDANT_SPECIFICATION: ProductSpecification = {
   assembly: ASSEMBLY,
   electrical: ELECTRICAL,
   wearability: WEARABILITY,
-  bom: BOM,
+  bom: withMass(BOM, PENDANT_MASS),
   tests: TESTS,
   stages: STAGES,
   standards: STANDARDS,
@@ -1579,7 +1606,7 @@ export const PENDANT_SPECIFICATION: ProductSpecification = {
     "What does the back look like? Photograph it, because four back pads are currently an assumption.",
     "Is the inset glass or ceramic? Test with a scratch pick and a thermal shock, or ask the maker.",
     "How deep is the cavity? Open the back plate and measure it, or the electronics stack stays theoretical.",
-    "What is the actual mass? Weigh the piece; 38.6 g is this design's estimate, not the original's figure.",
+    "What is the actual mass? Weigh the piece; 46.4 g is this design's bill sum, not the original's figure.",
     "What chain gauge and length? Measure the links and the chain on the bench.",
     "Can a dry wall pad hold under 50 kΩ on skin? Test it on 10 subjects before committing to the electrode geometry.",
     "Where does the radio radiate from inside a copper teardrop? Measure the antenna efficiency with the shell on.",
@@ -1596,8 +1623,12 @@ export const PENDANT_SPECIFICATION: ProductSpecification = {
     "The 38.6 g mass may be too heavy for comfort on a 1.2 mm chain over a full day.",
     "Milling a teardrop with a 1.1 mm wall is prone to chatter and scrap at the first attempt.",
   ],
-  massG: 41.8,
-  costAud: 132.19,
+  toleranceStacks: PENDANT_FITS,
+  requiredMassGroups: ["body", "chain", "electronics", "fixings", "packaging"],
+  massG: 58.39,
+  wornMassG: 46.39,
+  massUnknownMaxG: 1,
+  costAud: 134.59,
   verifiedPrices: 0,
 };
 

@@ -24,11 +24,11 @@ A 40 mm copper teardrop worn on a 500 mm chain, carrying a lit emblem, a wall-mo
 |---|---|---|
 | Directly observed | seen in the reference photograph | 21 |
 | Inferred | follows from what was seen, without a number on the picture | 3 |
-| Proposed engineering specification | a choice made by this design | 83 |
+| Proposed engineering specification | a choice made by this design | 86 |
 | Requires measurement or research | unknown; the entry says how to settle it | 15 |
-| **Total labelled entries** | | **122** |
+| **Total labelled entries** | | **125** |
 
-**80 % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
+**81 % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
 
 ## 1. Visual and structural analysis
 
@@ -97,19 +97,50 @@ A 40 mm copper teardrop worn on a 500 mm chain, carrying a lit emblem, a wall-mo
 | `dim-module-height` | Proposed module height | 11.2 mm | ±0.2 | Proposed engineering specification | 0.28 × 40 mm, sitting lower than the pad, as the photograph shows. |
 | `dim-module-width` | Proposed module width | 12.5 mm | ±0.2 | Proposed engineering specification | Carries the USB-C receptacle and the two fasteners. |
 | `dim-module-proud-proposed` | Proposed module height above wall | 1.6 mm | ±0.1 | Proposed engineering specification | Deeper than the pad because the receptacle needs 2.4 mm of engagement with the plug shell. |
+| `dim-bail-bore` | Proposed bail bore | 1.8 mm | ±0.10 | Proposed engineering specification | Worst-cased against the 1.2 ±0.05 mm ring wire in fit-chain-bail: 1.8 − 1.2 = 0.6 mm nominal, 0.45 mm at worst, against a 0.2 mm free-movement limit. The first proposal was 1.6 ±0.2 mm, which fails at 0.15 mm. |
 | `dim-bail-width` | Proposed bail width | 8.5 mm | ±0.15 | Proposed engineering specification | 0.34 × 25 mm. A flat strap bail spreads the load on the eyelet. |
 | `dim-jumper-od` | Proposed jumper ring outside diameter | 6 mm | ±0.1 | Proposed engineering specification | Ring in 1.2 mm wire, closed and soldered. The photograph shows a small round ring between bail and eyelet. |
 | `dim-eyelet-od` | Proposed eyelet outside diameter | 4 mm | ±0.1 | Proposed engineering specification | Brazed to the frame shoulder; it is the one joint that carries the whole pendant. |
 | `dim-link-length` | Proposed link length | 4 mm | ±0.2 | Proposed engineering specification | Matches the observed 0.10 ratio and the heavy look of the chain. 4.0 mm outer length by 3.0 mm outer width leaves a 1.6 × 0.6 mm eye at 1.2 mm wire, which is tight but drawable. |
 | `dim-link-wire-proposed` | Proposed link wire | 1.2 mm | ±0.05 | Proposed engineering specification | 1.2 mm wire in 4 mm oval links. Computed, not quoted: 1.131 mm² of copper at 210 MPa annealed UTS breaks near 237 N, so the working load at a 4:1 factor is 59 N, not the 25 kg (245 N) this package used to claim. A 3.2 mm wire cannot pass through a 4 mm link at all. See evidence/chain-derivation.md. |
 | `dim-chain-length-proposed` | Proposed chain length | 500 mm | ±10 | Proposed engineering specification | Sits the pendant at the sternum on a 170 mm neck; 450 and 550 mm are also drawn. |
-| `dim-mass-proposed` | Proposed total mass | 41.8 g | ±1.5 | Proposed engineering specification | 28.5 g pendant body plus 13.3 g of chain. The chain figure was 10.1 g until H1.39 recomputed it from link geometry; 500 mm of 4 mm links at 1.2 mm wire is about 179 links at 74 mg each. The body mass is still an estimate with no per-part column behind it. |
+| `dim-mass-proposed` | Proposed worn mass | 46.4 g | ±2.0 | Proposed engineering specification | The sum of the bill lines, less packaging: 58.4 g shipped, 12.0 g of that is the packaging set. Body 22.2 g, suspension and chain 16.3 g, electronics 7.0 g, fixings 1.0 g, plus up to 1.0 g of unweighed adhesive. The previous 41.8 g came from two typed numbers, not from the lines. |
 | `dim-contact-dia` | Proposed electrode contact diameter | 3 mm | ±0.05 | Proposed engineering specification | Gold-plated brass, 3 mm, on the skin-facing face of the wall pad. Area matters for contact impedance. |
 | `dim-gasket` | Proposed gasket thickness | 0.6 mm | ±0.05 | Proposed engineering specification | Silicone 50 Shore A, crushed 25 % at 0.45 N·m, which is the seal that earns an IP rating. |
 | `dim-battery` | Proposed cell capacity | 90 mAh | ±5 | Proposed engineering specification | A 402030 pouch fits the cavity. 90 mAh at 8.8 mA average is about eight hours, which is a day of use, not a week. |
 | `dim-runtime` | Proposed runtime | 8.18 h | ±0.5 | Proposed engineering specification | 80 % of nameplate divided by 8.8 mA, which is 8.18 h. The derating covers cold and cell ageing. Section 5 holds the same figure; they must agree. |
 
-Mass target: **41.8 g** from the bill of materials. Cost target: **A$132.19** at one-off quantities, of which **0** prices were verified against a supplier.
+Mass target: **58.39 g** from the bill of materials. Cost target: **A$134.59** at one-off quantities, of which **0** prices were verified against a supplier.
+
+### Critical fits, worst-cased
+
+Nominal and worst case are computed from the contributors below by `buildToleranceStack`; a contributor with no tolerance stops the stack at the row that owns the unknown.
+
+| Fit | Nominal (mm) | Worst case (mm) | Limit | Verdict | What the result means |
+|---|---|---|---|---|---|
+| Inset pane inside the frame bezel | 1.6 | 1.425 to 1.775 | 1.2 mm or more | **pass**, margin 0.225 mm | Worst-case maximum bezel is 1.78 mm, inside the 2.0 mm upper bound, so the pane keeps more than 0.9 of the observed inset ratio at the loosest stack. |
+| Wall sensor pad to skin | 1.25 | stopped at dim-pad-proud | 0.5 mm or more | **blocked** (dim-pad-proud) | The stand-off is a design number; the tilt is not. A hanging pendant turns, and how far it turns at the pad decides whether the pad or the shell touches. That needs the real step height and a wear trial with pressure film, so the stack stops here rather than assuming a tilt. |
+| Jumper ring through the bail bore | 0.6 | 0.45 to 0.75 | 0.2 mm or more | **pass**, margin 0.25 mm | Before this stack the bore was 1.6 ±0.2 mm, which gives a worst case of 0.15 mm: below the limit, so the ring could bind on a tight bail. The bore is now 1.8 ±0.1 mm. This is the fit LÉLU warned about when she called the ring the weak point of the suspension. |
+| Pouch cell inside the cavity | -4.8 | stopped at dim-cavity-depth | 0 mm or more | **blocked** (dim-cavity-depth) | The stack stops at the cavity depth, which is the one number that decides whether the specified 4 mm pouch fits at all. Nominal here is meaningless until dim-cavity-depth is measured. |
+| Main board inside the cavity | -2.15 | stopped at dim-cavity-depth | 0.2 mm or more | **blocked** (dim-cavity-depth) | Blocked at the same row as the cell stack. The two stacks share the cavity, so measuring it once closes both, and until then the electronics stack is a drawing, not a fit. |
+
+| Fit | Contributor | Nominal (mm) | Tolerance (mm) | Basis |
+|---|---|---|---|---|
+| Inset pane inside the frame bezel | Frame half-width at the waist | 12.5 | ±0.1 | Proposed engineering specification |
+| Inset pane inside the frame bezel | Pane half-width at the waist | 10.9 | ±0.075 | Proposed engineering specification |
+| Wall sensor pad to skin | Pad stand-off from the wall | 1.2 | ±0.1 | Proposed engineering specification |
+| Wall sensor pad to skin | Contact proud of the pad face | 0.05 | ±0.02 | Proposed engineering specification |
+| Wall sensor pad to skin | Tilt of the hanging body at the pad | 0 | unknown — dim-pad-proud | Requires measurement or research |
+| Jumper ring through the bail bore | Bail bore | 1.8 | ±0.1 | Proposed engineering specification |
+| Jumper ring through the bail bore | Jumper ring wire diameter | 1.2 | ±0.05 | Proposed engineering specification |
+| Pouch cell inside the cavity | Cavity depth behind the inset | 0 | unknown — dim-cavity-depth | Requires measurement or research |
+| Pouch cell inside the cavity | Pack thickness with tabs | 4 | ±0.15 | Proposed engineering specification |
+| Pouch cell inside the cavity | Thermal pad | 0.5 | ±0.05 | Proposed engineering specification |
+| Pouch cell inside the cavity | Lead clearance | 0.3 | ±0.1 | Proposed engineering specification |
+| Main board inside the cavity | Cavity depth behind the inset | 0 | unknown — dim-cavity-depth | Requires measurement or research |
+| Main board inside the cavity | Board thickness | 0.8 | ±0.1 | Proposed engineering specification |
+| Main board inside the cavity | Mount stand-off | 1.2 | ±0.1 | Proposed engineering specification |
+| Main board inside the cavity | Gasket compression allowance | 0.15 | ±0.05 | Proposed engineering specification |
 
 ### How each of the 15 unknowns would be settled
 
@@ -136,7 +167,7 @@ No row below has a value. Each one names the measurement that would produce it, 
 
 ## 3. Component breakdown
 
-32 components. Every part number below is used by the assembly sequence and the bill of materials.
+33 components. Every part number below is used by the assembly sequence and the bill of materials.
 
 | Ref | Part | Qty | Purpose | Construction | Material | Interfaces | Depends on | Basis |
 |---|---|---|---|---|---|---|---|---|
@@ -159,8 +190,8 @@ No row below has a value. Each one names the measurement that would produce it, 
 | `PN-17` | Back plate | 1 | Closes the cavity, carries the four back contacts and the serial mark. | CNC-milled copper plate, 1.1 mm, with four contact bores and a counterbored screw pattern | C110 copper | Four M1.2 screws into the frame inserts; Contact bores for PN-15 | `PN-01`, `PN-28` | Proposed engineering specification |
 | `PN-18` | Micro-controller module | 1 | Houses the USB-C port and the physical connection to the main board, and is the module the photograph labels. | Machined copper block with a USB-C pocket and two M1.4 tapped holes, bead-blasted | C110 copper | Two M1.4 fasteners to the frame; USB-C pocket and O-ring; Short FPC into the cavity | `PN-01`, `PN-19` | Directly observed |
 | `PN-19` | Module fasteners | 2 | Hold the module to the frame. | M1.4 × 2 mm torx screws, stainless, with a nylon patch | A2 stainless | Torx T5 drive; Threads into PN-01 | — | Directly observed |
-| `PN-20` | Bail | 1 | Takes the chain and hangs the pendant. | Flat copper strap, 1.5 mm, formed over a mandrel into a closed loop with a 1.6 mm section bore | C110 copper strip | Passes through the jumper ring; Flat faces sized for a 1.2 mm ring wire | `PN-21` | Directly observed |
-| `PN-21` | Jumper ring | 1 | Lets the bail swivel so the pendant hangs flat. | 6 mm outside diameter ring in 1.2 mm copper wire, closed and soldered | Copper wire | Through the bail; Through the eyelet | `PN-20`, `PN-22` | Directly observed |
+| `PN-20` | Bail | 1 | Takes the chain and hangs the pendant. | Flat copper strap, 1.5 mm, formed over a mandrel into a closed loop with a 1.8 mm section bore | C110 copper strip | Passes through the jumper ring; 1.8 mm bore against a 1.2 mm ring wire | `PN-21` | Directly observed |
+| `PN-21` | Jumper ring | 1 | Lets the bail swivel so the pendant hangs flat. | 6 mm outside diameter ring in 1.2 mm copper wire, closed and silver-brazed, seam dressed flush | Copper wire | Through the bail; Through the eyelet | `PN-20`, `PN-22` | Directly observed |
 | `PN-22` | Eyelet | 1 | The permanent attachment point at the top of the frame. | Turned copper eyelet, hard-soldered to the frame shoulder, joint pickled and polished | C110 copper | Brazed joint to PN-01; Bore for PN-21 | `PN-01` | Directly observed |
 | `PN-23` | Chain | 1 | Hangs the pendant at the sternum. | 4 × 3 mm oval copper links in 1.2 mm wire, 500 mm assembled, every second link soldered, tumbled and waxed | Copper | Clasp at the nape; Ends through the bail | `PN-20` | Directly observed |
 | `PN-24` | Sensor pad | 1 | Carries the skin-facing electrode and the engraved legend, and stands off the wall to reach skin. | Machined copper pad, 16.8 × 8 × 1.2 mm, engraved 'EEG SENSOR', with a 3 mm gold contact pressed in | C110 copper with a gold contact | Epoxy bond to the left wall; Contact spring to the PCB | `PN-01`, `PN-15`, `PN-25` | Directly observed |
@@ -172,6 +203,7 @@ No row below has a value. Each one names the measurement that would produce it, 
 | `PN-30` | Chip antenna | 1 | Radiates the BLE link; the metal shell would otherwise block it. | 2.4 GHz chip antenna on the board edge, with a keep-out under the glass edge | Ceramic chip antenna | 50 Ω feed to the radio; Keep-out in the copper frame | `PN-06` | Proposed engineering specification |
 | `PN-31` | Battery protection board | 1 | Cuts the cell on over-current, over-voltage and under-voltage. | Small PCM board bonded to the pouch, with a 2 A fuse | Silicon plus polyimide | Cell tabs in, protected output out | `PN-11` | Proposed engineering specification |
 | `PN-32` | Port O-ring | 1 | Seals the USB-C pocket against sweat and rain. | 1.0 mm section silicone O-ring, 6 mm inside diameter, greased with silicone grease | Silicone 70 Shore A | Groove in the module pocket; Compressed by the receptacle flange | `PN-18` | Proposed engineering specification |
+| `PN-33` | Packaging set | 1 | Protects the finished piece in transit and carries the serial record with it. | ESD bag with a desiccant sachet and a die-cut foam insert in a printed carton | PE bag, PU foam | Holds the pendant with the chain coiled; Serial label inside the lid | `PN-01` | Proposed engineering specification |
 
 ## 4. Fabrication, tooling and construction
 
@@ -182,7 +214,7 @@ No row below has a value. Each one names the measurement that would produce it, 
 | `fab-lightguide` | PN-03 | Laser-cut 0.8 mm PMMA, then laser-etch the emblem lines on the front face to scatter light | Emblem vector file in the drawing package | CO2 laser, 0.2 mm focus | ±0.05 | 1 to 200 | Proposed engineering specification |
 | `fab-module` | PN-18 | Mill the module from copper bar, drill and tap two M1.4 holes, blast the face | Soft jaws machined to the module profile | Mill, tap M1.4, bead blaster | ±0.05 on the mating face | 1 to 50 | Proposed engineering specification |
 | `fab-pad` | PN-24 | Mill the pad, engrave the legend with a 0.2 mm cutter, press the gold contact in, epoxy the pad to the wall | Engraving toolpath at 0.12 mm depth | Mill with 0.2 mm cutter, arbor press | ±0.05 on the pad face, ±0.02 on engraving depth | 1 to 50 | Proposed engineering specification |
-| `fab-bail` | PN-20 | Form the flat bail from 1.5 mm copper strip around a 6 mm mandrel, anneal, then bend the ends to the eyelet | 6 mm steel mandrel and a hardwood forming block | Torch, mandrel, rawhide mallet | ±0.20 on the bore | 1 to 100 | Proposed engineering specification |
+| `fab-bail` | PN-20 | Form the flat bail from 1.5 mm copper strip around a 6 mm mandrel, anneal, then bend the ends to the eyelet | 6 mm steel mandrel and a hardwood forming block | Torch, mandrel, rawhide mallet | ±0.10 on the bore | 1 to 100 | Proposed engineering specification |
 | `fab-eyelet` | PN-22 | Turn the eyelet, braze it to the frame shoulder with hard solder, pickle and polish the joint | Carbon block heat sink to keep the frame from annealing | Lathe, torch, pickle pot | ±0.10 on position | 1 to 100 | Proposed engineering specification |
 | `fab-gasket` | PN-16 | Waterjet or die-cut the gasket from 0.6 mm silicone sheet, 50 Shore A | Steel rule die from the gasket drawing | Die press or waterjet | ±0.10 on width | 50+ | Proposed engineering specification |
 | `fab-pcb` | PN-05 | 4-layer 0.8 mm FR4, ENIG finish, assembled by a contract house with the AFE on the top side and the antenna keep-out respected | Gerbers and a paste stencil from the panel | Pick-and-place, reflow oven, X-ray for the AFE | ±0.10 on the outline | 5 to 500 | Proposed engineering specification |
@@ -218,7 +250,7 @@ Total assembly time: **340 min** for one unit at prototype volume.
 | 19 | Flash firmware, run the self-test with the shell closed, then coat the board once it passes | `PN-05`, `PN-06`, `PN-26` | SWD through the test pads before the back is sealed, then BLE check | Programmer, phone with the test app | Self-test passes: both channels live, battery reads, LED sweep completes | 15 | A firmware fault found after sealing costs a full teardown. |
 | 20 | Leak test the sealed unit | `PN-01`, `PN-17`, `PN-16` | Immersion at 1 m for 30 min in a pressure pot with a dye tracer | Pressure pot, dye | No dye inside at the gasket land or the port pocket | 40 | A leak that only shows under pressure will destroy the board in the first shower. |
 | 21 | Measure electrode impedance on a saline phantom and record it | `PN-15`, `PN-24` | Two-electrode impedance sweep at 10 Hz against a saline-soaked felt pad | Impedance analyser, phantom | Contact impedance below 50 kΩ at 10 Hz on all five pads | 25 | A high-impedance pad still shows a signal, just a useless one. |
-| 22 | Final inspection, serial laser mark and pack | `PN-01`, `PN-17` | Visual under 10× loupe, mass check, mark on the back plate, record the serial | Loupe, scale, laser marker | Mass 41.8 ±1.5 g, no burr, serial logged with the impedance record | 12 | Shipping without the impedance record means no baseline for a warranty claim. |
+| 22 | Final inspection, serial laser mark and pack | `PN-01`, `PN-17`, `PN-33` | Visual under 10× loupe, mass check, mark on the back plate, record the serial, pack in the ESD bag and insert | Loupe, scale, laser marker | Worn mass 46.4 ±1.5 g, no burr, serial logged with the impedance record | 12 | Shipping without the impedance record means no baseline for a warranty claim. |
 
 ## 5. Electrical and electronic specification
 
@@ -274,12 +306,12 @@ Every block, net and current here is a design proposal. The photograph shows a l
 
 | Size | Body dimension (mm) | Product dimension (mm) | Mass (g) | Note |
 |---|---|---|---|---|
-| Short chain | 155 | 450 | 40.5 | Chain 450 mm; sits higher on the chest, easier to read for a wearer of 155 cm. |
-| Standard | 170 | 500 | 41.8 | Chain 500 mm; sternum height on a 170 cm wearer. This is the reference size. |
-| Long chain | 185 | 550 | 43.1 | Chain 550 mm; hangs below the sternum and swings more, which adds motion artefact. |
-| Pendant only | 0 | 40 | 28.5 | Body height 40 mm without chain; the pendant alone is 28.5 g, which is the number that matters on a neck. |
+| Short chain | 155 | 450 | 44.8 | Chain 450 mm: the suspension group scales by 0.9, so 14.6 g, which is 44.8 g worn and easier to read for a wearer of 155 cm. |
+| Standard | 170 | 500 | 46.4 | Chain 500 mm; sternum height on a 170 cm wearer. This is the reference size, and its 46.4 g is the bill sum less packaging. |
+| Long chain | 185 | 550 | 48 | Chain 550 mm: the suspension group scales by 1.1, so 17.9 g, which is 48.0 g worn and swings more, adding motion artefact. |
+| Pendant only | 0 | 40 | 30.1 | No chain: body, electronics and fixings only, 30.1 g. This is the mass that presses on a neck without the chain's spread. |
 
-**Weight distribution.** 28.5 g of the 41.8 g is the pendant body and 13.3 g is the chain, recomputed from link geometry in H1.39. The bail sits at the top centre, so the teardrop hangs point down and the load passes through the eyelet and the brace joint. A 28.5 g pendant on a 1.2 mm chain is heavy enough that a short chain and a wide bail are needed to stop it turning.
+**Weight distribution.** Of 46.4 g worn, the body and structure are 22.2 g, the suspension and chain 16.3 g, electronics 7.0 g and fixings 1.0 g. The 12.0 g packaging set is excluded. The bail sits at the top centre, so the teardrop hangs point down and the load passes through the eyelet and the brace joint. The chain is now the heaviest group after the body, which is why a short chain and a wide bail matter more than the pendant's own mass.
 
 **Skin contact.** Two contact paths: the gold contact on the left wall pad presses against the chest when the pendant turns; the four back pads touch the skin when it lies flat. A 1.2 mm stand-off on the pad and 0.05 mm proud contacts keep the metal frame off the skin, which is what makes it wearable for hours.
 
@@ -295,43 +327,61 @@ The photograph shows a pendant hanging from a chain; it cannot show fit, comfort
 
 ## 7. Bill of materials
 
-**No supplier has quoted for this bill.** 0 of 32 lines carry a verified price; the rest are estimates, correct to roughly ±40 %. The total is A$132.19 at one-off quantities and will fall with volume.
+**No supplier has quoted for this bill.** 0 of 33 lines carry a verified price; the rest are estimates, correct to roughly ±40 %. The total is A$134.59 at one-off quantities and will fall with volume.
 
-| Ref | Item | Qty | Specification | Sourcing | Unit (AUD) | Basis | Lead (days) |
-|---|---|---|---|---|---|---|---|
-| `PN-01` | Frame, teardrop | 1 | C110 copper, milled, brushed | Local machine shop, one-off | 18.00 | estimate | 10 |
-| `PN-02` | Inset glass | 1 | Aluminosilicate, 0.7 mm, printed, laser-cut | Specialist glass cutter | 6.50 | estimate | 21 |
-| `PN-03` | Light guide | 1 | PMMA 0.8 mm, laser-etched emblem | Laser cutting service | 2.20 | estimate | 7 |
-| `PN-04` | LED array | 1 | 6 × side-emitting LED on FPC, cyan and violet | Catalogue | 3.40 | estimate | 14 |
-| `PN-05` | Main PCB | 1 | 4-layer FR4 0.8 mm, ENIG, assembled | Contract assembly | 5.80 | estimate | 21 |
-| `PN-06` | Radio module | 1 | nRF52840-class pre-certified module | Distributor | 9.60 | estimate | 21 |
-| `PN-07` | Biopotential front end | 1 | ADS1299-class, 24-bit, TQFP-64 | Distributor | 28.00 | estimate | 30 |
-| `PN-08` | Reference crystal | 1 | 24 MHz, 3225, 20 ppm | Distributor | 0.45 | estimate | 14 |
-| `PN-09` | Passive set | 1 | 0402 R and C, about 40 parts | Distributor | 1.80 | estimate | 7 |
-| `PN-10` | Low-noise regulator | 1 | LDO 3V0, 200 mA, 20 µV RMS | Distributor | 1.10 | estimate | 14 |
-| `PN-11` | Pouch cell | 1 | LiPo 402030, 90 mAh, with tabs | Battery supplier | 6.20 | estimate | 21 |
-| `PN-12` | Fuel gauge | 1 | Coulomb counter with 10 mΩ sense | Distributor | 2.40 | estimate | 21 |
-| `PN-13` | Charger | 1 | Linear 100 mA with thermal regulation and ESD | Distributor | 1.30 | estimate | 14 |
-| `PN-14` | USB-C receptacle | 1 | 16-pin, waterproof, with O-ring | Distributor | 2.10 | estimate | 14 |
-| `PN-15` | Skin contact pads | 5 | 3 mm brass pucks, 0.5 µm gold over nickel | Plating shop | 0.35 | estimate | 14 |
-| `PN-16` | Gasket | 1 | Silicone 0.6 mm, 50 Shore A, die-cut | Die cutting service | 1.20 | estimate | 10 |
-| `PN-17` | Back plate | 1 | C110 copper, 1.1 mm, milled, four contact bores | Local machine shop | 7.40 | estimate | 10 |
-| `PN-18` | Micro-controller module | 1 | Machined copper, USB-C pocket, two M1.4 holes | Local machine shop | 9.20 | estimate | 10 |
-| `PN-19` | Module fasteners | 2 | M1.4 × 2, A2 stainless, torx | Fastener supplier | 0.18 | estimate | 7 |
-| `PN-20` | Bail | 1 | Copper strap 1.5 mm, formed, 1.6 mm bore | Local silversmith | 1.60 | estimate | 7 |
-| `PN-21` | Jumper ring | 1 | 1.2 mm copper wire, 6 mm OD, soldered | Local silversmith | 0.55 | estimate | 7 |
-| `PN-22` | Eyelet | 1 | Turned copper, 4 mm OD, brazed | Local machine shop | 0.40 | estimate | 10 |
-| `PN-23` | Chain | 1 | 4 × 3 mm oval copper links, 1.2 mm wire, 500 mm, every second link soldered | Jewellery supplier | 11.50 | estimate | 14 |
-| `PN-24` | Sensor pad | 1 | Copper 16.8 × 8 × 1.2 mm, engraved | Local machine shop | 3.10 | estimate | 10 |
-| `PN-25` | Structural adhesive | 1 | Two-part medical epoxy, 3 g | Adhesive supplier | 1.40 | estimate | 7 |
-| `PN-26` | Conformal coating | 1 | Acrylic, 25 to 75 µm, 10 mL | Distributor | 1.10 | estimate | 7 |
-| `PN-27` | Frame screws | 4 | M1.2 × 3, A2 stainless, torx T4 | Fastener supplier | 0.15 | estimate | 7 |
-| `PN-28` | Thread inserts | 4 | Brass M1.2, press fit, 2.5 mm long | Fastener supplier | 0.22 | estimate | 14 |
-| `PN-29` | Thermal and cushion pad | 1 | 0.5 mm silicone gap pad, 6 W/m·K | Thermal materials supplier | 0.35 | estimate | 14 |
-| `PN-30` | Chip antenna | 1 | 2.4 GHz ceramic, 50 Ω | Distributor | 0.90 | estimate | 14 |
-| `PN-31` | Battery protection board | 1 | PCM with 2 A fuse, 4.25 V cut-off | Battery supplier | 0.75 | estimate | 14 |
-| `PN-32` | Port O-ring | 1 | Silicone 70 Shore A, 1.0 mm section, 6 mm ID | Seal supplier | 0.30 | estimate | 7 |
-| | **Total** | | | | **132.19** | | |
+| Ref | Item | Qty | Specification | Sourcing | Unit (AUD) | Basis | Lead (days) | Unit mass (g) | Mass basis |
+|---|---|---|---|---|---|---|---|---|---|
+| `PN-01` | Frame, teardrop | 1 | C110 copper, milled, brushed | Local machine shop, one-off | 18.00 | estimate | 10 | 10.4 | computed |
+| `PN-02` | Inset glass | 1 | Aluminosilicate, 0.7 mm, printed, laser-cut | Specialist glass cutter | 6.50 | estimate | 21 | 0.79 | computed |
+| `PN-03` | Light guide | 1 | PMMA 0.8 mm, laser-etched emblem | Laser cutting service | 2.20 | estimate | 7 | 0.13 | computed |
+| `PN-04` | LED array | 1 | 6 × side-emitting LED on FPC, cyan and violet | Catalogue | 3.40 | estimate | 14 | 0.1 | estimate |
+| `PN-05` | Main PCB | 1 | 4-layer FR4 0.8 mm, ENIG, assembled | Contract assembly | 5.80 | estimate | 21 | 1.3 | computed |
+| `PN-06` | Radio module | 1 | nRF52840-class pre-certified module | Distributor | 9.60 | estimate | 21 | 0.4 | estimate |
+| `PN-07` | Biopotential front end | 1 | ADS1299-class, 24-bit, TQFP-64 | Distributor | 28.00 | estimate | 30 | 0.3 | estimate |
+| `PN-08` | Reference crystal | 1 | 24 MHz, 3225, 20 ppm | Distributor | 0.45 | estimate | 14 | 0.05 | estimate |
+| `PN-09` | Passive set | 1 | 0402 R and C, about 40 parts | Distributor | 1.80 | estimate | 7 | 0.2 | estimate |
+| `PN-10` | Low-noise regulator | 1 | LDO 3V0, 200 mA, 20 µV RMS | Distributor | 1.10 | estimate | 14 | 0.02 | estimate |
+| `PN-11` | Pouch cell | 1 | LiPo 402030, 90 mAh, with tabs | Battery supplier | 6.20 | estimate | 21 | 3 | estimate |
+| `PN-12` | Fuel gauge | 1 | Coulomb counter with 10 mΩ sense | Distributor | 2.40 | estimate | 21 | 0.02 | estimate |
+| `PN-13` | Charger | 1 | Linear 100 mA with thermal regulation and ESD | Distributor | 1.30 | estimate | 14 | 0.03 | estimate |
+| `PN-14` | USB-C receptacle | 1 | 16-pin, waterproof, with O-ring | Distributor | 2.10 | estimate | 14 | 0.35 | estimate |
+| `PN-15` | Skin contact pads | 5 | 3 mm brass pucks, 0.5 µm gold over nickel | Plating shop | 0.35 | estimate | 14 | 0.12 | computed |
+| `PN-16` | Gasket | 1 | Silicone 0.6 mm, 50 Shore A, die-cut | Die cutting service | 1.20 | estimate | 10 | 0.1 | computed |
+| `PN-17` | Back plate | 1 | C110 copper, 1.1 mm, milled, four contact bores | Local machine shop | 7.40 | estimate | 10 | 6.3 | computed |
+| `PN-18` | Micro-controller module | 1 | Machined copper, USB-C pocket, two M1.4 holes | Local machine shop | 9.20 | estimate | 10 | 3.1 | computed |
+| `PN-19` | Module fasteners | 2 | M1.4 × 2, A2 stainless, torx | Fastener supplier | 0.18 | estimate | 7 | 0.01 | estimate |
+| `PN-20` | Bail | 1 | Copper strap 1.5 mm, formed, 1.6 mm bore | Local silversmith | 1.60 | estimate | 7 | 2.6 | computed |
+| `PN-21` | Jumper ring | 1 | 1.2 mm copper wire, 6 mm OD, soldered | Local silversmith | 0.55 | estimate | 7 | 0.15 | computed |
+| `PN-22` | Eyelet | 1 | Turned copper, 4 mm OD, brazed | Local machine shop | 0.40 | estimate | 10 | 0.2 | estimate |
+| `PN-23` | Chain | 1 | 4 × 3 mm oval copper links, 1.2 mm wire, 500 mm, every second link soldered | Jewellery supplier | 11.50 | estimate | 14 | 13.3 | computed |
+| `PN-24` | Sensor pad | 1 | Copper 16.8 × 8 × 1.2 mm, engraved | Local machine shop | 3.10 | estimate | 10 | 1.44 | computed |
+| `PN-25` | Structural adhesive | 1 | Two-part medical epoxy, 3 g | Adhesive supplier | 1.40 | estimate | 7 | ≤ 1 | unknown |
+| `PN-26` | Conformal coating | 1 | Acrylic, 25 to 75 µm, 10 mL | Distributor | 1.10 | estimate | 7 | 0.15 | estimate |
+| `PN-27` | Frame screws | 4 | M1.2 × 3, A2 stainless, torx T4 | Fastener supplier | 0.15 | estimate | 7 | 0.005 | estimate |
+| `PN-28` | Thread inserts | 4 | Brass M1.2, press fit, 2.5 mm long | Fastener supplier | 0.22 | estimate | 14 | 0.055 | computed |
+| `PN-29` | Thermal and cushion pad | 1 | 0.5 mm silicone gap pad, 6 W/m·K | Thermal materials supplier | 0.35 | estimate | 14 | 0.6 | computed |
+| `PN-30` | Chip antenna | 1 | 2.4 GHz ceramic, 50 Ω | Distributor | 0.90 | estimate | 14 | 0.05 | estimate |
+| `PN-31` | Battery protection board | 1 | PCM with 2 A fuse, 4.25 V cut-off | Battery supplier | 0.75 | estimate | 14 | 0.4 | estimate |
+| `PN-32` | Port O-ring | 1 | Silicone 70 Shore A, 1.0 mm section, 6 mm ID | Seal supplier | 0.30 | estimate | 7 | 0.05 | estimate |
+| `PN-33` | Packaging set | 1 | ESD bag, foam insert, carton, serial label | Packaging supplier | 2.40 | estimate | 10 | 12 | estimate |
+| | **Total** | | | | **134.59** | | | **58.39** | *sum of the lines* |
+
+### Mass rollup
+
+Shipped mass **58.39 g**, worn mass **46.39 g** (shipped less 12.00 g of packaging), plus up to **1.00 g** from the lines nobody can weigh yet. Every figure in this section is a sum of the bill above; none is typed.
+
+| Group | Lines | Mass (g) | Share of shipped |
+|---|---|---|---|
+| Body and structure | 6 | 22.16 | 38 % |
+| Suspension and chain | 4 | 16.25 | 27.8 % |
+| Electronics and power | 15 | 6.97 | 11.9 % |
+| Fixings, seals and adhesives | 7 | 1.01 | 1.7 % |
+| Packaging and accessories (not worn) | 1 | 12.00 | 20.6 % |
+| **Shipped total** | 33 | **58.39** | 100 % |
+
+**What is not in the total yet.**
+
+- `PN-25` Structural adhesive, up to 1 g: Mass of adhesive dispensed per unit, weighed before and after the glass and pad are bonded — on the adhesive bead on the frame recess and the pad face, by 0.01 g balance, one cured dummy unit, to ±0.1 g.
 
 ## 8. Drawings and documentation
 
@@ -355,6 +405,7 @@ The dimensioned sheet in this package is drawn from the dimensions in section 2,
 | `t-gauge` | Fuel gauge accuracy | functional | Reported charge within 5 % of a coulomb reference over one full cycle | Log both counters through a 1 A discharge at 0.2 C | Error exceeds 5 % at any point after the first 10 % | Proposed engineering specification |
 | `t-drop` | Drop | durability | 6 drops from 1.0 m onto ceramic tile, chain attached, no loss of function and glass intact | Drop rig, 3 orientations, 2 drops each, function check after each | Glass cracks, the bail opens, or a channel stops | Proposed engineering specification |
 | `t-chainpull` | Chain and bail pull | durability | 100 N held for 60 s with 0.2 mm or less permanent set | Tensile machine on the chain with the frame fixed | Joint opens, eyelet cracks, or set exceeds 0.2 mm | Proposed engineering specification |
+| `t-ringseam` | Jumper ring seam | durability | 100 N held for 60 s on the brazed seam, opening 0.1 mm or less | Pull the ring on a mandrel through the bore and measure the seam before and after | The seam opens, or the ring distorts more than 0.2 mm across the bore | Proposed engineering specification |
 | `t-flex` | FPC flex | durability | 500 cycles at a 1 mm bend radius with 0 open circuits | Flex jig with continuity monitoring | Resistance rises above 1 Ω or opens | Proposed engineering specification |
 | `t-wear` | Simulated wear | durability | 500 h at 0.5 mL sweat per hour with 0 visible corrosion on contacts | Artificial sweat per EN 1811, 37 °C chamber, weekly inspection | Pitting or discolouration on a contact face | Proposed engineering specification |
 | `t-gasketage` | Gasket ageing | durability | Compression set 20 % or less after 200 open and close cycles at 0.45 N·m | Cycle the back plate, measure the gasket section after each 50 | Set exceeds 20 % or the leak test then fails | Proposed engineering specification |
@@ -364,12 +415,12 @@ The dimensioned sheet in this package is drawn from the dimensions in section 2,
 | `t-nickel` | Nickel release | safety | Nickel release at or below 0.5 µg/cm²/week on every skin-contact surface | EN 1811 extraction and ICP analysis | Any surface exceeds 0.5 µg/cm²/week | Proposed engineering specification |
 | `t-insulation` | Insulation | safety | 10 MΩ or more between the electrode circuit and the USB shell at 500 V DC | Insulation tester with the unit assembled and the port wetted | Resistance falls below 10 MΩ | Proposed engineering specification |
 | `t-impedance` | Contact impedance | manufacturing | 50 kΩ or less at 10 Hz on all 5 pads | Two-electrode sweep against a saline felt phantom | Any pad exceeds 50 kΩ | Proposed engineering specification |
-| `t-mass` | Mass check | manufacturing | 41.8 g ±1.5 g assembled | Weigh on a 0.01 g balance with the chain fitted | Mass is outside 40.3 to 43.3 g | Proposed engineering specification |
+| `t-mass` | Mass check | manufacturing | 46.4 g ±1.5 g worn, packaging excluded | Weigh on a 0.01 g balance with the chain fitted and the packaging set aside | Mass is outside 44.9 to 47.9 g | Proposed engineering specification |
 | `t-torque` | Seal torque | manufacturing | 4 screws at 0.45 ±0.05 N·m and gasket compression 25 ±5 % | Torque driver on every unit, shim check on the first of each batch | Any screw is outside the window or compression is outside 20 to 30 % | Proposed engineering specification |
 | `t-mask` | Emblem alignment | manufacturing | Emblem within 0.3 mm of the drawing datum in both axes | Optical comparator against the printed overlay | Offset exceeds 0.3 mm in either axis | Proposed engineering specification |
 | `t-serial` | Traceability | manufacturing | 100 % of units carry a serial and an impedance record | Audit the build log against the shipped serials | Any shipped unit has no record | Proposed engineering specification |
 
-Breakdown: 5 functional, 5 durability, 5 safety, 5 manufacturing.
+Breakdown: 5 functional, 6 durability, 5 safety, 5 manufacturing.
 
 ## 10. Manufacturing and implementation plan
 
@@ -420,7 +471,7 @@ The research read these pages for this package:
 - What does the back look like? Photograph it, because four back pads are currently an assumption.
 - Is the inset glass or ceramic? Test with a scratch pick and a thermal shock, or ask the maker.
 - How deep is the cavity? Open the back plate and measure it, or the electronics stack stays theoretical.
-- What is the actual mass? Weigh the piece; 38.6 g is this design's estimate, not the original's figure.
+- What is the actual mass? Weigh the piece; 46.4 g is this design's bill sum, not the original's figure.
 - What chain gauge and length? Measure the links and the chain on the bench.
 - Can a dry wall pad hold under 50 kΩ on skin? Test it on 10 subjects before committing to the electrode geometry.
 - Where does the radio radiate from inside a copper teardrop? Measure the antenna efficiency with the shell on.

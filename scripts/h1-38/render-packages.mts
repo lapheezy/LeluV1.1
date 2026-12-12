@@ -16,6 +16,10 @@ import {
   validateSpecification,
   findingTally,
   basisCoverage,
+  massRollup,
+  sumMassG,
+  unknownMassMaxG,
+  lineMassG,
   BASIS_LABEL,
   BASIS_ORDER,
   type ProductSpecification,
@@ -119,6 +123,33 @@ function packageMarkdown(spec: ProductSpecification): string {
     `Mass target: **${spec.massG} g** from the bill of materials. Cost target: **${money(spec.costAud)}** at one-off quantities, of which **${spec.verifiedPrices}** prices were verified against a supplier.`,
   );
   lines.push("");
+  const stacks = spec.toleranceStacks ?? [];
+  if (stacks.length > 0) {
+    lines.push("### Critical fits, worst-cased");
+    lines.push("");
+    lines.push("Nominal and worst case are computed from the contributors below by `buildToleranceStack`; a contributor with no tolerance stops the stack at the row that owns the unknown.");
+    lines.push("");
+    lines.push("| Fit | Nominal (mm) | Worst case (mm) | Limit | Verdict | What the result means |");
+    lines.push("|---|---|---|---|---|---|");
+    for (const stack of stacks) {
+      const c = stack.computed;
+      const worst = c.verdict === "blocked" ? `stopped at ${c.blockedBy}` : `${c.worstCaseMin} to ${c.worstCaseMax}`;
+      const limit = `${stack.limit.value} mm ${stack.limit.direction === "at-least" ? "or more" : "or less"}`;
+      const verdict = c.verdict === "blocked" ? `**blocked** (${esc(c.blockedBy ?? "unknown")})` : c.margin !== null && c.margin >= 0 ? `**pass**, margin ${c.margin} mm` : `**fail** by ${Math.abs(c.margin ?? 0)} mm`;
+      lines.push(`| ${esc(stack.fit)} | ${c.nominal} | ${worst} | ${esc(limit)} | ${verdict} | ${esc(stack.note)} |`);
+    }
+    lines.push("");
+    lines.push("| Fit | Contributor | Nominal (mm) | Tolerance (mm) | Basis |");
+    lines.push("|---|---|---|---|---|");
+    for (const stack of stacks) {
+      for (const contributor of stack.contributors) {
+        lines.push(
+          `| ${esc(stack.fit)} | ${esc(contributor.name)} | ${contributor.nominal} | ${contributor.tolerance === null ? `unknown — ${esc(contributor.blockedBy ?? "no row named")}` : `±${contributor.tolerance}`} | ${BASIS_LABEL[contributor.basis]} |`,
+        );
+      }
+    }
+    lines.push("");
+  }
   const unknowns = spec.dimensions.filter((entry) => entry.basis === "requires-measurement");
   if (unknowns.length > 0) {
     lines.push(`### How each of the ${unknowns.length} unknowns would be settled`);
@@ -242,15 +273,45 @@ function packageMarkdown(spec: ProductSpecification): string {
     `**No supplier has quoted for this bill.** ${spec.verifiedPrices} of ${spec.bom.length} lines carry a verified price; the rest are estimates, correct to roughly ±40 %. The total is ${money(bomTotal)} at one-off quantities and will fall with volume.`,
   );
   lines.push("");
-  lines.push("| Ref | Item | Qty | Specification | Sourcing | Unit (AUD) | Basis | Lead (days) |");
-  lines.push("|---|---|---|---|---|---|---|---|");
+  lines.push("| Ref | Item | Qty | Specification | Sourcing | Unit (AUD) | Basis | Lead (days) | Unit mass (g) | Mass basis |");
+  lines.push("|---|---|---|---|---|---|---|---|---|---|");
   for (const entry of spec.bom) {
+    const mass = entry.massG === null || entry.massG === undefined ? `≤ ${entry.massMaxG ?? "?"}` : entry.massG;
     lines.push(
-      `| \`${entry.ref}\` | ${esc(entry.name)} | ${entry.qty} | ${esc(entry.spec)} | ${esc(entry.sourcing)} | ${entry.unitCostAud.toFixed(2)} | ${entry.costBasis === "verified" ? "**verified**" : "estimate"} | ${entry.leadTimeDays} |`,
+      `| \`${entry.ref}\` | ${esc(entry.name)} | ${entry.qty} | ${esc(entry.spec)} | ${esc(entry.sourcing)} | ${entry.unitCostAud.toFixed(2)} | ${entry.costBasis === "verified" ? "**verified**" : "estimate"} | ${entry.leadTimeDays} | ${mass} | ${entry.massBasis ?? "unknown"} |`,
     );
   }
-  lines.push(`| | **Total** | | | | **${bomTotal.toFixed(2)}** | | |`);
+  lines.push(`| | **Total** | | | | **${bomTotal.toFixed(2)}** | | | **${sumMassG(spec.bom).toFixed(2)}** | *sum of the lines* |`);
   lines.push("");
+  lines.push("### Mass rollup");
+  lines.push("");
+  const massTotal = sumMassG(spec.bom);
+  const unknownMax = unknownMassMaxG(spec.bom);
+  const packagingMass = Number(
+    spec.bom.filter((entry) => entry.massGroup === "packaging").reduce((sum, entry) => sum + lineMassG(entry), 0).toFixed(2),
+  );
+  lines.push(
+    `Shipped mass **${massTotal.toFixed(2)} g**, worn mass **${spec.wornMassG} g** (shipped less ${packagingMass.toFixed(2)} g of packaging), plus up to **${unknownMax.toFixed(2)} g** from the lines nobody can weigh yet. Every figure in this section is a sum of the bill above; none is typed.`,
+  );
+  lines.push("");
+  lines.push("| Group | Lines | Mass (g) | Share of shipped |");
+  lines.push("|---|---|---|---|");
+  for (const row of massRollup(spec.bom)) {
+    lines.push(`| ${row.label} | ${row.lines} | ${row.grams.toFixed(2)} | ${row.share} % |`);
+  }
+  lines.push(`| **Shipped total** | ${spec.bom.length} | **${massTotal.toFixed(2)}** | 100 % |`);
+  lines.push("");
+  const unknownLines = spec.bom.filter((entry) => entry.massG === null || entry.massG === undefined);
+  if (unknownLines.length > 0) {
+    lines.push("**What is not in the total yet.**");
+    lines.push("");
+    for (const entry of unknownLines) {
+      lines.push(
+        `- \`${entry.ref}\` ${entry.name}, up to ${entry.massMaxG} g: ${entry.massMeasurement?.quantity ?? "no plan"} — on ${entry.massMeasurement?.part ?? "?"}, by ${entry.massMeasurement?.instrument ?? "?"}, to ${entry.massMeasurement?.tolerance ?? "?"}.`,
+      );
+    }
+    lines.push("");
+  }
 
   /* 8 — drawings */
   lines.push("## 8. Drawings and documentation");

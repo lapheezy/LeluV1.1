@@ -38,6 +38,8 @@ import type {
   TestSpec,
   Wearability,
 } from "../Specification";
+import { withMass } from "../Specification";
+import { VEST_MASS } from "./masses";
 
 /* ------------------------------- dimensions ------------------------------- */
 
@@ -459,6 +461,15 @@ const COMPONENTS: Component[] = [
     dependsOn: ["V-20"], connectsTo: ["V-20"],
     basis: "proposed", note: "A wearable sold to the public needs one; ISO 3758 symbols apply.",
   },
+  {
+    ref: "V-38", name: "Packaging set", qty: 1,
+    purpose: "Protects the garment in transit and carries the size ticket and the serial card.",
+    construction: "Recycled mailer, moulded pulp insert, desiccant sachet, printed card.",
+    material: "Paper pulp and card",
+    interfaces: ["Holds the vest folded with the core nested", "Contains the charger and plug set"],
+    dependsOn: ["V-01"], connectsTo: ["V-09", "V-27", "V-36"],
+    basis: "proposed", note: "Not worn. It is on the bill so the shipped total is a product total, and it is excluded from the worn mass and the strap load.",
+  },
 ];
 
 /* ------------------------------- fabrication ------------------------------ */
@@ -507,7 +518,7 @@ const ASSEMBLY: AssemblyStep[] = [
   { order: 21, id: "a-v-21", action: "Dock the core and run the functional check", parts: ["V-09", "V-13", "V-14"], method: "Seat the core and run the self-test from the companion app", tooling: "Test rig with a saline torso", check: "Twelve nodes report impedance under 20 k at 10 Hz and all six zones light", minutes: 8, risk: "An open node may be a dome, a tap or firmware: this step tells them apart." },
   { order: 22, id: "a-v-22", action: "Fit the washing plugs and run the splash test", parts: ["V-36", "V-26", "V-09"], method: "Close every opening and spray from all directions for 5 min", tooling: "Spray rig per IEC 60529 IPX4", check: "No water inside the core or the dock recess after the spray", minutes: 10, risk: "Water in the dock corrodes the pogo pins within days." },
   { order: 23, id: "a-v-23", action: "Fit the label and inspect the finished vest", parts: ["V-37"], method: "Stitch the label at the side seam and inspect against the checklist", tooling: "Sewing machine, light table", check: "Label present, size marked, no bubble over 1 mm, no adhesive on any dome", minutes: 5, risk: "A missing care label makes the wash claim unenforceable." },
-  { order: 24, id: "a-v-24", action: "Charge, pair and pack", parts: ["V-27", "V-09"], method: "Charge to 60 percent, pair to a test phone, pack with the charger and plugs", tooling: "Charging bench, pairing station", check: "Charge current 1 A plus or minus 0.1, pairing under 30 s, packed mass under 1750 g", minutes: 6, risk: "Shipping at a high state of charge is a transport-regulation problem." },
+  { order: 24, id: "a-v-24", action: "Charge, pair and pack", parts: ["V-27", "V-09", "V-38"], method: "Charge to 60 percent, pair to a test phone, weigh, pack with the charger, plugs and insert", tooling: "Charging bench, pairing station, 1 g balance", check: "Charge current 1 A plus or minus 0.1, pairing under 30 s, shipped mass 904 g plus or minus 20 g", minutes: 6, risk: "Shipping at a high state of charge is a transport-regulation problem." },
 ];
 
 /* -------------------------------- electrical ------------------------------ */
@@ -572,12 +583,12 @@ const ELECTRICAL: Electrical = {
 
 const WEARABILITY: Wearability = {
   sizing: [
-    { size: "XS", bodyMm: 860, productMm: 310, massG: 1370, note: "Cut for an 860 mm chest; the same node pitch is compressed by 12 percent." },
-    { size: "S", bodyMm: 920, productMm: 320, massG: 1440, note: "One node pitch shorter across the chest than M." },
-    { size: "M", bodyMm: 980, productMm: 330, massG: 1506, note: "The reference size: all drawings and tests in this package use it." },
-    { size: "L", bodyMm: 1060, productMm: 345, massG: 1610, note: "Adds one strand row at the flank rather than stretching the web." },
+    { size: "XS", bodyMm: 860, productMm: 310, massG: 771, note: "Cut for an 860 mm chest; the same node pitch is compressed by 12 percent, and the worn mass scales by 0.91." },
+    { size: "S", bodyMm: 920, productMm: 320, massG: 811, note: "One node pitch shorter across the chest than M; worn mass scales by 0.96." },
+    { size: "M", bodyMm: 980, productMm: 330, massG: 848, note: "The reference size: all drawings and tests in this package use it. 848 g worn is the bill sum less the 56 g packaging set." },
+    { size: "L", bodyMm: 1060, productMm: 345, massG: 907, note: "Adds one strand row at the flank rather than stretching the web; worn mass scales by 1.07." },
   ],
-  weightDistribution: "Front 54 percent, back 40 percent, core 6 percent. The shoulder straps carry the mass and the buckles only set the girth, so a closed vest does not hang from the sternum module.",
+  weightDistribution: "Of 848 g worn, the gel and its moulding are 444 g, the knit and webbing 173 g, the electronics and cell 164 g, and the fixings, buckles, binder and adhesive 67 g. The 56 g packaging set is excluded. The shoulder straps and the knit carrier take that load; the buckles only set the girth, so a closed vest does not hang from the sternum module.",
   contact: "Twelve dry stainless domes at 0.8 mm protrusion, loaded by the gel's own tension at roughly 0.3 N per node. The liner patch keeps the flex tail off the skin; no adhesive and no gel is used.",
   mobility: "Deep armholes and a cropped hem so the vest clears a waistband and allows overhead reach. The gel stretches 450 percent at break, but the knit carrier, not the gel, is what the wearer feels when reaching.",
   durability: "The gel is the wear item: 25 wash cycles is the target before the binder or a strand crossing fails. Nodes, dock and core are rated for the product life and are replaceable.",
@@ -627,6 +638,7 @@ const BOM: BomEntry[] = [
   { ref: "V-35", name: "Protection and monitoring IC", qty: 1, spec: "SOT-23 block plus NTC", sourcing: "Catalogue", unitCostAud: 3.4, costBasis: "estimate", leadTimeDays: 14, note: "" },
   { ref: "V-36", name: "Washing plug set", qty: 1, spec: "Two silicone plugs on a tether", sourcing: "Custom moulded", unitCostAud: 5.5, costBasis: "estimate", leadTimeDays: 18, note: "The wash claim depends on this part being present." },
   { ref: "V-37", name: "Size and care label", qty: 1, spec: "Woven polyester, ISO 3758 symbols", sourcing: "Commodity", unitCostAud: 0.8, costBasis: "estimate", leadTimeDays: 7, note: "" },
+  { ref: "V-38", name: "Packaging set", qty: 1, spec: "Mailer, moulded pulp insert, dessicant", sourcing: "Packaging supplier", unitCostAud: 5.5, costBasis: "estimate", leadTimeDays: 10, note: "Not worn: excluded from the worn mass and from the strap load." },
 ];
 
 /* ---------------------------------- tests --------------------------------- */
@@ -653,7 +665,7 @@ const TESTS: TestSpec[] = [
   { id: "t-v-19", name: "Skin sensitisation", type: "safety", criterion: "No sensitisation reaction in ISO 10993-10 testing of every skin-contact material", method: "Third-party biological evaluation on finished-material coupons", equipment: "Accredited lab", failsWhen: "Any material is a sensitiser, or a supplier certificate is missing", basis: "proposed" },
   { id: "t-v-20", name: "Worn thermal soak", type: "safety", criterion: "Housing face stays under 38 C and skin patch under 41 C for 4 h at 30 C ambient", method: "Worn on the thermal torso in a climate chamber at the stated ambient", equipment: "Climate chamber, thermocouples", failsWhen: "Either limit is exceeded at any point in the soak", basis: "proposed" },
   { id: "t-v-21", name: "Drop", type: "durability", criterion: "1 m drop onto concrete, 6 faces, core docked, no loss of function", method: "Drop rig onto a concrete slab, then repeat the functional check", equipment: "Drop rig", failsWhen: "The core unseats, a node cracks, or the self-test fails", basis: "proposed" },
-  { id: "t-v-22", name: "End-of-line check", type: "manufacturing", criterion: "Every unit passes 24 recorded steps and a 12-node self-test before packing", method: "Traveller sheet plus the rig self-test, stored against the serial number", equipment: "EOL rig", failsWhen: "Any step is unsigned or a node reads open at end of line", basis: "proposed" },
+  { id: "t-v-22", name: "End-of-line check", type: "manufacturing", criterion: "Every unit passes 24 recorded steps, a shipped mass of 904 g ±20 g and a 12-node self-test before packing", method: "Traveller sheet, a 1 g balance and the rig self-test, stored against the serial number", equipment: "EOL rig, 1 g balance", failsWhen: "Any step is unsigned, the mass is outside 884 to 924 g, or a node reads open at end of line", basis: "proposed" },
   { id: "t-v-23", name: "Wear trial", type: "functional", criterion: "5 wearers, 8 h each, no pressure mark over 15 mm and no node lost contact for more than 5 min", method: "Supervised wear with a contact log and a skin check at 2 h intervals", equipment: "Contact log, skin assessment sheet", failsWhen: "A wearer stops the trial for discomfort, or contact is lost for more than 5 min", basis: "proposed" },
 ];
 
@@ -702,7 +714,7 @@ const RISKS: string[] = [
   "The gel tears at a strand crossing under the arm, where the load concentrates. Mitigation: minimum 9 mm strand, doubler at every crossing, and the 12 kN/m tear gate.",
   "Node contact is lost when the wearer raises an arm, because the gel lifts off the chest. Mitigation: node seats tied to the carrier, not to the gel alone, and a wear trial that measures contact loss.",
   "The cell runs warm against the sternum in a closed garment. Mitigation: gap pad, 12 mm air path, supervisor cut-off at 41 C, and no charging while worn.",
-  "A 1.5 kg garment is uncomfortable enough that nobody wears it for 8 h. Mitigation: mass is carried by the straps, and the pilot build must hit the 1 506 g target within 60 g.",
+      "A 904 g garment is still heavy enough that a wearer notices it after 8 h. Mitigation: the knit carrier and the straps carry it, and the pilot build must land within 20 g of the 904 g shipped figure or the rollup is wrong.",
   "Wash water reaches a node through the flex exit. Mitigation: potted exit, liner patch, IPX4 rig on every build, and 25-cycle wash testing.",
   "Silicone and electronics are hard to recycle, so the sustainability claim on the sheet is weak. Mitigation: separate the core, publish take-back, and do not claim recyclability this package cannot support.",
   "The cost estimate is 30 to 50 percent low at pilot volumes compared with the 1 000-unit assumption. Mitigation: stage 8 measures actual cost against the A$1 175 estimate and the variance is reported, not smoothed.",
@@ -726,13 +738,16 @@ export const VEST_SPECIFICATION: ProductSpecification = {
   assembly: ASSEMBLY,
   electrical: ELECTRICAL,
   wearability: WEARABILITY,
-  bom: BOM,
+  bom: withMass(BOM, VEST_MASS),
   tests: TESTS,
   stages: STAGES,
   standards: STANDARDS,
   openQuestions: OPEN_QUESTIONS,
   risks: RISKS,
-  massG: 1506,
-  costAud: 1175.2,
+  requiredMassGroups: ["fabric", "gel", "electronics", "fixings", "packaging"],
+  massG: 903.9,
+  wornMassG: 847.9,
+  massUnknownMaxG: 30,
+  costAud: 1180.7,
   verifiedPrices: 0,
 };

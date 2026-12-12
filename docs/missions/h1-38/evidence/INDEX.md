@@ -7,6 +7,23 @@ Two kinds of picture live here, and they must never be confused:
 - **Reconstruction.** A picture built from a text log by a script, because no browser could start.
   It shows text that a run produced. It is not a screenshot of anything, and its own footer says so.
 
+## Assembly sheets, re-rendered for the packaging parts (H1.39b)
+
+The packaging part is now installed in the last assembly step of each product, so both assembly
+sheets changed. Both were re-rendered from the SVG source with `scripts/h1-38/rasterise-drawings.mts`
+at 2000 px wide and opened.
+
+| File | Pixels | What changed in it |
+|---|---|---|
+| `pendant-assembly-before.png` | 2000 × 1406 | step 22: `PN-01 PN-17`, "Mass 41.8 ±1.5 g" |
+| `pendant-assembly-after.png` | 2000 × 1406 | step 22: `PN-01 PN-17 PN-33`, "Worn mass 46.4 ±1.5 g" |
+| `vest-assembly-before.png` | 2000 × 1406 | final step: `V-27 V-09` |
+| `vest-assembly-after.png` | 2000 × 1406 | final step: `V-27 V-09 V-38` |
+
+Inspected: the labels render as text, the 22 pendant steps and 24 vest steps are all present, and
+nothing but the two packaging steps differs between before and after. These are renders of the SVG
+the generator writes, not screenshots of an application.
+
 ## Why there are no browser screenshots (measured, not assumed)
 
 `evidence/screens/run-0*.png` are reconstructions, not captures, for these reasons:

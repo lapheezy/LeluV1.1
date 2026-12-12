@@ -205,6 +205,55 @@ export interface Wearability {
 
 /* -------------------------------- bill of materials ----------------------- */
 
+/**
+ * Mass groups. A single total hides what is worn from what is shipped, and it
+ * hides which part of the product is heavy. Every bill line belongs to one of
+ * these, so the rollup can say "the gel is half the garment" rather than "the
+ * product weighs 900 g".
+ */
+export type MassGroup =
+  | "body"
+  | "chain"
+  | "fabric"
+  | "gel"
+  | "electronics"
+  | "fixings"
+  | "packaging";
+
+export const MASS_GROUP_LABEL: Record<MassGroup, string> = {
+  body: "Body and structure",
+  chain: "Suspension and chain",
+  fabric: "Fabric and carrier",
+  gel: "Gel web and moulding",
+  electronics: "Electronics and power",
+  fixings: "Fixings, seals and adhesives",
+  packaging: "Packaging and accessories (not worn)",
+};
+
+/**
+ * The mass of one bill line, and where it came from.
+ *
+ * `computed` is arithmetic on nominal geometry and a stated density: the number
+ * can be checked. `estimate` is a judgement about a catalogue part. `unknown`
+ * is a line nobody can weigh yet, and it must carry a measurement plan and an
+ * upper bound, so a total can say "this much, plus at most this much".
+ */
+export interface MassEntry {
+  /** Grams per unit. `null` only when `basis` is `unknown`. */
+  massG: number | null;
+  basis: "computed" | "estimate" | "unknown";
+  group: MassGroup;
+  /** How the number was reached, in one sentence. */
+  note: string;
+  /** Upper bound for an unknown line, grams. */
+  maxG?: number;
+  /** Required when `basis` is `unknown`. */
+  measurement?: MeasurementPlan;
+}
+
+/** A per-ref table of masses, merged into a bill so the bill literals stay short. */
+export type MassTable = Record<string, MassEntry>;
+
 export interface BomEntry {
   ref: string;
   name: string;
@@ -218,6 +267,169 @@ export interface BomEntry {
   costBasis: "verified" | "estimate";
   leadTimeDays: number;
   note: string;
+  /** Grams per unit, from the mass table. */
+  massG?: number | null;
+  massBasis?: MassEntry["basis"];
+  massGroup?: MassGroup;
+  massNote?: string;
+  massMaxG?: number;
+  massMeasurement?: MeasurementPlan;
+}
+
+/** Merge a mass table into bill lines. A line with no entry stays unknown, on purpose. */
+export function withMass(entries: BomEntry[], table: MassTable): BomEntry[] {
+  return entries.map((entry) => {
+    const mass = table[entry.ref];
+    if (!mass) return entry;
+    return {
+      ...entry,
+      massG: mass.massG,
+      massBasis: mass.basis,
+      massGroup: mass.group,
+      massNote: mass.note,
+      massMaxG: mass.maxG,
+      massMeasurement: mass.measurement,
+    };
+  });
+}
+
+/** Grams contributed by one bill line: unit mass times quantity. */
+export function lineMassG(entry: BomEntry): number {
+  if (entry.massG === null || entry.massG === undefined) return 0;
+  return entry.massG * entry.qty;
+}
+
+/** The mass total of a bill: the only place a total may come from. */
+export function sumMassG(bom: BomEntry[]): number {
+  return Number(bom.reduce((sum, entry) => sum + lineMassG(entry), 0).toFixed(2));
+}
+
+/** Upper bound of the lines nobody can weigh yet. */
+export function unknownMassMaxG(bom: BomEntry[]): number {
+  return Number(
+    bom
+      .filter((entry) => (entry.massG === null || entry.massG === undefined) && typeof entry.massMaxG === "number")
+      .reduce((sum, entry) => sum + (entry.massMaxG ?? 0) * entry.qty, 0)
+      .toFixed(2),
+  );
+}
+
+export interface MassRollupRow {
+  group: MassGroup;
+  label: string;
+  lines: number;
+  grams: number;
+  share: number;
+}
+
+/** Mass by group, for a document that has to say where the weight is. */
+export function massRollup(bom: BomEntry[]): MassRollupRow[] {
+  const total = sumMassG(bom);
+  const groups: MassGroup[] = ["body", "chain", "fabric", "gel", "electronics", "fixings", "packaging"];
+  return groups
+    .map((group) => {
+      const lines = bom.filter((entry) => entry.massGroup === group);
+      const grams = Number(lines.reduce((sum, entry) => sum + lineMassG(entry), 0).toFixed(2));
+      return {
+        group,
+        label: MASS_GROUP_LABEL[group],
+        lines: lines.length,
+        grams,
+        share: total === 0 ? 0 : Number(((grams / total) * 100).toFixed(1)),
+      };
+    })
+    .filter((row) => row.lines > 0);
+}
+
+/* ------------------------------ tolerance stacks --------------------------- */
+
+/** One part of a fit: a nominal size and how far it may move. */
+export interface ToleranceContributor {
+  name: string;
+  nominal: number;
+  /** Half-width of the tolerance band, mm. `null` when nobody knows it. */
+  tolerance: number | null;
+  /** The dimension or measurement row that owns the unknown, when it is unknown. */
+  blockedBy?: string;
+  basis: Basis;
+}
+
+/**
+ * A critical fit, worst-cased.
+ *
+ * The arithmetic is done here and never typed into a document: `nominal` is the
+ * sum of the contributors, `worstCaseMin` and `worstCaseMax` add every tolerance
+ * in the same direction. A contributor with no tolerance stops the stack, because
+ * a stack that assumes a value for an unknown is worse than no stack at all.
+ */
+export interface ToleranceStack {
+  id: string;
+  fit: string;
+  question: string;
+  /** How the contributors combine: `sum` adds them, `clearance` subtracts A from B. */
+  mode: "sum" | "clearance";
+  contributors: ToleranceContributor[];
+  /** What the fit must keep, mm, and which way it must not fail. */
+  limit: { description: string; value: number; direction: "at-least" | "at-most" };
+  /** Computed by `buildToleranceStack`. */
+  computed: {
+    nominal: number;
+    worstCaseMin: number | null;
+    worstCaseMax: number | null;
+    margin: number | null;
+    verdict: "pass" | "fail" | "blocked";
+    blockedBy: string | null;
+  };
+  /** What was changed because of the result, or why it is blocked. */
+  note: string;
+}
+
+/**
+ * Worst-case a fit. Clearance mode subtracts the first contributor from the
+ * second, which is how a bore-to-wire or a cavity-to-stack fit is asked: does B
+ * still fit inside A once both are at their worst?
+ */
+export function buildToleranceStack(stack: ToleranceStack): ToleranceStack {
+  const unknown = stack.contributors.find((entry) => entry.tolerance === null);
+  const nominal = stack.contributors.reduce((sum, entry, index) => {
+    if (stack.mode === "sum") return sum + entry.nominal;
+    return index === 0 ? entry.nominal : sum - entry.nominal;
+  }, 0);
+  const rounded = (value: number) => Number(value.toFixed(3));
+  if (unknown) {
+    return {
+      ...stack,
+      computed: {
+        nominal: rounded(nominal),
+        worstCaseMin: null,
+        worstCaseMax: null,
+        margin: null,
+        verdict: "blocked",
+        blockedBy: unknown.blockedBy ?? unknown.name,
+      },
+    };
+  }
+  const band = stack.contributors.reduce((sum, entry) => sum + Math.abs(entry.tolerance ?? 0), 0);
+  const worstCaseMin = rounded(nominal - band);
+  const worstCaseMax = rounded(nominal + band);
+  const against = stack.limit.direction === "at-least" ? worstCaseMin : worstCaseMax;
+  const margin = rounded(stack.limit.direction === "at-least" ? against - stack.limit.value : stack.limit.value - against);
+  return {
+    ...stack,
+    computed: {
+      nominal: rounded(nominal),
+      worstCaseMin,
+      worstCaseMax,
+      margin,
+      verdict: margin >= 0 ? "pass" : "fail",
+      blockedBy: null,
+    },
+  };
+}
+
+/** Build every stack in a package, so a document can print only computed numbers. */
+export function buildToleranceStacks(stacks: ToleranceStack[]): ToleranceStack[] {
+  return stacks.map(buildToleranceStack);
 }
 
 /* ---------------------------------- tests --------------------------------- */
@@ -283,8 +495,16 @@ export interface ProductSpecification {
   /** What is still unknown, each with the measurement that would settle it. */
   openQuestions: string[];
   risks: string[];
-  /** Assembled mass from the bill of materials, grams. */
+  /** Critical fits, worst-cased. Optional: a product with no stack says nothing. */
+  toleranceStacks?: ToleranceStack[];
+  /** Mass groups this product must account for. */
+  requiredMassGroups?: MassGroup[];
+  /** Assembled mass from the bill of materials, grams. Never typed: a sum. */
   massG: number;
+  /** Mass worn on the body, grams: the total less packaging. */
+  wornMassG: number;
+  /** Upper bound of the bill lines whose mass nobody can weigh yet. */
+  massUnknownMaxG: number;
   /** Money, AUD, sum of the bill of materials. */
   costAud: number;
   /** Parts with a verified price. */
@@ -433,6 +653,49 @@ export function validateSpecification(spec: ProductSpecification): Finding[] {
   for (const entry of spec.bom) {
     if (!refs.has(entry.ref)) add("major", entry.ref, "Bill line with no component in the register.");
     if (entry.unitCostAud <= 0) add("minor", entry.ref, "No cost: even a free sample is a decision.");
+  }
+
+  /* Mass: a total is a sum, and an unknown line must say how it will be weighed. */
+  const massTotal = sumMassG(spec.bom);
+  if (Math.abs(massTotal - spec.massG) > 0.05) {
+    add("blocker", "mass", `Bill lines total ${massTotal} g but the package reports ${spec.massG} g.`);
+  }
+  const unknownMax = unknownMassMaxG(spec.bom);
+  if (Math.abs(unknownMax - spec.massUnknownMaxG) > 0.05) {
+    add("major", "mass", `Unknown lines allow up to ${unknownMax} g but the package reports ${spec.massUnknownMaxG} g.`);
+  }
+  const worn = Number((massTotal - spec.bom.filter((entry) => entry.massGroup === "packaging").reduce((sum, entry) => sum + lineMassG(entry), 0)).toFixed(2));
+  if (Math.abs(worn - spec.wornMassG) > 0.05) {
+    add("major", "mass", `Worn mass is ${worn} g but the package reports ${spec.wornMassG} g.`);
+  }
+  for (const entry of spec.bom) {
+    if (!entry.massGroup) {
+      add("blocker", entry.ref, "No mass group: the line cannot be rolled up.");
+      continue;
+    }
+    if (entry.massG === null || entry.massG === undefined) {
+      if (entry.massBasis !== "unknown") add("major", entry.ref, "No mass and not marked unknown.");
+      if (typeof entry.massMaxG !== "number") add("major", entry.ref, "Unknown mass with no upper bound.");
+      const plan = entry.massMeasurement;
+      if (!plan || ["quantity", "part", "instrument", "tolerance"].some((field) => !plan[field as keyof MeasurementPlan])) {
+        add("major", entry.ref, "Unknown mass with no measurement plan.");
+      }
+    } else if (entry.massG <= 0) {
+      add("minor", entry.ref, "Mass is zero: even a fastener weighs something.");
+    }
+  }
+  for (const group of spec.requiredMassGroups ?? []) {
+    if (!spec.bom.some((entry) => entry.massGroup === group)) {
+      add("major", "mass", `No line carries the ${group} mass: the rollup would hide it.`);
+    }
+  }
+  for (const stack of spec.toleranceStacks ?? []) {
+    if (stack.computed.verdict === "fail") {
+      add("blocker", stack.id, `Worst case misses the limit by ${Math.abs(stack.computed.margin ?? 0)} mm and was published anyway.`);
+    }
+    if (stack.computed.verdict === "blocked" && !stack.computed.blockedBy) {
+      add("major", stack.id, "Blocked stack with no row named as the blocker.");
+    }
   }
 
   /* Electrical: nets must point at real blocks, load must sum. */

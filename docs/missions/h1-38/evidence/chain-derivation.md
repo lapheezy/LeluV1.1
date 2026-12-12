@@ -40,9 +40,26 @@ load it carries, which is why this is a mass question and not a strength questio
 3. **The pull test was set too high.** `t-chainpull` demanded 200 N, which is 84 % of the computed
    break load. It is now 100 N for 60 s: 1.7× the static load and 42 % of break.
 4. **A 3 mm wire does not fit a 4 mm link.** Inner length would be 4.0 − 2 × 3.0 = −2.0 mm. Any
-   package that draws heavy links must draw links at least 9 mm long, which is the LÉLU proposal's
-   own contradiction: it pairs a 3.2 mm wire with a 12 mm inner length and does not notice the
-   link has to grow with it.
+   package that draws heavy links must draw links at least 9 mm long. LÉLU's table already did this:
+   her 12 mm inner length plus two wire diameters is an 18.4 mm outer link, and 3 × 3.2 mm is
+   9.6 mm, so her link is legal and consistent. **She was right and this note was wrong** to say she
+   did not grow the link. That is why the gauge cannot be judged on mass alone: a heavier wire forces
+   longer links, and the links are what the wearer sees.
+5. **Her jumper-ring warning was right and the package had not acted on it.** She wrote that the
+   small ring will yield before the chain. At 1.2 mm wire the ring's copper is as strong as the
+   chain's, but a soft-soldered lap of about 0.5 mm² carries roughly 20 N at 40 MPa, against a 59 N
+   working load: the seam is the weak link, exactly as she said. The ring is now silver-brazed, and
+   `t-ringseam` pulls it to 100 N.
+
+## Her gauge at her length, checked
+
+LÉLU was asked to cost her own chain as a bounded repair (2026-12-12, saved in
+`lelu/10-chain-mass-repair.md`). Her arithmetic, recomputed here: 3.2 mm wire, 12 mm inner
+length and 8 mm inner width give an 18.4 mm outer link; the mean path is 41.71 mm, the wire is
+8.04 mm², so one link is 335 mm³ and 3.005 g; pitch 15.2 mm, so 600 mm is 39 links and **117.2 g**.
+That matches her 117 g to 0.2 g, and her own test, run as written, passes. The figure is therefore
+sound for the gauge she chose, and it is conditional on that gauge, which nobody has measured.
+At her gauge the piece would weigh about 30 g of body plus 117 g of chain: a 147 g necklace.
 
 ## What is still not known
 

@@ -18,9 +18,10 @@ The basis cell contradicts itself: it says the brief describes one pad, then cou
 calls the count observed. The third pad exists because an EEG device needs three contacts. That is
 a proposal, and a proposal in an `observed` row is the exact error the four labels exist to stop.
 
-**Corrected to** one observed pad (P27, 1 count) and a separate proposed row (P27a, 4 contacts:
-one on the wall pad, three on the back plate). The package itself keeps five contacts in total
-(one wall, four back) because two differential pairs need four and the bias path needs a fifth.
+**Corrected to** one observed pad (P27, 1 count) and a separate proposed row (P27a, now 5 contacts:
+one on the wall pad, four on the back plate). The package needs five because two differential pairs
+need four and the bias path needs a fifth. The first correction said four; the package's contact
+count is the authority, so the row was aligned to it on 2026-12-12.
 
 **Now enforced in code:** `observedContradiction()` in `src/core/projects/flagship/Specification.ts`
 rejects an `observed` row whose note says the quantity was required, proposed, inferred or assumed.
@@ -44,7 +45,41 @@ invented, then labelled observed, then turned into a millimetre value.
 claims table entry now reads `unsupported`; the verdict entry now reads `unsupported` with the
 arithmetic that makes the claim expensive. Working shown in `../evidence/chain-derivation.md`.
 
-## 3. What was not changed, and why
+## 3. Two points she was right about, and this record was wrong about
+
+Checked 2026-12-12 against what was actually done, not against what was said.
+
+**She grew the link; I said she did not.** `evidence/chain-derivation.md` claimed her 3.2 mm wire
+with a 12 mm inner length was a contradiction because the link had to grow with the wire. It has
+grown: 12 mm inner plus two wire diameters is an 18.4 mm outer link, and 3 × 3.2 = 9.6 mm is the
+minimum, so her link is legal. The sentence is corrected. Her gauge is still unmeasured and still
+forces an 18.4 mm link, which is the real objection, not geometry that works.
+
+**She called the jumper ring the weak link, and the package had not acted on it.** A 1.2 mm copper
+ring is as strong as the chain wire, but a soft-soldered lap of about 0.5 mm² carries roughly 20 N
+at 40 MPa against a 59 N working load. The seam, not the wire, is the failure. PN-21 now specifies
+a silver-brazed seam and `t-ringseam` pulls it to 100 N. Credit to her: this was her finding first.
+
+## 4. Her chain-mass repair, and how it was checked
+
+She was given one repair she had not done: turn her own P23–P26 rows into a chain mass, name the
+table row, and write a runnable test. Her answer is in `10-chain-mass-repair.md`, saved verbatim.
+
+| Check | Result |
+|---|---|
+| Reproduced the defect | Yes: a gauge and a length with no mass behind them |
+| Arithmetic | 117.2 g recomputed independently from her own four numbers; her 117 g agrees to 0.2 g |
+| Test | Extracted from her file unedited into `tests/h1-39-lelu-chain-mass.test.ts`; it passes as written |
+| Whole-piece total | Not given. She says no body mass was defined, which is true of her own package |
+| Row id | **Collision**: she numbered the new row P27, which is already the sensor pad row |
+| Basis label | **Wrong vocabulary**: she wrote `derived`, which is not one of the four labels |
+
+**Rating: independent on the physics and the test, invalid on the record-keeping.** The number can
+be used, with her id and label corrected by whoever files it. It is not merged into the package:
+her gauge is unmeasured, so 117 g is a conditional figure, and the package keeps `dim-link-wire`
+unknown until three links are calipered.
+
+## 5. What was not changed, and why
 
 - Her vest reading, her electrical proposals and her nine-stage verdict are untouched. Some of them
   disagree with the package (she calls the vest light-only; the package specifies twelve sensing

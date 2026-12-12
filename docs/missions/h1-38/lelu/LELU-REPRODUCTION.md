@@ -204,7 +204,7 @@ Chain: large oval links, heavy wire. The first version claimed a link wire diame
 | P25 | chain link inner width (minor axis) | 8.0 | mm | ±0.2 | proposed: major axis × 0.67, clears bail inner width | digital calipers (0.01 mm) |
 | P26 | chain total length (unstretched, clasp to clasp) | 600 | mm | ±5 | proposed: standard 24″ necklace, heavy links sit high on chest | steel rule (1 mm) |
 | P27 | sensor pads visible on the left wall, engraved "EEG SENSOR" | 1 | count | 0 | observed: one raised pad is visible. The second and third contacts in the first version were added from EEG requirements, not seen (**corrected 2026-12-12**, see CORRECTIONS.md) | visual inspection |
-| P27a | skin contacts in the proposed build (one on the wall pad, three on the back plate) | 4 | count | 0 | proposed: a design choice, not a count on the photograph | measured on the physical piece |
+| P27a | skin contacts in the proposed build (one on the wall pad, four on the back plate) | 5 | count | 0 | proposed: a design choice, not a count on the photograph. Five fits two differential pairs plus a bias path; the package carries the same five | measured on the physical piece |
 | P28 | sensor pad diameter (each) | 4.0 | mm | ±0.1 | proposed: standard Ag/AgCl snap size, fits wall curvature | digital calipers (0.01 mm) |
 | P29 | sensor pad spacing (center to center, arc) | 10.0 | mm | ±0.2 | proposed: 2.5× diameter, matches 10-20 system forehead montage | digital calipers (0.01 mm) |
 | P30 | microcontroller module width (right wall) | 18.0 | mm | ±0.2 | proposed: fits two connector heads + MCU + BLE antenna keepout | digital calipers (0.01 mm) |

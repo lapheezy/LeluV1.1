@@ -23,9 +23,9 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 |---|---|---|
 | Directly observed | seen in the reference photograph | 23 |
 | Inferred | follows from what was seen, without a number on the picture | 17 |
-| Proposed engineering specification | a choice made by this design | 96 |
+| Proposed engineering specification | a choice made by this design | 97 |
 | Requires measurement or research | unknown; the entry says how to settle it | 6 |
-| **Total labelled entries** | | **142** |
+| **Total labelled entries** | | **143** |
 
 **72 % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
 
@@ -131,7 +131,7 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 | `d-v-205` | Buckle make and model | **unknown** part | — | Requires measurement or research | Ask the owner for the physical vest, or identify the buckle from a macro photograph of the side system. |
 | `d-v-206` | True gel colour under neutral light | **unknown** hex | — | Requires measurement or research | The sheet is lit for advertising. Colour-pick a sample under D65 light with a colour meter. |
 
-Mass target: **1506 g** from the bill of materials. Cost target: **A$1175.20** at one-off quantities, of which **0** prices were verified against a supplier.
+Mass target: **903.9 g** from the bill of materials. Cost target: **A$1180.70** at one-off quantities, of which **0** prices were verified against a supplier.
 
 ### How each of the 6 unknowns would be settled
 
@@ -149,7 +149,7 @@ No row below has a value. Each one names the measurement that would produce it, 
 
 ## 3. Component breakdown
 
-37 components. Every part number below is used by the assembly sequence and the bill of materials.
+38 components. Every part number below is used by the assembly sequence and the bill of materials.
 
 | Ref | Part | Qty | Purpose | Construction | Material | Interfaces | Depends on | Basis |
 |---|---|---|---|---|---|---|---|---|
@@ -190,6 +190,7 @@ No row below has a value. Each one names the measurement that would produce it, 
 | `V-35` | Protection and monitoring IC | 1 | Cuts the cell on over-current, over-temperature or cell abuse, and reports a fault. | SOT-23 protection block plus a thermistor on the cell. | Silicon with NTC thermistor | In series with V-11; Fault line to V-10 | `V-10`, `V-11` | Proposed engineering specification |
 | `V-36` | Washing plug set | 1 | Closes the dock and the charge path so the gel can be washed with the core out. | Two silicone plugs on a tether, colour-matched to the gel. | Silicone | Press fit into V-13 and V-26 | `V-13`, `V-26` | Proposed engineering specification |
 | `V-37` | Size and care label | 1 | States size, care, wash limit and the fact that the core must be removed. | Woven label, stitched to the side seam. | Polyester label | Stitched to V-20 | `V-20` | Proposed engineering specification |
+| `V-38` | Packaging set | 1 | Protects the garment in transit and carries the size ticket and the serial card. | Recycled mailer, moulded pulp insert, desiccant sachet, printed card. | Paper pulp and card | Holds the vest folded with the core nested; Contains the charger and plug set | `V-01` | Proposed engineering specification |
 
 ## 4. Fabrication, tooling and construction
 
@@ -240,7 +241,7 @@ Total assembly time: **257 min** for one unit at prototype volume.
 | 21 | Dock the core and run the functional check | `V-09`, `V-13`, `V-14` | Seat the core and run the self-test from the companion app | Test rig with a saline torso | Twelve nodes report impedance under 20 k at 10 Hz and all six zones light | 8 | An open node may be a dome, a tap or firmware: this step tells them apart. |
 | 22 | Fit the washing plugs and run the splash test | `V-36`, `V-26`, `V-09` | Close every opening and spray from all directions for 5 min | Spray rig per IEC 60529 IPX4 | No water inside the core or the dock recess after the spray | 10 | Water in the dock corrodes the pogo pins within days. |
 | 23 | Fit the label and inspect the finished vest | `V-37` | Stitch the label at the side seam and inspect against the checklist | Sewing machine, light table | Label present, size marked, no bubble over 1 mm, no adhesive on any dome | 5 | A missing care label makes the wash claim unenforceable. |
-| 24 | Charge, pair and pack | `V-27`, `V-09` | Charge to 60 percent, pair to a test phone, pack with the charger and plugs | Charging bench, pairing station | Charge current 1 A plus or minus 0.1, pairing under 30 s, packed mass under 1750 g | 6 | Shipping at a high state of charge is a transport-regulation problem. |
+| 24 | Charge, pair and pack | `V-27`, `V-09`, `V-38` | Charge to 60 percent, pair to a test phone, weigh, pack with the charger, plugs and insert | Charging bench, pairing station, 1 g balance | Charge current 1 A plus or minus 0.1, pairing under 30 s, shipped mass 904 g plus or minus 20 g | 6 | Shipping at a high state of charge is a transport-regulation problem. |
 
 ## 5. Electrical and electronic specification
 
@@ -300,12 +301,12 @@ Every block, net and current here is this package's design. The sheet shows no e
 
 | Size | Body dimension (mm) | Product dimension (mm) | Mass (g) | Note |
 |---|---|---|---|---|
-| XS | 860 | 310 | 1370 | Cut for an 860 mm chest; the same node pitch is compressed by 12 percent. |
-| S | 920 | 320 | 1440 | One node pitch shorter across the chest than M. |
-| M | 980 | 330 | 1506 | The reference size: all drawings and tests in this package use it. |
-| L | 1060 | 345 | 1610 | Adds one strand row at the flank rather than stretching the web. |
+| XS | 860 | 310 | 771 | Cut for an 860 mm chest; the same node pitch is compressed by 12 percent, and the worn mass scales by 0.91. |
+| S | 920 | 320 | 811 | One node pitch shorter across the chest than M; worn mass scales by 0.96. |
+| M | 980 | 330 | 848 | The reference size: all drawings and tests in this package use it. 848 g worn is the bill sum less the 56 g packaging set. |
+| L | 1060 | 345 | 907 | Adds one strand row at the flank rather than stretching the web; worn mass scales by 1.07. |
 
-**Weight distribution.** Front 54 percent, back 40 percent, core 6 percent. The shoulder straps carry the mass and the buckles only set the girth, so a closed vest does not hang from the sternum module.
+**Weight distribution.** Of 848 g worn, the gel and its moulding are 444 g, the knit and webbing 173 g, the electronics and cell 164 g, and the fixings, buckles, binder and adhesive 67 g. The 56 g packaging set is excluded. The shoulder straps and the knit carrier take that load; the buckles only set the girth, so a closed vest does not hang from the sternum module.
 
 **Skin contact.** Twelve dry stainless domes at 0.8 mm protrusion, loaded by the gel's own tension at roughly 0.3 N per node. The liner patch keeps the flex tail off the skin; no adhesive and no gel is used.
 
@@ -321,48 +322,66 @@ No fit data exists for the sheet's model, so every size here is a design target 
 
 ## 7. Bill of materials
 
-**No supplier has quoted for this bill.** 0 of 37 lines carry a verified price; the rest are estimates, correct to roughly ±40 %. The total is A$1175.20 at one-off quantities and will fall with volume.
+**No supplier has quoted for this bill.** 0 of 38 lines carry a verified price; the rest are estimates, correct to roughly ±40 %. The total is A$1180.70 at one-off quantities and will fall with volume.
 
-| Ref | Item | Qty | Specification | Sourcing | Unit (AUD) | Basis | Lead (days) |
-|---|---|---|---|---|---|---|---|
-| `V-01` | Front gel web panel | 1 | Cast silicone 35A, lime, M size | Custom cast | 210.00 | estimate | 28 |
-| `V-02` | Back gel web panel | 1 | Cast silicone 35A, lime, M size | Custom cast | 195.00 | estimate | 28 |
-| `V-03` | Strand junction doubler | 12 | Integral cast boss | Custom cast | 3.20 | estimate | 28 |
-| `V-04` | Biofeedback node puck | 12 | Two-shot PA-GF/TPE, 34 mm | Custom moulded | 6.50 | estimate | 35 |
-| `V-05` | Electrode dome pair | 12 | 316L, 9 mm, electropolished | Catalogue | 2.10 | estimate | 10 |
-| `V-06` | Node PCB | 12 | 4-layer FR-4, 24 mm round, assembled | Contract assembly | 4.80 | estimate | 21 |
-| `V-07` | Node flex tail | 12 | 2-layer polyimide, 6 mm | Custom flex | 1.40 | estimate | 14 |
-| `V-08` | Conductive knit bus | 1 | Silver-plated nylon tape, 8 mm | Catalogue | 34.00 | estimate | 12 |
-| `V-09` | Core module housing | 1 | PC-ABS with TPE overmould, two-shot | Custom moulded | 22.00 | estimate | 35 |
-| `V-10` | Core PCB | 1 | 6-layer FR-4, 22 x 42 mm, assembled | Contract assembly | 68.00 | estimate | 21 |
-| `V-11` | Lithium-polymer cell | 1 | 2200 mAh, 3.7 V, protected | Catalogue | 46.00 | estimate | 20 |
-| `V-12` | Core strap | 1 | 20 mm polyester webbing, 220 mm | Commodity | 9.00 | estimate | 7 |
-| `V-13` | Dock recess insert | 1 | Cast silicone 50A | Custom cast | 12.00 | estimate | 28 |
-| `V-14` | Pogo pin block | 1 | 6-pin, gold over nickel | Catalogue | 7.50 | estimate | 14 |
-| `V-15` | Haptic actuator | 4 | LRA, 8 mm, 2 V | Catalogue | 11.00 | estimate | 14 |
-| `V-16` | LED zone strip | 6 | 4 side-firing LEDs, flex, frosted lens | Custom flex | 4.60 | estimate | 18 |
-| `V-17` | Side buckle | 2 | POM side-release, 38 mm | Catalogue | 8.50 | estimate | 10 |
-| `V-18` | Closure webbing | 4 | 20 mm polyester, sealed ends | Commodity | 1.90 | estimate | 7 |
-| `V-19` | Closure anchor plate | 4 | 304 stainless, 1.2 mm, laser cut | Custom cut | 2.40 | estimate | 10 |
-| `V-20` | Hem and neckline binder | 1 | Silicone binder tape | Catalogue | 6.00 | estimate | 12 |
-| `V-21` | Armhole binder | 2 | Silicone binder tape, wide | Catalogue | 3.50 | estimate | 12 |
-| `V-22` | Skin-contact liner patch | 12 | Cotton-elastane knit, die cut | Commodity | 1.10 | estimate | 7 |
-| `V-23` | Knit carrier panel | 2 | Recycled polyester-elastane, circular knit | Custom knit | 24.00 | estimate | 21 |
-| `V-24` | Silicone overmould | 1 | 35A over the carrier, second shot | Custom cast | 96.00 | estimate | 28 |
-| `V-25` | Cable channel tube | 1 | Silicone tube, 4 mm bore | Custom cast | 5.00 | estimate | 28 |
-| `V-26` | Charge port plug | 1 | Silicone, tethered | Custom moulded | 2.50 | estimate | 21 |
-| `V-27` | Magnetic charger puck | 1 | 5 V 1 A, USB-C inlet | Catalogue | 18.00 | estimate | 14 |
-| `V-28` | Strap slider | 1 | POM tri-glide, 20 mm | Catalogue | 3.00 | estimate | 10 |
-| `V-29` | Logo plate | 1 | In-mould decoration | Custom moulded | 4.50 | estimate | 21 |
-| `V-30` | PTFE thread | 1 | 0.2 mm bonded filament | Catalogue | 6.00 | estimate | 7 |
-| `V-31` | Medical silicone adhesive | 1 | Addition-cure, 310 ml | Catalogue | 14.00 | estimate | 10 |
-| `V-32` | Conformal coating | 1 | Acrylic, 25 to 75 micrometre | Catalogue | 8.00 | estimate | 7 |
-| `V-33` | Thermal pad | 1 | Silicone gap pad, 1 mm | Catalogue | 2.20 | estimate | 7 |
-| `V-34` | Antenna flex | 1 | LDS flex, U.FL | Custom flex | 6.80 | estimate | 18 |
-| `V-35` | Protection and monitoring IC | 1 | SOT-23 block plus NTC | Catalogue | 3.40 | estimate | 14 |
-| `V-36` | Washing plug set | 1 | Two silicone plugs on a tether | Custom moulded | 5.50 | estimate | 18 |
-| `V-37` | Size and care label | 1 | Woven polyester, ISO 3758 symbols | Commodity | 0.80 | estimate | 7 |
-| | **Total** | | | | **1175.20** | | |
+| Ref | Item | Qty | Specification | Sourcing | Unit (AUD) | Basis | Lead (days) | Unit mass (g) | Mass basis |
+|---|---|---|---|---|---|---|---|---|---|
+| `V-01` | Front gel web panel | 1 | Cast silicone 35A, lime, M size | Custom cast | 210.00 | estimate | 28 | 127 | computed |
+| `V-02` | Back gel web panel | 1 | Cast silicone 35A, lime, M size | Custom cast | 195.00 | estimate | 28 | 110 | computed |
+| `V-03` | Strand junction doubler | 12 | Integral cast boss | Custom cast | 3.20 | estimate | 28 | 2.2 | computed |
+| `V-04` | Biofeedback node puck | 12 | Two-shot PA-GF/TPE, 34 mm | Custom moulded | 6.50 | estimate | 35 | 8 | estimate |
+| `V-05` | Electrode dome pair | 12 | 316L, 9 mm, electropolished | Catalogue | 2.10 | estimate | 10 | 0.5 | computed |
+| `V-06` | Node PCB | 12 | 4-layer FR-4, 24 mm round, assembled | Contract assembly | 4.80 | estimate | 21 | 3.5 | computed |
+| `V-07` | Node flex tail | 12 | 2-layer polyimide, 6 mm | Custom flex | 1.40 | estimate | 14 | 0.6 | estimate |
+| `V-08` | Conductive knit bus | 1 | Silver-plated nylon tape, 8 mm | Catalogue | 34.00 | estimate | 12 | 3.6 | estimate |
+| `V-09` | Core module housing | 1 | PC-ABS with TPE overmould, two-shot | Custom moulded | 22.00 | estimate | 35 | 30 | computed |
+| `V-10` | Core PCB | 1 | 6-layer FR-4, 22 x 42 mm, assembled | Contract assembly | 68.00 | estimate | 21 | 9 | computed |
+| `V-11` | Lithium-polymer cell | 1 | 2200 mAh, 3.7 V, protected | Catalogue | 46.00 | estimate | 20 | 42 | estimate |
+| `V-12` | Core strap | 1 | 20 mm polyester webbing, 220 mm | Commodity | 9.00 | estimate | 7 | 4 | estimate |
+| `V-13` | Dock recess insert | 1 | Cast silicone 50A | Custom cast | 12.00 | estimate | 28 | 12 | computed |
+| `V-14` | Pogo pin block | 1 | 6-pin, gold over nickel | Catalogue | 7.50 | estimate | 14 | 3 | estimate |
+| `V-15` | Haptic actuator | 4 | LRA, 8 mm, 2 V | Catalogue | 11.00 | estimate | 14 | 2.2 | estimate |
+| `V-16` | LED zone strip | 6 | 4 side-firing LEDs, flex, frosted lens | Custom flex | 4.60 | estimate | 18 | 1.2 | estimate |
+| `V-17` | Side buckle | 2 | POM side-release, 38 mm | Catalogue | 8.50 | estimate | 10 | 12 | estimate |
+| `V-18` | Closure webbing | 4 | 20 mm polyester, sealed ends | Commodity | 1.90 | estimate | 7 | 3.2 | estimate |
+| `V-19` | Closure anchor plate | 4 | 304 stainless, 1.2 mm, laser cut | Custom cut | 2.40 | estimate | 10 | 3.6 | computed |
+| `V-20` | Hem and neckline binder | 1 | Silicone binder tape | Catalogue | 6.00 | estimate | 12 | 6 | estimate |
+| `V-21` | Armhole binder | 2 | Silicone binder tape, wide | Catalogue | 3.50 | estimate | 12 | 4 | estimate |
+| `V-22` | Skin-contact liner patch | 12 | Cotton-elastane knit, die cut | Commodity | 1.10 | estimate | 7 | 1.5 | estimate |
+| `V-23` | Knit carrier panel | 2 | Recycled polyester-elastane, circular knit | Custom knit | 24.00 | estimate | 21 | 70 | computed |
+| `V-24` | Silicone overmould | 1 | 35A over the carrier, second shot | Custom cast | 96.00 | estimate | 28 | 60 | computed |
+| `V-25` | Cable channel tube | 1 | Silicone tube, 4 mm bore | Custom cast | 5.00 | estimate | 28 | 12 | computed |
+| `V-26` | Charge port plug | 1 | Silicone, tethered | Custom moulded | 2.50 | estimate | 21 | 3 | estimate |
+| `V-27` | Magnetic charger puck | 1 | 5 V 1 A, USB-C inlet | Catalogue | 18.00 | estimate | 14 | 30 | estimate |
+| `V-28` | Strap slider | 1 | POM tri-glide, 20 mm | Catalogue | 3.00 | estimate | 10 | 2 | estimate |
+| `V-29` | Logo plate | 1 | In-mould decoration | Custom moulded | 4.50 | estimate | 21 | 3 | estimate |
+| `V-30` | PTFE thread | 1 | 0.2 mm bonded filament | Catalogue | 6.00 | estimate | 7 | 1 | estimate |
+| `V-31` | Medical silicone adhesive | 1 | Addition-cure, 310 ml | Catalogue | 14.00 | estimate | 10 | ≤ 30 | unknown |
+| `V-32` | Conformal coating | 1 | Acrylic, 25 to 75 micrometre | Catalogue | 8.00 | estimate | 7 | 2 | estimate |
+| `V-33` | Thermal pad | 1 | Silicone gap pad, 1 mm | Catalogue | 2.20 | estimate | 7 | 2 | computed |
+| `V-34` | Antenna flex | 1 | LDS flex, U.FL | Custom flex | 6.80 | estimate | 18 | 1 | estimate |
+| `V-35` | Protection and monitoring IC | 1 | SOT-23 block plus NTC | Catalogue | 3.40 | estimate | 14 | 0.5 | estimate |
+| `V-36` | Washing plug set | 1 | Two silicone plugs on a tether | Custom moulded | 5.50 | estimate | 18 | 4 | estimate |
+| `V-37` | Size and care label | 1 | Woven polyester, ISO 3758 symbols | Commodity | 0.80 | estimate | 7 | 1 | estimate |
+| `V-38` | Packaging set | 1 | Mailer, moulded pulp insert, dessicant | Packaging supplier | 5.50 | estimate | 10 | 25 | estimate |
+| | **Total** | | | | **1180.70** | | | **903.90** | *sum of the lines* |
+
+### Mass rollup
+
+Shipped mass **903.90 g**, worn mass **847.9 g** (shipped less 56.00 g of packaging), plus up to **30.00 g** from the lines nobody can weigh yet. Every figure in this section is a sum of the bill above; none is typed.
+
+| Group | Lines | Mass (g) | Share of shipped |
+|---|---|---|---|
+| Fabric and carrier | 4 | 174.80 | 19.3 % |
+| Gel web and moulding | 7 | 443.40 | 49.1 % |
+| Electronics and power | 13 | 162.30 | 18 % |
+| Fixings, seals and adhesives | 11 | 67.40 | 7.5 % |
+| Packaging and accessories (not worn) | 3 | 56.00 | 6.2 % |
+| **Shipped total** | 38 | **903.90** | 100 % |
+
+**What is not in the total yet.**
+
+- `V-31` Medical silicone adhesive, up to 30 g: Mass of adhesive dispensed per garment, weighed on the dispensers before and after a build — on the seam and node-seat beads on one size M garment, by 0.01 g balance on the cartridge, or a cured coupon of the same bead, to ±2 g.
 
 ## 8. Drawings and documentation
 
@@ -400,7 +419,7 @@ The dimensioned sheet in this package is drawn from the dimensions in section 2,
 | `t-v-19` | Skin sensitisation | safety | No sensitisation reaction in ISO 10993-10 testing of every skin-contact material | Third-party biological evaluation on finished-material coupons | Any material is a sensitiser, or a supplier certificate is missing | Proposed engineering specification |
 | `t-v-20` | Worn thermal soak | safety | Housing face stays under 38 C and skin patch under 41 C for 4 h at 30 C ambient | Worn on the thermal torso in a climate chamber at the stated ambient | Either limit is exceeded at any point in the soak | Proposed engineering specification |
 | `t-v-21` | Drop | durability | 1 m drop onto concrete, 6 faces, core docked, no loss of function | Drop rig onto a concrete slab, then repeat the functional check | The core unseats, a node cracks, or the self-test fails | Proposed engineering specification |
-| `t-v-22` | End-of-line check | manufacturing | Every unit passes 24 recorded steps and a 12-node self-test before packing | Traveller sheet plus the rig self-test, stored against the serial number | Any step is unsigned or a node reads open at end of line | Proposed engineering specification |
+| `t-v-22` | End-of-line check | manufacturing | Every unit passes 24 recorded steps, a shipped mass of 904 g ±20 g and a 12-node self-test before packing | Traveller sheet, a 1 g balance and the rig self-test, stored against the serial number | Any step is unsigned, the mass is outside 884 to 924 g, or a node reads open at end of line | Proposed engineering specification |
 | `t-v-23` | Wear trial | functional | 5 wearers, 8 h each, no pressure mark over 15 mm and no node lost contact for more than 5 min | Supervised wear with a contact log and a skin check at 2 h intervals | A wearer stops the trial for discomfort, or contact is lost for more than 5 min | Proposed engineering specification |
 
 Breakdown: 6 functional, 10 durability, 6 safety, 1 manufacturing.
@@ -467,7 +486,7 @@ The research read these pages for this package:
 - The gel tears at a strand crossing under the arm, where the load concentrates. Mitigation: minimum 9 mm strand, doubler at every crossing, and the 12 kN/m tear gate.
 - Node contact is lost when the wearer raises an arm, because the gel lifts off the chest. Mitigation: node seats tied to the carrier, not to the gel alone, and a wear trial that measures contact loss.
 - The cell runs warm against the sternum in a closed garment. Mitigation: gap pad, 12 mm air path, supervisor cut-off at 41 C, and no charging while worn.
-- A 1.5 kg garment is uncomfortable enough that nobody wears it for 8 h. Mitigation: mass is carried by the straps, and the pilot build must hit the 1 506 g target within 60 g.
+- A 904 g garment is still heavy enough that a wearer notices it after 8 h. Mitigation: the knit carrier and the straps carry it, and the pilot build must land within 20 g of the 904 g shipped figure or the rollup is wrong.
 - Wash water reaches a node through the flex exit. Mitigation: potted exit, liner patch, IPX4 rig on every build, and 25-cycle wash testing.
 - Silicone and electronics are hard to recycle, so the sustainability claim on the sheet is weak. Mitigation: separate the core, publish take-back, and do not claim recyclability this package cannot support.
 - The cost estimate is 30 to 50 percent low at pilot volumes compared with the 1 000-unit assumption. Mitigation: stage 8 measures actual cost against the A$1 175 estimate and the variance is reported, not smoothed.
