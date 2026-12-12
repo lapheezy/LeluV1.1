@@ -17,6 +17,8 @@ import { join } from "node:path";
 import type { ProductSpecification } from "../../src/core/projects/flagship/Specification";
 import { PENDANT_SPECIFICATION } from "../../src/core/projects/flagship/spec/PendantSpecification";
 import { VEST_SPECIFICATION } from "../../src/core/projects/flagship/spec/VestSpecification";
+import { PENDANT_SHEETS, VEST_SHEETS } from "../../src/core/projects/flagship/spec/PendantDrawings";
+import { calloutTable, calloutTableHeight } from "./sheet-table.mts";
 
 const OUT = join("docs", "missions", "h1-38", "sheets");
 const INK = "#e8e4dc";
@@ -24,7 +26,21 @@ const DIM = "rgba(232,228,220,0.45)";
 const ACCENT = "#7dd3fc";
 const WARM = "#f0b98a";
 
-const esc = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").
+  replace(/"/g, "&quot;");
+
+const prefixOf = (spec: ProductSpecification) => (spec.id === "eeg-pendant" ? "pendant" : "vest");
+
+const modelOf = (id: string) => {
+  const found = [...PENDANT_SHEETS, ...VEST_SHEETS].find((entry) => entry.id === id);
+  if (!found) throw new Error(`no sheet model for ${id}`);
+  return found;
+};
+
+/** The callout table for a sheet, from its model. Throws if a declared row has no drawing. */
+function sheetTable(id: string, x: number, y: number, width: number, columns = 1): string {
+  return calloutTable(modelOf(id), { x, y, width, columns, ink: INK, dim: DIM, accent: ACCENT });
+}
 
 function frame(title: string, subtitle: string, width: number, height: number, body: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(title)}">
@@ -78,8 +94,8 @@ function vestSheet(spec: ProductSpecification): string {
     `${spec.title} — dimensioned elevation`,
     "Schematic envelope with the package's own dimensions. Labels state the basis of each value.",
     width,
-    height,
-    body.join("\n  "),
+    height + 190,
+    [...body, sheetTable(`${prefixOf(spec)}-dimensioned-front`, 180, 750, 680, 2)].join("\n  "),
   );
 }
 
@@ -168,7 +184,7 @@ function pendantSheet(spec: ProductSpecification): string {
   body.push(`<path d="M ${cx - (bailW / 2) * s} ${topY + 6} L ${cx - (bailW / 2) * s} ${bailTop + 18} Q ${cx - (bailW / 2) * s} ${bailTop} ${cx} ${bailTop} Q ${cx + (bailW / 2) * s} ${bailTop} ${cx + (bailW / 2) * s} ${bailTop + 18} L ${cx + (bailW / 2) * s} ${topY + 6}" fill="none" stroke="${WARM}" stroke-width="2.2"/>`);
   body.push(`<polygon points="${outline.join(" ")}" fill="rgba(240,185,138,0.05)" stroke="${WARM}" stroke-width="2.4"/>`);
   body.push(`<polygon points="${[...paneLeft, ...paneRight.reverse()].join(" ")}" fill="rgba(125,211,252,0.06)" stroke="rgba(125,211,252,0.75)" stroke-width="1.5"/>`);
-  body.push(`<text x="${cx}" y="${yOf(6)}" text-anchor="middle" fill="rgba(232,228,220,0.5)" font-family="ui-monospace, monospace" font-size="11">INSET PANE</text>`);
+  body.push(`<text x="${cx}" y="${yOf(6)}" text-anchor="middle" fill="rgba(232,228,220,0.5)" font-family="ui-monospace, monospace" font-size="11">PN-02 INSET PANE</text>`);
 
   /* Side parts ride the wall, so they are drawn as bands on the silhouette. */
   const padTop = 14;
@@ -264,8 +280,8 @@ function pendantSheet(spec: ProductSpecification): string {
     `${spec.title} — dimensioned elevation`,
     "Teardrop path drawn from section 2: dome, tangent sides, radiused point. Every dimension line ends on a feature of that path.",
     1180,
-    800,
-    body.join("\n  "),
+    990,
+    [...body, sheetTable("pendant-elevation-front", 150, 830, 880, 3)].join("\n  "),
   );
 }
 
@@ -315,12 +331,14 @@ function wiringSheet(spec: ProductSpecification): string {
   const footY = originY + Math.ceil(blocks.length / cols) * (boxH + gapY) + 6;
   body.push(`<text x="60" y="${footY}" fill="${INK}" font-family="ui-monospace, monospace" font-size="12">POWER: ${power.batteryMah} mAh @ ${power.nominalV} V — LOAD ${power.loadMa} mA — RUNTIME ${power.runtimeH} h</text>`);
   body.push(`<text x="60" y="${footY + 22}" fill="${DIM}" font-family="ui-monospace, monospace" font-size="11">${spec.electrical.nets.length} NETS — see section 5 for the signal and failure mode of each</text>`);
+  const wiringId = `${prefixOf(spec)}-wiring`;
+  const wiringTable = sheetTable(wiringId, 60, footY + 60, 940, 3);
   return frame(
     `${spec.title} — wiring diagram`,
     `${blocks.length} blocks, ${spec.electrical.nets.length} nets, drawn from the package's electrical section.`,
     width,
-    height,
-    body.join("\n  "),
+    footY + 80 + calloutTableHeight(modelOf(wiringId), 22, 3),
+    [...body, wiringTable].join("\n  "),
   );
 }
 
@@ -348,12 +366,14 @@ function assemblySheet(spec: ProductSpecification): string {
   });
   const total = steps.reduce((sum, step) => sum + step.minutes, 0);
   body.push(`<text x="60" y="${height - 52}" fill="${INK}" font-family="ui-monospace, monospace" font-size="12">${steps.length} STEPS — ${total} min — each step carries the operator check from section 4</text>`);
+  const assemblyId = `${prefixOf(spec)}-assembly`;
+  const assemblyTable = sheetTable(assemblyId, 60, 140 + perColumn * rowH + 20, width - 120, 3);
   return frame(
     `${spec.title} — assembly sequence`,
     `${steps.length} operations in order, with the sub-assembly each step closes.`,
     width,
-    height,
-    body.join("\n  "),
+    140 + perColumn * rowH + 40 + calloutTableHeight(modelOf(assemblyId), 22, 3),
+    [...body, assemblyTable].join("\n  "),
   );
 }
 

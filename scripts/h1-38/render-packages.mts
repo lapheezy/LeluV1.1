@@ -270,7 +270,7 @@ function packageMarkdown(spec: ProductSpecification): string {
   lines.push("## 7. Bill of materials");
   lines.push("");
   lines.push(
-    `**No supplier has quoted for this bill.** ${spec.verifiedPrices} of ${spec.bom.length} lines carry a verified price; the rest are estimates, correct to roughly ±40 %. The total is ${money(bomTotal)} at one-off quantities and will fall with volume.`,
+    `**No supplier has quoted for this bill.** ${spec.verifiedPrices} of ${spec.bom.length} lines carry a fully verified price and ${spec.verifiedCostComponents} price component was read at a source; the rest are estimates, correct to roughly ±40 %. The total is ${money(bomTotal)} at one-off quantities and will fall with volume.`,
   );
   lines.push("");
   lines.push("| Ref | Item | Qty | Specification | Sourcing | Unit (AUD) | Basis | Lead (days) | Unit mass (g) | Mass basis |");
@@ -283,6 +283,22 @@ function packageMarkdown(spec: ProductSpecification): string {
   }
   lines.push(`| | **Total** | | | | **${bomTotal.toFixed(2)}** | | | **${sumMassG(spec.bom).toFixed(2)}** | *sum of the lines* |`);
   lines.push("");
+  const priced = spec.bom.filter((entry) => entry.price && entry.price.length > 0);
+  if (priced.length > 0) {
+    lines.push("### Price check: the one line taken apart");
+    lines.push("");
+    lines.push("A custom part is material plus work. Only the material can be verified from a supplier list; the work is a quote nobody has given. Splitting the line keeps the verified part visible instead of hiding it inside a guess.");
+    lines.push("");
+    lines.push("| Line | Component | AUD | Basis | Source and arithmetic |");
+    lines.push("|---|---|---|---|---|");
+    for (const entry of priced) {
+      for (const part of entry.price ?? []) {
+        const evidence = part.basis === "verified" ? `${esc(part.source ?? "")} — *${esc(part.arithmetic ?? "")}* (read ${esc(part.checkedOn ?? "")})` : "no source: a judgement about a one-off job";
+        lines.push(`| \`${entry.ref}\` | ${esc(part.label)} | ${part.aud.toFixed(2)} | ${part.basis === "verified" ? "**verified**" : "estimate"} | ${evidence} |`);
+      }
+    }
+    lines.push("");
+  }
   lines.push("### Mass rollup");
   lines.push("");
   const massTotal = sumMassG(spec.bom);

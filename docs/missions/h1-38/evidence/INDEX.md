@@ -24,6 +24,30 @@ Inspected: the labels render as text, the 22 pendant steps and 24 vest steps are
 nothing but the two packaging steps differs between before and after. These are renders of the SVG
 the generator writes, not screenshots of an application.
 
+## The pendant drawing package (H1.40)
+
+Ten sheets, all generated from the package data by `scripts/h1-38/render-sheets.mts` and
+`scripts/h1-38/render-pendant-drawings.mts`, then rasterised from the SVG at 2000 px wide and opened.
+Every sheet carries a dimension table read from section 2 and a callout table read from the sheet
+model, so the rows are the leaders.
+
+| Sheet | Pixels | What it proves |
+|---|---|---|
+| `pendant-dimensioned-front.png` | 2000 × 1678 | The teardrop path, the window, the two wall features and the bail, each dimension ending on a drawn feature |
+| `pendant-elevation-side.png` | 2000 × 1333 | Depth 9.5, wall 1.1, pane 0.7, bezel 1.6, module proud 1.6, pad proud 1.2 (hidden line, far wall) |
+| `pendant-elevation-rear.png` | 2000 × 1167 | Back plate, four screws, four contacts, gasket land, pad length and width |
+| `pendant-section-band.png` | 2000 × 1267 | A–A through the pad line: wall, cavity, pane, pad and contact in section |
+| `pendant-section-cavity.png` | 2000 × 1452 | B–B on the centre line: pane, gasket, cell, thermal pad, board, back plate, and the cavity depth drawn open with a question mark |
+| `pendant-detail-point.png` | 2000 × 1385 | R8 point at 4:1 and the pad stack with its 3 mm contact disc |
+| `pendant-detail-bail.png` | 2000 × 1636 | Bail 8.5, bore 1.8, ring Ø6, eyelet Ø4, first link 4, and the worst case that forced the bore change |
+| `pendant-exploded.png` | 2000 × 1297 | All 33 bill lines with quantity and mass; the table is the bill |
+| `pendant-wiring.png` | 2000 × 1280 | Every block on its rail, every net, with a callout row per block part |
+| `pendant-assembly.png` | 2000 × 1848 | 22 steps with parts and checks, plus a callout row per part |
+
+Inspected: labels render as text, leaders end on drawn features, nothing is clipped, and the
+callout table on each sheet lists exactly the parts its leaders name. The vest keeps its three
+sheets, now with callout tables; its drawing package is the next piece.
+
 ## Why there are no browser screenshots (measured, not assumed)
 
 `evidence/screens/run-0*.png` are reconstructions, not captures, for these reasons:

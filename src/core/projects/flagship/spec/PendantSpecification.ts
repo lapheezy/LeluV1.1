@@ -741,7 +741,7 @@ const COMPONENTS: Component[] = [
     qty: 1,
     purpose: "Carries the inset, the two side parts, the bail eyelet and the back plate; it is the whole structure.",
     construction: "CNC-milled teardrop with a stepped recess for the glass and four brass thread inserts in the back face",
-    material: "C110 copper, 1.1 mm wall, 10 mm plate stock",
+    material: "C110 copper, 1.1 mm wall, milled from 12 mm plate stock",
     interfaces: ["Stepped recess for the glass", "Gasket land on the back face", "Brazed eyelet at the shoulder", "Two tapped M1.4 holes on the right wall"],
     dependsOn: ["PN-22", "PN-28"],
     connectsTo: ["PN-02", "PN-16", "PN-17", "PN-24", "PN-18"],
@@ -1006,7 +1006,7 @@ const COMPONENTS: Component[] = [
     dependsOn: ["PN-20", "PN-22"],
     connectsTo: ["PN-20", "PN-22"],
     basis: "observed",
-    note: "The small ring between bail and eyelet is visible, and it is round. The seam, not the wire, is the weak point: a soft-soldered 0.5 mm² lap carries about 20 N at 40 MPa against a 59 N working load, so it is brazed instead. LÉLU called the ring the weak link before this package did.",
+    note: "The small ring between bail and eyelet is visible, and it is round. The seam, not the wire, is the weak point: a soft-soldered 0.5 mm² lap carries about 20 N at 40 MPa against a 59 N working load on the PN-23 chain, so it is brazed instead. LÉLU called the ring the weak link before this package did.",
   },
   {
     ref: "PN-22",
@@ -1447,6 +1447,7 @@ const ELECTRICAL: Electrical = {
     nominalV: 3.7,
     runtimeH: 8.18,
     loadMa: 8.8,
+    usableFraction: 0.8,
     note: "90 mAh less 20 % for cold and ageing is 72 mAh; at 8.8 mA average that is 8.18 h. The radio's peak current is 12 mA, so the cell must supply 25 mA pulses without dropping below 3.0 V.",
   },
   safety: [
@@ -1489,7 +1490,28 @@ const WEARABILITY: Wearability = {
 /* ----------------------------------- BOM ----------------------------------- */
 
 const BOM: BomEntry[] = [
-  { ref: "PN-01", name: "Frame, teardrop", qty: 1, spec: "C110 copper, milled, brushed", sourcing: "Local machine shop, one-off", unitCostAud: 18, costBasis: "estimate", leadTimeDays: 10, note: "Machining time dominates; a die-cast shell would halve it at 500 units." },
+  {
+    ref: "PN-01",
+    name: "Frame, teardrop",
+    qty: 1,
+    spec: "C110 copper, milled from 12 mm plate, brushed",
+    sourcing: "Local machine shop, one-off",
+    unitCostAud: 18,
+    costBasis: "estimate",
+    leadTimeDays: 10,
+    note: "Machining time dominates; a die-cast shell would halve it at 500 units. The material part is verified, the work is not.",
+    price: [
+      {
+        label: "C110 plate blank, 44 × 29 × 12 mm",
+        aud: 5.05,
+        basis: "verified",
+        source: "materialpricebook.com, C110 copper plate 3/16 in, US$10.85/lb, prices last updated December 2026; RBA AUD/USD 0.6494 at 4.00 pm 11 Dec 2026",
+        checkedOn: "2026-12-12",
+        arithmetic: "blank 44 × 29 × 12 mm = 15 312 mm³ × 8.96 g/cm³ = 137.2 g = 0.1372 kg; US$10.85/lb ÷ 0.4536 = US$23.92/kg; 0.1372 × 23.92 = US$3.28; ÷ 0.6494 = A$5.05",
+      },
+      { label: "Machining, one-off, 10 days", aud: 12.95, basis: "estimate" },
+    ],
+  },
   { ref: "PN-02", name: "Inset glass", qty: 1, spec: "Aluminosilicate, 0.7 mm, printed, laser-cut", sourcing: "Specialist glass cutter", unitCostAud: 6.5, costBasis: "estimate", leadTimeDays: 21, note: "Minimum order is usually 50 pieces; one piece costs the same as ten." },
   { ref: "PN-03", name: "Light guide", qty: 1, spec: "PMMA 0.8 mm, laser-etched emblem", sourcing: "Laser cutting service", unitCostAud: 2.2, costBasis: "estimate", leadTimeDays: 7, note: "Etch depth controls brightness; a second pass is cheap." },
   { ref: "PN-04", name: "LED array", qty: 1, spec: "6 × side-emitting LED on FPC, cyan and violet", sourcing: "Catalogue", unitCostAud: 3.4, costBasis: "estimate", leadTimeDays: 14, note: "Custom FPC has a 100 piece minimum; hand-wired LEDs are the prototype route." },
@@ -1509,7 +1531,7 @@ const BOM: BomEntry[] = [
   { ref: "PN-18", name: "Micro-controller module", qty: 1, spec: "Machined copper, USB-C pocket, two M1.4 holes", sourcing: "Local machine shop", unitCostAud: 9.2, costBasis: "estimate", leadTimeDays: 10, note: "Small part, two setups; the pocket is the expensive feature." },
   { ref: "PN-19", name: "Module fasteners", qty: 2, spec: "M1.4 × 2, A2 stainless, torx", sourcing: "Fastener supplier", unitCostAud: 0.18, costBasis: "estimate", leadTimeDays: 7, note: "Sold in 100s; per-piece cost is small." },
   { ref: "PN-20", name: "Bail", qty: 1, spec: "Copper strap 1.5 mm, formed, 1.6 mm bore", sourcing: "Local silversmith", unitCostAud: 1.6, costBasis: "estimate", leadTimeDays: 7, note: "Hand formed, so cost is time, not material." },
-  { ref: "PN-21", name: "Jumper ring", qty: 1, spec: "1.2 mm copper wire, 6 mm OD, soldered", sourcing: "Local silversmith", unitCostAud: 0.55, costBasis: "estimate", leadTimeDays: 7, note: "Two minutes of work at bench rate." },
+  { ref: "PN-21", name: "Jumper ring", qty: 1, spec: "1.2 mm copper wire, 6 mm OD, silver-brazed seam", sourcing: "Local silversmith", unitCostAud: 0.55, costBasis: "estimate", leadTimeDays: 7, note: "Two minutes of work at bench rate." },
   { ref: "PN-22", name: "Eyelet", qty: 1, spec: "Turned copper, 4 mm OD, brazed", sourcing: "Local machine shop", unitCostAud: 0.4, costBasis: "estimate", leadTimeDays: 10, note: "The braze is the cost: it is a skilled joint." },
   { ref: "PN-23", name: "Chain", qty: 1, spec: "4 × 3 mm oval copper links, 1.2 mm wire, 500 mm, every second link soldered", sourcing: "Jewellery supplier", unitCostAud: 11.5, costBasis: "estimate", leadTimeDays: 14, note: "About 179 links at 74 mg each is 13.3 g of copper, so copper alone is about 0.8 AUD at metal price; the rest is assembly time." },
   { ref: "PN-24", name: "Sensor pad", qty: 1, spec: "Copper 16.8 × 8 × 1.2 mm, engraved", sourcing: "Local machine shop", unitCostAud: 3.1, costBasis: "estimate", leadTimeDays: 10, note: "0.2 mm engraving is the risk: one broken cutter per few parts." },
@@ -1533,11 +1555,11 @@ const TESTS: TestSpec[] = [
   { id: "t-charge", name: "Charging", type: "functional", criterion: "20 % to 80 % in 150 min or less at 23 °C ambient", method: "Discharge to 20 %, charge on a 5 V 0.5 A source, log time", equipment: "USB meter, thermocouple", failsWhen: "Charge takes longer than 150 min, or the charger stops early", basis: "proposed" },
   { id: "t-gauge", name: "Fuel gauge accuracy", type: "functional", criterion: "Reported charge within 5 % of a coulomb reference over one full cycle", method: "Log both counters through a 1 A discharge at 0.2 C", equipment: "Electronic load, logger", failsWhen: "Error exceeds 5 % at any point after the first 10 %", basis: "proposed" },
   { id: "t-drop", name: "Drop", type: "durability", criterion: "6 drops from 1.0 m onto ceramic tile, chain attached, no loss of function and glass intact", method: "Drop rig, 3 orientations, 2 drops each, function check after each", equipment: "Drop rig, tile plate", failsWhen: "Glass cracks, the bail opens, or a channel stops", basis: "proposed" },
-  { id: "t-chainpull", name: "Chain and bail pull", type: "durability", criterion: "100 N held for 60 s with 0.2 mm or less permanent set", method: "Tensile machine on the chain with the frame fixed", equipment: "Tensile tester", failsWhen: "Joint opens, eyelet cracks, or set exceeds 0.2 mm", basis: "proposed" },
-  { id: "t-ringseam", name: "Jumper ring seam", type: "durability", criterion: "100 N held for 60 s on the brazed seam, opening 0.1 mm or less", method: "Pull the ring on a mandrel through the bore and measure the seam before and after", equipment: "Tensile tester, 10x loupe", failsWhen: "The seam opens, or the ring distorts more than 0.2 mm across the bore", basis: "proposed" },
+  { id: "t-chainpull", name: "Chain and bail pull", type: "durability", criterion: "100 N held for 60 s on the PN-23 chain with PN-20 fixed, 0.2 mm or less permanent set", method: "Tensile machine on the PN-23 chain with the PN-01 frame fixed", equipment: "Tensile tester", failsWhen: "Joint opens, eyelet cracks, or set exceeds 0.2 mm", basis: "proposed" },
+  { id: "t-ringseam", name: "Jumper ring seam", type: "durability", criterion: "100 N held for 60 s on the PN-21 brazed seam, opening 0.1 mm or less", method: "Pull the PN-21 ring on a mandrel through the PN-20 bore and measure the seam before and after", equipment: "Tensile tester, 10x loupe", failsWhen: "The seam opens, or the ring distorts more than 0.2 mm across the bore", basis: "proposed" },
   { id: "t-flex", name: "FPC flex", type: "durability", criterion: "500 cycles at a 1 mm bend radius with 0 open circuits", method: "Flex jig with continuity monitoring", equipment: "Flex jig, multimeter", failsWhen: "Resistance rises above 1 Ω or opens", basis: "proposed" },
   { id: "t-wear", name: "Simulated wear", type: "durability", criterion: "500 h at 0.5 mL sweat per hour with 0 visible corrosion on contacts", method: "Artificial sweat per EN 1811, 37 °C chamber, weekly inspection", equipment: "Environmental chamber", failsWhen: "Pitting or discolouration on a contact face", basis: "proposed" },
-  { id: "t-gasketage", name: "Gasket ageing", type: "durability", criterion: "Compression set 20 % or less after 200 open and close cycles at 0.45 N·m", method: "Cycle the back plate, measure the gasket section after each 50", equipment: "Torque driver, micrometer", failsWhen: "Set exceeds 20 % or the leak test then fails", basis: "proposed" },
+  { id: "t-gasketage", name: "Gasket ageing", type: "durability", criterion: "PN-16 compression set 20 % or less after 200 open and close cycles at 0.45 N·m", method: "Cycle the PN-17 back plate, measure the PN-16 gasket section after each 50", equipment: "Torque driver, micrometer", failsWhen: "Set exceeds 20 % or the leak test then fails", basis: "proposed" },
   { id: "t-temp", name: "Skin temperature", type: "safety", criterion: "Shell surface at or below 43 °C during charge at 30 °C ambient", method: "Thermocouples on the back plate and the module, charge from 20 %", equipment: "Thermocouples, chamber", failsWhen: "Any measured point exceeds 43 °C", basis: "proposed" },
   { id: "t-leak", name: "Ingress", type: "safety", criterion: "No water inside after 30 min at 1 m depth, checked by dye and mass gain under 0.1 g", method: "Immersion in a pressure pot with dye tracer", equipment: "Pressure pot, balance", failsWhen: "Dye is found inside or the unit gains 0.1 g or more", basis: "proposed" },
   { id: "t-battery", name: "Cell protection", type: "safety", criterion: "Cut-off at 4.25 V charge and 2.9 V discharge, 0 thermal events in 10 abuse tests", method: "Over-charge, over-discharge, short, crush and heat the pack in a fire box", equipment: "Fire box, cycler", failsWhen: "Vent, flame, or a cut-off outside the stated window", basis: "proposed" },
@@ -1545,7 +1567,7 @@ const TESTS: TestSpec[] = [
   { id: "t-insulation", name: "Insulation", type: "safety", criterion: "10 MΩ or more between the electrode circuit and the USB shell at 500 V DC", method: "Insulation tester with the unit assembled and the port wetted", equipment: "Insulation tester", failsWhen: "Resistance falls below 10 MΩ", basis: "proposed" },
   { id: "t-impedance", name: "Contact impedance", type: "manufacturing", criterion: "50 kΩ or less at 10 Hz on all 5 pads", method: "Two-electrode sweep against a saline felt phantom", equipment: "Impedance analyser", failsWhen: "Any pad exceeds 50 kΩ", basis: "proposed" },
   { id: "t-mass", name: "Mass check", type: "manufacturing", criterion: "46.4 g ±1.5 g worn, packaging excluded", method: "Weigh on a 0.01 g balance with the chain fitted and the packaging set aside", equipment: "Balance", failsWhen: "Mass is outside 44.9 to 47.9 g", basis: "proposed" },
-  { id: "t-torque", name: "Seal torque", type: "manufacturing", criterion: "4 screws at 0.45 ±0.05 N·m and gasket compression 25 ±5 %", method: "Torque driver on every unit, shim check on the first of each batch", equipment: "Torque driver, shim set", failsWhen: "Any screw is outside the window or compression is outside 20 to 30 %", basis: "proposed" },
+  { id: "t-torque", name: "Seal torque", type: "manufacturing", criterion: "4 PN-27 screws at 0.45 ±0.05 N·m and PN-16 compression 25 ±5 %", method: "Torque driver on every unit, shim check on the first of each batch", equipment: "Torque driver, shim set", failsWhen: "Any screw is outside the window or compression is outside 20 to 30 %", basis: "proposed" },
   { id: "t-mask", name: "Emblem alignment", type: "manufacturing", criterion: "Emblem within 0.3 mm of the drawing datum in both axes", method: "Optical comparator against the printed overlay", equipment: "Comparator", failsWhen: "Offset exceeds 0.3 mm in either axis", basis: "proposed" },
   { id: "t-serial", name: "Traceability", type: "manufacturing", criterion: "100 % of units carry a serial and an impedance record", method: "Audit the build log against the shipped serials", equipment: "Build log", failsWhen: "Any shipped unit has no record", basis: "proposed" },
 ];
@@ -1630,6 +1652,7 @@ export const PENDANT_SPECIFICATION: ProductSpecification = {
   massUnknownMaxG: 1,
   costAud: 134.59,
   verifiedPrices: 0,
+  verifiedCostComponents: 1,
 };
 
 export default PENDANT_SPECIFICATION;

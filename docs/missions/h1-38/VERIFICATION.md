@@ -246,6 +246,61 @@ credential looked up through the project's contract.
 **Status: independent on the calculation and the test, invalid on the record-keeping.** The figure is
 sound for her gauge and is not merged, because the gauge itself is still unmeasured.
 
+## 11. H1.40: eight checkers, ten sheets, one verified price
+
+Added 2026-12-12. Baseline `a9481d6941fe8d1a6af3ae6a238fdef42fee8b9d`.
+
+### The checkers
+
+Eight rules in `src/core/projects/flagship/DrawingChecks.ts`, each a pure function over the package
+and the sheet model, each proved able to fail in `tests/h1-40-checkers.test.ts` by breaking a copy of
+the real package.
+
+| Rule | What it refuses | The break that proves it |
+|---|---|---|
+| drawing-to-table | a sheet id that is not in section 2; a critical dimension on no sheet; a sheet with no callout | adds `dim-does-not-exist`; removes `dim-bail-bore` from every sheet |
+| bom-to-assembly | a bill line no step installs; a step naming an unbilled part | removes PN-21 from its step; adds PN-99 to step 1 |
+| counts | a register quantity that disagrees with the bill; a gap in the step order | adds one to PN-27; deletes step 7 |
+| evidence-classes | an observed row whose note derives its number; an observed row in mm | relabels PN-20 observed with a datasheet justification; changes a ratio row to mm |
+| unsupported-measurements | an unknown with no plan; a stack blocked by a resolved row; a blocked stack that does not admit it | deletes the cavity-depth plan; points every blocker at `dim-height`; rewrites a blocked note as "checked and fine" |
+| missing-tolerances | a contributor with no tolerance and no blocker; a stored result that is not the computed one | nulls a tolerance; edits a stored margin |
+| electrical | a block current that breaks the budget; a net with no end; a block missing from the wiring sheet | adds 5 mA; empties a net; drops a wiring callout |
+| structural | a force figure with no item named; a mass that is not the bill sum | adds a 120 N test with no part; adds 1 g to the stated mass |
+
+All eight run clean on both real packages. The suite is 42 tests green.
+
+### The contradictions the checkers found, and the fixes
+
+1. **Vest blocks named hardware, not parts.** All eleven `part` fields held a description, so no block
+   resolved to a component. `part` is now a ref and `hardware` holds the words.
+2. **Runtime did not follow from the budget.** 8.18 h from 90 mAh and 8.8 mA is 10.23 h; 31.5 h from
+   2 200 mAh and 55.9 mA is 39.36 h. Both are 80 % of the cell, which was never stated. `usableFraction`
+   is now a field and the checker recomputes it.
+3. **Eleven force figures had no owner.** Five pendant and six vest criteria quoted newtons without
+   naming the part that carries the load. Each now names it.
+4. **PN-21 was soldered in the bill and brazed in the component.** Both say silver-brazed.
+5. **PN-01 was milled from 10 mm plate.** A 9.5 mm deep shell with a 1.1 mm wall needs 12 mm stock.
+6. **`fit-pad-skin` did not admit its blocker.** It now names `dim-pad-proud` and says blocked.
+
+### The drawing package
+
+Ten sheets, generated from the data, each with a dimension table read from section 2 and a callout
+table read from the sheet model. The renderer aborts if a leader has no row or a row has no leader.
+Pixel sizes and what each sheet proves are in `evidence/INDEX.md`.
+
+### The verified price
+
+The frame is a one-off machined part, so its price is material plus work. Only the material can be
+verified, and the line now says which is which:
+
+- Blank: 44 × 29 × 12 mm = 15 312 mm³ × 8.96 g/cm³ = 137.2 g = 0.1372 kg.
+- C110 plate: US$10.85/lb (materialpricebook, December 2026) ÷ 0.4536 = US$23.92/kg.
+- 0.1372 × 23.92 = US$3.28; at the RBA rate of 0.6494 AUD/USD on 11 December 2026, A$5.05.
+- Machining: A$12.95, an estimate. The line total stays A$18.00 and its basis stays `estimate`.
+
+So the package reports 1 verified price component out of 72 lines, and does not claim a verified
+line price it cannot support. The method is the same for the other 71.
+
 ### What this does not change
 
 - **No test has been run on hardware.** Twenty pendant and 23 vest tests are specifications. A

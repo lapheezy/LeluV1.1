@@ -47,7 +47,7 @@ const fits: ToleranceStack[] = [
     ],
     limit: { description: "Pad must stand 0.5 mm proud of the shell line at the contact point", value: 0.5, direction: "at-least" },
     computed: { nominal: 0, worstCaseMin: null, worstCaseMax: null, margin: null, verdict: "blocked", blockedBy: null },
-    note: "The stand-off is a design number; the tilt is not. A hanging pendant turns, and how far it turns at the pad decides whether the pad or the shell touches. That needs the real step height and a wear trial with pressure film, so the stack stops here rather than assuming a tilt.",
+    note: "Blocked at dim-pad-proud, which is unknown until the pad is measured on the piece. The stand-off is a design number; the tilt is not. A hanging pendant turns, and how far it turns at the pad decides whether the pad or the shell touches. That needs the real step height and a wear trial with pressure film, so the stack stops here rather than assuming a tilt.",
   },
   {
     id: "fit-chain-bail",

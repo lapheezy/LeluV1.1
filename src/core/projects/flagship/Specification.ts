@@ -140,6 +140,11 @@ export interface ElectricalBlock {
   part: string;
   /** Bus or net it sits on. */
   interface: string;
+  /**
+   * The hardware the block lives on, in plain words. `part` is a part number, so
+   * a block can be found on the bill; this is the chip or module it describes.
+   */
+  hardware?: string;
   /** Supply rail, e.g. "3V0". */
   rail: string;
   currentMa: number;
@@ -164,6 +169,12 @@ export interface PowerBudget {
   runtimeH: number;
   /** Sum of the block currents, mA. */
   loadMa: number;
+  /**
+   * Fraction of the cell that the runtime figure is allowed to use. A pouch cell
+   * run to cutoff is a cell that dies early, so runtime is quoted on the usable
+   * part and the fraction is stated instead of being folded into the arithmetic.
+   */
+  usableFraction?: number;
   note: string;
 }
 
@@ -254,6 +265,24 @@ export interface MassEntry {
 /** A per-ref table of masses, merged into a bill so the bill literals stay short. */
 export type MassTable = Record<string, MassEntry>;
 
+/**
+ * One part of a line's price. A custom part is material plus work, and only one
+ * of those can usually be verified: a supplier lists plate by the kilogram, a
+ * machine shop quotes a one-off by the hour. Splitting the line keeps the
+ * verified part visible instead of hiding it inside a guess.
+ */
+export interface CostComponent {
+  label: string;
+  aud: number;
+  basis: "verified" | "estimate";
+  /** Where the price was seen. Required when `basis` is `verified`. */
+  source?: string;
+  /** The date the price was read. Required when `basis` is `verified`. */
+  checkedOn?: string;
+  /** The arithmetic from the source figure to this number. Required when verified. */
+  arithmetic?: string;
+}
+
 export interface BomEntry {
   ref: string;
   name: string;
@@ -267,6 +296,8 @@ export interface BomEntry {
   costBasis: "verified" | "estimate";
   leadTimeDays: number;
   note: string;
+  /** Material and work, when the line has been taken apart. Must sum to `unitCostAud`. */
+  price?: CostComponent[];
   /** Grams per unit, from the mass table. */
   massG?: number | null;
   massBasis?: MassEntry["basis"];
@@ -509,6 +540,8 @@ export interface ProductSpecification {
   costAud: number;
   /** Parts with a verified price. */
   verifiedPrices: number;
+  /** Price components whose figure was read at a source, across the whole bill. */
+  verifiedCostComponents: number;
 }
 
 /* --------------------------------- checking -------------------------------- */
@@ -653,6 +686,22 @@ export function validateSpecification(spec: ProductSpecification): Finding[] {
   for (const entry of spec.bom) {
     if (!refs.has(entry.ref)) add("major", entry.ref, "Bill line with no component in the register.");
     if (entry.unitCostAud <= 0) add("minor", entry.ref, "No cost: even a free sample is a decision.");
+    if (entry.price) {
+      const sum = Number(entry.price.reduce((total, part) => total + part.aud, 0).toFixed(2));
+      if (Math.abs(sum - entry.unitCostAud) > 0.01) {
+        add("blocker", entry.ref, `Price parts total ${sum} but the line says ${entry.unitCostAud}.`);
+      }
+      for (const part of entry.price) {
+        if (part.basis !== "verified") continue;
+        if (!part.source || !part.checkedOn || !part.arithmetic) {
+          add("major", entry.ref, `Verified price part "${part.label}" has no source, date and arithmetic.`);
+        }
+      }
+    }
+  }
+  const verifiedParts = spec.bom.reduce((total, entry) => total + (entry.price ?? []).filter((part) => part.basis === "verified").length, 0);
+  if (verifiedParts !== spec.verifiedCostComponents) {
+    add("major", "bill of materials", `Package says ${spec.verifiedCostComponents} verified price parts; the lines hold ${verifiedParts}.`);
   }
 
   /* Mass: a total is a sum, and an unknown line must say how it will be weighed. */

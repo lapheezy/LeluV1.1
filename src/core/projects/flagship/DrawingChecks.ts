@@ -1,0 +1,366 @@
+/**
+ * ==========================================================
+ * LÉLU — DRAWING AND PACKAGE CHECKERS (H1.40)
+ *
+ * H1.39 made the numbers add up. H1.40 asks a different question: does the
+ * drawing say the same thing as the table it came from? A sheet and a table
+ * drift apart silently — a bore grows to 1.8 mm in the table while the sheet
+ * still draws 1.6 mm, a bill gains a part that no step installs, a force figure
+ * appears with no item named as carrying it. None of that is visible by reading
+ * either file alone.
+ *
+ * Each checker below returns findings, and each one can fail. The test suite
+ * breaks a copy of a real package on purpose and asserts the finding appears,
+ * then runs the same checker on the real package and asserts it is clean.
+ *
+ * The sheet model is data, not markup: a sheet declares which dimension rows it
+ * draws and which part callouts it carries, and the renderer draws from that
+ * same list. So "the table rows match the sheet" is checkable, not a promise.
+ * ==========================================================
+ */
+
+import type { ProductSpecification } from "./Specification";
+import { buildToleranceStack, sumMassG, lineMassG } from "./Specification";
+
+export type SheetView =
+  | "front"
+  | "side"
+  | "rear"
+  | "section"
+  | "detail"
+  | "exploded"
+  | "wiring"
+  | "assembly";
+
+export interface SheetCallout {
+  /** Part number the leader points at. Must exist in the component register. */
+  ref: string;
+  /** What the label says, in the words a builder would use. */
+  note: string;
+}
+
+export interface DrawingSheet {
+  id: string;
+  view: SheetView;
+  /** File the renderer writes, relative to the sheets directory. */
+  file: string;
+  title: string;
+  subtitle: string;
+  scale: string;
+  /** Dimension ids drawn on this sheet. Every one must exist in section 2. */
+  dimensionIds: string[];
+  /** Part callouts drawn on this sheet, in the order they appear in its table. */
+  callouts: SheetCallout[];
+}
+
+export interface CheckFinding {
+  rule: string;
+  where: string;
+  problem: string;
+}
+
+const finding = (rule: string, where: string, problem: string): CheckFinding => ({ rule, where, problem });
+
+/** A force in newtons, but not a torque: 0.45 N·m is a torque, not a load. */
+const FORCE = /(\d+(?:\.\d+)?)\s*N\b(?!\s*[·.\u00b7]?\s*m\b)/;
+/** A part number: PN-01, V-12, P27a. */
+const PART_REF = /\b[PV]N?-\d{2}\b|\bP\d{2}a?\b/;
+
+/* 1 --------------------------- drawing to table --------------------------- */
+
+/**
+ * Every dimension line on a sheet must carry an id that exists in section 2, and
+ * every dimension the package calls critical must appear on at least one sheet.
+ * A sheet that draws a number nobody can look up is a drawing from memory.
+ */
+export function checkDrawingToTable(
+  spec: ProductSpecification,
+  sheets: DrawingSheet[],
+  criticalIds: string[],
+): CheckFinding[] {
+  const found: CheckFinding[] = [];
+  const known = new Set(spec.dimensions.map((entry) => entry.id));
+  const parts = new Set(spec.components.map((entry) => entry.ref));
+  const drawn = new Set<string>();
+
+  for (const sheet of sheets) {
+    for (const id of sheet.dimensionIds) {
+      if (!known.has(id)) found.push(finding("drawing-to-table", `${sheet.id}: ${id}`, "Dimension id on the sheet is not in section 2."));
+      drawn.add(id);
+    }
+    for (const callout of sheet.callouts) {
+      if (!parts.has(callout.ref)) found.push(finding("drawing-to-table", `${sheet.id}: ${callout.ref}`, "Callout names a part that is not in the register."));
+    }
+    const geometric = ["front", "side", "rear", "section", "detail"].includes(sheet.view);
+    if (geometric && sheet.dimensionIds.length === 0) {
+      found.push(finding("drawing-to-table", sheet.id, "A geometric view carries no dimension."));
+    }
+    if (sheet.callouts.length === 0) found.push(finding("drawing-to-table", sheet.id, "A sheet carries no callout: nothing says what is drawn."));
+  }
+
+  for (const id of criticalIds) {
+    if (!known.has(id)) found.push(finding("drawing-to-table", id, "Declared critical but not in section 2."));
+    else if (!drawn.has(id)) found.push(finding("drawing-to-table", id, "Critical dimension is drawn on no sheet."));
+  }
+  return found;
+}
+
+/* 2 -------------------------- bill to assembly ---------------------------- */
+
+/** Every bill line is installed somewhere, and every step installs a bill line. */
+export function checkBomToAssembly(spec: ProductSpecification): CheckFinding[] {
+  const found: CheckFinding[] = [];
+  const installed = new Set(spec.assembly.flatMap((step) => step.parts));
+  const billed = new Set(spec.bom.map((entry) => entry.ref));
+  for (const entry of spec.bom) {
+    if (!installed.has(entry.ref)) found.push(finding("bom-to-assembly", entry.ref, "On the bill but no assembly step installs it."));
+  }
+  for (const step of spec.assembly) {
+    for (const part of step.parts) {
+      if (!billed.has(part)) found.push(finding("bom-to-assembly", `${step.id}: ${part}`, `Installs ${part}, which is on no bill line.`));
+    }
+  }
+  return found;
+}
+
+/* 3 --------------------------------- counts ------------------------------- */
+
+/**
+ * Parts, quantities, steps and sheets agree across the table, the bill and the
+ * sheet model. A quantity that only exists in one of them is a stock error
+ * waiting for the build.
+ */
+export function checkCounts(spec: ProductSpecification, sheets: DrawingSheet[]): CheckFinding[] {
+  const found: CheckFinding[] = [];
+  const parts = new Map(spec.components.map((entry) => [entry.ref, entry.qty]));
+  const lines = new Map<string, number>();
+  for (const entry of spec.bom) lines.set(entry.ref, (lines.get(entry.ref) ?? 0) + 1);
+  for (const [ref, qty] of parts) {
+    if (!lines.has(ref)) found.push(finding("counts", ref, "In the register but on no bill line."));
+    const line = spec.bom.find((entry) => entry.ref === ref);
+    if (line && line.qty !== qty) found.push(finding("counts", ref, `Register says ${qty}, the bill says ${line.qty}.`));
+  }
+  for (const [ref, count] of lines) {
+    if (count > 1) found.push(finding("counts", ref, `Appears on ${count} bill lines.`));
+    if (!parts.has(ref)) found.push(finding("counts", ref, "On the bill but not in the register."));
+  }
+  const orders = spec.assembly.map((step) => step.order).sort((a, b) => a - b);
+  if (orders.length === 0) found.push(finding("counts", "assembly", "No steps."));
+  else if (orders[0] !== 1 || orders[orders.length - 1] !== orders.length) {
+    found.push(finding("counts", "assembly", `Steps run ${orders[0]}..${orders[orders.length - 1]} for ${orders.length} steps.`));
+  }
+  if (new Set(orders).size !== orders.length) found.push(finding("counts", "assembly", "Two steps share an order."));
+  const sheetIds = new Set(sheets.map((sheet) => sheet.id));
+  if (sheetIds.size !== sheets.length) found.push(finding("counts", "sheets", "Two sheets share an id."));
+  const files = new Set(sheets.map((sheet) => sheet.file));
+  if (files.size !== sheets.length) found.push(finding("counts", "sheets", "Two sheets write the same file."));
+  return found;
+}
+
+/* 4 ------------------------------ evidence -------------------------------- */
+
+/** No `observed` row may name a proposal, an inference or a requirement. */
+export function checkEvidenceClasses(spec: ProductSpecification): CheckFinding[] {
+  const found: CheckFinding[] = [];
+  const basisOk = new Set(["observed", "inferred", "proposed", "requires-measurement"]);
+  const rows: Array<{ where: string; basis: string; note: string }> = [
+    ...spec.dimensions.map((entry) => ({ where: `dimension ${entry.id}`, basis: entry.basis, note: entry.note })),
+    ...spec.surfaces.map((entry) => ({ where: `surface ${entry.id}`, basis: entry.basis, note: entry.note })),
+    ...spec.components.map((entry) => ({ where: entry.ref, basis: entry.basis, note: entry.note })),
+    ...spec.fabrication.map((entry) => ({ where: entry.id, basis: entry.basis, note: entry.note })),
+    ...spec.tests.map((entry) => ({ where: entry.id, basis: entry.basis, note: entry.criterion })),
+    ...spec.electrical.blocks.map((entry) => ({ where: entry.id, basis: entry.basis, note: entry.note })),
+  ];
+  for (const row of rows) {
+    if (!basisOk.has(row.basis)) found.push(finding("evidence-classes", row.where, `Basis "${row.basis}" is not a label.`));
+    if (row.basis !== "observed") continue;
+    const text = row.note.toLowerCase();
+    if (/\b(propos|infer|assum|design choice|requir|minimum|datasheet|standard)\w*\b/.test(text) && /\d/.test(text)) {
+      /* A count that a requirement justifies is a proposal, not an observation. */
+      found.push(finding("evidence-classes", row.where, "Labelled observed, but the note derives the number."));
+    }
+    if (/\b(unknown|cannot be|not visible|not shown|no scale)\b/.test(text)) {
+      found.push(finding("evidence-classes", row.where, "Labelled observed, but the note says it cannot be seen."));
+    }
+  }
+  for (const dimension of spec.dimensions) {
+    if (dimension.basis === "observed" && !["ratio", "count"].includes(dimension.unit)) {
+      found.push(finding("evidence-classes", dimension.id, `Observed in ${dimension.unit}: an unscaled photograph cannot give that.`));
+    }
+  }
+  return found;
+}
+
+/* 5 ------------------------- unsupported measurements --------------------- */
+
+/**
+ * Every `requires-measurement` row carries its four-field plan, and no stated
+ * number leans on an unresolved row without saying so. The second half is the
+ * one that catches a stack that quietly used a nominal for an unknown.
+ */
+export function checkUnsupportedMeasurements(spec: ProductSpecification): CheckFinding[] {
+  const found: CheckFinding[] = [];
+  const unknownIds = new Set<string>();
+  for (const dimension of spec.dimensions) {
+    if (dimension.basis !== "requires-measurement") continue;
+    unknownIds.add(dimension.id);
+    const plan = dimension.measurement;
+    if (!plan) {
+      found.push(finding("unsupported-measurements", dimension.id, "Unknown with no plan."));
+      continue;
+    }
+    for (const field of ["quantity", "part", "instrument", "tolerance"] as const) {
+      if (!plan[field] || plan[field].trim().length < 3) {
+        found.push(finding("unsupported-measurements", dimension.id, `Plan has no ${field}.`));
+      }
+    }
+  }
+  for (const entry of spec.bom) {
+    if (entry.massG !== null && entry.massG !== undefined) continue;
+    if (typeof entry.massMaxG !== "number") found.push(finding("unsupported-measurements", entry.ref, "Unknown mass with no upper bound."));
+    const plan = entry.massMeasurement;
+    if (!plan) found.push(finding("unsupported-measurements", entry.ref, "Unknown mass with no plan."));
+    else for (const field of ["quantity", "part", "instrument", "tolerance"] as const) {
+      if (!plan[field]) found.push(finding("unsupported-measurements", entry.ref, `Mass plan has no ${field}.`));
+    }
+  }
+  for (const stack of spec.toleranceStacks ?? []) {
+    const computed = buildToleranceStack(stack).computed;
+    if (computed.verdict !== "blocked") continue;
+    const blocker = computed.blockedBy ?? "";
+    if (!blocker) found.push(finding("unsupported-measurements", stack.id, "Blocked with no row named."));
+    else if (!unknownIds.has(blocker)) {
+      const exists = spec.dimensions.some((entry) => entry.id === blocker);
+      found.push(finding("unsupported-measurements", stack.id, `Blocked by ${blocker}, which ${exists ? "is resolved" : "does not exist"}.`));
+    }
+    const says = stack.note.toLowerCase();
+    if (!says.includes(blocker.toLowerCase()) && !says.includes("blocked") && !says.includes("unknown")) {
+      found.push(finding("unsupported-measurements", stack.id, "Blocked stack does not admit it in its own note."));
+    }
+  }
+  return found;
+}
+
+/* 6 --------------------------- missing tolerances ------------------------- */
+
+/** Every critical fit has a nominal and a tolerance per contributor, or a named blocker. */
+export function checkMissingTolerances(spec: ProductSpecification): CheckFinding[] {
+  const found: CheckFinding[] = [];
+  for (const stack of spec.toleranceStacks ?? []) {
+    if (stack.contributors.length < 2) found.push(finding("missing-tolerances", stack.id, "A fit needs at least two contributors."));
+    if (typeof stack.limit.value !== "number") found.push(finding("missing-tolerances", stack.id, "No limit value."));
+    for (const contributor of stack.contributors) {
+      if (typeof contributor.nominal !== "number" || Number.isNaN(contributor.nominal)) {
+        found.push(finding("missing-tolerances", stack.id, `${contributor.name} has no nominal.`));
+      }
+      if (contributor.tolerance === null && !contributor.blockedBy) {
+        found.push(finding("missing-tolerances", stack.id, `${contributor.name} has no tolerance and names no blocker.`));
+      }
+      if (contributor.tolerance !== null && contributor.tolerance < 0) {
+        found.push(finding("missing-tolerances", stack.id, `${contributor.name} has a negative tolerance.`));
+      }
+    }
+    const recomputed = buildToleranceStack(stack).computed;
+    if (JSON.stringify(recomputed) !== JSON.stringify(stack.computed)) {
+      found.push(finding("missing-tolerances", stack.id, "Stored result is not the computed one."));
+    }
+    if (recomputed.verdict === "fail") found.push(finding("missing-tolerances", stack.id, "A failed stack is published."));
+  }
+  return found;
+}
+
+/* 7 ------------------------------- electrical ------------------------------ */
+
+/** Nets, contacts and supply figures agree with the blocks and the wiring sheet. */
+export function checkElectrical(spec: ProductSpecification, sheets: DrawingSheet[]): CheckFinding[] {
+  const found: CheckFinding[] = [];
+  const blocks = new Map(spec.electrical.blocks.map((block) => [block.id, block]));
+  const parts = new Set(spec.components.map((entry) => entry.ref));
+  for (const net of spec.electrical.nets) {
+    if (!blocks.has(net.from)) found.push(finding("electrical", net.id, `Starts at ${net.from}, which is not a block.`));
+    for (const to of net.to) if (!blocks.has(to)) found.push(finding("electrical", net.id, `Ends at ${to}, which is not a block.`));
+    if (net.to.length === 0) found.push(finding("electrical", net.id, "Net goes nowhere."));
+  }
+  const ids = spec.electrical.nets.map((net) => net.id);
+  if (new Set(ids).size !== ids.length) found.push(finding("electrical", "nets", "Two nets share an id."));
+  for (const block of spec.electrical.blocks) {
+    if (!parts.has(block.part)) found.push(finding("electrical", block.id, `Sits on ${block.part}, which is not a component.`));
+    if (!block.rail) found.push(finding("electrical", block.id, "No supply rail."));
+  }
+  const load = spec.electrical.blocks.reduce((sum, block) => sum + block.currentMa, 0);
+  if (Math.abs(load - spec.electrical.power.loadMa) > 1) {
+    found.push(finding("electrical", "power", `Blocks sum to ${load} mA, the budget says ${spec.electrical.power.loadMa} mA.`));
+  }
+  const usable = spec.electrical.power.usableFraction ?? 1;
+  if (usable <= 0 || usable > 1) found.push(finding("electrical", "power", `Usable fraction ${usable} is not between 0 and 1.`));
+  const runtime = (spec.electrical.power.batteryMah * usable) / Math.max(load, 1);
+  if (Math.abs(runtime - spec.electrical.power.runtimeH) > 0.06) {
+    found.push(
+      finding("electrical", "power", `Runtime ${spec.electrical.power.runtimeH} h is not ${runtime.toFixed(2)} h from ${spec.electrical.power.batteryMah} mAh × ${usable} at ${spec.electrical.power.loadMa} mA.`),
+    );
+  }
+  const wiring = sheets.filter((sheet) => sheet.view === "wiring");
+  if (wiring.length !== 1) found.push(finding("electrical", "sheets", `${wiring.length} wiring sheets for one product.`));
+  else {
+    const drawn = new Set(wiring[0].callouts.map((callout) => callout.ref));
+    for (const block of spec.electrical.blocks) {
+      if (!drawn.has(block.part)) found.push(finding("electrical", wiring[0].id, `Block ${block.id} (${block.part}) is on no callout.`));
+    }
+  }
+  return found;
+}
+
+/* 8 ------------------------------- structural ------------------------------ */
+
+/**
+ * Every load figure cites the item that carries it. A pull test of "100 N" with
+ * no part named is a number with no owner: nobody knows whether the chain, the
+ * bail or the seam is being pulled.
+ */
+export function checkStructural(spec: ProductSpecification): CheckFinding[] {
+  const found: CheckFinding[] = [];
+  const rows: Array<{ where: string; text: string }> = [
+    ...spec.tests.map((test) => ({ where: test.id, text: `${test.name}. ${test.criterion} ${test.method} ${test.failsWhen}` })),
+    ...spec.components.map((component) => ({ where: component.ref, text: component.note })),
+    ...spec.risks.map((risk, index) => ({ where: `risk ${index + 1}`, text: risk })),
+    ...spec.wearability.sizing.map((row) => ({ where: `sizing ${row.size}`, text: row.note })),
+  ];
+  for (const row of rows) {
+    if (!FORCE.test(row.text)) continue;
+    if (!PART_REF.test(row.text)) found.push(finding("structural", row.where, "Quotes a force but names no item that carries it."));
+  }
+  /* A mass figure in prose must be a sum the bill can reproduce. */
+  const total = sumMassG(spec.bom);
+  const packaged = spec.bom.filter((entry) => entry.massGroup === "packaging").reduce((sum, entry) => sum + lineMassG(entry), 0);
+  const worn = Number((total - packaged).toFixed(2));
+  if (Math.abs(total - spec.massG) > 0.05) found.push(finding("structural", "mass", `Bill sums to ${total} g, the package states ${spec.massG} g.`));
+  if (Math.abs(worn - spec.wornMassG) > 0.05) found.push(finding("structural", "mass", `Worn mass is ${worn} g, the package states ${spec.wornMassG} g.`));
+  return found;
+}
+
+/** Run every checker, for a one-line gate. */
+export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[], criticalIds: string[]): CheckFinding[] {
+  return [
+    ...checkDrawingToTable(spec, sheets, criticalIds),
+    ...checkBomToAssembly(spec),
+    ...checkCounts(spec, sheets),
+    ...checkEvidenceClasses(spec),
+    ...checkUnsupportedMeasurements(spec),
+    ...checkMissingTolerances(spec),
+    ...checkElectrical(spec, sheets),
+    ...checkStructural(spec),
+  ];
+}
+
+export const CHECKER_RULES = [
+  "drawing-to-table",
+  "bom-to-assembly",
+  "counts",
+  "evidence-classes",
+  "unsupported-measurements",
+  "missing-tolerances",
+  "electrical",
+  "structural",
+] as const;
+
+export type CheckerRule = (typeof CHECKER_RULES)[number];

@@ -1,0 +1,189 @@
+/**
+ * H1.40 — the eight package checkers, each proved able to fail.
+ *
+ * A check nobody has seen fail is a check that might always pass. Each test here
+ * takes the real package, breaks one thing in a copy, and asserts the matching
+ * checker reports it by name. The last test then runs every checker on the real
+ * tree and requires silence.
+ */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { ProductSpecification } from "../src/core/projects/flagship/Specification";
+import type { DrawingSheet } from "../src/core/projects/flagship/DrawingChecks";
+import {
+  CHECKER_RULES,
+  checkBomToAssembly,
+  checkCounts,
+  checkDrawingToTable,
+  checkElectrical,
+  checkEvidenceClasses,
+  checkMissingTolerances,
+  checkPackage,
+  checkStructural,
+  checkUnsupportedMeasurements,
+  type CheckFinding,
+} from "../src/core/projects/flagship/DrawingChecks";
+import { PENDANT_SPECIFICATION } from "../src/core/projects/flagship/spec/PendantSpecification";
+import { VEST_SPECIFICATION } from "../src/core/projects/flagship/spec/VestSpecification";
+import {
+  PENDANT_CRITICAL_DIMENSIONS,
+  PENDANT_SHEETS,
+  VEST_CRITICAL_DIMENSIONS,
+  VEST_SHEETS,
+} from "../src/core/projects/flagship/spec/PendantDrawings";
+
+const cloneSpec = (spec: ProductSpecification): ProductSpecification => structuredClone(spec);
+const cloneSheets = (sheets: DrawingSheet[]): DrawingSheet[] => structuredClone(sheets);
+
+function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
+  const hit = findings.filter((entry) => entry.rule === rule);
+  assert.ok(hit.length > 0, `expected a ${rule} finding, got none: ${JSON.stringify(findings.slice(0, 3))}`);
+  if (where) assert.ok(hit.some((entry) => where.test(entry.where)), `no ${rule} finding at ${where}: ${hit.map((entry) => entry.where).join(", ")}`);
+  return hit;
+}
+
+test("H1.40 all eight checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 8);
+  assert.deepEqual(
+    [...CHECKER_RULES].sort(),
+    ["bom-to-assembly", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "structural", "unsupported-measurements"],
+  );
+});
+
+test("H1.40 drawing-to-table: a sheet id that is not in the table fails, and a critical dim on no sheet fails", () => {
+  const brokenSheets = cloneSheets(PENDANT_SHEETS);
+  brokenSheets[0].dimensionIds.push("dim-does-not-exist");
+  expectRule(checkDrawingToTable(PENDANT_SPECIFICATION, brokenSheets, PENDANT_CRITICAL_DIMENSIONS), "drawing-to-table", /dim-does-not-exist/);
+
+  const missing = cloneSheets(PENDANT_SHEETS).map((sheet) => ({
+    ...sheet,
+    dimensionIds: sheet.dimensionIds.filter((id) => id !== "dim-bail-bore"),
+  }));
+  expectRule(checkDrawingToTable(PENDANT_SPECIFICATION, missing, PENDANT_CRITICAL_DIMENSIONS), "drawing-to-table", /dim-bail-bore/);
+
+  const nameless = cloneSheets(PENDANT_SHEETS);
+  nameless[1].callouts = [];
+  expectRule(checkDrawingToTable(PENDANT_SPECIFICATION, nameless, PENDANT_CRITICAL_DIMENSIONS), "drawing-to-table", /pendant-elevation-side/);
+
+  /* The real sheet model must survive the same call. */
+  assert.deepEqual(checkDrawingToTable(PENDANT_SPECIFICATION, PENDANT_SHEETS, PENDANT_CRITICAL_DIMENSIONS), []);
+});
+
+test("H1.40 bom-to-assembly: a bill line no step installs fails, and a step naming an unbilled part fails", () => {
+  const uninstalled = cloneSpec(PENDANT_SPECIFICATION);
+  const ring = uninstalled.assembly.find((step) => step.parts.includes("PN-21"));
+  ring!.parts = ring!.parts.filter((part) => part !== "PN-21");
+  expectRule(checkBomToAssembly(uninstalled), "bom-to-assembly", /PN-21/);
+
+  const ghost = cloneSpec(PENDANT_SPECIFICATION);
+  ghost.assembly[0].parts.push("PN-99");
+  expectRule(checkBomToAssembly(ghost), "bom-to-assembly", /PN-99/);
+  assert.deepEqual(checkBomToAssembly(PENDANT_SPECIFICATION), []);
+});
+
+test("H1.40 counts: a register quantity that disagrees with the bill fails", () => {
+  const broken = cloneSpec(PENDANT_SPECIFICATION);
+  const screw = broken.components.find((component) => component.ref === "PN-27")!;
+  screw.qty = screw.qty + 1;
+  expectRule(checkCounts(broken, PENDANT_SHEETS), "counts", /PN-27/);
+
+  const gap = cloneSpec(PENDANT_SPECIFICATION);
+  gap.assembly = gap.assembly.filter((step) => step.order !== 7);
+  expectRule(checkCounts(gap, PENDANT_SHEETS), "counts", /assembly/);
+
+  assert.deepEqual(checkCounts(PENDANT_SPECIFICATION, PENDANT_SHEETS), []);
+  assert.deepEqual(checkCounts(VEST_SPECIFICATION, VEST_SHEETS), []);
+});
+
+test("H1.40 evidence-classes: an observed row that derives its number fails", () => {
+  const broken = cloneSpec(PENDANT_SPECIFICATION);
+  const row = broken.components.find((component) => component.ref === "PN-20")!;
+  row.basis = "observed";
+  row.note = "The bail is 3 mm wide as required by the chain datasheet.";
+  expectRule(checkEvidenceClasses(broken), "evidence-classes", /PN-20/);
+
+  const scaled = cloneSpec(PENDANT_SPECIFICATION);
+  const dimension = scaled.dimensions.find((entry) => entry.id === "dim-ratio-bail")!;
+  dimension.unit = "mm";
+  expectRule(checkEvidenceClasses(scaled), "evidence-classes", /dim-ratio-bail/);
+  assert.deepEqual(checkEvidenceClasses(PENDANT_SPECIFICATION), []);
+});
+
+test("H1.40 unsupported-measurements: an unknown with no plan fails, and a stack blocked by a resolved row fails", () => {
+  const noPlan = cloneSpec(PENDANT_SPECIFICATION);
+  delete noPlan.dimensions.find((entry) => entry.id === "dim-cavity-depth")!.measurement;
+  expectRule(checkUnsupportedMeasurements(noPlan), "unsupported-measurements", /dim-cavity-depth/);
+
+  const wrongBlocker = cloneSpec(PENDANT_SPECIFICATION);
+  for (const stack of wrongBlocker.toleranceStacks ?? []) {
+    for (const contributor of stack.contributors) {
+      if (contributor.blockedBy) contributor.blockedBy = "dim-height";
+    }
+  }
+  expectRule(checkUnsupportedMeasurements(wrongBlocker), "unsupported-measurements");
+
+  const silent = cloneSpec(PENDANT_SPECIFICATION);
+  for (const stack of silent.toleranceStacks ?? []) if (stack.computed.verdict === "blocked") stack.note = "Checked and fine.";
+  expectRule(checkUnsupportedMeasurements(silent), "unsupported-measurements");
+  assert.deepEqual(checkUnsupportedMeasurements(PENDANT_SPECIFICATION), []);
+});
+
+test("H1.40 missing-tolerances: a contributor with no tolerance and no blocker fails", () => {
+  const broken = cloneSpec(PENDANT_SPECIFICATION);
+  const stack = broken.toleranceStacks![0];
+  stack.contributors[0].tolerance = null;
+  expectRule(checkMissingTolerances(broken), "missing-tolerances", new RegExp(stack.id));
+
+  const stale = cloneSpec(PENDANT_SPECIFICATION);
+  stale.toleranceStacks![0].computed.margin = 9;
+  expectRule(checkMissingTolerances(stale), "missing-tolerances");
+  assert.deepEqual(checkMissingTolerances(PENDANT_SPECIFICATION), []);
+});
+
+test("H1.40 electrical: a block whose current breaks the budget fails, and a net with no end fails", () => {
+  const load = cloneSpec(PENDANT_SPECIFICATION);
+  load.electrical.blocks[0].currentMa += 5;
+  expectRule(checkElectrical(load, PENDANT_SHEETS), "electrical", /power/);
+
+  const dangling = cloneSpec(PENDANT_SPECIFICATION);
+  dangling.electrical.nets[0].to = [];
+  expectRule(checkElectrical(dangling, PENDANT_SHEETS), "electrical");
+
+  const unwired = cloneSheets(PENDANT_SHEETS).map((sheet) =>
+    sheet.view === "wiring" ? { ...sheet, callouts: sheet.callouts.slice(1) } : sheet,
+  );
+  expectRule(checkElectrical(PENDANT_SPECIFICATION, unwired), "electrical", /wiring/);
+
+  assert.deepEqual(checkElectrical(PENDANT_SPECIFICATION, PENDANT_SHEETS), []);
+  assert.deepEqual(checkElectrical(VEST_SPECIFICATION, VEST_SHEETS), []);
+});
+
+test("H1.40 structural: a force figure with no item named fails", () => {
+  const broken = cloneSpec(PENDANT_SPECIFICATION);
+  broken.tests.push({
+    id: "t-ownerless",
+    name: "Pull test",
+    type: "durability",
+    criterion: "120 N held for 60 s",
+    method: "Pull it.",
+    equipment: "Tensile tester",
+    failsWhen: "Anything moves.",
+    basis: "proposed",
+  });
+  expectRule(checkStructural(broken), "structural", /t-ownerless/);
+
+  const typedMass = cloneSpec(PENDANT_SPECIFICATION);
+  typedMass.massG += 1;
+  expectRule(checkStructural(typedMass), "structural", /mass/);
+  assert.deepEqual(checkStructural(PENDANT_SPECIFICATION), []);
+});
+
+test("H1.40 the whole package is clean, and a broken copy is not", () => {
+  assert.deepEqual(checkPackage(PENDANT_SPECIFICATION, PENDANT_SHEETS, PENDANT_CRITICAL_DIMENSIONS), []);
+  assert.deepEqual(checkPackage(VEST_SPECIFICATION, VEST_SHEETS, VEST_CRITICAL_DIMENSIONS), []);
+
+  const broken = cloneSpec(PENDANT_SPECIFICATION);
+  broken.bom = broken.bom.filter((entry) => entry.ref !== "PN-33");
+  assert.ok(checkPackage(broken, PENDANT_SHEETS, PENDANT_CRITICAL_DIMENSIONS).length > 0);
+});

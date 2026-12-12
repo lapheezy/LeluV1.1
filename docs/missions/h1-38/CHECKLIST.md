@@ -31,7 +31,7 @@ closed in this environment, with the reason in the last column.
 | 5 | Pendant: electrical, nets, power, safety | §5 | done | 9 blocks = 8.8 mA, 13 nets resolve, 8.18 h runtime recomputed |
 | 6 | Pendant: wearability and ergonomics | §6 | wrong | Sizing masses now equal the bill and the rollup (46.4 g standard). Contact pressure on skin is still unmeasured, and no wear trial has run |
 | 7 | Pendant: bill of materials with costs and masses | §7 | done | 33 lines, A$134.59, 58.39 g shipped and 46.39 g worn, both computed by `sumMassG`, 0 verified prices |
-| 8 | Pendant: drawings | `sheets/pendant-*.svg` | done | The elevation is generated from §2 geometry; no drawing changed this turn, so no new render was needed |
+| 8 | Pendant: drawings | `sheets/pendant-*.svg` | done | Ten sheets: front, side, rear, two sections, two details, exploded, wiring, assembly. Each generated from §2 and §3, each with a dimension table and a callout table, each rendered at 2000 px and opened |
 | 9 | Pendant: testing and validation | §9 | done | 21 tests, each with a number and a failure condition. None has been run: documents are not tests |
 | 10 | Pendant: manufacturing plan | §10 | done | 8 stages, 25 weeks, exit criteria present |
 | 11 | Vest: visual and structural analysis | `SLIME-VEST-SPEC.md` §1 | done | 23 observed and 17 inferred entries, checked by the same rule |
@@ -59,6 +59,15 @@ closed in this environment, with the reason in the last column.
 | 33 | Reference images as files, for pixel measurement | none | blocked | The photographs exist only in the chat. An upload at `evidence/reference/` with a hash unlocks every scale-dependent unknown |
 | 34 | Browser screenshots of the Studio | none | blocked | No browser starts here: Playwright shell needs `libglib-2.0` and there is no root; the cloud browser refuses `127.0.0.1` and `file://`. Reasons recorded in `evidence/INDEX.md` |
 | 35 | Vest production readiness | `SLIME-VEST-SPEC.md` §0, §6, §9 | wrong | Prototype stage 1 only, until the gel web is validated |
+| 36 | Checker: drawing to table | `DrawingChecks.ts`, `tests/h1-40-checkers.test.ts` | done | A sheet id that is not in section 2 fails; a critical dimension on no sheet fails; proved on a broken copy |
+| 37 | Checker: bill to assembly | same | done | A bill line no step installs fails; a step naming an unbilled part fails |
+| 38 | Checker: counts | same | done | A register quantity that disagrees with the bill fails; a gap in the step order fails |
+| 39 | Checker: evidence classes | same | done | An observed row that derives its number fails; an observed row in mm fails |
+| 40 | Checker: unsupported measurements | same | done | An unknown with no plan fails; a stack blocked by a resolved row fails; a blocked stack that does not admit it fails |
+| 41 | Checker: missing tolerances | same | done | A contributor with no tolerance and no blocker fails; a stored result that is not the computed one fails |
+| 42 | Checker: electrical | same | done | A block current that breaks the budget fails; a net with no end fails; a block missing from the wiring sheet fails |
+| 43 | Checker: structural | same | done | A force figure with no item named fails; a mass that is not the bill sum fails |
+| 44 | One verified price line | `spec/PendantSpecification.ts` PN-01, §7 | done | C110 blank 137.2 g at US$10.85/lb and RBA 0.6494 gives A$5.05; the machining A$12.95 stays an estimate and the line says so |
 
 ## Repairs made in the first pass (H1.39a)
 
@@ -81,6 +90,12 @@ closed in this environment, with the reason in the last column.
 | Her ring warning | The package specified a soldered seam on the weakest joint | Silver-brazed seam and `t-ringseam` at 100 N, credited to her |
 | Her contact count | Her P27a said four contacts while the package needs five | Aligned to five |
 | Stale totals in prose | Test criteria, assembly checks, risk text and weight text still named the old masses | Regenerated from the new sums |
+| Vest block parts | Every block's `part` field held a hardware description, so no block resolved to a component | `part` is a ref, `hardware` holds the description |
+| Runtime arithmetic | 8.18 h and 31.5 h did not equal battery ÷ load; the 80 % usable fraction was implicit | `usableFraction: 0.8` on both budgets, and the checker recomputes it |
+| Force figures with no owner | Eleven test criteria and one risk quoted newtons with no part named | Each now names the part that carries the load |
+| PN-21 soldered | The bill said soldered while the component said brazed | Both say silver-brazed |
+| PN-01 plate stock | "10 mm plate" cannot make a 9.5 mm deep shell with a 1.1 mm wall | 12 mm plate stock, and the blank mass is in the price arithmetic |
+| Blocked stack note | `fit-pad-skin` did not admit what stopped it | Names `dim-pad-proud` and says blocked |
 
 ## Open, in priority order
 

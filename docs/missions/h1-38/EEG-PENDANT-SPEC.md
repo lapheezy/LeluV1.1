@@ -119,7 +119,7 @@ Nominal and worst case are computed from the contributors below by `buildToleran
 | Fit | Nominal (mm) | Worst case (mm) | Limit | Verdict | What the result means |
 |---|---|---|---|---|---|
 | Inset pane inside the frame bezel | 1.6 | 1.425 to 1.775 | 1.2 mm or more | **pass**, margin 0.225 mm | Worst-case maximum bezel is 1.78 mm, inside the 2.0 mm upper bound, so the pane keeps more than 0.9 of the observed inset ratio at the loosest stack. |
-| Wall sensor pad to skin | 1.25 | stopped at dim-pad-proud | 0.5 mm or more | **blocked** (dim-pad-proud) | The stand-off is a design number; the tilt is not. A hanging pendant turns, and how far it turns at the pad decides whether the pad or the shell touches. That needs the real step height and a wear trial with pressure film, so the stack stops here rather than assuming a tilt. |
+| Wall sensor pad to skin | 1.25 | stopped at dim-pad-proud | 0.5 mm or more | **blocked** (dim-pad-proud) | Blocked at dim-pad-proud, which is unknown until the pad is measured on the piece. The stand-off is a design number; the tilt is not. A hanging pendant turns, and how far it turns at the pad decides whether the pad or the shell touches. That needs the real step height and a wear trial with pressure film, so the stack stops here rather than assuming a tilt. |
 | Jumper ring through the bail bore | 0.6 | 0.45 to 0.75 | 0.2 mm or more | **pass**, margin 0.25 mm | Before this stack the bore was 1.6 ±0.2 mm, which gives a worst case of 0.15 mm: below the limit, so the ring could bind on a tight bail. The bore is now 1.8 ±0.1 mm. This is the fit LÉLU warned about when she called the ring the weak point of the suspension. |
 | Pouch cell inside the cavity | -4.8 | stopped at dim-cavity-depth | 0 mm or more | **blocked** (dim-cavity-depth) | The stack stops at the cavity depth, which is the one number that decides whether the specified 4 mm pouch fits at all. Nominal here is meaningless until dim-cavity-depth is measured. |
 | Main board inside the cavity | -2.15 | stopped at dim-cavity-depth | 0.2 mm or more | **blocked** (dim-cavity-depth) | Blocked at the same row as the cell stack. The two stacks share the cavity, so measuring it once closes both, and until then the electronics stack is a drawing, not a fit. |
@@ -171,7 +171,7 @@ No row below has a value. Each one names the measurement that would produce it, 
 
 | Ref | Part | Qty | Purpose | Construction | Material | Interfaces | Depends on | Basis |
 |---|---|---|---|---|---|---|---|---|
-| `PN-01` | Frame, teardrop | 1 | Carries the inset, the two side parts, the bail eyelet and the back plate; it is the whole structure. | CNC-milled teardrop with a stepped recess for the glass and four brass thread inserts in the back face | C110 copper, 1.1 mm wall, 10 mm plate stock | Stepped recess for the glass; Gasket land on the back face; Brazed eyelet at the shoulder; Two tapped M1.4 holes on the right wall | `PN-22`, `PN-28` | Directly observed |
+| `PN-01` | Frame, teardrop | 1 | Carries the inset, the two side parts, the bail eyelet and the back plate; it is the whole structure. | CNC-milled teardrop with a stepped recess for the glass and four brass thread inserts in the back face | C110 copper, 1.1 mm wall, milled from 12 mm plate stock | Stepped recess for the glass; Gasket land on the back face; Brazed eyelet at the shoulder; Two tapped M1.4 holes on the right wall | `PN-22`, `PN-28` | Directly observed |
 | `PN-02` | Inset glass | 1 | Seals the front, protects the light guide and carries the printed black mask. | Chemically strengthened glass, laser-cut to a tapered pane, edge-ground, back-face printed | Aluminosilicate glass, 0.7 mm | Bonded into the frame recess with a 0.15 mm adhesive layer; Optical window over the light guide | `PN-01`, `PN-25` | Inferred |
 | `PN-03` | Light guide | 1 | Turns six point sources into the lit triangle, circle and bar of the emblem. | 0.8 mm PMMA, laser-cut to the emblem outline with etched scattering lines | Optical PMMA | Edge-coupled to the LED array; Sits in a pocket behind the glass | `PN-04` | Inferred |
 | `PN-04` | LED array | 1 | Lights the emblem: three cyan at the apex side, three violet at the base side. | Six side-emitting LEDs on a 0.2 mm FPC, arranged along two edges of the guide | InGaN LED die on polyimide | FPC tail soldered to the PCB; Optical edge coupling into PN-03 | `PN-05` | Inferred |
@@ -327,11 +327,11 @@ The photograph shows a pendant hanging from a chain; it cannot show fit, comfort
 
 ## 7. Bill of materials
 
-**No supplier has quoted for this bill.** 0 of 33 lines carry a verified price; the rest are estimates, correct to roughly ±40 %. The total is A$134.59 at one-off quantities and will fall with volume.
+**No supplier has quoted for this bill.** 0 of 33 lines carry a fully verified price and 1 price component was read at a source; the rest are estimates, correct to roughly ±40 %. The total is A$134.59 at one-off quantities and will fall with volume.
 
 | Ref | Item | Qty | Specification | Sourcing | Unit (AUD) | Basis | Lead (days) | Unit mass (g) | Mass basis |
 |---|---|---|---|---|---|---|---|---|---|
-| `PN-01` | Frame, teardrop | 1 | C110 copper, milled, brushed | Local machine shop, one-off | 18.00 | estimate | 10 | 10.4 | computed |
+| `PN-01` | Frame, teardrop | 1 | C110 copper, milled from 12 mm plate, brushed | Local machine shop, one-off | 18.00 | estimate | 10 | 10.4 | computed |
 | `PN-02` | Inset glass | 1 | Aluminosilicate, 0.7 mm, printed, laser-cut | Specialist glass cutter | 6.50 | estimate | 21 | 0.79 | computed |
 | `PN-03` | Light guide | 1 | PMMA 0.8 mm, laser-etched emblem | Laser cutting service | 2.20 | estimate | 7 | 0.13 | computed |
 | `PN-04` | LED array | 1 | 6 × side-emitting LED on FPC, cyan and violet | Catalogue | 3.40 | estimate | 14 | 0.1 | estimate |
@@ -351,7 +351,7 @@ The photograph shows a pendant hanging from a chain; it cannot show fit, comfort
 | `PN-18` | Micro-controller module | 1 | Machined copper, USB-C pocket, two M1.4 holes | Local machine shop | 9.20 | estimate | 10 | 3.1 | computed |
 | `PN-19` | Module fasteners | 2 | M1.4 × 2, A2 stainless, torx | Fastener supplier | 0.18 | estimate | 7 | 0.01 | estimate |
 | `PN-20` | Bail | 1 | Copper strap 1.5 mm, formed, 1.6 mm bore | Local silversmith | 1.60 | estimate | 7 | 2.6 | computed |
-| `PN-21` | Jumper ring | 1 | 1.2 mm copper wire, 6 mm OD, soldered | Local silversmith | 0.55 | estimate | 7 | 0.15 | computed |
+| `PN-21` | Jumper ring | 1 | 1.2 mm copper wire, 6 mm OD, silver-brazed seam | Local silversmith | 0.55 | estimate | 7 | 0.15 | computed |
 | `PN-22` | Eyelet | 1 | Turned copper, 4 mm OD, brazed | Local machine shop | 0.40 | estimate | 10 | 0.2 | estimate |
 | `PN-23` | Chain | 1 | 4 × 3 mm oval copper links, 1.2 mm wire, 500 mm, every second link soldered | Jewellery supplier | 11.50 | estimate | 14 | 13.3 | computed |
 | `PN-24` | Sensor pad | 1 | Copper 16.8 × 8 × 1.2 mm, engraved | Local machine shop | 3.10 | estimate | 10 | 1.44 | computed |
@@ -365,6 +365,15 @@ The photograph shows a pendant hanging from a chain; it cannot show fit, comfort
 | `PN-32` | Port O-ring | 1 | Silicone 70 Shore A, 1.0 mm section, 6 mm ID | Seal supplier | 0.30 | estimate | 7 | 0.05 | estimate |
 | `PN-33` | Packaging set | 1 | ESD bag, foam insert, carton, serial label | Packaging supplier | 2.40 | estimate | 10 | 12 | estimate |
 | | **Total** | | | | **134.59** | | | **58.39** | *sum of the lines* |
+
+### Price check: the one line taken apart
+
+A custom part is material plus work. Only the material can be verified from a supplier list; the work is a quote nobody has given. Splitting the line keeps the verified part visible instead of hiding it inside a guess.
+
+| Line | Component | AUD | Basis | Source and arithmetic |
+|---|---|---|---|---|
+| `PN-01` | C110 plate blank, 44 × 29 × 12 mm | 5.05 | **verified** | materialpricebook.com, C110 copper plate 3/16 in, US$10.85/lb, prices last updated December 2026; RBA AUD/USD 0.6494 at 4.00 pm 11 Dec 2026 — *blank 44 × 29 × 12 mm = 15 312 mm³ × 8.96 g/cm³ = 137.2 g = 0.1372 kg; US$10.85/lb ÷ 0.4536 = US$23.92/kg; 0.1372 × 23.92 = US$3.28; ÷ 0.6494 = A$5.05* (read 2026-12-12) |
+| `PN-01` | Machining, one-off, 10 days | 12.95 | estimate | no source: a judgement about a one-off job |
 
 ### Mass rollup
 
@@ -404,11 +413,11 @@ The dimensioned sheet in this package is drawn from the dimensions in section 2,
 | `t-charge` | Charging | functional | 20 % to 80 % in 150 min or less at 23 °C ambient | Discharge to 20 %, charge on a 5 V 0.5 A source, log time | Charge takes longer than 150 min, or the charger stops early | Proposed engineering specification |
 | `t-gauge` | Fuel gauge accuracy | functional | Reported charge within 5 % of a coulomb reference over one full cycle | Log both counters through a 1 A discharge at 0.2 C | Error exceeds 5 % at any point after the first 10 % | Proposed engineering specification |
 | `t-drop` | Drop | durability | 6 drops from 1.0 m onto ceramic tile, chain attached, no loss of function and glass intact | Drop rig, 3 orientations, 2 drops each, function check after each | Glass cracks, the bail opens, or a channel stops | Proposed engineering specification |
-| `t-chainpull` | Chain and bail pull | durability | 100 N held for 60 s with 0.2 mm or less permanent set | Tensile machine on the chain with the frame fixed | Joint opens, eyelet cracks, or set exceeds 0.2 mm | Proposed engineering specification |
-| `t-ringseam` | Jumper ring seam | durability | 100 N held for 60 s on the brazed seam, opening 0.1 mm or less | Pull the ring on a mandrel through the bore and measure the seam before and after | The seam opens, or the ring distorts more than 0.2 mm across the bore | Proposed engineering specification |
+| `t-chainpull` | Chain and bail pull | durability | 100 N held for 60 s on the PN-23 chain with PN-20 fixed, 0.2 mm or less permanent set | Tensile machine on the PN-23 chain with the PN-01 frame fixed | Joint opens, eyelet cracks, or set exceeds 0.2 mm | Proposed engineering specification |
+| `t-ringseam` | Jumper ring seam | durability | 100 N held for 60 s on the PN-21 brazed seam, opening 0.1 mm or less | Pull the PN-21 ring on a mandrel through the PN-20 bore and measure the seam before and after | The seam opens, or the ring distorts more than 0.2 mm across the bore | Proposed engineering specification |
 | `t-flex` | FPC flex | durability | 500 cycles at a 1 mm bend radius with 0 open circuits | Flex jig with continuity monitoring | Resistance rises above 1 Ω or opens | Proposed engineering specification |
 | `t-wear` | Simulated wear | durability | 500 h at 0.5 mL sweat per hour with 0 visible corrosion on contacts | Artificial sweat per EN 1811, 37 °C chamber, weekly inspection | Pitting or discolouration on a contact face | Proposed engineering specification |
-| `t-gasketage` | Gasket ageing | durability | Compression set 20 % or less after 200 open and close cycles at 0.45 N·m | Cycle the back plate, measure the gasket section after each 50 | Set exceeds 20 % or the leak test then fails | Proposed engineering specification |
+| `t-gasketage` | Gasket ageing | durability | PN-16 compression set 20 % or less after 200 open and close cycles at 0.45 N·m | Cycle the PN-17 back plate, measure the PN-16 gasket section after each 50 | Set exceeds 20 % or the leak test then fails | Proposed engineering specification |
 | `t-temp` | Skin temperature | safety | Shell surface at or below 43 °C during charge at 30 °C ambient | Thermocouples on the back plate and the module, charge from 20 % | Any measured point exceeds 43 °C | Proposed engineering specification |
 | `t-leak` | Ingress | safety | No water inside after 30 min at 1 m depth, checked by dye and mass gain under 0.1 g | Immersion in a pressure pot with dye tracer | Dye is found inside or the unit gains 0.1 g or more | Proposed engineering specification |
 | `t-battery` | Cell protection | safety | Cut-off at 4.25 V charge and 2.9 V discharge, 0 thermal events in 10 abuse tests | Over-charge, over-discharge, short, crush and heat the pack in a fire box | Vent, flame, or a cut-off outside the stated window | Proposed engineering specification |
@@ -416,7 +425,7 @@ The dimensioned sheet in this package is drawn from the dimensions in section 2,
 | `t-insulation` | Insulation | safety | 10 MΩ or more between the electrode circuit and the USB shell at 500 V DC | Insulation tester with the unit assembled and the port wetted | Resistance falls below 10 MΩ | Proposed engineering specification |
 | `t-impedance` | Contact impedance | manufacturing | 50 kΩ or less at 10 Hz on all 5 pads | Two-electrode sweep against a saline felt phantom | Any pad exceeds 50 kΩ | Proposed engineering specification |
 | `t-mass` | Mass check | manufacturing | 46.4 g ±1.5 g worn, packaging excluded | Weigh on a 0.01 g balance with the chain fitted and the packaging set aside | Mass is outside 44.9 to 47.9 g | Proposed engineering specification |
-| `t-torque` | Seal torque | manufacturing | 4 screws at 0.45 ±0.05 N·m and gasket compression 25 ±5 % | Torque driver on every unit, shim check on the first of each batch | Any screw is outside the window or compression is outside 20 to 30 % | Proposed engineering specification |
+| `t-torque` | Seal torque | manufacturing | 4 PN-27 screws at 0.45 ±0.05 N·m and PN-16 compression 25 ±5 % | Torque driver on every unit, shim check on the first of each batch | Any screw is outside the window or compression is outside 20 to 30 % | Proposed engineering specification |
 | `t-mask` | Emblem alignment | manufacturing | Emblem within 0.3 mm of the drawing datum in both axes | Optical comparator against the printed overlay | Offset exceeds 0.3 mm in either axis | Proposed engineering specification |
 | `t-serial` | Traceability | manufacturing | 100 % of units carry a serial and an impedance record | Audit the build log against the shipped serials | Any shipped unit has no record | Proposed engineering specification |
 

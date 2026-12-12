@@ -249,17 +249,17 @@ Total assembly time: **257 min** for one unit at prototype volume.
 
 | Id | Block | Role | Part | Interface | Rail | Current (mA) | Basis |
 |---|---|---|---|---|---|---|---|
-| `el-v-mcu` | Main micro-controller | Runs sampling, state logic, the radio stack and the self-test. | BLE SoC, Cortex-M4F with FPU | SPI, I2C, 6 PWM, 2 UART | 3V0 | 6.5 | Proposed engineering specification |
-| `el-v-afe` | Bio-potential front end | Amplifies and digitises the twelve electrode pairs at 250 Hz per channel. | 24-bit biopotential AFE with built-in bias drive | SPI plus DRDY interrupt | 3V0 | 3.2 | Proposed engineering specification |
-| `el-v-front` | Electrode drive and shield | Drives the bias electrode and shields the bus so mains hum does not swamp the signal. | Op-amp and driven-shield buffer | Analog into the AFE | 3V0 | 1.4 | Proposed engineering specification |
-| `el-v-haptic` | Haptic driver | Drives four LRAs for state taps and alarms. | Quad haptic driver, I2C controlled | I2C and 4 outputs | 3V0 | 12 | Proposed engineering specification |
-| `el-v-led` | LED zones | Lights six zones through the gel in the state colour. | 6 strips, 4 side-firing LEDs each | Constant-current driver on a shared bus | 3V0 | 18 | Proposed engineering specification |
-| `el-v-env` | Environment and motion sensors | Adds skin temperature, humidity, acceleration and gyro. | 6-axis IMU plus humidity and temperature sensor | I2C | 3V0 | 0.9 | Proposed engineering specification |
-| `el-v-power` | Power management and charger | Regulates 3V0, charges the cell at 1 A and reports fuel state. | PMIC with linear charger and fuel gauge | I2C plus status line | 3V7 | 0.6 | Proposed engineering specification |
-| `el-v-log` | Local logging | Buffers 8 hours of raw samples so a session survives a lost phone link. | 8 MB serial flash | QSPI | 3V0 | 3 | Proposed engineering specification |
-| `el-v-safety` | Safety supervisor | Watches cell temperature, skin temperature and firmware liveness, and cuts the rails. | Watchdog plus NTC front end | Reset and enable lines | 3V0 | 0.3 | Proposed engineering specification |
-| `el-v-radio` | Radio link | Sends state and samples to the phone over BLE 5. | 2.4 GHz BLE 5 radio, 0 dBm | Shared with the MCU die | 3V0 | 9.5 | Proposed engineering specification |
-| `el-v-dock` | Dock contact sense | Detects a seated core and prevents hot-plug arcing on the pogo pins. | Comparator plus load switch | GPIO and enable | 3V0 | 0.5 | Proposed engineering specification |
+| `el-v-mcu` | Main micro-controller | Runs sampling, state logic, the radio stack and the self-test. | V-10 | SPI, I2C, 6 PWM, 2 UART | 3V0 | 6.5 | Proposed engineering specification |
+| `el-v-afe` | Bio-potential front end | Amplifies and digitises the twelve electrode pairs at 250 Hz per channel. | V-06 | SPI plus DRDY interrupt | 3V0 | 3.2 | Proposed engineering specification |
+| `el-v-front` | Electrode drive and shield | Drives the bias electrode and shields the bus so mains hum does not swamp the signal. | V-06 | Analog into the AFE | 3V0 | 1.4 | Proposed engineering specification |
+| `el-v-haptic` | Haptic driver | Drives four LRAs for state taps and alarms. | V-15 | I2C and 4 outputs | 3V0 | 12 | Proposed engineering specification |
+| `el-v-led` | LED zones | Lights six zones through the gel in the state colour. | V-16 | Constant-current driver on a shared bus | 3V0 | 18 | Proposed engineering specification |
+| `el-v-env` | Environment and motion sensors | Adds skin temperature, humidity, acceleration and gyro. | V-10 | I2C | 3V0 | 0.9 | Proposed engineering specification |
+| `el-v-power` | Power management and charger | Regulates 3V0, charges the cell at 1 A and reports fuel state. | V-10 | I2C plus status line | 3V7 | 0.6 | Proposed engineering specification |
+| `el-v-log` | Local logging | Buffers 8 hours of raw samples so a session survives a lost phone link. | V-10 | QSPI | 3V0 | 3 | Proposed engineering specification |
+| `el-v-safety` | Safety supervisor | Watches cell temperature, skin temperature and firmware liveness, and cuts the rails. | V-35 | Reset and enable lines | 3V0 | 0.3 | Proposed engineering specification |
+| `el-v-radio` | Radio link | Sends state and samples to the phone over BLE 5. | V-34 | Shared with the MCU die | 3V0 | 9.5 | Proposed engineering specification |
+| `el-v-dock` | Dock contact sense | Detects a seated core and prevents hot-plug arcing on the pogo pins. | V-14 | GPIO and enable | 3V0 | 0.5 | Proposed engineering specification |
 | | **Total** | | | | | **55.9** | *sum of the blocks* |
 
 **Power.** 2200 mAh at 3.7 V nominal, 55.9 mA drawn, **31.5 h** of runtime. 2200 mAh at 80 percent usable capacity over a 55.9 mA average: 31.5 h. The average assumes one haptic tap a minute and 40 percent LED duty; a full-white display state cuts it to about 20 h.
@@ -322,7 +322,7 @@ No fit data exists for the sheet's model, so every size here is a design target 
 
 ## 7. Bill of materials
 
-**No supplier has quoted for this bill.** 0 of 38 lines carry a verified price; the rest are estimates, correct to roughly ±40 %. The total is A$1180.70 at one-off quantities and will fall with volume.
+**No supplier has quoted for this bill.** 0 of 38 lines carry a fully verified price and 0 price component was read at a source; the rest are estimates, correct to roughly ±40 %. The total is A$1180.70 at one-off quantities and will fall with volume.
 
 | Ref | Item | Qty | Specification | Sourcing | Unit (AUD) | Basis | Lead (days) | Unit mass (g) | Mass basis |
 |---|---|---|---|---|---|---|---|---|---|
@@ -404,13 +404,13 @@ The dimensioned sheet in this package is drawn from the dimensions in section 2,
 | `t-v-04` | State colour accuracy | functional | Each of 6 states is within delta-E 3 of its swatch on the sheet | Photograph each state in a dark booth and compare with the reference swatch | Any state is beyond delta-E 3, or two states are indistinguishable | Proposed engineering specification |
 | `t-v-05` | Haptic latency | functional | Tap arrives within 120 ms of the state change it signals | Trigger a state change from the app and record the actuator with an accelerometer | Latency exceeds 120 ms or a tap is missed | Proposed engineering specification |
 | `t-v-06` | Dock cycles | durability | 5 000 dock and undock cycles with no contact resistance rise above 1 Ohm | Automated dock rig cycling the core, resistance measured every 500 cycles | Contact resistance passes 1 Ohm or a pogo pin fails to spring | Proposed engineering specification |
-| `t-v-07` | Wash durability | durability | 25 wash cycles to ISO 6330 4N with the core out and plugs in | Wash, dry flat, then repeat the node and seam checks after every fifth cycle | A strand crossing tears, a binder lifts, or a node seat loosens | Proposed engineering specification |
-| `t-v-08` | Carrier bond strength | durability | Peel strength of 8 N per 25 mm at the silicone-to-knit bond | T-peel coupons cut from a production panel at 100 mm per minute | Peel strength falls below 8 N per 25 mm on any of 5 coupons | Proposed engineering specification |
-| `t-v-09` | Side seam strength | durability | Seam holds 10 N per 25 mm and shows no gap under 30 percent stretch | Peel test plus a visual stretch check under a light | The seam opens, or peel is under 10 N per 25 mm | Proposed engineering specification |
-| `t-v-10` | Closure anchor pull | durability | Each anchor holds 150 N for 10 s without the gel tearing | Pull each anchor on a universal tester with a 38 mm buckle fitted | The gel tears around a rivet, or the anchor moves more than 2 mm | Proposed engineering specification |
+| `t-v-07` | Wash durability | durability | 25 wash cycles to ISO 6330 4N with the V-09 core out and V-36 plugs in | Wash the V-01 and V-02 panels, dry flat, then repeat the V-04 node and seam checks after every fifth cycle | A strand crossing tears, a binder lifts, or a node seat loosens | Proposed engineering specification |
+| `t-v-08` | Carrier bond strength | durability | Peel strength of 8 N per 25 mm at the V-24 to V-23 bond | T-peel coupons cut from a V-01 production panel at 100 mm per minute | Peel strength falls below 8 N per 25 mm on any of 5 coupons | Proposed engineering specification |
+| `t-v-09` | Side seam strength | durability | Seam holds 10 N per 25 mm on the V-31 bond and shows no gap under 30 percent stretch | Peel test on the V-01 to V-02 seam plus a visual stretch check under a light | The seam opens, or peel is under 10 N per 25 mm | Proposed engineering specification |
+| `t-v-10` | Closure anchor pull | durability | Each V-19 anchor holds 150 N for 10 s without the V-01 gel tearing | Pull each V-19 anchor on a universal tester with a V-17 buckle fitted | The gel tears around a rivet, or the anchor moves more than 2 mm | Proposed engineering specification |
 | `t-v-11` | Gel tear strength | durability | Trouser tear of at least 12 kN/m on cast coupons | Tear test on 5 coupons from each production batch | Any coupon tears below 12 kN/m, which would put a strand below the 9 mm floor | Proposed engineering specification |
 | `t-v-12` | Flex tail fatigue | durability | 20 000 bend cycles at 5 mm radius with continuity held under 1 Ohm | Bend rig cycling each tail, continuity logged throughout | Continuity breaks or resistance doubles | Proposed engineering specification |
-| `t-v-13` | Buckle cycles | durability | 5 000 latch and release cycles with no loss of holding force | Automated buckle rig, 150 N hold check every 1 000 cycles | The buckle releases under 100 N or fails to latch | Proposed engineering specification |
+| `t-v-13` | Buckle cycles | durability | 5 000 latch and release cycles on V-17 with no loss of holding force | Automated V-17 buckle rig, 150 N hold check every 1 000 cycles | The buckle releases under 100 N or fails to latch | Proposed engineering specification |
 | `t-v-14` | Abrasion | durability | 10 000 rubs on the outer gel at 9 kPa with no breakthrough to the bus | Martindale abrasion on a worn panel section | The bus becomes visible or the gel thins below 1 mm | Proposed engineering specification |
 | `t-v-15` | Splash resistance | safety | IPX4: no water inside the core or dock after 5 min of spray from all directions | IEC 60529 IPX4 spray with the core docked and the plugs fitted | Any water is found inside a housing, or a node reads a short after the test | Proposed engineering specification |
 | `t-v-16` | Cell abuse | safety | IEC 62133-2 abuse suite passed with no fire, vent or rupture | External short, overcharge, crush and thermal abuse on the protected pack | Any sample vents, ignites or exceeds 60 C case temperature | Proposed engineering specification |
@@ -482,7 +482,7 @@ The research read these pages for this package:
 - Is a printed elastomer garment manufacturable at all? Source three printing vendors and ask for a 300 mm strand coupon with a tear value.
 
 **Risks.**
-- Delamination of the silicone from the knit carrier: invisible at build, fatal in wear. Mitigation: 8 N per 25 mm peel gate on every batch, plus a wash sample per lot.
+- Delamination of the V-24 silicone from the V-23 knit carrier: invisible at build, fatal in wear. Mitigation: 8 N per 25 mm peel gate on every batch, plus a wash sample per lot.
 - The gel tears at a strand crossing under the arm, where the load concentrates. Mitigation: minimum 9 mm strand, doubler at every crossing, and the 12 kN/m tear gate.
 - Node contact is lost when the wearer raises an arm, because the gel lifts off the chest. Mitigation: node seats tied to the carrier, not to the gel alone, and a wear trial that measures contact loss.
 - The cell runs warm against the sternum in a closed garment. Mitigation: gap pad, 12 mm air path, supervisor cut-off at 41 C, and no charging while worn.

@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 778" width="1200" height="778" role="img" aria-label="Exploded view with bill callouts">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(232,228,220,0.05)" stroke-width="1"/>
+    </pattern>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#f0b98a"/>
+    </marker>
+    <marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3">
+      <circle cx="3" cy="3" r="2" fill="#f0b98a"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="778" fill="#0a0b0d"/>
+  <rect width="1200" height="778" fill="url(#grid)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.1">EXPLODED VIEW WITH BILL CALLOUTS</text>
+  <text x="34" y="70" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10.5" letter-spacing="0.9">Every bill line, in assembly order, with its quantity and its mass. The table is the bill.</text>
+  <line x1="34" y1="86" x2="1166" y2="86" stroke="rgba(232,228,220,0.16)"/>
+  <rect x="70" y="130" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="141" x2="122" y2="141" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="139" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-01</text>
+  <text x="166" y="139" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Frame, teardrop × 1</text>
+  <text x="166" y="151" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">10.40 g</text>
+  <rect x="70" y="164" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="175" x2="122" y2="175" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="173" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-02</text>
+  <text x="166" y="173" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Inset glass × 1</text>
+  <text x="166" y="185" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.79 g</text>
+  <rect x="70" y="198" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="209" x2="122" y2="209" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="207" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-03</text>
+  <text x="166" y="207" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Light guide × 1</text>
+  <text x="166" y="219" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.13 g</text>
+  <rect x="70" y="232" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="243" x2="122" y2="243" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="241" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-04</text>
+  <text x="166" y="241" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">LED array × 1</text>
+  <text x="166" y="253" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.10 g</text>
+  <rect x="70" y="266" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="277" x2="122" y2="277" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="275" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-05</text>
+  <text x="166" y="275" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Main PCB × 1</text>
+  <text x="166" y="287" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">1.30 g</text>
+  <rect x="70" y="300" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="311" x2="122" y2="311" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="309" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-06</text>
+  <text x="166" y="309" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Radio module × 1</text>
+  <text x="166" y="321" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.40 g</text>
+  <rect x="70" y="334" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="345" x2="122" y2="345" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="343" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-07</text>
+  <text x="166" y="343" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Biopotential front end × 1</text>
+  <text x="166" y="355" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.30 g</text>
+  <rect x="70" y="368" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="379" x2="122" y2="379" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="377" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-08</text>
+  <text x="166" y="377" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Reference crystal × 1</text>
+  <text x="166" y="389" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.05 g</text>
+  <rect x="70" y="402" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="413" x2="122" y2="413" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="411" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-09</text>
+  <text x="166" y="411" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Passive set × 1</text>
+  <text x="166" y="423" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.20 g</text>
+  <rect x="70" y="436" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="447" x2="122" y2="447" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="445" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-10</text>
+  <text x="166" y="445" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Low-noise regulator × 1</text>
+  <text x="166" y="457" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.02 g</text>
+  <rect x="70" y="470" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="481" x2="122" y2="481" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="479" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-11</text>
+  <text x="166" y="479" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Pouch cell × 1</text>
+  <text x="166" y="491" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">3.00 g</text>
+  <rect x="70" y="504" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="515" x2="122" y2="515" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="513" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-12</text>
+  <text x="166" y="513" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Fuel gauge × 1</text>
+  <text x="166" y="525" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.02 g</text>
+  <rect x="70" y="538" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="549" x2="122" y2="549" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="547" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-13</text>
+  <text x="166" y="547" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Charger × 1</text>
+  <text x="166" y="559" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.03 g</text>
+  <rect x="70" y="572" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="583" x2="122" y2="583" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="581" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-14</text>
+  <text x="166" y="581" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">USB-C receptacle × 1</text>
+  <text x="166" y="593" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.35 g</text>
+  <rect x="70" y="606" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="617" x2="122" y2="617" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="615" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-15</text>
+  <text x="166" y="615" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Skin contact pads × 5</text>
+  <text x="166" y="627" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.60 g</text>
+  <rect x="70" y="640" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="651" x2="122" y2="651" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="649" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-16</text>
+  <text x="166" y="649" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Gasket × 1</text>
+  <text x="166" y="661" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.10 g</text>
+  <rect x="70" y="674" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="96" y1="685" x2="122" y2="685" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="128" y="683" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-17</text>
+  <text x="166" y="683" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Back plate × 1</text>
+  <text x="166" y="695" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">6.30 g</text>
+  <rect x="590" y="130" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="141" x2="642" y2="141" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="139" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-18</text>
+  <text x="686" y="139" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Micro-controller module × 1</text>
+  <text x="686" y="151" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">3.10 g</text>
+  <rect x="590" y="164" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="175" x2="642" y2="175" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="173" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-19</text>
+  <text x="686" y="173" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Module fasteners × 2</text>
+  <text x="686" y="185" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.02 g</text>
+  <rect x="590" y="198" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="209" x2="642" y2="209" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="207" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-20</text>
+  <text x="686" y="207" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Bail × 1</text>
+  <text x="686" y="219" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">2.60 g</text>
+  <rect x="590" y="232" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="243" x2="642" y2="243" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="241" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-21</text>
+  <text x="686" y="241" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Jumper ring × 1</text>
+  <text x="686" y="253" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.15 g</text>
+  <rect x="590" y="266" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="277" x2="642" y2="277" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="275" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-22</text>
+  <text x="686" y="275" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Eyelet × 1</text>
+  <text x="686" y="287" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.20 g</text>
+  <rect x="590" y="300" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="311" x2="642" y2="311" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="309" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-23</text>
+  <text x="686" y="309" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Chain × 1</text>
+  <text x="686" y="321" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">13.30 g</text>
+  <rect x="590" y="334" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="345" x2="642" y2="345" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="343" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-24</text>
+  <text x="686" y="343" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Sensor pad × 1</text>
+  <text x="686" y="355" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">1.44 g</text>
+  <rect x="590" y="368" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="379" x2="642" y2="379" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="377" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-25</text>
+  <text x="686" y="377" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Structural adhesive × 1</text>
+  <text x="686" y="389" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">≤ 1 g</text>
+  <rect x="590" y="402" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="413" x2="642" y2="413" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="411" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-26</text>
+  <text x="686" y="411" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Conformal coating × 1</text>
+  <text x="686" y="423" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.15 g</text>
+  <rect x="590" y="436" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="447" x2="642" y2="447" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="445" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-27</text>
+  <text x="686" y="445" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Frame screws × 4</text>
+  <text x="686" y="457" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.02 g</text>
+  <rect x="590" y="470" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="481" x2="642" y2="481" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="479" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-28</text>
+  <text x="686" y="479" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Thread inserts × 4</text>
+  <text x="686" y="491" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.22 g</text>
+  <rect x="590" y="504" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="515" x2="642" y2="515" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="513" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-29</text>
+  <text x="686" y="513" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Thermal and cushion pad × 1</text>
+  <text x="686" y="525" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.60 g</text>
+  <rect x="590" y="538" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="549" x2="642" y2="549" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="547" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-30</text>
+  <text x="686" y="547" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Chip antenna × 1</text>
+  <text x="686" y="559" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.05 g</text>
+  <rect x="590" y="572" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="583" x2="642" y2="583" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="581" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-31</text>
+  <text x="686" y="581" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Battery protection board × 1</text>
+  <text x="686" y="593" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.40 g</text>
+  <rect x="590" y="606" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="617" x2="642" y2="617" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="615" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-32</text>
+  <text x="686" y="615" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Port O-ring × 1</text>
+  <text x="686" y="627" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">0.05 g</text>
+  <rect x="590" y="640" width="26" height="22" rx="3" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1"/>
+  <line x1="616" y1="651" x2="642" y2="651" stroke="#f0b98a" stroke-width="0.8" marker-end="url(#head)"/>
+  <text x="648" y="649" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-33</text>
+  <text x="686" y="649" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">Packaging set × 1</text>
+  <text x="686" y="661" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">12.00 g</text>
+  <text x="70" y="112" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">EXPLODED ALONG THE ASSEMBLY AXIS — LEADERS FOLLOW BILL ORDER, TABLE IS THE BILL</text>
+  <text x="590" y="112" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">SHIPPED 58.39 g · WORN 46.39 g · 33 LINES</text>
+  <text x="34" y="760" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
+</svg>
