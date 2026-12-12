@@ -110,11 +110,11 @@ export const VEST_MASS: MassTable = {
     maxG: 30,
     measurement: {
       quantity: "Mass of adhesive dispensed per garment, weighed on the dispensers before and after a build",
-      part: "the seam and node-seat beads on one size M garment",
+      part: "the side-seam, segment-lap and node-seat beads on one size M garment",
       instrument: "0.01 g balance on the cartridge, or a cured coupon of the same bead",
       tolerance: "±2 g",
     },
-    note: "A dispensed bead is a volume nobody has weighed. The bound of 30 g is a sixth of the 310 ml cartridge.",
+    note: "A dispensed bead is a volume nobody has weighed. The bound of 30 g is a sixth of the 310 ml cartridge; the 20 832 mm² of segment lap adds 5.7 g of bead by calculation, leaving 24.3 g for the side seams and node seats inside the same ceiling.",
   },
   "V-32": { massG: 2, basis: "estimate", group: "electronics", note: "Acrylic coating on 12 node boards and the core board." },
   "V-33": { massG: 2, basis: "computed", group: "fixings", note: "1 mm gap pad cut to the cell footprint, 1 cm³ at 2.0 g/cm³." },

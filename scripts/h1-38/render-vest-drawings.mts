@@ -191,6 +191,12 @@ function frontSheet(): { svg: string; drawn: string[] } {
   body.push(dimLine(x0 + w * 0.36, y0 + h * 0.34, x0 + w * 0.36, y0 + h * 0.34 + val("d-v-113", 92) * s));
   body.push(label(x0 + w * 0.36 + 8, y0 + h * 0.34 + (val("d-v-113", 92) * s) / 2, `PITCH ${valueText("d-v-113")}`, INK, 9));
 
+  /* Segment splits: two columns, two rows, joined on a 12 mm lap. */
+  body.push(`<line x1="${x0 + w / 2}" y1="${y0}" x2="${x0 + w / 2}" y2="${y0 + h}" stroke="${WARM}" stroke-width="2" stroke-dasharray="9 5" stroke-opacity="0.9"/>`);
+  body.push(`<line x1="${x0}" y1="${y0 + h / 2}" x2="${x0 + w}" y2="${y0 + h / 2}" stroke="${WARM}" stroke-width="2" stroke-dasharray="9 5" stroke-opacity="0.9"/>`);
+  body.push(label(x0 - 14, y0 - 56, `${val("d-v-144", 4)} SEGMENTS · ${valueText("d-v-139")} × ${valueText("d-v-140")}`, WARM, 9, "end"));
+  body.push(label(x0 - 14, y0 - 44, `SEGMENT JOINT ${valueText("d-v-138")}`, WARM, 9, "end"));
+
   const drawn = ["V-01", "V-04", "V-05", "V-08", "V-16", "V-29"];
   const right = x0 + w + 26;
   const left = x0 - 40;
@@ -204,7 +210,8 @@ function frontSheet(): { svg: string; drawn: string[] } {
 
   const tableY = y0 + h + 80;
   const body2 = [...body, dimensionTable(sheet("vest-dimensioned-front").dimensionIds, 120, tableY), table("vest-dimensioned-front", drawn, 700, tableY, 440, 1)];
-  return { svg: frame("Dimensioned front elevation", sheet("vest-dimensioned-front").subtitle, 1240, tableY + 200, body2.join("\n  ")), drawn };
+  const sheetHeight = tableY + 40 + sheet("vest-dimensioned-front").dimensionIds.length * 17 + 50;
+  return { svg: frame("Dimensioned front elevation", sheet("vest-dimensioned-front").subtitle, 1240, sheetHeight, body2.join("\n  ")), drawn };
 }
 
 /* ------------------------------- rear sheet ------------------------------- */
@@ -230,7 +237,13 @@ function rearSheet(): { svg: string; drawn: string[] } {
   body.push(dimLine(x0, y0 + h * 0.18, x0, y0 + h * 0.18 + val("d-v-105", 240) * s));
   body.push(label(x0 - 8, y0 + h * 0.18 + (val("d-v-105", 240) * s) / 2, `ARMHOLE ${valueText("d-v-105")}`, INK, 9, "end"));
   body.push(dimLine(x0 + w * 0.64, y0 + h * 0.34, x0 + w * 0.64, y0 + h * 0.34 + val("d-v-113", 92) * s));
-  body.push(label(x0 + w * 0.64 + 8, y0 + h * 0.34 + (val("d-v-113", 92) * s) / 2, `PITCH ${valueText("d-v-113")}`, INK, 9));
+  body.push(label(x0 + w * 0.64 + 8, y0 + h * 0.34 + (val("d-v-113", 92) * s) / 2 - 10, `PITCH ${valueText("d-v-113")}`, INK, 9));
+
+  /* The same four segment splits as the front panel. */
+  body.push(`<line x1="${x0 + w / 2}" y1="${y0}" x2="${x0 + w / 2}" y2="${y0 + h}" stroke="${WARM}" stroke-width="2" stroke-dasharray="9 5" stroke-opacity="0.9"/>`);
+  body.push(`<line x1="${x0}" y1="${y0 + h / 2}" x2="${x0 + w}" y2="${y0 + h / 2}" stroke="${WARM}" stroke-width="2" stroke-dasharray="9 5" stroke-opacity="0.9"/>`);
+  body.push(label(x0 - 14, y0 - 56, `${val("d-v-144", 4)} SEGMENTS · ${valueText("d-v-139")} × ${valueText("d-v-140")}`, WARM, 9, "end"));
+  body.push(label(x0 - 14, y0 - 44, `SEGMENT JOINT ${valueText("d-v-138")}`, WARM, 9, "end"));
 
   const drawn = ["V-02", "V-04", "V-09", "V-12", "V-17", "V-18"];
   const right = x0 + w + 44;
@@ -244,7 +257,8 @@ function rearSheet(): { svg: string; drawn: string[] } {
 
   const tableY = y0 + h + 80;
   const body2 = [...body, dimensionTable(sheet("vest-elevation-rear").dimensionIds, 120, tableY), table("vest-elevation-rear", drawn, 700, tableY, 440, 1)];
-  return { svg: frame("Dimensioned rear elevation", sheet("vest-elevation-rear").subtitle, 1240, tableY + 200, body2.join("\n  ")), drawn };
+  const rearHeight = tableY + 40 + sheet("vest-elevation-rear").dimensionIds.length * 17 + 50;
+  return { svg: frame("Dimensioned rear elevation", sheet("vest-elevation-rear").subtitle, 1240, rearHeight, body2.join("\n  ")), drawn };
 }
 
 /* ------------------------------- side sheet ------------------------------- */

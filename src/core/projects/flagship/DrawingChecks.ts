@@ -504,6 +504,41 @@ export function checkReferenceOwnership(spec: ProductSpecification): CheckFindin
   return out;
 }
 
+/* 14 --------------------------- panel envelope ---------------------------- */
+
+/**
+ * A part that must be moulded in one shot has to fit the process. If its flat
+ * size is bigger than the published envelope, it must be segmented into enough
+ * pieces that each one fits. A panel that cannot be made is not a drawing
+ * problem, so this is a blocker, not a note.
+ */
+export function checkPanelEnvelope(spec: ProductSpecification): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  const envelope = spec.processEnvelope;
+  if (!envelope) return out;
+  for (const part of spec.components) {
+    if (!part.flatMm) continue;
+    const { width, height } = part.flatMm;
+    const fits = width <= envelope.widthMm && height <= envelope.heightMm;
+    if (fits) continue;
+    const needed = Math.ceil(width / envelope.widthMm) * Math.ceil(height / envelope.heightMm);
+    const pieces = part.segments ?? 1;
+    if (pieces < needed) {
+      out.push(
+        finding(
+          "panel-envelope",
+          part.ref,
+          `flat ${width} x ${height} mm exceeds the ${envelope.widthMm} x ${envelope.heightMm} mm ${envelope.process} envelope and is made in ${pieces} piece(s); it needs a ${Math.ceil(width / envelope.widthMm)} x ${Math.ceil(height / envelope.heightMm)} grid, ${needed} pieces`,
+        ),
+      );
+    }
+    if (!envelope.source || envelope.source.trim().length < 20) {
+      out.push(finding("panel-envelope", part.ref, "the envelope has no source that can be read"));
+    }
+  }
+  return out;
+}
+
 /** Run every checker, for a one-line gate. */
 export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[], criticalIds: string[]): CheckFinding[] {
   return [
@@ -520,6 +555,7 @@ export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[],
     ...checkVestStacks(spec),
     ...checkRequirementCoverage(spec),
     ...checkReferenceOwnership(spec),
+    ...checkPanelEnvelope(spec),
   ];
 }
 
@@ -537,6 +573,7 @@ export const CHECKER_RULES = [
   "vest-stacks",
   "requirement-coverage",
   "reference-ownership",
+  "panel-envelope",
 ] as const;
 
 export type CheckerRule = (typeof CHECKER_RULES)[number];

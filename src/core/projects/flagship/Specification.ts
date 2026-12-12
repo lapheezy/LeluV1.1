@@ -98,6 +98,14 @@ export interface Component {
   dependsOn: string[];
   /** Refs this part physically touches or connects to. */
   connectsTo: string[];
+  /**
+   * The part's flat pattern at the tool, mm. A panel that must be moulded in one
+   * shot has to fit the process envelope; if it does not, `segments` says how
+   * many pieces it is made in.
+   */
+  flatMm?: { width: number; height: number };
+  /** Pieces the part is made in. Absent means one. */
+  segments?: number;
   basis: Basis;
   note: string;
 }
@@ -608,6 +616,11 @@ export interface ProductSpecification {
    * tested. A requirement with no test is a gap, not a feature.
    */
   performanceRequirements?: string[];
+  /**
+   * The largest flat part a process can make in one piece, with its source. A
+   * part bigger than this must be segmented, and the checker enforces it.
+   */
+  processEnvelope?: { widthMm: number; heightMm: number; process: string; source: string };
   /** Mass groups this product must account for. */
   requiredMassGroups?: MassGroup[];
   /** Assembled mass from the bill of materials, grams. Never typed: a sum. */

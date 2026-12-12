@@ -20,6 +20,7 @@ import {
   checkElectrical,
   checkEvidenceClasses,
   checkMissingTolerances,
+  checkPanelEnvelope,
   checkPackage,
   checkBillOnSheet,
   checkComputedInputs,
@@ -51,11 +52,11 @@ function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
   return hit;
 }
 
-test("H1.40 all thirteen checkers exist and are named", () => {
-  assert.equal(CHECKER_RULES.length, 13);
+test("H1.40 all fourteen checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 14);
   assert.deepEqual(
     [...CHECKER_RULES].sort(),
-    ["bill-on-sheet", "bom-to-assembly", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "reference-ownership", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
+    ["bill-on-sheet", "bom-to-assembly", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "panel-envelope", "reference-ownership", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
   );
 });
 
@@ -357,4 +358,30 @@ test("H1.49 the index document carries every reference row, and every dimension 
       assert.ok(owned, `${name}: ${dim.id} has no owner`);
     }
   }
+});
+
+/* ---------------------------------------------------------------------------
+ * H1.50 — a panel too big for the mould cannot pass in one piece.
+ * ------------------------------------------------------------------------- */
+
+test("H1.50 panel-envelope: a panel bigger than the mould, made in one piece, fails", () => {
+  const oneShot = cloneSpec(VEST_SPECIFICATION);
+  oneShot.components.find((part) => part.ref === "V-01")!.segments = 1;
+  expectRule(checkPanelEnvelope(oneShot), "panel-envelope", /V-01/);
+
+  const under = cloneSpec(VEST_SPECIFICATION);
+  under.components.find((part) => part.ref === "V-02")!.segments = 2;
+  assert.ok(
+    checkPanelEnvelope(under).some((entry) => /2 x 2 grid, 4 pieces/.test(entry.problem)),
+    "two segments for a 538 x 330 mm panel must fail as too few",
+  );
+
+  const unsourced = cloneSpec(VEST_SPECIFICATION);
+  unsourced.processEnvelope!.source = "";
+  assert.ok(
+    checkPanelEnvelope(unsourced).some((entry) => /no source/.test(entry.problem)),
+    "an envelope with no source must fail",
+  );
+
+  assert.deepEqual(checkPanelEnvelope(VEST_SPECIFICATION), []);
 });

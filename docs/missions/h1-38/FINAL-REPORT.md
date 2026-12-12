@@ -619,3 +619,127 @@ the document and the registry cannot drift apart.
 
 No price, lead time or supplier was invented. No measurement or test is claimed. Copper stays. The vest
 stays prototype stage 1.
+
+## 13. Can the 538 mm panel be made? Three routes, one decision, 2026-12-12
+
+This section answers one question and then makes the package follow the answer: the front and back gel
+panels of the vest, as drawn, are wider than any silicone mould envelope this package could find in
+Australia. That is not a price finding. It is a finding about whether the garment can exist.
+
+### 13.1 The real size, not the worn size
+
+| Row | Value | Where it comes from |
+|---|---|---|
+| `d-v-flat-width` | **538 mm ±2** | Worn chest 980 mm (`d-v-101`) ÷ 2 panels = 490 mm, plus the 48 mm seam lap (`d-v-seam-width`) |
+| `d-v-flat-height` | **330 mm ±5** | Centre-front length (`d-v-102`), no hem allowance: the hem is cast into the gel, not folded |
+
+Both panels are the same size; `V-02` is the mirror. The worn figure (980 mm around the chest) is the
+seam-line circumference, not a flat length, and using it as the mould size would have hidden the whole
+problem behind two 48 mm laps.
+
+### 13.2 Three routes, and what each publishes
+
+| Route | Shop | Published envelope | Tooling basis | Rate basis | Against 538 × 330 |
+|---|---|---|---|---|---|
+| Cast in one large mould | Formero (AU) | ~300 × 300 × 150 mm | not published | not published | **fails**: 238 mm short on width, 30 mm on height |
+| LSR injection moulding | Element Manufacturing (AU) | max mould 300 × 200 × 100 mm, 25 cm³ shot | not published | not published | **fails** on mould and on shot volume |
+| Segmented, bonded in sections | Rema Tip Top Australia (presses), Sikasil (adhesive) | presses up to 1600 × 1000 mm; segment moulds as above | not published | bond data published, rate not | **passes** at 4 segments per panel |
+
+The machine makers (Sodick GL30G2-LSR, King's Solution KL460-400, Jing-Day JD-LS200T, Matsuda 180 t,
+TYM L6048-3RT) publish platens and tie-bar gaps of 440 to 780 mm, and it is tempting to read those as
+part sizes. They are not: a platen closes a mould, and the shot volume (25 cm³ from the only supplier
+that publishes one) is what limits a silicone part. The envelopes used above are the max-mould and
+practical-part numbers the suppliers themselves publish. Nothing is invented; where a shop publishes
+no tooling price or rate, the row says so.
+
+### 13.3 The decision
+
+**The panel is made in four segments, eight per garment.** Not because segments are easier to draw —
+they are harder: eight parts, eight cavities, a bonding step, a new joint dimension, a new stack and a
+new test. They are the route the published evidence supports, and the only one of the three that fits.
+
+- Split: **2 columns × 2 rows** per panel, because 538 ÷ 300 = 2 and 330 ÷ 300 = 2.
+- Each segment: `d-v-139` **281 × `d-v-140` 177 mm** flat, with `d-v-138` a **12 ±1 mm** lap on the
+  joined edges. Segment width 269 + 12 = 281; segment height 165 + 12 = 177. Both inside 300 × 300,
+  with 19 mm and 123 mm to spare.
+- The splits sit at mid-width and mid-height of the panel, drawn on the front and rear sheets. They
+  cross strands, so the joint is a lap over a web, not a butt over open holes; the lap is placed between
+  node columns, never across a node pitch.
+- Join: a 12 mm lap, Sikasil SG-20, 0.2 mm pressed bond line, cured under a flat plate. The lap is the
+  same construction the side seam already uses, so the shop needs no new process, only a bigger jig.
+
+### 13.4 The joint, in mass and in a stack
+
+| Row | Value | Basis |
+|---|---|---|
+| `d-v-143` bonded area per garment | **44 832 mm²** | side seams 2 × 250 × 48 = 24 000; segment joints 2 × (330 + 538) × 12 = 20 832 |
+| `d-v-141` bond line | 0.2 ±0.05 mm | design assumption, labelled one; no datasheet states a hand-laid lap thickness |
+| `d-v-142` joint mass | **5.7 ±1.4 g** | 20 832 × 0.2 = 4 166 mm³ × 1.36 g/cm³ (Sikasil SG-20 published density) |
+| `d-v-joint-required` | 2.9 mm | 7.76 N nominal × 10 % ÷ 0.36 N/mm weakest peel × 1.5 margin |
+| `fit-v-joint` | **pass, 8.1 mm margin** | 12 ±1 mm drawn lap against a 2.9 mm requirement, band 8.1 to 10.1 |
+
+The joint mass lands inside `V-31`, the one unknown mass line in the vest bill, whose ceiling is 30 g.
+Segmentation spends 5.7 g of that ceiling on the joints and leaves 24.3 g for the side seams and node
+seats. The total mass does not move — **903.90 g, 847.90 g worn** — because `V-31` is still `unknown`;
+what changed is how much of its ceiling is now accounted for by calculation, and the row says so.
+
+The bill does not gain a line. `V-31` is one 310 ml cartridge at A$14 and still is: the added lap
+changes the area laid, not the quantity bought. `V-01` and `V-02` keep their A$210 and A$195 estimates;
+`f-v-02` and `f-v-03` now describe a four-cavity mould per panel and a bonding step of 20 minutes per
+garment, and the assembly step `a-v-01` is rewritten from "inspect and trim" to "trim the eight cast
+segments and bond them into two panels", 6 → 26 minutes, with a lap check at 30 percent stretch.
+
+### 13.5 The drawings
+
+`vest-dimensioned-front` and `vest-elevation-rear` now draw the splits as dashed lines at mid-width and
+mid-height, and carry the labels `4 SEGMENTS · 281 ±2 × 177 ±2` and `SEGMENT JOINT 12 ±1`. Both sheets
+list `d-v-138`, `d-v-139`, `d-v-140` and `d-v-144` in their tables. The two sheets grew to 2000 × 1330
+and 2000 × 1275 px because the table gained four rows; the other seven vest sheets and all eleven
+pendant sheets are unchanged.
+
+### 13.6 The fourteenth checker, and its proof
+
+`panel-envelope` reads `spec.processEnvelope` — 300 × 300 mm, silicone compression moulding, sourced to
+the Formero page — and every component that carries `flatMm`. A part that does not fit the envelope is
+allowed only if its `segments` count reaches the grid it needs: `ceil(w/envW) × ceil(h/envH)`.
+
+Proved by `tests/h1-40-checkers.test.ts` "H1.50 panel-envelope: a panel bigger than the mould, made in
+one piece, fails":
+
+1. `V-01` set to `segments: 1` at 538 × 330 → fails, naming `V-01`.
+2. `V-02` set to `segments: 2` → fails: "it needs a 2 x 2 grid, 4 pieces". Two pieces of 269 × 330 would
+   still be 330 mm tall, so the grid product is the honest test, not the larger of the two ratios.
+3. The envelope stripped of its source → fails "the envelope has no source that can be read".
+4. The real tree → silent.
+
+The checker list is now fourteen, and the pendant is unaffected: it has no `processEnvelope` and no
+`flatMm`, so the checker returns nothing for it.
+
+### 13.7 What would change the decision
+
+1. **A published Australian envelope at or above 538 × 330 mm.** A compression-moulding shop that states
+   a max part of 550 mm or more, and states it on a page, turns this back into a one-piece cast. The
+   platen sizes found (up to 600 × 600) are not enough on their own: no shop ties a platen to a max part.
+2. **A chest that divides into under-300 mm panels.** A design change to 600 mm chest, or three panels
+   around instead of two, would remove the split — at the cost of two more seams and a different look.
+3. **A pull-down in flat width.** The 48 mm seam lap is the difference between 490 and 538. A butt seam
+   with a bonded doubler would not save enough to reach 300 mm, so this alone cannot change it.
+4. **A quote that says 538 mm can be done in a 300 mm tool** — for example a two-stage pour in one
+   cavity. Nobody publishes that, so it is not assumed here.
+
+### 13.8 Counts, after this turn
+
+| | Before | After |
+|---|---|---|
+| Vest dimensions | 68 | **78** |
+| Vest tolerance stacks | 5 | **6** |
+| Vest test rows | 31 | **32** |
+| Package checkers | 13 | **14** |
+| Vest bill lines | 38 | 38 |
+| Vest mass | 903.90 g | 903.90 g (joint mass inside the `V-31` ceiling) |
+| Vest cost | A$1 180.70 | A$1 180.70 |
+| Checklist rows | 83 | **90** |
+
+No measurement and no test is claimed. `V-31`, `d-v-201`…`d-v-206`, `PN-25` and `dim-pad-proud` are
+still unmeasured, `t-v-24`, `t-v-25`, `t-fit-pad` and the new `t-v-32` are still `not started`, and the
+vest is still prototype stage 1.

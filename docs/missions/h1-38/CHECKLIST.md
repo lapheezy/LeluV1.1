@@ -146,3 +146,10 @@ closed in this environment, with the reason in the last column.
 3. **Verified prices.** 0 of 71 lines.
 4. **Standards.** 8 pendant and 9 vest standards are `to-verify`; no clause text has been read.
 5. **The physical measurements.** Blocked on the reference files and on the objects.
+| 84 | The flat size of the vest panels, stated from source | `d-v-flat-width`, `d-v-flat-height` | done | 538 x 330 mm: chest 980 / 2 + 48 mm seam lap, x the 330 mm centre-front length. This is the size the mould must take |
+| 85 | Three process routes checked against that size | `evidence/SUPPLIERS.md` | done | Cast in one shot, LSR injection, segmented. Published envelopes: 300 x 300 x 150 (Formero), 300 x 200 x 100 and 25 cm³ (Element). Both fail 538 mm |
+| 86 | A decision on evidence, not on drawing convenience | `V-01`/`V-02` construction, `f-v-02`, `f-v-03` | done | Four segments per panel, 281 x 177 mm each, 12 mm lap. The tool is four cavities per panel, not one |
+| 87 | What the joint costs in mass and in a seam stack | `d-v-142` 5.7 ±1.4 g, `fit-v-joint` | done | 20 832 mm² of joint lap at 0.2 mm, Sikasil SG-20 at 1.36 g/cm³, inside the 30 g `V-31` ceiling. Joint stack passes with 8.1 mm to spare |
+| 88 | The drawings follow the decision | `vest-dimensioned-front`, `vest-elevation-rear` | done | Split lines at mid-width and mid-height, `4 SEGMENTS · 281 ±2 × 177 ±2`, `SEGMENT JOINT 12 ±1`, four new rows in each table |
+| 89 | A checker that a panel bigger than the mould cannot pass | `panel-envelope`, the fourteenth | done | Fails a panel whose flat size exceeds the stated envelope and whose segment count is below the grid it needs; also fails an envelope with no source. Three breaks proved |
+| 90 | What would change the decision | report §13.7 | done | A published Australian envelope of 538 x 330 or more, or a chest that divides into under 300 mm panels. Neither exists in what was found |

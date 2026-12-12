@@ -206,7 +206,7 @@ test("the counts add up and no row is passed", () => {
     assert.equal(counts.blocked + counts.passed + counts.notStarted, counts.rows);
     assert.equal(counts.passed, 0, `${name} claims a pass with no bench to run it on`);
   }
-  assert.equal(planCounts(VEST_SPECIFICATION).rows, 31);
+  assert.equal(planCounts(VEST_SPECIFICATION).rows, 32);
   assert.equal(planCounts(PENDANT_SPECIFICATION).rows, 28);
 });
 

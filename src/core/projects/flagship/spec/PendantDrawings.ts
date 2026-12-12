@@ -251,9 +251,9 @@ export const VEST_SHEETS: DrawingSheet[] = [
     view: "front",
     file: "vest-dimensioned-front.svg",
     title: "Dimensioned front elevation",
-    subtitle: "Torso outline, six front nodes, the core module and the closure, with the electrode positions dimensioned.",
+    subtitle: "Torso outline, six front nodes and the core module, with the electrode positions and the four segment joints dimensioned.",
     scale: "1:1 at 1.1 px/mm",
-    dimensionIds: ["d-v-101", "d-v-102", "d-v-104", "d-v-106", "d-v-107", "d-v-111", "d-v-113", "d-v-123"],
+    dimensionIds: ["d-v-101", "d-v-102", "d-v-104", "d-v-106", "d-v-107", "d-v-111", "d-v-113", "d-v-123", "d-v-138", "d-v-139", "d-v-140", "d-v-144"],
     callouts: [
       callout("V-01", "Front gel web panel"),
       callout("V-04", "Biofeedback node puck"),
@@ -268,9 +268,9 @@ export const VEST_SHEETS: DrawingSheet[] = [
     view: "rear",
     file: "vest-elevation-rear.svg",
     title: "Dimensioned rear elevation",
-    subtitle: "Six back nodes, the core strap and the side closure, with the armhole and side seam dimensioned.",
+    subtitle: "Six back nodes and the side closure, with the armhole, the side seam and the four segment joints dimensioned.",
     scale: "1:1 at 1.1 px/mm",
-    dimensionIds: ["d-v-101", "d-v-103", "d-v-105", "d-v-111", "d-v-113", "d-v-seam-width"],
+    dimensionIds: ["d-v-101", "d-v-103", "d-v-105", "d-v-111", "d-v-113", "d-v-seam-width", "d-v-138", "d-v-139", "d-v-140", "d-v-144"],
     callouts: [
       callout("V-02", "Back gel web panel"),
       callout("V-04", "Biofeedback node puck"),

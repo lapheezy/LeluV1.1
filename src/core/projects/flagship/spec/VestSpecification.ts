@@ -114,6 +114,17 @@ const DIMENSIONS: Dimension[] = [
       "Required width 45.3 mm (d-v-seam-required) + 2 mm dispense tolerance = 47.3 mm, rounded up to 48 mm. The narrowest bond is then 48 − 2 = 46 mm, which clears the 45.3 mm floor by 0.7 mm.",
     note: "LÉLU derived 46 ±2 mm on 2026-12-12 by rounding the worst case up, but she attached the dispense tolerance to that rounded figure, so the narrowest bond was 44 mm — 1.3 mm below the floor. The seam stack caught it. The design value is now 48 ±2 mm and the drawing follows the row.",
   },
+  { id: "d-v-joint-required", name: "Joint lap width the joint load requires", value: 2.9, unit: "mm", tolerance: "±0", basis: "computed", inputs: ["d-v-seam-load", "d-v-joint-share", "d-v-peel-strength", "d-v-seam-margin"], derivation: "10.88 N worst case load (d-v-seam-load) × 10 % joint share (d-v-joint-share) = 1.09 N; ÷ 0.36 N/mm weakest peel (d-v-peel-strength) = 3.0 mm; × 1.5 margin (d-v-seam-margin) = 4.5 mm, or 2.9 mm on the nominal 7.76 N load. The nominal is used because the joint is not the load path the seam is.", note: "The joint is sized on the nominal load because it carries shear from the garment's stretch, not the hanging mass. Even the worst case, 4.5 mm, is far inside the 12 mm lap." },
+  { id: "d-v-flat-width", name: "Flat pattern width of one panel", value: 538, unit: "mm", tolerance: "±2", basis: "computed", inputs: ["d-v-101", "d-v-seam-width"], derivation: "Half the worn chest 980 ÷ 2 = 490 mm (d-v-101), plus the 48 mm seam lap at one side (d-v-seam-width) = 538 mm. Two panels at 538 mm overlap by 48 mm at each of two seams and close a 980 mm chest.", note: "This is the number the mould has to take. It is not the worn size, and it is the size that decides the process." },
+  { id: "d-v-flat-height", name: "Flat pattern height of one panel", value: 330, unit: "mm", tolerance: "±5", basis: "computed", inputs: ["d-v-102"], derivation: "Centre-front length 330 mm (d-v-102), taken as the flat height with no separate hem allowance.", note: "No hem allowance is added, because the hem is drawn into the gel, not folded." },
+  { id: "d-v-144", name: "Segments per panel", value: 4, unit: "count", tolerance: "±0", basis: "proposed", note: "Two columns and two rows, because 538 mm ÷ 300 mm and 330 mm ÷ 300 mm both need two pieces. Eight segments per garment." },
+  { id: "d-v-139", name: "Segment flat width", value: 281, unit: "mm", tolerance: "±2", basis: "computed", inputs: ["d-v-flat-width", "d-v-138"], derivation: "Flat width 538 ÷ 2 columns (d-v-flat-width) = 269 mm, plus the 12 mm joint lap (d-v-138) = 281 mm. Inside the 300 mm envelope with 19 mm to spare.", note: "The lap is added, not shared: each segment carries its own 12 mm of bond width." },
+  { id: "d-v-140", name: "Segment flat height", value: 177, unit: "mm", tolerance: "±2", basis: "computed", inputs: ["d-v-flat-height", "d-v-138"], derivation: "Flat height 330 ÷ 2 rows (d-v-flat-height) = 165 mm, plus the 12 mm joint lap (d-v-138) = 177 mm. Inside the 300 mm envelope with 123 mm to spare.", note: "Two rows, because 330 mm does not fit a 300 mm envelope." },
+  { id: "d-v-138", name: "Segment joint lap width", value: 12, unit: "mm", tolerance: "±1", basis: "proposed", note: "A 12 mm lap is four times the width the joint needs on the joint share of the load, and wide enough to lay a bead by hand without a jig." },
+  { id: "d-v-joint-share", name: "Share of the seam load one segment joint takes", value: 10, unit: "%", tolerance: "±5", basis: "proposed", note: "A segment joint is loaded by the garment's own stretch in shear, not by the hanging mass. Ten percent of the seam load is a design choice, and the joint stack says so." },
+  { id: "d-v-141", name: "Joint bond line thickness", value: 0.2, unit: "mm", tolerance: "±0.05", basis: "proposed", note: "A pressed lap with a thin bead. It is an assumption and it is labelled one; no adhesive datasheet states a bond line for a hand-laid lap." },
+  { id: "d-v-143", name: "Bonded area per garment", value: 44832, unit: "mm²", tolerance: "±5 %", basis: "computed", inputs: ["d-v-103", "d-v-seam-width", "d-v-flat-width", "d-v-flat-height", "d-v-138"], derivation: "Side seams: 2 × 250 mm height (d-v-103) × 48 mm lap (d-v-seam-width) = 24 000 mm². Segment joints: 2 panels × (330 mm vertical from d-v-flat-height + 538 mm horizontal from d-v-flat-width) × 12 mm (d-v-138) = 20 832 mm². Total 44 832 mm².", note: "Segmentation adds 87 percent more bonded area. That is the real cost of the route, and it lands on the one unknown mass line, V-31." },
+  { id: "d-v-142", name: "Adhesive mass in the segment joints", value: 5.7, unit: "g", tolerance: "±1.4", basis: "computed", inputs: ["d-v-143", "d-v-141"], derivation: "20 832 mm² of joint bond, from d-v-143 less the 24 000 mm² side seam, × 0.2 mm bond line (d-v-141) = 4 166 mm³ = 4.17 cm³; × 1.36 g/cm³ (Sikasil SG-20 density, published 2025-10-23) = 5.7 g.", note: "The density is from a published datasheet; the bond line is a design assumption. This mass sits inside V-31, which stays unknown with a 30 g ceiling." },
   { id: "d-v-135", name: "Dock pocket depth", value: 15, unit: "mm", tolerance: "±0.3", basis: "proposed", note: "Chosen so the 14 mm core module sits 1.0 mm below the dock face at nominal, and 0.3 mm at worst case. New row: the dock had no depth before the vest stacks were built." },
   { id: "d-v-136", name: "Webbing thickness", value: 1.4, unit: "mm", tolerance: "±0.1", basis: "proposed", note: "Standard 20 mm polyester webbing at 1.4 mm. New row: the buckle fit needs a thickness, and the package only had a width." },
   { id: "d-v-137", name: "Buckle slot height", value: 1.8, unit: "mm", tolerance: "±0.1", basis: "proposed", note: "Slot 0.4 mm taller than the webbing at nominal, so it threads cold and wet. New row, paired with d-v-136." },
@@ -176,16 +187,18 @@ const COMPONENTS: Component[] = [
   {
     ref: "V-01", name: "Front gel web panel", qty: 1,
     purpose: "Carries the chest nodes, the core recess and the front light zones, and forms the vest's front silhouette.",
-    construction: "Cast in a two-part aluminium mould from a printed master; a web of strands around large open organic holes, with the lower edges drawn down into frozen drips, moulded in one shot.",
+    construction: "Cast in four segments in a two-part aluminium mould from a printed master: two columns by two rows, each 281 × 177 mm flat, bonded on 12 mm laps. The web of strands around large open organic holes is moulded per segment, so the joints cross strands and are placed between the node columns.",
     material: "Platinum-cure silicone, Shore 35A, translucent lime",
     interfaces: ["Bonded seam to V-02 at the sides", "Node seats for V-04", "Core recess for V-13"],
     dependsOn: ["V-24"], connectsTo: ["V-02", "V-04", "V-13"],
-    basis: "proposed", note: "The sheet's front panel is observed; casting it rather than printing it is this package's decision.",
+    flatMm: { width: 538, height: 330 }, segments: 4,
+    basis: "proposed", note: "The sheet's front panel is observed; casting it rather than printing it is this package's decision. It is cast in four segments because 538 mm does not fit any silicone mould envelope found in Australia.",
   },
   {
     ref: "V-02", name: "Back gel web panel", qty: 1,
     purpose: "Carries the six back nodes and closes the garment around the torso.",
-    construction: "Cast in the same mould family as V-01, mirrored cavity.",
+    construction: "Cast in the same four-segment mould family as V-01, mirrored cavity, bonded on the same 12 mm laps.",
+    flatMm: { width: 538, height: 330 }, segments: 4,
     material: "Platinum-cure silicone, Shore 35A, translucent lime",
     interfaces: ["Bonded seam to V-01", "Six node seats"],
     dependsOn: ["V-24"], connectsTo: ["V-01", "V-04"],
@@ -446,11 +459,11 @@ const COMPONENTS: Component[] = [
   {
     ref: "V-31", name: "Medical silicone adhesive", qty: 1,
     purpose: "Bonds silicone to silicone and silicone to knit where a mechanical joint is impossible.",
-    construction: "One-part addition-cure adhesive, 0.2 mm bond line.",
+    construction: "One-part addition-cure adhesive, 0.2 mm bond line, laid on 44 832 mm² of lap per garment: 24 000 mm² of side seam and 20 832 mm² of segment joint.",
     material: "Platinum-cure silicone adhesive",
-    interfaces: ["Bond line between V-01/V-02, V-20, V-21"],
+    interfaces: ["Bond line between V-01/V-02, the segment laps inside V-01 and V-02, V-20, V-21"],
     dependsOn: ["V-01", "V-02"], connectsTo: ["V-01", "V-02", "V-20", "V-21"],
-    basis: "proposed", note: "No adhesive is visible; the seams demand one.",
+    basis: "proposed", note: "No adhesive is visible; the seams and the four segment joints per panel demand one. The joint bead adds 5.7 g to a line already unknown, inside the same 30 g ceiling.",
   },
   {
     ref: "V-32", name: "Conformal coating", qty: 1,
@@ -521,8 +534,8 @@ const COMPONENTS: Component[] = [
 
 const FABRICATION: Fabrication[] = [
   { id: "f-v-01", part: "V-01, V-02", method: "Pattern making from a body form, then web layout", patternOrMould: "A 3D body form at size M, and a cell layout derived from the sheet's openings", equipment: "Body form, CAD, vacuum former for the check shells", tolerance: "±2 mm on the outline", batch: "Prototype to 50 units", basis: "proposed", note: "The pattern is the first real cost and the first place the sheet's look can be lost." },
-  { id: "f-v-02", part: "Moulds", method: "Aluminium cavity milling from the CAD web", patternOrMould: "Two-part mould per panel, with bosses for nodes and the core recess", equipment: "3-axis CNC, polisher", tolerance: "±0.05 mm on cavity, Ra 0.4 finish", batch: "One mould set serves 5 000 casts", basis: "proposed", note: "A printed mould would not survive 50 casts; aluminium is the cheaper route beyond ten." },
-  { id: "f-v-03", part: "V-01, V-02", method: "Two-part platinum-cure silicone casting", patternOrMould: "Same moulds, degassed compound, 35 Shore A", equipment: "Vacuum chamber, dosing pump, heated press", tolerance: "±0.3 mm on thickness", batch: "8 casts per hour per mould", basis: "proposed", note: "Casting holds the gloss and the translucency that printing cannot." },
+  { id: "f-v-02", part: "Moulds", method: "Aluminium cavity milling from the CAD web", patternOrMould: "Two-part mould per segment, four cavities per panel, each cavity 281 x 177 mm flat with its own lap edge; bosses for nodes and the core recess sit in the cavities that cross them", equipment: "3-axis CNC, polisher", tolerance: "±0.05 mm on cavity, Ra 0.4 finish", batch: "One mould set of eight cavities serves 5 000 panels", basis: "proposed", note: "A printed mould would not survive 50 casts; aluminium is the cheaper route beyond ten. The tool is four cavities per panel because 538 mm does not fit the 300 mm silicone-moulding envelope with any margin." },
+  { id: "f-v-03", part: "V-01, V-02", method: "Two-part platinum-cure silicone casting, then lap bonding", patternOrMould: "Same four-cavity moulds, degassed compound, 35 Shore A; segments bonded on a 12 mm lap after trimming", equipment: "Vacuum chamber, dosing pump, heated press, bonding jig", tolerance: "±0.3 mm on thickness, ±1 mm on lap width", batch: "8 casts per hour per cavity set, plus 20 min of bonding per garment", basis: "proposed", note: "Casting holds the gloss and the translucency that printing cannot. The bonding step is the price of the segment route." },
   { id: "f-v-04", part: "V-24", method: "Overmould over the knit carrier", patternOrMould: "Second-shot tool with carrier registration pins", equipment: "Transfer press, 120 °C", tolerance: "±0.4 mm on bond line", batch: "4 per hour", basis: "proposed", note: "Bond strength, not shape, is the risk here: a delaminated carrier is a failed vest." },
   { id: "f-v-05", part: "V-13, V-25", method: "Insert casting", patternOrMould: "Cores and pins placed in the cavity before the pour", equipment: "Same press, insert jigs", tolerance: "±0.2 mm on insert position", batch: "Same run as the panels", basis: "proposed", note: "The dock and the cable channel are cast in, not glued in afterwards." },
   { id: "f-v-06", part: "V-04", method: "Two-shot moulding of the puck", patternOrMould: "Family tool, four cavities", equipment: "Injection moulding machine", tolerance: "±0.1 mm", batch: "500 per run", basis: "proposed", note: "A moulded puck is the only way to hold a dome at a repeatable height." },
@@ -540,7 +553,7 @@ const FABRICATION: Fabrication[] = [
 /* --------------------------------- assembly ------------------------------- */
 
 const ASSEMBLY: AssemblyStep[] = [
-  { order: 1, id: "a-v-01", action: "Inspect the cast panels and trim flash", parts: ["V-01", "V-02"], method: "Laser trim against the trim line, then wash in IPA", tooling: "Laser trimmer, trim jig", check: "Outline within 2 mm of the trim line and no visible bubbles above 1 mm", minutes: 6, risk: "A trimmed-too-far edge cannot be bound and the panel is scrap." },
+  { order: 1, id: "a-v-01", action: "Trim the eight cast segments and bond them into two panels", parts: ["V-01", "V-02"], method: "Laser trim against the trim line, wash in IPA, lay a 12 mm lap with Sikasil SG-20 and press until cured", tooling: "Laser trimmer, trim jig, bonding jig", check: "Outline within 2 mm of the trim line, no bubble above 1 mm, every lap 12 ±1 mm wide with no gap at 30 percent stretch", minutes: 26, risk: "A lap that is short or gapped opens under wear, and a trimmed-too-far edge cannot be bound at all." },
   { order: 2, id: "a-v-02", action: "Lay the knit carrier into the second-shot tool", parts: ["V-23"], method: "Registration pins through the carrier eyelets", tooling: "Transfer press, pin jig", check: "Carrier sits flat with no more than 1 mm of wrinkle at any pin", minutes: 3, risk: "A wrinkle becomes a hard ridge against the skin." },
   { order: 3, id: "a-v-03", action: "Overmould the carrier to the front panel", parts: ["V-01", "V-23", "V-24"], method: "Second silicone shot, 120 °C, 4 min cure", tooling: "Transfer press, dosing pump", check: "Bond line continuous for the full perimeter; peel test coupon passes 8 N/25 mm", minutes: 8, risk: "Delamination shows up weeks later, after the vest has been sold." },
   { order: 4, id: "a-v-04", action: "Fit the bus and flex tails into the front panel", parts: ["V-07", "V-08", "V-25"], method: "Thread the bus through the cast channel and tap each flex with conductive adhesive", tooling: "Bonding jig, dispenser", check: "Continuity from every tail to the dock tail under 1 ohm", minutes: 22, risk: "A cold tap passes a continuity check and fails in wear." },
@@ -719,7 +732,7 @@ const BOM: BomEntry[] = [
   { ref: "V-28", name: "Strap slider", qty: 1, spec: "POM tri-glide, 20 mm", sourcing: "Catalogue", unitCostAud: 3, costBasis: "estimate", leadTimeDays: 10, note: "" },
   { ref: "V-29", name: "Logo plate", qty: 1, spec: "In-mould decoration", sourcing: "Custom moulded", unitCostAud: 4.5, costBasis: "estimate", leadTimeDays: 21, note: "Tooling shared with V-09." },
   { ref: "V-30", name: "PTFE thread", qty: 1, spec: "0.2 mm bonded filament", sourcing: "Catalogue", unitCostAud: 6, costBasis: "estimate", leadTimeDays: 7, note: "One spool does roughly 20 vests." },
-  { ref: "V-31", name: "Medical silicone adhesive", qty: 1, spec: "Addition-cure, 310 ml", sourcing: "Catalogue", unitCostAud: 14, costBasis: "estimate", leadTimeDays: 10, note: "Enough for two garments." },
+  { ref: "V-31", name: "Medical silicone adhesive", qty: 1, spec: "Addition-cure, 310 ml", sourcing: "Catalogue", unitCostAud: 14, costBasis: "estimate", leadTimeDays: 10, note: "Enough for two garments at 44 832 mm² of lap each, segment joints included; the four-segment design changes the area, not the quantity." },
   { ref: "V-32", name: "Conformal coating", qty: 1, spec: "Acrylic, 25 to 75 micrometre", sourcing: "Catalogue", unitCostAud: 8, costBasis: "estimate", leadTimeDays: 7, note: "Aerosol can covers 30 boards." },
   { ref: "V-33", name: "Thermal pad", qty: 1, spec: "Silicone gap pad, 1 mm", sourcing: "Catalogue", unitCostAud: 2.2, costBasis: "estimate", leadTimeDays: 7, note: "Die cut to the cell footprint." },
   { ref: "V-34", name: "Antenna flex", qty: 1, spec: "LDS flex, U.FL", sourcing: "Custom flex", unitCostAud: 6.8, costBasis: "estimate", leadTimeDays: 18, note: "Tuned for the housing, so it must be re-cut for any case change." },
@@ -827,6 +840,13 @@ export const VEST_SPECIFICATION: ProductSpecification = {
   electrical: ELECTRICAL,
   wearability: WEARABILITY,
   bom: withMass(BOM, VEST_MASS),
+  processEnvelope: {
+    widthMm: 300,
+    heightMm: 300,
+    process: "Silicone compression moulding",
+    source:
+      "Formero, silicone compression moulding page, practical size range about 300 x 300 x 150 mm, read 2026-12-12; https://formero.com.au/silicone-compression-moulding",
+  },
   toleranceStacks: VEST_FITS,
   performanceRequirements: [
     "d-v-117",

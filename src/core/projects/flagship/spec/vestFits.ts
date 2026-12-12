@@ -90,6 +90,19 @@ const fits: ToleranceStack[] = [
     computed: { nominal: 0, worstCaseMin: null, worstCaseMax: null, margin: null, verdict: "blocked", blockedBy: null },
     note: "This stack is why the seam moved from 46 to 48 mm. At 46 ±2 the narrowest bond is 44 mm, below the 45.3 mm the load and the weakest peel strength require, so the stack failed by 1.3 mm. The design value is now 45.3 + 2 = 47.3, rounded to 48, and the narrowest bond is 46 mm with 0.7 mm to spare.",
   },
+  {
+    id: "fit-v-joint",
+    fit: "Segment joint lap width against the joint load",
+    question: "Is the 12 mm segment joint wide enough, at its narrowest, for the share of the seam load it carries?",
+    mode: "clearance",
+    contributors: [
+      { name: "d-v-138", nominal: 12, tolerance: 1, basis: "proposed" },
+      { name: "d-v-joint-required", nominal: 2.9, tolerance: 0, basis: "computed" },
+    ],
+    limit: { description: "Drawn lap must be at least the lap the joint load requires", value: 0, direction: "at-least" },
+    computed: { nominal: 0, worstCaseMin: null, worstCaseMax: null, margin: null, verdict: "blocked", blockedBy: null },
+    note: "The 12 mm lap has 9.1 mm to spare against a 2.9 mm requirement, so the joint is not the weak point of the segmented panel. It is sized on the nominal load because the joint carries shear from stretch, not the hanging mass; even on the worst-case load it would need 4.5 mm and still clear.",
+  },
 ];
 
 export const VEST_FITS: ToleranceStack[] = fits.map(buildToleranceStack);
