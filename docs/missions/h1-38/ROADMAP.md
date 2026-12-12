@@ -6,11 +6,11 @@ Generated from the two packages, not written separately from them.
 
 | | EEG pendant | Slime vest |
 |---|---|---|
-| Components | 33 | 38 |
-| Dimensions | 50 | 57 |
+| Components | 34 | 38 |
+| Dimensions | 51 | 57 |
 | Tests | 28 | 25 |
-| Bill of materials | 33 lines, A$134.59 | 38 lines, A$1180.70 |
-| Mass | 58.39 g | 903.9 g |
+| Bill of materials | 34 lines, A$135.79 | 38 lines, A$1180.70 |
+| Mass | 58.59 g | 903.9 g |
 | Verified prices | 0 | 0 |
 | Stages | 8, 25 weeks | 8, 48 weeks |
 | Blockers from the validator | 0 | 0 |

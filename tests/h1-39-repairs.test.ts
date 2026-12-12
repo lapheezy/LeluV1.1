@@ -53,7 +53,7 @@ test("H1.39 every unknown says what to measure, on what, with what, and how clos
   const unknown = PACKAGES.flatMap((spec) =>
     spec.dimensions.filter((entry) => entry.basis === "requires-measurement").map((entry) => ({ spec, entry })),
   );
-  assert.equal(unknown.length, 21, `expected 21 unknown rows, found ${unknown.length}`);
+  assert.equal(unknown.length, 22, `expected 22 unknown rows, found ${unknown.length}`);
   for (const { spec, entry } of unknown) {
     const plan = entry.measurement;
     assert.ok(plan, `${spec.id}: ${entry.id} has no measurement plan`);

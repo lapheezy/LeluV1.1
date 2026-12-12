@@ -132,7 +132,7 @@ const COMPONENTS: Component[] = [
   {
     ref: "V-01", name: "Front gel web panel", qty: 1,
     purpose: "Carries the chest nodes, the core recess and the front light zones, and forms the vest's front silhouette.",
-    construction: "Cast in a two-part aluminium mould from a printed master; strands and openings moulded in one shot.",
+    construction: "Cast in a two-part aluminium mould from a printed master; a web of strands around large open organic holes, with the lower edges drawn down into frozen drips, moulded in one shot.",
     material: "Platinum-cure silicone, Shore 35A, translucent lime",
     interfaces: ["Bonded seam to V-02 at the sides", "Node seats for V-04", "Core recess for V-13"],
     dependsOn: ["V-24"], connectsTo: ["V-02", "V-04", "V-13"],

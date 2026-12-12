@@ -338,7 +338,7 @@ export const PENDANT_TEST_PLAN: TestPlanRow[] = [
     instrument: "Balance, 0.01 g resolution",
     calibration: "Annual, traceable",
     sampleSize: 5,
-    acceptance: { value: 46.4, tolerance: 1.5, unit: "g", direction: "within" },
+    acceptance: { value: 46.59, tolerance: 1.5, unit: "g", direction: "within" },
     proves: ["dim-mass-proposed"],
     afterStep: "as-final",
     status: "not started",

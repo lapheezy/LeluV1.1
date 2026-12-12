@@ -40,9 +40,9 @@ model, so the rows are the leaders.
 | `pendant-section-cavity.png` | 2000 × 1452 | B–B on the centre line: pane, gasket, cell, thermal pad, board, back plate, and the cavity depth drawn open with a question mark |
 | `pendant-detail-point.png` | 2000 × 1385 | R8 point at 4:1 and the pad stack with its 3 mm contact disc |
 | `pendant-detail-bail.png` | 2000 × 1636 | Bail 8.5, bore 1.8, ring Ø6, eyelet Ø4, first link 4, and the worst case that forced the bore change |
-| `pendant-exploded.png` | 2000 × 1297 | All 33 bill lines with quantity and mass; the table is the bill |
+| `pendant-exploded.png` | 2000 × 1297 | All 34 bill lines with quantity and mass; the table is the bill |
 | `pendant-wiring.png` | 2000 × 1280 | Every block on its rail, every net, with a callout row per block part |
-| `pendant-assembly.png` | 2000 × 1848 | 22 steps with parts and checks, plus a callout row per part |
+| `pendant-assembly.png` | 2000 × 1366 | 22 steps with parts, checks and the test id each step triggers; a callout row per part |
 
 Inspected: labels render as text, leaders end on drawn features, nothing is clipped, and the
 callout table on each sheet lists exactly the parts its leaders name. The vest keeps its three
@@ -72,7 +72,18 @@ instead of 4:1), the electrode detail (labels moved off the puck) and the connec
 shifted right so the buckle label was not clipped).
 
 The pendant assembly sheet was relaid out the same way in H1.41 to carry its test ids:
-`pendant-assembly.png` is 2000 × 1342.
+`pendant-assembly.png` is 2000 × 1366.
+
+## The two galleries
+
+| File | Pixels | What it shows |
+|---|---|---|
+| `gallery/pendant-sheets.png` | 2000 × 1845 | All 10 pendant sheets, in package order, each with its file name and title |
+| `gallery/vest-sheets.png` | 2000 × 1433 | All 9 vest sheets, in package order, each with its file name and title |
+
+Both are built by `scripts/h1-38/build-gallery.mts` from whatever the renderer last wrote, so a gallery
+cannot show a sheet that no longer exists. Open the gallery first: it is the one picture that says
+whether the package is complete.
 
 ## Why there are no browser screenshots (measured, not assumed)
 

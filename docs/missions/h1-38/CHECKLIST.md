@@ -78,6 +78,11 @@ closed in this environment, with the reason in the last column.
 | 52 | Three test-plan checkers, each proved by a broken copy | `TestChecks.ts`, `tests/h1-41-testplan.test.ts` | done | Acceptance number, coverage both ways, honest status; plus a fourth for the step link. 15 tests, all green |
 | 53 | Test ids on the assembly sheets | `sheets/*-assembly.svg` | done | 10 of 24 vest steps and 14 of 22 pendant steps carry the test they trigger |
 | 54 | Coverage result written down | `VERIFICATION.md` §13 | done | 0 critical dimensions without a test on either package; 9 pendant and 6 vest tests prove no dimension, and say so |
+| 55 | Two gallery pictures, one per mission | `evidence/gallery/*-sheets.png` | done | 2000 × 1845 and 2000 × 1433, built from the sheet model, shown in every reply |
+| 56 | The two reference pictures recorded as quality reference only | `evidence/REFERENCE-INDEX.md` | done | Dated 2026-12-12: no file, no hash, no scale, no dimension read from them, no blocker closed |
+| 57 | Pendant features the reference shows, added or corrected | `spec/PendantSpecification.ts`, `spec/testplans.ts` | done | Faceted shoulders and bezel named; lens is a slumped dark dome with `dim-glass-rise` open; sensor pad is a tab; new `PN-34` button, 0.2 g, at step 7 |
+| 58 | Vest web described as the picture shows it | `spec/VestSpecification.ts` V-01 | done | Strands around large open organic holes, lower edges drawn into frozen drips |
+| 59 | The consolidated report | `FINAL-REPORT.md` | done | Numbers with basis, 19 sheets with pixel sizes, test counts, contradictions and who was right, price split, blockers, the plain statement |
 
 ## Repairs made in the first pass (H1.39a)
 

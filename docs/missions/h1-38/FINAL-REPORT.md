@@ -1,0 +1,188 @@
+# LÉLU — final report, H1.38 to H1.42
+
+Written 2026-12-12. This is the report for the whole mission: two reference products turned into two
+engineering packages, a drawing set, a test plan and a roadmap.
+
+**No physical test was run.** Nothing in this repository has been built, weighed, pulled, dropped,
+washed or measured. Every test row is a plan with a status. The vest is **prototype stage 1** and is
+not production-ready.
+
+---
+
+## 1. What was built
+
+| | Pendant | Vest |
+|---|---|---|
+| Specification package | `EEG-PENDANT-SPEC.md` | `SLIME-VEST-SPEC.md` |
+| Bill lines | 34 | 38 |
+| Shipped mass | 58.59 g | 903.90 g |
+| Worn mass | 46.59 g | 847.90 g |
+| Mass nobody can weigh yet | ≤1 g (`PN-25`) | ≤30 g (`V-31`) |
+| Cost at one-off quantities | A$135.79 | A$1 180.70 |
+| Lines with a fully verified price | 0 | 0 |
+| Verified price components | 1 | 2 |
+| Drawing sheets | 10 | 9 |
+| Test plan rows | 28 | 25 |
+| Rows blocked | 2 | 2 |
+| Rows passed | 0 | 0 |
+| Rows not started | 26 | 23 |
+| Rows with no number at all | 16 | 6 |
+| Assembly steps | 22 | 24 |
+
+The engine behind both: `src/core/projects/flagship/Specification.ts` (types, validator, mass rollup,
+tolerance stacks), `DrawingChecks.ts` (eight drawing checkers), `TestChecks.ts` (four test-plan
+checkers), and the spec data in `spec/`.
+
+## 2. Every number has a basis
+
+Each row in each package carries one of four labels, and the label is checked:
+
+| Label | Meaning | Pendant | Vest |
+|---|---|---|---|
+| `observed` | Countable or visible on the reference sheet | 18 | 21 |
+| `inferred` | Follows from what is visible, but is not itself visible | 24 | 19 |
+| `proposed` | This package's engineering decision | 96 | 74 |
+| `requires-measurement` | Nobody knows, and here is how to find out | 16 | 6 |
+
+A `requires-measurement` row carries **no number**. It carries a measurement plan instead: what to
+measure, on what part, with what instrument, and to what tolerance. The validator refuses a row that
+has one without the other.
+
+## 3. The drawings, and what each proves
+
+Every sheet is generated from the package data. Each carries a dimension table read from section 2 and
+a callout table read from the sheet model, and the renderer stops if a leader has no row or a row has
+no leader.
+
+### Pendant — 10 sheets
+
+| Sheet | Pixels | What it proves |
+|---|---|---|
+| `pendant-dimensioned-front.png` | 2000 × 1678 | The teardrop path, the window, the two wall features and the bail, each dimension ending on a drawn feature |
+| `pendant-elevation-side.png` | 2000 × 1333 | Depth 9.5, wall 1.1, pane 0.7, bezel 1.6, module proud 1.6, pad proud 1.2 |
+| `pendant-elevation-rear.png` | 2000 × 1167 | Back plate, four screws, four contacts, gasket land, pad length and width |
+| `pendant-section-band.png` | 2000 × 1267 | A–A through the pad line: wall, cavity, pane, pad and contact in section |
+| `pendant-section-cavity.png` | 2000 × 1452 | B–B on the centre line, with the cavity depth drawn open |
+| `pendant-detail-point.png` | 2000 × 1385 | R8 point at 4:1 and the pad stack with its 3 mm contact disc |
+| `pendant-detail-bail.png` | 2000 × 1636 | Bail 8.5, bore 1.8, ring Ø6, eyelet Ø4, first link 4, and the worst case that forced the bore change |
+| `pendant-exploded.png` | 2000 × 1297 | All 34 bill lines with quantity and mass |
+| `pendant-wiring.png` | 2000 × 1280 | Every block on its rail, every net, a callout row per block part |
+| `pendant-assembly.png` | 2000 × 1366 | 22 steps with parts, checks and the test id each step triggers |
+
+### Vest — 9 sheets
+
+| Sheet | Pixels | What it proves |
+|---|---|---|
+| `vest-dimensioned-front.png` | 2000 × 1178 | Torso outline, six front nodes at 92 mm pitch, core module, chest 980, length 330, neck 170 |
+| `vest-elevation-rear.png` | 2000 × 1178 | Six back nodes, core strap, buckle and webbing, armhole 240 |
+| `vest-elevation-side.png` | 2000 × 1613 | Gel 3.5, doubled 7, core depth 14, protrusion 0.8, drape drawn open at `d-v-202` |
+| `vest-section-gel.png` | 2000 × 1452 | A–A across one strand at 12:1: liner, gel, doubled crossing, dome, puck |
+| `vest-detail-electrode.png` | 2000 × 1323 | Puck Ø34 × 11, dome Ø9, protrusion 0.8, stack height open at `d-v-204` |
+| `vest-detail-connector.png` | 2000 × 1323 | Core 25 × 45 × 14, dock insert, pogo block, cable channel, buckle 38, webbing 20, buckle model open at `d-v-205` |
+| `vest-exploded.png` | 2000 × 1365 | All 38 bill lines with quantity and mass |
+| `vest-wiring.png` | 2000 × 1320 | Every block on its rail, every net, a callout row per block part |
+| `vest-assembly.png` | 2000 × 1391 | 24 steps with parts, checks and the test id each step triggers |
+
+### The galleries
+
+| File | Pixels |
+|---|---|
+| `evidence/gallery/pendant-sheets.png` | 2000 × 1845 |
+| `evidence/gallery/vest-sheets.png` | 2000 × 1433 |
+
+Open a gallery first. It shows every current sheet with its file name, and it is rebuilt from whatever
+the renderer last wrote, so it cannot show a sheet that no longer exists.
+
+**These are drawings, not screenshots.** There is no browser in this environment and no built part.
+Every picture here is an SVG generated from data and rasterised at 2000 px wide.
+
+## 4. The test plan
+
+| | Rows | Blocked | Passed | Not started |
+|---|---|---|---|---|
+| Pendant | 28 | 2 | 0 | 26 |
+| Vest | 25 | 2 | 0 | 23 |
+
+Every row carries: the failure it guards, the method, the instrument, the calibration that instrument
+needs, the sample size, an acceptance number with a tolerance and a unit, the dimension or fit it
+proves, and the assembly step it runs after.
+
+**No row is passed.** There is no bench, no rig and no reference part, so no evidence file exists to
+cite. A `passed` row without a file is the one thing a test plan must never contain, and a checker
+refuses it.
+
+Four rows are blocked, each on a row that is still open:
+
+| Row | Blocked on |
+|---|---|
+| `t-fit-cavity` | `dim-cavity-depth` |
+| `t-fit-pad` | `dim-pad-proud` |
+| `t-v-24` | `d-v-204` |
+| `t-v-25` | `d-v-205` |
+
+Coverage: **0** critical dimensions without a test, **0** tolerance stacks without a test. Fifteen
+tests prove a behaviour rather than a dimension (radio, session, colour, latency, leakage,
+biocompatibility), and the package says so for each one.
+
+## 5. Contradictions found, and who was right
+
+| Contradiction | Who was right | What changed |
+|---|---|---|
+| Vest total mass said 1 506 g; the bill summed to 903.9 g | The bill | The row now says 903.9 ±20 g, and a test compares every total-mass row with the bill |
+| Vest packed mass said 1 750 g and added a charger that is already a bill line | The bill | The row now equals the shipped mass, with the reason in the note |
+| Bail bore 1.6 mm against a 1.2 mm ring wire and a 4 mm first link | The tolerance stack | Bore raised to 1.8 mm |
+| Chain mass figure with no arithmetic behind it | LÉLU, on the physics; the record-keeping was invalid | The figure is now a sum of link count, wire gauge and density |
+| `PN-21` described as soldered, then as brazed | The fabrication row | Both now say brazed, and the test pulls the seam |
+| `PN-01` cut from 10 mm plate with a 12 mm recess | The recess | Stock raised to 12 mm |
+| `fit-pad-skin` blocked with no reason given | The blocker | The stack now names `dim-pad-proud` |
+| Vest blocks with no part reference, and a `usableFraction` of 1.0 | The electrical model | Parts named, fraction set to 0.8 |
+| Force figures in tests with no item named as carrying them | The structural checker | Every force now names its part |
+| Pendant bill had no button, though the reference shows one | The reference | `PN-34` added: 0.2 g, A$1.20 estimate, fitted at step 7 |
+| Pendant mass 46.4 g and cost A$134.59 after the button | The bill | 46.59 g and A$135.79, and the size row, the test row and the weight split all follow |
+
+## 6. Prices: verified and estimated
+
+A custom part is material plus work. Only the material can be verified from a supplier list; the work
+is a quote nobody has given. Splitting the line keeps the verified part visible instead of hiding it
+inside a guess.
+
+| Line | Verified component | Arithmetic | Source |
+|---|---|---|---|
+| `PN-01` frame | A$5.05 | 137.2 g blank × US$23.92/kg ÷ 0.6494 | materialpricebook.com, C110 plate, US$10.85/lb, December 2026; RBA rate 11 Dec 2026 |
+| `V-01` front panel | A$11.04 | 0.127 kg × A$86.90/kg | Dalchem Silastomer P35, 5 kg kit A$434.50 incl. GST, read 12 Dec 2026 |
+| `V-02` back panel | A$9.56 | 0.110 kg × A$86.90/kg | Same source |
+
+**3 verified components out of 71 bill lines. 0 lines fully verified. 71 lines estimated.** Every line
+says which part is verified and which part is not.
+
+## 7. What is blocked, and what unblocks it
+
+| Blocked | Why | What unblocks it |
+|---|---|---|
+| `dim-cavity-depth` | The cavity depth is behind the back plate | Open the back plate and measure it, or a section drawing from the maker |
+| `dim-pad-proud` | The pad stand-off cannot be read from a picture | Measure the pad step on the physical piece |
+| `dim-glass-rise` | The lens dome is visible; its rise is not | Depth gauge on the removed glass |
+| `d-v-201` to `d-v-206` | Vest drape, sag, stack height, buckle model, node protrusion, seam width | Measure the reference vest, or a specification from its maker |
+| Vest manufacturing tests | 1 of 23 started | A bench, a rig, a saline torso and a test house |
+| Pendant fits | Two stacks wait on the two blockers above | The same measurements |
+
+A reference file with a scale would close the measurement rows. Nothing else will, and a picture
+without a scale never will.
+
+## 8. The checkers
+
+Twelve, all green on both packages, each proved by breaking a copy of a real package:
+
+**Drawing (8):** drawing-to-table, bom-to-assembly, counts, evidence-classes, unsupported-measurements,
+missing-tolerances, electrical, structural.
+
+**Test plan (4):** test-acceptance, test-coverage, test-status, test-steps.
+
+## 9. The plain statement
+
+No physical test was run. No part was made. No dimension in either package was measured from a
+photograph. The vest is prototype stage 1: it has a specification, a bill, a drawing set and a test
+plan, and it has no evidence that any of it works. The pendant is the same, one step further along
+because its frame material price is verified.
+
+The next honest step is a bench and a reference part, not another document.

@@ -36,6 +36,13 @@
       "why": "Writes the side, rear, band section, cavity section, point detail, bail detail and exploded sheets. Then rasterise each SVG at 2000 px and open it: labels legible, leaders ending on drawn features, nothing clipped, tables clear of the drawing. Three sheets failed that look on the first render and were relaid out."
     },
     {
+      "id": "gallery",
+      "title": "Build the gallery, and open it before anything else",
+      "kind": "tsx",
+      "script": "scripts/h1-38/build-gallery.mts",
+      "why": "Writes evidence/gallery/pendant-sheets.svg and vest-sheets.svg: every current sheet in package order with its file name under it, built from the sheet model so it cannot show a file that no longer exists. The SVGs embed the PNGs as data, because the rasteriser will not follow a relative path. Then rasterise them at 2000 px and open them: one picture that says whether the package is complete."
+    },
+    {
       "id": "packages",
       "title": "Regenerate the documents and read the gate",
       "kind": "tsx",
@@ -47,6 +54,13 @@
       "title": "Verify one price component and say which part is a guess",
       "kind": "note",
       "why": "A custom part is material plus work. Cite the material source and date, show the arithmetic from the source figure to the line, and keep the line's basis as estimate unless every component is verified. For the frame: 137.2 g blank of C110 at US$10.85/lb, at the RBA rate of 0.6494, is A$5.05; the machining stays an estimate."
+    },
+    {
+      "id": "tests",
+      "title": "Check the test plan the same way",
+      "kind": "tsx",
+      "script": "scripts/h1-38/render-packages.mts",
+      "why": "src/core/projects/flagship/TestChecks.ts holds four rules: acceptance is a number with a tolerance and a unit, coverage runs both ways (every proof exists, every critical dimension and every stack is proved), status is honest (a pass cites a file that exists, a blocked row cites a blocker that is open), and every row names a step that carries it. tests/h1-41-testplan.test.ts breaks a copy for each. Plan rows live in spec/testplans.ts."
     },
     {
       "id": "gate",

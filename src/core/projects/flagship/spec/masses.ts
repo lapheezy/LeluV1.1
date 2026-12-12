@@ -66,6 +66,7 @@ export const PENDANT_MASS: MassTable = {
   "PN-30": { massG: 0.05, basis: "estimate", group: "electronics", note: "2.4 GHz ceramic chip antenna." },
   "PN-31": { massG: 0.4, basis: "estimate", group: "electronics", note: "PCM board with a 2 A fuse, bonded to the pouch." },
   "PN-32": { massG: 0.05, basis: "estimate", group: "fixings", note: "1.0 mm section silicone O-ring, 6 mm inside diameter." },
+  "PN-34": { massG: 0.2, basis: "estimate", group: "electronics", note: "Switch body 0.15 g and boot 0.05 g. Not weighed." },
   "PN-33": { massG: 12, basis: "estimate", group: "packaging", note: "ESD bag 4 g and a die-cut foam insert 8 g. Not worn." },
 };
 
