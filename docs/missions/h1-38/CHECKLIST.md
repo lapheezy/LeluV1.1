@@ -14,6 +14,7 @@ memory: a row changes only when a check or a render shows it changed.
 | Remotes | not contacted this turn. Nothing has been pushed at any point in H1.37 or H1.38, by standing instruction |
 | Working tree at the start | three untracked items only: `tmp/fccache/`, `tmp/fonts/`, `tmp/fonts.conf` (rasterisation fonts). No H1.38 file was modified |
 | H1.38 files | 4 documents, 6 drawing sheets, 3 evidence folders, 11 LÉLU files: all still present. Nothing was deleted, moved or overwritten; every change this turn is an in-place edit, listed in the repair log below |
+| Commit made this turn | `d67edca74c5be6418233cfedc69077f632cee28b` — the repairs, the checklist, the evidence index, the renders, the tests, the journal and the playbook. Local only |
 
 Verified with `git rev-parse --abbrev-ref HEAD`, `git rev-parse HEAD`, `git log --format='%H %s'`,
 `git status --porcelain`.
