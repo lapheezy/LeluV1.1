@@ -151,7 +151,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
     view: "section",
     file: "pendant-section-cavity.svg",
     title: "Section through the cavity",
-    subtitle: "Vertical cut on the centre line: pane, cavity, cell, board, stand-offs and back plate. The cavity depth is unknown and is drawn open.",
+    subtitle: "Vertical cut on the centre line: pane, cavity, cell, board, stand-offs and back plate. The cavity depth is computed at 7.25 ±0.25 mm from the frame geometry.",
     scale: "4:1 at 40 px/mm",
     dimensionIds: ["dim-cavity-depth", "dim-proposed-glass", "dim-gasket", "dim-battery", "dim-proposed-depth"],
     callouts: [

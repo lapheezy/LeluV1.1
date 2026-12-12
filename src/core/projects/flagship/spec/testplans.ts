@@ -401,8 +401,7 @@ export const PENDANT_TEST_PLAN: TestPlanRow[] = [
     acceptance: { value: 0, tolerance: 0.2, unit: "mm clearance", direction: "at-least" },
     proves: ["dim-cavity-depth", "dim-proposed-depth", "dim-proposed-wall", "fit-cell-shell", "fit-pcb-shell"],
     afterStep: "as-stack",
-    status: "blocked",
-    blockerId: "dim-cavity-depth",
+    status: "not started",
   }),
   row({
     id: "t-fit-pad",

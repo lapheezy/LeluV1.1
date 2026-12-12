@@ -52,7 +52,7 @@ recorded as `observed`:
 | Pendant sensor tab | Named "Sensor pad", described as bonded flush to the wall | Renamed "Sensor tab"; the note now says it stands out from the wall with its own contact |
 | Pendant module button | **Missing**: the module had a port and no control | New part `PN-34` module button, 0.2 g, A$1.20 estimate, fitted at step 7, with a bill line and a mass row |
 | Vest gel web | Described as "strands and openings" | Now "a web of strands around large open organic holes, with the lower edges drawn down into frozen drips" |
-| Pendant bezel metal | The picture reads bronze; the package says C110 copper | **Not changed.** The verified price is for C110 copper, and a picture cannot tell bronze from patinated copper. The question is recorded in the open questions |
+| Pendant bezel metal | The picture reads bronze; the package says C110 copper | **Decided by Heru on 2026-12-12: copper.** C110 copper, bare, sealed with a clear acrylic lacquer so it does not go green in wear. The verified C110 price stands. No bronze anywhere in the package |
 
 ## What the pictures did not change
 

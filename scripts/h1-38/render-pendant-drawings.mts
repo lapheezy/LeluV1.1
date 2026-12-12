@@ -349,8 +349,13 @@ function cavitySection(): { svg: string; drawn: string[] } {
   body.push(label(x0 + gasket * k + 8, bottom + 102, `GASKET ${valueText("dim-gasket")}`, INK, 9));
   body.push(dimLine(x0 + (depth - glass - 3) * k, y0 - 40, x0 + (depth - glass) * k, y0 - 40));
   body.push(label(x0 + (depth - glass) * k + 10, y0 - 44, `CAVITY DEPTH ${valueText("dim-cavity-depth")}`, ACCENT, 9.5));
-  body.push(label(x0 + (depth - glass) * k + 10, y0 - 31, "BLOCKED — measure the recess on the piece", DIM, 8.5));
-  body.push(label(x0 + (depth * k) / 2, y0 - 8, `DEPTH ${valueText("dim-proposed-depth")} · CELL ${valueText("dim-battery")}`, INK, 9.5, "middle"));
+  if (dim("dim-cavity-depth").value === null) {
+    body.push(label(x0 + (depth - glass) * k + 10, y0 - 31, "BLOCKED — measure the recess on the piece", DIM, 8.5));
+  } else {
+    body.push(label(x0 + (depth - glass) * k + 10, y0 - 31, "COMPUTED — inputs cited in section 2", DIM, 8.5));
+  }
+  body.push(label(x0 - 14, y0 - 8, `DEPTH ${valueText("dim-proposed-depth")}`, INK, 9.5, "end"));
+  body.push(label(x0 + (depth * k) / 2, y0 + 18, `CELL ${valueText("dim-battery")}`, INK, 9.5, "middle"));
 
   const drawn = ["PN-02", "PN-11", "PN-29", "PN-05", "PN-17", "PN-16", "PN-31", "PN-14"];
   body.push(leader(x0 + (depth - glass / 2) * k, top + 60, x0 + depth * k + 80, top + 40), label(x0 + depth * k + 84, top + 44, "PN-02 glass", INK, 9.5));

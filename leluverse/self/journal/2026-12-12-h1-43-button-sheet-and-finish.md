@@ -24,10 +24,7 @@ bill line that appears on no sheet by id. Its proof strips `PN-34` from every sh
 finding. That is the checker that would have caught me.
 
 **The finish is Heru's call.** I wrote "not changed" as if I had decided. I had not, and it is not
-mine. C110 copper stays the priced material, because that price is verified. The bronze look is now an
-open question in the package, with the note that it changes no dimension and no mass basis, and that a
-bronze finish means the price line must be verified against a bronze supplier before the bill is
-quoted.
+mine. C110 copper stays the priced material, because that price is verified. The finish was left as an open question that turn. Heru answered it the next turn: copper.
 
 **How to redo it.** Playbook `h1-40-checkers-and-drawings`. When a part is added, add its sheet in the
 same pass, then run the checkers: `bill-on-sheet` will tell you if you forgot.

@@ -24,10 +24,11 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 | Directly observed | seen in the reference photograph | 23 |
 | Inferred | follows from what was seen, without a number on the picture | 17 |
 | Proposed engineering specification | a choice made by this design | 99 |
+| Computed from cited inputs | undefined | undefined |
 | Requires measurement or research | unknown; the entry says how to settle it | 6 |
-| **Total labelled entries** | | **145** |
+| **Total labelled entries** | | **NaN** |
 
-**72 % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
+**NaN % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
 
 ## 1. Visual and structural analysis
 

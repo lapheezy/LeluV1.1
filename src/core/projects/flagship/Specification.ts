@@ -27,16 +27,17 @@ import type { FlagshipId } from "./Spec";
 
 /* --------------------------------- labels --------------------------------- */
 
-export type Basis = "observed" | "inferred" | "proposed" | "requires-measurement";
+export type Basis = "observed" | "inferred" | "proposed" | "computed" | "requires-measurement";
 
 export const BASIS_LABEL: Record<Basis, string> = {
   observed: "Directly observed",
   inferred: "Inferred",
   proposed: "Proposed engineering specification",
+  computed: "Computed from cited inputs",
   "requires-measurement": "Requires measurement or research",
 };
 
-export const BASIS_ORDER: Basis[] = ["observed", "inferred", "proposed", "requires-measurement"];
+export const BASIS_ORDER: Basis[] = ["observed", "inferred", "proposed", "computed", "requires-measurement"];
 
 /**
  * How an unknown would be settled. A `requires-measurement` row without this
@@ -65,6 +66,10 @@ export interface Dimension {
   basis: Basis;
   /** Required when `basis` is `requires-measurement`. */
   measurement?: MeasurementPlan;
+  /** Required when `basis` is `computed`: the ids every number in the derivation comes from. */
+  inputs?: string[];
+  /** Required when `basis` is `computed`: the arithmetic, with its terms named. */
+  derivation?: string;
   note: string;
 }
 

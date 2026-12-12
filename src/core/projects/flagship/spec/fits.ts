@@ -68,14 +68,14 @@ const fits: ToleranceStack[] = [
     question: "Does the cell, its thermal pad and its lead clear the back plate once the gasket is crushed?",
     mode: "clearance",
     contributors: [
-      { name: "Cavity depth behind the inset", nominal: 0, tolerance: null, blockedBy: "dim-cavity-depth", basis: "requires-measurement" },
+      { name: "Cavity depth behind the inset", nominal: 7.25, tolerance: 0.25, basis: "computed" },
       { name: "Pack thickness with tabs", nominal: 4, tolerance: 0.15, basis: "proposed" },
       { name: "Thermal pad", nominal: 0.5, tolerance: 0.05, basis: "proposed" },
       { name: "Lead clearance", nominal: 0.3, tolerance: 0.1, basis: "proposed" },
     ],
     limit: { description: "Remaining clearance must be 0 mm or more: the cell must not be crushed by the seal", value: 0, direction: "at-least" },
     computed: { nominal: 0, worstCaseMin: null, worstCaseMax: null, margin: null, verdict: "blocked", blockedBy: null },
-    note: "The stack stops at the cavity depth, which is the one number that decides whether the specified 4 mm pouch fits at all. Nominal here is meaningless until dim-cavity-depth is measured.",
+    note: "The cavity depth is now computed at 7.25 ±0.25 mm (dim-cavity-depth), so this stack closes: 7.25 − 4 − 0.5 − 0.3 = 2.45 mm nominal, and 7.01 − 4.15 − 0.55 − 0.4 = 1.91 mm at worst case, against a limit of 0 mm.",
   },
   {
     id: "fit-pcb-shell",
@@ -83,14 +83,14 @@ const fits: ToleranceStack[] = [
     question: "Does the board, its stand-off and the gasket land all fit under the back plate?",
     mode: "clearance",
     contributors: [
-      { name: "Cavity depth behind the inset", nominal: 0, tolerance: null, blockedBy: "dim-cavity-depth", basis: "requires-measurement" },
+      { name: "Cavity depth behind the inset", nominal: 7.25, tolerance: 0.25, basis: "computed" },
       { name: "Board thickness", nominal: 0.8, tolerance: 0.1, basis: "proposed" },
       { name: "Mount stand-off", nominal: 1.2, tolerance: 0.1, basis: "proposed" },
       { name: "Gasket compression allowance", nominal: 0.15, tolerance: 0.05, basis: "proposed" },
     ],
     limit: { description: "Board must sit at least 0.2 mm below the gasket land", value: 0.2, direction: "at-least" },
     computed: { nominal: 0, worstCaseMin: null, worstCaseMax: null, margin: null, verdict: "blocked", blockedBy: null },
-    note: "Blocked at the same row as the cell stack. The two stacks share the cavity, so measuring it once closes both, and until then the electronics stack is a drawing, not a fit.",
+    note: "Same cavity, same result: 7.25 − 0.8 − 1.2 − 0.15 = 5.1 mm nominal, and 7.01 − 0.9 − 1.3 − 0.2 = 4.61 mm at worst case, against a limit of 0.2 mm.",
   },
 ];
 

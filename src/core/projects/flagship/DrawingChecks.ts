@@ -162,7 +162,7 @@ export function checkCounts(spec: ProductSpecification, sheets: DrawingSheet[]):
 /** No `observed` row may name a proposal, an inference or a requirement. */
 export function checkEvidenceClasses(spec: ProductSpecification): CheckFinding[] {
   const found: CheckFinding[] = [];
-  const basisOk = new Set(["observed", "inferred", "proposed", "requires-measurement"]);
+  const basisOk = new Set(["observed", "inferred", "proposed", "computed", "requires-measurement"]);
   const rows: Array<{ where: string; basis: string; note: string }> = [
     ...spec.dimensions.map((entry) => ({ where: `dimension ${entry.id}`, basis: entry.basis, note: entry.note })),
     ...spec.surfaces.map((entry) => ({ where: `surface ${entry.id}`, basis: entry.basis, note: entry.note })),
@@ -358,6 +358,45 @@ export function checkBillOnSheet(spec: ProductSpecification, sheets: DrawingShee
   return out;
 }
 
+/* 10 -------------------------- computed inputs ------------------------------ */
+
+/**
+ * A `computed` row is arithmetic, not a reading. It must cite every input by id,
+ * each cited id must exist, and each cited id must appear in the derivation text:
+ * an input that is cited but never used is a wrong input, and a wrong input makes
+ * the number a guess with a citation stapled to it.
+ */
+export function checkComputedInputs(spec: ProductSpecification): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  const dimensionIds = new Set(spec.dimensions.map((dim) => dim.id));
+  const partRefs = new Set(spec.components.map((component) => component.ref));
+  for (const dim of spec.dimensions) {
+    if (dim.basis !== "computed") {
+      if (dim.inputs?.length || dim.derivation) {
+        out.push(finding("computed-inputs", dim.id, "cites inputs or a derivation but is not labelled computed"));
+      }
+      continue;
+    }
+    if (dim.value === null) {
+      out.push(finding("computed-inputs", dim.id, "labelled computed with no value"));
+    }
+    if (!dim.inputs?.length) {
+      out.push(finding("computed-inputs", dim.id, "computed with no cited inputs"));
+    }
+    for (const input of dim.inputs ?? []) {
+      if (!dimensionIds.has(input) && !partRefs.has(input)) {
+        out.push(finding("computed-inputs", dim.id, `cites ${input}, which is not a dimension or a part`));
+      } else if (!(dim.derivation ?? "").includes(input)) {
+        out.push(finding("computed-inputs", dim.id, `cites ${input} but never uses it in the derivation`));
+      }
+    }
+    if (!dim.derivation || !/\d/.test(dim.derivation)) {
+      out.push(finding("computed-inputs", dim.id, "computed with no arithmetic in the derivation"));
+    }
+  }
+  return out;
+}
+
 /** Run every checker, for a one-line gate. */
 export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[], criticalIds: string[]): CheckFinding[] {
   return [
@@ -370,6 +409,7 @@ export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[],
     ...checkElectrical(spec, sheets),
     ...checkStructural(spec),
     ...checkBillOnSheet(spec, sheets),
+    ...checkComputedInputs(spec),
   ];
 }
 
@@ -383,6 +423,7 @@ export const CHECKER_RULES = [
   "electrical",
   "structural",
   "bill-on-sheet",
+  "computed-inputs",
 ] as const;
 
 export type CheckerRule = (typeof CHECKER_RULES)[number];

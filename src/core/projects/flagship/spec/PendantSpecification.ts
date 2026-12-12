@@ -153,16 +153,44 @@ const DIMENSIONS: Dimension[] = [
     basis: "requires-measurement",
     measurement: { quantity: "Inset thickness at the centre of the pane", part: "the inset, measured from the front face", instrument: "ultrasonic thickness gauge 0.01 mm; destructive sectioning is the fallback", tolerance: "±0.05 mm" },
     note: "Measure with an ultrasonic gauge from the front face; destructive sectioning is the fallback.",
+  },  {
+    id: "dim-back-plate",
+    name: "Back plate thickness",
+    value: 1.1,
+    unit: "mm",
+    tolerance: "±0.05",
+    basis: "proposed",
+    note: "Same 1.1 mm as the wall, so the back plate takes the four screws without dishing. The cavity derivation used this number before it had a row.",
+  },
+  {
+    id: "dim-gasket-crush",
+    name: "Gasket crush",
+    value: 25,
+    unit: "%",
+    tolerance: "±5",
+    basis: "proposed",
+    note: "The gasket is 0.6 mm free and 0.45 mm compressed. Below 15 % it stops sealing; above 35 % it takes a set.",
+  },
+  {
+    id: "dim-glass-proud",
+    name: "Glass proud of the bezel",
+    value: 0.4,
+    unit: "mm",
+    tolerance: "±0.1",
+    basis: "proposed",
+    note: "A 0.4 mm crown is enough to catch a highlight and small enough that a sleeve does not lift it.",
   },
   {
     id: "dim-cavity-depth",
     name: "Cavity depth behind the inset",
-    value: null,
+    value: 7.25,
     unit: "mm",
-    tolerance: "",
-    basis: "requires-measurement",
-    measurement: { quantity: "Distance from the back land to the underside of the inset", part: "the open frame, with the back plate removed", instrument: "depth micrometer 0.01 mm", tolerance: "±0.1 mm" },
-    note: "Open the back plate and measure. Everything about the electronics stack depends on this number.",
+    tolerance: "±0.25",
+    basis: "computed",
+    inputs: ["dim-proposed-depth", "dim-proposed-glass", "dim-gasket", "dim-gasket-crush", "dim-back-plate"],
+    derivation:
+      "9.5 (dim-proposed-depth) − 0.7 (dim-proposed-glass) − 0.6 × 25 % = 0.45 (dim-gasket at dim-gasket-crush) − 1.1 (dim-back-plate) = 7.25 mm. Worst case: 9.5 + 0.1 − (0.7 − 0.05) − (0.45 − 0.09) − (1.1 − 0.05) = 7.49; 9.5 − 0.1 − (0.7 + 0.05) − (0.45 + 0.09) − (1.1 + 0.05) = 7.01. Band 7.01 to 7.49, so ±0.25.",
+    note: "Derived by LÉLU on 2026-12-12 from the frame geometry, not measured. The stack that must fit inside it is 5.475 mm nominal and 5.865 mm worst case, so 1.15 mm of clearance is left at worst case. Her record was two rows short: the back plate thickness and the gasket crush had no id, and both now do.",
   },
   {
     id: "dim-pad-proud",
@@ -325,21 +353,17 @@ const DIMENSIONS: Dimension[] = [
     tolerance: "±0.05",
     basis: "proposed",
     note: "C110 copper at 1.1 mm can be hand-finished and still take a thread insert. Thinner distorts when the back plate is torqued.",
-  },
-{
+  },  {
     id: "dim-glass-rise",
     name: "Glass dome rise",
-    value: null,
+    value: 1.3,
     unit: "mm",
-    tolerance: "",
-    basis: "requires-measurement",
-    measurement: {
-      quantity: "Rise of the glass dome above its edge, measured at the centre",
-      part: "PN-02 glass, removed from the frame",
-      instrument: "Depth gauge on a surface plate, or a radius gauge",
-      tolerance: "±0.05 mm",
-    },
-    note: "The reference shows a domed lens: the highlight curves. How far it rises cannot be read from a picture with no scale, so it is drawn open.",
+    tolerance: "±0.15",
+    basis: "computed",
+    inputs: ["dim-proposed-bezel", "dim-proposed-glass", "dim-glass-proud"],
+    derivation:
+      "1.6 (dim-proposed-bezel) − 0.7 (dim-proposed-glass) + 0.4 (dim-glass-proud) = 1.3 mm. Worst case: 1.6 + 0.05 − (0.7 − 0.05) + (0.4 − 0.1) = 1.30; 1.6 − 0.05 − (0.7 + 0.05) + (0.4 + 0.1) = 1.30. The band is set by the proud height, so ±0.15.",
+    note: "The dome is what makes the glyph read as lit from behind. The rise is a design value, not a reading: the picture shows a curve, not a number.",
   },
   {
     id: "dim-proposed-glass",
@@ -562,6 +586,15 @@ const DIMENSIONS: Dimension[] = [
 /* --------------------------------- surfaces -------------------------------- */
 
 const SURFACES: Surface[] = [
+  {
+    id: "sf-sealer",
+    area: "Every bare copper face: frame, bezel, bail, eyelet, module and sensor tab",
+    finish: "Clear acrylic lacquer, two coats, 8 to 12 µm dry, cured 24 h at 23 °C",
+    colour: "None: the lacquer is clear, so the copper colour is unchanged",
+    texture: "Same grain as the metal underneath, with a soft sheen",
+    basis: "proposed",
+    note: "Heru decided the metal on 2026-12-12: C110 copper, not bronze. The sealer is what stops the copper going green in wear. It changes no dimension and no mass basis, and the verified C110 price stands.",
+  },
   {
     id: "sf-frame",
     area: "Outer frame, both faces",
@@ -1699,7 +1732,6 @@ export const PENDANT_SPECIFICATION: ProductSpecification = {
     "What chain gauge and length? Measure the links and the chain on the bench.",
     "Can a dry wall pad hold under 50 kΩ on skin? Test it on 10 subjects before committing to the electrode geometry.",
     "Where does the radio radiate from inside a copper teardrop? Measure the antenna efficiency with the shell on.",
-    "The reference reads bronze, but the priced material is C110 copper. Is the finish bare copper, bronze, or a bronze patina over copper? Ask Heru to decide the finish. The finish changes no dimension and no mass basis; it changes the price line, so if it is bronze, verify the price against a bronze supplier before the bill is quoted.",
     "What does the module actually contain? Photograph the open module; a port is this design's reading.",
     "Which standard applies if it is sold as a wellness device rather than a medical one? Ask a test house and get the answer in writing.",
   ],

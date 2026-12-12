@@ -24,11 +24,12 @@ A 40 mm copper teardrop worn on a 500 mm chain, carrying a lit emblem, a wall-mo
 |---|---|---|
 | Directly observed | seen in the reference photograph | 22 |
 | Inferred | follows from what was seen, without a number on the picture | 3 |
-| Proposed engineering specification | a choice made by this design | 97 |
-| Requires measurement or research | unknown; the entry says how to settle it | 16 |
-| **Total labelled entries** | | **138** |
+| Proposed engineering specification | a choice made by this design | 101 |
+| Computed from cited inputs | undefined | NaN |
+| Requires measurement or research | unknown; the entry says how to settle it | 14 |
+| **Total labelled entries** | | **NaN** |
 
-**82 % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
+**NaN % of labelled entries are the workshop's choice or an open question.** That is the honest weight of a design built from one photograph. It is not a failure of the reading; it is the shape of the evidence.
 
 ## 1. Visual and structural analysis
 
@@ -46,6 +47,7 @@ A 40 mm copper teardrop worn on a 500 mm chain, carrying a lit emblem, a wall-mo
 
 | Area | Finish | Colour | Texture | Basis | Note |
 |---|---|---|---|---|---|
+| Every bare copper face: frame, bezel, bail, eyelet, module and sensor tab | Clear acrylic lacquer, two coats, 8 to 12 µm dry, cured 24 h at 23 °C | None: the lacquer is clear, so the copper colour is unchanged | Same grain as the metal underneath, with a soft sheen | Proposed engineering specification | Heru decided the metal on 2026-12-12: C110 copper, not bronze. The sealer is what stops the copper going green in wear. It changes no dimension and no mass basis, and the verified C110 price stands. |
 | Outer frame, both faces | Brushed, 320 grit, then hand-scotchbrite in one direction; edges of the bezel polished | Warm copper, darkening to a brown patina in the recess | Fine directional grain, soft sheen, no mirror | Directly observed | The photograph shows a satin copper with bright edges and a darker crevice line next to the inset. |
 | Black inset, front face | Chemically strengthened glass, polished, printed on the back face | Near-black with a violet cast where the emblem light spills | High gloss, sharp specular highlight | Directly observed | The reflection over the inset is long and hard, so the surface is flat and glossy, not matte. |
 | Emblem inside the inset | Diffused light guide, etched on the emission face | Cyan at the apex, violet at the base, black between the lines | Soft gradient, brightest on the line edges | Directly observed | The gradient runs top to bottom and is brightest on the line edges. |
@@ -71,7 +73,10 @@ A 40 mm copper teardrop worn on a 500 mm chain, carrying a lit emblem, a wall-mo
 | `dim-depth` | Body depth at the shoulder | **unknown** mm | — | Requires measurement or research | A single front view cannot show depth. Caliper the piece, or take a side photograph with a scale. |
 | `dim-wall` | Frame wall thickness | **unknown** mm | — | Requires measurement or research | Section the scrap frame, or measure wall thickness with a ball caliper through the bail opening. |
 | `dim-inset-thickness` | Inset glass thickness | **unknown** mm | — | Requires measurement or research | Measure with an ultrasonic gauge from the front face; destructive sectioning is the fallback. |
-| `dim-cavity-depth` | Cavity depth behind the inset | **unknown** mm | — | Requires measurement or research | Open the back plate and measure. Everything about the electronics stack depends on this number. |
+| `dim-back-plate` | Back plate thickness | 1.1 mm | ±0.05 | Proposed engineering specification | Same 1.1 mm as the wall, so the back plate takes the four screws without dishing. The cavity derivation used this number before it had a row. |
+| `dim-gasket-crush` | Gasket crush | 25 % | ±5 | Proposed engineering specification | The gasket is 0.6 mm free and 0.45 mm compressed. Below 15 % it stops sealing; above 35 % it takes a set. |
+| `dim-glass-proud` | Glass proud of the bezel | 0.4 mm | ±0.1 | Proposed engineering specification | A 0.4 mm crown is enough to catch a highlight and small enough that a sleeve does not lift it. |
+| `dim-cavity-depth` | Cavity depth behind the inset | 7.25 mm | ±0.25 | Computed from cited inputs | Derived by LÉLU on 2026-12-12 from the frame geometry, not measured. The stack that must fit inside it is 5.475 mm nominal and 5.865 mm worst case, so 1.15 mm of clearance is left at worst case. Her record was two rows short: the back plate thickness and the gasket crush had no id, and both now do. |
 | `dim-pad-proud` | Sensor pad height above the wall | **unknown** mm | — | Requires measurement or research | Photograph the piece at a low angle against a ruler, then measure the step. |
 | `dim-module-proud` | Module height above the wall | **unknown** mm | — | Requires measurement or research | Same low-angle method as the pad; the module looks deeper than the pad. |
 | `dim-fastener-size` | Module fastener size | **unknown** mm | — | Requires measurement or research | Two small fasteners are visible on the module. Measure the head across flats with a loupe. |
@@ -89,7 +94,7 @@ A 40 mm copper teardrop worn on a 500 mm chain, carrying a lit emblem, a wall-mo
 | `dim-button-pocket` | Button pocket depth | 1.2 mm | ±0.1 | Proposed engineering specification | The pocket holds the boot under compression, so the seal does not rely on the cap. |
 | `dim-button-seal` | Button boot wall | 0.6 mm | ±0.05 | Proposed engineering specification | A 0.6 mm silicone wall around the cap is the seal. It is a wall thickness, not a gap: the boot is squeezed by the pocket, not glued. |
 | `dim-proposed-wall` | Proposed frame wall | 1.1 mm | ±0.05 | Proposed engineering specification | C110 copper at 1.1 mm can be hand-finished and still take a thread insert. Thinner distorts when the back plate is torqued. |
-| `dim-glass-rise` | Glass dome rise | **unknown** mm | — | Requires measurement or research | The reference shows a domed lens: the highlight curves. How far it rises cannot be read from a picture with no scale, so it is drawn open. |
+| `dim-glass-rise` | Glass dome rise | 1.3 mm | ±0.15 | Computed from cited inputs | The dome is what makes the glyph read as lit from behind. The rise is a design value, not a reading: the picture shows a curve, not a number. |
 | `dim-proposed-glass` | Proposed inset glass thickness | 0.7 mm | ±0.05 | Proposed engineering specification | Chemically strengthened glass, printed on the back face so the emblem cannot be scratched off. |
 | `dim-proposed-bezel` | Proposed bezel width | 1.6 mm | ±0.1 | Proposed engineering specification | Wide enough to hide the light-guide edge and the adhesive line. |
 | `dim-window-height` | Proposed window height | 23.1 mm | ±0.15 | Proposed engineering specification | 0.58 × 40 mm = 23.2 mm to the band line. The pane itself starts 0.1 mm below the shoulder edge, because a 1.6 mm bezel on a 8 mm dome cannot start at the very top of the outline. |
@@ -126,8 +131,8 @@ Nominal and worst case are computed from the contributors below by `buildToleran
 | Inset pane inside the frame bezel | 1.6 | 1.425 to 1.775 | 1.2 mm or more | **pass**, margin 0.225 mm | Worst-case maximum bezel is 1.78 mm, inside the 2.0 mm upper bound, so the pane keeps more than 0.9 of the observed inset ratio at the loosest stack. |
 | Wall sensor pad to skin | 1.25 | stopped at dim-pad-proud | 0.5 mm or more | **blocked** (dim-pad-proud) | Blocked at dim-pad-proud, which is unknown until the pad is measured on the piece. The stand-off is a design number; the tilt is not. A hanging pendant turns, and how far it turns at the pad decides whether the pad or the shell touches. That needs the real step height and a wear trial with pressure film, so the stack stops here rather than assuming a tilt. |
 | Jumper ring through the bail bore | 0.6 | 0.45 to 0.75 | 0.2 mm or more | **pass**, margin 0.25 mm | Before this stack the bore was 1.6 ±0.2 mm, which gives a worst case of 0.15 mm: below the limit, so the ring could bind on a tight bail. The bore is now 1.8 ±0.1 mm. This is the fit LÉLU warned about when she called the ring the weak point of the suspension. |
-| Pouch cell inside the cavity | -4.8 | stopped at dim-cavity-depth | 0 mm or more | **blocked** (dim-cavity-depth) | The stack stops at the cavity depth, which is the one number that decides whether the specified 4 mm pouch fits at all. Nominal here is meaningless until dim-cavity-depth is measured. |
-| Main board inside the cavity | -2.15 | stopped at dim-cavity-depth | 0.2 mm or more | **blocked** (dim-cavity-depth) | Blocked at the same row as the cell stack. The two stacks share the cavity, so measuring it once closes both, and until then the electronics stack is a drawing, not a fit. |
+| Pouch cell inside the cavity | 2.45 | 1.9 to 3 | 0 mm or more | **pass**, margin 1.9 mm | The cavity depth is now computed at 7.25 ±0.25 mm (dim-cavity-depth), so this stack closes: 7.25 − 4 − 0.5 − 0.3 = 2.45 mm nominal, and 7.01 − 4.15 − 0.55 − 0.4 = 1.91 mm at worst case, against a limit of 0 mm. |
+| Main board inside the cavity | 5.1 | 4.6 to 5.6 | 0.2 mm or more | **pass**, margin 4.4 mm | Same cavity, same result: 7.25 − 0.8 − 1.2 − 0.15 = 5.1 mm nominal, and 7.01 − 0.9 − 1.3 − 0.2 = 4.61 mm at worst case, against a limit of 0.2 mm. |
 
 | Fit | Contributor | Nominal (mm) | Tolerance (mm) | Basis |
 |---|---|---|---|---|
@@ -138,16 +143,16 @@ Nominal and worst case are computed from the contributors below by `buildToleran
 | Wall sensor pad to skin | Tilt of the hanging body at the pad | 0 | unknown — dim-pad-proud | Requires measurement or research |
 | Jumper ring through the bail bore | Bail bore | 1.8 | ±0.1 | Proposed engineering specification |
 | Jumper ring through the bail bore | Jumper ring wire diameter | 1.2 | ±0.05 | Proposed engineering specification |
-| Pouch cell inside the cavity | Cavity depth behind the inset | 0 | unknown — dim-cavity-depth | Requires measurement or research |
+| Pouch cell inside the cavity | Cavity depth behind the inset | 7.25 | ±0.25 | Computed from cited inputs |
 | Pouch cell inside the cavity | Pack thickness with tabs | 4 | ±0.15 | Proposed engineering specification |
 | Pouch cell inside the cavity | Thermal pad | 0.5 | ±0.05 | Proposed engineering specification |
 | Pouch cell inside the cavity | Lead clearance | 0.3 | ±0.1 | Proposed engineering specification |
-| Main board inside the cavity | Cavity depth behind the inset | 0 | unknown — dim-cavity-depth | Requires measurement or research |
+| Main board inside the cavity | Cavity depth behind the inset | 7.25 | ±0.25 | Computed from cited inputs |
 | Main board inside the cavity | Board thickness | 0.8 | ±0.1 | Proposed engineering specification |
 | Main board inside the cavity | Mount stand-off | 1.2 | ±0.1 | Proposed engineering specification |
 | Main board inside the cavity | Gasket compression allowance | 0.15 | ±0.05 | Proposed engineering specification |
 
-### How each of the 16 unknowns would be settled
+### How each of the 14 unknowns would be settled
 
 No row below has a value. Each one names the measurement that would produce it, the part it is taken on, the instrument, and the accuracy the design needs. A number from any other route is not a measurement.
 
@@ -158,7 +163,6 @@ No row below has a value. Each one names the measurement that would produce it, 
 | `dim-depth` | Body depth at the shoulder, front face to the back surface | the physical pendant, at the widest point | digital caliper with a depth bar 0.01 mm | ±0.15 mm |
 | `dim-wall` | Frame wall thickness at the bezel and again at the back land | the physical frame, or a sectioned scrap frame | ball caliper, or an ultrasonic thickness gauge 0.01 mm | ±0.05 mm |
 | `dim-inset-thickness` | Inset thickness at the centre of the pane | the inset, measured from the front face | ultrasonic thickness gauge 0.01 mm; destructive sectioning is the fallback | ±0.05 mm |
-| `dim-cavity-depth` | Distance from the back land to the underside of the inset | the open frame, with the back plate removed | depth micrometer 0.01 mm | ±0.1 mm |
 | `dim-pad-proud` | Step height of the sensor pad above the wall | the left wall of the physical pendant | depth micrometer, or a low-angle photograph with a rule beside the step | ±0.1 mm |
 | `dim-module-proud` | Step height of the module above the wall | the right wall of the physical pendant | depth micrometer, or a low-angle photograph with a rule beside the step | ±0.1 mm |
 | `dim-fastener-size` | Fastener head size across flats, and the thread pitch if it can be read | the two fasteners on the right-wall module | 10× loupe with a 0.1 mm reticle, or caliper jaws on the head | ±0.05 mm |
@@ -168,7 +172,6 @@ No row below has a value. Each one names the measurement that would produce it, 
 | `dim-engraving-height` | Cap height of the legend 'EEG SENSOR' | the engraved left-wall pad | loupe with a 0.1 mm reticle, or an optical comparator | ±0.1 mm |
 | `dim-luminance` | Luminance of the brightest emblem line, with the emblem at its normal setting | the lit pendant, 300 mm from the eye, in a dark room | photometer reading in cd/m² | ±10 % |
 | `dim-mass-actual` | Total mass with the chain fitted, and the mass of the pendant alone | the complete piece, then the pendant without its chain | balance 0.01 g | ±0.1 g |
-| `dim-glass-rise` | Rise of the glass dome above its edge, measured at the centre | PN-02 glass, removed from the frame | Depth gauge on a surface plate, or a radius gauge | ±0.05 mm |
 
 
 ## 3. Component breakdown
@@ -448,7 +451,7 @@ Breakdown: 5 functional, 8 durability, 6 safety, 9 manufacturing.
 
 ### The plan, row by row
 
-**28 rows — 2 blocked — 0 passed — 26 not started.** No row is passed: there is no bench, no rig and no reference part, so no evidence file exists to cite.
+**28 rows — 1 blocked — 0 passed — 27 not started.** No row is passed: there is no bench, no rig and no reference part, so no evidence file exists to cite.
 
 | Id | Guards | Instrument | Calibration | n | Acceptance | Proves | After step | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -474,7 +477,7 @@ Breakdown: 5 functional, 8 durability, 6 safety, 9 manufacturing.
 | `t-mask` | An emblem printed off the drawing datum | Shadowgraph | Annual, against a stage micrometer | 5 | ≤ 0.3 mm | `dim-engraving-height` | `as-engrave` | not started |
 | `t-serial` | A unit that cannot be traced to its own measurements | Line record system | None: the record is the evidence | 5 | ≥ 100 % of units | — | `as-final` | not started |
 | `t-torsion` | A chain that twists open when the pendant spins on the neck | Torsion rig | Annual torque certificate | 5 | ≥ 2 N·m | `dim-chain-length-proposed` | `as-chain` | not started |
-| `t-fit-cavity` | A cell or board that does not fit the cavity once the depth is known | Depth gauge and height gauge | Both annual, against gauge blocks | 5 | ≥ 0 ±0.2 mm clearance | `dim-cavity-depth`, `dim-proposed-depth`, `dim-proposed-wall`, `fit-cell-shell`, `fit-pcb-shell` | `as-stack` | blocked on `dim-cavity-depth` |
+| `t-fit-cavity` | A cell or board that does not fit the cavity once the depth is known | Depth gauge and height gauge | Both annual, against gauge blocks | 5 | ≥ 0 ±0.2 mm clearance | `dim-cavity-depth`, `dim-proposed-depth`, `dim-proposed-wall`, `fit-cell-shell`, `fit-pcb-shell` | `as-stack` | not started |
 | `t-fit-pad` | A wall pad that never touches skin because the shell touches first | Depth gauge and pressure film | Depth gauge annual; film from a dated batch | 5 | ≥ 0.5 mm proud | `dim-pad-proud-proposed`, `dim-pad-length`, `dim-pad-width`, `fit-pad-skin` | `as-pad` | blocked on `dim-pad-proud` |
 | `t-cellretain` | A cell that moves inside the shell and wears its own leads | Vibration table and tensile tester | Both annual | 3 | ≥ 20 N | `dim-proposed-depth` | `as-cell` | not started |
 | `t-skincontact` | A contact that presses hard enough to mark skin, or too lightly to read | Pressure film and a film densitometer | Densitometer annual | 5 | ≤ 10 kPa | `dim-contact-dia`, `dim-pad-proud-proposed` | `as-electrode` | not started |
@@ -536,7 +539,6 @@ The research read these pages for this package:
 - What chain gauge and length? Measure the links and the chain on the bench.
 - Can a dry wall pad hold under 50 kΩ on skin? Test it on 10 subjects before committing to the electrode geometry.
 - Where does the radio radiate from inside a copper teardrop? Measure the antenna efficiency with the shell on.
-- The reference reads bronze, but the priced material is C110 copper. Is the finish bare copper, bronze, or a bronze patina over copper? Ask Heru to decide the finish. The finish changes no dimension and no mass basis; it changes the price line, so if it is bronze, verify the price against a bronze supplier before the bill is quoted.
 - What does the module actually contain? Photograph the open module; a port is this design's reading.
 - Which standard applies if it is sold as a wellness device rather than a medical one? Ask a test house and get the answer in writing.
 

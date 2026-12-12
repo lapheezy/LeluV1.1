@@ -21,6 +21,7 @@ import {
   checkMissingTolerances,
   checkPackage,
   checkBillOnSheet,
+  checkComputedInputs,
   checkStructural,
   checkUnsupportedMeasurements,
   type CheckFinding,
@@ -44,11 +45,11 @@ function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
   return hit;
 }
 
-test("H1.40 all nine checkers exist and are named", () => {
-  assert.equal(CHECKER_RULES.length, 9);
+test("H1.40 all ten checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 10);
   assert.deepEqual(
     [...CHECKER_RULES].sort(),
-    ["bill-on-sheet", "bom-to-assembly", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "structural", "unsupported-measurements"],
+    ["bill-on-sheet", "bom-to-assembly", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "structural", "unsupported-measurements"],
   );
 });
 
@@ -113,20 +114,23 @@ test("H1.40 evidence-classes: an observed row that derives its number fails", ()
 
 test("H1.40 unsupported-measurements: an unknown with no plan fails, and a stack blocked by a resolved row fails", () => {
   const noPlan = cloneSpec(PENDANT_SPECIFICATION);
-  delete noPlan.dimensions.find((entry) => entry.id === "dim-cavity-depth")!.measurement;
-  expectRule(checkUnsupportedMeasurements(noPlan), "unsupported-measurements", /dim-cavity-depth/);
+  delete noPlan.dimensions.find((entry) => entry.id === "dim-pad-proud")!.measurement;
+  expectRule(checkUnsupportedMeasurements(noPlan), "unsupported-measurements", /dim-pad-proud/);
 
+  /* A stack that claims to be blocked by a row that is already resolved. */
   const wrongBlocker = cloneSpec(PENDANT_SPECIFICATION);
-  for (const stack of wrongBlocker.toleranceStacks ?? []) {
-    for (const contributor of stack.contributors) {
-      if (contributor.blockedBy) contributor.blockedBy = "dim-height";
-    }
-  }
-  expectRule(checkUnsupportedMeasurements(wrongBlocker), "unsupported-measurements");
+  const windowStack = (wrongBlocker.toleranceStacks ?? []).find((stack) => stack.id === "fit-window")!;
+  windowStack.contributors[0].tolerance = null;
+  windowStack.contributors[0].blockedBy = "dim-height";
+  expectRule(checkUnsupportedMeasurements(wrongBlocker), "unsupported-measurements", /fit-window/);
 
+  /* A stack that says it is blocked and does not say by what. */
   const silent = cloneSpec(PENDANT_SPECIFICATION);
-  for (const stack of silent.toleranceStacks ?? []) if (stack.computed.verdict === "blocked") stack.note = "Checked and fine.";
-  expectRule(checkUnsupportedMeasurements(silent), "unsupported-measurements");
+  const silentStack = (silent.toleranceStacks ?? []).find((stack) => stack.id === "fit-window")!;
+  silentStack.contributors[0].tolerance = null;
+  silentStack.contributors[0].blockedBy = "dim-pad-proud";
+  silentStack.note = "Checked and fine.";
+  expectRule(checkUnsupportedMeasurements(silent), "unsupported-measurements", /fit-window/);
   assert.deepEqual(checkUnsupportedMeasurements(PENDANT_SPECIFICATION), []);
 });
 
@@ -213,6 +217,35 @@ test("H1.40 bill-on-sheet: a bill line that no sheet draws fails", () => {
   assert.ok(
     findings.some((entry) => entry.rule === "bill-on-sheet" && entry.where === "PN-34"),
     "the checker missed a bill line that no sheet draws",
+  );
+});
+
+test("H1.40 computed-inputs: a computed row with a wrong input fails", () => {
+  assert.deepEqual(checkComputedInputs(PENDANT_SPECIFICATION), []);
+  assert.deepEqual(checkComputedInputs(VEST_SPECIFICATION), []);
+
+  /* An input that does not exist. */
+  const bogus = cloneSpec(PENDANT_SPECIFICATION);
+  bogus.dimensions.find((entry) => entry.id === "dim-cavity-depth")!.inputs!.push("dim-not-a-row");
+  assert.ok(
+    checkComputedInputs(bogus).some((entry) => entry.problem.includes("dim-not-a-row")),
+    "the checker accepted an input id that does not exist",
+  );
+
+  /* An input that exists but is never used: a wrong input with a real id. */
+  const unused = cloneSpec(PENDANT_SPECIFICATION);
+  unused.dimensions.find((entry) => entry.id === "dim-cavity-depth")!.inputs!.push("dim-battery");
+  assert.ok(
+    checkComputedInputs(unused).some((entry) => entry.problem.includes("never uses it")),
+    "the checker accepted an input that is cited but never used",
+  );
+
+  /* A computed row with no inputs at all. */
+  const empty = cloneSpec(PENDANT_SPECIFICATION);
+  empty.dimensions.find((entry) => entry.id === "dim-cavity-depth")!.inputs = [];
+  assert.ok(
+    checkComputedInputs(empty).some((entry) => entry.problem.includes("no cited inputs")),
+    "the checker accepted a computed row with no inputs",
   );
 });
 

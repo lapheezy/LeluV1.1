@@ -84,7 +84,11 @@ closed in this environment, with the reason in the last column.
 | 58 | Vest web described as the picture shows it | `spec/VestSpecification.ts` V-01 | done | Strands around large open organic holes, lower edges drawn into frozen drips |
 | 60 | The button gets its own dimensioned detail | `sheets/pendant-detail-button.svg` | done | 2000 × 1000: cap Ø6 ±0.1, travel 1.5 ±0.2, pocket 1.2 ±0.1, boot wall 0.6 ±0.05, with the port beside it |
 | 61 | A checker that every bill line is on a sheet | `DrawingChecks.ts` `checkBillOnSheet` | done | Ninth drawing checker; proved by stripping `PN-34` from every sheet, which fails |
-| 62 | The finish is Heru's call, not the package's | `spec/PendantSpecification.ts` open questions | done | C110 copper stays the priced material; the bronze look is an open finish question that changes no dimension and no mass basis |
+| 62 | The finish is Heru's call, not the package's | `spec/PendantSpecification.ts` open questions | done | C110 copper stays the priced material; the finish was an open question that changed no dimension and no mass basis |
+| 63 | The metal is decided: copper | `spec/PendantSpecification.ts` `sf-sealer` | done | Heru decided C110 copper on 2026-12-12. Bare copper sealed with clear acrylic lacquer; the verified price stands; no bronze in the package |
+| 64 | Computed rows instead of waiting | `dim-cavity-depth` 7.25 ±0.25, `dim-glass-rise` 1.3 ±0.15 | done | Every input cited by id; two stacks closed; the vest seam width stays open because the spec has no seam load row |
+| 65 | LÉLU derives the cavity depth herself | `leluverse/self/engineering/2026-12-12-cavity-depth.md` | done | Physics sound, record-keeping invalid as written: two inputs had no row. Both rows added, her value stands |
+| 66 | A checker for computed inputs | `DrawingChecks.ts` `checkComputedInputs` | done | Tenth drawing checker; fails on a missing input, a wrong id, and an input cited but never used |
 | 59 | The consolidated report | `FINAL-REPORT.md` | done | Numbers with basis, 19 sheets with pixel sizes, test counts, contradictions and who was right, price split, blockers, the plain statement |
 
 ## Repairs made in the first pass (H1.39a)

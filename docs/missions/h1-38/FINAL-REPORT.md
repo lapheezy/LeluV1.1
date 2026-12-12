@@ -172,23 +172,56 @@ without a scale never will.
 
 ## 8. The checkers
 
-Thirteen, all green on both packages, each proved by breaking a copy of a real package:
+Fourteen, all green on both packages, each proved by breaking a copy of a real package:
 
-**Drawing (9):** drawing-to-table, bom-to-assembly, counts, evidence-classes, unsupported-measurements,
-missing-tolerances, electrical, structural, bill-on-sheet. The last one is new: every bill line must
-appear on at least one sheet by id, and it fails when `PN-34` is stripped from every sheet.
+**Drawing (10):** drawing-to-table, bom-to-assembly, counts, evidence-classes, unsupported-measurements,
+missing-tolerances, electrical, structural, bill-on-sheet, computed-inputs. The last two are new:
+every bill line must appear on at least one sheet by id, and every computed row must cite inputs that
+exist and are actually used. Each fails on a broken copy.
 
 **Test plan (4):** test-acceptance, test-coverage, test-status, test-steps.
 
-## 8b. The finish question, for Heru
+## 8b. The metal: copper, decided
 
-The reference reads bronze. The priced material is C110 copper, and that price is verified. The
-package does not decide the finish:
+Heru decided the metal on 2026-12-12: **C110 copper, not bronze.** The frame and the bezel are bare
+copper, sealed with a clear acrylic lacquer so the surface does not go green in wear. The sealer is
+`sf-sealer`, a proposed surface row. It changes no dimension and no mass basis, and the verified C110
+price stands. There is no bronze anywhere in the package.
 
-> The reference reads bronze, but the priced material is C110 copper. Is the finish bare copper,
-> bronze, or a bronze patina over copper? Ask Heru to decide the finish. The finish changes no
-> dimension and no mass basis; it changes the price line, so if it is bronze, verify the price against
-> a bronze supplier before the bill is quoted.
+## 8c. What was computed instead of waited for
+
+Three rows were treated as measurements when they were design arithmetic. Two are now computed, with
+every input cited by id:
+
+| Row | Value | Inputs | Arithmetic |
+|---|---|---|---|
+| `dim-cavity-depth` | 7.25 ±0.25 mm | `dim-proposed-depth`, `dim-proposed-glass`, `dim-gasket`, `dim-gasket-crush`, `dim-back-plate` | 9.5 − 0.7 − 0.45 − 1.1 = 7.25; worst case 7.01 to 7.49 |
+| `dim-glass-rise` | 1.3 ±0.15 mm | `dim-proposed-bezel`, `dim-proposed-glass`, `dim-glass-proud` | 1.6 − 0.7 + 0.4 = 1.3 |
+
+The vest seam width is **not** computed: the spec carries a peel strength of 10 N per 25 mm but no
+seam load row, so there is no rule to compute from. It stays open, and the missing id is `d-v-seam-load`.
+
+Two tolerance stacks closed as a result: `fit-cell-shell` leaves 1.91 mm at worst case against a 0 mm
+limit, and `fit-pcb-shell` leaves 4.61 mm against a 0.2 mm limit.
+
+**Still true measurements:** pad protrusion (`dim-pad-proud`), buckle model (`d-v-205`), drape
+(`d-v-202`), sag (`d-v-203`), node stack height (`d-v-204`). A physical part alone settles those.
+
+## 8d. LÉLU's own derivation
+
+LÉLU derived the cavity depth herself, in `leluverse/self/engineering/2026-12-12-cavity-depth.md`.
+
+- **On the physics: sound.** The cavity is the outer depth less the front glass, less the compressed
+  gasket, less the back plate. That is the right chain, the terms are in the right order, and the
+  worst-case band is a straight sum, which is correct for a stack that must not be exceeded.
+- **On the record-keeping: invalid as she wrote it.** Two numbers in her chain had no row: the back
+  plate thickness (1.1 mm) and the gasket crush (25 %). She cited `PN-17` for a thickness that no
+  dimension stated, and took the crush from a note. A number with no id cannot be checked, so the
+  record fails even though the arithmetic is right.
+
+Both rows now exist (`dim-back-plate`, `dim-gasket-crush`), and her value stands at 7.25 ±0.25 mm. The
+checker `computed-inputs` now refuses any computed row whose inputs are missing, do not exist, or are
+cited but never used in the derivation.
 
 ## 9. The plain statement
 

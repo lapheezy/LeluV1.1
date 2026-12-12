@@ -25,8 +25,7 @@ What they did change: the pendant frame now names its faceted shoulders and face
 the lens is a slumped dark dome, not a flat pane, and its rise is a new open row; the sensor pad is a
 tab that stands out from the wall; and the module gained the button the picture shows, `PN-34`, 0.2 g,
 A$1.20 estimate, fitted at step 7. The vest web is now described as strands around large open organic
-holes with frozen drips at the lower edges. The bezel metal stays C110 copper: the picture reads
-bronze, but the verified price is for copper and a picture cannot tell bronze from patinated copper.
+holes with frozen drips at the lower edges. The bezel metal is C110 copper, decided by Heru on 2026-12-12.
 
 That button moved three numbers, and the checkers made me follow all three: the bill went to 34 lines,
 the worn mass to 46.59 g, the cost to A$135.79. The size row, the mass test and the weight split all
