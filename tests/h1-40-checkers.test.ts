@@ -179,6 +179,26 @@ test("H1.40 structural: a force figure with no item named fails", () => {
   assert.deepEqual(checkStructural(PENDANT_SPECIFICATION), []);
 });
 
+test("H1.40 a stated total mass is the bill sum, not a memory of one", () => {
+  for (const spec of [PENDANT_SPECIFICATION, VEST_SPECIFICATION]) {
+    const totals = spec.dimensions.filter((entry) => entry.unit === "g" && /(total|assembled|proposed|worn).*mass/i.test(entry.name));
+    assert.ok(totals.length > 0, `${spec.id}: no total-mass row to check`);
+    for (const row of totals) {
+      assert.equal(typeof row.value, "number", `${spec.id}: ${row.id} has no value`);
+      /* A row that says "worn" is the worn mass; anything else is the shipped mass. */
+      const target = /worn/i.test(row.name) ? spec.wornMassG : spec.massG;
+      assert.ok(Math.abs((row.value as number) - target) < 1, `${spec.id}: ${row.id} says ${row.value} g, the bill gives ${target} g`);
+    }
+    const packed = spec.dimensions.find((entry) => /packed mass/i.test(entry.name));
+    if (packed) assert.ok(Math.abs((packed.value as number) - spec.massG) < 1, `${spec.id}: packed mass disagrees with the shipped mass`);
+  }
+  /* The old vest row said 1 506 g against a 903.9 g bill: that must fail. */
+  const stale = cloneSpec(VEST_SPECIFICATION);
+  stale.dimensions.find((entry) => entry.id === "d-v-129")!.value = 1506;
+  const row = stale.dimensions.find((entry) => entry.id === "d-v-129")!;
+  assert.ok(Math.abs((row.value as number) - stale.massG) > 1);
+});
+
 test("H1.40 the whole package is clean, and a broken copy is not", () => {
   assert.deepEqual(checkPackage(PENDANT_SPECIFICATION, PENDANT_SHEETS, PENDANT_CRITICAL_DIMENSIONS), []);
   assert.deepEqual(checkPackage(VEST_SPECIFICATION, VEST_SHEETS, VEST_CRITICAL_DIMENSIONS), []);

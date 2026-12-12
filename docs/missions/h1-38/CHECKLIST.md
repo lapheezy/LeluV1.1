@@ -41,7 +41,7 @@ closed in this environment, with the reason in the last column.
 | 15 | Vest: electrical | §5 | done | 11 blocks = 55.9 mA, 15 nets, 31.48 h |
 | 16 | Vest: wearability, washing, fit | §6 | wrong | Four sizes now match the rollup, but gel behaviour under wash and drape is unvalidated |
 | 17 | Vest: bill of materials with costs and masses | §7 | done | 38 lines, A$1 180.70, 903.90 g shipped and 847.90 g worn, computed, 0 verified prices |
-| 18 | Vest: drawings | `sheets/vest-*.svg` | done | Three sheets generated from the same data |
+| 18 | Vest: drawings | `sheets/vest-*.svg` | done | Nine sheets: front, rear, side, gel section, electrode detail, connector detail, exploded, wiring, assembly. Each generated from §2 and §3, each with a dimension table and a callout table, each rendered at 2000 px and opened |
 | 19 | Vest: testing and validation | §9 | wrong | 23 tests, but still 1 manufacturing test against 2 for the pendant |
 | 20 | Vest: manufacturing plan | §10 | done | 8 stages, 48 weeks, exit criteria present |
 | 21 | Drawing package drawn from data | `scripts/h1-38/render-sheets.mts` | done | Re-running the script reproduces every sheet |
@@ -68,6 +68,11 @@ closed in this environment, with the reason in the last column.
 | 42 | Checker: electrical | same | done | A block current that breaks the budget fails; a net with no end fails; a block missing from the wiring sheet fails |
 | 43 | Checker: structural | same | done | A force figure with no item named fails; a mass that is not the bill sum fails |
 | 44 | One verified price line | `spec/PendantSpecification.ts` PN-01, §7 | done | C110 blank 137.2 g at US$10.85/lb and RBA 0.6494 gives A$5.05; the machining A$12.95 stays an estimate and the line says so |
+| 45 | Vest: dimensioned front and rear with electrode positions | `sheets/vest-dimensioned-front.svg`, `vest-elevation-rear.svg` | done | Six nodes per side at 92 mm pitch, chest 980, length 330, armhole 240, neck 170 |
+| 46 | Vest: side elevation with the drape open | `sheets/vest-elevation-side.svg` | done | Drape and sag drawn open at `d-v-202`; thickness exaggerated 5× and labelled |
+| 47 | Vest: gel section, electrode detail, connector detail | three sheets | done | Gel 3.5, doubled 7, dome Ø9, protrusion 0.8; stack height open at `d-v-204`; buckle model open at `d-v-205` |
+| 48 | Vest: exploded view, wiring and assembly sheets | three sheets | done | 38 bill lines with quantity and mass; every block and net; 24 steps |
+| 49 | Two more verified price components | `spec/VestSpecification.ts` V-01, V-02 | done | Silicone at A$86.90/kg from a 5 kg kit: 127 g = A$11.04, 110 g = A$9.56; casting stays an estimate on both lines |
 
 ## Repairs made in the first pass (H1.39a)
 
@@ -96,6 +101,8 @@ closed in this environment, with the reason in the last column.
 | PN-21 soldered | The bill said soldered while the component said brazed | Both say silver-brazed |
 | PN-01 plate stock | "10 mm plate" cannot make a 9.5 mm deep shell with a 1.1 mm wall | 12 mm plate stock, and the blank mass is in the price arithmetic |
 | Blocked stack note | `fit-pad-skin` did not admit what stopped it | Names `dim-pad-proud` and says blocked |
+| Vest total mass row | `d-v-129` still said 1 506 g against a 903.9 g bill | 903.9 ±20 g, and a test now compares every total-mass row with the bill |
+| Vest packed mass row | `d-v-130` said 1 750 g and added a charger that is already a bill line | 903.9 ±20 g, with the reason in the note |
 
 ## Open, in priority order
 

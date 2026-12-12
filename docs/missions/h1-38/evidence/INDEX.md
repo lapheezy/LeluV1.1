@@ -48,6 +48,29 @@ Inspected: labels render as text, leaders end on drawn features, nothing is clip
 callout table on each sheet lists exactly the parts its leaders name. The vest keeps its three
 sheets, now with callout tables; its drawing package is the next piece.
 
+## The vest drawing package (H1.40b)
+
+Nine sheets, generated from the vest package data by `scripts/h1-38/render-vest-drawings.mts` and
+`scripts/h1-38/render-sheets.mts`, rasterised from the SVG at 2000 px wide and opened. Each carries a
+dimension table read from section 2 and a callout table read from the sheet model.
+
+| Sheet | Pixels | What it proves |
+|---|---|---|
+| `vest-dimensioned-front.png` | 2000 × 1178 | Torso outline, six front nodes at 92 mm pitch, core module, chest 980, length 330, neck 170 |
+| `vest-elevation-rear.png` | 2000 × 1178 | Six back nodes, core strap, buckle and webbing, armhole 240 |
+| `vest-elevation-side.png` | 2000 × 1613 | Gel 3.5, doubled 7, core depth 14, protrusion 0.8, and the drape drawn open at `d-v-202` |
+| `vest-section-gel.png` | 2000 × 1452 | A–A across one strand at 12:1: liner, gel, doubled crossing, dome, puck |
+| `vest-detail-electrode.png` | 2000 × 1323 | Puck Ø34 × 11, dome Ø9, protrusion 0.8, stack height open at `d-v-204` |
+| `vest-detail-connector.png` | 2000 × 1323 | Core 25 × 45 × 14, dock insert, pogo block, cable channel, buckle 38, webbing 20, buckle model open at `d-v-205` |
+| `vest-exploded.png` | 2000 × 1365 | All 38 bill lines with quantity and mass; the table is the bill |
+| `vest-wiring.png` | 2000 × 1320 | Every block on its rail, every net, a callout row per block part |
+| `vest-assembly.png` | 2000 × 1931 | 24 steps with parts and checks, a callout row per part |
+
+Sheets relaid out after the first render: the front and rear elevations (tables moved below the
+drawing), the side elevation (panel thickness exaggerated 5× and labelled), the gel section (12:1
+instead of 4:1), the electrode detail (labels moved off the puck) and the connector detail (drawing
+shifted right so the buckle label was not clipped).
+
 ## Why there are no browser screenshots (measured, not assumed)
 
 `evidence/screens/run-0*.png` are reconstructions, not captures, for these reasons:

@@ -298,8 +298,57 @@ verified, and the line now says which is which:
 - 0.1372 × 23.92 = US$3.28; at the RBA rate of 0.6494 AUD/USD on 11 December 2026, A$5.05.
 - Machining: A$12.95, an estimate. The line total stays A$18.00 and its basis stays `estimate`.
 
-So the package reports 1 verified price component out of 72 lines, and does not claim a verified
+So the package reports 1 verified price component out of 71 lines, and does not claim a verified
 line price it cannot support. The method is the same for the other 71.
+
+## 12. H1.40b: the vest gets the same treatment
+
+Added 2026-12-12. Baseline `4b189fe36e5458745d79c2d6a8280f3929d743e1`.
+
+### The vest sheets
+
+Nine sheets, declared in the same sheet model as the pendant's and drawn by
+`scripts/h1-38/render-vest-drawings.mts`. Each carries a dimension table read from section 2 and a
+callout table read from the model; the renderer aborts when a leader has no row or a row has no
+leader. Pixel sizes and what each sheet proves are in `evidence/INDEX.md`.
+
+Two dimensions are drawn open, with the id of the row that blocks them, rather than with a number:
+`d-v-202` (the drape and sag of the reference web) on the side elevation, `d-v-204` (the node stack
+height) on the electrode detail, and `d-v-205` (the buckle make and model) on the connector detail.
+
+### Contradictions the checkers found, and the fixes
+
+1. **The vest's total-mass row still said 1 506 g** while the bill summed to 903.9 g. It now says
+   903.9 ±20 g. A new test compares every row named "total mass" with the bill, so the old figure
+   would fail.
+2. **The packed-mass row said 1 750 g** and added a charger and case that are already bill lines in
+   the packaging group. It now equals the shipped mass, with the reason in the note.
+
+The eight checkers run clean on the vest package after these fixes.
+
+### The two verified cost lines
+
+Both are custom cast panels, so the same split as the frame applies: the silicone can be verified, the
+casting cannot.
+
+- Source: Dalchem (Australia), Silastomer P35 addition-cure silicone, 35 Shore A, 5 kg kit
+  A$434.50 including GST, read 12 December 2026. That is A$86.90/kg.
+- V-01 front panel: 127 g = 0.127 kg × A$86.90 = **A$11.04** verified; casting and mould A$198.96
+  estimate; line A$210.00, basis `estimate`.
+- V-02 back panel: 110 g = 0.110 kg × A$86.90 = **A$9.56** verified; casting and mould A$185.44
+  estimate; line A$195.00, basis `estimate`.
+
+### Counts
+
+| | Pendant | Vest | Total |
+|---|---|---|---|
+| Bill lines | 33 | 38 | 71 |
+| Lines with a fully verified price | 0 | 0 | 0 |
+| Verified price components | 1 | 2 | 3 |
+| Estimated lines | 33 | 38 | 71 |
+
+No line is fully verified, because every custom part carries work nobody has quoted. The package says
+so on each line rather than dressing an estimate as verified.
 
 ### What this does not change
 

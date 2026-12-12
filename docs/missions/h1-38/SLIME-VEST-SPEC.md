@@ -118,8 +118,8 @@ A sleeveless cropped vest cast in translucent lime silicone as a web of irregula
 | `d-v-126` | Battery nominal voltage | 3.7 V | ±0.05 | Proposed engineering specification | One lithium-polymer cell with a protection circuit. |
 | `d-v-127` | Runtime at nominal load | 31.5 h | ±10 % | Proposed engineering specification | 2200 mAh at 80 % usable capacity over a 55.9 mA average. |
 | `d-v-128` | Charge time from empty | 2.5 h | ±0.5 | Proposed engineering specification | 0.5 C charge into 2200 mAh. |
-| `d-v-129` | Total mass, size M | 1506 g | ±60 | Proposed engineering specification | Sum of the bill of materials; a wearable over 1.5 kg needs the shoulder straps to carry it. |
-| `d-v-130` | Packed mass with charger | 1750 g | ±60 | Proposed engineering specification | Adds the puck charger and the case. |
+| `d-v-129` | Total mass, size M | 903.9 g | ±20 | Proposed engineering specification | Sum of the bill of materials, worn mass 847.9 g plus 56 g of packaging. The old 1 506 g had no lines behind it. |
+| `d-v-130` | Packed mass with charger | 903.9 g | ±20 | Proposed engineering specification | The charger puck and the mailer are already bill lines in the packaging group, so the packed mass equals the shipped mass. |
 | `d-v-131` | Ingress protection target | 4 IP second digit | ±0 | Proposed engineering specification | Splash resistant only; the vest is not submersible. |
 | `d-v-132` | Wash cycles before rejection | 25 cycles | ±0 | Proposed engineering specification | Electronics removed; the gel is washed with the carrier. |
 | `d-v-133` | Operating temperature, low | 5 °C | ±1 | Proposed engineering specification | Below this the gel stiffens and the cell derates. |
@@ -322,7 +322,7 @@ No fit data exists for the sheet's model, so every size here is a design target 
 
 ## 7. Bill of materials
 
-**No supplier has quoted for this bill.** 0 of 38 lines carry a fully verified price and 0 price component was read at a source; the rest are estimates, correct to roughly ±40 %. The total is A$1180.70 at one-off quantities and will fall with volume.
+**No supplier has quoted for this bill.** 0 of 38 lines carry a fully verified price and 2 price component was read at a source; the rest are estimates, correct to roughly ±40 %. The total is A$1180.70 at one-off quantities and will fall with volume.
 
 | Ref | Item | Qty | Specification | Sourcing | Unit (AUD) | Basis | Lead (days) | Unit mass (g) | Mass basis |
 |---|---|---|---|---|---|---|---|---|---|
@@ -365,6 +365,17 @@ No fit data exists for the sheet's model, so every size here is a design target 
 | `V-37` | Size and care label | 1 | Woven polyester, ISO 3758 symbols | Commodity | 0.80 | estimate | 7 | 1 | estimate |
 | `V-38` | Packaging set | 1 | Mailer, moulded pulp insert, dessicant | Packaging supplier | 5.50 | estimate | 10 | 25 | estimate |
 | | **Total** | | | | **1180.70** | | | **903.90** | *sum of the lines* |
+
+### Price check: the one line taken apart
+
+A custom part is material plus work. Only the material can be verified from a supplier list; the work is a quote nobody has given. Splitting the line keeps the verified part visible instead of hiding it inside a guess.
+
+| Line | Component | AUD | Basis | Source and arithmetic |
+|---|---|---|---|---|
+| `V-01` | Platinum-cure silicone, 35 Shore A | 11.04 | **verified** | Dalchem (Australia), Silastomer P35 addition-cure silicone, 5 kg kit A$434.50 including GST, price read 12 Dec 2026 — *panel 127 g = 0.127 kg; A$434.50 ÷ 5 kg = A$86.90/kg; 0.127 × 86.90 = A$11.04* (read 2026-12-12) |
+| `V-01` | Casting, trimming and mould amortisation | 198.96 | estimate | no source: a judgement about a one-off job |
+| `V-02` | Platinum-cure silicone, 35 Shore A | 9.56 | **verified** | Dalchem (Australia), Silastomer P35 addition-cure silicone, 5 kg kit A$434.50 including GST, price read 12 Dec 2026 — *panel 110 g = 0.110 kg; A$434.50 ÷ 5 kg = A$86.90/kg; 0.110 × 86.90 = A$9.56* (read 2026-12-12) |
+| `V-02` | Casting, trimming and mould amortisation | 185.44 | estimate | no source: a judgement about a one-off job |
 
 ### Mass rollup
 

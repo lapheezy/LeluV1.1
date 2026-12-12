@@ -228,22 +228,119 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
   },
 ];
 
-/* ------------------------------- the vest, for now ------------------------ */
+/* ------------------------------ the vest package -------------------------- */
 
-/** The vest keeps the three sheets it had. Declaring them lets the checkers run. */
+/** The vest sheets, declared the same way as the pendant's. */
 export const VEST_SHEETS: DrawingSheet[] = [
   {
     id: "vest-dimensioned-front",
     view: "front",
     file: "vest-dimensioned-front.svg",
-    title: "Dimensioned elevation",
-    subtitle: "Schematic envelope with the package's own dimensions. Labels state the basis of each value.",
+    title: "Dimensioned front elevation",
+    subtitle: "Torso outline, six front nodes, the core module and the closure, with the electrode positions dimensioned.",
+    scale: "1:1 at 1.1 px/mm",
+    dimensionIds: ["d-v-101", "d-v-102", "d-v-104", "d-v-106", "d-v-107", "d-v-111", "d-v-113", "d-v-123"],
+    callouts: [
+      callout("V-01", "Front gel web panel"),
+      callout("V-04", "Biofeedback node puck"),
+      callout("V-05", "Electrode dome pair"),
+      callout("V-08", "Conductive knit bus"),
+      callout("V-16", "LED zone strip"),
+      callout("V-29", "Logo plate"),
+    ],
+  },
+  {
+    id: "vest-elevation-rear",
+    view: "rear",
+    file: "vest-elevation-rear.svg",
+    title: "Dimensioned rear elevation",
+    subtitle: "Six back nodes, the core strap and the side closure, with the armhole and side seam dimensioned.",
+    scale: "1:1 at 1.1 px/mm",
+    dimensionIds: ["d-v-101", "d-v-103", "d-v-105", "d-v-111", "d-v-113"],
+    callouts: [
+      callout("V-02", "Back gel web panel"),
+      callout("V-04", "Biofeedback node puck"),
+      callout("V-09", "Core module housing"),
+      callout("V-12", "Core strap"),
+      callout("V-17", "Side buckle"),
+      callout("V-18", "Closure webbing"),
+    ],
+  },
+  {
+    id: "vest-elevation-side",
+    view: "side",
+    file: "vest-elevation-side.svg",
+    title: "Side elevation, with the drape left open",
+    subtitle: "Panel thickness, core depth and electrode protrusion. The drape and sag are not known and are drawn open.",
+    scale: "2:1 at 2.2 px/mm",
+    dimensionIds: ["d-v-102", "d-v-103", "d-v-109", "d-v-110", "d-v-116", "d-v-124", "d-v-202"],
+    callouts: [
+      callout("V-01", "Front gel web panel"),
+      callout("V-02", "Back gel web panel"),
+      callout("V-09", "Core module housing"),
+      callout("V-23", "Knit carrier panel"),
+      callout("V-24", "Silicone overmould"),
+    ],
+  },
+  {
+    id: "vest-section-gel",
+    view: "section",
+    file: "vest-section-gel.svg",
+    title: "Section through the gel web and skin pad",
+    subtitle: "A–A across one strand: skin pad, gel, doubled crossing, electrode dome and the node behind it.",
+    scale: "4:1 at 4.4 px/mm",
+    dimensionIds: ["d-v-107", "d-v-108", "d-v-109", "d-v-110", "d-v-120", "d-v-124"],
+    callouts: [
+      callout("V-01", "Front gel web panel"),
+      callout("V-23", "Knit carrier panel"),
+      callout("V-24", "Silicone overmould"),
+      callout("V-05", "Electrode dome pair"),
+      callout("V-22", "Skin-contact liner patch"),
+      callout("V-31", "Medical silicone adhesive"),
+    ],
+  },
+  {
+    id: "vest-detail-electrode",
+    view: "detail",
+    file: "vest-detail-electrode.svg",
+    title: "Detail: one electrode and its contact",
+    subtitle: "The node puck, the dome that touches skin, and the stack height nobody has measured.",
+    scale: "6:1 at 6.6 px/mm",
+    dimensionIds: ["d-v-111", "d-v-112", "d-v-123", "d-v-124", "d-v-204"],
+    callouts: [
+      callout("V-04", "Biofeedback node puck"),
+      callout("V-05", "Electrode dome pair"),
+      callout("V-06", "Node PCB"),
+      callout("V-07", "Node flex tail"),
+      callout("V-22", "Skin-contact liner patch"),
+    ],
+  },
+  {
+    id: "vest-detail-connector",
+    view: "detail",
+    file: "vest-detail-connector.svg",
+    title: "Detail: the connector and its strain relief",
+    subtitle: "Core module, dock recess, pogo block, cable channel and the buckle that takes the load.",
+    scale: "4:1 at 4.4 px/mm",
+    dimensionIds: ["d-v-114", "d-v-115", "d-v-116", "d-v-118", "d-v-119", "d-v-205"],
+    callouts: [
+      callout("V-09", "Core module housing"),
+      callout("V-13", "Dock recess insert"),
+      callout("V-14", "Pogo pin block"),
+      callout("V-25", "Cable channel tube"),
+      callout("V-26", "Charge port plug"),
+      callout("V-17", "Side buckle"),
+    ],
+  },
+  {
+    id: "vest-exploded",
+    view: "exploded",
+    file: "vest-exploded.svg",
+    title: "Exploded view with bill callouts",
+    subtitle: "Every bill line, in assembly order, with its quantity and its mass. The table is the bill.",
     scale: "not to scale",
-    dimensionIds: VEST_SPECIFICATION.dimensions
-      .filter((entry) => entry.value !== null)
-      .slice(0, 6)
-      .map((entry) => entry.id),
-    callouts: VEST_SPECIFICATION.components.slice(0, 6).map((component) => callout(component.ref, component.name)),
+    dimensionIds: [],
+    callouts: billCallouts(VEST_SPECIFICATION),
   },
   {
     id: "vest-wiring",
@@ -267,4 +364,26 @@ export const VEST_SHEETS: DrawingSheet[] = [
   },
 ];
 
-export const VEST_CRITICAL_DIMENSIONS: string[] = [];
+export const VEST_CRITICAL_DIMENSIONS = [
+  "d-v-101",
+  "d-v-102",
+  "d-v-103",
+  "d-v-104",
+  "d-v-105",
+  "d-v-106",
+  "d-v-107",
+  "d-v-109",
+  "d-v-110",
+  "d-v-111",
+  "d-v-112",
+  "d-v-113",
+  "d-v-114",
+  "d-v-115",
+  "d-v-116",
+  "d-v-118",
+  "d-v-119",
+  "d-v-123",
+  "d-v-124",
+  "d-v-204",
+  "d-v-205",
+];

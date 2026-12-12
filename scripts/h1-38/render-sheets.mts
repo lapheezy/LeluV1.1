@@ -380,7 +380,8 @@ function assemblySheet(spec: ProductSpecification): string {
 mkdirSync(OUT, { recursive: true });
 for (const spec of [PENDANT_SPECIFICATION, VEST_SPECIFICATION]) {
   const prefix = spec.id === "eeg-pendant" ? "pendant" : "vest";
-  writeFileSync(join(OUT, `${prefix}-dimensioned-front.svg`), spec.id === "eeg-pendant" ? pendantSheet(spec) : vestSheet(spec));
+  /* The vest's elevations and details are drawn by render-vest-drawings.mts. */
+  if (spec.id === "eeg-pendant") writeFileSync(join(OUT, "pendant-dimensioned-front.svg"), pendantSheet(spec));
   writeFileSync(join(OUT, `${prefix}-wiring.svg`), wiringSheet(spec));
   writeFileSync(join(OUT, `${prefix}-assembly.svg`), assemblySheet(spec));
 }
