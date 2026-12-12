@@ -344,6 +344,8 @@ export interface BomEntry {
   unitCostAud: number;
   /** `verified` only when a price was seen at a supplier. */
   costBasis: "verified" | "estimate" | "unquoted";
+  /** Catalogue parts are bought; custom parts are quoted. */
+  kind?: "catalogue" | "custom";
   leadTimeDays: number;
   note: string;
   /** Material and work, when the line has been taken apart. Must sum to `unitCostAud`. */

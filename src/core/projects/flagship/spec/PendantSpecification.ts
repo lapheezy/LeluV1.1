@@ -1728,6 +1728,7 @@ const BOM_BASED: BomEntry[] = BOM.map((entry) => {
     return {
       ...entry,
       costBasis: "unquoted",
+      kind: "custom",
       unitCostAud: 0,
       note: `${entry.note} Unquoted: no supplier price is held, so the line carries no money and is outside the priced total.`,
     };
@@ -1735,6 +1736,7 @@ const BOM_BASED: BomEntry[] = BOM.map((entry) => {
   return {
     ...entry,
     costBasis: row.basis,
+    kind: row.kind,
     unitCostAud: row.aud,
     price: row.price ?? entry.price,
     note: `${entry.note} ${row.note}`,
@@ -1794,7 +1796,7 @@ export const PENDANT_SPECIFICATION: ProductSpecification = {
   massUnknownMaxG: 1,
   costAud: Math.round(BOM_BASED.reduce((sum, entry) => sum + entry.unitCostAud * entry.qty, 0) * 100) / 100,
   verifiedPrices: BOM_BASED.filter((entry) => entry.costBasis === "verified").length,
-  verifiedCostComponents: 1,
+  verifiedCostComponents: BOM_BASED.reduce((count, entry) => count + (entry.price ?? []).filter((part) => part.basis === "verified").length, 0),
 };
 
 export default PENDANT_SPECIFICATION;

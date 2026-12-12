@@ -784,6 +784,7 @@ const BOM_BASED: BomEntry[] = BOM.map((entry) => {
     return {
       ...entry,
       costBasis: "unquoted",
+      kind: "custom",
       unitCostAud: 0,
       note: `${entry.note} Unquoted: no supplier price is held, so the line carries no money and is outside the priced total.`,
     };
@@ -791,6 +792,7 @@ const BOM_BASED: BomEntry[] = BOM.map((entry) => {
   return {
     ...entry,
     costBasis: row.basis,
+    kind: row.kind,
     unitCostAud: row.aud,
     price: row.price ?? entry.price,
     note: `${entry.note} ${row.note}`,

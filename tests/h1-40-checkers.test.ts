@@ -24,6 +24,7 @@ import {
   checkPackage,
   checkBillOnSheet,
   checkChangePropagation,
+  checkCatalogueBasis,
   checkLineBasis,
   checkLineTotals,
   checkPhoneLegibility,
@@ -57,11 +58,16 @@ function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
   return hit;
 }
 
-test("H1.40 all eighteen checkers exist and are named", () => {
-  assert.equal(CHECKER_RULES.length, 18);
+test("H1.40 all nineteen checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 19);
   assert.deepEqual(
     [...CHECKER_RULES].sort(),
-    ["bill-on-sheet", "bom-to-assembly", "change-propagation", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "line-basis", "line-total", "missing-tolerances", "panel-envelope", "phone-legibility", "reference-ownership", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
+    [
+      "bill-on-sheet", "bom-to-assembly", "catalogue-basis", "change-propagation", "computed-inputs",
+      "counts", "drawing-to-table", "electrical", "evidence-classes", "line-basis", "line-total",
+      "missing-tolerances", "panel-envelope", "phone-legibility", "reference-ownership",
+      "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks",
+    ],
   );
 });
 
@@ -538,5 +544,51 @@ test("H1.53 the four figures are computed, and the unquoted lines carry nothing"
     );
     assert.equal(figures.pricedAud, spec.costAud, `${spec.id}: costAud is not the priced total`);
     assert.ok(figures.unquotedCount > 0, `${spec.id}: no unquoted lines, which would be surprising`);
+  }
+});
+
+/* ---------------------------------------------------------------------------
+ * H1.54 — a catalogue part is verified, or it says why it cannot be.
+ * ------------------------------------------------------------------------- */
+
+test("H1.54 catalogue-basis: a verified catalogue line reverted to unquoted with no reason fails", () => {
+  const reverted = cloneSpec(VEST_SPECIFICATION);
+  const line = reverted.bom.find((entry) => entry.ref === "V-14")!;
+  assert.equal(line.kind, "catalogue");
+  line.costBasis = "unquoted";
+  line.unitCostAud = 0;
+  line.price = undefined;
+  line.note = "Pogo pin block.";
+  const findings = checkCatalogueBasis(reverted);
+  assert.ok(
+    findings.some((entry) => entry.where === "V-14" && /no listing and no reason/.test(entry.problem)),
+    "a catalogue line with no price and no reason must fail",
+  );
+
+  const silent = cloneSpec(PENDANT_SPECIFICATION);
+  const custom = silent.bom.find((entry) => entry.kind === "custom")!;
+  custom.kind = "catalogue";
+  custom.note = "Unquoted: no quote. No supplier price is held, so the line carries no money and is outside the priced total.";
+  assert.ok(
+    checkCatalogueBasis(silent).some((entry) => entry.where === custom.ref),
+    "a custom line relabelled catalogue with no reason must fail",
+  );
+
+  assert.deepEqual(checkCatalogueBasis(PENDANT_SPECIFICATION), []);
+  assert.deepEqual(checkCatalogueBasis(VEST_SPECIFICATION), []);
+});
+
+test("H1.54 every catalogue line is verified or carries a reason", () => {
+  for (const spec of [PENDANT_SPECIFICATION, VEST_SPECIFICATION]) {
+    const catalogue = spec.bom.filter((entry) => entry.kind === "catalogue");
+    const verified = catalogue.filter((entry) => entry.costBasis === "verified");
+    const reasoned = catalogue.filter((entry) => entry.costBasis === "unquoted");
+    assert.equal(verified.length + reasoned.length, catalogue.length, `${spec.id}: a catalogue line is neither`);
+    assert.ok(verified.length > 0, `${spec.id}: no catalogue line is verified`);
+    for (const entry of verified) {
+      for (const part of entry.price ?? []) {
+        assert.ok(part.source && part.checkedOn, `${spec.id} ${entry.ref}: verified part with no source`);
+      }
+    }
   }
 });

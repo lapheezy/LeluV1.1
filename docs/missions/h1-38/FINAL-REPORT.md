@@ -1142,3 +1142,162 @@ fails "is unquoted but carries A$25.00". Both real packages are silent.
 
 `V-31` is still unmeasured, the vest is still prototype stage 1, copper is unchanged. No measurement and
 no test is claimed.
+
+## 17. The catalogue parts get real prices, 2026-12-12
+
+Section 16 left 62 lines unquoted. Most of them were not custom work at all: they were
+catalogue parts that had never been looked up. This section sorts every line into one of two
+piles, prices the catalogue pile against real listings, and leaves the custom pile unquoted
+with a reason.
+
+### 17.1 The two piles
+
+| Pile | Vest | Pendant | Total |
+|---|---|---|---|
+| Catalogue: buyable today from a listed product | 24 | 30 | **54** |
+| Custom: only a shop can price it | 14 | 4 | **18** |
+| Total | 38 | 34 | **72** |
+
+A catalogue line must be verified, or say in its own row why no listing becomes a per-garment
+price. A custom line stays unquoted and says what the quote must state.
+
+### 17.2 The 45 lines that now rest on a real listing
+
+Every price below was read on 2026-12-12, in AUD including GST unless the listing quotes ex
+GST, in which case the 10% is added and shown in the arithmetic. The value column is per
+garment, quantity included.
+
+| Line | What it is | Listing | Supplier | A$ |
+|---|---|---|---|---|
+| `V-08` | Conductive knit bus | Knit conductive fabric, silver, 20 cm square | Pakronics, SKU ADA1167 | 20.01 |
+| `V-11` | Lithium-polymer cell | LiPo cell 2200 mAh 3.7 V, protected, JST-PH | Ecocell, SKU LIP2-200 | 10.95 |
+| `V-12` | Core strap | Polyester webbing, 20 mm, 1 m | Leffler, product code WEBNYLBLA20 | 1.98 |
+| `V-14` | Pogo pin block | Pogo pin header, 2 x 3, 2.54 mm | Core Electronics, SKU ADA5382 | 3.35 |
+| `V-15` | Haptic actuator | Shaftless vibration motor, 10 x 3.4 mm | Core Electronics, SKU POLOLU-1636 | 46.00 |
+| `V-16` | LED zone strip | WS2812B strip, 1 m cut from a 5 m roll | Core Electronics, SKU CE04853 | 37.80 |
+| `V-17` | Side buckle | 20 mm webbing side-release buckle | Cams Cords, Webbing Side Release Buckle Black 20 mm | 2.00 |
+| `V-18` | Closure webbing | 20 mm polyester webbing, 220 mm | Vardhman Threads, Polyester Light Duty Ribbed Webbing Black 20 mm x 10 m | 1.36 |
+| `V-23` | Knit carrier panel | Polyester-elastane jersey, 0.66 m | Spotlight, product code BP80616930 | 12.54 |
+| `V-26` | Charge port plug | Silicone USB-C dust insert | Core Electronics, SKU ADA4993 | 0.35 |
+| `V-27` | Magnetic charger puck | Magnetic pogo charging cable, 1 m | Dick Smith (sold by Noco AU), SKU NCO-WT-POGO | 16.45 |
+| `V-28` | Strap slider | Tri-glide, 20 mm, plastic | Cams Cords, Tri-Glide Black 20 mm | 0.55 |
+| `V-30` | PTFE thread | PTFE thread seal tape, 12 mm x 10 m | Swift Supplies, SKU SWM000547B01V0001 | 1.25 |
+| `V-31` | Medical silicone adhesive | Sikasil SG-20, 300 ml cartridge | Sydney Tools, Sika 535464 300 ml Sikasil SG20 glazing adhesive | 32.00 |
+| `V-32` | Conformal coating | MG 419D acrylic conformal coating, 55 ml | Core Electronics, SKU CE05761 | 30.65 |
+| `V-33` | Thermal pad | Thermal gap pad, 20 x 20 x 1 mm | element14 Australia, order code 3518623 | 0.50 |
+| `V-34` | Antenna flex | 2.4 GHz flex antenna, U.FL, 100 mm | Core Electronics, SKU ADA2308 | 4.60 |
+| `V-35` | Protection and monitoring IC | 1S Li-ion protection board, 3 A | Zaitronics, SKU Z0117 | 2.90 |
+| `V-36` | Washing plug set | Silicone stopper, medium, 10-pack | Westlab Australia, code 663-394 | 17.12 |
+| `V-37` | Size and care label | Woven satin size label, 10-pack | Wattle Hill Fabrics, SKU 9447 | 0.55 |
+| `V-38` | Packaging set | Kraft mailer satchel, small | Neon Packaging, SKU NE000493-F | 1.20 |
+| `PN-04` | LED array | WS2812B strip, 0.2 m (6 LEDs) | Core Electronics, SKU CE04853 | 1.26 |
+| `PN-06` | Radio module | nRF52832 BLE module, MDBT42Q-512KV2 | Core Electronics, SKU ADA4077 | 19.05 |
+| `PN-08` | Reference crystal | Crystal, 24 MHz, 3225 | Digi-Key Australia, Epson TSX-3225 24.0000MF15X-AC3 | 1.41 |
+| `PN-09` | Passive set | 0603 resistor and capacitor set, 40 pieces | Core Electronics, SKU ADA442 | 0.95 |
+| `PN-11` | Pouch cell | LiPo pouch cell, 120 mAh, 3.7 V, protected | Core Electronics, SKU CE04374 | 5.65 |
+| `PN-13` | Charger | MCP73831 charger IC, SOT-23-5 | Digi-Key Australia, MCP73831T-2ACI/OT | 1.22 |
+| `PN-15` | Skin contact pads | ECG sensor pad, 12-pack | Jaycar, catalogue XC3785 | 3.85 |
+| `PN-16` | Gasket | Silicone O-ring, 16 x 2 mm (20 mm OD) | Totally Seals, 16 mm x 2 mm silicone O-rings | 1.00 |
+| `PN-18` | Micro-controller module | ESP32-C3-MINI-1 module, 4 MB | Core Electronics, SKU DFR0809 | 8.31 |
+| `PN-19` | Module fasteners | M2 x 5 mm A2 pan head screw | Bolts Nuts Screws, SKU 304PMTM2x5 | 1.80 |
+| `PN-21` | Jumper ring | Stainless split ring, 5.8 mm | Bunnings, I/N 0769739 | 0.60 |
+| `PN-22` | Eyelet | Brass screw eye, 4 mm | Bunnings, I/N 0046420 | 0.12 |
+| `PN-23` | Chain | Stainless ball chain, 2.3 mm, 1 m | Chain.com.au, ball chain stainless steel 2.3 mm by the metre | 7.38 |
+| `PN-24` | Sensor pad | Biometric sensor pad, 10-pack | Core Electronics, SKU SEN-12969 | 1.67 |
+| `PN-25` | Structural adhesive | Loctite EA 9235 two-part epoxy, 25 ml | RBW Industrial Supplies, SKU EA 9235-025ML/LOCTITE | 18.95 |
+| `PN-26` | Conformal coating | MG 419D acrylic conformal coating, 55 ml | Core Electronics, SKU CE05761 | 30.65 |
+| `PN-27` | Frame screws | M2 x 5 mm A2 pan head screw | Bolts Nuts Screws, SKU 304PMTM2x5 | 3.60 |
+| `PN-28` | Thread inserts | M2 brass heat-set insert | 3D Printer Gear, SKU 64439 | 2.12 |
+| `PN-29` | Thermal and cushion pad | Thermal gap pad, 20 x 20 x 1 mm | element14 Australia, order code 3518623 | 0.50 |
+| `PN-30` | Chip antenna | 2.4 GHz chip antenna, 2450AT18A100 | Digi-Key Australia, Johanson 2450AT18A0100001E | 0.84 |
+| `PN-31` | Battery protection board | 1S Li-ion protection board, 3 A | Zaitronics, SKU Z0117 | 2.90 |
+| `PN-32` | Port O-ring | Silicone O-ring, 8 x 2 mm (12 mm OD) | Totally Seals, 8 mm x 2 mm silicone O-rings | 1.00 |
+| `PN-34` | Module button | Tactile switch, 3.4 x 3.4 mm SMD | Digi-Key Australia, Same Sky TS21-34-035-BK-160-SMT-TR | 0.34 |
+| `PN-33` | Packaging set | Kraft mailer satchel, small | Neon Packaging, SKU NE000493-F | 1.20 |
+
+### 17.3 The 22 lines that stay unquoted
+
+13 are custom work: cast segments, moulded pucks and housings, PCBs, flexes, the milled frame,
+bail and back plate, the overmould, the dock insert, the anchor plate, the logo plate. Each says
+what the quote must state.
+
+9 are catalogue parts where no listing becomes a price:
+
+| Line | Why it is unquoted |
+|---|---|
+| `V-20` | The drawing does not state the binder length. The tape is A$2.50/m at my sewing supplies, read 2026-12-12 |
+| `V-21` | The drawing does not state the armhole binder length. Same tape, same price |
+| `V-22` | The patch size is not stated, so the number of patches from one sheet is unknown. A 10 x 10 cm skin-safe sheet is A$28.09 at MacMed |
+| `PN-02` | No Australian listing for a 30 mm mineral glass lens. Australian Jewellers Supplies prices by watch calibre and needs a phone call |
+| `PN-03` | No Australian listing for 3 mm clear acrylic rod. Core, Jaycar and Altronics sell 3 mm sheet only |
+| `PN-07` | No AUD price for the ADS1292. Digi-Key AU and Mouser AU list it but show no AUD figure; element14 AU does not stock it |
+| `PN-10` | No AUD price for a low-noise 3.3 V SOT-23 regulator. Digi-Key AU is out of stock; Mouser AU shows USD only |
+| `PN-12` | No AUD price for the MAX17048. element14 AU lists it but shows no AUD figure |
+| `PN-14` | No AUD price for the USB4110-GF-A USB-C receptacle. element14 AU and Digi-Key AU list it but show no AUD figure |
+
+### 17.4 The shocks: 26 lines more than double or less than half the guess
+
+| Line | What it is | Old guess | Real price | Ratio |
+|---|---|---|---|---|
+| `V-11` | Lithium-polymer cell | 46.00 | 10.95 | 0.24x |
+| `V-12` | Core strap | 9.00 | 1.98 | 0.22x |
+| `V-14` | Pogo pin block | 7.50 | 3.35 | 0.45x |
+| `V-15` | Haptic actuator | 11.00 | 46.00 | 4.18x |
+| `V-16` | LED zone strip | 4.60 | 37.80 | 8.22x |
+| `V-17` | Side buckle | 8.50 | 2.00 | 0.24x |
+| `V-26` | Charge port plug | 2.50 | 0.35 | 0.14x |
+| `V-28` | Strap slider | 3.00 | 0.55 | 0.18x |
+| `V-30` | PTFE thread | 6.00 | 1.25 | 0.21x |
+| `V-31` | Medical silicone adhesive | 14.00 | 32.00 | 2.29x |
+| `V-32` | Conformal coating | 8.00 | 30.65 | 3.83x |
+| `V-33` | Thermal pad | 2.20 | 0.50 | 0.23x |
+| `V-36` | Washing plug set | 5.50 | 17.12 | 3.11x |
+| `V-38` | Packaging set | 5.50 | 1.20 | 0.22x |
+| `PN-04` | LED array | 3.40 | 1.26 | 0.37x |
+| `PN-08` | Reference crystal | 0.45 | 1.41 | 3.13x |
+| `PN-15` | Skin contact pads | 0.35 | 3.85 | 11.00x |
+| `PN-19` | Module fasteners | 0.18 | 1.80 | 10.00x |
+| `PN-22` | Eyelet | 0.40 | 0.12 | 0.30x |
+| `PN-25` | Structural adhesive | 1.40 | 18.95 | 13.54x |
+| `PN-26` | Conformal coating | 1.10 | 30.65 | 27.86x |
+| `PN-27` | Frame screws | 0.15 | 3.60 | 24.00x |
+| `PN-28` | Thread inserts | 0.22 | 2.12 | 9.64x |
+| `PN-31` | Battery protection board | 0.75 | 2.90 | 3.87x |
+| `PN-32` | Port O-ring | 0.30 | 1.00 | 3.33x |
+| `PN-34` | Module button | 1.20 | 0.34 | 0.28x |
+
+The worst are the small parts. A screw guessed at A$0.15 is A$0.90 each, six times the guess,
+and four of them are A$3.60. A tube of conformal coating guessed at A$1.10 is a A$30.65 bottle.
+The guesses were not close; they were not even the right order.
+
+### 17.5 The four figures, before and after
+
+| Figure | Vest before | Vest after | Pendant before | Pendant after |
+|---|---|---|---|---|
+| Priced and verified | A$84.11 (5 lines) | **A$244.11 (21 lines)** | A$0.00 (0) | **A$116.37 (24 lines)** |
+| Priced but estimated | A$97.82 (4) | A$97.82 (4) | A$18.03 (1) | A$18.03 (1) |
+| Priced total | A$181.93 | **A$341.93** | A$18.03 | **A$134.40** |
+| Unquoted | 29 lines | **13 lines** | 33 lines | **9 lines** |
+
+The vest price rises because 16 real listings replaced 16 guesses, and two of them are large:
+four vibration motors at A$46.00 and a A$30.65 coating bottle. The pendant price rises from
+A$18.03 to A$134.40 because 24 lines that carried nothing now carry a listing.
+
+### 17.6 The nineteenth checker
+
+`catalogue-basis` fails when a line marked `catalogue` is neither verified nor carries a reason
+of at least 40 characters in its own row, and when a verified catalogue line has a component
+with no source or no date.
+
+Proof, `H1.54`: `V-14` is reverted to `unquoted` with its price removed and its note cut to
+"Pogo pin block." → fails "is a catalogue part with no listing and no reason". A custom line is
+relabelled `catalogue` with no reason → fails. Both real packages are silent.
+
+### 17.7 The price read card
+
+`evidence/gallery/price-position-read.png`, 2000 x 2345 px, generated from the packages by
+`scripts/h1-38/render-price-card.mts`. It states the four figures for both products, the pile
+counts, and the rule. It is built from `priceFigures()`, so it cannot drift from the bill.
+
+`V-31` is still unmeasured, the vest is still prototype stage 1, copper is unchanged. No
+measurement and no test is claimed.

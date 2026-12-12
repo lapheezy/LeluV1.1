@@ -615,6 +615,40 @@ export function checkLineBasis(spec: ProductSpecification): CheckFinding[] {
   return out;
 }
 
+/* 19 ---------------------------- catalogue basis --------------------------- */
+
+/**
+ * A catalogue part is something anyone can buy today. It must be verified
+ * against a listing, or say in its own row why no listing becomes a price.
+ * Silence is not allowed: a catalogue line with no price and no reason is a
+ * guess waiting to happen.
+ */
+export function checkCatalogueBasis(spec: ProductSpecification): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  for (const line of spec.bom) {
+    if (line.kind !== "catalogue") continue;
+    if (line.costBasis === "verified") {
+      for (const part of line.price ?? []) {
+        if (!part.source || !part.checkedOn) {
+          out.push(finding("catalogue-basis", line.ref, `is verified but "${part.label}" names no source or date`));
+        }
+      }
+      continue;
+    }
+    const reason = (line.note.match(/Unquoted: ([\s\S]*?)\. No supplier price/) ?? [])[1] ?? "";
+    if (reason.trim().length < 40) {
+      out.push(
+        finding(
+          "catalogue-basis",
+          line.ref,
+          `is a catalogue part with no listing and no reason; a catalogue line must be verified or say why it cannot be`,
+        ),
+      );
+    }
+  }
+  return out;
+}
+
 /* 16 ------------------------------ line totals ----------------------------- */
 
 /** 9 px is the smallest type that reads on a 390 px wide phone at arm's length. */
@@ -757,6 +791,7 @@ export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[],
     ...checkLineTotals(spec),
     ...checkPhoneLegibility(sheets),
     ...checkLineBasis(spec),
+    ...checkCatalogueBasis(spec),
   ];
 }
 
@@ -779,6 +814,7 @@ export const CHECKER_RULES = [
   "line-total",
   "phone-legibility",
   "line-basis",
+  "catalogue-basis",
 ] as const;
 
 export type CheckerRule = (typeof CHECKER_RULES)[number];

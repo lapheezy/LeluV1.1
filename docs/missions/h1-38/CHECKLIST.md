@@ -175,3 +175,12 @@ closed in this environment, with the reason in the last column.
 | 110 | The price moves and the reason is stated | report §16.2 | done | Vest A$863.32 → A$181.93, pendant A$135.82 → A$18.03: 62 guessed figures removed, not a saving |
 | 111 | Two verified prices rose above their guesses | `V-31`, `V-16` | done | Adhesive A$14.00 → A$32.00, LED strip A$18.00 → A$37.80. A real price may be worse than the guess |
 | 112 | Suite and every checker rerun | 76 tests, 18 checkers | done | All pass; both packages clean |
+| 113 | Every unquoted line sorted into catalogue or custom | `spec/lineBasis.ts`, `kind` on 72 lines | done | 54 catalogue, 18 custom |
+| 114 | Every catalogue line verified or given a reason | `catalogue-basis`, the nineteenth checker | done | 45 verified, 9 with a stated reason |
+| 115 | Real listings with part number, supplier, page, price, GST, date, arithmetic | 45 rows in report §17.2 | done | All read 2026-12-12; ex-GST prices have the 10% added and shown |
+| 116 | A conforming part, and what it must meet | every verified row ends with "Must meet:" | done | e.g. pogo header 2.54 mm pitch, 0.8 mm holes; O-ring 16 x 2 mm |
+| 117 | Custom lines stay unquoted with what the quote must state | 13 vest, 4 pendant | done | Cast segments, moulded parts, PCBs, flexes, milled frame and bail |
+| 118 | Shocks reported with both figures | report §17.4 | done | 26 lines over 2x or under 0.5x; worst is the coating at 27.9x |
+| 119 | Four figures before and after | report §17.5 | done | Vest A$181.93 to A$341.93, pendant A$18.03 to A$134.40 |
+| 120 | A price read card for a phone | `price-position-read.png`, 2000 x 2345 | done | Generated from `priceFigures()`, 28 px type at 800 px wide |
+
