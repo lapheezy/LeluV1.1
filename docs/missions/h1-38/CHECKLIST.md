@@ -188,7 +188,7 @@ closed in this environment, with the reason in the last column.
 | 123 | Every cheaper part states its trade | `spec/variants.ts` | done | Audible ERM, no stretch, 350 mA peaks, steel-filled epoxy |
 | 124 | Two variants from one source, not a second bill | `buildVariant(spec, id)` | done | Both read the same 72 rows in the same order |
 | 125 | Variant totals and masses | report §18.3 | done | Pair A$476.33 to A$402.86, 962.49 g to 960.29 g |
-| 126 | Mass adds up and the stacks still pass | report §18.4 | done | No stack moves; fit-v-gel-liner keeps 3.2 mm, fit-pcb-shell 4.33 mm |
+| 126 | Mass adds up and the stacks still pass | report §18.4 | done | No stack moves; fit-v-gel-liner keeps 3.2 mm, fit-pcb-shell 4.30 mm |
 | 127 | A checker that a swap names its requirement | `variant-basis`, the twentieth | done | Proved by clearing V-15's requirement and by naming a row that does not exist |
 | 128 | A phone read card for the two builds | `variant-read.png`, 2000 x 2367 | done | Both totals, both masses, three levers with their trade |
 | 129 | One RFQ pack per unquoted line, 22 of them | `evidence/rfq/`, `scripts/h1-38/render-rfq-packs.mts` | done | 22 files, one form, written from one source |
@@ -199,4 +199,12 @@ closed in this environment, with the reason in the last column.
 | 134 | A test that fails on a price before a reply date | `H1.56` | done | Price A$12.50 with no date fails; removed row fails |
 | 135 | A checker: pack, hash, and no closing without a shop | `quote-set`, the twenty-first | done | Closed with no shop fails, and a closed row on an unquoted line fails |
 | 136 | A phone read card: what is missing and who can supply it | `quote-read.png`, 2000 x 3022 | done | 22 parts, six shop types, counts, 0 sent |
+| 137 | Twenty-five claims re-traced against source | report §20.1 | done | One wrong: fit-pcb-shell margin 4.33 written, 4.30 computed; corrected |
+| 138 | Six checkers broken in this pass | `H1.57` | done | counts, evidence-classes, missing-tolerances, structural, phone-legibility, reference-ownership |
+| 139 | `V-01` walked end to end | report §20.3 | done | Stack link and quote state named as the gaps |
+| 140 | `PN-01` walked end to end | report §20.3 | done | No dimension row names the ref; one test; no quote |
+| 141 | No row claims a measurement, a test or a photograph | report §20.4 | done | Six rows that read as a pass are listed with the reason they are not |
+| 142 | One final read card | `final-read.png`, 2000 x 2712 | done | Both builds, both masses, 21 sheets, 60 tests, 45/22, four blockers, two decisions |
+| 143 | What Heru decides, and what each choice changes | report §20.5 | done | A: send the six emails. B: pick the build |
+| 144 | Stop after this commit | this row | done | No new work, no new checkers |
 

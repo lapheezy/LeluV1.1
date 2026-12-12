@@ -26,6 +26,9 @@ import {
   checkBillOnSheet,
   checkChangePropagation,
   checkCatalogueBasis,
+  checkStructural,
+  checkReferenceOwnership,
+  checkPhoneLegibility,
   checkVariantBasis,
   checkQuoteSet,
   checkLineBasis,
@@ -709,4 +712,67 @@ test("H1.56 the 22 unquoted lines each have a pack, a drawing and a real hash", 
     QUOTE_TRACKER.every((row) => row.shop === null && row.priceAud === null && row.replyOn === null && row.sentOn === null),
     "the tracker holds a shop, a price or a date that no shop gave us",
   );
+});
+
+/* ------------------------------------------------------------------------- */
+/**
+ * H1.57 — six more checkers, each broken and each silent on the real tree.
+ * None of these six was broken in this pass until now.
+ * ------------------------------------------------------------------------- */
+
+test("H1.57 counts, evidence-classes, missing-tolerances, structural, phone-legibility and reference-ownership all fail when broken", () => {
+  const clone = <T,>(value: T): T => structuredClone(value);
+
+  const counts = clone(VEST_SPECIFICATION);
+  counts.components[0].qty += 1;
+  assert.ok(
+    checkCounts(counts, VEST_SHEETS).some((entry) => entry.rule === "counts" && /Register says/.test(entry.problem)),
+    "a register count that disagrees with the bill must fail",
+  );
+
+  const evidence = clone(PENDANT_SPECIFICATION);
+  evidence.dimensions[0].basis = "measured";
+  assert.ok(
+    checkEvidenceClasses(evidence).some((entry) => /is not a label/.test(entry.problem)),
+    "a basis that is not a label must fail",
+  );
+
+  const tolerances = clone(VEST_SPECIFICATION);
+  tolerances.toleranceStacks![0].contributors[0].tolerance = null;
+  tolerances.toleranceStacks![0].contributors[0].blockedBy = undefined;
+  assert.ok(
+    checkMissingTolerances(tolerances).some((entry) => /names no blocker/.test(entry.problem)),
+    "a contributor with no tolerance and no blocker must fail",
+  );
+
+  const structural = clone(PENDANT_SPECIFICATION);
+  structural.tests[0].criterion += " It holds 40 N.";
+  assert.ok(
+    checkStructural(structural).some((entry) => /names no item that carries it/.test(entry.problem)),
+    "a force with no part named must fail",
+  );
+
+  const sheets = clone(PENDANT_SHEETS);
+  sheets[0].keyTextPx = 3;
+  sheets[0].readCard = false;
+  assert.ok(
+    checkPhoneLegibility(sheets).some((entry) => /no read card/.test(entry.problem)),
+    "key text too small and no read card must fail",
+  );
+
+  const ownership = clone(PENDANT_SPECIFICATION);
+  ownership.dimensions[0].ownedBy = "reference-index";
+  ownership.dimensions[0].referenceRow = "row-does-not-exist";
+  assert.ok(
+    checkReferenceOwnership(ownership).some((entry) => /not in the reference index/.test(entry.problem)),
+    "a dimension owned by a row that does not exist must fail",
+  );
+
+  // The real tree stays silent on all six.
+  assert.deepEqual(checkCounts(VEST_SPECIFICATION, VEST_SHEETS), []);
+  assert.deepEqual(checkEvidenceClasses(PENDANT_SPECIFICATION), []);
+  assert.deepEqual(checkMissingTolerances(VEST_SPECIFICATION), []);
+  assert.deepEqual(checkStructural(PENDANT_SPECIFICATION), []);
+  assert.deepEqual(checkPhoneLegibility(PENDANT_SHEETS), []);
+  assert.deepEqual(checkReferenceOwnership(PENDANT_SPECIFICATION), []);
 });

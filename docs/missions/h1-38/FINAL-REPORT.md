@@ -1379,7 +1379,7 @@ No tolerance stack moves. The value build changes no contributor that a stack us
 |---|---|---|---|
 | `fit-v-gel-liner` | 10.5 mm nominal, 9.7 mm worst case, floor 6.5 mm | unchanged: the strand is moulded to 7 mm and a thinner motor sits inside the pocket | 3.2 mm |
 | `fit-v-gel-liner`, sensitivity | if the woven tape were 0.2 mm thinner | 10.3 mm nominal, 9.5 mm worst case | 3.0 mm |
-| `fit-pcb-shell` | 5.1 mm nominal, 4.53 mm worst case, floor 0.2 mm | unchanged: the module sits on the board, not in the stack | 4.33 mm |
+| `fit-pcb-shell` | 5.1 mm nominal, 4.50 mm worst case, floor 0.2 mm | unchanged: the module sits on the board, not in the stack | 4.30 mm |
 
 The sensitivity is a what-if, not a measurement: neither fabric listing states a thickness.
 
@@ -1478,3 +1478,123 @@ can supply it" on a phone.
 
 Copper is unchanged, `V-31` is still unmeasured, the vest is still prototype stage 1. No
 measurement and no test is claimed. No email was sent.
+
+## 20. Final audit, 2026-12-12
+
+This is the audit of the package as it stands after segments, cavity, prices, variants and the
+quote set. It re-traces twenty-five claims, breaks six checkers that this pass had not broken,
+walks two lines end to end, and states what is still not evidence.
+
+### 20.1 Twenty-five claims, traced
+
+Every value below was read from the source in this commit, not from an earlier section.
+
+| # | Claim | Source | Value found | Verdict |
+|---|---|---|---|---|
+| 1 | Vest mass | `VEST_SPECIFICATION.massG` = sum of bill | 903.90 g | holds |
+| 2 | Pendant mass | `PENDANT_SPECIFICATION.massG` | 58.59 g | holds |
+| 3 | Pair mass | 903.90 + 58.59 | 962.49 g | holds |
+| 4 | Vest priced parts | `priceFigures().pricedAud` | A$341.93 (verified 244.11 + estimated 97.82) | holds |
+| 5 | Pendant priced parts | same | A$134.40 (116.37 + 18.03) | holds |
+| 6 | Pair priced parts | 341.93 + 134.40 | A$476.33 | holds |
+| 7 | Value vest | `buildVariant("value")` | A$293.36 | holds |
+| 8 | Value pendant | same | A$109.50 | holds |
+| 9 | Value pair | same | A$402.86 | holds |
+| 10 | Bill lines | 38 vest + 34 pendant | 72 | holds |
+| 11 | Catalogue lines | 24 + 30 | 54 | holds |
+| 12 | Custom lines | 14 + 4 | 18 | holds |
+| 13 | Verified lines | 21 + 24 | 45 | holds |
+| 14 | Unquoted lines | 13 + 9 | 22 | holds |
+| 15 | Estimated lines | 4 + 1 | 5 | holds (45 + 22 + 5 = 72) |
+| 16 | Stacks | `toleranceStacks.length` | 6 vest, 5 pendant | holds |
+| 17 | `fit-v-gel-liner` margin | `buildToleranceStack` | 10.5 nominal, 9.7 worst, floor 6.5, margin 3.20 mm | holds |
+| 18 | `fit-pcb-shell` margin | same | 5.1 nominal, 4.5 worst, floor 0.2, margin 4.30 mm | **was written 4.33 / 4.53; corrected in §18.4 and row 126** |
+| 19 | Segment size and count | `d-v-139`, `d-v-140`, `d-v-144` | 281 x 177 mm, 4 per panel, 8 per garment | holds |
+| 20 | Flat size | `d-v-flat-width`, `d-v-flat-height` | 538 x 330 mm | holds |
+| 21 | Sheets | `VEST_SHEETS` + `PENDANT_SHEETS` | 10 + 11 = 21 | holds |
+| 22 | Read cards | `sheets/*-read.png` + 4 gallery cards | 20 + 4 = 24 | holds |
+| 23 | Checkers | `CHECKER_RULES.length` | 21 | holds |
+| 24 | Suite tests | the suite run below | 83 | holds |
+| 25 | Price at 1, 10 and 50 | the tracker and the packs | no price at any quantity; every pack asks for all three | holds as an ask, nothing held as a price |
+
+One claim was wrong: the `fit-pcb-shell` margin was written 4.33 mm and its worst case 4.53 mm. The
+stack computes 4.50 mm and 4.30 mm. Both are corrected in §18.4 and `CHECKLIST.md` row 126.
+
+### 20.2 Six checkers broken
+
+None of these six was broken in this pass before now. Each break is a test, `H1.57`, so it is
+reproducible: `tests/h1-40-checkers.test.ts`.
+
+| Checker | Break | Finding text |
+|---|---|---|
+| `counts` | register quantity raised by one | "Register says 2, the bill says 1." |
+| `evidence-classes` | a dimension basis set to `measured` | `Basis "measured" is not a label.` |
+| `missing-tolerances` | a contributor's tolerance cleared and its blocker removed | "has no tolerance and names no blocker." |
+| `structural` | a test criterion gains "It holds 40 N." with no part named | "Quotes a force but names no item that carries it." |
+| `phone-legibility` | key text 3 px and the read card removed | "key text is 3 px on a 1240 px canvas, which is 0.94 px at 390 px, and the sheet has no read card" |
+| `reference-ownership` | a dimension points at a row that does not exist | "names row-does-not-exist, which is not in the reference index" |
+
+The clean tree is silent on all six: both packages return `[]` on every checker.
+
+### 20.3 Two lines, end to end
+
+**`V-01`, front gel web panel, A$44.55, 127.00 g.**
+
+| Link | What holds it | Complete? |
+|---|---|---|
+| Drawing | called out on 6 sheets: front, side, section, exploded, assembly, joint detail | yes |
+| Dimension rows | 8 ratio rows cite `V-01` (`d-v-011` … `d-v-018`); thickness is `d-v-110` | yes |
+| Mass | 127.00 g from the mass table | yes, as an estimate, not a weighing |
+| Price basis | custom estimate: resin A$11.04, labour A$31.59, tool A$1.92, sources dated | yes, but no shop has quoted it |
+| Stack | contributes to `fit-v-seam` (through `d-v-seam-width`) and `fit-v-gel-liner` (through `d-v-110`) | **indirect: the stacks name dimensions, not `V-01`** |
+| Assembly | 6 steps: `a-v-01`, `a-v-03`, `a-v-10`, `a-v-12`, `a-v-15`, `a-v-17` | yes |
+| Test | `t-v-07`, `t-v-08`, `t-v-09`, `t-v-10`, `t-v-32` | yes, none run |
+| Quote state | no RFQ pack, no tracker row, by design: it is an estimate | **no quote** |
+
+**`PN-01`, frame, A$18.03, 10.40 g.**
+
+| Link | What holds it | Complete? |
+|---|---|---|
+| Drawing | called out on 6 sheets: front, side, section, point detail, exploded, assembly | yes |
+| Dimension rows | 11 rows on the front sheet carry its geometry | **indirect: no dimension row names `PN-01`** |
+| Mass | 10.40 g from the mass table | yes, as an estimate |
+| Price basis | plate A$5.05, machining A$12.98, both sourced and dated | yes, but no shop has quoted it |
+| Stack | contributes to `fit-pcb-shell` through `dim-cavity-depth` | **indirect: the stack names the dimension, not the ref** |
+| Assembly | 11 steps, `as-frame` to `as-final` | yes |
+| Test | `t-chainpull` only | **thin: one test names the frame** |
+| Quote state | no RFQ pack, no tracker row, by design | **no quote** |
+
+The missing links are all the same shape: a stack and a dimension table speak in dimension ids, and
+a part ref never appears in either. The packs bridge that for the 22 unquoted lines; the 5 estimated
+lines have no such bridge.
+
+### 20.4 Nothing here is a measurement
+
+No row claims a measurement, a physical test or a photograph as evidence. Every number rests on:
+
+- a reference image or a ratio read from it, labelled `observed` or `inferred`;
+- a computation from other rows, labelled `computed`, with its inputs named;
+- a published price, dated, or a published award rate, dated;
+- a design choice, labelled `proposed`.
+
+Rows whose status could read as a pass, and why it is not one:
+
+| Row | Reads as | Why it is not a pass |
+|---|---|---|
+| every tolerance stack with `verdict: pass` | the fit passes | it passes on paper, at worst case, with no part made |
+| 45 verified lines | the line is settled | "verified" means a real listing and a date, not a part in hand |
+| 60 test rows | the tests exist | each is a plan; none has run, and no result field holds a number |
+| `V-31`, `PN-25` | named on the bill | neither adhesive is on hand; the peel and drop criteria are unproved |
+| the value build | cheaper and lighter | a modelled saving on four parts; nothing has been bought |
+| 22 RFQ packs | sent | they are written and ready; zero have gone out |
+
+### 20.5 What Heru decides next
+
+| Decision | What it changes |
+|---|---|
+| **A. Send the six emails** (22 packs, six shop types) | 22 lines leave the unquoted pile when replies arrive; A$476.33 stops being a model total and becomes a real one; the tracker fills from the replies, not from us. Nothing else changes: the packs already name the drawing, the hash and the inspection. |
+| **B. Pick the build: current or value** | Four lines change (`V-15`, `V-08`, `PN-06`, `PN-25`). The pair moves A$476.33 to A$402.86 and 962.49 g to 960.29 g. The value build gives up the silent tap (ERM buzz, 72 h life) and takes on 2.4 GHz certification with one module instead of two. Every other line, every stack and every requirement stays the same. |
+
+Two things are not decisions yet, because they need a bench: the skin thickness that unblocks
+`fit-v-node-skin` and `fit-pad-skin`, and the peel and drop tests that prove `V-31` and `PN-25`.
+Until those exist, the vest stays prototype stage 1 and no number here is a measurement.
