@@ -25,6 +25,8 @@ import { REFERENCE_ROWS } from "./spec/referenceRows";
 import { DIMENSION_BASELINE } from "./spec/dimensionBaseline";
 import { priceFigures } from "./Specification";
 import { buildVariant } from "./spec/variants";
+import { QUOTE_TRACKER, type QuoteRow } from "./spec/quoteTracker";
+import { RFQ_INDEX, type RfqIndexEntry } from "./spec/rfqIndex";
 
 export type SheetView =
   | "front"
@@ -807,6 +809,78 @@ export function checkChangePropagation(
   return out;
 }
 
+/* 21 --------------------------- the quote set ------------------------------ */
+
+/**
+ * The unquoted lines. Every one needs a pack, every pack names a drawing and its
+ * hash, and a line only leaves the unquoted pile when the tracker holds a shop,
+ * a reply date and a price. A price with no reply date is a guess.
+ */
+export function checkQuoteSet(
+  spec: ProductSpecification,
+  tracker: QuoteRow[] = QUOTE_TRACKER,
+  index: RfqIndexEntry[] = RFQ_INDEX,
+): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  const open = spec.bom.filter((line) => line.costBasis === "unquoted");
+
+  for (const line of open) {
+    const pack = index.find((entry) => entry.ref === line.ref);
+    if (!pack) {
+      out.push(finding("quote-set", line.ref, "is unquoted but has no RFQ pack"));
+      continue;
+    }
+    if (pack.drawings.length === 0) {
+      out.push(finding("quote-set", line.ref, "has a pack that names no drawing"));
+    }
+    for (const drawing of pack.drawings) {
+      if (!drawing.file) {
+        out.push(finding("quote-set", line.ref, `names drawing ${drawing.id} with no file`));
+      }
+      if (!/^[0-9a-f]{64}$/.test(drawing.sha256)) {
+        out.push(finding("quote-set", line.ref, `names drawing ${drawing.file} with no SHA-256`));
+      }
+    }
+
+    const row = tracker.find((entry) => entry.ref === line.ref);
+    if (!row) {
+      out.push(finding("quote-set", line.ref, "is unquoted but has no tracker row"));
+      continue;
+    }
+    if (row.pack !== pack.file) {
+      out.push(finding("quote-set", line.ref, `names pack ${row.pack}, but the pack is ${pack.file}`));
+    }
+    if (row.priceAud !== null && !row.replyOn) {
+      out.push(finding("quote-set", line.ref, "holds a price but no reply date; a price with no date is a guess"));
+    }
+    if (row.priceAud !== null && !row.shop) {
+      out.push(finding("quote-set", line.ref, "holds a price but names no shop"));
+    }
+    if (row.state === "closed") {
+      if (!row.shop) {
+        out.push(finding("quote-set", line.ref, "is closed with no shop; a line cannot leave the unquoted pile on its own"));
+      }
+      if (!row.replyOn) {
+        out.push(finding("quote-set", line.ref, "is closed with no reply date"));
+      }
+      if (row.priceAud === null) {
+        out.push(finding("quote-set", line.ref, "is closed with no price"));
+      }
+    }
+  }
+
+  // The other direction: a closed row means the bill must already say the line is priced.
+  for (const row of tracker) {
+    if (row.state !== "closed") continue;
+    const line = spec.bom.find((entry) => entry.ref === row.ref);
+    if (line && line.costBasis === "unquoted") {
+      out.push(finding("quote-set", row.ref, "is closed in the tracker, but the bill still calls it unquoted"));
+    }
+  }
+
+  return out;
+}
+
 /** Run every checker, for a one-line gate. */
 export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[], criticalIds: string[]): CheckFinding[] {
   return [
@@ -830,6 +904,7 @@ export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[],
     ...checkLineBasis(spec),
     ...checkCatalogueBasis(spec),
     ...checkVariantBasis(spec),
+    ...checkQuoteSet(spec),
   ];
 }
 
@@ -854,6 +929,7 @@ export const CHECKER_RULES = [
   "line-basis",
   "catalogue-basis",
   "variant-basis",
+  "quote-set",
 ] as const;
 
 export type CheckerRule = (typeof CHECKER_RULES)[number];

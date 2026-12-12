@@ -10,6 +10,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import type { ProductSpecification } from "../src/core/projects/flagship/Specification";
 import type { DrawingSheet } from "../src/core/projects/flagship/DrawingChecks";
 import {
@@ -26,6 +27,7 @@ import {
   checkChangePropagation,
   checkCatalogueBasis,
   checkVariantBasis,
+  checkQuoteSet,
   checkLineBasis,
   checkLineTotals,
   checkPhoneLegibility,
@@ -39,6 +41,8 @@ import {
 } from "../src/core/projects/flagship/DrawingChecks";
 import { priceFigures } from "../src/core/projects/flagship/Specification";
 import { VALUE_SUBSTITUTIONS, buildVariant } from "../src/core/projects/flagship/spec/variants";
+import { QUOTE_TRACKER } from "../src/core/projects/flagship/spec/quoteTracker";
+import { RFQ_INDEX } from "../src/core/projects/flagship/spec/rfqIndex";
 import { REFERENCE_ROWS } from "../src/core/projects/flagship/spec/referenceRows";
 import { PENDANT_MEASUREMENT_WORK, VEST_MEASUREMENT_WORK } from "../src/core/projects/flagship/spec/measurements";
 import { PENDANT_SPECIFICATION } from "../src/core/projects/flagship/spec/PendantSpecification";
@@ -60,14 +64,14 @@ function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
   return hit;
 }
 
-test("H1.40 all twenty checkers exist and are named", () => {
-  assert.equal(CHECKER_RULES.length, 20);
+test("H1.40 all twenty-one checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 21);
   assert.deepEqual(
     [...CHECKER_RULES].sort(),
     [
       "bill-on-sheet", "bom-to-assembly", "catalogue-basis", "change-propagation", "computed-inputs",
       "counts", "drawing-to-table", "electrical", "evidence-classes", "line-basis", "line-total",
-      "missing-tolerances", "panel-envelope", "phone-legibility", "reference-ownership",
+      "missing-tolerances", "panel-envelope", "phone-legibility", "quote-set", "reference-ownership",
       "requirement-coverage", "structural", "unsupported-measurements", "variant-basis", "vest-stacks",
     ],
   );
@@ -636,4 +640,73 @@ test("H1.55 both variants come from the same rows, and the value build is cheape
       assert.ok(row.requirement, `${spec.id} ${row.ref}: swapped with no requirement`);
     }
   }
+});
+
+/* ------------------------------------------------------------------------- */
+/**
+ * H1.56 — the quote set: a pack for every unquoted line, and a tracker that
+ * stays empty until a shop answers.
+ * ------------------------------------------------------------------------- */
+
+test("H1.56 quote-set: a line closed with no shop fails, and a price with no reply date fails", () => {
+  const saved = QUOTE_TRACKER.find((row) => row.ref === "V-03")!;
+  const copy = () => QUOTE_TRACKER.map((row) => ({ ...row }));
+  try {
+    const closed = copy();
+    const row = closed.find((entry) => entry.ref === "V-03")!;
+    row.state = "closed";
+    assert.ok(
+      checkQuoteSet(VEST_SPECIFICATION, closed).some(
+        (entry) => entry.where === "V-03" && /closed with no shop/.test(entry.problem),
+      ),
+      "a line closed with no shop must fail",
+    );
+
+    const guessed = copy();
+    const priced = guessed.find((entry) => entry.ref === "V-03")!;
+    priced.priceAud = 12.5;
+    assert.ok(
+      checkQuoteSet(VEST_SPECIFICATION, guessed).some(
+        (entry) => entry.where === "V-03" && /price but no reply date/.test(entry.problem),
+      ),
+      "a price with no reply date must fail",
+    );
+
+    const noPack = copy().filter((entry) => entry.ref !== "V-03");
+    assert.ok(
+      checkQuoteSet(VEST_SPECIFICATION, noPack).some(
+        (entry) => entry.where === "V-03" && /no tracker row/.test(entry.problem),
+      ),
+      "an unquoted line with no tracker row must fail",
+    );
+  } finally {
+    Object.assign(saved, saved);
+  }
+  assert.deepEqual(checkQuoteSet(PENDANT_SPECIFICATION), []);
+  assert.deepEqual(checkQuoteSet(VEST_SPECIFICATION), []);
+});
+
+test("H1.56 the 22 unquoted lines each have a pack, a drawing and a real hash", () => {
+  const open = [...VEST_SPECIFICATION.bom, ...PENDANT_SPECIFICATION.bom].filter(
+    (line) => line.costBasis === "unquoted",
+  );
+  assert.equal(open.length, 22, "the quote set is not 22 lines");
+  assert.equal(RFQ_INDEX.length, 22, "there are not 22 packs");
+  for (const line of open) {
+    const pack = RFQ_INDEX.find((entry) => entry.ref === line.ref);
+    assert.ok(pack, `${line.ref}: no pack`);
+    assert.ok(pack!.drawings.length > 0, `${line.ref}: pack names no drawing`);
+    for (const drawing of pack!.drawings) {
+      const bytes = readFileSync(`docs/missions/h1-38/sheets/${drawing.file}`);
+      const hash = createHash("sha256").update(bytes).digest("hex");
+      assert.equal(hash, drawing.sha256, `${line.ref}: ${drawing.file} hash is stale`);
+    }
+    const md = readFileSync(`docs/missions/h1-38/evidence/rfq/${pack!.file}`, "utf8");
+    assert.match(md, /Drawing SHA-256/, `${line.ref}: the pack names no hash`);
+  }
+  assert.equal(new Set(RFQ_INDEX.map((entry) => entry.group)).size, 6, "the packs are not in six shop groups");
+  assert.ok(
+    QUOTE_TRACKER.every((row) => row.shop === null && row.priceAud === null && row.replyOn === null && row.sentOn === null),
+    "the tracker holds a shop, a price or a date that no shop gave us",
+  );
 });

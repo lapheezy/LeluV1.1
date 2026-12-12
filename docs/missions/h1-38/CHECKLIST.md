@@ -191,4 +191,12 @@ closed in this environment, with the reason in the last column.
 | 126 | Mass adds up and the stacks still pass | report §18.4 | done | No stack moves; fit-v-gel-liner keeps 3.2 mm, fit-pcb-shell 4.33 mm |
 | 127 | A checker that a swap names its requirement | `variant-basis`, the twentieth | done | Proved by clearing V-15's requirement and by naming a row that does not exist |
 | 128 | A phone read card for the two builds | `variant-read.png`, 2000 x 2367 | done | Both totals, both masses, three levers with their trade |
+| 129 | One RFQ pack per unquoted line, 22 of them | `evidence/rfq/`, `scripts/h1-38/render-rfq-packs.mts` | done | 22 files, one form, written from one source |
+| 130 | Each pack names the part, material, quantity, process, tolerance, finish, inspection | e.g. `RFQ-V-04-biofeedback-node-puck.md` | done | The eight sections, plus what the reply must state |
+| 131 | Each pack names its drawing and the SHA-256 | `spec/rfqIndex.ts` | done | 21 sheets regenerated, then hashed; a test recomputes every hash |
+| 132 | Packs grouped by shop type | report §19.1 | done | Six groups: casting 2, metal 4, board 4, soft goods 3, moulding 3, stock 6 |
+| 133 | A tracker with one row per unquoted line | `spec/quoteTracker.ts` | done | 22 rows, every cell empty, `0 sent. 0 priced.` |
+| 134 | A test that fails on a price before a reply date | `H1.56` | done | Price A$12.50 with no date fails; removed row fails |
+| 135 | A checker: pack, hash, and no closing without a shop | `quote-set`, the twenty-first | done | Closed with no shop fails, and a closed row on an unquoted line fails |
+| 136 | A phone read card: what is missing and who can supply it | `quote-read.png`, 2000 x 3022 | done | 22 parts, six shop types, counts, 0 sent |
 

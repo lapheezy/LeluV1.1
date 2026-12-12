@@ -1401,3 +1401,80 @@ three biggest levers with their trade.
 
 Copper is unchanged, `V-31` is still unmeasured, the vest is still prototype stage 1. No
 measurement and no test is claimed.
+
+## 19. The complete quote set, 2026-12-12
+
+Section 18 decided what to build. Twenty-two lines still have no price from anyone, and only four
+of them had a pack. This section makes the whole set ready to send. Nothing here is sent: Heru
+decides that, and no shop, price or lead time is written until a shop answers.
+
+### 19.1 Twenty-two packs, six shop types
+
+| Shop type | Packs | Lines |
+|---|---|---|
+| Silicone casting | 2 | `V-03`, `V-13` |
+| Copper machining | 4 | `V-05`, `V-19`, `PN-17`, `PN-20` |
+| PCB and flex | 4 | `V-06`, `V-07`, `V-10`, `PN-05` |
+| Soft goods | 3 | `V-20`, `V-21`, `V-22` |
+| Assembly and overmould | 3 | `V-04`, `V-09`, `V-29` |
+| Components and stock | 6 | `PN-02`, `PN-03`, `PN-07`, `PN-10`, `PN-12`, `PN-14` |
+
+One email can carry one shop type. The six groups are the six emails: a casting shop reads the two
+casting packs, a board house the four board packs, and no pack asks a shop to quote outside its
+trade. The six lines in **Components and stock** are the ones where a catalogue exists but no AUD
+price was published, so they go to a distributor rather than a workshop.
+
+Every pack sits in `evidence/rfq/`, named `RFQ-<ref>-<slug>.md`. They are written by
+`scripts/h1-38/render-rfq-packs.mts`, so all 22 carry the same form and the same closing demands.
+
+### 19.2 What every pack states
+
+1. **The part**: part number, name, and quantity at 1, 10 and 50, all three quoted.
+2. **Material and grade**: the alloy, the polymer, the shore hardness, the copper grade, with the
+   grade that is not acceptable named where it matters.
+3. **Process**: the operations the shop must do, and the ones we do, so nobody prices work twice.
+4. **Tolerance**: the features that carry a tolerance and their value.
+5. **Finish**: what the surface must be, and what it must not be (no plating, no release agent).
+6. **The drawing and its hash**: every sheet the pack names, with the SHA-256 of the file as
+   written. The drawings were regenerated first, so each hash is of the sheet in this commit.
+7. **Inspection**: the check the part must pass, with a number and a sample size where one exists.
+8. **What the reply must state**: unit price at each quantity, tooling as a separate line, lead
+   time, whether the price holds and to what date, and anything in the pack the shop cannot meet.
+
+### 19.3 The tracker
+
+`src/core/projects/flagship/spec/quoteTracker.ts`, 22 rows, one per unquoted line. Each row holds
+the pack file, the date sent, the shop, the reply date, the price, the lead time and the state:
+`waiting`, `sent`, `replied`, `closed`.
+
+Every cell is empty. `0 sent. 0 priced.` The file is created once by the pack script and never
+overwritten, so a sent pack and a real price survive a re-run.
+
+### 19.4 The twenty-first checker
+
+`quote-set` fails when:
+
+- an unquoted line has no pack, or a pack names no drawing, or a drawing has no 64-hex SHA-256;
+- an unquoted line has no tracker row, or the row names a different pack;
+- a row holds a price with no reply date, or a price with no shop;
+- a row is `closed` with no shop, no reply date or no price;
+- a row is `closed` while the bill still calls the line unquoted.
+
+Proof, `H1.56`, on a copy of the tracker:
+1. `V-03` set to `closed` with no shop → fails "is closed with no shop; a line cannot leave the
+   unquoted pile on its own".
+2. `V-03` given a price of A$12.50 and no reply date → fails "holds a price but no reply date; a
+   price with no date is a guess".
+3. `V-03`'s row removed → fails "is unquoted but has no tracker row".
+
+Both real packages stay silent, and a second test recomputes the SHA-256 of every drawing the packs
+name and compares it with the index, so a drawing that changes fails the suite.
+
+### 19.5 The read card
+
+`evidence/gallery/quote-read.png`, 2000 x 3022 px: the 22 parts, the six shop types with their
+counts, and the line that says how many are sent and priced. It answers "what is missing and who
+can supply it" on a phone.
+
+Copper is unchanged, `V-31` is still unmeasured, the vest is still prototype stage 1. No
+measurement and no test is claimed. No email was sent.
