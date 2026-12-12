@@ -88,6 +88,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
       callout("PN-22", "Eyelet, brazed"),
       callout("PN-24", "Sensor pad on the left wall"),
     ],
+    readCard: true,
   },
   {
     id: "pendant-elevation-side",
@@ -111,6 +112,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
       callout("PN-24", "Sensor pad, proud of the wall"),
       callout("PN-16", "Gasket at the back plate land"),
     ],
+    readCard: true,
   },
   {
     id: "pendant-elevation-rear",
@@ -128,6 +130,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
       callout("PN-16", "Gasket"),
       callout("PN-22", "Eyelet, seen from behind"),
     ],
+    readCard: true,
   },
   {
     id: "pendant-section-band",
@@ -145,6 +148,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
       callout("PN-15", "Contact pad at the pad face"),
       callout("PN-25", "Structural adhesive at the pad land"),
     ],
+    readCard: true,
   },
   {
     id: "pendant-section-cavity",
@@ -164,6 +168,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
       callout("PN-31", "Battery protection board"),
       callout("PN-14", "USB-C receptacle in the port pocket"),
     ],
+    readCard: true,
   },
   {
     id: "pendant-detail-point",
@@ -180,6 +185,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
       callout("PN-25", "Adhesive fillet at the pad edge"),
       callout("PN-26", "Conformal coating over the joint"),
     ],
+    readCard: true,
   },
   {
     id: "pendant-detail-bail",
@@ -195,6 +201,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
       callout("PN-22", "Eyelet, brazed to the shoulder"),
       callout("PN-23", "Chain, first link"),
     ],
+    readCard: true,
   },
   {
     id: "pendant-detail-button",
@@ -209,6 +216,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
       callout("PN-18", "Micro-controller module, cut through the pocket"),
       callout("PN-14", "USB-C receptacle, beside the button"),
     ],
+    readCard: true,
   },
   {
     id: "pendant-exploded",
@@ -219,6 +227,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
     scale: "not to scale",
     dimensionIds: [],
     callouts: billCallouts(PENDANT_SPECIFICATION),
+    readCard: true,
   },
   {
     id: "pendant-wiring",
@@ -229,6 +238,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
     scale: "not to scale",
     dimensionIds: ["dim-battery", "dim-runtime"],
     callouts: wiringCallouts(PENDANT_SPECIFICATION),
+    readCard: true,
   },
   {
     id: "pendant-assembly",
@@ -239,6 +249,7 @@ export const PENDANT_SHEETS: DrawingSheet[] = [
     scale: "not to scale",
     dimensionIds: [],
     callouts: PENDANT_SPECIFICATION.components.map((component) => callout(component.ref, component.name)),
+    readCard: true,
   },
 ];
 
@@ -262,6 +273,7 @@ export const VEST_SHEETS: DrawingSheet[] = [
       callout("V-16", "LED zone strip"),
       callout("V-29", "Logo plate"),
     ],
+    readCard: true,
   },
   {
     id: "vest-elevation-rear",
@@ -279,6 +291,7 @@ export const VEST_SHEETS: DrawingSheet[] = [
       callout("V-17", "Side buckle"),
       callout("V-18", "Closure webbing"),
     ],
+    readCard: true,
   },
   {
     id: "vest-elevation-side",
@@ -295,6 +308,7 @@ export const VEST_SHEETS: DrawingSheet[] = [
       callout("V-23", "Knit carrier panel"),
       callout("V-24", "Silicone overmould"),
     ],
+    readCard: true,
   },
   {
     id: "vest-section-gel",
@@ -312,6 +326,7 @@ export const VEST_SHEETS: DrawingSheet[] = [
       callout("V-22", "Skin-contact liner patch"),
       callout("V-31", "Medical silicone adhesive"),
     ],
+    readCard: true,
   },
   {
     id: "vest-detail-electrode",
@@ -328,6 +343,7 @@ export const VEST_SHEETS: DrawingSheet[] = [
       callout("V-07", "Node flex tail"),
       callout("V-22", "Skin-contact liner patch"),
     ],
+    readCard: true,
   },
   {
     id: "vest-detail-connector",
@@ -345,6 +361,7 @@ export const VEST_SHEETS: DrawingSheet[] = [
       callout("V-26", "Charge port plug"),
       callout("V-17", "Side buckle"),
     ],
+    readCard: true,
   },
   {
     id: "vest-exploded",
@@ -355,6 +372,7 @@ export const VEST_SHEETS: DrawingSheet[] = [
     scale: "not to scale",
     dimensionIds: [],
     callouts: billCallouts(VEST_SPECIFICATION),
+    readCard: true,
   },
   {
     id: "vest-wiring",
@@ -365,6 +383,7 @@ export const VEST_SHEETS: DrawingSheet[] = [
     scale: "not to scale",
     dimensionIds: [],
     callouts: wiringCallouts(VEST_SPECIFICATION),
+    readCard: true,
   },
   {
     id: "vest-assembly",
@@ -375,16 +394,19 @@ export const VEST_SHEETS: DrawingSheet[] = [
     scale: "not to scale",
     dimensionIds: [],
     callouts: VEST_SPECIFICATION.components.map((component) => callout(component.ref, component.name)),
+    readCard: true,
   },
   {
     id: "vest-detail-joint",
     view: "detail",
     file: "vest-detail-joint.svg",
     title: "Segment joint detail",
-    subtitle: "One panel in four segments, the 12 mm lap and the bond line, drawn with type large enough to read on a phone.",
+    subtitle: "One panel in four segments, the 12 mm lap, the bond line.",
     scale: "1:2 on A4",
     dimensionIds: ["d-v-138", "d-v-139", "d-v-140", "d-v-141", "d-v-142", "d-v-144"],
     callouts: [callout("V-01", "Front gel web panel")],
+    canvasWidth: 800,
+    keyTextPx: 21,
   },
 ];
 

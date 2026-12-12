@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 574" width="800" height="574" role="img" aria-label="Dimensioned side elevation read card">
+  <rect width="800" height="574" fill="#0a0b0d"/>
+  <g><text x="44" y="120" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="34" letter-spacing="2">DIMENSIONED SIDE ELEVATION</text>
+  <text x="44" y="164" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">Depth, wall, bezel and the two proud features, drawn</text>
+  <text x="44" y="192" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">from the same rows as the front elevation.</text>
+  <line x1="44" y1="244" x2="756" y2="244" stroke="rgba(232,228,220,0.18)"/>
+  <text x="44" y="288" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-proposed-depth</text>
+  <text x="294" y="288" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">9.5 mm ±0.15</text>
+  <text x="44" y="322" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-proposed-wall</text>
+  <text x="294" y="322" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">1.1 mm ±0.05</text>
+  <text x="44" y="356" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-pad-proud-proposed</text>
+  <text x="294" y="356" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">1.2 mm ±0.1</text>
+  <text x="44" y="390" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-module-proud-proposed</text>
+  <text x="294" y="390" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">1.6 mm ±0.1</text>
+  <text x="44" y="424" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-proposed-bezel</text>
+  <text x="294" y="424" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">1.6 mm ±0.1</text>
+  <text x="44" y="474" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">6 part callout(s) on the full sheet</text>
+  <text x="44" y="514" fill="#e0a25a" font-family="ui-monospace, monospace" font-size="20">FULL DRAWING: pendant-elevation-side.svg</text></g>
+  <text x="44" y="550" fill="#5f5c57" font-family="ui-monospace, monospace" font-size="20">READ CARD · 800 px canvas · no type below 20 px</text>
+</svg>

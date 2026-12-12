@@ -160,3 +160,11 @@ closed in this environment, with the reason in the last column.
 | 95 | A change-propagation checker, proved by moving one row | `change-propagation`, the fifteenth | done | `d-v-seam-width` 48 → 46 alone fails on `d-v-flat-width` and `d-v-143`; a row with no baseline fails too |
 | 96 | Both elevations looked at full size and at phone width | `vest-detail-joint`, tenth sheet | done | Legible at 2000 px; 1.8 px text at 390 px, so a 900 px canvas sheet with 14 to 20 px type was added and reads at 390 px |
 | 97 | Suite and checkers rerun | 71 tests, 15 checkers | done | 71 pass, 0 fail; both packages clean on every checker |
+| 98 | Every line total is the sum of its own components | `V-01` A$44.55, `V-02` A$43.07 | done | 11.04 + 31.59 + 1.92 and 9.56 + 31.59 + 1.92. The two plugs of A$165.45 and A$151.93 are gone |
+| 99 | The vest price moves and says why | report §15.2 | done | A$1 180.70 → A$863.32, a fall of A$317.38, which is exactly the two plugs. Pendant A$135.79 → A$135.82 for the same reason |
+| 100 | The three price figures, with arithmetic | report §15.3 | done | Parts 863.32; + assembly 156.27 = 1 019.59; + tooling 11 400 = 12 419.59 |
+| 101 | Tooling shown as one-off and per unit for 1, 10 and 50 | report §15.4 | done | 11 400 / 1 140 / 228 per garment; price per garment 12 419.59 / 2 159.59 / 1 247.59, eight-cavity moulds included |
+| 102 | A checker that a total is the sum, and no component is a plug | `line-total`, the sixteenth | done | Fails the old 210.00 with its plug, a 260.00 that does not sum, and a stale `costAud`. All three proved |
+| 103 | A rule that every sheet reads at 390 px, or has a companion | `phone-legibility`, the seventeenth | done | Computes key text at 390 px, requires 9 px or a read card. Stripping the flags fails every vest sheet |
+| 104 | A read card for every sheet that fails, shown in the gallery | `scripts/h1-38/render-readcards.mts`, 20 cards | done | 800 px canvas, no type below 20 px, so 9.75 px at 390 px. A test checks every card's smallest font |
+| 105 | Suite and every checker rerun | 74 tests, 17 checkers | done | All pass; both packages clean |

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 602" width="800" height="602" role="img" aria-label="Section through the cavity read card">
+  <rect width="800" height="602" fill="#0a0b0d"/>
+  <g><text x="44" y="120" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="34" letter-spacing="2">SECTION THROUGH THE CAVITY</text>
+  <text x="44" y="164" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">Vertical cut on the centre line: pane, cavity, cell,</text>
+  <text x="44" y="192" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">board, stand-offs and back plate. The cavity depth is</text>
+  <text x="44" y="220" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">computed at 7.25 ±0.25 mm from the frame geometry.</text>
+  <line x1="44" y1="272" x2="756" y2="272" stroke="rgba(232,228,220,0.18)"/>
+  <text x="44" y="316" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-cavity-depth</text>
+  <text x="294" y="316" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">7.25 mm ±0.35</text>
+  <text x="44" y="350" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-proposed-glass</text>
+  <text x="294" y="350" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">0.7 mm ±0.05</text>
+  <text x="44" y="384" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-gasket</text>
+  <text x="294" y="384" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">0.6 mm ±0.05</text>
+  <text x="44" y="418" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-battery</text>
+  <text x="294" y="418" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">90 mAh ±5</text>
+  <text x="44" y="452" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-proposed-depth</text>
+  <text x="294" y="452" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">9.5 mm ±0.15</text>
+  <text x="44" y="502" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">8 part callout(s) on the full sheet</text>
+  <text x="44" y="542" fill="#e0a25a" font-family="ui-monospace, monospace" font-size="20">FULL DRAWING: pendant-section-cavity.svg</text></g>
+  <text x="44" y="578" fill="#5f5c57" font-family="ui-monospace, monospace" font-size="20">READ CARD · 800 px canvas · no type below 20 px</text>
+</svg>

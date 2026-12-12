@@ -224,21 +224,21 @@ function frontSheet(): { svg: string; drawn: string[] } {
  */
 function jointDetailSheet(): { svg: string; drawn: string[] } {
   const body: string[] = [];
-  const x0 = 120;
+  const x0 = 110;
   const y0 = 230;
-  const w = 380;
-  const h = 230;
+  const w = 350;
+  const h = 215;
 
   body.push(`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="2.5"/>`);
   body.push(`<line x1="${x0 + w / 2}" y1="${y0}" x2="${x0 + w / 2}" y2="${y0 + h}" stroke="${WARM}" stroke-width="4" stroke-dasharray="12 7"/>`);
   body.push(`<line x1="${x0}" y1="${y0 + h / 2}" x2="${x0 + w}" y2="${y0 + h / 2}" stroke="${WARM}" stroke-width="4" stroke-dasharray="12 7"/>`);
-  body.push(label(x0, y0 - 40, "ONE PANEL, FOUR SEGMENTS", INK, 20, "start"));
-  body.push(label(x0, y0 - 18, `${val("d-v-144", 4)} segments · 2 columns · 2 rows`, WARM, 15, "start"));
-  body.push(label(x0 + w / 2 + 20, y0 + h / 2 + 36, `LAP ${valueText("d-v-138")}`, WARM, 16, "start"));
-  body.push(label(x0 + w + 18, y0 + h / 2 - 6, `BOND ${valueText("d-v-141")}`, DIM, 15, "start"));
-  body.push(label(x0 + w + 18, y0 + h / 2 + 18, "SEGMENTS BONDED", DIM, 15, "start"));
+  body.push(label(x0, y0 - 44, "ONE PANEL, FOUR SEGMENTS", INK, 30, "start"));
+  body.push(label(x0, y0 - 16, `${val("d-v-144", 4)} segments · 2 columns · 2 rows`, WARM, 21, "start"));
+  body.push(label(x0 + w / 2 - 16, y0 + h / 2 + 40, `LAP ${valueText("d-v-138")}`, WARM, 22, "end"));
+  body.push(label(x0 + w + 16, y0 + h / 2 - 6, `BOND ${valueText("d-v-141")}`, DIM, 21, "start"));
+  body.push(label(x0 + w + 16, y0 + h / 2 + 22, "SEGMENTS BONDED", DIM, 21, "start"));
   body.push(dimLine(x0, y0 + h + 30, x0 + w, y0 + h + 30));
-  body.push(label(x0 + w / 2, y0 + h + 52, `PANEL FLAT ${valueText("d-v-flat-width")} × ${valueText("d-v-flat-height")}`, INK, 15, "middle"));
+  body.push(label(x0 + w / 2, y0 + h + 56, `PANEL FLAT ${valueText("d-v-flat-width")} × ${valueText("d-v-flat-height")}`, INK, 21, "middle"));
 
   const facts = [
     `SEGMENT ${valueText("d-v-139")} × ${valueText("d-v-140")} flat`,
@@ -248,11 +248,11 @@ function jointDetailSheet(): { svg: string; drawn: string[] } {
     "TEST t-v-32 · 4 N per 25 mm of lap",
   ];
   facts.forEach((fact, index) => {
-    body.push(label(x0, y0 + h + 96 + index * 26, fact, index === 0 ? INK : ACCENT, 15, "start"));
+    body.push(label(x0, y0 + h + 100 + index * 32, fact, index === 0 ? INK : ACCENT, 21, "start"));
   });
 
   const drawn = ["V-01"];
-  const tableY = y0 + h + 96 + facts.length * 26 + 40;
+  const tableY = y0 + h + 100 + facts.length * 32 + 36;
   const calloutY = tableY + 40 + sheet("vest-detail-joint").dimensionIds.length * 17 + 10;
   const body2 = [
     ...body,
@@ -260,7 +260,7 @@ function jointDetailSheet(): { svg: string; drawn: string[] } {
     table("vest-detail-joint", drawn, x0, calloutY, 420, 1),
   ];
   const height = calloutY + 40 + drawn.length * 17 + 40;
-  return { svg: frame(sheet("vest-detail-joint").title, sheet("vest-detail-joint").subtitle, 900, height, body2.join("\n  ")), drawn };
+  return { svg: frame(sheet("vest-detail-joint").title, sheet("vest-detail-joint").subtitle, 800, height, body2.join("\n  ")), drawn };
 }
 
 /* ------------------------------- rear sheet ------------------------------- */

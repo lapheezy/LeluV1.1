@@ -24,6 +24,8 @@ import {
   checkPackage,
   checkBillOnSheet,
   checkChangePropagation,
+  checkLineTotals,
+  checkPhoneLegibility,
   checkComputedInputs,
   checkReferenceOwnership,
   checkRequirementCoverage,
@@ -53,11 +55,11 @@ function expectRule(findings: CheckFinding[], rule: string, where?: RegExp) {
   return hit;
 }
 
-test("H1.40 all fifteen checkers exist and are named", () => {
-  assert.equal(CHECKER_RULES.length, 15);
+test("H1.40 all seventeen checkers exist and are named", () => {
+  assert.equal(CHECKER_RULES.length, 17);
   assert.deepEqual(
     [...CHECKER_RULES].sort(),
-    ["bill-on-sheet", "bom-to-assembly", "change-propagation", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "missing-tolerances", "panel-envelope", "reference-ownership", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
+    ["bill-on-sheet", "bom-to-assembly", "change-propagation", "computed-inputs", "counts", "drawing-to-table", "electrical", "evidence-classes", "line-total", "missing-tolerances", "panel-envelope", "phone-legibility", "reference-ownership", "requirement-coverage", "structural", "unsupported-measurements", "vest-stacks"],
   );
 });
 
@@ -432,4 +434,62 @@ test("H1.51 change-propagation: a value that moves alone fails, and names the ro
 
   assert.deepEqual(checkChangePropagation(PENDANT_SPECIFICATION), []);
   assert.deepEqual(checkChangePropagation(VEST_SPECIFICATION), []);
+});
+
+/* ---------------------------------------------------------------------------
+ * H1.52 — no plugs: a total is the sum of its parts, and every sheet is
+ * readable on a phone.
+ * ------------------------------------------------------------------------- */
+
+test("H1.52 line-total: a total fixed first and filled with a plug fails", () => {
+  const plugged = cloneSpec(VEST_SPECIFICATION);
+  const line = plugged.bom.find((entry) => entry.ref === "V-01")!;
+  line.unitCostAud = 210;
+  line.price!.push({ label: "Unquoted process allowance", aud: 165.45, basis: "estimate" });
+  const findings = checkLineTotals(plugged);
+  assert.ok(
+    findings.some((entry) => /no arithmetic, so it is a plug/.test(entry.problem)),
+    "the old 210.00 with its 165.45 plug restored must fail as a component with no arithmetic",
+  );
+
+  const arithmetic = cloneSpec(VEST_SPECIFICATION);
+  arithmetic.bom.find((entry) => entry.ref === "V-01")!.unitCostAud = 260;
+  assert.ok(
+    checkLineTotals(arithmetic).some((entry) => /states A\$260.00 but its components sum to A\$44.55/.test(entry.problem)),
+    "a total that is not the sum of its parts must fail and show both numbers",
+  );
+
+  const moved = cloneSpec(VEST_SPECIFICATION);
+  moved.costAud = 1180.7;
+  assert.ok(
+    checkLineTotals(moved).some((entry) => /costAud states/.test(entry.problem)),
+    "a package total that is not the bill sum must fail",
+  );
+
+  assert.deepEqual(checkLineTotals(PENDANT_SPECIFICATION), []);
+  assert.deepEqual(checkLineTotals(VEST_SPECIFICATION), []);
+});
+
+test("H1.52 phone-legibility: a sheet whose key text falls under 9 px at 390 px needs a read card", () => {
+  const stripped = cloneSheets(VEST_SHEETS).map((sheet) => ({ ...sheet, readCard: false }));
+  const findings = checkPhoneLegibility(stripped);
+  assert.ok(findings.length > 0, "sheets without a read card must fail the rule");
+  assert.ok(
+    findings.every((entry) => /at 390 px/.test(entry.problem)),
+    "each finding must state the rendered size",
+  );
+  assert.deepEqual(checkPhoneLegibility(VEST_SHEETS), []);
+  assert.deepEqual(checkPhoneLegibility(PENDANT_SHEETS), []);
+});
+
+test("H1.52 every read card exists, is 800 px wide and keeps its type at 20 px or more", () => {
+  for (const sheets of [PENDANT_SHEETS, VEST_SHEETS]) {
+    for (const sheet of sheets.filter((entry) => entry.readCard)) {
+      const svg = readFileSync(`docs/missions/h1-38/sheets/${sheet.id}-read.svg`, "utf8");
+      assert.ok(svg.includes('width="800"'), `${sheet.id}-read.svg is not 800 px wide`);
+      const sizes = [...svg.matchAll(/font-size="(\d+(?:\.\d+)?)"/g)].map((match) => Number(match[1]));
+      assert.ok(sizes.length > 0, `${sheet.id}-read.svg has no text`);
+      assert.ok(Math.min(...sizes) >= 20, `${sheet.id}-read.svg has type below 20 px: ${Math.min(...sizes)}`);
+    }
+  }
 });

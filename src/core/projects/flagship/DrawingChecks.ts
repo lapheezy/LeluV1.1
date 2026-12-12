@@ -53,6 +53,12 @@ export interface DrawingSheet {
   dimensionIds: string[];
   /** Part callouts drawn on this sheet, in the order they appear in its table. */
   callouts: SheetCallout[];
+  /** Width of the drawing canvas in the SVG, px. Defaults to 1240. */
+  canvasWidth?: number;
+  /** Smallest type used for a key label on the sheet, px. Defaults to 9. */
+  keyTextPx?: number;
+  /** True when a read card exists for phone use: `<id>-read.svg` at 800 px, 20 px text. */
+  readCard?: boolean;
 }
 
 export interface CheckFinding {
@@ -561,6 +567,76 @@ export function checkPanelEnvelope(spec: ProductSpecification): CheckFinding[] {
   return out;
 }
 
+/* 16 ------------------------------ line totals ----------------------------- */
+
+/** 9 px is the smallest type that reads on a 390 px wide phone at arm's length. */
+export const PHONE_WIDTH_PX = 390;
+export const PHONE_MIN_TEXT_PX = 9;
+
+/**
+ * A line total is the sum of its own components. No total is fixed first and
+ * filled with a residual afterwards: a component with no arithmetic is a plug,
+ * and a plug is not allowed in a total. The package total is checked the same
+ * way against the bill.
+ */
+export function checkLineTotals(spec: ProductSpecification): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  for (const line of spec.bom) {
+    if (!line.price || line.price.length === 0) continue;
+    const sum = Math.round(line.price.reduce((total, part) => total + part.aud, 0) * 100) / 100;
+    if (Math.abs(sum - line.unitCostAud) > 0.005) {
+      out.push(
+        finding(
+          "line-total",
+          line.ref,
+          `states A$${line.unitCostAud.toFixed(2)} but its components sum to A$${sum.toFixed(2)}`,
+        ),
+      );
+    }
+    for (const part of line.price) {
+      if (part.basis === "verified" && !part.source) {
+        out.push(finding("line-total", line.ref, `"${part.label}" is verified but names no source`));
+      }
+      if (part.basis === "estimate" && !(part.arithmetic && part.arithmetic.trim().length >= 10)) {
+        out.push(finding("line-total", line.ref, `"${part.label}" is an estimate with no arithmetic, so it is a plug`));
+      }
+    }
+  }
+  const total = Math.round(spec.bom.reduce((sum, entry) => sum + entry.unitCostAud * entry.qty, 0) * 100) / 100;
+  if (Math.abs(total - spec.costAud) > 0.005) {
+    out.push(finding("line-total", spec.id, `bill lines sum to A$${total.toFixed(2)} but costAud states A$${spec.costAud.toFixed(2)}`));
+  }
+  return out;
+}
+
+/* 17 --------------------------- phone legibility --------------------------- */
+
+/**
+ * Heru reads on a phone. A sheet whose key labels fall below 9 px at 390 px is
+ * not readable there, whatever it looks like on a desk. Such a sheet must carry
+ * a read card: `<id>-read.svg`, drawn at 800 px with no type below 20 px, which
+ * is 9.75 px at 390 px.
+ */
+export function checkPhoneLegibility(sheets: DrawingSheet[]): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  for (const sheet of sheets) {
+    const canvas = sheet.canvasWidth ?? 1240;
+    const key = sheet.keyTextPx ?? 9;
+    const rendered = Math.round(((key * PHONE_WIDTH_PX) / canvas) * 100) / 100;
+    if (rendered >= PHONE_MIN_TEXT_PX) continue;
+    if (!sheet.readCard) {
+      out.push(
+        finding(
+          "phone-legibility",
+          sheet.id,
+          `key text is ${key} px on a ${canvas} px canvas, which is ${rendered} px at ${PHONE_WIDTH_PX} px, and the sheet has no read card`,
+        ),
+      );
+    }
+  }
+  return out;
+}
+
 /* 15 -------------------------- change propagation -------------------------- */
 
 export type DimensionBaseline = Record<string, number | null>;
@@ -630,6 +706,8 @@ export function checkPackage(spec: ProductSpecification, sheets: DrawingSheet[],
     ...checkReferenceOwnership(spec),
     ...checkPanelEnvelope(spec),
     ...checkChangePropagation(spec),
+    ...checkLineTotals(spec),
+    ...checkPhoneLegibility(sheets),
   ];
 }
 
@@ -649,6 +727,8 @@ export const CHECKER_RULES = [
   "reference-ownership",
   "panel-envelope",
   "change-propagation",
+  "line-total",
+  "phone-legibility",
 ] as const;
 
 export type CheckerRule = (typeof CHECKER_RULES)[number];

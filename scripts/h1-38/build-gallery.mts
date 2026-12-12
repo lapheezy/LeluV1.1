@@ -30,17 +30,24 @@ function gallery(title: string, subtitle: string, sheets: DrawingSheet[], file: 
   const cellW = 620;
   const cellH = 400;
   const pad = 40;
-  const rows = Math.ceil(sheets.length / columns);
+  /* Every sheet, then the read card of every sheet that needs one on a phone. */
+  const cells = [
+    ...sheets.map((sheet) => ({ png: sheet.file.replace(/\.svg$/, ".png"), title: sheet.title })),
+    ...sheets
+      .filter((sheet) => sheet.readCard)
+      .map((sheet) => ({ png: `${sheet.id}-read.png`, title: `Read card: ${sheet.title}` })),
+  ];
+  const rows = Math.ceil(cells.length / columns);
   const width = pad * 2 + columns * cellW;
   const height = 150 + rows * cellH + 40;
   const body: string[] = [];
 
-  sheets.forEach((sheet, index) => {
+  cells.forEach((cell, index) => {
     const col = index % columns;
     const row = Math.floor(index / columns);
     const x = pad + col * cellW;
     const y = 130 + row * cellH;
-    const png = sheet.file.replace(/\.svg$/, ".png");
+    const png = cell.png;
     body.push(
       `<image x="${x}" y="${y}" width="${cellW - 20}" height="${cellH - 60}" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,${readFileSync(join(SHEETS, png)).toString("base64")}"/>`,
     );
@@ -51,7 +58,7 @@ function gallery(title: string, subtitle: string, sheets: DrawingSheet[], file: 
       `<text x="${x}" y="${y + cellH - 38}" fill="${INK}" font-family="ui-monospace, monospace" font-size="13">${esc(png)}</text>`,
     );
     body.push(
-      `<text x="${x}" y="${y + cellH - 20}" fill="${DIM}" font-family="ui-sans-serif, system-ui" font-size="12">${esc(sheet.title)}</text>`,
+      `<text x="${x}" y="${y + cellH - 20}" fill="${DIM}" font-family="ui-sans-serif, system-ui" font-size="12">${esc(cell.title)}</text>`,
     );
   });
 
@@ -61,7 +68,7 @@ function gallery(title: string, subtitle: string, sheets: DrawingSheet[], file: 
   <text x="${pad}" y="86" fill="${DIM}" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1">${esc(subtitle)}</text>
   <line x1="${pad}" y1="104" x2="${width - pad}" y2="104" stroke="rgba(232,228,220,0.16)"/>
   ${body.join("\n  ")}
-  <text x="${pad}" y="${height - 14}" fill="${ACCENT}" font-family="ui-monospace, monospace" font-size="11">${sheets.length} SHEETS — every one generated from the package data, none of them a screenshot</text>
+  <text x="${pad}" y="${height - 14}" fill="${ACCENT}" font-family="ui-monospace, monospace" font-size="11">${sheets.length} SHEETS + ${cells.length - sheets.length} READ CARDS — every one generated from the package data, none of them a screenshot</text>
 </svg>`;
 }
 

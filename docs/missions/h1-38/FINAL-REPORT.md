@@ -859,3 +859,127 @@ right for a drawing; the phone view has a sheet made for it.
 
 `V-31` is still unmeasured, the vest is still prototype stage 1, and copper is unchanged. No measurement
 and no test is claimed.
+
+## 15. No plugs, and a phone rule, 2026-12-12
+
+Section 14 held A$210.00 and A$195.00 still, and filled the gap with an "unquoted process allowance" of
+A$165.45 and A$151.93. That is a plug: the total was fixed first and the residual invented to fit it.
+This section reverses it. Every total is now the sum of its own components.
+
+### 15.1 The two lines, component by component
+
+| Line | Component | A$ | Basis | How the number is made |
+|---|---|---|---|---|
+| `V-01` | Platinum-cure silicone, 35 Shore A | 11.04 | verified | 127 g at A$86.90/kg (Dalchem kit, read 2026-12-12) |
+| | Casting, trimming, bonding labour | 31.59 | estimate | 30 + 6 + 20 = 56 min; 56 ÷ 60 × A$33.85 |
+| | Tool amortisation | 1.92 | estimate | A$9 600 ÷ 5 000 panels |
+| | **Total** | **44.55** | | 11.04 + 31.59 + 1.92 |
+| `V-02` | Platinum-cure silicone, 35 Shore A | 9.56 | verified | 110 g at A$86.90/kg |
+| | Casting, trimming, bonding labour | 31.59 | estimate | same 56 min |
+| | Tool amortisation | 1.92 | estimate | A$9 600 ÷ 5 000 |
+| | **Total** | **43.07** | | 9.56 + 31.59 + 1.92 |
+
+The other 36 vest lines carry no components: each is one `estimate` with no parts shown, so there is
+nothing to sum and nothing to plug. They are labelled unquoted, and they stay.
+
+### 15.2 The vest price, old and new
+
+| | Old | New | Change |
+|---|---|---|---|
+| `V-01` | A$210.00 | **A$44.55** | −165.45 |
+| `V-02` | A$195.00 | **A$43.07** | −151.93 |
+| Vest total, parts and line process | A$1 180.70 | **A$863.32** | **−A$317.38** |
+
+The fall is exactly the two plugs. Nothing else moved: mass is 903.90 g, the bill is 38 lines, and the
+two verified silicone components are the same numbers read at the same supplier.
+
+Pendant: A$135.79 → **A$135.82**, +A$0.03. `PN-01`'s "Machining, one-off, 10 days, A$12.95" had no
+arithmetic either, so it is now 23 min at the published casual minimum: 23 ÷ 60 × 33.85 = A$12.98, and
+the line is 5.05 + 12.98 = A$18.03.
+
+### 15.3 The three price figures
+
+| Figure | A$ | Arithmetic |
+|---|---|---|
+| A. Parts and line process | **863.32** | sum of the 38 bill lines; includes each panel's 56 min of casting labour and its tool share |
+| B. Parts plus assembly labour | **1 019.59** | 863.32 + 156.27 (277 min at A$33.85/h) |
+| C. Parts plus assembly plus tooling, one garment | **12 419.59** | 1 019.59 + 11 400 (A$9 600 mould set + A$1 800 lap jig) |
+
+What the customer price includes, stated plainly: A is the bill, B adds the hands that build the
+garment, C adds the tools bought once. The package now states all three, and `costAud` is A, computed as
+a sum in code rather than typed.
+
+### 15.4 Tooling, both ways
+
+| Run | Tooling per garment | Price per garment with tooling (B + tooling ÷ run) |
+|---|---|---|
+| 1 | **A$11 400.00** | **A$12 419.59** |
+| 10 | **A$1 140.00** | **A$2 159.59** |
+| 50 | **A$228.00** | **A$1 247.59** |
+
+The A$11 400 is one-off: an eight-cavity mould set (A$9 600, four cavities per panel) and the lap jig
+with its flat platen (A$1 800). Both are this package's per-cavity allowance, not quotes. Kept whole for
+a run of one, spread over the run after that. Neither is amortised into the bill line beyond the
+A$1.92 tool share, which is the mould over 5 000 panels.
+
+### 15.5 Two new checkers
+
+**`line-total` (sixteenth).** Recomputes every line from its components, and the package total from the
+bill. Fails when a total is not the sum, when a `verified` component names no source, or when an
+`estimate` component has no arithmetic — a component with no arithmetic is a plug. Proof, `H1.52`:
+1. Restore A$210.00 with the A$165.45 "Unquoted process allowance": fails, "is an estimate with no
+   arithmetic, so it is a plug".
+2. Set `V-01` to A$260.00 with its three real components: fails, "states A$260.00 but its components sum
+   to A$44.55".
+3. `costAud` at the old A$1 180.70: fails, "bill lines sum to A$863.32 but costAud states A$1180.70".
+4. Both real packages: silent.
+
+**`phone-legibility` (seventeenth).** Every sheet declares the smallest type used for a key label and
+its canvas width. The checker computes the rendered size at 390 px and requires at least 9 px, or a read
+card. Proof: strip `readCard` from the vest sheets and every one fails with its rendered size in the
+message; the real lists are silent.
+
+### 15.6 Phone legibility, sheet by sheet
+
+| Sheet | Canvas px | Key text px | At 390 px | Verdict |
+|---|---|---|---|---|
+| `vest-dimensioned-front` | 1240 | 9 | 2.83 | read card |
+| `vest-elevation-rear` | 1240 | 9 | 2.83 | read card |
+| `vest-elevation-side` | 1240 | 9 | 2.83 | read card |
+| `vest-section-gel` | 1240 | 9 | 2.83 | read card |
+| `vest-detail-electrode` | 1240 | 9 | 2.83 | read card |
+| `vest-detail-connector` | 1240 | 9 | 2.83 | read card |
+| `vest-exploded` | 1240 | 9 | 2.83 | read card |
+| `vest-wiring` | 1240 | 9 | 2.83 | read card |
+| `vest-assembly` | 1240 | 9 | 2.83 | read card |
+| `vest-detail-joint` | 800 | 21 | 10.24 | **passes** |
+| `pendant-elevation-front` | 1240 | 9 | 2.83 | read card |
+| `pendant-elevation-side` | 1240 | 9 | 2.83 | read card |
+| `pendant-elevation-rear` | 1240 | 9 | 2.83 | read card |
+| `pendant-section-band` | 1240 | 9 | 2.83 | read card |
+| `pendant-section-cavity` | 1240 | 9 | 2.83 | read card |
+| `pendant-detail-point` | 1240 | 9 | 2.83 | read card |
+| `pendant-detail-bail` | 1240 | 9 | 2.83 | read card |
+| `pendant-detail-button` | 1240 | 9 | 2.83 | read card |
+| `pendant-exploded` | 1240 | 9 | 2.83 | read card |
+| `pendant-wiring` | 1240 | 9 | 2.83 | read card |
+| `pendant-assembly` | 1240 | 9 | 2.83 | read card |
+
+Twenty read cards, one per failing sheet, generated by `scripts/h1-38/render-readcards.mts`: 800 px
+canvas, title 34 px, every other line 20 or 21 px, so the smallest text is 9.75 px at 390 px. Each card
+names its full sheet. A test reads every card and fails if any drops below 20 px. The galleries now show
+each card beside its sheet.
+
+### 15.7 Counts, after this turn
+
+| | Before | After |
+|---|---|---|
+| Package checkers | 15 | **17** |
+| Read cards | 0 | **20** |
+| Vest cost, parts and line process | A$1 180.70 (with two plugs) | **A$863.32** |
+| Pendant cost | A$135.79 | **A$135.82** |
+| Vest mass | 903.90 g | 903.90 g |
+| Checklist rows | 97 | **105** |
+
+`V-31` is still unmeasured, the vest is still prototype stage 1, copper is unchanged. No measurement and
+no test is claimed.

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 472" width="800" height="472" role="img" aria-label="Wiring diagram read card">
+  <rect width="800" height="472" fill="#0a0b0d"/>
+  <g><text x="44" y="120" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="34" letter-spacing="2">WIRING DIAGRAM</text>
+  <text x="44" y="164" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">Every block on its rail, every net drawn from the</text>
+  <text x="44" y="192" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">electrical section.</text>
+  <line x1="44" y1="244" x2="756" y2="244" stroke="rgba(232,228,220,0.18)"/>
+  <text x="44" y="288" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-battery</text>
+  <text x="294" y="288" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">90 mAh ±5</text>
+  <text x="44" y="322" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-runtime</text>
+  <text x="294" y="322" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">8.18 h ±0.5</text>
+  <text x="44" y="372" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">6 part callout(s) on the full sheet</text>
+  <text x="44" y="412" fill="#e0a25a" font-family="ui-monospace, monospace" font-size="20">FULL DRAWING: pendant-wiring.svg</text></g>
+  <text x="44" y="448" fill="#5f5c57" font-family="ui-monospace, monospace" font-size="20">READ CARD · 800 px canvas · no type below 20 px</text>
+</svg>

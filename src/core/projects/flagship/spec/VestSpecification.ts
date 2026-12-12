@@ -668,12 +668,12 @@ const BOM: BomEntry[] = [
     qty: 1,
     spec: "Cast silicone 35A, lime, M size - one panel in 4 cast segments bonded on 12 mm laps",
     sourcing: "Custom cast",
-    unitCostAud: 210,
+    unitCostAud: 44.55,
     costBasis: "estimate",
     leadTimeDays: 28,
     pieces: 4,
     cavities: 4,
-    note: "One bonded panel, four cast pieces, four cavities: eight castings per garment with V-02. The mass below is the bonded panel, 4 x 31.75 g. Tooling is priced on its own row, not inside this line.",
+    note: "One bonded panel, four cast pieces, four cavities: eight castings per garment with V-02. This total is material plus this line's labour plus its share of the tool: 11.04 + 31.59 + 1.92 = 44.55. The shop's overhead, yield and packing are quoted by nobody, so they are not in the total and the line is not a customer price.",
     price: [
       {
         label: "Platinum-cure silicone, 35 Shore A",
@@ -698,12 +698,6 @@ const BOM: BomEntry[] = [
         checkedOn: "2026-12-12",
         arithmetic: "9 600 / 5 000 = 1.92 per panel",
       },
-      {
-        label: "Unquoted process allowance: overhead, yield and packing, the balance of the earlier A$198.96",
-        aud: 165.45,
-        basis: "estimate",
-        arithmetic: "210.00 - 11.04 silicone - 31.59 labour - 1.92 tooling = 165.45",
-      },
     ],
   },
   {
@@ -712,12 +706,12 @@ const BOM: BomEntry[] = [
     qty: 1,
     spec: "Cast silicone 35A, lime, M size - one panel in 4 cast segments bonded on 12 mm laps",
     sourcing: "Custom cast",
-    unitCostAud: 195,
+    unitCostAud: 43.07,
     costBasis: "estimate",
     leadTimeDays: 28,
     pieces: 4,
     cavities: 4,
-    note: "Shares the eight-cavity mould family with V-01: four mirrored cavities. One bonded panel, four cast pieces. The silicone is verified; the casting and the tooling are not.",
+    note: "Shares the eight-cavity mould family with V-01: four mirrored cavities. This total is 9.56 + 31.59 + 1.92 = 43.07. Overhead, yield and packing are unquoted and are not in it.",
     price: [
       {
         label: "Platinum-cure silicone, 35 Shore A",
@@ -741,12 +735,6 @@ const BOM: BomEntry[] = [
         basis: "estimate",
         checkedOn: "2026-12-12",
         arithmetic: "9 600 / 5 000 = 1.92 per panel",
-      },
-      {
-        label: "Unquoted process allowance: overhead, yield and packing, the balance of the earlier A$185.44",
-        aud: 151.93,
-        basis: "estimate",
-        arithmetic: "195.00 - 9.56 silicone - 31.59 labour - 1.92 tooling = 151.93",
       },
     ],
   },
@@ -923,7 +911,7 @@ export const VEST_SPECIFICATION: ProductSpecification = {
     assemblyMinutes: ASSEMBLY_MINUTES,
     assemblyCostAud: Math.round((ASSEMBLY_MINUTES / 60) * 33.85 * 100) / 100,
     includedInCostAud: false,
-    note: "The bill price is parts and process only. Assembly labour is stated here and excluded from costAud, as a recorded decision of this turn: a published award minimum is a floor, not a shop rate, and quoting it as a product cost would understate what a builder charges. The segment route adds 20 minutes to a-v-01 (6 to 26), which is A$11.28 at this rate.",
+    note: "The bill price is material, the labour written into each line, and each line's tool share. Garment assembly labour is stated here and is not in costAud, because a published award minimum is a floor and not a shop rate. The segment route adds 20 minutes to a-v-01 (6 to 26), which is A$11.28 at this rate.",
   },
   toleranceStacks: VEST_FITS,
   performanceRequirements: [
@@ -945,7 +933,7 @@ export const VEST_SPECIFICATION: ProductSpecification = {
   massG: 903.9,
   wornMassG: 847.9,
   massUnknownMaxG: 30,
-  costAud: 1180.7,
+  costAud: Math.round(BOM.reduce((sum, entry) => sum + entry.unitCostAud * entry.qty, 0) * 100) / 100,
   verifiedPrices: 0,
   verifiedCostComponents: 2,
 };

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 840" width="800" height="840" role="img" aria-label="Dimensioned front elevation read card">
+  <rect width="800" height="840" fill="#0a0b0d"/>
+  <g><text x="44" y="120" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="34" letter-spacing="2">DIMENSIONED FRONT ELEVATION</text>
+  <text x="44" y="164" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">Torso outline, six front nodes and the core module,</text>
+  <text x="44" y="192" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">with the electrode positions and the four segment</text>
+  <text x="44" y="220" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">joints dimensioned.</text>
+  <line x1="44" y1="272" x2="756" y2="272" stroke="rgba(232,228,220,0.18)"/>
+  <text x="44" y="316" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-101</text>
+  <text x="294" y="316" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">980 mm ±10</text>
+  <text x="44" y="350" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-102</text>
+  <text x="294" y="350" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">330 mm ±5</text>
+  <text x="44" y="384" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-104</text>
+  <text x="294" y="384" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">55 mm ±3</text>
+  <text x="44" y="418" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-106</text>
+  <text x="294" y="418" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">170 mm ±5</text>
+  <text x="44" y="452" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-107</text>
+  <text x="294" y="452" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">16 mm ±2</text>
+  <text x="44" y="486" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-111</text>
+  <text x="294" y="486" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">34 mm ±0.3</text>
+  <text x="44" y="520" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-113</text>
+  <text x="294" y="520" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">92 mm ±4</text>
+  <text x="44" y="554" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-123</text>
+  <text x="294" y="554" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">9 mm ±0.2</text>
+  <text x="44" y="588" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-138</text>
+  <text x="294" y="588" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">12 mm ±1</text>
+  <text x="44" y="622" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-139</text>
+  <text x="294" y="622" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">281 mm ±2</text>
+  <text x="44" y="656" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-140</text>
+  <text x="294" y="656" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">177 mm ±2</text>
+  <text x="44" y="690" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-144</text>
+  <text x="294" y="690" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">4 count</text>
+  <text x="44" y="740" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">6 part callout(s) on the full sheet</text>
+  <text x="44" y="780" fill="#e0a25a" font-family="ui-monospace, monospace" font-size="20">FULL DRAWING: vest-dimensioned-front.svg</text></g>
+  <text x="44" y="816" fill="#5f5c57" font-family="ui-monospace, monospace" font-size="20">READ CARD · 800 px canvas · no type below 20 px</text>
+</svg>
