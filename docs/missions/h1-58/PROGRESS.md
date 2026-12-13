@@ -592,3 +592,10 @@ Still imperfect after this pass:
 - The 1:1 pendant view is dominated by the 500 mm chain; the product is small.
 - `vest-05` tether and bus still read as one dark line down the front at a
   glance, although they are three separate runs.
+
+## Phase 8, last correction
+
+The emblem was 1.1 mm too high: the triangle's apex sat at y 39.53 and its outer
+halo band at 40.73, past the window's 39.9 top and past the 25 x 40 body, so the
+close-up showed a cyan tip on the bezel. The element is 0.90 x and 0.5 mm lower
+now (apex 38.26, halo 39.33, window 39.9). Measured, not guessed.

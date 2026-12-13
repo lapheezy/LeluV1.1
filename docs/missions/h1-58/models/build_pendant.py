@@ -243,9 +243,16 @@ def emblem(mesh, centre, z):
     emission, behind the core, so the edge is a ramp from the lit colour to the
     dark glass. Two steps read as a fringe; four read as a glow.
     """
-    cy = float(centre[1])
-    tri_h, gap, circ_d, bar_h, bar_w, tri_w = 5.6, 1.0, 6.0, 1.95, 12.0, 8.4
-    apex = cy + 7.775
+    # phase 8: the emblem sat 1.1 mm too high. Measured: the triangle's apex was
+    # at y 39.53 and its outer halo band at 40.73, past the window's 39.9 top and
+    # past the 25 x 40 body, so a cyan tip showed on the bezel in the close-up.
+    # The element is 0.90 x and 0.5 mm lower now: apex 38.25, halo inside the
+    # window. Height 14.0 mm, 0.65 x the 21.6 mm window.
+    S = 0.90
+    cy = float(centre[1]) - 0.5
+    tri_h, gap, circ_d, bar_h, bar_w, tri_w = (5.6 * S, 1.0 * S, 6.0 * S,
+                                               1.95 * S, 12.0 * S, 8.4 * S)
+    apex = cy + 7.775 * S
     tri = np.array([[0.0, apex, z], [tri_w / 2, apex - tri_h, z],
                     [-tri_w / 2, apex - tri_h, z]])
     cc = np.array([0.0, apex - tri_h - gap - circ_d / 2])
