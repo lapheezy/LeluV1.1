@@ -253,8 +253,13 @@ def strand(mesh, name, surf, ss, yy, off, mat, half_t=None):
                    t[i] * sgn, mat)
 
 
-def _patch_boundary(a, b, c, d, n=5):
-    """20 points around the rect (a..b, c..d) with the corners shared."""
+def _patch_boundary(a, b, c, d, n=11):
+    """Points around the rect (a..b, c..d), corners shared with neighbours.
+
+    Phase 11: 10 points per edge, so this loop and a plain patch's 10 x 10 grid
+    share every boundary vertex. The old 4-point edge left a T-junction at every
+    patch border, and those T-junctions are the dark grid the close-up showed.
+    """
     t = np.linspace(0.0, 1.0, n)
     pts = [(a + (b - a) * u, c) for u in t[:-1]]
     pts += [(b, c + (d - c) * u) for u in t[:-1]]
@@ -284,9 +289,10 @@ def gel_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
         sa = np.asarray(sa, float)
         ya = np.minimum(np.asarray(ya, float),
                         np.asarray(topf(sa), float).reshape(-1) - 2.0)
-        return surf.point(sa, ya, o)
+        return surf.point(sa, ya, o), ya
 
     qo, qi, qr = [], [], []
+    no, ni, nw = [], [], []
     for i in range(ns):
         for j in range(ny):
             a, b, c, d = se[i], se[i + 1], ye[j], ye[j + 1]
@@ -303,34 +309,64 @@ def gel_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
             if (my - r > c + 2.0 and my + r < d - 2.0
                     and my + r < top_m - 12.0 and 0 < j < ny - 1):
                 HOLE_COUNTS[name] = HOLE_COUNTS.get(name, 0) + 1
+                # phase 11: 40 boundary points (10 per edge) against a 40-point
+                # hole rim: the rim is a smooth ring, not a 16-gon, and the
+                # patch border no longer T-junctions against its neighbour.
                 bd = _patch_boundary(a, b, c, d)
-                outer_f = lift(bd[:, 0], bd[:, 1], oo)
-                outer_b = lift(bd[:, 0], bd[:, 1], io)
+                outer_f, yb = lift(bd[:, 0], bd[:, 1], oo)
+                outer_b, _ = lift(bd[:, 0], bd[:, 1], io)
+                nf = surf.normal(bd[:, 0], yb)
                 ang = np.arctan2(bd[:, 1] - my, bd[:, 0] - ms)
-                in_f = lift(ms + r * np.cos(ang), my + r * np.sin(ang), oo)
-                in_b = lift(ms + r * np.cos(ang), my + r * np.sin(ang), io)
+                hs, hy = ms + r * np.cos(ang), my + r * np.sin(ang)
+                in_f, _ = lift(hs, hy, oo)
+                in_b, _ = lift(hs, hy, io)
+                nin = surf.normal(hs, hy)
+                # in-plane radial direction at every rim point, so the lip can
+                # turn from the face into the hole wall
+                ctr, _ = lift(np.full_like(hs, ms), np.full_like(hy, my), oo)
+                dvec = in_f - ctr
+                dvec /= np.linalg.norm(dvec, axis=1, keepdims=True) + 1e-12
+                er = dvec - (dvec * nin).sum(1, keepdims=True) * nin
+                er /= np.linalg.norm(er, axis=1, keepdims=True) + 1e-12
+                lip_f = nin + 0.9 * er
+                lip_f /= np.linalg.norm(lip_f, axis=1, keepdims=True) + 1e-12
+                lip_b = -nin + 0.9 * er
+                lip_b /= np.linalg.norm(lip_b, axis=1, keepdims=True) + 1e-12
                 n = len(bd)
                 for k in range(n):
                     k2 = (k + 1) % n
                     qo.append([in_f[k], in_f[k2], outer_f[k2], outer_f[k]])
+                    no.append([lip_f[k], lip_f[k2], nf[k2], nf[k]])
                     qi.append([outer_b[k], outer_b[k2], in_b[k2], in_b[k]])
+                    ni.append([-nf[k], -nf[k2], lip_b[k2], lip_b[k]])
                     qr.append([in_f[k], in_b[k], in_b[k2], in_f[k2]])
+                    nw.append([-er[k], -er[k], -er[k2], -er[k2]])
             else:
-                gs = np.linspace(a, b, 6)
-                gy = np.linspace(c, d, 6)
+                # phase 11: 10 x 10 points per patch, sampled on the analytic
+                # surface normal, so each face shades as a smooth surface. The
+                # 5-point boundary was one flat quad per patch, and that is the
+                # flat shading the close-up showed.
+                gs = np.linspace(a, b, 10)
+                gy = np.linspace(c, d, 10)
                 Sg, Yg = np.meshgrid(gs, gy)
-                Pf = lift(Sg.ravel(), Yg.ravel(), oo).reshape(Sg.shape + (3,))
-                Pb = lift(Sg.ravel(), Yg.ravel(), io).reshape(Sg.shape + (3,))
-                for u in range(5):
-                    for v in range(5):
+                Pf, yc = lift(Sg.ravel(), Yg.ravel(), oo)
+                Pb, _ = lift(Sg.ravel(), Yg.ravel(), io)
+                Pf = Pf.reshape(Sg.shape + (3,))
+                Pb = Pb.reshape(Sg.shape + (3,))
+                Np = surf.normal(Sg.ravel(), yc).reshape(Sg.shape + (3,))
+                for u in range(9):
+                    for v in range(9):
                         qo.append([Pf[v, u], Pf[v, u + 1], Pf[v + 1, u + 1], Pf[v + 1, u]])
+                        no.append([Np[v, u], Np[v, u + 1], Np[v + 1, u + 1], Np[v + 1, u]])
                         qi.append([Pb[v, u], Pb[v + 1, u], Pb[v + 1, u + 1], Pb[v, u + 1]])
+                        ni.append([-Np[v, u], -Np[v + 1, u], -Np[v + 1, u + 1], -Np[v, u + 1]])
     if not qo:
         return
-    mesh.add_flat_quads(name + " sheet", np.array(qo), MAT["gel_lime"])
-    mesh.add_flat_quads(name + " sheet back", np.array(qi), MAT["gel_mint"])
+    mesh.add_quads(name + " sheet", np.array(qo), np.array(no), MAT["gel_lime"])
+    mesh.add_quads(name + " sheet back", np.array(qi), np.array(ni), MAT["gel_mint"])
     if qr:
-        mesh.add_flat_quads(name + " sheet hole wall", np.array(qr), MAT["gel_mint"])
+        mesh.add_quads(name + " sheet hole wall", np.array(qr), np.array(nw),
+                       MAT["gel_mint"])
 
 
 def gel_ribs(mesh, surf, topf, s0, s1, name):

@@ -124,6 +124,21 @@ class Mesh:
                                np.stack([base[:, 0], base[:, 0] + 2, base[:, 0] + 3], 1)], 0)
         self.add_raw(name, quads.reshape(-1, 3), np.repeat(fn, 4, axis=0), tris, mat)
 
+    def add_quads(self, name, quads, norms, mat):
+        """Quads with one normal per vertex, so the surface shades smoothly."""
+        quads = np.asarray(quads, np.float64).reshape(-1, 4, 3)
+        norms = np.asarray(norms, np.float64).reshape(-1, 4, 3)
+        if len(quads) == 0:
+            return
+        nq = len(quads)
+        base = (np.arange(nq) * 4)[:, None]
+        tris = np.concatenate([
+            np.stack([base[:, 0], base[:, 0] + 1, base[:, 0] + 2], 1),
+            np.stack([base[:, 0], base[:, 0] + 2, base[:, 0] + 3], 1)], 0)
+        nl = np.linalg.norm(norms, axis=-1, keepdims=True)
+        norms = norms / (nl + 1e-12)
+        self.add_raw(name, quads.reshape(-1, 3), norms.reshape(-1, 3), tris, mat)
+
     def add_flat_tris(self, name, tris_xyz, mat):
         t = np.asarray(tris_xyz, np.float64).reshape(-1, 3, 3)
         if len(t) == 0:
