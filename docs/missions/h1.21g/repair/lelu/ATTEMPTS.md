@@ -221,9 +221,19 @@ nested INSIDE the previous test. It still ran as an indented subtest and passed
 not to touch.
 
 **Applied, then reverted:** applied through `scripts/h1-20/apply.ts` (scope:
-the two paths, so a created file would be refused), 5/5 pass and her subtest
-listed. Because the deliverable is not a top-level test and an existing line
-was altered, it does not meet the task. Reverted for the retry.
+the two paths, so a created file would be refused), exit 0, two files read back
+(source sha256 `4acf4e18…`, test sha256 `a51b113e…`). Because the deliverable is
+not a top-level test and an existing line was altered, it does not meet the
+task. Reverted for the retry.
+
+**Measured on that exact applied state** (`repair/proof-lelu-c1-full.log`): her
+test file 5 tests, 5 pass, exit 0 (her test listed as an indented subtest); the
+focused suite including `tests/continuation-context.test.ts` 7 tests, 7 pass,
+exit 0; `npx tsc -b --force` exit 0. The state was rebuilt from her recorded
+diff and each file's sha256 matched the applier's record byte for byte, because
+a second `apply.ts` call on the same run is refused: the isolated workspace was
+already removed, so the applied bytes cannot be verified (the correct refusal,
+not a fault).
 
 **The tightening, and why:** her attempt anchored one line too early. Only the
 append range changed in the retry: line 188 is the file's last line and is
