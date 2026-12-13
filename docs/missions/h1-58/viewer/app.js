@@ -6,8 +6,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const MODELS = {
-  pendant: { url: '../models/pendant.glb?v=17', label: 'EEG pendant' },
-  vest: { url: '../models/vest.glb?v=17', label: 'Slime vest' },
+  pendant: { url: '../models/pendant.glb?v=18', label: 'EEG pendant' },
+  vest: { url: '../models/vest.glb?v=18', label: 'Slime vest' },
 };
 
 const canvas = document.getElementById('view');
