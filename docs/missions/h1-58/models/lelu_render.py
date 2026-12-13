@@ -25,7 +25,8 @@ MATERIALS = [
     dict(name="copper_dark", albedo=(0.760, 0.470, 0.380), metal=1.0, rough=0.46),
     dict(name="copper_cavity", albedo=(0.560, 0.330, 0.260), metal=1.0, rough=0.62),
     dict(name="copper_satin", albedo=(0.900, 0.600, 0.480), metal=1.0, rough=0.55),
-    dict(name="glass_black", albedo=(0.030, 0.028, 0.045), metal=0.0, rough=0.05),
+    dict(name="glass_black", albedo=(0.030, 0.028, 0.045), metal=0.0, rough=0.05,
+         trans=0.86, ior=1.52),
     dict(name="steel", albedo=(0.870, 0.885, 0.900), metal=1.0, rough=0.22),
     dict(name="charcoal", albedo=(0.115, 0.115, 0.125), metal=0.0, rough=0.58),
     dict(name="black_soft", albedo=(0.030, 0.030, 0.036), metal=0.0, rough=0.44),
@@ -35,6 +36,17 @@ MATERIALS = [
     dict(name="gel_mint", albedo=(0.600, 0.880, 0.470), metal=0.0, rough=0.35),
     dict(name="gold", albedo=(1.000, 0.760, 0.330), metal=1.0, rough=0.16),
     dict(name="form_grey", albedo=(0.560, 0.565, 0.575), metal=0.0, rough=0.85),
+    dict(name="gasket", albedo=(0.075, 0.075, 0.080), metal=0.0, rough=0.72),
+    dict(name="webbing", albedo=(0.055, 0.055, 0.060), metal=0.0, rough=0.80),
+    dict(name="liner", albedo=(0.660, 0.640, 0.610), metal=0.0, rough=0.92),
+    dict(name="flex_bus", albedo=(0.100, 0.085, 0.060), metal=0.5, rough=0.35),
+    dict(name="guide_acrylic", albedo=(0.055, 0.052, 0.070), metal=0.0, rough=0.10),
+    dict(name="emblem_cyan", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
+         emis=(0.05, 0.62, 0.78)),
+    dict(name="emblem_violet", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
+         emis=(0.40, 0.07, 0.72)),
+    dict(name="led_glow", albedo=(0.30, 0.60, 0.16), metal=0.0, rough=0.20,
+         emis=(0.22, 0.62, 0.10)),
 ]
 
 MAT = {m["name"]: i for i, m in enumerate(MATERIALS)}
@@ -214,6 +226,7 @@ KEY_DIR /= np.linalg.norm(KEY_DIR)
 FILL_DIR = np.array([0.78, 0.10, 0.32])
 FILL_DIR /= np.linalg.norm(FILL_DIR)
 RIM_DIR = np.array([0.22, 0.55, -0.80])
+BACK_DIR = np.array([-0.18, 0.42, -0.89])
 RIM_DIR /= np.linalg.norm(RIM_DIR)
 
 
@@ -281,6 +294,7 @@ def shade(P, nbuf, mbuf, V, shadow, ao):
     alb = np.zeros_like(P)
     metal = np.zeros(P.shape[:2])
     rough = np.ones(P.shape[:2])
+    emis = np.zeros_like(P)
     for i, m in enumerate(MATERIALS):
         sel = mbuf == i
         if not sel.any():
@@ -288,6 +302,8 @@ def shade(P, nbuf, mbuf, V, shadow, ao):
         alb[sel] = m["albedo"]
         metal[sel] = m["metal"]
         rough[sel] = m["rough"]
+        if m.get("emis"):
+            emis[sel] = m["emis"]
 
     sh = shadow.astype(np.float64)[..., None]
     ao3 = ao.astype(np.float64)[..., None]
@@ -295,6 +311,7 @@ def shade(P, nbuf, mbuf, V, shadow, ao):
     ndl_k = np.clip((N * KEY_DIR).sum(-1), 0, 1)[..., None]
     ndl_f = np.clip((N * FILL_DIR).sum(-1), 0, 1)[..., None]
     ndl_r = np.clip((N * RIM_DIR).sum(-1), 0, 1)[..., None]
+    ndl_b = np.clip((N * BACK_DIR).sum(-1), 0, 1)[..., None]
 
     Hk = KEY_DIR + V
     Hk /= np.linalg.norm(Hk, axis=-1, keepdims=True) + 1e-12
@@ -308,6 +325,7 @@ def shade(P, nbuf, mbuf, V, shadow, ao):
     col = diff_col * (ndl_k * sh * 1.15)
     col += diff_col * (ndl_f * 0.20)
     col += diff_col * (ndl_r * 0.28)
+    col += diff_col * (ndl_b * 0.32)
     col += spec_col * (spec_k * (ndl_k > 0) * (0.2 + 0.8 * sh) * 0.60)
     col += spec_col * (ndl_r ** 30 * 0.10)
 
@@ -321,9 +339,89 @@ def shade(P, nbuf, mbuf, V, shadow, ao):
 
     col += diff_col * (env.mean(-1)[..., None] * (0.18 + 0.82 * ao3) * 0.42)
 
+    col = col + emis * 0.95
     x = col * 1.05
     x = x / (x + 0.80) * 1.80
     return np.clip(x, 0, 1) ** (1 / 2.2)
+
+
+def split_by_material(mesh, ids, keep):
+    """A copy of the mesh with only the triangles whose material is (or is not) in ids."""
+    sub = Mesh()
+    mask = np.isin(mesh.m, ids)
+    if not keep:
+        mask = ~mask
+    for (name, v0, vc, t0, tc) in mesh.parts:
+        tm = mask[t0:t0 + tc]
+        if not tm.any():
+            continue
+        tris = mesh.t[t0:t0 + tc][tm]
+        local = tris - v0
+        used = np.unique(local)
+        remap = np.zeros(vc, np.int64)
+        remap[used] = np.arange(len(used))
+        sub.add_raw(name, mesh.v[v0:v0 + vc][used], mesh.n[v0:v0 + vc][used],
+                    remap[local], mesh.m[t0:t0 + tc][tm])
+    return sub.build() if sub.parts else None
+
+
+def glass_composite(img, gmesh, cam, W, H, band=400, strength=90.0,
+                    smoke=(0.26, 0.24, 0.36), depth=None):
+    """Screen-space glass: refraction of what is behind, Fresnel, and a highlight.
+
+    A rasteriser cannot trace a refraction ray, so the refracted direction is
+    projected to a screen offset and the already-shaded image is read there. The
+    Fresnel term and the reflection come from the environment, so edges go bright
+    and the middle shows the lit emblem.
+    """
+    zb, nb, mb = rasterise(gmesh, cam, W, H)
+    near = np.isfinite(zb)
+    if depth is not None:
+        # Only draw the glass where it is really the nearest surface. Without
+        # this the glass shell painted over the back plate from a rear view.
+        solid = np.isfinite(depth)
+        closer = zb <= np.where(solid, depth, np.inf) * 1.0005 + 1e-3
+        near &= ~solid | closer
+    if not near.any():
+        return img
+    out = img.copy()
+    for y0 in range(0, H, band):
+        y1 = min(y0 + band, H)
+        m = near[y0:y1]
+        if not m.any():
+            continue
+        ys, xs = np.mgrid[y0:y1, 0:W]
+        dep = np.where(np.isfinite(zb[y0:y1]), zb[y0:y1], 1e6)
+        P = cam.point(xs.astype(float), ys.astype(float), dep, W, H)
+        V = cam.eye - P
+        V /= np.linalg.norm(V, axis=-1, keepdims=True) + 1e-12
+        N = nb[y0:y1].astype(np.float64)
+        N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
+        flip = (N * V).sum(-1) < 0
+        N[flip] *= -1
+        ndv = np.clip((N * V).sum(-1), 0, 1)
+        F = (0.04 + 0.96 * (1 - ndv) ** 5)[..., None]
+        refl = 2 * ndv[..., None] * N - V
+        env = environment(refl)
+
+        d = -V
+        eta = 1.0 / 1.52
+        ci = np.clip((N * d).sum(-1, keepdims=True), -1, 1)
+        k = np.clip(1 - eta * eta * (1 - ci * ci), 0, 1)
+        t = eta * d - (eta * ci + np.sqrt(k)) * N
+        sx = np.clip(xs + (t * cam.r).sum(-1) * strength, 0, W - 1).astype(np.int32)
+        sy = np.clip(ys - (t * cam.u).sum(-1) * strength, 0, H - 1).astype(np.int32)
+        bg = img[sy, sx] * np.array(smoke)
+
+        Hk = KEY_DIR + V
+        Hk /= np.linalg.norm(Hk, axis=-1, keepdims=True) + 1e-12
+        ndh = np.clip((N * Hk).sum(-1), 0, 1)[..., None]
+        spec = (ndh ** 600) * 2.4 + (ndh ** 90) * 0.55 + (ndh ** 18) * 0.05
+        col = bg * (1 - F) + env * (F * 0.95 + 0.05) + spec
+        sub = out[y0:y1]
+        sub[m] = np.clip(col[m], 0, 1)
+    print("  glass composite: refraction + Fresnel + highlight")
+    return out
 
 
 def background(H, W):
@@ -337,7 +435,13 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
            shadow_half=None, label="", mode="shade"):
     t0 = time.time()
     RW, RH = W * ss, H * ss
-    zbuf, nbuf, mbuf = rasterise(mesh, cam, RW, RH)
+    glass_ids = [i for i, mm in enumerate(MATERIALS) if mm.get("trans")]
+    glass = None
+    solid = mesh
+    if glass_ids and mode == "shade":
+        glass = split_by_material(mesh, glass_ids, keep=True)
+        solid = split_by_material(mesh, glass_ids, keep=False) or mesh
+    zbuf, nbuf, mbuf = rasterise(solid, cam, RW, RH)
 
     if mode in ("normals", "depth"):
         near = np.isfinite(zbuf)
@@ -357,7 +461,7 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
     ortho = None
     smap = None
     if shadows:
-        lo, hi = mesh.v.min(0), mesh.v.max(0)
+        lo, hi = solid.v.min(0), solid.v.max(0)
         centre = (lo + hi) * 0.5
         half = shadow_half if shadow_half is not None else float(np.max(hi - lo)) * 0.60
         r = np.cross(KEY_DIR, [0, 1.0, 0])
@@ -367,8 +471,8 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
         u = np.cross(r, KEY_DIR)
         ortho = (centre, r, u, KEY_DIR, half)
         smap = np.full((shadow_res, shadow_res), -1e18, np.float32)
-        rasterise(mesh, cam, shadow_res, shadow_res, zbuf=smap, depth_only=True, ortho=ortho)
-        bias = half * 0.0016
+        rasterise(solid, cam, shadow_res, shadow_res, zbuf=smap, depth_only=True, ortho=ortho)
+        bias = half * 0.0038
 
     img = np.zeros((RH, RW, 3), np.float64)
     mask = np.zeros((RH, RW), bool)
@@ -393,6 +497,8 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
     print()
     b = background(RH, RW)
     img = np.where(mask[..., None], img, b)
+    if glass is not None:
+        img = glass_composite(img, glass, cam, RW, RH, depth=zbuf)
     out = img.reshape(H, ss, W, ss, 3).mean((1, 3))
     print(f"  render {label or 'image'} {W}x{H} ss={ss} tris={len(mesh.t):,} {time.time()-t0:.1f}s")
     return out

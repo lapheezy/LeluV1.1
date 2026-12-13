@@ -71,27 +71,37 @@ def dome(mesh, name, poly2, z_rim, z_apex, mat, rings=9):
     fan_normal(mesh, name + "_apex", P[-1, :-1], [0, 0, 1], mat)
 
 
-def wall_part(mesh, name, run, nrms, proud, half_depth, mat):
-    """A pad that follows the body wall: outer face, two z rims, two end caps."""
+def slab(mesh, name, run, nrms, proud, ylen, depth, mat):
+    """A raised slab on a side wall, sunk 0.4 mm into it so no face is coplanar.
+
+    An earlier wall-following pad left its outer face and the body wall a hair
+    apart and printed a moire hatch; a solid box cannot do that.
+    """
     run = np.asarray(run, float)[:, :2]
     nrms = np.asarray(nrms, float)[:, :3]
     outer = run + nrms[:, :2] * proud
-    for z in (-half_depth, half_depth):
+    inner = run - nrms[:, :2] * 0.06
+    for z in (-depth / 2, depth / 2):
         q = []
         for i in range(len(run) - 1):
-            q.append([np.r_[run[i], z], np.r_[run[i + 1], z],
+            q.append([np.r_[inner[i], z], np.r_[inner[i + 1], z],
                       np.r_[outer[i + 1], z], np.r_[outer[i], z]])
         mesh.add_flat_quads(name + "_rim", np.array(q), mat)
-    faces = np.stack([np.hstack([outer, np.full((len(run), 1), -half_depth)]),
-                      np.hstack([outer, np.full((len(run), 1), half_depth)])], 1)
+    faces = np.stack([np.hstack([outer, np.full((len(run), 1), -depth / 2)]),
+                      np.hstack([outer, np.full((len(run), 1), depth / 2)])], 1)
     Nr = np.repeat(nrms[:, None, :], 2, axis=1) * np.array([1.0, 1.0, 0.0])
     mesh.add_grid(name, faces, Nr, mat)
     mesh.add_flat_quads(name + "_end0",
-                        np.array([[np.r_[run[0], -half_depth], np.r_[outer[0], -half_depth],
-                                   np.r_[outer[0], half_depth], np.r_[run[0], half_depth]]]), mat)
+                        np.array([[np.r_[run[0], -depth / 2], np.r_[outer[0], -depth / 2],
+                                   np.r_[outer[0], depth / 2], np.r_[run[0], depth / 2]]]), mat)
     mesh.add_flat_quads(name + "_end1",
-                        np.array([[np.r_[run[-1], half_depth], np.r_[outer[-1], half_depth],
-                                   np.r_[outer[-1], -half_depth], np.r_[run[-1], -half_depth]]]), mat)
+                        np.array([[np.r_[run[-1], depth / 2], np.r_[outer[-1], depth / 2],
+                                   np.r_[outer[-1], -depth / 2], np.r_[run[-1], -depth / 2]]]), mat)
+    i = len(run) // 2
+    p = np.asarray(run[i], float)[:2]
+    n = np.asarray(nrms[i], float)[:3]
+    n = n / (np.linalg.norm(n) + 1e-12)
+    return np.array([float(p[0]), float(p[1]), 0.0]), n
 
 
 def pendant_runs(outline, nrms):
@@ -106,11 +116,152 @@ def pendant_runs(outline, nrms):
     return out
 
 
-def chain_path(n_links):
-    """500 mm necklace: an oval 30 x 115.5 mm whose perimeter is 500 mm."""
-    a, b = 30.0, 115.5
+BORE_Y = 43.4          # bore centre: above the 40 mm shoulder, derived from the bail height
+BORE_R = BAIL_BORE / 2  # 0.9 mm, dim-bail-bore
+
+
+def plate_loop(hb, ht, y0, y1, rt, n_side=8, n_arc=24):
+    """A tapered plate with a rounded top: the bail strap seen face on."""
+    yc = y1 - rt
+    pts = []
+    for i in range(n_side):
+        f = i / n_side
+        pts.append((hb + (ht - hb) * f, y0 + (yc - y0) * f))
+    for i in range(n_arc):
+        a = math.pi * i / n_arc
+        pts.append((ht * math.cos(a), yc + rt * math.sin(a)))
+    for i in range(n_side):
+        f = i / n_side
+        pts.append((-ht + (hb - ht) * f, yc + (y0 - yc) * f))
+    loop = np.array(pts, float)
+    return loop
+
+
+def radial_pair(outer, centre, inner_r, n=96):
+    """Cast n rays from the bore centre: outer plate edge and bore edge on each."""
+    ang = np.linspace(0, 2 * math.pi, n, endpoint=False)
+    d = np.stack([np.cos(ang), np.sin(ang)], 1)
+    P = outer - centre
+    E = np.roll(outer, -1, 0) - outer
+    den = d[:, None, 0] * E[None, :, 1] - d[:, None, 1] * E[None, :, 0]
+    num = P[None, :, 0] * E[None, :, 1] - P[None, :, 1] * E[None, :, 0]
+    safe = np.abs(den) < 1e-12
+    t = np.where(safe, -1.0, num / np.where(safe, 1.0, den))
+    t = np.where(t > 1e-6, t, np.inf)
+    return t.min(1), d
+
+
+def rounded_section(hw, hd, r, m=3):
+    """A closed rounded rectangle in (u, v): the bail strap cross-section."""
+    pts = []
+    for cu, cv, a0 in ((hw - r, hd - r, 0.0), (-(hw - r), hd - r, 0.5 * math.pi),
+                       (-(hw - r), -(hd - r), math.pi), (hw - r, -(hd - r), 1.5 * math.pi)):
+        for i in range(m + 1):
+            a = a0 + 0.5 * math.pi * i / m
+            pts.append((cu + r * math.cos(a), cv + r * math.sin(a)))
+    return np.array(pts)
+
+
+def bail(mesh):
+    """PN-23: one bent copper strap, 8.5 mm wide, with the real 1.8 mm bore.
+
+    The strap starts 7 mm inside the shoulder (full 5.1 mm section, so the join
+    with the body is buried, not a fin) and tapers to the 3.2 mm eye. The eye is
+    one solid: chamfered outer wall, bore wall and a face at each side.
+    """
+    hw = BAIL_W / 2
+    top = np.array([33.0, 35.0, 37.0, 38.8, 40.4])
+    depth = np.array([2.55, 2.45, 2.25, 2.00, 1.75])
+    rows = []
+    for y, hd in zip(top, depth):
+        sec = rounded_section(hw, hd, min(hd * 0.62, 1.0))
+        rows.append(np.hstack([sec[:, :1], np.full((len(sec), 1), y), sec[:, 1:]]))
+    P = np.stack(rows)
+    P = np.concatenate([P, P[:, :1]], 1)
+    N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))
+    N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
+    rad = P[..., [0, 2]]
+    sgn = np.sign(N[..., 0] * rad[..., 0] + N[..., 2] * rad[..., 1])
+    sgn[sgn == 0] = 1
+    N *= sgn[..., None]
+    mesh.add_grid("PN-23 bail strap", P, N, MAT["copper_satin"])
+
+    outer = plate_loop(hw, 3.4, 39.8, 45.9, 2.0)
+    centre = np.array([0.0, BORE_Y])
+    tmin, d = radial_pair(outer, centre, BORE_R, 96)
+    z_half, ch = 1.6, 0.35
+
+    def ring(z, inset, r):
+        o = centre + d * (tmin - inset)[:, None]
+        return np.hstack([o, np.full((96, 1), z)])
+
+    rings = [ring(-z_half, 0.0, 0), ring(-z_half + 0.28, ch, 0),
+             ring(z_half - 0.28, ch, 0), ring(z_half, 0.0, 0)]
+    P = np.stack(rings)
+    N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))
+    N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
+    radial = np.broadcast_to(d, (4, 96, 2))
+    sgn = np.sign((N[:, :, 0] * radial[:, :, 0] + N[:, :, 1] * radial[:, :, 1]))
+    sgn[sgn == 0] = 1
+    N *= sgn[:, :, None]
+    mesh.add_grid("PN-23 bail", P, N, MAT["copper_satin"])
+
+    # bore wall: a cylinder from face to face at the bore radius
+    arc = np.linspace(0, 2 * math.pi, 96, endpoint=False)
+    cir = np.stack([np.cos(arc), np.sin(arc)], 1) * BORE_R + centre
+    Pb = np.stack([np.hstack([cir, np.full((96, 1), z)]) for z in (-z_half, z_half)])
+    Nb = np.stack([np.hstack([-np.stack([np.cos(arc), np.sin(arc)], 1),
+                             np.zeros((96, 1))]) for _ in range(2)])
+    mesh.add_grid("PN-23 bore wall", Pb, Nb, MAT["copper_satin"])
+
+    face_out = centre + d * (tmin - ch)[:, None]
+    face_in = centre + d * BORE_R
+    for z in (-z_half, z_half):
+        ring_strip(mesh, "PN-23 bail face",
+                   np.hstack([face_out, np.full((96, 1), z)]),
+                   np.hstack([face_in, np.full((96, 1), z)]), MAT["copper_satin"])
+
+
+def emblem(mesh, centre, z):
+    """PN-03 emblem: triangle, circle and bar, cyan at the apex, violet at the base.
+
+    Height 15.55 mm is derived from dim-ratio-emblem 0.72 x the 21.6 mm window.
+    The three element sizes are proposed to fit inside the 17.4 mm low window.
+    """
+    cy = float(centre[1])
+    tri_h, gap, circ_d, bar_h, bar_w, tri_w = 5.6, 1.0, 6.0, 1.95, 12.0, 8.4
+    apex = cy + 7.775
+    tri = np.array([[0.0, apex, z], [tri_w / 2, apex - tri_h, z],
+                    [-tri_w / 2, apex - tri_h, z]])
+    mesh.add_flat_tris("PN-03 emblem triangle", tri[None], MAT["emblem_cyan"])
+    cc = np.array([0.0, apex - tri_h - gap - circ_d / 2])
+    a = np.linspace(0, 2 * math.pi, 40, endpoint=False)
+    disc = np.stack([cc[0] + np.cos(a) * circ_d / 2, cc[1] + np.sin(a) * circ_d / 2,
+                     np.full_like(a, z)], 1)
+    fan_normal(mesh, "PN-03 emblem circle", disc, [0, 0, 1], MAT["emblem_violet"])
+    by = cc[1] - circ_d / 2 - gap
+    bar = np.array([[bar_w / 2, by, z], [-bar_w / 2, by, z],
+                    [-bar_w / 2, by - bar_h, z], [bar_w / 2, by - bar_h, z]])
+    mesh.add_flat_quads("PN-03 emblem bar", bar[None], MAT["emblem_violet"])
+
+
+def chain_path(n_links, start_y=47.0):
+    """500 mm necklace: an oval loop whose perimeter is exactly 500 mm.
+
+    Half-width 58 mm is the width the loop needs to sit around a neck; the
+    half-height then follows from the stated 500 mm length.
+    """
+    a = 58.0
+    lo, hi = 20.0, 260.0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        if math.pi * (3 * (a + mid) - math.sqrt((3 * a + mid) * (a + 3 * mid))) < CHAIN_L:
+            lo = mid
+        else:
+            hi = mid
+    b = (lo + hi) / 2
     t = np.linspace(0, 2 * math.pi, 2000)
-    p = np.stack([a * np.sin(t), 162.5 - b * np.cos(t)], 1)
+    p = np.stack([a * np.sin(t), start_y + b - b * np.cos(t)], 1)
     seg = np.linalg.norm(np.diff(p, axis=0), axis=1)
     s = np.concatenate([[0], np.cumsum(seg)])
     total = s[-1]
@@ -144,6 +295,13 @@ def build(with_full_chain=True, with_back=True):
                np.hstack([outline, np.full((len(outline), 1), zf)]),
                np.hstack([win2, np.full((len(win2), 1), zf)]), MAT["copper_brushed"])
 
+    # 2b. inner skirt: closes the shell between the outer wall and the cavity
+    #     wall, so no cavity part shows at a grazing angle (found in the H1.58
+    #     side view: the PCB was visible through the body's side).
+    ring_strip(m, "PN-01 inner skirt",
+               np.hstack([outline, np.zeros((len(outline), 1))]),
+               np.hstack([win2, np.zeros((len(win2), 1))]), MAT["copper_cavity"])
+
     # 3. cavity: rebate to the glass seat, then the wall and the floor
     loft(m, "PN-01 cavity wall", win2, [zf, zf - SEAT, 0.0, -1.8, -2.8],
          [0, 0, 0, 0, 0], MAT["copper_cavity"], inward=True)
@@ -164,59 +322,64 @@ def build(with_full_chain=True, with_back=True):
                    np.hstack([plate2, np.full((len(plate2), 1), zb)]), [0, 0, -1],
                    MAT["copper_dark"])
 
-    # 5. inset glass: seat, rim wall, domed front
+    # 5. inset glass: seat, rim wall, domed front. The material carries a
+    #    transmittance, so it is drawn by the glass pass, not the opaque pass.
     pane2 = poly_above(win2, BAND_Y + 1e-6)
+    c = pane2.mean(0)
     fan_normal(m, "PN-02 glass seat",
                np.hstack([pane2, np.full((len(pane2), 1), zf - SEAT)]), [0, 0, 1],
                MAT["glass_black"])
     loft(m, "PN-02 glass rim", pane2, [zf - SEAT, RIM_Z], [0, 0], MAT["glass_black"])
     dome(m, "PN-02 glass dome", pane2, RIM_Z, APEX_Z, MAT["glass_black"])
 
-    # 6. light guide and the electronics mass inside the cavity
-    c = pane2.mean(0)
-    guide2 = c + (pane2 - c) * 0.93
-    loft(m, "PN-03 light guide", guide2, [zf - SEAT - 0.05, zf - SEAT - 0.85], [0, 0],
-         MAT["glass_black"])
+    # 6. light guide with the lit emblem, and the electronics mass in the cavity
+    guide2 = c + (pane2 - c) * 0.90
+    gz0, gz1 = 3.55, zf - SEAT - 0.05          # 0.8 mm guide behind the glass seat
+    loft(m, "PN-03 light guide", guide2, [gz0, gz1], [0, 0], MAT["guide_acrylic"])
+    fan_normal(m, "PN-03 light guide face",
+               np.hstack([guide2, np.full((len(guide2), 1), gz1)]), [0, 0, 1],
+               MAT["guide_acrylic"])
+    emblem(m, c, gz1 + 0.02)
     box(m, "PN-05 main PCB", (0, 26, 1.9), (18, 12, 0.8), MAT["pcb"])
     box(m, "PN-11 pouch cell", (0, 26.5, -0.6), (20, 14, 4.0), MAT["battery"])
+    # gasket land: 0.6 mm silicone under the back plate (dim-gasket)
+    ring_strip(m, "PN-30 gasket",
+               np.hstack([offset_loop(outline, 1.05), np.full((len(outline), 1), zb + BACKPLATE)]),
+               np.hstack([offset_loop(outline, 1.55), np.full((len(outline), 1), zb + BACKPLATE)]),
+               MAT["gasket"])
 
     # 7. sensor pad (left wall) and reference contact
     (pad_run, pad_n), (mod_run, mod_n) = pendant_runs(outline, nrms)
-    wall_part(m, "PN-12 sensor pad", pad_run, pad_n, PAD_PROUD, PAD_W / 2,
-              MAT["copper_satin"])
-    pn = pad_n[len(pad_run) // 2]
-    pn = pn / np.linalg.norm(pn)
-    pc = np.r_[pad_run[len(pad_run) // 2], 0.0] + pn * PAD_PROUD
+    pc, pn = slab(m, "PN-12 sensor pad", pad_run, pad_n, PAD_PROUD, PAD_LEN, PAD_W,
+                  MAT["copper_satin"])
+    pc = pc + pn * PAD_PROUD
     cylinder(m, "PN-13 gold contact", pc, pc + pn * 0.08, CONTACT_D / 2, MAT["gold"],
              seg=28, caps=True)
 
     # 8. module (right wall), button and two fasteners
-    wall_part(m, "PN-20 module", mod_run, mod_n, MOD_PROUD, MOD_W / 2, MAT["copper_satin"])
-    mi = len(mod_run) // 2
-    mn = mod_n[mi] / np.linalg.norm(mod_n[mi])
-    mc = np.r_[mod_run[mi], 0.0] + mn * MOD_PROUD
+    mc0, mn = slab(m, "PN-20 module", mod_run, mod_n, MOD_PROUD, MOD_H, MOD_W,
+                   MAT["copper_satin"])
+    mc = mc0 + mn * MOD_PROUD
     cylinder(m, "PN-21 button", mc + mn * 0.0, mc + mn * 0.8, BUTTON_D / 2, MAT["black_soft"],
              seg=28, dome=0.5)
     for k, sgn in ((-1, -1), (1, 1)):
         mc2 = mc + np.array([0, sgn * 4.0, 0])
         cylinder(m, "PN-22 fastener", mc2, mc2 + mn * 0.45, 1.0, MAT["steel"], seg=14)
 
-    # 9. bail, eyelet and jumper ring
-    box(m, "PN-23 bail foot", (0, 39.6, 0), (BAIL_W, 4.2, 1.6), MAT["copper_satin"])
-    for sx in (-1, 1):
-        box(m, "PN-23 bail post", (sx * (BAIL_W / 2 - 0.65), 42.0, 0), (1.3, 9.0, 1.6),
-            MAT["copper_satin"])
-    box(m, "PN-23 bail top", (0, 45.2, 0), (BAIL_W, 1.7, 1.6), MAT["copper_satin"])
-    # bore between the foot (top 41.7) and the top bar (bottom 44.35) = 2.65 mm
-    ring_y = 41.7 + (44.35 - 41.7) / 2.0
-    torus(m, "PN-24 jumper ring", (0, ring_y, 0), [1, 0, 0], [0, 1, 0],
-          (JUMPER_OD - LINK_WIRE) / 2, (JUMPER_OD - LINK_WIRE) / 2,
-          LINK_WIRE / 2, MAT["copper_dark"])
-    torus(m, "PN-25 eyelet", (0, 41.0, -4.6), [1, 0, 0], [0, 1, 0],
+    # 9. bail: one bent strap with a real 1.8 mm bore, not a frame of boxes
+    bail(m)
+    # The jumper ring threads the bore: its plane holds the bore axis, and its
+    # centre sits one ring radius in front, so the ring's top arc passes through
+    # the 1.8 mm bore and nothing else touches the eye.
+    ring_r = (JUMPER_OD - LINK_WIRE) / 2
+    torus(m, "PN-24 jumper ring", (0, BORE_Y, ring_r), [0, 1, 0], [0, 0, 1],
+          ring_r, ring_r, LINK_WIRE / 2, MAT["copper_dark"])
+    torus(m, "PN-25 eyelet", (0, 40.9, -4.35), [1, 0, 0], [0, 1, 0],
           (EYELET_OD - 1.2) / 2, (EYELET_OD - 1.2) / 2, 0.6, MAT["copper_dark"])
 
-    # 10. chain: 500 mm, 4 mm links, 1.2 mm wire (500 / 4 = 125 links)
-    pts, tang, total = chain_path(int(round(CHAIN_L / LINK_L)))
+    # 10. chain: 500 mm, 4 mm links, 1.2 mm wire (500 / 4 = 125 links),
+    #     hung from the top of the jumper ring
+    pts, tang, total = chain_path(int(round(CHAIN_L / LINK_L)), start_y=BORE_Y + JUMPER_OD / 2)
     t = np.array([0.0, -1.0, 0.0])
     for i in range(len(pts)):
         tg = np.r_[tang[i], 0.0]

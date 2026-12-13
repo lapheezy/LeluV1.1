@@ -176,3 +176,60 @@ modelling GUI is not possible here. The evidence therefore holds what the
 environment can actually produce: timestamped progressive renders, the final
 renders, the normals and depth G-buffer exports, the cavity view, and the build
 console log (`evidence/build-console.log`).
+
+# Phase 3 — detail pass and the defects the images showed (A + B)
+
+Phase 2 delivered two shaded products. Phase 3 rebuilt the parts that read
+wrong and added the detail the H1.38 rows ask for. Every fix below was found by
+looking at a render, not by reading a number.
+
+## Defects fixed, and how each one was found
+
+| Defect | What the image showed | Fix |
+|---|---|---|
+| Bail read as a buckle | front and 3/4 views: a flat tab pushed into a slot in the shoulder | one tapered strap, 8.5 mm wide, 5.1 mm section at the root buried 7 mm inside the shoulder, tapering to a 3.2 mm eye; the 1.8 mm bore is a real wall (chamfered outer wall, bore wall, a face at each side) |
+| Glass read as an opaque shade | front view: a flat violet panel | darker stack (guide albedo 0.055, smoke 0.26/0.24/0.36) and a real glass pass: screen-space refraction, Fresnel and a two-lobe highlight |
+| Glass painted over the back plate | rear view: a black panel where copper should be | the glass composite now tests the opaque depth buffer before it draws (it had no depth test at all) |
+| PCB visible through the body | side view at 90°: circuit traces on the outer wall | the body is surfaces only, so an inner skirt now closes the ring between the outer wall and the cavity wall |
+| Moire hatch on the module and pad | side view: a fine stripe pattern on the raised plate | the plate is built from the wall run with its rims 0.06 mm inside the wall, and the shadow bias is 0.0038 × the shadow half-extent (it was 0.0016 and the near-tangent faces self-shadowed) |
+| Jumper ring cut the eye | close-up: the 6 mm ring passed through solid plate | the ring's centre sits one ring radius in front of the eye, so its top arc passes through the 1.8 mm bore and nothing else |
+| Shoulder straps read as folded plates | front view: two plates meeting at the shoulder | the straps are the same sheet as the panels and are joined to both edges, so the join is one material |
+| Vest was five offset segments | front view: gaps between islands | one perforated net sheet per panel with strands at their real 16 mm width, plus a liner and a binder on every edge |
+
+## Detail added in this phase, by row
+
+Pendant: bezel face (`dim-proposed-bezel` 1.6), inset glass with a 0.4 mm proud
+rim and a 1.3 mm dome (both flagged against each other), glass seat and cavity
+wall, cavity floor, back plate with its rim, a 0.6 mm silicone gasket land,
+light guide, lit emblem (cyan apex, violet circle and bar), the 1.8 mm bore with
+its wall, the jumper ring, the eyelet, and 125 chain links that make the stated
+500 mm loop.
+
+Vest: one perforated gel net per panel, strand crossings continuous, a liner
+behind the gel, binders on all four edges, the two strap sheets, two closures
+with webbing and four-bar buckles, twelve node pucks with a bezel ring, two
+electrode domes and a LED ring each, and the sternum module with its bus and
+branch runs.
+
+## Labelling
+
+Nothing here is observed by measurement. The pendant frame outline is derived
+from the described teardrop; every constant carries its row id in the builder.
+The emblem's element sizes are proposed inside the 15.55 mm derived height. The
+vest's node positions are the row values; the electrode spacing is proposed.
+
+## The seven contradictions stay flagged
+
+Unchanged from phase 2, and one more was found by building:
+
+1. Window 23.1 mm tall vs the 1.6 mm bezel the same sheet gives.
+2. Glass "proud 0.4" vs the 1.3 mm dome rise.
+3. Module width 12.5 mm vs the 9.5 mm body depth: it must stand proud.
+4. Vest armhole 240 mm vs a 250 mm seam on a 330 mm body.
+5. Panel 538 mm vs two 281 mm segments.
+6. Chest depth: no row; 0.5 of the width is proposed.
+7. Shoulder taper 22 %: proposed.
+8. **New:** a 6 mm jumper ring (1.2 mm wire) cannot pass a 1.8 mm bore in a
+   3.2 mm plate. The ring is drawn threaded from the front face, which is the
+   only placement that does not cross the plate; the pair of rows still needs a
+   decision.

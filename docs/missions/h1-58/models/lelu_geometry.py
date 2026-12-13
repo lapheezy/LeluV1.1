@@ -326,6 +326,31 @@ def ribbon(mesh, name, centre_path, width_dir, half_width, thickness_dir, half_t
 # ----------------------------------------------------------------------------
 
 
+def shifted_copy(mesh, rules):
+    """Exploded copy: each part is moved by the first rule whose prefix matches."""
+    out = Mesh()
+    for (name, v0, vc, t0, tc) in mesh.parts:
+        d = np.zeros(3)
+        for pref, dd in rules:
+            if name.startswith(pref):
+                d = np.asarray(dd, float)
+                break
+        tris = mesh.t[t0:t0 + tc] - v0
+        out.add_raw(name, mesh.v[v0:v0 + vc] + d, mesh.n[v0:v0 + vc], tris, mesh.m[t0:t0 + tc])
+    return out.build()
+
+
+def filtered_copy(mesh, drop_prefixes):
+    """A copy without the parts whose name starts with any of these prefixes."""
+    out = Mesh()
+    for (name, v0, vc, t0, tc) in mesh.parts:
+        if any(name.startswith(p) for p in drop_prefixes):
+            continue
+        tris = mesh.t[t0:t0 + tc] - v0
+        out.add_raw(name, mesh.v[v0:v0 + vc], mesh.n[v0:v0 + vc], tris, mesh.m[t0:t0 + tc])
+    return out.build()
+
+
 def write_glb(mesh, path, name="model"):
     mesh.build()
     parts = []
@@ -373,13 +398,35 @@ def write_glb(mesh, path, name="model"):
                                "material": p["material"]}]} for p in prims]
     nodes = [{"mesh": i, "name": m["name"]} for i, m in enumerate(meshes)]
 
-    mats = [{"name": m["name"],
-             "pbrMetallicRoughness": {
-                 "baseColorFactor": [float(m["albedo"][0]), float(m["albedo"][1]),
-                                     float(m["albedo"][2]), 1.0],
-                 "metallicFactor": float(m["metal"]),
-                 "roughnessFactor": float(m["rough"])},
-             "doubleSided": True} for m in MATERIALS]
+    # glTF carries the same look the rasteriser uses: emissive parts glow and the
+    # cover glass is transmissive, so a viewer shows glass and not a dark panel.
+    mats = []
+    ext_used = set()
+    for m in MATERIALS:
+        entry = {"name": m["name"],
+                 "pbrMetallicRoughness": {
+                     "baseColorFactor": [float(m["albedo"][0]), float(m["albedo"][1]),
+                                         float(m["albedo"][2]), 1.0],
+                     "metallicFactor": float(m["metal"]),
+                     "roughnessFactor": float(m["rough"])},
+                 "doubleSided": True}
+        emis = m.get("emis")
+        if emis and max(emis) > 0.001:
+            peak = max(emis)
+            entry["emissiveFactor"] = [float(min(1.0, c / peak)) for c in emis]
+            if peak > 1.0:
+                entry["extensions"] = {"KHR_materials_emissive_strength":
+                                       {"emissiveStrength": round(float(peak), 3)}}
+                ext_used.add("KHR_materials_emissive_strength")
+        if m.get("trans"):
+            ex = entry.setdefault("extensions", {})
+            ex["KHR_materials_transmission"] = {"transmissionFactor": float(m["trans"])}
+            ex["KHR_materials_ior"] = {"ior": float(m.get("ior", 1.5))}
+            ex["KHR_materials_volume"] = {"thicknessFactor": float(m.get("thick", 1.5)),
+                                          "attenuationDistance": 40.0}
+            ext_used.update(["KHR_materials_transmission", "KHR_materials_ior",
+                             "KHR_materials_volume"])
+        mats.append(entry)
 
     while len(blob) % 4:
         blob.append(0)
@@ -394,6 +441,8 @@ def write_glb(mesh, path, name="model"):
         "bufferViews": views,
         "buffers": [{"byteLength": len(blob)}],
     }
+    if ext_used:
+        gltf["extensionsUsed"] = sorted(ext_used)
     js = json.dumps(gltf, separators=(",", ":")).encode()
     while len(js) % 4:
         js += b" "

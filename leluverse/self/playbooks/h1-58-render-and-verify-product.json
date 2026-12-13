@@ -1,0 +1,50 @@
+{
+  "id": "h1-58-render-and-verify-product",
+  "title": "Turn a dimension table into a shaded product, and accept it only after reading every view",
+  "why": "A model can be watertight, correctly dimensioned and still wrong: a bail reads as a buckle, a glass reads as a dark panel, a cavity shows through a shell, and an export silently drops the emissive parts. None of that is visible in the numbers. This playbook builds from cited rows, renders with an own rasteriser, reads every image, and only then calls a product verified. Twice in H1.58 the defect lived in the picture, not in the geometry: the glass pass painted over the back plate, and unknown materials exported as white.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "rows",
+      "title": "Start from the dimension rows, and label every number",
+      "kind": "note",
+      "why": "docs/missions/h1-38/EEG-PENDANT-SPEC.md and the vest sheet hold each value with a basis: observed, derived, proposed, unresolved. Copy the row id beside each constant in the builder, so a number in the model can be traced to a row. Never average two rows that disagree; flag the contradiction and keep both."
+    },
+    {
+      "id": "geometry",
+      "title": "Build solids, not surfaces, and check the joins",
+      "kind": "note",
+      "why": "Builders live in docs/missions/h1-58/models/build_pendant.py and build_vest.py: a loft is a surface: a body made only of lofts is hollow and shows its contents at grazing angles. Close the shell (an inner skirt between the outer wall and the cavity wall), and move every raised plate 0.4 mm into the wall it sits on, or its rim is coplanar with the wall and prints a moire hatch."
+    },
+    {
+      "id": "render",
+      "title": "Render with the project rasteriser, with glass and emissive passes",
+      "kind": "note",
+      "why": "docs/missions/h1-58/models/render_views.py drives it. lelu_render.py splits the mesh by material, shades the opaque part, then composites the glass with screen-space refraction, Fresnel and a highlight. The glass composite must test the opaque depth: without it, a rear view is painted over with the front glass."
+    },
+    {
+      "id": "read",
+      "title": "Read every image before showing it, and write down what is wrong",
+      "kind": "note",
+      "why": "Each view is opened and criticised in one sentence: what reads right, what reads wrong, what is a flag rather than a defect. H1.58 found the buckle bail, the pale glass, the floating back plate and the white export this way. An image nobody read is not evidence."
+    },
+    {
+      "id": "export",
+      "title": "Export glTF with the look, then check the JSON",
+      "kind": "note",
+      "why": "write_glb in docs/missions/h1-58/models/lelu_geometry.py must emit emissiveFactor plus KHR_materials_emissive_strength for lit parts, and KHR_materials_transmission/ior/volume for glass. A material the exporter does not know falls back to white. Parse the GLB JSON after writing it and confirm the material list matches MATERIALS."
+    },
+    {
+      "id": "viewer",
+      "title": "Load the real file in a browser and move it",
+      "kind": "note",
+      "why": "docs/missions/h1-58/viewer/ vendors three.js beside the page. Confirm the model loads (part and triangle counts in the panel), that the camera frames the bounding sphere, and that the canvas is the viewport size: setSize(width, height, false) leaves a canvas larger than the window and the object appears cut off at the right edge."
+    },
+    {
+      "id": "gate",
+      "title": "Commit, push, and prove the remote matches",
+      "kind": "note",
+      "why": "git rev-parse HEAD, cloud_git push, then git ls-remote to show the same SHA on the branch. Free space stays above 2 GB: the checkpoint tree is large, so keep renders small and check df -h /workspace after each phase."
+    }
+  ]
+}

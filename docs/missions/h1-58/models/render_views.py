@@ -1,0 +1,125 @@
+"""H1.58 view set: seven views per product, plus exploded and internal views.
+
+Every image is 1600 x 2000 and shaded by lelu_render.py. Run:
+
+  python3 render_views.py                 # everything
+  python3 render_views.py pendant          # one product's views
+  python3 render_views.py exploded internal
+"""
+
+import math
+import os
+import sys
+import time
+
+import numpy as np
+
+import build_pendant
+import build_vest
+from lelu_geometry import filtered_copy, shifted_copy
+from lelu_render import Camera, render, save_png
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.abspath(os.path.join(HERE, "..", "views"))
+os.makedirs(OUT, exist_ok=True)
+W, H = 1600, 2000
+
+
+def cam(az, el, dist, target, fov=30.0):
+    target = np.array(target, float)
+    a, e = math.radians(az), math.radians(el)
+    eye = target + dist * np.array([math.sin(a) * math.cos(e), math.sin(e),
+                                    math.cos(a) * math.cos(e)])
+    return Camera(eye, target, fov=fov)
+
+
+PENDANT_VIEWS = [
+    ("01-front", (0, 0, 105, (0, 24, 0))),
+    ("02-rear", (180, 0, 105, (0, 24, 0))),
+    ("03-side", (90, 0, 105, (0, 24, 0))),
+    ("04-three-quarter", (28, 12, 112, (0, 24, 0))),
+    ("05-closeup-bezel-emblem", (10, 3, 50, (0, 29, 0))),
+    ("06-closeup-bail-chain", (22, 16, 40, (0, 42, 0))),
+    ("07-human-scale", (12, 4, 620, (0, 130, 0))),
+]
+
+VEST_VIEWS = [
+    ("01-front", (0, 0, 1085, (0, 168, 8))),
+    ("02-rear", (180, 0, 1085, (0, 168, 8))),
+    ("03-side", (90, 0, 1085, (0, 168, 8))),
+    ("04-three-quarter", (17, 8, 1085, (0, 168, 8))),
+    ("05-closeup-sternum-module", (8, 6, 360, (0, 200, 96))),
+    ("06-closeup-node-and-seam", (30, 4, 330, (95, 140, 92))),
+    ("07-human-scale", (12, 3, 1450, (0, 200, 0))),
+]
+
+PENDANT_EXPLODE = [
+    ("PN-02 glass", (0, 0, 10.0)),
+    ("PN-03 light guide", (0, 0, 6.5)),
+    ("PN-05 main PCB", (0, 0, 3.0)),
+    ("PN-11 pouch cell", (0, 0, -1.5)),
+    ("PN-30 gasket", (0, 0, -8.5)),
+    ("PN-29 back plate", (0, 0, -12.0)),
+]
+
+VEST_EXPLODE = [
+    ("V-20", (0, 0, 118.0)),
+    ("V-03 closure left", (86.0, 0, 0)),
+    ("V-04 closure right", (-86.0, 0, 0)),
+    ("V-01 front panel", (0, 0, 62.0)),
+    ("V-02 back panel", (0, 0, -62.0)),
+]
+
+
+def main(argv):
+    want = argv or ["pendant", "vest", "exploded", "internal"]
+    t0 = time.time()
+    print("building geometry")
+    pendant = build_pendant.build().build()
+    vest = build_vest.build().build()
+    vest_form = build_vest.build(with_form=True).build()
+
+    if "pendant" in want:
+        for name, (az, el, d, tgt) in PENDANT_VIEWS:
+            path = os.path.join(OUT, f"pendant-{name}.png")
+            print(f"[pendant] {name}")
+            save_png(render(pendant, cam(az, el, d, tgt), W, H, ss=2,
+                            label=f"pendant {name}"), path)
+
+    if "vest" in want:
+        for name, (az, el, d, tgt) in VEST_VIEWS:
+            path = os.path.join(OUT, f"vest-{name}.png")
+            print(f"[vest] {name}")
+            save_png(render(vest_form, cam(az, el, d, tgt), W, H, ss=2,
+                            label=f"vest {name}"), path)
+
+    if "exploded" in want:
+        print("[pendant] exploded")
+        pe = shifted_copy(pendant, PENDANT_EXPLODE)
+        save_png(render(pe, cam(24, 16, 155, (0, 30, 0)), W, H, ss=2,
+                        label="pendant exploded"),
+                 os.path.join(OUT, "pendant-08-exploded.png"))
+        print("[vest] exploded")
+        ve = shifted_copy(vest, VEST_EXPLODE)
+        save_png(render(ve, cam(24, 10, 1560, (0, 172, 0)), W, H, ss=2,
+                        label="vest exploded"),
+                 os.path.join(OUT, "vest-08-exploded.png"))
+
+    if "internal" in want:
+        print("[pendant] internal (back plate and cavity floor off)")
+        pi = build_pendant.build(with_back=False).build()
+        save_png(render(pi, cam(200, 12, 105, (0, 26, 0)), W, H, ss=2,
+                        label="pendant internal"),
+                 os.path.join(OUT, "pendant-09-internal.png"))
+        print("[vest] internal (front gel sheets removed)")
+        vi = filtered_copy(vest, ["V-01 front panel V-0"])
+        vi = filtered_copy(vi, ["V-01 front panel liner", "V-01 front panel binder"])
+        save_png(render(vi, cam(14, 7, 900, (0, 172, 90)), W, H, ss=2,
+                        label="vest internal"),
+                 os.path.join(OUT, "vest-09-internal.png"))
+
+    print(f"done in {time.time() - t0:.0f} s")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
