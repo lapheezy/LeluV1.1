@@ -415,71 +415,41 @@ def gel_ribs(mesh, surf, topf, s0, s1, name):
                    np.full_like(r, c), off, MAT["gel_lime"], half_t=RIB_H)
 
 
+LINER_PITCH = 13.0
+WEAVE_H = 0.62
+
+
 def liner_sheet(mesh, surf, topf, name):
-    """The woven skin-contact liner (proposed in H1.38), 1.2 mm inside the gel."""
+    """The woven skin-contact liner (proposed in H1.38), 1.2 mm inside the gel.
+
+    Phase 11: the liner was one smooth grey shell at every zoom, so it carries
+    a 13 mm basket weave now. The weave is modelled into the liner surface — a
+    two-way ripple of 0.62 mm on a 13 mm cell, with the vertex normals tilted
+    by the ripple's own slope — instead of separate thread parts, so the weave
+    can never stand off the skin and read as a row of rods. Pitch and depth are
+    proposed; no H1.38 row gives a weave.
+    """
     off = -(GEL_T / 2 + 1.2)
-    S = np.linspace(10.0, PANEL_W - 10.0, 74)
+    S = np.linspace(10.0, PANEL_W - 10.0, 150)
     H = np.maximum(topf(S) - 8.0, 12.0)
-    V = np.linspace(0, 1, 44)
+    V = np.linspace(0.0, 1.0, 76)
     rows = []
     for i, s in enumerate(S):
         rows.append(surf.point(np.full_like(V, s), V * H[i], off))
     P = np.stack(rows)
-    Nr = np.repeat(surf.normal(S)[:, None, :], len(V), axis=1)
+    w = 2.0 * np.pi / LINER_PITCH
+    SS = np.repeat(S[:, None], len(V), axis=1)
+    YY = V[None, :] * H[:, None]
+    n0 = surf.normal(SS, YY)
+    P = P + (WEAVE_H * (np.sin(w * SS) + np.sin(w * YY)))[..., None] * n0
+    ds = np.gradient(P, axis=0)
+    ds /= np.linalg.norm(ds, axis=2, keepdims=True) + 1e-12
+    dy = np.gradient(P, axis=1)
+    dy /= np.linalg.norm(dy, axis=2, keepdims=True) + 1e-12
+    gs = WEAVE_H * w * np.cos(w * SS)
+    gy = WEAVE_H * w * np.cos(w * YY)
+    Nr = n0 - gs[..., None] * ds - gy[..., None] * dy
     mesh.add_grid(name, P, Nr, MAT["liner"])
-
-
-LINER_PITCH = 13.0
-
-
-def thread(mesh, name, pts, nrms, half_w=0.65, half_t=0.45):
-    """One raised weave thread, open ended: its ends sit under the binder."""
-    t = np.gradient(pts, axis=0)
-    t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
-    across = np.cross(nrms, t)
-    across /= np.linalg.norm(across, axis=1, keepdims=True) + 1e-12
-    geom_ribbon(mesh, name, pts, across, half_w, nrms, half_t,
-                MAT["liner_thread"], seg=8)
-
-
-def liner_weave(mesh, surf, topf, name):
-    """Rib cells of raised thread on the liner's skin face (phase 11, proposed).
-
-    The liner was one smooth grey shell at every zoom. It carries a 13 mm grid
-    of 1.3 mm threads 0.5 mm proud on its inner face now, the verticals passing
-    over the horizontals, so it reads as a woven fabric and not as a moulded
-    shell. Pitch and thread size are proposed; no H1.38 row gives a weave.
-    """
-    off = -(GEL_T / 2 + 1.2)
-    smax = np.linspace(0.0, PANEL_W, 240)
-    top = np.asarray(topf(smax), float).reshape(-1)
-    for sv in np.arange(10.0, PANEL_W - 10.0, LINER_PITCH):
-        h = float(np.interp(sv, smax, top)) - 12.0
-        if h < 40.0:
-            continue
-        yy = np.arange(8.0, h, 12.0)
-        if len(yy) < 2:
-            continue
-        ss = np.full_like(yy, sv)
-        P = surf.point(ss, yy, off - 0.50)
-        thread(mesh, f"{name} warp {sv:.0f}", P, surf.normal(ss, yy))
-    ss = np.arange(10.0, PANEL_W - 10.0, 12.0)
-    hh = np.interp(ss, smax, top) - 12.0
-    for c in np.arange(12.0, 300.0, LINER_PITCH):
-        runs, cur = [], []
-        for sv, good in zip(ss, c <= hh):
-            if good:
-                cur.append(sv)
-            else:
-                if len(cur) > 1:
-                    runs.append(np.array(cur))
-                cur = []
-        if len(cur) > 1:
-            runs.append(np.array(cur))
-        for k, r in enumerate(runs):
-            P = surf.point(r, np.full_like(r, c), off - 0.85)
-            thread(mesh, f"{name} weft {c:.0f}" + (f" p{k}" if k else ""), P,
-                   surf.normal(r))
 
 
 def binder(mesh, surf, topf, side_name):
@@ -979,7 +949,6 @@ def panel(mesh, surf, topf, side_name):
     binder(mesh, surf, topf, side_name)
     hem_bead(mesh, surf, side_name)
     liner_sheet(mesh, surf, topf, side_name + " liner")
-    liner_weave(mesh, surf, topf, side_name + " liner")
     # phase 5 decision 2: one continuous cast sheet per panel, not four segments.
     # The 0.4 mm segment steps that printed a ridge at the lap are gone with it.
     gel_sheet(mesh, surf, topf, -6.0, PANEL_W + 6.0, -6.0, PANEL_H + 6.0, 0.0,

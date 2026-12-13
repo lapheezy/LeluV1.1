@@ -680,3 +680,84 @@ Still imperfect:
 - The liner is a smooth grey shell; it has no weave at any zoom.
 - `pendant-08` shows the port on the far side of the module, so the new port is
   only proved by `pendant-02`.
+
+# Phase 11 - the polish pass
+
+Heru accepted phase 10 and asked for the six imperfections in that list, in this
+order. Each item has a before copy at `views/debug-before11-<name>.png`, taken
+from `fd132bf8`.
+
+1. **Vest form.** The section was one ellipse extruded from hem to shoulder,
+   which is why every view read as a barrel. `shape(y)` now gives a width and a
+   depth multiplier: 0.90 wide and 0.86 deep at the 120 mm waist, back to 1.000
+   (the 404.6 x 202.3 mm ellipse, perimeter 980.0 mm, d-v-101) at 215..250 mm,
+   and 0.930/0.905 at the hem, with the last 30 mm rolled 4 % under. A 8 mm bead
+   R 4 mm at y -3 replaces the 16 mm flat hem binder, so the rim is a soft roll
+   and not a drum edge. The front neckline fell 2 mm over its whole 170 mm width;
+   it now scoops 34 mm below the 268 mm crowns (the back 22 mm) with zero slope at
+   both ends. The surface normal is taken from the section's own taper, so the
+   faces shade with the body. Waist, hem roll and neck depths are **proposed**;
+   no H1.38 row gives them. Section at the waist: 364.1 x 174.0 mm, perimeter
+   871.9 mm. The strap still tops out at 274.0 mm.
+2. **Panel faces and holes.** Each patch was one flat quad on one normal and each
+   perforation was a 16-gon. The sheet carries a normal per vertex sampled from
+   the surface, each patch is a 10 x 10 grid on that normal, and the patch
+   boundary loop has 10 points per edge shared with its neighbour, so the
+   T-junction grid of dark lines at every border is gone. A hole patch runs 40
+   boundary points to a 40-point rim with a lip that turns into the 3.5 mm wall.
+   Skin 3.5 mm and the 1.6 mm ribs are unchanged. Hole count is 57 of 78 patches
+   per panel (was 60 of 78): the deeper neckline removes three patch rows' worth
+   of holes under the top edge. The 22 mm hole and 46 mm pitch are unchanged.
+3. **Strap ends.** Each run ended in a flat 40 x 1.7 mm cut at 120 mm. A 20 mm
+   half-round cap with a 0.45 mm bevel closes each end, six 2.4 mm thread
+   stitches sit 10 mm above it, and the run moves from 130 to 145 mm from each
+   seam, so the band clears the 18.1 mm node bezel by 2 mm. A horizontal rib that
+   crosses a strap is cut under it: at 3.2 mm the strap's inner face is below the
+   3.35 mm rib crown, and the uncut rib printed through the webbing as a pale
+   step. Both ends are still 120 mm below the crown.
+4. **Liner.** It was a smooth grey grid. It carries a 13 mm basket weave now,
+   modelled into the liner's own surface: a two-way ripple of 0.62 mm on a 13 mm
+   cell, with every vertex normal tilted by the ripple's own slope, so the weave
+   is shading and shape on the liner, not parts laid on it. Proposed: no row
+   gives a weave. The first attempt used separate thread ribbons 1.3 mm wide,
+   0.5 mm proud of the liner; in `vest-03` and `vest-04` they drew as a forest of
+   thin grey rods across the gel, so the weave moved into the surface and the
+   121 thread parts per panel are gone. The vest build is 167,098 triangles and
+   565 parts (was 181,980 and 928).
+5. **Exploded chain.** The 32 mm heap is replaced by one flat spiral in the plane
+   that faces the camera: 4.5 turns, radius 7 to 28 mm, 4.7 mm radial pitch for
+   4 mm links. Every link keeps its place in the run and alternates flat and
+   upright. The camera moves to 280 mm so the spiral and the parts stack both fit.
+6. **Render time.** `lelu_render.render(win=)` draws a display-row window with
+   the full-frame projection, and `render_tiles` stacks three windows with a
+   72-row overlap and cuts them back. `pendant-01` and `pendant-05` are drawn at
+   ss=3 in three tiles. Measured: pendant-01 tiles 42.5 / 57.0 / 39.2 s, total
+   139 s (one pass: 121 s); pendant-05 tiles 44.7 / 61.0 / 44 s. Nothing over
+   90 s. The tiled image equals a single-pass render of the same frame to a mean
+   difference of 0.0126 grey levels (0.08 % of pixels over 2/255, at the frame
+   edge and inside the glass), so framing and resolution are unchanged. The first
+   attempt used the tile's aspect instead of the frame's and squeezed the pendant
+   to a third of its width; the numeric comparison against the single pass caught
+   it.
+
+Also: `vest-06` keeps `shadow_bias=0.022` in `render_views.py`, so the fix is in
+the script and not in a one-off command.
+
+Still imperfect after this pass:
+
+- The gel sheet's 1.7 mm ribs still meet the sheet in a hard line; at 2x that
+  line is a fine dark/bright pixel pair on the sheet, and it is geometry, not a
+  seam (the normals are identical across every patch border).
+- The soft hem is a bead, not a folded hem: it reads as a rolled edge from every
+  view but it is a tube, not cloth turned under.
+- The vest's neckline binder is 16 mm wide on all four edges, as d-v-107 gives
+  the strand, so the neck opening still shows a thick pale collar at 1:1.
+- The liner weave is a two-way ripple in the liner's own surface, not a thread
+  path that goes over and under: at 2x it reads as a basket weave, at 1:1 as a
+  fine grid of dots.
+- `vest-10` is named "back three-quarter" but frames the front from above; that
+  has been true since phase 7 and the camera is on record now.
+- `pendant-08` shows the port on the far side of the module, so the port is still
+  proved only by `pendant-02`.
+- The pendant's exploded chain spiral is 56 mm across, so the parts stack is
+  drawn smaller than in phase 10 to make room for it.

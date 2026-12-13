@@ -1,6 +1,6 @@
 {
  "mission": "H1.58",
- "generated_utc": "20261213T073608Z",
+ "generated_utc": "20261213T090411Z",
  "renderer": "docs/missions/h1-58/models/lelu_render.py (numpy rasteriser, CPU)",
  "units": "millimetres",
  "pendant": {
@@ -1236,14 +1236,14 @@
   ]
  },
  "vest": {
-  "tris": 105426,
-  "verts": 92720,
+  "tris": 167098,
+  "verts": 165446,
   "camera": "fov 30, azimuth 17 deg, elevation 8 deg, distance 1085 mm",
   "parts": [
    {
     "name": "V-01 front panel binder",
-    "verts": 5754,
-    "tris": 10660
+    "verts": 4074,
+    "tris": 7540
    },
    {
     "name": "V-01 front panel binder_end0",
@@ -1256,24 +1256,29 @@
     "tris": 13
    },
    {
+    "name": "V-01 front panel hem bead",
+    "verts": 2800,
+    "tris": 5174
+   },
+   {
     "name": "V-01 front panel liner",
-    "verts": 3256,
-    "tris": 6278
+    "verts": 11400,
+    "tris": 22350
    },
    {
     "name": "V-01 front panel gel sheet",
-    "verts": 5940,
-    "tris": 2970
+    "verts": 15924,
+    "tris": 7962
    },
    {
     "name": "V-01 front panel gel sheet back",
-    "verts": 5940,
-    "tris": 2970
+    "verts": 15924,
+    "tris": 7962
    },
    {
     "name": "V-01 front panel gel sheet hole wall",
-    "verts": 3840,
-    "tris": 1920
+    "verts": 9120,
+    "tris": 4560
    },
    {
     "name": "V-01 front panel rib s61",
@@ -1327,8 +1332,8 @@
    },
    {
     "name": "V-01 front panel rib s245",
-    "verts": 288,
-    "tris": 506
+    "verts": 252,
+    "tris": 440
    },
    {
     "name": "V-01 front panel rib s245_end0",
@@ -1352,8 +1357,8 @@
    },
    {
     "name": "V-01 front panel rib s337",
-    "verts": 288,
-    "tris": 506
+    "verts": 252,
+    "tris": 440
    },
    {
     "name": "V-01 front panel rib s337_end0",
@@ -1402,8 +1407,8 @@
    },
    {
     "name": "V-01 front panel rib y30",
-    "verts": 468,
-    "tris": 836
+    "verts": 156,
+    "tris": 264
    },
    {
     "name": "V-01 front panel rib y30_end0",
@@ -1426,9 +1431,59 @@
     "tris": 16
    },
    {
+    "name": "V-01 front panel rib y30 p1",
+    "verts": 156,
+    "tris": 264
+   },
+   {
+    "name": "V-01 front panel rib y30 p1_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y30 p1_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y30 p1 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-01 front panel rib y30 p1 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-01 front panel rib y30 p2",
+    "verts": 108,
+    "tris": 176
+   },
+   {
+    "name": "V-01 front panel rib y30 p2_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y30 p2_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y30 p2 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-01 front panel rib y30 p2 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
     "name": "V-01 front panel rib y90",
-    "verts": 468,
-    "tris": 836
+    "verts": 156,
+    "tris": 264
    },
    {
     "name": "V-01 front panel rib y90_end0",
@@ -1451,9 +1506,59 @@
     "tris": 16
    },
    {
+    "name": "V-01 front panel rib y90 p1",
+    "verts": 156,
+    "tris": 264
+   },
+   {
+    "name": "V-01 front panel rib y90 p1_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y90 p1_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y90 p1 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-01 front panel rib y90 p1 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-01 front panel rib y90 p2",
+    "verts": 108,
+    "tris": 176
+   },
+   {
+    "name": "V-01 front panel rib y90 p2_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y90 p2_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y90 p2 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-01 front panel rib y90 p2 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
     "name": "V-01 front panel rib y165",
-    "verts": 468,
-    "tris": 836
+    "verts": 156,
+    "tris": 264
    },
    {
     "name": "V-01 front panel rib y165_end0",
@@ -1476,9 +1581,59 @@
     "tris": 16
    },
    {
+    "name": "V-01 front panel rib y165 p1",
+    "verts": 156,
+    "tris": 264
+   },
+   {
+    "name": "V-01 front panel rib y165 p1_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y165 p1_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y165 p1 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-01 front panel rib y165 p1 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-01 front panel rib y165 p2",
+    "verts": 108,
+    "tris": 176
+   },
+   {
+    "name": "V-01 front panel rib y165 p2_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y165 p2_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y165 p2 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-01 front panel rib y165 p2 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
     "name": "V-01 front panel rib y240",
-    "verts": 384,
-    "tris": 682
+    "verts": 96,
+    "tris": 154
    },
    {
     "name": "V-01 front panel rib y240_end0",
@@ -1497,6 +1652,31 @@
    },
    {
     "name": "V-01 front panel rib y240 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-01 front panel rib y240 p1",
+    "verts": 84,
+    "tris": 132
+   },
+   {
+    "name": "V-01 front panel rib y240 p1_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y240 p1_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-01 front panel rib y240 p1 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-01 front panel rib y240 p1 end1",
     "verts": 48,
     "tris": 16
    },
@@ -1772,8 +1952,8 @@
    },
    {
     "name": "V-02 back panel binder",
-    "verts": 5754,
-    "tris": 10660
+    "verts": 4074,
+    "tris": 7540
    },
    {
     "name": "V-02 back panel binder_end0",
@@ -1786,24 +1966,29 @@
     "tris": 13
    },
    {
+    "name": "V-02 back panel hem bead",
+    "verts": 2800,
+    "tris": 5174
+   },
+   {
     "name": "V-02 back panel liner",
-    "verts": 3256,
-    "tris": 6278
+    "verts": 11400,
+    "tris": 22350
    },
    {
     "name": "V-02 back panel gel sheet",
-    "verts": 5640,
-    "tris": 2820
+    "verts": 15924,
+    "tris": 7962
    },
    {
     "name": "V-02 back panel gel sheet back",
-    "verts": 5640,
-    "tris": 2820
+    "verts": 15924,
+    "tris": 7962
    },
    {
     "name": "V-02 back panel gel sheet hole wall",
-    "verts": 3840,
-    "tris": 1920
+    "verts": 9120,
+    "tris": 4560
    },
    {
     "name": "V-02 back panel rib s61",
@@ -1857,8 +2042,8 @@
    },
    {
     "name": "V-02 back panel rib s245",
-    "verts": 276,
-    "tris": 484
+    "verts": 264,
+    "tris": 462
    },
    {
     "name": "V-02 back panel rib s245_end0",
@@ -1882,8 +2067,8 @@
    },
    {
     "name": "V-02 back panel rib s337",
-    "verts": 276,
-    "tris": 484
+    "verts": 264,
+    "tris": 462
    },
    {
     "name": "V-02 back panel rib s337_end0",
@@ -1932,8 +2117,8 @@
    },
    {
     "name": "V-02 back panel rib y30",
-    "verts": 468,
-    "tris": 836
+    "verts": 156,
+    "tris": 264
    },
    {
     "name": "V-02 back panel rib y30_end0",
@@ -1956,9 +2141,59 @@
     "tris": 16
    },
    {
+    "name": "V-02 back panel rib y30 p1",
+    "verts": 156,
+    "tris": 264
+   },
+   {
+    "name": "V-02 back panel rib y30 p1_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y30 p1_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y30 p1 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y30 p1 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y30 p2",
+    "verts": 108,
+    "tris": 176
+   },
+   {
+    "name": "V-02 back panel rib y30 p2_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y30 p2_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y30 p2 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y30 p2 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
     "name": "V-02 back panel rib y90",
-    "verts": 468,
-    "tris": 836
+    "verts": 156,
+    "tris": 264
    },
    {
     "name": "V-02 back panel rib y90_end0",
@@ -1981,9 +2216,59 @@
     "tris": 16
    },
    {
+    "name": "V-02 back panel rib y90 p1",
+    "verts": 156,
+    "tris": 264
+   },
+   {
+    "name": "V-02 back panel rib y90 p1_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y90 p1_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y90 p1 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y90 p1 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y90 p2",
+    "verts": 108,
+    "tris": 176
+   },
+   {
+    "name": "V-02 back panel rib y90 p2_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y90 p2_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y90 p2 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y90 p2 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
     "name": "V-02 back panel rib y165",
-    "verts": 468,
-    "tris": 836
+    "verts": 156,
+    "tris": 264
    },
    {
     "name": "V-02 back panel rib y165_end0",
@@ -2006,9 +2291,59 @@
     "tris": 16
    },
    {
+    "name": "V-02 back panel rib y165 p1",
+    "verts": 156,
+    "tris": 264
+   },
+   {
+    "name": "V-02 back panel rib y165 p1_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y165 p1_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y165 p1 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y165 p1 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y165 p2",
+    "verts": 108,
+    "tris": 176
+   },
+   {
+    "name": "V-02 back panel rib y165 p2_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y165 p2_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y165 p2 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y165 p2 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
     "name": "V-02 back panel rib y240",
-    "verts": 300,
-    "tris": 528
+    "verts": 96,
+    "tris": 154
    },
    {
     "name": "V-02 back panel rib y240_end0",
@@ -2027,6 +2362,56 @@
    },
    {
     "name": "V-02 back panel rib y240 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y240 p1",
+    "verts": 36,
+    "tris": 44
+   },
+   {
+    "name": "V-02 back panel rib y240 p1_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y240 p1_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y240 p1 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y240 p1 end1",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y240 p2",
+    "verts": 84,
+    "tris": 132
+   },
+   {
+    "name": "V-02 back panel rib y240 p2_end0",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y240 p2_end1",
+    "verts": 33,
+    "tris": 11
+   },
+   {
+    "name": "V-02 back panel rib y240 p2 end0",
+    "verts": 48,
+    "tris": 16
+   },
+   {
+    "name": "V-02 back panel rib y240 p2 end1",
     "verts": 48,
     "tris": 16
    },
@@ -2361,6 +2746,106 @@
     "tris": 9
    },
    {
+    "name": "V-01/V-02 shoulder strap A front tip face",
+    "verts": 36,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A front tip face in",
+    "verts": 36,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A front tip bevel1",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A front tip bevel2",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A front tip bevel3",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A front stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A front stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A front stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A front stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A front stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A back tip face",
+    "verts": 36,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A back tip face in",
+    "verts": 36,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A back tip bevel1",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A back tip bevel2",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A back tip bevel3",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A back stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A back stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A back stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A back stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A back stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
     "name": "V-01/V-02 shoulder strap B",
     "verts": 360,
     "tris": 624
@@ -2419,6 +2904,106 @@
     "name": "V-01/V-02 shoulder strap B edge_end1",
     "verts": 27,
     "tris": 9
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B front tip face",
+    "verts": 36,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B front tip face in",
+    "verts": 36,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B front tip bevel1",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B front tip bevel2",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B front tip bevel3",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B front stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B front stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B front stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B front stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B front stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B back tip face",
+    "verts": 36,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B back tip face in",
+    "verts": 36,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B back tip bevel1",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B back tip bevel2",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B back tip bevel3",
+    "verts": 48,
+    "tris": 24
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B back stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B back stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B back stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B back stitch",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B back stitch",
+    "verts": 24,
+    "tris": 12
    },
    {
     "name": "V-20 dock pocket",

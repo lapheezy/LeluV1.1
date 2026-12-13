@@ -43,7 +43,7 @@ MATERIALS = [
     dict(name="liner", albedo=(0.130, 0.124, 0.118), metal=0.0, rough=0.96),
     # phase 11: the raised thread of the liner weave, a little lighter than the
     # ground so the rib cells read at 2x on the inside of the garment
-    dict(name="liner_thread", albedo=(0.205, 0.194, 0.180), metal=0.0, rough=0.90),
+    dict(name="liner_thread", albedo=(0.168, 0.160, 0.150), metal=0.0, rough=0.92),
     dict(name="flex_bus", albedo=(0.100, 0.085, 0.060), metal=0.5, rough=0.35),
     dict(name="guide_acrylic", albedo=(0.055, 0.052, 0.070), metal=0.0, rough=0.10),
     # phase 9: the guide's front face, 2 per cent of the emblem's own light in it.

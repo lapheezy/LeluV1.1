@@ -27,15 +27,15 @@ in `../PROGRESS.md`.
 
 | File | What it shows | What is still wrong |
 |---|---|---|
-| `vest-01-front.png` | One cast gel sheet with 22 mm holes on a 46 mm pitch, 16 mm ribs raised 1.6 mm, twelve flat node pucks with bezel rings and two electrodes each, the sternum module with its LED, the two webbing straps, the closures at both seams | The straps stand up from the shoulder and are cut flat at the crown; rib ends show below the hem binder |
+| `vest-01-front.png` | One cast gel sheet with 22 mm holes on a 46 mm pitch, 16 mm ribs raised 1.6 mm, twelve flat node pucks with bezel rings and two electrodes each, the sternum module with its LED, the two webbing straps with rounded sewn ends, the closures at both seams | The neckline binder reads as a 16 mm pale collar at 1:1; a rib still meets the sheet in a hard line at 2x |
 | `vest-02-rear.png` | The back: the same sheet and ribs, six nodes, the spine bus and the two seam bridge connectors at the shoulders, no module | A pale fin stands at the neckline centre; one perforation sits in it |
-| `vest-03-side.png` | The seam: webbing with stitch rows, the four-bar buckle, the keeper, the hinge plate and knuckles, the gel thickness, the straps over the shoulder | The binder and strap laps make a pale flange at the top corner |
+| `vest-03-side.png` | The seam and the new profile: 0.90 x 0.86 at the waist against 1.0 x 1.0 at the chest, the soft hem bead, the straps over the shoulder | The binder and strap laps make a pale flange at the top corner |
 | `vest-04-three-quarter.png` | The garment as a whole, both shoulder joins, the closures, the module, the holes seen at an angle | The straps still read as ears from this angle |
 | `vest-05-closeup-sternum-module.png` | The module, its LED, the 26 mm tether above it, the bus jogging in from the side, a node with its flat bezel and two electrodes | The tether's strip cap makes a bow-tie shape |
-| `vest-06-closeup-node-and-seam.png` | A node on the sheet at close range: the bezel ring, two electrodes, the 20-gon hole walls, the rib crossings | This frame no longer includes the seam, so the file name promises more than it shows |
+| `vest-06-closeup-node-and-seam.png` | A node on the sheet at close range: the bezel ring, two electrodes, the 40-point hole rims with their lip and 3.5 mm walls, smooth shaded patches, the rib crossings | This frame no longer includes the seam, so the file name promises more than it shows |
 | `vest-07-human-scale.png` | The vest at 1:1 with no display form | No body for scale; the form is gone from every product view by decision |
 | `vest-08-exploded.png` | The panels 62 mm apart on z and 18 mm on x, the module 118 mm forward and 30 mm across, the closures 86 mm out, the straps 26 mm up; the harness and the liner inside | The bus branches stretch between the moved parts |
-| `vest-09-internal.png` | The front gel removed: the liner, twelve pucks, the harness with its spine, rows and stubs, the module from behind, the closures from inside | The harness ends at the pucks with no connector |
+| `vest-09-internal.png` | The front gel removed: the liner with its 13 mm basket weave (0.62 mm ripple in the liner's own surface), twelve pucks, the harness with its spine, rows and stubs, the module from behind, the closures from inside | The harness ends at the pucks with no connector; the liner is one surface, so the harness shadows read through it from inside |
 
 ## Viewer checks
 
