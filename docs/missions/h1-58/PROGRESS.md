@@ -551,3 +551,44 @@ Still open:
   bail's root as a copper tongue inside the cavity.
 - The back neckline is still a single point at the centre (y 292), not a scoop.
 - The emblem's halo still reads as stepped plates, not a smooth falloff.
+
+# Phase 8 — the clean-up pass
+
+Five defects, each fixed and re-shot with a before copy at
+`views/debug-before-*.png`.
+
+1. **Vest back neckline.** `top_back` clamped the edge at 292 mm, which left a
+   centre point between the shoulder crowns. It is now `top_edge(s, 252, span=70)`:
+   268 mm at the crowns, 259.3 mm at the centre column, 252 mm at its lowest, a
+   smooth scoop from seam to seam. The 110 mm span only gave 3 mm of drop on a
+   490 mm panel, so the span is 70 mm for the back only.
+2. **Pendant rear flange.** The back bevel offsets were positive, so the wall
+   flared 0.8 mm out at the rear face. They are negative now, like the front
+   bezel. Measured: body x ±12.49, rear rim ±11.69, **back plate ±11.50 = 23.00 mm
+   wide**, gasket ±11.45. Everything is inside the 25 x 40 mm body.
+3. **`pendant-08` stray loop.** Two causes: the 500 mm chain and the jumper ring
+   had no explode rule, and the gasket kept an offset 9 mm in front of the plate
+   and hung around it. Chain +34 y / +46 z, ring +20 y / +26 z, gasket travels
+   with the plate.
+4. **`pendant-09` bail root.** The strap started at y 30.5, nine mm down inside
+   the cavity. It starts at 39.0 now, on the top wall, with a 6.6 x 2.4 x 6.2 root
+   pad; the lowest bail vertex is y 38.1 and nothing hangs in the cavity.
+5. **Emblem halo.** Four flat filled plates could not work: the gap between the
+   guide face (4.40) and the glass seat (4.45) is 0.05 mm, so a stack either sat
+   inside the guide or in front of the core. The glow is 16 concentric annuli on
+   one plane 1.5 um behind the cores (cores always win) and 0.018 mm in front of
+   the guide face, with a 16-level emission ramp whose floor is the level that
+   matches the bare glass. The halo has no visible edge at the close-up framing.
+
+Also changed: the sensor pad stands 0.45 mm proud, not 1.2 (its edge read as a
+pale flap outside the silhouette in the rear and bail views), and the guide face
+is 3 um proud of its top ring (coplanar, the two printed a moire comb).
+
+Still imperfect after this pass:
+
+- `pendant-03` shows faint horizontal tone bands across the body's side. They
+  are the renderer's 512-px ambient-occlusion band seams, not geometry.
+- The shoulder straps still read as two dark blades from the rear and the side.
+- The 1:1 pendant view is dominated by the 500 mm chain; the product is small.
+- `vest-05` tether and bus still read as one dark line down the front at a
+  glance, although they are three separate runs.

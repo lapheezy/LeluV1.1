@@ -59,11 +59,18 @@ PENDANT_EXPLODE = [
     ("PN-20 module", (0.0, 0, -34.0)),
     ("PN-21 button", (0.0, 0, -34.0)),
     ("PN-22 fastener", (0.0, 0, -34.0)),
+    # phase 8: the ring and the chain had no rule, so the 500 mm loop stayed in
+    # place and passed through the back plate that moved back 27 mm.
+    ("PN-27 chain link", (0.0, 34.0, 46.0)),
+    ("PN-24 jumper ring", (0.0, 20.0, 26.0)),
     ("PN-02 glass", (6.0, 0, 24.0)),
     ("PN-03 light guide", (3.0, 0, 15.0)),
     ("PN-05 main PCB", (-3.0, 0, 7.5)),
     ("PN-11 pouch cell", (-6.0, 0, -3.0)),
-    ("PN-30 gasket", (-9.0, 0, -19.0)),
+    # phase 8: the gasket kept its own offset 9 mm in front of the plate, so it
+    # hung around the plate like a hoop. It now travels with the plate and sits
+    # 1.35 mm off its near face, concentric.
+    ("PN-30 gasket", (-12.0, 0, -29.0)),
     ("PN-29 back plate", (-12.0, 0, -27.0)),
 ]
 

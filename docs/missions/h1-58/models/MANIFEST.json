@@ -1,11 +1,11 @@
 {
  "mission": "H1.58",
- "generated_utc": "20261213T052112Z",
+ "generated_utc": "20261213T060553Z",
  "renderer": "docs/missions/h1-58/models/lelu_render.py (numpy rasteriser, CPU)",
  "units": "millimetres",
  "pendant": {
-  "tris": 24273,
-  "verts": 20987,
+  "tris": 25617,
+  "verts": 23511,
   "camera": "fov 30, azimuth 20 deg, elevation 8 deg, distance 142 mm",
   "parts": [
    {
@@ -119,24 +119,84 @@
     "tris": 63
    },
    {
-    "name": "PN-03 emblem triangle glow 0",
-    "verts": 3,
-    "tris": 1
+    "name": "PN-03 emblem triangle glow 00",
+    "verts": 12,
+    "tris": 6
    },
    {
-    "name": "PN-03 emblem triangle glow 1",
-    "verts": 3,
-    "tris": 1
+    "name": "PN-03 emblem triangle glow 01",
+    "verts": 12,
+    "tris": 6
    },
    {
-    "name": "PN-03 emblem triangle glow 2",
-    "verts": 3,
-    "tris": 1
+    "name": "PN-03 emblem triangle glow 02",
+    "verts": 12,
+    "tris": 6
    },
    {
-    "name": "PN-03 emblem triangle glow 3",
-    "verts": 3,
-    "tris": 1
+    "name": "PN-03 emblem triangle glow 03",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 04",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 05",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 06",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 07",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 08",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 09",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 10",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 11",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 12",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 13",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 14",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-03 emblem triangle glow 15",
+    "verts": 12,
+    "tris": 6
    },
    {
     "name": "PN-03 emblem triangle",
@@ -144,24 +204,84 @@
     "tris": 1
    },
    {
-    "name": "PN-03 emblem circle glow 0",
-    "verts": 120,
-    "tris": 40
+    "name": "PN-03 emblem circle glow 00",
+    "verts": 160,
+    "tris": 80
    },
    {
-    "name": "PN-03 emblem circle glow 1",
-    "verts": 120,
-    "tris": 40
+    "name": "PN-03 emblem circle glow 01",
+    "verts": 160,
+    "tris": 80
    },
    {
-    "name": "PN-03 emblem circle glow 2",
-    "verts": 120,
-    "tris": 40
+    "name": "PN-03 emblem circle glow 02",
+    "verts": 160,
+    "tris": 80
    },
    {
-    "name": "PN-03 emblem circle glow 3",
-    "verts": 120,
-    "tris": 40
+    "name": "PN-03 emblem circle glow 03",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 04",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 05",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 06",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 07",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 08",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 09",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 10",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 11",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 12",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 13",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 14",
+    "verts": 160,
+    "tris": 80
+   },
+   {
+    "name": "PN-03 emblem circle glow 15",
+    "verts": 160,
+    "tris": 80
    },
    {
     "name": "PN-03 emblem circle",
@@ -169,24 +289,84 @@
     "tris": 40
    },
    {
-    "name": "PN-03 emblem bar glow 0",
-    "verts": 4,
-    "tris": 2
+    "name": "PN-03 emblem bar glow 00",
+    "verts": 16,
+    "tris": 8
    },
    {
-    "name": "PN-03 emblem bar glow 1",
-    "verts": 4,
-    "tris": 2
+    "name": "PN-03 emblem bar glow 01",
+    "verts": 16,
+    "tris": 8
    },
    {
-    "name": "PN-03 emblem bar glow 2",
-    "verts": 4,
-    "tris": 2
+    "name": "PN-03 emblem bar glow 02",
+    "verts": 16,
+    "tris": 8
    },
    {
-    "name": "PN-03 emblem bar glow 3",
-    "verts": 4,
-    "tris": 2
+    "name": "PN-03 emblem bar glow 03",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 04",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 05",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 06",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 07",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 08",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 09",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 10",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 11",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 12",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 13",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 14",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-03 emblem bar glow 15",
+    "verts": 16,
+    "tris": 8
    },
    {
     "name": "PN-03 emblem bar",
@@ -362,6 +542,11 @@
     "name": "PN-23 bail strap",
     "verts": 150,
     "tris": 240
+   },
+   {
+    "name": "PN-23 bail root pad",
+    "verts": 24,
+    "tris": 12
    },
    {
     "name": "PN-23 bail",
@@ -1016,8 +1201,8 @@
   ]
  },
  "vest": {
-  "tris": 105584,
-  "verts": 93148,
+  "tris": 105042,
+  "verts": 92416,
   "camera": "fov 30, azimuth 17 deg, elevation 8 deg, distance 1085 mm",
   "parts": [
    {
@@ -1572,13 +1757,13 @@
    },
    {
     "name": "V-02 back panel gel sheet",
-    "verts": 5940,
-    "tris": 2970
+    "verts": 5640,
+    "tris": 2820
    },
    {
     "name": "V-02 back panel gel sheet back",
-    "verts": 5940,
-    "tris": 2970
+    "verts": 5640,
+    "tris": 2820
    },
    {
     "name": "V-02 back panel gel sheet hole wall",
@@ -1637,8 +1822,8 @@
    },
    {
     "name": "V-02 back panel rib s245",
-    "verts": 300,
-    "tris": 528
+    "verts": 276,
+    "tris": 484
    },
    {
     "name": "V-02 back panel rib s245_end0",
@@ -1662,8 +1847,8 @@
    },
    {
     "name": "V-02 back panel rib s337",
-    "verts": 300,
-    "tris": 528
+    "verts": 276,
+    "tris": 484
    },
    {
     "name": "V-02 back panel rib s337_end0",
@@ -1787,8 +1972,8 @@
    },
    {
     "name": "V-02 back panel rib y240",
-    "verts": 384,
-    "tris": 682
+    "verts": 300,
+    "tris": 528
    },
    {
     "name": "V-02 back panel rib y240_end0",

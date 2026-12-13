@@ -18,7 +18,7 @@ import numpy as np
 from lelu_geometry import (box, cylinder, fan_normal, loft, loop_normals, offset_loop,
                            poly_above, poly_below, resample_loop, ribbon, ring_strip,
                            teardrop_loop, torus, write_glb)
-from lelu_render import MAT, Camera, Mesh, render, save_png
+from lelu_render import HALO_STEPS, MAT, Camera, Mesh, render, save_png
 
 # ---------------------------------------------------------------------------
 # rows (mm) from EEG-PENDANT-SPEC.md section 2
@@ -38,7 +38,9 @@ APEX_Z = (D / 2) + DOME_RISE      # derived: dome apex 1.3 above the bezel face
 BAND_Y = 16.8     # dim-window-height 23.1 less the 39.9 top -> derived band line
 PAD_LEN = 16.8    # dim-pad-length            proposed
 PAD_W = 8.0       # dim-pad-width             proposed
-PAD_PROUD = 1.2   # dim-pad-proud-proposed    proposed
+PAD_PROUD = 0.45  # dim-pad-proud-proposed    proposed (1.2 read as a card
+#                   standing off the wall: from the rear and in the bail close-up
+#                   its edge appeared as a pale flap outside the 25 mm silhouette)
 MOD_H = 11.2      # dim-module-height         proposed
 MOD_W = 12.5      # dim-module-width          proposed
 MOD_SETBACK = 0.06  # phase 5 decision 1: the module is inside the body and its
@@ -171,8 +173,12 @@ def bail(mesh):
     one solid: chamfered outer wall, bore wall and a face at each side.
     """
     hw = BAIL_W / 2
-    top = np.array([30.5, 33.0, 35.0, 37.0, 38.8, 40.4])
-    depth = np.array([3.90, 3.55, 3.05, 2.45, 2.00, 1.75])
+    # phase 8: the strap used to start at y 30.5, 9 mm down inside the cavity,
+    # so the cutaway view showed it as a copper tongue hanging under the top
+    # wall. It now starts at 39.0, on the body's top wall, and a root pad fills
+    # the join; nothing of the bail is inside the cavity.
+    top = np.array([39.0, 39.5, 39.9, 40.2, 40.35, 40.4])
+    depth = np.array([3.90, 3.45, 2.90, 2.35, 2.00, 1.80])
     rows = []
     for y, hd in zip(top, depth):
         sec = rounded_section(hw, hd, min(hd * 0.72, 1.35), m=5)
@@ -186,6 +192,10 @@ def bail(mesh):
     sgn[sgn == 0] = 1
     N *= sgn[..., None]
     mesh.add_grid("PN-23 bail strap", P, N, MAT["copper_satin"])
+    # the root pad: 6.6 x 2.4 x 6.2, buried in the 25 mm body's top wall, so the
+    # strap meets a solid mount instead of a knife edge
+    box(mesh, "PN-23 bail root pad", (0.0, 39.3, 0.0), (6.6, 2.4, 6.2),
+        MAT["copper_satin"])
 
     outer = plate_loop(hw, 3.4, 39.8, 45.9, 2.0)
     centre = np.array([0.0, BORE_Y])
@@ -244,36 +254,55 @@ def emblem(mesh, centre, z):
                     [-bar_w / 2, by - bar_h, z], [bar_w / 2, by - bar_h, z]])
     a = np.linspace(0, 2 * math.pi, 40, endpoint=False)
 
-    steps = ((1.30, "emblem_cyan_dim3", 0.02), (1.22, "emblem_cyan_dim2", 0.03),
-             (1.14, "emblem_cyan_dim", 0.04), (1.07, "emblem_cyan_dim", 0.05))
+    # phase 8: the glow is 16 concentric BANDS per element, drawn as annuli on
+    # one plane 1 um in front of the core. Flat filled plates could not work:
+    # the space between the light guide's front face (4.40) and the glass seat
+    # (4.45) is 0.05 mm, so a stack of filled rings either sat inside the guide
+    # (and vanished) or in front of the core (and hid it). Annuli tile the area
+    # around the core with no overlap, so one plane is enough, and the emission
+    # falls by a few per cent per band: a ramp, not four plates.
     ctr = tri.mean(0)
-    for k, (sc, mat, dz) in enumerate(steps):
-        t = ctr + (tri - ctr) * np.array([sc, sc * 0.96, 1.0])
-        t[:, 2] = z - dz
-        mesh.add_flat_tris(f"PN-03 emblem triangle glow {k}", t[None], MAT[mat])
+
+    def tri_at(u):
+        sc = 1.0 + 0.34 * u
+        return ctr + (tri - ctr) * np.array([sc, 1.0 + 0.30 * u, 1.0])
+
+    # behind the cores (so a neighbour's core always wins) and in front of the
+    # guide face. The bands do not overlap each other, so one plane is enough.
+    zf8 = z - 0.0015
+    for k in range(HALO_STEPS):
+        u0, u1 = k / (HALO_STEPS - 1), (k + 1) / (HALO_STEPS - 1)
+        a_in = tri_at(u0).copy(); a_in[:, 2] = zf8
+        a_out = tri_at(u1).copy(); a_out[:, 2] = zf8
+        ring_strip(mesh, f"PN-03 emblem triangle glow {k:02d}", a_out, a_in,
+                   MAT[f"emblem_cyan_halo{k:02d}"])
     mesh.add_flat_tris("PN-03 emblem triangle", tri[None], MAT["emblem_cyan"])
 
-    for k, (dr, mat, dz) in enumerate(((1.60, "emblem_violet_dim3", 0.02),
-                                       (1.15, "emblem_violet_dim2", 0.03),
-                                       (0.70, "emblem_violet_dim", 0.04),
-                                       (0.35, "emblem_violet_dim", 0.05))):
-        halo = np.stack([cc[0] + np.cos(a) * (circ_d / 2 + dr),
-                         cc[1] + np.sin(a) * (circ_d / 2 + dr),
-                         np.full_like(a, z - dz)], 1)
-        fan_normal(mesh, f"PN-03 emblem circle glow {k}", halo, [0, 0, 1], MAT[mat])
+    def circ(r):
+        return np.stack([cc[0] + np.cos(a) * r, cc[1] + np.sin(a) * r,
+                         np.full_like(a, zf8)], 1)
+
+    for k in range(HALO_STEPS):
+        u0, u1 = k / (HALO_STEPS - 1), (k + 1) / (HALO_STEPS - 1)
+        ring_strip(mesh, f"PN-03 emblem circle glow {k:02d}",
+                   circ(circ_d / 2 + 1.60 * u1), circ(circ_d / 2 + 1.60 * u0),
+                   MAT[f"emblem_violet_halo{k:02d}"])
     disc = np.stack([cc[0] + np.cos(a) * circ_d / 2, cc[1] + np.sin(a) * circ_d / 2,
                      np.full_like(a, z)], 1)
     fan_normal(mesh, "PN-03 emblem circle", disc, [0, 0, 1], MAT["emblem_violet"])
 
     cyb = (by + by - bar_h) / 2
-    for k, (dw, dh, mat, dz) in enumerate(((1.70, 0.88, "emblem_violet_dim3", 0.02),
-                                           (1.15, 0.62, "emblem_violet_dim2", 0.03),
-                                           (0.60, 0.36, "emblem_violet_dim", 0.04),
-                                           (0.25, 0.14, "emblem_violet_dim", 0.05))):
-        q = np.array([[bar_w / 2 + dw, by + dh, z - dz], [-bar_w / 2 - dw, by + dh, z - dz],
-                      [-bar_w / 2 - dw, by - bar_h - dh, z - dz],
-                      [bar_w / 2 + dw, by - bar_h - dh, z - dz]])
-        mesh.add_flat_quads(f"PN-03 emblem bar glow {k}", q[None], MAT[mat])
+
+    def bar_at(dw, dh):
+        return np.array([[bar_w / 2 + dw, by + dh, zf8], [-bar_w / 2 - dw, by + dh, zf8],
+                         [-bar_w / 2 - dw, by - bar_h - dh, zf8],
+                         [bar_w / 2 + dw, by - bar_h - dh, zf8]])
+
+    for k in range(HALO_STEPS):
+        u0, u1 = k / (HALO_STEPS - 1), (k + 1) / (HALO_STEPS - 1)
+        ring_strip(mesh, f"PN-03 emblem bar glow {k:02d}",
+                   bar_at(1.70 * u1, 0.88 * u1), bar_at(1.70 * u0, 0.88 * u0),
+                   MAT[f"emblem_violet_halo{k:02d}"])
     mesh.add_flat_quads("PN-03 emblem bar", bar[None], MAT["emblem_violet"])
 
 
@@ -313,11 +342,14 @@ def build(with_full_chain=True, with_back=True):
     # 1. frame wall: sharp front edge, 0.8 mm rounded back edge (derived)
     bevel = 0.8
     zs = [zf, 2.4, 0.0, -2.4, zb + bevel, zb + 0.6, zb + 0.3, zb + 0.1, zb]
+    # phase 8: the back edge rounds INWARD, like the front bezel. The offsets
+    # were positive, so the wall flared 0.8 mm out at the back face and the rear
+    # rim, the back plate and the gasket all sat outside the 25 x 40 mm body.
     offs = [0.0, 0.0, 0.0, 0.0, 0.0,
-            bevel - math.sqrt(max(0.0, bevel ** 2 - 0.6 ** 2)),
-            bevel - math.sqrt(max(0.0, bevel ** 2 - 0.3 ** 2)),
-            bevel - math.sqrt(max(0.0, bevel ** 2 - 0.1 ** 2)),
-            bevel]
+            -(bevel - math.sqrt(max(0.0, bevel ** 2 - 0.6 ** 2))),
+            -(bevel - math.sqrt(max(0.0, bevel ** 2 - 0.3 ** 2))),
+            -(bevel - math.sqrt(max(0.0, bevel ** 2 - 0.1 ** 2))),
+            -bevel]
     loft(m, "PN-01 frame wall", outline, zs, offs, MAT["copper_brushed"])
 
     # 2. window ring and bezel face
@@ -356,8 +388,8 @@ def build(with_full_chain=True, with_back=True):
                    MAT["charcoal"])
 
     # 4. rear rim and back plate
-    back2 = offset_loop(outline, bevel)
-    plate2 = offset_loop(outline, bevel + 0.2)
+    back2 = offset_loop(outline, -bevel)
+    plate2 = offset_loop(outline, -bevel - 0.2)
     if with_back:
         ring_strip(m, "PN-01 rear rim",
                    np.hstack([back2, np.full((len(back2), 1), zb)]),
@@ -408,10 +440,15 @@ def build(with_full_chain=True, with_back=True):
 
     # 6. light guide with the lit emblem, and the electronics mass in the cavity
     guide2 = c + (pane2 - c) * 0.995      # 0.05 mm inside the window edge
-    gz0, gz1 = 3.55, zf - SEAT - 0.05          # 0.8 mm guide behind the glass seat
+    # phase 8: 0.09 mm, not 0.05, so the emblem's halo bands sit in front of the
+    # guide face and behind the emblem cores. At 0.05 the bands were level with
+    # the guide face and disappeared into it.
+    gz0, gz1 = 3.55, zf - SEAT - 0.09          # guide face behind the glass seat
     loft(m, "PN-03 light guide", guide2, [gz0, gz1], [0, 0], MAT["guide_acrylic"])
+    # 3 um proud of the guide's top ring: coplanar, the two printed a moire comb
+    # along the window's lower edge
     fan_normal(m, "PN-03 light guide face",
-               np.hstack([guide2, np.full((len(guide2), 1), gz1)]), [0, 0, 1],
+               np.hstack([guide2, np.full((len(guide2), 1), gz1 + 0.003)]), [0, 0, 1],
                MAT["guide_acrylic"])
     emblem(m, c, gz1 + 0.02)
     # a board with parts and a connector, not a slab (PN-05)
@@ -431,8 +468,8 @@ def build(with_full_chain=True, with_back=True):
     box(m, "PN-11 cell tab", (3.6, 33.6, -0.6), (4.4, 2.4, 0.4), MAT["gold"])
     # gasket land: 0.6 mm silicone under the back plate (dim-gasket)
     ring_strip(m, "PN-30 gasket",
-               np.hstack([offset_loop(outline, 1.05), np.full((len(outline), 1), zb + BACKPLATE)]),
-               np.hstack([offset_loop(outline, 1.55), np.full((len(outline), 1), zb + BACKPLATE)]),
+               np.hstack([offset_loop(outline, -1.05), np.full((len(outline), 1), zb + BACKPLATE)]),
+               np.hstack([offset_loop(outline, -1.55), np.full((len(outline), 1), zb + BACKPLATE)]),
                MAT["gasket"])
 
     # 7. sensor pad (left wall) and reference contact

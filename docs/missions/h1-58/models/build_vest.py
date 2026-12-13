@@ -147,7 +147,7 @@ def seam_distance(s):
     return np.clip(np.minimum(s - SEAM_W, PANEL_W - s), 0.0, None)
 
 
-def top_edge(s, neck_y):
+def top_edge(s, neck_y, span=110.0):
     """One smooth shoulder: up from the seam, then a long single neckline scoop.
 
     Phase 5: the old edge climbed 80 mm in 45 mm, stayed flat for 55 mm and then
@@ -161,7 +161,7 @@ def top_edge(s, neck_y):
     m = (d >= SHOULDER_D0) & (d < SHOULDER_D1)
     y[m] = SHOULDER_Y
     m = d >= SHOULDER_D1
-    y[m] = SHOULDER_Y - (SHOULDER_Y - neck_y) * smooth((d[m] - SHOULDER_D1) / 110.0)
+    y[m] = SHOULDER_Y - (SHOULDER_Y - neck_y) * smooth((d[m] - SHOULDER_D1) / span)
     return y
 
 
@@ -170,8 +170,15 @@ def top_front(s):
 
 
 def top_back(s):
-    # phase 6: a flat 292 mm back neckline, not a ridge that peaked at 296
-    return np.minimum(top_edge(s, 296.0), 292.0)
+    # phase 8: a real neckline scoop. The 292 clamp that phase 6 left made a
+    # centre point on the back neck, and it read as a peak in the rear, the
+    # three-quarter and the 1:1 views. The edge now falls to 258 mm at the
+    # centre, 10 mm below the 268 mm shoulder crowns, so the back neck is a
+    # curve from seam to seam and never rises between the shoulders.
+    # a 70 mm span, not 110: the back panel is 490 mm wide and the shoulder band
+    # takes 160 mm of it each side, so a 110 mm span only reached 3 mm of drop at
+    # the centre and the neck still read as flat.
+    return top_edge(s, 252.0, span=70.0)
 
 
 # ---------------------------------------------------------------------------

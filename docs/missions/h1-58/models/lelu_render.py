@@ -66,6 +66,21 @@ MATERIALS = [
          emis=(0.22, 0.62, 0.10)),
 ]
 
+# phase 8: a smooth halo ramp for the lit emblem. Four flat steps showed their
+# edges at the bezel close-up; 16 levels per colour differ by a few per cent
+# each, so the falloff reads as a glow and not as plates.
+HALO_STEPS = 16
+for _tag, _core in (("cyan", (0.20, 2.60, 3.20)), ("violet", (1.80, 0.28, 2.80))):
+    for _i in range(HALO_STEPS):
+        # the floor is the level that reads the same as the bare glass behind it
+        # through the 0.26 glass tint (0.11 x 1.8 = 0.20 emissive). A floor of 0
+        # painted a black frame around the lit shape; 0.02 still showed. The outer
+        # band now blends into the glass, so the halo has no visible edge.
+        _f = 0.11 + 0.26 * (1.0 - _i / (HALO_STEPS - 1)) ** 2.0
+        MATERIALS.append(dict(name=f"emblem_{_tag}_halo{_i:02d}",
+                              albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
+                              emis=(_core[0] * _f, _core[1] * _f, _core[2] * _f)))
+
 MAT = {m["name"]: i for i, m in enumerate(MATERIALS)}
 
 
