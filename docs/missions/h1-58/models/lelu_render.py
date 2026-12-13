@@ -510,7 +510,8 @@ def background(H, W):
 
 
 def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
-           shadow_half=None, label="", mode="shade", ao_samples=12):
+           shadow_half=None, label="", mode="shade", ao_samples=12,
+           shadow_bias=None):
     t0 = time.time()
     RW, RH = W * ss, H * ss
     glass_ids = [i for i, mm in enumerate(MATERIALS) if mm.get("trans")]
@@ -550,7 +551,7 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
         ortho = (centre, r, u, KEY_DIR, half)
         smap = np.full((shadow_res, shadow_res), -1e18, np.float32)
         rasterise(solid, cam, shadow_res, shadow_res, zbuf=smap, depth_only=True, ortho=ortho)
-        bias = half * 0.0090
+        bias = half * (0.0090 if shadow_bias is None else shadow_bias)
 
     img = np.zeros((RH, RW, 3), np.float64)
     mask = np.zeros((RH, RW), bool)

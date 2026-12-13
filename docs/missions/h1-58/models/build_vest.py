@@ -633,26 +633,56 @@ def shoulder_bridge(mesh, sf0, sf_dir, sb0, sb_dir, name):
     # down the back edge, so the front and three-quarter views show the turn and
     # not a cut end. Width 55 mm stays in u; the edges get a round rail, so the
     # webbing has thickness instead of a knife edge.
-    d = np.linspace(-27.5, 27.5, 12)
-    crown = 326.0
+    # phase 10: the strap was a straight rise to a fixed 326 mm crown, 58 mm above
+    # the gel, so it stood in the air as a dark hook in every front and rear view.
+    # It is a flat 40 mm band now: it starts 120 mm down the front panel, follows
+    # that panel's own top edge up to the shoulder, crosses at 6 mm above the
+    # local edge — which is the only place it is above the gel — and comes down
+    # the back to 120 mm below the edge. The crown curve is the shoulder line, so
+    # it falls away on both sides instead of arching over the neck.
+    # phase 10: a constant-height arc from the front edge to the back edge goes
+    # round the side of the torso, not over the shoulder — that was the hook. The
+    # run is three parts now: up the front face to its own top edge, a straight
+    # 5.2 mm bridge across the opening (its outer face stays 6 mm above the edge) to the back panel's edge at the same x, and
+    # down the back face. 40 mm wide, 1.7 mm thick, 120 mm of run on each panel.
+    d = np.linspace(-20.0, 20.0, 9)
+    drop = 120.0
     rows, acc = [], []
     for du in d:
-        s_f = sf0 + sf_dir * 65.5
-        s_b = sb0 + sb_dir * 65.5
-        y_f = float(np.asarray(top_front(s_f)).reshape(-1)[0])
-        y_b = float(np.asarray(top_back(s_b)).reshape(-1)[0])
+        s_f = sf0 + sf_dir * 130.0
+        s_b = sb0 + sb_dir * 130.0
         u_f = -293.0 + s_f + du
         u_b = 197.0 + s_b + du
         u_b = ((u_b - u_f + 490.0) % 980.0) - 490.0 + u_f
-        path = [(u_f, float(y)) for y in np.linspace(y_f - 6.0, crown, 10)]
-        path += [(u_f + (u_b - u_f) * t, crown) for t in np.linspace(0.0, 1.0, 14)[1:]]
-        path += [(u_b, float(y)) for y in np.linspace(crown, y_b - 6.0, 10)[1:]]
-        rows.append([point_u(u, y) for (u, y) in path])
-        acc.append([u for (u, y) in path])
+        y_f = float(np.asarray(top_front(s_f)).reshape(-1)[0])
+        y_b = float(np.asarray(top_back(s_b)).reshape(-1)[0])
+        ys_f = np.linspace(y_f - drop, y_f, 14)
+        ys_b = np.linspace(y_b - drop, y_b, 14)
+        # 3.2 mm off the surface: the panel carries 3 mm ribs and a 1.7 mm band
+        # buried under a rib is invisible, which is why the run never read
+        P_f = np.array([point_u(u_f, y, 3.2) for y in ys_f])
+        P_b = np.array([point_u(u_b, y, 3.2) for y in ys_b])
+        a, b = P_f[-1], P_b[-1]
+        tt = np.linspace(0.0, 1.0, 14)[1:-1]
+        P_m = np.array([a + (b - a) * t + np.array([0.0, 5.2 * math.sin(math.pi * t), 0.0])
+                        for t in tt])
+        P = np.vstack([P_f, P_m, P_b[::-1]])
+        acc = np.concatenate([np.full(14, u_f), np.full(len(tt), 0.5 * (u_f + u_b)),
+                              np.full(14, u_b)])
+        rows.append(P)
+        acc_rows = acc
+        # normals: the panel normal on the runs, straight up on the bridge
+        th = theta_of_u(np.array(acc_rows))
+        Nr = np.stack([np.sin(th) / A, np.zeros_like(th), np.cos(th) / B], -1)
+        Nr /= np.linalg.norm(Nr, axis=-1, keepdims=True) + 1e-12
+        Nr[14:14 + len(tt)] = np.array([0.0, 1.0, 0.0])
+        rows_N = Nr
+        if du == d[0]:
+            Nall = [rows_N]
+        else:
+            Nall.append(rows_N)
     P = np.array(rows)
-    th = theta_of_u(np.array(acc))
-    N = np.stack([np.sin(th) / A, np.zeros_like(th), np.cos(th) / B], -1)
-    N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
+    N = np.array(Nall)
     band(mesh, name, P, N, 0.85, MAT["webbing"])
     for k in (0, -1):
         rail_pts = P[k]
@@ -661,7 +691,7 @@ def shoulder_bridge(mesh, sf0, sf_dir, sb0, sb_dir, name):
         t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
         across = np.cross(rail_n, t)
         across /= np.linalg.norm(across, axis=1, keepdims=True) + 1e-12
-        geom_ribbon(mesh, name + " edge", rail_pts, across, 0.85, rail_n, 0.85,
+        geom_ribbon(mesh, name + " edge", rail_pts, across, 0.70, rail_n, 0.70,
                     MAT["webbing"], seg=10)
 
 

@@ -636,3 +636,47 @@ Still imperfect:
 - The liner reads as a smooth grey shell rather than a woven fabric; it has no
   weave.
 - `pendant-02`'s module panel is a plain plate with two screws and a button.
+
+# Phase 10 - last shape pass
+
+1. **Shoulder straps.** The strap was a constant-height arc from the front edge
+   to the back edge. On a closed torso that arc goes round the *side*, so the
+   band climbed 58 mm above the gel and read as a dark hook. It is three parts
+   now: up the front face to that panel's own top edge, a 5.2 mm bridge straight
+   across the opening to the back edge at the same x, and down the back face.
+   - 40 mm wide at the shoulder (was 55), 1.7 mm thick, 0.7 mm rolled edges.
+   - 120 mm of run on each panel, so each end is a band lying on the panel.
+   - Highest point of the webbing: y 274.0, which is 6.0 mm above the 268 mm
+     neckline crown. Nothing stands higher.
+   - The run is 3.2 mm off the surface, because the panel carries 3 mm ribs and a
+     1.7 mm band under a rib is invisible.
+   - The run sits at x +-113 on the front and back faces, where the panel faces
+     the camera; at the old +-170 it sat on the silhouette.
+   - Vest envelope: 418.9 x 281.9 x 223.4 mm (was 333.9 tall). The strap no
+     longer sets the height.
+2. **`pendant-06`.** Camera moved from (22, 16, 40) to (10, 20, 72) with
+   `shadow_half=42`, so the bezel's top edge is inside the frame and its
+   highlight is not cut at the edge. The chain still leaves the frame at the top,
+   which is what a close-up of a bail does.
+3. **`pendant-08`.** The 500 mm loop cannot be framed beside the body at a
+   distance that still reads, so in the parts view its links are coiled on their
+   own axis (3 turns, 8 to 16 mm radius, 16 mm of rise) in a cluster 32 mm across
+   at the top left. Every assembly part is in the frame now.
+4. **`pendant-02`.** The rear module panel carries a service port: a steel bezel
+   in four bars, a USB-C mouth 6.9 x 1.8 mm set 0.17 mm back inside it, a gold
+   tongue and a charge LED above it. **Proposed**: no H1.38 row states a port;
+   the sizes follow the USB-C shell (8.4 x 2.6 mm) and the 12.5 mm module face.
+   The bezel stands 0.24 mm proud, so the pendant is 11.1 mm deep, not 10.9.
+
+Also: `vest-06` gets `shadow_bias=0.022` (the acne hatch under the ladder buckle
+is gone), and the whole vest view set is re-rendered for the new strap.
+
+Still imperfect:
+
+- `vest-06` at 2x zoom shows polygonal hole rims and flat shading on the panel
+  faces; the tessellation is 12 segments per hole.
+- The straps end in a straight cut 120 mm down each panel. They read as bands,
+  not as stitched ends.
+- The liner is a smooth grey shell; it has no weave at any zoom.
+- `pendant-08` shows the port on the far side of the module, so the new port is
+  only proved by `pendant-02`.

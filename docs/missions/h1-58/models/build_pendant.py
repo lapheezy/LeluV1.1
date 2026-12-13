@@ -506,6 +506,26 @@ def build(with_full_chain=True, with_back=True):
         cylinder(m, "PN-22 fastener", c, c + np.array([0.0, 0.0, -0.07]), 0.75,
                  MAT["charcoal"], seg=14)
 
+    # phase 10 (proposed): the rear module panel was a blank plate. A sealed
+    # module carries a service port: a raised steel bezel, a USB-C mouth set
+    # 0.15 mm back inside it, a gold tongue, and a charge LED above it. The mouth
+    # is the USB-C shell size (8.4 x 2.6 mm); the module is 12.5 mm wide and the
+    # button and screws already use the top half of the face.
+    zp = mz0 - 0.24                      # bezel face stands 0.24 mm proud
+    # the bezel is four bars, not a plate, so the mouth reads as an opening
+    for bx in (-4.05, 4.05):
+        box(m, "PN-20 port bezel", (bx, 22.6, zp + 0.10), (0.50, 2.4, 0.20),
+            MAT["steel"])
+    for by in (21.55, 23.65):
+        box(m, "PN-20 port bezel", (0.0, by, zp + 0.10), (8.6, 0.50, 0.20),
+            MAT["steel"])
+    box(m, "PN-20 port mouth", (0.0, 22.6, zp + 0.20), (6.9, 1.8, 0.06),
+        MAT["black_soft"])
+    box(m, "PN-20 port tongue", (0.0, 22.6, zp + 0.22), (4.6, 0.70, 0.05),
+        MAT["gold"])
+    box(m, "PN-20 charge led", (4.6, 24.7, zp + 0.18), (1.2, 0.8, 0.12),
+        MAT["led_glow"])
+
     # 9. bail: one bent strap with a real 1.8 mm bore, not a frame of boxes
     bail(m)
     # The jumper ring threads the bore: its plane holds the bore axis, and its

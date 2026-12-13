@@ -16,7 +16,7 @@ import numpy as np
 
 import build_pendant
 import build_vest
-from lelu_geometry import filtered_copy, shifted_copy
+from lelu_geometry import Mesh, filtered_copy, shifted_copy
 from lelu_render import Camera, render, save_png
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,7 +39,10 @@ PENDANT_VIEWS = [
     ("03-side", (90, 0, 105, (0, 24, 0))),
     ("04-three-quarter", (28, 12, 112, (0, 24, 0))),
     ("05-closeup-bezel-emblem", (8, 2, 82, (0, 25, 0))),
-    ("06-closeup-bail-chain", (22, 16, 40, (0, 42, 0))),
+    # phase 10: the crop cut a bezel highlight at the top-left corner, which read
+    # as a bright sliver. Lower, further back and 1 mm higher on the bail, so the
+    # bezel's top edge is inside the frame.
+    ("06-closeup-bail-chain", (10, 20, 72, (0, 45, 0))),
     ("07-human-scale", (12, 4, 620, (0, 130, 0))),
 ]
 
@@ -88,6 +91,45 @@ VEST_EXPLODE = [
 ]
 
 
+def exploded_pendant(mesh, rules):
+    """Exploded copy, except the chain.
+
+    Phase 10: the 500 mm loop cannot be framed beside the body at any distance
+    that still reads, so in the parts view its links are coiled into a cluster on
+    their own axis, which is what a parts drawing does with a long chain. The
+    coil is 32 mm across and sits clear of every other part; no link is moved
+    relative to its neighbours along the run, only wrapped.
+    """
+    links = [p for p in mesh.parts if p[0].startswith("PN-27 chain link")]
+    index = {p[0]: i for i, p in enumerate(links)}
+    n = max(1, len(links) - 1)
+    cx, cy, cz = -24.0, 70.0, 24.0
+    out = Mesh()
+    for (name, v0, vc, t0, tc) in mesh.parts:
+        V = mesh.v[v0:v0 + vc]
+        Nv = mesh.n[v0:v0 + vc]
+        tris = mesh.t[t0:t0 + tc] - v0
+        if name in index:
+            u = index[name] / n
+            ang = 2.0 * math.pi * 3.0 * u
+            r = 8.0 + 8.0 * u
+            px, py = cx + r * math.cos(ang), cy + r * math.sin(ang)
+            ca, sa = math.cos(ang + 0.5 * math.pi), math.sin(ang + 0.5 * math.pi)
+            R = np.array([[ca, -sa, 0.0], [sa, ca, 0.0], [0.0, 0.0, 1.0]])
+            c = V.mean(0)
+            V = (V - c) @ R.T + np.array([px, py, cz + 16.0 * u])
+            Nv = Nv @ R.T
+        else:
+            d = np.zeros(3)
+            for pref, dd in rules:
+                if name.startswith(pref):
+                    d = np.asarray(dd, float)
+                    break
+            V = V + d
+        out.add_raw(name, V, Nv, tris, mesh.m[t0:t0 + tc])
+    return out.build()
+
+
 def main(argv):
     want = argv or ["pendant", "vest", "exploded", "internal"]
     t0 = time.time()
@@ -117,8 +159,8 @@ def main(argv):
 
     if "exploded" in want:
         print("[pendant] exploded")
-        pe = shifted_copy(pendant, PENDANT_EXPLODE)
-        save_png(render(pe, cam(58, 16, 205, (0, 30, 0)), W, H, ss=2,
+        pe = exploded_pendant(pendant, PENDANT_EXPLODE)
+        save_png(render(pe, cam(58, 16, 250, (0, 34, 0)), W, H, ss=2,
                         label="pendant exploded"),
                  os.path.join(OUT, "pendant-08-exploded.png"))
         print("[vest] exploded")

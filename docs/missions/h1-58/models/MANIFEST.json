@@ -1,11 +1,11 @@
 {
  "mission": "H1.58",
- "generated_utc": "20261213T065729Z",
+ "generated_utc": "20261213T073608Z",
  "renderer": "docs/missions/h1-58/models/lelu_render.py (numpy rasteriser, CPU)",
  "units": "millimetres",
  "pendant": {
-  "tris": 25617,
-  "verts": 23511,
+  "tris": 25701,
+  "verts": 23679,
   "camera": "fov 30, azimuth 20 deg, elevation 8 deg, distance 142 mm",
   "parts": [
    {
@@ -537,6 +537,41 @@
     "name": "PN-22 fastener_cap1",
     "verts": 42,
     "tris": 14
+   },
+   {
+    "name": "PN-20 port bezel",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-20 port bezel",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-20 port bezel",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-20 port bezel",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-20 port mouth",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-20 port tongue",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-20 charge led",
+    "verts": 24,
+    "tris": 12
    },
    {
     "name": "PN-23 bail strap",
@@ -1201,8 +1236,8 @@
   ]
  },
  "vest": {
-  "tris": 105042,
-  "verts": 92416,
+  "tris": 105426,
+  "verts": 92720,
   "camera": "fov 30, azimuth 17 deg, elevation 8 deg, distance 1085 mm",
   "parts": [
    {
@@ -2267,38 +2302,38 @@
    },
    {
     "name": "V-01/V-02 shoulder strap A",
-    "verts": 384,
-    "tris": 682
+    "verts": 360,
+    "tris": 624
    },
    {
     "name": "V-01/V-02 shoulder strap A_in",
-    "verts": 384,
-    "tris": 682
+    "verts": 360,
+    "tris": 624
    },
    {
     "name": "V-01/V-02 shoulder strap A_r0",
-    "verts": 44,
-    "tris": 22
+    "verts": 32,
+    "tris": 16
    },
    {
     "name": "V-01/V-02 shoulder strap A_r1",
-    "verts": 44,
-    "tris": 22
+    "verts": 32,
+    "tris": 16
    },
    {
     "name": "V-01/V-02 shoulder strap A_r2",
-    "verts": 124,
-    "tris": 62
+    "verts": 156,
+    "tris": 78
    },
    {
     "name": "V-01/V-02 shoulder strap A_r3",
-    "verts": 124,
-    "tris": 62
+    "verts": 156,
+    "tris": 78
    },
    {
     "name": "V-01/V-02 shoulder strap A edge",
-    "verts": 330,
-    "tris": 576
+    "verts": 410,
+    "tris": 720
    },
    {
     "name": "V-01/V-02 shoulder strap A edge_end0",
@@ -2312,8 +2347,8 @@
    },
    {
     "name": "V-01/V-02 shoulder strap A edge",
-    "verts": 330,
-    "tris": 576
+    "verts": 410,
+    "tris": 720
    },
    {
     "name": "V-01/V-02 shoulder strap A edge_end0",
@@ -2327,38 +2362,38 @@
    },
    {
     "name": "V-01/V-02 shoulder strap B",
-    "verts": 384,
-    "tris": 682
+    "verts": 360,
+    "tris": 624
    },
    {
     "name": "V-01/V-02 shoulder strap B_in",
-    "verts": 384,
-    "tris": 682
+    "verts": 360,
+    "tris": 624
    },
    {
     "name": "V-01/V-02 shoulder strap B_r0",
-    "verts": 44,
-    "tris": 22
+    "verts": 32,
+    "tris": 16
    },
    {
     "name": "V-01/V-02 shoulder strap B_r1",
-    "verts": 44,
-    "tris": 22
+    "verts": 32,
+    "tris": 16
    },
    {
     "name": "V-01/V-02 shoulder strap B_r2",
-    "verts": 124,
-    "tris": 62
+    "verts": 156,
+    "tris": 78
    },
    {
     "name": "V-01/V-02 shoulder strap B_r3",
-    "verts": 124,
-    "tris": 62
+    "verts": 156,
+    "tris": 78
    },
    {
     "name": "V-01/V-02 shoulder strap B edge",
-    "verts": 330,
-    "tris": 576
+    "verts": 410,
+    "tris": 720
    },
    {
     "name": "V-01/V-02 shoulder strap B edge_end0",
@@ -2372,8 +2407,8 @@
    },
    {
     "name": "V-01/V-02 shoulder strap B edge",
-    "verts": 330,
-    "tris": 576
+    "verts": 410,
+    "tris": 720
    },
    {
     "name": "V-01/V-02 shoulder strap B edge_end0",

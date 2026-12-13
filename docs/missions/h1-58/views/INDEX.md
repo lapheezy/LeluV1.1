@@ -44,11 +44,14 @@ in `../PROGRESS.md`.
 reports the real bounding size, the triangle count and the part count, and the
 model can be orbited and zoomed:
 
-- pendant: 118.9 × 264.1 × 10.9 mm, 23,492 triangles, 189 parts
-- vest: 418.9 × 333.9 × 223.4 mm, 102,398 triangles, 400 parts
+- pendant: 118.9 × 262.5 × 11.1 mm, 25,701 triangles, 245 parts
+- vest: 418.9 × 281.9 × 223.4 mm, 105,426 triangles, 448 parts
 
-The pendant's 10.9 mm depth is the proof of D5-1: the module no longer sets the
-depth, the glass dome and the chain do.
+The pendant's 11.1 mm depth is 10.9 mm of body plus the 0.2 mm the service port
+bezel stands proud of the rear plate; it is still the proof of D5-1, because the
+module does not set the depth. The vest is 281.9 mm tall, not 333.9: phase 10
+removed the 58 mm of strap that stood above the shoulder, so the envelope is the
+crown of the strap, 6 mm above the neckline.
 
 ## Phase 7 — probe, cause and fix
 
