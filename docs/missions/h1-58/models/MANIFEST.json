@@ -1,17 +1,17 @@
 {
  "mission": "H1.58",
- "generated_utc": "20261213T044610Z",
+ "generated_utc": "20261213T052112Z",
  "renderer": "docs/missions/h1-58/models/lelu_render.py (numpy rasteriser, CPU)",
  "units": "millimetres",
  "pendant": {
-  "tris": 24243,
-  "verts": 20967,
+  "tris": 24273,
+  "verts": 20987,
   "camera": "fov 30, azimuth 20 deg, elevation 8 deg, distance 142 mm",
   "parts": [
    {
     "name": "PN-01 frame wall",
-    "verts": 1116,
-    "tris": 1968
+    "verts": 1125,
+    "tris": 1984
    },
    {
     "name": "PN-01 bezel face",
@@ -30,8 +30,8 @@
    },
    {
     "name": "PN-01 cavity wall",
-    "verts": 620,
-    "tris": 984
+    "verts": 625,
+    "tris": 992
    },
    {
     "name": "PN-01 cavity floor",
@@ -45,8 +45,8 @@
    },
    {
     "name": "PN-29 back plate rim",
-    "verts": 248,
-    "tris": 246
+    "verts": 250,
+    "tris": 248
    },
    {
     "name": "PN-29 back plate",
@@ -80,8 +80,8 @@
    },
    {
     "name": "PN-02 glass rim",
-    "verts": 126,
-    "tris": 124
+    "verts": 128,
+    "tris": 126
    },
    {
     "name": "PN-01 glass lip",
@@ -110,8 +110,8 @@
    },
    {
     "name": "PN-03 light guide",
-    "verts": 126,
-    "tris": 124
+    "verts": 128,
+    "tris": 126
    },
    {
     "name": "PN-03 light guide face",
@@ -1016,8 +1016,8 @@
   ]
  },
  "vest": {
-  "tris": 105762,
-  "verts": 93180,
+  "tris": 105584,
+  "verts": 93148,
   "camera": "fov 30, azimuth 17 deg, elevation 8 deg, distance 1085 mm",
   "parts": [
    {
@@ -1572,18 +1572,18 @@
    },
    {
     "name": "V-02 back panel gel sheet",
-    "verts": 5904,
-    "tris": 2952
+    "verts": 5940,
+    "tris": 2970
    },
    {
     "name": "V-02 back panel gel sheet back",
-    "verts": 5904,
-    "tris": 2952
+    "verts": 5940,
+    "tris": 2970
    },
    {
     "name": "V-02 back panel gel sheet hole wall",
-    "verts": 3904,
-    "tris": 1952
+    "verts": 3840,
+    "tris": 1920
    },
    {
     "name": "V-02 back panel rib s61",
@@ -2326,19 +2326,59 @@
     "tris": 12
    },
    {
-    "name": "V-20 core strap",
-    "verts": 154,
-    "tris": 260
+    "name": "V-20 core webbing",
+    "verts": 12,
+    "tris": 10
    },
    {
-    "name": "V-20 core strap_end0",
-    "verts": 39,
-    "tris": 13
+    "name": "V-20 core webbing_in",
+    "verts": 12,
+    "tris": 10
    },
    {
-    "name": "V-20 core strap_end1",
-    "verts": 39,
-    "tris": 13
+    "name": "V-20 core webbing_r0",
+    "verts": 20,
+    "tris": 10
+   },
+   {
+    "name": "V-20 core webbing_r1",
+    "verts": 20,
+    "tris": 10
+   },
+   {
+    "name": "V-20 core webbing_r2",
+    "verts": 4,
+    "tris": 2
+   },
+   {
+    "name": "V-20 core webbing_r3",
+    "verts": 4,
+    "tris": 2
+   },
+   {
+    "name": "V-20 webbing buckle",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 webbing buckle",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 webbing buckle",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 webbing buckle",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 webbing buckle prong",
+    "verts": 24,
+    "tris": 12
    },
    {
     "name": "V-20 bus down",

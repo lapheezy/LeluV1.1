@@ -49,3 +49,16 @@ model can be orbited and zoomed:
 
 The pendant's 10.9 mm depth is the proof of D5-1: the module no longer sets the
 depth, the glass dome and the chain do.
+
+## Phase 7 — probe, cause and fix
+
+- `pendant-03-side.png`: the wall is continuous and the window edge sits inside
+  the body. The slot is gone.
+- `debug-side-before-*.png` / `debug-side-after-*.png`: the probe views. In
+  `-frame` the right edge is missing a 3.1 x 9.5 mm quad before the fix and is
+  whole after it.
+- `vest-02-rear.png`, `vest-10-back-three-quarter.png`: the back sheet now has
+  its perforations: 22 mm holes on a 46 mm pitch, 60 on the front, 61 on the back.
+- `vest-01-front.png`, `vest-03-side.png`: straps are 1.7 mm webbing now, not
+  2.6 mm.
+- `vest-05-closeup-sternum-module.png`: a straight webbing tether with a buckle.

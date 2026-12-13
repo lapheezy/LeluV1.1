@@ -321,7 +321,12 @@ def build(with_full_chain=True, with_back=True):
     loft(m, "PN-01 frame wall", outline, zs, offs, MAT["copper_brushed"])
 
     # 2. window ring and bezel face
-    win2 = offset_loop(outline, BEZEL)
+    # phase 7: BEZEL is the width of the copper border, so the window edge is
+    # INWARD from the outline. The offset was positive, which put the window ring
+    # 1.6 mm outside the body: the bezel face, the glass (xmax 14.09), the light
+    # guide (14.51) and the cavity wall all overhung the 25 mm body, and the
+    # guide's edge showed past the frame wall in the side view.
+    win2 = offset_loop(outline, -BEZEL)
     win2[:, 1] = np.clip(win2[:, 1], BAND_Y, H - 0.1)
     ring_strip(m, "PN-01 bezel face",
                np.hstack([outline, np.full((len(outline), 1), zf)]),
@@ -402,7 +407,7 @@ def build(with_full_chain=True, with_back=True):
     dome(m, "PN-02 glass dome", pane2, RIM_Z, APEX_Z, MAT["glass_black"])
 
     # 6. light guide with the lit emblem, and the electronics mass in the cavity
-    guide2 = c + (pane2 - c) * 1.03
+    guide2 = c + (pane2 - c) * 0.995      # 0.05 mm inside the window edge
     gz0, gz1 = 3.55, zf - SEAT - 0.05          # 0.8 mm guide behind the glass seat
     loft(m, "PN-03 light guide", guide2, [gz0, gz1], [0, 0], MAT["guide_acrylic"])
     fan_normal(m, "PN-03 light guide face",
@@ -484,6 +489,35 @@ def build(with_full_chain=True, with_back=True):
     return m
 
 
+def keep_only(mesh, prefixes):
+    """A copy with only the parts whose name starts with one of these prefixes."""
+    out = Mesh()
+    for (name, v0, vc, t0, tc) in mesh.parts:
+        if any(name.startswith(p) for p in prefixes):
+            out.add_raw(name, mesh.v[v0:v0 + vc], mesh.n[v0:v0 + vc],
+                        mesh.t[t0:t0 + tc] - v0, mesh.m[t0:t0 + tc])
+    return out.build()
+
+
+def debug_side(tag="before", W=800, Hh=1000):
+    """Debug switch for the side view: glass only, glass with the board hidden,
+    and the frame alone. The side camera is the one pendant-03 uses."""
+    import render_views as rv
+    from lelu_geometry import filtered_copy
+    from lelu_render import render, save_png
+    m = build().build()
+    c = rv.cam(90, 0, 105, (0, 24, 0))
+    cases = (
+        ("glass", keep_only(m, ["PN-02"])),
+        ("noboard", filtered_copy(m, ["PN-05", "PN-11", "PN-03"])),
+        ("frame", keep_only(m, ["PN-01"])),
+    )
+    for name, mesh in cases:
+        out = f"../views/debug-side-{tag}-{name}.png"
+        save_png(render(mesh, c, W, Hh, ss=2, label=f"side {tag} {name}"), out)
+        print(f"  debug {tag}: {name} {len(mesh.t):,} tris -> {out}")
+
+
 def scene():
     return dict(target=(0.0, 32.0, 0.0), dist=142.0, az=20.0, el=8.0, fov=30.0)
 
@@ -502,6 +536,10 @@ def camera(W, H, target=None, dist=None, az=None, el=None, fov=None):
 
 
 def main(argv):
+    if "--debug-side" in argv:
+        tag = argv[argv.index("--debug-side") + 1] if len(argv) > argv.index("--debug-side") + 1 else "before"
+        debug_side(tag)
+        return
     W = 1600
     Hh = 2000
     ss = 2

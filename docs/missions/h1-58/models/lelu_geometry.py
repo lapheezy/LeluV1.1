@@ -168,6 +168,14 @@ def loft(mesh, name, loop2d, z_list, offsets, mat, inward=False):
     N *= sgn[:, :, None]
     if inward:
         N = -N
+    # phase 7: a closed loop must be closed again before it becomes a grid.
+    # add_grid makes quads for i in 0..n-2 only, so the last column back to the
+    # first was never built and every loft had a one-quad gap. In the pendant
+    # side view that gap was the "green slot": 3.1 mm tall, 9.5 mm deep, on the
+    # right edge at y 21.5..24.6, straight through the frame wall and the cavity
+    # wall to the PCB edge (pcb) and the pouch cell end (battery).
+    P = np.concatenate([P, P[:, :1]], 1)
+    N = np.concatenate([N, N[:, :1]], 1)
     mesh.add_grid(name, P, N, mat)
     return rings
 

@@ -510,3 +510,45 @@ Still open after this pass, stated plainly:
   in the back panel's flat 292 mm top edge; the cause is not yet found.
 - The strap's tether over the sternum module still reads as a bow-tie from the
   close-up.
+
+# Phase 7 — the two FAILs, found by probe
+
+**Pendant item 3.** The probe (`probe_pendant_side.py`) rasterises the side
+camera and records the part and the material of every pixel, then casts a ray
+through the slot centre. The ray hit `PN-05 main PCB` (material `pcb`) at
+x = +7.50, y = 22.88, z = 1.80 and the pouch cell behind it, and it did **not**
+hit the right wall at all: the wall ended at the PCB. The frame-only debug view
+showed why: the right edge was missing one quad, 3.1 mm tall by 9.5 mm deep, at
+y 21.5..24.6. `Mesh.add_grid` builds quads for i in 0..n-2 only, so a closed loop
+lost its last column; every `loft` had that seam. `loft` now closes the loop
+before the grid, which seals the frame wall, the cavity wall, the glass rim and
+the back plate rim.
+
+The same pass found a second, measured cause: `win2 = offset_loop(outline, BEZEL)`
+moved the window ring 1.6 mm *outward*, so the glass (xmax 14.09), the light
+guide (14.51) and the cavity wall all overhung the 25 mm body and the guide's
+edge showed past the wall. The offset is now negative (window xmax 10.90) and the
+guide sits 0.05 mm inside the window.
+
+**Vest item 1.** The build now prints the two counts. Before the fix: front 0 of
+81 patches, back 0 of 81 — the rule `my + r < min(d, top_m) - 10.0` could never
+pass, because the patch is 41.25 mm tall and the hole 22 mm: the hole top
+(mid + 11) always sat above (patch top - 10). The rule is now "the hole fits
+inside its own patch with 2 mm of land, and 12 mm under the panel's top edge".
+After the fix: front 60, back 61 — the extra one is a patch row the back's 292 mm
+neckline allows and the front's scoop does not. Pitch and diameter are the same
+on both panels.
+
+**Two smaller fixes.** The sternum tether was a `strip()`, which tapers to a
+point at both ends, and on a 26 mm run the tapers met: it read as a bow-tie. It
+is now a flat 12.5 mm webbing band closed by a 12.8 x 12 mm buckle with a centre
+prong. The shoulder straps were 1.3 mm half thickness, 2.6 mm of webbing; they
+are 0.85 mm half thickness, 1.7 mm.
+
+Still open:
+
+- The pendant's exploded view has a stray dark loop at the back plate (the chain
+  path and the jumper ring overlap there); the internal view still shows the
+  bail's root as a copper tongue inside the cavity.
+- The back neckline is still a single point at the centre (y 292), not a scoop.
+- The emblem's halo still reads as stepped plates, not a smooth falloff.

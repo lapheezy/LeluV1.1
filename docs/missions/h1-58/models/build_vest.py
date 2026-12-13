@@ -63,6 +63,8 @@ DEPTH_RATIO = 0.5   # proposed: no chest depth row exists
 HALF = STRAND / 2
 PERF_D = 22.0       # d-v-141 perforation diameter, decided in phase 5
 PERF_PITCH = 46.0   # d-v-142 perforation pitch, decided in phase 5 (21% open)
+HOLE_COUNTS = {}    # phase 7: perforations placed per panel, printed by build()
+PATCH_COUNTS = {}   # phase 7: patches that skipped the hole test, per panel
 RIB_H = 1.6         # d-v-143 raised rib height, decided in phase 5
 SHOULDER_Y = 268.0  # d-v-144 gel top edge at the shoulder: the strap covers
 #                     300..326 over the shoulder gap, so the strap is visible
@@ -239,7 +241,15 @@ def gel_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
             top_m = float(np.asarray(topf(np.array([ms])), float).reshape(-1)[0])
             if my - r > top_m - 4.0:
                 continue                       # this patch is above the neckline
-            if my - r > c + 2.0 and my + r < min(d, top_m) - 30.0 and 0 < j < ny - 1:
+            PATCH_COUNTS[name] = PATCH_COUNTS.get(name, 0) + 1
+            # phase 7: the hole must fit inside its own patch (2 mm of land) and
+            # stay 4 mm under the panel's top edge. The old test measured against
+            # the patch's top edge with a 10 mm margin, which no patch could pass:
+            # the patch is 41.25 mm tall and the hole 22 mm, so it placed 0 holes
+            # on BOTH panels (counted: front 0, back 0) and the sheet was solid.
+            if (my - r > c + 2.0 and my + r < d - 2.0
+                    and my + r < top_m - 12.0 and 0 < j < ny - 1):
+                HOLE_COUNTS[name] = HOLE_COUNTS.get(name, 0) + 1
                 bd = _patch_boundary(a, b, c, d)
                 outer_f = lift(bd[:, 0], bd[:, 1], oo)
                 outer_b = lift(bd[:, 0], bd[:, 1], io)
@@ -461,9 +471,31 @@ def core(mesh, surf):
         (7.0, 3.0, 0.6), MAT["led_glow"], axes=axes)
     # short tether above the module (d-v-018), 26 mm, so it does not run to the
     # neckline and make one unbroken dark line with the bus
-    ss = np.linspace(y_c + CORE[1] / 2, y_c + CORE[1] / 2 + 26.0, 10)
-    strip(mesh, "V-20 core strap", surf.point(np.full_like(ss, s_c), ss, off + 0.8),
-           surf.normal(np.full_like(ss, s_c)), 12.5, 1.0, MAT["charcoal"])
+    # phase 7: a straight 12.5 mm webbing run closed by a buckle. strip() makes a
+    # moulded ribbon that tapers to a point at both ends, and on a 26 mm run the
+    # two tapers met: the tether read as a bow-tie. A webbing band is flat.
+    y_t0 = y_c + CORE[1] / 2 - 1.0
+    y_t1 = y_t0 + 40.0
+    ys_t = np.linspace(y_t0, y_t1, 6)
+    s_l, s_r = s_c - 6.25, s_c + 6.25
+    Pw = np.stack([surf.point(np.full_like(ys_t, s_l), ys_t, off + 0.85),
+                   surf.point(np.full_like(ys_t, s_r), ys_t, off + 0.85)], 1)
+    Nw = np.stack([surf.normal(np.full_like(ys_t, s_l)),
+                   surf.normal(np.full_like(ys_t, s_r))], 1)
+    band(mesh, "V-20 core webbing", Pw, Nw, 0.85, MAT["charcoal"])
+    # the buckle: a 12.8 x 12 mm frame with a centre prong, 2.4 mm thick
+    bt = surf.point(np.array([s_c]), np.array([y_t1 - 5.0]), off + 0.85)[0]
+    bn = surf.normal(np.array([s_c]))[0]
+    bn = bn / np.linalg.norm(bn)
+    br = np.cross(up, bn)
+    br /= np.linalg.norm(br)
+    bax = np.stack([br, up, bn], 1)
+    for sgn in (-1, 1):
+        box(mesh, "V-20 webbing buckle", bt + br * (sgn * 5.6), (1.6, 12.0, 2.4),
+            MAT["black_soft"], axes=bax)
+        box(mesh, "V-20 webbing buckle", bt + up * (sgn * 4.2), (12.8, 1.6, 2.4),
+            MAT["black_soft"], axes=bax)
+    box(mesh, "V-20 webbing buckle prong", bt, (1.6, 6.0, 2.6), MAT["steel"], axes=bax)
     # phase 5: the bus runs down the rib to the side of the module, not through
     # its centre, so the bus, the tether and the module are three breaks, not one
     # dark strip down the front of the vest
@@ -614,7 +646,7 @@ def shoulder_bridge(mesh, sf0, sf_dir, sb0, sb_dir, name):
     th = theta_of_u(np.array(acc))
     N = np.stack([np.sin(th) / A, np.zeros_like(th), np.cos(th) / B], -1)
     N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
-    band(mesh, name, P, N, 1.3, MAT["webbing"])
+    band(mesh, name, P, N, 0.85, MAT["webbing"])
     for k in (0, -1):
         rail_pts = P[k]
         rail_n = N[k]
@@ -622,7 +654,7 @@ def shoulder_bridge(mesh, sf0, sf_dir, sb0, sb_dir, name):
         t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
         across = np.cross(rail_n, t)
         across /= np.linalg.norm(across, axis=1, keepdims=True) + 1e-12
-        geom_ribbon(mesh, name + " edge", rail_pts, across, 1.3, rail_n, 1.3,
+        geom_ribbon(mesh, name + " edge", rail_pts, across, 0.85, rail_n, 0.85,
                     MAT["webbing"], seg=10)
 
 
@@ -661,6 +693,8 @@ def panel(mesh, surf, topf, side_name):
 
 
 def build(with_form=False):
+    HOLE_COUNTS.clear()
+    PATCH_COUNTS.clear()
     m = Mesh()
     panel(m, Surface(u0=-245.0), top_front, "V-01 front panel")
     panel(m, Surface(u0=245.0), top_back, "V-02 back panel")
@@ -674,6 +708,10 @@ def build(with_form=False):
     closure(m, 245.0, "V-04 closure right")
     if with_form:
         torso_form(m)
+    # phase 7: the two numbers that say whether both panels are perforated
+    for nm in sorted(PATCH_COUNTS):
+        print(f"  perforations on {nm}: {HOLE_COUNTS.get(nm, 0)} "
+              f"of {PATCH_COUNTS[nm]} patches")
     return m
 
 
