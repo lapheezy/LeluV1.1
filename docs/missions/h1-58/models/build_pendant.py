@@ -456,7 +456,7 @@ def build(with_full_chain=True, with_back=True):
     # along the window's lower edge
     fan_normal(m, "PN-03 light guide face",
                np.hstack([guide2, np.full((len(guide2), 1), gz1 + 0.003)]), [0, 0, 1],
-               MAT["guide_acrylic"])
+               MAT["guide_face"])
     emblem(m, c, gz1 + 0.02)
     # a board with parts and a connector, not a slab (PN-05)
     box(m, "PN-05 main PCB", (0, 26, 1.9), (15.0, 11.0, 0.8), MAT["pcb"])

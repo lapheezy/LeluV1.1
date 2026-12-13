@@ -38,9 +38,16 @@ MATERIALS = [
     dict(name="form_grey", albedo=(0.300, 0.305, 0.315), metal=0.0, rough=0.85),
     dict(name="gasket", albedo=(0.075, 0.075, 0.080), metal=0.0, rough=0.72),
     dict(name="webbing", albedo=(0.055, 0.055, 0.060), metal=0.0, rough=0.80),
-    dict(name="liner", albedo=(0.345, 0.335, 0.320), metal=0.0, rough=0.92),
+    # phase 9: 0.345 read as frosted glass in the cutaway. A liner is a dark
+    # woven matt, and at 0.13 the back panel no longer shows through it.
+    dict(name="liner", albedo=(0.130, 0.124, 0.118), metal=0.0, rough=0.96),
     dict(name="flex_bus", albedo=(0.100, 0.085, 0.060), metal=0.5, rough=0.35),
     dict(name="guide_acrylic", albedo=(0.055, 0.052, 0.070), metal=0.0, rough=0.10),
+    # phase 9: the guide's front face, 2 per cent of the emblem's own light in it.
+    # On the edge under the glass the face met the rebate and printed a comb of
+    # alternating pixels; this lifts it off the black so the edge is a soft band.
+    dict(name="guide_face", albedo=(0.040, 0.038, 0.052), metal=0.0, rough=0.30,
+         emis=(0.020, 0.018, 0.028)),
     # the glass tint multiplies what is behind it by 0.26, so the emblem has to
     # emit about four times the colour it should read on the outside
     dict(name="emblem_cyan", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
@@ -297,16 +304,29 @@ def shadow_lookup(smap, ortho, P, bias, radius=1.0):
     return lit / taps
 
 
-def ao_band(zbuf, cam, W, H, y0, y1, radius, samples=10, strength=0.8, rng=None):
-    rng = rng or np.random.default_rng(11)
+def ao_band(zbuf, cam, W, H, y0, y1, radius, samples=12, strength=0.8, rng=None):
+    """Screen-space occlusion for one band of rows.
+
+    Phase 9: the sample directions used to come from one generator that advanced
+    band by band, so each 512-row band saw a different set of directions and the
+    estimate stepped at every band boundary: the horizontal tone bands across the
+    pendant's side. The rotation is now a hash of the pixel coordinate, so the
+    result is a pure function of the depth buffer and two bands agree exactly on
+    the rows they share. 12 samples instead of 10 for less grain.
+    """
     ys, xs = np.mgrid[y0:y1, 0:W]
     P = cam.point(xs.astype(float), ys.astype(float), zbuf[y0:y1], W, H)
     occ = np.zeros((y1 - y0, W), np.float32)
     lim = radius * 4.0
-    for _ in range(samples):
-        a = rng.uniform(0, 2 * math.pi)
-        rad = radius * math.sqrt(rng.uniform(0.05, 1.0))
-        dx, dy = int(round(rad * math.cos(a))), int(round(rad * math.sin(a)))
+    h = ((xs * 73856093) ^ (ys * 19349663)) & 0xffff
+    rot = h / 65536.0 * 2.0 * math.pi
+    ga = math.pi * (3.0 - math.sqrt(5.0))
+    for i in range(samples):
+        a = rot + i * ga
+        rad = radius * math.sqrt((i + 0.5) / samples)
+        # per-pixel rotation makes these arrays, not scalars
+        dx = np.round(rad * np.cos(a)).astype(np.int32)
+        dy = np.round(rad * np.sin(a)).astype(np.int32)
         xi = np.clip(xs + dx, 0, W - 1)
         yi = np.clip(ys + dy, 0, H - 1)
         sdep = zbuf[yi, xi]
@@ -490,7 +510,7 @@ def background(H, W):
 
 
 def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
-           shadow_half=None, label="", mode="shade"):
+           shadow_half=None, label="", mode="shade", ao_samples=12):
     t0 = time.time()
     RW, RH = W * ss, H * ss
     glass_ids = [i for i, mm in enumerate(MATERIALS) if mm.get("trans")]
@@ -547,7 +567,8 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
             sh = shadow_lookup(smap, ortho, P, bias, radius=1.0)
         else:
             sh = np.ones((y1 - y0, RW), np.float32)
-        ao = ao_band(zbuf, cam, RW, RH, y0, y1, radius=max(3, int(8 * ss)), rng=rng)
+        ao = ao_band(zbuf, cam, RW, RH, y0, y1, radius=max(3, int(8 * ss)),
+                     samples=ao_samples, rng=rng)
         ao[~near] = 1.0
         img[y0:y1] = shade(P, nbuf[y0:y1], mbuf[y0:y1], V, sh, ao)
         mask[y0:y1] = near

@@ -1,6 +1,6 @@
 {
  "mission": "H1.58",
- "generated_utc": "20261213T061608Z",
+ "generated_utc": "20261213T065729Z",
  "renderer": "docs/missions/h1-58/models/lelu_render.py (numpy rasteriser, CPU)",
  "units": "millimetres",
  "pendant": {

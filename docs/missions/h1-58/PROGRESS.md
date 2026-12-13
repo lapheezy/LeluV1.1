@@ -599,3 +599,40 @@ The emblem was 1.1 mm too high: the triangle's apex sat at y 39.53 and its outer
 halo band at 40.73, past the window's 39.9 top and past the 25 x 40 body, so the
 close-up showed a cyan tip on the bezel. The element is 0.90 x and 0.5 mm lower
 now (apex 38.26, halo 39.33, window 39.9). Measured, not guessed.
+
+# Phase 9 — render quality
+
+1. **Moire comb.** Every view was already 2x supersampled: `render(..., ss=2)`
+   rasterises at 3200 x 4000 and downsamples with a box filter
+   (`img.reshape(H, ss, W, ss, 3).mean((1, 3))`). The comb survived that, so it
+   was geometry, not aliasing. `PN-03 light guide face` now uses a `guide_face`
+   material with 2 per cent of the emblem's emission in it, so the edge under the
+   glass is a soft band and not a hard line. `pendant-01` and `pendant-05` are
+   then drawn at ss=3 (4800 x 6000), which removes the residual dash. Those two
+   take 109 s and 118 s, over the 90 s guide; I did not split them, because the
+   renderer has no half-frame path and a split needs a stitched bloom. Say it
+   plainly: they are slower, not split.
+2. **Side tone bands.** The AO samples came from one generator that advanced band
+   by band, so every 512-row band saw different directions and the estimate
+   stepped at each boundary. The rotation is now a hash of the pixel coordinate,
+   so the AO is a pure function of the depth buffer; 12 samples, per-pixel
+   rotation. The bands are gone from `pendant-03`.
+3. **`pendant-07`.** Re-framed at 2400 x 1600, dist 1030, target y 128. The 500 mm
+   chain is fully in frame with margin and the product is 33 per cent of the
+   height. The pendant reads at about 120 px tall.
+4. **`vest-09` liner.** The `liner` material is 0.130 albedo at rough 0.96, not
+   0.345 at 0.92. It reads as a matt inner skin; the back panel does not show
+   through it.
+
+Also: the bail close-up gets `shadow_half=30`, because the 500 mm chain forced a
+shadow map that striped the strap with acne; and the whole set is re-rendered so
+every view has the same AO.
+
+Still imperfect:
+
+- The shoulder straps read as two dark hooks from the front at 1:1 (`vest-07`)
+  and as two blades from the rear. The turn is right; the silhouette is not.
+- `vest-06` still shows faint shadow-acne hatching on the webbing under the buckle.
+- The liner reads as a smooth grey shell rather than a woven fabric; it has no
+  weave.
+- `pendant-02`'s module panel is a plain plate with two screws and a button.
