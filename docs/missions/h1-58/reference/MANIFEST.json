@@ -12,7 +12,16 @@
   "counts": {
     "required": 13,
     "received": 0,
-    "missing": 13
+    "described_by_owner_file_missing": 2,
+    "missing": 11
+  },
+  "owner_reading": {
+    "path": "docs/missions/h1-58/reference/OWNER-REFERENCE-READING.md",
+    "date": "2026-12-13",
+    "what": "Heru's agent read both pictures in his chat and wrote the reading. It is an observed reading of a picture, not a file of the picture.",
+    "pixel_measurements": 0,
+    "tags_allowed": "estimated from proportions only",
+    "note": "A described view is still missing as a file. It settles shape and layout, not size, and it cannot be used for a pixel comparison."
   },
   "seen_in_chat_not_on_disk": {
     "date": "2026-12-11",
@@ -29,9 +38,9 @@
       "id": "vest-front",
       "product": "slime-vest",
       "view": "front elevation, whole garment, worn or on a form",
-      "status": "missing",
+      "status": "described-by-owner-file-missing",
       "path": null,
-      "source": null,
+      "source": "OWNER-REFERENCE-READING.md, Image 1 wearer shot",
       "settles": ["cropped hem line", "opening count and size range", "strand width", "node count and placement", "core module shape"],
       "needs": ["a scale: a ruler in frame or one stated dimension", "the full garment in frame, no crop at the hem"]
     },
@@ -89,9 +98,9 @@
       "id": "pendant-front",
       "product": "eeg-pendant",
       "view": "front elevation, body and window, chain included",
-      "status": "missing",
+      "status": "described-by-owner-file-missing",
       "path": null,
-      "source": null,
+      "source": "OWNER-REFERENCE-READING.md, Image 2",
       "settles": ["teardrop outline", "window share of the height", "emblem geometry", "bail and its eyelet", "link size"],
       "needs": ["a scale, for example a ruler or the stated body height", "a straight-on view, not a three-quarter"]
     },

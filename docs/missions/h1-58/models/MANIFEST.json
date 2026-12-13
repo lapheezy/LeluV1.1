@@ -1,6 +1,6 @@
 {
  "mission": "H1.58",
- "generated_utc": "20261213T115115Z",
+ "generated_utc": "20261213T222741Z",
  "renderer": "docs/missions/h1-58/models/lelu_render.py (numpy rasteriser, CPU)",
  "units": "millimetres",
  "pendant": {
@@ -1651,809 +1651,359 @@
   ]
  },
  "vest": {
-  "tris": 183500,
-  "verts": 194774,
+  "tris": 136380,
+  "verts": 373440,
   "camera": "fov 30, azimuth 17 deg, elevation 8 deg, distance 1085 mm",
   "parts": [
    {
-    "name": "V-01 front panel binder",
-    "verts": 4074,
-    "tris": 7540
+    "name": "V-01 front panel web thick",
+    "verts": 90366,
+    "tris": 30122
    },
    {
-    "name": "V-01 front panel binder_end0",
-    "verts": 39,
-    "tris": 13
+    "name": "V-01 front panel web back",
+    "verts": 90366,
+    "tris": 30122
    },
    {
-    "name": "V-01 front panel binder_end1",
-    "verts": 39,
-    "tris": 13
+    "name": "V-01 front panel web rim",
+    "verts": 9440,
+    "tris": 4720
    },
    {
-    "name": "V-01 front panel hem bead",
-    "verts": 2800,
-    "tris": 5174
-   },
-   {
-    "name": "V-01 front panel liner",
-    "verts": 11400,
-    "tris": 22350
-   },
-   {
-    "name": "V-01 front panel gel sheet",
-    "verts": 23424,
-    "tris": 11712
-   },
-   {
-    "name": "V-01 front panel gel sheet back",
-    "verts": 23424,
-    "tris": 11712
-   },
-   {
-    "name": "V-01 front panel gel sheet hole wall",
-    "verts": 10752,
-    "tris": 5376
-   },
-   {
-    "name": "V-01 front panel gel edge",
-    "verts": 976,
-    "tris": 488
-   },
-   {
-    "name": "V-01 front panel rib s61",
-    "verts": 374,
-    "tris": 672
-   },
-   {
-    "name": "V-01 front panel rib s153",
-    "verts": 391,
-    "tris": 704
-   },
-   {
-    "name": "V-01 front panel rib s245",
-    "verts": 340,
-    "tris": 608
-   },
-   {
-    "name": "V-01 front panel rib s337",
-    "verts": 340,
-    "tris": 608
-   },
-   {
-    "name": "V-01 front panel rib s429",
-    "verts": 391,
-    "tris": 704
-   },
-   {
-    "name": "V-01 front panel rib y30",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-01 front panel rib y30 p1",
-    "verts": 204,
-    "tris": 352
-   },
-   {
-    "name": "V-01 front panel rib y30 p2",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-01 front panel rib y90",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-01 front panel rib y90 p1",
-    "verts": 204,
-    "tris": 352
-   },
-   {
-    "name": "V-01 front panel rib y90 p2",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-01 front panel rib y165",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-01 front panel rib y165 p1",
-    "verts": 204,
-    "tris": 352
-   },
-   {
-    "name": "V-01 front panel rib y165 p2",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-01 front panel rib y240",
-    "verts": 119,
-    "tris": 192
-   },
-   {
-    "name": "V-01 front panel rib y240 p1",
-    "verts": 119,
-    "tris": 192
+    "name": "V-01 front panel web edge",
+    "verts": 2464,
+    "tris": 1232
    },
    {
     "name": "V-01 front panel node 153,90",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-01 front panel node 153,90_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node 153,90_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node bezel 153,90",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-01 front panel electrode 153,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 153,90_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-01 front panel electrode 153,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 153,90_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-01 front panel led ring 153,90",
-    "verts": 210,
-    "tris": 340
+    "verts": 125,
+    "tris": 192
    },
    {
     "name": "V-01 front panel node 153,165",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-01 front panel node 153,165_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node 153,165_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node bezel 153,165",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-01 front panel electrode 153,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 153,165_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-01 front panel electrode 153,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 153,165_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-01 front panel led ring 153,165",
-    "verts": 210,
-    "tris": 340
+    "verts": 125,
+    "tris": 192
    },
    {
     "name": "V-01 front panel node 245,90",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-01 front panel node 245,90_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node 245,90_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node bezel 245,90",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-01 front panel electrode 245,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 245,90_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-01 front panel electrode 245,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 245,90_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-01 front panel led ring 245,90",
-    "verts": 210,
-    "tris": 340
+    "verts": 125,
+    "tris": 192
    },
    {
     "name": "V-01 front panel node 245,165",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-01 front panel node 245,165_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node 245,165_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node bezel 245,165",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-01 front panel electrode 245,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 245,165_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-01 front panel electrode 245,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 245,165_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-01 front panel led ring 245,165",
-    "verts": 210,
-    "tris": 340
+    "verts": 125,
+    "tris": 192
    },
    {
     "name": "V-01 front panel node 337,90",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-01 front panel node 337,90_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node 337,90_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node bezel 337,90",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-01 front panel electrode 337,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 337,90_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-01 front panel electrode 337,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 337,90_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-01 front panel led ring 337,90",
-    "verts": 210,
-    "tris": 340
+    "verts": 125,
+    "tris": 192
    },
    {
     "name": "V-01 front panel node 337,165",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-01 front panel node 337,165_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node 337,165_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-01 front panel node bezel 337,165",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-01 front panel electrode 337,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 337,165_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-01 front panel electrode 337,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-01 front panel electrode 337,165_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-01 front panel led ring 337,165",
-    "verts": 210,
-    "tris": 340
-   },
-   {
-    "name": "V-02 back panel binder",
-    "verts": 3094,
-    "tris": 5720
-   },
-   {
-    "name": "V-02 back panel binder_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-02 back panel binder_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-02 back panel hem bead",
-    "verts": 2800,
-    "tris": 5174
-   },
-   {
-    "name": "V-02 back panel liner",
-    "verts": 11400,
-    "tris": 22350
-   },
-   {
-    "name": "V-02 back panel gel sheet",
-    "verts": 22656,
-    "tris": 11328
-   },
-   {
-    "name": "V-02 back panel gel sheet back",
-    "verts": 22656,
-    "tris": 11328
-   },
-   {
-    "name": "V-02 back panel gel sheet hole wall",
-    "verts": 11136,
-    "tris": 5568
-   },
-   {
-    "name": "V-02 back panel gel edge",
-    "verts": 976,
-    "tris": 488
-   },
-   {
-    "name": "V-02 back panel rib s61",
-    "verts": 374,
-    "tris": 672
-   },
-   {
-    "name": "V-02 back panel rib s153",
-    "verts": 391,
-    "tris": 704
-   },
-   {
-    "name": "V-02 back panel rib s245",
-    "verts": 357,
-    "tris": 640
-   },
-   {
-    "name": "V-02 back panel rib s337",
-    "verts": 357,
-    "tris": 640
-   },
-   {
-    "name": "V-02 back panel rib s429",
-    "verts": 391,
-    "tris": 704
-   },
-   {
-    "name": "V-02 back panel rib y30",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-02 back panel rib y30 p1",
-    "verts": 204,
-    "tris": 352
-   },
-   {
-    "name": "V-02 back panel rib y30 p2",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-02 back panel rib y90",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-02 back panel rib y90 p1",
-    "verts": 204,
-    "tris": 352
-   },
-   {
-    "name": "V-02 back panel rib y90 p2",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-02 back panel rib y165",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-02 back panel rib y165 p1",
-    "verts": 204,
-    "tris": 352
-   },
-   {
-    "name": "V-02 back panel rib y165 p2",
-    "verts": 153,
-    "tris": 256
-   },
-   {
-    "name": "V-02 back panel rib y240",
-    "verts": 119,
+    "verts": 125,
     "tris": 192
    },
    {
-    "name": "V-02 back panel rib y240 p1",
-    "verts": 119,
-    "tris": 192
+    "name": "V-02 back panel web thick",
+    "verts": 80262,
+    "tris": 26754
+   },
+   {
+    "name": "V-02 back panel web back",
+    "verts": 80262,
+    "tris": 26754
+   },
+   {
+    "name": "V-02 back panel web rim",
+    "verts": 7824,
+    "tris": 3912
+   },
+   {
+    "name": "V-02 back panel web edge",
+    "verts": 2464,
+    "tris": 1232
    },
    {
     "name": "V-02 back panel node 153,90",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-02 back panel node 153,90_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node 153,90_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node bezel 153,90",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-02 back panel electrode 153,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 153,90_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-02 back panel electrode 153,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 153,90_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-02 back panel led ring 153,90",
-    "verts": 210,
-    "tris": 340
+    "verts": 125,
+    "tris": 192
    },
    {
     "name": "V-02 back panel node 153,165",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-02 back panel node 153,165_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node 153,165_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node bezel 153,165",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-02 back panel electrode 153,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 153,165_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-02 back panel electrode 153,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 153,165_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-02 back panel led ring 153,165",
-    "verts": 210,
-    "tris": 340
+    "verts": 125,
+    "tris": 192
    },
    {
     "name": "V-02 back panel node 245,90",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-02 back panel node 245,90_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node 245,90_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node bezel 245,90",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-02 back panel electrode 245,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 245,90_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-02 back panel electrode 245,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 245,90_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-02 back panel led ring 245,90",
-    "verts": 210,
-    "tris": 340
+    "verts": 125,
+    "tris": 192
    },
    {
     "name": "V-02 back panel node 245,165",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-02 back panel node 245,165_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node 245,165_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node bezel 245,165",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-02 back panel electrode 245,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 245,165_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-02 back panel electrode 245,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 245,165_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-02 back panel led ring 245,165",
-    "verts": 210,
-    "tris": 340
+    "verts": 125,
+    "tris": 192
    },
    {
     "name": "V-02 back panel node 337,90",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-02 back panel node 337,90_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node 337,90_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node bezel 337,90",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-02 back panel electrode 337,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 337,90_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-02 back panel electrode 337,90",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 337,90_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-02 back panel led ring 337,90",
-    "verts": 210,
-    "tris": 340
+    "verts": 125,
+    "tris": 192
    },
    {
     "name": "V-02 back panel node 337,165",
-    "verts": 102,
-    "tris": 132
+    "verts": 72,
+    "tris": 92
    },
    {
     "name": "V-02 back panel node 337,165_cap0",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node 337,165_cap1",
-    "verts": 102,
-    "tris": 34
+    "verts": 72,
+    "tris": 24
    },
    {
     "name": "V-02 back panel node bezel 337,165",
-    "verts": 280,
-    "tris": 476
-   },
-   {
-    "name": "V-02 back panel electrode 337,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 337,165_cap0",
-    "verts": 60,
-    "tris": 20
-   },
-   {
-    "name": "V-02 back panel electrode 337,165",
-    "verts": 160,
-    "tris": 266
-   },
-   {
-    "name": "V-02 back panel electrode 337,165_cap0",
-    "verts": 60,
-    "tris": 20
+    "verts": 150,
+    "tris": 240
    },
    {
     "name": "V-02 back panel led ring 337,165",
-    "verts": 210,
-    "tris": 340
+    "verts": 125,
+    "tris": 192
    },
    {
     "name": "V-01/V-02 shoulder strap A",
-    "verts": 360,
-    "tris": 624
+    "verts": 306,
+    "tris": 528
    },
    {
     "name": "V-01/V-02 shoulder strap A_in",
-    "verts": 360,
-    "tris": 624
+    "verts": 306,
+    "tris": 528
    },
    {
     "name": "V-01/V-02 shoulder strap A_r0",
@@ -2467,153 +2017,23 @@
    },
    {
     "name": "V-01/V-02 shoulder strap A_r2",
-    "verts": 156,
-    "tris": 78
+    "verts": 132,
+    "tris": 66
    },
    {
     "name": "V-01/V-02 shoulder strap A_r3",
-    "verts": 156,
-    "tris": 78
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A edge",
-    "verts": 410,
-    "tris": 720
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A edge_end0",
-    "verts": 27,
-    "tris": 9
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A edge_end1",
-    "verts": 27,
-    "tris": 9
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A edge",
-    "verts": 410,
-    "tris": 720
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A edge_end0",
-    "verts": 27,
-    "tris": 9
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A edge_end1",
-    "verts": 27,
-    "tris": 9
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A front tip face",
-    "verts": 36,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A front tip face in",
-    "verts": 36,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A front tip bevel1",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A front tip bevel2",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A front tip bevel3",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A front stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A front stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A front stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A front stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A front stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A back tip face",
-    "verts": 36,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A back tip face in",
-    "verts": 36,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A back tip bevel1",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A back tip bevel2",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A back tip bevel3",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A back stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A back stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A back stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A back stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap A back stitch",
-    "verts": 24,
-    "tris": 12
+    "verts": 132,
+    "tris": 66
    },
    {
     "name": "V-01/V-02 shoulder strap B",
-    "verts": 360,
-    "tris": 624
+    "verts": 306,
+    "tris": 528
    },
    {
     "name": "V-01/V-02 shoulder strap B_in",
-    "verts": 360,
-    "tris": 624
+    "verts": 306,
+    "tris": 528
    },
    {
     "name": "V-01/V-02 shoulder strap B_r0",
@@ -2627,761 +2047,21 @@
    },
    {
     "name": "V-01/V-02 shoulder strap B_r2",
-    "verts": 156,
-    "tris": 78
+    "verts": 132,
+    "tris": 66
    },
    {
     "name": "V-01/V-02 shoulder strap B_r3",
-    "verts": 156,
-    "tris": 78
+    "verts": 132,
+    "tris": 66
    },
    {
-    "name": "V-01/V-02 shoulder strap B edge",
-    "verts": 410,
-    "tris": 720
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B edge_end0",
-    "verts": 27,
-    "tris": 9
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B edge_end1",
-    "verts": 27,
-    "tris": 9
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B edge",
-    "verts": 410,
-    "tris": 720
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B edge_end0",
-    "verts": 27,
-    "tris": 9
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B edge_end1",
-    "verts": 27,
-    "tris": 9
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B front tip face",
-    "verts": 36,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B front tip face in",
-    "verts": 36,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B front tip bevel1",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B front tip bevel2",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B front tip bevel3",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B front stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B front stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B front stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B front stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B front stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B back tip face",
-    "verts": 36,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B back tip face in",
-    "verts": 36,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B back tip bevel1",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B back tip bevel2",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B back tip bevel3",
-    "verts": 48,
-    "tris": 24
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B back stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B back stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B back stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B back stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-01/V-02 shoulder strap B back stitch",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 dock pocket",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 shell",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 gasket",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 wall",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 wall",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 wall end",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 wall end",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 board",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 board part",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 board part",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 board part",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 board part",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 connector",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 connector pin",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 connector pin",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 connector pin",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 connector",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 connector pin",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 connector pin",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 connector pin",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 cell",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 cell seam",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 cell tab",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 cover",
+    "name": "V-20 module",
     "verts": 24,
     "tris": 12
    },
    {
     "name": "V-20 module light",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 core webbing",
-    "verts": 12,
-    "tris": 10
-   },
-   {
-    "name": "V-20 core webbing_in",
-    "verts": 12,
-    "tris": 10
-   },
-   {
-    "name": "V-20 core webbing_r0",
-    "verts": 20,
-    "tris": 10
-   },
-   {
-    "name": "V-20 core webbing_r1",
-    "verts": 20,
-    "tris": 10
-   },
-   {
-    "name": "V-20 core webbing_r2",
-    "verts": 4,
-    "tris": 2
-   },
-   {
-    "name": "V-20 core webbing_r3",
-    "verts": 4,
-    "tris": 2
-   },
-   {
-    "name": "V-20 webbing buckle",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 webbing buckle",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 webbing buckle",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 webbing buckle",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 webbing buckle prong",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 bus down",
-    "verts": 434,
-    "tris": 780
-   },
-   {
-    "name": "V-20 bus down_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 bus down_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 bus jog",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 bus jog_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 bus jog_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 bus branch 153",
-    "verts": 210,
-    "tris": 364
-   },
-   {
-    "name": "V-20 bus branch 153_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 bus branch 153_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 bus branch 337",
-    "verts": 210,
-    "tris": 364
-   },
-   {
-    "name": "V-20 bus branch 337_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 bus branch 337_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness spine",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-20 harness spine_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness spine_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness row 90",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-20 harness row 90_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness row 90_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness row 165",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-20 harness row 165_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness row 165_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness stub 153,90",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 harness stub 153,90_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness stub 153,90_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 node connector 153,90",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 harness stub 153,165",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 harness stub 153,165_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness stub 153,165_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 node connector 153,165",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 harness stub 245,90",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 harness stub 245,90_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness stub 245,90_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 node connector 245,90",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 harness stub 245,165",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 harness stub 245,165_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness stub 245,165_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 node connector 245,165",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 harness stub 337,90",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 harness stub 337,90_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness stub 337,90_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 node connector 337,90",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 harness stub 337,165",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 harness stub 337,165_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 harness stub 337,165_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 node connector 337,165",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 back spine bus",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-20 back spine bus_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back spine bus_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back row 90",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-20 back row 90_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back row 90_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back row 165",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-20 back row 165_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back row 165_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 153,90",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 back stub 153,90_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 153,90_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 153,165",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 back stub 153,165_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 153,165_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 245,90",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 back stub 245,90_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 245,90_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 245,165",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 back stub 245,165_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 245,165_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 337,90",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 back stub 337,90_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 337,90_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 337,165",
-    "verts": 126,
-    "tris": 208
-   },
-   {
-    "name": "V-20 back stub 337,165_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back stub 337,165_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 front shoulder bus 62",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-20 front shoulder bus 62_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 front shoulder bus 62_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 front bridge connector 62",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 front shoulder bus 476",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-20 front shoulder bus 476_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 front shoulder bus 476_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 front bridge connector 476",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 back shoulder bus 62",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-20 back shoulder bus 62_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back shoulder bus 62_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back bridge connector 62",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-20 back shoulder bus 476",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-20 back shoulder bus 476_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back shoulder bus 476_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-20 back bridge connector 476",
     "verts": 24,
     "tris": 12
    },
@@ -3401,209 +2081,79 @@
     "tris": 13
    },
    {
-    "name": "V-03 closure left stitch",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-03 closure left stitch_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-03 closure left stitch_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-03 closure left stitch",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-03 closure left stitch_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-03 closure left stitch_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-03 closure left hinge plate",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-03 closure left hinge knuckle",
-    "verts": 54,
-    "tris": 68
-   },
-   {
-    "name": "V-03 closure left hinge knuckle_cap0",
-    "verts": 54,
-    "tris": 18
-   },
-   {
-    "name": "V-03 closure left hinge knuckle_cap1",
-    "verts": 54,
-    "tris": 18
-   },
-   {
-    "name": "V-03 closure left hinge knuckle",
-    "verts": 54,
-    "tris": 68
-   },
-   {
-    "name": "V-03 closure left hinge knuckle_cap0",
-    "verts": 54,
-    "tris": 18
-   },
-   {
-    "name": "V-03 closure left hinge knuckle_cap1",
-    "verts": 54,
-    "tris": 18
-   },
-   {
-    "name": "V-03 closure left hinge pin",
+    "name": "V-03 closure left buckle end bar",
     "verts": 42,
     "tris": 52
    },
    {
-    "name": "V-03 closure left hinge pin_cap0",
+    "name": "V-03 closure left buckle end bar_cap0",
     "verts": 42,
     "tris": 14
    },
    {
-    "name": "V-03 closure left hinge pin_cap1",
+    "name": "V-03 closure left buckle end bar_cap1",
     "verts": 42,
     "tris": 14
    },
    {
     "name": "V-03 closure left buckle end bar",
-    "verts": 48,
-    "tris": 60
+    "verts": 42,
+    "tris": 52
    },
    {
     "name": "V-03 closure left buckle end bar_cap0",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-03 closure left buckle end bar_cap1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-03 closure left buckle end bar",
-    "verts": 48,
-    "tris": 60
-   },
-   {
-    "name": "V-03 closure left buckle end bar_cap0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-03 closure left buckle end bar_cap1",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-03 closure left buckle side bar",
-    "verts": 48,
-    "tris": 60
+    "verts": 42,
+    "tris": 52
    },
    {
     "name": "V-03 closure left buckle side bar_cap0",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-03 closure left buckle side bar_cap1",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-03 closure left buckle side bar",
-    "verts": 48,
-    "tris": 60
+    "verts": 42,
+    "tris": 52
    },
    {
     "name": "V-03 closure left buckle side bar_cap0",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-03 closure left buckle side bar_cap1",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-03 closure left buckle centre bar",
-    "verts": 48,
-    "tris": 60
+    "verts": 42,
+    "tris": 52
    },
    {
     "name": "V-03 closure left buckle centre bar_cap0",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-03 closure left buckle centre bar_cap1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-03 closure left buckle tongue",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-03 closure left keeper bar",
-    "verts": 42,
-    "tris": 52
-   },
-   {
-    "name": "V-03 closure left keeper bar_cap0",
     "verts": 42,
     "tris": 14
-   },
-   {
-    "name": "V-03 closure left keeper bar_cap1",
-    "verts": 42,
-    "tris": 14
-   },
-   {
-    "name": "V-03 closure left keeper bar",
-    "verts": 42,
-    "tris": 52
-   },
-   {
-    "name": "V-03 closure left keeper bar_cap0",
-    "verts": 42,
-    "tris": 14
-   },
-   {
-    "name": "V-03 closure left keeper bar_cap1",
-    "verts": 42,
-    "tris": 14
-   },
-   {
-    "name": "V-03 closure left tail",
-    "verts": 210,
-    "tris": 364
-   },
-   {
-    "name": "V-03 closure left tail_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-03 closure left tail_end1",
-    "verts": 39,
-    "tris": 13
    },
    {
     "name": "V-04 closure right webbing",
@@ -3621,209 +2171,79 @@
     "tris": 13
    },
    {
-    "name": "V-04 closure right stitch",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-04 closure right stitch_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-04 closure right stitch_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-04 closure right stitch",
-    "verts": 378,
-    "tris": 676
-   },
-   {
-    "name": "V-04 closure right stitch_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-04 closure right stitch_end1",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-04 closure right hinge plate",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-04 closure right hinge knuckle",
-    "verts": 54,
-    "tris": 68
-   },
-   {
-    "name": "V-04 closure right hinge knuckle_cap0",
-    "verts": 54,
-    "tris": 18
-   },
-   {
-    "name": "V-04 closure right hinge knuckle_cap1",
-    "verts": 54,
-    "tris": 18
-   },
-   {
-    "name": "V-04 closure right hinge knuckle",
-    "verts": 54,
-    "tris": 68
-   },
-   {
-    "name": "V-04 closure right hinge knuckle_cap0",
-    "verts": 54,
-    "tris": 18
-   },
-   {
-    "name": "V-04 closure right hinge knuckle_cap1",
-    "verts": 54,
-    "tris": 18
-   },
-   {
-    "name": "V-04 closure right hinge pin",
+    "name": "V-04 closure right buckle end bar",
     "verts": 42,
     "tris": 52
    },
    {
-    "name": "V-04 closure right hinge pin_cap0",
+    "name": "V-04 closure right buckle end bar_cap0",
     "verts": 42,
     "tris": 14
    },
    {
-    "name": "V-04 closure right hinge pin_cap1",
+    "name": "V-04 closure right buckle end bar_cap1",
     "verts": 42,
     "tris": 14
    },
    {
     "name": "V-04 closure right buckle end bar",
-    "verts": 48,
-    "tris": 60
+    "verts": 42,
+    "tris": 52
    },
    {
     "name": "V-04 closure right buckle end bar_cap0",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-04 closure right buckle end bar_cap1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-04 closure right buckle end bar",
-    "verts": 48,
-    "tris": 60
-   },
-   {
-    "name": "V-04 closure right buckle end bar_cap0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-04 closure right buckle end bar_cap1",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-04 closure right buckle side bar",
-    "verts": 48,
-    "tris": 60
+    "verts": 42,
+    "tris": 52
    },
    {
     "name": "V-04 closure right buckle side bar_cap0",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-04 closure right buckle side bar_cap1",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-04 closure right buckle side bar",
-    "verts": 48,
-    "tris": 60
+    "verts": 42,
+    "tris": 52
    },
    {
     "name": "V-04 closure right buckle side bar_cap0",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-04 closure right buckle side bar_cap1",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-04 closure right buckle centre bar",
-    "verts": 48,
-    "tris": 60
+    "verts": 42,
+    "tris": 52
    },
    {
     "name": "V-04 closure right buckle centre bar_cap0",
-    "verts": 48,
-    "tris": 16
+    "verts": 42,
+    "tris": 14
    },
    {
     "name": "V-04 closure right buckle centre bar_cap1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-04 closure right buckle tongue",
-    "verts": 24,
-    "tris": 12
-   },
-   {
-    "name": "V-04 closure right keeper bar",
-    "verts": 42,
-    "tris": 52
-   },
-   {
-    "name": "V-04 closure right keeper bar_cap0",
     "verts": 42,
     "tris": 14
-   },
-   {
-    "name": "V-04 closure right keeper bar_cap1",
-    "verts": 42,
-    "tris": 14
-   },
-   {
-    "name": "V-04 closure right keeper bar",
-    "verts": 42,
-    "tris": 52
-   },
-   {
-    "name": "V-04 closure right keeper bar_cap0",
-    "verts": 42,
-    "tris": 14
-   },
-   {
-    "name": "V-04 closure right keeper bar_cap1",
-    "verts": 42,
-    "tris": 14
-   },
-   {
-    "name": "V-04 closure right tail",
-    "verts": 210,
-    "tris": 364
-   },
-   {
-    "name": "V-04 closure right tail_end0",
-    "verts": 39,
-    "tris": 13
-   },
-   {
-    "name": "V-04 closure right tail_end1",
-    "verts": 39,
-    "tris": 13
    }
   ]
  },
