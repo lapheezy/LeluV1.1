@@ -116,3 +116,20 @@ work. They are not a reference and they are not a pass.
 | `baseline-vest-04-right.png` | The mirror side | A pale plate (the module dock) stands outside the silhouette at the top |
 | `baseline-vest-05-three-quarter.png` | The garment as a whole, liner and harness visible through the neck | A thin line loops outside the right edge; the straps read as ears; the open top shows there are no shoulders |
 | `baseline-vest-06-top.png` | The garment from above | One open oval, two straps across it, harness strips floating inside; neckline and armholes are not distinct, so the body is a tube |
+
+## Phase B — the vest rebuilt from the sheet, one item at a time
+
+Every phase B file is 1200 × 1500 px at 2× supersampling, from one fixed rig
+(`models/render_phaseb.py`: target (0, 150, 8), distance 1150, 30° lens), so
+item N can be compared with item N-1 and with the phase A baselines. Files are
+named `phaseb-<item>-<view>.png`; the item number is the item of the owner's
+list that the set was rendered for, and each set was read before the next item
+started.
+
+| Set | What it shows | What is still wrong in it |
+|---|---|---|
+| `phaseb-1-*` | Item 1, the organic web: nine irregular openings on the front (66–190 mm across) and six larger ones on the back (108–147 mm), strands that widen at the crown and thin at a rim, a rounded gel rim, no lattice, no circle, no rib | The opening rims are cut on a 2.3 × 2.9 mm grid, so at 3× they read as 2 mm sawtooth steps; the phase A hardware is still in place (grey straps, grey box, wire buckles, pucks on a grid) |
+| `phaseb-2-*` | Item 2, the cropped hem: five fat drips on the front and three shallower ones on the back, widest and longest at centre front (88 mm wide, 66 mm deep), a hem line that rises to the hip at the sides, no even hem, no 1.6 mm rib | The two flanking drips close to a narrow tip and read as claws at 5×; the drip edges carry the same grid steps as the rims; the hem is bare of hardware, as the sheet shows, so the drip is judged on shape alone |
+| `phaseb-3-*` | Item 3, the wet neon gel: one saturated gel colour (0.10, 0.96, 0.16) at roughness 0.10 with a slight emissive term, alpha 0.78/0.85 written to the GLB as `alphaMode: BLEND`, and `views/viewer-check-vest-phaseb.png`: `viewer/index.html` loading `models/vest.glb` at 136,380 triangles with the grey board visible through the gel | Gloss is smooth-shaded only: there is no refraction and no thickness-dependent colour, so the sheet's "bright where thin, jade where thick" is carried by shading, not by the material; the two-tone material was tried first and printed hard vertical bands, so it was dropped |
+| `phaseb-4-*` | Item 4, body conformity: the same vest on a neutral grey torso form whose shoulder shelf is at the H1.38 shoulder crown (268 mm), so the web sits on the chest and waist, follows the waist taper and does not float; the form shows through every opening | The form is a display stand, not an H1.38 row: its depth is the proposed 0.5 chest ratio; the neck cylinder is an invention; the straps leave the shoulder at the crown, not over a deltoid |
+| `phaseb-5-*` | Item 5, the hardware at three tight framings: the black oval pod on its two-arm bracket with the green emblem, a sensor (black ring, green lit centre), and a square side-release buckle on the black webbing at rib height | The bracket arms are 10 mm wide and read as one stick at 1:1; the node positions are chosen by eye, not at measured junctions; the buckle is a frame and a latch tongue, with no spring bar |

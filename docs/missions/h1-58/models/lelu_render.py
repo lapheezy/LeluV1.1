@@ -34,6 +34,22 @@ MATERIALS = [
     dict(name="battery", albedo=(0.640, 0.660, 0.680), metal=0.7, rough=0.40),
     dict(name="gel_lime", albedo=(0.520, 0.850, 0.215), metal=0.0, rough=0.38),
     dict(name="gel_mint", albedo=(0.600, 0.880, 0.470), metal=0.0, rough=0.44),
+    # phase B: the neon gel. Two materials, because the sheet is brighter where
+    # the gel is thin and deeper jade where it is thick. `alpha` is exported as
+    # a blended material; the rasteriser keeps it opaque because its glass path
+    # is tuned for the pendant window and would tint a whole garment.
+    # item 3: wet gel. Roughness 0.10/0.14 gives the strong tight specular the
+    # sheet shows, the emissive term stands in for internal scatter, and alpha
+    # 0.78/0.85 is what the GLB carries to the viewer as alphaMode BLEND.
+    dict(name="gel_neon", albedo=(0.100, 0.960, 0.160), metal=0.0, rough=0.10,
+         emis=(0.014, 0.095, 0.018), alpha=0.78),
+    dict(name="gel_jade", albedo=(0.014, 0.520, 0.100), metal=0.0, rough=0.14,
+         emis=(0.005, 0.038, 0.007), alpha=0.85),
+    dict(name="pod_black", albedo=(0.022, 0.025, 0.024), metal=0.0, rough=0.30),
+    # item 5: a lit green centre has to read green, not white. The first value
+    # (0.85 emissive) tonemapped to pale mint at the node close-up.
+    dict(name="emblem_green", albedo=(0.10, 0.85, 0.22), metal=0.0, rough=0.25,
+         emis=(0.02, 0.30, 0.05)),
     dict(name="gold", albedo=(1.000, 0.760, 0.330), metal=1.0, rough=0.16),
     dict(name="form_grey", albedo=(0.300, 0.305, 0.315), metal=0.0, rough=0.85),
     dict(name="gasket", albedo=(0.075, 0.075, 0.080), metal=0.0, rough=0.72),

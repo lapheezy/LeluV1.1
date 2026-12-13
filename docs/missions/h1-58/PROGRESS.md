@@ -933,3 +933,73 @@ Still imperfect, and now on the record as blockers rather than as polish:
   detached by 18.08 mm.
 - `views/INDEX.md` reported the viewer counts of an earlier build (25,701 tris,
   245 parts for the pendant); it now reports the `594ea37f` export.
+
+# Phase B — the vest rebuilt from the sheet
+
+The old builder is in git history at `75eaa805`; this phase replaces it. Gone
+from `models/build_vest.py`: `strand`, `_patch_boundary`, `gel_sheet`,
+`sheet_edge`, `gel_ribs`, `liner_sheet`, `binder`, `hem_bead`, `back_harness`,
+`strap_tip`, `stitches`, `torso_form`, `node`, `closure`, `core`,
+`shoulder_bridge`. In their place: `web_panel`, `sensor_node`, `pod`,
+`square_buckle`, `webbing_belt`, `gel_strap`, `ellipsoid`, `_frame_at`,
+`body_form`, and a new module `models/vest_web.py` that holds the seeded layout,
+the coverage field, the drip profile and the void labeller.
+
+## What the web is now
+
+`vest_web.layout` places two to three rows of irregular openings from one seed,
+with per-opening radii, tilt, a three-lobe radial wobble and a minimum gap; it
+rejects any cell that would leave a strand thinner than `min_gap`. `coverage`
+is a smoothstep of the signed distance to the nearest opening, so an opening's
+edge is a curve, not a cell boundary. `web_panel` marches that field at
+`cov >= 0.35`, cuts each cell on the contour by interpolating the crossing on
+each edge, and builds one polygon per inside run, so a saddle cell gives two
+separate pieces and never a bow-tie. The surface is two sheets 7 mm apart at a
+strand crown, closed by a rounded 0.5 mm bead on the contour, and the two sheets
+are never nearer than 1.5 mm (a 0.75 mm floor on the half thickness) so they
+cannot z-fight.
+
+Seed: **20261213** (front), 20261222 (back, seed + 9). Recorded in
+`models/vest_web.py` and asserted by `test_seed_is_fixed_and_reproducible`.
+
+## Dimensions, and what each one is
+
+| Value | Label | Source |
+|---|---|---|
+| chest 404.6 mm across, waist 364.1 mm, perimeter 980 mm | spec | H1.38 vest specification, given by the owner |
+| shoulder crown 268 mm (d-v-144) | spec | H1.38 row, kept from phase A |
+| panel width 538 mm (490 + 48 lap), seam 48 mm | derived | from the perimeter and the seam row |
+| chest depth 0.5 x width | proposed | no H1.38 row states depth |
+| strand thickness 7 mm at the crown, 1.5 mm at a rim | estimated | from the sheet's strand-to-opening proportion |
+| grid 2.26 x 2.86 mm (224 x 84 cells over 506 x 240 mm) | computed | build parameter |
+| front opening radii 30–56 mm, back 58–80 mm | proposed | chosen to match "large irregular rounded" |
+| coverage 0.77 front, 0.76 back | computed | `WEB_STATS` |
+| drip width 60–88 mm, depth 15–66 mm | estimated | sheet: "about a palm wide, longest at centre front" |
+| pod 42 x 60 x 16 mm, emblem 11 x 5 mm | estimated | sheet proportion against the chest |
+| sensor diameter 21 mm, ring 3.8 mm | estimated | sheet proportion |
+| buckle 42 x 32 mm, bar 6 mm, two per side | estimated | sheet proportion |
+| armhole floor 200 mm at the seam | estimated | sleeveless cut, no H1.38 row |
+| form inset 5.5 mm | derived | half of 7 x 1.55 mm, the deepest strand |
+
+## Mesh checks run
+
+`test_vest_phase_b.CleanMesh`: no NaN or inf in any position or normal; every
+part carries triangles; every front web vertex is within 9 mm of a sampled
+torso section at its own height (measured, 0.0 mm for the web sheet and up to
+the strand thickness at a rim); the thick sheet's normals face out (mean
+dot > 0.2 against the radial direction); the minimum rim thickness is 1.5 mm.
+The rim polygon inspector found 0 polygons with a vertex outside the contour.
+
+## The harness, and its controls
+
+`models/fidelity.py` masks a render on background, then compares IoU, edge
+distance mean and p95, area ratio and centroid offset. `fidelity_controls.py`
+runs it at one rig on four pairs; the header states that 0 reference files
+exist, so no number is a fidelity score:
+
+| Pair | Result | IoU | edge mean | p95 | area | centroid |
+|---|---|---|---|---|---|---|
+| new vs new | pass | 1.0000 | 0.0000 | 0.0000 | 1.0000 | 0.0000 |
+| old 75eaa805 vs new | must fail, fails | 0.9328 | 0.0154 | 0.0542 | 1.0396 | 0.0131 |
+| mirrored in Z | must fail, fails | 0.9426 | 0.0211 | 0.1317 | 0.9891 | 0.0030 |
+| scaled 1.2x | must fail, fails | 0.8096 | 0.0487 | 0.1471 | 1.1730 | 0.0599 |
