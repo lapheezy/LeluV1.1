@@ -274,3 +274,21 @@ and low and the display form's neck is a plain cylinder; the shoulder straps rea
 as loops; the side closures show hardware as rods with rings; the gel strands
 are prismatic; the nodes' bezel ring reads as a bar across the puck; and the
 exploded and internal views are single-axis separations, not assembly drawings.
+
+# Phase 3D — exploded and internal
+
+Two views per product, 1600 × 2000 px each, made by moving real parts and by
+removing real parts — no hidden surfaces are faked.
+
+| File | How it was made | What it shows |
+|---|---|---|
+| `views/pendant-08-exploded.png` | each part group translated along z: glass 24 mm, light guide 15 mm, PCB 7.5 mm, cell −3 mm, gasket −19 mm, back plate −27 mm | the stack in order: glass, guide with the lit emblem, PCB, cell, frame, gasket, back plate, with the bail and chain above |
+| `views/pendant-09-internal.png` | the back plate and the cavity floor are not built | the cavity from behind: frame wall, cavity wall, guide, PCB, cell, gasket land, bail and ring |
+| `views/vest-08-exploded.png` | front panel +62 mm z, back panel −62 mm z, module and bus +118 mm z, closures ±86 mm x | the two panels separated, the module and bus pulled forward, the closures pulled out |
+| `views/vest-09-internal.png` | the front gel sheets and the front binder are not built | the inside: liner, twelve node pucks, bus runs, module and closures |
+
+What is still wrong: the pendant's exploded view is one axis, so the back plate
+reads as a plain teardrop and the gasket as a thin loop; the vest's bus branches
+stretch between the moved parts, so that image reads as a separation rather than
+an assembly drawing; and the vest internal shows the pucks fixed to the liner
+with no wiring to the bus.

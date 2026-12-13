@@ -54,12 +54,12 @@ VEST_VIEWS = [
 ]
 
 PENDANT_EXPLODE = [
-    ("PN-02 glass", (0, 0, 10.0)),
-    ("PN-03 light guide", (0, 0, 6.5)),
-    ("PN-05 main PCB", (0, 0, 3.0)),
-    ("PN-11 pouch cell", (0, 0, -1.5)),
-    ("PN-30 gasket", (0, 0, -8.5)),
-    ("PN-29 back plate", (0, 0, -12.0)),
+    ("PN-02 glass", (0, 0, 24.0)),
+    ("PN-03 light guide", (0, 0, 15.0)),
+    ("PN-05 main PCB", (0, 0, 7.5)),
+    ("PN-11 pouch cell", (0, 0, -3.0)),
+    ("PN-30 gasket", (0, 0, -19.0)),
+    ("PN-29 back plate", (0, 0, -27.0)),
 ]
 
 VEST_EXPLODE = [
@@ -96,7 +96,7 @@ def main(argv):
     if "exploded" in want:
         print("[pendant] exploded")
         pe = shifted_copy(pendant, PENDANT_EXPLODE)
-        save_png(render(pe, cam(24, 16, 155, (0, 30, 0)), W, H, ss=2,
+        save_png(render(pe, cam(58, 16, 205, (0, 30, 0)), W, H, ss=2,
                         label="pendant exploded"),
                  os.path.join(OUT, "pendant-08-exploded.png"))
         print("[vest] exploded")
