@@ -875,3 +875,61 @@ Still imperfect after this pass:
 - `pendant-07` and `vest-07` show the products with no body for scale.
 - `viewer-check-pendant.png` shows a thin stray line on the floor to the right
   of the pendant (present in the page, not in the renders).
+
+## Phase A — pipeline audit, reference intake, baselines
+
+Heru reopened H1.58 because the delivered vest is not the supplied concept. This
+phase changed no geometry. It read the code and wrote down what the code does.
+`PHASE-A-AUDIT.md` is the record.
+
+**The audit.** The pipeline has no reference stage at all: no model script opens
+an image, a spec JSON or a reference file, and `MANIFEST.json` has no fidelity
+field. Geometry is a hand-written triangle-soup library over an ellipse solved
+for the 980 mm chest (`build_vest.py:91-102`), swept in height. The vest's
+openings are one Ø22 mm circle per 41.5 x 42.5 mm patch (`:64-65`, `:315-346`),
+and the "web" is a 1.6 mm rib on a closed sheet (`:68`, `:249-301`). The
+pendant's emblem ratios are six literals (`build_pendant.py:257-260`), its side
+features are `y` spans on the outline (`:116-131`), and its module is a rear box,
+not a right-wall module (`:503`). Materials survive export with loss: glass
+becomes 42 % alpha (`lelu_geometry.py:443-445`), and no texture map exists.
+Assembly has no hierarchy: parts are world-space vertex lists with names.
+
+**One new fault, proved numerically.** The chain's lowest link is at y 63.98 mm
+and the bail ends at 45.9 mm, so the necklace has an 18.08 mm gap.
+`build_pendant.py:343` centres the loop at a fixed 162.5 while `:334-338` samples
+it from `start_y`. The phase A front and side baselines show the gap.
+
+**Reference intake.** `reference/MANIFEST.json` lists the 13 views the
+reconstruction needs: 6 of the vest, 7 of the pendant, including the web
+close-up, the worn view and three pendant macros. Received 0, missing 13. The
+two 2026-12-11 chat pictures are recorded as seen and not held, with
+`verifiedObservations` 0.
+
+**Reference reading, rebuilt.** `reference/reference-reading.json` carries 19
+facets: 0 observed, 13 estimated, 3 proposed, 3 unresolved. The nine H1.37
+corrections are carried with their honest tag, and each one now names what the
+model does with it: five are built, one is half built (the chain is the right
+link size but hangs 18 mm off the bail), and the irregular web is not built at
+all.
+
+**Baselines.** `models/render_baseline.py` renders six views per product at one
+rig: front, rear, left, right, three-quarter and top, 1200 x 1500, ss 2, same
+target and distance within a product. The files are `views/baseline-*.png`. The
+pendant rig frames the whole necklace, so the body is small; the vest rig is the
+same 1085 mm used by the view set. No geometry changed, so the 13 checks at
+`594ea37f` still describe the model.
+
+**Harness.** `reference/FIDELITY-HARNESS-PLAN.md` is a plan only: per-facet
+metrics, per-view pass rules, a calibration step, and three negative controls
+that the harness must reject before it may pass any model. It prints no
+aggregate score.
+
+Still imperfect, and now on the record as blockers rather than as polish:
+
+- No reference file exists, so no observed tag and no fidelity claim is possible.
+- The vest's construction is wrong at the concept level: round holes, not cells
+  between strands. This is the fault that reopened the mission.
+- The pendant has no right-wall module and no brazed eyelet, and its chain is
+  detached by 18.08 mm.
+- `views/INDEX.md` reported the viewer counts of an earlier build (25,701 tris,
+  245 parts for the pendant); it now reports the `594ea37f` export.

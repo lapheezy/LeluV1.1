@@ -45,8 +45,8 @@ in `../PROGRESS.md`.
 reports the real bounding size, the triangle count and the part count, and the
 model can be orbited and zoomed:
 
-- pendant: 118.9 × 262.5 × 11.1 mm, 25,701 triangles, 245 parts
-- vest: 418.9 × 281.9 × 223.4 mm, 105,426 triangles, 448 parts
+- pendant: 119.0 × 262.5 × 11.1 mm, 35,661 triangles, 328 parts
+- vest: 417.9 × 280.9 × 217.1 mm, 183,500 triangles, 434 parts
 
 The pendant's 11.1 mm depth is 10.9 mm of body plus the 0.2 mm the service port
 bezel stands proud of the rear plate; it is still the proof of D5-1, because the

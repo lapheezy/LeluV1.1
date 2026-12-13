@@ -154,6 +154,10 @@ public/lelu2-evidence/
 # Local cache of the 39 committed reference photographs (branch integration/m16-3-wp05-reconciliation).
 reference-39/
 reference/
+# H1.58 keeps its reference intake inside the mission folder: a manifest and
+# readings, no photographs. Re-include that one path so the cache rule above
+# still hides reference caches everywhere else.
+!docs/missions/h1-58/reference/
 deploy/neko/local/ca-bundle.crt
 
 # Playwright browsers installed for one capture attempt; rebuildable, never committed.
