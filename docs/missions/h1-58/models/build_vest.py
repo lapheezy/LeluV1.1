@@ -34,7 +34,7 @@ import sys
 
 import numpy as np
 
-from lelu_geometry import box, cylinder, fan_normal, torus
+from lelu_geometry import box, cylinder, fan_normal, torus, tube_along
 from lelu_geometry import ribbon as geom_ribbon
 from lelu_render import MAT, Camera, Mesh, render, save_png
 
@@ -103,10 +103,38 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
+def _curve(y, knots):
+    """Smoothstep through (height, value) knots: zero slope at every knot."""
+    y = np.asarray(y, float)
+    ys = np.array([k[0] for k in knots], float)
+    vs = np.array([k[1] for k in knots], float)
+    i = np.clip(np.searchsorted(ys, y, side="right") - 1, 0, len(ys) - 2)
+    t = np.clip((y - ys[i]) / (ys[i + 1] - ys[i]), 0.0, 1.0)
+    w = t * t * (3.0 - 2.0 * t)
+    return vs[i] + (vs[i + 1] - vs[i]) * w
+
+
+# Phase 11, proposed: the torso was one ellipse extruded from hem to shoulder,
+# so every view read as a barrel. The section keeps the 980 mm chest row and
+# changes with height instead: 10 % narrower and 14 % shallower at the waist,
+# an A-line to the hem, and the lower 30 mm rolls 4 % under so the rim is a
+# soft hem and not a drum edge. No H1.38 row states a waist or a hem roll.
+KNOTS_W = [(-40.0, 0.930), (-6.0, 0.930), (26.0, 0.968), (120.0, 0.900),
+           (215.0, 1.000), (250.0, 1.000)]
+KNOTS_D = [(-40.0, 0.905), (-6.0, 0.905), (26.0, 0.952), (120.0, 0.860),
+           (215.0, 1.000), (250.0, 1.000)]
+
+
 def taper(y):
     """Shoulder taper above the 250 mm seam (proposed; no H1.38 row states it)."""
     y = np.asarray(y, float)
     return 1.0 - 0.22 * smooth((y - SEAM_H) / 80.0)
+
+
+def shape(y):
+    """Section multipliers (width, depth) at a height, chest = (1, 1)."""
+    k = taper(y)
+    return _curve(y, KNOTS_W) * k, _curve(y, KNOTS_D) * k
 
 
 class Surface:
@@ -120,15 +148,27 @@ class Surface:
 
     def point(self, s, y, off=0.0):
         th = self.theta(s)
-        k = taper(y)
-        x = (A * k + off) * np.sin(th)
-        z = (B * k + off) * np.cos(th)
+        kx, kz = shape(y)
+        x = (A * kx + off) * np.sin(th)
+        z = (B * kz + off) * np.cos(th)
         return np.stack([x, np.broadcast_to(y, np.shape(th)), z], -1)
 
-    def normal(self, s):
+    def normal(self, s, y=None):
+        """Outward normal. With a height, it follows the body's taper."""
         th = self.theta(s)
-        n = np.stack([np.sin(th) / A, np.zeros_like(th), np.cos(th) / B], -1)
-        return n / np.linalg.norm(n, axis=-1, keepdims=True)
+        if y is None:
+            n = np.stack([np.sin(th) / A, np.zeros_like(th), np.cos(th) / B], -1)
+            return n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12)
+        y = np.asarray(y, float)
+        kx, kz = shape(y)
+        kxp, kzp = shape(y + 0.5)
+        kxn, kzn = shape(y - 0.5)
+        ts = np.stack([A * kx * np.cos(th), np.zeros_like(th),
+                       -B * kz * np.sin(th)], -1)
+        ty = np.stack([A * (kxp - kxn) * np.sin(th), np.ones_like(th),
+                       B * (kzp - kzn) * np.cos(th)], -1)
+        n = np.cross(ts, ty)
+        return n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12)
 
 
 def strip(mesh, name, pts, nrms, half_w, half_t, mat):
@@ -166,7 +206,11 @@ def top_edge(s, neck_y, span=110.0):
 
 
 def top_front(s):
-    return top_edge(s, 266.0)
+    # phase 11: the front neckline fell 2 mm over 85 mm, so the front read as a
+    # flat drum top with no shoulder line. It scoops 34 mm below the 268 mm
+    # crowns now, over the 170 mm neckline width the spec row d-v-106 states
+    # (85 mm either side of the front centre at s = 293).
+    return top_edge(s, 234.0, span=38.0)
 
 
 def top_back(s):
@@ -178,7 +222,9 @@ def top_back(s):
     # a 70 mm span, not 110: the back panel is 490 mm wide and the shoulder band
     # takes 160 mm of it each side, so a 110 mm span only reached 3 mm of drop at
     # the centre and the neck still read as flat.
-    return top_edge(s, 252.0, span=70.0)
+    # phase 11: 22 mm deep over the same 170 mm width, so the shoulder line
+    # slopes from the crown to the neck on both panels.
+    return top_edge(s, 246.0, span=38.0)
 
 
 # ---------------------------------------------------------------------------
@@ -327,20 +373,33 @@ def liner_sheet(mesh, surf, topf, name):
 
 
 def binder(mesh, surf, topf, side_name):
-    hem = np.linspace(0, PANEL_W, 120)
-    right = np.linspace(0, float(topf(PANEL_W)), 40)
+    # phase 11: the hem run is gone. It was a 16 mm flat strip whose square
+    # lower edge made the drum rim; a rolled bead (hem_bead) finishes the hem.
+    right = np.linspace(6.0, float(topf(PANEL_W)), 40)
     top = np.linspace(PANEL_W, 0, 220)
-    left = np.linspace(float(topf(0)), 0, 30)
-    path_s = np.concatenate([hem, np.full_like(right, PANEL_W), top, np.full_like(left, 0.0)])
-    path_y = np.concatenate([np.zeros_like(hem), right, topf(top), left])
+    left = np.linspace(float(topf(0)), 6.0, 30)
+    path_s = np.concatenate([np.full_like(right, PANEL_W), top, np.full_like(left, 0.0)])
+    path_y = np.concatenate([right, topf(top), left])
     P = surf.point(path_s, path_y, 0.0)
-    N = surf.normal(path_s)
+    N = surf.normal(path_s, path_y)
     t = np.gradient(P, axis=0)
     t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
     m = np.cross(N, t)
     m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-12
     centre = P + m * (STRAND / 2) + N * (GEL_T / 2)
     strip(mesh, f"{side_name} binder", centre, N, STRAND / 2, GEL_T / 2, MAT["gel_mint"])
+
+
+def hem_bead(mesh, surf, side_name):
+    """An 8 mm rolled hem along the bottom edge (phase 11, proposed).
+
+    A bead R 4 mm at y -3 wraps the sheet's cut edge at -6, so the rim is a
+    rolled edge and not a hard drum. The bead runs 6 mm past each side edge, so
+    its open ends sit under the side binder and are not visible.
+    """
+    hem = np.linspace(-6.0, PANEL_W + 6.0, 200)
+    P = surf.point(hem, np.full_like(hem, -3.0), 0.0)
+    tube_along(mesh, f"{side_name} hem bead", P, 4.0, MAT["gel_mint"], seg=14)
 
 
 def node(mesh, surf, s_c, y_c, side_name, glow=True):
@@ -595,9 +654,9 @@ def theta_of_u(u):
 
 def point_u(u, y, off=0.0):
     th = theta_of_u(u)
-    k = taper(y)
-    return np.stack([(A * k + off) * np.sin(th), np.broadcast_to(y, np.shape(th)),
-                     (B * k + off) * np.cos(th)], -1)
+    kx, kz = shape(y)
+    return np.stack([(A * kx + off) * np.sin(th), np.broadcast_to(y, np.shape(th)),
+                     (B * kz + off) * np.cos(th)], -1)
 
 
 def band(mesh, name, P, N, ht, mat):
@@ -701,11 +760,14 @@ def torso_form(mesh):
     th = np.linspace(0, 2 * math.pi, 96)
     rows = []
     for y in ys:
-        k = taper(y) * (1.0 - 0.52 * smooth((y - 292.0) / 42.0))
+        kx, kz = shape(y)
+        k = 1.0 - 0.52 * smooth((y - 292.0) / 42.0)
+        kx, kz = kx * k, kz * k
         if y < 0:
-            k *= 1.0 - 0.30 * smooth((-y) / 45.0)
-        rows.append(np.stack([(A * k - 6.0) * np.sin(th), np.full_like(th, y),
-                              (B * k - 6.0) * np.cos(th)], -1))
+            f = 1.0 - 0.30 * smooth((-y) / 45.0)
+            kx, kz = kx * f, kz * f
+        rows.append(np.stack([(A * kx - 6.0) * np.sin(th), np.full_like(th, y),
+                              (B * kz - 6.0) * np.cos(th)], -1))
     P = np.array(rows)
     N = np.stack([P[:, :, 0], np.zeros_like(P[:, :, 1]), P[:, :, 2]], -1)
     N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
@@ -718,6 +780,7 @@ def torso_form(mesh):
 
 def panel(mesh, surf, topf, side_name):
     binder(mesh, surf, topf, side_name)
+    hem_bead(mesh, surf, side_name)
     liner_sheet(mesh, surf, topf, side_name + " liner")
     # phase 5 decision 2: one continuous cast sheet per panel, not four segments.
     # The 0.4 mm segment steps that printed a ridge at the lap are gone with it.
@@ -774,6 +837,10 @@ def main(argv):
     m = build(with_form=True).build()
     print(f"  torso section {2 * A:.1f} x {2 * B:.1f} mm, circumference "
           f"{ellipse_perimeter(A, B):.1f} mm, {len(m.t):,} tris")
+    for y in (120.0, 230.0):
+        kx, kz = shape(y)
+        print(f"  section at y {y:.0f}: {2 * A * kx:.1f} wide x {2 * B * kz:.1f} deep, "
+              f"perimeter {ellipse_perimeter(A * kx, B * kz):.1f} mm")
     img = render(m, camera(W, Hh), W, Hh, ss=ss, label="vest")
     save_png(img, out)
     return m

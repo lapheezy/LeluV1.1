@@ -54,6 +54,10 @@ VEST_VIEWS = [
     ("05-closeup-sternum-module", (8, 6, 360, (0, 200, 96))),
     ("06-closeup-node-and-seam", (285, 6, 340, "SEAM")),
     ("07-human-scale", (12, 3, 1450, (0, 200, 0))),
+    # phase 11: this view was re-shot by hand in earlier phases with no camera
+    # recorded. It is the front from above, which is where the shoulder slope
+    # and the neck scoop read, so it is in the list and on record now.
+    ("10-back-three-quarter", (12, 22, 1085, (0, 168, 8))),
 ]
 
 # two axes, so every layer clears the one below it and stays on its own joint
