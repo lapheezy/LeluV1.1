@@ -40,14 +40,14 @@ PAD_LEN = 16.8    # dim-pad-length            proposed
 PAD_W = 8.0       # dim-pad-width             proposed
 PAD_PROUD = 1.2   # dim-pad-proud-proposed    proposed
 MOD_H = 11.2      # dim-module-height         proposed
-MOD_W = 12.5      # dim-module-width          proposed (wider than the depth: flagged)
-MOD_PROUD = 2.4   # dim-module-proud-proposed proposed; 1.6 let the flat face
-#                   dip behind the curved wall and print a moire hatch
+MOD_W = 12.5      # dim-module-width          proposed
+MOD_SETBACK = 0.06  # phase 5 decision 1: the module is inside the body and its
+#                   rear face is flush with the back plate; 0.06 mm keeps the two
+#                   faces from being coplanar, which is all "flush" needs
 BUTTON_D = 6.0    # dim-button-dia            proposed
 BAIL_W = 8.5      # dim-bail-width            proposed
-BAIL_BORE = 1.8   # dim-bail-bore            proposed
+BAIL_BORE = 1.8   # dim-bail-bore             proposed
 JUMPER_OD = 6.0   # dim-jumper-od             proposed
-EYELET_OD = 4.0   # dim-eyelet-od             proposed
 LINK_L = 4.0      # dim-link-length           proposed
 LINK_W = 3.0      # derived: 4.0 outer length by 3.0 outer width
 LINK_WIRE = 1.2   # dim-link-wire-proposed    proposed
@@ -234,15 +234,29 @@ def emblem(mesh, centre, z):
     apex = cy + 7.775
     tri = np.array([[0.0, apex, z], [tri_w / 2, apex - tri_h, z],
                     [-tri_w / 2, apex - tri_h, z]])
+    # the falloff: a dimmer copy behind and around each element, so the edge of
+    # the lit shape is a soft step instead of a hard one (phase 5)
+    ctri = tri.mean(0)
+    tri_d = ctri + (tri - ctri) * np.array([1.34, 1.30, 1.0])
+    tri_d[:, 2] = z - 0.03
+    mesh.add_flat_tris("PN-03 emblem triangle glow", tri_d[None], MAT["emblem_cyan_dim"])
     mesh.add_flat_tris("PN-03 emblem triangle", tri[None], MAT["emblem_cyan"])
     cc = np.array([0.0, apex - tri_h - gap - circ_d / 2])
     a = np.linspace(0, 2 * math.pi, 40, endpoint=False)
     disc = np.stack([cc[0] + np.cos(a) * circ_d / 2, cc[1] + np.sin(a) * circ_d / 2,
                      np.full_like(a, z)], 1)
+    halo = np.stack([cc[0] + np.cos(a) * (circ_d / 2 + 1.5),
+                     cc[1] + np.sin(a) * (circ_d / 2 + 1.5), np.full_like(a, z - 0.03)], 1)
+    fan_normal(mesh, "PN-03 emblem circle glow", halo, [0, 0, 1], MAT["emblem_violet_dim"])
     fan_normal(mesh, "PN-03 emblem circle", disc, [0, 0, 1], MAT["emblem_violet"])
     by = cc[1] - circ_d / 2 - gap
     bar = np.array([[bar_w / 2, by, z], [-bar_w / 2, by, z],
                     [-bar_w / 2, by - bar_h, z], [bar_w / 2, by - bar_h, z]])
+    bar_d = bar.copy()
+    bar_d[:, 0] *= 1.16
+    bar_d[:, 1] = by + 0.75 - (by + 0.75 - bar_d[:, 1]) * 1.16
+    bar_d[:, 2] = z - 0.03
+    mesh.add_flat_quads("PN-03 emblem bar glow", bar_d[None], MAT["emblem_violet_dim"])
     mesh.add_flat_quads("PN-03 emblem bar", bar[None], MAT["emblem_violet"])
 
 
@@ -330,6 +344,18 @@ def build(with_full_chain=True, with_back=True):
         fan_normal(m, "PN-29 back plate",
                    np.hstack([plate2, np.full((len(plate2), 1), zb)]), [0, 0, -1],
                    MAT["copper_dark"])
+        # a mark, so the back is not a blank disc (phase 5): a triangle outline
+        # and three rules, 0.12 mm off the plate, in the darker copper
+        zm = zb - 0.12
+        tri_o = np.array([[0.0, 13.8], [4.0, 8.8], [-4.0, 8.8]])
+        c_t = tri_o.mean(0)
+        tri_i = c_t + (tri_o - c_t) * 0.72
+        ring_strip(m, "PN-29 engraved mark",
+                   np.hstack([tri_o, np.full((3, 1), zm)]),
+                   np.hstack([tri_i, np.full((3, 1), zm)]), MAT["copper_dark"])
+        for k, (yy, ww) in enumerate(((6.0, 6.4), (4.6, 4.6), (3.2, 3.4))):
+            box(m, "PN-29 mark rule", (0.0, yy, zm + 0.06), (ww, 0.55, 0.12),
+                MAT["copper_dark"])
 
     # 5. inset glass: seat, rim wall, domed front. The material carries a
     #    transmittance, so it is drawn by the glass pass, not the opaque pass.
@@ -371,23 +397,31 @@ def build(with_full_chain=True, with_back=True):
                MAT["gasket"])
 
     # 7. sensor pad (left wall) and reference contact
-    (pad_run, pad_n), (mod_run, mod_n) = pendant_runs(outline, nrms)
+    (pad_run, pad_n), _ = pendant_runs(outline, nrms)
     pc, pn = slab(m, "PN-12 sensor pad", pad_run, pad_n, PAD_PROUD, PAD_LEN, PAD_W,
                   MAT["copper_satin"])
     pc = pc + pn * PAD_PROUD
     cylinder(m, "PN-13 gold contact", pc, pc + pn * 0.08, CONTACT_D / 2, MAT["gold"],
              seg=28, caps=True)
 
-    # 8. module (right wall), button and two fasteners
-    mc0, mn = slab(m, "PN-20 module", mod_run, mod_n, MOD_PROUD, MOD_H, MOD_W,
-                   MAT["copper_satin"])
-    mc = mc0 + mn * MOD_PROUD
-    cylinder(m, "PN-21 button", mc + mn * 0.0, mc + mn * 0.8, BUTTON_D / 2, MAT["black_soft"],
-             seg=28, dome=0.5)
-    for k, sgn in ((-1, -1), (1, 1)):
-        # a screw head, not a peg: short, dark, and below the plate face
-        mc2 = mc + np.array([0, sgn * 3.6, 0]) - mn * 0.1
-        cylinder(m, "PN-22 fastener", mc2, mc2 + mn * 0.22, 0.75, MAT["charcoal"], seg=14)
+    # 8. module: inside the body, flush with the rear face, 12.5 mm across the
+    #    cavity only (phase 5 decision 1). No part of it stands proud of the
+    #    front, the sides or the silhouette, and the 9.5 mm body depth is not
+    #    changed: contradiction 3 is closed by this, not by a deeper body.
+    mz1 = -2.8                            # against the cavity floor
+    mz0 = -D / 2 - MOD_SETBACK            # rear face at the back plate
+    mcy = 26.5
+    box(m, "PN-20 module", (0.0, mcy, (mz0 + mz1) / 2),
+        (MOD_W, MOD_H, mz1 - mz0), MAT["copper_satin"])
+    # the button is a sealed disc sunk into the rear face, so it does not stand
+    # proud either; the two screws are 0.06 mm heads in the same face
+    bc = np.array([0.0, mcy - 1.2, 0.0])
+    cylinder(m, "PN-21 button", bc + np.array([0, 0, mz0 - 0.05]),
+             bc + np.array([0, 0, mz0 + 0.30]), BUTTON_D / 2, MAT["black_soft"], seg=28)
+    for sgn in (-1, 1):
+        c = np.array([sgn * 4.6, mcy + 3.8, mz0 - 0.02])
+        cylinder(m, "PN-22 fastener", c, c + np.array([0.0, 0.0, -0.07]), 0.75,
+                 MAT["charcoal"], seg=14)
 
     # 9. bail: one bent strap with a real 1.8 mm bore, not a frame of boxes
     bail(m)
@@ -397,8 +431,9 @@ def build(with_full_chain=True, with_back=True):
     ring_r = (JUMPER_OD - LINK_WIRE) / 2
     torus(m, "PN-24 jumper ring", (0, BORE_Y, ring_r), [0, 1, 0], [0, 0, 1],
           ring_r, ring_r, LINK_WIRE / 2, MAT["copper_dark"])
-    torus(m, "PN-25 eyelet", (0, 40.9, -4.35), [1, 0, 0], [0, 1, 0],
-          (EYELET_OD - 1.2) / 2, (EYELET_OD - 1.2) / 2, 0.6, MAT["copper_dark"])
+    # phase 5: the separate eyelet is gone. It sat behind the bail, duplicated the
+    # jumper ring and read as a blob in the close-up, so the ring through the bore
+    # is the only link and the chain hangs from it.
 
     # 10. chain: 500 mm, 4 mm links, 1.2 mm wire (500 / 4 = 125 links),
     #     hung from the top of the jumper ring

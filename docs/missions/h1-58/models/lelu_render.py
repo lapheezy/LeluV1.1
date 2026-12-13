@@ -32,8 +32,8 @@ MATERIALS = [
     dict(name="black_soft", albedo=(0.030, 0.030, 0.036), metal=0.0, rough=0.44),
     dict(name="pcb", albedo=(0.070, 0.230, 0.120), metal=0.0, rough=0.52),
     dict(name="battery", albedo=(0.640, 0.660, 0.680), metal=0.7, rough=0.40),
-    dict(name="gel_lime", albedo=(0.520, 0.850, 0.215), metal=0.0, rough=0.13),
-    dict(name="gel_mint", albedo=(0.600, 0.880, 0.470), metal=0.0, rough=0.35),
+    dict(name="gel_lime", albedo=(0.520, 0.850, 0.215), metal=0.0, rough=0.38),
+    dict(name="gel_mint", albedo=(0.600, 0.880, 0.470), metal=0.0, rough=0.44),
     dict(name="gold", albedo=(1.000, 0.760, 0.330), metal=1.0, rough=0.16),
     dict(name="form_grey", albedo=(0.300, 0.305, 0.315), metal=0.0, rough=0.85),
     dict(name="gasket", albedo=(0.075, 0.075, 0.080), metal=0.0, rough=0.72),
@@ -47,6 +47,12 @@ MATERIALS = [
          emis=(0.20, 2.60, 3.20)),
     dict(name="emblem_violet", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
          emis=(1.80, 0.28, 2.80)),
+    # a dim fringe behind each element, so the lit shape has a real falloff and
+    # does not read as flat neon (phase 5)
+    dict(name="emblem_cyan_dim", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
+         emis=(0.05, 0.62, 0.76)),
+    dict(name="emblem_violet_dim", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
+         emis=(0.58, 0.08, 0.86)),
     dict(name="led_glow", albedo=(0.30, 0.60, 0.16), metal=0.0, rough=0.20,
          emis=(0.22, 0.62, 0.10)),
 ]

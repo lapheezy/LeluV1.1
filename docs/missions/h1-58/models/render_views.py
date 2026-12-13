@@ -55,6 +55,10 @@ VEST_VIEWS = [
 
 # two axes, so every layer clears the one below it and stays on its own joint
 PENDANT_EXPLODE = [
+    # the module leaves through the rear, which is the only face it is flush with
+    ("PN-20 module", (0.0, 0, -34.0)),
+    ("PN-21 button", (0.0, 0, -34.0)),
+    ("PN-22 fastener", (0.0, 0, -34.0)),
     ("PN-02 glass", (6.0, 0, 24.0)),
     ("PN-03 light guide", (3.0, 0, 15.0)),
     ("PN-05 main PCB", (-3.0, 0, 7.5)),
@@ -79,7 +83,10 @@ def main(argv):
     print("building geometry")
     pendant = build_pendant.build().build()
     vest = build_vest.build().build()
-    vest_form = build_vest.build(with_form=True).build()
+    # phase 5: no display form in any product view. The vest is a rigid cast gel
+    # and stands on its own, and the form's shoulder no longer pokes through the
+    # gel at the top left of the rear view.
+    vest_form = vest
 
     if "pendant" in want:
         for name, (az, el, d, tgt) in PENDANT_VIEWS:
@@ -117,8 +124,8 @@ def main(argv):
                         label="pendant internal"),
                  os.path.join(OUT, "pendant-09-internal.png"))
         print("[vest] internal (front gel sheets removed)")
-        vi = filtered_copy(vest, ["V-01 front panel V-0"])
-        vi = filtered_copy(vi, ["V-01 front panel liner", "V-01 front panel binder"])
+        vi = filtered_copy(vest, ["V-01 front panel gel", "V-01 front panel rib",
+                                  "V-01 front panel liner", "V-01 front panel binder"])
         save_png(render(vi, cam(14, 7, 900, (0, 172, 90)), W, H, ss=2,
                         label="vest internal"),
                  os.path.join(OUT, "vest-09-internal.png"))
