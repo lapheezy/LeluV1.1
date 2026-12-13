@@ -412,3 +412,74 @@ builds both and writes the two files and `MANIFEST.json` without re-rendering:
 pendant 186 parts / 23,917 tris (879,844 B), vest 518 parts / 105,516 tris
 (3,390,080 B). The two viewer screenshots in `views/` were taken against the
 phase 3 export and are one export behind.
+
+# Phase 5 — the three decisions, recorded, and the verdict pass
+
+Heru decided the three open questions. They are the design of record from this
+commit on, and every view below is built to them.
+
+## D5-1 — Pendant module: inside the body, flush with the rear face
+
+The body depth stays **9.5 mm**. Contradiction 3 is **closed** by this decision,
+not by a deeper body. The module is 12.5 x 11.2 x 1.97 mm, inside the cavity,
+against the cavity floor at z = -2.8, with its rear face at z = -4.81, which is
+0.06 mm behind the back plate: flush in every way that can be seen or measured,
+and 0.06 mm apart so the two faces cannot z-fight. The 12.5 mm dimension fits
+across the cavity only. The button is a sealed disc sunk into that rear face and
+the two screws are 0.06 mm heads in the same face, so **nothing of the module
+stands proud of the front, the sides or the silhouette**. The 2.4 mm proud slab
+and its moire hatch are gone.
+
+## D5-2 — Vest gel: a skin with holes, not a lattice
+
+One continuous cast gel sheet per panel: **3.5 mm skin**, **22 mm perforations**
+on a **46 mm pitch** (about 21% open), and the **16 mm strands as raised ribs**
+1.6 mm high on the surface. The sheet is a lattice of patches, all sampled on the
+same 5-point boundary so neighbours share every vertex; a patch that owns a
+perforation carries an annulus to a 20-gon of the hole radius with a closed wall.
+The four cast segments, their 0.4 mm lapped steps and the ridge they printed at
+the lap are all gone.
+
+## D5-3 — Back panel power: one module, one spine, two seam bridges
+
+There is **one sternum module**, on the front. The back panel carries a **spine
+bus** at its centre, one branch per node row, one stub at every puck, and **one
+seam bridge connector at each shoulder**. Each connector sits on its own panel;
+the pair across a shoulder is what joins the front bus to the back spine. There
+is no second module, and `vest-02-rear` shows the back without one.
+
+## The rest of the visual pass
+
+- **Straps**: a 55 mm band of flat webbing, 1.8 mm thick, which starts 6 mm below
+  each panel's own top edge and rises over the shoulder crown at 326 mm. The old
+  version passed u values where s values were expected, so two straps crossed the
+  neckline as wires; that is fixed. The gel's top edge is now 268 mm at the
+  shoulder, so the straps are the only thing over the shoulder and they read as
+  straps, not loops.
+- **Shoulder shape**: one smooth rise from the side seam and one long neckline
+  scoop, so the two pointed horns of the back view are gone.
+- **No display form** in any product view. The form's shoulder no longer pokes
+  through the gel at the top left of `vest-02`.
+- **Pendant rear plate**: marked with a triangle outline and three rules, raised
+  0.12 mm in the darker copper, below the module and clear of it.
+- **Bail eyelet**: `PN-25 eyelet` is removed. It sat behind the bail, duplicated
+  the jumper ring and read as a blob; the ring through the bore is now the only
+  link and the chain hangs from it.
+- **Module bus and tail**: the bus runs down the rib 13 mm to the side of the
+  module with a jog into it, and the tether is 26 mm instead of running to the
+  neckline. The module, the tether and the bus are three short dark parts, not
+  one strip down the front.
+
+## Verdict pass
+
+Every image in `views/` was re-shot at 1600 x 2000 and read again before this
+section was written. The per-image caveats are in `views/INDEX.md`; the summary:
+
+- Pendant: geometry, real size, exploded and internal views pass. The emblem's
+  falloff is a stepped fringe at close range, the close-up framing cuts the
+  bezel, and the glass edge shows the board as a thin green slot in the side
+  view. The bail's jumper ring still covers part of the bore.
+- Vest: the sheet, the holes, the ribs, the back spine and the straps pass as
+  geometry. The straps read as flat blades from the front and the three-quarter
+  rather than as webbing lying on a shoulder, `vest-06` no longer contains the
+  seam its name promises, and a pale fin stands at the neckline centre.
