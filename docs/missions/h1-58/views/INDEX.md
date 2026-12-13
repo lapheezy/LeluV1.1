@@ -62,3 +62,17 @@ depth, the glass dome and the chain do.
 - `vest-01-front.png`, `vest-03-side.png`: straps are 1.7 mm webbing now, not
   2.6 mm.
 - `vest-05-closeup-sternum-module.png`: a straight webbing tether with a buckle.
+
+## Phase 8 — the five defects
+
+Every item has a before copy at `views/debug-before-<name>.png`.
+
+- `vest-02-rear.png`, `vest-04-three-quarter.png`, `vest-10-back-three-quarter.png`,
+  `vest-07-human-scale.png`: the back neckline is a scoop, 268 mm at the crowns
+  and 252 mm at its lowest. No peak.
+- `pendant-02-rear.png`, `pendant-03-side.png`: the rear plate sits inside the
+  body. Body ±12.49 mm, plate ±11.50 mm (23.00 mm wide).
+- `pendant-08-exploded.png`: the chain and the ring are off the plate; the
+  gasket travels with it. No part passes through another.
+- `pendant-09-internal.png`: the bail seats on the top wall with a root pad.
+- `pendant-05-closeup-bezel-emblem.png`: 16 concentric halo bands, smooth.
