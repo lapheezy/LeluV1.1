@@ -196,8 +196,8 @@ def _screen(mesh, cam, W, H, y_off=0, h_full=None):
     xc = rel @ cam.r
     yc = rel @ cam.u
     d = np.maximum(d, 1e-4)
-    aspect = W / H
     hf = H if h_full is None else h_full
+    aspect = W / hf
     sx = (xc / (d * cam.t * aspect) * 0.5 + 0.5) * W
     sy = (0.5 - yc / (d * cam.t) * 0.5) * hf - y_off
     return sx, sy, d
@@ -339,7 +339,8 @@ def ao_band(zbuf, cam, W, H, y0, y1, radius, samples=12, strength=0.8, rng=None,
     P = cam.point(xs.astype(float), ys + y_off, zbuf[y0:y1], W, hf)
     occ = np.zeros((y1 - y0, W), np.float32)
     lim = radius * 4.0
-    h = ((xs * 73856093) ^ (ys * 19349663)) & 0xffff
+    # phase 11: the global row, so a tile's occlusion equals the whole frame's
+    h = ((xs * 73856093) ^ ((ys + y_off) * 19349663)) & 0xffff
     rot = h / 65536.0 * 2.0 * math.pi
     ga = math.pi * (3.0 - math.sqrt(5.0))
     for i in range(samples):

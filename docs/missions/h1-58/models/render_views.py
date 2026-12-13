@@ -17,7 +17,7 @@ import numpy as np
 import build_pendant
 import build_vest
 from lelu_geometry import Mesh, filtered_copy, shifted_copy
-from lelu_render import Camera, render, save_png
+from lelu_render import Camera, render, render_tiles, save_png
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(os.path.join(HERE, "..", "views"))
@@ -173,8 +173,17 @@ def main(argv):
         for name, (az, el, d, tgt) in PENDANT_VIEWS:
             path = os.path.join(OUT, f"pendant-{name}.png")
             print(f"[pendant] {name}")
-            save_png(render(pendant, cam(az, el, d, tgt), W, H, ss=2,
-                            label=f"pendant {name}"), path)
+            # phase 11: the two views that need 3x supersampling are drawn in
+            # three row tiles, so no single render runs over 90 s. Same camera,
+            # same 1600 x 2000, same 4800 x 6000 samples: only the drawing order
+            # changes.
+            if name in ("01-front", "05-closeup-bezel-emblem"):
+                img = render_tiles(pendant, cam(az, el, d, tgt), W, H, ss=3,
+                                   tiles=3, label=f"pendant {name}")
+            else:
+                img = render(pendant, cam(az, el, d, tgt), W, H, ss=2,
+                             label=f"pendant {name}")
+            save_png(img, path)
 
     if "vest" in want:
         for name, (az, el, d, tgt) in VEST_VIEWS:
@@ -183,7 +192,9 @@ def main(argv):
             path = os.path.join(OUT, f"vest-{name}.png")
             print(f"[vest] {name}")
             save_png(render(vest_form, cam(az, el, d, tgt), W, H, ss=2,
-                            label=f"vest {name}"), path)
+                            label=f"vest {name}",
+                            shadow_bias=0.022 if name.startswith("06") else None),
+                     path)
 
     if "exploded" in want:
         print("[pendant] exploded")
