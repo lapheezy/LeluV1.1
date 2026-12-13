@@ -81,3 +81,38 @@ Every item has a before copy at `views/debug-before-<name>.png`.
   gasket travels with it. No part passes through another.
 - `pendant-09-internal.png`: the bail seats on the top wall with a root pad.
 - `pendant-05-closeup-bezel-emblem.png`: 16 concentric halo bands, smooth.
+
+## Phase A baselines — 2026-12-13, at `594ea37f`
+
+Twelve images, `baseline-<product>-<view>.png`, 1200 × 1500 px, ss 2, from
+`models/render_baseline.py`. One rig per product: same target, distance, 30° lens
+and frame for all six views, so a front and a rear can be compared without
+rescaling. Front is +Z. Left means the camera stands at −X, the side the
+pendant's pad is on; right is +X, the side its module should be on. Top looks
+down −Y with +Z up in the frame. The pendant rig frames the whole necklace, so
+its body is small in the frame.
+
+These images are the phase A record of the products **before** any fidelity
+work. They are not a reference and they are not a pass.
+
+### Pendant
+
+| File | What it shows | What is still wrong |
+|---|---|---|
+| `baseline-pendant-01-front.png` | The whole necklace: closed chain loop, teardrop body, cyan triangle over a violet circle and bar, bail and jumper ring | The chain's lowest link is 18.08 mm above the bail, so the necklace is two pieces; the emblem is saturated |
+| `baseline-pendant-02-rear.png` | The back plate, the flush module with its port slot and charge LED, the engraved triangle and three rules | The plate reads wider than the front body; the port is on the rear, not a right-wall module |
+| `baseline-pendant-03-left.png` | The 11.1 mm profile | The pad is not readable: one gold dot, no raised pad, no engraving; the chain is a straight line, detached |
+| `baseline-pendant-04-right.png` | The mirror profile | There is no module on this wall at all, so the right elevation shows nothing the reference shows |
+| `baseline-pendant-05-three-quarter.png` | Silhouette and emblem read clearly | The chain-to-bail gap is in plain view |
+| `baseline-pendant-06-top.png` | The body from above, chain crossing the top | The chain crosses the bail instead of hanging from it; the loop is not a closed necklace |
+
+### Vest
+
+| File | What it shows | What is still wrong |
+|---|---|---|
+| `baseline-vest-01-front.png` | Pale lime shell, regular round holes, six node pucks, two shoulder straps, sternum module and its tether | It reads as a punched plastic barrel: uniform holes, opaque gel, pucks on a grid, strap ends as handles, the tether a black stick above the collar |
+| `baseline-vest-02-rear.png` | The back: same sheet, six nodes, spine bus, harness shadow | The holes show the dark liner, so the gel reads opaque; the harness shows through the skin as a faint triangle |
+| `baseline-vest-03-left.png` | The side: full-height closure band and buckle, module at the front edge | The closure reads as a belt; the side is a barrel; the waist narrowing is not visible at this size |
+| `baseline-vest-04-right.png` | The mirror side | A pale plate (the module dock) stands outside the silhouette at the top |
+| `baseline-vest-05-three-quarter.png` | The garment as a whole, liner and harness visible through the neck | A thin line loops outside the right edge; the straps read as ears; the open top shows there are no shoulders |
+| `baseline-vest-06-top.png` | The garment from above | One open oval, two straps across it, harness strips floating inside; neckline and armholes are not distinct, so the body is a tube |
