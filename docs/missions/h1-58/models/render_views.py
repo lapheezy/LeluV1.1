@@ -101,9 +101,10 @@ def exploded_pendant(mesh, rules):
     Phase 11: the 500 mm loop cannot be framed beside the body at any distance
     that still reads, so the parts view lays it out as one flat spiral in the
     plane that faces this camera: 4.5 turns, radius 7 to 28 mm, radial pitch
-    4.7 mm for 4 mm links, so no link crosses its neighbour. Every link keeps its
-    place in the run and alternates flat / upright, so the spiral reads as one
-    chain of links and not as a heap.
+    4.7 mm. Phase 11b: the links are 2.4 mm apart on the spiral, their own
+    threading pitch, so each ring passes through the next and the spiral reads
+    as one chain and not as a scatter of rings. Every link keeps its place in
+    the run and alternates flat / upright.
     """
     links = [p for p in mesh.parts if p[0].startswith("PN-27 chain link")]
     index = {p[0]: i for i, p in enumerate(links)}
@@ -174,12 +175,13 @@ def main(argv):
             path = os.path.join(OUT, f"pendant-{name}.png")
             print(f"[pendant] {name}")
             # phase 11: the two views that need 3x supersampling are drawn in
-            # three row tiles, so no single render runs over 90 s. Same camera,
-            # same 1600 x 2000, same 4800 x 6000 samples: only the drawing order
-            # changes.
+            # row tiles, so no single render runs over 90 s. Same camera, same
+            # 1600 x 2000, same 4800 x 6000 samples: only the drawing order
+            # changes. Phase 11b: 208 links instead of 125 add 47 % more
+            # triangles, so the split is four tiles and not three.
             if name in ("01-front", "05-closeup-bezel-emblem"):
                 img = render_tiles(pendant, cam(az, el, d, tgt), W, H, ss=3,
-                                   tiles=3, label=f"pendant {name}")
+                                   tiles=4, label=f"pendant {name}")
             else:
                 img = render(pendant, cam(az, el, d, tgt), W, H, ss=2,
                              label=f"pendant {name}")

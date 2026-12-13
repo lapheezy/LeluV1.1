@@ -145,8 +145,13 @@ def shape(y):
 
 
 class Surface:
-    def __init__(self, u0):
+    def __init__(self, u0, base=0.0):
+        # phase 11b: `base` sinks a whole panel under its neighbour. The two
+        # panels both ran at one radius, so their 12 mm laps were two sheets in
+        # the same place: one panel now sits 1 mm lower, the lap passes under
+        # the outer skin, and the seam is one surface and not two plates.
         self.u0 = u0
+        self.base = base
 
     def theta(self, s):
         u = self.u0 + (np.asarray(s, float) - SEAM_W)
@@ -156,8 +161,9 @@ class Surface:
     def point(self, s, y, off=0.0):
         th = self.theta(s)
         kx, kz = shape(y)
-        x = (A * kx + off) * np.sin(th)
-        z = (B * kz + off) * np.cos(th)
+        r = off + self.base
+        x = (A * kx + r) * np.sin(th)
+        z = (B * kz + r) * np.cos(th)
         return np.stack([x, np.broadcast_to(y, np.shape(th)), z], -1)
 
     def normal(self, s, y=None):
@@ -240,32 +246,47 @@ def top_back(s):
 
 
 def strand(mesh, name, surf, ss, yy, off, mat, half_t=None):
-    """One gel rib as a rounded tube on the surface, with both ends closed."""
-    ht = GEL_T / 2 if half_t is None else half_t
+    """One gel rib as a ridge that grows out of the sheet (phase 11b).
+
+    It was a 16 x 3.2 mm tube laid on the skin with closed ends. At every edge
+    the tube met the sheet with a vertical tangent, so each rib drew a hard
+    silhouette and a dark slot behind it, and the rib grid read as raised
+    plates. The rib is a cosine arch now: full height at the crest, zero height
+    and zero slope at both edges, and the last 5 samples at each end fade to
+    nothing, so the ridge is one surface with the skin it sits on.
+    """
+    ht = RIB_H if half_t is None else half_t
     ss = np.asarray(ss, float)
     yy = np.asarray(yy, float)
-    pts = surf.point(ss, yy, off)
-    nrm = surf.normal(ss)
-    nrm = nrm / np.linalg.norm(nrm, axis=1, keepdims=True)
-    t = np.gradient(pts, axis=0)
+    n = len(ss)
+    t = np.gradient(np.stack([ss, yy], 1), axis=0)
     t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
-    across = np.cross(nrm, t)
-    across /= np.linalg.norm(across, axis=1, keepdims=True) + 1e-12
-    geom_ribbon(mesh, name, pts, across, HALF, nrm, ht, mat, seg=12)
-    a = np.linspace(0, 2 * math.pi, 16, endpoint=False)
-    for i, sgn in ((0, -1.0), (-1, 1.0)):
-        sec = (pts[i] + across[i] * (HALF * np.cos(a))[:, None]
-               + nrm[i] * (ht * np.sin(a))[:, None])
-        fan_normal(mesh, name + (" end0" if sgn < 0 else " end1"), sec,
-                   t[i] * sgn, mat)
+    across = np.stack([t[:, 1], -t[:, 0]], 1)
+    U = np.linspace(-1.0, 1.0, 17)
+    edge = np.minimum(np.arange(n), np.arange(n)[::-1]) / 5.0
+    fade = np.clip(edge, 0.0, 1.0)
+    fade = fade * fade * (3.0 - 2.0 * fade)
+    S = ss[:, None] + across[:, 0][:, None] * (HALF * U)[None, :]
+    Y = yy[:, None] + across[:, 1][:, None] * (HALF * U)[None, :]
+    prof = np.cos(U * np.pi / 2.0) ** 1.5
+    h = prof[None, :] * (ht * fade[:, None])
+    nrm = surf.normal(S, Y)
+    P = surf.point(S, Y, off) + h[..., None] * nrm
+    N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))
+    flip = (N * nrm).sum(2) < 0.0
+    N[flip] *= -1.0
+    N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
+    mesh.add_grid(name, P, N, mat)
 
 
-def _patch_boundary(a, b, c, d, n=11):
+def _patch_boundary(a, b, c, d, n=13):
     """Points around the rect (a..b, c..d), corners shared with neighbours.
 
     Phase 11: 10 points per edge, so this loop and a plain patch's 10 x 10 grid
     share every boundary vertex. The old 4-point edge left a T-junction at every
     patch border, and those T-junctions are the dark grid the close-up showed.
+    Phase 11b: 12 per edge (48 points), so the hole rim can be a 48-gon while
+    still sharing every boundary vertex with its neighbour.
     """
     t = np.linspace(0.0, 1.0, n)
     pts = [(a + (b - a) * u, c) for u in t[:-1]]
@@ -316,15 +337,20 @@ def gel_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
             if (my - r > c + 2.0 and my + r < d - 2.0
                     and my + r < top_m - 12.0 and 0 < j < ny - 1):
                 HOLE_COUNTS[name] = HOLE_COUNTS.get(name, 0) + 1
-                # phase 11: 40 boundary points (10 per edge) against a 40-point
-                # hole rim: the rim is a smooth ring, not a 16-gon, and the
-                # patch border no longer T-junctions against its neighbour.
+                # phase 11b: 48 boundary points (12 per edge) against a 48-gon
+                # rim drawn at even angles, paired to the boundary by angle
+                # rank so the annulus does not twist. The face ring carries the
+                # surface normal only: the phase 11 face kept the rim's lip
+                # normal on two of its four corners, and the smooth blend pulled
+                # the skin down around every hole, so the panel read as foam.
                 bd = _patch_boundary(a, b, c, d)
                 outer_f, yb = lift(bd[:, 0], bd[:, 1], oo)
                 outer_b, _ = lift(bd[:, 0], bd[:, 1], io)
                 nf = surf.normal(bd[:, 0], yb)
                 ang = np.arctan2(bd[:, 1] - my, bd[:, 0] - ms)
-                hs, hy = ms + r * np.cos(ang), my + r * np.sin(ang)
+                rank = np.argsort(np.argsort(ang))
+                rim_a = 2.0 * np.pi * rank / len(bd)
+                hs, hy = ms + r * np.cos(rim_a), my + r * np.sin(rim_a)
                 in_f, _ = lift(hs, hy, oo)
                 in_b, _ = lift(hs, hy, io)
                 nin = surf.normal(hs, hy)
@@ -335,15 +361,13 @@ def gel_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
                 dvec /= np.linalg.norm(dvec, axis=1, keepdims=True) + 1e-12
                 er = dvec - (dvec * nin).sum(1, keepdims=True) * nin
                 er /= np.linalg.norm(er, axis=1, keepdims=True) + 1e-12
-                lip_f = nin + 0.9 * er
-                lip_f /= np.linalg.norm(lip_f, axis=1, keepdims=True) + 1e-12
                 lip_b = -nin + 0.9 * er
                 lip_b /= np.linalg.norm(lip_b, axis=1, keepdims=True) + 1e-12
                 n = len(bd)
                 for k in range(n):
                     k2 = (k + 1) % n
                     qo.append([in_f[k], in_f[k2], outer_f[k2], outer_f[k]])
-                    no.append([lip_f[k], lip_f[k2], nf[k2], nf[k]])
+                    no.append([nf[k], nf[k2], nf[k2], nf[k]])
                     qi.append([outer_b[k], outer_b[k2], in_b[k2], in_b[k]])
                     ni.append([-nf[k], -nf[k2], lip_b[k2], lip_b[k]])
                     qr.append([in_f[k], in_b[k], in_b[k2], in_f[k2]])
@@ -353,16 +377,16 @@ def gel_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
                 # surface normal, so each face shades as a smooth surface. The
                 # 5-point boundary was one flat quad per patch, and that is the
                 # flat shading the close-up showed.
-                gs = np.linspace(a, b, 10)
-                gy = np.linspace(c, d, 10)
+                gs = np.linspace(a, b, 13)
+                gy = np.linspace(c, d, 13)
                 Sg, Yg = np.meshgrid(gs, gy)
                 Pf, yc = lift(Sg.ravel(), Yg.ravel(), oo)
                 Pb, _ = lift(Sg.ravel(), Yg.ravel(), io)
                 Pf = Pf.reshape(Sg.shape + (3,))
                 Pb = Pb.reshape(Sg.shape + (3,))
                 Np = surf.normal(Sg.ravel(), yc).reshape(Sg.shape + (3,))
-                for u in range(9):
-                    for v in range(9):
+                for u in range(12):
+                    for v in range(12):
                         qo.append([Pf[v, u], Pf[v, u + 1], Pf[v + 1, u + 1], Pf[v + 1, u]])
                         no.append([Np[v, u], Np[v, u + 1], Np[v + 1, u + 1], Np[v + 1, u]])
                         qi.append([Pb[v, u], Pb[v + 1, u], Pb[v + 1, u + 1], Pb[v, u + 1]])
@@ -374,6 +398,35 @@ def gel_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
     if qr:
         mesh.add_quads(name + " sheet hole wall", np.array(qr), np.array(nw),
                        MAT["gel_mint"])
+
+
+def sheet_edge(mesh, surf, topf, s0, s1, y0, y1, off, name):
+    """A 3.5 mm cut edge all round the sheet (phase 11b).
+
+    The sheet was two faces with nothing between them at the cut, so each panel
+    edge drew as a paper-thin blade with a dark 3.5 mm slot inside it. The edge
+    is a wall now, and the panel ends in a skin.
+    """
+    oo, io = off + GEL_T / 2, off - GEL_T / 2
+    a, b, c, d = s0 + 2.0, s1 - 2.0, y0 + 2.0, y1 - 2.0
+    t = np.linspace(0.0, 1.0, 61)
+    ss = np.concatenate([a + (b - a) * t, np.full_like(t, b),
+                         b + (a - b) * t, np.full_like(t, a)])
+    yy = np.concatenate([np.full_like(t, c), c + (d - c) * t,
+                         np.full_like(t, d), d + (c - d) * t])
+    yy = np.minimum(yy, np.asarray(topf(ss), float).reshape(-1) - 2.0)
+    Pf = surf.point(ss, yy, oo)
+    Pb = surf.point(ss, yy, io)
+    ctr = surf.point(np.array([(a + b) * 0.5]), np.array([(c + d) * 0.5]), off)[0]
+    quads, norms = [], []
+    n = len(ss)
+    for k in range(n):
+        k2 = (k + 1) % n
+        out = 0.5 * ((Pf[k] + Pf[k2]) - ctr)
+        out /= np.linalg.norm(out) + 1e-12
+        quads.append([Pf[k], Pb[k], Pb[k2], Pf[k2]])
+        norms.append([out, out, out, out])
+    mesh.add_quads(name, np.array(quads), np.array(norms), MAT["gel_mint"])
 
 
 def gel_ribs(mesh, surf, topf, s0, s1, name):
@@ -466,7 +519,10 @@ def binder(mesh, surf, topf, side_name):
     t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
     m = np.cross(N, t)
     m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-12
-    centre = P + m * (STRAND / 2) + N * (GEL_T / 2)
+    # phase 11b: the band sat 1.75 mm proud of the skin, so every edge showed a
+    # raised lip with a dark slot behind it. It is 0.25 mm proud now: flush
+    # enough to read as one surface, proud enough not to z-fight the sheet.
+    centre = P + m * (STRAND / 2) + N * 0.25
     strip(mesh, f"{side_name} binder", centre, N, STRAND / 2, GEL_T / 2, MAT["gel_mint"])
 
 
@@ -477,7 +533,7 @@ def hem_bead(mesh, surf, side_name):
     rolled edge and not a hard drum. The bead runs 6 mm past each side edge, so
     its open ends sit under the side binder and are not visible.
     """
-    hem = np.linspace(-6.0, PANEL_W + 6.0, 200)
+    hem = np.linspace(SEAM_W - 8.0, PANEL_W + 8.0, 200)
     P = surf.point(hem, np.full_like(hem, -3.0), 0.0)
     tube_along(mesh, f"{side_name} hem bead", P, 4.0, MAT["gel_mint"], seg=14)
 
@@ -951,9 +1007,15 @@ def panel(mesh, surf, topf, side_name):
     liner_sheet(mesh, surf, topf, side_name + " liner")
     # phase 5 decision 2: one continuous cast sheet per panel, not four segments.
     # The 0.4 mm segment steps that printed a ridge at the lap are gone with it.
-    gel_sheet(mesh, surf, topf, -6.0, PANEL_W + 6.0, -6.0, PANEL_H + 6.0, 0.0,
-              side_name + " gel")
-    gel_ribs(mesh, surf, topf, -6.0, PANEL_W + 6.0, side_name)
+    # phase 11b: the sheet stopped 48 mm past the seam, so its cut edge wrapped
+    # around the body and stood outside the silhouette as a pale fin down both
+    # side edges. It stops 8 mm past the seam now, under the 16 mm binder, and
+    # the two panels overlap 8 mm each side of every seam, back panel 1 mm down.
+    gel_sheet(mesh, surf, topf, SEAM_W - 8.0, PANEL_W + 8.0, -6.0, PANEL_H + 6.0,
+              0.0, side_name + " gel")
+    sheet_edge(mesh, surf, topf, SEAM_W - 8.0, PANEL_W + 8.0, -6.0, PANEL_H + 6.0,
+               0.0, side_name + " gel edge")
+    gel_ribs(mesh, surf, topf, SEAM_W - 8.0, PANEL_W + 8.0, side_name)
     for s_c in (153.0, 245.0, 337.0):
         for y_c in (90.0, 165.0):
             node(mesh, surf, s_c, y_c, side_name)
@@ -964,7 +1026,9 @@ def build(with_form=False):
     PATCH_COUNTS.clear()
     m = Mesh()
     panel(m, Surface(u0=-245.0), top_front, "V-01 front panel")
-    panel(m, Surface(u0=245.0), top_back, "V-02 back panel")
+    # phase 11b: the back panel sits 1 mm under the front one, so the 12 mm laps
+    # at both seams pass under the outer skin instead of sharing its radius.
+    panel(m, Surface(u0=245.0, base=-1.0), top_back, "V-02 back panel")
     # each strap spans the 45..100 mm shoulder slope on both panels: the front's
     # s grows away from the left seam, the back's s grows away from the right one
     shoulder_bridge(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")

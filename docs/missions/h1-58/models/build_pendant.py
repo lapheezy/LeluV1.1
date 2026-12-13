@@ -53,6 +53,12 @@ JUMPER_OD = 6.0   # dim-jumper-od             proposed
 LINK_L = 4.0      # dim-link-length           proposed
 LINK_W = 3.0      # derived: 4.0 outer length by 3.0 outer width
 LINK_WIRE = 1.2   # dim-link-wire-proposed    proposed
+# phase 11b: the links were spaced 4.0 mm apart, which is their own outer
+# length, so no ring could pass through its neighbour and the chain read as a
+# row of touching washers. A ring of 4.0 x 3.0 on 1.2 wire threads the next
+# when the pitch is 2.4 mm (LINK_L - LINK_WIRE - 0.4), so 500 mm carries 208
+# links, not 125. Pitch and count are derived, not a spec row.
+LINK_PITCH = 2.4  # derived: 4.0 link on 1.2 wire, rings threaded
 CHAIN_L = 500.0   # dim-chain-length-proposed proposed
 CONTACT_D = 3.0   # dim-contact-dia           proposed
 
@@ -540,7 +546,8 @@ def build(with_full_chain=True, with_back=True):
 
     # 10. chain: 500 mm, 4 mm links, 1.2 mm wire (500 / 4 = 125 links),
     #     hung from the top of the jumper ring
-    pts, tang, total = chain_path(int(round(CHAIN_L / LINK_L)), start_y=BORE_Y + JUMPER_OD / 2)
+    pts, tang, total = chain_path(int(round(CHAIN_L / LINK_PITCH)),
+                                  start_y=BORE_Y + JUMPER_OD / 2)
     t = np.array([0.0, -1.0, 0.0])
     for i in range(len(pts)):
         tg = np.r_[tang[i], 0.0]

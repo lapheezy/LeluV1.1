@@ -743,11 +743,57 @@ from `fd132bf8`.
 Also: `vest-06` keeps `shadow_bias=0.022` in `render_views.py`, so the fix is in
 the script and not in a one-off command.
 
+# Phase 11b - the repair
+
+Heru opened the files at `95105165` and found the product had got worse in three
+places. Each had one geometric cause.
+
+1. **The skin was two sheets in one place.** Both panels ran at the same radius,
+   so their 48 mm side-seam laps occupied the same space. The back panel is 1 mm
+   under the front one now (`Surface(base=-1.0)`), so the lap passes under the
+   outer skin. The binder band was 1.75 mm proud of the skin, so every edge drew
+   a raised lip with a dark slot behind it; it is 0.25 mm proud now, which reads
+   as one surface and still keeps it off the sheet's own face. Each sheet's cut
+   edge was open, so a panel edge drew as a paper-thin blade with a 3.5 mm dark
+   slot inside it; `sheet_edge` closes it with a 3.5 mm wall. The ribs were
+   16 x 3.2 mm tubes with closed ends, so each one drew a hard silhouette and a
+   dark slot and the rib grid read as raised plates: a rib is a cosine arch now,
+   zero height and zero slope at both edges, fading to nothing over the last five
+   samples at each end, so it is one surface with the skin. Crest height is still
+   1.6 mm (d-v-143).
+2. **The face carried the rim's normal.** The perforated patch is one ring of
+   quads from its border to the hole rim, and I had given two of every four ring
+   corners the lip normal, which is turned 42 degrees into the wall. Smooth
+   shading then pulled the skin down across the whole land, so the panel read as
+   foam. The ring carries the surface normal only and the wall keeps the rim
+   normal, so the break is exactly at the rim. The boundary is 48 points
+   (12 per edge) against a 48-gon rim drawn at even angles and paired to the
+   boundary by angle rank, so the annulus does not twist. Plain patches are
+   13 x 13 samples.
+3. **The chain could not be a chain at 4 mm pitch.** 500 mm of chain at 4 mm
+   links gave 125 links 4.0 mm apart, which is a link's own outer length, so no
+   ring could reach through its neighbour and the spiral read as a scatter of
+   washers. A 4.0 x 3.0 ring on 1.2 mm wire threads the next at 2.4 mm pitch, so
+   the chain is 208 links (`LINK_PITCH = 2.4`, derived, not a spec row) and the
+   spiral lays them 2.4 mm apart. The fix is in the chain, so the hanging views
+   are chains too. The 3x views are drawn in four tiles now, not three.
+4. **The profile.** The skin did change: the depth falls from 202.3 mm at the
+   chest to 174.0 mm at the waist and the width from 404.6 to 364.1 mm. It is the
+   silhouette now, because the binder is flush and the laps are under the skin,
+   and on the 1:1 side view the outline narrows 5 % between y 215 and y 120. It
+   does **not** read as the 13.7 % the section gives, and I cannot make it read
+   within the lap budget: at the waist the outermost thing in the side view is
+   the closure band and hinge at the seam, 17 mm out from a skin that has already
+   fallen 28 mm. Changing that is a closure redesign, not a lap fix.
+
 Still imperfect after this pass:
 
-- The gel sheet's 1.7 mm ribs still meet the sheet in a hard line; at 2x that
-  line is a fine dark/bright pixel pair on the sheet, and it is geometry, not a
-  seam (the normals are identical across every patch border).
+- The side-view outline at the waist is the closure hardware, so 1:1 shows a 5 %
+  pinch where the section has 13.7 %. Named above; not fixed.
+- A panel's cut edge is a 3.5 mm wall now, but it is still a wall: at 3x the side
+  of the skin is a visible edge, and a cloth seam would have rolled it under.
+- The ribs read as soft ridges at 1:1 and almost vanish at 3x; the crest is still
+  1.6 mm, but the tangent edges removed the hard shadow that used to sell them.
 - The soft hem is a bead, not a folded hem: it reads as a rolled edge from every
   view but it is a tube, not cloth turned under.
 - The vest's neckline binder is 16 mm wide on all four edges, as d-v-107 gives
