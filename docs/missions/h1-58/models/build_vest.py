@@ -168,7 +168,8 @@ def top_front(s):
 
 
 def top_back(s):
-    return top_edge(s, 296.0)
+    # phase 6: a flat 292 mm back neckline, not a ridge that peaked at 296
+    return np.minimum(top_edge(s, 296.0), 292.0)
 
 
 # ---------------------------------------------------------------------------
@@ -238,7 +239,7 @@ def gel_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
             top_m = float(np.asarray(topf(np.array([ms])), float).reshape(-1)[0])
             if my - r > top_m - 4.0:
                 continue                       # this patch is above the neckline
-            if my - r > c + 2.0 and my + r < min(d, top_m) - 10.0 and 0 < j < ny - 1:
+            if my - r > c + 2.0 and my + r < min(d, top_m) - 30.0 and 0 < j < ny - 1:
                 bd = _patch_boundary(a, b, c, d)
                 outer_f = lift(bd[:, 0], bd[:, 1], oo)
                 outer_b = lift(bd[:, 0], bd[:, 1], io)

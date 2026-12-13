@@ -131,7 +131,10 @@ def main(argv):
                  os.path.join(OUT, "pendant-09-internal.png"))
         print("[vest] internal (front gel sheets removed)")
         vi = filtered_copy(vest, ["V-01 front panel gel", "V-01 front panel rib",
-                                  "V-01 front panel liner", "V-01 front panel binder"])
+                                  "V-01 front panel liner", "V-01 front panel binder",
+                                  # phase 6: the module's shell and cover are left out
+                                  # so its board, connectors and cell are the subject
+                                  "V-20 cover", "V-20 shell", "V-20 gasket", "V-20 wall"])
         save_png(render(vi, cam(14, 7, 900, (0, 172, 90)), W, H, ss=2,
                         label="vest internal"),
                  os.path.join(OUT, "vest-09-internal.png"))

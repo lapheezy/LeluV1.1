@@ -483,3 +483,30 @@ section was written. The per-image caveats are in `views/INDEX.md`; the summary:
   geometry. The straps read as flat blades from the front and the three-quarter
   rather than as webbing lying on a shoulder, `vest-06` no longer contains the
   seam its name promises, and a pale fin stands at the neckline centre.
+
+# Phase 6 — the FAILs and the open defects
+
+Built and re-shot: pendant 05 close-up reframed (8 deg, 82 mm) so the whole
+bezel sits inside the frame with margin; the emblem now has four halo steps per
+element; a raised copper lip and a rebate ring around the glass; the board and
+cell reduced to 15.0 and 15.4 mm so they no longer press into the frame walls.
+Vest: the module is hollow (shell, gasket, walls, board, four parts, two
+connectors with pins, pouch cell with can, seam and tab, cover), and the internal
+view leaves out its shell, cover, gasket and walls so the board is the subject;
+every harness stub ends in a connector at its puck; vest-06 is reframed onto the
+side seam closure; the back neckline is flat at 292 mm, so the pale fin and the
+perforation in it are gone; ribs stop clear of the hem binder; the straps run up
+the front, over the crown and down the back with a round rail on each edge, so
+the turn is visible.
+
+Still open after this pass, stated plainly:
+
+- **Pendant:** the side view still shows a thin green and grey slot at the
+  window's lower front, where a grazing sight line reaches the board and cell
+  through the glass seat. The lip, the rebate and the smaller board did not close
+  it. Cause not found; the side view is the evidence.
+- **Vest:** the back panel's sheet has no perforations, only the patch seams,
+  while the front panel has them. The hole rule is shared, so the difference is
+  in the back panel's flat 292 mm top edge; the cause is not yet found.
+- The strap's tether over the sternum module still reads as a bow-tie from the
+  close-up.
