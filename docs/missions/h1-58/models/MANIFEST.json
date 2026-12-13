@@ -1,6 +1,6 @@
 {
  "mission": "H1.58",
- "generated_utc": "20261213T104231Z",
+ "generated_utc": "20261213T115115Z",
  "renderer": "docs/missions/h1-58/models/lelu_render.py (numpy rasteriser, CPU)",
  "units": "millimetres",
  "pendant": {
@@ -1651,8 +1651,8 @@
   ]
  },
  "vest": {
-  "tris": 185320,
-  "verts": 195754,
+  "tris": 183500,
+  "verts": 194774,
   "camera": "fov 30, azimuth 17 deg, elevation 8 deg, distance 1085 mm",
   "parts": [
    {
@@ -2052,8 +2052,8 @@
    },
    {
     "name": "V-02 back panel binder",
-    "verts": 4074,
-    "tris": 7540
+    "verts": 3094,
+    "tris": 5720
    },
    {
     "name": "V-02 back panel binder_end0",

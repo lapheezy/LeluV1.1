@@ -807,3 +807,71 @@ Still imperfect after this pass:
   proved only by `pendant-02`.
 - The pendant's exploded chain spiral is 56 mm across, so the parts stack is
   drawn smaller than in phase 10 to make room for it.
+
+## Phase 11c — the five faults at `7fda9983`
+
+Heru opened the real files. The three 11b repairs held; the five faults below
+were all in the same pictures, and two of them were mine from 11b.
+
+1. **Torn white shards and lumps.** A pixel probe at (1410, 1190) of
+   `vest-01-front.png` named `V-02 back panel binder`: both panels' 16 mm binder
+   runs ended on the same seam line 1 mm apart radially, so their 3.5 mm
+   sections cut through each other. The runs sit on each sheet's own edge now
+   (`SEAM_W - 8` .. `PANEL_W + 8`) and the back panel builds only its neck run,
+   so each seam has one band. The pale *wisps* were a second, new fault: the
+   rib arch's tangent edges lay exactly on the skin face and z-fought it. The
+   arch starts 0.45 mm under the skin and crosses it. Proof:
+   `debug-11c-item1-seam-before.png` / `-after.png` (450 x 860 crop of the right
+   seam at 1:1) and `vest-01-front.png`.
+2. **Mottled wisps and dark specks on the land.** The wisps were the rib edge
+   above. The speck at each hole centre was the annulus: the rim was drawn at
+   even angles and paired to the boundary by angle rank, which on a square patch
+   makes one quad cross the hole. Every rim point sits at its own boundary
+   point's angle now (48 points, 12 per edge), so every quad is radial. Proof:
+   `debug-11c-item2-land-before.png` / `-after.png` and
+   `vest-06-closeup-node-and-rims.png`.
+3. **The waist.** Measured at the `vest-03` camera with the part-id probe: the
+   outline is the shoulder strap at the chest and the **node bezel** at the
+   waist (`V-01 node bezel 337,90`, `V-02 node bezel 245,90`), 722 px against
+   673 px — 6.8 %. The closure band, hinge and buckles already follow the taper,
+   because `point_u` applies `shape(y)` to everything built on it; they were
+   never the blocker. What holds the outline out is the proud hardware on the
+   front and back centrelines. I did not move it, and 1:1 shows 6.8 %, not
+   13.7 %. Proof: `vest-03-side.png`.
+4. **View names.** `vest-06-closeup-node-and-seam` is
+   `vest-06-closeup-node-and-rims` (it frames a node and the rims, no seam) and
+   `vest-10-back-three-quarter` is `vest-10-high-front` (it frames the front from
+   above). The old files are deleted, the index is updated.
+5. **`pendant-08`.** The port is on the body at z −5, and the module that leaves
+   through the rear, the back plate and the pouch cell each stood between the
+   camera and it. The module now slides 52 mm aside, the four stack layers fan
+   74 mm to its side, the plate and gasket drop 86 mm, and the view is seen from
+   the port's side at azimuth 196 deg. Measured against the full depth buffer:
+   334 port pixels, 100 % unoccluded. Proof:
+   `debug-11c-item5-pendant08-before.png` / `-after.png`,
+   `pendant-08-exploded.png`.
+6. **Viewer.** Both page images were opened after the last renders:
+   `viewer-check-vest.png` and `viewer-check-pendant.png`.
+
+The 13 checks pass at this build: vest 183,500 tris / 434 parts,
+417.9 x 280.9 x 217.1 mm; pendant 35,661 tris / 328 parts, 119.0 x 262.5 x
+11.1 mm; holes 56 + 58; GLB 7.19 MB + 1.39 MB.
+
+Still imperfect after this pass:
+
+- The side outline at the waist narrows 6.8 %, not the section's 13.7 %. The
+  blocker is named above: the node bezels and the module cover on the front and
+  back centrelines, not the closure.
+- A panel's cut edge is still a 3.5 mm wall, not a rolled cloth seam.
+- The ribs read as soft ridges at 1:1 and nearly vanish at 3x.
+- The hole rim wall shows its 48 facets at 3x.
+- The soft hem is a bead, not a folded hem.
+- The neckline binder is 16 mm wide, so the neck opening shows a pale collar.
+- The liner weave is a ripple in the liner's surface, not a thread path.
+- `vest-08` bus branches stretch between the moved parts; `vest-04` straps still
+  read as ears.
+- `pendant-08`: the back plate is cut by the frame's bottom edge, and the chain
+  spiral reads as a flat roll.
+- `pendant-07` and `vest-07` show the products with no body for scale.
+- `viewer-check-pendant.png` shows a thin stray line on the floor to the right
+  of the pendant (present in the page, not in the renders).

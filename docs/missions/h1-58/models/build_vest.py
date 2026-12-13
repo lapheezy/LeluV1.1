@@ -66,6 +66,7 @@ PERF_PITCH = 46.0   # d-v-142 perforation pitch, decided in phase 5 (21% open)
 HOLE_COUNTS = {}    # phase 7: perforations placed per panel, printed by build()
 PATCH_COUNTS = {}   # phase 7: patches that skipped the hole test, per panel
 RIB_H = 1.6         # d-v-143 raised rib height, decided in phase 5
+RIB_BURY = 0.45     # phase 11c: the rib's edges start this far under the skin
 SHOULDER_Y = 268.0  # d-v-144 gel top edge at the shoulder: the strap covers
 #                     300..326 over the shoulder gap, so the strap is visible
 SHOULDER_D0 = 95.0  # shoulder starts 95 mm in from the side seam
@@ -268,8 +269,13 @@ def strand(mesh, name, surf, ss, yy, off, mat, half_t=None):
     fade = fade * fade * (3.0 - 2.0 * fade)
     S = ss[:, None] + across[:, 0][:, None] * (HALF * U)[None, :]
     Y = yy[:, None] + across[:, 1][:, None] * (HALF * U)[None, :]
+    # phase 11c: a tangent edge sits exactly ON the skin, so the rib's own
+    # surface z-fought the sheet along both edges and drew as pale cloudy wisps.
+    # The arch starts 0.45 mm under the skin now and crosses it, so the rib
+    # emerges from the skin instead of lying on it.
     prof = np.cos(U * np.pi / 2.0) ** 1.5
-    h = prof[None, :] * (ht * fade[:, None])
+    s_ = prof[None, :] * fade[:, None]
+    h = ht * s_ - RIB_BURY * (1.0 - s_)
     nrm = surf.normal(S, Y)
     P = surf.point(S, Y, off) + h[..., None] * nrm
     N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))
@@ -347,10 +353,13 @@ def gel_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
                 outer_f, yb = lift(bd[:, 0], bd[:, 1], oo)
                 outer_b, _ = lift(bd[:, 0], bd[:, 1], io)
                 nf = surf.normal(bd[:, 0], yb)
+                # phase 11c: the rim was drawn at even angles and paired to the
+                # boundary by angle rank. On a square patch those two orders do
+                # not agree, so a quad crossed the hole and showed as a hard dark
+                # speck at its centre. The rim sits at each boundary point's own
+                # angle again (48 points, 12 per edge), so every quad stays radial.
                 ang = np.arctan2(bd[:, 1] - my, bd[:, 0] - ms)
-                rank = np.argsort(np.argsort(ang))
-                rim_a = 2.0 * np.pi * rank / len(bd)
-                hs, hy = ms + r * np.cos(rim_a), my + r * np.sin(rim_a)
+                hs, hy = ms + r * np.cos(ang), my + r * np.sin(ang)
                 in_f, _ = lift(hs, hy, oo)
                 in_b, _ = lift(hs, hy, io)
                 nin = surf.normal(hs, hy)
@@ -505,14 +514,24 @@ def liner_sheet(mesh, surf, topf, name):
     mesh.add_grid(name, P, Nr, MAT["liner"])
 
 
-def binder(mesh, surf, topf, side_name):
+def binder(mesh, surf, topf, side_name, sides=True):
     # phase 11: the hem run is gone. It was a 16 mm flat strip whose square
     # lower edge made the drum rim; a rolled bead (hem_bead) finishes the hem.
-    right = np.linspace(6.0, float(topf(PANEL_W)), 40)
-    top = np.linspace(PANEL_W, 0, 220)
-    left = np.linspace(float(topf(0)), 6.0, 30)
-    path_s = np.concatenate([np.full_like(right, PANEL_W), top, np.full_like(left, 0.0)])
-    path_y = np.concatenate([right, topf(top), left])
+    # phase 11c: the runs sat at the panel's s=0/538, which is 40 mm past one
+    # seam and on the other, so at one seam the two panels' bands landed on the
+    # same line 1 mm apart and their 3.5 mm sections cut through each other as
+    # pale shards. The runs sit on the sheet's own edges now (8 mm either side of
+    # a seam), and the back panel builds only its neck run, so each seam has one
+    # band and no second band to fight with.
+    r0, r1 = SEAM_W - 8.0, PANEL_W + 8.0
+    right = np.linspace(r0, float(topf(r1)), 40)
+    top = np.linspace(r1, r0, 220)
+    left = np.linspace(float(topf(r0)), r0, 30)
+    if sides:
+        path_s = np.concatenate([np.full_like(right, r1), top, np.full_like(left, r0)])
+        path_y = np.concatenate([right, topf(top), left])
+    else:
+        path_s, path_y = top, topf(top)
     P = surf.point(path_s, path_y, 0.0)
     N = surf.normal(path_s, path_y)
     t = np.gradient(P, axis=0)
@@ -1001,8 +1020,8 @@ def torso_form(mesh):
     fan_normal(mesh, "display form bottom", P[0], [0, -1, 0], MAT["form_grey"])
 
 
-def panel(mesh, surf, topf, side_name):
-    binder(mesh, surf, topf, side_name)
+def panel(mesh, surf, topf, side_name, sides=True):
+    binder(mesh, surf, topf, side_name, sides)
     hem_bead(mesh, surf, side_name)
     liner_sheet(mesh, surf, topf, side_name + " liner")
     # phase 5 decision 2: one continuous cast sheet per panel, not four segments.
@@ -1028,7 +1047,7 @@ def build(with_form=False):
     panel(m, Surface(u0=-245.0), top_front, "V-01 front panel")
     # phase 11b: the back panel sits 1 mm under the front one, so the 12 mm laps
     # at both seams pass under the outer skin instead of sharing its radius.
-    panel(m, Surface(u0=245.0, base=-1.0), top_back, "V-02 back panel")
+    panel(m, Surface(u0=245.0, base=-1.0), top_back, "V-02 back panel", sides=False)
     # each strap spans the 45..100 mm shoulder slope on both panels: the front's
     # s grows away from the left seam, the back's s grows away from the right one
     shoulder_bridge(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")

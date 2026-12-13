@@ -20,7 +20,7 @@ in `../PROGRESS.md`.
 | `pendant-05-closeup-bezel-emblem.png` | The bezel, the glass dome and the emblem, large: cyan triangle, violet circle and bar, each with a dimmer fringe | At this scale the fringe reads as a second, stepped shape, not a smooth falloff |
 | `pendant-06-closeup-bail-chain.png` | The bail with its bore, the jumper ring threaded through it, the chain link above | The ring hangs in front of the bore, so the hole is partly hidden |
 | `pendant-07-human-scale.png` | The 500 mm necklace and the pendant at true size | The loop is drawn as a free ellipse; on a neck it would hang narrower at the top |
-| `pendant-08-exploded.png` | Glass, guide, board, cell, frame, gasket, back plate and the module, on two axes; the module leaves through the rear, which is the only face it is flush with | The gasket reads as a wire loop; the module block reads detached |
+| `pendant-08-exploded.png` | The module and its button 52 mm aside on the carrier, the glass, guide, board and cell fanned 74 mm to the side in a stack, the back plate and gasket dropped 86 mm clear, the chain spiral above; the service port, its steel bezel, the USB-C mouth and the green charge LED face the camera, 100 % unoccluded | The chain spiral reads as a flat roll; the four fanned layers are parallel plates with no joint between them |
 | `pendant-09-internal.png` | Glass, guide and emblem left out: the board with five parts, its flex connector, four gold pins, and the pouch cell with its gold tab | The cell hides the lower board; the bail's back face hangs into the view |
 
 ## Vest (slime vest, 419 × 334 × 223 mm as built)
@@ -29,12 +29,13 @@ in `../PROGRESS.md`.
 |---|---|---|
 | `vest-01-front.png` | One cast gel sheet with 22 mm holes on a 46 mm pitch, 16 mm ribs raised 1.6 mm, twelve flat node pucks with bezel rings and two electrodes each, the sternum module with its LED, the two webbing straps with rounded sewn ends, the closures at both seams | The neckline binder reads as a 16 mm pale collar at 1:1; the ribs are tangent ridges now and read faintly at 1:1 |
 | `vest-02-rear.png` | The back: the same sheet and ribs, six nodes, the spine bus and the two seam bridge connectors at the shoulders, no module | A pale fin stands at the neckline centre; one perforation sits in it |
-| `vest-03-side.png` | The seam and the profile: 0.90 x 0.86 at the waist against 1.0 x 1.0 at the chest, one continuous skin across the seam, the soft hem bead, the straps over the shoulder | The outline at the waist is the closure band 17 mm out from the skin, so 1:1 shows a 5 % pinch and not the section's 13.7 % |
+| `vest-03-side.png` | The seam and the profile: 0.90 x 0.86 at the waist against 1.0 x 1.0 at the chest, one continuous skin across the seam, the soft hem bead, the straps over the shoulder | A pixel probe at this camera names the outline: the shoulder strap at the chest, the node bezel at the waist (V-01 node 337,90 and V-02 node 245,90). It narrows 6.8 %, not the section's 13.7 %. The closure already follows the taper; the proud bezels and the module cover hold the outline out |
 | `vest-04-three-quarter.png` | The garment as a whole, both shoulder joins, the closures, the module, the holes seen at an angle | The straps still read as ears from this angle |
 | `vest-05-closeup-sternum-module.png` | The module, its LED, the 26 mm tether above it, the bus jogging in from the side, a node with its flat bezel and two electrodes | The tether's strip cap makes a bow-tie shape |
-| `vest-06-closeup-node-and-seam.png` | A node on the sheet at close range: the bezel ring, two electrodes, the 48-point hole rims with their 3.5 mm walls, flat shaded skin between the holes, the rib crossings | This frame no longer includes the seam, so the file name promises more than it shows |
+| `vest-06-closeup-node-and-rims.png` | A node on the sheet at 3x: the bezel ring, two electrodes, the 48-point hole rims with their 3.5 mm walls, plain even skin between the holes, one rib crossing as a soft lens | The rim wall shows its 48 facets at 3x; the name was `closeup-node-and-seam` until phase 11c, when the file was renamed to what it shows |
 | `vest-07-human-scale.png` | The vest at 1:1 with no display form | No body for scale; the form is gone from every product view by decision |
 | `vest-08-exploded.png` | The panels 62 mm apart on z and 18 mm on x, the module 118 mm forward and 30 mm across, the closures 86 mm out, the straps 26 mm up; the harness and the liner inside | The bus branches stretch between the moved parts |
+| `vest-10-high-front.png` | The front from above at 22 deg: the shoulder slope, the neck scoop, the clavicle nodes and the sternum module between them, the closures at both seams | A high front view. The name was `back-three-quarter` until phase 11c, which framed the front from above |
 | `vest-09-internal.png` | The front gel removed: the liner with its 13 mm basket weave (0.62 mm ripple in the liner's own surface), twelve pucks, the harness with its spine, rows and stubs, the module from behind, the closures from inside | The harness ends at the pucks with no connector; the liner is one surface, so the harness shadows read through it from inside |
 
 ## Viewer checks
@@ -60,7 +61,7 @@ crown of the strap, 6 mm above the neckline.
 - `debug-side-before-*.png` / `debug-side-after-*.png`: the probe views. In
   `-frame` the right edge is missing a 3.1 x 9.5 mm quad before the fix and is
   whole after it.
-- `vest-02-rear.png`, `vest-10-back-three-quarter.png`: the back sheet now has
+- `vest-02-rear.png`, `vest-10-high-front.png` (then named back-three-quarter): the back sheet now has
   its perforations: 22 mm holes on a 46 mm pitch, 60 on the front and 60 on the back.
 - `vest-01-front.png`, `vest-03-side.png`: straps are 1.7 mm webbing now, not
   2.6 mm.
@@ -70,7 +71,8 @@ crown of the strap, 6 mm above the neckline.
 
 Every item has a before copy at `views/debug-before-<name>.png`.
 
-- `vest-02-rear.png`, `vest-04-three-quarter.png`, `vest-10-back-three-quarter.png`,
+- `vest-02-rear.png`, `vest-04-three-quarter.png`, `vest-10-high-front.png` (then named
+  back-three-quarter),
   `vest-07-human-scale.png`: the back neckline is a scoop, 268 mm at the crowns
   and 252 mm at its lowest. No peak.
 - `pendant-02-rear.png`, `pendant-03-side.png`: the rear plate sits inside the

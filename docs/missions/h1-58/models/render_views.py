@@ -52,33 +52,43 @@ VEST_VIEWS = [
     ("03-side", (90, 0, 1085, (0, 168, 8))),
     ("04-three-quarter", (17, 8, 1085, (0, 168, 8))),
     ("05-closeup-sternum-module", (8, 6, 360, (0, 200, 96))),
-    ("06-closeup-node-and-seam", (285, 6, 340, "SEAM")),
+    # phase 11c: this frame shows a node, its bezel and the hole rims, not the
+    # seam, so the name says what the picture shows.
+    ("06-closeup-node-and-rims", (285, 6, 340, "SEAM")),
     ("07-human-scale", (12, 3, 1450, (0, 200, 0))),
     # phase 11: this view was re-shot by hand in earlier phases with no camera
     # recorded. It is the front from above, which is where the shoulder slope
     # and the neck scoop read, so it is in the list and on record now.
-    ("10-back-three-quarter", (12, 22, 1085, (0, 168, 8))),
+    # phase 11c: it frames the front from above, where the shoulder slope and
+    # the neck scoop read, so the name says front and not back.
+    ("10-high-front", (12, 22, 1085, (0, 168, 8))),
 ]
 
 # two axes, so every layer clears the one below it and stays on its own joint
 PENDANT_EXPLODE = [
     # the module leaves through the rear, which is the only face it is flush with
-    ("PN-20 module", (0.0, 0, -34.0)),
-    ("PN-21 button", (0.0, 0, -34.0)),
-    ("PN-22 fastener", (0.0, 0, -34.0)),
+    # phase 11c: the service port sits on the body at z -5, so a module that only
+    # slid back stood between the camera and the port. It slides aside instead.
+    ("PN-20 module", (-52.0, -2.0, -6.0)),
+    ("PN-21 button", (-52.0, -2.0, -6.0)),
+    ("PN-22 fastener", (-52.0, -2.0, -6.0)),
     # phase 8: the ring and the chain had no rule, so the 500 mm loop stayed in
     # place and passed through the back plate that moved back 27 mm.
     ("PN-27 chain link", (0.0, 34.0, 46.0)),
     ("PN-24 jumper ring", (0.0, 20.0, 26.0)),
-    ("PN-02 glass", (6.0, 0, 24.0)),
-    ("PN-03 light guide", (3.0, 0, 15.0)),
-    ("PN-05 main PCB", (-3.0, 0, 7.5)),
-    ("PN-11 pouch cell", (-6.0, 0, -3.0)),
+    ("PN-02 glass", (-74.0, 30.0, 10.0)),
+    ("PN-03 light guide", (-74.0, 8.0, 5.0)),
+    ("PN-05 main PCB", (-74.0, -14.0, 0.0)),
+    # phase 11c: the stack fanned out along the rear axis hidden itself behind
+    # the body, so the four layers step aside and the port stays in view.
+    ("PN-11 pouch cell", (-74.0, -36.0, -4.0)),
     # phase 8: the gasket kept its own offset 9 mm in front of the plate, so it
     # hung around the plate like a hoop. It now travels with the plate and sits
     # 1.35 mm off its near face, concentric.
-    ("PN-30 gasket", (-12.0, 0, -29.0)),
-    ("PN-29 back plate", (-12.0, 0, -27.0)),
+# phase 11c: the back plate sat between the camera and the service port, and
+    # the port is on the module cavity floor, so the plate drops clear of it.
+    ("PN-30 gasket", (-12.0, -86.0, -29.0)),
+    ("PN-29 back plate", (-12.0, -86.0, -27.0)),
 ]
 
 VEST_EXPLODE = [
@@ -109,7 +119,9 @@ def exploded_pendant(mesh, rules):
     links = [p for p in mesh.parts if p[0].startswith("PN-27 chain link")]
     index = {p[0]: i for i, p in enumerate(links)}
     n = max(1, len(links) - 1)
-    az, el = math.radians(58.0), math.radians(16.0)
+    # phase 11c: the service port carries the story, so the parts view is seen
+    # from the port side and the fanned stack sits beside it, not behind it.
+    az, el = math.radians(196.0), math.radians(16.0)
     nrm = np.array([math.sin(az) * math.cos(el), math.sin(el),
                     math.cos(az) * math.cos(el)])
     nrm /= np.linalg.norm(nrm)
@@ -201,7 +213,7 @@ def main(argv):
     if "exploded" in want:
         print("[pendant] exploded")
         pe = exploded_pendant(pendant, PENDANT_EXPLODE)
-        save_png(render(pe, cam(58, 16, 280, (-10, 56, 0)), W, H, ss=2,
+        save_png(render(pe, cam(196, 16, 420, (-34, 26, 2)), W, H, ss=2,
                         label="pendant exploded"),
                  os.path.join(OUT, "pendant-08-exploded.png"))
         print("[vest] exploded")
