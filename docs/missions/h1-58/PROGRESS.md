@@ -381,3 +381,25 @@ pre-existing in the tree, for example:
 `.github/workflows/contabo-provider-env.yml`. The journal and playbook added
 this phase pass their own checks: the journal is well formed and names an
 existing playbook, and every playbook step is a `note` with no script.
+
+## Exploded and internal, re-shot
+
+- **Pendant 08**: the stack now moves on two axes — glass +6 x / +24 z, guide
+  +3 x / +15 z, board −3 x / +7.5 z, cell −6 x / −3 z, gasket −9 x / −19 z,
+  back plate −12 x / −27 z. Every part keeps its order in the stack, so the
+  separation still reads as one assembly.
+- **Pendant 09**: the view is now the window with the cover glass, the light
+  guide and the emblem left unbuilt. What is inside is visible: the green board
+  with five parts, its black flex connector and four gold pins, and the pouch
+  cell with its gold tab. Earlier this image was a cell-shaped box blocking
+  everything, so it showed nothing worth looking at.
+- **Vest 08**: front and back panels 62 mm apart on z and 18 mm on x, the module
+  118 mm forward and 30 mm across, closures 86 mm out and 18 mm forward, straps
+  26 mm up — three axes, and each part leaves its own joint rather than the whole
+  garment sliding along one line.
+- **Vest 09**: the front gel is unbuilt. Under it: the liner, twelve pucks, the
+  harness (spine, two rows, one stub per puck), the module from behind and the
+  closures from inside.
+- The conductors are geometry: 1.2 mm flex rectangles on the gel's inner surface,
+  so they show through the holes in the assembly and plain in the internal view.
+  They do not connect to the back panel because the back panel has no module.
