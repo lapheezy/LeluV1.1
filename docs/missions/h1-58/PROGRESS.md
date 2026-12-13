@@ -403,3 +403,12 @@ existing playbook, and every playbook step is a `note` with no script.
 - The conductors are geometry: 1.2 mm flex rectangles on the gel's inner surface,
   so they show through the holes in the assembly and plain in the internal view.
   They do not connect to the back panel because the back panel has no module.
+
+## The .glb files were rebuilt after the images
+
+The render reads the builders directly, so the pictures were right while
+`pendant.glb` and `vest.glb` still held the phase 3 geometry. `models/export_glb.py`
+builds both and writes the two files and `MANIFEST.json` without re-rendering:
+pendant 186 parts / 23,917 tris (879,844 B), vest 518 parts / 105,516 tris
+(3,390,080 B). The two viewer screenshots in `views/` were taken against the
+phase 3 export and are one export behind.
