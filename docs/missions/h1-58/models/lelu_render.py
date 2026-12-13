@@ -41,6 +41,9 @@ MATERIALS = [
     # phase 9: 0.345 read as frosted glass in the cutaway. A liner is a dark
     # woven matt, and at 0.13 the back panel no longer shows through it.
     dict(name="liner", albedo=(0.130, 0.124, 0.118), metal=0.0, rough=0.96),
+    # phase 11: the raised thread of the liner weave, a little lighter than the
+    # ground so the rib cells read at 2x on the inside of the garment
+    dict(name="liner_thread", albedo=(0.205, 0.194, 0.180), metal=0.0, rough=0.90),
     dict(name="flex_bus", albedo=(0.100, 0.085, 0.060), metal=0.5, rough=0.35),
     dict(name="guide_acrylic", albedo=(0.055, 0.052, 0.070), metal=0.0, rough=0.10),
     # phase 9: the guide's front face, 2 per cent of the emblem's own light in it.
@@ -187,23 +190,24 @@ class Camera:
                 * (x[..., None] * self.r + y[..., None] * self.u + self.f))
 
 
-def _screen(mesh, cam, W, H):
+def _screen(mesh, cam, W, H, y_off=0, h_full=None):
     rel = mesh.v - cam.eye
     d = rel @ cam.f
     xc = rel @ cam.r
     yc = rel @ cam.u
     d = np.maximum(d, 1e-4)
     aspect = W / H
+    hf = H if h_full is None else h_full
     sx = (xc / (d * cam.t * aspect) * 0.5 + 0.5) * W
-    sy = (0.5 - yc / (d * cam.t) * 0.5) * H
+    sy = (0.5 - yc / (d * cam.t) * 0.5) * hf - y_off
     return sx, sy, d
 
 
 def rasterise(mesh, cam, W, H, zbuf=None, normal_buf=None, mat_buf=None,
-              depth_only=False, ortho=None):
+              depth_only=False, ortho=None, y_off=0, h_full=None):
     if ortho is None:
         zbuf = np.full((H, W), np.inf, np.float32) if zbuf is None else zbuf
-        sx, sy, d = _screen(mesh, cam, W, H)
+        sx, sy, d = _screen(mesh, cam, W, H, y_off, h_full)
     else:
         zbuf = np.full((H, W), -1e18, np.float32) if zbuf is None else zbuf
         o, r, u, dv, half = ortho
@@ -319,7 +323,8 @@ def shadow_lookup(smap, ortho, P, bias, radius=1.0):
     return lit / taps
 
 
-def ao_band(zbuf, cam, W, H, y0, y1, radius, samples=12, strength=0.8, rng=None):
+def ao_band(zbuf, cam, W, H, y0, y1, radius, samples=12, strength=0.8, rng=None,
+            y_off=0, h_full=None):
     """Screen-space occlusion for one band of rows.
 
     Phase 9: the sample directions used to come from one generator that advanced
@@ -330,7 +335,8 @@ def ao_band(zbuf, cam, W, H, y0, y1, radius, samples=12, strength=0.8, rng=None)
     the rows they share. 12 samples instead of 10 for less grain.
     """
     ys, xs = np.mgrid[y0:y1, 0:W]
-    P = cam.point(xs.astype(float), ys.astype(float), zbuf[y0:y1], W, H)
+    hf = H if h_full is None else h_full
+    P = cam.point(xs.astype(float), ys + y_off, zbuf[y0:y1], W, hf)
     occ = np.zeros((y1 - y0, W), np.float32)
     lim = radius * 4.0
     h = ((xs * 73856093) ^ (ys * 19349663)) & 0xffff
@@ -346,7 +352,7 @@ def ao_band(zbuf, cam, W, H, y0, y1, radius, samples=12, strength=0.8, rng=None)
         yi = np.clip(ys + dy, 0, H - 1)
         sdep = zbuf[yi, xi]
         sdep = np.where(np.isfinite(sdep), sdep, 1e6).astype(np.float64)
-        sp = cam.point(xi.astype(float), yi.astype(float), sdep, W, H)
+        sp = cam.point(xi.astype(float), yi + y_off, sdep, W, hf)
         dist = np.linalg.norm(sp - P, axis=-1)
         occ += np.clip(1.0 - dist / lim, 0, 1) * (sdep < zbuf[y0:y1] - 1e-3)
     return np.clip(1.0 - strength * occ / samples, 0.06, 1.0)
@@ -455,7 +461,7 @@ def split_by_material(mesh, ids, keep):
 
 
 def glass_composite(img, gmesh, cam, W, H, band=400, strength=50.0,
-                    smoke=(0.26, 0.24, 0.36), depth=None):
+                    smoke=(0.26, 0.24, 0.36), depth=None, y_off=0, h_full=None):
     """Screen-space glass: refraction of what is behind, Fresnel, and a highlight.
 
     A rasteriser cannot trace a refraction ray, so the refracted direction is
@@ -463,7 +469,7 @@ def glass_composite(img, gmesh, cam, W, H, band=400, strength=50.0,
     Fresnel term and the reflection come from the environment, so edges go bright
     and the middle shows the lit emblem.
     """
-    zb, nb, mb = rasterise(gmesh, cam, W, H)
+    zb, nb, mb = rasterise(gmesh, cam, W, H, y_off=y_off, h_full=h_full)
     near = np.isfinite(zb)
     if depth is not None:
         # Only draw the glass where it is really the nearest surface. Without
@@ -481,7 +487,7 @@ def glass_composite(img, gmesh, cam, W, H, band=400, strength=50.0,
             continue
         ys, xs = np.mgrid[y0:y1, 0:W]
         dep = np.where(np.isfinite(zb[y0:y1]), zb[y0:y1], 1e6)
-        P = cam.point(xs.astype(float), ys.astype(float), dep, W, H)
+        P = cam.point(xs.astype(float), ys + y_off, dep, W, H if h_full is None else h_full)
         V = cam.eye - P
         V /= np.linalg.norm(V, axis=-1, keepdims=True) + 1e-12
         N = nb[y0:y1].astype(np.float64)
@@ -517,8 +523,9 @@ def glass_composite(img, gmesh, cam, W, H, band=400, strength=50.0,
     return out
 
 
-def background(H, W):
-    yy = np.linspace(0, 1, H)[:, None]
+def background(H, W, y_off=0, h_full=None):
+    hf = H if h_full is None else h_full
+    yy = (np.arange(y_off, y_off + H) + 0.5)[:, None] / hf
     base = 0.870 - 0.075 * yy
     img = np.repeat(np.repeat(base, W, 1)[..., None], 3, 2)
     return img * np.array([1.0, 0.997, 0.990])
@@ -526,16 +533,25 @@ def background(H, W):
 
 def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
            shadow_half=None, label="", mode="shade", ao_samples=12,
-           shadow_bias=None):
+           shadow_bias=None, win=None):
+    """Shade one image. `win=(a, b)` draws display rows a..b only.
+
+    Phase 11: a window is the same camera and the same full H, so a row band is
+    pixel-identical to the same rows of the whole image. It exists so a long
+    render can be split into tiles (render_tiles) without moving the frame.
+    """
     t0 = time.time()
-    RW, RH = W * ss, H * ss
+    y0w, y1w = (0, H) if win is None else (int(win[0]), int(win[1]))
+    RW, RH = W * ss, (y1w - y0w) * ss
+    FULL_H = H * ss
+    yoff = y0w * ss
     glass_ids = [i for i, mm in enumerate(MATERIALS) if mm.get("trans")]
     glass = None
     solid = mesh
     if glass_ids and mode == "shade":
         glass = split_by_material(mesh, glass_ids, keep=True)
         solid = split_by_material(mesh, glass_ids, keep=False) or mesh
-    zbuf, nbuf, mbuf = rasterise(solid, cam, RW, RH)
+    zbuf, nbuf, mbuf = rasterise(solid, cam, RW, RH, y_off=yoff, h_full=FULL_H)
 
     if mode in ("normals", "depth"):
         near = np.isfinite(zbuf)
@@ -546,8 +562,8 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
             lo, hi = np.nanmin(d), np.nanmax(d)
             v = np.clip((d - lo) / (hi - lo + 1e-9), 0, 1)
             g = np.repeat((1.0 - v)[..., None], 3, 2)
-        out = np.where(near[..., None], g, background(RH, RW))
-        out = out.reshape(H, ss, W, ss, 3).mean((1, 3))
+        out = np.where(near[..., None], g, background(RH, RW, yoff, FULL_H))
+        out = out.reshape(y1w - y0w, ss, W, ss, 3).mean((1, 3))
         print(f"  render {label or mode} {W}x{H} {mode} tris={len(mesh.t):,} "
               f"{time.time()-t0:.1f}s")
         return out
@@ -575,7 +591,7 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
         y1 = min(y0 + band, RH)
         ys, xs = np.mgrid[y0:y1, 0:RW]
         dep = np.where(np.isfinite(zbuf[y0:y1]), zbuf[y0:y1], 1e6).astype(np.float64)
-        P = cam.point(xs.astype(float), ys.astype(float), dep, RW, RH)
+        P = cam.point(xs.astype(float), ys + yoff, dep, RW, FULL_H)
         near = np.isfinite(zbuf[y0:y1])
         V = cam.eye - P
         V /= np.linalg.norm(V, axis=-1, keepdims=True) + 1e-12
@@ -584,19 +600,44 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
         else:
             sh = np.ones((y1 - y0, RW), np.float32)
         ao = ao_band(zbuf, cam, RW, RH, y0, y1, radius=max(3, int(8 * ss)),
-                     samples=ao_samples, rng=rng)
+                     samples=ao_samples, rng=rng, y_off=yoff, h_full=FULL_H)
         ao[~near] = 1.0
         img[y0:y1] = shade(P, nbuf[y0:y1], mbuf[y0:y1], V, sh, ao)
         mask[y0:y1] = near
         print(f"    band {y0:5d}-{y1:5d}  {time.time()-t0:6.1f}s", end="\r")
     print()
-    b = background(RH, RW)
+    b = background(RH, RW, yoff, FULL_H)
     img = np.where(mask[..., None], img, b)
     if glass is not None:
-        img = glass_composite(img, glass, cam, RW, RH, depth=zbuf)
+        img = glass_composite(img, glass, cam, RW, RH, depth=zbuf, y_off=yoff,
+                              h_full=FULL_H)
     img = add_bloom(img, mbuf, RW, RH)
-    out = img.reshape(H, ss, W, ss, 3).mean((1, 3))
+    out = img.reshape(y1w - y0w, ss, W, ss, 3).mean((1, 3))
     print(f"  render {label or 'image'} {W}x{H} ss={ss} tris={len(mesh.t):,} {time.time()-t0:.1f}s")
+    return out
+
+
+def render_tiles(mesh, cam, W, H, ss=2, tiles=3, overlap=72, label="", **kw):
+    """The same image as render(), drawn in row tiles with an overlap.
+
+    Each tile is rendered with rows above and below its own slice and then cut
+    back, so the bloom, the occlusion and the glass refraction read the same
+    pixels they would in a whole-frame render. Framing and resolution do not
+    change: same camera, same W x H, same ss.
+    """
+    out = np.zeros((H, W, 3))
+    step = (H + tiles - 1) // tiles
+    for k in range(tiles):
+        a = k * step
+        b = min(H, a + step)
+        if a >= b:
+            break
+        a0, b0 = max(0, a - overlap), min(H, b + overlap)
+        t0 = time.time()
+        img = render(mesh, cam, W, H, ss=ss, win=(a0, b0),
+                     label=f"{label} tile {k + 1}/{tiles}", **kw)
+        out[a:b] = img[a - a0:b - a0]
+        print(f"  tile {k + 1}/{tiles} rows {a}-{b}: {time.time() - t0:.1f}s", flush=True)
     return out
 
 
