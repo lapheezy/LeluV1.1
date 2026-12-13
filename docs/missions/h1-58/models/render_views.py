@@ -98,30 +98,54 @@ VEST_EXPLODE = [
 def exploded_pendant(mesh, rules):
     """Exploded copy, except the chain.
 
-    Phase 10: the 500 mm loop cannot be framed beside the body at any distance
-    that still reads, so in the parts view its links are coiled into a cluster on
-    their own axis, which is what a parts drawing does with a long chain. The
-    coil is 32 mm across and sits clear of every other part; no link is moved
-    relative to its neighbours along the run, only wrapped.
+    Phase 11: the 500 mm loop cannot be framed beside the body at any distance
+    that still reads, so the parts view lays it out as one flat spiral in the
+    plane that faces this camera: 4.5 turns, radius 7 to 28 mm, radial pitch
+    4.7 mm for 4 mm links, so no link crosses its neighbour. Every link keeps its
+    place in the run and alternates flat / upright, so the spiral reads as one
+    chain of links and not as a heap.
     """
     links = [p for p in mesh.parts if p[0].startswith("PN-27 chain link")]
     index = {p[0]: i for i, p in enumerate(links)}
     n = max(1, len(links) - 1)
-    cx, cy, cz = -24.0, 70.0, 24.0
+    az, el = math.radians(58.0), math.radians(16.0)
+    nrm = np.array([math.sin(az) * math.cos(el), math.sin(el),
+                    math.cos(az) * math.cos(el)])
+    nrm /= np.linalg.norm(nrm)
+    uax = np.cross(nrm, [0.0, 0.0, 1.0])
+    uax /= np.linalg.norm(uax)
+    vax = np.cross(nrm, uax)
+    vax /= np.linalg.norm(vax)
+    C = np.array([-30.0, 80.0, 10.0])
+    turns, r0, r1 = 4.5, 7.0, 28.0
+    # the run's own directions, so each link can be turned from its hanging
+    # orientation into its place on the spiral
+    cpts, ctang, _ = build_pendant.chain_path(len(links),
+                                              start_y=build_pendant.BORE_Y
+                                              + build_pendant.JUMPER_OD / 2)
     out = Mesh()
     for (name, v0, vc, t0, tc) in mesh.parts:
         V = mesh.v[v0:v0 + vc]
         Nv = mesh.n[v0:v0 + vc]
         tris = mesh.t[t0:t0 + tc] - v0
         if name in index:
-            u = index[name] / n
-            ang = 2.0 * math.pi * 3.0 * u
-            r = 8.0 + 8.0 * u
-            px, py = cx + r * math.cos(ang), cy + r * math.sin(ang)
-            ca, sa = math.cos(ang + 0.5 * math.pi), math.sin(ang + 0.5 * math.pi)
-            R = np.array([[ca, -sa, 0.0], [sa, ca, 0.0], [0.0, 0.0, 1.0]])
+            i = index[name]
+            f = i / n
+            th = 2.0 * math.pi * turns * f
+            r = r0 + (r1 - r0) * f
+            radial = math.cos(th) * uax + math.sin(th) * vax
+            tang = -math.sin(th) * uax + math.cos(th) * vax
+            tg = np.r_[ctang[i], 0.0]
+            tg /= np.linalg.norm(tg)
+            e2_old = (np.cross(tg, [0.0, 0.0, 1.0]) if i % 2 == 0
+                      else np.array([0.0, 0.0, 1.0]))
+            e2_old /= np.linalg.norm(e2_old)
+            Mold = np.stack([tg, e2_old, np.cross(tg, e2_old)], 1)
+            e2_new = radial if i % 2 == 0 else nrm
+            Mnew = np.stack([tang, e2_new, np.cross(tang, e2_new)], 1)
+            R = Mnew @ Mold.T
             c = V.mean(0)
-            V = (V - c) @ R.T + np.array([px, py, cz + 16.0 * u])
+            V = (V - c) @ R.T + C + r * radial
             Nv = Nv @ R.T
         else:
             d = np.zeros(3)
@@ -164,7 +188,7 @@ def main(argv):
     if "exploded" in want:
         print("[pendant] exploded")
         pe = exploded_pendant(pendant, PENDANT_EXPLODE)
-        save_png(render(pe, cam(58, 16, 250, (0, 34, 0)), W, H, ss=2,
+        save_png(render(pe, cam(58, 16, 280, (-10, 56, 0)), W, H, ss=2,
                         label="pendant exploded"),
                  os.path.join(OUT, "pendant-08-exploded.png"))
         print("[vest] exploded")
