@@ -21,9 +21,10 @@ Every dimension names its row in SLIME-VEST-SPEC.md:
   d-v-seam-width side seam 48 mm         computed
   panel 538 x 330 mm, four segments      derived (2 x 2 grid)
 
-The gel is one connected net, not separate strands: the sheet is generated over
-the whole panel and the holes are cut out of it, so the strands meet at every
-crossing. The four cast segments are laid over each other at the 12 mm laps.
+The gel is a skin with holes (phase 5 decision 2), not a lattice: one continuous
+cast sheet per panel, 3.5 mm thick, perforated with 22 mm holes on a 46 mm pitch,
+and the 16 mm strands are raised ribs on its surface. The four cast segments with
+their lapped steps are gone.
 
 Run:  python3 build_vest.py --width 1600 --height 2000
 """
@@ -60,6 +61,13 @@ SEAM_W = 48.0       # d-v-seam-width
 SEG_W, SEG_H, LAP = 281.0, 177.0, 12.0   # d-v-139, d-v-140, d-v-138
 DEPTH_RATIO = 0.5   # proposed: no chest depth row exists
 HALF = STRAND / 2
+PERF_D = 22.0       # d-v-141 perforation diameter, decided in phase 5
+PERF_PITCH = 46.0   # d-v-142 perforation pitch, decided in phase 5 (21% open)
+RIB_H = 1.6         # d-v-143 raised rib height, decided in phase 5
+SHOULDER_Y = 268.0  # d-v-144 gel top edge at the shoulder: the strap covers
+#                     300..326 over the shoulder gap, so the strap is visible
+SHOULDER_D0 = 95.0  # shoulder starts 95 mm in from the side seam
+SHOULDER_D1 = 160.0  # and ends 160 mm in, where the neckline scoop starts
 
 # strand centres: five verticals on the 92 mm pitch, four horizontals
 STRANDS_S = [61.0, 153.0, 245.0, 337.0, 429.0]
@@ -138,25 +146,29 @@ def seam_distance(s):
 
 
 def top_edge(s, neck_y):
+    """One smooth shoulder: up from the seam, then a long single neckline scoop.
+
+    Phase 5: the old edge climbed 80 mm in 45 mm, stayed flat for 55 mm and then
+    fell 62 mm in 50 mm, which made two pointed horns. Rising to 326 mm over
+    70 mm and scooping to the neck over 170 mm removes the points.
+    """
     d = seam_distance(s)
-    y = np.full_like(d, SEAM_H)
-    m = d < 45
-    y[m] = SEAM_H + (LEN - SEAM_H) * smooth(d[m] / 45.0)
-    m = (d >= 45) & (d < 100)
-    y[m] = LEN
-    m = (d >= 100) & (d < 150)
-    y[m] = LEN - (LEN - neck_y) * smooth((d[m] - 100) / 50.0)
-    m = d >= 150
-    y[m] = neck_y - 8.0 * smooth((d[m] - 150) / 60.0) * (1 - smooth((d[m] - 260) / 40.0))
+    y = np.empty_like(d)
+    m = d < SHOULDER_D0
+    y[m] = SEAM_H + 6.0 + (SHOULDER_Y - SEAM_H - 6.0) * smooth(d[m] / SHOULDER_D0)
+    m = (d >= SHOULDER_D0) & (d < SHOULDER_D1)
+    y[m] = SHOULDER_Y
+    m = d >= SHOULDER_D1
+    y[m] = SHOULDER_Y - (SHOULDER_Y - neck_y) * smooth((d[m] - SHOULDER_D1) / 110.0)
     return y
 
 
 def top_front(s):
-    return top_edge(s, 268.0)
+    return top_edge(s, 266.0)
 
 
 def top_back(s):
-    return top_edge(s, 300.0)
+    return top_edge(s, 296.0)
 
 
 # ---------------------------------------------------------------------------
@@ -164,27 +176,9 @@ def top_back(s):
 # ---------------------------------------------------------------------------
 
 
-def _edges(centres, lo, hi):
-    e = {lo, hi}
-    for c in centres:
-        for v in (c - HALF, c + HALF):
-            if lo < v < hi:
-                e.add(round(v, 6))
-    return sorted(e)
-
-
-def _is_strand(interval, centres):
-    mid = (interval[0] + interval[1]) * 0.5
-    return any(abs(mid - c) <= HALF for c in centres)
-
-
-def _sub(a, b, step=12.0):
-    n = max(1, int(math.ceil((b - a) / step)))
-    return np.linspace(a, b, n + 1)
-
-
-def strand(mesh, name, surf, ss, yy, off, mat):
-    """One gel strand as a rounded tube on the surface, with both ends closed."""
+def strand(mesh, name, surf, ss, yy, off, mat, half_t=None):
+    """One gel rib as a rounded tube on the surface, with both ends closed."""
+    ht = GEL_T / 2 if half_t is None else half_t
     ss = np.asarray(ss, float)
     yy = np.asarray(yy, float)
     pts = surf.point(ss, yy, off)
@@ -194,105 +188,110 @@ def strand(mesh, name, surf, ss, yy, off, mat):
     t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
     across = np.cross(nrm, t)
     across /= np.linalg.norm(across, axis=1, keepdims=True) + 1e-12
-    geom_ribbon(mesh, name, pts, across, HALF, nrm, GEL_T / 2, mat, seg=12)
+    geom_ribbon(mesh, name, pts, across, HALF, nrm, ht, mat, seg=12)
     a = np.linspace(0, 2 * math.pi, 16, endpoint=False)
     for i, sgn in ((0, -1.0), (-1, 1.0)):
         sec = (pts[i] + across[i] * (HALF * np.cos(a))[:, None]
-               + nrm[i] * (GEL_T / 2 * np.sin(a))[:, None])
+               + nrm[i] * (ht * np.sin(a))[:, None])
         fan_normal(mesh, name + (" end0" if sgn < 0 else " end1"), sec,
                    t[i] * sgn, mat)
 
 
-def net_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
-    """The gel as rounded strands: verticals and horizontals that share crossings."""
-    net_strands(mesh, surf, topf, s0, s1, y0, y1, off, name)
+def _patch_boundary(a, b, c, d, n=5):
+    """20 points around the rect (a..b, c..d) with the corners shared."""
+    t = np.linspace(0.0, 1.0, n)
+    pts = [(a + (b - a) * u, c) for u in t[:-1]]
+    pts += [(b, c + (d - c) * u) for u in t[:-1]]
+    pts += [(b + (a - b) * u, d) for u in t[:-1]]
+    pts += [(a, d + (c - d) * u) for u in t[:-1]]
+    return np.array(pts, float)
 
 
-def net_cells(mesh, surf, topf, s0, s1, y0, y1, off, name):
-    """A connected perforated sheet: gel where a strand runs, hole elsewhere."""
-    g0, g1 = s0 + STRAND / 2 + 2.0, s1 - STRAND / 2 - 2.0
-    h0 = y0 + STRAND / 2 + 2.0
-    s_edges = _edges(STRANDS_S, g0, g1)
-    y_edges = _edges(STRANDS_Y, h0, y1)
-    ds = list(zip(s_edges[:-1], s_edges[1:]))
-    dy = list(zip(y_edges[:-1], y_edges[1:]))
+def gel_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
+    """One continuous cast gel sheet per panel, with round 22 mm perforations.
 
-    def is_gel(i, j):
-        if not (0 <= i < len(ds)) or not (0 <= j < len(dy)):
-            return False
-        a, b = ds[i]
-        c, d = dy[j]
-        if not (_is_strand((a, b), STRANDS_S) or _is_strand((c, d), STRANDS_Y)):
-            return False
-        return float(topf((a + b) / 2.0)) > d + STRAND / 2 + 2.0
+    Phase 5 decision 2: the gel is a skin, not a lattice. The sheet is a lattice
+    of patches, all sampled on the same 5-point boundary, so neighbours share
+    every vertex and the sheet has no cracks. A patch that owns one perforation
+    carries an annulus from its boundary to a 20-gon of the hole radius, with a
+    closed wall; a patch without one is a 5 x 5 grid. Points above the panel's
+    own top edge are clamped to it, and the binder covers that cut.
+    """
+    ns, ny = 12, 8
+    se = np.linspace(s0 + 2.0, s1 - 2.0, ns + 1)
+    ye = np.linspace(y0 + 2.0, y1 - 2.0, ny + 1)
+    oo, io = off + GEL_T / 2, off - GEL_T / 2
+    r = PERF_D / 2
 
-    out_off = off + GEL_T / 2
-    in_off = off - GEL_T / 2
-
-    def pt(sa, ya, o):
+    def lift(sa, ya, o):
+        """Surface points at an offset, clamped under the panel's top edge."""
+        sa = np.asarray(sa, float)
+        ya = np.minimum(np.asarray(ya, float),
+                        np.asarray(topf(sa), float).reshape(-1) - 2.0)
         return surf.point(sa, ya, o)
 
-    for i, (a, b) in enumerate(ds):
-        for j, (c, d) in enumerate(dy):
-            if not is_gel(i, j):
-                continue
-            ss = _sub(a, b)
-            yy = _sub(c, d)
-            quads_out, quads_in = [], []
-            for k in range(len(ss) - 1):
-                for l in range(len(yy) - 1):
-                    sa, sb, ya, yb = ss[k], ss[k + 1], yy[l], yy[l + 1]
-                    quad_out = np.array([pt(sa, ya, out_off), pt(sb, ya, out_off),
-                                         pt(sb, yb, out_off), pt(sa, yb, out_off)])
-                    quad_in = np.array([pt(sa, ya, in_off), pt(sa, yb, in_off),
-                                        pt(sb, yb, in_off), pt(sb, ya, in_off)])
-                    quads_out.append(quad_out)
-                    quads_in.append(quad_in)
-            mesh.add_flat_quads(name + " net", np.array(quads_out), MAT["gel_lime"])
-            mesh.add_flat_quads(name + " net back", np.array(quads_in), MAT["gel_mint"])
+    qo, qi, qr = [], [], []
+    for i in range(ns):
+        for j in range(ny):
+            a, b, c, d = se[i], se[i + 1], ye[j], ye[j + 1]
+            ms, my = (a + b) * 0.5, (c + d) * 0.5
+            top_m = float(np.asarray(topf(np.array([ms])), float).reshape(-1)[0])
+            if my - r > top_m - 4.0:
+                continue                       # this patch is above the neckline
+            if my - r > c + 1.0 and my + r < min(d, top_m) - 6.0 and 0 < j < ny - 1:
+                bd = _patch_boundary(a, b, c, d)
+                outer_f = lift(bd[:, 0], bd[:, 1], oo)
+                outer_b = lift(bd[:, 0], bd[:, 1], io)
+                ang = np.arctan2(bd[:, 1] - my, bd[:, 0] - ms)
+                in_f = lift(ms + r * np.cos(ang), my + r * np.sin(ang), oo)
+                in_b = lift(ms + r * np.cos(ang), my + r * np.sin(ang), io)
+                n = len(bd)
+                for k in range(n):
+                    k2 = (k + 1) % n
+                    qo.append([in_f[k], in_f[k2], outer_f[k2], outer_f[k]])
+                    qi.append([outer_b[k], outer_b[k2], in_b[k2], in_b[k]])
+                    qr.append([in_f[k], in_b[k], in_b[k2], in_f[k2]])
+            else:
+                gs = np.linspace(a, b, 6)
+                gy = np.linspace(c, d, 6)
+                Sg, Yg = np.meshgrid(gs, gy)
+                Pf = lift(Sg.ravel(), Yg.ravel(), oo).reshape(Sg.shape + (3,))
+                Pb = lift(Sg.ravel(), Yg.ravel(), io).reshape(Sg.shape + (3,))
+                for u in range(5):
+                    for v in range(5):
+                        qo.append([Pf[v, u], Pf[v, u + 1], Pf[v + 1, u + 1], Pf[v + 1, u]])
+                        qi.append([Pb[v, u], Pb[v + 1, u], Pb[v + 1, u + 1], Pb[v, u + 1]])
+    if not qo:
+        return
+    mesh.add_flat_quads(name + " sheet", np.array(qo), MAT["gel_lime"])
+    mesh.add_flat_quads(name + " sheet back", np.array(qi), MAT["gel_mint"])
+    if qr:
+        mesh.add_flat_quads(name + " sheet hole wall", np.array(qr), MAT["gel_mint"])
 
-            # rims wherever the neighbour cell is a hole or outside
-            for di, dj, side in ((-1, 0, "s0"), (1, 0, "s1"), (0, -1, "y0"), (0, 1, "y1")):
-                if is_gel(i + di, j + dj):
-                    continue
-                if side == "s0":
-                    pts = [(a, yy[m]) for m in range(len(yy) - 1)]
-                    pairs = [(a, yy[m], a, yy[m + 1]) for m in range(len(yy) - 1)]
-                elif side == "s1":
-                    pairs = [(b, yy[m], b, yy[m + 1]) for m in range(len(yy) - 1)]
-                elif side == "y0":
-                    pairs = [(ss[m], c, ss[m + 1], c) for m in range(len(ss) - 1)]
-                else:
-                    pairs = [(ss[m], d, ss[m + 1], d) for m in range(len(ss) - 1)]
-                rq = []
-                for (sa, ya, sb, yb) in pairs:
-                    rq.append([pt(sa, ya, out_off), pt(sb, yb, out_off),
-                               pt(sb, yb, in_off), pt(sa, ya, in_off)])
-                mesh.add_flat_quads(name + " net rim", np.array(rq), MAT["gel_lime"])
 
-
-def net_strands(mesh, surf, topf, s0, s1, y0, y1, off, name):
-    """Rounded strands over the whole cell: 5 verticals and 4 horizontals."""
-    top = float(topf((s0 + s1) / 2.0)) if not np.isscalar(topf((s0 + s1) / 2.0)) else float(topf((s0 + s1) / 2.0))
-    yy = np.linspace(max(y0, 0.0), min(y1, PANEL_H), 26)
+def gel_ribs(mesh, surf, topf, s0, s1, name):
+    """The 16 mm strands as raised ribs on the sheet, clear of the binder."""
+    off = GEL_T / 2
+    margin = 10.0
+    yy = np.linspace(6.0, PANEL_H - 6.0, 30)
     for c in STRANDS_S:
-        if not (s0 - 1.0 <= c <= s1 + 1.0):
+        if not (s0 + margin + HALF < c < s1 - margin - HALF):
             continue
-        keep = yy <= (topf(np.full_like(yy, c)) - 2.0)
+        keep = yy <= (np.asarray(topf(np.full_like(yy, c)), float) - RIB_H - 12.0)
         if keep.sum() < 2:
             continue
-        strand(mesh, f"{name} strand s{c:.0f}", surf, np.full_like(yy[keep], c), yy[keep],
-               off, MAT["gel_lime"])
-    ss = np.linspace(max(s0, 0.0), min(s1, PANEL_W), 40)
+        strand(mesh, f"{name} rib s{c:.0f}", surf, np.full_like(yy[keep], c), yy[keep],
+               off, MAT["gel_lime"], half_t=RIB_H)
+    ss = np.linspace(s0 + margin, s1 - margin, 40)
     for c in STRANDS_Y:
-        keep = (ss >= s0 + HALF) & (ss <= s1 - HALF)
+        keep = (ss >= s0 + margin + HALF) & (ss <= s1 - margin - HALF)
         if keep.sum() < 2:
             continue
-        ok = c <= (topf(ss[keep]) - 2.0)
+        ok = c <= (np.asarray(topf(ss[keep]), float) - RIB_H - 12.0)
         if ok.sum() < 2:
             continue
-        strand(mesh, f"{name} strand y{c:.0f}", surf, ss[keep][ok], np.full_like(ss[keep][ok], c),
-               off, MAT["gel_lime"])
+        strand(mesh, f"{name} rib y{c:.0f}", surf, ss[keep][ok],
+               np.full_like(ss[keep][ok], c), off, MAT["gel_lime"], half_t=RIB_H)
 
 
 def liner_sheet(mesh, surf, topf, name):
@@ -431,15 +430,22 @@ def core(mesh, surf):
     # state light on the module face (observed: one black module at the sternum)
     box(mesh, "V-20 module light", p + n * (CORE[2] + 0.2) + up * 14.0,
         (7.0, 3.0, 0.6), MAT["led_glow"], axes=axes)
-    # narrow strap over the shoulder (d-v-018)
-    ss = np.linspace(y_c - CORE[1] / 2, 300.0, 18)
-    ss = ss[ss < float(top_front(np.array([s_c]))[0])]
+    # short tether above the module (d-v-018), 26 mm, so it does not run to the
+    # neckline and make one unbroken dark line with the bus
+    ss = np.linspace(y_c + CORE[1] / 2, y_c + CORE[1] / 2 + 26.0, 10)
     strip(mesh, "V-20 core strap", surf.point(np.full_like(ss, s_c), ss, off + 0.8),
            surf.normal(np.full_like(ss, s_c)), 12.5, 1.0, MAT["charcoal"])
-    # the bus runs down the sternum strand and branches to the node columns
-    ys = np.linspace(70.0, y_c - CORE[1] / 2, 30)
-    strip(mesh, "V-20 bus down", surf.point(np.full_like(ys, s_c), ys, off + 0.45),
-           surf.normal(np.full_like(ys, s_c)), 3.0, 0.28, MAT["flex_bus"])
+    # phase 5: the bus runs down the rib to the side of the module, not through
+    # its centre, so the bus, the tether and the module are three breaks, not one
+    # dark strip down the front of the vest
+    s_bus = s_c - 13.0
+    ys = np.linspace(70.0, y_c - CORE[1] / 2 - 4.0, 30)
+    strip(mesh, "V-20 bus down", surf.point(np.full_like(ys, s_bus), ys, off + 0.45),
+           surf.normal(np.full_like(ys, s_bus)), 3.0, 0.28, MAT["flex_bus"])
+    jog = np.linspace(s_bus, s_c - CORE[0] / 2, 8)
+    strip(mesh, "V-20 bus jog", surf.point(jog, np.full_like(jog, y_c - CORE[1] / 2 - 4.0),
+                                          off + 0.45),
+           surf.normal(jog), 2.6, 0.26, MAT["flex_bus"])
     for s_end in (153.0, 337.0):
         xs = np.linspace(s_c, s_end, 14)
         ys2 = np.full_like(xs, 90.0)
@@ -462,6 +468,47 @@ def core(mesh, surf):
             strip(mesh, f"V-20 harness stub {s_n:.0f},{y_n:.0f}",
                   surf.point(np.full_like(stub, s_n), stub, inner),
                   surf.normal(np.full_like(stub, s_n)), 1.2, 0.18, MAT["flex_bus"])
+
+
+def back_harness(mesh):
+    """Phase 5 decision 3: one module, on the front only.
+
+    The back panel carries a spine bus, one branch per node row, a stub at every
+    puck, and one seam bridge connector at each shoulder. Each connector sits on
+    its own panel; the pair across a shoulder is what joins the front bus to the
+    back spine when the garment is closed. There is no second module.
+    """
+    front, back = Surface(u0=-245.0), Surface(u0=245.0)
+    inner = -(GEL_T / 2 + 0.35)
+    ys = np.linspace(66.0, 250.0, 26)
+    strip(mesh, "V-20 back spine bus", back.point(np.full_like(ys, 245.0), ys, inner),
+          back.normal(np.full_like(ys, 245.0)), 1.6, 0.22, MAT["flex_bus"])
+    for yb in (90.0, 165.0):
+        xb = np.linspace(145.0, 345.0, 26)
+        strip(mesh, f"V-20 back row {yb:.0f}", back.point(xb, np.full_like(xb, yb), inner),
+              back.normal(xb), 1.4, 0.20, MAT["flex_bus"])
+    for s_n in (153.0, 245.0, 337.0):
+        for y_n in (90.0, 165.0):
+            stub = np.linspace(y_n - 12.0, y_n + 12.0, 8)
+            strip(mesh, f"V-20 back stub {s_n:.0f},{y_n:.0f}",
+                  back.point(np.full_like(stub, s_n), stub, inner),
+                  back.normal(np.full_like(stub, s_n)), 1.2, 0.18, MAT["flex_bus"])
+
+    for surf, topf, tag in ((front, top_front, "front"), (back, top_back, "back")):
+        for s_c in (62.0, 476.0):
+            ss = np.linspace(245.0, s_c, 26)
+            yy = np.asarray(topf(ss), float).reshape(-1) - 14.0
+            strip(mesh, f"V-20 {tag} shoulder bus {s_c:.0f}",
+                  surf.point(ss, yy, inner), surf.normal(ss), 1.4, 0.20, MAT["flex_bus"])
+            p = surf.point(np.array([s_c]), np.array([yy[-1]]), inner)[0]
+            n = surf.normal(np.array([s_c]))[0]
+            n = n / np.linalg.norm(n)
+            up = np.array([0.0, 1.0, 0.0])
+            right = np.cross(up, n)
+            right /= np.linalg.norm(right)
+            box(mesh, f"V-20 {tag} bridge connector {s_c:.0f}", p + n * 1.0,
+                (4.0, 9.0, 2.2), MAT["charcoal"],
+                axes=np.stack([right, up, n], 1))
 
 
 def theta_of_u(u):
@@ -491,33 +538,41 @@ def band(mesh, name, P, N, ht, mat):
     mesh.add_flat_quads(name + "_r3", strip(Po[-1, :], Pi[-1, :]), mat)
 
 
-def shoulder_bridge(mesh, seam_front_u, seam_back_u, name):
-    """The 55 mm shoulder strap, lying on the shoulder edge of both panels.
+def shoulder_bridge(mesh, sf0, sf_dir, sb0, sb_dir, name):
+    """The 55 mm shoulder strap as flat webbing lying over the shoulder.
 
-    The strap starts and ends on each panel's own top edge, so it follows the
-    shoulder slope instead of bridging over it like a handle.
+    Phase 5: the strap used to be a straight chord with a 2 mm arch, which read
+    as a handle. It now runs 6 mm down each panel's own top edge (so the join has
+    no step) and follows the shoulder over the top, 1.8 mm thick and 55 mm wide.
+    The panel coordinates are passed with their direction, because the front
+    panel's s runs left to right and the back panel's right to left; an earlier
+    version used u values as s values, and two straps crossed the neckline.
     """
-    d = np.linspace(45.0, 88.0, 12)
-    t = np.linspace(0.0, 1.0, 20)
-    arch = 2.0
-    rows = []
-    for dd in d:
-        s_f = seam_front_u + dd
-        s_b = seam_back_u - dd
-        front = point_u(s_f, float(np.asarray(top_front(s_f)).reshape(-1)[0]))
-        back = point_u(s_b, float(np.asarray(top_back(s_b)).reshape(-1)[0]))
-        row = []
-        for tt in t:
-            p = front * (1 - tt) + back * tt
-            p[1] += arch * math.sin(math.pi * tt)
-            row.append(p)
+    # a 55 mm band of flat webbing lying on the shoulder: across the shoulder it
+    # runs in u (55 mm), fore-aft it runs from 6 mm below the panel's own top edge
+    # up over the crown at 326 mm, so it caps the shoulder instead of bridging it
+    u_c = -118.0 if sf_dir > 0 else 118.0
+    d = np.linspace(-27.5, 27.5, 12)
+    crown = 326.0
+    rows, accru = [], []
+    for du in d:
+        u = u_c + du
+        s_f = (u + 293.0) % 980.0
+        s_f = min(max(s_f, 0.0), PANEL_W)
+        y_e = float(np.asarray(top_front(s_f)).reshape(-1)[0])
+        y_b = float(np.asarray(top_back(s_f)).reshape(-1)[0])
+        y_e = max(y_e, y_b)
+        row, acc = [], []
+        for y in np.linspace(y_e - 6.0, crown, 22):
+            row.append(point_u(u, y))
+            acc.append(u)
         rows.append(row)
+        accru.append(acc)
     P = np.array(rows)
-    N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))
+    th = theta_of_u(np.array(accru))
+    N = np.stack([np.sin(th) / A, np.zeros_like(th), np.cos(th) / B], -1)
     N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
-    flip = (N @ np.array([0, 1.0, 0])) < 0
-    N[flip] *= -1
-    band(mesh, name, P, N, GEL_T / 2, MAT["gel_lime"])
+    band(mesh, name, P, N, 0.9, MAT["webbing"])
 
 
 def torso_form(mesh):
@@ -544,16 +599,11 @@ def torso_form(mesh):
 def panel(mesh, surf, topf, side_name):
     binder(mesh, surf, topf, side_name)
     liner_sheet(mesh, surf, topf, side_name + " liner")
-    cols = [(-6.0, 275.0), (263.0, 544.0)]
-    rows = [(-6.0, 171.0), (159.0, 336.0)]
-    # the four cast segments are laid over each other at the 12 mm laps, so each
-    # segment's strands run 6 mm past the segment edge and meet their neighbour
-    for ci, (s0, s1) in enumerate(cols):
-        for ri, (y0, y1) in enumerate(rows):
-            off = (0.4 if ci else 0.0) + (0.4 if ri else 0.0)
-            net_strands(mesh, surf, topf, max(s0 - LAP / 2, 0.0), min(s1 + LAP / 2, PANEL_W),
-                        max(y0 - LAP / 2, 0.0), min(y1 + LAP / 2, PANEL_H), off,
-                        f"{side_name} V-0{1 + ci * 2 + ri}-{ci}{ri}")
+    # phase 5 decision 2: one continuous cast sheet per panel, not four segments.
+    # The 0.4 mm segment steps that printed a ridge at the lap are gone with it.
+    gel_sheet(mesh, surf, topf, -6.0, PANEL_W + 6.0, -6.0, PANEL_H + 6.0, 0.0,
+              side_name + " gel")
+    gel_ribs(mesh, surf, topf, -6.0, PANEL_W + 6.0, side_name)
     for s_c in (153.0, 245.0, 337.0):
         for y_c in (90.0, 165.0):
             node(mesh, surf, s_c, y_c, side_name)
@@ -563,9 +613,12 @@ def build(with_form=False):
     m = Mesh()
     panel(m, Surface(u0=-245.0), top_front, "V-01 front panel")
     panel(m, Surface(u0=245.0), top_back, "V-02 back panel")
-    shoulder_bridge(m, -245.0, 735.0, "V-01/V-02 shoulder strap A")
-    shoulder_bridge(m, 245.0, 245.0, "V-01/V-02 shoulder strap B")
+    # each strap spans the 45..100 mm shoulder slope on both panels: the front's
+    # s grows away from the left seam, the back's s grows away from the right one
+    shoulder_bridge(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")
+    shoulder_bridge(m, 538.0, -1.0, 48.0, 1.0, "V-01/V-02 shoulder strap B")
     core(m, Surface(u0=-245.0))
+    back_harness(m)
     closure(m, -245.0, "V-03 closure left")
     closure(m, 245.0, "V-04 closure right")
     if with_form:

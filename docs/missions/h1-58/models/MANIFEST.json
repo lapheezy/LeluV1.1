@@ -1,11 +1,11 @@
 {
  "mission": "H1.58",
- "generated_utc": "20261213T032231Z",
+ "generated_utc": "20261213T040932Z",
  "renderer": "docs/missions/h1-58/models/lelu_render.py (numpy rasteriser, CPU)",
  "units": "millimetres",
  "pendant": {
-  "tris": 23917,
-  "verts": 19365,
+  "tris": 23492,
+  "verts": 19342,
   "camera": "fov 30, azimuth 20 deg, elevation 8 deg, distance 142 mm",
   "parts": [
    {
@@ -54,6 +54,26 @@
     "tris": 124
    },
    {
+    "name": "PN-29 engraved mark",
+    "verts": 12,
+    "tris": 6
+   },
+   {
+    "name": "PN-29 mark rule",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-29 mark rule",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-29 mark rule",
+    "verts": 24,
+    "tris": 12
+   },
+   {
     "name": "PN-02 glass seat",
     "verts": 189,
     "tris": 63
@@ -84,14 +104,29 @@
     "tris": 63
    },
    {
+    "name": "PN-03 emblem triangle glow",
+    "verts": 3,
+    "tris": 1
+   },
+   {
     "name": "PN-03 emblem triangle",
     "verts": 3,
     "tris": 1
    },
    {
+    "name": "PN-03 emblem circle glow",
+    "verts": 120,
+    "tris": 40
+   },
+   {
     "name": "PN-03 emblem circle",
     "verts": 120,
     "tris": 40
+   },
+   {
+    "name": "PN-03 emblem bar glow",
+    "verts": 4,
+    "tris": 2
    },
    {
     "name": "PN-03 emblem bar",
@@ -214,37 +249,22 @@
     "tris": 28
    },
    {
-    "name": "PN-20 module_rim",
-    "verts": 16,
-    "tris": 8
-   },
-   {
-    "name": "PN-20 module_rim",
-    "verts": 16,
-    "tris": 8
-   },
-   {
     "name": "PN-20 module",
-    "verts": 10,
-    "tris": 8
-   },
-   {
-    "name": "PN-20 module_end0",
-    "verts": 4,
-    "tris": 2
-   },
-   {
-    "name": "PN-20 module_end1",
-    "verts": 4,
-    "tris": 2
+    "verts": 24,
+    "tris": 12
    },
    {
     "name": "PN-21 button",
-    "verts": 224,
-    "tris": 378
+    "verts": 84,
+    "tris": 108
    },
    {
     "name": "PN-21 button_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "PN-21 button_cap1",
     "verts": 84,
     "tris": 28
    },
@@ -305,11 +325,6 @@
    },
    {
     "name": "PN-24 jumper ring",
-    "verts": 152,
-    "tris": 252
-   },
-   {
-    "name": "PN-25 eyelet",
     "verts": 152,
     "tris": 252
    },
@@ -941,8 +956,8 @@
   ]
  },
  "vest": {
-  "tris": 105516,
-  "verts": 73116,
+  "tris": 102398,
+  "verts": 90500,
   "camera": "fov 30, azimuth 17 deg, elevation 8 deg, distance 1085 mm",
   "parts": [
    {
@@ -966,652 +981,242 @@
     "tris": 6278
    },
    {
-    "name": "V-01 front panel V-01-00 strand s61",
-    "verts": 324,
-    "tris": 572
+    "name": "V-01 front panel gel sheet",
+    "verts": 5940,
+    "tris": 2970
    },
    {
-    "name": "V-01 front panel V-01-00 strand s61_end0",
+    "name": "V-01 front panel gel sheet back",
+    "verts": 5940,
+    "tris": 2970
+   },
+   {
+    "name": "V-01 front panel gel sheet hole wall",
+    "verts": 3840,
+    "tris": 1920
+   },
+   {
+    "name": "V-01 front panel rib s61",
+    "verts": 276,
+    "tris": 484
+   },
+   {
+    "name": "V-01 front panel rib s61_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand s61_end1",
+    "name": "V-01 front panel rib s61_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand s61 end0",
+    "name": "V-01 front panel rib s61 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand s61 end1",
+    "name": "V-01 front panel rib s61 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand s153",
-    "verts": 324,
-    "tris": 572
+    "name": "V-01 front panel rib s153",
+    "verts": 288,
+    "tris": 506
    },
    {
-    "name": "V-01 front panel V-01-00 strand s153_end0",
+    "name": "V-01 front panel rib s153_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand s153_end1",
+    "name": "V-01 front panel rib s153_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand s153 end0",
+    "name": "V-01 front panel rib s153 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand s153 end1",
+    "name": "V-01 front panel rib s153 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand s245",
-    "verts": 324,
-    "tris": 572
+    "name": "V-01 front panel rib s245",
+    "verts": 288,
+    "tris": 506
    },
    {
-    "name": "V-01 front panel V-01-00 strand s245_end0",
+    "name": "V-01 front panel rib s245_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand s245_end1",
+    "name": "V-01 front panel rib s245_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand s245 end0",
+    "name": "V-01 front panel rib s245 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand s245 end1",
+    "name": "V-01 front panel rib s245 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand y30",
-    "verts": 444,
-    "tris": 792
+    "name": "V-01 front panel rib s337",
+    "verts": 288,
+    "tris": 506
    },
    {
-    "name": "V-01 front panel V-01-00 strand y30_end0",
+    "name": "V-01 front panel rib s337_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand y30_end1",
+    "name": "V-01 front panel rib s337_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand y30 end0",
+    "name": "V-01 front panel rib s337 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand y30 end1",
+    "name": "V-01 front panel rib s337 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand y90",
-    "verts": 444,
-    "tris": 792
+    "name": "V-01 front panel rib s429",
+    "verts": 288,
+    "tris": 506
    },
    {
-    "name": "V-01 front panel V-01-00 strand y90_end0",
+    "name": "V-01 front panel rib s429_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand y90_end1",
+    "name": "V-01 front panel rib s429_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand y90 end0",
+    "name": "V-01 front panel rib s429 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand y90 end1",
+    "name": "V-01 front panel rib s429 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand y165",
-    "verts": 444,
-    "tris": 792
+    "name": "V-01 front panel rib y30",
+    "verts": 468,
+    "tris": 836
    },
    {
-    "name": "V-01 front panel V-01-00 strand y165_end0",
+    "name": "V-01 front panel rib y30_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand y165_end1",
+    "name": "V-01 front panel rib y30_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand y165 end0",
+    "name": "V-01 front panel rib y30 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand y165 end1",
+    "name": "V-01 front panel rib y30 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand y240",
-    "verts": 444,
-    "tris": 792
+    "name": "V-01 front panel rib y90",
+    "verts": 468,
+    "tris": 836
    },
    {
-    "name": "V-01 front panel V-01-00 strand y240_end0",
+    "name": "V-01 front panel rib y90_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand y240_end1",
+    "name": "V-01 front panel rib y90_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-01-00 strand y240 end0",
+    "name": "V-01 front panel rib y90 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-01-00 strand y240 end1",
+    "name": "V-01 front panel rib y90 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-02-01 strand s61",
-    "verts": 204,
-    "tris": 352
+    "name": "V-01 front panel rib y165",
+    "verts": 468,
+    "tris": 836
    },
    {
-    "name": "V-01 front panel V-02-01 strand s61_end0",
+    "name": "V-01 front panel rib y165_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-02-01 strand s61_end1",
+    "name": "V-01 front panel rib y165_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-02-01 strand s61 end0",
+    "name": "V-01 front panel rib y165 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-02-01 strand s61 end1",
+    "name": "V-01 front panel rib y165 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-02-01 strand s153",
-    "verts": 312,
-    "tris": 550
+    "name": "V-01 front panel rib y240",
+    "verts": 468,
+    "tris": 836
    },
    {
-    "name": "V-01 front panel V-02-01 strand s153_end0",
+    "name": "V-01 front panel rib y240_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-02-01 strand s153_end1",
+    "name": "V-01 front panel rib y240_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-01 front panel V-02-01 strand s153 end0",
+    "name": "V-01 front panel rib y240 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-01 front panel V-02-01 strand s153 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand s245",
-    "verts": 192,
-    "tris": 330
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand s245_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand s245_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand s245 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand s245 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y30",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y30_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y30_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y30 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y30 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y90",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y90_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y90_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y90 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y90 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y165",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y165_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y165_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y165 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y165 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y240",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y240_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y240_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y240 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-02-01 strand y240 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand s337",
-    "verts": 324,
-    "tris": 572
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand s337_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand s337_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand s337 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand s337 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand s429",
-    "verts": 324,
-    "tris": 572
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand s429_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand s429_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand s429 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand s429 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y30",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y30_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y30_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y30 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y30 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y90",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y90_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y90_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y90 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y90 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y165",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y165_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y165_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y165 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y165 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y240",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y240_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y240_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y240 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-03-10 strand y240 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand s337",
-    "verts": 192,
-    "tris": 330
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand s337_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand s337_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand s337 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand s337 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand s429",
-    "verts": 300,
-    "tris": 528
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand s429_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand s429_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand s429 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand s429 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y30",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y30_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y30_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y30 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y30 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y90",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y90_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y90_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y90 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y90 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y165",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y165_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y165_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y165 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y165 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y240",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y240_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y240_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y240 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-01 front panel V-04-11 strand y240 end1",
+    "name": "V-01 front panel rib y240 end1",
     "verts": 48,
     "tris": 16
    },
@@ -1906,652 +1511,242 @@
     "tris": 6278
    },
    {
-    "name": "V-02 back panel V-01-00 strand s61",
-    "verts": 324,
-    "tris": 572
+    "name": "V-02 back panel gel sheet",
+    "verts": 5904,
+    "tris": 2952
    },
    {
-    "name": "V-02 back panel V-01-00 strand s61_end0",
+    "name": "V-02 back panel gel sheet back",
+    "verts": 5904,
+    "tris": 2952
+   },
+   {
+    "name": "V-02 back panel gel sheet hole wall",
+    "verts": 3904,
+    "tris": 1952
+   },
+   {
+    "name": "V-02 back panel rib s61",
+    "verts": 276,
+    "tris": 484
+   },
+   {
+    "name": "V-02 back panel rib s61_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand s61_end1",
+    "name": "V-02 back panel rib s61_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand s61 end0",
+    "name": "V-02 back panel rib s61 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand s61 end1",
+    "name": "V-02 back panel rib s61 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand s153",
-    "verts": 324,
-    "tris": 572
+    "name": "V-02 back panel rib s153",
+    "verts": 288,
+    "tris": 506
    },
    {
-    "name": "V-02 back panel V-01-00 strand s153_end0",
+    "name": "V-02 back panel rib s153_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand s153_end1",
+    "name": "V-02 back panel rib s153_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand s153 end0",
+    "name": "V-02 back panel rib s153 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand s153 end1",
+    "name": "V-02 back panel rib s153 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand s245",
-    "verts": 324,
-    "tris": 572
+    "name": "V-02 back panel rib s245",
+    "verts": 300,
+    "tris": 528
    },
    {
-    "name": "V-02 back panel V-01-00 strand s245_end0",
+    "name": "V-02 back panel rib s245_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand s245_end1",
+    "name": "V-02 back panel rib s245_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand s245 end0",
+    "name": "V-02 back panel rib s245 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand s245 end1",
+    "name": "V-02 back panel rib s245 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand y30",
-    "verts": 444,
-    "tris": 792
+    "name": "V-02 back panel rib s337",
+    "verts": 300,
+    "tris": 528
    },
    {
-    "name": "V-02 back panel V-01-00 strand y30_end0",
+    "name": "V-02 back panel rib s337_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand y30_end1",
+    "name": "V-02 back panel rib s337_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand y30 end0",
+    "name": "V-02 back panel rib s337 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand y30 end1",
+    "name": "V-02 back panel rib s337 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand y90",
-    "verts": 444,
-    "tris": 792
+    "name": "V-02 back panel rib s429",
+    "verts": 288,
+    "tris": 506
    },
    {
-    "name": "V-02 back panel V-01-00 strand y90_end0",
+    "name": "V-02 back panel rib s429_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand y90_end1",
+    "name": "V-02 back panel rib s429_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand y90 end0",
+    "name": "V-02 back panel rib s429 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand y90 end1",
+    "name": "V-02 back panel rib s429 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand y165",
-    "verts": 444,
-    "tris": 792
+    "name": "V-02 back panel rib y30",
+    "verts": 468,
+    "tris": 836
    },
    {
-    "name": "V-02 back panel V-01-00 strand y165_end0",
+    "name": "V-02 back panel rib y30_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand y165_end1",
+    "name": "V-02 back panel rib y30_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand y165 end0",
+    "name": "V-02 back panel rib y30 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand y165 end1",
+    "name": "V-02 back panel rib y30 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand y240",
-    "verts": 444,
-    "tris": 792
+    "name": "V-02 back panel rib y90",
+    "verts": 468,
+    "tris": 836
    },
    {
-    "name": "V-02 back panel V-01-00 strand y240_end0",
+    "name": "V-02 back panel rib y90_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand y240_end1",
+    "name": "V-02 back panel rib y90_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-01-00 strand y240 end0",
+    "name": "V-02 back panel rib y90 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-01-00 strand y240 end1",
+    "name": "V-02 back panel rib y90 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-02-01 strand s61",
-    "verts": 204,
-    "tris": 352
+    "name": "V-02 back panel rib y165",
+    "verts": 468,
+    "tris": 836
    },
    {
-    "name": "V-02 back panel V-02-01 strand s61_end0",
+    "name": "V-02 back panel rib y165_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-02-01 strand s61_end1",
+    "name": "V-02 back panel rib y165_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-02-01 strand s61 end0",
+    "name": "V-02 back panel rib y165 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-02-01 strand s61 end1",
+    "name": "V-02 back panel rib y165 end1",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-02-01 strand s153",
-    "verts": 312,
-    "tris": 550
+    "name": "V-02 back panel rib y240",
+    "verts": 468,
+    "tris": 836
    },
    {
-    "name": "V-02 back panel V-02-01 strand s153_end0",
+    "name": "V-02 back panel rib y240_end0",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-02-01 strand s153_end1",
+    "name": "V-02 back panel rib y240_end1",
     "verts": 33,
     "tris": 11
    },
    {
-    "name": "V-02 back panel V-02-01 strand s153 end0",
+    "name": "V-02 back panel rib y240 end0",
     "verts": 48,
     "tris": 16
    },
    {
-    "name": "V-02 back panel V-02-01 strand s153 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand s245",
-    "verts": 252,
-    "tris": 440
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand s245_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand s245_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand s245 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand s245 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y30",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y30_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y30_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y30 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y30 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y90",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y90_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y90_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y90 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y90 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y165",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y165_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y165_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y165 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y165 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y240",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y240_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y240_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y240 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-02-01 strand y240 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand s337",
-    "verts": 324,
-    "tris": 572
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand s337_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand s337_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand s337 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand s337 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand s429",
-    "verts": 324,
-    "tris": 572
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand s429_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand s429_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand s429 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand s429 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y30",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y30_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y30_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y30 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y30 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y90",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y90_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y90_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y90 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y90 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y165",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y165_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y165_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y165 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y165 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y240",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y240_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y240_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y240 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-03-10 strand y240 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand s337",
-    "verts": 252,
-    "tris": 440
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand s337_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand s337_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand s337 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand s337 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand s429",
-    "verts": 312,
-    "tris": 550
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand s429_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand s429_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand s429 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand s429 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y30",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y30_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y30_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y30 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y30 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y90",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y90_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y90_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y90 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y90 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y165",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y165_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y165_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y165 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y165 end1",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y240",
-    "verts": 444,
-    "tris": 792
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y240_end0",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y240_end1",
-    "verts": 33,
-    "tris": 11
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y240 end0",
-    "verts": 48,
-    "tris": 16
-   },
-   {
-    "name": "V-02 back panel V-04-11 strand y240 end1",
+    "name": "V-02 back panel rib y240 end1",
     "verts": 48,
     "tris": 16
    },
@@ -2827,13 +2022,13 @@
    },
    {
     "name": "V-01/V-02 shoulder strap A",
-    "verts": 240,
-    "tris": 418
+    "verts": 264,
+    "tris": 462
    },
    {
     "name": "V-01/V-02 shoulder strap A_in",
-    "verts": 240,
-    "tris": 418
+    "verts": 264,
+    "tris": 462
    },
    {
     "name": "V-01/V-02 shoulder strap A_r0",
@@ -2847,23 +2042,23 @@
    },
    {
     "name": "V-01/V-02 shoulder strap A_r2",
-    "verts": 76,
-    "tris": 38
+    "verts": 84,
+    "tris": 42
    },
    {
     "name": "V-01/V-02 shoulder strap A_r3",
-    "verts": 76,
-    "tris": 38
+    "verts": 84,
+    "tris": 42
    },
    {
     "name": "V-01/V-02 shoulder strap B",
-    "verts": 240,
-    "tris": 418
+    "verts": 264,
+    "tris": 462
    },
    {
     "name": "V-01/V-02 shoulder strap B_in",
-    "verts": 240,
-    "tris": 418
+    "verts": 264,
+    "tris": 462
    },
    {
     "name": "V-01/V-02 shoulder strap B_r0",
@@ -2877,13 +2072,13 @@
    },
    {
     "name": "V-01/V-02 shoulder strap B_r2",
-    "verts": 76,
-    "tris": 38
+    "verts": 84,
+    "tris": 42
    },
    {
     "name": "V-01/V-02 shoulder strap B_r3",
-    "verts": 76,
-    "tris": 38
+    "verts": 84,
+    "tris": 42
    },
    {
     "name": "V-20 dock pocket",
@@ -2902,8 +2097,8 @@
    },
    {
     "name": "V-20 core strap",
-    "verts": 182,
-    "tris": 312
+    "verts": 154,
+    "tris": 260
    },
    {
     "name": "V-20 core strap_end0",
@@ -2927,6 +2122,21 @@
    },
    {
     "name": "V-20 bus down_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 bus jog",
+    "verts": 126,
+    "tris": 208
+   },
+   {
+    "name": "V-20 bus jog_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 bus jog_end1",
     "verts": 39,
     "tris": 13
    },
@@ -3094,6 +2304,221 @@
     "name": "V-20 harness stub 337,165_end1",
     "verts": 39,
     "tris": 13
+   },
+   {
+    "name": "V-20 back spine bus",
+    "verts": 378,
+    "tris": 676
+   },
+   {
+    "name": "V-20 back spine bus_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back spine bus_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back row 90",
+    "verts": 378,
+    "tris": 676
+   },
+   {
+    "name": "V-20 back row 90_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back row 90_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back row 165",
+    "verts": 378,
+    "tris": 676
+   },
+   {
+    "name": "V-20 back row 165_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back row 165_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 153,90",
+    "verts": 126,
+    "tris": 208
+   },
+   {
+    "name": "V-20 back stub 153,90_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 153,90_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 153,165",
+    "verts": 126,
+    "tris": 208
+   },
+   {
+    "name": "V-20 back stub 153,165_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 153,165_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 245,90",
+    "verts": 126,
+    "tris": 208
+   },
+   {
+    "name": "V-20 back stub 245,90_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 245,90_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 245,165",
+    "verts": 126,
+    "tris": 208
+   },
+   {
+    "name": "V-20 back stub 245,165_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 245,165_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 337,90",
+    "verts": 126,
+    "tris": 208
+   },
+   {
+    "name": "V-20 back stub 337,90_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 337,90_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 337,165",
+    "verts": 126,
+    "tris": 208
+   },
+   {
+    "name": "V-20 back stub 337,165_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back stub 337,165_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 front shoulder bus 62",
+    "verts": 378,
+    "tris": 676
+   },
+   {
+    "name": "V-20 front shoulder bus 62_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 front shoulder bus 62_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 front bridge connector 62",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 front shoulder bus 476",
+    "verts": 378,
+    "tris": 676
+   },
+   {
+    "name": "V-20 front shoulder bus 476_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 front shoulder bus 476_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 front bridge connector 476",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 back shoulder bus 62",
+    "verts": 378,
+    "tris": 676
+   },
+   {
+    "name": "V-20 back shoulder bus 62_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back shoulder bus 62_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back bridge connector 62",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 back shoulder bus 476",
+    "verts": 378,
+    "tris": 676
+   },
+   {
+    "name": "V-20 back shoulder bus 476_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back shoulder bus 476_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 back bridge connector 476",
+    "verts": 24,
+    "tris": 12
    },
    {
     "name": "V-03 closure left webbing",
