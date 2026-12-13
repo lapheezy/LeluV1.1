@@ -53,6 +53,15 @@ MATERIALS = [
          emis=(0.05, 0.62, 0.76)),
     dict(name="emblem_violet_dim", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
          emis=(0.58, 0.08, 0.86)),
+    # two more steps per colour, so the falloff is a ramp and not one fringe
+    dict(name="emblem_cyan_dim2", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
+         emis=(0.02, 0.26, 0.32)),
+    dict(name="emblem_cyan_dim3", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
+         emis=(0.01, 0.09, 0.11)),
+    dict(name="emblem_violet_dim2", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
+         emis=(0.24, 0.03, 0.36)),
+    dict(name="emblem_violet_dim3", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
+         emis=(0.09, 0.01, 0.14)),
     dict(name="led_glow", albedo=(0.30, 0.60, 0.16), metal=0.0, rough=0.20,
          emis=(0.22, 0.62, 0.10)),
 ]

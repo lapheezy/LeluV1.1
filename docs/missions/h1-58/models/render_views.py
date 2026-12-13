@@ -38,7 +38,7 @@ PENDANT_VIEWS = [
     ("02-rear", (180, 0, 105, (0, 24, 0))),
     ("03-side", (90, 0, 105, (0, 24, 0))),
     ("04-three-quarter", (28, 12, 112, (0, 24, 0))),
-    ("05-closeup-bezel-emblem", (10, 3, 50, (0, 29, 0))),
+    ("05-closeup-bezel-emblem", (8, 2, 82, (0, 25, 0))),
     ("06-closeup-bail-chain", (22, 16, 40, (0, 42, 0))),
     ("07-human-scale", (12, 4, 620, (0, 130, 0))),
 ]
@@ -49,7 +49,7 @@ VEST_VIEWS = [
     ("03-side", (90, 0, 1085, (0, 168, 8))),
     ("04-three-quarter", (17, 8, 1085, (0, 168, 8))),
     ("05-closeup-sternum-module", (8, 6, 360, (0, 200, 96))),
-    ("06-closeup-node-and-seam", (30, 4, 330, (95, 140, 92))),
+    ("06-closeup-node-and-seam", (285, 6, 340, "SEAM")),
     ("07-human-scale", (12, 3, 1450, (0, 200, 0))),
 ]
 
@@ -68,7 +68,11 @@ PENDANT_EXPLODE = [
 ]
 
 VEST_EXPLODE = [
-    ("V-20", (30.0, 0, 118.0)),
+    # the module's own parts leave along its stack, so its inside is visible
+    ("V-20 cover", (30.0, 0, 150.0)),
+    ("V-20 board", (30.0, 0, 126.0)),
+    ("V-20 cell", (30.0, 0, 116.0)),
+    ("V-20", (30.0, 0, 96.0)),
     ("V-03 closure left", (86.0, 0, 18.0)),
     ("V-04 closure right", (-86.0, 0, 18.0)),
     ("V-01/V-02 shoulder strap", (0, 26.0, 0)),
@@ -97,6 +101,8 @@ def main(argv):
 
     if "vest" in want:
         for name, (az, el, d, tgt) in VEST_VIEWS:
+            if isinstance(tgt, str):
+                tgt = tuple(build_vest.point_u(-190.0, 150.0))
             path = os.path.join(OUT, f"vest-{name}.png")
             print(f"[vest] {name}")
             save_png(render(vest_form, cam(az, el, d, tgt), W, H, ss=2,

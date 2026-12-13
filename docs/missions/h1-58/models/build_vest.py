@@ -238,7 +238,7 @@ def gel_sheet(mesh, surf, topf, s0, s1, y0, y1, off, name):
             top_m = float(np.asarray(topf(np.array([ms])), float).reshape(-1)[0])
             if my - r > top_m - 4.0:
                 continue                       # this patch is above the neckline
-            if my - r > c + 1.0 and my + r < min(d, top_m) - 6.0 and 0 < j < ny - 1:
+            if my - r > c + 2.0 and my + r < min(d, top_m) - 10.0 and 0 < j < ny - 1:
                 bd = _patch_boundary(a, b, c, d)
                 outer_f = lift(bd[:, 0], bd[:, 1], oo)
                 outer_b = lift(bd[:, 0], bd[:, 1], io)
@@ -273,11 +273,11 @@ def gel_ribs(mesh, surf, topf, s0, s1, name):
     """The 16 mm strands as raised ribs on the sheet, clear of the binder."""
     off = GEL_T / 2
     margin = 10.0
-    yy = np.linspace(6.0, PANEL_H - 6.0, 30)
+    yy = np.linspace(20.0, PANEL_H - 20.0, 30)
     for c in STRANDS_S:
         if not (s0 + margin + HALF < c < s1 - margin - HALF):
             continue
-        keep = yy <= (np.asarray(topf(np.full_like(yy, c)), float) - RIB_H - 12.0)
+        keep = yy <= (np.asarray(topf(np.full_like(yy, c)), float) - RIB_H - 18.0)
         if keep.sum() < 2:
             continue
         strand(mesh, f"{name} rib s{c:.0f}", surf, np.full_like(yy[keep], c), yy[keep],
@@ -287,7 +287,7 @@ def gel_ribs(mesh, surf, topf, s0, s1, name):
         keep = (ss >= s0 + margin + HALF) & (ss <= s1 - margin - HALF)
         if keep.sum() < 2:
             continue
-        ok = c <= (np.asarray(topf(ss[keep]), float) - RIB_H - 12.0)
+        ok = c <= (np.asarray(topf(ss[keep]), float) - RIB_H - 18.0)
         if ok.sum() < 2:
             continue
         strand(mesh, f"{name} rib y{c:.0f}", surf, ss[keep][ok],
@@ -424,9 +424,37 @@ def core(mesh, surf):
     right = np.cross(up, n)
     right /= np.linalg.norm(right)
     axes = np.stack([right, up, n], 1)
+    # phase 6: a hollow module, not one solid. Rear shell, front cover, a gasket
+    # between them, a board with parts, two connectors and a pouch cell with a can
+    # and a tab, the same level of detail the pendant carries inside.
     box(mesh, "V-20 dock pocket", p + n * 1.0, (CORE[0] + 3, CORE[1] + 3, 2.0), MAT["charcoal"],
         axes=axes)
-    box(mesh, "V-20 core module", p + n * (CORE[2] / 2), CORE, MAT["black_soft"], axes=axes)
+    box(mesh, "V-20 shell", p + n * 1.8, (CORE[0], CORE[1], 1.2), MAT["black_soft"], axes=axes)
+    box(mesh, "V-20 gasket", p + n * 2.6, (CORE[0] - 1.0, CORE[1] - 1.0, 0.8),
+        MAT["gasket"], axes=axes)
+    for sx in (-1, 1):
+        box(mesh, "V-20 wall", p + n * 7.4 + right * (sx * (CORE[0] / 2 - 1.0)),
+            (2.0, CORE[1] - 2.0, 8.4), MAT["black_soft"], axes=axes)
+    for sy in (-1, 1):
+        box(mesh, "V-20 wall end", p + n * 7.4 + up * (sy * (CORE[1] / 2 - 1.0)),
+            (CORE[0] - 2.0, 2.0, 8.4), MAT["black_soft"], axes=axes)
+    box(mesh, "V-20 board", p + n * 5.6, (16.0, 26.0, 0.9), MAT["pcb"], axes=axes)
+    for (bu, bv, bw, bh, bz) in ((-4.0, 8.0, 4.0, 3.0, 1.4), (3.2, 8.6, 3.0, 2.0, 1.0),
+                                 (-3.0, -6.0, 5.0, 2.4, 1.2), (4.0, -5.0, 3.2, 4.0, 1.6)):
+        box(mesh, "V-20 board part", p + n * (6.4 + bz / 2) + right * bu + up * bv,
+            (bw, bh, bz), MAT["charcoal"], axes=axes)
+    for su in (-1, 1):
+        box(mesh, "V-20 connector", p + n * 6.4 + right * (su * 6.0) + up * (-11.0),
+            (4.0, 5.0, 2.2), MAT["black_soft"], axes=axes)
+        for k in range(1, 4):
+            box(mesh, "V-20 connector pin",
+                p + n * 7.6 + right * (su * 6.0 - 1.2 + 0.8 * k) + up * (-11.0),
+                (0.4, 1.6, 0.4), MAT["gold"], axes=axes)
+    box(mesh, "V-20 cell", p + n * 4.2, (14.0, 22.0, 3.2), MAT["battery"], axes=axes)
+    box(mesh, "V-20 cell seam", p + n * 4.2, (15.0, 23.0, 0.5), MAT["steel"], axes=axes)
+    box(mesh, "V-20 cell tab", p + n * 4.2 + up * 13.2, (4.6, 2.6, 0.4), MAT["gold"], axes=axes)
+    box(mesh, "V-20 cover", p + n * (CORE[2] - 0.6), (CORE[0], CORE[1], 1.2),
+        MAT["black_soft"], axes=axes)
     # state light on the module face (observed: one black module at the sternum)
     box(mesh, "V-20 module light", p + n * (CORE[2] + 0.2) + up * 14.0,
         (7.0, 3.0, 0.6), MAT["led_glow"], axes=axes)
@@ -468,6 +496,15 @@ def core(mesh, surf):
             strip(mesh, f"V-20 harness stub {s_n:.0f},{y_n:.0f}",
                   surf.point(np.full_like(stub, s_n), stub, inner),
                   surf.normal(np.full_like(stub, s_n)), 1.2, 0.18, MAT["flex_bus"])
+            # phase 6: the stub ends in a connector at the puck, not bare copper
+            cp = surf.point(np.array([s_n]), np.array([y_n]), inner)[0]
+            cn = surf.normal(np.array([s_n]))[0]
+            cn = cn / np.linalg.norm(cn)
+            cu = np.array([0.0, 1.0, 0.0])
+            cr = np.cross(cu, cn)
+            cr /= np.linalg.norm(cr)
+            box(mesh, f"V-20 node connector {s_n:.0f},{y_n:.0f}", cp + cn * 0.45,
+                (5.0, 6.0, 1.8), MAT["charcoal"], axes=np.stack([cr, cu, cn], 1))
 
 
 def back_harness(mesh):
@@ -552,27 +589,40 @@ def shoulder_bridge(mesh, sf0, sf_dir, sb0, sb_dir, name):
     # runs in u (55 mm), fore-aft it runs from 6 mm below the panel's own top edge
     # up over the crown at 326 mm, so it caps the shoulder instead of bridging it
     u_c = -118.0 if sf_dir > 0 else 118.0
+    # phase 6: the strap goes up the front edge, across the shoulder crown and
+    # down the back edge, so the front and three-quarter views show the turn and
+    # not a cut end. Width 55 mm stays in u; the edges get a round rail, so the
+    # webbing has thickness instead of a knife edge.
     d = np.linspace(-27.5, 27.5, 12)
     crown = 326.0
-    rows, accru = [], []
+    rows, acc = [], []
     for du in d:
-        u = u_c + du
-        s_f = (u + 293.0) % 980.0
-        s_f = min(max(s_f, 0.0), PANEL_W)
-        y_e = float(np.asarray(top_front(s_f)).reshape(-1)[0])
-        y_b = float(np.asarray(top_back(s_f)).reshape(-1)[0])
-        y_e = max(y_e, y_b)
-        row, acc = [], []
-        for y in np.linspace(y_e - 6.0, crown, 22):
-            row.append(point_u(u, y))
-            acc.append(u)
-        rows.append(row)
-        accru.append(acc)
+        s_f = sf0 + sf_dir * 65.5
+        s_b = sb0 + sb_dir * 65.5
+        y_f = float(np.asarray(top_front(s_f)).reshape(-1)[0])
+        y_b = float(np.asarray(top_back(s_b)).reshape(-1)[0])
+        u_f = -293.0 + s_f + du
+        u_b = 197.0 + s_b + du
+        u_b = ((u_b - u_f + 490.0) % 980.0) - 490.0 + u_f
+        path = [(u_f, float(y)) for y in np.linspace(y_f - 6.0, crown, 10)]
+        path += [(u_f + (u_b - u_f) * t, crown) for t in np.linspace(0.0, 1.0, 14)[1:]]
+        path += [(u_b, float(y)) for y in np.linspace(crown, y_b - 6.0, 10)[1:]]
+        rows.append([point_u(u, y) for (u, y) in path])
+        acc.append([u for (u, y) in path])
     P = np.array(rows)
-    th = theta_of_u(np.array(accru))
+    th = theta_of_u(np.array(acc))
     N = np.stack([np.sin(th) / A, np.zeros_like(th), np.cos(th) / B], -1)
     N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
-    band(mesh, name, P, N, 0.9, MAT["webbing"])
+    band(mesh, name, P, N, 1.3, MAT["webbing"])
+    for k in (0, -1):
+        rail_pts = P[k]
+        rail_n = N[k]
+        t = np.gradient(rail_pts, axis=0)
+        t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
+        across = np.cross(rail_n, t)
+        across /= np.linalg.norm(across, axis=1, keepdims=True) + 1e-12
+        geom_ribbon(mesh, name + " edge", rail_pts, across, 1.3, rail_n, 1.3,
+                    MAT["webbing"], seg=10)
 
 
 def torso_form(mesh):

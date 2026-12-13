@@ -224,39 +224,56 @@ def bail(mesh):
 
 
 def emblem(mesh, centre, z):
-    """PN-03 emblem: triangle, circle and bar, cyan at the apex, violet at the base.
+    """PN-03 emblem: triangle, circle and bar, cyan at the apex, violet at base.
 
     Height 15.55 mm is derived from dim-ratio-emblem 0.72 x the 21.6 mm window.
     The three element sizes are proposed to fit inside the 17.4 mm low window.
+
+    Phase 6: each element is drawn as four steps of growing size and falling
+    emission, behind the core, so the edge is a ramp from the lit colour to the
+    dark glass. Two steps read as a fringe; four read as a glow.
     """
     cy = float(centre[1])
     tri_h, gap, circ_d, bar_h, bar_w, tri_w = 5.6, 1.0, 6.0, 1.95, 12.0, 8.4
     apex = cy + 7.775
     tri = np.array([[0.0, apex, z], [tri_w / 2, apex - tri_h, z],
                     [-tri_w / 2, apex - tri_h, z]])
-    # the falloff: a dimmer copy behind and around each element, so the edge of
-    # the lit shape is a soft step instead of a hard one (phase 5)
-    ctri = tri.mean(0)
-    tri_d = ctri + (tri - ctri) * np.array([1.34, 1.30, 1.0])
-    tri_d[:, 2] = z - 0.03
-    mesh.add_flat_tris("PN-03 emblem triangle glow", tri_d[None], MAT["emblem_cyan_dim"])
-    mesh.add_flat_tris("PN-03 emblem triangle", tri[None], MAT["emblem_cyan"])
     cc = np.array([0.0, apex - tri_h - gap - circ_d / 2])
-    a = np.linspace(0, 2 * math.pi, 40, endpoint=False)
-    disc = np.stack([cc[0] + np.cos(a) * circ_d / 2, cc[1] + np.sin(a) * circ_d / 2,
-                     np.full_like(a, z)], 1)
-    halo = np.stack([cc[0] + np.cos(a) * (circ_d / 2 + 1.5),
-                     cc[1] + np.sin(a) * (circ_d / 2 + 1.5), np.full_like(a, z - 0.03)], 1)
-    fan_normal(mesh, "PN-03 emblem circle glow", halo, [0, 0, 1], MAT["emblem_violet_dim"])
-    fan_normal(mesh, "PN-03 emblem circle", disc, [0, 0, 1], MAT["emblem_violet"])
     by = cc[1] - circ_d / 2 - gap
     bar = np.array([[bar_w / 2, by, z], [-bar_w / 2, by, z],
                     [-bar_w / 2, by - bar_h, z], [bar_w / 2, by - bar_h, z]])
-    bar_d = bar.copy()
-    bar_d[:, 0] *= 1.16
-    bar_d[:, 1] = by + 0.75 - (by + 0.75 - bar_d[:, 1]) * 1.16
-    bar_d[:, 2] = z - 0.03
-    mesh.add_flat_quads("PN-03 emblem bar glow", bar_d[None], MAT["emblem_violet_dim"])
+    a = np.linspace(0, 2 * math.pi, 40, endpoint=False)
+
+    steps = ((1.30, "emblem_cyan_dim3", 0.02), (1.22, "emblem_cyan_dim2", 0.03),
+             (1.14, "emblem_cyan_dim", 0.04), (1.07, "emblem_cyan_dim", 0.05))
+    ctr = tri.mean(0)
+    for k, (sc, mat, dz) in enumerate(steps):
+        t = ctr + (tri - ctr) * np.array([sc, sc * 0.96, 1.0])
+        t[:, 2] = z - dz
+        mesh.add_flat_tris(f"PN-03 emblem triangle glow {k}", t[None], MAT[mat])
+    mesh.add_flat_tris("PN-03 emblem triangle", tri[None], MAT["emblem_cyan"])
+
+    for k, (dr, mat, dz) in enumerate(((1.60, "emblem_violet_dim3", 0.02),
+                                       (1.15, "emblem_violet_dim2", 0.03),
+                                       (0.70, "emblem_violet_dim", 0.04),
+                                       (0.35, "emblem_violet_dim", 0.05))):
+        halo = np.stack([cc[0] + np.cos(a) * (circ_d / 2 + dr),
+                         cc[1] + np.sin(a) * (circ_d / 2 + dr),
+                         np.full_like(a, z - dz)], 1)
+        fan_normal(mesh, f"PN-03 emblem circle glow {k}", halo, [0, 0, 1], MAT[mat])
+    disc = np.stack([cc[0] + np.cos(a) * circ_d / 2, cc[1] + np.sin(a) * circ_d / 2,
+                     np.full_like(a, z)], 1)
+    fan_normal(mesh, "PN-03 emblem circle", disc, [0, 0, 1], MAT["emblem_violet"])
+
+    cyb = (by + by - bar_h) / 2
+    for k, (dw, dh, mat, dz) in enumerate(((1.70, 0.88, "emblem_violet_dim3", 0.02),
+                                           (1.15, 0.62, "emblem_violet_dim2", 0.03),
+                                           (0.60, 0.36, "emblem_violet_dim", 0.04),
+                                           (0.25, 0.14, "emblem_violet_dim", 0.05))):
+        q = np.array([[bar_w / 2 + dw, by + dh, z - dz], [-bar_w / 2 - dw, by + dh, z - dz],
+                      [-bar_w / 2 - dw, by - bar_h - dh, z - dz],
+                      [bar_w / 2 + dw, by - bar_h - dh, z - dz]])
+        mesh.add_flat_quads(f"PN-03 emblem bar glow {k}", q[None], MAT[mat])
     mesh.add_flat_quads("PN-03 emblem bar", bar[None], MAT["emblem_violet"])
 
 
@@ -365,10 +382,27 @@ def build(with_full_chain=True, with_back=True):
                np.hstack([pane2, np.full((len(pane2), 1), zf - SEAT)]), [0, 0, 1],
                MAT["glass_black"])
     loft(m, "PN-02 glass rim", pane2, [zf - SEAT, RIM_Z], [0, 0], MAT["glass_black"])
+    # phase 6: a 0.4 mm copper rebate around the glass rim. The glass is
+    # transmissive, so from the side its edge showed the board as a green slot;
+    # a metal rebate is how a sealed glass seat is built, and it blocks that view.
+    lip_z = 5.75
+    ring_strip(m, "PN-01 glass lip", np.hstack([win2, np.full((len(win2), 1), zf)]),
+               np.hstack([win2, np.full((len(win2), 1), lip_z)]), MAT["copper_brushed"])
+    lip_out = win2 + (win2 - win2.mean(0)) * 0.012
+    ring_strip(m, "PN-01 glass lip top",
+               np.hstack([win2, np.full((len(win2), 1), lip_z)]),
+               np.hstack([lip_out, np.full((len(win2), 1), lip_z)]),
+               MAT["copper_brushed"])
+    reb = pane2 + (pane2 - pane2.mean(0)) * 0.006
+    for k, (za, zb_) in enumerate(((RIM_Z - 0.05, RIM_Z + 0.30),)):
+        ring_strip(m, "PN-02 glass rebate",
+                   np.hstack([pane2, np.full((len(pane2), 1), za)]),
+                   np.hstack([reb, np.full((len(reb), 1), zb_)]),
+                   MAT["copper_brushed"])
     dome(m, "PN-02 glass dome", pane2, RIM_Z, APEX_Z, MAT["glass_black"])
 
     # 6. light guide with the lit emblem, and the electronics mass in the cavity
-    guide2 = c + (pane2 - c) * 0.90
+    guide2 = c + (pane2 - c) * 1.03
     gz0, gz1 = 3.55, zf - SEAT - 0.05          # 0.8 mm guide behind the glass seat
     loft(m, "PN-03 light guide", guide2, [gz0, gz1], [0, 0], MAT["guide_acrylic"])
     fan_normal(m, "PN-03 light guide face",
@@ -376,10 +410,10 @@ def build(with_full_chain=True, with_back=True):
                MAT["guide_acrylic"])
     emblem(m, c, gz1 + 0.02)
     # a board with parts and a connector, not a slab (PN-05)
-    box(m, "PN-05 main PCB", (0, 26, 1.9), (18, 12, 0.8), MAT["pcb"])
-    for (bx, by, bw, bh, bz) in ((-5.2, 30.0, 3.2, 2.4, 0.9), (0.4, 31.2, 4.0, 1.6, 1.1),
-                                 (5.6, 29.4, 2.6, 3.0, 0.8), (-4.0, 22.6, 2.2, 1.8, 0.7),
-                                 (4.8, 22.2, 3.4, 2.0, 0.9)):
+    box(m, "PN-05 main PCB", (0, 26, 1.9), (15.0, 11.0, 0.8), MAT["pcb"])
+    for (bx, by, bw, bh, bz) in ((-4.6, 29.6, 3.2, 2.4, 0.9), (0.4, 30.6, 4.0, 1.6, 1.1),
+                                 (4.9, 29.0, 2.6, 3.0, 0.8), (-4.0, 22.4, 2.2, 1.8, 0.7),
+                                 (4.4, 22.2, 3.2, 2.0, 0.9)):
         box(m, "PN-05 component", (bx, by, 2.3 + bz / 2), (bw, bh, bz), MAT["charcoal"])
     box(m, "PN-05 flex connector", (0.0, 19.4, 2.3), (7.0, 1.6, 1.2), MAT["black_soft"])
     for k in range(1, 5):
@@ -387,9 +421,9 @@ def build(with_full_chain=True, with_back=True):
         box(m, "PN-05 connector pin", (px, 18.4 + 0.0, 2.35), (0.5, 0.8, 0.5), MAT["gold"])
 
     # a pouch cell with a foil tab and a wrap seam (PN-11), not a plain box
-    box(m, "PN-11 pouch cell", (0, 26.5, -0.6), (19.0, 14.0, 3.6), MAT["battery"])
-    box(m, "PN-11 cell seam", (0, 26.5, -0.6), (20.2, 15.2, 0.5), MAT["steel"])
-    box(m, "PN-11 cell tab", (5.0, 34.2, -0.6), (5.0, 2.6, 0.4), MAT["gold"])
+    box(m, "PN-11 pouch cell", (0, 26.5, -0.6), (15.4, 12.6, 3.6), MAT["battery"])
+    box(m, "PN-11 cell seam", (0, 26.5, -0.6), (16.4, 13.6, 0.5), MAT["steel"])
+    box(m, "PN-11 cell tab", (3.6, 33.6, -0.6), (4.4, 2.4, 0.4), MAT["gold"])
     # gasket land: 0.6 mm silicone under the back plate (dim-gasket)
     ring_strip(m, "PN-30 gasket",
                np.hstack([offset_loop(outline, 1.05), np.full((len(outline), 1), zb + BACKPLATE)]),

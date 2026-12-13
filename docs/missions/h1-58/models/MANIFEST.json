@@ -1,11 +1,11 @@
 {
  "mission": "H1.58",
- "generated_utc": "20261213T040932Z",
+ "generated_utc": "20261213T044610Z",
  "renderer": "docs/missions/h1-58/models/lelu_render.py (numpy rasteriser, CPU)",
  "units": "millimetres",
  "pendant": {
-  "tris": 23492,
-  "verts": 19342,
+  "tris": 24243,
+  "verts": 20967,
   "camera": "fov 30, azimuth 20 deg, elevation 8 deg, distance 142 mm",
   "parts": [
    {
@@ -84,6 +84,21 @@
     "tris": 124
    },
    {
+    "name": "PN-01 glass lip",
+    "verts": 496,
+    "tris": 248
+   },
+   {
+    "name": "PN-01 glass lip top",
+    "verts": 496,
+    "tris": 248
+   },
+   {
+    "name": "PN-02 glass rebate",
+    "verts": 252,
+    "tris": 126
+   },
+   {
     "name": "PN-02 glass dome",
     "verts": 576,
     "tris": 1008
@@ -104,7 +119,22 @@
     "tris": 63
    },
    {
-    "name": "PN-03 emblem triangle glow",
+    "name": "PN-03 emblem triangle glow 0",
+    "verts": 3,
+    "tris": 1
+   },
+   {
+    "name": "PN-03 emblem triangle glow 1",
+    "verts": 3,
+    "tris": 1
+   },
+   {
+    "name": "PN-03 emblem triangle glow 2",
+    "verts": 3,
+    "tris": 1
+   },
+   {
+    "name": "PN-03 emblem triangle glow 3",
     "verts": 3,
     "tris": 1
    },
@@ -114,7 +144,22 @@
     "tris": 1
    },
    {
-    "name": "PN-03 emblem circle glow",
+    "name": "PN-03 emblem circle glow 0",
+    "verts": 120,
+    "tris": 40
+   },
+   {
+    "name": "PN-03 emblem circle glow 1",
+    "verts": 120,
+    "tris": 40
+   },
+   {
+    "name": "PN-03 emblem circle glow 2",
+    "verts": 120,
+    "tris": 40
+   },
+   {
+    "name": "PN-03 emblem circle glow 3",
     "verts": 120,
     "tris": 40
    },
@@ -124,7 +169,22 @@
     "tris": 40
    },
    {
-    "name": "PN-03 emblem bar glow",
+    "name": "PN-03 emblem bar glow 0",
+    "verts": 4,
+    "tris": 2
+   },
+   {
+    "name": "PN-03 emblem bar glow 1",
+    "verts": 4,
+    "tris": 2
+   },
+   {
+    "name": "PN-03 emblem bar glow 2",
+    "verts": 4,
+    "tris": 2
+   },
+   {
+    "name": "PN-03 emblem bar glow 3",
     "verts": 4,
     "tris": 2
    },
@@ -956,8 +1016,8 @@
   ]
  },
  "vest": {
-  "tris": 102398,
-  "verts": 90500,
+  "tris": 105762,
+  "verts": 93180,
   "camera": "fov 30, azimuth 17 deg, elevation 8 deg, distance 1085 mm",
   "parts": [
    {
@@ -1197,8 +1257,8 @@
    },
    {
     "name": "V-01 front panel rib y240",
-    "verts": 468,
-    "tris": 836
+    "verts": 384,
+    "tris": 682
    },
    {
     "name": "V-01 front panel rib y240_end0",
@@ -1727,8 +1787,8 @@
    },
    {
     "name": "V-02 back panel rib y240",
-    "verts": 468,
-    "tris": 836
+    "verts": 384,
+    "tris": 682
    },
    {
     "name": "V-02 back panel rib y240_end0",
@@ -2022,13 +2082,13 @@
    },
    {
     "name": "V-01/V-02 shoulder strap A",
-    "verts": 264,
-    "tris": 462
+    "verts": 384,
+    "tris": 682
    },
    {
     "name": "V-01/V-02 shoulder strap A_in",
-    "verts": 264,
-    "tris": 462
+    "verts": 384,
+    "tris": 682
    },
    {
     "name": "V-01/V-02 shoulder strap A_r0",
@@ -2042,23 +2102,53 @@
    },
    {
     "name": "V-01/V-02 shoulder strap A_r2",
-    "verts": 84,
-    "tris": 42
+    "verts": 124,
+    "tris": 62
    },
    {
     "name": "V-01/V-02 shoulder strap A_r3",
-    "verts": 84,
-    "tris": 42
+    "verts": 124,
+    "tris": 62
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A edge",
+    "verts": 330,
+    "tris": 576
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A edge_end0",
+    "verts": 27,
+    "tris": 9
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A edge_end1",
+    "verts": 27,
+    "tris": 9
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A edge",
+    "verts": 330,
+    "tris": 576
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A edge_end0",
+    "verts": 27,
+    "tris": 9
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A edge_end1",
+    "verts": 27,
+    "tris": 9
    },
    {
     "name": "V-01/V-02 shoulder strap B",
-    "verts": 264,
-    "tris": 462
+    "verts": 384,
+    "tris": 682
    },
    {
     "name": "V-01/V-02 shoulder strap B_in",
-    "verts": 264,
-    "tris": 462
+    "verts": 384,
+    "tris": 682
    },
    {
     "name": "V-01/V-02 shoulder strap B_r0",
@@ -2072,13 +2162,43 @@
    },
    {
     "name": "V-01/V-02 shoulder strap B_r2",
-    "verts": 84,
-    "tris": 42
+    "verts": 124,
+    "tris": 62
    },
    {
     "name": "V-01/V-02 shoulder strap B_r3",
-    "verts": 84,
-    "tris": 42
+    "verts": 124,
+    "tris": 62
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B edge",
+    "verts": 330,
+    "tris": 576
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B edge_end0",
+    "verts": 27,
+    "tris": 9
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B edge_end1",
+    "verts": 27,
+    "tris": 9
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B edge",
+    "verts": 330,
+    "tris": 576
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B edge_end0",
+    "verts": 27,
+    "tris": 9
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B edge_end1",
+    "verts": 27,
+    "tris": 9
    },
    {
     "name": "V-20 dock pocket",
@@ -2086,7 +2206,117 @@
     "tris": 12
    },
    {
-    "name": "V-20 core module",
+    "name": "V-20 shell",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 gasket",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 wall",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 wall",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 wall end",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 wall end",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 board",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 board part",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 board part",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 board part",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 board part",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 connector",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 connector pin",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 connector pin",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 connector pin",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 connector",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 connector pin",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 connector pin",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 connector pin",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 cell",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 cell seam",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 cell tab",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 cover",
     "verts": 24,
     "tris": 12
    },
@@ -2231,6 +2461,11 @@
     "tris": 13
    },
    {
+    "name": "V-20 node connector 153,90",
+    "verts": 24,
+    "tris": 12
+   },
+   {
     "name": "V-20 harness stub 153,165",
     "verts": 126,
     "tris": 208
@@ -2244,6 +2479,11 @@
     "name": "V-20 harness stub 153,165_end1",
     "verts": 39,
     "tris": 13
+   },
+   {
+    "name": "V-20 node connector 153,165",
+    "verts": 24,
+    "tris": 12
    },
    {
     "name": "V-20 harness stub 245,90",
@@ -2261,6 +2501,11 @@
     "tris": 13
    },
    {
+    "name": "V-20 node connector 245,90",
+    "verts": 24,
+    "tris": 12
+   },
+   {
     "name": "V-20 harness stub 245,165",
     "verts": 126,
     "tris": 208
@@ -2274,6 +2519,11 @@
     "name": "V-20 harness stub 245,165_end1",
     "verts": 39,
     "tris": 13
+   },
+   {
+    "name": "V-20 node connector 245,165",
+    "verts": 24,
+    "tris": 12
    },
    {
     "name": "V-20 harness stub 337,90",
@@ -2291,6 +2541,11 @@
     "tris": 13
    },
    {
+    "name": "V-20 node connector 337,90",
+    "verts": 24,
+    "tris": 12
+   },
+   {
     "name": "V-20 harness stub 337,165",
     "verts": 126,
     "tris": 208
@@ -2304,6 +2559,11 @@
     "name": "V-20 harness stub 337,165_end1",
     "verts": 39,
     "tris": 13
+   },
+   {
+    "name": "V-20 node connector 337,165",
+    "verts": 24,
+    "tris": 12
    },
    {
     "name": "V-20 back spine bus",
