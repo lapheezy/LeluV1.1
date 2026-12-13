@@ -292,3 +292,51 @@ reads as a plain teardrop and the gasket as a thin loop; the vest's bus branches
 stretch between the moved parts, so that image reads as a separation rather than
 an assembly drawing; and the vest internal shows the pucks fixed to the liner
 with no wiring to the bus.
+
+# Phase 3E — glTF export and the interactive viewer
+
+## Files
+
+| File | Size | Contents |
+|---|---|---|
+| `models/pendant.glb` | 834 kB | 173 meshes, 23 596 triangles, 22 materials, product only |
+| `models/vest.glb` | 2 477 kB | 769 meshes, 65 052 triangles, 22 materials, no display form |
+| `viewer/index.html` | — | the page: two product buttons, slow spin, wireframe, size and part readout |
+| `viewer/app.js` | — | three.js loader, orbit controls, studio environment, automatic framing |
+| `viewer/three.module.js`, `viewer/addons/…` | 1.4 MB | three.js r160 and GLTFLoader, OrbitControls, BufferGeometryUtils, vendored so the page needs no network |
+| `views/viewer-check-pendant.png`, `views/viewer-check-vest.png` | 1600 × 1130 | screenshots of the page with each file loaded |
+
+## What the export carries
+
+Every material keeps its base colour, metalness and roughness. Lit parts carry
+`emissiveFactor` plus `KHR_materials_emissive_strength` (3.2 for the emblem), so
+the emblem glows in a viewer and not only in the rasteriser. The cover glass is
+`alphaMode: BLEND` at 0.42 with `KHR_materials_ior` 1.52; a transmission
+material was tried first and rendered as a milky white panel in three.js, so the
+export uses blended transparency instead.
+
+## What the page does
+
+It loads either file from `../models/`, frames it from its own bounding sphere,
+casts a shadow on a floor, and orbits with damping and zoom. The panel shows the
+real bounding size in millimetres, the triangle count and the part count, all
+read from the loaded file — so the numbers on screen are the file's, not a
+caption's.
+
+Both files were loaded in the browser: pendant 118.9 × 264.1 × 12.5 mm,
+23 596 triangles, 173 parts; vest 418.3 × 346.6 × 243.8 mm, 65 052 triangles,
+769 parts.
+
+## Serve it
+
+The page needs an HTTP origin, not `file://`:
+
+    cd docs/missions/h1-58 && python3 -m http.server 3002
+    # open http://127.0.0.1:3002/viewer/index.html
+
+## What is still wrong
+
+The viewer's gel reads paler than in the renders because the liner shows through
+it; the pendant's glass shows the emblem but without the rasteriser's refraction
+detail; and the vest has no display form in the file, as intended, so it stands
+as a garment shell.

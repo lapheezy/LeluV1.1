@@ -41,10 +41,12 @@ MATERIALS = [
     dict(name="liner", albedo=(0.660, 0.640, 0.610), metal=0.0, rough=0.92),
     dict(name="flex_bus", albedo=(0.100, 0.085, 0.060), metal=0.5, rough=0.35),
     dict(name="guide_acrylic", albedo=(0.055, 0.052, 0.070), metal=0.0, rough=0.10),
+    # the glass tint multiplies what is behind it by 0.26, so the emblem has to
+    # emit about four times the colour it should read on the outside
     dict(name="emblem_cyan", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
-         emis=(0.05, 0.62, 0.78)),
+         emis=(0.20, 2.60, 3.20)),
     dict(name="emblem_violet", albedo=(0.02, 0.02, 0.02), metal=0.0, rough=0.30,
-         emis=(0.40, 0.07, 0.72)),
+         emis=(1.80, 0.28, 2.80)),
     dict(name="led_glow", albedo=(0.30, 0.60, 0.16), metal=0.0, rough=0.20,
          emis=(0.22, 0.62, 0.10)),
 ]
@@ -365,7 +367,7 @@ def split_by_material(mesh, ids, keep):
     return sub.build() if sub.parts else None
 
 
-def glass_composite(img, gmesh, cam, W, H, band=400, strength=90.0,
+def glass_composite(img, gmesh, cam, W, H, band=400, strength=50.0,
                     smoke=(0.26, 0.24, 0.36), depth=None):
     """Screen-space glass: refraction of what is behind, Fresnel, and a highlight.
 
@@ -411,7 +413,11 @@ def glass_composite(img, gmesh, cam, W, H, band=400, strength=90.0,
         t = eta * d - (eta * ci + np.sqrt(k)) * N
         sx = np.clip(xs + (t * cam.r).sum(-1) * strength, 0, W - 1).astype(np.int32)
         sy = np.clip(ys - (t * cam.u).sum(-1) * strength, 0, H - 1).astype(np.int32)
-        bg = img[sy, sx] * np.array(smoke)
+        src = img[sy, sx]
+        # the tint alone would dim a lit emblem into a printed mark, so the
+        # bright part of what is behind the glass bleeds through it
+        glow = np.clip(src - 0.55, 0, 1) * 1.15
+        bg = src * np.array(smoke) + glow
 
         Hk = KEY_DIR + V
         Hk /= np.linalg.norm(Hk, axis=-1, keepdims=True) + 1e-12
@@ -472,7 +478,7 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
         ortho = (centre, r, u, KEY_DIR, half)
         smap = np.full((shadow_res, shadow_res), -1e18, np.float32)
         rasterise(solid, cam, shadow_res, shadow_res, zbuf=smap, depth_only=True, ortho=ortho)
-        bias = half * 0.0038
+        bias = half * 0.0062
 
     img = np.zeros((RH, RW, 3), np.float64)
     mask = np.zeros((RH, RW), bool)

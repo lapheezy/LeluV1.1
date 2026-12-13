@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LÉLU H1.58 — pendant and vest, interactive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #d8d8d6; color: #14140f; }
+  #view { position: fixed; inset: 0; display: block; }
+  #panel { position: fixed; left: 20px; top: 20px; width: 268px; padding: 16px 18px 14px;
+    background: rgba(250,250,248,.92); border: 1px solid rgba(20,20,15,.14);
+    border-radius: 12px; backdrop-filter: blur(8px); font-size: 13px; line-height: 1.5; }
+  #panel h1 { margin: 0 0 2px; font-size: 15px; letter-spacing: .01em; }
+  #panel p.sub { margin: 0 0 12px; font-size: 11.5px; opacity: .62; }
+  .row { display: flex; gap: 8px; margin-bottom: 10px; }
+  button { flex: 1; padding: 8px 10px; border-radius: 8px; font: inherit; font-size: 12.5px;
+    border: 1px solid rgba(20,20,15,.18); background: #fff; cursor: pointer; }
+  button.on { background: #14140f; color: #f7f7f4; border-color: #14140f; }
+  label.chk { display: flex; align-items: center; gap: 7px; font-size: 12.5px;
+    margin: 4px 0; cursor: pointer; }
+  #facts { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(20,20,15,.12);
+    font-size: 11.5px; line-height: 1.55; opacity: .78; }
+  #facts b { font-weight: 600; }
+  #status { position: fixed; left: 20px; bottom: 18px; font-size: 12px; opacity: .66; }
+  #hint { position: fixed; right: 20px; bottom: 18px; font-size: 12px; opacity: .55; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="panel">
+  <h1>LÉLU — H1.58 products</h1>
+  <p class="sub">Real geometry from the H1.38 rows. Drag to orbit, scroll to zoom.</p>
+  <div class="row">
+    <button id="b-pendant" class="on">Pendant</button>
+    <button id="b-vest">Vest</button>
+  </div>
+  <label class="chk"><input id="spin" type="checkbox" checked> slow spin</label>
+  <label class="chk"><input id="wire" type="checkbox"> wireframe</label>
+  <div id="facts">loading…</div>
+</div>
+<div id="status">loading model…</div>
+<div id="hint">dimensions in millimetres, as built</div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./three.module.js",
+    "three/addons/": "./addons/"
+  }
+}
+</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

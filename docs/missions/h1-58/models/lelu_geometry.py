@@ -419,13 +419,14 @@ def write_glb(mesh, path, name="model"):
                                        {"emissiveStrength": round(float(peak), 3)}}
                 ext_used.add("KHR_materials_emissive_strength")
         if m.get("trans"):
-            ex = entry.setdefault("extensions", {})
-            ex["KHR_materials_transmission"] = {"transmissionFactor": float(m["trans"])}
-            ex["KHR_materials_ior"] = {"ior": float(m.get("ior", 1.5))}
-            ex["KHR_materials_volume"] = {"thicknessFactor": float(m.get("thick", 1.5)),
-                                          "attenuationDistance": 40.0}
-            ext_used.update(["KHR_materials_transmission", "KHR_materials_ior",
-                             "KHR_materials_volume"])
+            # Blended transparency rather than transmission: a viewer's
+            # transmission pass samples the bright backdrop and the dark cover
+            # glass came out as a milky white panel. Blended alpha keeps the
+            # tint, the highlight, and the lit emblem behind it.
+            entry["alphaMode"] = "BLEND"
+            entry["pbrMetallicRoughness"]["baseColorFactor"][3] = 0.42
+            entry["extensions"] = {"KHR_materials_ior": {"ior": float(m.get("ior", 1.5))}}
+            ext_used.add("KHR_materials_ior")
         mats.append(entry)
 
     while len(blob) % 4:
