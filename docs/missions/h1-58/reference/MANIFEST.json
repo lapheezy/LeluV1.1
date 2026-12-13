@@ -23,6 +23,19 @@
     "tags_allowed": "estimated from proportions only",
     "note": "A described view is still missing as a file. It settles shape and layout, not size, and it cannot be used for a pixel comparison."
   },
+  "b2_expected_files": {
+    "date": "2026-12-13",
+    "what": "Heru attached the two real reference PNGs to the chat on 2026-12-13 18:35 New York, cut from docs/Lelu_Product_Concept_References_with_Descriptions.pdf.",
+    "expected_paths": {
+      "lelu-vest-sheet.png": "1650 x 3904 stated by the owner; seen in the chat, not written to this folder",
+      "lelu-pendant-front.png": "1650 x 3904 stated by the owner; seen in the chat, not written to this folder"
+    },
+    "sha256": null,
+    "why_null": "No file exists here, so there is no byte string to hash. A SHA is not guessed.",
+    "searched": ["docs/missions/h1-58/reference/", "find / -name '*vest-sheet*'", "/workspace uploads", "git object f0db1dce (not in this clone)"],
+    "status_note": "Both views stay 'described-by-owner-file-missing' until the PNGs are copied here. The harness refuses a fidelity score while this block has status 'awaiting-file'.",
+    "status": "awaiting-file"
+  },
   "seen_in_chat_not_on_disk": {
     "date": "2026-12-11",
     "items": [
@@ -40,7 +53,7 @@
       "view": "front elevation, whole garment, worn or on a form",
       "status": "described-by-owner-file-missing",
       "path": null,
-      "source": "OWNER-REFERENCE-READING.md, Image 1 wearer shot",
+      "source": "OWNER-REFERENCE-READING.md, Image 1 wearer shot; REFERENCE-READING-v3.md (real file, seen in chat 2026-12-13)",
       "settles": ["cropped hem line", "opening count and size range", "strand width", "node count and placement", "core module shape"],
       "needs": ["a scale: a ruler in frame or one stated dimension", "the full garment in frame, no crop at the hem"]
     },
@@ -100,7 +113,7 @@
       "view": "front elevation, body and window, chain included",
       "status": "described-by-owner-file-missing",
       "path": null,
-      "source": "OWNER-REFERENCE-READING.md, Image 2",
+      "source": "OWNER-REFERENCE-READING.md, Image 2; REFERENCE-READING-v3.md (real file, seen in chat 2026-12-13)",
       "settles": ["teardrop outline", "window share of the height", "emblem geometry", "bail and its eyelet", "link size"],
       "needs": ["a scale, for example a ruler or the stated body height", "a straight-on view, not a three-quarter"]
     },
