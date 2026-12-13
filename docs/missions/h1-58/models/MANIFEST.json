@@ -1,6 +1,6 @@
 {
  "mission": "H1.58",
- "generated_utc": "20261213T222741Z",
+ "generated_utc": "20261213T232744Z",
  "renderer": "docs/missions/h1-58/models/lelu_render.py (numpy rasteriser, CPU)",
  "units": "millimetres",
  "pendant": {
@@ -1651,12 +1651,12 @@
   ]
  },
  "vest": {
-  "tris": 136380,
-  "verts": 373440,
+  "tris": 140918,
+  "verts": 388780,
   "camera": "fov 30, azimuth 17 deg, elevation 8 deg, distance 1085 mm",
   "parts": [
    {
-    "name": "V-01 front panel web thick",
+    "name": "V-01 front panel web thin",
     "verts": 90366,
     "tris": 30122
    },
@@ -1676,169 +1676,19 @@
     "tris": 1232
    },
    {
-    "name": "V-01 front panel node 153,90",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-01 front panel node 153,90_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node 153,90_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node bezel 153,90",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-01 front panel led ring 153,90",
-    "verts": 125,
-    "tris": 192
-   },
-   {
-    "name": "V-01 front panel node 153,165",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-01 front panel node 153,165_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node 153,165_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node bezel 153,165",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-01 front panel led ring 153,165",
-    "verts": 125,
-    "tris": 192
-   },
-   {
-    "name": "V-01 front panel node 245,90",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-01 front panel node 245,90_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node 245,90_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node bezel 245,90",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-01 front panel led ring 245,90",
-    "verts": 125,
-    "tris": 192
-   },
-   {
-    "name": "V-01 front panel node 245,165",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-01 front panel node 245,165_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node 245,165_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node bezel 245,165",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-01 front panel led ring 245,165",
-    "verts": 125,
-    "tris": 192
-   },
-   {
-    "name": "V-01 front panel node 337,90",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-01 front panel node 337,90_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node 337,90_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node bezel 337,90",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-01 front panel led ring 337,90",
-    "verts": 125,
-    "tris": 192
-   },
-   {
-    "name": "V-01 front panel node 337,165",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-01 front panel node 337,165_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node 337,165_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-01 front panel node bezel 337,165",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-01 front panel led ring 337,165",
-    "verts": 125,
-    "tris": 192
-   },
-   {
-    "name": "V-02 back panel web thick",
-    "verts": 80262,
-    "tris": 26754
+    "name": "V-02 back panel web thin",
+    "verts": 88206,
+    "tris": 29402
    },
    {
     "name": "V-02 back panel web back",
-    "verts": 80262,
-    "tris": 26754
+    "verts": 88206,
+    "tris": 29402
    },
    {
     "name": "V-02 back panel web rim",
-    "verts": 7824,
-    "tris": 3912
+    "verts": 5792,
+    "tris": 2896
    },
    {
     "name": "V-02 back panel web edge",
@@ -1846,174 +1696,24 @@
     "tris": 1232
    },
    {
-    "name": "V-02 back panel node 153,90",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-02 back panel node 153,90_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node 153,90_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node bezel 153,90",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-02 back panel led ring 153,90",
-    "verts": 125,
-    "tris": 192
-   },
-   {
-    "name": "V-02 back panel node 153,165",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-02 back panel node 153,165_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node 153,165_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node bezel 153,165",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-02 back panel led ring 153,165",
-    "verts": 125,
-    "tris": 192
-   },
-   {
-    "name": "V-02 back panel node 245,90",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-02 back panel node 245,90_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node 245,90_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node bezel 245,90",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-02 back panel led ring 245,90",
-    "verts": 125,
-    "tris": 192
-   },
-   {
-    "name": "V-02 back panel node 245,165",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-02 back panel node 245,165_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node 245,165_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node bezel 245,165",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-02 back panel led ring 245,165",
-    "verts": 125,
-    "tris": 192
-   },
-   {
-    "name": "V-02 back panel node 337,90",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-02 back panel node 337,90_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node 337,90_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node bezel 337,90",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-02 back panel led ring 337,90",
-    "verts": 125,
-    "tris": 192
-   },
-   {
-    "name": "V-02 back panel node 337,165",
-    "verts": 72,
-    "tris": 92
-   },
-   {
-    "name": "V-02 back panel node 337,165_cap0",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node 337,165_cap1",
-    "verts": 72,
-    "tris": 24
-   },
-   {
-    "name": "V-02 back panel node bezel 337,165",
-    "verts": 150,
-    "tris": 240
-   },
-   {
-    "name": "V-02 back panel led ring 337,165",
-    "verts": 125,
-    "tris": 192
-   },
-   {
     "name": "V-01/V-02 shoulder strap A",
-    "verts": 306,
-    "tris": 528
+    "verts": 170,
+    "tris": 264
    },
    {
     "name": "V-01/V-02 shoulder strap A_in",
-    "verts": 306,
-    "tris": 528
+    "verts": 170,
+    "tris": 264
    },
    {
     "name": "V-01/V-02 shoulder strap A_r0",
-    "verts": 32,
-    "tris": 16
+    "verts": 16,
+    "tris": 8
    },
    {
     "name": "V-01/V-02 shoulder strap A_r1",
-    "verts": 32,
-    "tris": 16
+    "verts": 16,
+    "tris": 8
    },
    {
     "name": "V-01/V-02 shoulder strap A_r2",
@@ -2026,24 +1726,54 @@
     "tris": 66
    },
    {
+    "name": "V-01/V-02 shoulder strap A Y arm L",
+    "verts": 56,
+    "tris": 78
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A Y arm L_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A Y arm L_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A Y arm R",
+    "verts": 56,
+    "tris": 78
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A Y arm R_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A Y arm R_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
     "name": "V-01/V-02 shoulder strap B",
-    "verts": 306,
-    "tris": 528
+    "verts": 170,
+    "tris": 264
    },
    {
     "name": "V-01/V-02 shoulder strap B_in",
-    "verts": 306,
-    "tris": 528
+    "verts": 170,
+    "tris": 264
    },
    {
     "name": "V-01/V-02 shoulder strap B_r0",
-    "verts": 32,
-    "tris": 16
+    "verts": 16,
+    "tris": 8
    },
    {
     "name": "V-01/V-02 shoulder strap B_r1",
-    "verts": 32,
-    "tris": 16
+    "verts": 16,
+    "tris": 8
    },
    {
     "name": "V-01/V-02 shoulder strap B_r2",
@@ -2056,19 +1786,94 @@
     "tris": 66
    },
    {
-    "name": "V-20 module",
-    "verts": 24,
-    "tris": 12
+    "name": "V-01/V-02 shoulder strap B Y arm L",
+    "verts": 56,
+    "tris": 78
    },
    {
-    "name": "V-20 module light",
+    "name": "V-01/V-02 shoulder strap B Y arm L_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B Y arm L_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B Y arm R",
+    "verts": 56,
+    "tris": 78
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B Y arm R_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B Y arm R_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 bracket arm L",
+    "verts": 56,
+    "tris": 78
+   },
+   {
+    "name": "V-20 bracket arm L_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 bracket arm L_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 bracket arm R",
+    "verts": 56,
+    "tris": 78
+   },
+   {
+    "name": "V-20 bracket arm R_end0",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 bracket arm R_end1",
+    "verts": 39,
+    "tris": 13
+   },
+   {
+    "name": "V-20 pod",
+    "verts": 448,
+    "tris": 810
+   },
+   {
+    "name": "V-20 pod face",
+    "verts": 96,
+    "tris": 124
+   },
+   {
+    "name": "V-20 pod face_cap0",
+    "verts": 96,
+    "tris": 32
+   },
+   {
+    "name": "V-20 pod face_cap1",
+    "verts": 96,
+    "tris": 32
+   },
+   {
+    "name": "V-20 emblem",
     "verts": 24,
     "tris": 12
    },
    {
     "name": "V-03 closure left webbing",
-    "verts": 378,
-    "tris": 676
+    "verts": 406,
+    "tris": 728
    },
    {
     "name": "V-03 closure left webbing_end0",
@@ -2081,84 +1886,79 @@
     "tris": 13
    },
    {
-    "name": "V-03 closure left buckle end bar",
-    "verts": 42,
-    "tris": 52
+    "name": "V-03 closure left buckle upper upper bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle end bar_cap0",
-    "verts": 42,
-    "tris": 14
+    "name": "V-03 closure left buckle upper lower bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle end bar_cap1",
-    "verts": 42,
-    "tris": 14
+    "name": "V-03 closure left buckle upper left bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle end bar",
-    "verts": 42,
-    "tris": 52
+    "name": "V-03 closure left buckle upper right bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle end bar_cap0",
-    "verts": 42,
-    "tris": 14
+    "name": "V-03 closure left buckle upper latch tongue",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle end bar_cap1",
-    "verts": 42,
-    "tris": 14
+    "name": "V-03 closure left buckle upper latch tab",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle side bar",
-    "verts": 42,
-    "tris": 52
+    "name": "V-03 closure left buckle upper latch tab",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle side bar_cap0",
-    "verts": 42,
-    "tris": 14
+    "name": "V-03 closure left buckle lower upper bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle side bar_cap1",
-    "verts": 42,
-    "tris": 14
+    "name": "V-03 closure left buckle lower lower bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle side bar",
-    "verts": 42,
-    "tris": 52
+    "name": "V-03 closure left buckle lower left bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle side bar_cap0",
-    "verts": 42,
-    "tris": 14
+    "name": "V-03 closure left buckle lower right bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle side bar_cap1",
-    "verts": 42,
-    "tris": 14
+    "name": "V-03 closure left buckle lower latch tongue",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle centre bar",
-    "verts": 42,
-    "tris": 52
+    "name": "V-03 closure left buckle lower latch tab",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-03 closure left buckle centre bar_cap0",
-    "verts": 42,
-    "tris": 14
-   },
-   {
-    "name": "V-03 closure left buckle centre bar_cap1",
-    "verts": 42,
-    "tris": 14
+    "name": "V-03 closure left buckle lower latch tab",
+    "verts": 24,
+    "tris": 12
    },
    {
     "name": "V-04 closure right webbing",
-    "verts": 378,
-    "tris": 676
+    "verts": 406,
+    "tris": 728
    },
    {
     "name": "V-04 closure right webbing_end0",
@@ -2171,79 +1971,424 @@
     "tris": 13
    },
    {
-    "name": "V-04 closure right buckle end bar",
-    "verts": 42,
-    "tris": 52
+    "name": "V-04 closure right buckle upper upper bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle end bar_cap0",
-    "verts": 42,
-    "tris": 14
+    "name": "V-04 closure right buckle upper lower bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle end bar_cap1",
-    "verts": 42,
-    "tris": 14
+    "name": "V-04 closure right buckle upper left bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle end bar",
-    "verts": 42,
-    "tris": 52
+    "name": "V-04 closure right buckle upper right bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle end bar_cap0",
-    "verts": 42,
-    "tris": 14
+    "name": "V-04 closure right buckle upper latch tongue",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle end bar_cap1",
-    "verts": 42,
-    "tris": 14
+    "name": "V-04 closure right buckle upper latch tab",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle side bar",
-    "verts": 42,
-    "tris": 52
+    "name": "V-04 closure right buckle upper latch tab",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle side bar_cap0",
-    "verts": 42,
-    "tris": 14
+    "name": "V-04 closure right buckle lower upper bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle side bar_cap1",
-    "verts": 42,
-    "tris": 14
+    "name": "V-04 closure right buckle lower lower bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle side bar",
-    "verts": 42,
-    "tris": 52
+    "name": "V-04 closure right buckle lower left bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle side bar_cap0",
-    "verts": 42,
-    "tris": 14
+    "name": "V-04 closure right buckle lower right bar",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle side bar_cap1",
-    "verts": 42,
-    "tris": 14
+    "name": "V-04 closure right buckle lower latch tongue",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle centre bar",
-    "verts": 42,
-    "tris": 52
+    "name": "V-04 closure right buckle lower latch tab",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle centre bar_cap0",
-    "verts": 42,
-    "tris": 14
+    "name": "V-04 closure right buckle lower latch tab",
+    "verts": 24,
+    "tris": 12
    },
    {
-    "name": "V-04 closure right buckle centre bar_cap1",
-    "verts": 42,
-    "tris": 14
+    "name": "V-01 node 150,76 body",
+    "verts": 84,
+    "tris": 108
+   },
+   {
+    "name": "V-01 node 150,76 body_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 150,76 body_cap1",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 150,76 ring",
+    "verts": 232,
+    "tris": 392
+   },
+   {
+    "name": "V-01 node 150,76 centre",
+    "verts": 72,
+    "tris": 92
+   },
+   {
+    "name": "V-01 node 150,76 centre_cap0",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-01 node 150,76 centre_cap1",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-01 node 340,78 body",
+    "verts": 84,
+    "tris": 108
+   },
+   {
+    "name": "V-01 node 340,78 body_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 340,78 body_cap1",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 340,78 ring",
+    "verts": 232,
+    "tris": 392
+   },
+   {
+    "name": "V-01 node 340,78 centre",
+    "verts": 72,
+    "tris": 92
+   },
+   {
+    "name": "V-01 node 340,78 centre_cap0",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-01 node 340,78 centre_cap1",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-01 node 196,146 body",
+    "verts": 84,
+    "tris": 108
+   },
+   {
+    "name": "V-01 node 196,146 body_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 196,146 body_cap1",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 196,146 ring",
+    "verts": 232,
+    "tris": 392
+   },
+   {
+    "name": "V-01 node 196,146 centre",
+    "verts": 72,
+    "tris": 92
+   },
+   {
+    "name": "V-01 node 196,146 centre_cap0",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-01 node 196,146 centre_cap1",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-01 node 296,148 body",
+    "verts": 84,
+    "tris": 108
+   },
+   {
+    "name": "V-01 node 296,148 body_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 296,148 body_cap1",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 296,148 ring",
+    "verts": 232,
+    "tris": 392
+   },
+   {
+    "name": "V-01 node 296,148 centre",
+    "verts": 72,
+    "tris": 92
+   },
+   {
+    "name": "V-01 node 296,148 centre_cap0",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-01 node 296,148 centre_cap1",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-01 node 150,206 body",
+    "verts": 84,
+    "tris": 108
+   },
+   {
+    "name": "V-01 node 150,206 body_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 150,206 body_cap1",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 150,206 ring",
+    "verts": 232,
+    "tris": 392
+   },
+   {
+    "name": "V-01 node 150,206 centre",
+    "verts": 72,
+    "tris": 92
+   },
+   {
+    "name": "V-01 node 150,206 centre_cap0",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-01 node 150,206 centre_cap1",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-01 node 340,208 body",
+    "verts": 84,
+    "tris": 108
+   },
+   {
+    "name": "V-01 node 340,208 body_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 340,208 body_cap1",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-01 node 340,208 ring",
+    "verts": 232,
+    "tris": 392
+   },
+   {
+    "name": "V-01 node 340,208 centre",
+    "verts": 72,
+    "tris": 92
+   },
+   {
+    "name": "V-01 node 340,208 centre_cap0",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-01 node 340,208 centre_cap1",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-02 spine node 62 body",
+    "verts": 84,
+    "tris": 108
+   },
+   {
+    "name": "V-02 spine node 62 body_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-02 spine node 62 body_cap1",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-02 spine node 62 ring",
+    "verts": 232,
+    "tris": 392
+   },
+   {
+    "name": "V-02 spine node 62 centre",
+    "verts": 72,
+    "tris": 92
+   },
+   {
+    "name": "V-02 spine node 62 centre_cap0",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-02 spine node 62 centre_cap1",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-02 spine node 110 body",
+    "verts": 84,
+    "tris": 108
+   },
+   {
+    "name": "V-02 spine node 110 body_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-02 spine node 110 body_cap1",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-02 spine node 110 ring",
+    "verts": 232,
+    "tris": 392
+   },
+   {
+    "name": "V-02 spine node 110 centre",
+    "verts": 72,
+    "tris": 92
+   },
+   {
+    "name": "V-02 spine node 110 centre_cap0",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-02 spine node 110 centre_cap1",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-02 spine node 158 body",
+    "verts": 84,
+    "tris": 108
+   },
+   {
+    "name": "V-02 spine node 158 body_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-02 spine node 158 body_cap1",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-02 spine node 158 ring",
+    "verts": 232,
+    "tris": 392
+   },
+   {
+    "name": "V-02 spine node 158 centre",
+    "verts": 72,
+    "tris": 92
+   },
+   {
+    "name": "V-02 spine node 158 centre_cap0",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-02 spine node 158 centre_cap1",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-02 spine node 206 body",
+    "verts": 84,
+    "tris": 108
+   },
+   {
+    "name": "V-02 spine node 206 body_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-02 spine node 206 body_cap1",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "V-02 spine node 206 ring",
+    "verts": 232,
+    "tris": 392
+   },
+   {
+    "name": "V-02 spine node 206 centre",
+    "verts": 72,
+    "tris": 92
+   },
+   {
+    "name": "V-02 spine node 206 centre_cap0",
+    "verts": 72,
+    "tris": 24
+   },
+   {
+    "name": "V-02 spine node 206 centre_cap1",
+    "verts": 72,
+    "tris": 24
    }
   ]
  },
