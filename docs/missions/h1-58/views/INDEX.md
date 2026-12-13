@@ -58,7 +58,7 @@ depth, the glass dome and the chain do.
   `-frame` the right edge is missing a 3.1 x 9.5 mm quad before the fix and is
   whole after it.
 - `vest-02-rear.png`, `vest-10-back-three-quarter.png`: the back sheet now has
-  its perforations: 22 mm holes on a 46 mm pitch, 60 on the front, 61 on the back.
+  its perforations: 22 mm holes on a 46 mm pitch, 60 on the front and 60 on the back.
 - `vest-01-front.png`, `vest-03-side.png`: straps are 1.7 mm webbing now, not
   2.6 mm.
 - `vest-05-closeup-sternum-module.png`: a straight webbing tether with a buckle.

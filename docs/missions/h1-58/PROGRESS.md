@@ -535,9 +535,8 @@ guide sits 0.05 mm inside the window.
 pass, because the patch is 41.25 mm tall and the hole 22 mm: the hole top
 (mid + 11) always sat above (patch top - 10). The rule is now "the hole fits
 inside its own patch with 2 mm of land, and 12 mm under the panel's top edge".
-After the fix: front 60, back 61 — the extra one is a patch row the back's 292 mm
-neckline allows and the front's scoop does not. Pitch and diameter are the same
-on both panels.
+After the fix: front 60, back 60 — the same pattern and the same 46 mm pitch
+on both panels, with 22 mm holes.
 
 **Two smaller fixes.** The sternum tether was a `strip()`, which tapers to a
 point at both ends, and on a 26 mm run the tapers met: it read as a bow-tie. It
