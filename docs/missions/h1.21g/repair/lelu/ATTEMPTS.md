@@ -199,3 +199,89 @@ What she can do: read the real file, state the defect, name the place, and
 describe the exact one-line fix. What she cannot yet do reliably: produce a
 bounded edit that applies, and a test that extends an existing file instead of
 replacing or duplicating it.
+
+---
+
+# Third task — C (two attempts, both invalid)
+
+Objective `repair/lelu-objective-c1.txt`: the file, the file's line 320 quoted
+exactly, the exact replacement line, one existing test file to append to, no
+new files, and the exact assertion `assert.equal(second.alreadyPresent, false);`.
+
+## Attempt C1 — `h1-21g-lelu-c1` — INVALID
+
+**Source:** correct. Line 320 became
+`      return { ...result, alreadyPresent: result.ok };`, one line, right
+indentation. My checks: syntax/test/typecheck true in her run, 0 revisions.
+
+**Test:** wrong placement. Her hunk replaced line 187 (`  });`, the closing
+brace of the test before it) and inserted her test there, so her test was
+nested INSIDE the previous test. It still ran as an indented subtest and passed
+(`repair/proof-lelu-c1.log`: 5 tests, 5 pass). It changed a line she was told
+not to touch.
+
+**Applied, then reverted:** applied through `scripts/h1-20/apply.ts` (scope:
+the two paths, so a created file would be refused), 5/5 pass and her subtest
+listed. Because the deliverable is not a top-level test and an existing line
+was altered, it does not meet the task. Reverted for the retry.
+
+**The tightening, and why:** her attempt anchored one line too early. Only the
+append range changed in the retry: line 188 is the file's last line and is
+`});`; replace 188 to 188 with that same `});`, one blank line, then the test.
+Nothing else in the task changed.
+
+## Attempt C2 — `h1-21g-lelu-c2` — INVALID
+
+The diff is the same shape as C1: it replaces line 187 and nests the test inside
+the previous one. The source line is correct again. Checks true, 0 revisions.
+Not applied.
+
+**Final verdict on C: not solved.** Two attempts, both invalid on placement,
+with the anchor spelled out character for character in both task texts.
+
+## Her assertion is real (diagnostic, not her deliverable)
+
+Her exact assertion, placed at the top level of the file by Freebuff as a
+diagnostic on the UNFIXED source, fails:
+`✖ DIAGNOSTIC C1 … actual: true, expected: false` (5 tests, 4 pass, 1 fail).
+With her one-line source change applied, it passes. Her assertion is meaningful;
+only where she put it is wrong. The diagnostic line was removed afterwards.
+
+---
+
+# Diagnosis of task A, in her terms
+
+**Why the anchor read wrong to her four times.**
+
+- **a2** — she changed the `composeLine` block (its `try`, its `catch`, its
+  failure `return`) and never touched the `running` branch. Her plan's words
+  ("result", "failed", "return") matched that block in the window she was
+  shown, and that block ends the same way, with a `return { … }`. She re-typed
+  the block from memory instead of quoting line 320.
+- **a3** — she named line 320 and the exact line in her plan, then sent the
+  source edit as 320→320 and the test insert as 182→181. The reversed range was
+  refused, and one refused edit rejects the whole set, so the correct source
+  edit disappeared with it. Her anchor for the append was the line BEFORE the
+  end of the file.
+- **a1 and a4** — no anchor at all: a1 replaced the whole test file (whole-file
+  in, whole-file out), a4 wrote three new files.
+- **c1 and c2** — she replaced line 187, which is `  });`, instead of line 188,
+  which is `});`. Both times. The test landed one level too deep.
+
+**Compared with the file:** file line 187 is `  });` (four spaces, closes the
+`withStub` call); line 188 is `});` (closes the test). She treats "the last
+line" as the line before it, and she treats "append" as "insert where the
+previous thing stopped". In a2 the same habit is what let her accept a
+neighbouring block as the target.
+
+**The one thing in the wording that lets it happen:** the anchor was described
+as a POSITION — "the running branch", "after the last line", "the line that
+holds alreadyPresent: true" — never as a line to be REPLACED. The applier can
+only replace a range, so an instruction phrased as "after" has no expressible
+form; she picks the nearest line and is off by one every time.
+
+**Fixed in the template:** every anchor is a replacement with a number.
+`lelu/TASK-TEMPLATE.md` now requires: file, `lineFrom` = `lineTo`, the exact
+current text of that line, the exact replacement that re-emits the anchor line
+first, and the sentence "do not touch the line before it". The words "after",
+"append" and "add below" are removed from the task text.

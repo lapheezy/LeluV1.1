@@ -149,6 +149,37 @@ runs: 4 attempts, 4 invalid deliverables. Task B is her first independently vali
 further improvement is **DEMONSTRATED ON ONE TASK (B), NOT DEMONSTRATED ON THE CODE-CHANGE TASK (A)**.
 The signed-in variant of the live click remains blocked on an account credential.
 
+### R3, third round — task C — 2026-12-12
+
+A smaller code task than A: the file, line 320 quoted exactly, the exact
+replacement, one existing test file, no new files, and the exact assertion
+`assert.equal(second.alreadyPresent, false);`. Two attempts were allowed.
+
+| Attempt | Source | Test | Verdict |
+|---|---|---|---|
+| `h1-21g-lelu-c1` | correct one-line change | replaced line 187 and nested the test inside the previous one; it ran as a subtest and passed | **invalid** |
+| `h1-21g-lelu-c2` (append range tightened only) | correct one-line change | same nesting, same replaced line | **invalid** |
+
+Checks in both runs: syntax true, test true, typecheck true, 0 revisions. C1
+was applied for measurement (apply scope: the two paths, so a created file is
+refused): 5 tests, 5 pass, her subtest listed. It was reverted because the
+deliverable is not a top-level test and altered a line it was told to keep.
+
+Her assertion is real: placed at the top level on the UNFIXED source it fails
+(`actual: true, expected: false`); with her one-line change it passes. Only the
+placement is wrong.
+
+**Task C is not solved.** Two attempts, both invalid on placement, with the
+anchor spelled out in full. The task text is fixed for the next round:
+`repair/lelu/TASK-TEMPLATE.md` makes every anchor a numbered replacement and
+removes the words "after" and "append". The diagnosis, with a2 and a3 compared
+to the file, is in `repair/lelu/ATTEMPTS.md`.
+
+The new defect her work found is still in the tree: a waiter on a FAILED shared
+restore is told `alreadyPresent: true` at
+`src/app/scene/genesis/conversation/ContinuationRuntime.ts:320`. It is recorded
+here as open, not fixed.
+
 ---
 
 ## WP00 — Baseline

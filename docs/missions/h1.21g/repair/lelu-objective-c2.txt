@@ -1,0 +1,25 @@
+Task C, second attempt. Same task. One thing tightened: the append range for the test.
+
+THE FILE: src/app/scene/genesis/conversation/ContinuationRuntime.ts
+
+THE LINE: line 320. It is exactly this, with six leading spaces:
+
+      return { ...result, alreadyPresent: true };
+
+THE CHANGE: replace line 320 with exactly this line, same six leading spaces:
+
+      return { ...result, alreadyPresent: result.ok };
+
+Use lineFrom 320 and lineTo 320. Every other line of the file stays as it is.
+
+THE TEST: tests/continuation-idempotence-h1-21g.test.ts already exists and has 188 lines. Its LAST line, line 188, is exactly:
+
+});
+
+TIGHTENED APPEND RANGE: replace lines 188 to 188 (lineFrom 188, lineTo 188) with exactly three things: that same `});` line, then ONE empty line, then your test. Do NOT touch line 187, which is `  });` and closes the test before it. Your test must sit at the top level of the file, after the last test, NOT inside it. Do not create any file.
+
+THE TEST MUST CONTAIN THIS ASSERTION, EXACTLY, ON ITS OWN LINE:
+
+  assert.equal(second.alreadyPresent, false);
+
+In that test: use `freshConversation()` and `ContinuationRuntime.getInstance()` from that file; keep the original `AIService.getInstance().speakInConversation`, replace it with an async stub that returns text: "", provider: "test-provider", model: "test-model", latencyMs: 1, usage: null, failed: true, and restore the original in a finally block. Call `runtime.continueAfterRestore(id)` twice inside Promise.all and name the results `first` and `second`.
