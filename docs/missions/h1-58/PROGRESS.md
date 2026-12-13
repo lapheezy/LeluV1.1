@@ -1,0 +1,178 @@
+# H1.58 — Progress
+
+## Step 0 — disk, before any editing
+
+| Item | Size |
+|---|---|
+| `docs/` | 481 MB (kept; every drawing, report and plan) |
+| `leluverse/` | 316 MB (kept; product assets) |
+| `artifacts/` | 131 MB (kept; evidence) |
+| `src/` | 12 MB |
+| home folder | 28 KB total |
+| rebuildable leftovers (`node_modules`, `.next`, caches, build output) | none present |
+
+Free space before: **14 GB** of 67 GB. Nothing was removed: there was nothing
+rebuildable to remove, and `models/qwen2.5-coder-7b-instruct-q4_k_m.gguf` is not
+in this checkout. Free space after cleanup: **14 GB**. The numpy and Pillow
+installs for the renderer took it to 9.2 GB, still far above the 2 GB floor, so
+nothing else was touched.
+
+## Step 1 — checkpoint, before any editing
+
+The starting state was **not** what the handover said, and this is the first thing
+that had to be fixed:
+
+- Branch at handover: `freebuff/e042030e250fc7a6b244e990`
+- HEAD at handover: `85000c80f64955e0ea68025c6e1a282c48c4198e` — a different line of
+  work. That tree has no `docs/missions/h1-38`, no `EEG-PENDANT-SPEC.md` and no
+  `ffc216dcc459c1f6bc9833fafc59f2b45f614e77`.
+- The checkpoint commit exists on the remote as the tip of
+  `refs/heads/mission/h1-20-operational-autonomy`:
+  `ffc216dcc459c1f6bc9833fafc59f2b45f614e77`. It holds `docs/missions/h1-38` with
+  both specs, the sheets, the drawings and the reports.
+- Action taken: `git reset --hard ffc216dc…` on this chat branch, so all H1.58 work
+  sits on the handover checkpoint. `85000c80` is still reachable on twelve remote
+  branches, so nothing was lost.
+- After the reset: HEAD `ffc216dcc459c1f6bc9833fafc59f2b45f614e77`,
+  `git merge-base --is-ancestor ffc216dc HEAD` → `0`, working tree clean.
+- Upstream: none configured for this branch.
+- Remote: `origin  https://github.com/lapheezy/LeluV1.1.git` (fetch and push).
+
+**Push test, run for real before any modelling:**
+
+```
+$ git push --dry-run origin HEAD
+fatal: could not read Username for 'https://github.com': terminal prompts disabled
+[exit 128]
+```
+
+That is an **authentication** failure, not protection and not network: plain `git`
+has no credential helper here (`credential.helper` is unset, `gh` is not
+installed) and prompts are disabled. A `GITHUB_TOKEN` is present in the
+environment, but the sanctioned path is the repository tool, and it works:
+`cloud_git push` returned `* [new branch] HEAD -> freebuff/e042030e250fc7a6b244e990`
+and `git ls-remote origin` read back the checkpoint SHA. No token was written
+into a file, a command or this log, and no force-push was used.
+
+So the mission continued on the working push path, and every phase below is
+committed and pushed with `cloud_git` and checked with `git ls-remote`.
+
+## Step 2 — the render pipeline
+
+Blender as a Python module is not available here and no route to it exists
+without root:
+
+- `python3 -m pip index versions bpy` → *No matching distribution found*: the
+  wheels are `cp311`, this interpreter is 3.12.
+- `libGL`, `libX11`, `libXrender`, `libXi`, `libSM` are all missing, so even a
+  hand-built 3.11 environment could not load Blender headless.
+- No GPU, no `libEGL`, no OSMesa, no X server.
+
+So the pipeline is `models/lelu_render.py`: a numpy z-buffer rasteriser with an
+orthographic shadow map, 3×3 PCF soft shadows, screen-space occlusion, a
+metallic/dielectric shading model and an analytic studio environment, at 2×2
+supersampling and 1600 × 2000 output. It renders the actual triangle meshes, so
+every pixel is geometry. Two G-buffer exports (surface normals, and depth as
+grey) are kept in `evidence/` as proof of that.
+
+## Step 3 — what was built, with the basis of every number
+
+Basis labels are H1.38's own: **observed**, **derived**, **proposed**,
+**unresolved**.
+
+### Pendant
+
+| Feature | Value used | Basis |
+|---|---|---|
+| Teardrop body | 25 wide × 40 high, point radius 8 mm | **derived** as the convex hull of a 25 mm circle at the shoulder and an 8 mm circle at the point (ratios 0.63 observed, absolute values proposed) |
+| Depth | 9.5 mm | **proposed** (`dim-proposed-depth`) |
+| Frame wall | closed shell from the bezel to the cavity floor | **proposed** 1.1 mm |
+| Copper bezel | 1.6 mm band, front face at the body edge | **proposed** (`dim-proposed-bezel`) |
+| Inset glass | 21.6 mm tall window, 0.7 mm thick, rim 0.4 mm proud, dome apex 1.3 mm above the bezel | **proposed**, with a flag below |
+| Cavity | 7.25 mm behind the inset, floor 2.8 mm behind the body mid-plane | **computed** (`dim-cavity-depth`) |
+| Back plate | 1.1 mm, inset 1.0 mm from the outline | **proposed** (`dim-back-plate`) |
+| Wall pad | 16.8 × 8 mm, 1.2 mm proud, on the left wall, gold contact 3 mm | **proposed** |
+| Wall module | 11.2 × 12.5 mm, 1.6 mm proud, 6 mm button, two fasteners | **proposed**, with a flag below |
+| Bail | 8.5 mm wide strap, 1.8 mm bore, brazed at the shoulder | **proposed** |
+| Jumper ring | 6 mm OD, 1.2 mm wire, through the bail bore | **proposed** |
+| Eyelet | 4 mm OD ring at the shoulder | **proposed** |
+| Chain | 500 mm, 125 oval links 4 × 3 mm in 1.2 mm wire, hanging loop | **proposed** |
+| Electronics mass | 18 × 12 × 0.8 mm board, 20 × 14 × 4 mm pouch cell in the cavity | **proposed** |
+
+### Vest
+
+| Feature | Value used | Basis |
+|---|---|---|
+| Torso section | ellipse 404.6 × 202.3 mm, perimeter 980.0 mm | **derived** from `d-v-101` with a **proposed** 0.5 depth ratio |
+| Panel | 538 × 330 mm, two of them | **derived**: 538 = 490 finished + the 48 mm seam lap, and 490 + 490 = 980, which closes exactly |
+| Cast segments | 281 × 177 mm, 12 mm lap, 2 × 2 per panel | **derived** (`d-v-139`, `d-v-140`, `d-v-138`) |
+| Gel web | 16 mm strands, 3.5 mm skin, elliptical section | **proposed** (`d-v-107`, `d-v-109`) |
+| Nodes | 34 mm across, 11 mm tall, 4 mm proud, 92 mm pitch, two 9 mm electrode domes | **proposed** (`d-v-111`…`d-v-124`) |
+| Core module | 25 × 45 × 14 mm at the sternum on its dock, with a strap | **proposed** (`d-v-114`…`d-v-116`) |
+| Silhouette | hem 0, side seam 250, shoulder 330, strap 55, neckline 170 wide | **proposed** (`d-v-102`…`d-v-106`) |
+| Shoulder straps | 55 mm bands joining front to back over each shoulder | **proposed** (`d-v-104`) |
+
+## Unresolved rows this model had to decide
+
+These are conflicts inside H1.38, not gaps in this phase. Each is labelled, and
+none of them was smoothed over:
+
+1. `dim-window-height` **23.1 mm** would leave a **0.1 mm** bezel above the
+   window, which contradicts `dim-proposed-bezel` **1.6 mm**. The model uses the
+   bezel-governed window, **21.6 mm** (38.4 − 16.8). **Unresolved.**
+2. `dim-glass-proud` **0.4 mm** and `dim-glass-rise` **1.3 mm** cannot both be
+   measured from the same plane. The model puts the rim 0.4 mm proud of the
+   bezel face and the apex 1.3 mm above the bezel face. **Unresolved.**
+3. `dim-module-width` **12.5 mm** is wider than the **9.5 mm** body depth, so the
+   module overhangs the wall by 1.5 mm on each side. Modelled as stated.
+   **Unresolved.**
+4. `d-v-105` **armhole depth 240 mm** cannot hold with `d-v-103` **seam height
+   250 mm** on a **330 mm** vest: the join runs to 250, so the armhole above it is
+   at most 80 mm. The model uses the seam-governed side opening. **Unresolved.**
+5. **538 mm panel** against **2 × 281 mm** segments with a **12 mm lap**:
+   281 + 281 − 12 = 550, not 538. The model builds the four segments at their real
+   281 × 177 with 12 mm laps and trims them at the 538 × 330 envelope. **Unresolved.**
+6. Chest **depth** has no row. The 0.5 depth-to-width ratio is **proposed by this
+   phase**, not read from H1.38.
+7. The **shoulder taper** (section narrows 22 % above the 250 mm seam) and the
+   **neckline depths** (front 268, back 300 from the hem) have no row. **Proposed
+   by this phase**, and named as such.
+
+## Detail that is still missing from these models
+
+Named so the captions cannot be read as a finished product:
+
+- Pendant: no emblem or light-guide optics, no engraved "EEG SENSOR" legend, no
+  gasket, no thread or fastener detail, no internal wiring, and the glass is
+  opaque in this renderer (no transparency or refraction).
+- Vest: no mannequin, no buckles or webbing (`d-v-118`, `d-v-119`, `d-v-136`,
+  `d-v-137`), no inner liner, no LED glow, no wiring bus, and the binder and cast
+  joints are simplified to one continuous border plus four offset segments.
+
+## Delivered in this phase
+
+| File | What it is |
+|---|---|
+| `models/pendant-assembled.png` | 1600 × 2000, shaded, plain background. 21 770 triangles, 166 parts. |
+| `models/vest-assembled.png` | 1600 × 2000, shaded, plain background. 21 264 triangles, 133 parts, plus a neutral grey display form. |
+| `models/pendant.glb` | Editable glTF binary, product only, 762 kB. |
+| `models/vest.glb` | Editable glTF binary, product only, 1.1 MB. The grey display form is not exported. |
+| `models/lelu_render.py` | The renderer: rasteriser, shadow map, occlusion, shading. |
+| `models/lelu_geometry.py` | Lofts, tori, ribbons and the `.glb` writer. |
+| `models/build_pendant.py` | The pendant, built from its H1.38 rows. |
+| `models/build_vest.py` | The vest, built from its H1.38 rows. |
+| `models/build_evidence.py` | One-shot build of every render and the manifest. 99 s end to end. |
+| `models/MANIFEST.json` | Part list, counts, camera, and every dimension with its basis label. |
+| `evidence/*` | Timestamped progressive renders, two G-buffer views, the cavity view, the vest from behind without the form, and the console log. |
+
+**The grey form in the vest render is a display aid, not a product part.** It
+carries no H1.38 dimension, it is excluded from `vest.glb`, and
+`evidence/…-07-vest-back-no-form.png` shows the vest without it.
+
+## Environment note on screenshots
+
+This phase runs headless: there is no window server, so a screenshot of a 3D
+modelling GUI is not possible here. The evidence therefore holds what the
+environment can actually produce: timestamped progressive renders, the final
+renders, the normals and depth G-buffer exports, the cavity view, and the build
+console log (`evidence/build-console.log`).

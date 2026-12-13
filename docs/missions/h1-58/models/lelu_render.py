@@ -1,0 +1,405 @@
+"""H1.58 software renderer.
+
+Rasterised, shaded, shadowed, CPU only (numpy + Pillow). No GPU, no OpenGL and
+no Blender: this machine has no libGL and no libX11, so Blender's Python module
+cannot load. Geometry is real triangle meshes in millimetres.
+
+Pipeline:
+  Mesh -> camera transform -> z-buffer rasteriser -> G-buffer
+       -> orthographic shadow map -> soft PCF lookup
+       -> screen-space ambient occlusion from the depth buffer
+       -> metallic/dielectric shading with an analytic studio environment
+       -> filmic tonemap -> PNG
+
+Axes: X right, Y up, Z toward the viewer.
+"""
+
+import math
+import time
+
+import numpy as np
+from PIL import Image
+
+MATERIALS = [
+    dict(name="copper_brushed", albedo=(0.945, 0.620, 0.510), metal=1.0, rough=0.34),
+    dict(name="copper_dark", albedo=(0.760, 0.470, 0.380), metal=1.0, rough=0.46),
+    dict(name="copper_cavity", albedo=(0.560, 0.330, 0.260), metal=1.0, rough=0.62),
+    dict(name="copper_satin", albedo=(0.900, 0.600, 0.480), metal=1.0, rough=0.55),
+    dict(name="glass_black", albedo=(0.030, 0.028, 0.045), metal=0.0, rough=0.05),
+    dict(name="steel", albedo=(0.870, 0.885, 0.900), metal=1.0, rough=0.22),
+    dict(name="charcoal", albedo=(0.115, 0.115, 0.125), metal=0.0, rough=0.58),
+    dict(name="black_soft", albedo=(0.030, 0.030, 0.036), metal=0.0, rough=0.44),
+    dict(name="pcb", albedo=(0.070, 0.230, 0.120), metal=0.0, rough=0.52),
+    dict(name="battery", albedo=(0.640, 0.660, 0.680), metal=0.7, rough=0.40),
+    dict(name="gel_lime", albedo=(0.520, 0.850, 0.215), metal=0.0, rough=0.13),
+    dict(name="gel_mint", albedo=(0.600, 0.880, 0.470), metal=0.0, rough=0.35),
+    dict(name="gold", albedo=(1.000, 0.760, 0.330), metal=1.0, rough=0.16),
+    dict(name="form_grey", albedo=(0.560, 0.565, 0.575), metal=0.0, rough=0.85),
+]
+
+MAT = {m["name"]: i for i, m in enumerate(MATERIALS)}
+
+
+class Mesh:
+    """Triangle soup with normals and one material index per triangle."""
+
+    def __init__(self):
+        self._v, self._n, self._t, self._m = [], [], [], []
+        self._nv = self._nt = 0
+        self.parts = []
+
+    def add_raw(self, name, verts, norms, tris, mat):
+        verts = np.asarray(verts, np.float64).reshape(-1, 3)
+        norms = np.asarray(norms, np.float64).reshape(-1, 3)
+        tris = np.asarray(tris, np.int64).reshape(-1, 3) + self._nv
+        mat = np.full(len(tris), int(mat), np.int32) if np.isscalar(mat) else np.asarray(mat, np.int32)
+        self.parts.append((name, self._nv, len(verts), self._nt, len(tris)))
+        self._v.append(verts)
+        self._n.append(norms)
+        self._t.append(tris)
+        self._m.append(mat)
+        self._nv += len(verts)
+        self._nt += len(tris)
+
+    def add_flat_quads(self, name, quads, mat):
+        quads = np.asarray(quads, np.float64).reshape(-1, 4, 3)
+        if len(quads) == 0:
+            return
+        v0, v1, v2 = quads[:, 0], quads[:, 1], quads[:, 2]
+        fn = np.cross(v1 - v0, v2 - v0)
+        fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12
+        base = (np.arange(len(quads)) * 4)[:, None]
+        tris = np.concatenate([np.stack([base[:, 0], base[:, 0] + 1, base[:, 0] + 2], 1),
+                               np.stack([base[:, 0], base[:, 0] + 2, base[:, 0] + 3], 1)], 0)
+        self.add_raw(name, quads.reshape(-1, 3), np.repeat(fn, 4, axis=0), tris, mat)
+
+    def add_flat_tris(self, name, tris_xyz, mat):
+        t = np.asarray(tris_xyz, np.float64).reshape(-1, 3, 3)
+        if len(t) == 0:
+            return
+        fn = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12
+        self.add_raw(name, t.reshape(-1, 3), np.repeat(fn, 3, axis=0),
+                     np.arange(len(t) * 3).reshape(-1, 3), mat)
+
+    def add_grid(self, name, P, N, mat):
+        P = np.asarray(P, np.float64)
+        N = np.asarray(N, np.float64)
+        nu, nv = P.shape[0], P.shape[1]
+        idx = np.arange(nu * nv).reshape(nu, nv)
+        q = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4)
+        tris = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]], 0)
+        self.add_raw(name, P.reshape(-1, 3), N.reshape(-1, 3), tris, mat)
+
+    def build(self):
+        self.v = np.concatenate(self._v)
+        n = np.concatenate(self._n)
+        self.n = n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+        self.t = np.concatenate(self._t)
+        self.m = np.concatenate(self._m)
+        return self
+
+
+class Camera:
+    def __init__(self, eye, target, up=(0, 1, 0), fov=32.0):
+        eye = np.asarray(eye, float)
+        target = np.asarray(target, float)
+        f = target - eye
+        f /= np.linalg.norm(f)
+        up = np.asarray(up, float)
+        r = np.cross(f, up)
+        r /= np.linalg.norm(r)
+        u = np.cross(r, f)
+        self.eye, self.f, self.r, self.u = eye, f, r, u
+        self.t = math.tan(math.radians(fov) * 0.5)
+
+    def point(self, px, py, depth, W, H):
+        aspect = W / H
+        x = ((px + 0.5) / W * 2.0 - 1.0) * self.t * aspect
+        y = (1.0 - (py + 0.5) / H * 2.0) * self.t
+        return (self.eye + depth[..., None]
+                * (x[..., None] * self.r + y[..., None] * self.u + self.f))
+
+
+def _screen(mesh, cam, W, H):
+    rel = mesh.v - cam.eye
+    d = rel @ cam.f
+    xc = rel @ cam.r
+    yc = rel @ cam.u
+    d = np.maximum(d, 1e-4)
+    aspect = W / H
+    sx = (xc / (d * cam.t * aspect) * 0.5 + 0.5) * W
+    sy = (0.5 - yc / (d * cam.t) * 0.5) * H
+    return sx, sy, d
+
+
+def rasterise(mesh, cam, W, H, zbuf=None, normal_buf=None, mat_buf=None,
+              depth_only=False, ortho=None):
+    if ortho is None:
+        zbuf = np.full((H, W), np.inf, np.float32) if zbuf is None else zbuf
+        sx, sy, d = _screen(mesh, cam, W, H)
+    else:
+        zbuf = np.full((H, W), -1e18, np.float32) if zbuf is None else zbuf
+        o, r, u, dv, half = ortho
+        rel = mesh.v - o
+        sx = (rel @ r / (2 * half) + 0.5) * W
+        sy = (0.5 - rel @ u / (2 * half)) * H
+        d = rel @ dv
+    nbuf = np.zeros((H, W, 3), np.float32) if (normal_buf is None and not depth_only) else normal_buf
+    mbuf = np.zeros((H, W), np.int16) if (mat_buf is None and not depth_only) else mat_buf
+
+    tri = mesh.t
+    tz = d[tri].mean(1)
+    order = np.argsort(tz if ortho is None else -tz)
+
+    inv_z = 1.0 / np.maximum(d, 1e-6)
+    for ti in order:
+        a, b, c = tri[ti]
+        x0, x1, x2 = sx[a], sx[b], sx[c]
+        y0, y1, y2 = sy[a], sy[b], sy[c]
+        px0 = int(max(0, math.floor(min(x0, x1, x2))))
+        px1 = int(min(W - 1, math.ceil(max(x0, x1, x2))))
+        py0 = int(max(0, math.floor(min(y0, y1, y2))))
+        py1 = int(min(H - 1, math.ceil(max(y0, y1, y2))))
+        if px1 < px0 or py1 < py0:
+            continue
+        area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+        if abs(area) < 1e-12:
+            continue
+        ys, xs = np.mgrid[py0:py1 + 1, px0:px1 + 1]
+        gx = xs + 0.5
+        gy = ys + 0.5
+        w0 = ((x1 - gx) * (y2 - gy) - (x2 - gx) * (y1 - gy)) / area
+        w1 = ((x2 - gx) * (y0 - gy) - (x0 - gx) * (y2 - gy)) / area
+        w2 = 1.0 - w0 - w1
+        inside = (w0 >= -1e-9) & (w1 >= -1e-9) & (w2 >= -1e-9)
+        if not inside.any():
+            continue
+        if ortho is None:
+            iz = w0 * inv_z[a] + w1 * inv_z[b] + w2 * inv_z[c]
+            zz = 1.0 / np.maximum(iz, 1e-12)
+        else:
+            zz = w0 * d[a] + w1 * d[b] + w2 * d[c]
+        sub = zbuf[py0:py1 + 1, px0:px1 + 1]
+        win = inside & (zz < sub) if ortho is None else inside & (zz > sub)
+        if not win.any():
+            continue
+        sub[win] = zz[win]
+        if depth_only:
+            continue
+        nv = mesh.n
+        na, nb, nc = nv[a], nv[b], nv[c]
+        wa, wb, wc = w0[win], w1[win], w2[win]
+        if ortho is None:
+            ia, ib, ic = inv_z[a], inv_z[b], inv_z[c]
+            sa, sb, sc = wa * ia, wb * ib, wc * ic
+            tot = sa + sb + sc + 1e-12
+            sa, sb, sc = sa / tot, sb / tot, sc / tot
+        else:
+            sa, sb, sc = wa, wb, wc
+        nx = sa * na[0] + sb * nb[0] + sc * nc[0]
+        ny = sa * na[1] + sb * nb[1] + sc * nc[1]
+        nz = sa * na[2] + sb * nb[2] + sc * nc[2]
+        ln = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-12
+        ywin, xwin = ys[win], xs[win]
+        nbuf[ywin, xwin, 0] = nx / ln
+        nbuf[ywin, xwin, 1] = ny / ln
+        nbuf[ywin, xwin, 2] = nz / ln
+        mbuf[ywin, xwin] = mesh.m[ti]
+    return zbuf, nbuf, mbuf
+
+
+KEY_DIR = np.array([-0.42, 0.62, 0.66])
+KEY_DIR /= np.linalg.norm(KEY_DIR)
+FILL_DIR = np.array([0.78, 0.10, 0.32])
+FILL_DIR /= np.linalg.norm(FILL_DIR)
+RIM_DIR = np.array([0.22, 0.55, -0.80])
+RIM_DIR /= np.linalg.norm(RIM_DIR)
+
+
+def environment(d):
+    d = d / (np.linalg.norm(d, axis=-1, keepdims=True) + 1e-12)
+    up = np.clip(d[..., 1] * 0.5 + 0.5, 0, 1)
+    sky = 0.26 + 0.80 * up ** 1.4
+    floor = 0.20 * np.clip(-d[..., 1], 0, 1) ** 0.6
+    env = (sky[..., None] * np.array([1.00, 1.00, 1.02]) * 0.60
+           + floor[..., None] * np.array([0.92, 0.92, 0.94]))
+    for direction, size, gain, tint in (
+            (KEY_DIR, 0.90, 11.0, (1.00, 0.98, 0.94)),
+            (FILL_DIR, 0.86, 3.0, (0.86, 0.92, 1.00)),
+            (RIM_DIR, 0.94, 5.0, (0.95, 0.97, 1.00))):
+        c = np.clip(d @ direction, -1, 1)
+        lobe = np.clip((c - size) / (1 - size), 0, 1) ** 2.0
+        env = env + lobe[..., None] * gain * np.array(tint)
+    return env
+
+
+def shadow_lookup(smap, ortho, P, bias, radius=1.0):
+    o, r, u, dv, half = ortho
+    H, W = smap.shape
+    rel = P - o
+    sx = (rel @ r / (2 * half) + 0.5) * W
+    sy = (0.5 - rel @ u / (2 * half)) * H
+    sd = rel @ dv
+    lit = np.zeros(P.shape[:-1], np.float32)
+    taps = 0
+    for dy in (-radius, 0.0, radius):
+        for dx in (-radius, 0.0, radius):
+            xi = np.clip((sx + dx).astype(np.int32), 0, W - 1)
+            yi = np.clip((sy + dy).astype(np.int32), 0, H - 1)
+            lit += (smap[yi, xi] <= sd + bias).astype(np.float32)
+            taps += 1
+    return lit / taps
+
+
+def ao_band(zbuf, cam, W, H, y0, y1, radius, samples=10, strength=0.8, rng=None):
+    rng = rng or np.random.default_rng(11)
+    ys, xs = np.mgrid[y0:y1, 0:W]
+    P = cam.point(xs.astype(float), ys.astype(float), zbuf[y0:y1], W, H)
+    occ = np.zeros((y1 - y0, W), np.float32)
+    lim = radius * 4.0
+    for _ in range(samples):
+        a = rng.uniform(0, 2 * math.pi)
+        rad = radius * math.sqrt(rng.uniform(0.05, 1.0))
+        dx, dy = int(round(rad * math.cos(a))), int(round(rad * math.sin(a)))
+        xi = np.clip(xs + dx, 0, W - 1)
+        yi = np.clip(ys + dy, 0, H - 1)
+        sdep = zbuf[yi, xi]
+        sdep = np.where(np.isfinite(sdep), sdep, 1e6).astype(np.float64)
+        sp = cam.point(xi.astype(float), yi.astype(float), sdep, W, H)
+        dist = np.linalg.norm(sp - P, axis=-1)
+        occ += np.clip(1.0 - dist / lim, 0, 1) * (sdep < zbuf[y0:y1] - 1e-3)
+    return np.clip(1.0 - strength * occ / samples, 0.06, 1.0)
+
+
+def shade(P, nbuf, mbuf, V, shadow, ao):
+    N = nbuf.astype(np.float64)
+    N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
+    flip = (N * V).sum(-1) < 0
+    N[flip] *= -1
+
+    alb = np.zeros_like(P)
+    metal = np.zeros(P.shape[:2])
+    rough = np.ones(P.shape[:2])
+    for i, m in enumerate(MATERIALS):
+        sel = mbuf == i
+        if not sel.any():
+            continue
+        alb[sel] = m["albedo"]
+        metal[sel] = m["metal"]
+        rough[sel] = m["rough"]
+
+    sh = shadow.astype(np.float64)[..., None]
+    ao3 = ao.astype(np.float64)[..., None]
+
+    ndl_k = np.clip((N * KEY_DIR).sum(-1), 0, 1)[..., None]
+    ndl_f = np.clip((N * FILL_DIR).sum(-1), 0, 1)[..., None]
+    ndl_r = np.clip((N * RIM_DIR).sum(-1), 0, 1)[..., None]
+
+    Hk = KEY_DIR + V
+    Hk /= np.linalg.norm(Hk, axis=-1, keepdims=True) + 1e-12
+    ndh = np.clip((N * Hk).sum(-1), 0, 1)[..., None]
+    shin = (2.0 / np.maximum(rough, 0.03) ** 2)[..., None]
+    spec_k = np.power(ndh, shin) * (shin + 8.0) / (8 * math.pi)
+
+    diff_col = alb * (1 - metal)[..., None]
+    spec_col = (0.04 * (1 - metal))[..., None] + alb * metal[..., None]
+
+    col = diff_col * (ndl_k * sh * 1.15)
+    col += diff_col * (ndl_f * 0.20)
+    col += diff_col * (ndl_r * 0.28)
+    col += spec_col * (spec_k * (ndl_k > 0) * (0.2 + 0.8 * sh) * 0.60)
+    col += spec_col * (ndl_r ** 30 * 0.10)
+
+    refl = 2 * (N * V).sum(-1, keepdims=True) * N - V
+    env = environment(refl)
+    fres = (0.04 + 0.96 * (1 - np.clip((N * V).sum(-1), 0, 1)) ** 5)[..., None]
+    env_w = metal[..., None] * 0.90 + (1 - metal)[..., None] * fres * 0.55
+    # a metal tints its own reflection; a dielectric does not
+    env_tint = env * (alb * metal[..., None] + (1 - metal[..., None]) * 0.92)
+    col += env_tint * env_w * (1 - rough[..., None] * 0.5) * (0.30 + 0.70 * ao3)
+
+    col += diff_col * (env.mean(-1)[..., None] * (0.18 + 0.82 * ao3) * 0.42)
+
+    x = col * 1.05
+    x = x / (x + 0.80) * 1.80
+    return np.clip(x, 0, 1) ** (1 / 2.2)
+
+
+def background(H, W):
+    yy = np.linspace(0, 1, H)[:, None]
+    base = 0.870 - 0.075 * yy
+    img = np.repeat(np.repeat(base, W, 1)[..., None], 3, 2)
+    return img * np.array([1.0, 0.997, 0.990])
+
+
+def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
+           shadow_half=None, label="", mode="shade"):
+    t0 = time.time()
+    RW, RH = W * ss, H * ss
+    zbuf, nbuf, mbuf = rasterise(mesh, cam, RW, RH)
+
+    if mode in ("normals", "depth"):
+        near = np.isfinite(zbuf)
+        if mode == "normals":
+            g = np.clip(nbuf.astype(np.float64) * 0.5 + 0.5, 0, 1)
+        else:
+            d = np.where(near, zbuf, np.nan)
+            lo, hi = np.nanmin(d), np.nanmax(d)
+            v = np.clip((d - lo) / (hi - lo + 1e-9), 0, 1)
+            g = np.repeat((1.0 - v)[..., None], 3, 2)
+        out = np.where(near[..., None], g, background(RH, RW))
+        out = out.reshape(H, ss, W, ss, 3).mean((1, 3))
+        print(f"  render {label or mode} {W}x{H} {mode} tris={len(mesh.t):,} "
+              f"{time.time()-t0:.1f}s")
+        return out
+
+    ortho = None
+    smap = None
+    if shadows:
+        lo, hi = mesh.v.min(0), mesh.v.max(0)
+        centre = (lo + hi) * 0.5
+        half = shadow_half if shadow_half is not None else float(np.max(hi - lo)) * 0.60
+        r = np.cross(KEY_DIR, [0, 1.0, 0])
+        if np.linalg.norm(r) < 1e-6:
+            r = np.cross(KEY_DIR, [1.0, 0, 0])
+        r /= np.linalg.norm(r)
+        u = np.cross(r, KEY_DIR)
+        ortho = (centre, r, u, KEY_DIR, half)
+        smap = np.full((shadow_res, shadow_res), -1e18, np.float32)
+        rasterise(mesh, cam, shadow_res, shadow_res, zbuf=smap, depth_only=True, ortho=ortho)
+        bias = half * 0.0016
+
+    img = np.zeros((RH, RW, 3), np.float64)
+    mask = np.zeros((RH, RW), bool)
+    rng = np.random.default_rng(5)
+    for y0 in range(0, RH, band):
+        y1 = min(y0 + band, RH)
+        ys, xs = np.mgrid[y0:y1, 0:RW]
+        dep = np.where(np.isfinite(zbuf[y0:y1]), zbuf[y0:y1], 1e6).astype(np.float64)
+        P = cam.point(xs.astype(float), ys.astype(float), dep, RW, RH)
+        near = np.isfinite(zbuf[y0:y1])
+        V = cam.eye - P
+        V /= np.linalg.norm(V, axis=-1, keepdims=True) + 1e-12
+        if shadows:
+            sh = shadow_lookup(smap, ortho, P, bias, radius=1.0)
+        else:
+            sh = np.ones((y1 - y0, RW), np.float32)
+        ao = ao_band(zbuf, cam, RW, RH, y0, y1, radius=max(3, int(8 * ss)), rng=rng)
+        ao[~near] = 1.0
+        img[y0:y1] = shade(P, nbuf[y0:y1], mbuf[y0:y1], V, sh, ao)
+        mask[y0:y1] = near
+        print(f"    band {y0:5d}-{y1:5d}  {time.time()-t0:6.1f}s", end="\r")
+    print()
+    b = background(RH, RW)
+    img = np.where(mask[..., None], img, b)
+    out = img.reshape(H, ss, W, ss, 3).mean((1, 3))
+    print(f"  render {label or 'image'} {W}x{H} ss={ss} tris={len(mesh.t):,} {time.time()-t0:.1f}s")
+    return out
+
+
+def save_png(img, path):
+    arr = (np.clip(img, 0, 1) * 255.0 + 0.5).astype(np.uint8)
+    Image.fromarray(arr, "RGB").save(path, optimize=True)
+    print(f"  wrote {path}  {arr.shape[1]}x{arr.shape[0]}")
+    return arr.shape[1], arr.shape[0]

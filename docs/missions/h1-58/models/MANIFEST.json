@@ -1,0 +1,1749 @@
+{
+ "mission": "H1.58",
+ "generated_utc": "20261213T012418Z",
+ "renderer": "docs/missions/h1-58/models/lelu_render.py (numpy rasteriser, CPU)",
+ "units": "millimetres",
+ "pendant": {
+  "tris": 21770,
+  "verts": 16176,
+  "camera": "fov 30, azimuth 20 deg, elevation 8 deg, distance 142 mm",
+  "parts": [
+   {
+    "name": "PN-01 frame wall",
+    "verts": 1116,
+    "tris": 1968
+   },
+   {
+    "name": "PN-01 bezel face",
+    "verts": 496,
+    "tris": 248
+   },
+   {
+    "name": "PN-01 cavity wall",
+    "verts": 620,
+    "tris": 984
+   },
+   {
+    "name": "PN-01 cavity floor",
+    "verts": 372,
+    "tris": 124
+   },
+   {
+    "name": "PN-01 rear rim",
+    "verts": 496,
+    "tris": 248
+   },
+   {
+    "name": "PN-29 back plate rim",
+    "verts": 248,
+    "tris": 246
+   },
+   {
+    "name": "PN-29 back plate",
+    "verts": 372,
+    "tris": 124
+   },
+   {
+    "name": "PN-02 glass seat",
+    "verts": 189,
+    "tris": 63
+   },
+   {
+    "name": "PN-02 glass rim",
+    "verts": 126,
+    "tris": 124
+   },
+   {
+    "name": "PN-02 glass dome",
+    "verts": 576,
+    "tris": 1008
+   },
+   {
+    "name": "PN-02 glass dome_apex",
+    "verts": 189,
+    "tris": 63
+   },
+   {
+    "name": "PN-03 light guide",
+    "verts": 126,
+    "tris": 124
+   },
+   {
+    "name": "PN-05 main PCB",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-11 pouch cell",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-12 sensor pad_rim",
+    "verts": 72,
+    "tris": 36
+   },
+   {
+    "name": "PN-12 sensor pad_rim",
+    "verts": 72,
+    "tris": 36
+   },
+   {
+    "name": "PN-12 sensor pad",
+    "verts": 38,
+    "tris": 36
+   },
+   {
+    "name": "PN-12 sensor pad_end0",
+    "verts": 4,
+    "tris": 2
+   },
+   {
+    "name": "PN-12 sensor pad_end1",
+    "verts": 4,
+    "tris": 2
+   },
+   {
+    "name": "PN-13 gold contact",
+    "verts": 84,
+    "tris": 108
+   },
+   {
+    "name": "PN-13 gold contact_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "PN-13 gold contact_cap1",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "PN-20 module_rim",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-20 module_rim",
+    "verts": 16,
+    "tris": 8
+   },
+   {
+    "name": "PN-20 module",
+    "verts": 10,
+    "tris": 8
+   },
+   {
+    "name": "PN-20 module_end0",
+    "verts": 4,
+    "tris": 2
+   },
+   {
+    "name": "PN-20 module_end1",
+    "verts": 4,
+    "tris": 2
+   },
+   {
+    "name": "PN-21 button",
+    "verts": 224,
+    "tris": 378
+   },
+   {
+    "name": "PN-21 button_cap0",
+    "verts": 84,
+    "tris": 28
+   },
+   {
+    "name": "PN-22 fastener",
+    "verts": 42,
+    "tris": 52
+   },
+   {
+    "name": "PN-22 fastener_cap0",
+    "verts": 42,
+    "tris": 14
+   },
+   {
+    "name": "PN-22 fastener_cap1",
+    "verts": 42,
+    "tris": 14
+   },
+   {
+    "name": "PN-22 fastener",
+    "verts": 42,
+    "tris": 52
+   },
+   {
+    "name": "PN-22 fastener_cap0",
+    "verts": 42,
+    "tris": 14
+   },
+   {
+    "name": "PN-22 fastener_cap1",
+    "verts": 42,
+    "tris": 14
+   },
+   {
+    "name": "PN-23 bail foot",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-23 bail post",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-23 bail post",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-23 bail top",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "PN-24 jumper ring",
+    "verts": 152,
+    "tris": 252
+   },
+   {
+    "name": "PN-25 eyelet",
+    "verts": 152,
+    "tris": 252
+   },
+   {
+    "name": "PN-27 chain link 000",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 001",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 002",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 003",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 004",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 005",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 006",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 007",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 008",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 009",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 010",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 011",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 012",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 013",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 014",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 015",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 016",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 017",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 018",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 019",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 020",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 021",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 022",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 023",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 024",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 025",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 026",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 027",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 028",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 029",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 030",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 031",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 032",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 033",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 034",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 035",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 036",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 037",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 038",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 039",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 040",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 041",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 042",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 043",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 044",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 045",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 046",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 047",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 048",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 049",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 050",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 051",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 052",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 053",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 054",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 055",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 056",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 057",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 058",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 059",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 060",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 061",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 062",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 063",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 064",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 065",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 066",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 067",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 068",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 069",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 070",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 071",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 072",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 073",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 074",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 075",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 076",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 077",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 078",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 079",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 080",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 081",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 082",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 083",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 084",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 085",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 086",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 087",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 088",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 089",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 090",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 091",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 092",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 093",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 094",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 095",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 096",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 097",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 098",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 099",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 100",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 101",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 102",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 103",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 104",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 105",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 106",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 107",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 108",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 109",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 110",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 111",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 112",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 113",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 114",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 115",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 116",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 117",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 118",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 119",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 120",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 121",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 122",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 123",
+    "verts": 78,
+    "tris": 120
+   },
+   {
+    "name": "PN-27 chain link 124",
+    "verts": 78,
+    "tris": 120
+   }
+  ]
+ },
+ "vest": {
+  "tris": 21264,
+  "verts": 32136,
+  "camera": "fov 30, azimuth 17 deg, elevation 8 deg, distance 1085 mm",
+  "parts": [
+   {
+    "name": "V-01 front panel binder",
+    "verts": 5104,
+    "tris": 2552
+   },
+   {
+    "name": "V-01 cast segment 00 web v61",
+    "verts": 400,
+    "tris": 200
+   },
+   {
+    "name": "V-01 cast segment 00 web v153",
+    "verts": 400,
+    "tris": 200
+   },
+   {
+    "name": "V-01 cast segment 00 web v245",
+    "verts": 400,
+    "tris": 200
+   },
+   {
+    "name": "V-01 cast segment 00 web h30",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-01 cast segment 00 web h90",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-02 cast segment 01 web v61",
+    "verts": 224,
+    "tris": 112
+   },
+   {
+    "name": "V-02 cast segment 01 web v153",
+    "verts": 384,
+    "tris": 192
+   },
+   {
+    "name": "V-02 cast segment 01 web v245",
+    "verts": 208,
+    "tris": 104
+   },
+   {
+    "name": "V-02 cast segment 01 web h240",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-03 cast segment 10 web v337",
+    "verts": 400,
+    "tris": 200
+   },
+   {
+    "name": "V-03 cast segment 10 web v429",
+    "verts": 400,
+    "tris": 200
+   },
+   {
+    "name": "V-03 cast segment 10 web h30",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-03 cast segment 10 web h90",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-04 cast segment 11 web v337",
+    "verts": 208,
+    "tris": 104
+   },
+   {
+    "name": "V-04 cast segment 11 web v429",
+    "verts": 384,
+    "tris": 192
+   },
+   {
+    "name": "V-04 cast segment 11 web h240",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-01 front panel node 153,90",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-01 front panel node 153,90_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel node 153,90_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel electrode 153,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 153,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01 front panel electrode 153,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 153,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01 front panel node 153,165",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-01 front panel node 153,165_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel node 153,165_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel electrode 153,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 153,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01 front panel electrode 153,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 153,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01 front panel node 245,90",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-01 front panel node 245,90_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel node 245,90_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel electrode 245,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 245,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01 front panel electrode 245,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 245,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01 front panel node 245,165",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-01 front panel node 245,165_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel node 245,165_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel electrode 245,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 245,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01 front panel electrode 245,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 245,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01 front panel node 337,90",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-01 front panel node 337,90_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel node 337,90_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel electrode 337,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 337,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01 front panel electrode 337,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 337,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01 front panel node 337,165",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-01 front panel node 337,165_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel node 337,165_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-01 front panel electrode 337,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 337,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01 front panel electrode 337,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-01 front panel electrode 337,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel binder",
+    "verts": 5104,
+    "tris": 2552
+   },
+   {
+    "name": "V-01 cast segment 00 web v61",
+    "verts": 400,
+    "tris": 200
+   },
+   {
+    "name": "V-01 cast segment 00 web v153",
+    "verts": 400,
+    "tris": 200
+   },
+   {
+    "name": "V-01 cast segment 00 web v245",
+    "verts": 400,
+    "tris": 200
+   },
+   {
+    "name": "V-01 cast segment 00 web h30",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-01 cast segment 00 web h90",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-02 cast segment 01 web v61",
+    "verts": 224,
+    "tris": 112
+   },
+   {
+    "name": "V-02 cast segment 01 web v153",
+    "verts": 384,
+    "tris": 192
+   },
+   {
+    "name": "V-02 cast segment 01 web v245",
+    "verts": 304,
+    "tris": 152
+   },
+   {
+    "name": "V-02 cast segment 01 web h240",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-03 cast segment 10 web v337",
+    "verts": 400,
+    "tris": 200
+   },
+   {
+    "name": "V-03 cast segment 10 web v429",
+    "verts": 400,
+    "tris": 200
+   },
+   {
+    "name": "V-03 cast segment 10 web h30",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-03 cast segment 10 web h90",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-04 cast segment 11 web v337",
+    "verts": 288,
+    "tris": 144
+   },
+   {
+    "name": "V-04 cast segment 11 web v429",
+    "verts": 384,
+    "tris": 192
+   },
+   {
+    "name": "V-04 cast segment 11 web h240",
+    "verts": 464,
+    "tris": 232
+   },
+   {
+    "name": "V-02 back panel node 153,90",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-02 back panel node 153,90_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel node 153,90_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel electrode 153,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 153,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel electrode 153,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 153,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel node 153,165",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-02 back panel node 153,165_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel node 153,165_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel electrode 153,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 153,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel electrode 153,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 153,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel node 245,90",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-02 back panel node 245,90_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel node 245,90_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel electrode 245,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 245,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel electrode 245,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 245,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel node 245,165",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-02 back panel node 245,165_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel node 245,165_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel electrode 245,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 245,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel electrode 245,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 245,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel node 337,90",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-02 back panel node 337,90_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel node 337,90_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel electrode 337,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 337,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel electrode 337,90",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 337,90_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel node 337,165",
+    "verts": 90,
+    "tris": 116
+   },
+   {
+    "name": "V-02 back panel node 337,165_cap0",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel node 337,165_cap1",
+    "verts": 90,
+    "tris": 30
+   },
+   {
+    "name": "V-02 back panel electrode 337,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 337,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-02 back panel electrode 337,165",
+    "verts": 144,
+    "tris": 238
+   },
+   {
+    "name": "V-02 back panel electrode 337,165_cap0",
+    "verts": 54,
+    "tris": 18
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A",
+    "verts": 192,
+    "tris": 330
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A_in",
+    "verts": 192,
+    "tris": 330
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A_r0",
+    "verts": 44,
+    "tris": 22
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A_r1",
+    "verts": 44,
+    "tris": 22
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A_r2",
+    "verts": 60,
+    "tris": 30
+   },
+   {
+    "name": "V-01/V-02 shoulder strap A_r3",
+    "verts": 60,
+    "tris": 30
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B",
+    "verts": 192,
+    "tris": 330
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B_in",
+    "verts": 192,
+    "tris": 330
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B_r0",
+    "verts": 44,
+    "tris": 22
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B_r1",
+    "verts": 44,
+    "tris": 22
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B_r2",
+    "verts": 60,
+    "tris": 30
+   },
+   {
+    "name": "V-01/V-02 shoulder strap B_r3",
+    "verts": 60,
+    "tris": 30
+   },
+   {
+    "name": "V-20 core module",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 dock pocket",
+    "verts": 24,
+    "tris": 12
+   },
+   {
+    "name": "V-20 core strap",
+    "verts": 144,
+    "tris": 72
+   }
+  ]
+ },
+ "dimensions": {
+  "pendant": {
+   "source": "docs/missions/h1-38/EEG-PENDANT-SPEC.md section 2",
+   "rows": {
+    "body height": [
+     "dim-proposed-height",
+     40.0,
+     "proposed"
+    ],
+    "body width": [
+     "dim-proposed-width",
+     25.0,
+     "proposed"
+    ],
+    "body depth": [
+     "dim-proposed-depth",
+     9.5,
+     "proposed"
+    ],
+    "bezel width": [
+     "dim-proposed-bezel",
+     1.6,
+     "proposed"
+    ],
+    "glass thickness": [
+     "dim-proposed-glass",
+     0.7,
+     "proposed"
+    ],
+    "glass proud": [
+     "dim-glass-proud",
+     0.4,
+     "proposed"
+    ],
+    "dome rise": [
+     "dim-glass-rise",
+     1.3,
+     "computed"
+    ],
+    "cavity depth": [
+     "dim-cavity-depth",
+     7.25,
+     "computed"
+    ],
+    "back plate": [
+     "dim-back-plate",
+     1.1,
+     "proposed"
+    ],
+    "window height": [
+     "dim-window-height",
+     23.1,
+     "proposed / UNRESOLVED"
+    ],
+    "pad": [
+     "dim-pad-length x dim-pad-width",
+     [
+      16.8,
+      8.0
+     ],
+     "proposed"
+    ],
+    "module": [
+     "dim-module-height x dim-module-width",
+     [
+      11.2,
+      12.5
+     ],
+     "proposed"
+    ],
+    "button": [
+     "dim-button-dia",
+     6.0,
+     "proposed"
+    ],
+    "bail": [
+     "dim-bail-width",
+     8.5,
+     "proposed"
+    ],
+    "bail bore": [
+     "dim-bail-bore",
+     1.8,
+     "proposed"
+    ],
+    "jumper ring": [
+     "dim-jumper-od",
+     6.0,
+     "proposed"
+    ],
+    "chain": [
+     "dim-chain-length-proposed",
+     500.0,
+     "proposed"
+    ],
+    "chain link": [
+     "dim-link-length x width x wire",
+     [
+      4.0,
+      3.0,
+      1.2
+     ],
+     "proposed"
+    ]
+   },
+   "observed_ratios_used": {
+    "body width:height 0.63": "dim-ratio-body, satisfied by 25 / 40 = 0.625",
+    "bail width 0.34 of body": "8.5 / 25 = 0.34",
+    "link length 0.10 of body": "4.0 / 40 = 0.10"
+   }
+  },
+  "vest": {
+   "source": "docs/missions/h1-38/SLIME-VEST-SPEC.md section 2 and FINAL-REPORT 13.3",
+   "rows": {
+    "chest circumference": [
+     "d-v-101",
+     980.0,
+     "proposed"
+    ],
+    "centre-front length": [
+     "d-v-102",
+     330.0,
+     "proposed"
+    ],
+    "side seam height": [
+     "d-v-103",
+     250.0,
+     "proposed"
+    ],
+    "shoulder strap width": [
+     "d-v-104",
+     55.0,
+     "proposed"
+    ],
+    "armhole depth": [
+     "d-v-105",
+     240.0,
+     "proposed / UNRESOLVED"
+    ],
+    "neckline width": [
+     "d-v-106",
+     170.0,
+     "proposed"
+    ],
+    "strand width": [
+     "d-v-107",
+     16.0,
+     "proposed"
+    ],
+    "gel skin": [
+     "d-v-109",
+     3.5,
+     "proposed"
+    ],
+    "node": [
+     "d-v-111/112",
+     [
+      34.0,
+      11.0,
+      4.0
+     ],
+     "proposed"
+    ],
+    "node pitch": [
+     "d-v-113",
+     92.0,
+     "proposed"
+    ],
+    "core module": [
+     "d-v-114/115/116",
+     [
+      25.0,
+      45.0,
+      14.0
+     ],
+     "proposed"
+    ],
+    "electrode dome": [
+     "d-v-123/124",
+     [
+      9.0,
+      0.8
+     ],
+     "proposed"
+    ],
+    "segment": [
+     "d-v-139 x d-v-140",
+     [
+      281.0,
+      177.0
+     ],
+     "derived"
+    ],
+    "lap": [
+     "d-v-138",
+     12.0,
+     "derived"
+    ],
+    "panel": [
+     "538 x 330",
+     [
+      538.0,
+      330.0
+     ],
+     "derived"
+    ],
+    "side seam width": [
+     "d-v-seam-width",
+     48.0,
+     "computed"
+    ]
+   },
+   "derived_in_model": {
+    "torso section": "404.6 x 202.3 mm ellipse, perimeter 980.0 mm",
+    "panel minus lap": "538 - 48 = 490 mm of finished front arc, and 490 mm of back, which is the 980 mm circumference"
+   },
+   "proposed_in_model": {
+    "chest depth": "0.5 x width: no H1.38 row states chest depth",
+    "shoulder taper": "section narrows 22 % above the 250 mm seam",
+    "neckline depths": "front 268 mm, back 300 mm from the hem"
+   }
+  }
+ },
+ "pixels": {
+  "pendant_px": [
+   1600,
+   2000
+  ],
+  "vest_px": [
+   1600,
+   2000
+  ]
+ },
+ "build_seconds": 99.1
+}
