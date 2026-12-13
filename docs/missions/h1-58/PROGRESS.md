@@ -304,7 +304,7 @@ with no wiring to the bus.
 | `viewer/index.html` | — | the page: two product buttons, slow spin, wireframe, size and part readout |
 | `viewer/app.js` | — | three.js loader, orbit controls, studio environment, automatic framing |
 | `viewer/three.module.js`, `viewer/addons/…` | 1.4 MB | three.js r160 and GLTFLoader, OrbitControls, BufferGeometryUtils, vendored so the page needs no network |
-| `views/viewer-check-pendant.png`, `views/viewer-check-vest.png` | 1600 × 1130 | screenshots of the page with each file loaded |
+| `views/viewer-check-pendant.png`, `views/viewer-check-vest.png` | 2048 × 1536 | screenshots of the page with each file loaded |
 
 ## What the export carries
 

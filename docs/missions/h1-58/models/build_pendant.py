@@ -363,8 +363,9 @@ def build(with_full_chain=True, with_back=True):
     cylinder(m, "PN-21 button", mc + mn * 0.0, mc + mn * 0.8, BUTTON_D / 2, MAT["black_soft"],
              seg=28, dome=0.5)
     for k, sgn in ((-1, -1), (1, 1)):
-        mc2 = mc + np.array([0, sgn * 4.0, 0])
-        cylinder(m, "PN-22 fastener", mc2, mc2 + mn * 0.45, 1.0, MAT["steel"], seg=14)
+        # a screw head, not a peg: short, dark, and below the plate face
+        mc2 = mc + np.array([0, sgn * 3.6, 0]) - mn * 0.1
+        cylinder(m, "PN-22 fastener", mc2, mc2 + mn * 0.22, 0.75, MAT["charcoal"], seg=14)
 
     # 9. bail: one bent strap with a real 1.8 mm bore, not a frame of boxes
     bail(m)
