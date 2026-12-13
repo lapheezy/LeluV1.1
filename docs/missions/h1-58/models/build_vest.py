@@ -75,6 +75,13 @@ SHOULDER_D1 = 160.0  # and ends 160 mm in, where the neckline scoop starts
 STRANDS_S = [61.0, 153.0, 245.0, 337.0, 429.0]
 STRANDS_Y = [30.0, 90.0, 165.0, 240.0]
 
+# phase 11: the two shoulder straps sit 145 mm from each seam, so their 40 mm
+# bands clear the 18.1 mm node bezel at s 153/337 by 2 mm. A horizontal rib that
+# runs under a strap is cut there: at 3.2 mm the strap's inner face is below the
+# 3.35 mm rib crown, so an uncut rib printed through the webbing as a light step.
+STRAP_RUN = 145.0
+STRAP_GAPS = ((172.0, 214.0), (372.0, 414.0))
+
 
 def ellipse_perimeter(a, b):
     return math.pi * (3 * (a + b) - math.sqrt((3 * a + b) * (a + 3 * b)))
@@ -390,8 +397,22 @@ def gel_ribs(mesh, surf, topf, s0, s1, name):
         ok = c <= (np.asarray(topf(ss[keep]), float) - RIB_H - 18.0)
         if ok.sum() < 2:
             continue
-        strand(mesh, f"{name} rib y{c:.0f}", surf, ss[keep][ok],
-               np.full_like(ss[keep][ok], c), off, MAT["gel_lime"], half_t=RIB_H)
+        run = ss[keep][ok]
+        # split the rib where a strap lies over it, so the rib ends under the
+        # webbing instead of printing through it
+        runs, cur = [], []
+        for sv in run:
+            if any(a <= sv <= b for a, b in STRAP_GAPS):
+                if len(cur) > 1:
+                    runs.append(np.array(cur))
+                cur = []
+            else:
+                cur.append(sv)
+        if len(cur) > 1:
+            runs.append(np.array(cur))
+        for k, r in enumerate(runs):
+            strand(mesh, f"{name} rib y{c:.0f}" + (f" p{k}" if k else ""), surf, r,
+                   np.full_like(r, c), off, MAT["gel_lime"], half_t=RIB_H)
 
 
 def liner_sheet(mesh, surf, topf, name):
@@ -710,6 +731,82 @@ def band(mesh, name, P, N, ht, mat):
     mesh.add_flat_quads(name + "_r3", strip(Po[-1, :], Pi[-1, :]), mat)
 
 
+def normal_at_u(u, y=None):
+    """Outward surface normal at a u value, with the body's height taper."""
+    th = theta_of_u(u)
+    if y is None:
+        n = np.stack([np.sin(th) / A, np.zeros_like(th), np.cos(th) / B], -1)
+        return n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12)
+    y = np.asarray(y, float)
+    kx, kz = shape(y)
+    kxp, kzp = shape(y + 0.5)
+    kxn, kzn = shape(y - 0.5)
+    ts = np.stack([A * kx * np.cos(th), np.zeros_like(th), -B * kz * np.sin(th)], -1)
+    ty = np.stack([A * (kxp - kxn) * np.sin(th), np.ones_like(th),
+                   B * (kzp - kzn) * np.cos(th)], -1)
+    n = np.cross(ts, ty)
+    return n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12)
+
+
+def _strap_frame(u_c, y_c):
+    """Across, run and normal at a point of the strap's centre line."""
+    P0 = np.array(point_u(np.array([u_c]), np.array([y_c]), 0.0))[0]
+    e1 = np.array(point_u(np.array([u_c + 1.0]), np.array([y_c]), 0.0))[0] - P0
+    e1 /= np.linalg.norm(e1)
+    e2 = np.array(point_u(np.array([u_c]), np.array([y_c + 1.0]), 0.0))[0] - P0
+    e2 -= e1 * (e2 @ e1)
+    e2 /= np.linalg.norm(e2)
+    N = np.cross(e1, e2)
+    N /= np.linalg.norm(N)
+    if N @ np.array(normal_at_u(np.array([u_c]), np.array([y_c])))[0] < 0:
+        N = -N
+    return e1, e2, N
+
+
+def strap_tip(mesh, name, u_c, y_c, R, off, ht=0.85, bevel=0.45):
+    """A rounded, bevelled end for the 40 mm webbing (phase 11).
+
+    A half-disc R 20 mm in the strap's own plane closes each cut end, with a
+    0.45 mm bevel on both faces, so the end is a sewn round tip and no raw slab
+    edge shows. The band's flat end face at the same line is inside this cap.
+    """
+    e1, e2, N = _strap_frame(u_c, y_c)
+    ph = np.linspace(0.0, math.pi, 13)
+    rings = [(off + ht, R - bevel), (off + ht - bevel, R),
+             (off - ht + bevel, R), (off - ht, R - bevel)]
+    R3 = [np.array(point_u(u_c + rr * np.cos(ph), y_c - rr * np.sin(ph), o))
+          for (o, rr) in rings]
+    er = np.cos(ph)[:, None] * e1 - np.sin(ph)[:, None] * e2
+    er /= np.linalg.norm(er, axis=1, keepdims=True)
+    c_out = np.array(point_u(np.array([u_c]), np.array([y_c]), off + ht))[0]
+    c_in = np.array(point_u(np.array([u_c]), np.array([y_c]), off - ht))[0]
+    mat = MAT["webbing"]
+    n = len(ph)
+    V = np.array([[c_out, R3[0][k], R3[0][k + 1]] for k in range(n - 1)]).reshape(-1, 3)
+    mesh.add_raw(name + " face", V, np.tile(N, (len(V), 1)),
+                 np.arange(len(V)).reshape(-1, 3), mat)
+    V = np.array([[c_in, R3[3][k + 1], R3[3][k]] for k in range(n - 1)]).reshape(-1, 3)
+    mesh.add_raw(name + " face in", V, np.tile(-N, (len(V), 1)),
+                 np.arange(len(V)).reshape(-1, 3), mat)
+    kn = [np.tile(N, (n, 1)), (N + er) / math.sqrt(2.0), er,
+          (-N + er) / math.sqrt(2.0)]
+    for k in range(1, 4):
+        Aq, Bq = R3[k - 1], R3[k]
+        quads = np.stack([Aq[:-1], Aq[1:], Bq[1:], Bq[:-1]], 1)
+        norms = np.stack([kn[k - 1][:-1], kn[k - 1][1:], kn[k][1:], kn[k][:-1]], 1)
+        mesh.add_quads(name + f" bevel{k}", quads, norms, mat)
+
+
+def stitches(mesh, name, u_c, y_c, off):
+    """One row of six thread stitches across the webbing (phase 11)."""
+    e1, e2, N = _strap_frame(u_c, y_c)
+    axes = np.stack([e2, e1, N], 1)
+    for k in range(-2, 3):
+        c = np.array(point_u(np.array([u_c + k * 6.0]), np.array([y_c]),
+                             off + 0.85 + 0.15))[0]
+        box(mesh, name + " stitch", c, (2.4, 0.9, 0.30), MAT["liner"], axes=axes)
+
+
 def shoulder_bridge(mesh, sf0, sf_dir, sb0, sb_dir, name):
     """The 55 mm shoulder strap as flat webbing lying over the shoulder.
 
@@ -743,16 +840,19 @@ def shoulder_bridge(mesh, sf0, sf_dir, sb0, sb_dir, name):
     d = np.linspace(-20.0, 20.0, 9)
     drop = 120.0
     rows, acc = [], []
+    s_f = sf0 + sf_dir * STRAP_RUN
+    s_b = sb0 + sb_dir * STRAP_RUN
     for du in d:
-        s_f = sf0 + sf_dir * 130.0
-        s_b = sb0 + sb_dir * 130.0
         u_f = -293.0 + s_f + du
         u_b = 197.0 + s_b + du
         u_b = ((u_b - u_f + 490.0) % 980.0) - 490.0 + u_f
         y_f = float(np.asarray(top_front(s_f)).reshape(-1)[0])
         y_b = float(np.asarray(top_back(s_b)).reshape(-1)[0])
-        ys_f = np.linspace(y_f - drop, y_f, 14)
-        ys_b = np.linspace(y_b - drop, y_b, 14)
+        # phase 11: the band stops 20 mm above the 120 mm mark; a rounded tip
+        # cap (strap_tip) fills the last 20 mm, so the end is still 120 mm below
+        # the crown and is a sewn round end instead of a straight cut.
+        ys_f = np.linspace(y_f - drop + 20.0, y_f, 14)
+        ys_b = np.linspace(y_b - drop + 20.0, y_b, 14)
         # 3.2 mm off the surface: the panel carries 3 mm ribs and a 1.7 mm band
         # buried under a rib is invisible, which is why the run never read
         P_f = np.array([point_u(u_f, y, 3.2) for y in ys_f])
@@ -788,6 +888,14 @@ def shoulder_bridge(mesh, sf0, sf_dir, sb0, sb_dir, name):
         across /= np.linalg.norm(across, axis=1, keepdims=True) + 1e-12
         geom_ribbon(mesh, name + " edge", rail_pts, across, 0.70, rail_n, 0.70,
                     MAT["webbing"], seg=10)
+    # phase 11: sewn ends. A 20 mm half-round cap with a 0.45 mm bevel closes
+    # each run, and a row of six stitches sits 10 mm above each tip.
+    u_f0 = -293.0 + s_f
+    u_b0 = 197.0 + s_b
+    u_b0 = ((u_b0 - u_f0 + 490.0) % 980.0) - 490.0 + u_f0
+    for u_c, y_c, tag in ((u_f0, y_f - drop + 20.0, " front"), (u_b0, y_b - drop + 20.0, " back")):
+        strap_tip(mesh, name + tag + " tip", u_c, y_c, 20.0, 3.2)
+        stitches(mesh, name + tag, u_c, y_c + 10.0, 3.2)
 
 
 def torso_form(mesh):
