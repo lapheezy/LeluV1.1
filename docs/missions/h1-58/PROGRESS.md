@@ -340,3 +340,44 @@ The viewer's gel reads paler than in the renders because the liner shows through
 it; the pendant's glass shows the emblem but without the rasteriser's refraction
 detail; and the vest has no display form in the file, as intended, so it stands
 as a garment shell.
+
+# Phase 4 — the listed defects, each fixed and re-shown
+
+Phase 3 was accepted as progress. This pass fixes what was listed, and every fix
+is in an image that was read again afterwards.
+
+| Defect | Cause | Fix | Where to look |
+|---|---|---|---|
+| Node bezel was a bar across the puck | a ring's plane was given the surface normal as one of its two axes, so the ring stood up through the puck | both ring axes now lie in the gel: a flat ring of R 18.1 around the 34 mm puck, 0.5 mm above it, plus the LED ring at R 19.2 | `vest-05`, `vest-06` |
+| Closure hardware was flat boxes | four boxes, no hinge | round wire bars (R 1.8): two end bars, two side bars, a centre bar, a tongue, a keeper, a folded tail; the hinge is two knuckles on a 0.9 mm pin with a riveted plate; stitch rows inside both webbing edges | `vest-03` |
+| Gel strands were flat plates with open ends | quad sheet with cut holes | every strand is a rounded tube (16 mm wide, 3.5 mm thick, elliptical section) with both ends closed by a fan cap; the four cast segments run 6 mm past their laps so the net is one piece | `vest-01`, `vest-06` |
+| Emblem was flat neon | the glass tint multiplies what is behind it by 0.26 and nothing put light back | a bloom pass: emissive mask, blurred six times at quarter resolution, added back; the emblem now has a core and a falloff | `pendant-05`, `pendant-01` |
+| Black band under the window | the frame had no front face below its window, so the window's lower edge opened into the empty shell | a front face is built from the outline below the window line (16.8 mm) at the bezel plane | `pendant-01` |
+| Straps read as handles, vest read as a barrel | straps bridged over the top edge; the display form and liner were near white | the strap now starts and ends on each panel's own top edge (arch 2 mm, not 7); the form and liner are mid grey, so the gel is the subject | `vest-01`, `vest-03`, `vest-04` |
+| Bail root step, bore off the arc centre, faceted section | the strap entered the shoulder as a thin fin; the bore sat 0.5 mm below the eye's arc centre; three points per corner | the root section is 7.8 mm deep and starts at y = 30.5 inside the shoulder; bore centre 43.9 mm, on the arc centre; five points per corner | `pendant-06`, `pendant-03` |
+| Module face printed a moire hatch | its flat face sat 1.6 mm off a wall that curves about 0.5 mm over the plate's width, so the face dipped behind the wall near its edges | the module stands 2.4 mm proud. **Contradiction 3 stays open: the body depth is not changed** | `pendant-03` |
+
+## Wiring, cells and boards
+
+- Every front node has a conductor: a spine under the front gel from y = 66 to
+  the module, one branch per node row at y = 90 and y = 165, and a 24 mm stub at
+  each puck. They are visible through the holes in the assembly and plain in the
+  internal view.
+- The cell is a pouch with a can, a stainless wrap seam and a gold foil tab.
+- The board carries five parts, a flex connector and four gold pins.
+- The back panel has no module and therefore no harness; that is how the row
+  reads, and it is still a gap in the design.
+
+## `npm test`, exact result
+
+`npm ci` installed 1002 MB from `package-lock.json`; free space stayed at 8.0 GB.
+`npm test` ran 4186 tests: **4139 pass, 14 fail, 0 cancelled**, duration 898 s.
+None of the 14 failing tests is in a file this phase touched. Their causes are
+pre-existing in the tree, for example:
+`leluverse/self/playbooks/cosmos-creative-runtime-integration.json` has no
+`id`, `title` or `why`, which fails
+`tests/self-change-awareness.test.ts:45`; and
+`tests/credential-exposure.test.ts` fails on
+`.github/workflows/contabo-provider-env.yml`. The journal and playbook added
+this phase pass their own checks: the journal is well formed and names an
+existing playbook, and every playbook step is a `note` with no script.

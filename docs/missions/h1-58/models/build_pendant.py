@@ -16,8 +16,8 @@ import sys
 import numpy as np
 
 from lelu_geometry import (box, cylinder, fan_normal, loft, loop_normals, offset_loop,
-                           poly_above, resample_loop, ribbon, ring_strip, teardrop_loop,
-                           torus, write_glb)
+                           poly_above, poly_below, resample_loop, ribbon, ring_strip,
+                           teardrop_loop, torus, write_glb)
 from lelu_render import MAT, Camera, Mesh, render, save_png
 
 # ---------------------------------------------------------------------------
@@ -41,7 +41,8 @@ PAD_W = 8.0       # dim-pad-width             proposed
 PAD_PROUD = 1.2   # dim-pad-proud-proposed    proposed
 MOD_H = 11.2      # dim-module-height         proposed
 MOD_W = 12.5      # dim-module-width          proposed (wider than the depth: flagged)
-MOD_PROUD = 1.6   # dim-module-proud-proposed proposed
+MOD_PROUD = 2.4   # dim-module-proud-proposed proposed; 1.6 let the flat face
+#                   dip behind the curved wall and print a moire hatch
 BUTTON_D = 6.0    # dim-button-dia            proposed
 BAIL_W = 8.5      # dim-bail-width            proposed
 BAIL_BORE = 1.8   # dim-bail-bore            proposed
@@ -116,7 +117,7 @@ def pendant_runs(outline, nrms):
     return out
 
 
-BORE_Y = 43.4          # bore centre: above the 40 mm shoulder, derived from the bail height
+BORE_Y = 43.9          # bore centre: on the eye's arc centre (45.9 - 2.0), derived
 BORE_R = BAIL_BORE / 2  # 0.9 mm, dim-bail-bore
 
 
@@ -170,11 +171,11 @@ def bail(mesh):
     one solid: chamfered outer wall, bore wall and a face at each side.
     """
     hw = BAIL_W / 2
-    top = np.array([33.0, 35.0, 37.0, 38.8, 40.4])
-    depth = np.array([2.55, 2.45, 2.25, 2.00, 1.75])
+    top = np.array([30.5, 33.0, 35.0, 37.0, 38.8, 40.4])
+    depth = np.array([3.90, 3.55, 3.05, 2.45, 2.00, 1.75])
     rows = []
     for y, hd in zip(top, depth):
-        sec = rounded_section(hw, hd, min(hd * 0.62, 1.0))
+        sec = rounded_section(hw, hd, min(hd * 0.72, 1.35), m=5)
         rows.append(np.hstack([sec[:, :1], np.full((len(sec), 1), y), sec[:, 1:]]))
     P = np.stack(rows)
     P = np.concatenate([P, P[:, :1]], 1)
@@ -295,6 +296,14 @@ def build(with_full_chain=True, with_back=True):
                np.hstack([outline, np.full((len(outline), 1), zf)]),
                np.hstack([win2, np.full((len(win2), 1), zf)]), MAT["copper_brushed"])
 
+    # 2a. front face below the window: without it the window's lower edge opened
+    #     into the empty shell and read as a black band under the glass
+    lower = poly_below(outline, BAND_Y)
+    if lower is not None and len(lower) > 2:
+        fan_normal(m, "PN-01 lower front face",
+                   np.hstack([lower, np.full((len(lower), 1), zf)]), [0, 0, 1],
+                   MAT["copper_brushed"])
+
     # 2b. inner skirt: closes the shell between the outer wall and the cavity
     #     wall, so no cavity part shows at a grazing angle (found in the H1.58
     #     side view: the PCB was visible through the body's side).
@@ -340,8 +349,21 @@ def build(with_full_chain=True, with_back=True):
                np.hstack([guide2, np.full((len(guide2), 1), gz1)]), [0, 0, 1],
                MAT["guide_acrylic"])
     emblem(m, c, gz1 + 0.02)
+    # a board with parts and a connector, not a slab (PN-05)
     box(m, "PN-05 main PCB", (0, 26, 1.9), (18, 12, 0.8), MAT["pcb"])
-    box(m, "PN-11 pouch cell", (0, 26.5, -0.6), (20, 14, 4.0), MAT["battery"])
+    for (bx, by, bw, bh, bz) in ((-5.2, 30.0, 3.2, 2.4, 0.9), (0.4, 31.2, 4.0, 1.6, 1.1),
+                                 (5.6, 29.4, 2.6, 3.0, 0.8), (-4.0, 22.6, 2.2, 1.8, 0.7),
+                                 (4.8, 22.2, 3.4, 2.0, 0.9)):
+        box(m, "PN-05 component", (bx, by, 2.3 + bz / 2), (bw, bh, bz), MAT["charcoal"])
+    box(m, "PN-05 flex connector", (0.0, 19.4, 2.3), (7.0, 1.6, 1.2), MAT["black_soft"])
+    for k in range(1, 5):
+        px = -3.0 + k * 1.5
+        box(m, "PN-05 connector pin", (px, 18.4 + 0.0, 2.35), (0.5, 0.8, 0.5), MAT["gold"])
+
+    # a pouch cell with a foil tab and a wrap seam (PN-11), not a plain box
+    box(m, "PN-11 pouch cell", (0, 26.5, -0.6), (19.0, 14.0, 3.6), MAT["battery"])
+    box(m, "PN-11 cell seam", (0, 26.5, -0.6), (20.2, 15.2, 0.5), MAT["steel"])
+    box(m, "PN-11 cell tab", (5.0, 34.2, -0.6), (5.0, 2.6, 0.4), MAT["gold"])
     # gasket land: 0.6 mm silicone under the back plate (dim-gasket)
     ring_strip(m, "PN-30 gasket",
                np.hstack([offset_loop(outline, 1.05), np.full((len(outline), 1), zb + BACKPLATE)]),

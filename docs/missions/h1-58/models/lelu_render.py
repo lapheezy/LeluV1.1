@@ -35,10 +35,10 @@ MATERIALS = [
     dict(name="gel_lime", albedo=(0.520, 0.850, 0.215), metal=0.0, rough=0.13),
     dict(name="gel_mint", albedo=(0.600, 0.880, 0.470), metal=0.0, rough=0.35),
     dict(name="gold", albedo=(1.000, 0.760, 0.330), metal=1.0, rough=0.16),
-    dict(name="form_grey", albedo=(0.560, 0.565, 0.575), metal=0.0, rough=0.85),
+    dict(name="form_grey", albedo=(0.300, 0.305, 0.315), metal=0.0, rough=0.85),
     dict(name="gasket", albedo=(0.075, 0.075, 0.080), metal=0.0, rough=0.72),
     dict(name="webbing", albedo=(0.055, 0.055, 0.060), metal=0.0, rough=0.80),
-    dict(name="liner", albedo=(0.660, 0.640, 0.610), metal=0.0, rough=0.92),
+    dict(name="liner", albedo=(0.345, 0.335, 0.320), metal=0.0, rough=0.92),
     dict(name="flex_bus", albedo=(0.100, 0.085, 0.060), metal=0.5, rough=0.35),
     dict(name="guide_acrylic", albedo=(0.055, 0.052, 0.070), metal=0.0, rough=0.10),
     # the glass tint multiplies what is behind it by 0.26, so the emblem has to
@@ -347,6 +347,28 @@ def shade(P, nbuf, mbuf, V, shadow, ao):
     return np.clip(x, 0, 1) ** (1 / 2.2)
 
 
+def add_bloom(img, mbuf, W, H, strength=0.60):
+    """Soft glow around every emissive part, so a lit element has a falloff."""
+    e = np.zeros((H, W, 3))
+    for i, m in enumerate(MATERIALS):
+        if m.get("emis"):
+            sel = mbuf == i
+            if sel.any():
+                e[sel] = m["emis"]
+    if not e.any():
+        return img
+    k = 4
+    h, w = H // k, W // k
+    small = e[:h * k, :w * k].reshape(h, k, w, k, 3).mean((1, 3))
+    for _ in range(6):
+        small = (small + np.roll(small, 1, 0) + np.roll(small, -1, 0)
+                 + np.roll(small, 1, 1) + np.roll(small, -1, 1)) / 5.0
+    big = np.repeat(np.repeat(small, k, 0), k, 1)
+    out = img.copy()
+    out[:h * k, :w * k] += big * strength
+    return np.clip(out, 0, 4.0)
+
+
 def split_by_material(mesh, ids, keep):
     """A copy of the mesh with only the triangles whose material is (or is not) in ids."""
     sub = Mesh()
@@ -478,7 +500,7 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
         ortho = (centre, r, u, KEY_DIR, half)
         smap = np.full((shadow_res, shadow_res), -1e18, np.float32)
         rasterise(solid, cam, shadow_res, shadow_res, zbuf=smap, depth_only=True, ortho=ortho)
-        bias = half * 0.0062
+        bias = half * 0.0090
 
     img = np.zeros((RH, RW, 3), np.float64)
     mask = np.zeros((RH, RW), bool)
@@ -505,6 +527,7 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
     img = np.where(mask[..., None], img, b)
     if glass is not None:
         img = glass_composite(img, glass, cam, RW, RH, depth=zbuf)
+    img = add_bloom(img, mbuf, RW, RH)
     out = img.reshape(H, ss, W, ss, 3).mean((1, 3))
     print(f"  render {label or 'image'} {W}x{H} ss={ss} tris={len(mesh.t):,} {time.time()-t0:.1f}s")
     return out

@@ -53,21 +53,23 @@ VEST_VIEWS = [
     ("07-human-scale", (12, 3, 1450, (0, 200, 0))),
 ]
 
+# two axes, so every layer clears the one below it and stays on its own joint
 PENDANT_EXPLODE = [
-    ("PN-02 glass", (0, 0, 24.0)),
-    ("PN-03 light guide", (0, 0, 15.0)),
-    ("PN-05 main PCB", (0, 0, 7.5)),
-    ("PN-11 pouch cell", (0, 0, -3.0)),
-    ("PN-30 gasket", (0, 0, -19.0)),
-    ("PN-29 back plate", (0, 0, -27.0)),
+    ("PN-02 glass", (6.0, 0, 24.0)),
+    ("PN-03 light guide", (3.0, 0, 15.0)),
+    ("PN-05 main PCB", (-3.0, 0, 7.5)),
+    ("PN-11 pouch cell", (-6.0, 0, -3.0)),
+    ("PN-30 gasket", (-9.0, 0, -19.0)),
+    ("PN-29 back plate", (-12.0, 0, -27.0)),
 ]
 
 VEST_EXPLODE = [
-    ("V-20", (0, 0, 118.0)),
-    ("V-03 closure left", (86.0, 0, 0)),
-    ("V-04 closure right", (-86.0, 0, 0)),
-    ("V-01 front panel", (0, 0, 62.0)),
-    ("V-02 back panel", (0, 0, -62.0)),
+    ("V-20", (30.0, 0, 118.0)),
+    ("V-03 closure left", (86.0, 0, 18.0)),
+    ("V-04 closure right", (-86.0, 0, 18.0)),
+    ("V-01/V-02 shoulder strap", (0, 26.0, 0)),
+    ("V-01 front panel", (18.0, 0, 62.0)),
+    ("V-02 back panel", (-18.0, 0, -62.0)),
 ]
 
 
@@ -106,9 +108,12 @@ def main(argv):
                  os.path.join(OUT, "vest-08-exploded.png"))
 
     if "internal" in want:
-        print("[pendant] internal (back plate and cavity floor off)")
-        pi = build_pendant.build(with_back=False).build()
-        save_png(render(pi, cam(200, 12, 105, (0, 26, 0)), W, H, ss=2,
+        # the cover glass is left unbuilt, so the inside of the window is open:
+        # guide, lit emblem, board with its parts and the cell are all visible
+        print("[pendant] internal (cover glass off)")
+        pi = build_pendant.build(with_back=True).build()
+        pi = filtered_copy(pi, ["PN-02 glass", "PN-03 light guide", "PN-03 emblem"])
+        save_png(render(pi, cam(22, 16, 92, (0, 25, 0)), W, H, ss=2,
                         label="pendant internal"),
                  os.path.join(OUT, "pendant-09-internal.png"))
         print("[vest] internal (front gel sheets removed)")

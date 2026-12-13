@@ -94,6 +94,15 @@ def teardrop_loop(n_arc=56, n_line=7):
     return loop
 
 
+def poly_below(loop, y_max):
+    """The part of a closed loop below a horizontal line, as an open polygon."""
+    L = np.asarray(loop, float).copy()
+    L[:, 1] = -L[:, 1]
+    r = poly_above(L, -y_max)
+    r[:, 1] = -r[:, 1]
+    return r
+
+
 def poly_above(loop, y_min):
     """The part of a closed loop above a horizontal line, as an open polygon."""
     above = loop[:, 1] > y_min
