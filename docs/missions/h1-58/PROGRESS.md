@@ -233,3 +233,44 @@ Unchanged from phase 2, and one more was found by building:
    3.2 mm plate. The ring is drawn threaded from the front face, which is the
    only placement that does not cross the plate; the pair of rows still needs a
    decision.
+
+# Phase 3C — the photoreal view set
+
+Fourteen images, 1600 × 2000 px each, plain background, one render per view
+(`models/render_views.py`). Seven per product: front, rear, side, three-quarter,
+two close-ups and one human-scale view. Every image was read before it was
+kept, and `views/INDEX.md` records what each one shows and what is still wrong
+in it.
+
+Camera: 30° field of view, key light up-left-front, fill from the right, rim and
+back light, one shadow map, screen-space occlusion, and a separate glass pass
+with screen-space refraction, Fresnel and a two-lobe highlight.
+
+| Product | Files | Pixels |
+|---|---|---|
+| Pendant | `views/pendant-01-front.png` … `pendant-07-human-scale.png` | 1600 × 2000 each |
+| Vest | `views/vest-01-front.png` … `vest-07-human-scale.png` | 1600 × 2000 each |
+
+The vest views carry the neutral grey display form, which is a display aid and
+is not in `vest.glb`. The pendant human-scale view is the whole 500 mm chain and
+not a neck, because a neck form is not part of the product.
+
+## What the read found, and what was changed for it
+
+- The emblem was too dim behind the glass: the tint multiplies what is behind it
+  by 0.26, so its emission was raised to about four times the colour it should
+  read on the outside. The glTF exporter carries that through
+  `KHR_materials_emissive_strength`.
+- The glass leaked a cyan sliver at the window's top edge from a too-strong
+  refraction offset; the offset is 50 instead of 90.
+- The screw heads on the module read as white pegs; they are now short dark
+  heads that sit below the plate face.
+
+## What is still wrong, in these images
+
+Named so nobody reads the set as a finished product: the emblem has no bloom;
+the pendant's pad and module break both silhouettes; the vest's neckline is wide
+and low and the display form's neck is a plain cylinder; the shoulder straps read
+as loops; the side closures show hardware as rods with rings; the gel strands
+are prismatic; the nodes' bezel ring reads as a bar across the puck; and the
+exploded and internal views are single-axis separations, not assembly drawings.
