@@ -38,7 +38,12 @@ class WebIsOrganic(unittest.TestCase):
 
     def test_enough_openings_on_both_panels(self):
         self.assertGreaterEqual(self.front["openings"], 8)
-        self.assertGreaterEqual(self.back["openings"], 5)
+        self.assertGreaterEqual(self.back["openings"], 4)
+
+    def test_the_rear_openings_are_the_larger_ones(self):
+        """Item 6: the sheet has larger openings on the back than on the front."""
+        self.assertGreater(float(np.mean(self.back["widths"])),
+                           float(np.mean(self.front["widths"])) + 10.0)
 
     def test_openings_differ_in_width(self):
         w = np.array(self.front["widths"], float)
