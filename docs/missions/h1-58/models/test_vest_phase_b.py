@@ -428,3 +428,29 @@ class B2Round3(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class B2Round6(unittest.TestCase):
+    """Round 6: the straps lie on the shoulder, and the drips are the sheet's."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mesh = build()
+
+    def test_every_strap_lies_on_the_shoulder(self):
+        """No strap point floats: each path station sits on the form's surface.
+
+        The number is the worst gap between a strap's centre line and the surface
+        below it, after the offset the strap is placed at. The old chord path
+        floated 50-65 mm off the body, which is why it read as an arc.
+        """
+        self.assertEqual(len(bv.STRAP_GAP), 4, bv.STRAP_GAP)
+        self.assertLess(max(bv.STRAP_GAP.values()), 2.0, bv.STRAP_GAP)
+        self.assertGreater(max(bv.STRAP_FLOAT.values()), 20.0, bv.STRAP_FLOAT)
+
+    def test_the_drips_take_their_length_from_the_sheet(self):
+        """Eleven fingers, and the longest is the mask's longest, not a clamp."""
+        self.assertEqual(len(bv.DRIP_STATS), 11)
+        lens = [v["length_mm"] for v in bv.DRIP_STATS.values()]
+        self.assertGreater(max(lens), 70.0)
+        self.assertLess(min(lens), 35.0)

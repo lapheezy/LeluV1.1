@@ -52,14 +52,20 @@ def find_drips(m, min_gap=15, window=7):
     xs = np.nonzero(m.any(0))[0]
     edges = [int(xs.min()), int(xs.max())]
     cuts = [edges[0]] + valleys + [edges[1]]
+    # the hem is the row most columns end on; a drip's length is measured from
+    # that row, not from the notch beside it. Round 5 measured from the notch, so
+    # the two spans next to the armhole read 0.399 H and 0.767 H and had to be
+    # clamped. There is no clamp now.
+    have = bot >= 0
+    vals, counts = np.unique(bot[have], return_counts=True)
+    hem_row = int(vals[np.argmax(counts)])
     out = []
     for a, b in zip(cuts[:-1], cuts[1:]):
         if b - a < min_gap:
             continue
         i = a + int(np.argmax(sm[a:b + 1]))
         out.append({"x0": int(a), "x1": int(b), "centre_px": int(i),
-                    "tip_px": int(bot[i]),
-                    "hem_px": int(round(min(sm[a], sm[b]))),
+                    "tip_px": int(bot[i]), "hem_px": hem_row,
                     "width_px": int(b - a)})
     for d in out:
         d["length_px"] = int(d["tip_px"] - d["hem_px"])

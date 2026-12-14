@@ -756,6 +756,26 @@ def gel_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w=9.5,
                    sb_dir, f"{name} {k + 1}", half_w)
 
 
+STRAP_GAP = {}     # worst |path height above the body - the set offset|, in mm
+STRAP_FLOAT = {}   # how far the chord path used to float above the body, in mm
+
+
+def nearest_form_point(P):
+    """The nearest point on the display form at P's own height, and its distance.
+
+    B2 round 6: the strap path was a straight chord from a front edge to a back
+    edge with a sine bump on it, so over the shoulder it floated. Every point is
+    now moved onto the form's own surface, sampled from `point_u` at that height,
+    so the strap cannot leave the body.
+    """
+    y = float(P[1])
+    ss = np.linspace(-490.0, 490.0, 361)
+    pts = np.asarray(point_u(ss, np.full_like(ss, y), 0.0), float).reshape(-1, 3)
+    d = np.linalg.norm(pts - np.asarray(P, float), axis=1)
+    k = int(np.argmin(d))
+    return pts[k], float(d[k])
+
+
 def _one_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w):
     """One round gel rope from the front panel edge to the back panel edge."""
     s_f = sf0 + sf_dir * 120.0
@@ -777,11 +797,25 @@ def _one_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w):
     P += [np.array(point_u(np.array([u_b]), np.array([y]), off))[0]
           for y in np.linspace(y_b, y_b - 26.0, 5)[1:]]
     P = np.array(P)
+    # round 6: every path point is pulled onto the shoulder's own surface, so no
+    # part of a strap floats and both straps of a shoulder follow separate paths.
+    assert_off = half_w * 0.45 + 1.0      # how far the strap's centre sits off
+    float_max, gap_max = 0.0, 0.0
+    for i in range(len(P)):
+        q, dist = nearest_form_point(P[i])
+        float_max = max(float_max, dist)   # how far the old chord path floated
+        out = np.array([q[0], 0.0, q[2]])
+        nrm = np.linalg.norm(out)
+        out = out / nrm if nrm > 1e-6 else np.array([0.0, 0.0, 1.0])
+        P[i] = q + out * assert_off
+        gap_max = max(gap_max, abs(nearest_form_point(P[i])[1] - assert_off))
     n = len(P)
     radii = np.full(n, half_w)
     radii[:4] = [2.0, 5.0, 8.0, 9.0]
     radii[-4:] = [9.0, 8.0, 5.0, 2.0]
     gel_rope(mesh, name, P, radii, MAT["gel_neon"], seg=16, flat=0.55)
+    STRAP_GAP[name] = round(gap_max, 3)
+    STRAP_FLOAT[name] = round(float_max, 2)
 
 
 def body_form(mesh, inset=5.5):
@@ -843,9 +877,10 @@ def sheet_drips():
         return []
     out = []
     for d in data["drips"]:
-        out.append((d["centre_norm"],
-                    float(np.clip(d["width_over_height"], 0.021, 0.052)),
-                    float(np.clip(d["length_over_height"], 0.079, 0.236))))
+        # round 6: no clamp. The length is measured from the hem row, so every
+        # span is a real finger and the sheet's numbers set it.
+        out.append((d["centre_norm"], d["width_over_height"],
+                    d["length_over_height"]))
     return out
 
 
@@ -864,6 +899,8 @@ def hem_drips(mesh, surf, drips, s0, s1, rounds=5):
     H = max(float(V[:, 1].max()), 1.0)
     placed = []
     for n, (c, w_f, l_f) in enumerate(drips):
+        if l_f * H < 6.0:
+            continue            # the mask's notch row: a zero-length span, not a drip
         s = s0 + c * (s1 - s0)
         r = max(4.0, 0.5 * w_f * H)
         L = l_f * H
@@ -895,7 +932,7 @@ def hem_drips(mesh, surf, drips, s0, s1, rounds=5):
     return placed
 
 
-def fit_to_sheet(mesh, limit=(0.55, 1.15)):
+def fit_to_sheet(mesh, limit=(0.45, 1.15)):
     """Scale the vest and the form so the outline matches the sheet's widths.
 
     B2 round 4: the outline came from constants, so the model was 1.01 of its
@@ -927,8 +964,10 @@ def fit_to_sheet(mesh, limit=(0.55, 1.15)):
     f_all = (top - V[:, 1]) / H
     cur = np.zeros(len(bands))
     for j, f in enumerate(bands):
-        sel = np.abs(f_all - f) < 0.035
-        cur[j] = 2.0 * float(np.abs(V[sel, 0]).max()) if sel.any() else 0.0
+        # a narrow window and the 90th percentile: the max over a wide band picked
+    # up a wider neighbour and left the band short (round 5: -0.059 at 5 %)
+        sel = np.abs(f_all - f) < 0.0125
+        cur[j] = 2.0 * float(np.percentile(np.abs(V[sel, 0]), 90)) if sel.any() else 0.0
     want = want_w * H
     fac = np.where(cur > 1.0, want / np.maximum(cur, 1e-6), 1.0)
     fac = np.clip(fac, limit[0], limit[1])
