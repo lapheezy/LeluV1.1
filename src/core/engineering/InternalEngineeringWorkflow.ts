@@ -890,6 +890,13 @@ function isContextOverflow(result: ReasonResult): boolean {
 
 /** How much of the repository goes into ONE prompt. `LELU_ENGINEERING_CONTEXT_CHARS` overrides it. */
 const IMPLEMENTATION_CONTEXT_CHARS = Number(process.env.LELU_ENGINEERING_CONTEXT_CHARS ?? "10000");
+/**
+ * The completion budget for one edit set. A provider that refuses a request
+ * for size (a daily or per-minute token limit) refuses it before a token is
+ * generated, and the reservation includes this number. It is configurable so
+ * a small change can fit a small remaining budget instead of waiting a day.
+ */
+const IMPLEMENTATION_MAX_TOKENS = Number(process.env.LELU_ENGINEERING_MAX_TOKENS ?? "2400");
 
 /**
  * Distribute a character budget across the files she chose.
@@ -1311,7 +1318,7 @@ export async function runInternalEngineering(
       // the run reported "no files" — a timeout dressed as an empty edit set.
       // A bounded edit set is what this step is for; the deadline is sized for
       // the hardware and the remainder is left to the revision loop.
-      maxTokens: 2_400,
+      maxTokens: IMPLEMENTATION_MAX_TOKENS,
       timeoutMs: 600_000,
       temperature: 0,
       // H1.21G measured three empty implementation replies from Groq and

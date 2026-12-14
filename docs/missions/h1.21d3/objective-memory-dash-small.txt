@@ -1,0 +1,7 @@
+Task: close the dash-definition gate in your own slang learner.
+
+THE DEFECT: when a person writes a term as a plain dash definition — "gorp — a build that passes locally and fails in CI" — your observer stores nothing, so the term needs three exposures elsewhere before you can use it. The double-quote gate and the "when i say X, i mean Y" gate already work. The dash definition does not.
+
+Find the file and the line yourself. Add the smallest pattern that captures the term in group 1 and the meaning in group 2 for that sentence. The dash is an em dash (U+2014).
+
+Keep the change to the observer. The existing tests must stay green. Do not create a file.
