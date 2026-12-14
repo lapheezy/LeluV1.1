@@ -45,14 +45,14 @@ SHOULDER_D1 = 160.0
 # which shows thick drips, longest at centre front, each about a palm wide.
 # B2: twelve thin fingers across the front, longest about 90 mm at centre front,
 # not five fat lobes. Widths are half-widths, estimated from the sheet.
-DRIPS_FRONT = [(245.0, 26.0, 84.0), (205.0, 19.0, 50.0), (285.0, 19.0, 54.0),
-               (168.0, 17.0, 40.0), (322.0, 17.0, 44.0), (132.0, 16.0, 32.0),
-               (358.0, 16.0, 34.0), (100.0, 14.0, 26.0), (390.0, 14.0, 28.0),
-               (70.0, 12.0, 18.0), (420.0, 12.0, 20.0), (52.0, 11.0, 14.0),
-               (438.0, 11.0, 15.0)]
-DRIPS_BACK = [(245.0, 22.0, 40.0), (198.0, 16.0, 26.0), (292.0, 16.0, 28.0),
-              (155.0, 14.0, 20.0), (335.0, 14.0, 22.0), (115.0, 12.0, 15.0),
-              (375.0, 12.0, 16.0)]
+DRIPS_FRONT = [(245.0, 40.0, 52.0), (205.0, 30.0, 38.0), (285.0, 30.0, 40.0),
+               (168.0, 26.0, 30.0), (322.0, 26.0, 32.0), (132.0, 24.0, 26.0),
+               (358.0, 24.0, 26.0), (100.0, 22.0, 20.0), (390.0, 22.0, 22.0),
+               (70.0, 20.0, 16.0), (420.0, 20.0, 17.0), (52.0, 18.0, 12.0),
+               (438.0, 18.0, 13.0)]
+DRIPS_BACK = [(245.0, 34.0, 34.0), (198.0, 26.0, 24.0), (292.0, 26.0, 26.0),
+              (155.0, 22.0, 18.0), (335.0, 22.0, 20.0), (115.0, 20.0, 14.0),
+              (375.0, 20.0, 15.0)]
 
 # Hardware pads under the gel. The dock and the six front nodes need a solid
 # place to seat, so the gel rises over them: (s, y, spread mm, extra half
@@ -96,8 +96,8 @@ SECTION = [
     # y,     half width, half depth, lumbar inset, sternum bulge
     (-90.0,  182.0, 133.0,  0.0,  0.0),   # hip, 1000 mm block
     (-10.0,  173.0, 128.0,  2.0,  0.0),
-    ( 60.0,  163.0, 121.0,  9.0, -1.0),
-    (120.0,  152.0, 115.0, 16.0, -4.0),   # waist, 840 mm block, small of the back
+    ( 60.0,  160.0, 114.0,  9.0, -1.0),
+    (120.0,  142.0,  99.0, 16.0, -4.0),   # waist: 284 mm wide, 198 deep (was 304 x 230)
     (170.0,  164.0, 124.0,  9.0,  2.0),
     (205.0,  175.0, 135.0,  3.0,  6.0),   # chest, d-v-101
     (245.0,  202.0, 132.0,  0.0,  3.0),
@@ -230,7 +230,7 @@ def top_back(s):
 # ---------------------------------------------------------------------------
 
 def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0,
-              rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0, ni=224, nj=84,
+              rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0, ni=320, nj=120,
               tilt=(1.05, 2.05), elong=(0.26, 0.40)):
     """One panel of gel: the material between the seeded openings.
 
@@ -320,8 +320,8 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
             if min(c) >= CUT:
                 a, b, c2, d = idx
                 t = float(np.mean([np.linalg.norm(Pt[k] - Pb[k]) for k in idx]))
-                tv, tnv = ((deep_v, deep_nv) if t > 4.2 else
-                           (mid_v, mid_nv) if t > 1.8 else (thin_v, thin_nv))
+                tv, tnv = ((deep_v, deep_nv) if t > 4.6 else
+                           (mid_v, mid_nv) if t > 3.0 else (thin_v, thin_nv))
                 tv += [Pt[a], Pt[b], Pt[c2], Pt[a], Pt[c2], Pt[d]]
                 tnv += [Nt[a], Nt[b], Nt[c2], Nt[a], Nt[c2], Nt[d]]
                 back_v += [Pb[a], Pb[c2], Pb[b], Pb[a], Pb[d], Pb[c2]]
@@ -367,8 +367,8 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
                                        for n in range(len(top))]))
                 # B2 three-tone gel: bright where thin, olive mid, near-black
                 # olive where thick, as the sheet's colours are.
-                tv, tnv = ((deep_v, deep_nv) if tmean > 4.2 else
-                           (mid_v, mid_nv) if tmean > 1.8 else (thin_v, thin_nv))
+                tv, tnv = ((deep_v, deep_nv) if tmean > 4.6 else
+                           (mid_v, mid_nv) if tmean > 3.0 else (thin_v, thin_nv))
                 for n in range(1, len(top) - 1):
                     tv += [top[0], top[n], top[n + 1]]
                     tnv += [nrm[0], nrm[n], nrm[n + 1]]
@@ -722,14 +722,14 @@ def build(with_form=False):
     # B2: elongated petals, spaced so they never merge. Six slots in the first
     # two rows and five in the last two, because `layout` rejects any candidate
     # that leaves less than `gap` mm of ribbon: 21 of 22 slots land on the front.
-    panel(m, front, top_front, "V-01 front panel", VW.SEED, [4, 3, 4, 3],
-          DRIPS_FRONT, skip=pod_skip, rs=(34.0, 56.0), gap=9.0,
+    panel(m, front, top_front, "V-01 front panel", VW.SEED, [4, 4, 4, 3],
+          DRIPS_FRONT, skip=pod_skip, rs=(46.0, 64.0), gap=3.0,
           tilt=(0.15, 3.00), elong=(0.30, 0.55))
     # item 6: the rear carries the same web with larger openings. 58-78 mm radii
     # against the front's 30-56 mm, and a fourth drip so the hem runs on round
     # the back to the far seam.
-    panel(m, back, top_back, "V-02 back panel", VW.SEED + 9, [3, 3, 2],
-          DRIPS_BACK, rs=(44.0, 68.0), gap=11.0,
+    panel(m, back, top_back, "V-02 back panel", VW.SEED + 9, [4, 3, 3],
+          DRIPS_BACK, rs=(54.0, 76.0), gap=3.0,
           tilt=(0.10, 3.05), elong=(0.30, 0.55))
     gel_strap(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")
     gel_strap(m, 538.0, -1.0, 48.0, 1.0, "V-01/V-02 shoulder strap B")

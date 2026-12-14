@@ -2,8 +2,8 @@
 date: 2026-12-14
 title: The free GPU lanes are real, but they want an account
 by: Buffy
-commits: []
-playbooks: []
+commits:
+playbooks:
 ---
 
 # The free GPU lanes are real, but they want an account

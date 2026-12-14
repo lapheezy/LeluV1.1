@@ -439,3 +439,147 @@ THREE_API_KEY=… npx tsx scripts/forge-three-ws.ts \
 ```
 
 It prints `job_id`, `path`, `tier`, `backend`, `inline`, `wall_ms`, `bytes`.
+
+---
+
+# Part 3 — safe for the repo, then wired in
+
+Date: 2026-12-14. Branch: `freebuff/808fbc2d96daf06beef2d77b`.
+
+## 1. The repo is sound
+
+`npm ci` → **exit 0** (`docs/missions/3d-benchmark-part1/logs/` holds the logs).
+`npx tsc -b --force` → **exit 2**, 9 errors, all before my work:
+
+| file | errors | whose |
+| --- | --- | --- |
+| `src/core/projects/flagship/Specification.ts:982` | 1 | pre-existing |
+| `src/core/projects/flagship/TestChecks.ts:104,128,168,169,170` | 7 | pre-existing |
+| `src/core/projects/flagship/spec/PendantSpecification.ts:1767` | 1 | pre-existing |
+
+My two errors were fixed: `ThreeWsForge.ts` reused `status` for the payload
+string and the HTTP number (now `httpStatus`), and `let done` inferred too
+narrow a type (now `ForgePayload`). Nothing in `src/core/forge/ThreeWsForge.ts`,
+`scripts/forge-three-ws.ts`, `plugins/forge/productPipeline.ts`,
+`plugins/productPipelineApi.ts` or `tests/product-pipeline.test.ts` errors.
+
+Full suite (`npm test`) → see `logs/part3-tests.log`: **4191 tests, 4143 pass,
+15 fail**. The log was captured before one fix: my part 3 journal wrote
+`playbooks: []`, which `tests/self-change-awareness.test.ts` reads as the string
+`"[]"`. The three journals are fixed. That test still fails, now on another
+chat's `journal/2026-12-13-h1-58-straps.md`, which has the same `[]`; the
+playbook test fails on `playbooks/cosmos-creative-runtime-integration.json`,
+which has no `id`, `title` or `why`. Both are pre-existing and outside this
+work, so I left them and named them.
+The other failing names are in the log (`GenesisInterface` overlays, chat
+durability/streaming, playbook wording, coat/catsuit nodes, provider-credential
+workflow). None of them touch the files above.
+
+`node_modules/` stays untracked; no model cache is committed.
+
+## 2. The pipeline, wired in
+
+`plugins/forge/productPipeline.ts` + `plugins/productPipelineApi.ts`, mounted
+in both `server.ts` and `vite.config.ts` beside the Forge.
+
+| route | what it does |
+| --- | --- |
+| `GET /api/products/backends` | what can generate, why, and which lane would run |
+| `GET /api/products/ui` | the page that shows the lane, the reason and the progress |
+| `POST /api/products/jobs` | `{name, kind, views[]}` → **202** at once |
+| `GET /api/products/jobs/<id>?name=` | steps, progress, times, validation, reimport |
+| `GET /api/products/file?path=` | the stored model, preview or final picture |
+
+Order, as set: intake → view analysis → backend → generate → assemble →
+validate → export → reimport → preview → final. Capability decides the lane:
+
+- `three.ws` when `THREE_API_KEY` is set (key from the environment only).
+- `procedural` (the measured generators in `gel/`) when it is not. Blender is
+  reported as present or absent; it is not installed here, so export runs
+  in-process and the job says so.
+
+A person sees the lane on `/api/products/ui` before the run, and in the job
+record: `backend`, `backendReason`, `backendFailure`, and one line per step.
+If `three.ws` is chosen and then fails, the failure is kept by name
+(`bad_request`, `sign_in_required`, …), the job becomes **`degraded`**, and the
+procedural lane is named as the one that produced the geometry. It is never
+reported as an equal result.
+
+Real run of the procedural lane, recorded in `shots/part3-pipeline-job.json`:
+
+| step | result |
+| --- | --- |
+| generate | 2,345 ms — 253,478 triangles, 703,244 vertices, 133 parts |
+| assemble | 21 ms — 133 meshes, 133 primitives |
+| validate | 31 ms — 253,478 triangles, 68 materials, mesh valid |
+| export | 5 ms — 20,027,680 B |
+| reimport | 33 ms — 253,478 triangles read back, sha256 `45863e9d22bb…`, matches |
+| **preview** | **27,701 ms** (800×1000, ss=1) |
+| **final** | **73,844 ms** (1600×2000, ss=2) |
+
+The POST returns before any of that work runs; the steps are written to the
+job file as they finish, so a page can poll while the model is built.
+
+## 3. The visual gaps
+
+| gap | before | after |
+| --- | --- | --- |
+| waist | 304 mm wide, 46 mm under the chest | **284 mm, 66 mm under a 350 mm chest** (`build_vest.py` SECTION row 120) |
+| openings | separate petals, 23–36 mm, coverage 0.83 | petals meet: **11 petals → 7 voids** on the front, 7 on the back, widths 61–185 mm, coverage 0.75 / 0.69 (`gap=3.0`, `rs=(46,64)`) |
+| drips | widest lobe 26 mm and 84 mm deep — a finger | **widest 40 mm and 52 mm deep**, tip power 3.4 / 0.55 for a bulb (`vest_web.py:drips`) |
+| shoulder strap | gel ended at the panel edge | strap carried from H1.58 (`gel_strap`, `build_vest.py:660,734`) now meets a sloping shoulder (SECTION rows 245–306) |
+| copper | flat paint in three.js | procedural equirectangular environment, prefiltered with `PMREMGenerator` (`viewer/app.js`) |
+| rim sawtooth | bright teeth at every opening | **reduced, not removed** — see below |
+| refraction | rasteriser tints instead of bending light | unchanged and stated: the rasteriser tints; three.js shows the file's real transmission |
+
+Pictures, all real captures:
+
+- `shots/part3-sheet-waist.png`, `part3-sheet-web-front.png`,
+  `part3-sheet-hem-drips.png`, `part3-sheet-shoulder-strap.png`,
+  `part3-sheet-rim-teeth.png`, `part3-sheet-copper.png`
+- renders: `part3-vest-01-front.png`, `-02-rear`, `-03-side`, `-04-three-quarter`,
+  `-05-closeup-web.png` (1600×2000, same 1085 mm camera, fov 30, ss=2 as H1.58)
+- viewer: `part3-lelu-vest-04-three-quarter.png`,
+  `part3-lelu-pendant-01-front.png`
+
+## 4. The re-exported vest
+
+`models/part2-vest-new.glb` (part 3 geometry, same file name the viewer uses):
+
+- **253,478 triangles, 703,244 vertices, 133 parts, 68 materials**
+- 20,027,680 B; bounds 392.0 × 426.2 × 285.9 mm
+- `KHR_materials_transmission` on `gel_neon 0.96`, `gel_mid 0.92`,
+  `gel_deep`/`gel_jade 0.86`, with `KHR_materials_volume` and
+  `KHR_materials_ior`; `alphaMode BLEND` only on `glass_black`
+- reimport read back 253,478 triangles and the same material count; sha256
+  `45863e9d22bb…`
+
+The triangle count went up from 147,090 because the panel grid went from
+224×84 to 320×120 while chasing the rim teeth.
+
+## 5. What still fails
+
+- **The rim sawtooth is still there.** I tested three causes: mesh resolution
+  (224×84 → 320×120), the Fresnel rim on back-facing triangles (now
+  front-facing only), and the material band boundary that sat exactly on the rim
+  thickness (moved from 1.8 to 3.0 mm through). None removed it. It is the cut
+  rim's own triangles: the sheet is cut on the contour with one flat triangle per
+  cell edge, and those triangles catch the light as teeth. A rounded rim bead
+  was tried in part 2 and caused a different artifact under alpha blending. The
+  honest fix is a bevel along the contour (a swept tube with its own shading
+  pass) or a real renderer.
+- **The rasteriser tints, it does not bend light.** `alpha_composite` multiplies
+  the backdrop by a per-thickness tint and adds a highlight and a rim. A real
+  refracted render would need a path tracer or a transmission pass: three.js
+  does it in the browser in about a second per frame at 1000×1000 with 253 k
+  triangles; Cycles (already available through the Blender lane when a Blender
+  binary exists) would cost tens of seconds per still; neither is installed here.
+- The straps read at the shoulder but do not continue down the back as clearly
+  as the reference's webbing.
+- The web is merged, but its strands are thick compared with the reference's
+  thin, wet ribbons.
+- The procedural lane ignores the reference pictures: it builds the product
+  described by the H1.38 rows, not the object in the photograph. Only the
+  three.ws lane consumes the views, and that lane cannot run without the key.
+- No real three.ws generation ran. The lane is wired, capability-detected, and
+  its failures are named; the key still does not exist.

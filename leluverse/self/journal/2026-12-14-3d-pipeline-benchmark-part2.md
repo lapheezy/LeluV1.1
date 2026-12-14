@@ -1,3 +1,11 @@
+---
+date: 2026-12-14
+title: The client and the four causes
+by: Buffy
+commits: a55e4c1c
+playbooks:
+---
+
 # 2026-12-14 — the client and the four causes
 
 Part 1 said what was wrong and what was missing. Part 2 was supposed to fix it.

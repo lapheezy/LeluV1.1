@@ -618,7 +618,11 @@ def alpha_composite(img, gel, cam, W, H, depth, y_off=0, h_full=None):
         P = cam.point(gx, gy + y_off, np.where(front, zz, 1.0), W, Hf)
         V = cam.eye - P
         V /= np.linalg.norm(V, axis=-1, keepdims=True) + 1e-12
-        cosv = np.abs(nx * V[..., 0] + ny * V[..., 1] + nz * V[..., 2])
+        # Signed, not absolute: a back-facing triangle at an opening rim was
+        # given the full Fresnel rim term and read as a bright tooth. Only a
+        # surface turned toward the camera gets a rim now.
+        cosv = nx * V[..., 0] + ny * V[..., 1] + nz * V[..., 2]
+        cosv = np.where(cosv > 0, cosv, 0.0)
         ndl = np.clip(nx * KEY_DIR[0] + ny * KEY_DIR[1] + nz * KEY_DIR[2], 0, 1)
         ndf = np.clip(nx * FILL_DIR[0] + ny * FILL_DIR[1] + nz * FILL_DIR[2], 0, 1)
         mat = MATERIALS[int(gel.m[ti])]
@@ -632,9 +636,9 @@ def alpha_composite(img, gel, cam, W, H, depth, y_off=0, h_full=None):
         hv /= np.linalg.norm(hv, axis=-1, keepdims=True) + 1e-12
         spec = np.clip(nx * hv[..., 0] + ny * hv[..., 1] + nz * hv[..., 2], 0, 1) ** 28
         col = (alb * shade[..., None] + emis
-               + 0.28 * rim[..., None] * np.array([0.70, 0.96, 0.35])
+               + 0.12 * rim[..., None] * np.array([0.70, 0.96, 0.35])
                + 0.55 * spec[..., None])
-        alpha = float(mat.get("alpha", 0.5)) * (0.55 + 0.45 * rim)
+        alpha = float(mat.get("alpha", 0.5)) * (0.80 + 0.20 * rim)
         m = front
         a_ = alpha[m][:, None]
         # Transmission, not paint: what is behind the gel is multiplied by the

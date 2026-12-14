@@ -151,7 +151,7 @@ async function readJson(res: Response): Promise<ForgePayload> {
 
 export const ThreeWsForge = {
   /** POST /api/forge. Returns the raw payload; `run` turns it into a result. */
-  async submit(input: { imageUrls: string[]; tier?: ThreeWsTier }, key = readKey()): Promise<ForgePayload & { status: number }> {
+  async submit(input: { imageUrls: string[]; tier?: ThreeWsTier }, key = readKey()): Promise<ForgePayload & { httpStatus: number }> {
     if (!input.imageUrls.length || input.imageUrls.length > 6) {
       throw new ThreeWsForgeError("bad_request", "image_urls takes 1 to 6 views of one object.");
     }
@@ -167,7 +167,7 @@ export const ThreeWsForge = {
     });
     const payload = await readJson(res);
     if (!res.ok) throw classify(res.status, payload);
-    return { ...payload, status: res.status };
+    return { ...payload, httpStatus: res.status };
   },
 
   /** GET /api/forge?job=<id> until done or failed. */
@@ -219,10 +219,10 @@ export const ThreeWsForge = {
     const t0 = Date.now();
     const payload = await ThreeWsForge.submit({ imageUrls: input.imageUrls, tier: input.tier }, key);
     const inline = String(payload.status ?? "").toLowerCase() === "done" && Boolean(payload.glb_url);
-    let done = payload;
+    let done: ForgePayload = payload;
     if (!inline) {
       if (String(payload.status ?? "").toLowerCase() === "failed") {
-        throw new ThreeWsForgeError("failed", payload.error ?? payload.message ?? "The job failed at submit.", { status: payload.status, body: payload });
+        throw new ThreeWsForgeError("failed", payload.error ?? payload.message ?? "The job failed at submit.", { status: payload.httpStatus, body: payload });
       }
       if (!payload.job_id) {
         throw new ThreeWsForgeError("unknown", "The submit answer named neither a finished model nor a job id.", { body: payload });

@@ -57,6 +57,7 @@ import { createModelApi } from "./plugins/modelApi.ts";
 import { createExecutionEvidenceApi } from "./plugins/executionEvidenceApi.ts";
 import { createAcquisitionApi } from "./plugins/acquisitionApi.ts";
 import { createMeshyForgeApi } from "./plugins/meshyForgeApi.ts";
+import { createProductPipelineApi } from "./plugins/productPipelineApi.ts";
 import { createAsreApi } from "./plugins/asreApi.ts";
 import { createFoundryApi } from "./plugins/foundryApi.ts";
 import { createAccessGate } from "./plugins/accessGate.ts";
@@ -550,6 +551,10 @@ createAcquisitionApi({
 // LÉLU 3D Forge — the only holder of the Meshy credential (see meshyForgeApi.ts).
 const forgeApi = createMeshyForgeApi((key) => process.env[key]);
 forgeApi.attach(middlewares);
+// Product pipeline: references → capability-chosen backend → geometry →
+// validation → export → reimport → preview → final. Answers at once; the work
+// continues in the background so no request waits on a model.
+createProductPipelineApi((key: string) => process.env[key], { projectRoot: process.cwd() }).attach(middlewares);
 // ASRE files its finished geometry in the same Forge ledger (job kind "asre").
 createAsreApi((key) => process.env[key], { forgeStore: forgeApi.forge.store }).attach(middlewares);
 // Character Foundry: reference intelligence, immutable versions and Cycles renders — local only.

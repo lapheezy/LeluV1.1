@@ -151,7 +151,10 @@ def drips(s, lobes):
         u = np.abs(s - c) / r
         # A gel drip is a fat lobe with a rounded tip, not a blade: the 0.80
         # power keeps the sides full and closes the tip in a tight curve.
-        out = out + np.where(u < 1.0, dep * np.clip(1.0 - u ** 2.6, 0.0, 1.0) ** 0.80, 0.0)
+        # part 3: a lobe, not a finger. The exponent 3.4 keeps the sides full
+        # for most of the drop and the 0.55 root rounds the tip into a bulb;
+        # 2.6 / 0.80 grew a spike that read as a thin finger.
+        out = out + np.where(u < 1.0, dep * np.clip(1.0 - u ** 3.4, 0.0, 1.0) ** 0.55, 0.0)
     return out
 
 

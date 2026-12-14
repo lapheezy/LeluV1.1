@@ -16,6 +16,7 @@ import { createModelApi } from "./plugins/modelApi.ts";
 import { createExecutionEvidenceApi } from "./plugins/executionEvidenceApi.ts";
 import { createAcquisitionApi } from "./plugins/acquisitionApi.ts";
 import { createMeshyForgeApi } from "./plugins/meshyForgeApi.ts";
+import { createProductPipelineApi } from "./plugins/productPipelineApi.ts";
 import { createAsreApi } from "./plugins/asreApi.ts";
 import { createFoundryApi } from "./plugins/foundryApi.ts";
 import { createInstagramApi } from "./plugins/instagramApi.ts";
@@ -112,6 +113,8 @@ export default defineConfig(({ mode, command }) => {
   // LÉLU 3D Forge: Meshy jobs, the credit ledger and the asset store. The
   // Meshy key is read here, server-side, and nowhere else.
   const forgeApi = createMeshyForgeApi(envReader, { poll: command === "serve" });
+  // The product pipeline shares the Forge asset root and answers at once.
+  const productApi = createProductPipelineApi(envReader, { projectRoot: process.cwd() });
   // ASRE: local zero-spend reconstruction (TripoSR CPU, Blender) and the component character.
   // Its finished geometry is filed in the SAME Forge ledger (job kind "asre").
   const asreApi = createAsreApi(envReader, { forgeStore: forgeApi.forge.store });
@@ -124,12 +127,14 @@ export default defineConfig(({ mode, command }) => {
       configureServer(server: any) {
         modelApi.attach(server.middlewares);
         forgeApi.attach(server.middlewares);
+        productApi.attach(server.middlewares);
         asreApi.attach(server.middlewares);
         foundryApi.attach(server.middlewares);
       },
       configurePreviewServer(server: any) {
         modelApi.attach(server.middlewares);
         forgeApi.attach(server.middlewares);
+        productApi.attach(server.middlewares);
         asreApi.attach(server.middlewares);
         foundryApi.attach(server.middlewares);
       },
