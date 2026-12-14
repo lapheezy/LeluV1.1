@@ -300,7 +300,10 @@ test("a model that chooses a path outside src/ or tests/ fails without writing a
   const run = await runInternalEngineering(OBJECTIVE, { copyFactory: factory, reason });
 
   assert.equal(run.status, "failed");
-  assert.match(run.summary, /neither an existing source file nor a valid new path/);
+  // The refusal must name the real reason: the path is not a listed file and
+  // its parent directory does not exist in this repository.
+  assert.match(run.summary, /chose no usable file/);
+  assert.match(run.summary, /not a listed file, and config is not a real directory/);
   assert.equal(run.filesChanged.length, 0);
   assert.equal(factory.last().files.get("src/core/engineering/Demo.ts"), SOURCE);
 });

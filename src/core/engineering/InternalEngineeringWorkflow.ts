@@ -12,9 +12,20 @@
  *   5. apply it to the isolated copy
  *   6. run syntax, relevant tests and a typecheck IN THAT COPY
  *   7. read the failures
- *   8. revise the patch once, with the real failure output
+ *   8. revise the patch, with the real failure output
  *   9. produce a reviewable diff
- *  10. request owner approval — and STOP
+ *  10. ask the owner ONE question: apply this verified diff?
+ *  11. with that decision, apply it through the existing applier,
+ *      run the same check in the real tree, and commit it with
+ *      LÉLU Engineering as the author
+ *
+ * THE ONLY PERSONAL STOP
+ *
+ * A change that passes its checks is never applied by itself. It is
+ * applied only when `deps.decision` carries one owner decision. With
+ * that decision the SAME loop applies the verified diff and commits
+ * it; there is no second request, no second approval and no separate
+ * apply step for a person to run by hand.
  *
  * WHY THIS IS A MODULE AND NOT A ROUTE
  *
@@ -27,12 +38,11 @@
  *
  * WHAT IT CANNOT DO
  *
- * It has no apply path. It cannot approve itself, write to the real
- * project, commit, push or raise autonomy. Approval is a separate
- * endpoint that refuses this identity, and application stays on the
- * owner's authenticated L5 path. That is a structural property, not
- * a convention: there is no callback here that writes outside the
- * copy.
+ * It cannot approve itself, push, or raise autonomy. Without a
+ * decision it writes nothing outside the isolated copy: the finisher
+ * is injected, and no branch here calls it unless `deps.decision`
+ * exists. The commit it makes is local and ordinary; a push stays a
+ * separate, owner-started act.
  * ==========================================================
  */
 
@@ -108,9 +118,66 @@ export interface WorkflowDeps {
    * when it checks for stale targets, which is why it must be the real one.
    */
   hash?: (text: string) => string;
+  /**
+   * The owner's single decision. Absent = the loop stops after the checks.
+   * Present = the loop applies the verified diff, re-checks the real tree and
+   * commits it as LÉLU Engineering. The decision is never made here.
+   */
+  decision?: FinishDecision;
+  /**
+   * The transport that applies and commits. It is injected because this module
+   * has no Node APIs. It is called ONLY when `decision` exists.
+   */
+  finish?: FinishFn;
 }
 
-export type WorkflowStatus = "awaiting-approval" | "failed" | "blocked";
+export type WorkflowStatus = "awaiting-approval" | "committed" | "failed" | "blocked";
+
+/**
+ * The one decision the loop cannot make itself.
+ *
+ * It says WHO approved, WHEN, and WHY. It is passed in by the caller;
+ * the loop never creates one. When it is absent the loop stops after
+ * the checks and changes nothing outside its copy.
+ */
+export interface FinishDecision {
+  decidedBy: string;
+  decidedAt: number;
+  reason: string;
+}
+
+/** Everything the finisher needs to apply, verify and commit this run. */
+export interface FinishRequest {
+  runId: string;
+  objective: string;
+  filesChanged: string[];
+  diff: DiffEntry[];
+  baseHashes: Record<string, string | null>;
+  /** The three checks from the pass that passed, verbatim. */
+  checks: WorkflowCheck[];
+  tests: string[];
+  workspace: { id: string; root: string };
+  decision: FinishDecision;
+}
+
+export interface FinishCommit {
+  sha: string;
+  author: string;
+  message: string;
+  /** `git log -1` for this commit, as git printed it. */
+  log: string;
+}
+
+export interface FinishResult {
+  ok: boolean;
+  applied: string[];
+  /** The same test, run in the real tree after the write. */
+  postApply: CheckResult | null;
+  commit: FinishCommit | null;
+  detail: string;
+}
+
+export type FinishFn = (request: FinishRequest) => Promise<FinishResult>;
 
 export interface WorkflowCheck {
   name: "syntax" | "test" | "typecheck";
@@ -122,14 +189,18 @@ export interface WorkflowCheck {
 }
 
 export interface ApprovalRequest {
-  required: true;
+  /** True when the loop is waiting for the decision; false once it is given. */
+  required: boolean;
   requestedAt: number;
   /** What the owner is being asked to decide about. */
   subject: string;
-  /** False by construction: this workflow has no apply path. */
+  /** False by construction: the caller supplies the decision. */
   selfApproved: false;
-  /** How the owner may apply it, if they approve. */
+  /** How the loop finishes this run, if the owner approves. */
   applyVia: string;
+  /** The decision, when one was given. */
+  decidedBy?: string;
+  decision?: string;
 }
 
 export interface InternalRunResult {
@@ -151,6 +222,8 @@ export interface InternalRunResult {
   patch: string;
   attribution: AttributionEntry[];
   approval: ApprovalRequest | null;
+  /** Present only when a decision was given: the real apply and commit. */
+  finish?: FinishResult | null;
   workspace: { id: string; root: string } | null;
   summary: string;
   error?: string;
@@ -168,6 +241,8 @@ export interface InternalRunResult {
 
 export type RunFailureKind =
   | "objective"
+  /** Approved, but the apply, the real-tree check or the commit failed. */
+  | "finish"
   | "provider"
   | "truncated"
   | "malformed-output"
@@ -627,15 +702,31 @@ export function salvageEditObjects(text: string): unknown[] {
 export function applyGeneratedEdits(
   originals: Record<string, string>,
   edits: GeneratedEdit[],
-): { ok: true; files: Array<{ path: string; content: string; created: boolean }> } | { ok: false; error: string } {
+): { ok: true; files: Array<{ path: string; content: string; created: boolean }>; alreadyApplied: string[] } | { ok: false; error: string } {
   const working: Record<string, string> = { ...originals };
   const created = new Set<string>();
   const touched = new Set<string>();
+  /**
+   * EDITS THAT ARE ALREADY IN THE FILE ARE NOT APPLIED TWICE.
+   *
+   * Measured in H1.21D2: the first pass wrote the change, the revision pass
+   * re-sent the SAME line edit, and the replacement was inserted on top of
+   * itself. The file grew a duplicate pattern at line 88 ("Invalid character"),
+   * the test file held three copies of one test at lines 127-146, and the run
+   * ended on a syntax error it had created. A revision works on the CURRENT
+   * text, so "the replacement is already at the target" is a real state, not
+   * a mistake to write again. It is reported, not silently dropped.
+   */
+  const alreadyApplied: string[] = [];
   for (const [index, edit] of edits.entries()) {
     const path = normalizeProjectPath(String(edit.path ?? ""));
     if (!path) return { ok: false, error: `Edit ${index + 1} has no path.` };
     if (typeof edit.create === "string") {
       if (path in originals) {
+        if (originals[path] === edit.create) {
+          alreadyApplied.push(`${path} (whole-file content is already in place)`);
+          continue;
+        }
         return { ok: false, error: `Edit ${index + 1} would replace the whole existing file ${path}; existing files take search/replace edits.` };
       }
       if (!NEW_FILE_PATTERN.test(path) || path.split("/").includes("..")) {
@@ -694,6 +785,16 @@ export function applyGeneratedEdits(
         };
       }
       const replacementLines = edit.replaceLines === "" ? [] : edit.replaceLines.split("\n");
+      /** The replacement is already at this position: a repeat, not a change. */
+      const atPosition = lines.slice(lineFrom - 1, lineFrom - 1 + replacementLines.length);
+      if (
+        replacementLines.length > 0 &&
+        atPosition.length === replacementLines.length &&
+        atPosition.every((line, position) => line === replacementLines[position])
+      ) {
+        alreadyApplied.push(`${path}:${lineFrom} (the replacement is already in the file)`);
+        continue;
+      }
       lines.splice(lineFrom - 1, lineTo - lineFrom + 1, ...replacementLines);
       working[path] = lines.join("\n");
       touched.add(path);
@@ -704,6 +805,12 @@ export function applyGeneratedEdits(
       return { ok: false, error: `Edit ${index + 1} on ${path} needs non-empty "search" and a "replace" string.` };
     }
     const occurrences = working[path].split(edit.search).length - 1;
+    // A short replacement ("x") can occur by coincidence, so the "already
+    // applied" test needs text substantial enough to be the same edit.
+    if (occurrences === 0 && edit.replace.length >= 12 && working[path].split(edit.replace).length - 1 === 1) {
+      alreadyApplied.push(`${path} (the replacement is already in the file)`);
+      continue;
+    }
     if (occurrences !== 1) {
       /*
        * Measured in H1.8: an edit whose anchor was written from memory (the
@@ -748,7 +855,7 @@ export function applyGeneratedEdits(
   const files = [...touched]
     .filter((path) => created.has(path) || working[path] !== originals[path])
     .map((path) => ({ path, content: working[path], created: created.has(path) }));
-  return { ok: true, files };
+  return { ok: true, files, alreadyApplied };
 }
 
 function firstLines(text: string, count = 6): string {
@@ -1800,6 +1907,19 @@ export async function runInternalEngineering(
       }
       lastEditRefusal = "";
       mark("revision", "proposed");
+      if (reapplied.files.length === 0) {
+        // Repeating an edit that is already in the file changes nothing. It is
+        // not written again, and the next pass reads the real check output.
+        record({
+          actor: "automated-validation",
+          action: "revision.already-applied",
+          detail: reapplied.alreadyApplied.join("; ") || "The revision produced no change to the current text.",
+        });
+        lastEditRefusal =
+          "Your revision repeated an edit that is already in the file, so nothing was written again. " +
+          "The file already has that text. Read the CURRENT content above and correct only what is still wrong.";
+        continue;
+      }
       for (const file of reapplied.files) await copy.write(file.path, file.content);
       currentFiles = [
         ...currentFiles.map((file) => {
@@ -1823,22 +1943,124 @@ export async function runInternalEngineering(
     const filesChanged = currentFiles.map((file) => file.path);
     const diff = await copy.diff(filesChanged);
     const patch = diff.map((entry) => entry.patch).join("\n");
+    const baseHashes = hashBase(filesChanged);
     record({ actor: "lelu-tool-execution", action: "diff.produced", detail: `${diff.length} file(s), ${diff.reduce((sum, entry) => sum + entry.addedLines, 0)} added / ${diff.reduce((sum, entry) => sum + entry.removedLines, 0)} removed line(s).` });
-    record({ actor: "human-approval", action: "approval.requested", detail: "Stopped at the approval boundary; nothing was applied to the real project." });
 
+    const subject = `${filesChanged.length} file(s) verified in ${copy.id}`;
+    /** The one decision. Without it, the loop stops here and writes nothing. */
+    if (!deps.decision) {
+      record({ actor: "human-approval", action: "approval.requested", detail: "Stopped at the one owner decision; nothing was applied to the real project." });
+      const approval: ApprovalRequest = {
+        required: true,
+        requestedAt: now(),
+        subject,
+        selfApproved: false,
+        applyVia:
+          "An owner decision passed to this run as deps.decision. The loop then applies the verified diff, " +
+          "re-runs the same check in the real tree and commits it as LÉLU Engineering.",
+      };
+      return result({
+        status: "awaiting-approval",
+        summary: `Verified ${filesChanged.length} file(s) in an isolated copy; application needs one owner decision.`,
+        provider,
+        model,
+        issue,
+        plan,
+        filesInspected,
+        filesChanged,
+        revisions,
+        diff,
+        patch,
+        approval,
+        baseHashes,
+        workspace: { id: copy.id, root: copy.root },
+      });
+    }
+    if (!deps.finish) {
+      record({ actor: "external-harness", action: "workflow.refused", detail: "A decision was given but no finisher was wired into the runtime." });
+      return result({
+        status: "blocked",
+        summary: "The owner approved this change, but this runtime has no apply-and-commit finisher, so nothing was written.",
+        error: "no finisher",
+        provider,
+        model,
+        issue,
+        plan,
+        filesInspected,
+        filesChanged,
+        revisions,
+        diff,
+        patch,
+        baseHashes,
+        workspace: { id: copy.id, root: copy.root },
+      });
+    }
+
+    /*
+     * THE SAME LOOP FINISHES THE CHANGE.
+     *
+     * The window, the checks and the diff above are the ones the owner saw.
+     * The finisher writes those bytes with the existing applier, runs the same
+     * test in the real tree, and commits with LÉLU Engineering as the author.
+     * A failure at any step rolls the tree back and reports the real output.
+     */
+    let finishResult: FinishResult;
+    try {
+      const finish = await deps.finish({
+        runId,
+        objective: trimmedObjective,
+        filesChanged,
+        diff,
+        baseHashes,
+        checks: steps.slice(-3),
+        tests: relevantTests,
+        workspace: { id: copy.id, root: copy.root },
+        decision: deps.decision,
+      });
+      finishResult = finish;
+      record({
+        actor: "lelu-tool-execution",
+        action: finish.ok ? "change.finished" : "change.finish-failed",
+        detail: finish.detail.slice(0, 1_500),
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      finishResult = { ok: false, applied: [], postApply: null, commit: null, detail: message };
+      record({ actor: "lelu-tool-execution", action: "change.finish-failed", detail: message });
+    }
     const approval: ApprovalRequest = {
-      required: true,
-      requestedAt: now(),
-      subject: `${filesChanged.length} file(s) verified in ${copy.id}`,
+      required: false,
+      requestedAt: deps.decision.decidedAt,
+      subject,
       selfApproved: false,
-      applyVia:
-        "An owner-authenticated decision (POST /api/self/engineering/approve) followed by the existing L5 apply path. " +
-        "This workflow has no apply capability and cannot approve itself.",
+      applyVia: "Applied and committed by this run under the owner decision above.",
+      decidedBy: deps.decision.decidedBy,
+      decision: deps.decision.reason,
     };
-
+    if (finishResult.ok) {
+      return result({
+        status: "committed",
+        summary: `Applied ${finishResult.applied.length} file(s), re-ran the same test in the real tree and committed as LÉLU Engineering.`,
+        provider,
+        model,
+        issue,
+        plan,
+        filesInspected,
+        filesChanged,
+        revisions,
+        diff,
+        patch,
+        approval,
+        finish: finishResult,
+        baseHashes,
+        workspace: { id: copy.id, root: copy.root },
+      });
+    }
     return result({
-      status: "awaiting-approval",
-      summary: `Verified ${filesChanged.length} file(s) in an isolated copy; application needs an authorized apply.real-project.`,
+      status: "failed",
+      summary: `The approved change was not finished: ${finishResult.detail}`,
+      error: finishResult.detail,
+      failure: { kind: "finish", detail: finishResult.detail },
       provider,
       model,
       issue,
@@ -1849,7 +2071,8 @@ export async function runInternalEngineering(
       diff,
       patch,
       approval,
-      baseHashes: hashBase(filesChanged),
+      finish: finishResult,
+      baseHashes,
       workspace: { id: copy.id, root: copy.root },
     });
   } catch (error) {
