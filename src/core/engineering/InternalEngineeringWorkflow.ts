@@ -1019,6 +1019,10 @@ export function applyGeneratedEdits(
         replacedRange.length === replacementLines.length &&
         replacedRange.every((line, at) => line === replacementLines[at])
       ) {
+        if (edit.expectFirst) {
+          // expectFirst confirms the existing content; skip this edit and continue with the set
+          continue;
+        }
         return {
           ok: false,
           error:
