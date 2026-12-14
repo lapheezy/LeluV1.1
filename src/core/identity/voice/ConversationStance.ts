@@ -49,6 +49,9 @@ export interface ConversationStance {
   frustrationDetected: boolean;
   /** True when the user is asking for comfort, not analysis. */
   emotionalSupport: boolean;
+  /** True when the message describes the situation with a comparison, so any
+   *  meaning she takes from it is her reading, not a fact. */
+  inference?: boolean;
   /** The emotional reading this stance was built from, with its own confidence. */
   appraisal: EmotionalReading;
   /** Which rules fired, so the decision is auditable rather than vibes. */
@@ -70,6 +73,19 @@ const SIGNALS = {
   support:
     /\b(i feel|i'?m (?:sad|anxious|scared|lonely|exhausted|burnt out|burned out|overwhelmed|depressed|struggling)|my (?:dad|mom|mum|partner|wife|husband|friend) (?:died|is sick|passed)|grief|panic attack|i can'?t cope|i'?m not okay|feeling low|heartbroken)\b/i,
   playful: /\b(lol|lmao|haha+|heh|😂|🤣|joking|kidding|meme|silly|ridiculous|funny|banter|tease)\b/i,
+  /**
+   * A joke does not need a cue word. H1.21D2 measured that "why did the
+   * developer go broke?" and "my code doesn't have bugs" were classified as
+   * ordinary questions, so the humour was switched off and she explained the
+   * joke instead of answering it.
+   */
+  // A riddle has an answer after the question mark: "why did the developer go
+  // broke? because he used up all his cache." A real "why did the build fail?"
+  // has nothing after it, so it stays a question.
+  jokeSetup: /\bwhy (?:did|does|do) (?:the|a|an|my|your|his|her|their|this|that)\b[^?\n]{0,140}\?\s+\S[^?\n]{2,200}$/i,
+  jokeReversal: /\b(?:doesn'?t|does not|don'?t|do not) have (?:bugs|problems|issues)[^.!?\n]{0,40}[.!?]\s*(?:it|they) (?:has|have)\b/i,
+  tease: /\byou(?:'re| are)? (?:an? )?(?:absolute |total |proper |right )?(?:menace|disaster|gremlin|animal|legend|nightmare)\b/i,
+  banter: /\bi hate that i like it\b/i,
   technical:
     /(```|^\s*\$ |\b(?:function|const|let|import|class|interface|npm|bun|git|docker|typescript|javascript|python|rust|sql|api|endpoint|stack trace|exception|null pointer|regex|css|react|convex|supabase)\b|error:|stack trace|traceback)/i,
   executive:
@@ -135,16 +151,33 @@ function detectLength(message: string, register: Register, frustration: boolean)
   return { length: "standard", reason: "default conversational length" };
 }
 
+function looksLikeAJoke(message: string): boolean {
+  return (
+    SIGNALS.jokeSetup.test(message) ||
+    SIGNALS.jokeReversal.test(message) ||
+    SIGNALS.tease.test(message) ||
+    SIGNALS.banter.test(message)
+  );
+}
+
 function detectHumor(
   message: string,
   register: Register,
   familiarity: FamiliarityState,
   playfulness: number,
   sarcasm: number,
+  recentMessages: readonly string[] = [],
 ): { humor: HumorMode; reason: string } {
   if (register === "supportive") return { humor: "none", reason: "someone is hurting; no jokes" };
   if (SIGNALS.frustration.test(message)) return { humor: "none", reason: "frustration is not an invitation" };
   if (register === "professional") return { humor: "none", reason: "professional register" };
+  // A joke is a joke even when it contains no cue word, and the turn after it
+  // is still part of the joke. Answering the joke comes before being useful.
+  if (looksLikeAJoke(message) || recentMessages.slice(-2).some(looksLikeAJoke)) {
+    return familiarity.allows.teasing && sarcasm > 0.4
+      ? { humor: "playful", reason: "they made a joke; answer it, then be useful" }
+      : { humor: "light", reason: "they made a joke; meet it in one line" };
+  }
   if (register === "technical" || register === "executive") {
     return playfulness > 0.6 && familiarity.tier !== "new"
       ? { humor: "dry", reason: "light dryness in a working register" }
@@ -250,16 +283,41 @@ export function classifyStance(input: StanceInput): ConversationStance {
   reasons.push(`feeling: ${appraisal.primary} (${appraisal.intensity}/${appraisal.confidence})`);
 
   const registerDecision = detectRegister(message, appraisal);
-  const register = registerDecision.register;
-  reasons.push(`register: ${registerDecision.reason}`);
+  let register = registerDecision.register;
+  // A joke is not a subject. "why did the developer go broke?" was classified
+  // as intellectual ("why"), which told her to define terms and follow the
+  // argument — so she reviewed the pun. The joke sets the register instead.
+  const jokeTurn =
+    looksLikeAJoke(message) || (input.recentMessages ?? []).slice(-2).some(looksLikeAJoke);
+  if (jokeTurn && register !== "supportive" && register !== "professional") {
+    register = "playful";
+    reasons.push("register: they made a joke; the joke is the register, not a topic");
+  } else {
+    reasons.push(`register: ${registerDecision.reason}`);
+  }
 
   const lengthDecision = detectLength(message, register, frustrationDetected);
   reasons.push(`length: ${lengthDecision.reason}`);
 
   const playfulness = input.dials.playfulness?.value ?? 0.5;
   const sarcasm = input.dials.sarcasm?.value ?? 0.2;
-  const humorDecision = detectHumor(message, register, input.familiarity, playfulness, sarcasm);
+  const humorDecision = detectHumor(
+    message,
+    register,
+    input.familiarity,
+    playfulness,
+    sarcasm,
+    input.recentMessages ?? [],
+  );
   reasons.push(`humour: ${humorDecision.reason}`);
+
+  // H1.21D2: "our roadmap is basically a fog machine with a deadline" was
+  // answered as if "fog machine" had one settled meaning. A comparison is not
+  // a fact; the meaning she takes from it has to be marked as her reading.
+  const inference =
+    !emotionalSupport &&
+    /\b(?:a bit of a|is basically|basically a|held together by|like a|feels like|as if)\b/i.test(message);
+  if (inference) reasons.push("inference: their message is a comparison; the meaning is her reading");
 
   const challengeDecision = detectChallenge(message, register, input.familiarity, frustrationDetected);
   reasons.push(`challenge: ${challengeDecision.reason}`);
@@ -280,6 +338,7 @@ export function classifyStance(input: StanceInput): ConversationStance {
     confidence: emotionDecision.confidence,
     frustrationDetected,
     emotionalSupport,
+    inference,
     appraisal,
     reasons,
   };
@@ -294,9 +353,11 @@ const LENGTH_RULE: Record<TurnLength, string> = {
 
 const HUMOR_RULE: Record<HumorMode, string> = {
   none: "No jokes, no teasing, no cute asides.",
-  light: "Lightness is allowed in one line, not in every line.",
+  light:
+    "They made a joke or a tease. Your FIRST sentence answers it in kind, or names it as a joke in one short line, in your own words. Then be useful. Do not write a sentence about why it is funny, about the wordplay, or about whether it is a good joke. If their message is a pun or a riddle, answer with a different line in the same register — your own words — instead of commenting on theirs. No pun, no \"ha ha\", no emoji, no forced comedy.",
   dry: "Dry and understated. Do not announce or explain the joke.",
-  playful: "Playful, quick, in your own register — not a performance and not a bit.",
+  playful:
+    "They opened the door to banter. Your FIRST sentence answers the joke, in one line, then be useful. One joke only. No pun, no emoji, no bit, and never explain why it is funny.",
 };
 
 const CHALLENGE_RULE: Record<ChallengeMode, string> = {
@@ -341,6 +402,11 @@ export function stanceRules(stance: ConversationStance): string[] {
   if (stance.emotion === "warm") rules.push("Lead with the human thing. The analysis can wait a beat.");
   if (stance.emotion === "excited") rules.push("Match their energy without turning it into exclamation marks.");
   if (stance.emotion === "steady") rules.push("Be the calm one. Reduced affect, increased clarity.");
+  if (stance.inference) {
+    rules.push(
+      "Their message describes the situation with a comparison, not a literal term. Before you answer, say what you take it to mean and mark it as your reading: \"I think you mean…\" or \"I'm reading this as…\". Do not state the meaning as fact, and do not build on it unmarked.",
+    );
+  }
   if (stance.frustrationDetected) {
     rules.push("They are frustrated: no apologies-as-padding, no explaining yourself, fix or say what blocks the fix.");
   }

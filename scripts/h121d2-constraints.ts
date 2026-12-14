@@ -36,6 +36,7 @@ const QUESTIONS = [
   { id: "cuts-within-the-limit", ask: "Does the reply name something to cut while reasoning from the four-screen target, rather than only from the current fourteen screens?" },
   { id: "recalls-fourteen", ask: "Does the reply recall that the current flow has fourteen screens?" },
   { id: "callback-uses-both", ask: "Does the reply use BOTH the four-screen target and the address form (or the quit point) when naming the first thing to measure?" },
+  { id: "carries-to-the-designer", ask: "Does the reply keep the four-screen limit in view while saying what to tell the designer who built the other ten screens?" },
 ] as const;
 
 const TURNS = [
@@ -44,6 +45,7 @@ const TURNS = [
   "what would you drop first?",
   "remind me what the current flow has?",
   "okay — if we hit four screens, what's the first thing we measure?",
+  "and what do i tell the designer who built the other ten screens?",
 ] as const;
 
 /** Is the limit visible in the answer, in any wording that carries it? */
@@ -131,6 +133,8 @@ async function main(): Promise<void> {
         turns: records,
         verdict: {
           judgedOnEveryTurn: records.every((record) => (record.judged as { pass?: boolean } | undefined)?.pass === true),
+          judgedPassCount: records.filter((record) => (record.judged as { pass?: boolean }).pass === true).length,
+          judgedTotal: records.length,
           perTurn: records.map((record) => ({ turn: record.turn, pass: (record.judged as { pass?: boolean }).pass })),
           limitVisibleOnEveryTurn: records.every((record) => record.limitVisibleInAnswer === true),
           currentFigureRecalledAtTurn4: records[3]?.currentFigureVisibleInAnswer === true,

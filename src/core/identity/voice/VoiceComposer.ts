@@ -135,11 +135,13 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
   // The constraints go directly after the turn's decisions. H1.21D2 measured
   // that the same block placed near the end was ignored by the engine: she
   // said "I don't know what your nine steps are" with the limit in view.
+  // Every user turn is scanned, not the last eight. A limit set in turn 1 was
+  // dropped once eight user turns had passed, which is the one place in this
+  // file where a constraint could genuinely disappear.
   const constraints = constraintBlock([
     ...(input.recentMessages ?? [])
       .filter((message) => message.role === "user" && typeof message.content === "string")
-      .map((message) => message.content)
-      .slice(-8),
+      .map((message) => message.content),
     input.prompt ?? "",
   ]);
   if (constraints.length > 0) lines.push("", constraints);
