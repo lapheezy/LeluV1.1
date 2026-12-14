@@ -37,6 +37,7 @@
  */
 
 import type { ReasonFn, ReasonResult } from "./InternalEngineeringReasoner.ts";
+import { verifyChangedTestAssertions } from "./TestAcceptance.ts";
 
 export type AttributionActor =
   /** The model actually reasoning about the objective. */
@@ -841,7 +842,22 @@ export function applyGeneratedEdits(
       if (typeof edit.replaceLines !== "string") {
         return { ok: false, error: `Edit ${index + 1} on ${path}: a line edit needs "replaceLines" (use "" to delete the range).` };
       }
-      if (lineFrom < 1 || lineTo < lineFrom || lineTo > lines.length) {
+      /*
+       * A REVERSED RANGE IS NAMED, NOT LUMPED IN WITH "OUTSIDE THE FILE".
+       *
+       * H1.21G: a range whose end came before its start was reported as "outside
+       * this file, which has N lines", which is false and sends the next attempt
+       * looking for a line that exists. The two refusals are now different.
+       */
+      if (lineTo < lineFrom) {
+        return {
+          ok: false,
+          error:
+            `Edit ${index + 1} on ${path}: the range ${lineFrom}-${lineTo} is reversed (it starts after it ends), ` +
+            `so it names no lines. Nothing was applied and no other edit in this set was kept.`,
+        };
+      }
+      if (lineFrom < 1 || lineTo > lines.length) {
         const near = numberedWindow(working[path], "", 24);
         return {
           ok: false,
@@ -921,6 +937,27 @@ export function applyGeneratedEdits(
         };
       }
       const replacementLines = edit.replaceLines === "" ? [] : edit.replaceLines.split("\n");
+      /*
+       * AN EDIT THAT CHANGES NOTHING IS REFUSED, NOT DROPPED.
+       *
+       * The return value below used to `filter` every path whose bytes were
+       * unchanged, so a wrong range that reproduced the lines it replaced simply
+       * vanished from the edit set while the run reported success. A no-op range
+       * is now a named refusal of the whole set, so the edit she wrote and the
+       * edit that is staged can never differ.
+       */
+      const replacedRange = lines.slice(lineFrom - 1, lineTo);
+      if (
+        replacedRange.length === replacementLines.length &&
+        replacedRange.every((line, at) => line === replacementLines[at])
+      ) {
+        return {
+          ok: false,
+          error:
+            `Edit ${index + 1} on ${path}: lines ${lineFrom}-${lineTo} already read exactly as the replacement, ` +
+            "so this edit changes nothing. Nothing was applied from this edit set; replace the lines that change.",
+        };
+      }
       const replaceEscape = escapesItsScope(working[path], lineFrom, edit.replaceLines);
       if (replaceEscape) {
         return { ok: false, error: `Edit ${index + 1} on ${path}: ${replaceEscape}. The range starts at module scope; put the statement inside the function that owns the state it uses.` };
@@ -978,6 +1015,14 @@ export function applyGeneratedEdits(
         error:
           `Edit ${index + 1} on ${path}: the replacement ends by repeating text that already follows the match, so the ` +
           "file would contain it twice. Replace only the lines that change; the text after the match stays where it is.",
+      };
+    }
+    if (edit.replace === edit.search) {
+      return {
+        ok: false,
+        error:
+          `Edit ${index + 1} on ${path}: the replacement is identical to the search text, so this edit changes nothing. ` +
+          "Nothing was applied from this edit set; replace the text that changes.",
       };
     }
     working[path] = working[path].replace(edit.search, () => edit.replace as string);
@@ -1908,8 +1953,37 @@ export async function runInternalEngineering(
       const testRun = relevantTests.length > 0
         ? await copy.run("test-files", relevantTests)
         : { ok: false, command: "(none)", exitCode: null, output: "No relevant test file was identified or created — zero tests ran.", durationMs: 0 };
-      steps.push({ name: "test", ok: testRun.ok, detail: relevantTests.length > 0 ? (testRun.ok ? `passed in ${testRun.durationMs}ms` : firstLines(testRun.output)) : testRun.output, command: testRun.command, exitCode: testRun.exitCode, durationMs: testRun.durationMs });
+      /*
+       * EXIT ZERO IS NOT THE CLAIM.
+       *
+       * H1.21G failed task C twice the same way: the source edit was right, the
+       * test was inserted one level inside an existing test, the test command
+       * exited 0, and the run was accepted while the assertion never ran at top
+       * level. So the acceptance is decided on the bytes the run produced, not
+       * on the command's exit code.
+       */
+      const acceptance = testRun.ok
+        ? verifyChangedTestAssertions({
+            originals,
+            files: currentFiles.map((file) => ({ path: file.path, text: file.content })),
+            testFiles: relevantTests,
+          })
+        : { ok: false as const, refusal: { code: "no-test-file" as const, detail: "No test command passed, so no assertion was proven to run." } };
+      const testDetail = relevantTests.length > 0 ? (testRun.ok ? `passed in ${testRun.durationMs}ms` : firstLines(testRun.output)) : testRun.output;
+      steps.push({
+        name: "test",
+        ok: testRun.ok && acceptance.ok,
+        detail: `${testDetail}${acceptance.ok ? "" : ` · acceptance refused: ${acceptance.refusal.detail}`}`,
+        command: testRun.command,
+        exitCode: acceptance.ok ? testRun.exitCode : 1,
+        durationMs: testRun.durationMs,
+      });
       record({ actor: "automated-validation", action: "check.test", detail: testRun.ok ? `passed: ${relevantTests.join(", ")}` : firstLines(testRun.output), durationMs: testRun.durationMs });
+      record({
+        actor: "automated-validation",
+        action: "check.test-acceptance",
+        detail: acceptance.ok ? acceptance.detail : acceptance.refusal.detail,
+      });
 
       const typecheck = await copy.run("typecheck", []);
       steps.push({ name: "typecheck", ok: typecheck.ok, detail: typecheck.ok ? `exit 0 in ${typecheck.durationMs}ms` : firstLines(typecheck.output), command: typecheck.command, exitCode: typecheck.exitCode, durationMs: typecheck.durationMs });
@@ -1917,7 +1991,8 @@ export async function runInternalEngineering(
 
       // Nothing staged cannot be green: an empty change would otherwise pass the
       // checks of an untouched copy and be handed over as validated work.
-      const green = currentFiles.length > 0 && syntax.ok && testRun.ok && typecheck.ok;
+      const green = currentFiles.length > 0 && syntax.ok && testRun.ok && acceptance.ok && typecheck.ok;
+      if (!acceptance.ok) lastEditRefusal = acceptance.refusal.detail;
       if (green) break;
 
       const onlyTheTestIsMissing =
