@@ -1,0 +1,47 @@
+=== H1.33 log 73 — her test on three arms (real test body, run in this tree)
+date: 2026-12-14T07:22:35Z
+command: tsx scripts/h1-33/three-arms.ts --workspace . --test tests/001-useIntegration.test.ts --source src/app/scene/genesis/integration/useIntegration.ts
+--- output:
+workspace /workspace/chats/84d15a2e8d81d60215320db5
+test      tests/001-useIntegration.test.ts
+source    src/app/scene/genesis/integration/useIntegration.ts
+
+A correct fix (her change)             exit=0 PASS (expect PASS)
+B incomplete fix (hour, no minutes)    exit=1 FAIL (expect FAIL)
+C no fix (HEAD)                        exit=1 FAIL (expect FAIL)
+
+--- A correct fix (her change)
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1077.684803
+--- B incomplete fix (hour, no minutes)
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/001-useIntegration.test.ts:15:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '1h',
+    expected: '1h 0m',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+--- C no fix (HEAD)
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/001-useIntegration.test.ts:15:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '60m 0s',
+    expected: '1h 0m',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+THREE ARMS: PASS (pass on A, fail on B, fail on C)
+EXIT_CODE=0

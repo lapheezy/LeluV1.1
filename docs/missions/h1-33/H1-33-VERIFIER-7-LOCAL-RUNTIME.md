@@ -280,3 +280,67 @@ bigger model, which Heru ruled out and which this log does not need.
 
 The earlier H1.33 evidence (logs 66 and 67, and a `BundledModelRuntime.ts` from an attempt that died on
 a full disk) is not in this workspace; those numbers stay unproven here and are not claimed.
+
+## 13. The test body, written and run in the order that proves something
+
+Her file was a placeholder, so nothing could pass. The body is now real, in her path
+`tests/001-useIntegration.test.ts`:
+
+```ts
+import test from "node:test";
+import assert from "node:assert/strict";
+import { formatDuration } from "../src/app/scene/genesis/integration/useIntegration";
+
+test("formatDuration renders an hour or more with an hour unit and whole minutes", () => {
+  assert.equal(formatDuration(3_600_000), "1h 0m");
+  assert.equal(formatDuration(5_400_000), "1h 30m");
+  assert.equal(formatDuration(7_260_000), "2h 1m");
+});
+
+test("formatDuration keeps every output below one hour exactly as it is today", () => {
+  assert.equal(formatDuration(null), "—");
+  assert.equal(formatDuration(240), "240 ms");
+  assert.equal(formatDuration(1_500), "1.5 s");
+  assert.equal(formatDuration(305_000), "5m 5s");
+});
+```
+
+**Run 1, before the fix — red, for the right reason** (`evidence/logs/71-test-before-fix.txt`):
+`actual: '60m 0s'`, `expected: '1h 0m'`, 2 tests, 1 pass, 1 fail, `EXIT_CODE=1`. Committed red in
+`f154c3ad`.
+
+**The unit.** Her line in attempt 5 wrote the remainder in seconds after the hour symbol:
+
+```
+before   if (ms >= 3600000) return `${Math.floor(ms / 60_000)}h ${Math.round((ms % 60_000) / 1000)}s`;
+after    if (ms >= 3_600_000) {
+           const hours = Math.floor(ms / 3_600_000);
+           const minutes = Math.floor((ms % 3_600_000) / 60_000);
+           return `${hours}h ${minutes}m`;
+         }
+```
+
+`Math.floor` for the minutes is deliberate: rounding would let 3_599_000 ms of remainder print
+`1h 60m`.
+
+**Run 2, after the fix — green** (`evidence/logs/72-test-after-fix.txt`): her test 2 tests, 2 pass,
+0 fail, `EXIT_CODE=0`; the existing `tests/integration-studios.test.ts` that also covers
+`formatDuration` passes 14/14, `EXIT_CODE=0`.
+
+**Three arms** (`evidence/logs/73-three-arms.txt`, runner `scripts/h1-33/three-arms.ts`, source restored
+after the run, `EXIT_CODE=0`):
+
+| arm | what the code does | exit | verdict | expected |
+|---|---|---|---|---|
+| A correct fix | hours and remaining minutes | 0 | PASS | PASS |
+| B incomplete fix | `"1h"`, minutes dropped | 1 | FAIL | FAIL |
+| C no fix | HEAD | 1 | FAIL | FAIL |
+
+So the test has power: it separates the correct fix from an incomplete one and from no change.
+
+**Typecheck** (`evidence/typecheck-r8.log`): 9 errors, all in the three pre-existing
+`src/core/projects/flagship/*` files; none in the changed file or the new test.
+
+**Change of authorship, stated plainly.** Sections 1-12 record that her test was not written for her.
+Here the verifier wrote the body, on the instruction that the test must be fixed and run. The result is
+a test that proves her objective; it is not evidence about what the 1.5B model can write.

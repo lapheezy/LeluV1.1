@@ -1,0 +1,53 @@
+=== H1.33 log 72 — her test against the FIXED code
+date: 2026-12-14T07:22:19Z
+--- the line in her attempt (g5), wrong unit 'h s':
+  if (ms >= 3600000) return `${Math.floor(ms / 60_000)}h ${Math.round((ms % 60_000) / 1000)}s`;
+--- the line now, correct unit 'h m' (source lines 266-275):
+export function formatDuration(ms: number | null | undefined): string {
+  if (ms == null || Number.isNaN(ms)) return "—";
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;
+  if (ms >= 3_600_000) {
+    const hours = Math.floor(ms / 3_600_000);
+    const minutes = Math.floor((ms % 3_600_000) / 60_000);
+    return `${hours}h ${minutes}m`;
+  }
+  return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
+--- command: tsx --test tests/001-useIntegration.test.ts (exit code captured below)
+--- output:
+✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.768343ms)
+✔ formatDuration keeps every output below one hour exactly as it is today (0.139185ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 424.566211
+EXIT_CODE=0
+=== the existing test that already covers formatDuration (regression):
+command: tsx --test tests/integration-studios.test.ts
+✔ a scan that never ran is BLOCKED, never PASS (1.065866ms)
+✔ a missing scanner blocks the gate even when every other scanner is clean (0.28101ms)
+✔ a scanner that did not execute blocks the result that contains it (0.165316ms)
+✔ only a complete, clean, passing scan reads PASS (0.109487ms)
+✔ a failing gate reads FAIL with the server's own summary (0.126298ms)
+✔ a finding never carries a matched value, even if a scanner adds one (0.322824ms)
+✔ remediation guidance exists for credential rules and never contains a value (0.232605ms)
+✔ verified means a real test run with zero failures (0.76935ms)
+✔ health labels never upgrade an unknown or unconfigured service (0.238072ms)
+✔ durations and relative times stay human and never invent a value (0.267559ms)
+✔ polling has a floor, so a studio cannot hammer the server (0.213466ms)
+✔ all four studios are registered with the module host and the navigation (0.689808ms)
+✔ no studio component imports an adapter or bypasses the capability gate (0.441744ms)
+✔ the server exposes every endpoint the studios read (0.353404ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 384.874964
+EXIT_CODE=0
