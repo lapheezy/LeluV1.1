@@ -126,5 +126,8 @@ describe("learning a term in one conversation", () => {
 
     const other = composeVoice({ prompt: "this is gorp again.", conversationId: "conv-b" });
     assert.doesNotMatch(other.text, /gorp/);
+  it("dash-definition pattern works for term extraction", () => {
+    assert.equal(extractTeachings("gorp — a build that passes locally and fails in CI")[0]?.term, "gorp");
   });
+});
 });
