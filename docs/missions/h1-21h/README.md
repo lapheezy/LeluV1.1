@@ -161,6 +161,18 @@ Two tests in `tests/h1-21h-edit-limit.test.ts` pin it: a 123-line declaration is
 
 **The window names the failing test and its file.** `failingTestDigest` puts this at the top of the first block: the test path, the function it calls, the module that function lives in, its import lines and the assertion at the named line. `logs/window-header-proof.txt` shows the real header for this objective.
 
+## Part 9 — one lexer, and a provider that names itself
+
+**Braces are counted in code only.** `scanCode` in `src/core/engineering/InternalEngineeringWorkflow.ts` is one lexer for comments, single and double quotes, template literals (with `${}` kept as code) and regex literals. It returns the same length and the same line breaks, so `declaredBlocks` and the prose check in `usesLaterDeclaration` now share one answer. Real spans on this file, from `logs/spans-part9.txt`:
+
+- `extractJsonObject 334-365 (32 lines)` — was 334-2605.
+- `applyGeneratedEdits 808-1077 (270 lines)`.
+- `numberedWindow` no longer swallows a thousand lines; the longest declaration left is `runInternalEngineering` at 1196 lines, which really does run to the end of the file.
+
+A test in `tests/h1-21h-edit-limit.test.ts` puts a `{` in a template literal, a `}` in a string and braces in a comment, and checks that the two declarations still report 1-6 and 8-10.
+
+**OpenRouter's real answer.** `logs/openrouter-live-part9.txt` and the run record show it plainly: HTTP **200**, one choice, message present, `finish_reason: length`, and no content. Its hidden reasoning was charged out of `max_tokens` and ate the whole budget. The reasoner now reads the body once, names the status, the model, the choice count, the finish reason and the first 500 characters, and retries once with double the budget (capped at 16,000). A 429 is named as a limit with its reset time, taken from `x-ratelimit-reset`. Three tests in `tests/h1-21h-provider-diagnostics.test.ts` pin all of it; none disables a provider.
+
 **She reached the file this time.** Her run on 2026-12-14 04:05 changed `src/core/engineering/InternalEngineeringWorkflow.ts` only, passed syntax and typecheck, and the test still failed; the revision then could not be generated because Groq hit its daily token limit (429, 39 minutes) and OpenRouter returned no usable text. So h1-10 did not land.
 
 **The progress line.** A dev-only pause exists now (`LELU_APPLY_DELAY_MS`, unset by default, changes no decision and no file), but no apply ran while it was set, so the counter was still not photographed. It is not claimed to work.

@@ -42,10 +42,16 @@
  * ==========================================================
  */
 
-import { resolveProviderCredentials, type CredentialProviderId } from "../model/ProviderCredentials.ts";
+import {
+  resolveProviderCredentials,
+  type CredentialProviderId,
+} from "../model/ProviderCredentials.ts";
 import { resolveModel } from "../ProviderModels.ts";
 import { endpointUrl, type EndpointId } from "../Endpoints.ts";
-import { classifyProviderFailure, type ProviderFailureKind } from "../AIProviderRegistry.ts";
+import {
+  classifyProviderFailure,
+  type ProviderFailureKind,
+} from "../AIProviderRegistry.ts";
 
 export interface ReasonRequest {
   system: string;
@@ -142,20 +148,21 @@ export interface CloudReasoningBackend {
 }
 
 /** The cloud rungs, in the order H1.9's policy prefers them. */
-export const CLOUD_REASONING_BACKENDS: readonly CloudReasoningBackend[] = Object.freeze([
-  {
-    id: "groq",
-    label: "Groq",
-    endpoint: "groq",
-    acceptsReasoningEffort: true,
-  },
-  {
-    id: "openrouter",
-    label: "OpenRouter",
-    endpoint: "openrouter",
-    acceptsReasoningEffort: false,
-  },
-]);
+export const CLOUD_REASONING_BACKENDS: readonly CloudReasoningBackend[] =
+  Object.freeze([
+    {
+      id: "groq",
+      label: "Groq",
+      endpoint: "groq",
+      acceptsReasoningEffort: true,
+    },
+    {
+      id: "openrouter",
+      label: "OpenRouter",
+      endpoint: "openrouter",
+      acceptsReasoningEffort: false,
+    },
+  ]);
 
 function count(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -168,7 +175,8 @@ function isKeySpecificRefusal(status: number): boolean {
 
 function backendFor(id: CredentialProviderId): CloudReasoningBackend {
   const found = CLOUD_REASONING_BACKENDS.find((backend) => backend.id === id);
-  if (!found) throw new Error(`Provider "${id}" is not an authorised reasoning rung.`);
+  if (!found)
+    throw new Error(`Provider "${id}" is not an authorised reasoning rung.`);
   return found;
 }
 
@@ -183,7 +191,9 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
   const backend = backendFor(id);
   return async (request) => {
     const started = Date.now();
-    const model = request.model?.trim() || resolveModel(backend.id as "groq" | "openrouter");
+    const model =
+      request.model?.trim() ||
+      resolveModel(backend.id as "groq" | "openrouter");
     const credentials = resolveProviderCredentials(backend.id).credentials;
     const fail = (error: string): ReasonResult => ({
       ok: false,
@@ -197,98 +207,179 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
 
     if (credentials.length === 0) {
       return fail(
-        `${backend.label} is not configured in this runtime: no ${backend.id.toUpperCase()}_API_KEY is set.`,
+        `${
+          backend.label
+        } is not configured in this runtime: no ${backend.id.toUpperCase()}_API_KEY is set.`
       );
     }
 
-    const body = JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: request.system },
-        { role: "user", content: request.prompt },
-      ],
-      temperature: request.temperature ?? 0,
-      max_tokens: request.maxTokens ?? 1_200,
-      stream: false,
-      ...(request.reasoningEffort && backend.acceptsReasoningEffort
-        ? { reasoning_effort: request.reasoningEffort }
-        : {}),
-    });
-    const timeoutMs = Math.max(1_000, Math.min(request.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS, 300_000));
+    /*
+     * H1.21H part 9: a reasoning model is charged for its hidden thinking out
+     * of `max_tokens`. Measured live on OpenRouter: HTTP 200, one choice, a
+     * present message, and `finish_reason: length` with no content at all —
+     * the whole budget went to reasoning. The reply is not "unusable"; it was
+     * starved. So the budget is a parameter, and one retry doubles it.
+     */
+    const bodyFor = (tokens: number) =>
+      JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: request.system },
+          { role: "user", content: request.prompt },
+        ],
+        temperature: request.temperature ?? 0,
+        max_tokens: tokens,
+        stream: false,
+        ...(request.reasoningEffort && backend.acceptsReasoningEffort
+          ? { reasoning_effort: request.reasoningEffort }
+          : {}),
+      });
+    const timeoutMs = Math.max(
+      1_000,
+      Math.min(request.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS, 300_000)
+    );
 
     let lastRefusal = "";
     for (const credential of credentials) {
-      let response: Response;
-      try {
-        response = await fetch(endpointUrl(backend.endpoint, "chat/completions"), {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-            /*
-             * H1.21H: Groq sits behind Cloudflare, and a request with no
-             * User-Agent is answered `403 error code: 1010` — every run died
-             * at the reasoning step while the key was fine. The browser's
-             * stack sends one on its own; Node does not, so this path says
-             * who it is.
-             */
-            "User-Agent": "LELU-Engineering/1.0 (+https://github.com/lapheezy/LeluV1.1)",
-            // Direct server-side call: the real header. The value is never
-            // returned, logged or attached to an error.
-            Authorization: `Bearer ${credential.key}`,
-          },
-          body,
-          signal: AbortSignal.timeout(timeoutMs),
-        });
-      } catch (error) {
-        return fail(
-          `${backend.label} could not be reached: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-
-      if (response.ok) {
-        let reply: CloudReply;
+      let maxTokens = request.maxTokens ?? 1_200;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        let response: Response;
         try {
-          reply = (await response.json()) as CloudReply;
-        } catch {
-          return fail(`${backend.label} replied with a body that is not JSON.`);
+          response = await fetch(
+            endpointUrl(backend.endpoint, "chat/completions"),
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+                /*
+                 * H1.21H: Groq sits behind Cloudflare, and a request with no
+                 * User-Agent is answered `403 error code: 1010` — every run died
+                 * at the reasoning step while the key was fine. The browser's
+                 * stack sends one on its own; Node does not, so this path says
+                 * who it is.
+                 */
+                "User-Agent":
+                  "LELU-Engineering/1.0 (+https://github.com/lapheezy/LeluV1.1)",
+                // Direct server-side call: the real header. The value is never
+                // returned, logged or attached to an error.
+                Authorization: `Bearer ${credential.key}`,
+              },
+              body: bodyFor(maxTokens),
+              signal: AbortSignal.timeout(timeoutMs),
+            }
+          );
+        } catch (error) {
+          return fail(
+            `${backend.label} could not be reached: ${
+              error instanceof Error ? error.message : String(error)
+            }`
+          );
         }
-        const text = reply.choices?.[0]?.message?.content;
-        if (typeof text !== "string" || text.trim().length === 0) {
-          return fail(`${backend.label} returned no usable text.`);
-        }
-        const finishReason =
-          typeof reply.choices?.[0]?.finish_reason === "string"
-            ? (reply.choices[0].finish_reason as string)
-            : undefined;
-        return {
-          ok: true,
-          text,
-          provider: backend.label,
-          model: typeof reply.model === "string" && reply.model ? reply.model : model,
-          durationMs: Date.now() - started,
-          ...(finishReason ? { finishReason } : {}),
-          usage: {
-            promptTokens: count(reply.usage?.prompt_tokens),
-            completionTokens: count(reply.usage?.completion_tokens),
-          },
-          truncated: finishReason === "length",
-        };
-      }
 
-      const upstream = await response
-        .json()
-        .then((value) => (value as CloudReply)?.error?.message)
-        .catch(() => undefined);
-      lastRefusal =
-        `${backend.label} replied ${response.status}` +
-        (typeof upstream === "string" && upstream ? `: ${upstream}` : "");
-      if (!isKeySpecificRefusal(response.status)) return fail(lastRefusal);
+        /*
+         * H1.21H part 9: "returned no usable text" was a dead end — nobody could
+         * say what the provider really sent. Every refusal below now names the
+         * HTTP status, the model asked for, and the first 500 characters of the
+         * body. A 429 free-tier limit is named as a limit, with its reset time,
+         * not as an unknown failure.
+         */
+        const rawBody = await response.text().catch(() => "");
+        if (response.ok) {
+          let reply: CloudReply;
+          try {
+            reply = JSON.parse(rawBody) as CloudReply;
+          } catch {
+            return fail(
+              `${
+                backend.label
+              } replied HTTP 200 with a body that is not JSON (model ${model}): ${rawBody.slice(
+                0,
+                500
+              )}`
+            );
+          }
+          const text = reply.choices?.[0]?.message?.content;
+          if (typeof text !== "string" || text.trim().length === 0) {
+            const finishReason =
+              typeof reply.choices?.[0]?.finish_reason === "string"
+                ? (reply.choices[0].finish_reason as string)
+                : "none";
+            const choice = reply.choices?.[0];
+            const hasChoice = choice !== undefined;
+            /* Starved by its own reasoning: one retry with double the budget. */
+            if (
+              finishReason === "length" &&
+              attempt === 0 &&
+              maxTokens < 16_000
+            ) {
+              maxTokens = Math.min(maxTokens * 2, 16_000);
+              continue;
+            }
+            return fail(
+              `${backend.label} replied HTTP 200 with an empty choice (model ${model}, ` +
+                `model answered ${reply.model ?? "unnamed"}, choices ${
+                  reply.choices?.length ?? 0
+                }, ` +
+                `finish_reason ${finishReason}, message ${
+                  hasChoice ? "present" : "missing"
+                }): ` +
+                rawBody.slice(0, 500)
+            );
+          }
+          const finishReason =
+            typeof reply.choices?.[0]?.finish_reason === "string"
+              ? (reply.choices[0].finish_reason as string)
+              : undefined;
+          return {
+            ok: true,
+            text,
+            provider: backend.label,
+            model:
+              typeof reply.model === "string" && reply.model
+                ? reply.model
+                : model,
+            durationMs: Date.now() - started,
+            ...(finishReason ? { finishReason } : {}),
+            usage: {
+              promptTokens: count(reply.usage?.prompt_tokens),
+              completionTokens: count(reply.usage?.completion_tokens),
+            },
+            truncated: finishReason === "length",
+          };
+        }
+
+        let upstream: string | undefined;
+        try {
+          upstream = (JSON.parse(rawBody) as CloudReply)?.error?.message as
+            | string
+            | undefined;
+        } catch {
+          upstream = undefined;
+        }
+        const resetHeader = response.headers.get("x-ratelimit-reset");
+        const resetAt = Number(resetHeader);
+        const resetNote =
+          Number.isFinite(resetAt) && resetAt > 0
+            ? ` (limit resets ${new Date(
+                resetAt < 1e12 ? resetAt * 1000 : resetAt
+              ).toISOString()})`
+            : "";
+        lastRefusal =
+          `${backend.label} replied ${response.status} for model ${model}` +
+          (typeof upstream === "string" && upstream
+            ? `: ${upstream}`
+            : `: ${rawBody.slice(0, 500)}`) +
+          resetNote;
+        if (!isKeySpecificRefusal(response.status)) return fail(lastRefusal);
+        break;
+      }
     }
 
     return fail(
-      `${lastRefusal || `${backend.label} refused every configured credential`}. ` +
-        `${credentials.length} configured credential(s) were tried.`,
+      `${
+        lastRefusal || `${backend.label} refused every configured credential`
+      }. ` + `${credentials.length} configured credential(s) were tried.`
     );
   };
 }

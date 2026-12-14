@@ -118,4 +118,16 @@ module that function lives in, its imports, and the assertion at the named line.
 `ProjectEdit.ts`; your 04:05 run changed `InternalEngineeringWorkflow.ts` only, with syntax and
 typecheck clean. The test still failed and the provider ran out of tokens, so h1-10 is still open.
 
+**Braces are counted in code only now.** One lexer skips comments, quotes, template text and regex
+literals, and keeps `${...}` as code. `extractJsonObject` reports 334-365, not 334-2605, and your
+function reports 808-1077.
+
+**Your second lane was starved, not broken.** OpenRouter answered HTTP 200 with one choice,
+`finish_reason: length` and no content: its hidden reasoning used the whole `max_tokens`. The reasoner
+now says exactly that, with the status, the model and the first 500 characters, and retries once with
+double the budget. A 429 now carries its reset time.
+
+**Your latest diff is one brace away.** You added the create-first pass in the right file, and one extra
+`}` after the second `continue` broke the syntax. That is the shape to fix next.
+
 **How to redo it.** Playbook `h1-21h-self-engineering-loop`.

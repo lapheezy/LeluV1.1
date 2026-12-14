@@ -783,10 +783,8 @@ export function usesLaterDeclaration(
    * Her revision said "creates are used first" and was refused because some
    * function elsewhere declares `let used = 0`.
    */
-  const code = added
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/\/\/[^\n]*/g, "")
-    .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g, "");
+  /* One lexer for both jobs: the same code view the brace count uses. */
+  const code = scanCode(added);
   const declared = new Map<string, number>();
   for (const [index, text] of content.split("\n").entries()) {
     const match = text.match(/^\s*(?:export\s+)?(?:const|let)\s+([A-Za-z_$][\w$]*)\s*[=:]/);
@@ -1212,17 +1210,174 @@ export function declaredBlocks(content: string): DeclaredBlock[] {
   return blocks;
 }
 
-/** Comments blanked, strings kept: a brace inside a comment is not code. */
+/**
+ * THE CODE VIEW OF A SOURCE FILE.
+ *
+ * H1.21H part 9: `declaredBlocks` counted braces inside comments and inside
+ * strings, so a template literal holding a `{` opened a block that never
+ * closed and `extractJsonObject` claimed lines 334-2605. This lexer returns a
+ * string of the SAME length and the SAME line breaks in which every comment
+ * and every string, template or regex is gone, while `${...}` inside a
+ * template is kept as real code. One answer for brace counting, for the
+ * declaration scan and for "is this word code or prose".
+ */
+export function scanCode(content: string): string {
+  const out: string[] = new Array(content.length);
+  let i = 0;
+  let mode: "code" | "line" | "block" | "single" | "double" | "template" | "regex" = "code";
+  /* The last real code character, so a `/` can be told apart from a division. */
+  let previous = "";
+  /* Depth of `${ ... }`; 0 means we are in template TEXT, not in an expression. */
+  let templateDepth = 0;
+  const blank = (index: number) => {
+    out[index] = content[index] === "\n" ? "\n" : " ";
+  };
+  while (i < content.length) {
+    const char = content[i];
+    const next = content[i + 1];
+    if (mode === "line") {
+      blank(i);
+      if (char === "\n") mode = "code";
+      i += 1;
+      continue;
+    }
+    if (mode === "block") {
+      blank(i);
+      if (char === "*" && next === "/") {
+        blank(i + 1);
+        i += 2;
+        mode = "code";
+        continue;
+      }
+      i += 1;
+      continue;
+    }
+    if (mode === "single" || mode === "double") {
+      blank(i);
+      if (char === "\\") {
+        if (i + 1 < content.length) blank(i + 1);
+        i += 2;
+        continue;
+      }
+      if ((mode === "single" && char === "'") || (mode === "double" && char === '"')) mode = "code";
+      i += 1;
+      continue;
+    }
+    if (mode === "template") {
+      if (char === "\\") {
+        blank(i);
+        if (i + 1 < content.length) blank(i + 1);
+        i += 2;
+        continue;
+      }
+      if (char === "$" && next === "{") {
+        out[i] = char;
+        out[i + 1] = next;
+        templateDepth = 1;
+        mode = "code";
+        i += 2;
+        continue;
+      }
+      blank(i);
+      if (char === "`") mode = "code";
+      i += 1;
+      continue;
+    }
+    if (mode === "regex") {
+      blank(i);
+      if (char === "\\") {
+        if (i + 1 < content.length) blank(i + 1);
+        i += 2;
+        continue;
+      }
+      if (char === "[") {
+        /* A character class may hold an unescaped `/`. */
+        let j = i + 1;
+        while (j < content.length && content[j] !== "]") {
+          blank(j);
+          if (content[j] === "\\" && j + 1 < content.length) {
+            blank(j + 1);
+            j += 1;
+          }
+          j += 1;
+        }
+        if (j < content.length) blank(j);
+        i = j + 1;
+        continue;
+      }
+      if (char === "/") {
+        mode = "code";
+        previous = "/";
+      }
+      i += 1;
+      continue;
+    }
+    /* mode === "code" */
+    if (char === "/" && next === "/") {
+      blank(i);
+      blank(i + 1);
+      i += 2;
+      mode = "line";
+      continue;
+    }
+    if (char === "/" && next === "*") {
+      blank(i);
+      blank(i + 1);
+      i += 2;
+      mode = "block";
+      continue;
+    }
+    if (char === "'") {
+      blank(i);
+      i += 1;
+      mode = "single";
+      continue;
+    }
+    if (char === '"') {
+      blank(i);
+      i += 1;
+      mode = "double";
+      continue;
+    }
+    if (char === "`") {
+      blank(i);
+      i += 1;
+      mode = "template";
+      continue;
+    }
+    /*
+     * A regex literal is not code and may hold a brace: `/^\s*{/`. It starts
+     * where a value may start, and not after an identifier, a number, `)` or
+     * `]`, where `/` means division.
+     */
+    if (char === "/" && (previous === "" || /[(,=:[!&|?{};+\-*%<>~^]/.test(previous))) {
+      blank(i);
+      i += 1;
+      mode = "regex";
+      continue;
+    }
+    if (templateDepth > 0) {
+      if (char === "{") templateDepth += 1;
+      if (char === "}") {
+        templateDepth -= 1;
+        if (templateDepth === 0) {
+          out[i] = char;
+          mode = "template";
+          i += 1;
+          continue;
+        }
+      }
+    }
+    out[i] = char;
+    if (!/\s/.test(char)) previous = char;
+    i += 1;
+  }
+  return out.join("");
+}
+
+/** Comments and string contents blanked: a brace in either is not code. */
 function stripForDeclarationScan(content: string): string {
-  return content
-    .split("\n")
-    .map((line) => {
-      const trimmed = line.trimStart();
-      return trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")
-        ? line.replace(/[^\s]/g, " ")
-        : line;
-    })
-    .join("\n");
+  return scanCode(content);
 }
 
 /**

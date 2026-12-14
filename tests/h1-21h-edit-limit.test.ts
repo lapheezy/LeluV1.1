@@ -12,7 +12,35 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { applyGeneratedEdits, declaredBlocks } from "../src/core/engineering/InternalEngineeringWorkflow";
+import { applyGeneratedEdits, declaredBlocks, scanCode } from "../src/core/engineering/InternalEngineeringWorkflow";
+
+test("a brace inside a template literal, a string or a comment opens no block", () => {
+  const source = [
+    "export function braces(): string {", // 1
+    "  const t = `{ ${'x'.length} }`;", // 2
+    "  // a comment with { and } and a // inside", // 3
+    "  const u = 'a } in a string';", // 4
+    "  return t + u;", // 5
+    "}", // 6
+    "", // 7
+    "export function after(): number {", // 8
+    "  return 1;", // 9
+    "}", // 10
+  ].join("\n");
+  assert.deepEqual(
+    declaredBlocks(source).map((block) => [block.name, block.from, block.to]),
+    [
+      ["braces", 1, 6],
+      ["after", 8, 10],
+    ],
+  );
+  const code = scanCode(source);
+  assert.equal(code.split("\n").length, source.split("\n").length, "line breaks are preserved");
+  assert.ok(!/in a string/.test(code), "string contents are blanked");
+  assert.ok(!/a comment with/.test(code), "comment text is blanked");
+  /* The expression inside ${} is real code and stays. */
+  assert.ok(code.includes("length"), "the template expression stays");
+});
 
 const bigFunction = [
   "export function wide(): string {", // 1
