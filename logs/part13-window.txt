@@ -1,0 +1,10 @@
+CHARS: 4717 LINES: 78
+==========================================================
+THE FAILING TEST: tests/h1-10-mutation.test.ts
+The assertion that fails (real line numbers):
+==========================================================
+=== src/core/engineering/InternalEngineeringWorkflow.ts (3538 lines; showing 1707-1856) ===
+--- src/core/engineering/InternalEngineeringWorkflow.ts lines 999-1058: the part of the declaration `applyGeneratedEdits` that the objective is about (the whole declaration runs lines 834-1127, 294 lines). Lines outside 999-1058 are NOT shown; name lines inside this range. ---
+--- end of the shown part of `applyGeneratedEdits` (the declaration continues to line 1127) ---
+NUMBERED LINES SHOWN: 65 first 149|       },
+LAST: 1058|        * three times. The refusal now quotes the real lines nearest to what she

@@ -62,6 +62,7 @@ import {
   type InternalRunResult,
 } from "../src/core/engineering/InternalEngineeringWorkflow.ts";
 import { groqReasoner, type ReasonFn } from "../src/core/engineering/InternalEngineeringReasoner.ts";
+import { recordLaneUseOnDisk } from "../src/core/engineering/LaneLedger.ts";
 import { createReasoningRouter } from "../src/core/engineering/ReasoningRouter.ts";
 import type { EngineerAdapter } from "./engineerApi.ts";
 import { createIsolatedCopyFactory } from "./isolatedCopy.ts";
@@ -384,6 +385,20 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
                 copyFactory,
                 reason,
                 now,
+                /*
+                 * THE DAY'S LANE LEDGER (PART 13).
+                 *
+                 * Every ask writes what the provider said it used, so the next
+                 * run starts with the real numbers instead of discovering the
+                 * limit in the middle of a change. The note beside the JSON is
+                 * the same numbers as a table.
+                 */
+                lane: (use) => {
+                  recordLaneUseOnDisk(
+                    path.join(adapter.workspaceRoot, ".lelu-runtime", "self-engineering", "lanes"),
+                    use,
+                  );
+                },
                 hash: sha256,
                 baselineHash: (relative) => {
                   const absolute = path.join(adapter.workspaceRoot, relative);

@@ -37,6 +37,7 @@
  */
 
 import type { ReasonFn, ReasonResult } from "./InternalEngineeringReasoner.ts";
+import type { LaneUse } from "./LaneLedger.ts";
 import { verifyChangedTestAssertions } from "./TestAcceptance.ts";
 
 export type AttributionActor =
@@ -121,6 +122,15 @@ export interface WorkflowDeps {
    * for every target, not only the ones that were read.
    */
   baselineHash?: (path: string) => string | null;
+  /**
+   * One lane's use, written to the day's ledger by the caller.
+   *
+   * PART 13: the lanes ran out mid-turn twice and no run knew how much was
+   * left. The workflow stays free of Node APIs, so the record is a callback;
+   * the API plugin writes `.lelu-runtime/self-engineering/lanes/<day>.json` and
+   * the day's note beside it.
+   */
+  lane?: (use: LaneUse) => void;
 }
 
 export type WorkflowStatus = "awaiting-approval" | "failed" | "blocked";
@@ -1116,6 +1126,52 @@ export function applyGeneratedEdits(
   return { ok: true, files };
 }
 
+/**
+ * THE LINES THE OBJECTIVE DID NOT NAME (PART 13).
+ *
+ * She was asked to change one declaration and deleted the comment above it. The
+ * acceptance gate took the change — the type was removed, the typecheck passed —
+ * and nothing said that a line she was not asked about had gone. Every added and
+ * removed line is now compared with the objective's own words, and a line that
+ * shares none of them is reported by name and number instead of passing
+ * silently. It is a report, not a refusal: a small honest cleanup must stay
+ * possible, but it can no longer be invisible.
+ */
+export function unrequestedChanges(
+  objective: string,
+  /** The file the lines belong to. Named by the caller, reported by the caller. */
+  _path: string,
+  before: string,
+  after: string,
+): Array<{ line: number; kind: "added" | "removed"; text: string }> {
+  const words = new Set(
+    (objective.toLowerCase().match(/[a-z][a-z0-9_$]{3,}/g) ?? []).filter(
+      (word) => !EXCERPT_STOPWORDS.has(word),
+    ),
+  );
+  /** A line is named by the objective when it shares one of its words. */
+  const named = (text: string): boolean => {
+    const own = (text.toLowerCase().match(/[a-z][a-z0-9_$]{3,}/g) ?? []).filter(
+      (word) => !EXCERPT_STOPWORDS.has(word),
+    );
+    return own.length === 0 || own.some((word) => words.has(word));
+  };
+  const beforeLines = before.split("\n").map((line) => line.trim());
+  const afterLines = after.split("\n").map((line) => line.trim());
+  const beforeSet = new Set(beforeLines.filter(Boolean));
+  const afterSet = new Set(afterLines.filter(Boolean));
+  const found: Array<{ line: number; kind: "added" | "removed"; text: string }> = [];
+  afterLines.forEach((text, index) => {
+    if (text.length === 0 || beforeSet.has(text) || named(text)) return;
+    found.push({ line: index + 1, kind: "added", text: text.slice(0, 160) });
+  });
+  beforeLines.forEach((text, index) => {
+    if (text.length === 0 || afterSet.has(text) || named(text)) return;
+    found.push({ line: index + 1, kind: "removed", text: text.slice(0, 160) });
+  });
+  return found;
+}
+
 /** Why an edit would make a test weaker, or null when it changes nothing about its strength. */
 export function weakensTest(before: string, after: string): string | null {
   const count = (text: string, pattern: RegExp): number => (text.match(pattern) ?? []).length;
@@ -1879,6 +1935,17 @@ export function budgetedWindows(
           : "";
       const lead = digestAttached ? "" : digest;
       digestAttached = true;
+      /*
+       * WHEN THE DECLARATION IS SENT, IT IS THE WHOLE WINDOW.
+       *
+       * PART 13, MEASURED: the window was 14,029 characters and contained the
+       * 60-line guard, a 30-line head of the file AND a 150-line region from
+       * the middle of it that had nothing to do with the objective. A window is
+       * only small if what is not the objective's subject is left out: the
+       * declaration's region, the file's header line and the failing test's
+       * assertion stay, and the anchored region goes.
+       */
+      if (whole) return `${lead}\n=== ${path} (${view.totalLines} lines) ===${whole}`;
       if (view.text.length <= share) return `${lead}${header}${headBlock}\n${view.text}${whole}`;
       // A pathological line length can still overflow. Keep the MIDDLE — the
       // anchor — and say how much is missing at each end.
@@ -1941,6 +2008,37 @@ export async function runInternalEngineering(
    * Run one model call and keep BOTH sides of it. Every call in this loop goes
    * through here so no exchange can be issued without being recorded.
    */
+  /**
+   * How long a lane's refusal says to wait, in seconds, or null when the
+   * refusal is not about room.
+   */
+  const secondsToWaitOut = (error: string): number | null => {
+    if (!/429|quota|rate limit|free-models-per-day|TPD/i.test(error)) return null;
+    const again = error.match(/try again in\s+(?:(\d+)m)?([\d.]+)s/i);
+    if (again) return Number(again[1] ?? 0) * 60 + Number(again[2]);
+    const reset = error.match(/reset[^0-9]{0,20}(\d{4}-\d{2}-\d{2}T[\d:.]+Z)/i);
+    if (reset) return Math.max(1, Math.round((Date.parse(reset[1]) - now()) / 1_000));
+    return 60;
+  };
+
+  /** One lane's use, handed to the caller's ledger. Never stops a run. */
+  const noteLane = (purpose: string, request: { maxTokens?: number }, reply: ReasonResult): void => {
+    if (!deps.lane) return;
+    try {
+      deps.lane({
+        provider: reply.provider || "unknown",
+        day: new Date(now()).toISOString().slice(0, 10),
+        at: new Date(now()).toISOString(),
+        ok: reply.ok,
+        maxTokens: typeof request.maxTokens === "number" ? request.maxTokens : null,
+        tokens: reply.usage?.completionTokens ?? null,
+        detail: reply.ok ? `${purpose}: answered in ${reply.durationMs}ms` : `${purpose}: ${reply.error ?? "failed"}`,
+      });
+    } catch {
+      /* A ledger fault is not a reason to lose her change. */
+    }
+  };
+
   const ask = async (
     purpose: ModelReplyRecord["purpose"],
     request: Parameters<ReasonFn>[0],
@@ -1948,7 +2046,44 @@ export async function runInternalEngineering(
     // The guard above already refused a run without reasoning; keeping the
     // check here lets the type narrow without an assertion.
     if (!reason) return { ok: false, text: "", provider: "none", model: "none", durationMs: 0, error: "no reasoner" };
-    const reply = await reason(request);
+    let reply = await reason(request);
+    noteLane(purpose, request, reply);
+    /*
+     * ONE LANE REFUSAL IS NOT THE END OF A TURN.
+     *
+     * PART 13: Groq's day ran out mid-run and the run failed with "every
+     * reasoning rung failed" while the other lane had room, and the refusal had
+     * already said when it would open. A refusal about room is waited out ONCE
+     * (at most two minutes, so the turn keeps its shape) and the SAME ask is made
+     * again; the wait and both outcomes are recorded. Nothing is disabled: the
+     * ledger carries the numbers and the refusal carries the reset.
+     */
+    if (!reply.ok) {
+      const waitFor = secondsToWaitOut(reply.error ?? "");
+      if (waitFor !== null) {
+        const seconds = Math.max(1, Math.min(waitFor, 120));
+        record({
+          actor: "lelu-reasoning",
+          action: "reasoning.waited",
+          detail:
+            `The ${purpose} ask found no lane with room (${(reply.error ?? "").slice(0, 160)}); ` +
+            `waiting ${seconds}s (the lane asked for ${Math.ceil(waitFor)}s) and asking the same thing once more.`,
+        });
+        await new Promise((done) => setTimeout(done, seconds * 1_000));
+        reply = await reason(request);
+        noteLane(purpose, request, reply);
+        record({
+          actor: "lelu-reasoning",
+          action: reply.ok ? "reasoning.retried" : "reasoning.failed",
+          detail: reply.ok
+            ? `The same ask answered after a ${seconds}s wait: ${reply.text.length} characters from ${reply.provider}.`
+            : `Still no room after a ${seconds}s wait: ${(reply.error ?? "").slice(0, 180)}`,
+          provider: reply.provider,
+          model: reply.model,
+          durationMs: reply.durationMs,
+        });
+      }
+    }
     capture(purpose, reply, {
       ...(typeof request.system === "string" ? { system: request.system } : {}),
       ...(typeof request.prompt === "string" ? { prompt: request.prompt } : {}),
@@ -2757,6 +2892,26 @@ export async function runInternalEngineering(
     }
     mark("implementation", "proposed");
 
+    /** Every changed line the objective does not name, recorded by name and number. */
+    const reportUnrequested = (
+      before: Record<string, string>,
+      files: Array<{ path: string; content: string }>,
+    ): void => {
+      for (const file of files) {
+        const previous = before[file.path];
+        if (previous === undefined || previous === file.content) continue;
+        const extra = unrequestedChanges(trimmedObjective, file.path, previous, file.content);
+        if (extra.length === 0) continue;
+        record({
+          actor: "automated-validation",
+          action: "change.extra-line",
+          detail:
+            `${file.path}: ${extra.length} changed line(s) the objective does not name — ` +
+            extra.map((entry) => `${entry.kind} line ${entry.line} "${entry.text}"`).join("; "),
+        });
+      }
+    };
+
     const staged = applyGeneratedEdits(originals, edits);
     /**
      * A REFUSED FIRST EDIT SET IS A FAILURE TO READ, NOT THE END OF THE RUN.
@@ -2771,6 +2926,7 @@ export async function runInternalEngineering(
     let initialRefusal = "";
     if (staged.ok) {
       currentFiles = staged.files;
+      reportUnrequested(originals, currentFiles);
       for (const file of currentFiles) await copy.write(file.path, file.content);
       record({ actor: "lelu-tool-execution", action: "change.staged", detail: `Wrote ${currentFiles.map((file) => file.path).join(", ")} into ${copy.root}.` });
     } else {
@@ -3315,6 +3471,7 @@ export async function runInternalEngineering(
       }
       lastEditRefusal = "";
       mark("revision", "proposed");
+      reportUnrequested(current, reapplied.files);
       for (const file of reapplied.files) await copy.write(file.path, file.content);
       currentFiles = [
         ...currentFiles.map((file) => {

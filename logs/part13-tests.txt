@@ -1,0 +1,43 @@
+✔ run includes task code in request body (1.118484ms)
+▶ line-addressed edits
+  ✔ replaces exactly the named range and leaves every other line untouched (3.095587ms)
+  ✔ deletes a range when replaceLines is empty (0.560177ms)
+  ✔ refuses a range outside the file and shows the real numbered lines (0.550137ms)
+  ✔ refuses an edit built against stale source instead of applying it in the wrong place (0.18155ms)
+  ✔ refuses a replacement that re-imports a module the file already imports (0.198827ms)
+  ✔ refuses a range too large to review (4.736394ms)
+  ✔ applies a line edit and a new file in one set (1.352369ms)
+✔ line-addressed edits (11.957926ms)
+▶ exact anchors (kept strict)
+  ✔ still refuses an anchor that matches nothing, and quotes the closest real lines (0.518263ms)
+  ✔ refuses an anchor that matches twice, naming the ambiguity (0.143062ms)
+✔ exact anchors (kept strict) (0.843689ms)
+▶ numbered windows
+  ✔ numbers the file's real lines and centres the window on the objective (0.774963ms)
+✔ numbered windows (0.874966ms)
+✔ a test added one level inside an existing test is refused by name, with its line (1.643707ms)
+✔ control: the same assertion as a top-level test is accepted, so the gate is not a blanket refusal (0.368168ms)
+✔ the structure scan sees the real blocks, and a changed test with no new assertion proves nothing (1.14382ms)
+✔ the real workflow does not accept a green test command when the assertion is nested (8.879549ms)
+✔ a range that changes nothing is refused by name, so the edit set is never silently dropped (0.579582ms)
+✔ a reversed anchor span is refused and the file set is returned untouched (0.345389ms)
+✔ an apply never drops a requested path it did not write (0.509866ms)
+▶ lines the objective did not name
+  ✔ reports the comment she removed although the objective asked for one declaration (0.924982ms)
+  ✔ reports nothing when every changed line is one the objective names (0.785822ms)
+✔ lines the objective did not name (2.722424ms)
+▶ the acceptance gate with the comment kept
+  ✔ still accepts the change as suppression-removed, with the typecheck as its proof (0.772834ms)
+✔ the acceptance gate with the comment kept (0.907744ms)
+▶ the lane ledger
+  ✔ reads the used, the limit and the wait from the refusal itself (0.850993ms)
+  ✔ counts the day's use and says which lane has room (0.599764ms)
+✔ the lane ledger (1.663893ms)
+ℹ tests 23
+ℹ suites 6
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 485.14216
