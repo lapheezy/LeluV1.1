@@ -1,0 +1,1 @@
+status 200 {"id":"chatcmpl-0f1e6feb-b7cb-4994-8ea9-3ac5eac21aa9","object":"chat.completion","created":1797232290,"model":"openai/gpt-oss-120b","choices":[{"index":0,"message":{"role":"assistant","content":"READY","reasoning":"We just need to respond \"READY\"."},"logprob

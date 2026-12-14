@@ -1,0 +1,59 @@
+▶ line-addressed edits
+  ✔ replaces exactly the named range and leaves every other line untouched (5.928218ms)
+  ✔ deletes a range when replaceLines is empty (0.856481ms)
+  ✔ refuses a range outside the file and shows the real numbered lines (0.881727ms)
+  ✔ refuses an edit built against stale source instead of applying it in the wrong place (0.265759ms)
+  ✔ refuses a replacement that re-imports a module the file already imports (0.305413ms)
+  ✔ refuses a range too large to review (4.255233ms)
+  ✖ applies a line edit and a new file in one set (4.551623ms)
+✖ line-addressed edits (19.32244ms)
+▶ exact anchors (kept strict)
+  ✔ still refuses an anchor that matches nothing, and quotes the closest real lines (0.576277ms)
+  ✔ refuses an anchor that matches twice, naming the ambiguity (3.721734ms)
+✔ exact anchors (kept strict) (4.692589ms)
+▶ numbered windows
+  ✔ numbers the file's real lines and centres the window on the objective (1.584301ms)
+✔ numbered windows (1.784911ms)
+✔ a brace inside a template literal, a string or a comment opens no block (2.322249ms)
+✔ one whole declaration may be replaced however long it is (12.601994ms)
+✔ a range across two declarations is still refused (0.851324ms)
+✔ a local of another function is not a use-before-declaration (7.590779ms)
+✔ a word in a comment or a string is not a use (1.446444ms)
+✔ a real use-before-declaration in the same function is still refused (3.92028ms)
+✔ a 429 free-tier limit names its status, model, reason and reset time (33.864257ms)
+✔ a starved choice is a named failure, not a silent empty reply (1.786319ms)
+✔ a 200 with an empty choice shows the body it really sent (1.24095ms)
+✔ the compiler's message, file, line and column are read from both shapes (1.603132ms)
+✔ the briefing shows ten lines around the error, her diff and the smallest fix (2.88268ms)
+✔ the failing line of her own diff is marked (0.342619ms)
+ℹ tests 22
+ℹ suites 3
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 734.26817
+
+✖ failing tests:
+
+test at tests/h1-10-mutation.test.ts:3:613
+✖ applies a line edit and a new file in one set (4.551623ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/tests/h1-10-mutation.test.ts:152:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

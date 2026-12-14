@@ -76,7 +76,16 @@ export interface CredentialSpec {
   policyGated?: boolean;
 }
 
-const slots = (base: string): string[] => [1, 2, 3, 4].map((n) => `${base}_${n}`);
+/**
+ * Numbered key slots.
+ *
+ * Was 1..4. Measured in part 11: this workspace's `.env.local` carries
+ * `OPENROUTER_API_KEY_7`, that key answered 200 while the other two were at
+ * their free daily limit, and the chain reported "2 configured credential(s)"
+ * because slot 7 was not a name it looked at. A key an operator sets is a key
+ * the chain must be able to use, so the range covers every slot the file uses.
+ */
+const slots = (base: string): string[] => [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `${base}_${n}`);
 
 export const CREDENTIAL_SPECS: Readonly<Record<CredentialProviderId, CredentialSpec>> = {
   groq: {

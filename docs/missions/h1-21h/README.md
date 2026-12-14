@@ -187,6 +187,26 @@ A test in `tests/h1-21h-edit-limit.test.ts` puts a `{` in a template literal, a 
 
 **The progress line.** A dev-only pause exists now (`LELU_APPLY_DELAY_MS`, unset by default, changes no decision and no file), but no apply ran while it was set, so the counter was still not photographed. It is not claimed to work.
 
+## Part 11 — measured room, and the wiring that hid a working key
+
+**The room is measured with the ask a revision really makes, not a token probe.** `logs/part11-lane-room.txt` is a live request to each Groq key: `openai/gpt-oss-120b`, `max_tokens: 8500`, `temperature: 0`. All three keys answered `HTTP 200`, with `x-ratelimit-remaining-tokens` 7,8xx of the 8,000-token minute. A probe also says which model exists: `llama-3.3-70b-versatile` is retired and answers `404 model_not_found`; `openai/gpt-oss-120b` is the model this seam uses (`src/core/ProviderModels.ts`).
+
+**Owner accounts are separate budgets.** OpenRouter's free allowance is spent on the first two keys (`429 free-models-per-day`, reset `2026-12-15T00:00:00Z`) and `OPENROUTER_API_KEY_7` answered `200` with real content in the same minute. The credential chain only looked at slots 1 to 4, so a working key sat unused while the run failed: the run record says "2 configured credential(s) were tried". `ProviderCredentials.ts` now reads slots 1 to 8, and `plugins/selfEngineeringApi.ts` fills every Groq and OpenRouter name into the process, not just two Groq names. `logs/part11-lane-after-run.txt` is the three-way measurement.
+
+**A reasoning model is charged for its thinking out of `max_tokens` — on both providers.** Measured on Groq: a 6,000-token implementation reply came back `finish_reason: length` after rewriting the function, and a 1,200-token repair came back with an empty choice. Measured on OpenRouter: the same shape, and a 1,200-token repair call that answered `535` tokens with content once `reasoning_effort: "low"` was sent. OpenRouter's catalogue lists `reasoning_effort` for the free models this seam uses, so the seam now sends it (`logs/part11-openrouter-effort.txt`). The implementation, repair and revision asks all say `reasoningEffort: "low"`: a small edit does not need a long internal debate, and the debate was eating the answer.
+
+**The test the objective names is now read.** Her run changed `InternalEngineeringWorkflow.ts`, the objective named `tests/h1-10-mutation.test.ts`, and the run EXCLUDED that test — "does not reference any changed module (none)" — then refused acceptance with `no-test-file`, because only inspected source files had content. The workflow now reads every test path the objective names (`objectiveTests`) for the window and for the relatedness check, and leaves it out of `originals`, so an edit that targets a test file is still refused as "was not inspected".
+
+**Two prompt defects from the same run.** The repair call was asked for one edit with no file list and invented `applyEdits.ts`; the whole set was then refused as "targets a file that was not inspected" and her change was lost. The repair prompt now names the inspected files and says the path must be copied from them. And a revision that was shown the whole 270-line function restated the whole function, so it was cut off at 6,000 tokens and again at 3,000 with no complete edit; every revision now asks for one edit of at most 25 lines.
+
+**What the runs did with all of that.** Seven runs on 2026-12-14 between 05:57Z and 07:17Z, recorded under `.lelu-runtime/self-engineering/runs/`:
+
+- Her closest attempt (`internal-mxmwggol-nzaxk4`) applied a real change to `applyGeneratedEdits` — a first pass over every `create` edit, then a second pass over the rest, exactly her own plan. Syntax passed, typecheck passed, the failing test still failed, and the revision could not be generated: Groq was at its daily limit and OpenRouter returned an empty choice with `finish_reason: length` at a 2,500-token budget.
+- Her next attempt (`internal-mxmxpjng-u88dn4`) was refused by a guard that works: it named lines 808-1065 (258 lines) as one edit, and the declaration ends at 1077, so the range was not the whole declaration and was refused with that fact. `files: []` and the run ended there.
+- One attempt (`internal-mxmwv83k-6yc7it`) invented an `async applyGeneratedEdits(edits, copy)` API that does not exist; the edit was refused for a missing `replace` string.
+
+So h1-10 has not landed, no apply has run, the counter is still unphotographed, and her last `any` (`tests/OpenCodeBackend.test.ts:8`) is untouched. The lanes are the reason: Groq's 200,000-token day was spent again by 06:26Z (`Used 196965`, reset `07:11Z`), OpenRouter's free allowance is `50` requests per account per day and its first two keys are at `0`, and `OPENROUTER_API_KEY_7` answers only while the prompt is small enough that the model's reasoning does not use the whole output budget.
+
 ## Why `outfit-switching` is red
 
 It is not her code: the test file does not import `OpenCodeBackend`, and it passes 3/3 at `8381f7f2`. It fails twice in a row now, and the cause is the file the running app writes: `leluverse/assets/characters/lelu_character/manifests/live-state.json`. Move that file away and it passes 3/3; put it back and it fails. The test reads mutable runtime state, so it is not hermetic.

@@ -160,7 +160,16 @@ export const CLOUD_REASONING_BACKENDS: readonly CloudReasoningBackend[] =
       id: "openrouter",
       label: "OpenRouter",
       endpoint: "openrouter",
-      acceptsReasoningEffort: false,
+      /*
+       * MEASURED in part 11, not assumed: OpenRouter's own catalogue lists
+       * `reasoning_effort` in the supported parameters of every free model this
+       * seam uses (nemotron-3-ultra, its lightning and nano siblings), and a
+       * live call with `reasoning_effort: "low"` answered 200 with content
+       * (`logs/part11-openrouter-effort.txt`). Without it, the same model spent
+       * a whole 6,000-token budget on hidden reasoning and returned an empty
+       * choice with `finish_reason: length`.
+       */
+      acceptsReasoningEffort: true,
     },
   ]);
 

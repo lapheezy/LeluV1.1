@@ -1,0 +1,11 @@
+# PART 11 — MEASURED LANE ROOM (real request, 1797227997 UTC Mon Dec 14 05:59:57 UTC 2026)
+# model openai/gpt-oss-120b, max_tokens 8500 — what a real revision asks for
+GROQ_API_KEY_1 status 200 ms 332
+  H {"x-ratelimit-limit-requests":"1000","x-ratelimit-limit-tokens":"8000","x-ratelimit-remaining-requests":"984","x-ratelimit-remaining-tokens":"7833","x-ratelimit-reset-requests":"23m2.4s","x-ratelimit-reset-tokens":"1.252s"}
+  B {"id":"chatcmpl-bc09b4a9-86f2-465a-ae75-48e76754ffc4","object":"chat.completion","created":1797227998,"model":"openai/gpt-oss-120b","choices":[{"index":0,"message":{"role":"assistant","content":"READY","reasoning":"The user asks: \"Reply with the word READY.\" So just output \"READY\"."},"logprobs":null,"finish_reason":"stop"}],"usage":{"queue_time
+GROQ_API_KEY_2 status 200 ms 195
+  H {"x-ratelimit-limit-requests":"1000","x-ratelimit-limit-tokens":"8000","x-ratelimit-remaining-requests":"999","x-ratelimit-remaining-tokens":"7895","x-ratelimit-reset-requests":"1m26.4s","x-ratelimit-reset-tokens":"787ms"}
+  B {"id":"chatcmpl-660fb804-2f70-45db-a78c-f2661403c5a8","object":"chat.completion","created":1797227998,"model":"openai/gpt-oss-120b","choices":[{"index":0,"message":{"role":"assistant","content":"READY","reasoning":"The user asks: \"Reply with the word READY.\" So just output \"READY\"."},"logprobs":null,"finish_reason":"stop"}],"usage":{"queue_time
+GROQ_API_KEY_3 status 200 ms 190
+  H {"x-ratelimit-limit-requests":"1000","x-ratelimit-limit-tokens":"8000","x-ratelimit-remaining-requests":"999","x-ratelimit-remaining-tokens":"7818","x-ratelimit-reset-requests":"1m26.4s","x-ratelimit-reset-tokens":"1.365s"}
+  B {"id":"chatcmpl-9342f203-0c7e-4f7a-8bf8-5301fa74be66","object":"chat.completion","created":1797227998,"model":"openai/gpt-oss-120b","choices":[{"index":0,"message":{"role":"assistant","content":"READY","reasoning":"The user asks: \"Reply with the word READY.\" So just output \"READY\"."},"logprobs":null,"finish_reason":"stop"}],"usage":{"queue_time

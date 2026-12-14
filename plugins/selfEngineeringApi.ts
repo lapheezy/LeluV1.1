@@ -52,7 +52,10 @@ import {
 } from "./engineerAuth.ts";
 import { mayDriveEngineeringRuntime } from "../src/core/engineering/EngineeringAccess.ts";
 import { normalizeLeluRole } from "../src/core/identity/LeluRoles.ts";
-import { resolveProviderCredentials } from "../src/core/model/ProviderCredentials.ts";
+import {
+  credentialNames,
+  resolveProviderCredentials,
+} from "../src/core/model/ProviderCredentials.ts";
 import { resolveModel } from "../src/core/ProviderModels.ts";
 import {
   runInternalEngineering,
@@ -182,7 +185,19 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
   // unconfigured on the runtime LÉLU is usually started with. This fills only
   // names the process does not already have (never a value, never a log of
   // one) and reuses the project's existing loader, so both runtimes reason.
-  loadEnvFilesIntoProcess(["GROQ_API_KEY", "GROQ_API_KEY_1"]);
+  /*
+   * EVERY KEY NAME THE CHAIN CAN USE, NOT JUST GROQ'S FIRST TWO.
+   *
+   * Measured in part 11: Groq was at its daily limit, `OPENROUTER_API_KEY_7`
+   * answered 200, and the run still failed — the OpenRouter key that worked was
+   * supplied under a numbered name this loader never filled, so the chain saw
+   * only two spent keys. The names come from the provider's own specification,
+   * so a slot added there is filled here too.
+   */
+  loadEnvFilesIntoProcess([
+    ...credentialNames("groq"),
+    ...credentialNames("openrouter"),
+  ]);
 
   const authority = (): Authority => {
     if (engineerAccessToken().length > 0) return { mode: "token" };

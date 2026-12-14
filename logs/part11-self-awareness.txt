@@ -1,0 +1,21 @@
+[perf] APP_START @ 2150ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ every capability claim names implementation and verification that exist (1.220774ms)
+✔ a capability with no evidence cannot be called operational (3.724315ms)
+✔ a resolved limitation retires its recommendation and keeps its record (3.325969ms)
+✔ reconciliation is idempotent: a second pass changes nothing (1.935123ms)
+✔ duplicate recommendations collapse, the oldest keeps the work (1.422297ms)
+✔ a verified improvement is not outstanding; a regression reopens it (22.791119ms)
+✔ the self-model no longer reports limitations the system resolved (1.027684ms)
+✔ the journal is development memory: missions, commits and evidence (0.232129ms)
+✔ her answers agree with the registry, the journal and the queue (2.18728ms)
+✔ a stale proposal cannot be resurrected by re-deriving its status (0.227634ms)
+✔ the improvement cycle runs identify → reassess and executes nothing when unasked (44.242427ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3266.91011

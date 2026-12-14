@@ -1256,7 +1256,17 @@ const IMPLEMENTATION_OUTPUT_TOKENS = Math.max(
   400,
   Math.min(6_000, Number(process.env.LELU_ENGINEERING_MAX_OUTPUT_TOKENS ?? "6000")),
 );
-const REVISION_OUTPUT_TOKENS = Math.min(IMPLEMENTATION_OUTPUT_TOKENS, 3_000);
+/*
+ * MEASURED in part 11: on OpenRouter a revision with a 2,500-token budget and a
+ * 33k-character window answered HTTP 200 with an EMPTY choice and
+ * `finish_reason: length` three times — the hidden reasoning used the whole
+ * budget before any edit was written. The same model wrote a complete edit when
+ * it had 6,000. The content ask is still one small edit (NARROW_ASK says at most
+ * 25 lines); the token budget is the provider's, not a style choice.
+ */
+const REVISION_OUTPUT_TOKENS = Math.min(IMPLEMENTATION_OUTPUT_TOKENS, 6_000);
+/** The smaller ask: one edit, still enough budget for the model's reasoning. */
+const NARROW_OUTPUT_TOKENS = Math.min(4_000, REVISION_OUTPUT_TOKENS);
 
 /**
  * Distribute a character budget across the files she chose.
@@ -1618,6 +1628,16 @@ export function budgetedWindows(
   files: Readonly<Record<string, string>>,
   objective: string,
   budget: number,
+  /**
+   * Send the whole top-level declaration the objective names.
+   *
+   * H1.21H part 11 measured the cost of always sending it: shown all 270 lines
+   * of `applyGeneratedEdits`, she answered with all 270 lines back, and the
+   * reply was cut off at 6,000 tokens twice in a row with no complete edit. A
+   * repair that names the failing test needs the code AROUND the anchor, not a
+   * copy of the whole function to hand back, so the caller can switch it off.
+   */
+  includeWhole = true,
 ): string[] {
   if (paths.length === 0) return [];
   const share = Math.max(2_000, Math.floor(budget / paths.length));
@@ -1654,7 +1674,7 @@ export function budgetedWindows(
       const header = `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===`;
       /* A long file also sends the whole declaration the objective names. */
       const whole =
-        view.totalLines > 200 || view.to - view.from + 1 < view.totalLines
+        includeWhole && (view.totalLines > 200 || view.to - view.from + 1 < view.totalLines)
           ? namedDeclarationBlocks(path, content, objective)
           : "";
       /**
@@ -2018,6 +2038,26 @@ export async function runInternalEngineering(
     const candidateTests = stringList(picked.tests).filter((path) => TEST_FILE_PATTERN.test(path));
 
     /**
+     * THE TEST THE OBJECTIVE NAMES IS READ, AND SHOWN, BUT NOT EDITABLE.
+     *
+     * Measured in part 11: the objective named `tests/h1-10-mutation.test.ts`
+     * line 152, the change was in the module that test imports, and the run
+     * still EXCLUDED that test ("does not reference any changed module") —
+     * because only the inspected source files had content, so the test's own
+     * import line was never read. The same gap kept the test's real lines out
+     * of her window. Here they are read for display and for the relatedness
+     * check; they are NOT added to `originals`, so an edit that targets a test
+     * file is still refused as "was not inspected".
+     */
+    const objectiveTests: Record<string, string> = {};
+    for (const match of trimmedObjective.matchAll(/tests\/[A-Za-z0-9_.-]+\.test\.tsx?/g)) {
+      const path = match[0];
+      if (objectiveTests[path] !== undefined) continue;
+      const content = await copy.read(path);
+      if (content !== null) objectiveTests[path] = content;
+    }
+
+    /**
      * The hash of each target before this run touches it. Recorded so the
      * applier can refuse to overwrite a file that moved underneath the run.
      */
@@ -2188,6 +2228,16 @@ export async function runInternalEngineering(
       maxTokens: IMPLEMENTATION_OUTPUT_TOKENS,
       timeoutMs: 600_000,
       temperature: 0,
+      /*
+       * H1.21H part 11: MEASURED TODAY. gpt-oss-120b reasons before it answers,
+       * and Groq charges that hidden reasoning to `max_tokens`. A 6,000-token
+       * implementation reply came back `finish_reason: length` after rewriting
+       * the function from its start and never reaching the edit object. A
+       * 1,200-token repair call came back with an EMPTY choice for the same
+       * reason: the reasoning ate the whole budget before any content. Asking
+       * for less reasoning is the fix that asks for less, not a bigger budget.
+       */
+      reasoningEffort: "low" as const,
       prompt: [
         "OBJECTIVE",
         trimmedObjective,
@@ -2200,7 +2250,13 @@ export async function runInternalEngineering(
         "",
         "FILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own",
         "(1-based); they are what a line edit must refer to, not the position inside the window.",
-        ...budgetedWindows(paths, originals, objective, budget),
+        /*
+         * Only the source paths get a window. The test reaches the prompt
+         * through the digest above (its path, imports and the assertion at the
+         * named line), which is what a repair needs and a third of the bytes a
+         * whole 207-line test would add.
+         */
+        ...budgetedWindows(paths, { ...originals, ...objectiveTests }, objective, budget),
         ...(newTargets.length > 0
           ? [
               "",
@@ -2285,9 +2341,16 @@ export async function runInternalEngineering(
       // record and the model is asked once to re-emit only the JSON.
       const repair = await ask("json-repair", {
         system: IMPLEMENTATION_SYSTEM,
-        maxTokens: Math.min(REVISION_OUTPUT_TOKENS, 1_200),
+        /*
+         * H1.21H part 11: a 1,200-token repair came back with an EMPTY choice
+         * (`finish_reason: length`) on both providers — its hidden reasoning
+         * used the whole budget. The same ask with 4,000 returns the edit.
+         */
+        maxTokens: NARROW_OUTPUT_TOKENS,
         timeoutMs: 600_000,
         temperature: 0,
+        // A repair is one small edit; hidden reasoning must not eat its budget.
+        reasoningEffort: "low" as const,
         prompt: [
           implementation.truncated
             ? "Your previous reply was CUT OFF by the token limit, so its JSON is incomplete."
@@ -2302,6 +2365,20 @@ export async function runInternalEngineering(
           // backticks, so it could not be parsed at all; the retry repeated it
           // word for word. The quoting rule is stated where the repair is asked.
           "Every string value MUST be double-quoted JSON. Never wrap a value in backticks or template literals; write a line break inside a string as \\n.",
+          /*
+           * MEASURED in part 11: the repair call was asked for one edit with no
+           * file to choose from, and answered `applyEdits.ts` — a path that does
+           * not exist — so the whole set was refused as "targets a file that was
+           * not inspected" and her change was lost. The real paths are named.
+           */
+          /*
+           * MEASURED in part 11: with that line worded as a warning, the repair
+           * answered "Cannot proceed: the target file ... was not provided in
+           * the inspected files" — about a file it had in front of it. The
+           * paths are given as the allowed values, and the refusal is closed.
+           */
+          `Allowed "path" values (each one exists and was read in this run): ${filesInspected.join(", ") || "(none)"}.`,
+          "Do not refuse for a missing file and do not explain: every file above exists. Return the JSON only.",
           implementation.truncated
             ? '{"plan": "one sentence", "edits": [{"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<those lines become>"}]}'
             : "",
@@ -2310,6 +2387,25 @@ export async function runInternalEngineering(
         ].join("\n"),
       });
       if (repair.ok) answer = extractJsonObject(repair.text);
+      /*
+       * A REPLY THAT PARSED AS NOTHING CAN STILL HAVE FINISHED EDITS.
+       *
+       * H1.21H part 11: a 5,848-token reply ended with `finish_reason: stop` —
+       * complete, not cut off — and still did not parse, so the salvage below
+       * never ran and the edit she had written was thrown away. Salvage is tried
+       * whatever the stop reason, and the record says why it was needed.
+       */
+      if (!answer && !implementation.truncated) {
+        const rescued = salvageEditObjects(implementation.text) as GeneratedEdit[];
+        if (rescued.length > 0) {
+          answer = { plan: analysisPlan, edits: rescued };
+          record({
+            actor: "automated-validation",
+            action: "truncation.salvaged",
+            detail: `The reply finished (${implementation.usage?.completionTokens ?? "unknown"} completion tokens) but did not parse as one object; ${rescued.length} complete edit(s) it had written were kept.`,
+          });
+        }
+      }
       if (!answer && implementation.truncated) {
         // A cut-off reply's finished edits are still hers: recover them before
         // declaring that nothing was proposed (H1.11, measured: 35 complete
@@ -2443,7 +2539,11 @@ export async function runInternalEngineering(
       .map((path) => path.split("/").pop()!.replace(/\.(ts|tsx)$/, ""))
       .filter((name) => name.length > 2);
     const relatedTest = (testPath: string): boolean => {
-      const content = originals[testPath] ?? currentFiles.find((file) => file.path === testPath)?.content ?? "";
+      const content =
+        objectiveTests[testPath] ??
+        originals[testPath] ??
+        currentFiles.find((file) => file.path === testPath)?.content ??
+        "";
       const base = testPath.split("/").pop()!.replace(/\.test\.(ts|tsx)$/, "");
       if (changedBasenames.some((name) => base.toLowerCase().includes(name.toLowerCase()))) return true;
       return changedBasenames.some((name) => new RegExp(`(?:^|[/"'\\s])${name}(?:["'./\\s]|$)`).test(content));
@@ -2662,7 +2762,7 @@ export async function runInternalEngineering(
       // A repair edits the LATEST known text: what she wrote this run, over the
       // files she read. Starting from an empty map when nothing was staged made
       // every correction "targets a file that was not inspected".
-      const current: Record<string, string> = { ...originals };
+      const current: Record<string, string> = { ...originals, ...objectiveTests };
       for (const file of currentFiles) current[file.path] = file.content;
       /*
        * Show her the lines the checks actually named.
@@ -2693,14 +2793,24 @@ export async function runInternalEngineering(
         "Return exactly ONE edit, and nothing else in the JSON:",
         '- Option A: {"path": "<file>", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<only the replacement for those lines>"}',
         '- Option B: {"path": "<file>", "insertAfterLine": <line>, "text": "<only the lines to add>"}',
+        /*
+         * H1.21H part 11: measured twice on OpenRouter. Shown the whole 270-line
+         * function, she answered with the whole function, and the reply was cut
+         * off at 6,000 tokens and again at 3,000 with no complete edit. The
+         * limit is stated here as a number she can obey, not as a preference.
+         */
+        "replaceLines MUST name at most 25 lines. Never restate a whole function.",
+        "If the change is bigger than 25 lines, return the ONE range that removes the error and name it exactly.",
         "Do not restate the whole function. Do not add commentary inside replaceLines. The replacement must be complete for the range you name.",
       ].join("\n");
-      const askRevision = (budget: number, narrow = false): ReturnType<typeof ask> =>
+      const askRevision = (budget: number, narrow = true): ReturnType<typeof ask> =>
         ask("revision", {
         system: IMPLEMENTATION_SYSTEM,
-        maxTokens: narrow ? Math.min(2_500, REVISION_OUTPUT_TOKENS) : REVISION_OUTPUT_TOKENS,
+        maxTokens: narrow ? NARROW_OUTPUT_TOKENS : REVISION_OUTPUT_TOKENS,
         timeoutMs: 600_000,
         temperature: 0,
+        // A repair is one range; hidden reasoning must not eat the budget.
+        reasoningEffort: "low" as const,
         prompt: [
           "OBJECTIVE",
           trimmedObjective,
@@ -2714,7 +2824,15 @@ export async function runInternalEngineering(
           failureText.slice(0, 6_000),
           "",
           "CURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):",
-          ...budgetedWindows(Object.keys(current), current, objective, budget),
+          /*
+           * MEASURED in part 11: this revision prompt came out at 36,441
+           * characters — BIGGER than the implementation that produced the
+           * failure — because every file also carried its whole named
+           * declaration. The repair is the smaller ask, so it does not repeat
+           * that block; the anchored windows below already show the lines the
+           * check named, which is what a repair needs.
+           */
+          ...budgetedWindows(Object.keys(current), current, objective, budget, false),
           // The anchored windows are the most valuable part of a repair, so they
           // are added only to the full-budget request; the reduced retry keeps
           // room for them by citing the failure text alone.
