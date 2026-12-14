@@ -342,7 +342,15 @@ export function judgeStatedRange(
         `which is lines ${declaration.lineFrom}-${declaration.lineTo} of ${path}.`,
     };
   }
-  if (from === declaration.lineFrom) {
+  /*
+   * THE HEADER CHECK NEEDS A REPLACEMENT, AND THE RANGE CALL HAS NONE.
+   *
+   * Measured while splitting the ask: call 1 states only the range, so
+   * `replaceLines` is absent, and the header test refused every statement she
+   * made three times. The statement is judged alone here; the replacement is
+   * judged against the statement when it arrives.
+   */
+  if (from === declaration.lineFrom && typeof edit.replaceLines === "string") {
     const header = lines[declaration.lineFrom - 1];
     const replacement = typeof edit.replaceLines === "string" ? edit.replaceLines : "";
     const keepsHeader = replacement.split("\n").some((line) => line.trimEnd() === header.trimEnd() || line.includes(header.trim()));
@@ -507,7 +515,7 @@ export type RunFailureKind =
  */
 export interface ModelReplyRecord {
   at: number;
-  purpose: "selection" | "implementation" | "revision" | "json-repair";
+  purpose: "selection" | "implementation" | "range" | "replacement" | "revision" | "json-repair";
   ok: boolean;
   /** The system instruction sent, verbatim. */
   system?: string;
@@ -656,6 +664,39 @@ const TEST_FILE_PATTERN = /^tests\/[A-Za-z0-9_.-]+\.test\.tsx?$/;
  * file body is just a string: the grammar makes it a JSON string, so its line
  * breaks and quotes are escaped by the format instead of by the model.
  */
+/**
+ * ONE STATEMENT PER CALL.
+ *
+ * H1.33 measured that the 7B fills any single budget it is given: 1,601 of
+ * 1,600 tokens, 2,401 of 2,400, the same edit cut off both times. The fix ask is
+ * now two small calls with their own budgets and their own deadlines:
+ *   call 1 states the range (lineFrom, lineTo, holdsDeclaration);
+ *   call 2 receives that range and its printed lines and writes only the
+ *   replacement text.
+ * A call whose answer does not parse is a refusal of that call, recorded as
+ * such, not a failure of the whole run.
+ */
+export const RANGE_OUTPUT_TOKENS = 48;
+export const REPLACEMENT_OUTPUT_TOKENS = 600;
+
+export const RANGE_REPLY_SCHEMA = {
+  type: "object",
+  properties: {
+    lineFrom: { type: "number" },
+    lineTo: { type: "number" },
+    holdsDeclaration: { enum: ["whole", "body"] },
+  },
+  required: ["lineFrom", "lineTo", "holdsDeclaration"],
+  additionalProperties: false,
+} as const;
+
+export const REPLACEMENT_REPLY_SCHEMA = {
+  type: "object",
+  properties: { replaceLines: { type: "string" } },
+  required: ["replaceLines"],
+  additionalProperties: false,
+} as const;
+
 export const EDIT_REPLY_SCHEMA: Record<string, unknown> = {
   type: "object",
   properties: {
@@ -2413,7 +2454,183 @@ export async function runInternalEngineering(
       ].join("\n"),
       });
 
-    let implementation = await askImplementation(filesInspected, IMPLEMENTATION_CONTEXT_CHARS);
+    /**
+     * ONE STATEMENT PER CALL, WHEN THE TARGET IS ONE DECLARATION.
+     *
+     * Measured on the local 7B: given one big budget it fills it (1,601 of
+     * 1,600; 2,401 of 2,400) and the edit is cut off. So when the objective
+     * names a symbol whose site is known, the edit is asked in two small calls:
+     * the range, then the replacement for that range. Each call has its own
+     * budget, its own deadline from the measured rate, and its own record.
+     */
+    const statedSite =
+      located.sites.length === 1 && originals[located.sites[0].path] !== undefined ? located.sites[0] : null;
+    const askStatedEdit = async (): Promise<{ reply: ReasonResult } | { failure: { kind: RunFailureKind; summary: string; detail: string } }> => {
+      if (!statedSite) return { failure: { kind: "invalid-edits", summary: "no single site", detail: "" } };
+      const path = statedSite.path;
+      const content = originals[path];
+      const totalLines = content.split("\n").length;
+
+      /* ---- call 1: the range only ---- */
+      let verdict: RangeVerdict | null = null;
+      let statedRange = "";
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const printed =
+          attempt === 0 || !verdict || verdict.ok
+            ? ""
+            : `\nTHE REAL LINES AT THE RANGE YOU STATED:\n${verdict.printed}\n${verdict.finding}`;
+        const reply = await ask("range", {
+          system: IMPLEMENTATION_SYSTEM,
+          jsonSchema: RANGE_REPLY_SCHEMA as unknown as Record<string, unknown>,
+          maxTokens: RANGE_OUTPUT_TOKENS,
+          timeoutMs: deadlineFor(RANGE_OUTPUT_TOKENS, "range"),
+          temperature: 0,
+          prompt: [
+            "OBJECTIVE",
+            trimmedObjective,
+            "",
+            siteBlock,
+            "",
+            `THE DECLARATION IS ${statedSite.symbol} IN ${path} AT LINES ${statedSite.lineFrom}-${statedSite.lineTo}.`,
+            "",
+            "Its real lines, written `N| text`:",
+            ...siteWindows([path], originals, located.sites, objective, 8_000),
+            printed,
+            "",
+            "State ONLY the range you will replace: lineFrom is its first line, lineTo its last line, and holdsDeclaration",
+            'is "whole" when that exact range is the declaration (signature line to closing brace) or "body" when it starts after the signature line.',
+            'Reply as JSON: {"lineFrom": <number>, "lineTo": <number>, "holdsDeclaration": "whole" | "body"}',
+          ].join("\n"),
+        });
+        const parsed = reply.ok ? extractJsonObject(reply.text) : null;
+        if (!parsed) {
+          mark("range", "malformed");
+          record({ actor: "automated-validation", action: "range.unparsed", detail: `call 1 (range) returned no usable JSON: ${(reply.error ?? reply.text).slice(0, 200)}` });
+          if (attempt === 2) {
+            return { failure: { kind: "malformed-output", summary: `The range call returned no usable JSON after ${attempt + 1} asks.`, detail: reply.text.slice(0, 400) } };
+          }
+          continue;
+        }
+        statedRange = `lines ${String(parsed.lineFrom)}-${String(parsed.lineTo)} (${String(parsed.holdsDeclaration)})`;
+        verdict = judgeStatedRange(path, content, parsed);
+        record({ actor: "automated-validation", action: "range.printed", detail: `${path} ${String(parsed.lineFrom)}-${String(parsed.lineTo)}:\n${verdict.printed}` });
+        if (verdict.ok) break;
+        mark("range", "invalid-edits");
+        record({ actor: "automated-validation", action: "range.refused", detail: `${path} ${statedRange} — ${verdict.finding}` });
+        if (attempt === 2) {
+          return {
+            failure: {
+              kind: "range-not-resolved",
+              summary: `She stated ${statedRange} three times and it does not hold what she said: ${verdict.finding} The declaration is ${statedSite.symbol} at ${path} lines ${statedSite.lineFrom}-${statedSite.lineTo}.`,
+              detail: `she stated ${path} ${statedRange}; the declaration is ${statedSite.symbol} at ${path} lines ${statedSite.lineFrom}-${statedSite.lineTo}; ${verdict.finding}`,
+            },
+          };
+        }
+      }
+      if (!verdict || !verdict.ok) {
+        return { failure: { kind: "range-not-resolved", summary: `The range was not resolved for ${statedSite.symbol}.`, detail: statedRange } };
+      }
+      const linesAtRange = verdict.printed;
+      const heldFrom = statedRange.match(/lines (\d+)-(\d+)/);
+      const lineFrom = heldFrom ? Number(heldFrom[1]) : statedSite.lineFrom;
+      const lineTo = heldFrom ? Number(heldFrom[2]) : statedSite.lineTo;
+      const holds = statedRange.includes("(whole)") ? "whole" : "body";
+
+      /* ---- call 2: the replacement only ---- */
+      let replaceLines = "";
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const reply = await ask("replacement", {
+          system: IMPLEMENTATION_SYSTEM,
+          jsonSchema: REPLACEMENT_REPLY_SCHEMA as unknown as Record<string, unknown>,
+          maxTokens: REPLACEMENT_OUTPUT_TOKENS,
+          timeoutMs: deadlineFor(REPLACEMENT_OUTPUT_TOKENS, "replacement"),
+          temperature: 0,
+          prompt: [
+            "OBJECTIVE",
+            trimmedObjective,
+            "",
+            `YOU STATED THE RANGE ${lineFrom}-${lineTo} OF ${path} (holdsDeclaration: ${holds}).`,
+            "",
+            "THE REAL LINES AT THAT RANGE, written `N| text`:",
+            linesAtRange,
+            "",
+            attempt === 0
+              ? ""
+              : `Your last answer could not be used: ${(reply.error ?? "no JSON with replaceLines").slice(0, 160)}`,
+            "Write ONLY the text those lines become. Do not write a test. Do not write a file. Do not repeat the line numbers.",
+            holds === "whole"
+              ? "Your range starts at the signature line, so the replacement MUST start with that same first line."
+              : "Your range starts after the signature line: replace only those lines.",
+            'Reply as JSON: {"replaceLines": "<what those lines become>"}',
+          ].join("\n"),
+        });
+        const parsed = reply.ok ? extractJsonObject(reply.text) : null;
+        const text = typeof parsed?.replaceLines === "string" ? parsed.replaceLines : "";
+        if (text.trim().length > 0) {
+          replaceLines = text;
+          const edit: GeneratedEdit = {
+            path,
+            lineFrom,
+            lineTo,
+            replaceLines,
+            measuredOn: path,
+            measuredLines: totalLines,
+            holdsDeclaration: holds,
+          };
+          const finalVerdict = judgeStatedRange(path, content, edit);
+          if (finalVerdict.ok) {
+            record({ actor: "lelu-reasoning", action: "change.stated", detail: `Range ${path} ${lineFrom}-${lineTo} (${holds}) and its replacement, in two calls.` });
+            return {
+              reply: {
+                ok: true,
+                text: JSON.stringify({ plan: `Replace ${path} lines ${lineFrom}-${lineTo} (${holds}) with her text.`, edits: [edit] }),
+                provider: reply.provider,
+                model: reply.model,
+                durationMs: reply.durationMs,
+                finishReason: reply.finishReason,
+                usage: reply.usage,
+                truncated: reply.truncated,
+                tokensPerSecond: reply.tokensPerSecond,
+                ...(typeof reply.constrained === "boolean" ? { constrained: reply.constrained } : {}),
+              },
+            };
+          }
+          mark("replacement", "invalid-edits");
+          record({ actor: "automated-validation", action: "replacement.refused", detail: finalVerdict.finding });
+          if (attempt === 1) {
+            return { failure: { kind: "range-not-resolved", summary: `Her replacement does not match the range she stated: ${finalVerdict.finding}`, detail: finalVerdict.finding } };
+          }
+          continue;
+        }
+        mark("replacement", "malformed");
+        record({ actor: "automated-validation", action: "replacement.unparsed", detail: `call 2 (replacement) returned no usable JSON: ${(reply.error ?? reply.text).slice(0, 200)}` });
+        if (attempt === 1) {
+          return { failure: { kind: "malformed-output", summary: "The replacement call returned no usable JSON after two asks.", detail: reply.text.slice(0, 400) } };
+        }
+      }
+      return { failure: { kind: "no-edits", summary: "The two-call edit produced nothing.", detail: "" } };
+    };
+
+    let implementation: ReasonResult;
+    const statedAttempt = statedSite ? await askStatedEdit() : null;
+    if (statedAttempt && "failure" in statedAttempt) {
+      const failure = statedAttempt.failure;
+      return result({
+        status: "failed",
+        summary: failure.summary,
+        error: failure.kind,
+        failure: { kind: failure.kind, detail: failure.detail },
+        provider: selection.provider,
+        model: selection.model,
+        issue,
+        plan: analysisPlan,
+        filesInspected,
+        workspace: { id: copy.id, root: copy.root },
+      });
+    }
+    implementation = statedAttempt && "reply" in statedAttempt
+      ? statedAttempt.reply
+      : await askImplementation(filesInspected, IMPLEMENTATION_CONTEXT_CHARS);
     if (!implementation.ok && isContextOverflow(implementation)) {
       // A 413 is recoverable: the selected files stay, the context shrinks.
       record({

@@ -670,3 +670,63 @@ it is given. Her one correct statement (266-276, the real declaration) was throw
 empty-field defect, and the replay of that same text against this base is refused on her own wrong
 `measuredLines` (278 stated; the file has 429). **No lane-of-record local run has applied and gone
 green. This is not a pass.**
+
+## 20. One statement per call — the local lane finishes
+
+The measured cause was the ask shape, not the rate and not the guard: given any single budget the 7B
+fills it (1,601 of 1,600; 2,401 of 2,400) and the edit is cut off. The fix ask is now two small calls
+with their own budgets, their own deadlines from the measured rate, and their own record.
+
+- **Call 1 — the range.** Objective, symbol site and the declaration's real numbered lines. The answer
+  schema holds `lineFrom`, `lineTo`, `holdsDeclaration` and nothing else. Ask 48 tokens.
+- **Call 2 — the replacement.** Her stated range, the printed lines at that range from the real file,
+  and the objective. The answer schema holds `replaceLines` and nothing else. Ask 600 tokens.
+- **Call 3 — only if the guard refuses:** the same call again with the printed lines and one sentence
+  about what her range holds. Two re-asks, then `range-not-resolved` with both ranges.
+- A call whose answer does not parse is refused and recorded as that call's refusal
+  (`range.unparsed`, `replacement.unparsed`), not as a whole-run failure.
+
+### The run (`engineering-h1-33-call2-7b-j.json`, offline, no provider reachable)
+
+| call | ask | measured rate | bound | generated | wall | parsed |
+|---|---|---|---|---|---|---|
+| selection | 1,200 | unmeasured | 600 s | 126 | 79.4 s | yes |
+| range | 48 | 1.59 t/s | 120 s | 37 | 40.4 s | yes |
+| replacement | 600 | 1.59 t/s | 740 s | 217 | 72.0 s | yes |
+
+**Status `awaiting-approval`, whole run 255.9 s, one file changed, zero revisions.** Syntax exit 0,
+test exit 0 (1,424 ms), typecheck exit 0 (60,947 ms).
+
+**The range she stated:** `{"lineFrom": 266, "lineTo": 271, "holdsDeclaration": "whole"}` — the real
+declaration, by herself, with no number in the objective.
+
+**The lines the run printed at her range:** 266 `export function formatDuration(...)`, 267-270 the
+four body lines, 271 `}`.
+
+**Her replacement** (recorded verbatim in log 87): the sub-hour branches unchanged, then
+`if (ms < 3_600_000) return \`…m …s\`;`, `const hours = Math.floor(ms / 3_600_000)`,
+`const minutes = Math.floor((ms % 3_600_000) / 60_000)`, `return \`${hours}h ${minutes}m\``.
+
+**The file read back after the write** (not the applier's message): 15,252 bytes,
+sha256 `25c8ae22…3859ee22`, lines 266-274 on disk show the signature, the hour branch and the closing
+brace at 274.
+
+**Red → green → mutation**, on the same base (`b0b8a833`) and the same test:
+
+| run | command | exit | result |
+|---|---|---|---|
+| red, before her edit | `tsx --test tests/001-useIntegration.test.ts` | 1 | `'60m 0s' !== '1h 0m'` |
+| green, her edit from the copy | same | 0 | 2 tests, 2 pass |
+| mutation, `hours}h ${minutes}m` → `hours}h 0m` | same | 1 | `'1h 0m' !== '1h 30m'` |
+
+Logs: `logs/84-red-before-her-edit.log`, `85-green-her-edit.log`, `86-mutation-run.log`,
+`87-her-edit-read-back.txt`. Screenshots: `shots/part17-1-her-edit.png`,
+`shots/part17-2-red-green-mutation.png`.
+
+**The test that covers the shape** (no model contacted): *"the fix is asked in two small calls: the
+range, then its replacement"* asserts the two budgets (48 and 600), that the printed lines reach the
+replacement prompt, that `range.printed` is recorded, and that her replacement reaches the copy.
+
+**Limit, stated plainly.** This is one declaration, one line range, one file. The two-call path runs
+when the objective names exactly one symbol whose site is measured; every other objective still uses
+the single implementation ask.

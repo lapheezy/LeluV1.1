@@ -1,0 +1,14 @@
+--- a/src/app/scene/genesis/integration/useIntegration.ts
++++ b/src/app/scene/genesis/integration/useIntegration.ts
+@@ -267,7 +267,10 @@
+   if (ms == null || Number.isNaN(ms)) return "—";
+   if (ms < 1000) return `${Math.round(ms)} ms`;
+   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;
+-  return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
++  if (ms < 3_600_000) return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
++  const hours = Math.floor(ms / 3_600_000);
++  const minutes = Math.floor((ms % 3_600_000) / 60_000);
++  return `${hours}h ${minutes}m`;
+ }
+ 
+ export function relativeTime(at: number | null | undefined, now = Date.now()): string {

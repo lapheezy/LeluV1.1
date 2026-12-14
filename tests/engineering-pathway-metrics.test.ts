@@ -224,24 +224,11 @@ test("a range that keeps failing stops the run as range-not-resolved, with both 
     if (request.prompt.includes("CANDIDATE SOURCE FILES")) {
       return ok(JSON.stringify({ files: ["src/only.ts"], issue: "hour case", plan: "fix it", tests: [] }));
     }
-    // The measured pick: signature line to closing brace, body-only text.
-    return ok(
-      JSON.stringify({
-        plan: "fix the hour case",
-        edits: [
-          {
-            path: "src/only.ts",
-            lineFrom: 3,
-            lineTo: 5,
-            replaceLines: "  return `${Math.floor(ms / 3600000)}h 0m`;",
-            holdsDeclaration: "body",
-            measuredOn: "src/only.ts",
-            measuredLines: SOURCE.split("\n").length,
-          },
-        ],
-        tests: ["tests/only.test.ts"],
-      }),
-    );
+    // The measured pick: signature line to closing brace, and she says "body".
+    if (request.prompt.includes("State ONLY the range you will replace")) {
+      return ok(JSON.stringify({ lineFrom: 3, lineTo: 5, holdsDeclaration: "body" }));
+    }
+    return ok(JSON.stringify({ replaceLines: "  return `${Math.floor(ms / 3600000)}h 0m`;" }));
   };
 
   const run = await runInternalEngineering("Change `formatDuration` so an hour renders 1h 0m", {
@@ -253,8 +240,8 @@ test("a range that keeps failing stops the run as range-not-resolved, with both 
 
   assert.equal(run.status, "failed");
   assert.equal(run.failure?.kind, "range-not-resolved");
-  assert.match(run.failure?.detail ?? "", /she stated src\/only\.ts lines 3-5 \(stated: body\)/);
-  assert.match(run.failure?.detail ?? "", /formatDuration is src\/only\.ts lines 3-5/);
+  assert.match(run.failure?.detail ?? "", /she stated src\/only\.ts lines 3-5 \(body\)/);
+  assert.match(run.failure?.detail ?? "", /the declaration is formatDuration at src\/only\.ts lines 3-5/);
 
   // The printed lines and the re-asks are in the record, not inferred.
   const printed = run.attribution.filter((entry) => entry.action === "range.printed");
@@ -272,21 +259,12 @@ test("a whole-declaration range she states is printed and applied", async () => 
     if (request.prompt.includes("CANDIDATE SOURCE FILES")) {
       return ok(JSON.stringify({ files: ["src/only.ts"], issue: "hour case", plan: "fix it", tests: [] }));
     }
+    if (request.prompt.includes("State ONLY the range you will replace")) {
+      return ok(JSON.stringify({ lineFrom: 3, lineTo: 5, holdsDeclaration: "whole" }));
+    }
     return ok(
       JSON.stringify({
-        plan: "fix the hour case",
-        edits: [
-          {
-            path: "src/only.ts",
-            lineFrom: 3,
-            lineTo: 5,
-            replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 3600000)}h 0m`;\n}",
-            holdsDeclaration: "whole",
-            measuredOn: "src/only.ts",
-            measuredLines: SOURCE.split("\n").length,
-          },
-        ],
-        tests: ["tests/only.test.ts"],
+        replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 3600000)}h 0m`;\n}",
       }),
     );
   };
@@ -301,6 +279,58 @@ test("a whole-declaration range she states is printed and applied", async () => 
   const printed = run.attribution.find((entry) => entry.action === "range.printed");
   assert.match(printed?.detail ?? "", /3\| export function formatDuration/);
   assert.ok(run.attribution.some((entry) => entry.action === "change.staged"), "the edit she picked was applied");
+  assert.equal(copy.written.get("src/only.ts")?.includes("3600000"), true);
+});
+
+/**
+ * PART 17 — ONE STATEMENT PER CALL.
+ *
+ * The 7B fills any single budget it gets (1,601 of 1,600; 2,401 of 2,400). The
+ * fix is asked in two small calls when the target is one known declaration: the
+ * range, then the replacement for that range.
+ */
+test("the fix is asked in two small calls: the range, then its replacement", async () => {
+  const prompts: Array<{ purpose?: string }> = [];
+  const seen: string[] = [];
+  const budgets: Array<{ purpose: string; maxTokens?: number }> = [];
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "hour case", plan: "fix it", tests: [] }));
+    }
+    if (prompt.includes("State ONLY the range you will replace")) {
+      seen.push("range");
+      budgets.push({ purpose: "range", maxTokens: request.maxTokens });
+      prompts.push({ purpose: "range" });
+      return ok(JSON.stringify({ lineFrom: 3, lineTo: 5, holdsDeclaration: "whole" }));
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      seen.push("replacement");
+      budgets.push({ purpose: "replacement", maxTokens: request.maxTokens });
+      assert.match(prompt, /3\| export function formatDuration/, "the printed lines at her range are in the prompt");
+      return ok(
+        JSON.stringify({
+          replaceLines:
+            "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 3600000)}h 0m`;\n}",
+        }),
+      );
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+
+  const copy = redTestCopy();
+  const run = await runInternalEngineering("Change `formatDuration` so an hour renders 1h 0m", {
+    copyFactory: { create: async () => copy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 0,
+  });
+
+  assert.deepEqual(seen, ["range", "replacement"], `calls: ${seen.join(", ")}`);
+  assert.equal(budgets[0].maxTokens, 48);
+  assert.equal(budgets[1].maxTokens, 600);
+  assert.ok(run.attribution.some((entry) => entry.action === "range.printed"), "her range and its real lines are in the record");
+  assert.ok(run.attribution.some((entry) => entry.action === "change.staged"), "her replacement reached the copy");
   assert.equal(copy.written.get("src/only.ts")?.includes("3600000"), true);
 });
 

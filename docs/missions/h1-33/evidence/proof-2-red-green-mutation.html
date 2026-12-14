@@ -1,0 +1,78 @@
+<!doctype html><meta charset=utf-8><style>body{background:#0b0b0c;color:#e8e6e3;font:12.5px/1.45 ui-monospace,Menlo,monospace;margin:0;padding:16px}
+h1{font:600 15px system-ui;margin:0 0 4px;color:#7cd0ff}h2{font:600 13px system-ui;margin:14px 0 6px;color:#9ae6b4}
+pre{white-space:pre-wrap;margin:0}.ok{color:#7ee787}.bad{color:#ff7b72}</style><h1>H1.33 — red, green, and the mutation that must fail</h1><h2 class="bad">RED — before her edit (tests/001-useIntegration.test.ts, base b0b8a833)</h2><pre>✖ formatDuration renders an hour or more with an hour unit and whole minutes (2.424347ms)
+✔ formatDuration keeps every output below one hour exactly as it is today (0.180793ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 295.557985
+
+✖ failing tests:
+
+test at tests/001-useIntegration.test.ts:1:148
+✖ formatDuration renders an hour or more with an hour unit and whole minutes (2.424347ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  &#x27;60m 0s&#x27; !== &#x27;1h 0m&#x27;
+  
+      at TestContext.&lt;anonymous&gt; (/workspace/chats/84d15a2e8d81d60215320db5/tests/001-useIntegration.test.ts:15:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: &#x27;ERR_ASSERTION&#x27;,
+    actual: &#x27;60m 0s&#x27;,
+    expected: &#x27;1h 0m&#x27;,
+    operator: &#x27;strictEqual&#x27;,
+    diff: &#x27;simple&#x27;
+  }
+RED_EXIT=1
+</pre><h2 class="ok">GREEN — her edit, read from the copy the applier wrote</h2><pre>✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.671491ms)
+✔ formatDuration keeps every output below one hour exactly as it is today (0.115539ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 315.994142
+GREEN_EXIT=0
+</pre><h2 class="bad">MUTATION — her line changed to hours + 0m, the test must fail</h2><pre>✖ formatDuration renders an hour or more with an hour unit and whole minutes (2.583398ms)
+✔ formatDuration keeps every output below one hour exactly as it is today (0.170113ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 360.742354
+
+✖ failing tests:
+
+test at tests/001-useIntegration.test.ts:1:148
+✖ formatDuration renders an hour or more with an hour unit and whole minutes (2.583398ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  &#x27;1h 0m&#x27; !== &#x27;1h 30m&#x27;
+  
+      at TestContext.&lt;anonymous&gt; (/workspace/chats/84d15a2e8d81d60215320db5/tests/001-useIntegration.test.ts:17:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: &#x27;ERR_ASSERTION&#x27;,
+    actual: &#x27;1h 0m&#x27;,
+    expected: &#x27;1h 30m&#x27;,
+    operator: &#x27;strictEqual&#x27;,
+    diff: &#x27;simple&#x27;
+  }
+MUTATION_EXIT=1
+</pre>

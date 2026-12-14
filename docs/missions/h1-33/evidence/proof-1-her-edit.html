@@ -1,0 +1,51 @@
+<!doctype html><meta charset=utf-8><style>body{background:#0b0b0c;color:#e8e6e3;font:12.5px/1.45 ui-monospace,Menlo,monospace;margin:0;padding:16px}
+h1{font:600 15px system-ui;margin:0 0 4px;color:#7cd0ff}h2{font:600 13px system-ui;margin:14px 0 6px;color:#9ae6b4}
+pre{white-space:pre-wrap;margin:0}.ok{color:#7ee787}.bad{color:#ff7b72}</style><h1>H1.33 — the local 7B's own edit, end to end</h1><pre>=== H1.33 log 87 — her edit, end to end, read back from disk
+date: 2026-12-14
+
+CALL 1 — the range only (ask 48 tokens)
+{
+    &quot;lineFrom&quot;: 266,
+    &quot;lineTo&quot;: 271,
+    &quot;holdsDeclaration&quot;: &quot;whole&quot;
+}
+
+THE LINES THE RUN PRINTED AT HER RANGE (from the real file):
+src/app/scene/genesis/integration/useIntegration.ts 266-271:
+266| export function formatDuration(ms: number | null | undefined): string {
+267|   if (ms == null || Number.isNaN(ms)) return &quot;—&quot;;
+268|   if (ms &lt; 1000) return `${Math.round(ms)} ms`;
+269|   if (ms &lt; 60_000) return `${(ms / 1000).toFixed(1)} s`;
+270|   return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
+271| }
+
+CALL 2 — the replacement only (ask 600 tokens)
+{
+    &quot;replaceLines&quot;: &quot;export function formatDuration(ms: number | null | undefined): string {\n  if (ms == null || Number.isNaN(ms)) return \&quot;—\&quot;;\n  if (ms &lt; 1000) return `${Math.round(ms)} ms`;\n  if (ms &lt; 60_000) return `${(ms / 1000).toFixed(1)} s`;\n  if (ms &lt; 3_600_000) return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;\n  const hours = Math.floor(ms / 3_600_000);\n  const minutes = Math.floor((ms % 3_600_000) / 60_000);\n  return `${hours}h ${minutes}m`;\n}&quot;
+}
+
+THE FILE ON DISK AFTER THE WRITE (read back, not the applier&#x27;s message):
+path: /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxni8v33-fzwyq6/src/app/scene/genesis/integration/useIntegration.ts
+bytes: 15252  sha256: 25c8ae2256dc035a65b3902538b916b1f5bf608d106757f050e71bb43859ee22
+264| }
+265| 
+266| export function formatDuration(ms: number | null | undefined): string {
+267|   if (ms == null || Number.isNaN(ms)) return &quot;—&quot;;
+268|   if (ms &lt; 1000) return `${Math.round(ms)} ms`;
+269|   if (ms &lt; 60_000) return `${(ms / 1000).toFixed(1)} s`;
+270|   if (ms &lt; 3_600_000) return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
+271|   const hours = Math.floor(ms / 3_600_000);
+272|   const minutes = Math.floor((ms % 3_600_000) / 60_000);
+273|   return `${hours}h ${minutes}m`;
+274| }
+275| 
+276| export function relativeTime(at: number | null | undefined, now = Date.now()): string {
+277|   if (!at) return &quot;never&quot;;
+
+CHECKS IN THE RUN (real commands, real exit codes):
+  syntax: exit 0  exit 0 in 1403ms
+  test: exit 0  passed in 1424ms
+  typecheck: exit 0  exit 0 in 60947ms
+
+run status: awaiting-approval   wall: 255.9 s   files changed: [&#x27;src/app/scene/genesis/integration/useIntegration.ts&#x27;]
+</pre>
