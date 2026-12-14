@@ -62,6 +62,7 @@ import { groqReasoner, type ReasonFn } from "../src/core/engineering/InternalEng
 import { createReasoningRouter } from "../src/core/engineering/ReasoningRouter.ts";
 import type { EngineerAdapter } from "./engineerApi.ts";
 import { createIsolatedCopyFactory } from "./isolatedCopy.ts";
+import { applyPersistedRun, commitAppliedRun } from "./engineeringApply.ts";
 import { loadEnvFilesIntoProcess } from "./loadEnvFiles.ts";
 
 interface Req {
@@ -84,6 +85,7 @@ const ROUTES = [
   "/api/self/engineering/status",
   "/api/self/engineering/run",
   "/api/self/engineering/approve",
+  "/api/self/engineering/apply",
 ] as const;
 
 const MAX_BODY_BYTES = 8_192;
@@ -317,8 +319,24 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
               send(res, { ok: false, error: `The objective must be at most ${MAX_OBJECTIVE_CHARS} characters.` }, 400);
               return;
             }
+            /*
+             * The applier refuses to overwrite a file whose current bytes it
+             * cannot prove. That needs the real hash, and a start-of-run
+             * baseline for every path the run may write — a run without them
+             * produced `baseHashes: {}` and could never be applied.
+             */
+            const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
             const run = async (): Promise<InternalRunResult> =>
-              runInternalEngineering(objective, { copyFactory, reason, now });
+              runInternalEngineering(objective, {
+                copyFactory,
+                reason,
+                now,
+                hash: sha256,
+                baselineHash: (relative) => {
+                  const absolute = path.join(adapter.workspaceRoot, relative);
+                  return existsSync(absolute) ? sha256(readFileSync(absolute, "utf8")) : null;
+                },
+              });
             const result = queue.then(run, run);
             queue = result.catch(() => undefined);
             const finished = await result;
@@ -439,6 +457,130 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
                   ? "Apply through the owner's L5 engineering path; this endpoint never writes to the real project."
                   : "Nothing will be applied. The isolated copy remains for inspection.",
             });
+            return;
+          }
+
+          if (route === "/api/self/engineering/apply") {
+            /*
+             * THE OWNER'S PRESS IS THE APPROVAL, AND THIS IS THE COMMIT.
+             *
+             * H1.21H: the loop stopped at `awaiting-approval` and nothing in
+             * the pathway made a commit. This route records the decision, names
+             * the exact patch that was approved, applies the validated diff to
+             * the real project through the existing applier (backups + read-back
+             * + rollback), and commits the applied files from the loop's own
+             * path. It refuses a run that is not awaiting approval, a patch whose
+             * hash changed, and any path outside the principal's scope.
+             */
+            if (!who?.identity) {
+              send(res, { ok: false, error: "Applying a change needs a verified identity." }, 403);
+              return;
+            }
+            const localOwner = who.identity.provider === "local-development" || who.identity.localDevelopment === true;
+            if (!localOwner && normalizeLeluRole(who.identity.role) !== "owner") {
+              send(res, { ok: false, error: "Only an owner identity may approve a change to LÉLU's own source." }, 403);
+              return;
+            }
+            const runId = String(payload.runId ?? "").trim();
+            if (!/^internal-[A-Za-z0-9-]{4,80}$/.test(runId)) {
+              send(res, { ok: false, error: "A valid runId is required." }, 400);
+              return;
+            }
+            const decision = String(payload.decision ?? "approve");
+            if (decision !== "approve") {
+              send(res, { ok: false, error: "Only an approval applies a change; a rejection writes nothing." }, 400);
+              return;
+            }
+            const runFile = path.join(persistRoot, "runs", `${runId}.json`);
+            if (!existsSync(runFile)) {
+              send(res, { ok: false, error: `Unknown run: ${runId}` }, 404);
+              return;
+            }
+            const stored = JSON.parse(readFileSync(runFile, "utf8")) as InternalRunResult;
+            if (stored.status !== "awaiting-approval") {
+              send(res, { ok: false, error: `Run ${runId} is ${stored.status}, not awaiting approval. Nothing was applied.` }, 409);
+              return;
+            }
+            const approvalFile = path.join(persistRoot, "approvals", `${runId}.json`);
+            const patchSha256 = createHash("sha256").update(stored.patch ?? "").digest("hex");
+            if (existsSync(approvalFile)) {
+              const prior = JSON.parse(readFileSync(approvalFile, "utf8")) as { patchSha256?: string; applied?: boolean };
+              if (prior.applied) {
+                send(res, { ok: false, error: `Run ${runId} was already approved and applied.` }, 409);
+                return;
+              }
+              if (prior.patchSha256 && prior.patchSha256 !== patchSha256) {
+                send(res, { ok: false, error: "The patch changed after it was reviewed. Run it again before applying." }, 409);
+                return;
+              }
+            }
+            const approval = {
+              runId,
+              decision,
+              note: String(payload.note ?? "").slice(0, 1_000),
+              by: who.identity.email ?? who.identity.userId,
+              provider: who.identity.provider,
+              via: localOwner ? "ui-press" : "session",
+              at: now(),
+              patchSha256,
+              applied: false,
+              commit: null as string | null,
+            };
+            mkdirSync(path.dirname(approvalFile), { recursive: true });
+            writeFileSync(approvalFile, JSON.stringify(approval, null, 1));
+            const outcome = applyPersistedRun({ workspaceRoot: adapter.workspaceRoot, persistRoot, runId });
+            if (!outcome.ok) {
+              writeFileSync(approvalFile, JSON.stringify({ ...approval, applied: false, error: outcome.detail }, null, 1));
+              send(res, { ok: false, error: outcome.detail, refused: outcome.refused ?? null, applied: [] }, 409);
+              return;
+            }
+            const tests = (stored.checks ?? []).find((check) => String(check.name) === "test");
+            const commit = commitAppliedRun({
+              workspaceRoot: adapter.workspaceRoot,
+              paths: outcome.applied,
+              message: [
+                stored.objective.trim().slice(0, 120),
+                "",
+                `Applied by LÉLU's own engineering loop from run ${runId}, after the owner pressed approve in the app.`,
+                `Checks in the isolated copy: ${(stored.checks ?? []).map((check) => `${check.name} ${check.ok ? "ok" : "failed"}`).join(", ")}.`,
+                tests ? `Test: ${String(tests.detail).slice(0, 240)}` : "",
+                `Approved by ${approval.by} (${approval.provider}, ${approval.via}) at ${new Date(approval.at).toISOString()}.`,
+                "",
+                "🤖 Generated with Codebuff",
+                "Co-Authored-By: Codebuff <noreply@codebuff.com>",
+              ]
+                .filter((line) => line !== "")
+                .join("\n"),
+            });
+            writeFileSync(
+              approvalFile,
+              JSON.stringify({ ...approval, applied: outcome.ok, commit: commit.ok ? commit.sha : null, commitError: commit.ok ? null : commit.error }, null, 1),
+            );
+            appendFileSync(
+              path.join(persistRoot, "attribution.jsonl"),
+              `${JSON.stringify({
+                runId,
+                entries: [
+                  { at: now(), actor: "human-approval", action: "change.approved", detail: `${approval.by} (${approval.provider}, ${approval.via}) approved ${outcome.applied.length} file(s).` },
+                  { at: now(), actor: "lelu-tool-execution", action: "change.applied", detail: `Applied ${outcome.applied.join(", ")}.` },
+                  { at: now(), actor: "lelu-tool-execution", action: commit.ok ? "change.committed" : "change.commit-failed", detail: commit.ok ? `commit ${commit.sha}` : commit.error },
+                ],
+              })}\n`,
+            );
+            send(
+              res,
+              {
+                ok: outcome.ok && commit.ok,
+                runId,
+                applied: outcome.applied,
+                backupDir: outcome.backupDir,
+                approval: { by: approval.by, provider: approval.provider, via: approval.via, at: approval.at },
+                commit: commit.ok ? commit.sha : null,
+                commitError: commit.ok ? null : commit.error,
+                appliedToRealProject: true,
+              },
+              outcome.ok && commit.ok ? 200 : 409,
+            );
             return;
           }
 

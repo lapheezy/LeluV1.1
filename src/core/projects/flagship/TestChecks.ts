@@ -101,7 +101,7 @@ export function checkTestAcceptance(spec: ProductSpecification): CheckFinding[] 
 export function checkTestCoverage(spec: ProductSpecification, criticalIds: string[]): CheckFinding[] {
   const out: CheckFinding[] = [];
   const dimensionIds = new Set(spec.dimensions.map((dim) => dim.id));
-  const stackIds = new Set((spec.fits ?? []).map((stack) => stack.id));
+  const stackIds = new Set((spec.toleranceStacks ?? []).map((stack) => stack.id));
   const billRefs = new Set(spec.bom.map((line) => line.ref));
   const proved = new Set<string>();
 
@@ -125,7 +125,7 @@ export function checkTestCoverage(spec: ProductSpecification, criticalIds: strin
     }
   }
 
-  for (const stack of spec.fits ?? []) {
+  for (const stack of spec.toleranceStacks ?? []) {
     if (!proved.has(stack.id)) {
       out.push(finding("test-coverage", stack.id, "tolerance stack is proved by no test"));
     }
@@ -165,8 +165,8 @@ export function checkTestStatus(
     spec.dimensions.filter((dim) => dim.basis === "requires-measurement").map((dim) => dim.id),
   );
   const openStacks = new Set(
-    (spec.fits ?? [])
-      .filter((stack) => buildToleranceStack(stack).verdict === "blocked")
+    (spec.toleranceStacks ?? [])
+      .filter((stack) => buildToleranceStack(stack).computed.verdict === "blocked")
       .map((stack) => stack.id),
   );
 

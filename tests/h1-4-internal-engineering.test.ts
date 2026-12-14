@@ -300,7 +300,13 @@ test("a model that chooses a path outside src/ or tests/ fails without writing a
   const run = await runInternalEngineering(OBJECTIVE, { copyFactory: factory, reason });
 
   assert.equal(run.status, "failed");
-  assert.match(run.summary, /neither an existing source file nor a valid new path/);
+  // What this checks: a target outside src/ and tests/ is refused by NAME, and
+  // nothing is written. The refusal text is the selection refusal the workflow
+  // really produces, so a rename of that message fails here instead of a stale
+  // phrase that no longer exists in the source.
+  assert.match(run.summary, /The model chose no usable file/);
+  assert.match(run.summary, /config\/production\.ts/);
+  assert.match(run.summary, /not a listed file/);
   assert.equal(run.filesChanged.length, 0);
   assert.equal(factory.last().files.get("src/core/engineering/Demo.ts"), SOURCE);
 });

@@ -96,6 +96,15 @@ export default function GenesisCommandPalette({
       { id: "open-engineering", label: "Open Engineering sandbox", hint: "Engineering", run: () => openPanel("engineering") },
       { id: "open-command", label: "Open Engineering Command — acquisitions, workforce, capabilities", hint: "Engineering", run: () => openPanel("command") },
       { id: "open-evolution", label: "Open Evolution — self-development engine", hint: "Evolution", run: () => openPanel("evolution") },
+      {
+        id: "open-self-engineering",
+        label: "Open Self Engineering — run the loop, approve, commit",
+        hint: "Engineering",
+        run: () => {
+          // The loop's own page: task → diff → acceptance → approval → apply → commit.
+          window.location.assign(new URL("self-engineering", document.baseURI).href);
+        },
+      },
       { id: "open-visualstudio", label: "Open Genesis Studios", hint: "Visual environment", run: () => openPanel("visualstudio") },
       // Earth Core — a capability of the unified environment, not a tab.
       { id: "open-earth", label: "Open Earth Core — live spatial intelligence", hint: "Earth", run: () => openPanel("earth") },

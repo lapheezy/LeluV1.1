@@ -152,6 +152,30 @@ export function identityAuthorities(): Array<"lelu-session" | "supabase" | "loca
   return out;
 }
 
+/**
+ * Is this the app's own page talking to its own server?
+ *
+ * Both headers are set by the browser and cannot be set by another site's
+ * page: `Origin` must name the host being called, and `Sec-Fetch-Site` must be
+ * `same-origin`. A request with no Origin (curl, a health probe) is not
+ * accepted here; it falls through to the providers below.
+ */
+function isSameOriginPageRequest(req: { headers?: Record<string, string | string[] | undefined> }): boolean {
+  const header = (name: string): string => {
+    const raw = req.headers?.[name];
+    return typeof raw === "string" ? raw : Array.isArray(raw) ? String(raw[0] ?? "") : "";
+  };
+  const origin = header("origin");
+  const host = header("host");
+  const site = header("sec-fetch-site");
+  if (!origin || !host || site !== "same-origin") return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 /** Read a bearer token without ever logging or returning it. */
 function bearer(req: { headers?: Record<string, string | string[] | undefined> }): string {
   const raw = req.headers?.["authorization"] ?? req.headers?.["Authorization"];
@@ -232,6 +256,32 @@ export async function verifyRequestIdentity(
       };
     }
     // Not local: fall through to the real providers below. Refusal is safe.
+  }
+
+  // 2b. The owner's OWN PAGE in this app, when the local development identity
+  //     is enabled and there is no sign-in to use.
+  //
+  //     H1.21H: the loop must be drivable from the running app at the preview
+  //     host, and LÉLU has no sign-in by decision. A request from the app's own
+  //     page is the owner at this machine's keyboard: it is same-origin
+  //     (`Origin` host equals `Host`), the browser marks it `same-origin`, and
+  //     it is accepted only while the owner enabled LELU_LOCAL_DEV_IDENTITY.
+  //     A cross-site page cannot produce those headers, and a real session
+  //     above still wins. Production apply stays behind the loop's own
+  //     approval step and the principal's scope; nothing here writes a file.
+  if (localDevelopmentIdentityConfigured() && isSameOriginPageRequest(req)) {
+    return {
+      ok: true,
+      status: 200,
+      identity: {
+        userId: LOCAL_DEVELOPMENT_SUBJECT,
+        email: null,
+        role: "owner",
+        provider: "local-development",
+        localDevelopment: true,
+      },
+      reason: "The app's own page, same-origin, with the local development identity enabled by the owner.",
+    };
   }
 
   // 3. Supabase — verified BY SUPABASE, exactly as it always was.

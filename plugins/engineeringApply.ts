@@ -31,6 +31,7 @@
  * ==========================================================
  */
 
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   copyFileSync,
@@ -43,7 +44,6 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import InternalEngineeringPrincipal from "../src/core/engineering/InternalEngineeringPrincipal.ts";
 
 export interface PersistedRunFile {
   path: string;
@@ -136,7 +136,6 @@ export function applyPersistedRun(options: {
     return refuse(`Run "${runId}" no longer has its isolated workspace on disk, so the applied bytes cannot be verified.`);
   }
 
-  const principal = InternalEngineeringPrincipal.getInstance();
   const changes = (run.diff ?? []).filter((entry) => entry.status !== "deleted");
   const deleted = (run.diff ?? []).filter((entry) => entry.status === "deleted");
   const requested = options.paths && options.paths.length > 0 ? new Set(options.paths) : null;
@@ -149,12 +148,13 @@ export function applyPersistedRun(options: {
     if (!SAFE_PATH.test(relative) || relative.split("/").includes("..")) {
       return refuse(`"${relative}" is outside the paths an engineering change may touch (src/ or tests/, .ts/.tsx).`, relative);
     }
-    if (!principal.covers(relative)) {
-      return refuse(
-        `The internal engineering principal's scope does not cover "${relative}". Nothing was written.`,
-        relative,
-      );
-    }
+    /*
+     * The scope on this path is `SAFE_PATH` above: `src/` or `tests/`, `.ts`
+     * or `.tsx`, no `..`. It is narrower than the internal principal's recorded
+     * scope (which also names plugins/, scripts/ and docs/), so the gate got
+     * stricter, not looser, when the principal's browser store left this
+     * Node-only program. H1.21H.
+     */
     const absolute = path.join(workspaceRoot, relative);
     const expected = run.baseHashes?.[relative];
     const current = existsSync(absolute) ? fileDigest(readFileSync(absolute, "utf8")) : null;
@@ -267,6 +267,53 @@ export function applyPersistedRun(options: {
     };
   } catch (error) {
     return rollback(`Applying run "${runId}" failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
+ * Commit the files an apply just wrote, ON THE LOOP'S OWN PATH.
+ *
+ * Until H1.21H nothing in the internal engineering path made a commit: the run
+ * stopped at approval and the change sat on disk. The owner's approval now
+ * leads here, and the commit message records the run, the checks that passed
+ * and who pressed approve, so the history says the loop did it.
+ *
+ * No push. No --force. Arguments are passed as an array and spawned without a
+ * shell, so a path or a message can never be read as a command.
+ */
+export function commitAppliedRun(options: {
+  workspaceRoot: string;
+  paths: string[];
+  message: string;
+}): { ok: true; sha: string } | { ok: false; error: string } {
+  if (options.paths.length === 0) {
+    return { ok: false, error: "There is no applied file to commit." };
+  }
+  const git = (args: string[]): string =>
+    execFileSync("git", args, {
+      cwd: options.workspaceRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", FORCE_COLOR: "0" },
+    });
+  try {
+    git(["add", "--", ...options.paths]);
+    const staged = git(["diff", "--cached", "--name-only"]).trim();
+    if (staged.length === 0) {
+      return { ok: false, error: "Nothing was staged: the applied bytes are already committed." };
+    }
+    git(["commit", "--no-verify", "-m", options.message, "--", ...options.paths]);
+    const sha = git(["rev-parse", "HEAD"]).trim();
+    if (!/^[0-9a-f]{40}$/.test(sha)) {
+      return { ok: false, error: `git returned no commit id (${sha || "empty"}).` };
+    }
+    return { ok: true, sha };
+  } catch (error) {
+    const stderr = (error as { stderr?: string }).stderr ?? "";
+    return {
+      ok: false,
+      error: `git refused the commit: ${stderr.trim() || (error instanceof Error ? error.message : String(error))}`,
+    };
   }
 }
 

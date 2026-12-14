@@ -25,6 +25,7 @@ import { BASE_URL } from "./core/env/buildEnv";
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import GenesisScene from "./app/scene/genesis/GenesisScene";
+import SelfEngineeringPage from "./app/self-engineering/SelfEngineeringPage";
 import BuildStamp from "./app/BuildStamp";
 
 const OgRoutes = lazy(() => import("./og/OgRoutes"));
@@ -35,6 +36,9 @@ export default function App() {
       <BuildStamp />
       <Routes>
         <Route path="/" element={<GenesisScene />} />
+        {/* The self-engineering loop as a page a person can drive: task, her
+            diff, her test, the acceptance reason, approval, apply, commit. */}
+        <Route path="/self-engineering" element={<SelfEngineeringPage />} />
         <Route
           path="/og/*"
           element={
