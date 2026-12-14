@@ -1191,3 +1191,5 @@ pass, because such an answer is taken as hers and judged.
 A first attempt at this suite used a quoted `tests/**/*.test.ts` glob: 4,176 tests, 14 fail, and a
 different failing name (`LÉLU works a real objective end to end with a real model…`, which `npm test`
 excludes). That number is not the suite; the `npm test` run above is.
+
+Journal: `leluverse/self/journal/2026-12-14-the-range-alone-no-answer.md` (commit `2c32b235`).
