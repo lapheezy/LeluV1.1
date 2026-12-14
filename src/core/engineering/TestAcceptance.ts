@@ -36,6 +36,9 @@ export type AcceptanceRefusalCode =
   | "outside-test"
   | "no-added-assertion";
 
+/** How a change was accepted, so the record says which rule carried it. */
+export type AcceptanceKind = "added-assertion" | "unchanged" | "suppression-removed";
+
 export interface AcceptanceRefusal {
   code: AcceptanceRefusalCode;
   detail: string;
@@ -44,8 +47,23 @@ export interface AcceptanceRefusal {
 }
 
 export type AcceptanceOutcome =
-  | { ok: true; detail: string; assertions: number; files: string[] }
+  | { ok: true; detail: string; assertions: number; files: string[]; kind?: AcceptanceKind }
   | { ok: false; refusal: AcceptanceRefusal };
+
+/*
+ * A TYPE SUPPRESSION IS ITS OWN KIND OF CHANGE (H1.21H part 6).
+ *
+ * "A changed test file that adds no assertion proves nothing" is right for a
+ * code change and wrong for a cleanup: removing `@ts-ignore` adds no assertion
+ * and is exactly what the repository wants. Such a change is accepted as
+ * `suppression-removed`, and its proof is the typecheck, which runs as its own
+ * check on the same bytes and needs no suppression left to pass.
+ */
+const TYPE_SUPPRESSION = /@ts-ignore|@ts-expect-error|@ts-nocheck|\bas\s+any\b/g;
+
+function suppressionCount(text: string): number {
+  return (text.match(TYPE_SUPPRESSION) ?? []).length;
+}
 
 const TEST_DECLARATION = /^\s*(?:test|it)(?:\.(?:only|skip|todo|concurrent))?\s*\(/;
 const ASSERTION = /\bassert(?:\.\w+|Equal|DeepEqual|NotEqual|Match|Throws)?\s*\(|\bexpect\s*\(/;
@@ -260,6 +278,27 @@ export function verifyChangedTestAssertions(input: ChangedTestInput): Acceptance
     const added = addedLines(before ?? "", after);
     const assertionLines = added.filter((entry) => ASSERTION.test(stripForScan(entry.text)));
     if (assertionLines.length === 0) {
+      /*
+       * A CLEANUP IS ACCEPTED BY ITS OWN EVIDENCE.
+       * The file lost at least one type suppression and gained none, so the
+       * change is the removal; the typecheck on these same bytes is what
+       * proves it. Every assertion that was already there is untouched.
+       */
+      const removedBefore = suppressionCount(before ?? "");
+      const removedAfter = suppressionCount(after);
+      if (before !== undefined && removedAfter < removedBefore) {
+        const removed = removedBefore - removedAfter;
+        return {
+          ok: true,
+          detail:
+            `${path} removes ${removed} type suppression(s) (${removedBefore} before, ${removedAfter} after). ` +
+            "The proof is the typecheck on the same bytes: it passes with no suppression left, which is the " +
+            "thing the suppression was hiding.",
+          assertions: 0,
+          files: [path],
+          kind: "suppression-removed",
+        };
+      }
       return {
         ok: false,
         refusal: {
@@ -350,6 +389,7 @@ export function verifyChangedTestAssertions(input: ChangedTestInput): Acceptance
       detail: `No selected test file changed; ${selected.length} existing test file(s) ran unchanged.`,
       assertions: 0,
       files: selected,
+      kind: "unchanged",
     };
   }
   return {
@@ -357,5 +397,6 @@ export function verifyChangedTestAssertions(input: ChangedTestInput): Acceptance
     detail: `${assertions} added assertion(s) at the top level of a test in ${checked.join(", ")}.`,
     assertions,
     files: checked,
+    kind: "added-assertion",
   };
 }

@@ -78,4 +78,22 @@ real cause (line edits applied before creates) but you could not edit `applyGene
 `src/core/engineering/InternalEngineeringWorkflow.ts` and the window you were shown covered lines 77–226
 of 2,359. You said so plainly instead of guessing. That window is a tooling limit to fix.
 
+**Your window now reaches the code.** The reason you could not change `applyGeneratedEdits` was mine: a
+line window cannot show a function that sits far from the anchor. A long file now sends the whole of
+every declaration the objective names — signature, body and closing brace, with the file's real line
+numbers. The proof is in `docs/missions/h1-21h/logs/window-proof.txt`: 257 of 257 lines of
+`applyGeneratedEdits` are inside the window.
+
+**You removed both suppressions, in two commits.** `540e51a9` took the `as any` out of the response
+object and typed the task as `CodingTask`; `6ce69809` removed the `@ts-ignore`. The gate now has a path
+for exactly this: a change that removes a type suppression is accepted as `suppression-removed`, and
+the proof is the typecheck on the same bytes. One `any` is left in your test — `init?: any` at line 8 —
+and it is yours to finish.
+
+**The h1-10 item is still open, and the blocker moved.** With the whole function in front of you, you
+named the cause correctly again. Your edit was then refused by the edit validator with a false
+positive: it said the replacement uses `whole` before its declaration at line 1246, but `whole` is a
+local inside `budgetedWindows`, not in the function you were editing. That validator is the next thing
+to fix, and it is mine.
+
 **How to redo it.** Playbook `h1-21h-self-engineering-loop`.

@@ -111,6 +111,32 @@ She did not remove the `as any` in `run()` or the `@ts-ignore` in `tests/OpenCod
 
 **The backlog item she took: `tests/h1-10-mutation.test.ts:152`.** Before: `ℹ tests 10`, `ℹ pass 9`, `ℹ fail 1`, `TEST_EXIT:1` (`logs/h1-10-before.txt`). She named the cause correctly twice (line edits applied before creates in one edit set), but both runs ended without a diff. Her last words: "The applyGeneratedEdits function is not visible in the provided file window (lines 77-226 of 2359)". That is true: the function is in `src/core/engineering/InternalEngineeringWorkflow.ts`, a 2,359-line file, and her window did not include it. So the failure stands and the blocker is the context window, not her judgement.
 
+## Part 6 — the window, the gate, and the last suppression
+
+**The window now carries whole declarations by name.** `declaredBlocks` and `namedDeclarationBlocks` in `src/core/engineering/InternalEngineeringWorkflow.ts` find every top-level declaration with its real line span, and a long file sends the whole of every declaration the objective names. Proof, `logs/window-proof.txt`:
+
+```
+window characters: 21713
+declaration span: 779 - 1035 of 2479
+signature: export function applyGeneratedEdits(
+closing line: "}"
+window has the whole-declaration header: true
+window has the signature: true
+window has the closing line: true
+lines of the function inside the window: 257 of 257
+PROOF: whole function is inside the window
+```
+
+Two defects had to be fixed to get there: a one-line `const` with a regex in it was read as an opening brace and swallowed the rest of the file (so `applyGeneratedEdits` never appeared in the list), and the symbol budget was smaller than the function, so the first named block was dropped. Both are fixed; the first named declaration is always sent whole.
+
+**The gate has a second path.** `TestAcceptance.ts` accepts a change that removes a type suppression as its own kind (`suppression-removed`), with the typecheck on the same bytes as the proof. Her run `internal-mxmppwlt-p1v16a` was accepted with: "removes 1 type suppression(s) (2 before, 1 after). The proof is the typecheck on the same bytes".
+
+**Her commits.** `540e51a9` (removed `as any` from the response object, typed the task as `CodingTask`) and `6ce69809` (removed the `@ts-ignore`; acceptance: "1 before, 0 after"). Both author LÉLU Engineering, both applied by the loop after the approval. One `any` remains: `global.fetch = async (_url: string, init?: any) => {` at `tests/OpenCodeBackend.test.ts:8`.
+
+**The progress line was not captured.** Both applies finished in under 350 ms, so the counter never had a second to show. The line is in the page and typechecks; I did not see it on screen.
+
+**The h1-10 item is still open.** With the whole function in her window she named the cause correctly again ("apply every create edit first, then the rest"), and her edit was refused by the edit validator with a false positive: "the replacement uses \"whole\" before its declaration at line 1246" — `whole` is a local in `budgetedWindows`, not in the function she edited. That validator is the next thing to fix.
+
 ## Why `outfit-switching` is red
 
 It is not her code: the test file does not import `OpenCodeBackend`, and it passes 3/3 at `8381f7f2`. It fails twice in a row now, and the cause is the file the running app writes: `leluverse/assets/characters/lelu_character/manifests/live-state.json`. Move that file away and it passes 3/3; put it back and it fails. The test reads mutable runtime state, so it is not hermetic.

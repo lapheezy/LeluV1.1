@@ -1080,11 +1080,17 @@ const IMPLEMENTATION_CONTEXT_CHARS = Number(process.env.LELU_ENGINEERING_CONTEXT
  * failed edit; it is a budget the pathway never checked. The ask is bounded to
  * what the tier accepts and the revision loop covers the remainder.
  */
+/*
+ * H1.21H part 6: a whole 257-line function in the window makes a whole-function
+ * rewrite the natural answer, and at 2,400 tokens the reply was cut off before
+ * the edit was complete ("The reply was cut off at the token limit"). The
+ * budget is the provider's, not the pathway's; the env var still caps it.
+ */
 const IMPLEMENTATION_OUTPUT_TOKENS = Math.max(
   400,
-  Math.min(2_400, Number(process.env.LELU_ENGINEERING_MAX_OUTPUT_TOKENS ?? "2400")),
+  Math.min(6_000, Number(process.env.LELU_ENGINEERING_MAX_OUTPUT_TOKENS ?? "6000")),
 );
-const REVISION_OUTPUT_TOKENS = Math.min(IMPLEMENTATION_OUTPUT_TOKENS, 1_500);
+const REVISION_OUTPUT_TOKENS = Math.min(IMPLEMENTATION_OUTPUT_TOKENS, 3_000);
 
 /**
  * Distribute a character budget across the files she chose.
@@ -1095,6 +1101,121 @@ const REVISION_OUTPUT_TOKENS = Math.min(IMPLEMENTATION_OUTPUT_TOKENS, 1_500);
  * head and tail, whose printed numbers are still the file's real ones, so a
  * line-addressed edit still grounds in reality.
  */
+/**
+ * ==========================================================
+ * WHOLE DECLARATIONS BY NAME (H1.21H part 6)
+ *
+ * H1.21H measured the cost of a window: `applyGeneratedEdits` lives in a
+ * 2,359-line file, she was shown lines 77-226, and the function was not in
+ * them. She reasoned correctly and could change nothing.
+ *
+ * A line window answers "what is near this line". It cannot answer "show me
+ * the function I must change" when the function is far from the anchor. So a
+ * file that is long enough to be windowed also sends the whole of every
+ * top-level declaration whose name the objective mentions: signature, body and
+ * closing brace, numbered with the file's real line numbers.
+ * ==========================================================
+ */
+export interface DeclaredBlock {
+  name: string;
+  /** 1-based first line of the declaration. */
+  from: number;
+  /** 1-based last line of the declaration, its closing brace included. */
+  to: number;
+}
+
+const TOP_LEVEL_DECLARATION =
+  /^(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:async\s+)?(?:function\s+([A-Za-z_$][\w$]*)|const\s+([A-Za-z_$][\w$]*)\s*[=:]|class\s+([A-Za-z_$][\w$]*)|interface\s+([A-Za-z_$][\w$]*)|type\s+([A-Za-z_$][\w$]*)\s*=)/;
+
+/** Every top-level declaration in the file, with its real line span. */
+export function declaredBlocks(content: string): DeclaredBlock[] {
+  const lines = stripForDeclarationScan(content).split("\n");
+  const blocks: DeclaredBlock[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = TOP_LEVEL_DECLARATION.exec(lines[index]);
+    if (!match) continue;
+    const name = match.slice(1).find((group) => typeof group === "string" && group.length > 0);
+    if (!name) continue;
+    /*
+     * A one-line declaration ends on its own line. Without this, a regex or a
+     * string on the line was read as an opening brace and the block swallowed
+     * the rest of the file — which is how `applyGeneratedEdits` disappeared
+     * from the list while sitting plainly at line 779.
+     */
+    if (/;\s*$/.test(lines[index]) && !/=>/.test(lines[index])) {
+      blocks.push({ name, from: index + 1, to: index + 1 });
+      continue;
+    }
+    let depth = 0;
+    let seenBrace = false;
+    let end = index;
+    for (let scan = index; scan < lines.length; scan += 1) {
+      for (const char of lines[scan]) {
+        if (char === "{") {
+          depth += 1;
+          seenBrace = true;
+        } else if (char === "}") depth = Math.max(0, depth - 1);
+      }
+      end = scan;
+      if (seenBrace && depth === 0) break;
+      if (!seenBrace && scan > index && TOP_LEVEL_DECLARATION.test(lines[scan])) {
+        end = scan - 1;
+        break;
+      }
+    }
+    blocks.push({ name, from: index + 1, to: end + 1 });
+  }
+  return blocks;
+}
+
+/** Comments blanked, strings kept: a brace inside a comment is not code. */
+function stripForDeclarationScan(content: string): string {
+  return content
+    .split("\n")
+    .map((line) => {
+      const trimmed = line.trimStart();
+      return trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")
+        ? line.replace(/[^\s]/g, " ")
+        : line;
+    })
+    .join("\n");
+}
+
+/**
+ * The whole of every declaration the objective names, with real line numbers.
+ *
+ * Only names that are declared at the top level of this file count, so a word
+ * the objective uses in prose cannot pull in an unrelated block.
+ */
+export function namedDeclarationBlocks(
+  path: string,
+  content: string,
+  objective: string,
+  budget = 30_000,
+): string {
+  const words = new Set(objective.match(/[A-Za-z_$][\w$]{3,}/g) ?? []);
+  if (words.size === 0) return "";
+  const blocks = declaredBlocks(content).filter((block) => words.has(block.name));
+  if (blocks.length === 0) return "";
+  const lines = content.split("\n");
+  let used = 0;
+  const parts: string[] = [];
+  for (const block of blocks) {
+    const body = lines
+      .slice(block.from - 1, block.to)
+      .map((text, index) => `${block.from + index}| ${text}`)
+      .join("\n");
+    /* The first named declaration is always sent whole: a window that drops
+       the function she must change is the defect this exists to fix. */
+    if (parts.length > 0 && used + body.length > budget) break;
+    used += body.length;
+    parts.push(
+      `\n--- ${path} lines ${block.from}-${block.to}: the WHOLE declaration \`${block.name}\` (by name, not a window) ---\n${body}\n--- end of \`${block.name}\` ---`,
+    );
+  }
+  return parts.join("\n");
+}
+
 export function budgetedWindows(
   paths: readonly string[],
   files: Readonly<Record<string, string>>,
@@ -1121,6 +1242,11 @@ export function budgetedWindows(
       const fitLines = Math.max(40, Math.min(150, Math.floor(share / 60)));
       const view = numberedWindow(content, objective, fitLines);
       const header = `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===`;
+      /* A long file also sends the whole declaration the objective names. */
+      const whole =
+        view.totalLines > 200 || view.to - view.from + 1 < view.totalLines
+          ? namedDeclarationBlocks(path, content, objective)
+          : "";
       /**
        * TWO DISTANT REGIONS ARE OFTEN REQUIRED, AND ONE WINDOW CANNOT HOLD BOTH.
        *
@@ -1143,14 +1269,14 @@ export function budgetedWindows(
               .join("\n") +
             `\n--- the region the objective is about ---`
           : "";
-      if (view.text.length <= share) return `${header}${headBlock}\n${view.text}`;
+      if (view.text.length <= share) return `${header}${headBlock}\n${view.text}${whole}`;
       // A pathological line length can still overflow. Keep the MIDDLE — the
       // anchor — and say how much is missing at each end.
       const overflow = view.text.length - share;
       const head = Math.floor(overflow / 2);
       return (
         `${header}\n... ${head} character(s) omitted from the start of this window ...\n` +
-        `${view.text.slice(head, head + share - 200)}\n... the rest of this window was omitted to fit the provider's context ...`
+        `${view.text.slice(head, head + share - 200)}\n... the rest of this window was omitted to fit the provider's context ...${whole}`
       );
     })
     .filter((block) => block.length > 0);
