@@ -1,0 +1,68 @@
+{
+ "mask": "reference/lelu-vest-mask.png",
+ "height_px": 825,
+ "width_px": 624,
+ "count": 12,
+ "drips": [
+  {
+   "centre_norm": 0.0128,
+   "width_over_height": 0.0521,
+   "length_over_height": 0.3988
+  },
+  {
+   "centre_norm": 0.1074,
+   "width_over_height": 0.0897,
+   "length_over_height": 0.137
+  },
+  {
+   "centre_norm": 0.1987,
+   "width_over_height": 0.0412,
+   "length_over_height": 0.0218
+  },
+  {
+   "centre_norm": 0.2708,
+   "width_over_height": 0.0303,
+   "length_over_height": 0.0655
+  },
+  {
+   "centre_norm": 0.2821,
+   "width_over_height": 0.0824,
+   "length_over_height": 0.1782
+  },
+  {
+   "centre_norm": 0.4535,
+   "width_over_height": 0.0764,
+   "length_over_height": 0.1309
+  },
+  {
+   "centre_norm": 0.5401,
+   "width_over_height": 0.08,
+   "length_over_height": 0.0982
+  },
+  {
+   "centre_norm": 0.5978,
+   "width_over_height": 0.0218,
+   "length_over_height": 0.0036
+  },
+  {
+   "centre_norm": 0.6891,
+   "width_over_height": 0.08,
+   "length_over_height": 0.1855
+  },
+  {
+   "centre_norm": 0.7933,
+   "width_over_height": 0.0691,
+   "length_over_height": 0.1442
+  },
+  {
+   "centre_norm": 0.8574,
+   "width_over_height": 0.0291,
+   "length_over_height": 0.0412
+  },
+  {
+   "centre_norm": 0.8862,
+   "width_over_height": 0.103,
+   "length_over_height": 0.7673
+  }
+ ]
+}

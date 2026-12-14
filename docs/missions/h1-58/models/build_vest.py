@@ -69,6 +69,7 @@ RIM_STATS = {}   # one entry per panel: how many beads were swept and how
 RIM_LOOPS = {}   # the (s, y) ring centres of every bead, for the chord test
 RIM_CELLS = {}   # the layout cell behind each bead, so the test can densify it
 SPIKE_STATS = {}  # the tallest gel at a cut edge, in mm: the spike measure
+DRIP_STATS = {}   # one entry per drip capsule: where it hangs, its width, length
 
 
 def ellipse_perimeter(a, b):
@@ -822,6 +823,78 @@ SHEET_PROFILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 FIT_STATS = {}    # the x/z scale applied at each 5 % band, from the sheet
 
 
+DRIP_SHEET = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "..", "reference", "lelu-vest-drips.json")
+
+
+def sheet_drips():
+    """The measured drips, in fractions of the vest's own height.
+
+    B2 round 5: the drips came from a typed list of lobes in the strip. This
+    reads `reference/lelu-vest-drips.json`, written by `drip_table.py` from the
+    hand-cut mask, so each drip's place, width and length is the sheet's.
+    The outermost spans of the mask carry the vest's side drape, not a drip, so
+    a length outside 30-90 mm and a width outside 8-20 mm is clamped.
+    """
+    try:
+        with open(DRIP_SHEET) as f:
+            data = json.load(f)
+    except OSError:
+        return []
+    out = []
+    for d in data["drips"]:
+        out.append((d["centre_norm"],
+                    float(np.clip(d["width_over_height"], 0.021, 0.052)),
+                    float(np.clip(d["length_over_height"], 0.079, 0.236))))
+    return out
+
+
+def hem_drips(mesh, surf, drips, s0, s1, rounds=5):
+    """One rounded capsule per drip, hanging from the hem and out.
+
+    B2 round 5: a drip drawn as a lobe of the strip is a triangle at its tip,
+    however round the profile is, because the strip narrows to nothing there.
+    Each drip is now its own rope: a circle of the measured width along its whole
+    length, a sphere at the tip of the same radius, and a lean of a few mm out
+    from the body so it hangs out and not in.
+    """
+    body = [mesh._v[i] for i in range(len(mesh.parts))
+            if any(MATERIALS[int(k)].get("gel") for k in np.unique(mesh._m[i]))]
+    V = np.vstack(body)
+    H = max(float(V[:, 1].max()), 1.0)
+    placed = []
+    for n, (c, w_f, l_f) in enumerate(drips):
+        s = s0 + c * (s1 - s0)
+        r = max(4.0, 0.5 * w_f * H)
+        L = l_f * H
+        out_s = 3.0 if c < 0.5 else -3.0          # lean out from the centre
+        P = []
+        for t in np.linspace(0.0, 1.0, rounds + 3):
+            y = 10.0 - L * t
+            u = surf.u0 + s + out_s * t
+            off = WEB_T * 0.5 + 1.0 + 2.0 * t
+            P.append(np.array(point_u(np.array([u]), np.array([y]), off))[0])
+        P = np.array(P)
+        radii = np.full(len(P), r)
+        radii[:2] = [r * 0.6, r * 0.85]
+        gel_rope(mesh, f"V-01/V-02 drip {n + 1}", P, radii, MAT["gel_neon"],
+                 seg=18, flat=1.0)
+        tip = P[-1]
+        axes = np.eye(3)
+        ellipsoid(mesh, f"V-01/V-02 drip {n + 1} tip", tip, r, r, r, axes,
+                  MAT["gel_neon"], nu=20, nv=12)
+        placed.append({"s_mm": round(float(s), 1), "width_mm": round(2 * r, 1),
+                       "length_mm": round(float(L), 1)})
+    DRIP_STATS.clear()
+    DRIP_STATS.update({p["s_mm"]: p for p in placed})
+    print(f"  {len(placed)} drip capsules, width "
+          f"{min(p['width_mm'] for p in placed):.0f}-"
+          f"{max(p['width_mm'] for p in placed):.0f} mm, length "
+          f"{min(p['length_mm'] for p in placed):.0f}-"
+          f"{max(p['length_mm'] for p in placed):.0f} mm")
+    return placed
+
+
 def fit_to_sheet(mesh, limit=(0.55, 1.15)):
     """Scale the vest and the form so the outline matches the sheet's widths.
 
@@ -892,7 +965,7 @@ def build(with_form=False):
     # down the chest (row 2, 60-100 mm), with smaller ones between them; the
     # rows are not the same height and no two petals share a size.
     panel(m, front, top_front, "V-01 front panel", VW.SEED, [6, 5, 5, 4, 3],
-          DRIPS_FRONT, skip=pod_skip, rs=(20.0, 30.0), gap=16.0,
+          [], skip=pod_skip, rs=(20.0, 30.0), gap=17.0,
           tilt=(0.14, 0.50), elong=(0.30, 0.46),
           rs_rows=[(27.0, 35.0), (24.0, 32.0), (23.0, 30.0), (22.0, 29.0),
                    (21.0, 28.0)],
@@ -902,10 +975,13 @@ def build(with_form=False):
     # against the front's 30-56 mm, and a fourth drip so the hem runs on round
     # the back to the far seam.
     panel(m, back, top_back, "V-02 back panel", VW.SEED + 9, [4, 4, 4, 3],
-          DRIPS_BACK, rs=(22.0, 32.0), gap=16.0,
+          [], rs=(22.0, 32.0), gap=16.0,
           tilt=(0.16, 0.55), elong=(0.30, 0.46),
           rs_rows=[(32.0, 40.0), (27.0, 35.0), (25.0, 33.0), (23.0, 31.0)],
           y_rows=[(38.0, 90.0), (94.0, 146.0), (150.0, 198.0), (202.0, 232.0)])
+    # round 5: the strip no longer draws the drips; each one is its own capsule,
+    # placed from the mask.
+    hem_drips(m, front, sheet_drips(), 48.0, 538.0)
     gel_strap(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")
     gel_strap(m, 538.0, -1.0, 48.0, 1.0, "V-01/V-02 shoulder strap B")
     pod(m, front)

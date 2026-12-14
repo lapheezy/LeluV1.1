@@ -48,25 +48,42 @@ def profile(m):
     return {pc: w / H for pc, w, _, _ in rows}, H
 
 
-def scaled_iou(a, b):
-    """IoU of two outlines after the model is scaled to the sheet's height."""
+def scaled_iou(a, b, band=None):
+    """IoU of two outlines after the model is scaled to the sheet's height.
+
+    `band` is (lo, hi) as a fraction of the sheet's height, so the number can be
+    read per zone: round 5 is judged on 80-90 % and 90-100 %, the drip zone.
+    """
     ya, xa = np.nonzero(a)
     yb, xb = np.nonzero(b)
     ha = ya.max() - ya.min() + 1
     hb = yb.max() - yb.min() + 1
     s = ha / hb
-    b_img = Image.fromarray((b * 255).astype(np.uint8))
-    b_img = b_img.resize((int(round(b.shape[1] * s)), ha), Image.NEAREST)
+    # crop the model to its own box first: resizing the whole frame leaves the
+    # vest 224 rows down and every band then misses it
+    b_img = Image.fromarray((b * 255).astype(np.uint8)).crop(
+        (int(xb.min()), int(yb.min()), int(xb.max()) + 1, int(yb.max()) + 1))
+    b_img = b_img.resize((int(round(b_img.width * s)), ha), Image.NEAREST)
     b2 = np.asarray(b_img) > 127
-    # centre the model on the sheet's centroid
+    # the model's top edge sits on the sheet's top edge and its centre on the
+    # sheet's centre: a garment is compared shoulder to shoulder, and a centroid
+    # match slid the drip zone off the sheet's own rows.
     out = np.zeros_like(a)
-    cy = int(round(ya.mean())) - int(round(np.nonzero(b2)[0].mean()))
-    cx = int(round(xa.mean())) - int(round(np.nonzero(b2)[1].mean()))
+    cy = int(ya.min()) - int(np.nonzero(b2)[0].min())
+    cx = int(round((xa.min() + xa.max()) / 2.0)) - int(round(b2.shape[1] / 2.0))
     h, w = b2.shape
     ys0, xs0 = max(0, cy), max(0, cx)
     ys1, xs1 = min(a.shape[0], cy + h), min(a.shape[1], cx + w)
     if ys1 > ys0 and xs1 > xs0:
         out[ys0:ys1, xs0:xs1] = b2[ys0 - cy:ys1 - cy, xs0 - cx:xs1 - cx]
+    if band is not None:
+        ya = np.nonzero(a.any(1))[0]
+        t, btm = int(ya.min()), int(ya.max())
+        h = btm - t + 1
+        y0 = t + int(round(h * band[0]))
+        y1 = t + int(round(h * band[1]))
+        a = a[y0:y1]
+        out = out[y0:y1]
     inter = float((a & out).sum())
     union = float((a | out).sum())
     return inter / union if union else 0.0
@@ -89,6 +106,9 @@ def main():
         print(f"   {pc:3d}      {pa[pc]:.3f}      {pb[pc]:.3f}     {d:+.3f}")
     print(f"\nworst row {worst[1]} %: {worst[0]:+.3f} of the height")
     print(f"filled-silhouette IoU: {scaled_iou(a, b):.4f}")
+    print("\nIoU by band of the height")
+    for lo, hi in ((0.0, 0.80), (0.80, 0.90), (0.90, 1.0)):
+        print(f"   {int(lo * 100):3d}-{int(hi * 100):3d} %   {scaled_iou(a, b, (lo, hi)):.4f}")
 
 
 if __name__ == "__main__":
