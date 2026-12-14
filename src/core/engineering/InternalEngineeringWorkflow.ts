@@ -394,6 +394,22 @@ export function importSpecifier(fromFile: string, toFileWithoutExtension: string
   return /^(plugins|scripts)\//.test(fromFile) ? `${specifier}.js` : specifier;
 }
 
+/**
+ * The real file a relative import names, from the importing file's directory.
+ * `tests/a.test.ts` + `../src/core/x` → `src/core/x.ts`.
+ */
+export function resolveImportPath(fromFile: string, specifier: string): string | null {
+  if (!specifier.startsWith(".")) return null;
+  const parts = fromFile.split("/").slice(0, -1);
+  for (const segment of specifier.replace(/\.(js|mjs|cjs)$/, "").split("/")) {
+    if (segment === "" || segment === ".") continue;
+    if (segment === "..") parts.pop();
+    else parts.push(segment);
+  }
+  const joined = parts.join("/");
+  return /\.(ts|tsx)$/.test(joined) ? joined : `${joined}.ts`;
+}
+
 function stringList(value: unknown): string[] {
   return Array.isArray(value)
     ? value.filter((item): item is string => typeof item === "string").map(normalizeProjectPath)
@@ -993,6 +1009,9 @@ export function applyGeneratedEdits(
         replacedRange.length === replacementLines.length &&
         replacedRange.every((line, at) => line === replacementLines[at])
       ) {
+        if (edit.expectFirst && edit.expectFirst.trim().length > 0) {
+          continue;
+        }
         return {
           ok: false,
           error:
@@ -1269,6 +1288,39 @@ const REVISION_OUTPUT_TOKENS = Math.min(IMPLEMENTATION_OUTPUT_TOKENS, 6_000);
 const NARROW_OUTPUT_TOKENS = Math.min(4_000, REVISION_OUTPUT_TOKENS);
 
 /**
+ * A REPAIR'S BUDGET COMES FROM ITS OWN ASK, NOT FROM A CONSTANT.
+ *
+ * PART 12: every revision in part 11 came back HTTP 200 with an EMPTY choice and
+ * `finish_reason: length`. A fixed 2,500-token budget on a 33k-character prompt
+ * was spent by the hidden reasoning before one line was written, so no revision
+ * ever returned text. The ask is one range of at most 25 lines, so its answer is
+ * at most about 900 tokens; everything above that is room for the reasoning,
+ * sized from the prompt that is actually sent. A floor keeps a short prompt from
+ * being starved by the floor of the reasoning, and the cap keeps the request
+ * inside what the provider accepts.
+ */
+export function revisionOutputTokens(promptChars: number, lines = 25): number {
+  /* 25 lines of replacement, at ~100 characters a line and 3.5 characters a token. */
+  const answer = Math.min(2_500, Math.ceil((lines * 100) / 3.5));
+  return answerOutputTokens(promptChars, answer);
+}
+
+/**
+ * The budget for one ask: its answer plus room for the reasoning before it.
+ *
+ * PART 12, MEASURED: the analysis ask had a fixed 2,400 tokens and no
+ * `reasoning_effort`. On OpenRouter the reply was HTTP 200, one choice,
+ * `finish_reason: length`, and a message whose content was only whitespace —
+ * the reasoning spent the whole budget, so the run ended `blocked` before a
+ * file was ever read. The answer is small and known; the reasoning is not, so
+ * it is sized from the prompt and never left to eat the answer.
+ */
+export function answerOutputTokens(promptChars: number, answerTokens: number): number {
+  const reasoning = Math.max(2_500, Math.ceil(promptChars / 8));
+  return Math.max(4_000, Math.min(8_000, answerTokens + reasoning));
+}
+
+/**
  * Distribute a character budget across the files she chose.
  *
  * `numberedWindow` bounds each file (150 lines) but nothing bounded the sum, so
@@ -1515,6 +1567,22 @@ function stripForDeclarationScan(content: string): string {
 }
 
 /**
+ * The objective, with line numbers that name OTHER files taken out.
+ *
+ * PART 12, MEASURED: the objective named `tests/h1-10-mutation.test.ts:152`,
+ * and both the anchored window and the declaration window inside
+ * `src/core/engineering/InternalEngineeringWorkflow.ts` centred on ITS line
+ * 152 — a line of a different file, 3,000 lines away from the guard she had to
+ * change. A number is an anchor only in the file it names.
+ */
+export function focusForFile(objective: string, path: string): string {
+  return objective.replace(/\b([A-Za-z0-9_./@-]+\.tsx?):(\d{1,6})\b/g, (whole, file: string) => {
+    const same = file === path || path.endsWith(`/${file}`) || file.endsWith(`/${path}`);
+    return same ? whole : ` ${file} `;
+  });
+}
+
+/**
  * The whole of every declaration the objective names, with real line numbers.
  *
  * Only names that are declared at the top level of this file count, so a word
@@ -1534,6 +1602,73 @@ export function namedDeclarationBlocks(
   let used = 0;
   const parts: string[] = [];
   for (const block of blocks) {
+    /*
+     * A LONG DECLARATION IS NAMED, NOT PASTED.
+     *
+     * PART 12, MEASURED: `applyGeneratedEdits` runs from line 808 to 1077, and
+     * every implementation ask sent all 270 lines. Her answers restated the
+     * function and were cut off, and the one that was reviewed offered a
+     * 258-line range. The change is about ten lines, so she gets about forty:
+     * the part of the declaration the objective's words land on, numbered with
+     * the file's real lines, with the declaration's full range stated above it.
+     */
+    if (block.to - block.from + 1 > MAX_EDIT_LINES) {
+      /*
+       * THE ANCHOR IS THE LINE THAT SHARES THE MOST OF THE OBJECTIVE'S OWN
+       * WORDS, not the median hit: the refusal she must answer quotes its own
+       * words back ("already read exactly as the replacement"), and that line
+       * scores highest by construction.
+       */
+      /*
+       * THE ANCHOR IS THE LINE THAT SHARES THE LONGEST RUN OF WORDS WITH THE
+       * OBJECTIVE.
+       *
+       * Measured in part 12 twice: a plain count of shared words, then the same
+       * count weighted by rarity, both sent her to the "outside this file"
+       * refusal — "lineFrom" and "lines" are in every other line of the guard.
+       * A refusal quotes its own words back ("already read exactly as the
+       * replacement"), and that is six words in a row that no other line has.
+       * Longest run is deterministic: no tie-break by frequency, no guess.
+       */
+      const blockLines = block.to - block.from + 1;
+      const objectiveRun = ` ${(objective.toLowerCase().match(/[a-z]{3,}/g) ?? []).join(" ")} `;
+      let best = 0;
+      let bestRun = 0;
+      for (let index = 0; index < blockLines; index += 1) {
+        const words = (lines[block.from - 1 + index] ?? "").toLowerCase().match(/[a-z]{3,}/g) ?? [];
+        for (let start = 0; start < words.length; start += 1) {
+          let run = 0;
+          while (
+            start + run < words.length &&
+            objectiveRun.includes(` ${words.slice(start, start + run + 1).join(" ")} `)
+          ) {
+            run += 1;
+          }
+          if (run > bestRun) {
+            bestRun = run;
+            best = index;
+          }
+        }
+      }
+      const span = Math.min(MAX_EDIT_LINES, blockLines);
+      const half = Math.floor(span / 2);
+      const first = Math.max(0, Math.min(blockLines - span, best - half));
+      const shownFrom = block.from + first;
+      const shownTo = Math.min(block.to, shownFrom + span - 1);
+      const shown = lines
+        .slice(shownFrom - 1, shownTo)
+        .map((text, index) => `${shownFrom + index}| ${text}`)
+        .join("\n");
+      const part =
+        `\n--- ${path} lines ${shownFrom}-${shownTo}: the part of the declaration \`${block.name}\` that the objective is about ` +
+        `(the whole declaration runs lines ${block.from}-${block.to}, ${block.to - block.from + 1} lines). ` +
+        `Lines outside ${shownFrom}-${shownTo} are NOT shown; name lines inside this range. ---\n${shown}\n` +
+        `--- end of the shown part of \`${block.name}\` (the declaration continues to line ${block.to}) ---`;
+      if (parts.length > 0 && used + part.length > budget) break;
+      used += part.length;
+      parts.push(part);
+      continue;
+    }
     const body = lines
       .slice(block.from - 1, block.to)
       .map((text, index) => `${block.from + index}| ${text}`)
@@ -1597,7 +1732,15 @@ export function failingTestDigest(path: string, content: string, objective: stri
           return named ? { name: named[1], module: "(named in the objective)" } : null;
         })();
   /* Centre on the line the objective names, else on the first assertion. */
-  const namedLine = Number(objective.match(/line (\d+)/)?.[1] ?? 0);
+  /*
+   * Both shapes are read: "line 152" and `tests/h1-10-mutation.test.ts:152`.
+   * PART 12: the objective named the second shape, this read only the first, and
+   * the assertion shown was line 57 — the first assertion in the file, from a
+   * different test.
+   */
+  const namedLine = Number(
+    objective.match(/line\s+(\d{1,6})/)?.[1] ?? objective.match(/\.tsx?:(\d{1,6})/)?.[1] ?? 0,
+  );
   const assertionIndex =
     namedLine > 0 && namedLine <= lines.length
       ? Math.max(0, namedLine - 1)
@@ -1670,12 +1813,14 @@ export function budgetedWindows(
        * file, which the header says is not shown.
        */
       const fitLines = Math.max(40, Math.min(150, Math.floor(share / 60)));
-      const view = numberedWindow(content, objective, fitLines);
+      /* A line number only anchors the file it names (see focusForFile). */
+      const focus = focusForFile(objective, path);
+      const view = numberedWindow(content, focus, fitLines);
       const header = `\n=== ${path} (${view.totalLines} lines; showing ${view.from}-${view.to}) ===`;
       /* A long file also sends the whole declaration the objective names. */
       const whole =
         includeWhole && (view.totalLines > 200 || view.to - view.from + 1 < view.totalLines)
-          ? namedDeclarationBlocks(path, content, objective)
+          ? namedDeclarationBlocks(path, content, focus)
           : "";
       /**
        * TWO DISTANT REGIONS ARE OFTEN REQUIRED, AND ONE WINDOW CANNOT HOLD BOTH.
@@ -1869,19 +2014,46 @@ export async function runInternalEngineering(
       return result({ status: "failed", summary: "The isolated copy contained no source files.", error: "empty copy", workspace: { id: copy.id, root: copy.root } });
     }
 
-    const candidates = rankCandidatePaths(trimmedObjective, sources);
-    const selection = await ask("selection", {
-      system: SELECTION_SYSTEM,
-      /*
-       * H1.21H part 3: the selection reply is the one that carries her choice
-       * — files, issue, plan, tests — and a reasoning model spends a part of
-       * the budget thinking before it writes the JSON. At 1,200 tokens the
-       * reply arrived cut off and every open goal died as "unparseable
-       * analysis". The server-side salvage still runs on a real cut-off.
-       */
-      maxTokens: 2_400,
-      temperature: 0,
-      prompt: [
+    /*
+     * THE TEST THE OBJECTIVE NAMES NAMES THE FILE TO CHANGE.
+     *
+     * PART 12, MEASURED: the objective named `tests/h1-10-mutation.test.ts`. The
+     * ranker scores paths by the objective's own words, so it offered
+     * `src/app/scene/genesis/chat/thread/ThreadStage.tsx` — the test's FIXTURE
+     * path, a different real file — and she read that. Her edit named
+     * `src/core/engineering/InternalEngineeringWorkflow.ts`, the module the test
+     * imports, and was refused as "not inspected". The imports of the named test
+     * are read here and put first, so the module under test is always offered.
+     */
+    const namedTest = tests.find((path) => trimmedObjective.includes(path));
+    const testModules: string[] = [];
+    if (namedTest) {
+      const testSource = (await copy.read(namedTest)) ?? "";
+      for (const match of testSource.matchAll(/from\s+["']([^"']+)["']/g)) {
+        const resolved = resolveImportPath(namedTest, match[1]);
+        if (resolved && sources.includes(resolved) && !testModules.includes(resolved)) testModules.push(resolved);
+      }
+      if (testModules.length > 0) {
+        record({
+          actor: "lelu-tool-execution",
+          action: "test.module",
+          detail: `${namedTest} imports ${testModules.join(", ")}; offered first as the file the change is about.`,
+        });
+      }
+    }
+    const candidates = [
+      ...testModules,
+      ...rankCandidatePaths(trimmedObjective, sources).filter((path) => !testModules.includes(path)),
+    ];
+    /*
+     * A REASONING MODEL MUST BE TOLD TO REASON LESS, AND GIVEN ROOM FOR WHAT
+     * IT DOES REASON. PART 12: this ask had neither, so on OpenRouter the
+     * reasoning consumed the fixed 2,400-token budget and the choice held only
+     * whitespace with `finish_reason: length`. The retry below adds 3,000 to the
+     * budget for the SAME ask and records both answers.
+     */
+    const askSelection = (extraTokens = 0): ReturnType<typeof ask> => {
+      const promptText = [
         "OBJECTIVE",
         trimmedObjective,
         "",
@@ -1891,14 +2063,49 @@ export async function runInternalEngineering(
         `Test files (${Math.min(tests.length, 60)} shown):`,
         tests.slice(0, 60).join("\n") || "(none)",
         "",
+        ...(testModules.length > 0
+          ? [
+              `THE TEST THE OBJECTIVE NAMES (${namedTest}) IMPORTS THESE REAL MODULES. The file to change is one of them:`,
+              testModules.join("\n"),
+              "",
+            ]
+          : []),
         "Only paths in this listing are real. If the objective names a file, find its EXACT path here " +
           "and copy it character for character: do not add or remove a directory prefix.",
         "A path that is not listed is treated as a request to CREATE a file, and is only accepted when " +
           "its parent directory already exists in this repository.",
         "",
         'Reply as JSON: {"files": ["src/..."], "issue": "what in these files relates to the objective (2-4 sentences)", "plan": "the smallest change that addresses it (2-4 sentences)", "tests": ["tests/....test.ts"]}',
-      ].join("\n"),
-    });
+      ].join("\n");
+      return ask("selection", {
+        system: SELECTION_SYSTEM,
+        /* A selection answer is ~2,400 tokens of JSON at most. */
+        maxTokens: answerOutputTokens(promptText.length, 2_400) + extraTokens,
+        timeoutMs: 600_000,
+        temperature: 0,
+        reasoningEffort: "low" as const,
+        prompt: promptText,
+      });
+    };
+    let selection = await askSelection();
+    if (!selection.ok && /empty choice|no usable|finish_reason length|length/i.test(selection.error ?? "")) {
+      record({
+        actor: "lelu-reasoning",
+        action: "reasoning.narrowed",
+        detail: `The analysis reply was empty (${(selection.error ?? "").slice(0, 180)}) with the budget sized from its prompt; retrying the same ask with 3,000 more tokens.`,
+      });
+      selection = await askSelection(3_000);
+      record({
+        actor: "lelu-reasoning",
+        action: selection.ok ? "objective.analysed" : "reasoning.failed",
+        detail: selection.ok
+          ? `The same analysis ask with a bigger budget returned text (${selection.text.length} characters).`
+          : `The bigger budget still returned nothing: ${(selection.error ?? "").slice(0, 180)}`,
+        provider: selection.provider,
+        model: selection.model,
+        durationMs: selection.durationMs,
+      });
+    }
     if (!selection.ok) {
       record({ actor: "lelu-reasoning", action: "reasoning.failed", detail: selection.error ?? "provider failure", provider: selection.provider, model: selection.model, durationMs: selection.durationMs });
       return result({
@@ -2803,15 +3010,8 @@ export async function runInternalEngineering(
         "If the change is bigger than 25 lines, return the ONE range that removes the error and name it exactly.",
         "Do not restate the whole function. Do not add commentary inside replaceLines. The replacement must be complete for the range you name.",
       ].join("\n");
-      const askRevision = (budget: number, narrow = true): ReturnType<typeof ask> =>
-        ask("revision", {
-        system: IMPLEMENTATION_SYSTEM,
-        maxTokens: narrow ? NARROW_OUTPUT_TOKENS : REVISION_OUTPUT_TOKENS,
-        timeoutMs: 600_000,
-        temperature: 0,
-        // A repair is one range; hidden reasoning must not eat the budget.
-        reasoningEffort: "low" as const,
-        prompt: [
+      const askRevision = (budget: number, narrow = true, extraTokens = 0): ReturnType<typeof ask> => {
+        const promptText = [
           "OBJECTIVE",
           trimmedObjective,
           "",
@@ -2865,8 +3065,22 @@ export async function runInternalEngineering(
           narrow ? NARROW_ASK : "",
           "Return only the replacement text for the range you name. A short, complete answer beats a long, cut-off one.",
           'Reply as JSON: {"plan": "what you corrected and why (2-5 sentences)", "edits": [{"path": "...", "lineFrom": 30, "lineTo": 32, "replaceLines": "..."}], "tests": ["tests/..."]}',
-        ].join("\n"),
+        ].join("\n");
+        /*
+         * The budget is fixed AFTER the prompt exists, because it is computed
+         * from the prompt's own size: 25 lines of answer plus room for the
+         * reasoning that has to happen before the answer.
+         */
+        return ask("revision", {
+          system: IMPLEMENTATION_SYSTEM,
+          maxTokens: Math.min(8_000, revisionOutputTokens(promptText.length) + extraTokens),
+          timeoutMs: 600_000,
+          temperature: 0,
+          // A repair is one range; hidden reasoning must not eat the budget.
+          reasoningEffort: "low" as const,
+          prompt: promptText,
         });
+      };
 
       let revision = await askRevision(IMPLEMENTATION_CONTEXT_CHARS);
       if (!revision.ok && isContextOverflow(revision)) {
@@ -2884,12 +3098,32 @@ export async function runInternalEngineering(
        * content, twice.
        */
       if (!revision.ok && /empty choice|no usable|finish_reason length|length/i.test(revision.error ?? "")) {
+        /*
+         * ONE RETRY, THE SAME SMALL ASK, A BIGGER BUDGET — AND BOTH LOGGED.
+         *
+         * PART 12: the old retry shrank the context and kept the budget, which
+         * is the same starvation with fewer bytes. An empty choice with
+         * `finish_reason: length` means the budget ran out before any content:
+         * the ask is already one small edit, so the next try gives the reasoning
+         * 3,000 more tokens and asks for exactly the same thing.
+         */
+        const starved = revision.error ?? "";
         record({
           actor: "lelu-reasoning",
           action: "reasoning.narrowed",
-          detail: `The revision reply was starved or empty (${(revision.error ?? "").slice(0, 180)}); retrying with one edit and a smaller budget.`,
+          detail: `The revision reply was empty (${starved.slice(0, 180)}) with the budget sized from its prompt; retrying the same one-edit ask with 3,000 more tokens.`,
         });
-        revision = await askRevision(Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)), true);
+        revision = await askRevision(Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)), true, 3_000);
+        record({
+          actor: "lelu-reasoning",
+          action: revision.ok ? "change.revised" : "reasoning.failed",
+          detail: revision.ok
+            ? `The same one-edit ask with a bigger budget returned text (${revision.text.length} characters).`
+            : `The bigger budget still returned nothing: ${(revision.error ?? "").slice(0, 180)}`,
+          provider: revision.provider,
+          model: revision.model,
+          durationMs: revision.durationMs,
+        });
       }
       if (!revision.ok) {
         return result({
