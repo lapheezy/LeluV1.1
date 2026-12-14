@@ -584,46 +584,6 @@ def square_buckle(mesh, name, c, right, up, n, w=42.0, h=32.0, bar=6.0):
             (4.0, 10.0, 2.2), MAT["pod_black"], axes=axes)
 
 
-def band_tube(mesh, name, pts, nrm, right, a, b, mat, nring=10):
-    """Sweep a rounded-rectangle section along a path: a band that reads as webbing.
-
-    B2: the closure was a flat `strip` 34 mm wide on the seam, whose plane is
-    tangent there, so from the side it read as a plate standing off the vest.
-    A section with flat faces and rounded edges, 35 x 6 mm, reads as webbing
-    from every angle and never shows a zero-thickness edge.
-    """
-    pts = np.asarray(pts, float)
-    nrm = np.asarray(nrm, float)
-    right = np.asarray(right, float)
-    n = len(pts)
-    ang = np.linspace(0.0, 2.0 * np.pi, nring + 1)[:-1]
-    ca, sa = np.cos(ang), np.sin(ang)
-    # superellipse: flat faces, rounded edges
-    ox = a * np.sign(ca) * np.abs(ca) ** 0.35
-    oz = b * np.sign(sa) * np.abs(sa) ** 0.35
-    V, N = [], []
-    for k in range(n):
-        k2 = min(k + 1, n - 1)
-        k1 = max(k - 1, 0)
-        T = pts[k2] - pts[k1]
-        T /= np.linalg.norm(T) + 1e-12
-        R = right[k] - T * np.dot(right[k], T)
-        R /= np.linalg.norm(R) + 1e-12
-        U = np.cross(T, R)
-        U /= np.linalg.norm(U) + 1e-12
-        V.append(pts[k][None, :] + ox[:, None] * R[None, :] + oz[:, None] * U[None, :])
-        N.append(np.outer(ox / a, R) + np.outer(oz / b, U))
-    V = np.array(V)
-    N = np.array(N)
-    N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
-    quad_v, quad_n = [], []
-    for k in range(n - 1):
-        for m in range(nring):
-            m2 = (m + 1) % nring
-            quad_v += [V[k, m], V[k, m2], V[k + 1, m2], V[k, m]]
-            quad_n += [N[k, m], N[k, m2], N[k + 1, m2], N[k, m]]
-    mesh.add_quads(name, np.array(quad_v), np.array(quad_n), mat)
-
 
 def webbing_belt(mesh, seam_u, name):
     """Black flat webbing down the seam with two square side-release buckles."""
@@ -638,12 +598,10 @@ def webbing_belt(mesh, seam_u, name):
         q = np.array(point_u(np.array([seam_u]), np.array([y]), WEB_T * 0.5))[0]
         pts.append(q + out * 1.1)
         nrms.append(out)
-    pts = np.array(pts)
-    nrms = np.array(nrms)
-    right = np.cross(np.broadcast_to([0.0, 1.0, 0.0], nrms.shape), nrms)
-    right /= np.linalg.norm(right, axis=1, keepdims=True) + 1e-12
-    band_tube(mesh, name + " webbing", pts + nrms * 2.4, nrms, right,
-              17.5, 3.0, MAT["webbing"])
+    # B2: a swept rounded section was tried here and printed a dark crosshatch
+    # where its far wall showed through the near one, so the band stays a strip.
+    strip(mesh, name + " webbing", np.array(pts), np.array(nrms), 17.0, 0.8,
+          MAT["webbing"])
     right = np.cross([0.0, 1.0, 0.0], out)
     right /= np.linalg.norm(right)
     for tag, y_b in ((" upper", 150.0), (" lower", 70.0)):

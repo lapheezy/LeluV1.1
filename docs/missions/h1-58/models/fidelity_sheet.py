@@ -50,6 +50,8 @@ def main():
     print("H1.58 B2 — vest scored against the real sheet")
     print(f"reference: {fidelity.SHEET}")
     print(f"render:    {os.path.abspath(render)}")
+    # the bead loops and cells are filled during a build, so build once
+    bv.build().build()
 
     r = fidelity.score_sheet(render)
     if r is None:
