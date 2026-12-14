@@ -2,7 +2,7 @@
 date: 2026-12-14
 title: One statement per call — and the local lane finished
 by: Codebuff, for the owner
-commits: pending
+commits: 99d7fdb6
 playbooks: h1-33-offline-local-runtime
 ---
 
