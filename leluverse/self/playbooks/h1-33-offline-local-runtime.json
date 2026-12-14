@@ -15,13 +15,13 @@
       "id": "offline-run",
       "title": "Run her engineering task with no key in the environment and the cloud rungs disabled",
       "kind": "note",
-      "why": "env -i PATH=… HOME=… TMPDIR=/tmp LELU_LOCAL_MODEL_PATH=<gguf> ./node_modules/.bin/tsx scripts/h1-20/engineering.ts --provider local --label <label> --passes 4 --objective docs/missions/h1-33/evidence/objective.txt > docs/missions/h1-33/evidence/logs/68-local-her-test.txt 2>&1 — env -i matters: this machine exports GROQ_API_KEY_1..3 and OPENROUTER_API_KEY*, so unsetting GROQ_API_KEY alone still leaves usable credentials (measured: 2 Groq and 1 OpenRouter credential). With env -i both resolve to 0. --provider local sets order=[local] and allowCloud=false, so no cloud rung is attempted. The harness writes docs/missions/h1-20/evidence/engineering-<label>.json with every reply, its token counts and the router ledger; the router ledger records bundled=true, which is what proves the answer came from weights in this process."
+      "why": "env -i PATH=\u2026 HOME=\u2026 TMPDIR=/tmp LELU_LOCAL_MODEL_PATH=<gguf> ./node_modules/.bin/tsx scripts/h1-20/engineering.ts --provider local --label <label> --passes 4 --objective docs/missions/h1-33/evidence/objective.txt > docs/missions/h1-33/evidence/logs/68-local-her-test.txt 2>&1 \u2014 env -i matters: this machine exports GROQ_API_KEY_1..3 and OPENROUTER_API_KEY*, so unsetting GROQ_API_KEY alone still leaves usable credentials (measured: 2 Groq and 1 OpenRouter credential). With env -i both resolve to 0. --provider local sets order=[local] and allowCloud=false, so no cloud rung is attempted. The harness writes docs/missions/h1-20/evidence/engineering-<label>.json with every reply, its token counts and the router ledger; the router ledger records bundled=true, which is what proves the answer came from weights in this process."
     },
     {
       "id": "read-the-result",
       "title": "Read the run as it is: status, failure kind, files changed, and whether a test file exists",
       "kind": "note",
-      "why": "H1.33's five runs all ended status=failed, failure=malformed-output, filesChanged=[]. The reply wrapped the test file in a backtick literal with real line breaks, so JSON did not parse at char 474 and nothing was applied. A run that ends awaiting-approval has a created tests/<name>.test.ts; a run that ends failed with no changed files has no test, and the three-arm check has nothing to measure. Do not replace a missing test with one written by hand — that changes who did the work."
+      "why": "H1.33's five runs all ended status=failed, failure=malformed-output, filesChanged=[]. The reply wrapped the test file in a backtick literal with real line breaks, so JSON did not parse at char 474 and nothing was applied. A run that ends awaiting-approval has a created tests/<name>.test.ts; a run that ends failed with no changed files has no test, and the three-arm check has nothing to measure. Do not replace a missing test with one written by hand \u2014 that changes who did the work."
     },
     {
       "id": "measured-edits",
@@ -41,7 +41,7 @@
       "id": "lanes",
       "title": "Run the two calls on the lane that can finish, and name the lane",
       "kind": "note",
-      "why": "Measured 2026-12-14 on four CPU threads: the 1.5B answered at 6-7 tokens/s and wrote no runnable file; the 7B (4,683,074,336 bytes, sha256 1664fcca…) wrote a real test at 1.01 tokens/s but its fix call was aborted at the 600 s deadline with zero tokens; the free remote lane wrote the test and the fix at about 1-2 s per call. Groq enforces a daily token limit PER MODEL (openai/gpt-oss-120b was at 198242 of 200000; qwen/qwen3.8-27b had its own bucket), so a quota refusal on one model does not mean the provider is down — list /models, then pin GROQ_MODEL. A fix call needs the function's real line numbers in the objective, or the model edits the wrong function."
+      "why": "Measured 2026-12-14 on four CPU threads: the 1.5B answered at 6-7 tokens/s and wrote no runnable file; the 7B (4,683,074,336 bytes, sha256 1664fcca\u2026) wrote a real test at 1.01 tokens/s but its fix call was aborted at the 600 s deadline with zero tokens; the free remote lane wrote the test and the fix at about 1-2 s per call. Groq enforces a daily token limit PER MODEL (openai/gpt-oss-120b was at 198242 of 200000; qwen/qwen3.8-27b had its own bucket), so a quota refusal on one model does not mean the provider is down \u2014 list /models, then pin GROQ_MODEL. A fix call needs the function's real line numbers in the objective, or the model edits the wrong function."
     },
     {
       "id": "deletion-rule",
@@ -54,6 +54,20 @@
       "title": "Keep the repository sound and name pre-existing failures",
       "kind": "note",
       "why": "npm run typecheck must exit 0 for the touched files; this tree already has nine errors in src/core/projects/flagship/* (Specification.ts, TestChecks.ts, spec/PendantSpecification.ts) that this change does not touch. Run the edit path tests (tests/engineering-apply.test.ts, tests/line-diff.test.ts, tests/engineering-workflow-recovery.test.ts) and then npm test, and compare failing test IDENTITIES with the previous baseline, not only the count. If a local runtime changes nothing outside the local rung, the failing set must be identical."
+    },
+    {
+      "id": "watch",
+      "title": "Watch a run while it runs, instead of reading a record after it",
+      "kind": "manual",
+      "why": "The record is written at the end, so a run into the local lane gives no sign of progress for ten minutes. With LELU_ENGINEERING_PROGRESS=<path> the harness appends one JSON line per recorded step (WorkflowDeps.onAttribution), and docs/missions/h1-33/evidence/live-run.html reads that file every two seconds and shows each step, its actor and its detail. Keep the page open while the run holds the lane: on 2026-12-14 it showed the range header guard refuse her range 266-275 and the re-ask that followed, which no after-the-fact page could show as it happened.",
+      "spend": 0
+    },
+    {
+      "id": "small-call-bounds",
+      "title": "Bound a small call by its prompt, and retry once if the lane aborts",
+      "kind": "manual",
+      "why": "Measured 2026-12-14: a 48-token range ask at 1.55 tokens/s was bounded at the old 120 s floor and llama.cpp aborted inside it while still reading its prompt. generationDeadlineMs now floors at 240 s, and askSmall re-asks a call that aborted with twice the bound, recording deadline.extended. A small ask carries a long prompt; prefill is not output.",
+      "spend": 0
     }
   ]
 }

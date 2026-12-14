@@ -1,0 +1,33 @@
+# repository checks on her change, in the working tree (root /workspace/chats/84d15a2e8d81d60215320db5)
+# HEAD ecf576fa43c108473bed3874c8597c37a38ab9b9 (ecf576fa)
+# her files:  M scripts/h1-20/engineering.ts  M src/app/scene/genesis/integration/useIntegration.ts  M src/core/engineering/InternalEngineeringWorkflow.ts  M tests/formatDuration.test.ts ?? docs/missions/h1-20/evidence/engineering-h1-33-boundary-k.json ?? docs/missions/h1-20/evidence/engineering-h1-33-boundary-k2.json ?? docs/missions/h1-20/evidence/engineering-h1-33-boundary-k2.patch ?? docs/missions/h1-33/evidence/live-run.html ?? docs/missions/h1-33/evidence/live-run.jsonl ?? docs/missions/h1-33/evidence/live-run.txt ?? docs/missions/h1-33/evidence/objective-duration-boundary.txt ?? docs/missions/h1-33/evidence/probe-format-duration.test.ts ?? docs/missions/h1-33/evidence/shots/part19-1-live-during-run.png ?? docs/missions/h1-33/evidence/shots/part19-2-live-mid-run.png ?? docs/missions/h1-33/evidence/shots/part19-3-live-k2-start.png ?? docs/missions/h1-33/evidence/shots/part19-4-live-k2-mid.png ?? docs/missions/h1-33/evidence/shots/part19-5-live-k2-range-wait.png ?? docs/missions/h1-33/evidence/shots/part19-6-live-k2-ended.png ?? scripts/h1-33/live-run-server.mjs 
+
+## her test
+✔ formatDuration handles 60 seconds correctly (1.534655ms)
+✔ formatDuration handles 119500 milliseconds correctly (0.316502ms)
+✔ formatDuration handles 3599600 milliseconds correctly (0.217682ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 283.639652
+REPO_HER_TEST_EXIT=0
+
+## the existing integration tests, with her change
+✔ formatDuration renders an hour or more with an hour unit and whole minutes (1.25301ms)
+✔ formatDuration keeps every output below one hour exactly as it is today (0.175877ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 282.018511
+REPO_INTEGRATION_EXIT=0
+
+## the project typecheck, with her change
+REPO_TYPECHECK_EXIT_WITH_HER_CHANGE=0

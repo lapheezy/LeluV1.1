@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>LÉLU — live run (boundary defect)</title>
+<style>
+  :root { color-scheme: dark; }
+  body { background:#0b1020; color:#dbe4f0; font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace; margin:0; padding:20px; }
+  h1 { font-size:15px; letter-spacing:.04em; margin:0 0 4px; }
+  .sub { color:#93a4bd; margin-bottom:14px; }
+  .badge { padding:2px 8px; border-radius:9px; font-size:11px; letter-spacing:.08em; }
+  .live { background:#16351f; color:#7ee2a8; border:1px solid #2f6d45; }
+  .done { background:#2a2438; color:#c9b8ff; border:1px solid #584a7a; }
+  table { border-collapse:collapse; width:100%; }
+  th { text-align:left; color:#7f90a8; font-size:11px; letter-spacing:.06em; padding:4px 8px 4px 0; border-bottom:1px solid #22304a; }
+  td { padding:4px 8px 4px 0; border-bottom:1px solid #161f33; vertical-align:top; }
+  td.t { color:#6f819b; white-space:nowrap; } td.a { color:#f0c987; white-space:nowrap; }
+  .empty { color:#6f819b; padding:12px 0; }
+  #clock { color:#8fdcff; }
+</style>
+<h1>LÉLU — engineering run <code id="runlabel">(waiting)</code></h1>
+<div class="sub">this page reads <code>live-run.txt</code>, the file the run appends to as it records each step
+· elapsed <span id="clock">0 s</span> · <span id="badge" class="badge live">LIVE</span></div>
+<table><thead><tr><th>t</th><th>actor</th><th>action</th><th>detail</th></tr></thead>
+<tbody id="rows"><tr><td colspan="4" class="empty">waiting for the first entry…</td></tr></tbody></table>
+<script>
+const rows = document.getElementById("rows"), badge = document.getElementById("badge"), clock = document.getElementById("clock");
+let first = null;
+const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+async function tick() {
+  try {
+    const res = await fetch("live-run.txt?t=" + Date.now(), { cache: "no-store" });
+    const text = await res.text();
+    const list = text.split("\n").filter((l) => l.trim().startsWith("{")).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+    if (!list.length) return;
+    first = first ?? list[0].at;
+    rows.innerHTML = list.map((e) => "<tr><td class='t'>" + ((e.at - first) / 1000).toFixed(1) + "s</td><td class='a'>" + esc(e.actor) + "</td><td class='a'>" + esc(e.action) + "</td><td>" + esc(e.detail) + "</td></tr>").join("");
+    document.getElementById("runlabel").textContent = list[0].label ?? "";
+    clock.textContent = (((Date.now() - first) / 1000) | 0) + " s";
+    const last = list[list.length - 1];
+    const ended = /awaiting-approval|complete|failed|refused|revised/.test(last.action);
+    badge.textContent = ended ? "RUN ENDED" : "LIVE";
+    badge.className = "badge " + (ended ? "done" : "live");
+  } catch (err) { badge.textContent = "FETCH FAILED"; }
+}
+tick(); setInterval(tick, 2000);
+</script>

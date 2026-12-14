@@ -120,6 +120,15 @@ export interface WorkflowDeps {
    * for every target, not only the ones that were read.
    */
   baselineHash?: (path: string) => string | null;
+  /**
+   * A tap on the attribution record, for a live view of a running run.
+   *
+   * The record is written at the end, so a run gives no sign of progress while
+   * it holds a lane for minutes. The harness passes this to write each entry as
+   * it is recorded, and a page can show the run while it runs. It changes no
+   * behaviour: the callback is optional and errors in it are ignored.
+   */
+  onAttribution?: (entry: AttributionEntry) => void;
 }
 
 export type WorkflowStatus = "awaiting-approval" | "failed" | "blocked" | "red-test";
@@ -137,7 +146,16 @@ export type WorkflowStatus = "awaiting-approval" | "failed" | "blocked" | "red-t
 export function generationDeadlineMs(maxTokens: number, tokensPerSecond?: number): number {
   if (!tokensPerSecond || !Number.isFinite(tokensPerSecond) || tokensPerSecond <= 0) return 600_000;
   const outputMs = (maxTokens / tokensPerSecond) * 1000 * 1.8;
-  return Math.max(120_000, Math.min(1_800_000, Math.ceil(outputMs) + 60_000));
+  /*
+   * THE FLOOR IS FOR THE PROMPT, NOT THE ANSWER.
+   *
+   * Measured in the boundary run: a 48-token range ask at a measured 1.55
+   * tokens/s was bounded at the old 120 s floor and the lane aborted inside it
+   * while it was still reading its prompt. A small ask still carries a long
+   * prompt, and prefill is not output: the floor is 240 s, and a lane that
+   * aborts anyway is asked once more with twice the bound.
+   */
+  return Math.max(240_000, Math.min(1_800_000, Math.ceil(outputMs) + 60_000));
 }
 
 /** A symbol the objective names, and where its declaration really is. */
@@ -1861,7 +1879,14 @@ export async function runInternalEngineering(
   const replies: ModelReplyRecord[] = [];
 
   const record = (entry: Omit<AttributionEntry, "at">): void => {
-    attribution.push({ at: now(), ...entry });
+    const written = { at: now(), ...entry };
+    attribution.push(written);
+    // The live tap is best-effort: a viewer that fails must not fail the run.
+    try {
+      deps.onAttribution?.(written);
+    } catch {
+      /* the record is already kept in memory */
+    }
   };
 
   /** Keep the reply whole: prompt, text, provider metadata and any error. */
@@ -1891,6 +1916,28 @@ export async function runInternalEngineering(
    * Run one model call and keep BOTH sides of it. Every call in this loop goes
    * through here so no exchange can be issued without being recorded.
    */
+  /**
+   * A SMALL CALL THAT THE LANE ABORTS IS ASKED ONCE MORE.
+   *
+   * An abort or a timeout is a fact about the lane, not a refusal by her. The
+   * retry keeps the same small ask and the same budget, doubles only the time
+   * bound, and both replies stay in the record.
+   */
+  const askSmall = async (
+    purpose: ModelReplyRecord["purpose"],
+    request: Parameters<ReasonFn>[0],
+  ): Promise<ReasonResult> => {
+    const reply = await ask(purpose, request);
+    if (reply.ok || !/abort|timed?\s?out|timeout/i.test(reply.error ?? "")) return reply;
+    const extended = typeof request.timeoutMs === "number" ? request.timeoutMs * 2 : 600_000;
+    record({
+      actor: "automated-validation",
+      action: "deadline.extended",
+      detail: `${purpose}: the lane aborted (${(reply.error ?? "no detail").slice(0, 160)}); one retry with a ${Math.round(extended / 1000)} s bound.`,
+    });
+    return ask(purpose, { ...request, timeoutMs: extended });
+  };
+
   const ask = async (
     purpose: ModelReplyRecord["purpose"],
     request: Parameters<ReasonFn>[0],
@@ -2428,7 +2475,7 @@ export async function runInternalEngineering(
           const names = declarationsIn(originals[entry]).slice(0, 3).map((decl) => decl.symbol);
           return `- ${entry} holds ${names.length > 0 ? names.join(", ") : "(no top-level declaration)"}`;
         });
-        const reply = await ask("target", {
+        const reply = await askSmall("target", {
           system: IMPLEMENTATION_SYSTEM,
           jsonSchema: TARGET_REPLY_SCHEMA as unknown as Record<string, unknown>,
           maxTokens: TARGET_OUTPUT_TOKENS,
@@ -2491,7 +2538,7 @@ export async function runInternalEngineering(
           attempt === 0 || !verdict || verdict.ok
             ? ""
             : `\nTHE REAL LINES AT THE RANGE YOU STATED:\n${verdict.printed}\n${verdict.finding}`;
-        const reply = await ask("range", {
+        const reply = await askSmall("range", {
           system: IMPLEMENTATION_SYSTEM,
           jsonSchema: RANGE_REPLY_SCHEMA as unknown as Record<string, unknown>,
           maxTokens: RANGE_OUTPUT_TOKENS,
@@ -2574,7 +2621,7 @@ export async function runInternalEngineering(
 
       /* ---- call 3: the replacement for that range ---- */
       for (let attempt = 0; attempt < 2; attempt += 1) {
-        const reply = await ask("replacement", {
+        const reply = await askSmall("replacement", {
           system: IMPLEMENTATION_SYSTEM,
           jsonSchema: REPLACEMENT_REPLY_SCHEMA as unknown as Record<string, unknown>,
           maxTokens: REPLACEMENT_OUTPUT_TOKENS,
@@ -2628,7 +2675,7 @@ export async function runInternalEngineering(
       /* ---- call 4: the test file, unless one that already exists is named ---- */
       const existingTest = candidateTests.find((entry) => originals[entry] !== undefined);
       if (!existingTest) {
-        const reply = await ask("test", {
+        const reply = await askSmall("test", {
           system: IMPLEMENTATION_SYSTEM,
           jsonSchema: TEST_FILE_REPLY_SCHEMA as unknown as Record<string, unknown>,
           maxTokens: TEST_OUTPUT_TOKENS,
@@ -2671,7 +2718,7 @@ export async function runInternalEngineering(
         if (testForm) {
           mark("test", "invalid-edits");
           record({ actor: "automated-validation", action: "test.refused", detail: testForm });
-          const retry = await ask("test", {
+          const retry = await askSmall("test", {
             system: IMPLEMENTATION_SYSTEM,
             jsonSchema: TEST_FILE_REPLY_SCHEMA as unknown as Record<string, unknown>,
             maxTokens: TEST_OUTPUT_TOKENS,

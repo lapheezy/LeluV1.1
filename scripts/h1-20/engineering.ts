@@ -19,7 +19,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { runInternalEngineering } from "../../src/core/engineering/InternalEngineeringWorkflow.ts";
 import { createReasoningRouter } from "../../src/core/engineering/ReasoningRouter.ts";
@@ -63,12 +63,31 @@ async function main(): Promise<void> {
     cloudTimeoutMs: 120_000,
   });
 
+  /*
+   * A LIVE TAP, so a run can be watched while it runs.
+   *
+   * The record is written at the end. With LELU_ENGINEERING_PROGRESS set to a
+   * path, every recorded entry is appended there as one JSON line, and a page
+   * that tails the file shows the run as it happens.
+   */
+  const progressPath = process.env.LELU_ENGINEERING_PROGRESS ?? "";
+  const onAttribution = progressPath
+    ? (entry: { at: number; actor: string; action: string; detail: string }) => {
+        try {
+          appendFileSync(progressPath, `${JSON.stringify({ label, ...entry })}\n`, "utf8");
+        } catch {
+          /* the run does not depend on a viewer */
+        }
+      }
+    : undefined;
+
   const started = Date.now();
   const result = await runInternalEngineering(objective, {
     copyFactory,
     reason: router.reason,
     hash: (text) => createHash("sha256").update(text).digest("hex"),
     maxRevisionPasses: Number.isFinite(passes) && passes >= 0 ? passes : 2,
+    ...(onAttribution ? { onAttribution } : {}),
   });
   const finished = Date.now();
 

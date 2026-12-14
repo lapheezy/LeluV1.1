@@ -272,7 +272,9 @@ export function formatDuration(ms: number | null | undefined): string {
     const minutes = Math.floor((ms % 3_600_000) / 60_000);
     return `${hours}h ${minutes}m`;
   }
-  return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
+  const minutes = Math.floor(ms / 60_000);
+  const seconds = Math.floor((ms % 60_000) / 1000);
+  return `${minutes}m ${seconds}s`;
 }
 
 export function relativeTime(at: number | null | undefined, now = Date.now()): string {

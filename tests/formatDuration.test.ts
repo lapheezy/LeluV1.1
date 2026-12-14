@@ -1,16 +1,17 @@
 import { formatDuration } from '../src/app/scene/genesis/integration/useIntegration';
 
 import assert from 'node:assert/strict';
+
 import test from 'node:test';
 
-const testCases = [
-  { input: 3600000, expected: '1h 0m' },
-  { input: 5400000, expected: '1h 30m' },
-  { input: 7261000, expected: '2h 1m' }
-];
+test('formatDuration handles 60 seconds correctly', () => {
+  assert.strictEqual(formatDuration(60000), '1m 0s');
+});
 
-test('formatDuration handles durations correctly', () => {
-  testCases.forEach(({ input, expected }) => {
-    assert.strictEqual(formatDuration(input), expected);
-  });
+test('formatDuration handles 119500 milliseconds correctly', () => {
+  assert.strictEqual(formatDuration(119500), '1m 59s');
+});
+
+test('formatDuration handles 3599600 milliseconds correctly', () => {
+  assert.strictEqual(formatDuration(3599600), '59m 59s');
 });

@@ -1,0 +1,61 @@
+# red: her test on the code before her change
+# source: ecf576fa (HEAD), her test as she wrote it
+✔ formatDuration handles 60 seconds correctly (1.20464ms)
+✖ formatDuration handles 119500 milliseconds correctly (2.541293ms)
+✖ formatDuration handles 3599600 milliseconds correctly (0.541187ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 671.628015
+
+✖ failing tests:
+
+test at tests/formatDuration.test.ts:1:254
+✖ formatDuration handles 119500 milliseconds correctly (2.541293ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '1m 60s' !== '1m 59s'
+  
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/formatDuration.test.ts:12:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '1m 60s',
+    expected: '1m 59s',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/formatDuration.test.ts:1:373
+✖ formatDuration handles 3599600 milliseconds correctly (0.541187ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '59m 60s'
+  - '59m 59s'
+         ^
+  
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/formatDuration.test.ts:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '59m 60s',
+    expected: '59m 59s',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+RED_EXIT=1

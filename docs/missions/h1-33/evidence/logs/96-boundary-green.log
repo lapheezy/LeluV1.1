@@ -1,0 +1,13 @@
+# green: her source and her test, in the repository
+✔ formatDuration handles 60 seconds correctly (0.805106ms)
+✔ formatDuration handles 119500 milliseconds correctly (0.130432ms)
+✔ formatDuration handles 3599600 milliseconds correctly (0.123289ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 645.194186
+GREEN_EXIT=0

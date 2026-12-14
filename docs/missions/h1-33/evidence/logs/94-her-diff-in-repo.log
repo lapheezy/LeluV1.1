@@ -1,0 +1,39 @@
+# her source diff against HEAD, in the repository
+# run: h1-33-boundary-k2, workspace internal-mxnlz31o-0u4cjf
+# at: 2026-12-14T18:43:46Z, HEAD ecf576fa
+
+diff --git a/src/app/scene/genesis/integration/useIntegration.ts b/src/app/scene/genesis/integration/useIntegration.ts
+index 24200a3c..8a443179 100644
+--- a/src/app/scene/genesis/integration/useIntegration.ts
++++ b/src/app/scene/genesis/integration/useIntegration.ts
+@@ -272,7 +272,9 @@ export function formatDuration(ms: number | null | undefined): string {
+     const minutes = Math.floor((ms % 3_600_000) / 60_000);
+     return `${hours}h ${minutes}m`;
+   }
+-  return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
++  const minutes = Math.floor(ms / 60_000);
++  const seconds = Math.floor((ms % 60_000) / 1000);
++  return `${minutes}m ${seconds}s`;
+ }
+ 
+ export function relativeTime(at: number | null | undefined, now = Date.now()): string {
+
+# her test as written
+
+import { formatDuration } from '../src/app/scene/genesis/integration/useIntegration';
+
+import assert from 'node:assert/strict';
+
+import test from 'node:test';
+
+test('formatDuration handles 60 seconds correctly', () => {
+  assert.strictEqual(formatDuration(60000), '1m 0s');
+});
+
+test('formatDuration handles 119500 milliseconds correctly', () => {
+  assert.strictEqual(formatDuration(119500), '1m 59s');
+});
+
+test('formatDuration handles 3599600 milliseconds correctly', () => {
+  assert.strictEqual(formatDuration(3599600), '59m 59s');
+});

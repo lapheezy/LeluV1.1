@@ -824,3 +824,113 @@ which is not in this pathway and **passes when run alone** — it is load-sensit
 change. The whole engineering set here passes: `engineering-pathway-metrics` 9/9,
 `engineering-edits-measured` 4/4, `h1-4-internal-engineering` 6/7 (the seventh is a pre-existing
 failure), `engineering-workflow-recovery` 6/6.
+
+## 22. A real defect she fixed, watched while it ran
+
+PART 18 left three holes. This section closes them.
+
+### 22.1 The defect, and the proof that HEAD had it
+
+`formatDuration` in `src/app/scene/genesis/integration/useIntegration.ts` rounded its seconds part
+alone, so it could print sixty: 119,500 ms read `1m 60s` and 3,599,600 ms read `59m 60s`. HEAD did not
+fix this: the committed fix of PART 17 was the hour branch above it, not this line.
+
+The proof, before any run (`evidence/probe-format-duration.test.ts`, log `93-probe-at-head.log`):
+`PROBE_EXIT=1`, two failures, `actual: '1m 60s' / expected: '2m 0s'` and
+`actual: '59m 60s' / expected: '1h 0m'`. The probe is a record of the defect, not her test.
+
+### 22.2 The run that failed, and why
+
+The first run, `h1-33-boundary-k`, failed in the range call: *"the bundled local runtime failed while
+generating: This operation was aborted"*. My bound was the fault. A 48-token ask at the measured
+1.55 tokens/s got `max(120 s, 48 / 1.55 × 1.8 + 60 s)` ≈ 120 s, and the lane was still reading its
+prompt when the abort came. The rate model counts output only; a small ask carries a long prompt.
+
+Two changes, both mine: the floor of `generationDeadlineMs` is 240 s (the bound is for the prompt, not
+the answer), and a small call that the lane aborts is asked once more with twice the bound
+(`askSmall`, action `deadline.extended`). Both replies stay in the record. This run's record is kept
+as `engineering-h1-33-boundary-k1-aborted-range.json`; it is a failure, not a pass.
+
+### 22.3 The run after the changes (`engineering-h1-33-boundary-k2.json`)
+
+Offline 7B, workspace `internal-mxnlz31o-0u4cjf`. **Status `awaiting-approval`, 600.7 s, two files.**
+
+| call | ask | read | generated | wall | parsed |
+|---|---|---|---|---|---|
+| selection | 1,200 | 1,355 | 154 | 90.8 s | yes |
+| target (file) | 64 | 472 | 22 | 23.5 s | yes |
+| range | 48 | 2,965 | 37 | 121.1 s | refused, then re-asked |
+| range (again) | 48 | 3,261 | 26 | 144.7 s | yes |
+| replacement | 600 | 704 | 236 | 75.9 s | yes |
+| test | 900 | 965 | 205 | 78.9 s | yes |
+
+The first range answer was `266-275` with `holdsDeclaration: "whole"`. The declaration is 266-276, so
+the header guard refused it — on the live page, in front of me — and she re-asked and answered
+`266-276, whole`. Checks inside the copy: syntax exit 0 (1,229 ms), test exit 0 (1,438 ms),
+typecheck exit 0 (62,500 ms).
+
+### 22.4 Her change, in the repository
+
+`git diff` shows **3 added, 1 removed** in the source (`logs/94-her-diff-in-repo.log`):
+
+```
+-  return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
++  const minutes = Math.floor(ms / 60_000);
++  const seconds = Math.floor((ms % 60_000) / 1000);
++  return `${minutes}m ${seconds}s`;
+```
+
+Her test `tests/formatDuration.test.ts`: 60,000 → `1m 0s`, 119,500 → `1m 59s`, 3,599,600 → `59m 59s`.
+
+| run | exit | result |
+|---|---|---|
+| red: her test on HEAD's source | 1 | `'1m 60s' !== '1m 59s'`, `'59m 60s' !== '59m 59s'` |
+| green: her source and her test | 0 | 3 tests, 3 pass |
+| mutation: her `Math.floor` → `Math.round` on the seconds | 1 | `'1m 60s' !== '1m 59s'` |
+
+Repository checks at `ecf576fa` with her change (`logs/98-repo-checks.log`): her test `exit 0`,
+`tests/001-useIntegration.test.ts` `exit 0`, `tsc --noEmit -p tsconfig.json` `exit 0`, 0 errors.
+
+**One divergence, stated plainly.** My probe expected rounding up (`1m 59.5s` → `2m 0s`,
+`3,599,600` → `1h 0m`). Her fix truncates: `1m 59s`, `59m 59s`, and 61,900 → `1m 1s` where my probe
+expected `1m 2s`. Truncation cannot print 60 at all, so the carry-into-an-hour case cannot arise; the
+objective asked that the seconds never be 60, and it holds. Re-run of my probe against her fix:
+`PROBE_AFTER_EXIT=1` (`logs/99-probe-after-her-fix.log`). I did not change her code to match my probe.
+
+### 22.5 The pictures are of the run
+
+A live tap was added for this: `WorkflowDeps.onAttribution`, which the harness writes to one JSON line
+per recorded step when `LELU_ENGINEERING_PROGRESS` is set. `evidence/live-run.html` fetches that file
+every two seconds and renders it. It is not built from logs after the fact: the browser was on the page
+while the run held the lane.
+
+- `shots/part19-3-live-k2-start.png` — 83 s in: objective received, copy made, 1,658 code files and 433
+  test files listed, selection ask 1,200 tokens at 600 s.
+- `shots/part19-4-live-k2-mid.png` — 158 s: her file chosen, `target: ask 64 tokens at 1.70 tokens/s →
+  240 s bound` (the new floor), range ask 240 s.
+- `shots/part19-5-live-k2-range-wait.png` — 322 s: her `266-275` printed, `range.refused ... You said the
+  range holds the whole declaration, but 266-275 is part of 'formatDuration', which is lines 266-276`,
+  then the re-ask.
+- `shots/part19-6-live-k2-ended.png` — 726 s: every row of the run to `approval.requested`.
+
+Two limits of my own page, said here: its LIVE badge stayed LIVE at the end because the end pattern did
+not match `approval.requested` (the last row is the end), and the first start picture carried the
+previous run's label in the heading, which I fixed before the later pictures.
+
+### 22.6 Limits
+
+- One range per run still: her second block (the test) was a create, not a second range, so this run
+  did not need the revision loop. Two ranges in one file still need it.
+- The lane measured 1.70 tokens/s here. At that rate the replacement's 696 s bound and the test's
+  1,015 s bound were larger than the 600 s cloud limit on my side, but the calls finished in 76 s and
+  79 s.
+- The probe's expectation and her fix disagree on rounding; the record keeps both.
+
+### 22.7 The full suite after this change
+
+`npm test`, log `evidence/full-suite-final8.log`: **4,204 tests, 4,156 pass, 15 fail, 33 skipped,
+exit 1**. The baseline set of failing names is unchanged — the fifteen pre-existing ones, same names,
+verified by diff — and the load-sensitive *"an explicit revoke refuses grants issued before it"* that
+appeared in the previous full run passed in this one, so it stays named as load-sensitive, not as a
+regression. The four extra tests are her three boundary tests in `tests/formatDuration.test.ts` and the
+no-symbol small-call test.
