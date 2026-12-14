@@ -344,3 +344,86 @@ So the test has power: it separates the correct fix from an incomplete one and f
 **Change of authorship, stated plainly.** Sections 1-12 record that her test was not written for her.
 Here the verifier wrote the body, on the instruction that the test must be fixed and run. The result is
 a test that proves her objective; it is not evidence about what the 1.5B model can write.
+
+## 14. Her own engine, twice: what the 1.5B writes
+
+The model was downloaded again and the hash checked before any run: **986,048,800 bytes, sha256
+`f530705d447660a4336c329981af164b471b60b974b1d808d57e8ec9fe23b239`** — the recorded file. The Hugging
+Face Qwen main-branch file is now different (1,117,320,768 bytes, sha256 `cc324af0…`); the matching file
+is `bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF/Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf`.
+
+Both calls ran through `scripts/h1-20/engineering.ts --provider local` with `env -i` (no key of any
+kind), cloud rungs off, `passes 4`, on the real workflow and the real isolated copy.
+
+| call | base | objective | calls | wall | status | changed |
+|---|---|---|---|---|---|---|
+| 1 | `b0b8a833` (no test, unfixed source) | write the test only | 5 | 587 s | failed · checks-failed | 0 |
+| 2 | `f154c3ad` (real test, red) | the test fails, fix the source | 6 | 689 s | failed · checks-failed | 0 |
+
+Evasion of the record would be easy here; the run result keeps her text but not the verdict, so the
+refusals are quoted from the prompt of her next call, and one is replayed independently through the
+exported applier (`scripts/h1-33/replay-edits.ts`). Log: `evidence/logs/74-her-verdicts.txt`.
+
+**Call one — what she wrote, and the guard's verdict**
+
+Her only test text:
+
+```ts
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+describe("formatDuration", () => {
+  it("formats durations greater than one hour into minutes only", () => {
+    assert.equal(formatDuration(3600000), "1h 0m");
+    assert.equal(formatDuration(5400000), "1h 30m");
+  });
+});
+```
+
+The values are right. The file never imports `formatDuration`, so it could not run. Verdict on the edit
+set that carried it:
+
+> REFUSED: Your edit to … left it unbalanced: +1 braces (balance 0 before, 1 after). … replacing a
+> function body with one statement deletes that brace. … NO TEST RAN … add a create edit for it.
+
+Replies 3-5 moved the same range instead of widening it, and the verdict became:
+
+> REFUSED: Your edit to … removes `relativeTime`, which the file already exported.
+
+**Call two — what she wrote, and the guard's verdict**
+
+Her first reply ran to 2,348 output tokens and stopped mid-string: not valid JSON, so no edit set
+existed to apply. The JSON repair reply returned more of the same broken string. Then:
+
+> REFUSED: Edit 1 targets src/utils/duration.ts, which was not inspected.
+
+> REFUSED: Edit 2 targets tests/001-useIntegration.test.ts, which was not inspected.
+> (replayed: the range 148-150 is outside this file, which has 28 lines.)
+
+**Her result against `e3b829ea`.** No. She did not reach the behaviour of the committed fix, in either
+call: `changed=0`, `diff: none`, no file written, no test run. Where she stopped is exact — call one at
+the closing brace of the function her range replaced; call two at the 2,348-token output limit, then a
+"1 year 0m" plan on a file that does not exist. Both refusals were correct: she would have deleted a
+live export, and she would have edited the verifier's test.
+
+The 1.5B never produced a runnable test and never produced a `h m` fix. The committed answer is the
+verifier's, not hers, and this section does not claim otherwise.
+
+## 15. Full suite on the final tree
+
+`npm test` on the committed tree (her test included), output in `evidence/full-suite-final.log`:
+
+```
+ℹ tests 4188
+ℹ pass 4140
+ℹ fail 15
+ℹ skipped 33
+EXIT_CODE=1
+```
+
+4,188 tests, 4,140 pass, 15 fail, 33 skipped. The 15 failing names are byte-identical to the set at
+parent `de94203e` (`evidence/full-suite-baseline-compare.log`): `diff` of the two sorted lists is empty.
+Two more tests than the last run, both hers, both passing.
+
+The non-zero exit is the 15 pre-existing failures, not this change. `npm run typecheck` stays at 9
+errors, all in `src/core/projects/flagship/Specification.ts`, `TestChecks.ts` and
+`spec/PendantSpecification.ts` — not touched here (log 72, §13).

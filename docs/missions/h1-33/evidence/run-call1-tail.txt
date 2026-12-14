@@ -1,0 +1,6 @@
+[node-llama-cpp] load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+
+[h1.20:h1-33-call1-test] provider=local used=Local (bundled)/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf status=failed failure=checks-failed inspected=1 changed=0 revisions=3
+[h1.20:h1-33-call1-test] checks: syntax=true test=false typecheck=true syntax=true test=false typecheck=true syntax=true test=false typecheck=true syntax=true test=false typecheck=true
+[h1.20:h1-33-call1-test] attribution: {"lelu-tool-execution":4,"lelu-reasoning":8,"automated-validation":16}
+[h1.20:h1-33-call1-test] files: (none)

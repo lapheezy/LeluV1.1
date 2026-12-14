@@ -24,6 +24,13 @@
       "why": "H1.33's five runs all ended status=failed, failure=malformed-output, filesChanged=[]. The reply wrapped the test file in a backtick literal with real line breaks, so JSON did not parse at char 474 and nothing was applied. A run that ends awaiting-approval has a created tests/<name>.test.ts; a run that ends failed with no changed files has no test, and the three-arm check has nothing to measure. Do not replace a missing test with one written by hand — that changes who did the work."
     },
     {
+      "id": "verdict",
+      "title": "Show the guard's own verdict on her edit set when a run changes nothing",
+      "kind": "tsx",
+      "script": "scripts/h1-33/replay-edits.ts",
+      "why": "A run that ends changed=0 keeps her reply text but not the refusal she received. This script replays one reply's edits, byte for byte, through the same exported applyGeneratedEdits against the file state the run started from (--ref <commit>), and prints the refusal verbatim. It writes nothing. The refusal text is also quoted in the prompt of her next call, which is the other place to read it; when a run ends without a change, quote one of the two, never a summary."
+    },
+    {
       "id": "gates",
       "title": "Keep the repository sound and name pre-existing failures",
       "kind": "note",
