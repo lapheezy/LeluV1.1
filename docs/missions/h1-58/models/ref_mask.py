@@ -139,6 +139,17 @@ def main():
                                "width_over_height": round(w / H, 4)}
                               for pc, w, _, _ in rows]}, f, indent=1)
     print(f"wrote {json_out}")
+    # round 10: the same measurement at every 1 %, which is the table the front
+    # panel is lofted through
+    rows1, _ = widths(solid, 100)
+    j1 = os.path.join(OUT, "lelu-vest-profile-1pct.json")
+    with open(j1, "w") as f:
+        json.dump({"source": "reference/lelu-vest-sheet.png", "box": list(BOX),
+                   "height_px": H,
+                   "widths": [{"height_pct": pc, "width_px": w,
+                               "width_over_height": round(w / H, 4)}
+                              for pc, w, _, _ in rows1]}, f, indent=1)
+    print(f"wrote {j1}")
     print(f"\nheight {H} px (shoulder line to the end of the drips)")
     print("\n  height%   width px   width/H")
     for pc, w, a, b in rows:
