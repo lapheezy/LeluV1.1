@@ -12,6 +12,6 @@ from lelu_render import render, save_png
 
 m = bv.build(with_form=True).build()
 cam = bv.camera(2400, 3000)
-img = render(m, cam, 2400, 3000, ss=2, background=("grad", 0.82, 0.90))
+img = render(m, cam, 2400, 3000, ss=2)
 save_png(img, "../views/phaseb-24-01-front-2x.png")
 print("wrote ../views/phaseb-24-01-front-2x.png")
