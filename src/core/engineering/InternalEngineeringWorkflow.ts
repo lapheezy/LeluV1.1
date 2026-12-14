@@ -1222,12 +1222,28 @@ export async function runInternalEngineering(
       const content = await copy.read(path);
       if (content !== null) originals[path] = content;
     }
-    const filesInspected = Object.keys(originals);
-    record({ actor: "lelu-tool-execution", action: "source.read", detail: `Read ${filesInspected.join(", ")} from the isolated copy.` });
 
     const issue = typeof picked.issue === "string" ? picked.issue : "";
     const analysisPlan = typeof picked.plan === "string" ? picked.plan : "";
     const candidateTests = stringList(picked.tests).filter((path) => TEST_FILE_PATTERN.test(path));
+    /**
+     * A TEST SHE NAMED IS PART OF THE CHANGE, SO IT IS PART OF THE WINDOW.
+     *
+     * Measured in H1.21D3: she named the existing 130-line test file as the
+     * test for her change but did not select it as a file to read, so she
+     * never saw one line of it. She then sent a `create` for that path, which
+     * would have replaced all 130 lines with a 6-line file. The copy passed
+     * every check, and only the applier's hash check stopped the loss.
+     * Reading a named existing test here means she edits its real lines, and
+     * a create for a path that exists is refused below instead of overwriting.
+     */
+    for (const path of candidateTests) {
+      if (path in originals) continue;
+      const content = await copy.read(path);
+      if (content !== null) originals[path] = content;
+    }
+    const filesInspected = Object.keys(originals);
+    record({ actor: "lelu-tool-execution", action: "source.read", detail: `Read ${filesInspected.join(", ")} from the isolated copy.` });
 
     /**
      * The hash of each target before this run touches it. Recorded so the
@@ -1502,6 +1518,23 @@ export async function runInternalEngineering(
       });
     }
     mark("implementation", "proposed");
+
+    // A create is only a create for a path that is absent. If the path exists
+    // in the copy, its real content is the thing an edit must work against.
+    for (const edit of edits) {
+      if (typeof edit.create !== "string") continue;
+      const path = normalizeProjectPath(String(edit.path ?? ""));
+      if (!path || path in originals) continue;
+      const existing = await copy.read(path);
+      if (existing !== null) {
+        originals[path] = existing;
+        record({
+          actor: "automated-validation",
+          action: "create.refused-existing",
+          detail: `${path} already exists in the copy, so a create edit cannot replace it. Its real content was added to the window instead.`,
+        });
+      }
+    }
 
     const staged = applyGeneratedEdits(originals, edits);
     /**

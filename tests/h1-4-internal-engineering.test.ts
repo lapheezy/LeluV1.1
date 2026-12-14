@@ -173,7 +173,12 @@ test("a verified change stops at the owner's approval and is never applied", asy
   assert.equal("appliedToRealProject" in run, false);
   assert.deepEqual(run.filesChanged, ["src/core/engineering/Demo.ts"]);
   assert.match(run.patch, /development identity reported/);
-  assert.equal(run.filesInspected.length, 1);
+  // The source she chose and the existing test she named are both in front of
+  // her: a test named as part of the change is read, never guessed.
+  assert.deepEqual(run.filesInspected, [
+    "src/core/engineering/Demo.ts",
+    "tests/demo-engineering.test.ts",
+  ]);
   assert.equal(run.issue, "The status payload has no single place that describes the local development identity.");
 
   // It reasoned, then ran the real checks in the copy, and only then

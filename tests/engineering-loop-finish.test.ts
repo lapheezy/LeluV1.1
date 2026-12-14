@@ -195,6 +195,36 @@ test("with one owner decision, the loop applies and commits the change", async (
   assert.equal(seen!.baseHashes["src/core/engineering/Demo.ts"], `hash:${SOURCE.length}`);
 });
 
+test("a named existing test is read, and a create cannot replace it", async () => {
+  const implementation = json({
+    plan: "Replace the test file.",
+    edits: [
+      { path: "src/core/engineering/Demo.ts", lineFrom: 2, lineTo: 2, replaceLines: 'const B = 2;\nconst DESCRIBES = "node";' },
+      { path: "tests/demo-engineering.test.ts", create: "import test from 'node:test';\ntest('x', () => {});\n" },
+    ],
+    tests: ["tests/demo-engineering.test.ts"],
+  });
+  const factory = copyFactory();
+
+  const run = await runInternalEngineering(OBJECTIVE, {
+    copyFactory: factory,
+    reason: reasoner([SELECTION, implementation]),
+    maxRevisionPasses: 0,
+  });
+
+  assert.equal(run.status, "failed");
+  assert.ok(
+    run.filesInspected.includes("tests/demo-engineering.test.ts"),
+    "a test she named is in front of her, so it is edited and not guessed",
+  );
+  assert.ok(
+    run.attribution.some((entry) => entry.action === "change.rejected" && /whole existing file/.test(entry.detail)),
+    "a create for an existing file is refused before it overwrites anything",
+  );
+  assert.equal(run.filesChanged.length, 0);
+  assert.equal(await factory.last().read("tests/demo-engineering.test.ts"), TEST_FILE);
+});
+
 test("without a decision the same change stops at the one stop", async () => {
   const run = await runInternalEngineering(OBJECTIVE, {
     copyFactory: copyFactory(),
