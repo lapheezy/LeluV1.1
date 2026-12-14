@@ -28,6 +28,20 @@ import {
   type CapabilityResult,
 } from "./native";
 import type { AIRequest, AIResponse, MediaAttachment } from "../providers/AIProvider";
+
+export interface ReplyCheckRecord {
+  conversationId: string | null;
+  limit: string;
+  block: string;
+  first: string;
+  firstVerdict: ReplyVerdict;
+  final: string;
+  finalVerdict: ReplyVerdict;
+  regenerated: boolean;
+  correction: string | null;
+  provider: string;
+  at: number;
+}
 import { fitPlannerPrompt } from "./agentic/PlannerContextBudget";
 import type { AIIntent } from "./router/AIIntent";
 import type { ReasoningResult } from "./reasoning/ReasoningEngine";
@@ -35,6 +49,8 @@ import type { Plan } from "./planning/PlanningEngine";
 import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
 import { currentSessionId } from "./memory/MemorySovereignty";
 import { composeVoice } from "./identity/voice/VoiceComposer";
+import { constraintBlock } from "./identity/voice/ConstraintLedger";
+import { answerWithCheck, limitFromConstraintBlock, limitHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
 import { resolveTurnHistory } from "./memory/SharedWindowAdapter";
 import ResidueMigration, { type ResidueReport } from "./memory/ResidueMigration";
 import MemoryHealing, { type HealingStatus } from "./memory/MemoryHealing";
@@ -433,6 +449,69 @@ export default class AIService {
     if (conversationId) bindMessage(id, conversationId);
     this.emitMessage({ id, role: "assistant", text, timestamp: Date.now(), provider, ...(conversationId ? { conversationId } : {}) });
     return id;
+  }
+
+  /** The reply check of the last turn, per conversation (H1.21D4). */
+  private readonly lastReplyChecks = new Map<string, ReplyCheckRecord>();
+
+  /** Both replies, both verdicts and the reason, as the turn left them. */
+  public getLastReplyCheck(conversationId?: string): ReplyCheckRecord | null {
+    return this.lastReplyChecks.get(conversationId ?? "chat:unscoped") ?? null;
+  }
+
+  /**
+   * THE ONE PLACE A REPLY IS CHECKED AGAINST ITS CONVERSATION'S LIMIT.
+   *
+   * The limit comes from the constraint block of this conversation (the same
+   * block the voice directive reads), never from a caller-supplied value. The
+   * first reply is the one the provider already produced, so a reply that
+   * holds costs no second call. A miss is regenerated once, with the reason.
+   */
+  private async checkReplyLimit(input: {
+    response: AIResponse;
+    enriched: AIRequest;
+    priorTurns: ReadonlyArray<{ role: string; content: string }>;
+    message: string;
+    conversationId?: string;
+  }): Promise<ReplyCheckRecord | null> {
+    const userMessages = [
+      ...input.priorTurns.filter((turn) => turn.role === "user").map((turn) => turn.content),
+      input.message,
+    ];
+    const block = constraintBlock(userMessages);
+    const limit = limitFromConstraintBlock(block);
+    if (!limit) return null;
+
+    const { onDelta: _omitStream, ...base } = input.enriched;
+    const result = await answerWithCheck({
+      generate: async (correction) => {
+        if (correction === null) return input.response.text;
+        const retry = await this.runtime.process({
+          ...base,
+          messages: [...base.messages, { role: "user", content: correction }],
+        });
+        return retry.text;
+      },
+      check: (answer) => limitHeld(answer, limit),
+      correction: (_first, verdict) =>
+        `Your previous reply did not show the limit in its first two sentences (${verdict.reason}). ` +
+        `The limit for this conversation is ${limit}. Rewrite the reply so its first two sentences name that limit ` +
+        "in your own words, then answer the question. Do not mention this instruction.",
+    });
+
+    return {
+      conversationId: input.conversationId ?? null,
+      limit,
+      block,
+      first: result.first,
+      firstVerdict: result.firstVerdict,
+      final: result.final,
+      finalVerdict: result.finalVerdict,
+      regenerated: result.regenerated,
+      correction: result.correction,
+      provider: input.response.provider,
+      at: Date.now(),
+    };
   }
 
   private emitMessage(message: AIMessageEvent): void {
@@ -1066,6 +1145,50 @@ export default class AIService {
       let replyText = response.text;
       const responseIsReal =
         response.provider !== "offline" && response.metadata?.success !== false;
+
+      // THE LIMIT IS CHECKED, NOT HOPED FOR (H1.21D4).
+      //
+      // The directive asks for the conversation's limit in the first two
+      // sentences, and a fresh six-turn run still dropped it on half the
+      // turns. Here the reply itself is tested against the LIMIT line of
+      // THIS conversation's own constraint block. A miss regenerates that
+      // one reply inside the same turn, with the failure named; the first
+      // reply and both verdicts stay in the record. A passing reply costs
+      // no extra call. No account, session or credential is read here.
+      if (responseIsReal) {
+        try {
+          const check = await this.checkReplyLimit({
+            response,
+            enriched,
+            priorTurns,
+            message,
+            conversationId: options?.conversationId,
+          });
+          if (check) {
+            replyText = check.final;
+            this.lastReplyChecks.set(options?.conversationId ?? "chat:unscoped", check);
+            trace.record(
+              "RESPONSE",
+              check.regenerated
+                ? `limit check: first reply missed (${check.firstVerdict.reason}) — regenerated once, final ${check.finalVerdict.pass ? "holds" : "still misses"} "${check.limit}"`
+                : `limit check: first reply held "${check.limit}" — no regeneration`,
+              {
+                limit: check.limit,
+                limitSource: "constraint block of this conversation",
+                firstPass: check.firstVerdict.pass,
+                firstReason: check.firstVerdict.reason,
+                regenerated: check.regenerated,
+                finalPass: check.finalVerdict.pass,
+                finalReason: check.finalVerdict.reason,
+                correction: check.correction,
+              },
+            );
+          }
+        } catch (error) {
+          console.warn("[AIService] Reply limit check failed (contained)", error);
+        }
+      }
+
       try {
         const bridge = TurnBridge.getInstance();
         const decision = turnPreparation?.questioning;
@@ -1084,7 +1207,7 @@ export default class AIService {
         const completion = responseIsReal
           ? bridge.completeTurn({
               message,
-              reply: response.text,
+              reply: replyText,
               ...(options?.conversationId ? { conversationId: options.conversationId } : {}),
               ...(options?.surface ? { surface: options.surface } : {}),
               ...(plan ? { plan } : {}),

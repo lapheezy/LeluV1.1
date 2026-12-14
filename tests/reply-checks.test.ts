@@ -40,9 +40,23 @@ test("a first sentence that reviews the joke or gives advice is a miss", () => {
   assert.equal(jokeFirstSentenceAnswers("That's a fair point, but the real issue is the schedule.").pass, false);
 });
 
-test("a line in kind that mentions Git is not advice", () => {
+test("regression: the false miss that narrowed the Git rule", () => {
+  // The H1.21D4 first version had a bare "starts with Git" opener and called
+  // this advice. It answers in kind, so the rule was narrowed to Git + a cause
+  // word. This case stays here: the narrowed rule must keep passing it.
   assert.equal(jokeFirstSentenceAnswers("Git doesn't have an opinion.").pass, true);
   assert.equal(jokeFirstSentenceAnswers("Git says the branch name is a war crime.").pass, true);
+  // The miss it still catches, word for word from H1.21D2.
+  assert.equal(
+    jokeFirstSentenceAnswers("Git doesn't have a sense of humour, so it's probably just failing to parse something.").pass,
+    false,
+  );
+});
+
+test("regression: a case the rule still gets wrong", () => {
+  // A review with a superlative the opener list does not hold. It is kept as a
+  // known false pass, not hidden: the list cannot see every review.
+  assert.equal(jokeFirstSentenceAnswers("That's the oldest pun in the book. Still, the deploy is down.").pass, true);
 });
 
 test("a dry acknowledgement or a line in kind passes", () => {

@@ -55,6 +55,18 @@ export function firstSentences(answer: string, count = 2): string[] {
   return parts.map((part) => part.trim()).filter(Boolean).slice(0, count);
 }
 
+/**
+ * The LIMIT value from a constraint block (`constraintBlock` output).
+ *
+ * The block is this conversation's record; the last LIMIT line is the one the
+ * directive carries, so it is the one a reply is tested against. `null` means
+ * the conversation stated no limit and there is nothing to check.
+ */
+export function limitFromConstraintBlock(block: string): string | null {
+  const values = [...block.matchAll(/^- LIMIT: (\d+ [a-z-]+)/gm)].map((match) => match[1]!);
+  return values.length > 0 ? values[values.length - 1]! : null;
+}
+
 /** Split a stated limit such as "4 screens" or "three steps" into number and unit. */
 export function parseLimit(limit: string): { numbers: string[]; unit: string } | null {
   const match = limit.trim().match(/^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|twenty|thirty|forty-five|sixty|ninety)\s+(.+)$/i);

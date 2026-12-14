@@ -1,0 +1,26 @@
+commit f1885f94c3787e46f45c5f0f9415edbc90274ab6
+Author: LÉLU Engineering <lelu-engineering@lelu.local>
+Date:   Mon Dec 14 08:57:29 2026 +0000
+
+    LÉLU Engineering: Task: your dash-definition pattern has no test that names it.
+    
+    Applied and committed by LÉLU's own engineering loop, under one owner decision.
+    
+    Run: internal-mxn1fv4h-0vtwef
+    Decision: owner:lapheezy — Approved the verified diff for the live start-and-finish run.
+    Checks in the isolated copy: syntax=pass, test=pass, typecheck=pass
+    Files: tests/cultural-fluency-h1-21d2.test.ts
+
+diff --git a/tests/cultural-fluency-h1-21d2.test.ts b/tests/cultural-fluency-h1-21d2.test.ts
+index e04996d8..cad43574 100644
+--- a/tests/cultural-fluency-h1-21d2.test.ts
++++ b/tests/cultural-fluency-h1-21d2.test.ts
+@@ -126,5 +126,8 @@ describe("learning a term in one conversation", () => {
+ 
+     const other = composeVoice({ prompt: "this is gorp again.", conversationId: "conv-b" });
+     assert.doesNotMatch(other.text, /gorp/);
++  it("dash-definition pattern works for term extraction", () => {
++    assert.equal(extractTeachings("gorp — a build that passes locally and fails in CI")[0]?.term, "gorp");
+   });
+ });
++});
