@@ -91,6 +91,31 @@ async function main(): Promise<void> {
   });
   const finished = Date.now();
 
+  /*
+   * THE PAGE MUST END WHEN THE RUN ENDS.
+   *
+   * Measured 2026-12-14 (`h1-33-loop-k7`): the last progress entry was a passing
+   * `check.typecheck` after a failing `check.test`, so the page still said LIVE on
+   * a run that had already failed. The run writes its own last entry.
+   */
+  if (progressPath) {
+    try {
+      appendFileSync(
+        progressPath,
+        `${JSON.stringify({
+          label,
+          at: finished,
+          actor: "lelu-tool-execution",
+          action: result.status === "awaiting-approval" ? "run.complete" : "run.failed",
+          detail: `${result.status}${result.failure ? ` / ${result.failure.kind}` : ""} after ${((finished - started) / 1000).toFixed(1)} s, ${result.revisions} revision(s), ${result.filesChanged.length} file(s) changed.`,
+        })}\n`,
+        "utf8",
+      );
+    } catch {
+      /* the run does not depend on a viewer */
+    }
+  }
+
   const patch = result.diff.map((entry) => entry.patch).join("\n");
   if (patch.trim().length > 0) writeFileSync(path.join(EVIDENCE, `engineering-${label}.patch`), patch, "utf8");
 

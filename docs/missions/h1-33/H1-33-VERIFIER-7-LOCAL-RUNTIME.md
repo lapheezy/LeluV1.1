@@ -1193,3 +1193,131 @@ different failing name (`LÉLU works a real objective end to end with a real mod
 excludes). That number is not the suite; the `npm test` run above is.
 
 Journal: `leluverse/self/journal/2026-12-14-the-range-alone-no-answer.md` (commit `2c32b235`).
+
+## 25. She names the lines by their text; the run counts them
+
+PART 22 took the counting away from her. The range call now asks for two quoted lines, the run finds
+them, and the same guards judge the result. Three runs: `k8`, `k9`, `k10`. No repair. What follows is
+what was built, what the runs measured, and what I got wrong on the way.
+
+### 25.1 A range is two lines of text
+
+`RANGE_REPLY_SCHEMA` is `{"firstLine": string, "lastLine": string, "holdsDeclaration": "whole"|"body"}`
+(numbers are still accepted from an older reply). `resolveQuotedLines(path, content, firstLine,
+lastLine)` finds each quote in the real file, comparing whole lines, and strips a copied `N| ` prefix
+first. `measureStatedRange` turns the pair into `lineFrom`/`lineTo`, and `judgeStatedRange` judges the
+numbers exactly as before: whole declaration, body only, cut, or out of file.
+
+Proof in `tests/engineering-pathway-metrics.test.ts` — *"a range given as two quoted lines is measured
+to the right numbers"*: two quotes from a fixture measure to lines 2-6; the same quotes with `2| ` and
+`6| ` prefixes measure to the same lines; the result passes the guard as a whole declaration.
+
+### 25.2 The ambiguity refusal
+
+A quote that matches nowhere is refused: *"The line you quoted, `const z = 9;`, does not appear in
+src/x.ts. Quote it exactly as it reads in the file."* A FIRST line that matches more than once is
+refused as ambiguous, with every copy shown: *"…appears 2 times in src/x.ts, so the range is
+ambiguous… 3|   const a = 1; 4|   const a = 1;"*. Tests: *"a quoted line that matches twice is refused
+as ambiguous, with the copies shown"* and *"a quoted line that matches nowhere is refused"*.
+
+**A change I had to make after `k9`.** In `k9` she quoted the right first line and `}` as the last
+line. `}` appears 24 times in `useIntegration.ts`, so the ambiguity rule refused all three asks and the
+run ended at 281.7 s with no edit. A closing brace is the last line of almost every declaration, so
+that rule would end every run. The rule now: the FIRST line must be unique; a LAST line that repeats
+is measured to its first copy at or after her first line, and the record says so. Test: *"a repeated
+last line is measured to its first copy after the first line"* (fixture with two functions, last line
+`}`, measured to line 3 and not line 7; note says *"first copy at or after her first line, line 3"*).
+
+In `k10` this is what the record shows at 145.4 s: *"she quoted \"266| export function formatDuration(ms:
+number | null | undefined): string {\" … \"278| }\"; her last line appears 24 times; the run took the
+first copy at or after her first line, line 278"* → **266-278**, the whole declaration, accepted in
+one ask.
+
+### 25.3 Her replacement carries no line numbers
+
+The replacement call receives `plainRange(...)` — the text of the range with no `N| ` prefix — and the
+ask says *"Copy only the text, never a line number"*. A replacement that still carries a `^\s*\d+\| `
+line is refused (`replacement.numbered`) and asked again. Test: *"her replacement carries no line
+numbers, and a numbered one is refused"* — the stub sends a numbered replacement first, the run
+refuses it, asks again, writes the clean one, and the test asserts the file has no prefix and that the
+record shows 3-5 measured from her two quotes.
+
+While building this I found and fixed a fault of my own on the re-ask path: the second replacement
+attempt read `reply.error` inside the call that declares `reply`, and threw *"Cannot access 'reply'
+before initialization"*. It now reads `lastReplacementError`.
+
+### 25.4 The runs
+
+| run | status | revisions | wall | files |
+| --- | --- | --- | --- | --- |
+| `h1-33-text-k8` | `failed` / `truncated` | 0 | 316.5 s | none |
+| `h1-33-text-k9` | `failed` / `range-not-resolved` | 0 | 281.7 s | none |
+| `h1-33-text-k10` | `failed` / `revisions-exhausted` | 2 | 1,035.6 s | `useIntegration.ts`, `tests/useIntegration.test.ts` |
+
+Runs: `evidence/engineering-h1-33-text-k8-truncated-range.json`, `…-k9-ambiguous-brace.json`,
+`…-k10-revisions-exhausted.json`; logs `evidence/run11.log`, `run12.log`, `run13.log`.
+
+**k8** — my fault. A range of two quoted lines does not fit in 48 tokens: the range call was cut off
+at 135.0 s and the run ended `truncated` at 316.5 s. `RANGE_OUTPUT_TOKENS` is 200 now (still small
+next to 600).
+
+**k9** — her last line `}` was refused as ambiguous three times (section 25.2). The re-ask was
+needed and did not save it, because the rule itself was wrong.
+
+**k10** — her two quoted lines measured 266-278 in one ask; **no re-ask was needed for the first
+range**. Her replacement (staged 399.6 s) added one line to `formatDuration`:
+`if (ms < 60_000 * 60) return "1m 0s";` — after the existing `if (ms < 60_000)` line, so 59950 still
+returns `60.0 s`. `check.test` failed at 402.5 s, exit 1: *"AssertionError [ERR_ASSERTION]:
+formatDuration should return '1m 0s' for 59950 ms"*. Her repair tried the same declaration twice.
+Both times her two quoted lines measured **266-271**, not 266-278: after her own edit, the first `}`
+at or after line 266 is at 271. `judgeStatedRange` refused both: *"You said the range holds the whole
+declaration, but the range you stated is part of `formatDuration` in
+src/app/scene/genesis/integration/useIntegration.ts: it does not run from the declaration's first line
+to its last."* After two refused ranges the revision recorded `revision.range-unresolved` and the run
+ended `revisions-exhausted` at 1,035.6 s.
+
+Three runs, no green. No second edit was applied: both revisions ended before a replacement.
+
+### 25.5 The page badge ends
+
+Fault: after a final failing `check.test`, the next entry was a passing `check.typecheck`, so the
+page's last entry was not in the terminal set and the badge still said LIVE. The runner now writes its
+own last entry to the progress file: `run.complete` or `run.failed` with status, failure kind, seconds,
+revisions and files changed. `live-run.html` treats those as terminal.
+
+Picture `shots/part22-2-live-k10-ended-failing-check.png`: header `elapsed 1246 s · RUN ENDED` (the
+badge is the ended style), the run ends at 1,035.6 s on a failing `check.test` and the last row is
+`lelu-tool-execution run.failed — failed / revisions-exhausted after 1035.6 s, 2 revision(s), 2 file(s)
+changed`. Same run as 25.4.
+
+### 25.6 The fallback removal, proven live
+
+`k10` is the live run that proves the whole-edit-set fallback is gone. Its ten replies are:
+selection 1200, target 64, range 200, replacement 600, test 900, test 900, then four range calls at
+200 — **no 1,500-token call at all**. Both revisions hit `revision.range-unresolved` and ended the
+revision instead (748.0 s and 1,035.6 s on the page). The record says so in the run itself, not only in
+the unit test.
+
+### 25.7 Honest list
+
+- **No green.** Nothing was applied; at HEAD `formatDuration(59950)` prints `60.0 s` and
+  `relativeTime(now - 90000000)` prints `25h ago`.
+- **Three runs were spent before she got a fair repair ask.** `k8` was my token budget; `k9` was my
+  ambiguity rule. Only `k10` reached a failing check with a usable first range.
+- **The text anchor removed the counting, not the judgment.** With two quoted lines she gave the right
+  first line three times and `}` as the last line every time; in the repair the first `}` after line
+  266 was 271, so her range stopped inside the declaration. The run now tells her the measured numbers
+  and that it took a copy; she still has to check that the range is the declaration she means.
+- **Her replacement was wrong on the value**: it put the new branch after `if (ms < 60_000)`.
+- **Pictures**: `part22-1-live-k8-start.png` (k8, 56 s, LIVE) and
+  `part22-2-live-k10-ended-failing-check.png` (k10, RUN ENDED after a failing check). No picture was
+  taken during `k9`; its failure is in the run record and the page log (`live-run.txt` was reset for
+  `k10`).
+- **Pre-existing failures**: the baseline's failing test names, unchanged (suite numbers in 25.8).
+
+### 25.8 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final11.log`: **4,214 tests, 4,166 pass, 15 fail, 33 skipped,
+exit 1**. The failing names are the baseline's, identical name for name. The five tests added in this
+part pass: two quoted lines measured, ambiguous first line with the copies shown, unmatched line
+refused, repeated last line measured to its first copy, and the replacement with no line numbers.

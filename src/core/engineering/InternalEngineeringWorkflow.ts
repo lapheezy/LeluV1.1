@@ -306,6 +306,118 @@ export function printedRange(content: string, lineFrom: number, lineTo: number):
 }
 
 /**
+ * HER RANGE AS TWO LINES OF TEXT, MEASURED TO NUMBERS BY THE RUN.
+ *
+ * Measured 2026-12-14 (`h1-33-loop-k5/k6/k7`): she found the right file and the
+ * right declaration every time, and then got the arithmetic wrong — 133-265 for
+ * a 13-line function, 266-273 called a body, 180-182 for a declaration that
+ * starts elsewhere. Counting lines is not the engineering being tested, so the
+ * range call asks for the first and last line quoted from the file, and this
+ * function finds them.
+ *
+ * A quote that matches nowhere is refused, and so is one that matches more than
+ * once: the refusal shows every place it matches, so she can say which one she
+ * means. A leading `N| ` prefix is stripped first, because the file is printed
+ * with its numbers and she may copy one.
+ */
+export function resolveQuotedLines(
+  path: string,
+  content: string,
+  firstLine: unknown,
+  lastLine: unknown,
+): { ok: true; lineFrom: number; lineTo: number; note?: string } | { ok: false; finding: string } {
+  const lines = content.split("\n");
+  const clean = (quote: unknown): string =>
+    String(quote ?? "")
+      .replace(/^\s*\d+\|\s?/, "")
+      .trimEnd();
+  const find = (quote: string): { ok: true; at: number } | { ok: false; finding: string } => {
+    if (quote.trim().length === 0) {
+      return { ok: false, finding: `One of the lines you quoted is empty. Quote the first and last line of your range exactly as they read in ${path}.` };
+    }
+    const hits = lines.map((text, index) => (text.trimEnd() === quote ? index + 1 : 0)).filter((line) => line > 0);
+    if (hits.length === 0) {
+      return {
+        ok: false,
+        finding: `The line you quoted, \`${quote.trim().slice(0, 120)}\`, does not appear in ${path}. Quote it exactly as it reads in the file.`,
+      };
+    }
+    if (hits.length > 1) {
+      const copies = hits.map((line) => `${line}| ${lines[line - 1]}`).join("\n");
+      return {
+        ok: false,
+        finding:
+          `The line you quoted, \`${quote.trim().slice(0, 120)}\`, appears ${hits.length} times in ${path}, so the range is ambiguous. ` +
+          `Quote a line that appears once, or say which of these copies you mean:\n${copies}`,
+      };
+    }
+    return { ok: true, at: hits[0] };
+  };
+  const first = find(clean(firstLine));
+  if (!first.ok) return first;
+  /*
+   * A LAST LINE THAT REPEATS IS MEASURED, NOT REFUSED.
+   *
+   * Measured 2026-12-14 (`h1-33-text-k9`): she quoted the right first line and
+   * `}` as the last line, which appears 24 times in the file, and the ambiguity
+   * refusal ended the run after three identical asks. A closing brace is the
+   * last line of almost every declaration, so the run takes the first copy at or
+   * after her first line and records that it did. The first line must still be
+   * unique: that is where a wrong guess changes which declaration she means.
+   */
+  const lastQuote = clean(lastLine);
+  const lastHits = lines.map((text, index) => (text.trimEnd() === lastQuote ? index + 1 : 0)).filter((line) => line > 0);
+  if (lastHits.length > 1) {
+    const after = lastHits.find((line) => line >= first.at);
+    if (after === undefined) {
+      return {
+        ok: false,
+        finding: `The line you quoted as the last line, \`${lastQuote.trim().slice(0, 120)}\`, appears ${lastHits.length} times in ${path} and never after your first line. Quote the last line of your range.`,
+      };
+    }
+    return {
+      ok: true,
+      lineFrom: first.at,
+      lineTo: after,
+      note: `her last line appears ${lastHits.length} times; the run took the first copy at or after her first line, line ${after}`,
+    };
+  }
+  const last = find(lastQuote);
+  if (!last.ok) return last;
+  if (last.at < first.at) {
+    return {
+      ok: false,
+      finding: `Your last line appears before your first line in ${path}. Quote the first line of the range first, then its last line.`,
+    };
+  }
+  return { ok: true, lineFrom: first.at, lineTo: last.at };
+}
+
+/**
+ * The range call's answer, measured: her two quoted lines, or the numbers she gave.
+ *
+ * The record keeps both, so a run shows the lines she quoted and the numbers the
+ * run measured them to.
+ */
+export function measureStatedRange(
+  path: string,
+  content: string,
+  reply: { lineFrom?: unknown; lineTo?: unknown; firstLine?: unknown; lastLine?: unknown },
+): { ok: true; lineFrom: number; lineTo: number; note?: string } | { ok: false; finding: string; action: string } {
+  if (typeof reply.lineFrom === "number") {
+    const lineFrom = Number(reply.lineFrom);
+    const lineTo = Number(reply.lineTo ?? reply.lineFrom);
+    return { ok: true, lineFrom, lineTo };
+  }
+  const resolved = resolveQuotedLines(path, content, reply.firstLine, reply.lastLine);
+  if (!resolved.ok) {
+    const ambiguous = /appears \d+ times/.test(resolved.finding);
+    return { ok: false, finding: resolved.finding, action: ambiguous ? "range.ambiguous" : "range.unmatched" };
+  }
+  return resolved;
+}
+
+/**
  * Does the range she stated hold what she said it holds?
  *
  * Refused, never repaired: a range that starts at a signature and carries only
@@ -730,7 +842,15 @@ const TEST_FILE_PATTERN = /^tests\/[A-Za-z0-9_.-]+\.test\.tsx?$/;
  * such, not a failure of the whole run.
  */
 export const TARGET_OUTPUT_TOKENS = 64;
-export const RANGE_OUTPUT_TOKENS = 48;
+/*
+ * A RANGE IS TWO QUOTED LINES, SO 48 TOKENS IS TOO SMALL.
+ *
+ * Measured 2026-12-14 (`h1-33-text-k8`): the range call was cut off at 48 tokens
+ * before it could finish quoting one signature line, and the run failed as
+ * `truncated` at 316.5 s with no edit. Two quoted lines need room; 200 tokens is
+ * still a small ask next to the 600-token replacement.
+ */
+export const RANGE_OUTPUT_TOKENS = 200;
 export const REPLACEMENT_OUTPUT_TOKENS = 600;
 export const TEST_OUTPUT_TOKENS = 900;
 
@@ -753,11 +873,11 @@ export const TEST_FILE_REPLY_SCHEMA = {
 export const RANGE_REPLY_SCHEMA = {
   type: "object",
   properties: {
-    lineFrom: { type: "number" },
-    lineTo: { type: "number" },
+    firstLine: { type: "string" },
+    lastLine: { type: "string" },
     holdsDeclaration: { enum: ["whole", "body"] },
   },
-  required: ["lineFrom", "lineTo", "holdsDeclaration"],
+  required: ["firstLine", "lastLine", "holdsDeclaration"],
   additionalProperties: false,
 } as const;
 
@@ -2614,9 +2734,10 @@ export async function runInternalEngineering(
               : siteWindows([path], originals, located.sites, objective, 8_000).join("\n"),
             printed,
             "",
-            "State ONLY the range you will replace: lineFrom is its first line, lineTo its last line, and holdsDeclaration",
-            'is "whole" when that exact range is the declaration (signature line to closing brace) or "body" when it starts after the signature line.',
-            'Reply as JSON: {"lineFrom": <number>, "lineTo": <number>, "holdsDeclaration": "whole" | "body"}',
+            "State ONLY the range you will replace. Do not count lines: quote its first line and its last line exactly as they read in the file.",
+            "firstLine is the first line of your range, lastLine is its last line, and holdsDeclaration is",
+            '"whole" when that exact range is the declaration (signature line to closing brace) or "body" when it starts after the signature line.',
+            'Reply as JSON: {"firstLine": "<the first line, exactly as it reads>", "lastLine": "<the last line, exactly as it reads>", "holdsDeclaration": "whole" | "body"}',
           ].join("\n"),
         });
         const parsed = reply.ok ? extractJsonObject(reply.text) : null;
@@ -2628,7 +2749,10 @@ export async function runInternalEngineering(
          * (one bounded json repair, truncation recorded, complete edits
          * salvaged). Failing the run here would hide that distinction.
          */
-        const hasRangeFields = parsed !== null && typeof (parsed as { lineFrom?: unknown }).lineFrom === "number";
+        const hasRangeFields =
+          parsed !== null &&
+          (typeof (parsed as { lineFrom?: unknown }).lineFrom === "number" ||
+            typeof (parsed as { firstLine?: unknown }).firstLine === "string");
         if (!hasRangeFields) {
           mark("range", "malformed");
           record({ actor: "automated-validation", action: "range.unparsed", detail: `call 2 (range) returned neither a range nor an edit set (${reply.truncated ? "cut off at the token limit" : "no usable JSON"}); the reply goes to the repair path.` });
@@ -2653,9 +2777,35 @@ export async function runInternalEngineering(
           });
           return { reply };
         }
-        statedRange = `lines ${String(parsed.lineFrom)}-${String(parsed.lineTo)} (${String(parsed.holdsDeclaration)})`;
-        verdict = judgeStatedRange(path, content, parsed);
-        record({ actor: "automated-validation", action: "range.printed", detail: `${path} ${String(parsed.lineFrom)}-${String(parsed.lineTo)}:\n${verdict.printed}` });
+        /*
+         * HER TWO LINES BECOME THE NUMBERS; SHE DOES NOT COUNT.
+         *
+         * A quote that matches nowhere, or more than once, is the re-ask: the
+         * refusal shows every place it matched, and the next ask is the same
+         * range call. Numbers are still accepted from a reply that gives them.
+         */
+        const measured = measureStatedRange(path, content, parsed);
+        if (!measured.ok) {
+          mark("range", "invalid-edits");
+          record({ actor: "automated-validation", action: measured.action, detail: `${path} — ${measured.finding}` });
+          if (attempt === 2) {
+            return {
+              failure: {
+                kind: "range-not-resolved",
+                summary: `Her range could not be measured three times: ${measured.finding}`,
+                detail: `she quoted ${JSON.stringify(String((parsed as { firstLine?: unknown }).firstLine ?? "")).slice(0, 120)} … ${JSON.stringify(String((parsed as { lastLine?: unknown }).lastLine ?? "")).slice(0, 120)}; ${measured.finding}`,
+              },
+            };
+          }
+          continue;
+        }
+        statedRange = `lines ${String(measured.lineFrom)}-${String(measured.lineTo)} (${String(parsed.holdsDeclaration)})`;
+        verdict = judgeStatedRange(path, content, { ...parsed, lineFrom: measured.lineFrom, lineTo: measured.lineTo });
+        record({
+          actor: "automated-validation",
+          action: "range.printed",
+          detail: `${path} ${String(measured.lineFrom)}-${String(measured.lineTo)} (she quoted ${JSON.stringify(String((parsed as { firstLine?: unknown }).firstLine ?? "")).slice(0, 120)} … ${JSON.stringify(String((parsed as { lastLine?: unknown }).lastLine ?? "")).slice(0, 120)}${measured.note ? `; ${measured.note}` : ""}):\n${verdict.printed}`,
+        });
         if (verdict.ok) break;
         mark("range", "invalid-edits");
         record({ actor: "automated-validation", action: "range.refused", detail: `${path} ${statedRange} — ${verdict.finding}` });
@@ -2688,6 +2838,14 @@ export async function runInternalEngineering(
       const holds = statedRange.includes("(whole)") ? "whole" : "body";
 
       /* ---- call 3: the replacement for that range ---- */
+      /*
+       * THE LAST REFUSAL IS KEPT IN A VARIABLE, NOT READ FROM `reply`.
+       *
+       * Measured 2026-12-14: the re-ask read `reply.error` inside the call that
+       * declares `reply`, so a second replacement attempt threw "Cannot access
+       * 'reply' before initialization" and the run failed on my bug, not hers.
+       */
+      let lastReplacementError = "";
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const reply = await askSmall("replacement", {
           system: IMPLEMENTATION_SYSTEM,
@@ -2704,7 +2862,7 @@ export async function runInternalEngineering(
             "THE REAL LINES AT THAT RANGE, written `N| text`:",
             linesAtRange,
             "",
-            attempt === 0 ? "" : `Your last answer could not be used: ${(reply.error ?? "no JSON with replaceLines").slice(0, 160)}`,
+            attempt === 0 ? "" : `Your last answer could not be used: ${lastReplacementError.slice(0, 160)}`,
             "Write ONLY the text those lines become. Do not write a test. Do not write a file. Do not repeat the line numbers.",
             holds === "whole"
               ? "Your range starts at the signature line, so the replacement MUST start with that same first line."
@@ -2714,11 +2872,26 @@ export async function runInternalEngineering(
         });
         const parsed = reply.ok ? extractJsonObject(reply.text) : null;
         const text = typeof parsed?.replaceLines === "string" ? parsed.replaceLines : "";
+        /*
+         * HER REPLACEMENT CARRIES NO LINE NUMBERS.
+         *
+         * Measured 2026-12-14 (`h1-33-loop-k6`): she copied the page's `276| `
+         * prefixes into the source and it stopped parsing. The ask now shows the
+         * lines as text alone, and a replacement that still carries a `N| `
+         * prefix is refused and asked again.
+         */
+        if (text.trim().length > 0 && /^\s*\d+\|\s/m.test(text)) {
+          mark("replacement", "invalid-edits");
+          lastReplacementError = "Your replacement carries line numbers from the listing. Write only the text those lines become, with no `N| ` prefix.";
+          record({ actor: "automated-validation", action: "replacement.numbered", detail: lastReplacementError });
+          continue;
+        }
         if (text.trim().length > 0) {
           replaceLines = text;
           break;
         }
         mark("replacement", "malformed");
+        lastReplacementError = reply.error ?? "no JSON with replaceLines";
         record({ actor: "automated-validation", action: "replacement.unparsed", detail: `call 3 (replacement) returned no usable JSON: ${(reply.error ?? reply.text).slice(0, 200)}` });
         if (attempt === 1) return { failure: { kind: "malformed-output", summary: "The replacement call returned no usable JSON after two asks.", detail: reply.text.slice(0, 400) } };
       }
@@ -3501,8 +3674,9 @@ export async function runInternalEngineering(
               `THE FILE YOU ARE REPAIRING, ${repairFile}, written as \`N| text\` with its real line numbers:`,
               budgetedWindows([repairFile], current, objective, IMPLEMENTATION_CONTEXT_CHARS)[0] ?? excerpt(content, objective),
               "",
-              "State ONLY the range of lines you will replace, and whether it is the whole declaration or its body.",
-              'Reply as JSON: {"lineFrom": <int>, "lineTo": <int>, "holdsDeclaration": "whole" | "body"}',
+              "State ONLY the range you will replace. Do not count lines: quote its first line and its last line exactly as they read in the file.",
+              "Say also whether that range is the whole declaration or only its body.",
+              'Reply as JSON: {"firstLine": "<the first line, exactly as it reads>", "lastLine": "<the last line, exactly as it reads>", "holdsDeclaration": "whole" | "body"}',
             ].join("\n"),
           });
           const parsed = reply.ok ? extractJsonObject(reply.text) : null;
@@ -3520,15 +3694,21 @@ export async function runInternalEngineering(
             record({ actor: "lelu-reasoning", action: "change.revised", detail: `Revision ${revisions}: the range call answered with a complete edit set (${revisionSet.length}); it is used as hers.` });
             return { ...reply, finishReason: reply.finishReason ?? "stop" } as ReasonResult;
           }
-          if (!parsed || typeof parsed.lineFrom !== "number") {
+          if (!parsed || (typeof parsed.lineFrom !== "number" && typeof (parsed as { firstLine?: unknown }).firstLine !== "string")) {
             record({ actor: "automated-validation", action: "revision.range-unparsed", detail: `revision ${revisions}: the range call returned no range (${(reply.error ?? "no JSON").slice(0, 160)}).` });
             continue;
           }
-          const verdict = judgeStatedRange(repairFile, content, parsed);
-          record({ actor: "automated-validation", action: "range.printed", detail: `${repairFile} ${String(parsed.lineFrom)}-${String(parsed.lineTo)}:\n${verdict.printed}` });
+          const measured = measureStatedRange(repairFile, content, parsed);
+          if (!measured.ok) {
+            lastEditRefusal = measured.finding;
+            record({ actor: "automated-validation", action: measured.action, detail: `${repairFile} — ${measured.finding}` });
+            continue;
+          }
+          const verdict = judgeStatedRange(repairFile, content, { ...parsed, lineFrom: measured.lineFrom, lineTo: measured.lineTo });
+          record({ actor: "automated-validation", action: "range.printed", detail: `${repairFile} ${String(measured.lineFrom)}-${String(measured.lineTo)}${measured.note ? ` (${measured.note})` : ""}:\n${verdict.printed}` });
           if (!verdict.ok) {
             lastEditRefusal = verdict.finding;
-            record({ actor: "automated-validation", action: "range.refused", detail: `${repairFile} lines ${String(parsed.lineFrom)}-${String(parsed.lineTo)} — ${verdict.finding}` });
+            record({ actor: "automated-validation", action: "range.refused", detail: `${repairFile} lines ${String(measured.lineFrom)}-${String(measured.lineTo)} — ${verdict.finding}` });
             continue;
           }
           for (let replacementAttempt = 0; replacementAttempt < 2 && !stated; replacementAttempt += 1) {
@@ -3545,10 +3725,10 @@ export async function runInternalEngineering(
                 "THE CHANGE FAILED ITS CHECKS. Real output:",
                 failureForAsk,
                 "",
-                `YOU STATED THE RANGE ${String(parsed.lineFrom)}-${String(parsed.lineTo)} OF ${repairFile} (holdsDeclaration: ${String(parsed.holdsDeclaration)}).`,
+                `YOU STATED THE RANGE ${String(measured.lineFrom)}-${String(measured.lineTo)} OF ${repairFile} (holdsDeclaration: ${String(parsed.holdsDeclaration)}).`,
                 "",
                 "THE REAL LINES AT THAT RANGE. Copy only the text, never a line number:",
-                plainRange(content, Number(parsed.lineFrom), Number(parsed.lineTo)),
+                plainRange(content, measured.lineFrom, measured.lineTo),
                 "",
                 replacementAttempt === 0 ? "" : `Your last answer could not be used: ${(answer.error ?? "no JSON with replaceLines").slice(0, 160)}`,
                 "Write ONLY the text those lines become. Your text must fix the failure above.",
@@ -3558,9 +3738,15 @@ export async function runInternalEngineering(
             const replacement = answer.ok ? extractJsonObject(answer.text) : null;
             const text = replacement && typeof replacement.replaceLines === "string" ? replacement.replaceLines : "";
             if (!text) continue;
+            if (/^\s*\d+\|\s/m.test(text)) {
+              const numbered = "Your replacement carries line numbers from the listing. Write only the text those lines become, with no `N| ` prefix.";
+              lastEditRefusal = numbered;
+              record({ actor: "automated-validation", action: "replacement.numbered", detail: numbered });
+              continue;
+            }
             const original = content
               .split("\n")
-              .slice(Number(parsed.lineFrom) - 1, Number(parsed.lineTo))
+              .slice(measured.lineFrom - 1, measured.lineTo)
               .join("\n");
             if (text.trimEnd() === original.trimEnd()) {
               const noop = "Your replacement is identical to the lines it replaces, so the check still fails with the same output. Change the value that is wrong.";
@@ -3569,8 +3755,8 @@ export async function runInternalEngineering(
               continue;
             }
             stated = {
-              lineFrom: Number(parsed.lineFrom),
-              lineTo: Number(parsed.lineTo),
+              lineFrom: measured.lineFrom,
+              lineTo: measured.lineTo,
               holdsDeclaration: String(parsed.holdsDeclaration),
               replaceLines: text,
             };

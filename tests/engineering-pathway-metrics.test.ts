@@ -17,6 +17,8 @@ import {
   declarationRange,
   generationDeadlineMs,
   judgeStatedRange,
+  measureStatedRange,
+  resolveQuotedLines,
   runInternalEngineering,
   symbolSites,
   type IsolatedCopy,
@@ -373,7 +375,7 @@ test("the fix is asked in two small calls: the range, then its replacement", asy
   });
 
   assert.deepEqual(seen, ["range", "replacement", "test"], `calls: ${seen.join(", ")}`);
-  assert.equal(budgets[0].maxTokens, 48);
+  assert.equal(budgets[0].maxTokens, 200);
   assert.equal(budgets[1].maxTokens, 600);
   assert.ok(run.attribution.some((entry) => entry.action === "range.printed"), "her range and its real lines are in the record");
   assert.ok(run.attribution.some((entry) => entry.action === "change.staged"), "her replacement reached the copy");
@@ -427,7 +429,7 @@ test("an objective that names no symbol is still asked in small calls", async ()
     ["target", "range", "replacement", "test"],
     `calls: ${seen.map((entry) => entry.purpose).join(", ")}`,
   );
-  assert.deepEqual(seen.map((entry) => entry.maxTokens), [64, 48, 600, 900]);
+  assert.deepEqual(seen.map((entry) => entry.maxTokens), [64, 200, 600, 900]);
   assert.ok(run.attribution.some((entry) => entry.action === "target.chosen"), "her file choice is recorded");
   assert.ok(run.attribution.some((entry) => entry.action === "range.printed"), "her range and its lines are recorded");
   assert.ok(run.attribution.some((entry) => entry.action === "test.written"), "her test file is recorded");
@@ -700,7 +702,7 @@ test("a revision asks the range alone and then the replacement, never a whole ed
     const prompt = request.prompt;
     if (prompt.includes("THE CHANGE FAILED ITS CHECKS")) {
       revisionPrompts.push(prompt);
-      if (prompt.includes("State ONLY the range of lines you will replace")) {
+      if (prompt.includes("State ONLY the range you will replace")) {
         return ok(JSON.stringify({ lineFrom: 3, lineTo: 5, holdsDeclaration: "whole" }));
       }
       if (prompt.includes("Write ONLY the text those lines become")) {
@@ -734,7 +736,7 @@ test("a revision asks the range alone and then the replacement, never a whole ed
   });
 
   assert.ok(revisionPrompts.length >= 2, `revision asks: ${revisionPrompts.length}`);
-  const rangeAsk = revisionPrompts.find((prompt) => prompt.includes("State ONLY the range of lines you will replace"));
+  const rangeAsk = revisionPrompts.find((prompt) => prompt.includes("State ONLY the range you will replace"));
   const replacementAsk = revisionPrompts.find((prompt) => prompt.includes("Write ONLY the text those lines become"));
   assert.ok(rangeAsk, "the revision asked for the range alone");
   assert.ok(replacementAsk, "the revision asked for the replacement alone");
@@ -745,4 +747,145 @@ test("a revision asks the range alone and then the replacement, never a whole ed
   }
   assert.ok(rangeCalls >= 1, "the first pass asked a range");
   assert.equal(revisionPrompts.length, 2, "the revision asked the range, then the replacement");
+});
+
+/**
+ * PART 22 — SHE NAMES THE LINES BY THEIR TEXT, THE RUN COUNTS THEM.
+ *
+ * Measured 2026-12-14 (`h1-33-loop-k5/k6/k7`): she found the right file and the
+ * right declaration every time and then got the arithmetic wrong. Counting is
+ * not the engineering being tested, so the range call asks for two quoted lines.
+ */
+const QUOTED_FIXTURE = [
+  "// one",
+  "export function f(ms: number): string {",
+  "  const a = 1;",
+  "  const a = 1;",
+  "  return `${a}`;",
+  "}",
+  "export const after = 1;",
+  "",
+].join("\n");
+
+test("a range given as two quoted lines is measured to the right numbers", () => {
+  const measured = resolveQuotedLines(
+    "src/x.ts",
+    QUOTED_FIXTURE,
+    "export function f(ms: number): string {",
+    "}",
+  );
+  assert.deepEqual(measured, { ok: true, lineFrom: 2, lineTo: 6 });
+
+  // A quote that still carries the listing's `N| ` prefix is measured the same.
+  const prefixed = resolveQuotedLines("src/x.ts", QUOTED_FIXTURE, "2| export function f(ms: number): string {", "6| }");
+  assert.deepEqual(prefixed, { ok: true, lineFrom: 2, lineTo: 6 });
+
+  // And the measured numbers go through the same guard as a stated range.
+  const verdict = judgeStatedRange("src/x.ts", QUOTED_FIXTURE, { lineFrom: 2, lineTo: 6, holdsDeclaration: "whole" });
+  assert.equal(verdict.ok, true, verdict.finding);
+});
+
+test("a quoted line that matches twice is refused as ambiguous, with the copies shown", () => {
+  const measured = measureStatedRange("src/x.ts", QUOTED_FIXTURE, {
+    firstLine: "  const a = 1;",
+    lastLine: "}",
+    holdsDeclaration: "whole",
+  });
+  assert.equal(measured.ok, false);
+  if (measured.ok) return;
+  assert.equal(measured.action, "range.ambiguous");
+  assert.match(measured.finding, /appears 2 times/);
+  assert.match(measured.finding, /3\| +const a = 1;/, "the first copy is shown");
+  assert.match(measured.finding, /4\| +const a = 1;/, "the second copy is shown");
+});
+
+test("a repeated last line is measured to its first copy after the first line", () => {
+  // `}` ends almost every declaration, so it is measured, not refused; the
+  // record says which copy the run took.
+  const twoFunctions = [
+    "export function f(): void {",
+    "  const a = 1;",
+    "}",
+    "",
+    "export function g(): void {",
+    "  const b = 2;",
+    "}",
+    "",
+  ].join("\n");
+  const measured = resolveQuotedLines("src/x.ts", twoFunctions, "export function f(): void {", "}");
+  assert.equal(measured.ok, true);
+  if (!measured.ok) return;
+  assert.equal(measured.lineFrom, 1);
+  assert.equal(measured.lineTo, 3, "the first `}` after her first line, not the last one in the file");
+  assert.match(measured.note ?? "", /first copy at or after her first line, line 3/);
+});
+
+test("a quoted line that matches nowhere is refused", () => {
+  const measured = measureStatedRange("src/x.ts", QUOTED_FIXTURE, {
+    firstLine: "  const z = 9;",
+    lastLine: "}",
+    holdsDeclaration: "whole",
+  });
+  assert.equal(measured.ok, false);
+  if (measured.ok) return;
+  assert.equal(measured.action, "range.unmatched");
+  assert.match(measured.finding, /does not appear in src\/x\.ts/);
+});
+
+test("her replacement carries no line numbers, and a numbered one is refused", async () => {
+  let replacements = 0;
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "hour case", plan: "fix it", tests: [] }));
+    }
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      return ok(JSON.stringify({ path: "tests/only.test.ts", create: 'import { test } from "node:test";\n' }));
+    }
+    if (prompt.includes("State ONLY the range you will replace")) {
+      // She names the lines by their text; the run measures them.
+      return ok(
+        JSON.stringify({
+          firstLine: "export function formatDuration(ms: number): string {",
+          lastLine: "}",
+          holdsDeclaration: "whole",
+        }),
+      );
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      replacements += 1;
+      if (replacements === 1) {
+        // The listing's numbers copied into the replacement: refused, asked again.
+        return ok(
+          JSON.stringify({
+            replaceLines: "3| export function formatDuration(ms: number): string {\n4|   return `${Math.floor(ms / 3600000)}h 0m`;\n5| }",
+          }),
+        );
+      }
+      return ok(
+        JSON.stringify({
+          replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 3600000)}h 0m`;\n}",
+        }),
+      );
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+
+  const copy = redTestCopy();
+  const run = await runInternalEngineering("Change `formatDuration` so an hour renders 1h 0m", {
+    copyFactory: { create: async () => copy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 0,
+  });
+
+  assert.equal(replacements, 2, "the numbered replacement was refused and asked again");
+  assert.ok(run.attribution.some((entry) => entry.action === "replacement.numbered"), "the refusal is in the record");
+  const measured = run.attribution.find((entry) => entry.action === "range.printed");
+  assert.match(measured?.detail ?? "", /src\/only\.ts 3-5 \(she quoted/, "her two lines measured to 3-5");
+  assert.match(measured?.detail ?? "", /export function formatDuration\(ms: number\): string \{/, "her first quoted line is in the record");
+  assert.match(measured?.detail ?? "", /… "\}"/, "her last quoted line is in the record");
+  const written = copy.written.get("src/only.ts") ?? "";
+  assert.equal(/^\s*\d+\|\s/m.test(written), false, "no line-number prefix reached the file");
+  assert.equal(written.includes("3600000"), true, "her replacement is what was written");
 });

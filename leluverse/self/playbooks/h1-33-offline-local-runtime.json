@@ -89,6 +89,13 @@
    "kind": "rule",
    "why": "Measured 2026-12-14 across `h1-33-loop-k5/k6/k7` (553.6 s, 1,314.4 s, 1,577.5 s, no green): the revision that asks a whole edit set at the moment she has already failed is the largest question in the run. `repairBySmallCalls()` asks the range with the failing check, the refusal and the printed lines at her previous range, then the replacement as plain text with no `N| ` prefixes for her to copy (k6 copied them into the source and lost a revision to `276:10: Expression expected`). An unchanged replacement is `change.unchanged` and one more replacement ask. A revision with no usable range records `revision.range-unresolved`; it does not fall back to a whole edit set.",
    "spendsCredits": 0
+  },
+  {
+   "id": "range-is-two-quoted-lines",
+   "title": "Ask for the first and last line of the range, quoted, and let the run count",
+   "kind": "rule",
+   "why": "Measured 2026-12-14 (`h1-33-loop-k5/k6/k7`): she found the right file and declaration and got the numbers wrong. `resolveQuotedLines` finds the two quotes in the real file (`measureStatedRange` turns them into numbers) and `judgeStatedRange` judges the numbers as before. The first line must be unique; a repeated last line such as `}` is measured to its first copy at or after the first line and the record says so (k9 ended on that refusal before this rule). Two quoted lines need 200 output tokens, not 48 (k8 was cut off). The replacement call receives `plainRange` with no `N| ` prefixes and a numbered replacement is refused. The runner writes `run.failed`/`run.complete` as its last progress entry so the live page's badge ends.",
+   "spendsCredits": 0
   }
  ]
 }

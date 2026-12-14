@@ -46,7 +46,10 @@ async function tick() {
     clock.textContent = (((Date.now() - first) / 1000) | 0) + " s";
     const last = list[list.length - 1];
     // The end is any step that only happens when the run stops.
-    const ended = /approval\.requested|approval\.given|checks-failed|complete|failed|red-test|exhausted/i.test(last.action);
+    // The end is any step that only happens when the run stops. `run.complete`
+    // and `run.failed` are written by the runner itself as its last entry, so a
+    // run that ends on a failing check ends the badge too.
+    const ended = /approval\.requested|approval\.given|checks-failed|run\.complete|run\.failed|complete|failed|red-test|exhausted/i.test(last.action);
     badge.textContent = ended ? "RUN ENDED" : "LIVE";
     badge.className = "badge " + (ended ? "done" : "live");
   } catch (err) { badge.textContent = "FETCH FAILED"; }
