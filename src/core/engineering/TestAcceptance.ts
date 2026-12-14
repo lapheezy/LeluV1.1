@@ -59,7 +59,19 @@ export type AcceptanceOutcome =
  * `suppression-removed`, and its proof is the typecheck, which runs as its own
  * check on the same bytes and needs no suppression left to pass.
  */
-const TYPE_SUPPRESSION = /@ts-ignore|@ts-expect-error|@ts-nocheck|\bas\s+any\b/g;
+/*
+ * A `: any` ANNOTATION IS ALSO A SUPPRESSION (H1.21H part 12).
+ *
+ * Measured: the objective was "in tests/OpenCodeBackend.test.ts line 8,
+ * `init?: any` should be typed with the platform's `RequestInit`; change only
+ * that declaration". The only honest change adds no assertion, so this gate
+ * refused it as "proves nothing" AFTER syntax, the test and the typecheck had
+ * all passed — and the typecheck is exactly what proves a type. `init?: any`
+ * switches the checker off for that parameter in the same way `as any` does, so
+ * removing it is accepted by the existing `suppression-removed` rule, whose
+ * proof is the compiler on the same bytes.
+ */
+const TYPE_SUPPRESSION = /@ts-ignore|@ts-expect-error|@ts-nocheck|\bas\s+any\b|:\s*any\b/g;
 
 function suppressionCount(text: string): number {
   return (text.match(TYPE_SUPPRESSION) ?? []).length;

@@ -1,0 +1,47 @@
+▶ line-addressed edits
+  ✔ replaces exactly the named range and leaves every other line untouched (2.899544ms)
+  ✔ deletes a range when replaceLines is empty (0.43458ms)
+  ✔ refuses a range outside the file and shows the real numbered lines (0.629966ms)
+  ✔ refuses an edit built against stale source instead of applying it in the wrong place (0.135444ms)
+  ✔ refuses a replacement that re-imports a module the file already imports (0.325648ms)
+  ✔ refuses a range too large to review (0.599807ms)
+  ✖ applies a line edit and a new file in one set (3.2779ms)
+✖ line-addressed edits (9.594874ms)
+▶ exact anchors (kept strict)
+  ✔ still refuses an anchor that matches nothing, and quotes the closest real lines (0.529693ms)
+  ✔ refuses an anchor that matches twice, naming the ambiguity (0.22738ms)
+✔ exact anchors (kept strict) (1.003092ms)
+▶ numbered windows
+  ✔ numbers the file's real lines and centres the window on the objective (1.03703ms)
+✔ numbered windows (1.155878ms)
+ℹ tests 10
+ℹ suites 3
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 315.984323
+
+✖ failing tests:
+
+test at tests/h1-10-mutation.test.ts:3:613
+✖ applies a line edit and a new file in one set (3.2779ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/tests/h1-10-mutation.test.ts:152:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

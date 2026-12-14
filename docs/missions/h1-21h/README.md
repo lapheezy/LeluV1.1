@@ -207,6 +207,32 @@ A test in `tests/h1-21h-edit-limit.test.ts` puts a `{` in a template literal, a 
 
 So h1-10 has not landed, no apply has run, the counter is still unphotographed, and her last `any` (`tests/OpenCodeBackend.test.ts:8`) is untouched. The lanes are the reason: Groq's 200,000-token day was spent again by 06:26Z (`Used 196965`, reset `07:11Z`), OpenRouter's free allowance is `50` requests per account per day and its first two keys are at `0`, and `OPENROUTER_API_KEY_7` answers only while the prompt is small enough that the model's reasoning does not use the whole output budget.
 
+## Part 12 — the cause before the edit, and the counter at last
+
+**The ordering theory was wrong, and it was measured before she was asked again.** `logs/part12-h1-10-cause.txt` prints what `applied` really held for the three edits in `tests/h1-10-mutation.test.ts:136-160`:
+
+```json
+{"ok":false,"error":"Edit 1 on src/app/scene/thread/ThreadStage.tsx: lines 2-2 already read exactly as the replacement, so this edit changes nothing. Nothing was applied from this edit set; replace the lines that change."}
+```
+
+The same three edits without the no-op returned `ok: true` and both files; the same three edits with the no-op LAST were refused in the same words. So the cause was never the order: edit 1 states `expectFirst` and replaces line 2 with itself — a confirmation, not a change — and the guard refused the whole set for it, so the real change on line 8 and the new file were never looked at.
+
+**She landed it herself.** Her run `internal-mxn26r9z-f78akl` proposed one three-line change inside the no-op guard of `applyGeneratedEdits` (skip a range that states a non-empty `expectFirst` and already reads as its replacement), syntax and typecheck passed, the test passed in 660 ms, and after the owner pressed **Approve and apply** the app wrote the file and committed it: `8e7260b8`, authored `LÉLU Engineering <engineering@lelu.local>`, `Approval: local-dev:owner (local-development, ui-press)`. `tests/h1-10-mutation.test.ts` now runs **10 tests, 10 pass, 0 fail** (`logs/part12-h1-10-after.txt`, exit 0); it was 9 pass / 1 fail before (`logs/part12-h1-10-before.txt`, exit 1). No test was weakened and no cast was added.
+
+**The counter is photographed.** `LELU_APPLY_DELAY_MS=9000` was set for that one apply; `part12-apply-counter-2s.png` and `part12-apply-counter-6s.png` show the button reading "Applying and committing… 2 s" and "… 6 s" under her diff and the three passed checks. The delay is unset again.
+
+**The window is small now.** Every implementation ask used to send the whole 270-line declaration. A declaration longer than 60 lines is now NAMED and only the region the objective's words land on is sent, with the declaration's real range in the header: for the h1-10 objective that is `applyGeneratedEdits` lines 970-1029 (`logs/part12-window.txt`, 14,029 characters for the whole window with the head of the file and the failing test's assertion at lines 149-153). The anchor is the line with the longest run of words shared with the objective — a count of shared words sent it to the wrong refusal twice — and a `file:line` that names another file no longer anchors this one.
+
+**A repair is sized by its ask.** `answerOutputTokens` and `revisionOutputTokens` compute the budget from the prompt plus the answer: 25 lines of replacement is about 750 tokens, and the rest is room for the reasoning. The analysis ask had no `reasoning_effort` and a fixed 2,400 tokens, and answered an empty choice with `finish_reason: length`. An empty reply at the limit is now retried ONCE with the same ask and 3,000 more tokens, and both outcomes are recorded. A real revision that came back with text is in `logs/part12-revision-text.txt`: revision 1 was empty at 4,000 tokens, and the same ask with 7,000 returned 1,029 characters and `finish_reason: stop`.
+
+**Selection was reading the test's fixture.** The ranker offered `src/app/scene/genesis/chat/thread/ThreadStage.tsx` — the fixture path the test builds in memory — and her edit to the module the test imports was refused as "not inspected". The imports of the test the objective names are now read and offered first (`test.module`), and a second run named `src/core/engineering/OpenCodeBackend.ts` correctly.
+
+**A test the objective asks to CHANGE is editable; a test it asks to PASS is not.** The `init?: any` objective names line 8 of the test itself, and the loop refused it as uninspected. The named test is now editable when the objective does not describe it as failing, and `weakensTest` refuses any edit that removes an assertion, removes a test or adds a skip. The acceptance gate also counts `: any` as a type suppression, so removing it is accepted by the existing `suppression-removed` rule, whose proof is the typecheck on the same bytes.
+
+**Her last `any` is typed.** Run `internal-mxn2lcnd-wyoiw4` changed `tests/OpenCodeBackend.test.ts` to `init?: RequestInit`, syntax and the test and the typecheck passed, the acceptance read `tests/OpenCodeBackend.test.ts removes 1 type suppression(s) (1 before, 0 after). The proof is the typecheck…`, and the owner approved it in the app. It is `21f19b86`, hers, `ui-press`. `node_modules/typescript/bin/tsc -b --force` is exit 0 (`logs/part12-tsc-after-init.txt`). She also deleted the comment line `// Mock global fetch` (1 insertion, 2 deletions), which the objective did not ask for.
+
+**Checks.** `logs/part12-final-tests.txt`: 29 tests, 29 pass, 0 fail across `h1-10-mutation`, `OpenCodeBackend`, `h1-21g-pipeline-acceptance` and `self-awareness`; exit 0.
+
 ## Why `outfit-switching` is red
 
 It is not her code: the test file does not import `OpenCodeBackend`, and it passes 3/3 at `8381f7f2`. It fails twice in a row now, and the cause is the file the running app writes: `leluverse/assets/characters/lelu_character/manifests/live-state.json`. Move that file away and it passes 3/3; put it back and it fails. The test reads mutable runtime state, so it is not hermetic.

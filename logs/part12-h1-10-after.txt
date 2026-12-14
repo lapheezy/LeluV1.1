@@ -1,0 +1,24 @@
+▶ line-addressed edits
+  ✔ replaces exactly the named range and leaves every other line untouched (2.792904ms)
+  ✔ deletes a range when replaceLines is empty (0.454238ms)
+  ✔ refuses a range outside the file and shows the real numbered lines (0.550104ms)
+  ✔ refuses an edit built against stale source instead of applying it in the wrong place (0.180006ms)
+  ✔ refuses a replacement that re-imports a module the file already imports (0.205476ms)
+  ✔ refuses a range too large to review (0.644259ms)
+  ✔ applies a line edit and a new file in one set (1.806957ms)
+✔ line-addressed edits (7.848838ms)
+▶ exact anchors (kept strict)
+  ✔ still refuses an anchor that matches nothing, and quotes the closest real lines (0.416338ms)
+  ✔ refuses an anchor that matches twice, naming the ambiguity (0.242441ms)
+✔ exact anchors (kept strict) (0.923224ms)
+▶ numbered windows
+  ✔ numbers the file's real lines and centres the window on the objective (0.8172ms)
+✔ numbered windows (0.990638ms)
+ℹ tests 10
+ℹ suites 3
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 261.808063

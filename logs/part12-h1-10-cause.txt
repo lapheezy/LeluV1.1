@@ -1,0 +1,12 @@
+REAL applied.ok: false
+REAL applied: {
+  "ok": false,
+  "error": "Edit 1 on src/app/scene/thread/ThreadStage.tsx: lines 2-2 already read exactly as the replacement, so this edit changes nothing. Nothing was applied from this edit set; replace the lines that change."
+}
+WITHOUT the no-op edit, applied.ok: true
+WITHOUT the no-op edit, files: [
+  'src/app/scene/thread/ThreadStage.tsx',
+  'tests/thread-stage.test.ts'
+]
+REORDERED (real first, no-op last), applied.ok: false
+REORDERED, files or error: Edit 3 on src/app/scene/thread/ThreadStage.tsx: lines 2-2 already read exactly as the replacement, so this edit changes nothing. Nothing was applied from this edit set; replace the lines that change.

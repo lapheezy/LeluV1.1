@@ -1,0 +1,278 @@
+WINDOW CHARS: 14029
+==========================================================
+THE FAILING TEST: tests/h1-10-mutation.test.ts
+It calls `tests`, which lives in (named in the objective). THAT is the file to change; files under plugins/ or other modules are not.
+The assertion that fails (real line numbers):
+==========================================================
+=== src/core/engineering/InternalEngineeringWorkflow.ts (3229 lines; showing 1570-1719) ===
+--- src/core/engineering/InternalEngineeringWorkflow.ts lines 1-30 (top of the file: imports and first declarations) ---
+--- the region the objective is about ---
+--- src/core/engineering/InternalEngineeringWorkflow.ts lines 970-1029: the part of the declaration `applyGeneratedEdits` that the objective is about (the whole declaration runs lines 808-1077, 270 lines). Lines outside 970-1029 are NOT shown; name lines inside this range. ---
+--- end of the shown part of `applyGeneratedEdits` (the declaration continues to line 1077) ---
+
+--- full window (for the record) ---
+==========================================================
+THE FAILING TEST: tests/h1-10-mutation.test.ts
+It calls `tests`, which lives in (named in the objective). THAT is the file to change; files under plugins/ or other modules are not.
+Its imports:
+  import assert from "node:assert/strict";
+  import { describe, it } from "node:test";
+  import { applyGeneratedEdits, numberedWindow, } from "../src/core/engineering/InternalEngineeringWorkflow";
+The assertion that fails (real line numbers):
+149|       },
+150|     ]);
+151|     assert.equal(applied.ok, true);
+152|     if (!applied.ok) return;
+153|     assert.deepEqual(applied.files.map((file) => file.path).sort(), [
+==========================================================
+
+=== src/core/engineering/InternalEngineeringWorkflow.ts (3229 lines; showing 1570-1719) ===
+--- src/core/engineering/InternalEngineeringWorkflow.ts lines 1-30 (top of the file: imports and first declarations) ---
+1| /**
+2|  * ==========================================================
+3|  * LÉLU — INTERNAL ENGINEERING WORKFLOW
+4|  *
+5|  * The restricted loop H1.4 requires, running INSIDE LÉLU's own
+6|  * runtime with no browser and no signed-in page:
+7|  *
+8|  *   1. receive an authorized objective
+9|  *   2. inspect the repository (an isolated copy of the tracked source)
+10|  *   3. reason about the relevant code
+11|  *   4. produce a structured plan and a proposed patch
+12|  *   5. apply it to the isolated copy
+13|  *   6. run syntax, relevant tests and a typecheck IN THAT COPY
+14|  *   7. read the failures
+15|  *   8. revise the patch once, with the real failure output
+16|  *   9. produce a reviewable diff
+17|  *  10. request owner approval — and STOP
+18|  *
+19|  * WHY THIS IS A MODULE AND NOT A ROUTE
+20|  *
+21|  * The policy (what may be inspected, what may be checked, when the
+22|  * loop stops) belongs in src/core, where it can be tested without a
+23|  * server. The transport (HTTP, copy creation, process spawning) is
+24|  * injected: `CopyFactory` and `ReasonFn`. That is also what keeps
+25|  * this file free of Node APIs, so nothing here can be pulled into a
+26|  * browser bundle by accident.
+27|  *
+28|  * WHAT IT CANNOT DO
+29|  *
+30|  * It has no apply path. It cannot approve itself, write to the real
+--- the region the objective is about ---
+1570|   let used = 0;
+1571|   const parts: string[] = [];
+1572|   for (const block of blocks) {
+1573|     /*
+1574|      * A LONG DECLARATION IS NAMED, NOT PASTED.
+1575|      *
+1576|      * PART 12, MEASURED: `applyGeneratedEdits` runs from line 808 to 1077, and
+1577|      * every implementation ask sent all 270 lines. Her answers restated the
+1578|      * function and were cut off, and the one that was reviewed offered a
+1579|      * 258-line range. The change is about ten lines, so she gets about forty:
+1580|      * the part of the declaration the objective's words land on, numbered with
+1581|      * the file's real lines, with the declaration's full range stated above it.
+1582|      */
+1583|     if (block.to - block.from + 1 > MAX_EDIT_LINES) {
+1584|       /*
+1585|        * THE ANCHOR IS THE LINE THAT SHARES THE MOST OF THE OBJECTIVE'S OWN
+1586|        * WORDS, not the median hit: the refusal she must answer quotes its own
+1587|        * words back ("already read exactly as the replacement"), and that line
+1588|        * scores highest by construction.
+1589|        */
+1590|       /*
+1591|        * THE ANCHOR IS THE LINE THAT SHARES THE LONGEST RUN OF WORDS WITH THE
+1592|        * OBJECTIVE.
+1593|        *
+1594|        * Measured in part 12 twice: a plain count of shared words, then the same
+1595|        * count weighted by rarity, both sent her to the "outside this file"
+1596|        * refusal — "lineFrom" and "lines" are in every other line of the guard.
+1597|        * A refusal quotes its own words back ("already read exactly as the
+1598|        * replacement"), and that is six words in a row that no other line has.
+1599|        * Longest run is deterministic: no tie-break by frequency, no guess.
+1600|        */
+1601|       const blockLines = block.to - block.from + 1;
+1602|       const objectiveRun = ` ${(objective.toLowerCase().match(/[a-z]{3,}/g) ?? []).join(" ")} `;
+1603|       let best = 0;
+1604|       let bestRun = 0;
+1605|       for (let index = 0; index < blockLines; index += 1) {
+1606|         const words = (lines[block.from - 1 + index] ?? "").toLowerCase().match(/[a-z]{3,}/g) ?? [];
+1607|         for (let start = 0; start < words.length; start += 1) {
+1608|           let run = 0;
+1609|           while (
+1610|             start + run < words.length &&
+1611|             objectiveRun.includes(` ${words.slice(start, start + run + 1).join(" ")} `)
+1612|           ) {
+1613|             run += 1;
+1614|           }
+1615|           if (run > bestRun) {
+1616|             bestRun = run;
+1617|             best = index;
+1618|           }
+1619|         }
+1620|       }
+1621|       const span = Math.min(MAX_EDIT_LINES, blockLines);
+1622|       const half = Math.floor(span / 2);
+1623|       const first = Math.max(0, Math.min(blockLines - span, best - half));
+1624|       const shownFrom = block.from + first;
+1625|       const shownTo = Math.min(block.to, shownFrom + span - 1);
+1626|       const shown = lines
+1627|         .slice(shownFrom - 1, shownTo)
+1628|         .map((text, index) => `${shownFrom + index}| ${text}`)
+1629|         .join("\n");
+1630|       const part =
+1631|         `\n--- ${path} lines ${shownFrom}-${shownTo}: the part of the declaration \`${block.name}\` that the objective is about ` +
+1632|         `(the whole declaration runs lines ${block.from}-${block.to}, ${block.to - block.from + 1} lines). ` +
+1633|         `Lines outside ${shownFrom}-${shownTo} are NOT shown; name lines inside this range. ---\n${shown}\n` +
+1634|         `--- end of the shown part of \`${block.name}\` (the declaration continues to line ${block.to}) ---`;
+1635|       if (parts.length > 0 && used + part.length > budget) break;
+1636|       used += part.length;
+1637|       parts.push(part);
+1638|       continue;
+1639|     }
+1640|     const body = lines
+1641|       .slice(block.from - 1, block.to)
+1642|       .map((text, index) => `${block.from + index}| ${text}`)
+1643|       .join("\n");
+1644|     /* The first named declaration is always sent whole: a window that drops
+1645|        the function she must change is the defect this exists to fix. */
+1646|     if (parts.length > 0 && used + body.length > budget) break;
+1647|     used += body.length;
+1648|     parts.push(
+1649|       `\n--- ${path} lines ${block.from}-${block.to}: the WHOLE declaration \`${block.name}\` (by name, not a window) ---\n${body}\n--- end of \`${block.name}\` ---`,
+1650|     );
+1651|   }
+1652|   return parts.join("\n");
+1653| }
+1654| 
+1655| /**
+1656|  * True when a long range is exactly one top-level declaration — with its own
+1657|  * comment lines and blank lines around it, which belong to the declaration.
+1658|  * Two declarations, or a partial one, make it false.
+1659|  */
+1660| export function coversOnlyOneDeclaration(content: string, lineFrom: number, lineTo: number): boolean {
+1661|   const lines = content.split("\n");
+1662|   const inside = declaredBlocks(content).filter((block) => block.from >= lineFrom && block.to <= lineTo);
+1663|   if (inside.length !== 1) return false;
+1664|   const [block] = inside;
+1665|   for (let line = lineFrom; line <= lineTo; line += 1) {
+1666|     if (line >= block.from && line <= block.to) continue;
+1667|     const text = lines[line - 1] ?? "";
+1668|     if (/^\s*(\/\/|\/\*|\*|\*\/)/.test(text) || text.trim().length === 0) continue;
+1669|     return false;
+1670|   }
+1671|   return true;
+1672| }
+1673| 
+1674| /**
+1675|  * The failing test's own words: the import it uses, the function it calls, the
+1676|  * module that function lives in, and the assertion that fails.
+1677|  */
+1678| export function failingTestDigest(path: string, content: string, objective: string): string {
+1679|   const lines = content.split("\n");
+1680|   const imports: string[] = [];
+1681|   for (let index = 0; index < lines.length; index += 1) {
+1682|     if (!/^\s*import\b/.test(lines[index])) continue;
+1683|     /* An import may span several lines: keep it whole, as one entry. */
+1684|     const start = index;
+1685|     while (index < lines.length && !/;\s*$/.test(lines[index])) index += 1;
+1686|     imports.push(
+1687|       lines
+1688|         .slice(start, index + 1)
+1689|         .map((line) => line.trim())
+1690|         .join(" "),
+1691|     );
+1692|     if (imports.length >= 8) break;
+1693|   }
+1694|   const match = objective.match(/([A-Za-z_$][\w$]*) from ([A-Za-z0-9_./-]+\.tsx?)/) ?? null;
+1695|   const called =
+1696|     match !== null
+1697|       ? { name: match[1], module: match[2] }
+1698|       : (() => {
+1699|           const named = objective.match(/\b([a-z][A-Za-z0-9_$]{4,})\b/);
+1700|           return named ? { name: named[1], module: "(named in the objective)" } : null;
+1701|         })();
+1702|   /* Centre on the line the objective names, else on the first assertion. */
+1703|   /*
+1704|    * Both shapes are read: "line 152" and `tests/h1-10-mutation.test.ts:152`.
+1705|    * PART 12: the objective named the second shape, this read only the first, and
+1706|    * the assertion shown was line 57 — the first assertion in the file, from a
+1707|    * different test.
+1708|    */
+1709|   const namedLine = Number(
+1710|     objective.match(/line\s+(\d{1,6})/)?.[1] ?? objective.match(/\.tsx?:(\d{1,6})/)?.[1] ?? 0,
+1711|   );
+1712|   const assertionIndex =
+1713|     namedLine > 0 && namedLine <= lines.length
+1714|       ? Math.max(0, namedLine - 1)
+1715|       : lines.findIndex((line) => /assert\.(equal|deepEqual|strictEqual|match)/.test(line));
+1716|   const assertion =
+1717|     assertionIndex >= 0
+1718|       ? lines.slice(Math.max(0, assertionIndex - 2), Math.min(lines.length, assertionIndex + 3))
+1719|           .map((text, index) => `${Math.max(1, assertionIndex - 2) + index}| ${text}`)
+--- src/core/engineering/InternalEngineeringWorkflow.ts lines 970-1029: the part of the declaration `applyGeneratedEdits` that the objective is about (the whole declaration runs lines 808-1077, 270 lines). Lines outside 970-1029 are NOT shown; name lines inside this range. ---
+970|       const rangeSpecifiers = importSpecifiersOf(lines.slice(lineFrom - 1, lineTo).join("\n"));
+971|       const outsideSpecifiers = new Set(
+972|         [...importSpecifiersOf(lines.join("\n"))].filter((specifier) => !rangeSpecifiers.has(specifier)),
+973|       );
+974|       const duplicated = [...importSpecifiersOf(edit.replaceLines)].filter((specifier) => outsideSpecifiers.has(specifier));
+975|       if (duplicated.length > 0) {
+976|         return {
+977|           ok: false,
+978|           error: `Edit ${index + 1} on ${path}: the replacement imports ${duplicated.join(", ")} again, but ${path} already imports it elsewhere in the file. Remove that import line from the replacement.`,
+979|         };
+980|       }
+981|       const replacementLines = edit.replaceLines === "" ? [] : edit.replaceLines.split("\n");
+982|       /*
+983|        * AN EDIT THAT CHANGES NOTHING IS REFUSED, NOT DROPPED.
+984|        *
+985|        * The return value below used to `filter` every path whose bytes were
+986|        * unchanged, so a wrong range that reproduced the lines it replaced simply
+987|        * vanished from the edit set while the run reported success. A no-op range
+988|        * is now a named refusal of the whole set, so the edit she wrote and the
+989|        * edit that is staged can never differ.
+990|        */
+991|       const replacedRange = lines.slice(lineFrom - 1, lineTo);
+992|       if (
+993|         replacedRange.length === replacementLines.length &&
+994|         replacedRange.every((line, at) => line === replacementLines[at])
+995|       ) {
+996|         return {
+997|           ok: false,
+998|           error:
+999|             `Edit ${index + 1} on ${path}: lines ${lineFrom}-${lineTo} already read exactly as the replacement, ` +
+1000|             "so this edit changes nothing. Nothing was applied from this edit set; replace the lines that change.",
+1001|         };
+1002|       }
+1003|       const replaceEscape = escapesItsScope(working[path], lineFrom, edit.replaceLines);
+1004|       if (replaceEscape) {
+1005|         return { ok: false, error: `Edit ${index + 1} on ${path}: ${replaceEscape}. The range starts at module scope; put the statement inside the function that owns the state it uses.` };
+1006|       }
+1007|       const replaceLater = usesLaterDeclaration(working[path], lineFrom, lineTo, edit.replaceLines);
+1008|       if (replaceLater) {
+1009|         return {
+1010|           ok: false,
+1011|           error: `Edit ${index + 1} on ${path}: the replacement uses "${replaceLater.name}" before its declaration at line ${replaceLater.line}. Start the range after that declaration, or inside the function where it is already in scope.`,
+1012|         };
+1013|       }
+1014|       lines.splice(lineFrom - 1, lineTo - lineFrom + 1, ...replacementLines);
+1015|       working[path] = lines.join("\n");
+1016|       touched.add(path);
+1017|       continue;
+1018|     }
+1019| 
+1020|     if (typeof edit.search !== "string" || typeof edit.replace !== "string" || edit.search.length === 0) {
+1021|       return { ok: false, error: `Edit ${index + 1} on ${path} needs non-empty "search" and a "replace" string.` };
+1022|     }
+1023|     const occurrences = working[path].split(edit.search).length - 1;
+1024|     if (occurrences !== 1) {
+1025|       /*
+1026|        * Measured in H1.8: an edit whose anchor was written from memory (the
+1027|        * file uses `sessionStorage`, the anchor said `storage.getItem`) matched
+1028|        * zero times, and the refusal said only that. She repeated the guess
+1029|        * three times. The refusal now quotes the real lines nearest to what she
+--- end of the shown part of `applyGeneratedEdits` (the declaration continues to line 1077) ---
+
+revisionOutputTokens(12_000) = 4000
+revisionOutputTokens(30_000) = 4465
+
+BEFORE HER EDIT applied.ok: false Edit 1 on src/app/scene/thread/ThreadStage.tsx: lines 2-2 already read exactly as the replacement, so this edit changes nothing. Nothing was applied from this edit set; replace the lines that change.

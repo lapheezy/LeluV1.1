@@ -1,0 +1,9 @@
+groq openai/gpt-oss-120b key…OQXeR8 HTTP 429 109ms ::  "" tok
+groq openai/gpt-oss-120b key…7a1eUJ HTTP 429 64ms ::  "" tok
+groq openai/gpt-oss-120b key…vl2Vcl HTTP 200 1686ms :: stop "READY" 3165tok
+openrouter openai/gpt-oss-120b:free key…6baf1f HTTP 404 87ms ::  "" tok
+openrouter openai/gpt-oss-120b:free key…68deb4 HTTP 404 78ms ::  "" tok
+openrouter openai/gpt-oss-120b:free key…caf26f HTTP 404 76ms ::  "" tok
+openrouter slot 1 HTTP 429 104ms :: undefined "" tok
+openrouter slot 2 HTTP 429 49ms :: undefined "" tok
+openrouter slot 7 HTTP 200 4202ms :: stop "READY" 3172tok

@@ -1092,7 +1092,40 @@ export function applyGeneratedEdits(
   const files = [...touched]
     .filter((path) => created.has(path) || working[path] !== originals[path])
     .map((path) => ({ path, content: working[path], created: created.has(path) }));
+  /*
+   * A TEST MAY BE EDITED, BUT NOT WEAKENED — AND THAT IS CHECKED, NOT ASKED.
+   *
+   * PART 12: an objective that names a line inside a test ("in
+   * tests/OpenCodeBackend.test.ts line 8, `init?: any` should be typed") can
+   * only be done in that file, so the file is editable. The price of allowing
+   * it is this guard: an edit set that removes an assertion, removes a test, or
+   * marks one skipped is refused with the counts, whatever the objective said.
+   */
+  for (const file of files) {
+    if (!TEST_FILE_PATTERN.test(file.path)) continue;
+    const weakened = weakensTest(originals[file.path] ?? "", file.content);
+    if (weakened) {
+      return {
+        ok: false,
+        error:
+          `The edit to ${file.path} ${weakened}. A test may be changed, but not made weaker: ` +
+          "keep every assertion and every test, and add no skip. Nothing was applied from this edit set.",
+      };
+    }
+  }
   return { ok: true, files };
+}
+
+/** Why an edit would make a test weaker, or null when it changes nothing about its strength. */
+export function weakensTest(before: string, after: string): string | null {
+  const count = (text: string, pattern: RegExp): number => (text.match(pattern) ?? []).length;
+  const assertions = count(after, /\bassert\./g) - count(before, /\bassert\./g);
+  if (assertions < 0) return `removes ${-assertions} assertion(s) (${count(before, /\bassert\./g)} before, ${count(after, /\bassert\./g)} after)`;
+  const tests = count(after, /^\s*(?:it|test)\s*\(/gm) - count(before, /^\s*(?:it|test)\s*\(/gm);
+  if (tests < 0) return `removes ${-tests} test(s)`;
+  const skips = count(after, /\b(?:it|test|describe)\.(?:skip|todo)\s*\(/g) - count(before, /\b(?:it|test|describe)\.(?:skip|todo)\s*\(/g);
+  if (skips > 0) return `marks ${skips} test(s) as skipped`;
+  return null;
 }
 
 export interface CheckError {
@@ -2262,6 +2295,31 @@ export async function runInternalEngineering(
       if (objectiveTests[path] !== undefined) continue;
       const content = await copy.read(path);
       if (content !== null) objectiveTests[path] = content;
+      /*
+       * A TEST THE OBJECTIVE ASKS TO CHANGE IS EDITABLE — NOT ONE IT ASKS TO
+       * PASS.
+       *
+       * PART 12: "In tests/OpenCodeBackend.test.ts line 8, `init?: any` should
+       * be typed with the platform's `RequestInit`. Change only that
+       * declaration." names the test's OWN line. Refusing it as "was not
+       * inspected" makes that objective impossible. An objective that says the
+       * test FAILS is a different thing — it asks for a passing test, and a test
+       * that can be edited to pass proves nothing — so only the first shape is
+       * added to the editable files, and `weakensTest` refuses a weaker test in
+       * either case.
+       */
+      const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const describesItAsFailing =
+        new RegExp(`${escaped}.{0,80}\\b(?:fail|fails|failing|red)\\b`, "i").test(trimmedObjective) ||
+        /\b(?:fail|fails|failing)\b.{0,80}tests\//i.test(trimmedObjective);
+      if (content !== null && !describesItAsFailing && !(path in originals)) {
+        originals[path] = content;
+        record({
+          actor: "lelu-tool-execution",
+          action: "test.editable",
+          detail: `${path} is named as the thing to change, not as a failing test, so it can be edited; a weaker version of it is still refused.`,
+        });
+      }
     }
 
     /**
