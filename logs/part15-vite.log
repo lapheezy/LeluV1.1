@@ -1,0 +1,7 @@
+[runtime-key-bridge] publishing provider keys from unprefixed names: SUPABASE_URL → __LELU_SUPABASE_URL__, SUPABASE_PUBLISHABLE_KEY → __LELU_SUPABASE_PUBLISHABLE_KEY__
+[build] LÉLU 41b7565+dirty on h1-21g-lelu-c2 (development) at 2026-12-14T10:56:15.700Z
+
+  VITE v8.1.5  ready in 1231 ms
+
+  ➜  Local:   http://localhost:3001/
+  ➜  Network: http://10.90.111.209:3001/

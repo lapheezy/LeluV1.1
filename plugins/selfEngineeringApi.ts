@@ -62,7 +62,13 @@ import {
   type InternalRunResult,
 } from "../src/core/engineering/InternalEngineeringWorkflow.ts";
 import { groqReasoner, type ReasonFn } from "../src/core/engineering/InternalEngineeringReasoner.ts";
-import { recordLaneUseOnDisk } from "../src/core/engineering/LaneLedger.ts";
+import {
+  applyLaneUse,
+  emptyLaneDay,
+  renderLaneNote,
+  type LaneDay,
+  type LaneUse,
+} from "../src/core/engineering/LaneLedger.ts";
 import { createReasoningRouter } from "../src/core/engineering/ReasoningRouter.ts";
 import type { EngineerAdapter } from "./engineerApi.ts";
 import { createIsolatedCopyFactory } from "./isolatedCopy.ts";
@@ -357,12 +363,24 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
              * the reason. Her choice comes back in the run's `plan` and
              * `summary`, which the page shows.
              */
+            /*
+             * PART 15: the goal asks for a BEHAVIOUR, not a shape.
+             *
+             * Her part 14 task was honest and small, and it changed no behaviour:
+             * she exported a private function so its existing behaviour could be
+             * tested. That is not engineering that changes what her code does, so
+             * the goal now says what the change must do and leaves the choice of
+             * defect to her. It gives her the field, not the answer: no file, no
+             * line, no defect is named here.
+             */
             const GOAL_OBJECTIVE =
-              "Judge your own engineering quality from this repository as it really is. Find ONE real defect or real gap " +
-              "that matters in the code you can see, state in your plan why it matters, and fix it with the smallest honest " +
-              "change plus a test that would fail without your change. Do not create a toy helper, a placeholder or a function " +
-              "that exists only to prove the loop. If the first real defect you find is too big for one change, say so and " +
-              "choose the next real one.";
+              "Judge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — " +
+              "a wrong result, a wrong check, a crash, a silent skip — and change what the code DOES. Do not spend this run " +
+              "on a shape: no export, no rename, no reformat, no comment, no type-only change. State in your plan, in one " +
+              "sentence, the defect and the behaviour that changes because of your change. Prove it with a node:test that " +
+              "fails on the code as it is today and passes after your change; a test that passes before your change proves " +
+              "nothing and is not acceptance. The test must exercise the changed behaviour, not the shape of the file. " +
+              "If the first real defect you find is too big for one change, say so and choose the next real one.";
             const wantsGoal = payload.goal === true;
             const objective = wantsGoal ? GOAL_OBJECTIVE : String(payload.objective ?? "").trim();
             if (objective.length < 12) {
@@ -380,24 +398,40 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
              * produced `baseHashes: {}` and could never be applied.
              */
             const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
+            /*
+             * THE DAY'S LANE LEDGER (PART 13), KEYED BY MODEL (PART 15).
+             *
+             * One provider is not one budget: Groq's `openai/gpt-oss-120b` was
+             * spent while `qwen/qwen3.8-27b` had its own day. The ledger is a
+             * JSON file per day and a note beside it; the loop reads it BEFORE it
+             * starts, so the model is chosen by the numbers and not by a person.
+             */
+            const laneRoot = path.join(adapter.workspaceRoot, ".lelu-runtime", "self-engineering", "lanes");
+            const laneFile = (day: string): string => path.join(laneRoot, `${day}.json`);
+            const today = (): string => new Date(now()).toISOString().slice(0, 10);
+            const readLaneDay = (day = today()): LaneDay => {
+              try {
+                const parsed = JSON.parse(readFileSync(laneFile(day), "utf8")) as LaneDay;
+                return parsed.day === day && parsed.lanes ? parsed : emptyLaneDay(day);
+              } catch {
+                return emptyLaneDay(day);
+              }
+            };
+            const writeLaneUse = (use: LaneUse): void => {
+              const day = applyLaneUse(readLaneDay(use.day), use);
+              mkdirSync(laneRoot, { recursive: true });
+              writeFileSync(laneFile(use.day), `${JSON.stringify(day, null, 1)}\n`);
+              writeFileSync(path.join(laneRoot, `${use.day}.md`), renderLaneNote(day));
+            };
             const run = async (): Promise<InternalRunResult> =>
               runInternalEngineering(objective, {
                 copyFactory,
                 reason,
                 now,
-                /*
-                 * THE DAY'S LANE LEDGER (PART 13).
-                 *
-                 * Every ask writes what the provider said it used, so the next
-                 * run starts with the real numbers instead of discovering the
-                 * limit in the middle of a change. The note beside the JSON is
-                 * the same numbers as a table.
-                 */
+                /* The loop reads the day it will spend from; it does not write it. */
+                laneDay: () => readLaneDay(),
                 lane: (use) => {
-                  recordLaneUseOnDisk(
-                    path.join(adapter.workspaceRoot, ".lelu-runtime", "self-engineering", "lanes"),
-                    use,
-                  );
+                  writeLaneUse(use);
                 },
                 hash: sha256,
                 baselineHash: (relative) => {

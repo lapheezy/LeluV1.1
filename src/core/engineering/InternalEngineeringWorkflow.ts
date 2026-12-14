@@ -37,7 +37,7 @@
  */
 
 import type { ReasonFn, ReasonResult } from "./InternalEngineeringReasoner.ts";
-import type { LaneUse } from "./LaneLedger.ts";
+import { chooseLane, emptyLaneDay, LANE_CANDIDATES, type LaneDay, type LaneUse } from "./LaneLedger.ts";
 import { verifyChangedTestAssertions } from "./TestAcceptance.ts";
 
 export type AttributionActor =
@@ -131,6 +131,14 @@ export interface WorkflowDeps {
    * the day's note beside it.
    */
   lane?: (use: LaneUse) => void;
+  /**
+   * The day's lane use, read before the run starts (part 15).
+   *
+   * The loop no longer starts on whatever the environment names: it reads the
+   * ledger, picks the model with room, and records the reason and the remaining
+   * room. When nothing has room it does not start, and it says how long.
+   */
+  laneDay?: () => LaneDay;
 }
 
 export type WorkflowStatus = "awaiting-approval" | "failed" | "blocked";
@@ -323,6 +331,12 @@ const MAX_CANDIDATE_LISTING = 40;
 const SELECTION_SYSTEM = [
   "You are LÉLU, reasoning about your own TypeScript codebase.",
   "You choose the smallest set of real source files needed to address one engineering objective.",
+  /*
+   * PART 15: her first behaviour run chose one file it only meant to check,
+   * found it correct and stopped with no edits. A file she cannot state a
+   * defect in is not a choice; the reason below has to carry the expectation.
+   */
+  "When the objective asks you to find a defect, choose the file or files where your reason states what is likely wrong there and what behaviour would change; never choose a file you only intend to inspect.",
   "You never invent a path: only the candidates listed are real.",
   "Answer with ONE JSON object and nothing else.",
 ].join(" ");
@@ -1976,6 +1990,25 @@ export function budgetedWindows(
        * assertion stay, and the anchored region goes.
        */
       if (whole) return `${lead}${whole}`;
+      /*
+       * NO LINE NAMED, SMALL FILE: SEND ALL OF IT (PART 15).
+       *
+       * Measured today: the goal names no file and no line, so the focus was
+       * empty and a 200-line file was shown as lines 83-165 — the wrong 80
+       * lines. She answered, correctly, that `normalizePath` was "not present in
+       * the visible window", and the run ended with no edit while the function
+       * sat at line 57 of a file already in her hand. The threshold was 220
+       * lines, and that file is 288 — so the second run said the same thing with
+       * the file in hand. A few hundred lines with no anchor is sent whole, and
+       * then nothing is guessed about which part of it matters.
+       */
+      const namesALine = /\b(?:line|lines)\s+\d+/i.test(objective);
+      if (includeWhole && !namesALine && view.totalLines <= 320) {
+        return (
+          `${lead}\n=== ${path} (${view.totalLines} lines, all of them: the objective names no line in this file) ===\n` +
+          allLines.map((text, index) => `${index + 1}| ${text}`).join("\n")
+        );
+      }
       if (view.text.length <= share) return `${lead}${header}${headBlock}\n${view.text}${whole}`;
       // A pathological line length can still overflow. Keep the MIDDLE — the
       // anchor — and say how much is missing at each end.
@@ -2062,6 +2095,7 @@ export async function runInternalEngineering(
         ok: reply.ok,
         maxTokens: typeof request.maxTokens === "number" ? request.maxTokens : null,
         tokens: reply.usage?.completionTokens ?? null,
+        model: reply.model || null,
         detail: reply.ok ? `${purpose}: answered in ${reply.durationMs}ms` : `${purpose}: ${reply.error ?? "failed"}`,
       });
     } catch {
@@ -2076,8 +2110,10 @@ export async function runInternalEngineering(
     // The guard above already refused a run without reasoning; keeping the
     // check here lets the type narrow without an assertion.
     if (!reason) return { ok: false, text: "", provider: "none", model: "none", durationMs: 0, error: "no reasoner" };
-    let reply = await reason(request);
-    noteLane(purpose, request, reply);
+    /* The model the ledger chose, on every ask this run makes. */
+    const routed = laneModel ? { ...request, model: laneModel } : request;
+    let reply = await reason(routed);
+    noteLane(purpose, routed, reply);
     /*
      * ONE LANE REFUSAL IS NOT THE END OF A TURN.
      *
@@ -2100,8 +2136,8 @@ export async function runInternalEngineering(
             `waiting ${seconds}s (the lane asked for ${Math.ceil(waitFor)}s) and asking the same thing once more.`,
         });
         await new Promise((done) => setTimeout(done, seconds * 1_000));
-        reply = await reason(request);
-        noteLane(purpose, request, reply);
+        reply = await reason(routed);
+        noteLane(purpose, routed, reply);
         record({
           actor: "lelu-reasoning",
           action: reply.ok ? "reasoning.retried" : "reasoning.failed",
@@ -2165,6 +2201,42 @@ export async function runInternalEngineering(
   }
 
   record({ actor: "lelu-tool-execution", action: "objective.received", detail: trimmedObjective.slice(0, 500) });
+
+  /*
+   * WHICH MODEL, DECIDED BEFORE ANYTHING IS SPENT (PART 15).
+   *
+   * Part 14's own task ran on Groq's `qwen/qwen3.8-27b` because the owner set
+   * `GROQ_MODEL` by hand, while the ledger knew `openai/gpt-oss-120b` was at
+   * 196,537 of 200,000. The choice belongs to the loop: it reads the day, takes
+   * the model with room, and records the reason and the room in the run.
+   *
+   * Only the provider the choice names gets the model pin: the chain tries Groq
+   * first, so pinning an OpenRouter model onto a Groq ask would refuse. When the
+   * choice is not Groq the model is left to the provider's default.
+   */
+  const laneChoice = chooseLane(deps.laneDay?.() ?? emptyLaneDay(new Date(now()).toISOString().slice(0, 10)), LANE_CANDIDATES, now());
+  if (!laneChoice.ok) {
+    record({ actor: "lelu-reasoning", action: "lane.refused", detail: laneChoice.reason });
+    return result({
+      status: "blocked",
+      summary:
+        laneChoice.waitSeconds > 0
+          ? `No reasoning lane has room. The first one frees in ${laneChoice.waitSeconds}s. ${laneChoice.reason}`
+          : `No reasoning lane has room. ${laneChoice.reason}`,
+      error:
+        laneChoice.waitSeconds > 0
+          ? `no lane with room: the first one frees in ${laneChoice.waitSeconds}s`
+          : "no lane with room",
+    });
+  }
+  const laneModel = laneChoice.provider === "Groq" ? laneChoice.model : null;
+  record({
+    actor: "lelu-reasoning",
+    action: "lane.chosen",
+    detail: `${laneChoice.reason} Chosen for this run.`,
+    provider: laneChoice.provider,
+    model: laneChoice.model,
+  });
 
   let copy: IsolatedCopy | null = null;
   try {
@@ -2879,6 +2951,68 @@ export async function runInternalEngineering(
     }
     const plan = typeof answer.plan === "string" ? answer.plan : analysisPlan;
     let edits = Array.isArray(answer.edits) ? (answer.edits as GeneratedEdit[]) : [];
+    /*
+     * A REPLY THAT NAMES A FILE SHE CANNOT SEE IS A WINDOW FAULT (PART 15).
+     *
+     * Measured today, three runs in a row: she chose `SandboxRuntime.ts` and then
+     * said, in her own words, that the defect is in `SandboxFS.ts` — "not
+     * included in the files shown to me" — so the run ended with no edits, and
+     * the bin held a real defect she was able to name. A named path is a real
+     * request for a file: the copy has it, the window did not, and the field is
+     * mine to fix. She gets the file she named and the SAME question once more.
+     */
+    if (edits.length === 0) {
+      /*
+       * She names the file the way she thinks of it — `SandboxFS.ts` — and the
+       * first version of this only read full paths, so the fault stayed. A bare
+       * file name is resolved to the one source path that has it; two files with
+       * the same name are not guessed at.
+       */
+      const named: string[] = [];
+      for (const token of `${plan}\n${implementation.text}`.match(/[A-Za-z0-9_@+./-]+\.(?:ts|tsx)\b/g) ?? []) {
+        if (sources.includes(token)) {
+          if (!named.includes(token)) named.push(token);
+          continue;
+        }
+        const base = token.split("/").pop() ?? token;
+        const same = sources.filter((path) => path.split("/").pop() === base);
+        if (same.length === 1 && !named.includes(same[0])) named.push(same[0]);
+      }
+      const unseen = named.filter((path) => !filesInspected.includes(path));
+      const wanted = unseen.slice(0, Math.max(0, maxFiles - filesInspected.length));
+      const extra: Record<string, string> = {};
+      for (const path of wanted) {
+        const content = await copy.read(path);
+        if (content !== null) extra[path] = content;
+      }
+      const readNow = Object.keys(extra);
+      if (readNow.length > 0) {
+        record({
+          actor: "lelu-tool-execution",
+          action: "source.followed",
+          detail: `The reply proposed no edit and named ${readNow.join(", ")}, which the window did not include; read it and asked the same question once more.`,
+        });
+        Object.assign(originals, extra);
+        for (const path of readNow) if (!filesInspected.includes(path)) filesInspected.push(path);
+        const second = await askImplementation(filesInspected, IMPLEMENTATION_CONTEXT_CHARS);
+        if (second.ok) {
+          implementation = second;
+          const secondAnswer = extractJsonObject(second.text);
+          if (secondAnswer) {
+            answer = secondAnswer;
+            edits = Array.isArray(secondAnswer.edits) ? (secondAnswer.edits as GeneratedEdit[]) : [];
+          }
+          record({
+            actor: "lelu-reasoning",
+            action: edits.length > 0 ? "change.followed" : "change.followed.empty",
+            detail: `The second ask, with ${readNow.join(", ")} in the window, returned ${edits.length} edit(s).`,
+            provider: second.provider,
+            model: second.model,
+            durationMs: second.durationMs,
+          });
+        }
+      }
+    }
     // A reply cut off mid-edit still contains the edits it finished. Recover
     // them rather than reporting an empty change; nothing is added by hand.
     if (edits.length === 0 && implementation.truncated) {

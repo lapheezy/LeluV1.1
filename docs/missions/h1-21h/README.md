@@ -265,6 +265,14 @@ The same three edits without the no-op returned `ok: true` and both files; the s
 
 **Pictures.** `part14-step1-cleared-goal.png` (field cleared, run started), `part14-step2-her-plan-and-diff.png` (awaiting approval, `Groq / qwen/qwen3.8-27b`, her plan, her two files), `part14-step3-her-checks.png`, `part14-step4-her-commit.png` (her diff, the three checks, the acceptance line, `Applied 2 file(s) and committed 1fa499a5`).
 
+## Part 15 — the loop picks its model; her behaviour run did not land
+
+**The lane choice is the app's.** The day ledger is keyed by `provider:model`, because one provider is not one budget. `chooseLane` skips every lane whose own refusal says it is closed, takes the open lane that answered most today, and the run record carries the choice with the reason and the room: `lane.chosen :: Groq qwen/qwen3.8-27b has room (20 token(s) used today, 1 answered, 0 refused, no limit stated); it answered 1 time(s) today.` When nothing has room the run stops before the copy and says the seconds: `no lane with room: the first one frees in 1140s`. `tests/h1-21h-part15-lane.test.ts` pins the owner's case — `gpt-oss-120b` spent, `qwen` with room, `qwen` chosen — plus the per-model keys, the candidate order, the refusal with seconds and a limit still in the future. Suite 43 of 43, `tsc -b --force` exit 0 (`logs/part15-tests.txt`, `logs/part15-tsc.txt`). One existing test changed: the part 13 ledger test is keyed by model now. A parser fault fell out of the test: `try again in 2h45m0s` parsed as no refusal, so a spent lane looked open; hours are read now.
+
+**Her behaviour run did not land.** Six goal runs on `qwen/qwen3.8-27b`, no edits, no commit. She named the defect and the file (`normalizePath` in `SandboxFS.ts`) and could not reach the function: the selection ask chose a file she only meant to inspect, a file she named was not read (`source.followed` now does), and the window for that 288-line file showed lines 83-165 and left out line 57 where the function is (a file of a few hundred lines with no anchor is sent whole now). With the file in front of her the ask died on the output budget: Groq answered HTTP 200 with an empty choice (`finish_reason: length`), then OpenRouter answered 402, "you requested up to 6000 tokens, but can only afford 848" (`part15-step2-run-framed.png`).
+
+**No proof.** There is no red run, no green run, no mutation run and no checks picture, because no diff and no check ever existed. `part15-step1-her-run.png` and `part15-step2-run-framed.png` are the run and its failure.
+
 ## Why `outfit-switching` is red
 
 It is not her code: the test file does not import `OpenCodeBackend`, and it passes 3/3 at `8381f7f2`. It fails twice in a row now, and the cause is the file the running app writes: `leluverse/assets/characters/lelu_character/manifests/live-state.json`. Move that file away and it passes 3/3; put it back and it fails. The test reads mutable runtime state, so it is not hermetic.

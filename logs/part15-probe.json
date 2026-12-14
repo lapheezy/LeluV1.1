@@ -1,0 +1,37 @@
+[
+ {
+  "model": "openai/gpt-oss-120b",
+  "key": "GROQ_API_KEY_1",
+  "status": 200,
+  "ms": 197,
+  "detail": "{\"id\":\"chatcmpl-d2b2e711-14c8-43e8-a738-36c64d767c1e\",\"object\":\"chat.completion\",\"created\":1797244059,\"model\":\"openai/gpt-oss-120b\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"reasoning\":\"We\"},\"logprobs\":null,\"finish_reason\":\"length\"}],\"usage\":{\"queue_time\":0.07672566,\"prompt_tokens\":77,\"prompt_time\":0.002851592,\"completion_tokens\":4,\"completion_time\":0.008227548,\"total_tokens\":81,\"total_time\":0.01107914,\"completion_tokens_details\":{\"reasoning_tokens\":2}},\"usage_breakdown\":null,\"system_fingerprint\":\"fp_803c0ba83d\",\"x_groq\":{\"id\":\"req_01m9t1g03hew49kmvs8wppvhqd\",\"seed\":1825187112},\"service_tier\":\"on_demand\"}\n",
+  "usage": {
+   "queue_time": 0.07672566,
+   "prompt_tokens": 77,
+   "prompt_time": 0.002851592,
+   "completion_tokens": 4,
+   "completion_time": 0.008227548,
+   "total_tokens": 81,
+   "total_time": 0.01107914,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2
+   }
+  }
+ },
+ {
+  "model": "qwen/qwen3.8-27b",
+  "key": "GROQ_API_KEY_1",
+  "status": 200,
+  "ms": 307,
+  "detail": "{\"id\":\"chatcmpl-0dfc739a-f624-4647-b5ab-9a74befcdb31\",\"object\":\"chat.completion\",\"created\":1797244060,\"model\":\"qwen/qwen3.8-27b\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"ok\"},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"queue_time\":0.209040696,\"prompt_tokens\":18,\"prompt_time\":0.000023,\"completion_tokens\":2,\"completion_time\":0.017183297,\"total_tokens\":20,\"total_time\":0.017206297},\"usage_breakdown\":null,\"system_fingerprint\":\"fp_aca61d1eac\",\"x_groq\":{\"id\":\"req_01m9t1g097epwsm1se850w47wa\",\"seed\":870543775},\"service_tier\":\"on_demand\"}\n",
+  "usage": {
+   "queue_time": 0.209040696,
+   "prompt_tokens": 18,
+   "prompt_time": 0.000023,
+   "completion_tokens": 2,
+   "completion_time": 0.017183297,
+   "total_tokens": 20,
+   "total_time": 0.017206297
+  }
+ }
+]

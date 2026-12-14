@@ -7,19 +7,24 @@
  * last of it on an analysis ask. OpenRouter's first two keys were at their free
  * daily limit at the same time.
  *
- * This module keeps one small record per day: how many requests each lane made,
- * how many tokens the provider said they used, and when a refused lane says it
- * will open again. It answers one question — which lane has room — and it
- * renders the day as a note, so a run starts from real numbers.
+ * This module keeps one small record per day, per MODEL, and answers two
+ * questions: which lane has room, and how long until one frees. Part 14 answered
+ * the first by hand — `GROQ_MODEL=qwen/qwen3.8-27b` — and the ledger knew
+ * `gpt-oss-120b` was spent the whole time. Part 15 lets the loop read it.
  *
- * The parsing and the arithmetic are pure. The disk helpers are separate, and
- * only the caller (the API plugin and `scripts/lane-room.mjs`) uses them; the
- * workflow imports the TYPE only, so no Node API reaches the browser.
+ * The key is `provider:model`, because a provider's budget is not one budget:
+ * Groq's `openai/gpt-oss-120b` was at 196,537 of 200,000 while
+ * `qwen/qwen3.8-27b` had its own bucket and answered in 455 ms.
+ *
+ * Everything here is pure. The disk helpers live in the API plugin, so the
+ * workflow can import this module without a Node API.
  * ==========================================================
  */
 
 export interface LaneUse {
   provider: string;
+  /** The model that answered or refused; null when the lane did not say. */
+  model: string | null;
   day: string;
   at: string;
   ok: boolean;
@@ -32,6 +37,7 @@ export interface LaneUse {
 
 export interface LaneSummary {
   provider: string;
+  model: string | null;
   requests: number;
   ok: number;
   failed: number;
@@ -40,12 +46,35 @@ export interface LaneSummary {
   lastDetail: string;
   /** ISO time the lane says it will have room again, when it said. */
   limitedUntil: string | null;
+  /** The lane's own numbers from its refusal: what it used and what its day is. */
+  usedTokens: number | null;
+  limitTokens: number | null;
 }
 
 export interface LaneDay {
   day: string;
   lanes: Record<string, LaneSummary>;
 }
+
+/** One model is one budget. The key says which. */
+export function laneKey(provider: string, model: string | null): string {
+  return `${provider}:${model ?? "default"}`;
+}
+
+/**
+ * The models the loop knows how to ask for, in the order it would rather have
+ * them. Each is a separate bucket at its provider; the ledger decides which one
+ * has room, this list only says what is askable at all.
+ *
+ * `openai/gpt-oss-120b` is Groq's default and its biggest bucket, but it is one
+ * bucket: on 2026-12-14 it was spent before 10:00 and the loop still started on
+ * it. `qwen/qwen3.8-27b` is the same provider with its own day.
+ */
+export const LANE_CANDIDATES: ReadonlyArray<{ provider: string; model: string }> = [
+  { provider: "Groq", model: "qwen/qwen3.8-27b" },
+  { provider: "Groq", model: "openai/gpt-oss-120b" },
+  { provider: "OpenRouter", model: "nvidia/nemotron-3-ultra-550b-a55b:free" },
+];
 
 export function emptyLaneDay(day: string): LaneDay {
   return { day, lanes: {} };
@@ -65,13 +94,19 @@ export function parseLaneRefusal(
 ): { used: number | null; limit: number | null; waitSeconds: number | null; limitedUntil: string | null } {
   const used = Number(detail.match(/Used\s+(\d+)/i)?.[1] ?? NaN);
   const limit = Number(detail.match(/Limit\s+(\d+)/i)?.[1] ?? NaN);
-  const minutes = Number(detail.match(/try again in\s+(?:(\d+)m)?([\d.]+)s/i)?.[1] ?? 0);
-  const seconds = Number(detail.match(/try again in\s+(?:(\d+)m)?([\d.]+)s/i)?.[2] ?? NaN);
-  const waitSeconds = Number.isFinite(seconds) ? minutes * 60 + seconds : null;
+  /*
+   * "Please try again in 2h45m0s" is a real Groq refusal, and the first version
+   * of this read only minutes and seconds: an hours-long refusal parsed as no
+   * refusal, so a spent lane looked open. All three units are read now.
+   */
+  const wait = detail.match(/try again in\s+(?:(\d+)h)?(?:(\d+)m)?([\d.]+)s/i);
+  const hours = Number(wait?.[1] ?? 0);
+  const minutes = Number(wait?.[2] ?? 0);
+  const seconds = Number(wait?.[3] ?? NaN);
+  const waitSeconds = Number.isFinite(seconds) ? hours * 3_600 + minutes * 60 + seconds : null;
   const reset = detail.match(/(?:reset|resets)\D{0,20}(\d{4}-\d{2}-\d{2}T[\d:.]+Z)/i)?.[1] ?? null;
   const limitedUntil =
-    reset ??
-    (waitSeconds === null ? null : new Date(at + Math.ceil(waitSeconds) * 1_000).toISOString());
+    reset ?? (waitSeconds === null ? null : new Date(at + Math.ceil(waitSeconds) * 1_000).toISOString());
   return {
     used: Number.isFinite(used) ? used : null,
     limit: Number.isFinite(limit) ? limit : null,
@@ -82,10 +117,12 @@ export function parseLaneRefusal(
 
 /** Add one use to the day. Pure: returns a new day. */
 export function applyLaneUse(day: LaneDay, use: LaneUse): LaneDay {
-  const previous = day.lanes[use.provider];
+  const key = laneKey(use.provider, use.model);
+  const previous = day.lanes[key];
   const refusal = use.ok ? null : parseLaneRefusal(use.detail, Date.parse(use.at) || Date.now());
   const summary: LaneSummary = {
     provider: use.provider,
+    model: use.model,
     requests: (previous?.requests ?? 0) + 1,
     ok: (previous?.ok ?? 0) + (use.ok ? 1 : 0),
     failed: (previous?.failed ?? 0) + (use.ok ? 0 : 1),
@@ -93,25 +130,140 @@ export function applyLaneUse(day: LaneDay, use: LaneUse): LaneDay {
     lastStatus: use.ok ? "answered" : "refused",
     lastDetail: use.detail.slice(0, 300),
     limitedUntil: refusal?.limitedUntil ?? previous?.limitedUntil ?? null,
+    usedTokens: refusal?.used ?? previous?.usedTokens ?? null,
+    limitTokens: refusal?.limit ?? previous?.limitTokens ?? null,
   };
-  return { ...day, lanes: { ...day.lanes, [use.provider]: summary } };
+  return { ...day, lanes: { ...day.lanes, [key]: summary } };
+}
+
+/** True when a lane's own refusal says it has no room yet. */
+function laneIsOpen(lane: LaneSummary, at: number): boolean {
+  if (lane.limitedUntil === null) return true;
+  const until = Date.parse(lane.limitedUntil);
+  return !Number.isFinite(until) || until <= at;
 }
 
 /** The lanes with room, in a stable order; a lane whose limit has passed counts as open. */
 export function lanesWithRoom(day: LaneDay, at = Date.now()): string[] {
   return Object.values(day.lanes)
-    .filter((lane) => {
-      if (lane.limitedUntil === null) return true;
-      const until = Date.parse(lane.limitedUntil);
-      return !Number.isFinite(until) || until <= at;
-    })
-    .sort((a, b) => a.failed - b.failed || a.provider.localeCompare(b.provider))
-    .map((lane) => lane.provider);
+    .filter((lane) => laneIsOpen(lane, at))
+    .sort((a, b) => a.failed - b.failed || laneKey(a.provider, a.model).localeCompare(laneKey(b.provider, b.model)))
+    .map((lane) => laneKey(lane.provider, lane.model));
+}
+
+export type LaneChoice =
+  | {
+      ok: true;
+      provider: string;
+      model: string;
+      /** Why this one, with the numbers that decided it. */
+      reason: string;
+      /** The remaining room, in the lane's own numbers. */
+      room: string;
+    }
+  | {
+      ok: false;
+      /** Seconds until the first lane frees; 0 when nothing has ever said. */
+      waitSeconds: number;
+      reason: string;
+    };
+
+/**
+ * Which model this run should ask, from the ledger and nothing else.
+ *
+ * A lane that refused and said when it opens stays closed until then. Among the
+ * lanes that are open, the one that answered most today wins, then the one that
+ * refused least, then the order of `LANE_CANDIDATES`. A lane with no entry
+ * today is open — its room is unknown, and the reason says so instead of
+ * pretending it is measured.
+ *
+ * When nothing is open, the answer is the number of seconds until the first
+ * lane frees, so the caller can say it or wait it, never guess.
+ */
+export function chooseLane(
+  day: LaneDay,
+  candidates: ReadonlyArray<{ provider: string; model: string }> = LANE_CANDIDATES,
+  at = Date.now(),
+): LaneChoice {
+  const open: Array<{ provider: string; model: string; summary: LaneSummary | null; order: number }> = [];
+  const closed: Array<{ label: string; until: number; summary: LaneSummary }> = [];
+
+  candidates.forEach((candidate, order) => {
+    const summary = day.lanes[laneKey(candidate.provider, candidate.model)] ?? null;
+    if (summary && !laneIsOpen(summary, at)) {
+      closed.push({
+        label: laneKey(candidate.provider, candidate.model),
+        until: Date.parse(summary.limitedUntil ?? ""),
+        summary,
+      });
+      return;
+    }
+    open.push({ ...candidate, summary, order });
+  });
+
+  if (open.length > 0) {
+    open.sort(
+      (a, b) =>
+        (b.summary?.ok ?? 0) - (a.summary?.ok ?? 0) ||
+        (a.summary?.failed ?? 0) - (b.summary?.failed ?? 0) ||
+        a.order - b.order,
+    );
+    const best = open[0];
+    const summary = best.summary;
+    const room = summary
+      ? `${summary.tokens} token(s) used today, ${summary.ok} answered, ${summary.failed} refused, ` +
+        `${summary.limitedUntil ? `room again ${summary.limitedUntil}` : "no limit stated"}`
+      : "no request measured today, so its room is unknown";
+    const why = summary?.ok
+      ? `it answered ${summary.ok} time(s) today`
+      : summary
+        ? `it has not answered today but has not refused either`
+        : `it has not been asked today`;
+    const left = closed.length
+      ? ` Not chosen: ${closed
+          .map((lane) => {
+            const numbers =
+              lane.summary.usedTokens !== null && lane.summary.limitTokens !== null
+                ? ` has ${Math.max(0, lane.summary.limitTokens - lane.summary.usedTokens)} of ${lane.summary.limitTokens} tokens left and`
+                : "";
+            const until = Number.isFinite(lane.until) ? ` opens again ${new Date(lane.until).toISOString()}` : " has no room";
+            return `${lane.label}${numbers}${until}`;
+          })
+          .join("; ")}.`
+      : "";
+    return {
+      ok: true,
+      provider: best.provider,
+      model: best.model,
+      room,
+      reason: `${best.provider} ${best.model} has room (${room}); ${why}.${left}`,
+    };
+  }
+
+  const soonest = [...closed].sort((a, b) => a.until - b.until)[0];
+  const waitSeconds = soonest && Number.isFinite(soonest.until)
+    ? Math.max(1, Math.ceil((soonest.until - at) / 1_000))
+    : 0;
+  return {
+    ok: false,
+    waitSeconds,
+    reason:
+      closed.length === 0
+        ? "No reasoning lane is configured, so there is nothing to wait for."
+        : `No reasoning lane has room: ${closed
+            .map((lane) => {
+              const seconds = Number.isFinite(lane.until) ? Math.ceil((lane.until - at) / 1_000) : 0;
+              return `${lane.label} frees in ${seconds}s (${new Date(lane.until).toISOString()})`;
+            })
+            .join("; ")}.`,
+  };
 }
 
 /** The day as a note a person can read, with the numbers the providers gave. */
-export function renderLaneNote(day: LaneDay): string {
-  const rows = Object.values(day.lanes).sort((a, b) => a.provider.localeCompare(b.provider));
+export function renderLaneNote(day: LaneDay, at = Date.now()): string {
+  const rows = Object.values(day.lanes).sort((a, b) =>
+    laneKey(a.provider, a.model).localeCompare(laneKey(b.provider, b.model)),
+  );
   const head = [
     `# Lane use — ${day.day}`,
     "",
@@ -120,11 +272,11 @@ export function renderLaneNote(day: LaneDay): string {
   ];
   const body = rows.map(
     (lane) =>
-      `| ${lane.provider} | ${lane.requests} | ${lane.ok} | ${lane.failed} | ${lane.tokens} | ${lane.lastStatus} | ${
-        lane.limitedUntil ?? "open"
-      } |`,
+      `| ${laneKey(lane.provider, lane.model)} | ${lane.requests} | ${lane.ok} | ${lane.failed} | ${lane.tokens} | ${
+        lane.lastStatus
+      } | ${lane.limitedUntil ?? "open"} |`,
   );
-  const open = lanesWithRoom(day);
+  const open = lanesWithRoom(day, at);
   return [
     ...head,
     ...body,
@@ -134,31 +286,4 @@ export function renderLaneNote(day: LaneDay): string {
     "A lane that refused is not disabled: the numbers say when it opens again, and the loop waits or uses the other lane.",
     "",
   ].join("\n");
-}
-
-export function laneLedgerPath(root: string, day: string): string {
-  /* Lazy so this module can be imported for its types by a browser build. */
-  const path = require("node:path") as typeof import("node:path");
-  return path.join(root, `${day}.json`);
-}
-
-export function readLaneDayOnDisk(root: string, day: string): LaneDay {
-  const fs = require("node:fs") as typeof import("node:fs");
-  try {
-    const raw = fs.readFileSync(laneLedgerPath(root, day), "utf8");
-    const parsed = JSON.parse(raw) as LaneDay;
-    return parsed.day === day && parsed.lanes ? parsed : emptyLaneDay(day);
-  } catch {
-    return emptyLaneDay(day);
-  }
-}
-
-export function recordLaneUseOnDisk(root: string, use: LaneUse): LaneDay {
-  const fs = require("node:fs") as typeof import("node:fs");
-  const path = require("node:path") as typeof import("node:path");
-  const day = applyLaneUse(readLaneDayOnDisk(root, use.day), use);
-  fs.mkdirSync(root, { recursive: true });
-  fs.writeFileSync(laneLedgerPath(root, use.day), `${JSON.stringify(day, null, 1)}\n`);
-  fs.writeFileSync(path.join(root, `${use.day}.md`), renderLaneNote(day));
-  return day;
 }

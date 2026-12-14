@@ -99,6 +99,8 @@ describe("the lane ledger", () => {
   it("counts the day's use and says which lane has room", () => {
     const day = applyLaneUse(emptyLaneDay("2026-12-14"), {
       provider: "Groq",
+      /* PART 15: the ledger is keyed by model, because one provider's budget is not one budget. */
+      model: "openai/gpt-oss-120b",
       day: "2026-12-14",
       at: new Date(START).toISOString(),
       ok: false,
@@ -106,12 +108,12 @@ describe("the lane ledger", () => {
       tokens: null,
       detail: REFUSAL,
     });
-    assert.equal(day.lanes.Groq.requests, 1);
-    assert.equal(day.lanes.Groq.failed, 1);
+    assert.equal(day.lanes["Groq:openai/gpt-oss-120b"].requests, 1);
+    assert.equal(day.lanes["Groq:openai/gpt-oss-120b"].failed, 1);
     assert.deepEqual(lanesWithRoom(day, START + 600_000), []);
-    assert.deepEqual(lanesWithRoom(day, START + 3_000_000), ["Groq"]);
-    const note = renderLaneNote(day);
-    assert.match(note, /\| Groq \| 1 \| 0 \| 1 \| 0 \| refused \|/);
+    assert.deepEqual(lanesWithRoom(day, START + 3_000_000), ["Groq:openai/gpt-oss-120b"]);
+    const note = renderLaneNote(day, START);
+    assert.match(note, /\| Groq:openai\/gpt-oss-120b \| 1 \| 0 \| 1 \| 0 \| refused \|/);
     assert.match(note, /Lanes with room at the time of writing: none\./);
   });
 });
