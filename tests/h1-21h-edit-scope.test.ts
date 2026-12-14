@@ -57,6 +57,11 @@ test("a local of another function is not a use-before-declaration", () => {
   assert.equal(outcome.ok, true, outcome.ok ? "" : outcome.error);
 });
 
+test("a word in a comment or a string is not a use", () => {
+  const prose = usesLaterDeclaration(TWO_FUNCTIONS, 3, 3, "  // creates are used first\n  return label + ' used';");
+  assert.equal(prose, null, "prose must not look like a reference to a declaration");
+});
+
 test("a real use-before-declaration in the same function is still refused", () => {
   const later = usesLaterDeclaration(ONE_FUNCTION, 3, 3, "  return later.trim();");
   assert.deepEqual(later, { name: "later", line: 4 }, "the same function's later declaration is reported");

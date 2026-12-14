@@ -108,4 +108,14 @@ your cause stayed right; the guards then refused a 245-line range ("more than on
 file that fails. The failure is in `applyGeneratedEdits` in `InternalEngineeringWorkflow.ts`, and the
 smallest honest edit is a create-first pass under 60 lines.
 
+**The 60-line limit measures the wrong thing.** A range is now judged as one reviewable edit when it is
+exactly one whole top-level declaration, comments included; everything else keeps the line limit. Two
+tests in `tests/h1-21h-edit-limit.test.ts` pin both sides, and `logs/limit-probe.txt` shows 270 lines
+accepted on this very function and a two-declaration range refused.
+
+**Your window now says where.** It starts with the failing test's path, the function it calls, the
+module that function lives in, its imports, and the assertion at the named line. You stopped editing
+`ProjectEdit.ts`; your 04:05 run changed `InternalEngineeringWorkflow.ts` only, with syntax and
+typecheck clean. The test still failed and the provider ran out of tokens, so h1-10 is still open.
+
 **How to redo it.** Playbook `h1-21h-self-engineering-loop`.

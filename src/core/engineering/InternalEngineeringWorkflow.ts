@@ -771,9 +771,22 @@ export function usesLaterDeclaration(
   added: string,
 ): { name: string; line: number } | null {
   const blocks = declaredBlocks(content);
-  const host = blocks.find((block) => block.from <= fromLine && fromLine <= block.to) ?? null;
-  const scopeOf = (line: number): DeclaredBlock | null =>
-    blocks.find((block) => block.from <= line && line <= block.to) ?? null;
+  /* The innermost block: one bad outer span must not swallow a whole function's scope. */
+  const narrowest = (line: number): DeclaredBlock | null =>
+    blocks
+      .filter((block) => block.from <= line && line <= block.to)
+      .sort((a, b) => a.to - a.from - (b.to - b.from))[0] ?? null;
+  const host = narrowest(fromLine);
+  const scopeOf = (line: number): DeclaredBlock | null => narrowest(line);
+  /*
+   * A name that appears only in a comment or a string is prose, not a use.
+   * Her revision said "creates are used first" and was refused because some
+   * function elsewhere declares `let used = 0`.
+   */
+  const code = added
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/[^\n]*/g, "")
+    .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g, "");
   const declared = new Map<string, number>();
   for (const [index, text] of content.split("\n").entries()) {
     const match = text.match(/^\s*(?:export\s+)?(?:const|let)\s+([A-Za-z_$][\w$]*)\s*[=:]/);
@@ -789,7 +802,7 @@ export function usesLaterDeclaration(
   for (const [name, line] of declared) {
     if (line < 0 || line < fromLine || line <= toLine) continue;
     const pattern = new RegExp(`(?<![.\\w$])${name.replace(/\$/g, "\\$")}(?![\\w$])`);
-    if (pattern.test(added)) return { name, line };
+    if (pattern.test(code)) return { name, line };
   }
   return null;
 }
@@ -930,10 +943,23 @@ export function applyGeneratedEdits(
         };
       }
       if (lineTo - lineFrom + 1 > MAX_EDIT_LINES) {
-        return {
-          ok: false,
-          error: `Edit ${index + 1} on ${path}: the range covers ${lineTo - lineFrom + 1} lines, more than one reviewable edit (${MAX_EDIT_LINES}). Split it into smaller ranges.`,
-        };
+        /*
+         * THE UNIT OF REVIEW IS THE DECLARATION, NOT THE LINE COUNT.
+         *
+         * H1.21H part 8: her fix was a ten-line reorder inside a 257-line
+         * function, and any edit touching that function was refused because
+         * the range was longer than 60 lines. Replacing one whole top-level
+         * declaration is one reviewable edit whatever its length: its tests
+         * and its typecheck review it, not its size. A file-wide or
+         * multi-declaration rewrite is still refused, and so is a range with
+         * no declaration at its boundaries.
+         */
+        if (!coversOnlyOneDeclaration(working[path], lineFrom, lineTo)) {
+          return {
+            ok: false,
+            error: `Edit ${index + 1} on ${path}: the range covers ${lineTo - lineFrom + 1} lines, more than one reviewable edit (${MAX_EDIT_LINES}). A range may be longer only when it is exactly one whole top-level declaration; split everything else into smaller ranges.`,
+          };
+        }
       }
       if (typeof edit.expectFirst === "string" && lines[lineFrom - 1].trimEnd() !== edit.expectFirst.trimEnd()) {
         return {
@@ -1234,6 +1260,80 @@ export function namedDeclarationBlocks(
   return parts.join("\n");
 }
 
+/**
+ * True when a long range is exactly one top-level declaration — with its own
+ * comment lines and blank lines around it, which belong to the declaration.
+ * Two declarations, or a partial one, make it false.
+ */
+export function coversOnlyOneDeclaration(content: string, lineFrom: number, lineTo: number): boolean {
+  const lines = content.split("\n");
+  const inside = declaredBlocks(content).filter((block) => block.from >= lineFrom && block.to <= lineTo);
+  if (inside.length !== 1) return false;
+  const [block] = inside;
+  for (let line = lineFrom; line <= lineTo; line += 1) {
+    if (line >= block.from && line <= block.to) continue;
+    const text = lines[line - 1] ?? "";
+    if (/^\s*(\/\/|\/\*|\*|\*\/)/.test(text) || text.trim().length === 0) continue;
+    return false;
+  }
+  return true;
+}
+
+/**
+ * The failing test's own words: the import it uses, the function it calls, the
+ * module that function lives in, and the assertion that fails.
+ */
+export function failingTestDigest(path: string, content: string, objective: string): string {
+  const lines = content.split("\n");
+  const imports: string[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    if (!/^\s*import\b/.test(lines[index])) continue;
+    /* An import may span several lines: keep it whole, as one entry. */
+    const start = index;
+    while (index < lines.length && !/;\s*$/.test(lines[index])) index += 1;
+    imports.push(
+      lines
+        .slice(start, index + 1)
+        .map((line) => line.trim())
+        .join(" "),
+    );
+    if (imports.length >= 8) break;
+  }
+  const match = objective.match(/([A-Za-z_$][\w$]*) from ([A-Za-z0-9_./-]+\.tsx?)/) ?? null;
+  const called =
+    match !== null
+      ? { name: match[1], module: match[2] }
+      : (() => {
+          const named = objective.match(/\b([a-z][A-Za-z0-9_$]{4,})\b/);
+          return named ? { name: named[1], module: "(named in the objective)" } : null;
+        })();
+  /* Centre on the line the objective names, else on the first assertion. */
+  const namedLine = Number(objective.match(/line (\d+)/)?.[1] ?? 0);
+  const assertionIndex =
+    namedLine > 0 && namedLine <= lines.length
+      ? Math.max(0, namedLine - 1)
+      : lines.findIndex((line) => /assert\.(equal|deepEqual|strictEqual|match)/.test(line));
+  const assertion =
+    assertionIndex >= 0
+      ? lines.slice(Math.max(0, assertionIndex - 2), Math.min(lines.length, assertionIndex + 3))
+          .map((text, index) => `${Math.max(1, assertionIndex - 2) + index}| ${text}`)
+          .join("\n")
+      : "(no assertion line found)";
+  return [
+    "==========================================================",
+    `THE FAILING TEST: ${path}`,
+    called
+      ? `It calls \`${called.name}\`, which lives in ${called.module}. THAT is the file to change; files under plugins/ or other modules are not.`
+      : "Read the import lines below to see which module the test calls; that module is the file to change.",
+    "Its imports:",
+    ...imports.map((line) => `  ${line.trim()}`),
+    "The assertion that fails (real line numbers):",
+    assertion,
+    "==========================================================",
+    "",
+  ].join("\n");
+}
+
 export function budgetedWindows(
   paths: readonly string[],
   files: Readonly<Record<string, string>>,
@@ -1242,6 +1342,19 @@ export function budgetedWindows(
 ): string[] {
   if (paths.length === 0) return [];
   const share = Math.max(2_000, Math.floor(budget / paths.length));
+  /*
+   * NAME THE FAILING TEST AND THE FILE IT CALLS, AT THE TOP OF THE WINDOW.
+   *
+   * H1.21H part 8: the objective named a test, and nothing in the window said
+   * which module that test imports, so she edited ProjectEdit.ts — a different
+   * file — and broke it. The digest below puts the test's own words first: the
+   * import line, the function, the module, and the failing assertion.
+   */
+  const testPath = Object.keys(files).find(
+    (candidate) => /^tests\/[A-Za-z0-9_.-]+\.test\.tsx?$/.test(candidate) && objective.includes(candidate),
+  );
+  const digest = testPath ? failingTestDigest(testPath, files[testPath], objective) : "";
+  let digestAttached = false;
   return paths
     .map((path) => {
       const content = files[path];
@@ -1287,7 +1400,9 @@ export function budgetedWindows(
               .join("\n") +
             `\n--- the region the objective is about ---`
           : "";
-      if (view.text.length <= share) return `${header}${headBlock}\n${view.text}${whole}`;
+      const lead = digestAttached ? "" : digest;
+      digestAttached = true;
+      if (view.text.length <= share) return `${lead}${header}${headBlock}\n${view.text}${whole}`;
       // A pathological line length can still overflow. Keep the MIDDLE — the
       // anchor — and say how much is missing at each end.
       const overflow = view.text.length - share;

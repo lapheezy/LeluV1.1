@@ -146,6 +146,23 @@ Two defects had to be fixed to get there: a one-line `const` with a regex in it 
 
 **Her h1-10 attempts, all kept.** With the whole function in her window she named the cause correctly every time. The refusals moved on to the next guard each time: a 245-line range ("more than one reviewable edit (60)"), then an edit to the wrong file (`ProjectEdit.ts`, which broke its syntax). `tests/h1-10-mutation.test.ts` is still 9 pass, 1 fail.
 
+## Part 8 — the unit of review is the declaration, and the window names the file
+
+**The 60-line limit is gone as a unit.** `coversOnlyOneDeclaration` in `src/core/engineering/InternalEngineeringWorkflow.ts` accepts a long range when it is exactly one top-level declaration, with only its own comment and blank lines around it. Everything else keeps the real limit: a file-wide or multi-declaration rewrite, or a partial declaration, is still refused. `logs/limit-probe.txt` shows the accepted and refused spans on this very file:
+
+- `797-1066 (270 lines) -> true` — her declaration.
+- `787-1069 (283 lines) -> false` — code before it.
+- `797-1046 (250 lines) -> false` — half a declaration.
+- `797-1403 -> false` — two declarations.
+
+Two tests in `tests/h1-21h-edit-limit.test.ts` pin it: a 123-line declaration is replaced as one edit, and a 1-127 range across two declarations is refused.
+
+**A name in prose is not a use.** Her revision said "creates are used first" and was refused because another function declares `let used = 0`. The check now strips comments and string literals, and picks the innermost declaration to find a name's scope (an over-wide outer span was swallowing whole functions). `tests/h1-21h-edit-scope.test.ts` has a third test for it.
+
+**The window names the failing test and its file.** `failingTestDigest` puts this at the top of the first block: the test path, the function it calls, the module that function lives in, its import lines and the assertion at the named line. `logs/window-header-proof.txt` shows the real header for this objective.
+
+**She reached the file this time.** Her run on 2026-12-14 04:05 changed `src/core/engineering/InternalEngineeringWorkflow.ts` only, passed syntax and typecheck, and the test still failed; the revision then could not be generated because Groq hit its daily token limit (429, 39 minutes) and OpenRouter returned no usable text. So h1-10 did not land.
+
 **The progress line.** A dev-only pause exists now (`LELU_APPLY_DELAY_MS`, unset by default, changes no decision and no file), but no apply ran while it was set, so the counter was still not photographed. It is not claimed to work.
 
 ## Why `outfit-switching` is red
