@@ -1019,9 +1019,6 @@ export function applyGeneratedEdits(
         replacedRange.length === replacementLines.length &&
         replacedRange.every((line, at) => line === replacementLines[at])
       ) {
-        if (edit.expectFirst && edit.expectFirst.trim().length > 0) {
-          continue;
-        }
         return {
           ok: false,
           error:
