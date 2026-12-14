@@ -936,3 +936,96 @@ verified by diff — and the load-sensitive *"an explicit revoke refuses grants 
 appeared in the previous full run passed in this one, so it stays named as load-sensitive, not as a
 regression. The four extra tests are her three boundary tests in `tests/formatDuration.test.ts` and the
 no-symbol small-call test.
+
+## 23. The revision loop, run three times
+
+### 23.1 What the loop is for
+
+The revision loop takes a failed check, puts the real output in front of her, and asks for a repair
+with the same edit contract. It had never been exercised by a real failing check. Three runs tried it.
+**None ended green.** That is the finding, and it comes before anything else here.
+
+### 23.2 The first attempt (`h1-33-loop-k2`)
+
+Objective (`evidence/objective-two-defects.txt`): `formatDuration(59950)` prints `60.0 s` and must print
+`1m 0s`; `relativeTime` prints `25h ago` and must print `1d 1h ago`; the rest of the output stays.
+
+| step | what happened |
+|---|---|
+| file call | she chose `useIntegration.ts` |
+| range | `265-276, whole` — refused: the declaration is 266-278 — then `266-278, whole` |
+| test call | first answer used `require()` — refused — then `tests/useIntegration.test.ts` |
+| check.test | **exit 1**, `tests/useIntegration.test.ts:12: describe is not defined` |
+| revision 1 | asked with that output; she sent the same test again |
+| check.test | **exit 1**, same line, same error |
+| revision 2 | asked again with the same output; same answer |
+| end | `failed`, 2 revisions, 1,352.2 s, files staged but no passing check |
+
+The run ended as `checks-failed`. The kind `revisions-exhausted` did not exist yet; it was added after
+this run, and the record is kept as it was written.
+
+### 23.3 The second attempt (`h1-33-loop-k3`), and the two holes it found
+
+She stated range `123-133` in `useIntegration.ts`, sent the same text back, and created her test. The
+run wrote only the test, the test failed on untouched code, and the shortcut for a test written on
+purpose called that `red-test` — success — while no source line had changed. Two faults, both mine:
+
+1. the phrase "write a test" in the objective made the run test-only, so the file, range and
+   replacement calls were skipped (`isTestOnlyObjective` now needs the objective to ask for no code);
+2. a replacement identical to the lines it replaces was staged as if it were a change
+   (`change.unchanged` now refuses it, and the refusal is what the revision is asked to repair).
+
+Tests for both: *"an objective that asks for a fix and a test still asks for the source edit"* and
+*"a replacement that leaves the source as it was is refused, not reported as red-by-design"*.
+
+### 23.4 The third attempt (`h1-33-loop-k4`), with both guards in place
+
+| step | what happened |
+|---|---|
+| range | `133-265, whole` — refused, it cuts through `TraceSpanView` — then `123-133` |
+| replacement | the same text as 123-133 → `change.unchanged` refused, nothing staged |
+| checks | syntax 0, test 0, typecheck 0 (nothing had changed to break them) |
+| revision 1 | asked with the refusal, the real lines and the failure; she stated `266-273, whole` |
+| range guard | refused: the declaration is **266-278**; the refusal says "Start at 266 and end at 278" |
+| revision 2 | asked again; she stated `266-273, whole` again, and it was refused again |
+| end | `failed`, kind `revisions-exhausted`, 1,171.6 s, **no file changed**, detail = the refusal text |
+
+So the loop runs. Two revisions, each with the real failure in the ask, each recorded, and the end
+named. Her repair did not come. She was told the exact range twice and did not use it.
+
+### 23.5 The bound, proven
+
+`tests/engineering-pathway-metrics.test.ts` — *"a small call the lane aborts is asked once more with
+twice the bound"*: the stub aborts the range call (`This operation was aborted`), the run re-asks it,
+and the test asserts the first bound, the `deadline.extended` record, that the retry bound is twice the
+first, and that both replies are kept. It passes. The abort there is produced by the stub on purpose:
+the real 120 s abort is the k1 run, kept as `engineering-h1-33-boundary-k1-aborted-range.json`.
+
+### 23.6 The page, one run and one label
+
+`evidence/live-run.html` renders only the entries of the last label in the file, starts its clock at
+that run's first entry, and ends on a terminal step (`approval.requested`, `checks-failed`, `failed`,
+`red-test`, `exhausted`). Pictures, all taken while the page was open on the running page:
+
+- `shots/part20-4-live-k3-start.png` — 56 s, label `h1-33-loop-k3`.
+- `shots/part20-5-live-k4-start.png` — 56 s, label `h1-33-loop-k4`.
+- `shots/part20-7-live-k4-revision.png` — 689 s: her first range refused, her test refused for
+  `require()`, her `change.unchanged` refusal, the passing checks, and revision 1 being asked.
+
+My page had two faults of its own, both fixed before these pictures: the LIVE badge did not end on
+`approval.requested`, and the clock kept the first run's start time. The runner restarted twice during
+this work and killed the page server; a small static server (`scripts/h1-33/static-server.mjs`) now
+serves the evidence directory on this chat's port.
+
+### 23.7 The next step H1.33 needs
+
+When a revision's edit set is refused because the stated range does not hold what she said, the
+pathway should ask the **range call again** (48 tokens, the declaration's numbers in the prompt), not
+a 1,500-token revision. She had the right function at revision 1; what failed was one number.
+
+### 23.8 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final9.log`: **4,207 tests, 4,159 pass, 15 fail, 33 skipped,
+exit 1**. The failing set is the same fifteen names as the baseline (diff empty): the load-sensitive
+one is not among them this time. The three new tests here pass — the aborted-call retry, the
+fix-and-test objective, and the no-op replacement refusal.

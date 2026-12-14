@@ -482,3 +482,175 @@ test("the prompt carries the symbol site, and a symbol nobody declares stops the
     "no edit was asked for after the symbol could not be found",
   );
 });
+
+/**
+ * PART 20 — A LANE ABORT IS NOT A REFUSAL BY HER.
+ *
+ * Measured on 2026-12-14: a 48-token range ask at 1.55 tokens/s was bounded at
+ * the old 120 s floor and llama.cpp aborted inside it while still reading its
+ * prompt. The call is now asked once more with twice the bound, and both bounds
+ * and both replies stay in the record. Here the abort comes from the stub, so
+ * what is measured is the pathway's retry, not the lane.
+ */
+test("a small call the lane aborts is asked once more with twice the bound", async () => {
+  const written = new Map<string, string>();
+  const greenCopy: IsolatedCopy = {
+    id: "copy-green",
+    root: "/tmp/copy-green",
+    async read(path: string) {
+      if (path === "src/only.ts") return SOURCE;
+      return written.get(path) ?? null;
+    },
+    async write(path: string, content: string) {
+      written.set(path, content);
+    },
+    async list(prefix: string) {
+      return prefix === "src" ? ["src/only.ts"] : [];
+    },
+    async run(operation) {
+      return { ok: true, command: operation, exitCode: 0, output: "", durationMs: 1 };
+    },
+    async diff(paths) {
+      return paths.map((path) => ({ path, status: "modified" as const, addedLines: 1, removedLines: 1, patch: "" }));
+    },
+  };
+
+  let rangeCalls = 0;
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "minutes read as seconds", plan: "fix it", tests: [] }));
+    }
+    if (prompt.includes("Pick the ONE file the change belongs in")) return ok(JSON.stringify({ path: "src/only.ts" }));
+    if (prompt.includes("State ONLY the range you will replace")) {
+      rangeCalls += 1;
+      if (rangeCalls === 1) {
+        return {
+          ok: false,
+          text: "",
+          provider: "local",
+          model: "stub-7b",
+          durationMs: 240_000,
+          error: "the bundled local runtime failed while generating: This operation was aborted",
+        };
+      }
+      return ok(JSON.stringify({ lineFrom: 3, lineTo: 5, holdsDeclaration: "whole" }));
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      return ok(JSON.stringify({ replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s`;\n}" }));
+    }
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      return ok(JSON.stringify({ path: "tests/only.test.ts", create: 'import { test } from "node:test";\ntest("x", () => {});\n' }));
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+
+  const run = await runInternalEngineering("A duration must never print sixty seconds", {
+    copyFactory: { create: async () => greenCopy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 0,
+  });
+
+  assert.equal(rangeCalls, 2, "the aborted range call was asked again");
+  const rangeBounds = run.attribution
+    .filter((entry) => entry.action === "deadline.set" && entry.detail.startsWith("range:"))
+    .map((entry) => Number(/(\d+) s bound/.exec(entry.detail)?.[1] ?? 0));
+  const extended = run.attribution.find((entry) => entry.action === "deadline.extended");
+  assert.ok(extended, "the retry and its new bound are in the record");
+  const retryBound = Number(/one retry with a (\d+) s bound/.exec(extended?.detail ?? "")?.[1] ?? 0);
+  assert.equal(rangeBounds.length, 1, "the first bound is recorded once");
+  assert.equal(retryBound, rangeBounds[0] * 2, `retry ${retryBound} s was not twice ${rangeBounds[0]} s`);
+  const rangeReplies = (run.replies ?? []).filter((reply) => reply.purpose === "range");
+  assert.equal(rangeReplies.length, 2, "both the abort and the answer are kept");
+  assert.equal(rangeReplies[0].ok, false);
+  assert.equal(rangeReplies[1].ok, true);
+  assert.equal(run.status, "awaiting-approval", run.summary);
+});
+
+/**
+ * PART 20 — "WRITE A TEST" INSIDE A CODE OBJECTIVE IS NOT A TEST-ONLY RUN.
+ *
+ * Measured 2026-12-14: an objective that asked to fix two helpers and to write
+ * a test was read as test-only, so the file, range and replacement calls were
+ * skipped and the run stopped as `red-test` with no source edit. The phrase now
+ * decides only when the objective asks for no code work.
+ */
+test("an objective that asks for a fix and a test still asks for the source edit", async () => {
+  const seen: string[] = [];
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "two values are wrong", plan: "fix them", tests: [] }));
+    }
+    if (prompt.includes("Pick the ONE file the change belongs in")) {
+      seen.push("target");
+      return ok(JSON.stringify({ path: "src/only.ts" }));
+    }
+    if (prompt.includes("State ONLY the range you will replace")) {
+      seen.push("range");
+      return ok(JSON.stringify({ lineFrom: 3, lineTo: 5, holdsDeclaration: "whole" }));
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      seen.push("replacement");
+      return ok(JSON.stringify({ replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 60_000)}m 0s`;\n}" }));
+    }
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      seen.push("test");
+      return ok(JSON.stringify({ path: "tests/only.test.ts", create: 'import { test } from "node:test";\ntest("x", () => {});\n' }));
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+
+  const copy = redTestCopy();
+  await runInternalEngineering("Fix the duration text and write a test for it", {
+    copyFactory: { create: async () => copy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 0,
+  });
+
+  assert.deepEqual(seen, ["target", "range", "replacement", "test"], `calls: ${seen.join(", ")}`);
+});
+
+/**
+ * PART 20 — A REPLACEMENT IDENTICAL TO ITS RANGE IS NOT A CHANGE.
+ *
+ * Measured 2026-12-14: she stated range 123-133, sent the same lines back, and
+ * created her test. The test failed on the untouched code and the run was
+ * reported as `red-test`, which reads as success while no source line changed.
+ */
+test("a replacement that leaves the source as it was is refused, not reported as red-by-design", async () => {
+  const seen: string[] = [];
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "a value is wrong", plan: "fix it", tests: [] }));
+    }
+    if (prompt.includes("Pick the ONE file the change belongs in")) return ok(JSON.stringify({ path: "src/only.ts" }));
+    if (prompt.includes("State ONLY the range you will replace")) {
+      seen.push("range");
+      return ok(JSON.stringify({ lineFrom: 3, lineTo: 5, holdsDeclaration: "whole" }));
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      // Exactly the lines the range already holds.
+      seen.push("replacement-unchanged");
+      return ok(JSON.stringify({ replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 60_000)}m 0s`;\n}" }));
+    }
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      return ok(JSON.stringify({ path: "tests/only.test.ts", create: 'import { test } from "node:test";\ntest("x", () => {});\n' }));
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+
+  const copy = redTestCopy();
+  const run = await runInternalEngineering("Fix the duration value and check it", {
+    copyFactory: { create: async () => copy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 0,
+  });
+
+  assert.ok(run.attribution.some((entry) => entry.action === "change.unchanged"), "the no-op edit is named in the record");
+  assert.equal(run.attribution.some((entry) => entry.action === "test.red-by-design"), false, "a no-op source edit is not a red-by-design pass");
+});

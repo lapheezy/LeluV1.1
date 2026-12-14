@@ -1,0 +1,9 @@
+Two helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.
+
+formatDuration(59950) returns "60.0 s". A duration below one minute must never print 60 seconds or more, so 59950 must print "1m 0s".
+
+relativeTime prints total hours only, so a duration of 25 hours reads "25h ago". A day or more must read as days and hours: 25 hours must read "1d 1h ago", 24 hours "1d 0h ago", and 48 hours "2d 0h ago".
+
+Keep every other output the same: formatDuration(1500) stays "1.5 s" and formatDuration(3600000) stays "1h 0m".
+
+Test contract: import test from "node:test" and assert from "node:assert/strict". "describe" does not exist in this repository. Assert formatDuration(59950) === "1m 0s" and relativeTime(now - 90000000, now) === "1d 1h ago".

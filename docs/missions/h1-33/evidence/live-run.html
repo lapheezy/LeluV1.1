@@ -24,19 +24,29 @@
 <script>
 const rows = document.getElementById("rows"), badge = document.getElementById("badge"), clock = document.getElementById("clock");
 let first = null;
+let shownLabel = null;
 const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 async function tick() {
   try {
     const res = await fetch("live-run.txt?t=" + Date.now(), { cache: "no-store" });
     const text = await res.text();
-    const list = text.split("\n").filter((l) => l.trim().startsWith("{")).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
-    if (!list.length) return;
+    const all = text.split("\n").filter((l) => l.trim().startsWith("{")).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+    if (!all.length) return;
+    // ONE RUN, ONE LABEL: only the entries of the label the file was last written for.
+    const label = all[all.length - 1].label ?? "";
+    const list = all.filter((e) => (e.label ?? "") === label);
+    // A new run starts its own clock: the page never mixes two runs' timestamps.
+    if (label !== shownLabel) {
+      shownLabel = label;
+      first = list[0].at;
+    }
     first = first ?? list[0].at;
     rows.innerHTML = list.map((e) => "<tr><td class='t'>" + ((e.at - first) / 1000).toFixed(1) + "s</td><td class='a'>" + esc(e.actor) + "</td><td class='a'>" + esc(e.action) + "</td><td>" + esc(e.detail) + "</td></tr>").join("");
-    document.getElementById("runlabel").textContent = list[0].label ?? "";
+    document.getElementById("runlabel").textContent = label;
     clock.textContent = (((Date.now() - first) / 1000) | 0) + " s";
     const last = list[list.length - 1];
-    const ended = /awaiting-approval|complete|failed|refused|revised/.test(last.action);
+    // The end is any step that only happens when the run stops.
+    const ended = /approval\.requested|approval\.given|checks-failed|complete|failed|red-test|exhausted/i.test(last.action);
     badge.textContent = ended ? "RUN ENDED" : "LIVE";
     badge.className = "badge " + (ended ? "done" : "live");
   } catch (err) { badge.textContent = "FETCH FAILED"; }

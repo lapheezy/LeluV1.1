@@ -131,6 +131,19 @@ export interface WorkflowDeps {
   onAttribution?: (entry: AttributionEntry) => void;
 }
 
+/**
+ * AN OBJECTIVE THAT ASKS ONLY FOR A TEST.
+ *
+ * The phrase decides only when the objective asks for no code work. Measured
+ * 2026-12-14: an objective that asked to fix two helpers and to assert them in a
+ * test was read as test-only, so the source calls were skipped and the run
+ * stopped as `red-test` with no source edit at all.
+ */
+export function isTestOnlyObjective(objective: string): boolean {
+  const asksForCode = /\b(?:fix|repair|correct|change|update|modify|implement|must print|must read|must return)\b/i.test(objective);
+  return !asksForCode && /\b(?:failing test|write the test|add a test|write a test|test only)\b/i.test(objective);
+}
+
 export type WorkflowStatus = "awaiting-approval" | "failed" | "blocked" | "red-test";
 
 /**
@@ -522,6 +535,8 @@ export type RunFailureKind =
   | "no-edits"
   | "invalid-edits"
   | "checks-failed"
+  /** Every revision the budget allowed was spent and the checks still fail. */
+  | "revisions-exhausted"
   | "workspace";
 
 /**
@@ -2463,7 +2478,16 @@ export async function runInternalEngineering(
        * test-only objective now skips the source edit and asks the test call
        * alone.
        */
-      const testOnly = /\b(?:failing test|write the test|add a test|write a test|test only)\b/i.test(objective);
+      /*
+       * A TEST-ONLY OBJECTIVE ASKS FOR CODE AND THE TEST IS ONLY ITS WITNESS.
+       *
+       * Measured 2026-12-14: the objective "Two helpers print a wrong value ...
+       * Write a test with cases for 59950 and 90000000" matched "write a test",
+       * so the run skipped the file, range and replacement calls, wrote the test
+       * alone, and stopped as `red-test` with no source edit at all. The phrase
+       * now makes a run test-only only when the objective asks for no code work.
+       */
+      const testOnly = isTestOnlyObjective(objective);
       /* ---- call 1: the file, when the objective named no symbol ---- */
       let path = located.sites.length === 1 ? located.sites[0].path : "";
       if (!path && !testOnly) {
@@ -2993,7 +3017,31 @@ export async function runInternalEngineering(
         }
       }
     }
-    const accepted = staged.ok && !balanceProblem ? staged : null;
+    /**
+     * AN EDIT THAT LEAVES THE FILE AS IT WAS IS NOT A CHANGE.
+     *
+     * Measured 2026-12-14: asked to fix two helpers, she stated range 123-133 in
+     * `useIntegration.ts`, sent the same text back, and created her test. The
+     * run staged the test alone, the test failed on the untouched code, and the
+     * path called that `red-test` — success — while no source edit existed. A
+     * replacement identical to the lines it replaces is now refused, and the
+     * refusal is what the revision is asked to repair.
+     */
+    const changedSources = staged.ok
+      ? staged.files.filter(
+          (file) => !TEST_FILE_PATTERN.test(file.path) && (file.created || originals[file.path] !== file.content),
+        )
+      : [];
+    const statedSourceEdit = edits.some((edit) => !TEST_FILE_PATTERN.test(normalizeProjectPath(edit.path)));
+    const unchangedRefusal =
+      staged.ok && !balanceProblem && statedSourceEdit && changedSources.length === 0 && !isTestOnlyObjective(objective)
+        ? "Your replacement leaves every source file exactly as it was, so no line changed. The text you send must differ from the lines it replaces: pick the declaration that holds the wrong value and change it."
+        : "";
+    if (unchangedRefusal) {
+      mark("implementation", "rejected");
+      record({ actor: "automated-validation", action: "change.unchanged", detail: unchangedRefusal });
+    }
+    const accepted = staged.ok && !balanceProblem && !unchangedRefusal ? staged : null;
     /**
      * A REFUSED FIRST EDIT SET IS A FAILURE TO READ, NOT THE END OF THE RUN.
      *
@@ -3011,6 +3059,7 @@ export async function runInternalEngineering(
       record({ actor: "lelu-tool-execution", action: "change.staged", detail: `Wrote ${currentFiles.map((file) => file.path).join(", ")} into ${copy.root}.` });
     } else {
       initialRefusal =
+        unchangedRefusal ||
         balanceProblem ||
         (staged.ok
           ? ""
@@ -3122,7 +3171,8 @@ export async function runInternalEngineering(
         currentFiles.length > 0 &&
         currentFiles.every((file) => file.created && TEST_FILE_PATTERN.test(file.path));
       const assertionFailure = /✖|failing tests/i.test(testRun.output) && !/Cannot find module|SyntaxError|ERR_MODULE_NOT_FOUND/i.test(testRun.output);
-      if (createdOnlyTests && syntax.ok && typecheck.ok && testRun.ok === false && assertionFailure) {
+      const testOnlyObjective = isTestOnlyObjective(objective);
+      if (createdOnlyTests && testOnlyObjective && syntax.ok && typecheck.ok && testRun.ok === false && assertionFailure) {
         const filesChanged = currentFiles.map((file) => file.path);
         const diff = await copy.diff(filesChanged);
         record({
@@ -3220,14 +3270,34 @@ export async function runInternalEngineering(
       }
 
       if (revisions >= maxRevisions) {
-        const failing = steps.filter((step) => step.ok === false).map((step) => step.name).join(", ");
+        /*
+         * NAME THE REAL FAILURE.
+         *
+         * Measured 2026-12-14 (run `h1-33-loop-k4`): after two revisions her
+         * edit set was refused twice — she stated 266-273 as "whole" for a
+         * declaration of 266-278 — no check ever failed, so the run ended with
+         * `detail: ""` and nothing but the count. A refusal is the failure, and
+         * it is named here when no check is.
+         */
+        const failedChecks = steps.filter((step) => step.ok === false).map((step) => step.name).join(", ");
+        const failing = failedChecks || (lastEditRefusal ? "edit set refused" : "");
         const filesChanged = currentFiles.map((file) => file.path);
         const diff = await copy.diff(filesChanged);
         return result({
           status: "failed",
-          summary: `The change did not pass its checks after ${revisions} revision(s): ${failing}.`,
+          summary:
+            `The change did not pass its checks after ${revisions} revision(s): ${failing}.` +
+            (failedChecks || !lastEditRefusal ? "" : ` Last refusal: ${lastEditRefusal.slice(0, 400)}`),
           error: `checks failed: ${failing}`,
-          failure: { kind: "checks-failed", detail: failing },
+          /*
+           * THE BUDGET IS SPENT, NOT THE RUN'S PATIENCE.
+           *
+           * Measured 2026-12-14: after two revisions the same `describe is not
+           * defined` failure came back, and the run reported `checks-failed`,
+           * which is the same name a first-attempt failure gets. `revisions-
+           * exhausted` says the repair path itself ran out: two different facts.
+           */
+          failure: { kind: revisions > 0 ? "revisions-exhausted" : "checks-failed", detail: failedChecks || lastEditRefusal.slice(0, 400) || "no check ran" },
           provider,
           model,
           issue,

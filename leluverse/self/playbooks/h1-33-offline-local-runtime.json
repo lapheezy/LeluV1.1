@@ -68,6 +68,13 @@
       "kind": "manual",
       "why": "Measured 2026-12-14: a 48-token range ask at 1.55 tokens/s was bounded at the old 120 s floor and llama.cpp aborted inside it while still reading its prompt. generationDeadlineMs now floors at 240 s, and askSmall re-asks a call that aborted with twice the bound, recording deadline.extended. A small ask carries a long prompt; prefill is not output.",
       "spend": 0
+    },
+    {
+      "id": "revision-loop",
+      "title": "Expect the repair loop to run, and check that she repairs, not just that it runs",
+      "kind": "manual",
+      "why": "Measured 2026-12-14 in three runs (k2, k3, k4): the loop puts the real failure, the real lines and the exact refusal in front of her and asks twice, and none of the three ended green. k2 repeated a test that used describe; k4 stated 266-273 as the whole declaration of formatDuration (it is 266-278) twice, after being told the numbers. k3 showed two pathway faults, now fixed: 'write a test' in a code objective made the run test-only, and a replacement identical to its range was staged as a change (change.unchanged now refuses it). When a range is refused during a revision, the next step is to ask the range alone, not a 1,500-token revision.",
+      "spend": 0
     }
   ]
 }

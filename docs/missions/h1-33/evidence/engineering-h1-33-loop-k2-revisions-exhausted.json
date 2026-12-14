@@ -1,0 +1,699 @@
+{
+ "mission": "H1.20",
+ "label": "h1-33-loop-k2",
+ "harness": "scripts/h1-20/engineering.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "Two helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\nformatDuration(59950) returns \"60.0 s\". A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\nrelativeTime prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nThe test must assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".",
+ "objectiveSource": "docs/missions/h1-33/evidence/objective-two-defects.txt",
+ "provider": "local",
+ "allowCloud": false,
+ "passes": 2,
+ "startedAt": "2026-12-14T19:13:17.642Z",
+ "finishedAt": "2026-12-14T19:35:49.842Z",
+ "wallMs": 1352200,
+ "runId": "internal-mxnnhikr-sv5pvq",
+ "status": "failed",
+ "failure": {
+  "kind": "checks-failed",
+  "detail": "test, test, test"
+ },
+ "providerUsed": "Local (bundled)",
+ "modelUsed": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+ "issue": "The `formatDuration` and `relativeTime` functions in `useIntegration.ts` are printing incorrect values. `formatDuration(59950)` should return '1m 0s' instead of '60.0 s', and `relativeTime` should display durations in days and hours for values of 24 hours or more.",
+ "plan": "The change in src/app/scene/genesis/integration/useIntegration.ts, stated in small calls.",
+ "filesInspected": [
+  "src/app/scene/genesis/integration/useIntegration.ts"
+ ],
+ "filesChanged": [
+  "src/app/scene/genesis/integration/useIntegration.ts",
+  "tests/useIntegration.test.ts"
+ ],
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 837ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/app/scene/genesis/integration/useIntegration.ts tests/useIntegration.test.ts",
+   "exitCode": 0,
+   "durationMs": 837
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.613897ms) | ✔ formatDuration keeps every output below one hour exactly as it is today (0.10944ms) | /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq/tests/useIntegration.test.ts:12 | describe('useIntegration', () => { | ^ | ReferenceError: describe is not defined",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/001-useIntegration.test.ts tests/useIntegration.test.ts",
+   "exitCode": 1,
+   "durationMs": 968
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 37999ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 37999
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 825ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/app/scene/genesis/integration/useIntegration.ts tests/useIntegration.test.ts",
+   "exitCode": 0,
+   "durationMs": 825
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.571426ms) | ✔ formatDuration keeps every output below one hour exactly as it is today (0.117324ms) | /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq/tests/useIntegration.test.ts:12 | describe('useIntegration', () => { | ^ | ReferenceError: describe is not defined",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/001-useIntegration.test.ts tests/useIntegration.test.ts",
+   "exitCode": 1,
+   "durationMs": 759
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 34234ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 34234
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 825ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/app/scene/genesis/integration/useIntegration.ts tests/useIntegration.test.ts",
+   "exitCode": 0,
+   "durationMs": 825
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.602562ms) | ✔ formatDuration keeps every output below one hour exactly as it is today (0.111042ms) | /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq/tests/useIntegration.test.ts:12 | describe('useIntegration', () => { | ^ | ReferenceError: describe is not defined",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/001-useIntegration.test.ts tests/useIntegration.test.ts",
+   "exitCode": 1,
+   "durationMs": 755
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 35229ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 35229
+  }
+ ],
+ "revisions": 2,
+ "diff": [
+  {
+   "path": "src/app/scene/genesis/integration/useIntegration.ts",
+   "status": "modified",
+   "addedLines": 2,
+   "removedLines": 1,
+   "patch": "--- a/src/app/scene/genesis/integration/useIntegration.ts\n+++ b/src/app/scene/genesis/integration/useIntegration.ts\n@@ -274,8 +274,9 @@\n   }\n   const minutes = Math.floor(ms / 60_000);\n   const seconds = Math.floor((ms % 60_000) / 1000);\n-  return `${minutes}m ${seconds}s`;\n+  return minutes < 1 ? `${seconds}s` : `${minutes}m ${seconds}s`;\n }\n+\n \n export function relativeTime(at: number | null | undefined, now = Date.now()): string {\n   if (!at) return \"never\";"
+  },
+  {
+   "path": "tests/useIntegration.test.ts",
+   "status": "added",
+   "addedLines": 23,
+   "removedLines": 0,
+   "patch": "--- a/tests/useIntegration.test.ts\n+++ b/tests/useIntegration.test.ts\n@@ -0,0 +1,23 @@\n+import { formatDuration, relativeTime } from '../src/app/scene/genesis/integration/useIntegration';\n+\n+import assert from 'node:assert/strict';\n+\n+const now = Date.now();\n+\n+const testCases = [\n+  { input: 59950, expected: '1m 0s' },\n+  { input: 90000000, expected: '1d 1h ago' }\n+];\n+\n+describe('useIntegration', () => {\n+  testCases.forEach(({ input, expected }) => {\n+    it(`formatDuration(${input}) should return ${expected}`, () => {\n+      assert.strictEqual(formatDuration(input), expected);\n+    });\n+  });\n+\n+  it('relativeTime should return correct time ago', () => {\n+    assert.strictEqual(relativeTime(now - 90000000, now), '1d 1h ago');\n+  });\n+});\n+"
+  }
+ ],
+ "baseHashes": {
+  "src/app/scene/genesis/integration/useIntegration.ts": "c10fb6f061f1760472369bc3589cdbf906d9ce7b7d454f1a25bde3676a7ab696",
+  "tests/useIntegration.test.ts": null
+ },
+ "attribution": [
+  {
+   "at": 1797275597643,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Two helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\nformatDuration(59950) returns \"60.0 s\". A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\nrelativeTime prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" an"
+  },
+  {
+   "at": 1797275597644,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1797275598062,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1658 code files (src, plugins, scripts and root) and 433 test files listed in /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq, across 225 real directories."
+  },
+  {
+   "at": 1797275598071,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound."
+  },
+  {
+   "at": 1797275684451,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "durationMs": 86322
+  },
+  {
+   "at": 1797275684452,
+   "actor": "lelu-tool-execution",
+   "action": "source.read",
+   "detail": "Read src/app/scene/genesis/integration/useIntegration.ts from the isolated copy."
+  },
+  {
+   "at": 1797275684452,
+   "actor": "automated-validation",
+   "action": "symbol.located",
+   "detail": "the objective names no symbol declared in the inspected files"
+  },
+  {
+   "at": 1797275684461,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "target: ask 64 tokens at 2.10 tokens/s → 240 s bound."
+  },
+  {
+   "at": 1797275706909,
+   "actor": "lelu-reasoning",
+   "action": "target.chosen",
+   "detail": "She chose src/app/scene/genesis/integration/useIntegration.ts."
+  },
+  {
+   "at": 1797275706909,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "range: ask 48 tokens at 2.10 tokens/s → 240 s bound."
+  },
+  {
+   "at": 1797275818019,
+   "actor": "automated-validation",
+   "action": "range.printed",
+   "detail": "src/app/scene/genesis/integration/useIntegration.ts 265-276:\n265| \n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms >= 3_600_000) {\n271|     const hours = Math.floor(ms / 3_600_000);\n272|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n273|     return `${hours}h ${minutes}m`;\n274|   }\n275|   const minutes = Math.floor(ms / 60_000);\n276|   const seconds = Math.floor((ms % 60_000) / 1000);"
+  },
+  {
+   "at": 1797275818019,
+   "actor": "automated-validation",
+   "action": "range.refused",
+   "detail": "src/app/scene/genesis/integration/useIntegration.ts lines 265-276 (whole) — The range 265-276 cuts through a declaration: `formatDuration` is lines 266-278 of src/app/scene/genesis/integration/useIntegration.ts. Start at 266 and end at 278, or move inside the declaration."
+  },
+  {
+   "at": 1797275818019,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "range: ask 48 tokens at 2.10 tokens/s → 240 s bound."
+  },
+  {
+   "at": 1797275917203,
+   "actor": "automated-validation",
+   "action": "range.printed",
+   "detail": "src/app/scene/genesis/integration/useIntegration.ts 266-278:\n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms >= 3_600_000) {\n271|     const hours = Math.floor(ms / 3_600_000);\n272|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n273|     return `${hours}h ${minutes}m`;\n274|   }\n275|   const minutes = Math.floor(ms / 60_000);\n276|   const seconds = Math.floor((ms % 60_000) / 1000);\n277|   return `${minutes}m ${seconds}s`;\n278| }"
+  },
+  {
+   "at": 1797275917203,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "replacement: ask 600 tokens at 2.10 tokens/s → 575 s bound."
+  },
+  {
+   "at": 1797275987298,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "test: ask 900 tokens at 2.10 tokens/s → 833 s bound."
+  },
+  {
+   "at": 1797276067330,
+   "actor": "automated-validation",
+   "action": "test.refused",
+   "detail": "This repository is ES modules: `require()` is not defined, and the test framework is `node:test`. Import { test } from \"node:test\" and assert from \"node:assert/strict\"."
+  },
+  {
+   "at": 1797276067331,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "test: ask 900 tokens at 2.10 tokens/s → 833 s bound."
+  },
+  {
+   "at": 1797276132369,
+   "actor": "lelu-reasoning",
+   "action": "test.written",
+   "detail": "She wrote tests/useIntegration.test.ts in the test call."
+  },
+  {
+   "at": 1797276132369,
+   "actor": "lelu-reasoning",
+   "action": "change.stated",
+   "detail": "Small calls produced 2 edit(s): src/app/scene/genesis/integration/useIntegration.ts 266-278; create tests/useIntegration.test.ts."
+  },
+  {
+   "at": 1797276132369,
+   "actor": "lelu-reasoning",
+   "action": "change.proposed",
+   "detail": "Produced a structured plan and edit set.",
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "durationMs": 65004
+  },
+  {
+   "at": 1797276132374,
+   "actor": "automated-validation",
+   "action": "range.printed",
+   "detail": "src/app/scene/genesis/integration/useIntegration.ts 266-278:\n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms >= 3_600_000) {\n271|     const hours = Math.floor(ms / 3_600_000);\n272|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n273|     return `${hours}h ${minutes}m`;\n274|   }\n275|   const minutes = Math.floor(ms / 60_000);\n276|   const seconds = Math.floor((ms % 60_000) / 1000);\n277|   return `${minutes}m ${seconds}s`;\n278| }"
+  },
+  {
+   "at": 1797276132374,
+   "actor": "lelu-tool-execution",
+   "action": "change.staged",
+   "detail": "Wrote src/app/scene/genesis/integration/useIntegration.ts, tests/useIntegration.test.ts into /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq."
+  },
+  {
+   "at": 1797276133212,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 837
+  },
+  {
+   "at": 1797276134180,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.613897ms) | ✔ formatDuration keeps every output below one hour exactly as it is today (0.10944ms) | /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq/tests/useIntegration.test.ts:12 | describe('useIntegration', () => { | ^ | ReferenceError: describe is not defined",
+   "durationMs": 968
+  },
+  {
+   "at": 1797276172179,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 37999
+  },
+  {
+   "at": 1797276172179,
+   "actor": "lelu-reasoning",
+   "action": "failure.read",
+   "detail": "Reading the real failures before revision 1."
+  },
+  {
+   "at": 1797276172180,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "revision: ask 1500 tokens at 2.10 tokens/s → 1348 s bound."
+  },
+  {
+   "at": 1797276620603,
+   "actor": "lelu-reasoning",
+   "action": "change.revised",
+   "detail": "Revision 1 produced.",
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "durationMs": 448389
+  },
+  {
+   "at": 1797276621429,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 825
+  },
+  {
+   "at": 1797276622189,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.571426ms) | ✔ formatDuration keeps every output below one hour exactly as it is today (0.117324ms) | /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq/tests/useIntegration.test.ts:12 | describe('useIntegration', () => { | ^ | ReferenceError: describe is not defined",
+   "durationMs": 759
+  },
+  {
+   "at": 1797276656423,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 34234
+  },
+  {
+   "at": 1797276656423,
+   "actor": "lelu-reasoning",
+   "action": "failure.read",
+   "detail": "Reading the real failures before revision 2."
+  },
+  {
+   "at": 1797276656423,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "revision: ask 1500 tokens at 2.10 tokens/s → 1348 s bound."
+  },
+  {
+   "at": 1797276913030,
+   "actor": "lelu-reasoning",
+   "action": "change.revised",
+   "detail": "Revision 2 produced.",
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "durationMs": 256571
+  },
+  {
+   "at": 1797276913030,
+   "actor": "automated-validation",
+   "action": "range.printed",
+   "detail": "tests/useIntegration.test.ts 1-1:\n1| import { formatDuration, relativeTime } from '../src/app/scene/genesis/integration/useIntegration';"
+  },
+  {
+   "at": 1797276913030,
+   "actor": "automated-validation",
+   "action": "revision.refused",
+   "detail": "Edit 1 on tests/useIntegration.test.ts: the replacement imports node:assert/strict again, but tests/useIntegration.test.ts already imports it elsewhere in the file. Remove that import line from the replacement."
+  },
+  {
+   "at": 1797276913855,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 825
+  },
+  {
+   "at": 1797276914611,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.602562ms) | ✔ formatDuration keeps every output below one hour exactly as it is today (0.111042ms) | /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq/tests/useIntegration.test.ts:12 | describe('useIntegration', () => { | ^ | ReferenceError: describe is not defined",
+   "durationMs": 755
+  },
+  {
+   "at": 1797276949841,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 35229
+  }
+ ],
+ "attributionByActor": {
+  "lelu-tool-execution": 5,
+  "automated-validation": 26,
+  "lelu-reasoning": 9
+ },
+ "approval": null,
+ "appliedToRealProject": false,
+ "workspace": {
+  "id": "internal-mxnnhikr-sv5pvq",
+  "root": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq"
+ },
+ "replies": [
+  {
+   "at": 1797275684451,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\nformatDuration(59950) returns \"60.0 s\". A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\nrelativeTime prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nThe test must assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nCANDIDATE SOURCE FILES (40 of 1658; only these are real):\nsrc/app/scene/genesis/integration/useIntegration.ts\nsrc/app/scene/genesis/chat/chatExpand.ts\nsrc/app/scene/genesis/chat/thread/ThreadStage.tsx\nsrc/app/scene/genesis/GenesisScene.tsx\nsrc/app/scene/genesis/useGenesisScene.ts\nsrc/app/scene/genesis/WorldScene.tsx\nsrc/app/scene/genesis/chat/thread/DiagnosticsObject.tsx\nsrc/app/scene/genesis/chat/thread/RaindropFeed.tsx\nsrc/app/scene/genesis/chat/thread/ThreadMap.tsx\nsrc/app/scene/genesis/chat/thread/YouTubeObject.tsx\nsrc/app/scene/genesis/engines/CivilizationEngine.ts\nsrc/app/scene/genesis/engines/CreationEngine.ts\nsrc/app/scene/genesis/engines/EvolutionEngine.ts\nsrc/app/scene/genesis/engines/ExpansionEngine.ts\nsrc/app/scene/genesis/engines/GrowthEngine.ts\nsrc/app/scene/genesis/engines/InteractionEngine.ts\nsrc/app/scene/genesis/engines/KnowledgeEngine.ts\nsrc/app/scene/genesis/engines/MemoryEvolutionEngine.ts\nsrc/app/scene/genesis/engines/SimulationEngine.ts\nsrc/app/scene/genesis/engines/WeatherEngine.ts\nsrc/app/scene/genesis/GenesisCommandPalette.tsx\nsrc/app/scene/genesis/GenesisEngineeringCommandPanel.tsx\nsrc/app/scene/genesis/GenesisKnowledgePanel.tsx\nsrc/app/scene/genesis/GenesisTheme.ts\nsrc/app/scene/genesis/home/chatWorkspace.ts\nsrc/app/scene/genesis/home/homeWeather.ts\nsrc/app/scene/genesis/home/terminalCommands.ts\nsrc/app/scene/genesis/integration/EngineeringStudioPanel.tsx\nsrc/app/scene/genesis/integration/InfrastructureMonitorPanel.tsx\nsrc/app/scene/genesis/integration/SecurityCenterPanel.tsx\nsrc/app/scene/genesis/integration/StudioShell.tsx\nsrc/app/scene/genesis/integration/VoiceStudioPanel.tsx\nsrc/app/scene/genesis/neural/AgentWorkspace.tsx\nsrc/app/scene/genesis/runtime/ReadinessDashboard.tsx\nsrc/app/scene/genesis/sceneTestMode.ts\nsrc/app/scene/genesis/spatial/ReconstructWorkspace.tsx\nsrc/og/components/universe/UniverseScene.tsx\nsrc/App.tsx\nsrc/app/scene/genesis/AdaptiveQuality.tsx\nsrc/app/scene/genesis/atelier/AtelierModelView.tsx\n\nTest files (60 shown):\ntests/001-useIntegration.test.ts\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\ntests/chat-universe-model.test.ts\ntests/claim-grounding.test.ts\ntests/claims.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1456,
+    "completionTokens": 181
+   },
+   "text": "{\n    \"files\": [\"src/app/scene/genesis/integration/useIntegration.ts\"],\n    \"issue\": \"The `formatDuration` and `relativeTime` functions in `useIntegration.ts` are printing incorrect values. `formatDuration(59950)` should return '1m 0s' instead of '60.0 s', and `relativeTime` should display durations in days and hours for values of 24 hours or more.\",\n    \"plan\": \"Modify the `formatDuration` and `relativeTime` functions to correctly format durations according to the specified rules. Ensure that `formatDuration` handles durations below one minute correctly and that `relativeTime` displays durations in days and hours for values of 24 hours or more.\",\n    \"tests\": [\"tests/001-useIntegration.test.ts\"]\n}",
+   "durationMs": 86322
+  },
+  {
+   "at": 1797275706909,
+   "purpose": "target",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\nformatDuration(59950) returns \"60.0 s\". A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\nrelativeTime prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nThe test must assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nYOUR ANALYSIS\nThe `formatDuration` and `relativeTime` functions in `useIntegration.ts` are printing incorrect values. `formatDuration(59950)` should return '1m 0s' instead of '60.0 s', and `relativeTime` should display durations in days and hours for values of 24 hours or more.\n\nTHE FILES THIS RUN READ. Pick the ONE file the change belongs in:\n- src/app/scene/genesis/integration/useIntegration.ts holds HealthState, ServiceProbe, IntegrationStatus\n\nReply as JSON: {\"path\": \"<one of the paths above>\"}",
+   "maxTokens": 64,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 586,
+    "completionTokens": 22
+   },
+   "text": "{\n    \"path\": \"src/app/scene/genesis/integration/useIntegration.ts\"\n}",
+   "durationMs": 22413
+  },
+  {
+   "at": 1797275818018,
+   "purpose": "range",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\nformatDuration(59950) returns \"60.0 s\". A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\nrelativeTime prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nThe test must assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nThe change belongs in src/app/scene/genesis/integration/useIntegration.ts.\n\nIts real lines, written `N| text`:\n\n=== src/app/scene/genesis/integration/useIntegration.ts (431 lines; showing 144-276) ===\n--- src/app/scene/genesis/integration/useIntegration.ts lines 1-30 (top of the file: imports and first declarations) ---\n1| /**\n2|  * ==========================================================\n3|  * LÉLU — INTEGRATION STUDIO CLIENT\n4|  *\n5|  * One data layer for the four operational studios\n6|  * (Engineering, Voice, Infrastructure, Security).\n7|  *\n8|  * RULES THIS FILE ENFORCES\n9|  * ------------------------\n10|  * • A studio never invents a value. Every field it draws comes\n11|  *   from a server response; when the server says `not_configured`\n12|  *   the screen says NOT CONFIGURED.\n13|  * • No studio calls an adapter. They read the HTTP surface that\n14|  *   sits in front of `AdapterRegistry`, so the security sequence\n15|  *   (identity → relationship → policy → schema → bounded run →\n16|  *   audit + trace) cannot be bypassed by a component.\n17|  * • Polling is bounded and pauseable: no interval below 5 s, no\n18|  *   requests while the tab is hidden, one in-flight request per\n19|  *   resource, and a timeout on every call.\n20|  * • Credentials cannot be displayed even by accident: every\n21|  *   finding is normalised so a `Secret`/`Match` field is dropped\n22|  *   before it reaches a component.\n23|  * ==========================================================\n24|  */\n25| \n26| import { useCallback, useEffect, useRef, useState } from \"react\";\n27| import { sessionAuthHeader } from \"../../../../core/persistence/sessionAuth\";\n28| \n29| /* ------------------------------ types ------------------------------ */\n30| \n--- the region the objective is about ---\n144| }\n145| \n146| export interface TracesPayload {\n147|   ok: boolean;\n148|   traces: TraceView[];\n149|   exporter: { configured: boolean; endpoint: string | null; detail: string };\n150|   buffer: { spans: number; capacity: number };\n151| }\n152| \n153| export interface VoicePayload {\n154|   ok: boolean;\n155|   adapters: Array<{\n156|     id: string;\n157|     label: string;\n158|     state: HealthState;\n159|     detail: string;\n160|     model: string | null;\n161|     streaming: boolean;\n162|   }>;\n163|   vad: { implementation: string; neuralModelPresent: boolean; thresholds: Record<string, number>; detail: string };\n164|   benchmark: { samples: number; median: Record<string, number> | null; p95: Record<string, number> | null; detail: string };\n165| }\n166| \n167| export interface ProviderStatus {\n168|   providers: Record<string, boolean>;\n169| }\n170| \n171| /* --------------------------- normalisation --------------------------- */\n172| \n173| /**\n174|  * Drop any field that could carry a matched secret. Scanners do not\n175|  * send one today; this makes that a property of the client too, so a\n176|  * future scanner that adds `Match` cannot leak it onto a screen.\n177|  */\n178| export function normaliseFinding(raw: unknown): Finding {\n179|   const item = (raw ?? {}) as Record<string, unknown>;\n180|   const file = typeof item.file === \"string\" ? item.file : \"\";\n181|   const line = typeof item.line === \"number\" ? item.line : Number(item.line ?? 0) || 0;\n182|   const rule = typeof item.rule === \"string\" ? item.rule : \"unknown\";\n183|   const guidance = remediationFor(rule);\n184|   return {\n185|     rule,\n186|     severity: typeof item.severity === \"string\" ? item.severity.toLowerCase() : \"unknown\",\n187|     file,\n188|     line,\n189|     ...(guidance ? { remediation: guidance } : {}),\n190|   };\n191| }\n192| \n193| /** Rule → what a human should actually do. Guidance only; no values. */\n194| export function remediationFor(rule: string): string | null {\n195|   const key = rule.toLowerCase();\n196|   if (key.includes(\"github\")) return \"Revoke the token in GitHub → Settings → Developer settings, then purge it from history before re-adding.\";\n197|   if (key.includes(\"anthropic\") || key.includes(\"openai\") || key.includes(\"api-key\") || key.includes(\"generic\"))\n198|     return \"Confirm whether the value is a real credential. If it is, rotate it at the provider and move it to a server-side secret store.\";\n199|   if (key.includes(\"private-key\")) return \"Treat the key as compromised: rotate the certificate, and remove the file from the repository and its history.\";\n200|   if (key.includes(\"aws\")) return \"Deactivate the access key in IAM, review CloudTrail for use, then rotate.\";\n201|   return null;\n202| }\n203| \n204| /* ----------------------------- postures ----------------------------- */\n205| \n206| export type Posture = \"pass\" | \"fail\" | \"blocked\" | \"unknown\";\n207| \n208| /**\n209|  * The security gate's verdict, computed the same way the server does:\n210|  * a scanner that did not run makes the answer BLOCKED or UNKNOWN, never\n211|  * PASS. A green panel must mean \"we checked and it was clean\".\n212|  */\n213| export function scannerPosture(\n214|   scanners: { gitleaks: boolean; trivy: boolean; semgrep: boolean } | undefined,\n215|   lastScan: ScanReport | null,\n216| ): { posture: Posture; label: string; detail: string } {\n217|   if (!scanners) return { posture: \"unknown\", label: \"UNKNOWN\", detail: \"Scanner availability has not been reported yet.\" };\n218|   const missing = (Object.keys(scanners) as Array<keyof typeof scanners>).filter((id) => !scanners[id]);\n219|   // A missing scanner blocks the posture whether or not some OTHER scanner\n220|   // ran cleanly. \"Gitleaks found nothing\" is not a clean security result\n221|   // while the dependency and static-analysis checks do not exist.\n222|   if (missing.length > 0) {\n223|     return {\n224|       posture: \"blocked\",\n225|       label: \"BLOCKED\",\n226|       detail: `${missing.join(\", \")} ${missing.length === 1 ? \"is\" : \"are\"} not installed, so ${\n227|         lastScan ? \"this scan covers only part of the surface\" : \"no scan can cover the surface\"\n228|       }. This is not a clean result.`,\n229|     };\n230|   }\n231|   if (!lastScan) {\n232|     return {\n233|       posture: \"unknown\",\n234|       label: \"NOT RUN\",\n235|       detail: \"Every scanner is installed, but no scan has been run in this runtime.\",\n236|     };\n237|   }\n238|   const skipped = lastScan.results.filter((result) => !result.ran).map((result) => result.scanner);\n239|   if (skipped.length > 0) {\n240|     return {\n241|       posture: \"blocked\",\n242|       label: \"BLOCKED\",\n243|       detail: `${skipped.join(\", \")} did not run — this is not a clean result.`,\n244|     };\n245|   }\n246|   if (!lastScan.gatePassed) {\n247|     return { posture: \"fail\", label: \"FAIL\", detail: lastScan.summary };\n248|   }\n249|   return { posture: \"pass\", label: \"PASS\", detail: lastScan.summary };\n250| }\n251| \n252| /** A verified task needs a real test run with zero failures. Nothing else counts. */\n253| export function verificationOf(task: {\n254|   verified: boolean | null;\n255|   tests: { ran: boolean; passed: number; failed: number } | null;\n256| }): { verified: boolean; reason: string } {\n257|   if (task.verified === true && task.tests?.ran && task.tests.failed === 0 && task.tests.passed > 0) {\n258|     return { verified: true, reason: `${task.tests.passed} test(s) passed, 0 failed.` };\n259|   }\n260|   if (!task.tests || !task.tests.ran) return { verified: false, reason: \"No test run was recorded — this is not verified.\" };\n261|   if (task.tests.failed > 0) return { verified: false, reason: `${task.tests.failed} test(s) failed.` };\n262|   if (task.tests.passed === 0) return { verified: false, reason: \"A test command ran but reported no passing test.\" };\n263|   return { verified: false, reason: \"The backend did not mark the change verified.\" };\n264| }\n265| \n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms >= 3_600_000) {\n271|     const hours = Math.floor(ms / 3_600_000);\n272|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n273|     return `${hours}h ${minutes}m`;\n274|   }\n275|   const minutes = Math.floor(ms / 60_000);\n276|   const seconds = Math.floor((ms % 60_000) / 1000);\n\n\nState ONLY the range you will replace: lineFrom is its first line, lineTo its last line, and holdsDeclaration\nis \"whole\" when that exact range is the declaration (signature line to closing brace) or \"body\" when it starts after the signature line.\nReply as JSON: {\"lineFrom\": <number>, \"lineTo\": <number>, \"holdsDeclaration\": \"whole\" | \"body\"}",
+   "maxTokens": 48,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 3070,
+    "completionTokens": 37
+   },
+   "text": "{\n    \"lineFrom\": 265,\n    \"lineTo\": 276,\n    \"holdsDeclaration\": \"whole\"\n}",
+   "durationMs": 111077,
+   "outcome": "invalid-edits"
+  },
+  {
+   "at": 1797275917202,
+   "purpose": "range",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\nformatDuration(59950) returns \"60.0 s\". A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\nrelativeTime prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nThe test must assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nThe change belongs in src/app/scene/genesis/integration/useIntegration.ts.\n\nIts real lines, written `N| text`:\n\n=== src/app/scene/genesis/integration/useIntegration.ts (431 lines; showing 144-276) ===\n--- src/app/scene/genesis/integration/useIntegration.ts lines 1-30 (top of the file: imports and first declarations) ---\n1| /**\n2|  * ==========================================================\n3|  * LÉLU — INTEGRATION STUDIO CLIENT\n4|  *\n5|  * One data layer for the four operational studios\n6|  * (Engineering, Voice, Infrastructure, Security).\n7|  *\n8|  * RULES THIS FILE ENFORCES\n9|  * ------------------------\n10|  * • A studio never invents a value. Every field it draws comes\n11|  *   from a server response; when the server says `not_configured`\n12|  *   the screen says NOT CONFIGURED.\n13|  * • No studio calls an adapter. They read the HTTP surface that\n14|  *   sits in front of `AdapterRegistry`, so the security sequence\n15|  *   (identity → relationship → policy → schema → bounded run →\n16|  *   audit + trace) cannot be bypassed by a component.\n17|  * • Polling is bounded and pauseable: no interval below 5 s, no\n18|  *   requests while the tab is hidden, one in-flight request per\n19|  *   resource, and a timeout on every call.\n20|  * • Credentials cannot be displayed even by accident: every\n21|  *   finding is normalised so a `Secret`/`Match` field is dropped\n22|  *   before it reaches a component.\n23|  * ==========================================================\n24|  */\n25| \n26| import { useCallback, useEffect, useRef, useState } from \"react\";\n27| import { sessionAuthHeader } from \"../../../../core/persistence/sessionAuth\";\n28| \n29| /* ------------------------------ types ------------------------------ */\n30| \n--- the region the objective is about ---\n144| }\n145| \n146| export interface TracesPayload {\n147|   ok: boolean;\n148|   traces: TraceView[];\n149|   exporter: { configured: boolean; endpoint: string | null; detail: string };\n150|   buffer: { spans: number; capacity: number };\n151| }\n152| \n153| export interface VoicePayload {\n154|   ok: boolean;\n155|   adapters: Array<{\n156|     id: string;\n157|     label: string;\n158|     state: HealthState;\n159|     detail: string;\n160|     model: string | null;\n161|     streaming: boolean;\n162|   }>;\n163|   vad: { implementation: string; neuralModelPresent: boolean; thresholds: Record<string, number>; detail: string };\n164|   benchmark: { samples: number; median: Record<string, number> | null; p95: Record<string, number> | null; detail: string };\n165| }\n166| \n167| export interface ProviderStatus {\n168|   providers: Record<string, boolean>;\n169| }\n170| \n171| /* --------------------------- normalisation --------------------------- */\n172| \n173| /**\n174|  * Drop any field that could carry a matched secret. Scanners do not\n175|  * send one today; this makes that a property of the client too, so a\n176|  * future scanner that adds `Match` cannot leak it onto a screen.\n177|  */\n178| export function normaliseFinding(raw: unknown): Finding {\n179|   const item = (raw ?? {}) as Record<string, unknown>;\n180|   const file = typeof item.file === \"string\" ? item.file : \"\";\n181|   const line = typeof item.line === \"number\" ? item.line : Number(item.line ?? 0) || 0;\n182|   const rule = typeof item.rule === \"string\" ? item.rule : \"unknown\";\n183|   const guidance = remediationFor(rule);\n184|   return {\n185|     rule,\n186|     severity: typeof item.severity === \"string\" ? item.severity.toLowerCase() : \"unknown\",\n187|     file,\n188|     line,\n189|     ...(guidance ? { remediation: guidance } : {}),\n190|   };\n191| }\n192| \n193| /** Rule → what a human should actually do. Guidance only; no values. */\n194| export function remediationFor(rule: string): string | null {\n195|   const key = rule.toLowerCase();\n196|   if (key.includes(\"github\")) return \"Revoke the token in GitHub → Settings → Developer settings, then purge it from history before re-adding.\";\n197|   if (key.includes(\"anthropic\") || key.includes(\"openai\") || key.includes(\"api-key\") || key.includes(\"generic\"))\n198|     return \"Confirm whether the value is a real credential. If it is, rotate it at the provider and move it to a server-side secret store.\";\n199|   if (key.includes(\"private-key\")) return \"Treat the key as compromised: rotate the certificate, and remove the file from the repository and its history.\";\n200|   if (key.includes(\"aws\")) return \"Deactivate the access key in IAM, review CloudTrail for use, then rotate.\";\n201|   return null;\n202| }\n203| \n204| /* ----------------------------- postures ----------------------------- */\n205| \n206| export type Posture = \"pass\" | \"fail\" | \"blocked\" | \"unknown\";\n207| \n208| /**\n209|  * The security gate's verdict, computed the same way the server does:\n210|  * a scanner that did not run makes the answer BLOCKED or UNKNOWN, never\n211|  * PASS. A green panel must mean \"we checked and it was clean\".\n212|  */\n213| export function scannerPosture(\n214|   scanners: { gitleaks: boolean; trivy: boolean; semgrep: boolean } | undefined,\n215|   lastScan: ScanReport | null,\n216| ): { posture: Posture; label: string; detail: string } {\n217|   if (!scanners) return { posture: \"unknown\", label: \"UNKNOWN\", detail: \"Scanner availability has not been reported yet.\" };\n218|   const missing = (Object.keys(scanners) as Array<keyof typeof scanners>).filter((id) => !scanners[id]);\n219|   // A missing scanner blocks the posture whether or not some OTHER scanner\n220|   // ran cleanly. \"Gitleaks found nothing\" is not a clean security result\n221|   // while the dependency and static-analysis checks do not exist.\n222|   if (missing.length > 0) {\n223|     return {\n224|       posture: \"blocked\",\n225|       label: \"BLOCKED\",\n226|       detail: `${missing.join(\", \")} ${missing.length === 1 ? \"is\" : \"are\"} not installed, so ${\n227|         lastScan ? \"this scan covers only part of the surface\" : \"no scan can cover the surface\"\n228|       }. This is not a clean result.`,\n229|     };\n230|   }\n231|   if (!lastScan) {\n232|     return {\n233|       posture: \"unknown\",\n234|       label: \"NOT RUN\",\n235|       detail: \"Every scanner is installed, but no scan has been run in this runtime.\",\n236|     };\n237|   }\n238|   const skipped = lastScan.results.filter((result) => !result.ran).map((result) => result.scanner);\n239|   if (skipped.length > 0) {\n240|     return {\n241|       posture: \"blocked\",\n242|       label: \"BLOCKED\",\n243|       detail: `${skipped.join(\", \")} did not run — this is not a clean result.`,\n244|     };\n245|   }\n246|   if (!lastScan.gatePassed) {\n247|     return { posture: \"fail\", label: \"FAIL\", detail: lastScan.summary };\n248|   }\n249|   return { posture: \"pass\", label: \"PASS\", detail: lastScan.summary };\n250| }\n251| \n252| /** A verified task needs a real test run with zero failures. Nothing else counts. */\n253| export function verificationOf(task: {\n254|   verified: boolean | null;\n255|   tests: { ran: boolean; passed: number; failed: number } | null;\n256| }): { verified: boolean; reason: string } {\n257|   if (task.verified === true && task.tests?.ran && task.tests.failed === 0 && task.tests.passed > 0) {\n258|     return { verified: true, reason: `${task.tests.passed} test(s) passed, 0 failed.` };\n259|   }\n260|   if (!task.tests || !task.tests.ran) return { verified: false, reason: \"No test run was recorded — this is not verified.\" };\n261|   if (task.tests.failed > 0) return { verified: false, reason: `${task.tests.failed} test(s) failed.` };\n262|   if (task.tests.passed === 0) return { verified: false, reason: \"A test command ran but reported no passing test.\" };\n263|   return { verified: false, reason: \"The backend did not mark the change verified.\" };\n264| }\n265| \n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms >= 3_600_000) {\n271|     const hours = Math.floor(ms / 3_600_000);\n272|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n273|     return `${hours}h ${minutes}m`;\n274|   }\n275|   const minutes = Math.floor(ms / 60_000);\n276|   const seconds = Math.floor((ms % 60_000) / 1000);\n\nTHE REAL LINES AT THE RANGE YOU STATED:\n265| \n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms >= 3_600_000) {\n271|     const hours = Math.floor(ms / 3_600_000);\n272|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n273|     return `${hours}h ${minutes}m`;\n274|   }\n275|   const minutes = Math.floor(ms / 60_000);\n276|   const seconds = Math.floor((ms % 60_000) / 1000);\nThe range 265-276 cuts through a declaration: `formatDuration` is lines 266-278 of src/app/scene/genesis/integration/useIntegration.ts. Start at 266 and end at 278, or move inside the declaration.\n\nState ONLY the range you will replace: lineFrom is its first line, lineTo its last line, and holdsDeclaration\nis \"whole\" when that exact range is the declaration (signature line to closing brace) or \"body\" when it starts after the signature line.\nReply as JSON: {\"lineFrom\": <number>, \"lineTo\": <number>, \"holdsDeclaration\": \"whole\" | \"body\"}",
+   "maxTokens": 48,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 3389,
+    "completionTokens": 37
+   },
+   "text": "{\n    \"lineFrom\": 266,\n    \"lineTo\": 278,\n    \"holdsDeclaration\": \"whole\"\n}",
+   "durationMs": 99149
+  },
+  {
+   "at": 1797275987298,
+   "purpose": "replacement",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\nformatDuration(59950) returns \"60.0 s\". A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\nrelativeTime prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nThe test must assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nYOU STATED THE RANGE 266-278 OF src/app/scene/genesis/integration/useIntegration.ts (holdsDeclaration: whole).\n\nTHE REAL LINES AT THAT RANGE, written `N| text`:\n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms >= 3_600_000) {\n271|     const hours = Math.floor(ms / 3_600_000);\n272|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n273|     return `${hours}h ${minutes}m`;\n274|   }\n275|   const minutes = Math.floor(ms / 60_000);\n276|   const seconds = Math.floor((ms % 60_000) / 1000);\n277|   return `${minutes}m ${seconds}s`;\n278| }\n\n\nWrite ONLY the text those lines become. Do not write a test. Do not write a file. Do not repeat the line numbers.\nYour range starts at the signature line, so the replacement MUST start with that same first line.\nReply as JSON: {\"replaceLines\": \"<what those lines become>\"}",
+   "maxTokens": 600,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 825,
+    "completionTokens": 248
+   },
+   "text": "{\n    \"replaceLines\": \"export function formatDuration(ms: number | null | undefined): string {\\n  if (ms == null || Number.isNaN(ms)) return \\\"—\\\";\\n  if (ms < 1000) return `${Math.round(ms)} ms`;\\n  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\\n  if (ms >= 3_600_000) {\\n    const hours = Math.floor(ms / 3_600_000);\\n    const minutes = Math.floor((ms % 3_600_000) / 60_000);\\n    return `${hours}h ${minutes}m`;\\n  }\\n  const minutes = Math.floor(ms / 60_000);\\n  const seconds = Math.floor((ms % 60_000) / 1000);\\n  return minutes < 1 ? `${seconds}s` : `${minutes}m ${seconds}s`;\\n}\\n\"\n}",
+   "durationMs": 70062
+  },
+  {
+   "at": 1797276067330,
+   "purpose": "test",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\nformatDuration(59950) returns \"60.0 s\". A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\nrelativeTime prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nThe test must assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nYOUR CHANGE AS IT NOW STANDS:\nexport function formatDuration(ms: number | null | undefined): string {\n  if (ms == null || Number.isNaN(ms)) return \"—\";\n  if (ms < 1000) return `${Math.round(ms)} ms`;\n  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n  if (ms >= 3_600_000) {\n    const hours = Math.floor(ms / 3_600_000);\n    const minutes = Math.floor((ms % 3_600_000) / 60_000);\n    return `${hours}h ${minutes}m`;\n  }\n  const minutes = Math.floor(ms / 60_000);\n  const seconds = Math.floor((ms % 60_000) / 1000);\n  return minutes < 1 ? `${seconds}s` : `${minutes}m ${seconds}s`;\n}\n\n\nTEST CONTRACT (this repository, measured): this repository is ES modules.\nNEVER use require(). Import { test } from \"node:test\" and assert from \"node:assert/strict\".\nglobal describe/it/expect DO NOT EXIST.\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA real example from this repository:\n/**\n * ==========================================================\n * LÉLU — THE WORKSPACE DIFF SHOWS WHAT ACTUALLY CHANGED\n *\n * CATEGORY: unit. The real plugins/lineDiff.ts used by both engineer\n * adapters. Measured before (self-improvement run 11): edits at lines 60\n * and 590 of an 837-line file were reported \"+531/-523\", one block cut\n * off at 8,000 characters — her change could not be seen in it.\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport { lineChangeCounts, unifiedPatch } from \"../plugins/lineDiff\";\n\nconst file = Array.from({ length: 837 }, (_, i) => `line ${i + 1}`);\n\ntest(\"two small edits far apart are two small hunks, not one 500-line block\", () => {\n  const after = [...file];\n  after[59] = \"line 60 — edited\";\n  after.splice(590, 0, \"inserted after 590\", \"and another\");\n  cons\n\nWrite ONE test file at tests/<name>.test.ts that fails on the code before this change and passes on it.\nIt imports the module under test by a REAL relative specifier from tests/.\nReply as JSON: {\"path\": \"tests/<name>.test.ts\", \"create\": \"<full content of the test file>\"}",
+   "maxTokens": 900,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1077,
+    "completionTokens": 239
+   },
+   "text": "{\n    \"path\": \"tests/integration.test.ts\",\n    \"create\": \"import { formatDuration, relativeTime } from '../src/app/scene/genesis/integration/useIntegration';\\n\\nimport assert from 'node:assert/strict';\\n\\nconst now = Date.now();\\n\\nconst testCases = [\\n  { input: 59950, expected: '1m 0s' },\\n  { input: 90000000, expected: '1d 1h ago' }\\n];\\n\\ndescribe('useIntegration', () => {\\n  testCases.forEach(({ input, expected }) => {\\n    it(`formatDuration(${input}) should return ${expected}`, () => {\\n      assert.strictEqual(formatDuration(input), expected);\\n    });\\n  });\\n\\n  it('relativeTime should return correct time ago', () => {\\n    assert.strictEqual(relativeTime(now - 90000000, now), '1d 1h ago');\\n  });\\n});\\n\"\n}",
+   "durationMs": 79983,
+   "outcome": "invalid-edits"
+  },
+  {
+   "at": 1797276132368,
+   "purpose": "test",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\nformatDuration(59950) returns \"60.0 s\". A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\nrelativeTime prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nThe test must assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nThis repository is ES modules: `require()` is not defined, and the test framework is `node:test`. Import { test } from \"node:test\" and assert from \"node:assert/strict\".\n\nYour previous test file:\nimport { formatDuration, relativeTime } from '../src/app/scene/genesis/integration/useIntegration';\n\nimport assert from 'node:assert/strict';\n\nconst now = Date.now();\n\nconst testCases = [\n  { input: 59950, expected: '1m 0s' },\n  { input: 90000000, expected: '1d 1h ago' }\n];\n\ndescribe('useIntegration', () => {\n  testCases.forEach(({ input, expected }) => {\n    it(`formatDuration(${input}) should return ${expected}`, () => {\n      assert.strictEqual(formatDuration(input), expected);\n    });\n  });\n\n  it('relativeTime should return correct time ago', () => {\n    assert.strictEqual(relativeTime(now - 90000000, now), '1d 1h ago');\n  });\n});\n\n\nReply as JSON: {\"path\": \"tests/<name>.test.ts\", \"create\": \"<full content of the test file>\"}",
+   "maxTokens": 900,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 712,
+    "completionTokens": 237
+   },
+   "text": "{\n    \"path\": \"tests/useIntegration.test.ts\",\n    \"create\": \"import { formatDuration, relativeTime } from '../src/app/scene/genesis/integration/useIntegration';\\n\\nimport assert from 'node:assert/strict';\\n\\nconst now = Date.now();\\n\\nconst testCases = [\\n  { input: 59950, expected: '1m 0s' },\\n  { input: 90000000, expected: '1d 1h ago' }\\n];\\n\\ndescribe('useIntegration', () => {\\n  testCases.forEach(({ input, expected }) => {\\n    it(`formatDuration(${input}) should return ${expected}`, () => {\\n      assert.strictEqual(formatDuration(input), expected);\\n    });\\n  });\\n\\n  it('relativeTime should return correct time ago', () => {\\n    assert.strictEqual(relativeTime(now - 90000000, now), '1d 1h ago');\\n  });\\n});\\n\"\n}",
+   "durationMs": 65004
+  },
+  {
+   "at": 1797276620603,
+   "purpose": "revision",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\nformatDuration(59950) returns \"60.0 s\". A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\nrelativeTime prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nThe test must assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nYOUR PLAN\nThe change in src/app/scene/genesis/integration/useIntegration.ts, stated in small calls.\n\nTHE CHANGE FAILED ITS CHECKS. Real output:\nSYNTAX (exit 0): ok\nTEST (exit 1): ✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.613897ms) | ✔ formatDuration keeps every output below one hour exactly as it is today (0.10944ms) | /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq/tests/useIntegration.test.ts:12 | describe('useIntegration', () => { | ^ | ReferenceError: describe is not defined | at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq/tests/useIntegration.test.ts:12:1) | at ModuleJob.run (node:internal/modules/esm/module_job\nTYPECHECK (exit 0): ok\n\n\n\nCURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):\n\n=== src/app/scene/genesis/integration/useIntegration.ts (432 lines; showing 169-251) ===\n--- src/app/scene/genesis/integration/useIntegration.ts lines 1-30 (top of the file: imports and first declarations) ---\n1| /**\n2|  * ==========================================================\n3|  * LÉLU — INTEGRATION STUDIO CLIENT\n4|  *\n5|  * One data layer for the four operational studios\n6|  * (Engineering, Voice, Infrastructure, Security).\n7|  *\n8|  * RULES THIS FILE ENFORCES\n9|  * ------------------------\n10|  * • A studio never invents a value. Every field it draws comes\n11|  *   from a server response; when the server says `not_configured`\n12|  *   the screen says NOT CONFIGURED.\n13|  * • No studio calls an adapter. They read the HTTP surface that\n14|  *   sits in front of `AdapterRegistry`, so the security sequence\n15|  *   (identity → relationship → policy → schema → bounded run →\n16|  *   audit + trace) cannot be bypassed by a component.\n17|  * • Polling is bounded and pauseable: no interval below 5 s, no\n18|  *   requests while the tab is hidden, one in-flight request per\n19|  *   resource, and a timeout on every call.\n20|  * • Credentials cannot be displayed even by accident: every\n21|  *   finding is normalised so a `Secret`/`Match` field is dropped\n22|  *   before it reaches a component.\n23|  * ==========================================================\n24|  */\n25| \n26| import { useCallback, useEffect, useRef, useState } from \"react\";\n27| import { sessionAuthHeader } from \"../../../../core/persistence/sessionAuth\";\n28| \n29| /* ------------------------------ types ------------------------------ */\n30| \n--- the region the objective is about ---\n169| }\n170| \n171| /* --------------------------- normalisation --------------------------- */\n172| \n173| /**\n174|  * Drop any field that could carry a matched secret. Scanners do not\n175|  * send one today; this makes that a property of the client too, so a\n176|  * future scanner that adds `Match` cannot leak it onto a screen.\n177|  */\n178| export function normaliseFinding(raw: unknown): Finding {\n179|   const item = (raw ?? {}) as Record<string, unknown>;\n180|   const file = typeof item.file === \"string\" ? item.file : \"\";\n181|   const line = typeof item.line === \"number\" ? item.line : Number(item.line ?? 0) || 0;\n182|   const rule = typeof item.rule === \"string\" ? item.rule : \"unknown\";\n183|   const guidance = remediationFor(rule);\n184|   return {\n185|     rule,\n186|     severity: typeof item.severity === \"string\" ? item.severity.toLowerCase() : \"unknown\",\n187|     file,\n188|     line,\n189|     ...(guidance ? { remediation: guidance } : {}),\n190|   };\n191| }\n192| \n193| /** Rule → what a human should actually do. Guidance only; no values. */\n194| export function remediationFor(rule: string): string | null {\n195|   const key = rule.toLowerCase();\n196|   if (key.includes(\"github\")) return \"Revoke the token in GitHub → Settings → Developer settings, then purge it from history before re-adding.\";\n197|   if (key.includes(\"anthropic\") || key.includes(\"openai\") || key.includes(\"api-key\") || key.includes(\"generic\"))\n198|     return \"Confirm whether the value is a real credential. If it is, rotate it at the provider and move it to a server-side secret store.\";\n199|   if (key.includes(\"private-key\")) return \"Treat the key as compromised: rotate the certificate, and remove the file from the repository and its history.\";\n200|   if (key.includes(\"aws\")) return \"Deactivate the access key in IAM, review CloudTrail for use, then rotate.\";\n201|   return null;\n202| }\n203| \n204| /* ----------------------------- postures ----------------------------- */\n205| \n206| export type Posture = \"pass\" | \"fail\" | \"blocked\" | \"unknown\";\n207| \n208| /**\n209|  * The security gate's verdict, computed the same way the server does:\n210|  * a scanner that did not run makes the answer BLOCKED or UNKNOWN, never\n211|  * PASS. A green panel must mean \"we checked and it was clean\".\n212|  */\n213| export function scannerPosture(\n214|   scanners: { gitleaks: boolean; trivy: boolean; semgrep: boolean } | undefined,\n215|   lastScan: ScanReport | null,\n216| ): { posture: Posture; label: string; detail: string } {\n217|   if (!scanners) return { posture: \"unknown\", label: \"UNKNOWN\", detail: \"Scanner availability has not been reported yet.\" };\n218|   const missing = (Object.keys(scanners) as Array<keyof typeof scanners>).filter((id) => !scanners[id]);\n219|   // A missing scanner blocks the posture whether or not some OTHER scanner\n220|   // ran cleanly. \"Gitleaks found nothing\" is not a clean security result\n221|   // while the dependency and static-analysis checks do not exist.\n222|   if (missing.length > 0) {\n223|     return {\n224|       posture: \"blocked\",\n225|       label: \"BLOCKED\",\n226|       detail: `${missing.join(\", \")} ${missing.length === 1 ? \"is\" : \"are\"} not installed, so ${\n227|         lastScan ? \"this scan covers only part of the surface\" : \"no scan can cover the surface\"\n228|       }. This is not a clean result.`,\n229|     };\n230|   }\n231|   if (!lastScan) {\n232|     return {\n233|       posture: \"unknown\",\n234|       label: \"NOT RUN\",\n235|       detail: \"Every scanner is installed, but no scan has been run in this runtime.\",\n236|     };\n237|   }\n238|   const skipped = lastScan.results.filter((result) => !result.ran).map((result) => result.scanner);\n239|   if (skipped.length > 0) {\n240|     return {\n241|       posture: \"blocked\",\n242|       label: \"BLOCKED\",\n243|       detail: `${skipped.join(\", \")} did not run — this is not a clean result.`,\n244|     };\n245|   }\n246|   if (!lastScan.gatePassed) {\n247|     return { posture: \"fail\", label: \"FAIL\", detail: lastScan.summary };\n248|   }\n249|   return { posture: \"pass\", label: \"PASS\", detail: lastScan.summary };\n250| }\n251| \n\n=== tests/useIntegration.test.ts (23 lines; showing 1-23) ===\n1| import { formatDuration, relativeTime } from '../src/app/scene/genesis/integration/useIntegration';\n2| \n3| import assert from 'node:assert/strict';\n4| \n5| const now = Date.now();\n6| \n7| const testCases = [\n8|   { input: 59950, expected: '1m 0s' },\n9|   { input: 90000000, expected: '1d 1h ago' }\n10| ];\n11| \n12| describe('useIntegration', () => {\n13|   testCases.forEach(({ input, expected }) => {\n14|     it(`formatDuration(${input}) should return ${expected}`, () => {\n15|       assert.strictEqual(formatDuration(input), expected);\n16|     });\n17|   });\n18| \n19|   it('relativeTime should return correct time ago', () => {\n20|     assert.strictEqual(relativeTime(now - 90000000, now), '1d 1h ago');\n21|   });\n22| });\n23| \n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in src/app/scene/genesis/integration/useIntegration.ts: import MediatedStore from \"../../../../core/persistence/MediatedStore\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\n};\n  private writeAttempted = false;\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nCorrect it with the SAME edit contract as before:\n- Edit by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\", \"holdsDeclaration\": \"whole\" | \"body\"}.\n  The numbers above are the file's current lines. Copy the whole range into replaceLines.\n  State what your range holds: \"whole\" when it is exactly the declaration (signature line to closing brace), \"body\" when it starts after the signature. A body-only string over a range that starts at the signature is refused.\n- Or search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n- To ADD lines without changing any existing line: {\"path\": \"...\", \"insertAfterLine\": <line>, \"text\": \"<the new lines>\"}.\n- A line-range edit must leave the function it touches COMPLETE: `replaceLines` is everything the range becomes, so a range that held a function body must still be a closed function. Replacing a function's body lines with one `if` statement deletes its closing brace and the file stops parsing.\n\nTEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.\nEvery test imports them:\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA test in tests/<name>.test.ts imports the module under test by a REAL relative specifier from tests/ — for example `../src/app/scene/genesis/integration/useIntegration.ts`.\n\nReply as JSON: {\"plan\": \"what you corrected and why (2-5 sentences)\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 30, \"lineTo\": 32, \"replaceLines\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 1500,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "length",
+   "truncated": true,
+   "usage": {
+    "promptTokens": 3546,
+    "completionTokens": 1501
+   },
+   "text": "{\n    \"plan\": \"The formatDuration and relativeTime functions were printing incorrect values. formatDuration was printing 60 seconds for durations below one minute, and relativeTime was only printing total hours for durations of a day or more. The changes correct these issues by ensuring formatDuration prints the correct format for durations below one minute and relativeTime prints days and hours for durations of a day or more.\",\n    \"edits\": [\n        {\n            \"path\": \"src/app/scene/genesis/integration/useIntegration.ts\",\n            \"lineFrom\": 169,\n            \"lineTo\": 251,\n            \"replaceLines\": \"export function formatDuration(duration: number): string {\\n  const minutes = Math.floor(duration / 60000);\\n  const seconds = Math.floor((duration % 60000) / 1000);\\n  if (minutes === 0) {\\n    return `${seconds}s`;\\n  } else {\\n    return `${minutes}m ${seconds}s`;\\n  }\\n}\\n\\nexport function relativeTime(date: number, now: number): string {\\n  const diff = now - date;\\n  const days = Math.floor(diff / (24 * 60 * 60 * 1000));\\n  const hours = Math.floor((diff % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));\\n  if (days > 0) {\\n    return `${days}d ${hours}h ago`;\\n  } else {\\n    return `${hours}h ago`;\\n  }\\n}\\n\\n/* ----------------------------- postures ----------------------------- */\\n\\nexport type Posture = \\\"pass\\\" | \\\"fail\\\" | \\\"blocked\\\" | \\\"unknown\\\";\\n\\n/**\\n * The security gate's verdict, computed the same way the server does:\\n * a scanner that did not run makes the answer BLOCKED or UNKNOWN, never\\n * PASS. A green panel must mean \\\"we checked and it was clean\\\".\\n */\\nexport function scannerPosture(\\n  scanners: { gitleaks: boolean; trivy: boolean; semgrep: boolean } | undefined,\\n  lastScan: ScanReport | null,\\n): { posture: Posture; label: string; detail: string } {\\n  if (!scanners) return { posture: \\\"unknown\\\", label: \\\"UNKNOWN\\\", detail: \\\"Scanner availability has not been reported yet.\\\" };\\n  const missing = (Object.keys(scanners) as Array<keyof typeof scanners>).filter((id) => !scanners[id]);\\n  // A missing scanner blocks the posture whether or not some OTHER scanner\\n  // ran cleanly. \\\"Gitleaks found nothing\\\" is not a clean security result\\n  // while the dependency and static-analysis checks do not exist.\\n  if (missing.length > 0) {\\n    return {\\n      posture: \\\"blocked\\\",\\n      label: \\\"BLOCKED\\\",\\n      detail: `${missing.join(\\\", \\\")} ${missing.length === 1 ? \\\"is\\\" : \\\"are\\\"} not installed, so $\\n        {lastScan ? \\\"this scan covers only part of the surface\\\" : \\\"no scan can cover the surface\\\"}. This is not a clean result.`,\\n    };\\n  }\\n  if (!lastScan) {\\n    return {\\n      posture: \\\"unknown\\\",\\n      label: \\\"NOT RUN\\\",\\n      detail: \\\"Every scanner is installed, but no scan has been run in this runtime.\\\",\\n    };\\n  }\\n  const skipped = lastScan.results.filter((result) => !result.ran).map((result) => result.scanner);\\n  if (skipped.length > 0) {\\n    return {\\n      posture: \\\"blocked\\\",\\n      label: \\\"BLOCKED\\\",\\n      detail: `${skipped.join(\\\", \\\")} did not run — this is not a clean result.`,\\n    };\\n  }\\n  if (!lastScan.gatePassed) {\\n    return { posture: \\\"fail\\\", label: \\\"FAIL\\\", detail: lastScan.summary };\\n  }\\n  return { posture: \\\"pass\\\", label: \\\"PASS\\\", detail: lastScan.summary };\\n}\\n\\n/* ------------------------------ types ------------------------------ */\\n\\nexport interface Finding {\\n  rule: string;\\n  severity: string;\\n  file: string;\\n  line: number;\\n  remediation?: string;\\n}\\n\\n/** Rule → what a human should actually do. Guidance only; no values. */\\nexport function remediationFor(rule: string): string | null {\\n  const key = rule.toLowerCase();\\n  if (key.includes(\\\"github\\\")) return \\\"Revoke the token in GitHub → Settings → Developer settings, then purge it from history before re-adding.\\\";\\n  if (key.includes(\\\"anthropic\\\") || key.includes(\\\"openai\\\") || key.includes(\\\"api-key\\\") || key.includes(\\\"generic\\\"))\\n    return \\\"Confirm whether the value is a real credential. If it is, rotate it at the provider and move it to a server-side secret store.\\\";\\n  if (key.includes(\\\"private-key\\\")) return \\\"Treat the key as compromised: rotate the certificate, and remove the file from the repository and its history.\\\";\\n  if (key.includes(\\\"aws\\\")) return \\\"Deactivate the access key in IAM, review CloudTrail for use, then rotate.\\\";\\n  return null;\\n}\\n\\n/* --------------------------- normalisation --------------------------- */\\n\\n/**\\n * Drop any field that could carry a matched secret. Scanners do not\\n * send one today; this makes that a property of the client too, so a\\n * future scanner that adds `Match` cannot leak it onto a screen.\\n */\\nexport function normaliseFinding(raw: unknown): Finding {\\n  const item = (raw ?? {}) as Record<string, unknown>;\\n  const file = typeof item.file === \\\"string\\\" ? item.file : \\\"\\\";\\n  const line = typeof item.line === \\\"number\\\" ? item.line : Number(item.line ?? 0) || 0;\\n  const rule = typeof item.rule === \\\"string\\\" ? item.rule : \\\"unknown\\\";\\n  const guidance = remediationFor(rule);\\n  return {\\n    rule,\\n    severity: typeof item.severity === \\\"string\\\" ? item.severity.toLowerCase() : \\\"unknown\\\",\\n    file,\\n    line,\\n    ...(guidance ? { remediation: guidance } : {}),\\n  };\\n}\\n\\n/* ----------------------------- postures ----------------------------- */\\n\\nexport type Posture = \\\"pass\\\" | \\\"fail\\\" | \\\"blocked\\\" | \\\"unknown\\\";\\n\\n/**\\n * The",
+   "durationMs": 448389,
+   "outcome": "no-edits"
+  },
+  {
+   "at": 1797276913030,
+   "purpose": "revision",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\nformatDuration(59950) returns \"60.0 s\". A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\nrelativeTime prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nThe test must assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nYOUR PLAN\nThe change in src/app/scene/genesis/integration/useIntegration.ts, stated in small calls.\n\nTHE CHANGE FAILED ITS CHECKS. Real output:\nSYNTAX (exit 0): ok\nTEST (exit 1): ✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.571426ms) | ✔ formatDuration keeps every output below one hour exactly as it is today (0.117324ms) | /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq/tests/useIntegration.test.ts:12 | describe('useIntegration', () => { | ^ | ReferenceError: describe is not defined | at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxnnhikr-sv5pvq/tests/useIntegration.test.ts:12:1) | at ModuleJob.run (node:internal/modules/esm/module_jo\nTYPECHECK (exit 0): ok\nYOUR LAST EDIT SET WAS REFUSED: The revision proposed no edits. Propose the edits that address the failure above.\n\n\nCURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):\n\n=== src/app/scene/genesis/integration/useIntegration.ts (432 lines; showing 169-251) ===\n--- src/app/scene/genesis/integration/useIntegration.ts lines 1-30 (top of the file: imports and first declarations) ---\n1| /**\n2|  * ==========================================================\n3|  * LÉLU — INTEGRATION STUDIO CLIENT\n4|  *\n5|  * One data layer for the four operational studios\n6|  * (Engineering, Voice, Infrastructure, Security).\n7|  *\n8|  * RULES THIS FILE ENFORCES\n9|  * ------------------------\n10|  * • A studio never invents a value. Every field it draws comes\n11|  *   from a server response; when the server says `not_configured`\n12|  *   the screen says NOT CONFIGURED.\n13|  * • No studio calls an adapter. They read the HTTP surface that\n14|  *   sits in front of `AdapterRegistry`, so the security sequence\n15|  *   (identity → relationship → policy → schema → bounded run →\n16|  *   audit + trace) cannot be bypassed by a component.\n17|  * • Polling is bounded and pauseable: no interval below 5 s, no\n18|  *   requests while the tab is hidden, one in-flight request per\n19|  *   resource, and a timeout on every call.\n20|  * • Credentials cannot be displayed even by accident: every\n21|  *   finding is normalised so a `Secret`/`Match` field is dropped\n22|  *   before it reaches a component.\n23|  * ==========================================================\n24|  */\n25| \n26| import { useCallback, useEffect, useRef, useState } from \"react\";\n27| import { sessionAuthHeader } from \"../../../../core/persistence/sessionAuth\";\n28| \n29| /* ------------------------------ types ------------------------------ */\n30| \n--- the region the objective is about ---\n169| }\n170| \n171| /* --------------------------- normalisation --------------------------- */\n172| \n173| /**\n174|  * Drop any field that could carry a matched secret. Scanners do not\n175|  * send one today; this makes that a property of the client too, so a\n176|  * future scanner that adds `Match` cannot leak it onto a screen.\n177|  */\n178| export function normaliseFinding(raw: unknown): Finding {\n179|   const item = (raw ?? {}) as Record<string, unknown>;\n180|   const file = typeof item.file === \"string\" ? item.file : \"\";\n181|   const line = typeof item.line === \"number\" ? item.line : Number(item.line ?? 0) || 0;\n182|   const rule = typeof item.rule === \"string\" ? item.rule : \"unknown\";\n183|   const guidance = remediationFor(rule);\n184|   return {\n185|     rule,\n186|     severity: typeof item.severity === \"string\" ? item.severity.toLowerCase() : \"unknown\",\n187|     file,\n188|     line,\n189|     ...(guidance ? { remediation: guidance } : {}),\n190|   };\n191| }\n192| \n193| /** Rule → what a human should actually do. Guidance only; no values. */\n194| export function remediationFor(rule: string): string | null {\n195|   const key = rule.toLowerCase();\n196|   if (key.includes(\"github\")) return \"Revoke the token in GitHub → Settings → Developer settings, then purge it from history before re-adding.\";\n197|   if (key.includes(\"anthropic\") || key.includes(\"openai\") || key.includes(\"api-key\") || key.includes(\"generic\"))\n198|     return \"Confirm whether the value is a real credential. If it is, rotate it at the provider and move it to a server-side secret store.\";\n199|   if (key.includes(\"private-key\")) return \"Treat the key as compromised: rotate the certificate, and remove the file from the repository and its history.\";\n200|   if (key.includes(\"aws\")) return \"Deactivate the access key in IAM, review CloudTrail for use, then rotate.\";\n201|   return null;\n202| }\n203| \n204| /* ----------------------------- postures ----------------------------- */\n205| \n206| export type Posture = \"pass\" | \"fail\" | \"blocked\" | \"unknown\";\n207| \n208| /**\n209|  * The security gate's verdict, computed the same way the server does:\n210|  * a scanner that did not run makes the answer BLOCKED or UNKNOWN, never\n211|  * PASS. A green panel must mean \"we checked and it was clean\".\n212|  */\n213| export function scannerPosture(\n214|   scanners: { gitleaks: boolean; trivy: boolean; semgrep: boolean } | undefined,\n215|   lastScan: ScanReport | null,\n216| ): { posture: Posture; label: string; detail: string } {\n217|   if (!scanners) return { posture: \"unknown\", label: \"UNKNOWN\", detail: \"Scanner availability has not been reported yet.\" };\n218|   const missing = (Object.keys(scanners) as Array<keyof typeof scanners>).filter((id) => !scanners[id]);\n219|   // A missing scanner blocks the posture whether or not some OTHER scanner\n220|   // ran cleanly. \"Gitleaks found nothing\" is not a clean security result\n221|   // while the dependency and static-analysis checks do not exist.\n222|   if (missing.length > 0) {\n223|     return {\n224|       posture: \"blocked\",\n225|       label: \"BLOCKED\",\n226|       detail: `${missing.join(\", \")} ${missing.length === 1 ? \"is\" : \"are\"} not installed, so ${\n227|         lastScan ? \"this scan covers only part of the surface\" : \"no scan can cover the surface\"\n228|       }. This is not a clean result.`,\n229|     };\n230|   }\n231|   if (!lastScan) {\n232|     return {\n233|       posture: \"unknown\",\n234|       label: \"NOT RUN\",\n235|       detail: \"Every scanner is installed, but no scan has been run in this runtime.\",\n236|     };\n237|   }\n238|   const skipped = lastScan.results.filter((result) => !result.ran).map((result) => result.scanner);\n239|   if (skipped.length > 0) {\n240|     return {\n241|       posture: \"blocked\",\n242|       label: \"BLOCKED\",\n243|       detail: `${skipped.join(\", \")} did not run — this is not a clean result.`,\n244|     };\n245|   }\n246|   if (!lastScan.gatePassed) {\n247|     return { posture: \"fail\", label: \"FAIL\", detail: lastScan.summary };\n248|   }\n249|   return { posture: \"pass\", label: \"PASS\", detail: lastScan.summary };\n250| }\n251| \n\n=== tests/useIntegration.test.ts (23 lines; showing 1-23) ===\n1| import { formatDuration, relativeTime } from '../src/app/scene/genesis/integration/useIntegration';\n2| \n3| import assert from 'node:assert/strict';\n4| \n5| const now = Date.now();\n6| \n7| const testCases = [\n8|   { input: 59950, expected: '1m 0s' },\n9|   { input: 90000000, expected: '1d 1h ago' }\n10| ];\n11| \n12| describe('useIntegration', () => {\n13|   testCases.forEach(({ input, expected }) => {\n14|     it(`formatDuration(${input}) should return ${expected}`, () => {\n15|       assert.strictEqual(formatDuration(input), expected);\n16|     });\n17|   });\n18| \n19|   it('relativeTime should return correct time ago', () => {\n20|     assert.strictEqual(relativeTime(now - 90000000, now), '1d 1h ago');\n21|   });\n22| });\n23| \n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in src/app/scene/genesis/integration/useIntegration.ts: import MediatedStore from \"../../../../core/persistence/MediatedStore\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\n};\n  private writeAttempted = false;\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nCorrect it with the SAME edit contract as before:\n- Edit by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\", \"holdsDeclaration\": \"whole\" | \"body\"}.\n  The numbers above are the file's current lines. Copy the whole range into replaceLines.\n  State what your range holds: \"whole\" when it is exactly the declaration (signature line to closing brace), \"body\" when it starts after the signature. A body-only string over a range that starts at the signature is refused.\n- Or search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n- To ADD lines without changing any existing line: {\"path\": \"...\", \"insertAfterLine\": <line>, \"text\": \"<the new lines>\"}.\n- A line-range edit must leave the function it touches COMPLETE: `replaceLines` is everything the range becomes, so a range that held a function body must still be a closed function. Replacing a function's body lines with one `if` statement deletes its closing brace and the file stops parsing.\n\nTEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.\nEvery test imports them:\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA test in tests/<name>.test.ts imports the module under test by a REAL relative specifier from tests/ — for example `../src/app/scene/genesis/integration/useIntegration.ts`.\n\nReply as JSON: {\"plan\": \"what you corrected and why (2-5 sentences)\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 30, \"lineTo\": 32, \"replaceLines\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 1500,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 3572,
+    "completionTokens": 657
+   },
+   "text": "{\n    \"plan\": \"The tests were failing because the global `describe` and `it` functions were not defined. I added the necessary imports for these functions at the top of the test file.\",\n    \"edits\": [\n        {\n            \"path\": \"tests/useIntegration.test.ts\",\n            \"lineFrom\": 1,\n            \"lineTo\": 1,\n            \"replaceLines\": \"import { describe, it } from 'node:test';\\nimport assert from 'node:assert/strict';\\n\\nconst now = Date.now();\\n\\nconst testCases = [\\n  { input: 59950, expected: '1m 0s' },\\n  { input: 90000000, expected: '1d 1h ago' }\\n];\\n\\ndescribe('useIntegration', () => {\\n  testCases.forEach(({ input, expected }) => {\\n    it(`formatDuration(${input}) should return ${expected}`, () => {\\n      assert.strictEqual(formatDuration(input), expected);\\n    });\\n  });\\n\\n  it('relativeTime should return correct time ago', () => {\\n    assert.strictEqual(relativeTime(now - 90000000, now), '1d 1h ago');\\n  });\\n});\\n\",\n            \"measuredOn\": \"tests/useIntegration.test.ts\",\n            \"measuredLines\": 23,\n            \"create\": \"full content\",\n            \"insertAfterLine\": 0,\n            \"text\": \"import { describe, it } from 'node:test';\\nimport assert from 'node:assert/strict';\\n\\nconst now = Date.now();\\n\\nconst testCases = [\\n  { input: 59950, expected: '1m 0s' },\\n  { input: 90000000, expected: '1d 1h ago' }\\n];\\n\\ndescribe('useIntegration', () => {\\n  testCases.forEach(({ input, expected }) => {\\n    it(`formatDuration(${input}) should return ${expected}`, () => {\\n      assert.strictEqual(formatDuration(input), expected);\\n    });\\n  });\\n\\n  it('relativeTime should return correct time ago', () => {\\n    assert.strictEqual(relativeTime(now - 90000000, now), '1d 1h ago');\\n  });\\n});\\n\",\n            \"search\": \"\",\n            \"replace\": \"\",\n            \"holdsDeclaration\": \"whole\"\n        }\n    ],\n    \"tests\": [\"tests/useIntegration.test.ts\"]\n}",
+   "durationMs": 256571,
+   "outcome": "rejected"
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-14T19:14:44.451Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 86322,
+   "chars": 707,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-14T19:15:06.909Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 22413,
+   "chars": 69,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-14T19:16:58.018Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 111077,
+   "chars": 75,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-14T19:18:37.202Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 99149,
+   "chars": 75,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-14T19:19:47.297Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 70062,
+   "chars": 601,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-14T19:21:07.330Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 79983,
+   "chars": 726,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-14T19:22:12.368Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 65004,
+   "chars": 729,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-14T19:30:20.603Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 448389,
+   "chars": 5462,
+   "finishReason": "length",
+   "truncated": true,
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-14T19:35:13.029Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 256571,
+   "chars": 1901,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  }
+ ]
+}
