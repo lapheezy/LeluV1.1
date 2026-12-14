@@ -17,14 +17,16 @@ The sheet carries no scale, so no number taken from it is measured.
 Run:  python3 build_vest.py --width 1600 --height 2000
 """
 
+import json
 import math
+import os
 import sys
 
 import numpy as np
 
 import vest_web as VW
 from lelu_geometry import box, cylinder, fan_normal, ribbon as geom_ribbon, torus, tube_along
-from lelu_render import MAT, Camera, Mesh, render, save_png
+from lelu_render import MAT, MATERIALS, Camera, Mesh, render, save_png
 
 CIRC = 980.0        # d-v-101 chest circumference, spec (proposed in H1.38)
 LEN = 330.0         # d-v-102 centre-front length, spec; the crop lands above the navel
@@ -48,17 +50,21 @@ SHOULDER_D1 = 160.0
 # not five fat lobes. Widths are half-widths, estimated from the sheet.
 # B2 round 3: thirteen thin fingers on the front, 8-20 mm wide and 30-90 mm
 # long, uneven on purpose: half-widths 4-10, depths 30-90, no two alike.
-DRIPS_FRONT = [(245.0, 10.0, 88.0), (210.0, 6.0, 54.0), (284.0, 7.5, 66.0),
-               (180.0, 5.0, 38.0), (310.0, 5.5, 47.0), (150.0, 7.5, 58.0),
-               (340.0, 4.5, 33.0), (122.0, 5.5, 41.0), (368.0, 7.0, 52.0),
-               (94.0, 4.5, 30.0), (396.0, 6.0, 44.0), (64.0, 6.5, 36.0),
-               (426.0, 4.5, 34.0)]
+# B2 round 4: the sheet's hem hangs long at the sides as well as at centre
+# front, so its outline is still 0.6 of its height wide at 90 and 95 per cent.
+# The two outer fingers are now the longest after the centre one.
+DRIPS_FRONT = [(245.0, 10.0, 88.0), (212.0, 6.0, 54.0), (286.0, 7.5, 66.0),
+               (180.0, 5.0, 38.0), (312.0, 5.5, 47.0), (150.0, 7.5, 58.0),
+               (340.0, 4.5, 33.0), (122.0, 5.5, 82.0), (368.0, 7.0, 52.0),
+               (92.0, 4.5, 44.0), (398.0, 6.0, 78.0), (50.0, 6.5, 86.0),
+               (440.0, 4.5, 84.0)]
 DRIPS_BACK = [(245.0, 9.0, 52.0), (206.0, 5.5, 36.0), (286.0, 6.5, 42.0),
               (166.0, 4.5, 31.0), (324.0, 5.0, 34.0), (130.0, 6.5, 44.0),
               (360.0, 4.5, 32.0), (96.0, 5.0, 36.0), (398.0, 4.5, 31.0),
               (66.0, 4.5, 33.0), (430.0, 5.0, 32.0)]
 
 WEB_STATS = {}
+WEB_BAND_STATS = {}   # the webbing's own width across the side seam, in mm
 RIM_STATS = {}   # one entry per panel: how many beads were swept and how
 RIM_LOOPS = {}   # the (s, y) ring centres of every bead, for the chord test
 RIM_CELLS = {}   # the layout cell behind each bead, so the test can densify it
@@ -601,6 +607,10 @@ def sensor_node(mesh, surf, s_c, y_c, name):
               MAT["pod_black"], nu=28, nv=12)
     torus(mesh, f"{name} ring", p + n * 3.0, right, up, 10.4, 10.4, 1.5,
           MAT["ring_glow"], nu=36, nv=8)
+    # B2 round 4: a collar of gel over the rim, so the pod sits in the web and
+    # is not a disc lying on the surface.
+    torus(mesh, f"{name} gel collar", p + n * 2.2, right, up, 12.6, 12.6, 3.4,
+          MAT["gel_neon"], nu=36, nv=10)
     _lily(mesh, f"{name} lily", p + n * 4.0, n, right, up, 4.6, scl=1.25)
 
 
@@ -659,7 +669,9 @@ def webbing_belt(mesh, seam_u, name):
     B2 round 3: 35 mm wide and 5 mm thick, set 3.4 mm clear of the gel so the
     two surfaces never intersect, and each buckle stands 6 mm off the webbing.
     """
-    ys = np.linspace(6.0, 190.0, 28)
+    # round 4: the fit narrows the vest, so the webbing is cut to the hem it
+    # now has; it used to hang 40 mm past the bottom of the gel.
+    ys = np.linspace(24.0, 168.0, 24)
     pts, nrms = [], []
     th = theta_of_u(np.array([seam_u]))[0]
     out = np.array([math.sin(th) / A, 0.0, math.cos(th) / B])
@@ -671,7 +683,10 @@ def webbing_belt(mesh, seam_u, name):
         nrms.append(out)
     # B2 round 3: a band built on the body's own surface, so it curves with the
     # rib cage. A flat strip on the seam read as a plate from the side.
+    # B2 round 4: 35 mm of the side, measured on the band itself, not the 70 mm
+    # the buckle and its prongs made it look.
     us = np.linspace(seam_u - 17.5, seam_u + 17.5, 7)
+    WEB_BAND_STATS[name] = round(float(np.abs(us[-1] - us[0])), 1)
     Pw = np.zeros((len(us), len(ys), 3))
     Nw = np.zeros((len(us), len(ys), 3))
     for i, u in enumerate(us):
@@ -726,12 +741,22 @@ def gel_rope(mesh, name, P, radii, mat, seg=14, flat=1.0):
         fan_normal(mesh, name + (" start" if end == 0 else " end"), ring[end], T[end] * sgn, mat)
 
 
-def gel_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w=20.0):
-    """A 40 mm gel rope over the shoulder, front edge to back edge.
+def gel_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w=9.5,
+              offsets=(-11.0, 11.0)):
+    """Two separate gel straps over each shoulder, front edge to back edge.
 
-    B2 round 3: a round rope, 20 mm radius at its crown, that melts into each
-    panel edge instead of ending in a flat tab.
+    B2 round 4: one 40 mm rope read as a single collar plate at the shoulder.
+    The sheet shows two straps with a gap a finger goes through, so each side
+    now carries two 19 mm ropes, 22 mm apart, and their ends melt into the
+    panel edge instead of stopping in a flat tab.
     """
+    for k, shift in enumerate(offsets):
+        _one_strap(mesh, sf0 + sf_dir * shift, sf_dir, sb0 + sb_dir * shift,
+                   sb_dir, f"{name} {k + 1}", half_w)
+
+
+def _one_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w):
+    """One round gel rope from the front panel edge to the back panel edge."""
     s_f = sf0 + sf_dir * 120.0
     s_b = sb0 + sb_dir * 120.0
     u_f = -293.0 + s_f
@@ -753,9 +778,9 @@ def gel_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w=20.0):
     P = np.array(P)
     n = len(P)
     radii = np.full(n, half_w)
-    radii[:4] = [2.0, 8.0, 15.0, 19.0]
-    radii[-4:] = [19.0, 15.0, 8.0, 2.0]
-    gel_rope(mesh, name, P, radii, MAT["gel_neon"], seg=16, flat=0.36)
+    radii[:4] = [2.0, 5.0, 8.0, 9.0]
+    radii[-4:] = [9.0, 8.0, 5.0, 2.0]
+    gel_rope(mesh, name, P, radii, MAT["gel_neon"], seg=16, flat=0.55)
 
 
 def body_form(mesh, inset=5.5):
@@ -792,6 +817,66 @@ def body_form(mesh, inset=5.5):
     fan_normal(mesh, "display form bottom", P[0], [0, -1, 0], MAT["form_grey"])
 
 
+SHEET_PROFILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "..", "reference", "lelu-vest-profile.json")
+FIT_STATS = {}    # the x/z scale applied at each 5 % band, from the sheet
+
+
+def fit_to_sheet(mesh, limit=(0.55, 1.15)):
+    """Scale the vest and the form so the outline matches the sheet's widths.
+
+    B2 round 4: the outline came from constants, so the model was 1.01 of its
+    own height wide at the chest where the sheet is 0.70, and IoU sat at 0.38.
+    The widths now come from `reference/lelu-vest-profile.json`, written by
+    `ref_mask.py` from the hand-cut mask: at each 5 % band, the model's own
+    extent is measured and every vertex is scaled in x and z by the ratio to the
+    sheet's width there. The height does not change, so the scale is the only
+    thing that moves. The factor is clamped and smoothed, so one narrow band (a
+    drip tip) cannot stretch the mesh it belongs to.
+    """
+    try:
+        with open(SHEET_PROFILE) as f:
+            prof = json.load(f)
+    except OSError:
+        return None
+    bands = np.array([p["height_pct"] / 100.0 for p in prof["widths"]], float)
+    want_w = np.array([p["width_over_height"] for p in prof["widths"]], float)
+
+    gel = []
+    for i in range(len(mesh.parts)):
+        if any(MATERIALS[int(k)].get("gel") for k in np.unique(mesh._m[i])):
+            gel.append(mesh._v[i])
+    if not gel:
+        return None
+    V = np.vstack(gel)
+    top, bot = float(V[:, 1].max()), float(V[:, 1].min())
+    H = max(top - bot, 1.0)
+    f_all = (top - V[:, 1]) / H
+    cur = np.zeros(len(bands))
+    for j, f in enumerate(bands):
+        sel = np.abs(f_all - f) < 0.035
+        cur[j] = 2.0 * float(np.abs(V[sel, 0]).max()) if sel.any() else 0.0
+    want = want_w * H
+    fac = np.where(cur > 1.0, want / np.maximum(cur, 1e-6), 1.0)
+    fac = np.clip(fac, limit[0], limit[1])
+    fac = 0.5 * fac + 0.25 * (np.roll(fac, 1) + np.roll(fac, -1))
+    for i in range(len(mesh.parts)):
+        v = mesh._v[i]
+        k = np.interp((top - v[:, 1]) / H, bands, fac)
+        v[:, 0] *= k
+        v[:, 2] *= k
+        n = mesh._n[i]
+        n[:, 0] /= k
+        n[:, 2] /= k
+        n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    FIT_STATS.update({"height_mm": round(H, 2),
+                      "factor": [round(float(x), 3) for x in fac],
+                      "width_over_height": [round(float(w), 3) for w in want_w]})
+    print("  fit to sheet: height %.1f mm, x/z scale %.2f to %.2f"
+          % (H, fac.min(), fac.max()))
+    return fac
+
+
 def build(with_form=False):
     WEB_STATS.clear()
     m = Mesh()
@@ -806,7 +891,7 @@ def build(with_form=False):
     # B2 round 3: the sheet's 19, so 17-19 here, and uneven. Two tall petals run
     # down the chest (row 2, 60-100 mm), with smaller ones between them; the
     # rows are not the same height and no two petals share a size.
-    panel(m, front, top_front, "V-01 front panel", VW.SEED, [5, 5, 5, 4, 3],
+    panel(m, front, top_front, "V-01 front panel", VW.SEED, [6, 5, 5, 4, 3],
           DRIPS_FRONT, skip=pod_skip, rs=(20.0, 30.0), gap=16.0,
           tilt=(0.14, 0.50), elong=(0.30, 0.46),
           rs_rows=[(27.0, 35.0), (24.0, 32.0), (23.0, 30.0), (22.0, 29.0),
@@ -834,6 +919,7 @@ def build(with_form=False):
         sensor_node(m, back, 245.0, y_n, f"V-02 spine node {y_n:.0f}")
     if with_form:
         body_form(m)
+    fit_to_sheet(m)
     for nm in sorted(WEB_STATS):
         st = WEB_STATS[nm]
         print(f"  web {nm}: {st['cells']} openings placed, {st['openings']} open voids, "

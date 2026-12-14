@@ -160,8 +160,10 @@ def drips(s, lobes):
         # B2 round 3: a finger of gel. Parallel sides to 45 per cent of its
         # width, then a half-ellipse tip, so it reads as a hanging drop and not
         # as a wedge (a plain ellipse tip over a 1.6 mm grid is a needle).
+        # B2 round 4: a half-circle tip. The 0.35 power left a needle at the
+        # end, so a drip read as an icicle; square root ends in a round drop.
         inner = np.clip((u - 0.40) / 0.60, 0.0, 1.0)
-        prof = np.clip(1.0 - inner * inner, 0.0, 1.0) ** 0.35
+        prof = np.clip(1.0 - inner * inner, 0.0, 1.0) ** 0.5
         out = out + np.where(u < 1.0, dep * prof, 0.0)
     return out
 

@@ -593,6 +593,16 @@ def gel_composite(img, gmesh, cam, W, H, solid_depth, band=400, y_off=0,
         return img
     hf = H if h_full is None else h_full
     out = img.copy()
+    # B2 round 4: the refracted sample is read from a blurred copy of the shaded
+    # body. A 1-pixel line behind the gel (a strand edge, the webbing) was being
+    # sampled as a 1-pixel line in front of it, which is what made the vertical
+    # streaks across the chest. Two 5-tap passes widen the sample to about 6 px,
+    # so a line that thin cannot come through, while the body still does.
+    blur = img
+    for _ in range(2):
+        blur = (blur * 0.40
+                + np.roll(blur, 1, 0) * 0.15 + np.roll(blur, -1, 0) * 0.15
+                + np.roll(blur, 1, 1) * 0.15 + np.roll(blur, -1, 1) * 0.15)
     for y0 in range(0, H, band):
         y1 = min(y0 + band, H)
         m = near[y0:y1]
@@ -617,16 +627,12 @@ def gel_composite(img, gmesh, cam, W, H, solid_depth, band=400, y_off=0,
         t = eta * d - (eta * ci + np.sqrt(k)) * N
         # offsets are in pixels: 0.9 per mm of gel, so a 7 mm strand shifts the
         # background about 6 px and the body stays recognisable behind it.
-        off = np.clip(0.9 * thick, 0.6, 5.0)
+        # B2 round 4: 0.55 px per mm and no more than 2.5 px of shift, because a
+        # bigger shift pulls a neighbouring strand into the sample.
+        off = np.clip(0.55 * thick, 0.5, 2.5)
         sx = np.clip(xs + (t * cam.r).sum(-1) * off, 0, W - 1).astype(np.int32)
         sy = np.clip(ys - (t * cam.u).sum(-1) * off, 0, H - 1).astype(np.int32)
-        behind = img[sy, sx]
-        for dy in (-1, 0, 1):
-            for dx in (-1, 0, 1):
-                if dx or dy:
-                    behind = behind + img[np.clip(sy + dy, 0, H - 1),
-                                          np.clip(sx + dx, 0, W - 1)]
-        behind = behind / 9.0
+        behind = blur[sy, sx]
 
         # tint: neon where thin, deep olive where thick (the sheet's own ramp)
         f = np.clip((thick - 1.0) / 7.0, 0, 1)[..., None]

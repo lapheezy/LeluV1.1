@@ -200,6 +200,19 @@ class CleanMesh(unittest.TestCase):
                 if not m.any():
                     continue
                 sec = np.array([bv.point_u(s, y, 0.0) for s in s_line])
+                # round 4: the web is scaled in x and z to the sheet's widths, so
+                # the section it is measured against is scaled by the same band
+                # factor, or every vertex reads as a stray.
+                fac = bv.FIT_STATS.get("factor")
+                if fac:
+                    top = bv.FIT_STATS["height_mm"]
+                    bot = float(np.asarray(self.mesh.v)[:, 1].min())
+                    f = (float(np.asarray(self.mesh.v)[:, 1].max() - y) /
+                         max(float(np.asarray(self.mesh.v)[:, 1].max() - bot), 1.0))
+                    k = float(np.interp(f, np.linspace(0, 1, len(fac)), fac))
+                    sec = sec.copy()
+                    sec[:, 0] *= k
+                    sec[:, 2] *= k
                 d = np.linalg.norm(V[m][:, None, :] - sec[None, :, :], axis=2).min(1)
                 worst = max(worst, float(d.max()))
             # the bead is 8.4 mm across and 1.2 mm proud, so a rim vertex sits
@@ -394,9 +407,11 @@ class B2Round3(unittest.TestCase):
 
     def test_the_straps_are_round_gel(self):
         names = [p[0] for p in self.mesh.parts]
+        # round 4: two separate straps per shoulder, so four in all, and the
+        # gap between each pair is what the owner asked to see.
         straps = [n for n in names if "shoulder strap" in n
                   and not n.endswith(("start", "end"))]
-        self.assertEqual(len(straps), 2, straps)
+        self.assertEqual(len(straps), 4, straps)
 
     def test_the_body_has_a_shoulder_slope_and_a_neck(self):
         # measure the form itself: its half width at the chest against its half
