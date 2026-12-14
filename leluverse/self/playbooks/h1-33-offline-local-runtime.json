@@ -24,11 +24,24 @@
       "why": "H1.33's five runs all ended status=failed, failure=malformed-output, filesChanged=[]. The reply wrapped the test file in a backtick literal with real line breaks, so JSON did not parse at char 474 and nothing was applied. A run that ends awaiting-approval has a created tests/<name>.test.ts; a run that ends failed with no changed files has no test, and the three-arm check has nothing to measure. Do not replace a missing test with one written by hand — that changes who did the work."
     },
     {
+      "id": "measured-edits",
+      "title": "Give a line-range edit the file it was measured on, and keep a replaced body closed",
+      "kind": "tsx",
+      "script": "scripts/h1-33/replay-edits.ts",
+      "why": "A line-range edit must carry measuredOn (the path whose numbered lines lineFrom/lineTo were copied from) and measuredLines (that file's line count), and applyGeneratedEdits checks them before it checks the range: a range copied from one file and sent with another file's path is refused with both names, and a file that changed under the edit is refused for that reason instead of a line-count error. A replacement that opens more blocks than it closes is repaired with the missing closers, at the indentation of the line the range ended on, so the change is kept and the file still parses. tests/engineering-edits-measured.test.ts holds a test for each case."
+    },
+    {
       "id": "verdict",
       "title": "Show the guard's own verdict on her edit set when a run changes nothing",
       "kind": "tsx",
       "script": "scripts/h1-33/replay-edits.ts",
       "why": "A run that ends changed=0 keeps her reply text but not the refusal she received. This script replays one reply's edits, byte for byte, through the same exported applyGeneratedEdits against the file state the run started from (--ref <commit>), and prints the refusal verbatim. It writes nothing. The refusal text is also quoted in the prompt of her next call, which is the other place to read it; when a run ends without a change, quote one of the two, never a summary."
+    },
+    {
+      "id": "lanes",
+      "title": "Run the two calls on the lane that can finish, and name the lane",
+      "kind": "note",
+      "why": "Measured 2026-12-14 on four CPU threads: the 1.5B answered at 6-7 tokens/s and wrote no runnable file; the 7B (4,683,074,336 bytes, sha256 1664fcca…) wrote a real test at 1.01 tokens/s but its fix call was aborted at the 600 s deadline with zero tokens; the free remote lane wrote the test and the fix at about 1-2 s per call. Groq enforces a daily token limit PER MODEL (openai/gpt-oss-120b was at 198242 of 200000; qwen/qwen3.8-27b had its own bucket), so a quota refusal on one model does not mean the provider is down — list /models, then pin GROQ_MODEL. A fix call needs the function's real line numbers in the objective, or the model edits the wrong function."
     },
     {
       "id": "gates",

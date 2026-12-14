@@ -1,0 +1,5 @@
+
+[h1.20:h1-33-call1-or] provider=openrouter used=/ status=blocked inspected=0 changed=0 revisions=0
+[h1.20:h1-33-call1-or] checks: 
+[h1.20:h1-33-call1-or] attribution: {"lelu-tool-execution":3,"lelu-reasoning":1}
+[h1.20:h1-33-call1-or] files: (none)

@@ -1,0 +1,5 @@
+
+[h1.20:h1-33-call2-gqwen] provider=groq used=Groq/qwen/qwen3.8-27b status=failed failure=checks-failed inspected=1 changed=1 revisions=3
+[h1.20:h1-33-call2-gqwen] checks: syntax=true test=false typecheck=true syntax=true test=false typecheck=true syntax=true test=false typecheck=true syntax=true test=false typecheck=true
+[h1.20:h1-33-call2-gqwen] attribution: {"lelu-tool-execution":5,"lelu-reasoning":8,"automated-validation":15}
+[h1.20:h1-33-call2-gqwen] files: src/app/scene/genesis/integration/useIntegration.ts

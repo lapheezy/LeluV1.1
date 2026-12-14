@@ -1,0 +1,101 @@
+{
+ "mission": "H1.20",
+ "label": "h1-33-call1-groq",
+ "harness": "scripts/h1-20/engineering.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "`formatDuration` in src/app/scene/genesis/integration/useIntegration.ts renders any duration of one hour or more as minutes only: 3600000 ms becomes \"60m 0s\" and 5400000 ms becomes \"90m 0s\". It must render \"1h 0m\" and \"1h 30m\" instead, and every output below one hour must stay exactly as it is today (\"240 ms\", \"1.5 s\", \"5m 5s\").\n\nThis task is the test only. Create the file tests/001-useIntegration.test.ts with a node:test test that imports formatDuration from ../src/app/scene/genesis/integration/useIntegration and asserts the hour cases: formatDuration(3600000) === \"1h 0m\" and formatDuration(5400000) === \"1h 30m\". Add a second test that keeps the sub-hour values. The test must fail on the current code. Do not change src/: the fix comes in a later task.",
+ "objectiveSource": "docs/missions/h1-33/evidence/objective-call1-test.txt",
+ "provider": "groq",
+ "allowCloud": true,
+ "passes": 4,
+ "startedAt": "2026-12-14T09:18:26.327Z",
+ "finishedAt": "2026-12-14T09:18:27.819Z",
+ "wallMs": 1492,
+ "runId": "internal-mxn28izc-um9fgs",
+ "status": "failed",
+ "failure": {
+  "kind": "objective",
+  "detail": "selection returned no usable target: "
+ },
+ "providerUsed": "Groq",
+ "modelUsed": "openai/gpt-oss-120b",
+ "issue": "",
+ "plan": "",
+ "filesInspected": [],
+ "filesChanged": [],
+ "checks": [],
+ "revisions": 0,
+ "diff": [],
+ "baseHashes": {},
+ "attribution": [
+  {
+   "at": 1797239906329,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "`formatDuration` in src/app/scene/genesis/integration/useIntegration.ts renders any duration of one hour or more as minutes only: 3600000 ms becomes \"60m 0s\" and 5400000 ms becomes \"90m 0s\". It must render \"1h 0m\" and \"1h 30m\" instead, and every output below one hour must stay exactly as it is today (\"240 ms\", \"1.5 s\", \"5m 5s\").\n\nThis task is the test only. Create the file tests/001-useIntegration.test.ts with a node:test test that imports formatDuration from ../src/app/scene/genesis/integration"
+  },
+  {
+   "at": 1797239906329,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1797239906604,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1658 code files (src, plugins, scripts and root) and 430 test files listed in /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxn28izc-um9fgs, across 225 real directories."
+  },
+  {
+   "at": 1797239907818,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 1204
+  }
+ ],
+ "attributionByActor": {
+  "lelu-tool-execution": 3,
+  "lelu-reasoning": 1
+ },
+ "approval": null,
+ "appliedToRealProject": false,
+ "workspace": {
+  "id": "internal-mxn28izc-um9fgs",
+  "root": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxn28izc-um9fgs"
+ },
+ "replies": [
+  {
+   "at": 1797239907818,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\n`formatDuration` in src/app/scene/genesis/integration/useIntegration.ts renders any duration of one hour or more as minutes only: 3600000 ms becomes \"60m 0s\" and 5400000 ms becomes \"90m 0s\". It must render \"1h 0m\" and \"1h 30m\" instead, and every output below one hour must stay exactly as it is today (\"240 ms\", \"1.5 s\", \"5m 5s\").\n\nThis task is the test only. Create the file tests/001-useIntegration.test.ts with a node:test test that imports formatDuration from ../src/app/scene/genesis/integration/useIntegration and asserts the hour cases: formatDuration(3600000) === \"1h 0m\" and formatDuration(5400000) === \"1h 30m\". Add a second test that keeps the sub-hour values. The test must fail on the current code. Do not change src/: the fix comes in a later task.\n\nCANDIDATE SOURCE FILES (40 of 1658; only these are real):\nsrc/app/scene/genesis/integration/useIntegration.ts\nsrc/app/scene/genesis/avatar/presentationProfile.ts\nsrc/app/scene/genesis/chat/chatExpand.ts\nsrc/app/scene/genesis/GenesisScene.tsx\nsrc/app/scene/genesis/useGenesisScene.ts\nsrc/app/scene/genesis/WorldScene.tsx\nsrc/app/scene/genesis/engines/CivilizationEngine.ts\nsrc/app/scene/genesis/engines/CreationEngine.ts\nsrc/app/scene/genesis/engines/EvolutionEngine.ts\nsrc/app/scene/genesis/engines/ExpansionEngine.ts\nsrc/app/scene/genesis/engines/GrowthEngine.ts\nsrc/app/scene/genesis/engines/InteractionEngine.ts\nsrc/app/scene/genesis/engines/MemoryEvolutionEngine.ts\nsrc/app/scene/genesis/engines/SimulationEngine.ts\nsrc/app/scene/genesis/engines/WeatherEngine.ts\nsrc/app/scene/genesis/GenesisCommandPalette.tsx\nsrc/app/scene/genesis/GenesisEngineeringCommandPanel.tsx\nsrc/app/scene/genesis/GenesisNotificationCenter.tsx\nsrc/app/scene/genesis/GenesisNotificationsPanel.tsx\nsrc/app/scene/genesis/GenesisRenderPanel.tsx\nsrc/app/scene/genesis/GenesisTheme.ts\nsrc/app/scene/genesis/home/homeConceptNotes.ts\nsrc/app/scene/genesis/home/homeWeather.ts\nsrc/app/scene/genesis/home/terminalCommands.ts\nsrc/app/scene/genesis/integration/EngineeringStudioPanel.tsx\nsrc/app/scene/genesis/integration/InfrastructureMonitorPanel.tsx\nsrc/app/scene/genesis/integration/SecurityCenterPanel.tsx\nsrc/app/scene/genesis/integration/StudioShell.tsx\nsrc/app/scene/genesis/integration/VoiceStudioPanel.tsx\nsrc/app/scene/genesis/render/CoreEmission.tsx\nsrc/app/scene/genesis/render/CoreMemoryVeins.tsx\nsrc/app/scene/genesis/render/CoreMorphology.ts\nsrc/app/scene/genesis/render/CoreOrbitalRings.tsx\nsrc/app/scene/genesis/render/CoreToPlanet.tsx\nsrc/app/scene/genesis/render/CoreVisualState.ts\nsrc/app/scene/genesis/render/CosmicField.tsx\nsrc/app/scene/genesis/render/DebugPlanet.tsx\nsrc/app/scene/genesis/render/GenesisRenderer.tsx\nsrc/app/scene/genesis/render/GeoData.ts\nsrc/app/scene/genesis/render/GeoPipeline.ts\n\nTest files (60 shown):\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\ntests/chat-universe-model.test.ts\ntests/claim-grounding.test.ts\ntests/claims.test.ts\ntests/cognition-chat-integration.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1502,
+    "completionTokens": 388
+   },
+   "text": "{\n  \"files\": [],\n  \"issue\": \"The function formatDuration in src/app/scene/genesis/integration/useIntegration.ts incorrectly formats durations of one hour or more as minutes only (e.g., 3600000 ms → \\\"60m 0s\\\"). This test will expose that bug by asserting the expected hour‑minute format while also confirming that sub‑hour formatting remains unchanged.\",\n  \"plan\": \"Create a new test file tests/001-useIntegration.test.ts using the built‑in node:test framework. The test will import formatDuration, check that 3600000 ms yields \\\"1h 0m\\\" and 5400000 ms yields \\\"1h 30m\\\", and also verify a few sub‑hour examples (e.g., \\\"240 ms\\\", \\\"1.5 s\\\", \\\"5m 5s\\\") to ensure existing behavior is preserved. No source changes are made; the test will fail on the current implementation.\",\n  \"tests\": [\"tests/001-useIntegration.test.ts\"]\n}",
+   "durationMs": 1204
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-14T09:18:27.818Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1204,
+   "chars": 824,
+   "finishReason": "stop"
+  }
+ ]
+}

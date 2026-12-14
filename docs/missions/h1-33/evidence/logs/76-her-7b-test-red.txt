@@ -1,0 +1,89 @@
+=== H1.33 log 76 — the 7B's own test against the unfixed source
+date: 2026-12-14T09:03:42Z
+command: tsx --test tests/001-useIntegration.test.ts
+▶ formatDuration
+  ✖ should format 3600000 ms as 1h 0m (1.778122ms)
+  ✖ should format 5400000 ms as 1h 30m (0.241339ms)
+  ✔ should format 240 ms as 240 ms (0.102945ms)
+  ✔ should format 1500 ms as 1.5 s (0.073607ms)
+  ✖ should format 300 ms as 5m 0s (0.155231ms)
+✖ formatDuration (3.316091ms)
+ℹ tests 5
+ℹ suites 1
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 313.47105
+
+✖ failing tests:
+
+test at tests/001-useIntegration.test.ts:1:393
+✖ should format 3600000 ms as 1h 0m (1.778122ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '60m 0s' !== '1h 0m'
+  
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/001-useIntegration.test.ts:16:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '60m 0s',
+    expected: '1h 0m',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/001-useIntegration.test.ts:1:393
+✖ should format 5400000 ms as 1h 30m (0.241339ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '90m 0s' !== '1h 30m'
+  
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/001-useIntegration.test.ts:16:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '90m 0s',
+    expected: '1h 30m',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/001-useIntegration.test.ts:1:393
+✖ should format 300 ms as 5m 0s (0.155231ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '300 ms' !== '5m 0s'
+  
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/001-useIntegration.test.ts:16:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '300 ms',
+    expected: '5m 0s',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT_CODE=1

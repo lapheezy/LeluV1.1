@@ -1,0 +1,5 @@
+`formatDuration` in src/app/scene/genesis/integration/useIntegration.ts renders any duration of one hour or more as minutes only: 3600000 ms becomes "60m 0s" and 5400000 ms becomes "90m 0s". It must render "1h 0m" and "1h 30m" instead, and every output below one hour must stay exactly as it is today ("240 ms", "1.5 s", "5m 5s").
+
+The file under test is src/app/scene/genesis/integration/useIntegration.ts; select it as the file to inspect.
+
+This task is the test only. Create the file tests/001-useIntegration.test.ts with a node:test test that imports formatDuration from ../src/app/scene/genesis/integration/useIntegration and asserts the hour cases: formatDuration(3600000) === "1h 0m" and formatDuration(5400000) === "1h 30m". Add a second test that keeps the sub-hour values. The test must fail on the current code. Do not change src/: the fix comes in a later task.

@@ -1,0 +1,22 @@
+=== H1.33 log 78 — the Groq lane's own test against her own fix
+date: 2026-12-14T09:35:14Z
+command: tsx --test tests/001-useIntegration.test.ts
+▶ formatDuration
+  ✔ formats milliseconds (0.770203ms)
+  ✔ formats seconds (0.177265ms)
+  ✔ formats minutes and seconds (0.093317ms)
+  ✔ formats hours and minutes for 1 hour (0.080365ms)
+  ✔ formats hours and minutes for 1.5 hours (0.088936ms)
+  ✔ returns dash for null (0.08371ms)
+  ✔ returns dash for undefined (0.076248ms)
+  ✔ returns dash for NaN (0.128801ms)
+✔ formatDuration (2.713319ms)
+ℹ tests 8
+ℹ suites 1
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 334.85682
+EXIT_CODE=0

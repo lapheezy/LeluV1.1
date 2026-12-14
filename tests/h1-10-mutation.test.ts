@@ -84,7 +84,9 @@ describe("line-addressed edits", () => {
     ]);
     assert.equal(applied.ok, false);
     if (applied.ok) return;
-    assert.match(applied.error, /outside this file, which has 8 lines/);
+    // H1.33: the refusal now names the file the range does not exist in, because the same
+    // message used to read like the model's arithmetic error on the wrong file.
+    assert.match(applied.error, /does not exist in src\/app\/scene\/thread\/ThreadStage\.tsx, which has 8 lines/);
     assert.match(applied.error, /1\| import \{ useSyncExternalStore \}/);
     // Prefix `5| ` plus the line's own two-space indent.
     assert.match(applied.error, /5\| {3}const store = MediatedStore\.getInstance\(\);/);

@@ -1,0 +1,5 @@
+
+[h1.20:h1-33-call2-gqwen-b] provider=groq used=Groq/qwen/qwen3.8-27b status=awaiting-approval inspected=1 changed=2 revisions=0
+[h1.20:h1-33-call2-gqwen-b] checks: syntax=true test=true typecheck=true
+[h1.20:h1-33-call2-gqwen-b] attribution: {"lelu-tool-execution":6,"lelu-reasoning":2,"automated-validation":3,"human-approval":1}
+[h1.20:h1-33-call2-gqwen-b] files: src/app/scene/genesis/integration/useIntegration.ts, tests/001-useIntegration.test.ts

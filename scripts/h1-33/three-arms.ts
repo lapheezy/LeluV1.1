@@ -35,6 +35,8 @@ function arg(name: string): string {
 const workspace = path.resolve(arg("workspace"));
 const testPath = arg("test");
 const sourcePath = arg("source");
+/** The commit that carries the UNFIXED source, for arm C. HEAD once a fix is committed. */
+const baseRef = process.argv.includes("--ref") ? arg("ref") : "HEAD";
 const sourceFile = path.join(workspace, sourcePath);
 const testFile = path.join(workspace, testPath);
 
@@ -43,7 +45,7 @@ for (const file of [sourceFile, testFile]) {
 }
 
 const original = readFileSync(sourceFile, "utf8");
-const head = execFileSync("git", ["show", `HEAD:${sourcePath}`], { encoding: "utf8" });
+const head = execFileSync("git", ["show", `${baseRef}:${sourcePath}`], { encoding: "utf8" });
 
 /** The incomplete fix: an hour unit, no remaining minutes. */
 function incomplete(source: string): string {
@@ -102,6 +104,7 @@ process.stdout.write(
     `workspace ${workspace}`,
     `test      ${testPath}`,
     `source    ${sourcePath}`,
+    `arm C ref ${baseRef}`,
     "",
     ...rows.map(
       (row) => `${row.arm.padEnd(38)} exit=${row.exitCode} ${label(row.exitCode).padEnd(4)} (${row.verdict})`,

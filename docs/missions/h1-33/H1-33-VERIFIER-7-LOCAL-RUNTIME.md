@@ -427,3 +427,138 @@ Two more tests than the last run, both hers, both passing.
 The non-zero exit is the 15 pre-existing failures, not this change. `npm run typecheck` stays at 9
 errors, all in `src/core/projects/flagship/Specification.ts`, `TestChecks.ts` and
 `spec/PendantSpecification.ts` — not touched here (log 72, §13).
+
+## 16. Two applier fixes, then the 7B and the free remote lane
+
+### 16.1 An edit carries the file it was measured on
+
+`GeneratedEdit` has `measuredOn` (the path whose numbered lines `lineFrom`/`lineTo` were copied
+from) and `measuredLines` (that file's line count). `EDIT_REPLY_SCHEMA` requires both on a line-range
+edit, and `IMPLEMENTATION_SYSTEM` states it. `applyGeneratedEdits` checks them FIRST, in this order:
+
+1. `measuredOn` is not `path` → refused, naming both files: "the range 148-150 was measured on X, but
+   the edit names Y".
+2. `measuredLines` is not the line count of the copy the edit is applied to → refused as "the file
+   changed under the edit", with both counts.
+3. only then the range is checked against `path`, and that message now names `path` and says whether
+   the range was measured on `path` itself (so the file changed) or elsewhere.
+
+Test: `tests/engineering-edits-measured.test.ts`, "a range measured on another file is refused by
+name, not by line count" — a 300-line file and a 28-line file, range 148-150, `measuredOn` = the
+300-line file; the refusal names both and does not say "outside this file". A second test covers the
+changed-file reason. The one existing test that asserted the old wording
+(`tests/h1-10-mutation.test.ts`) was updated to the new file-named message; it still asserts the
+refusal and the numbered lines.
+
+### 16.2 A body replacement keeps its closing brace
+
+A line-range replacement that opens more blocks than it closes is now repaired, not refused: the
+applier counts the brace deficit of the candidate file and appends the missing closers at the
+indentation of the line the range ended on. The change survives; the file still parses.
+
+Test: "a one-statement body replacement applies and keeps the closing brace" — a two-line body of a
+real function replaced by one `if`; the result is accepted, the brace counts match, the TypeScript
+parser reports no diagnostics, and `unbalancedEditRefusal` returns "".
+
+Both fixes: `evidence/logs/75-applier-fixes.txt` — 3/3 new tests and 24/24 with the existing edit-path
+tests, `EXIT_CODE=0`. Typecheck stays at 9 pre-existing `flagship` errors (`evidence/typecheck-r9.log`).
+
+### 16.3 The 7B, on the same two calls
+
+File: `Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf` from
+`bartowski/Qwen2.5-Coder-7B-Instruct-GGUF`, **4,683,074,336 bytes**, sha256
+`1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6`.
+
+| call | wall | calls | output tokens | tokens/s | status | changed |
+|---|---|---|---|---|---|---|
+| 1 write the test | 1,063.6 s | 3 | 159 selection + 303 implementation | 1.37 / 1.01 | failed · checks-failed | 1 |
+| 2 write the fix | ~600 s | 2 | 145 selection, 0 implementation | 1.44 / 0 | failed · aborted | 0 |
+
+Call one: **she wrote a real test**, 19 lines, `node:test` plus `assert`, importing `formatDuration`,
+with the hour cases and sub-hour cases. It is red for the right reason (5 tests, 2 pass, 3 fail,
+`EXIT_CODE=1`, `evidence/logs/76-her-7b-test-red.txt`). Two of her five assertions are wrong: she
+expects `formatDuration(300) === "5m 0s"` and `5400000` quoted correctly; the 300 ms case cannot pass
+under correct code.
+
+Call two: the implementation generation was aborted at the 600 s deadline with **0 tokens returned**
+(`routerLedger`: `durationMs 600457`, "This operation was aborted"). At 1.01 tokens/s a 400-token
+edit set needs about 400 s and her first reply needed more than the window allows. So the 7B wrote the
+test and could not write the fix in time.
+
+### 16.4 The free remote lane, same two calls
+
+Groq's `openai/gpt-oss-120b` answered once (selection, 388 tokens) and then refused at the daily limit:
+"tokens per day (TPD): Limit 200000, Used 198242" for all three keys. OpenRouter refused with
+`free-models-per-day`. Both providers stay configured and usable; nothing was disabled.
+
+Groq's limit is per model, so the same free lane was used with **`qwen/qwen3.8-27b`** (listed by the
+account's own `/models`, answers with non-empty content, its own daily bucket).
+
+| call | wall | calls | output tokens | latency per call | status | changed |
+|---|---|---|---|---|---|---|
+| 1 write the test | 155.5 s | 5 | 1,295 | 0.9-1.4 s | failed · checks-failed (test red by design) | 1 |
+| 2 fix, first attempt | 153.6 s | 5 | 1,749 | 0.7-1.6 s | failed · checks-failed | 1 |
+| 2 fix, retry with the measured lines | 45.1 s | 2 | 965 | 0.8 / 2.1 s | **awaiting-approval**, syntax/test/typecheck all true | 2 |
+
+Call one, what her engine wrote (`evidence/her-groq-test-body.ts`):
+
+```ts
+import assert from "node:assert/strict";
+import test from "node:test";
+import { formatDuration } from "../src/app/scene/genesis/integration/useIntegration";
+
+test("formatDuration renders one hour or more with hours", () => {
+  assert.equal(formatDuration(3_600_000), "1h 0m");
+  assert.equal(formatDuration(5_400_000), "1h 30m");
+});
+
+test("formatDuration keeps sub-hour values unchanged", () => {
+  assert.equal(formatDuration(240), "240 ms");
+  assert.equal(formatDuration(1_500), "1.5 s");
+  assert.equal(formatDuration(305_000), "5m 5s");
+});
+```
+
+Red against the unfixed source: 2 tests, 1 pass, 1 fail, `EXIT_CODE=1`
+(`evidence/logs/77-groq-test-red.txt`).
+
+Call two, first attempt: her edit went to `scannerPosture` at line 250, not to `formatDuration`, and the
+test stayed red. The retry named the function's measured line range (header 266, closing brace 270) and
+she wrote the fix. Her diff, verbatim (`evidence/her-groq-fixed-useIntegration.ts`):
+
+```diff
+-  return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
++  if (ms < 3_600_000) return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
++  const hours = Math.floor(ms / 3_600_000);
++  const remainingMs = ms % 3_600_000;
++  const minutes = Math.floor(remainingMs / 60_000);
++  return `${hours}h ${minutes}m`;
+```
+
+She also rewrote her test in the same run (8 cases, `describe`/`it`, hour cases kept, `null`,
+`undefined` and `NaN` added). Her lane's own final state: **8 tests, 8 pass, `EXIT_CODE=0`**
+(`evidence/logs/78-groq-test-green.txt`). Three arms on her test with her fix as arm A: A pass 8/8,
+B fail, C fail, `EXIT_CODE=0` (`evidence/logs/79-groq-three-arms.txt`).
+
+**Which lane did it: the free remote lane (Groq, `qwen/qwen3.8-27b`).** `changed` was non-zero in both
+calls (1 then 2), her test went red before the fix and green after it, and the diff above is hers. The
+local 7B wrote the test and timed out on the fix. The verifier's own committed answer `e3b829ea`
+remains the accepted one; this section shows the same behaviour reached by her engine on a remote lane.
+
+## 17. Full suite on the final tree, after the applier fixes
+
+`npm test` with the applier fixes, the new tests and the replay script in place
+(`evidence/full-suite-final2.log`):
+
+```
+ℹ tests 4191
+ℹ pass 4143
+ℹ fail 15
+ℹ skipped 33
+EXIT_CODE=1
+```
+
+4,191 tests (3 more than before: the new `tests/engineering-edits-measured.test.ts`), 4,143 pass,
+15 fail, 33 skipped, exit 1. The 15 failing names are still identical to the parent `de94203e` set:
+the `diff` against `evidence/full-suite-baseline-compare.log` is empty. The non-zero exit is those 15,
+not this change.

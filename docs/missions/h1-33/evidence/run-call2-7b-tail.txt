@@ -1,0 +1,6 @@
+[node-llama-cpp] load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+
+[h1.20:h1-33-call2-7b] provider=local used=/ status=failed inspected=2 changed=0 revisions=0
+[h1.20:h1-33-call2-7b] checks: 
+[h1.20:h1-33-call2-7b] attribution: {"lelu-tool-execution":4,"lelu-reasoning":2}
+[h1.20:h1-33-call2-7b] files: (none)

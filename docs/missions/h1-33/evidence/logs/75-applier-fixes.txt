@@ -1,0 +1,128 @@
+=== H1.33 log 75 — the two applier fixes and their tests
+date: 2026-12-14T08:44:03Z
+command: tsx --test tests/engineering-edits-measured.test.ts
+✔ a range measured on another file is refused by name, not by line count (1.106291ms)
+✔ a file that changed under the edit is refused for that reason (0.161555ms)
+✔ a one-statement body replacement applies and keeps the closing brace (6.066776ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 573.189388
+EXIT_CODE=0
+=== the edit-path tests that already existed (regression):
+command: tsx --test tests/engineering-workflow-recovery.test.ts tests/h1-10-mutation.test.ts tests/line-diff.test.ts
+✔ an objective that creates a file that does not exist is no longer refused (9.901497ms)
+✔ an unparseable reply is kept and recovered by one bounded repair call (2.565526ms)
+✔ a truncated reply is classified as truncation, not as a permission failure (1.320961ms)
+✔ an edit that starts or ends mid-line is refused, not staged (0.235163ms)
+✔ a refused first edit set is fed back and repaired, not fatal (1.928924ms)
+✔ an edit that returns from module scope is refused before it is applied (0.363403ms)
+✔ an edit that uses a name above its declaration is refused with the declaration line (0.903813ms)
+✔ an anchored edit inside the function still applies (0.593983ms)
+▶ line-addressed edits
+  ✔ replaces exactly the named range and leaves every other line untouched (1.759018ms)
+  ✔ deletes a range when replaceLines is empty (0.294775ms)
+  ✖ refuses a range outside the file and shows the real numbered lines (2.32037ms)
+  ✔ refuses an edit built against stale source instead of applying it in the wrong place (0.155084ms)
+  ✔ refuses a replacement that re-imports a module the file already imports (0.186469ms)
+  ✔ refuses a range too large to review (0.168463ms)
+  ✔ applies a line edit and a new file in one set (2.051553ms)
+✖ line-addressed edits (8.081518ms)
+▶ exact anchors (kept strict)
+  ✔ still refuses an anchor that matches nothing, and quotes the closest real lines (0.376126ms)
+  ✔ refuses an anchor that matches twice, naming the ambiguity (0.149683ms)
+✔ exact anchors (kept strict) (0.746784ms)
+▶ numbered windows
+  ✔ numbers the file's real lines and centres the window on the objective (1.105149ms)
+✔ numbered windows (1.211433ms)
+✔ two small edits far apart are two small hunks, not one 500-line block (8.639299ms)
+✔ additions, removals and identical files (0.730778ms)
+✔ the hunks rebuild the new file from the old one (0.496553ms)
+ℹ tests 21
+ℹ suites 3
+ℹ pass 20
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 178.179508
+
+✖ failing tests:
+
+test at tests/h1-10-mutation.test.ts:2:1018
+✖ refuses a range outside the file and shows the real numbered lines (2.32037ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /outside this file, which has 8 lines/. Input:
+  
+  'Edit 1 on src/app/scene/thread/ThreadStage.tsx: the range 40-42 does not exist in src/app/scene/thread/ThreadStage.tsx, which has 8 lines. Read src/app/scene/thread/ThreadStage.tsx and measure the range on its own lines.\n' +
+    "The file's real lines (N| text):\n" +
+    '1| import { useSyncExternalStore } from "react";\n' +
+    '2| import MediatedStore from "../../core/persistence/MediatedStore";\n' +
+    '3| \n' +
+    '4| export function ThreadStage() {\n' +
+    '5|   const store = MediatedStore.getInstance();\n' +
+    "6|   const [raw, setRaw] = useState<string>(store.get<string>('lelu.draft') ?? '');\n" +
+    '7|   return <textarea value={raw} onChange={(event) => setRaw(event.target.value)} />;\n' +
+    '8| }\n' +
+    'Choose lineFrom/lineTo from these numbers.'
+  
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/h1-10-mutation.test.ts:87:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `Edit 1 on src/app/scene/thread/ThreadStage.tsx: the range 40-42 does not exist in src/app/scene/thread/ThreadStage.tsx, which has 8 lines. Read src/app/scene/thread/ThreadStage.tsx and measure the range on its own lines.\nThe file's real lines (N| text):\n1| import { useSyncExternalStore } from "react";\n2| import MediatedStore from "../../core/persistence/MediatedStore";\n3| \n4| export function ThreadStage() {\n5|   const store = MediatedStore.getInstance();\n6|   const [raw, setRaw] = useState<string>(store.get<string>('lelu.draft') ?? '');\n7|   return <textarea value={raw} onChange={(event) => setRaw(event.target.value)} />;\n8| }\nChoose lineFrom/lineTo from these numbers.`,
+    expected: /outside this file, which has 8 lines/,
+    operator: 'match',
+    diff: 'simple'
+  }
+EXIT_CODE=1
+
+=== rerun after the wording update in tests/h1-10-mutation.test.ts
+command: tsx --test tests/engineering-edits-measured.test.ts tests/engineering-workflow-recovery.test.ts tests/h1-10-mutation.test.ts tests/line-diff.test.ts
+✔ a range measured on another file is refused by name, not by line count (1.320395ms)
+✔ a file that changed under the edit is refused for that reason (0.225042ms)
+✔ a one-statement body replacement applies and keeps the closing brace (8.503475ms)
+✔ an objective that creates a file that does not exist is no longer refused (10.193531ms)
+✔ an unparseable reply is kept and recovered by one bounded repair call (2.047945ms)
+✔ a truncated reply is classified as truncation, not as a permission failure (0.8773ms)
+✔ an edit that starts or ends mid-line is refused, not staged (0.421263ms)
+✔ a refused first edit set is fed back and repaired, not fatal (2.092115ms)
+✔ an edit that returns from module scope is refused before it is applied (0.373112ms)
+✔ an edit that uses a name above its declaration is refused with the declaration line (0.970834ms)
+✔ an anchored edit inside the function still applies (0.685117ms)
+▶ line-addressed edits
+  ✔ replaces exactly the named range and leaves every other line untouched (2.618879ms)
+  ✔ deletes a range when replaceLines is empty (0.426814ms)
+  ✔ refuses a range outside the file and shows the real numbered lines (0.743705ms)
+  ✔ refuses an edit built against stale source instead of applying it in the wrong place (0.183743ms)
+  ✔ refuses a replacement that re-imports a module the file already imports (0.232803ms)
+  ✔ refuses a range too large to review (0.367948ms)
+  ✔ applies a line edit and a new file in one set (2.219324ms)
+✔ line-addressed edits (8.376346ms)
+▶ exact anchors (kept strict)
+  ✔ still refuses an anchor that matches nothing, and quotes the closest real lines (0.700613ms)
+  ✔ refuses an anchor that matches twice, naming the ambiguity (0.20138ms)
+✔ exact anchors (kept strict) (1.201214ms)
+▶ numbered windows
+  ✔ numbers the file's real lines and centres the window on the objective (1.618451ms)
+✔ numbered windows (1.766525ms)
+✔ two small edits far apart are two small hunks, not one 500-line block (9.118166ms)
+✔ additions, removals and identical files (0.565306ms)
+✔ the hunks rebuild the new file from the old one (0.579172ms)
+ℹ tests 24
+ℹ suites 3
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 690.007303
+EXIT_CODE=0

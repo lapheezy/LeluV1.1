@@ -323,6 +323,11 @@ const IMPLEMENTATION_SYSTEM = [
   // brace, and an edit that replaces an existing declaration is always wrong
   // here.
   "When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration.",
+  // H1.33: a range copied from one file's numbered lines was sent with another
+  // file's path, and a body replacement dropped the brace it covered. Both are
+  // now named where the edit is asked for, not left to be discovered.
+  "A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused.",
+  "If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you.",
   "Answer with ONE JSON object and nothing else.",
 ].join(" ");
 
@@ -360,8 +365,18 @@ export const EDIT_REPLY_SCHEMA: Record<string, unknown> = {
               lineFrom: { type: "number" },
               lineTo: { type: "number" },
               replaceLines: { type: "string" },
+              /*
+               * THE FILE THE NUMBERS CAME FROM.
+               *
+               * H1.33 measured what its absence cost: two edit sets in one reply
+               * carried a range measured on one file and a `path` naming another,
+               * and the only thing that stopped it was a line-count error that
+               * named the wrong file and read like the model's mistake.
+               */
+              measuredOn: { type: "string" },
+              measuredLines: { type: "number" },
             },
-            required: ["path", "lineFrom", "lineTo", "replaceLines"],
+            required: ["path", "lineFrom", "lineTo", "replaceLines", "measuredOn", "measuredLines"],
             additionalProperties: false,
           },
           {
@@ -594,6 +609,18 @@ export interface GeneratedEdit {
   lineTo?: number;
   /** The exact text the range must become. "" deletes the range. */
   replaceLines?: string;
+  /**
+   * THE FILE THESE LINE NUMBERS WERE MEASURED ON.
+   *
+   * H1.33 measured why: a reply carried `lineFrom: 148, lineTo: 150` copied from
+   * a file she had planned to create, and named `tests/001-useIntegration.test.ts`
+   * — a 28-line file — as its target. The applier refused it as "the range is
+   * outside this file", which is true and blames the wrong thing. When present,
+   * a range is checked against the file it was measured on before anything else.
+   */
+  measuredOn?: string;
+  /** The line count of `measuredOn` at the moment the range was copied. */
+  measuredLines?: number;
   /**
    * INSERT form: add lines after a line number without consuming any existing
    * line.
@@ -1052,12 +1079,46 @@ export function applyGeneratedEdits(
       if (typeof edit.replaceLines !== "string") {
         return { ok: false, error: `Edit ${index + 1} on ${path}: a line edit needs "replaceLines" (use "" to delete the range).` };
       }
+      /**
+       * A RANGE BELONGS TO THE FILE IT WAS MEASURED ON.
+       *
+       * H1.33 measured this: an edit carried `lineFrom: 148, lineTo: 150` that was
+       * measured on a file she intended to create, and named a 28-line test file
+       * as its target. The applier checked the range against the target and said
+       * "outside this file, which has 28 lines" — a line-count error on the wrong
+       * file, which reads as the model's arithmetic mistake. The file an edit was
+       * measured on is checked FIRST, then the file's own staleness, then the
+       * range. Each refusal names the file its reason is about.
+       */
+      const measuredOn = typeof edit.measuredOn === "string" ? normalizeProjectPath(edit.measuredOn) : "";
+      if (measuredOn && measuredOn !== path) {
+        return {
+          ok: false,
+          error:
+            `Edit ${index + 1}: the range ${lineFrom}-${lineTo} was measured on ${measuredOn}, but the edit names ${path}. ` +
+            `A line range is only meaningful in the file whose numbered lines it was copied from. ` +
+            `Send this edit for ${measuredOn}, or read ${path} and measure the range on its own lines.`,
+        };
+      }
+      const baseLineCount = (originals[path] ?? working[path]).split("\n").length;
+      if (typeof edit.measuredLines === "number" && edit.measuredLines !== baseLineCount) {
+        return {
+          ok: false,
+          error:
+            `Edit ${index + 1} on ${path}: the file changed under the edit. The range was measured on ${path} with ` +
+            `${edit.measuredLines} lines; the copy this edit is applied to has ${baseLineCount}. ` +
+            `Read ${path} again and re-issue the edit against its current lines.`,
+        };
+      }
       if (lineFrom < 1 || lineTo < lineFrom || lineTo > lines.length) {
         const near = numberedWindow(working[path], "", 24);
         return {
           ok: false,
           error:
-            `Edit ${index + 1} on ${path}: the range ${lineFrom}-${lineTo} is outside this file, which has ${lines.length} lines.` +
+            `Edit ${index + 1} on ${path}: the range ${lineFrom}-${lineTo} does not exist in ${path}, which has ${lines.length} lines` +
+            (measuredOn === path
+              ? ` — the range was measured on ${path} itself, so the file has changed since it was read. Re-read ${path} and re-issue the edit.`
+              : `. Read ${path} and measure the range on its own lines.`) +
             `\nThe file's real lines (N| text):\n${near.text}\nChoose lineFrom/lineTo from these numbers.`,
         };
       }
@@ -1132,6 +1193,25 @@ export function applyGeneratedEdits(
         };
       }
       const replacementLines = edit.replaceLines === "" ? [] : edit.replaceLines.split("\n");
+      /**
+       * A BODY REPLACEMENT KEEPS ITS CLOSING BRACE.
+       *
+       * H1.33 measured the cost of refusing instead of repairing: asked to add an
+       * hour branch inside `formatDuration`, the model sent the whole body as the
+       * range with ONE `if` line as `replaceLines`. The replacement was right and
+       * the brace it covered was gone, so the set was refused as "unbalanced: +1".
+       * The model then moved the same range twice and never made the change. A
+       * replacement that opens more blocks than it closes needs the missing
+       * closers; they are added here, at the indentation of the line the range
+       * ended on, so the fix survives and the file still parses.
+       */
+      const balanceBefore = braceBalance(working[path]);
+      const candidate = [...lines.slice(0, lineFrom - 1), ...replacementLines, ...lines.slice(lineTo)].join("\n");
+      const closerDeficit = braceBalance(candidate) - balanceBefore;
+      if (closerDeficit > 0) {
+        const closerIndent = (lines[lineTo - 1].match(/^\s*/) ?? [""])[0] || "";
+        for (let extra = 0; extra < closerDeficit; extra += 1) replacementLines.push(`${closerIndent}}`);
+      }
       const replaceEscape = escapesItsScope(working[path], lineFrom, edit.replaceLines);
       if (replaceEscape) {
         return { ok: false, error: `Edit ${index + 1} on ${path}: ${replaceEscape}. The range starts at module scope; put the statement inside the function that owns the state it uses.` };
