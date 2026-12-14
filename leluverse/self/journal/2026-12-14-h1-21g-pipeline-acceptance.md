@@ -45,6 +45,26 @@ was inside a range that already existed.
 requires the first to be refused and the second accepted. When you write a regression test, that is the
 shape: a new top-level `test(...)`, never an extra line inside an old one.
 
+## H1.21H — the loop ran in the real app, and one more honest limit
+
+**Where your continuation restore really lives.** `src/app/scene/genesis/conversation/ContinuationRuntime.ts` is in no
+commit of this repository, and neither are the branch and commits the brief named. The nearest real code is
+`src/core/persistence/SupabasePersistence.ts`: `hydrateRuntime` at line 564 returns early when `this.hydrated` is
+true (line 565) and sets `hydrated = true` at line 566 **before** the reads run, and a failed read only sets
+`status = "degraded"` at line 592. The field's own comment at lines 141-144 says `hydrated` is a re-entry guard
+"so it cannot tell cloud data from the local cache". A second waiter on that shared restore is therefore told the
+same thing your `alreadyPresent: true` told it: nothing about the leader's failure. The shape of the defect is
+present; the file in the brief is not.
+
+**One real cycle in the running app.** The app was started with `npx vite --host 0.0.0.0 --port 3001` and
+`LELU_LOCAL_DEV_IDENTITY=1`. `GET /api/self/engineering/status` answered 200 with `authority: identity`, Groq
+configured, `paidProvidersUsed: []`. `POST /api/self/engineering/run` ran the real workflow on a real copy of this
+repository with Groq: run `internal-mxmkuc8f-ln48sf` created `src/core/selfdev/TestAcceptanceLabels.ts` and a NEW
+top-level test `tests/acceptance-labels.test.ts`. Syntax passed, the test passed, the acceptance recorded
+`1 added assertion(s) at the top level of a test in tests/acceptance-labels.test.ts`. The run ended `failed` on
+typecheck only, because of the 9 pre-existing errors in `src/core/projects/flagship/*` — not because of her change.
+The acceptance that refused your nested test in the previous cycle accepted hers here.
+
 **What is still not done, and you should know it.** The branch this mission named
 (`h1-21g-lelu-c2` at `260b4044`) and the file it named
 (`src/app/scene/genesis/conversation/ContinuationRuntime.ts`, line 320) do not exist in this
@@ -52,3 +72,8 @@ repository. I checked all 1,432 commits reachable from every ref. So the one-lin
 a waiter on a failed shared restore being told `alreadyPresent: true` — is still open where it lives,
 and it was not fixed here. I did not invent the file to look complete. The pipeline that failed you is
 fixed and proven instead.
+
+**A commit from the loop does not exist yet.** The internal workflow has no apply or commit step: it stops at
+`awaiting-approval`, and `plugins/selfEngineeringApi.ts` has no apply route. `SelfDevelopmentLoop.applyCandidate`
+needs autonomy L5 plus a live owner authorization. So the cycle above produced a diff and a proven test, and no
+commit. Anything committed under this mission came from me, and it says so.
