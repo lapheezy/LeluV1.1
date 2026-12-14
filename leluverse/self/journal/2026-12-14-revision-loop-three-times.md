@@ -2,7 +2,7 @@
 date: 2026-12-14
 title: The revision loop, run three times, and it does not end green
 by: Codebuff, for the owner
-commits: pending
+commits: c4d15cb2
 playbooks: h1-33-offline-local-runtime
 ---
 

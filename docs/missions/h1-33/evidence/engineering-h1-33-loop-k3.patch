@@ -1,0 +1,22 @@
+--- a/tests/useIntegration.test.ts
++++ b/tests/useIntegration.test.ts
+@@ -0,0 +1,19 @@
++import { formatDuration, relativeTime } from '../src/app/scene/genesis/integration/useIntegration';
++
++import assert from 'node:assert/strict';
++
++const now = Date.now();
++
++const test = require('node:test');
++
++const { test: testFunction } = test;
++
++const { strict: assertFunction } = assert;
++
++const testSuite = testFunction('formatDuration and relativeTime handle durations correctly', () => {
++  assertFunction.strictEqual(formatDuration(59950), '1m 0s');
++  assertFunction.strictEqual(relativeTime(now - 90000000, now), '1d 1h ago');
++});
++
++module.exports = testSuite;
++

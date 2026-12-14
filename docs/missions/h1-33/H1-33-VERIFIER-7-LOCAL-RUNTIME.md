@@ -1023,6 +1023,8 @@ When a revision's edit set is refused because the stated range does not hold wha
 pathway should ask the **range call again** (48 tokens, the declaration's numbers in the prompt), not
 a 1,500-token revision. She had the right function at revision 1; what failed was one number.
 
+Journal: `leluverse/self/journal/2026-12-14-revision-loop-three-times.md` (commit `c4d15cb2`).
+
 ### 23.8 The full suite after these changes
 
 `npm test`, log `evidence/full-suite-final9.log`: **4,207 tests, 4,159 pass, 15 fail, 33 skipped,
