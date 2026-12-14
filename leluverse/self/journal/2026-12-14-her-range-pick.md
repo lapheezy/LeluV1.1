@@ -2,7 +2,7 @@
 date: 2026-12-14
 title: Her range is her pick, and the run checks it
 by: Codebuff, for the owner
-commits: 079cac7c
+commits: dfa21638
 playbooks: h1-33-offline-local-runtime
 ---
 
