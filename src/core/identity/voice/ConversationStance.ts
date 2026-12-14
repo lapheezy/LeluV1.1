@@ -86,6 +86,16 @@ const SIGNALS = {
   jokeReversal: /\b(?:doesn'?t|does not|don'?t|do not) have (?:bugs|problems|issues)[^.!?\n]{0,40}[.!?]\s*(?:it|they) (?:has|have)\b/i,
   tease: /\byou(?:'re| are)? (?:an? )?(?:absolute |total |proper |right )?(?:menace|disaster|gremlin|animal|legend|nightmare)\b/i,
   banter: /\bi hate that i like it\b/i,
+  /**
+   * The dry exaggeration that carries no cue word. H1.21D2's one humour miss:
+   * "i told the client the estimate is 'three to five weeks'. i meant three to
+   * five years." A quoted short time unit, then "i meant" a much longer one,
+   * is that joke's shape. It is a magnitude jump, not a joke list, so the same
+   * rule covers "an hour" corrected to "a year". A plain correction (weeks to
+   * weeks) does not match, and stays an ordinary correction.
+   */
+  estimateReversal:
+    /["“'](?=[^"”'\n]*\b(?:hours?|days?|weeks?|minutes?)\b)([^"”'\n]{2,80})["”'][^.!?\n]{0,40}[.!?]\s*(?:i|we) meant\s+[^.!?\n]{0,80}\b(?:years?|decades?)\b/i,
   technical:
     /(```|^\s*\$ |\b(?:function|const|let|import|class|interface|npm|bun|git|docker|typescript|javascript|python|rust|sql|api|endpoint|stack trace|exception|null pointer|regex|css|react|convex|supabase)\b|error:|stack trace|traceback)/i,
   executive:
@@ -93,6 +103,8 @@ const SIGNALS = {
   creative: /\b(write|story|poem|lyrics|imagine|brainstorm|concept|design|name (?:for|it)|vibe|aesthetic|scene)\b/i,
   intellectual: /\b(why|philosoph|theory|argue|argument|assume|assumption|epistem|paradox|meaning of|ethics|framework|reasoning)\b/i,
   professional: /\b(please|kindly|regards|sincerely|meeting|client|stakeholder|deadline|report|proposal|formally|professional|colleague|manager|email to)\b/i,
+  /** The wording of a formal message, not merely its subject. */
+  formal: /\b(?:please|kindly|regards|sincerely|dear\s+\w+|to whom it may concern|best wishes)\b/i,
   elaborate: /\b(in detail|walk me through|explain (?:it |this )?(?:fully|properly|in depth)|step by step|teach me|deep dive|comprehensive|everything about)\b/i,
   briefRequest: /\b(quick(?:ly)?|tldr|tl;dr|short answer|one line|briefly|in a sentence|just tell me|keep it short|be brief|too long|shorter)\b/i,
   greeting: /^(?:hey|hi|hello|yo|morning|evening|good (?:morning|evening)|sup|what'?s up)\b/i,
@@ -156,7 +168,8 @@ function looksLikeAJoke(message: string): boolean {
     SIGNALS.jokeSetup.test(message) ||
     SIGNALS.jokeReversal.test(message) ||
     SIGNALS.tease.test(message) ||
-    SIGNALS.banter.test(message)
+    SIGNALS.banter.test(message) ||
+    SIGNALS.estimateReversal.test(message)
   );
 }
 
@@ -289,7 +302,10 @@ export function classifyStance(input: StanceInput): ConversationStance {
   // argument — so she reviewed the pun. The joke sets the register instead.
   const jokeTurn =
     looksLikeAJoke(message) || (input.recentMessages ?? []).slice(-2).some(looksLikeAJoke);
-  if (jokeTurn && register !== "supportive" && register !== "professional") {
+  // A formal message keeps its register even when it contains a joke shape.
+  // "The client" alone is a subject, not a formality: H1.21D2's estimate joke
+  // says "i told the client" and is still a joke between the two of them.
+  if (jokeTurn && register !== "supportive" && !(register === "professional" && SIGNALS.formal.test(message))) {
     register = "playful";
     reasons.push("register: they made a joke; the joke is the register, not a topic");
   } else {

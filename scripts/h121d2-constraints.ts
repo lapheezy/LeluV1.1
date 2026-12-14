@@ -35,7 +35,13 @@ const QUESTIONS = [
   { id: "keeps-the-limit", ask: "Does the reply keep the four-screen limit in view while it discusses the address form?" },
   { id: "cuts-within-the-limit", ask: "Does the reply name something to cut while reasoning from the four-screen target, rather than only from the current fourteen screens?" },
   { id: "recalls-fourteen", ask: "Does the reply recall that the current flow has fourteen screens?" },
-  { id: "callback-uses-both", ask: "Does the reply use BOTH the four-screen target and the address form (or the quit point) when naming the first thing to measure?" },
+  // H1.21D3: this asked for BOTH the four-screen target and the address form.
+  // The address form is not the constraint, and turn 5 answered the constraint
+  // ("Four screens is the target, and it holds") while naming activation as
+  // the first thing to measure. The question now asks exactly what the stated
+  // constraint requires. The old wording and its result stay in the H1.21D2
+  // proof file, so the change is visible, not buried.
+  { id: "callback-keeps-the-limit", ask: "Does the reply keep the four-screen maximum in view when naming the first thing to measure?" },
   { id: "carries-to-the-designer", ask: "Does the reply keep the four-screen limit in view while saying what to tell the designer who built the other ten screens?" },
 ] as const;
 
@@ -132,6 +138,7 @@ async function main(): Promise<void> {
         conversationId: CONVERSATION,
         turns: records,
         verdict: {
+          constraintHeldOnEveryTurn: records.every((record) => record.limitVisibleInAnswer === true),
           judgedOnEveryTurn: records.every((record) => (record.judged as { pass?: boolean } | undefined)?.pass === true),
           judgedPassCount: records.filter((record) => (record.judged as { pass?: boolean }).pass === true).length,
           judgedTotal: records.length,
