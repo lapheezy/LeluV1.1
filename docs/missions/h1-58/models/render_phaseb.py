@@ -23,8 +23,8 @@ from lelu_render import Camera, render, save_png
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(os.path.join(HERE, "..", "views"))
 W, H = 1200, 1500
-TARGET = (0.0, 150.0, 8.0)
-DIST = 1150.0
+TARGET = (0.0, -70.0, 8.0)
+DIST = 1550.0
 
 
 def cam(az, el, dist, target, fov=30.0):
