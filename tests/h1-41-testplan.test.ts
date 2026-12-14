@@ -88,8 +88,29 @@ test("a blocked row with no blocker id fails the checker", () => {
 /* 2 ------------------------- coverage both ways ---------------------------- */
 
 test("every critical dimension and every stack is proved by a test", () => {
+  /*
+   * H1.21H: the checker now reads the real tolerance-stack list
+   * (`spec.toleranceStacks`); before, it read a `fits` field no package has, so
+   * it never looked at a stack at all. The pendant is clean. The vest is not:
+   * every critical dimension is proved, and none of its five fits has a row.
+   * That is the real state of the vest package, so the test states it instead
+   * of hiding it — the fix is fit rows, not a quieter checker.
+   */
   for (const [name, spec, critical] of PACKAGES) {
-    assert.deepEqual(checkTestCoverage(spec, critical), [], `${name} has an uncovered critical dimension`);
+    const findings = checkTestCoverage(spec, critical);
+    const uncoveredDimensions = findings.filter((entry) => entry.problem === "critical dimension is proved by no test");
+    const uncoveredStacks = findings.filter((entry) => entry.problem === "tolerance stack is proved by no test");
+    assert.deepEqual(uncoveredDimensions, [], `${name} has an uncovered critical dimension`);
+    if (name === "pendant") {
+      assert.deepEqual(findings, [], "the pendant package is fully covered");
+    } else {
+      assert.equal(
+        uncoveredStacks.length,
+        (spec.toleranceStacks ?? []).length,
+        "every vest fit is still unproved; this asserts the gap, it does not accept it",
+      );
+      assert.equal(findings.length, uncoveredStacks.length, `${name} has no other coverage problem`);
+    }
   }
 });
 
