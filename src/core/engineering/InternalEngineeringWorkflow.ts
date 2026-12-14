@@ -1252,7 +1252,7 @@ export async function runInternalEngineering(
       if (names.length === 0) return [];
       const found: string[] = [];
       for (const path of tests) {
-        if (found.length >= 3) break;
+        if (found.length >= 2) break;
         const content = await probingCopy.read(path);
         if (!content) continue;
         if (names.some((name) => new RegExp(`\\b${name}\\b`).test(content))) found.push(path);
@@ -1267,7 +1267,9 @@ export async function runInternalEngineering(
         detail: `${discoveredTests.join(", ")} already reference the changed module; they are its real test, so she extends them instead of guessing a new API.`,
       });
     }
-    const candidateTests = [...new Set([...selectedTests, ...discoveredTests])];
+    /** Only a test she named is read into the window; a discovered one costs
+     *  no prompt space and is added to the checks below. */
+    const candidateTests = selectedTests;
     /**
      * A TEST SHE NAMED IS PART OF THE CHANGE, SO IT IS PART OF THE WINDOW.
      *
@@ -1383,8 +1385,8 @@ export async function runInternalEngineering(
             ]
           : []),
         "",
-        candidateTests.length
-          ? `Relevant existing tests (these already exercise the files above; EXTEND one with a line edit): ${candidateTests.join(", ")}`
+        selectedTests.length || discoveredTests.length
+          ? `Relevant existing tests in this repository (extend one with a line edit instead of guessing an API): ${[...new Set([...selectedTests, ...discoveredTests])].join(", ")}`
           : "No existing test was identified.",
         "",
         persistenceContract,
@@ -1644,6 +1646,8 @@ export async function runInternalEngineering(
     let relevantTests = [...new Set([
       ...namedTests.filter(testIsRunnable),
       ...candidateTests.filter((path) => copyTests.has(path) && relatedTest(path)),
+      // A test found from the module's real name already exercises the change.
+      ...discoveredTests.filter((path) => copyTests.has(path)).slice(0, 2),
       ...currentFiles.filter((file) => file.created && TEST_FILE_PATTERN.test(file.path)).map((file) => file.path),
     ])];
     /**

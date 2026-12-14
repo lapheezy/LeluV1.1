@@ -236,10 +236,9 @@ test("the repository's existing test for the module is found, not guessed", asyn
     tests: [],
   });
   const implementation = json({
-    plan: "Add the description and extend the existing test.",
+    plan: "Add the description; the existing test already exercises the module.",
     edits: [
       { path: "src/core/engineering/Demo.ts", lineFrom: 2, lineTo: 2, replaceLines: 'const B = 2;\nconst DESCRIBES = "node";' },
-      { path: "tests/demo-engineering.test.ts", lineFrom: 2, lineTo: 2, replaceLines: 'import test from "node:test";\nimport assert from "node:assert/strict";\nassert.equal(typeof Demo, "object");' },
     ],
   });
   const factory = copyFactory({
@@ -257,11 +256,12 @@ test("the repository's existing test for the module is found, not guessed", asyn
     reason: reasoner([selection, implementation]),
   });
 
+  assert.deepEqual(run.filesInspected, ["src/core/engineering/Demo.ts"], "a discovered test costs no prompt space");
   assert.ok(
-    run.filesInspected.includes("tests/demo-engineering.test.ts"),
-    "a test that references the changed module is in front of her",
+    run.attribution.some((entry) => entry.action === "test.found"),
+    "the existing test is found from the module's real name",
   );
-  assert.ok(run.attribution.some((entry) => entry.action === "test.found"));
+  assert.equal(run.status, "awaiting-approval", "the found test ran and the change is green");
 });
 
 test("without a decision the same change stops at the one stop", async () => {
