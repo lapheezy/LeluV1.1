@@ -1,0 +1,56 @@
+✔ run includes task code in request body (1.8926ms)
+▶ line-addressed edits
+  ✔ replaces exactly the named range and leaves every other line untouched (3.0232ms)
+  ✔ deletes a range when replaceLines is empty (0.508858ms)
+  ✔ refuses a range outside the file and shows the real numbered lines (0.587026ms)
+  ✔ refuses an edit built against stale source instead of applying it in the wrong place (0.192213ms)
+  ✔ refuses a replacement that re-imports a module the file already imports (0.213055ms)
+  ✔ refuses a range too large to review (1.212473ms)
+  ✔ applies a line edit and a new file in one set (2.367255ms)
+✔ line-addressed edits (9.500579ms)
+▶ exact anchors (kept strict)
+  ✔ still refuses an anchor that matches nothing, and quotes the closest real lines (0.444044ms)
+  ✔ refuses an anchor that matches twice, naming the ambiguity (0.188151ms)
+✔ exact anchors (kept strict) (0.840342ms)
+▶ numbered windows
+  ✔ numbers the file's real lines and centres the window on the objective (1.273999ms)
+✔ numbered windows (1.377514ms)
+✔ a test added one level inside an existing test is refused by name, with its line (1.762725ms)
+✔ control: the same assertion as a top-level test is accepted, so the gate is not a blanket refusal (0.424473ms)
+✔ the structure scan sees the real blocks, and a changed test with no new assertion proves nothing (1.221782ms)
+✔ the real workflow does not accept a green test command when the assertion is nested (11.369145ms)
+✔ a range that changes nothing is refused by name, so the edit set is never silently dropped (0.899692ms)
+✔ a reversed anchor span is refused and the file set is returned untouched (0.470192ms)
+✔ an apply never drops a requested path it did not write (0.857128ms)
+▶ lines the objective did not name
+  ✔ reports the comment she removed although the objective asked for one declaration (1.451991ms)
+  ✔ reports nothing when every changed line is one the objective names (0.876292ms)
+✔ lines the objective did not name (3.695637ms)
+▶ the acceptance gate with the comment kept
+  ✔ still accepts the change as suppression-removed, with the typecheck as its proof (0.970034ms)
+✔ the acceptance gate with the comment kept (1.203286ms)
+▶ the lane ledger
+  ✔ reads the used, the limit and the wait from the refusal itself (0.858692ms)
+  ✔ counts the day's use and says which lane has room (0.655095ms)
+✔ the lane ledger (1.699074ms)
+[perf] APP_START @ 1390ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ every capability claim names implementation and verification that exist (1.158071ms)
+✔ a capability with no evidence cannot be called operational (3.646863ms)
+✔ a resolved limitation retires its recommendation and keeps its record (3.477683ms)
+✔ reconciliation is idempotent: a second pass changes nothing (1.719222ms)
+✔ duplicate recommendations collapse, the oldest keeps the work (1.4733ms)
+✔ a verified improvement is not outstanding; a regression reopens it (3.178238ms)
+✔ the self-model no longer reports limitations the system resolved (0.971963ms)
+✔ the journal is development memory: missions, commits and evidence (0.291385ms)
+✔ her answers agree with the registry, the journal and the queue (10.305207ms)
+✔ a stale proposal cannot be resurrected by re-deriving its status (0.241766ms)
+✔ the improvement cycle runs identify → reassess and executes nothing when unasked (49.356545ms)
+ℹ tests 34
+ℹ suites 6
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2397.034783

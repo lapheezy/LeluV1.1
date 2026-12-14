@@ -245,7 +245,17 @@ export type ReplyOutcome =
   | "proposed";
 
 const DEFAULT_MAX_FILES = 3;
-const DEFAULT_MAX_REVISIONS = 1;
+/*
+ * TWO REVISIONS BY DEFAULT (PART 13).
+ *
+ * Measured on her own task: she chose a real defect in `OpenCodeBackend.run()`,
+ * her first edit was refused for quoting lines that already read as they are, and
+ * her ONE revision then broke the file's syntax (`OpenCodeBackend.ts:131`,
+ * `Expected '=' for property initializer`). The run ended failed with no second
+ * chance, on a repair the compiler had already named. One pass is enough for a
+ * repair whose cause is known; it is not enough for a change she chose herself.
+ */
+const DEFAULT_MAX_REVISIONS = 2;
 /** Characters of one file that reach the model. Keeps a free-tier request inside its TPM. */
 export const MAX_FILE_CHARS = 4_600;
 

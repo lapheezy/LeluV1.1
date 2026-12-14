@@ -233,6 +233,24 @@ The same three edits without the no-op returned `ok: true` and both files; the s
 
 **Checks.** `logs/part12-final-tests.txt`: 29 tests, 29 pass, 0 fail across `h1-10-mutation`, `OpenCodeBackend`, `h1-21g-pipeline-acceptance` and `self-awareness`; exit 0.
 
+## Part 13 — a clean record, a smaller window, and her own task
+
+**Her commit is hers alone.** Part 12's `8e7260b8` showed 264 insertions because the app's work was uncommitted when she pressed apply. The app's work went in first (`51ca9c64`), her guard came out again on clean bytes (`081c4319`, h1-10 back to 9 pass / 1 fail), and she landed it again: `83fdf966`, one file, **4 insertions, 0 deletions**, `10 pass / 0 fail` (exit 0).
+
+**The line she was not asked about is now reported.** `unrequestedChanges` compares every added and removed line with the objective's own words; a line that shares none of them is recorded as `change.extra-line` with its file, line and text. It reported two of her lines in her own task's revision. It is a record, not a refusal. `tests/h1-21h-part13-record.test.ts` pins both directions.
+
+**The comment is restored.** `// Mock global fetch` is back above the typed line; `verifyChangedTestAssertions` still answers `suppression-removed` with `removes 1 type suppression(s) (1 before, 0 after)`, and `tsc` is exit 0.
+
+**The window is 4,717 characters over 78 lines** (was 14,029). When a declaration is what the objective is about, the 150-line anchored region beside it is not sent: `logs/part13-window.txt` shows the declaration's range 999-1058 of 834-1127 and the failing assertion at 149-153.
+
+**The lanes are counted.** Every ask writes what its provider said it used to `.lelu-runtime/self-engineering/lanes/<day>.json` and a note beside it; `docs/missions/h1-21h/lanes/2026-12-14.md` is today's, from `scripts/lane-room.mjs`, which measures every key with an 8,500-token ask. A refusal about room is waited out once (at most 120 s, honouring the lane's own "try again in") and the same ask is made again — her own run recorded `waiting 120s (the lane asked for 992s)`.
+
+**Her own task, with no help.** Run `internal-mxn3cnrl-7ppjrg`, the app's goal objective. She chose: *"OpenCodeBackend.run() accepts an AbortSignal parameter but never passes it to fetch() … Fix: thread the signal into the fetch options. Add a test that verifies the signal is respected."* Her first edit was refused for quoting lines that already read as they were; her one revision then wrote an object literal without its braces and the compiler named it (`OpenCodeBackend.ts:131:29 - error TS1442`). The run ended failed after 1 revision: no passing test, nothing to approve, no commit. Nothing was finished for her. `DEFAULT_MAX_REVISIONS` is 2 now.
+
+**Pictures.** `part13-step1-objective.png` (her h1-10 objective in the field), `part13-step2-diff-and-checks.png` (awaiting approval, her plan, her diff), `part13-step3-commit.png` (`applied and committed 83fdf966`), `part13-step5-her-run-result.png` (run failed, her plan and the compiler errors). The field in that last picture still holds an old task from an earlier session; her real objective is the goal text in the run record.
+
+**Checks.** `logs/part13-final-tests.txt`: 34 tests, 34 pass, 0 fail (h1-10-mutation, h1-21g-pipeline-acceptance, h1-21h-part13-record, OpenCodeBackend, self-awareness); `tsc -b --force` exit 0 (`logs/part13-tsc.txt`).
+
 ## Why `outfit-switching` is red
 
 It is not her code: the test file does not import `OpenCodeBackend`, and it passes 3/3 at `8381f7f2`. It fails twice in a row now, and the cause is the file the running app writes: `leluverse/assets/characters/lelu_character/manifests/live-state.json`. Move that file away and it passes 3/3; put it back and it fails. The test reads mutable runtime state, so it is not hermetic.

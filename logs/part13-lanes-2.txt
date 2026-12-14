@@ -1,0 +1,8 @@
+  room: used 196537 of 200000, wait 2m32.064s, reset -
+OpenRouter OPENROUTER_API_KEY nvidia/nemotron-3-ultra-550b-a55b:free HTTP 429 128ms :: no choice ""
+  room: used ? of ?, wait -, reset -
+OpenRouter OPENROUTER_API_KEY_2 nvidia/nemotron-3-ultra-550b-a55b:free HTTP 429 89ms :: no choice ""
+  room: used ? of ?, wait -, reset -
+OpenRouter OPENROUTER_API_KEY_7 nvidia/nemotron-3-ultra-550b-a55b:free HTTP 429 92ms :: no choice ""
+  room: used ? of ?, wait -, reset -
+note: docs/missions/h1-21h/lanes/2026-12-14.md
