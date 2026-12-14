@@ -1970,10 +1970,11 @@ export async function runInternalEngineering(
           })
         : { ok: false as const, refusal: { code: "no-test-file" as const, detail: "No test command passed, so no assertion was proven to run." } };
       const testDetail = relevantTests.length > 0 ? (testRun.ok ? `passed in ${testRun.durationMs}ms` : firstLines(testRun.output)) : testRun.output;
+      const refusalReason = acceptance.ok ? "" : ` · acceptance refused [${acceptance.refusal.code}]: ${acceptance.refusal.detail}`;
       steps.push({
         name: "test",
         ok: testRun.ok && acceptance.ok,
-        detail: `${testDetail}${acceptance.ok ? "" : ` · acceptance refused: ${acceptance.refusal.detail}`}`,
+        detail: `${testDetail}${refusalReason}`,
         command: testRun.command,
         exitCode: acceptance.ok ? testRun.exitCode : 1,
         durationMs: testRun.durationMs,
@@ -1982,7 +1983,7 @@ export async function runInternalEngineering(
       record({
         actor: "automated-validation",
         action: "check.test-acceptance",
-        detail: acceptance.ok ? acceptance.detail : acceptance.refusal.detail,
+        detail: acceptance.ok ? acceptance.detail : `${acceptance.refusal.code}: ${acceptance.refusal.detail}`,
       });
 
       const typecheck = await copy.run("typecheck", []);
