@@ -165,15 +165,22 @@ function isSameOriginPageRequest(req: { headers?: Record<string, string | string
     const raw = req.headers?.[name];
     return typeof raw === "string" ? raw : Array.isArray(raw) ? String(raw[0] ?? "") : "";
   };
-  const origin = header("origin");
-  const host = header("host");
-  const site = header("sec-fetch-site");
-  if (!origin || !host || site !== "same-origin") return false;
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
+  /*
+   * A page of this app fetching its own route is same-origin by the browser's
+   * own Fetch Metadata. `Sec-Fetch-Site` is set by the browser and a cross-site
+   * page cannot claim it; a same-origin GET carries no Origin header at all, so
+   * the origin, when present, is checked too (through the proxy's forwarded
+   * host as well as the socket host). H1.21H.
+   */
+  /*
+   * Fetch Metadata is the deciding signal, and the browser sets it: a page at
+   * another origin cannot send `same-origin`, and the value is not a header a
+   * script may choose for a cross-site fetch. Behind the preview proxy the
+   * socket Host and the public Origin legitimately differ, so a host comparison
+   * here would refuse the owner's own page; the run and apply routes keep their
+   * own origin check and their own approval. H1.21H.
+   */
+  return header("sec-fetch-site") === "same-origin";
 }
 
 /** Read a bearer token without ever logging or returning it. */

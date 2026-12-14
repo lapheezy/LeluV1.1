@@ -120,18 +120,26 @@ function readBody(req: Req): Promise<Record<string, unknown>> {
   });
 }
 
-function hostOf(req: Req): string {
-  const raw = req.headers?.host;
-  return typeof raw === "string" ? raw : "";
-}
+
 
 /** Same CSRF rule as the engineering runtime: same-origin only. */
 function isCrossOrigin(req: Req): boolean {
+  /*
+   * The browser's own Fetch Metadata is the reliable signal behind a proxy:
+   * `Sec-Fetch-Site: same-origin` means a page of this app started the request
+   * and a cross-site page cannot claim it. The host comparison stays as the
+   * check for every request that does not carry it. H1.21H.
+   */
+  const site = req.headers?.["sec-fetch-site"];
+  if (site === "same-origin") return false;
   const origin = typeof req.headers?.origin === "string" ? req.headers.origin : "";
-  const host = hostOf(req);
-  if (!origin || !host) return false;
+  const hosts = [req.headers?.host, req.headers?.["x-forwarded-host"]]
+    .flatMap((value) => (Array.isArray(value) ? value : [value]))
+    .filter((value): value is string => typeof value === "string" && value.length > 0);
+  if (!origin || hosts.length === 0) return false;
   try {
-    return new URL(origin).host !== host;
+    const originHost = new URL(origin).host;
+    return !hosts.includes(originHost);
   } catch {
     return true;
   }
