@@ -54,7 +54,7 @@ const MAX_BYTES = 512 * 1024; // 512 KB persisted sandbox cap
 /** Normalize a sandbox path: absolute-ish "/" root, no "..", no trailing "/".
  *  Returns "" for invalid paths (including any ".." attempt) so callers
  *  reject them explicitly. */
-function normalizePath(input: string): string {
+export function normalizePath(input: string): string {
   const cleaned = input.replace(/\\/g, "/").replace(/^\.?\//, "").replace(/\/+$/, "");
   const parts = cleaned.split("/").filter((part) => part !== "" && part !== ".");
   if (parts.some((part) => part === "..")) {
