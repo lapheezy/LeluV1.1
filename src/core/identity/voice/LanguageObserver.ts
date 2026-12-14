@@ -82,6 +82,8 @@ const TEACHINGS: ReadonlyArray<RegExp> = [
   /\b(?:when|if) i (?:say|call it)\s+[^"“'\n]{0,40}?["“']([^"”'\n]{2,40})["”']\s*,?\s*i mean\s+([^.!?\n]{3,140})/i,
   // '"X" means Y'
   /["“']([^"”'\n]{2,40})["”']\s*,?\s*(?:means|is short for|is what i call)\s+([^.!?\n]{3,140})/i,
+  // 'term — meaning' (em dash definition)
+  /\b([a-z][a-z0-9' -]{1,38}?)\s*—\s*([^.!?\n]{3,140})/i,
 ];
 
 /** 'no — i meant X as in Y, not X as in Z'. A correction must be LEARNED. */
