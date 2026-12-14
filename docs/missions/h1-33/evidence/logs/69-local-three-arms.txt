@@ -1,0 +1,68 @@
+H1.33 — her test on the three arms, offline (NOT RUN: no test exists)
+=====================================================================
+
+Started and finished: 2026-12-14, after log 68.
+Machine: 4 CPU threads, 15 GiB RAM, CPU only. Model: qwen2.5-coder-1.5b-instruct-q4_k_m.gguf
+(986,048,800 bytes, sha256 f530705d…23b239), loaded in-process by node-llama-cpp 3.22.4.
+Environment: no GROQ/OPENROUTER credential (both resolve to 0), cloud rungs disabled.
+
+WHY THIS LOG HAS NO PASS/FAIL TABLE
+-----------------------------------
+The three-arm check runs HER test against three trees. There is no her test:
+
+  log 68, attempts 1-5: status=failed, failure=malformed-output, filesChanged=[] (all five).
+
+Her implementation reply wrapped the test file in a backtick literal with real line breaks, so it was
+not JSON at all and nothing was applied. No tests/<name>.test.ts was created by her, and no fix was
+applied to the isolated copy. An arm table here would have to be produced from a test that does not
+exist, so this log records the measurement it can support and refuses the rest. Her test was not
+written here, and no earlier test of hers was reused.
+
+THE ARMS, AS DEFINED BEFORE THE RUN (verifier instrument, not her test)
+-----------------------------------------------------------------------
+arm A  correct fix    formatDuration returns "1h 0m" at 3,600,000 and "1h 30m" at 5,400,000, and keeps
+                      every value below one hour unchanged.
+arm B  incomplete fix the hour branch exists but drops the minutes remainder ("1h", "1h").
+arm C  no fix         the file as it is in HEAD.
+
+A test with power must pass on A and fail on B and on C. If it passes on B, it does not pin the
+behaviour the objective names; if it passes on C, it never exercised the change.
+
+GROUND TRUTH, MEASURED IN THIS TREE (so the arms are not invented)
+------------------------------------------------------------------
+Read from the real module, not from a copy of its source:
+
+    formatDuration(0)        -> "0 ms"
+    formatDuration(240)      -> "240 ms"
+    formatDuration(1500)     -> "1.5 s"
+    formatDuration(300000)   -> "5m 0s"
+    formatDuration(3600000)  -> "60m 0s"     <- arm C output; the objective's premise is real
+    formatDuration(5400000)  -> "90m 0s"
+
+command:
+  ./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs \
+    -e 'import { formatDuration } from "./src/app/scene/genesis/integration/useIntegration.ts"; …'
+
+Arm A and arm B therefore differ from arm C at exactly these two inputs, and B differs from A at
+5,400,000. Any test asserting the objective's two stated outputs separates all three arms.
+
+WHAT WAS NOT DONE, AND WHY
+--------------------------
+  arm A  not applied. Arm A is the fix that HER test is supposed to judge; with no test, applying it
+         would produce a run with nothing to measure, and hand-writing the test is forbidden.
+  arm B  not applied. Same reason: an incomplete fix is only meaningful against a test.
+  arm C  measured above only (the real outputs), which is the arm that needs no test to observe.
+
+A previous attempt at this mission (logs 66/67) is not present in this workspace: no
+docs/missions/h1-33/evidence/logs/ directory existed here before this run, and neither 66 nor 67 is in
+the repository's git history on any branch. Nothing from them is claimed or reused.
+
+TO FINISH THIS STEP LATER
+-------------------------
+1. A run of log 68 that ends with a created tests/<name>.test.ts and a changed source file.
+2. Keep the isolated copy the run produced (.lelu-runtime/h1-20/workspaces/<id>): it holds her test
+   and her fix, and it is the only place they legitimately exist.
+3. Arm A = that copy as it stands. Arm B = the same copy with the hour branch reduced to `${h}h`.
+   Arm C = the same copy with the source file restored from HEAD.
+4. Run `tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test <her test>`
+   in each copy and record the three exit codes. Expected: 0, non-zero, non-zero.

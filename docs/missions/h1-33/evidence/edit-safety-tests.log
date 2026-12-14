@@ -1,0 +1,49 @@
+✔ a validated run is written to the real project and reads back identically (4.702824ms)
+✔ a target that changed since the run started is refused, not overwritten (0.776026ms)
+✔ a failure halfway through restores every file written before it (1.02739ms)
+✔ a completed apply can be reverted from its backups (0.937434ms)
+✔ an objective that creates a file that does not exist is no longer refused (11.252781ms)
+✔ an unparseable reply is kept and recovered by one bounded repair call (1.468453ms)
+✔ a truncated reply is classified as truncation, not as a permission failure (0.771145ms)
+✔ an edit that starts or ends mid-line is refused, not staged (0.241347ms)
+✔ a refused first edit set is fed back and repaired, not fatal (1.187881ms)
+✔ an edit that returns from module scope is refused before it is applied (0.398089ms)
+✔ an edit that uses a name above its declaration is refused with the declaration line (0.681182ms)
+✔ an anchored edit inside the function still applies (0.325387ms)
+✔ a verified change stops at the owner's approval and is never applied (6.506688ms)
+✔ a real check failure is read, and one revision is driven by it (1.973838ms)
+✔ an edit to a file larger than the prompt window keeps the whole file (1.636724ms)
+✔ no relevant test file is a failure, not a green run (1.255486ms)
+✖ a model that chooses a path outside src/ or tests/ fails without writing anything (2.6868ms)
+✔ a provider refusal is Blocked with its real reason, not a crash (0.433413ms)
+✔ an edit whose search text does not match exactly once is rejected (0.944605ms)
+✔ two small edits far apart are two small hunks, not one 500-line block (6.936129ms)
+✔ additions, removals and identical files (0.37457ms)
+✔ the hunks rebuild the new file from the old one (0.487186ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 821.882572
+
+✖ failing tests:
+
+test at tests/h1-4-internal-engineering.test.ts:1:7516
+✖ a model that chooses a path outside src/ or tests/ fails without writing anything (2.6868ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /neither an existing source file nor a valid new path/. Input:
+  
+  'The model chose no usable file. Rejected: config/production.ts (not a listed file, and config is not a real directory).'
+  
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/h1-4-internal-engineering.test.ts:303:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'The model chose no usable file. Rejected: config/production.ts (not a listed file, and config is not a real directory).',
+    expected: /neither an existing source file nor a valid new path/,
+    operator: 'match',
+    diff: 'simple'
+  }

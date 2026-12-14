@@ -1,0 +1,14 @@
+
+> lelu@0.0.0 typecheck
+> tsc -b --force
+
+src/core/projects/flagship/Specification.ts(982,9): error TS2741: Property 'computed' is missing in type '{ observed: number; inferred: number; proposed: number; "requires-measurement": number; }' but required in type 'Record<Basis, number>'.
+src/core/projects/flagship/TestChecks.ts(104,34): error TS2339: Property 'fits' does not exist on type 'ProductSpecification'.
+src/core/projects/flagship/TestChecks.ts(104,51): error TS7006: Parameter 'stack' implicitly has an 'any' type.
+src/core/projects/flagship/TestChecks.ts(128,28): error TS2339: Property 'fits' does not exist on type 'ProductSpecification'.
+src/core/projects/flagship/TestChecks.ts(168,11): error TS2339: Property 'fits' does not exist on type 'ProductSpecification'.
+src/core/projects/flagship/TestChecks.ts(169,16): error TS7006: Parameter 'stack' implicitly has an 'any' type.
+src/core/projects/flagship/TestChecks.ts(169,53): error TS2339: Property 'verdict' does not exist on type 'ToleranceStack'.
+src/core/projects/flagship/TestChecks.ts(170,13): error TS7006: Parameter 'stack' implicitly has an 'any' type.
+src/core/projects/flagship/spec/PendantSpecification.ts(1767,3): error TS2353: Object literal may only specify known properties, and 'fits' does not exist in type 'ProductSpecification'.
+exit=2

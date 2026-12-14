@@ -1,0 +1,836 @@
+✖ no workflow hands a provider credential to a build (3.514596ms)
+✔ the runtime key bridge never writes a relayed or brokered credential into the page (0.407932ms)
+✔ the browser env allowlist holds no relayed or brokered key (0.521429ms)
+✔ the relay sends Meshy's key as a server-side Bearer header, never in the URL (17.780292ms)
+✔ the relay refuses what would spend the key for someone else (0.519117ms)
+✔ the provider report is booleans only (0.769394ms)
+✔ v0003, v0004 and v0005 are untouched (480.465154ms)
+✔ each look is an approved look slot whose job points at the bytes on disk (173.400979ms)
+✔ every look wears LÉLU's own head with her 12 face shapes on one 24-joint skeleton (56.71887ms)
+✖ the coat and catsuit handbags are their own nodes (23.666104ms)
+✔ paid Meshy jobs record their authorisation and the checksum of every file kept (147.962656ms)
+✔ the mouth defect is recorded at its source and repaired (0.642476ms)
+✔ the asset inventory names what is missing, not only what is present (0.282932ms)
+✔ the licence matrix refuses the engines the mission's rules forbid (17.370988ms)
+✔ HumanNOVA is rejected for having no licence at all (0.269085ms)
+✔ a GPU-only engine is never chosen on a machine without a GPU (0.232529ms)
+✔ the brief names adopted, optional and refused engines (0.161364ms)
+✔ a GPU task on a CPU-only machine is refused, with an alternative (0.286896ms)
+✔ a CPU render gets a bounded plan, never an unlimited one (0.168308ms)
+✔ insufficient VRAM is refused rather than attempted (0.125349ms)
+✔ the reference library accounts for all 39 files and the five sheets (7.218368ms)
+✔ every benchmark shot is declared, unique and points at a real reference (3.567117ms)
+✔ a comparison reports the achieved hairline, not the target it was derived from (0.709897ms)
+✔ silhouette IoU is 1 for a mask against itself and low for a displaced one (51.195283ms)
+✔ colour distance is zero for identical histograms and positive otherwise (6.411116ms)
+✔ a render comparison carries the hair agreement and the caveats (17.330755ms)
+✔ versions are immutable, restorable and hash-verified (14.176615ms)
+✔ the pipeline will not validate a run that was never rendered or compared (0.578741ms)
+✔ a full run validates, and a correction without a re-render does not (3.637813ms)
+✔ chat sentences map to the right Foundry operation and shots (3.264692ms)
+✔ the Foundry tools and their executors share ids, and the render script is on disk (0.189877ms)
+✔ the GLB inspector reads geometry, morphology and texture size from the binary (2.464579ms)
+✖ the three sources are ordered per component, not per source (5.225771ms)
+✔ reconciliation preserves the owned character and marks every verdict unapplied (1.641374ms)
+[perf] APP_START @ 6311ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✖ GenesisInterface does not render the placeholder overlay UI (12.905925ms)
+✖ GenesisInterface renders interactive controls for the living scene (1.888602ms)
+✔ a verified change stops at the owner's approval and is never applied (6.388544ms)
+✔ a real check failure is read, and one revision is driven by it (3.182788ms)
+✔ an edit to a file larger than the prompt window keeps the whole file (5.749896ms)
+✔ no relevant test file is a failure, not a green run (2.188082ms)
+✖ a model that chooses a path outside src/ or tests/ fails without writing anything (6.029846ms)
+✔ a provider refusal is Blocked with its real reason, not a crash (4.25613ms)
+✔ an edit whose search text does not match exactly once is rejected (2.255531ms)
+✔ Visual Studio mounts the canonical Sketch, Render and Avatar workspaces (1.571762ms)
+✔ Sketch creates a document without a blocking native prompt (0.462143ms)
+✖ the Universe composer passes documents to GenesisChat's real send path (5.988652ms)
+✖ each chat window owns one expandable control tab (1.401166ms)
+✔ Cosmos clears the active panel instead of only changing its label (0.339334ms)
+✔ a phone gives an open application window the screen (0.402148ms)
+[perf] APP_START @ 1619ms
+✔ the library has the twelve shared layouts (1.19494ms)
+✔ layout core-orbit: places every node, finite and deterministic (8.966899ms)
+✔ layout galactic-spiral: places every node, finite and deterministic (0.627032ms)
+✔ layout nested-universes: places every node, finite and deterministic (0.561385ms)
+✔ layout force-directed: places every node, finite and deterministic (14.841654ms)
+✔ layout dimensional-layers: places every node, finite and deterministic (0.635763ms)
+✔ layout radial-constellation: places every node, finite and deterministic (0.510871ms)
+✔ layout infinite-canvas: places every node, finite and deterministic (0.600305ms)
+✔ layout temporal-river: places every node, finite and deterministic (0.662448ms)
+✔ layout matrix-grid: places every node, finite and deterministic (0.591408ms)
+✔ layout topographic-field: places every node, finite and deterministic (0.486981ms)
+✔ layout chord-ring: places every node, finite and deterministic (0.303313ms)
+✔ layout holographic-spatial: places every node, finite and deterministic (0.391761ms)
+✔ layouts survive an empty graph and a single node (1.458786ms)
+✔ temporal river never invents a date: untimed nodes stay at the source (0.259403ms)
+✔ core orbit draws hierarchy only from real edges (0.589888ms)
+✔ V1 is the canonical index as it is (3.018283ms)
+✔ V2 subsystems are real directories and its wiring is the real imports (1.179254ms)
+✖ V2's committed evidence matches the source as it is now (197.769143ms)
+✔ V3 draws executives and persisted agents, with only their real delegations (1.055729ms)
+✔ saved views: save, rename, favourite, duplicate, restore, remove — and survive a reload (0.848576ms)
+✔ saved views reject malformed settings instead of trusting them (0.140847ms)
+✔ V2 has ten 3D architecture views and each places every real node in 3D (185.752456ms)
+✔ temporal activation draws exactly the measured commit days, and multiscale one particle per real file (2.666876ms)
+✔ live activity is counted from real events, by a table that names only real subsystems (0.752969ms)
+✔ the steward's diagnosis comes only from the real architecture, society and registry (1.383863ms)
+✔ her change list is git itself: the newest commit, any author, is in it (16.837277ms)
+✖ journal entries are well-formed and name playbooks that exist (12.598023ms)
+✖ every playbook step is runnable or an explicit instruction, and its script exists (5.895296ms)
+✔ the runner refuses to spend credits without a named approval (2.36145ms)
+✔ the runner only runs scripts under scripts/, without a shell, and threads outputs between steps (6.968776ms)
+✔ what she is told in every conversation names the change, its author and how to redo it (0.433523ms)
+▶ streaming writes are coalesced, and a finished turn is durable
+  ✔ a stream of forty deltas does not write forty times (3.044365ms)
+  ✖ the deltas do land, on their own, without anyone flushing (405.214459ms)
+  ✖ a finished turn is durable immediately, not in 250ms (2.228612ms)
+  ✔ flushing twice writes once; flushing with nothing pending writes nothing (0.950691ms)
+  ✔ a message is never duplicated by the upsert path (0.756013ms)
+  ✔ coalescing does not leak between conversations (0.727559ms)
+✖ streaming writes are coalesced, and a finished turn is durable (414.74228ms)
+✔ window.name is never written (0.737851ms)
+✔ a value left only in window.name is migrated, not discarded (1.479651ms)
+✔ window.name is not in the write path at all (0.519081ms)
+✔ scene consumers read the stable context, so a token cannot re-render them (0.491998ms)
+✔ the scene subtree is memoised, so a parent re-render stops at it (0.248922ms)
+✔ the render ledger counts both contexts and costs nothing in production (0.279815ms)
+✔ the scene context value is memoised with no dependencies, so its identity never changes (0.291964ms)
+✔ EngineTick samples state in its frame loop rather than from a render (0.162304ms)
+✔ the unprefixed names the operator is told to set are resolved (0.959489ms)
+✔ resolution goes through the chain that can see the runtime bridge (0.646233ms)
+✔ the VITE_ names still work, so existing setups are not broken (0.150536ms)
+✔ the bridge publishes both Supabase values to the browser (0.193072ms)
+✔ the SERVICE ROLE key is still never bridged (0.290185ms)
+✔ the sign-in gate waits for an answer before declaring it unconfigured (0.248457ms)
+✔ the gate is asked before chat, not inside it (0.3607ms)
+✖ skipping is a remembered, first-class answer (1.767201ms)
+✔ the OG profile offers sign-in when signed out (0.293767ms)
+ℹ tests 105
+ℹ suites 0
+ℹ pass 90
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14482.320717
+
+✖ failing tests:
+
+test at tests/credential-exposure.test.ts:1:668
+✖ no workflow hands a provider credential to a build (3.514596ms)
+  AssertionError [ERR_ASSERTION]: contabo-provider-env.yml: SSH_KEY ← secrets.LELU_VPS_SSH_KEY would be compiled into a client build
+      at TestContext.<anonymous> (/tmp/base-h133/tests/credential-exposure.test.ts:53:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/foundry-m25c.test.ts:1:3056
+✖ the coat and catsuit handbags are their own nodes (23.666104ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(glbJson(path.join(A, looks.bronze_velocity.file)).nodes.some((n: any) => n.name === "bronze_lotus_bag"))
+  
+      at TestContext.<anonymous> (/tmp/base-h133/tests/foundry-m25c.test.ts:75:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/foundry.test.ts:1:14654
+✖ the three sources are ordered per component, not per source (5.225771ms)
+  AssertionError [ERR_ASSERTION]: not found at leluverse/assets/characters/lelu_character/rig/v005_faceshapes_mvwaqbim/lelu.glb
+      at TestContext.<anonymous> (/tmp/base-h133/tests/foundry.test.ts:355:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/genesis-interface.test.tsx:1:625
+✖ GenesisInterface does not render the placeholder overlay UI (12.905925ms)
+  ReferenceError [Error]: document is not defined
+      at CoreChat (/tmp/base-h133/src/app/scene/genesis/home/CoreChat.tsx:189:5)
+      at Object.react_stack_bottom_frame (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:9808:18)
+      at renderWithHooks (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5062:19)
+      at renderElement (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5497:23)
+      at retryNode (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6417:31)
+      at renderNodeDestructive (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)
+      at renderNode (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6905:18)
+      at renderChildrenArray (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6674:11)
+      at retryNode (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6441:13)
+      at renderNodeDestructive (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)
+
+test at tests/genesis-interface.test.tsx:1:803
+✖ GenesisInterface renders interactive controls for the living scene (1.888602ms)
+  ReferenceError [Error]: document is not defined
+      at CoreChat (/tmp/base-h133/src/app/scene/genesis/home/CoreChat.tsx:189:5)
+      at Object.react_stack_bottom_frame (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:9808:18)
+      at renderWithHooks (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5062:19)
+      at renderElement (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5497:23)
+      at retryNode (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6417:31)
+      at renderNodeDestructive (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)
+      at renderNode (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6905:18)
+      at renderChildrenArray (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6674:11)
+      at retryNode (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6441:13)
+      at renderNodeDestructive (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)
+
+test at tests/h1-4-internal-engineering.test.ts:1:7516
+✖ a model that chooses a path outside src/ or tests/ fails without writing anything (6.029846ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /neither an existing source file nor a valid new path/. Input:
+  
+  'The model chose no usable file. Rejected: config/production.ts (not a listed file, and config is not a real directory).'
+  
+      at TestContext.<anonymous> (/tmp/base-h133/tests/h1-4-internal-engineering.test.ts:303:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'The model chose no usable file. Rejected: config/production.ts (not a listed file, and config is not a real directory).',
+    expected: /neither an existing source file nor a valid new path/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/mission11-integration.test.ts:1:1213
+✖ the Universe composer passes documents to GenesisChat's real send path (5.988652ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /preview = \(await file\.text\(\)\)/. Input:
+  
+  '/**\n' +
+    ' * LÉLU — Multi-Chat Universe.\n' +
+    ' *\n' +
+    ' * One owner for the whole screen while open (z-index 480): nothing from the\n' +
+    " * home, the nav or the 3D scene's labels can show through in WORKSPACE mode.\n" +
+    ' * Regions are a CSS grid, not stacked fixed layers:\n' +
+    ' *\n' +
+    ' *   desktop  [rail] [header + timeline / card grid / carousel]\n' +
+    ' *            [universal composer + quick dock]\n' +
+    ' *   phone    [header with LÉLU] [card grid] [composer + dock]\n' +
+    ' *\n' +
+    " * Windows are NOT this file's. Opening a chat opens `chat:<id>` in the one\n" +
+    ' * window host (GenesisModuleHost → GenesisWindowFrame), so a chat window is\n' +
+    " * the same window as every application's: draggable, resizable, stackable,\n" +
+    ' * minimizable, and it survives closing the Universe. The open set is read\n' +
+    ' * from the module state, so there is exactly one source of truth.\n' +
+    ' *\n' +
+    ' * Cosmos mode (homeStore.cosmosMode, single owner — also toggled from the\n' +
+    ' * Worlds sheet):\n' +
+    ' *\n' +
+    " *   workspace  the opaque Cosmos room; the scene's frameloop is paused\n" +
+    ' *              through the existing budget while this covers it\n' +
+    ' *   floating   the live scene shows through: only the cards and windows\n' +
+    ' *              are solid, and the scene keeps rendering\n' +
+    ' *\n' +
+    " * Sending reuses GenesisChat's send path (`lelu-universe-send`) after the\n" +
+    ' * target is made the active conversation, so streaming, tools, queueing,\n' +
+    ' * steering and persistence are the ones that already work.\n' +
+    ' *\n' +
+    " * Organisation is the user's: no categories, nothing moved. Artwork is a\n" +
+    " * picture chosen from the chat's own words, never a folder.\n" +
+    ' */\n' +
+    'import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";\n' +
+    'import * as Icons from "lucide-react";\n' +
+    'import { CHAT_WINDOW_Z, chatWindowId, conversationIdOf, useGenesis } from "../../GenesisCore";\n' +
+    'import { setUniverseOpen, useUniverseOpen, subscribeUniverseOpen, universeOriginalBackdrop } from "./universeOpen";\n' +
+    'import { experience, subscribeExperience } from "../../../../../core/experience/ExperienceMode";\n' +
+    'import { type ProcessedMedia } from "../../../../../core/media/mediaProcessor";\n' +
+    'import { prepareAttachments } from "./attachments";\n' +
+    'import ScreenShare from "../../../../../core/perception/ScreenShare";\n' +
+    'import { explainScreenShareFailure, screenShareSupport } from "../../../../../core/perception/screenCapability";\n' +
+    'import RadialMenu, { type RadialItem } from "../../../../ui/radial/RadialMenu";\n' +
+    'import VoiceMicButton from "../../../../../core/voice/VoiceMicButton";\n' +
+    'import { CircularControl } from "../../../../../core/interaction";\n' +
+    'import { buildDialMenu } from "../../home/dialMenu";\n' +
+    'import { useVoice } from "../../../../../core/voice/useVoice";\n' +
+    'import MultiChatStore, { type ChatConversation } from "../../../../../core/multichat/MultiChatStore";\n' +
+    'import HomeStore from "../../home/homeStore";\n' +
+    'import { useHomeStore } from "../../home/useHomeLive";\n' +
+    'import { getSceneRenderBudget } from "../../SceneRenderBudget";\n' +
+    'import {\n' +
+    '  artFor,\n' +
+    '  gridOrder,\n' +
+    '  previewOf,\n' +
+    '  loadAppearance,\n' +
+    '  recentOrder,\n' +
+    '  relativeTime,\n' +
+    '  saveAppearance,\n' +
+    '  timelineMarkers,\n' +
+    '  type ChatAppearance,\n' +
+    '  type ChatPreview,\n' +
+    '  type TimelineRange,\n' +
+    '} from "./universeModel";\n' +
+    'import { openEvolutionTrail } from "./evolutionTrail";\n' +
+    'import { NeuralEmbedSlot, NeuralToggle } from "../../neural/NeuralEmbedSlot";\n' +
+    'import "./chatUniverse.css";\n' +
+    '\n' +
+    'export const OPEN_UNIVERSE_EVENT = "lelu-open-universe";\n' +
+    'export const UNIVERSE_SEND_EVENT = "lelu-universe-send";\n' +
+    '\n' +
+    '/**\n' +
+    ' * Send through the one send engine, and say whether it took the words.\n' +
+    ' *\n' +
+    ' * The event has exactly one handler: the hidden GenesisChat send engine. When\n' +
+    ' * that engine is not mounted, `dispatchEvent` still succeeds — so a composer\n' +
+    ' * that clears its draft afterwards loses the message with no error at all.\n' +
+    ' * The engine calls `preventDefault()` once it has accepted the turn; anything\n' +
+    ' * else is a message nobody received (measured in H1.23: with the Cosmos\n' +
+    ' * minimised the engine was unmounted and the words vanished silently).\n' +
+    ' */\n' +
+    'export function dispatchUniverseSend(detail: {\n' +
+    '  text?: string;\n' +
+    '  conversationId?: string;\n' +
+    '  media?: unknown[];\n' +
+    '  files?: unknown[];\n' +
+    '}): boolean {\n' +
+    '  const event = new CustomEvent(UNIVERSE_SEND_EVENT, { detail, cancelable: true });\n' +
+    '  window.dispatchEvent(event);\n' +
+    '  return event.defaultPrevented;\n' +
+    '}\n' +
+    '\n' +
+    '/** Open the Universe; `draft` (optional) is put in its composer for the person to send. */\n' +
+    'export function openChatUniverse(draft?: string): void {\n' +
+    '  window.dispatchEvent(new CustomEvent(OPEN_UNIVERSE_EVENT, draft ? { detail: { draft } } : undefined));\n' +
+    '}\n' +
+    '\n' +
+    'const ART_BASE = `${import.meta.env?.BASE_URL ?? "/"}universe/`.replace(/\\/\\/+/g, "/");\n' +
+    '\n' +
+    "/** A document attached beside the composer. It enters GenesisChat's real file context pipeline. */\n" +
+    'interface UniverseFile {\n' +
+    '  id: string;\n' +
+    '  name: string;\n' +
+    '  type: string;\n' +
+    '  size: number;\n' +
+    '  preview: string;\n' +
+    "  /** A 3D file's own bytes, so the reply can show it in three.js. */\n" +
+    '  dataUrl?: string;\n' +
+    '}\n' +
+    '\n' +
+    '/** The upload cap for a 3D model: past this the bytes are kept on disk only. */\n' +
+    '\n' +
+    'function useArchived() {\n' +
+    '  const store = MultiChatStore.getInstance();\n' +
+    '  const subscribe = useCallback((cb: () => void) => store.subscribe(cb), [store]);\n' +
+    '  const snapshot = useCallback(() => store.listArchived().map((c) => `${c.id}:${c.updatedAt}`).join("|"), [store]);\n' +
+    '  const key = useSyncExternalStore(subscribe, snapshot, snapshot);\n' +
+    '  return useMemo(() => store.listArchived(), [key]); // eslint-disable-line react-hooks/exhaustive-deps\n' +
+    '}\n' +
+    '\n' +
+    'function Ico({ name, size = 18 }: { name: string; size?: number }) {\n' +
+    '  const C = (Icons as unknown as Record<string, React.ComponentType<{ size?: number }>>)[name] ?? Icons.Circle;\n' +
+    '  return <C size={size} />;\n' +
+    '}\n' +
+    '\n' +
+    'const ART_ICON: Record<string, string> = {\n' +
+    '  lotus: "Moon", rings: "Code2", fabric: "Shirt", crystals: "Atom", build: "Layers",\n' +
+    '  jellyfish: "Sparkles", forest: "Leaf", horizon: "Plane", galaxy: "Orbit",\n' +
+    '};\n' +
+    '\n' +
+    'function Art({ conversation, appearance, className = "lcu-art" }: { conversation: ChatConversation; appearance?: ChatAppearance; className?: string }) {\n' +
+    '  if (appearance?.image === null) return <div className={className} data-off="true" />;\n' +
+    '  const src = appearance?.image ?? previewOf(conversation as ChatConversation).attachment ?? `${ART_BASE}${artFor(conversation)}.webp`;\n' +
+    '  return <div className={className} style={{ backgroundImage: `url("${src}")` }} />;\n' +
+    '}\n' +
+    '\n' +
+    "/** LÉLU's state, from real application state only. */\n" +
+    'function presenceOf(processing: boolean, activityStatus: string | null): { label: string; state: string } {\n' +
+    '  if (activityStatus === "running") return { label: "Working", state: "working" };\n' +
+    '  if (processing) return { label: "Thinking", state: "thinking" };\n' +
+    '  return { label: "Here with you", state: "idle" };\n' +
+    '}\n' +
+    '\n' +
+    '\n' +
+    'export default function ChatUniverse() {\n' +
+    '  const genesis = useGenesis();\n' +
+    '  const { conversations, activeConversationId, modules } = genesis.state;\n' +
+    '  const home = useHomeStore();\n' +
+    '  const voice = useVoice();\n' +
+    '  // The OG experience (or "open the original") shows the hub on its own backdrop; the saved choice is untouched.\n' +
+    '  const og = useSyncExternalStore(subscribeExperience, experience, experience) === "og";\n' +
+    '  useSyncExternalStore(subscribeUniverseOpen, universeOriginalBackdrop, universeOriginalBackdrop);\n' +
+    '  const mode = og || universeOriginalBackdrop() ? "workspace" : home.cosmosMode;\n' +
+    '  const archived = useArchived();\n' +
+    '  // Shared, so the surface resolver knows when the Universe owns a phone screen.\n' +
+    '  const open = useUniverseOpen();\n' +
+    '  const setOpen = setUniverseOpen;\n' +
+    '  const [range, setRange] = useState<TimelineRange>("24h");\n' +
+    '  // M17.2-WP02: the Neural Map card inside the Universe.\n' +
+    '  const [neural, setNeural] = useState(false);\n' +
+    '  const [filter, setFilter] = useState<"all" | "active" | "archived">("all");\n' +
+    '  const [view, setView] = useState<"grid" | "carousel">("grid");\n' +
+    '  const [railOpen, setRailOpen] = useState(false);\n' +
+    '  const [draft, setDraft] = useState("");\n' +
+    '  const [appearance, setAppearance] = useState<Record<string, ChatAppearance>>(() => loadAppearance());\n' +
+    '  const [hydrated, setHydrated] = useState(false);\n' +
+    '  const fileRef = useRef<HTMLInputElement>(null);\n' +
+    '  const inputRef = useRef<HTMLTextAreaElement>(null);\n' +
+    '  const carouselRef = useRef<HTMLDivElement>(null);\n' +
+    '\n' +
+    '  useEffect(() => {\n' +
+    '    const show = (event: Event) => {\n' +
+    '      setOpen(true);\n' +
+    '      const draft = (event as CustomEvent<{ draft?: string } | null>).detail?.draft;\n' +
+    '      if (typeof draft === "string" && draft.trim()) {\n' +
+    '        setDraft(draft.slice(0, 2000));\n' +
+    '        requestAnimationFrame(() => inputRef.current?.focus());\n' +
+    '      }\n' +
+    '    };\n' +
+    '    window.addEventListener(OPEN_UNIVERSE_EVENT, show);\n' +
+    '    return () => window.removeEventListener(OPEN_UNIVERSE_EVENT, show);\n' +
+    '  }, []);\n' +
+    '\n' +
+    '  // While open, the Universe owns the screen: home, nav and scene labels step aside.\n' +
+    '  useEffect(() => {\n' +
+    '    const root = document.documentElement;\n' +
+    '    if (open) root.dataset.leluUniverse = "open";\n' +
+    '    else delete root.dataset.leluUniverse;\n' +
+    '    return () => { delete root.dataset.leluUniverse; };\n' +
+    '  }, [open]);\n' +
+    '\n' +
+    '  const byId = useMemo(() => new Map([...conversations, ...archived].map((c) => [c.id, c])), [conversations, archived]);\n' +
+    '\n' +
+    '  /* The open set IS the module set: a chat window is the `chat:<id>` module\n' +
+    '     the host renders, ordered by when it was last touched. */\n' +
+    '  const openIds = useMemo(\n' +
+    '    () =>\n' +
+    '      Object.entries(modules)\n' +
+    '        .filter(([id, m]) => m.presentation !== "closed" && conversationIdOf(id) !== null)\n' +
+    '        .sort(([, a], [, b]) => a.updatedAt - b.updatedAt)\n' +
+    '        .map(([id]) => conversationIdOf(id))\n' +
+    '        .filter((id): id is string => id !== null && byId.has(id)),\n' +
+    '    [modules, byId],\n' +
+    '  );\n' +
+    '  const focusedId = openIds.length ? openIds[openIds.length - 1] : null;\n' +
+    '  const focused = focusedId ? byId.get(focusedId) ?? null : null;\n' +
+    '\n' +
+    '  const openKey = openIds.join("|");\n' +
+    '\n' +
+    '  // On a phone an open conversation window fills the screen and has its own\n' +
+    "  // composer; the Universe's composer leaves the tree so there is exactly one.\n" +
+    '  // A chat window only. This used to count EVERY module, so opening "Open chat"\n' +
+    '  // from the Projects window (an expanded module'... 25709 more characters
+  
+      at TestContext.<anonymous> (/tmp/base-h133/tests/mission11-integration.test.ts:38:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/**\n * LÉLU — Multi-Chat Universe.\n *\n * One owner for the whole screen while open (z-index 480): nothing from the\n * home, the nav or the 3D scene\'s labels can show through in WORKSPACE mode.\n * Regions are a CSS grid, not stacked fixed layers:\n *\n *   desktop  [rail] [header + timeline / card grid / carousel]\n *            [universal composer + quick dock]\n *   phone    [header with LÉLU] [card grid] [composer + dock]\n *\n * Windows are NOT this file\'s. Opening a chat opens `chat:<id>` in the one\n * window host (GenesisModuleHost → GenesisWindowFrame), so a chat window is\n * the same window as every application\'s: draggable, resizable, stackable,\n * minimizable, and it survives closing the Universe. The open set is read\n * from the module state, so there is exactly one source of truth.\n *\n * Cosmos mode (homeStore.cosmosMode, single owner — also toggled from the\n * Worlds sheet):\n *\n *   workspace  the opaque Cosmos room; the scene\'s frameloop is paused\n *              through the existing budget while this covers it\n *   floating   the live scene shows through: only the cards and windows\n *              are solid, and the scene keeps rendering\n *\n * Sending reuses GenesisChat\'s send path (`lelu-universe-send`) after the\n * target is made the active conversation, so streaming, tools, queueing,\n * steering and persistence are the ones that already work.\n *\n * Organisation is the user\'s: no categories, nothing moved. Artwork is a\n * picture chosen from the chat\'s own words, never a folder.\n */\nimport { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";\nimport * as Icons from "lucide-react";\nimport { CHAT_WINDOW_Z, chatWindowId, conversationIdOf, useGenesis } from "../../GenesisCore";\nimport { setUniverseOpen, useUniverseOpen, subscribeUniverseOpen, universeOriginalBackdrop } from "./universeOpen";\nimport { experience, subscribeExperience } from "../../../../../core/experience/ExperienceMode";\nimport { type ProcessedMedia } from "../../../../../core/media/mediaProcessor";\nimport { prepareAttachments } from "./attachments";\nimport ScreenShare from "../../../../../core/perception/ScreenShare";\nimport { explainScreenShareFailure, screenShareSupport } from "../../../../../core/perception/screenCapability";\nimport RadialMenu, { type RadialItem } from "../../../../ui/radial/RadialMenu";\nimport VoiceMicButton from "../../../../../core/voice/VoiceMicButton";\nimport { CircularControl } from "../../../../../core/interaction";\nimport { buildDialMenu } from "../../home/dialMenu";\nimport { useVoice } from "../../../../../core/voice/useVoice";\nimport MultiChatStore, { type ChatConversation } from "../../../../../core/multichat/MultiChatStore";\nimport HomeStore from "../../home/homeStore";\nimport { useHomeStore } from "../../home/useHomeLive";\nimport { getSceneRenderBudget } from "../../SceneRenderBudget";\nimport {\n  artFor,\n  gridOrder,\n  previewOf,\n  loadAppearance,\n  recentOrder,\n  relativeTime,\n  saveAppearance,\n  timelineMarkers,\n  type ChatAppearance,\n  type ChatPreview,\n  type TimelineRange,\n} from "./universeModel";\nimport { openEvolutionTrail } from "./evolutionTrail";\nimport { NeuralEmbedSlot, NeuralToggle } from "../../neural/NeuralEmbedSlot";\nimport "./chatUniverse.css";\n\nexport const OPEN_UNIVERSE_EVENT = "lelu-open-universe";\nexport const UNIVERSE_SEND_EVENT = "lelu-universe-send";\n\n/**\n * Send through the one send engine, and say whether it took the words.\n *\n * The event has exactly one handler: the hidden GenesisChat send engine. When\n * that engine is not mounted, `dispatchEvent` still succeeds — so a composer\n * that clears its draft afterwards loses the message with no error at all.\n * The engine calls `preventDefault()` once it has accepted the turn; anything\n * else is a message nobody received (measured in H1.23: with the Cosmos\n * minimised the engine was unmounted and the words vanished silently).\n */\nexport function dispatchUniverseSend(detail: {\n  text?: string;\n  conversationId?: string;\n  media?: unknown[];\n  files?: unknown[];\n}): boolean {\n  const event = new CustomEvent(UNIVERSE_SEND_EVENT, { detail, cancelable: true });\n  window.dispatchEvent(event);\n  return event.defaultPrevented;\n}\n\n/** Open the Universe; `draft` (optional) is put in its composer for the person to send. */\nexport function openChatUniverse(draft?: string): void {\n  window.dispatchEvent(new CustomEvent(OPEN_UNIVERSE_EVENT, draft ? { detail: { draft } } : undefined));\n}\n\nconst ART_BASE = `${import.meta.env?.BASE_URL ?? "/"}universe/`.replace(/\\/\\/+/g, "/");\n\n/** A document attached beside the composer. It enters GenesisChat\'s real file context pipeline. */\ninterface UniverseFile {\n  id: string;\n  name: string;\n  type: string;\n  size: number;\n  preview: string;\n  /** A 3D file\'s own bytes, so the reply can show it in three.js. */\n  dataUrl?: string;\n}\n\n/** The upload cap for a 3D model: past this the bytes are kept on disk only. */\n\nfunction useArchived() {\n  const store = MultiChatStore.getInstance();\n  const subscribe = useCallback((cb: () => void) => store.subscribe(cb), [store]);\n  const snapshot = useCallback(() => store.listArchived().map((c) => `${c.id}:${c.updatedAt}`).join("|"), [store]);\n  const key = useSyncExternalStore(subscribe, snapshot, snapshot);\n  return useMemo(() => store.listArchived(), [key]); // eslint-disable-line react-hooks/exhaustive-deps\n}\n\nfunction Ico({ name, size = 18 }: { name: string; size?: number }) {\n  const C = (Icons as unknown as Record<string, React.ComponentType<{ size?: number }>>)[name] ?? Icons.Circle;\n  return <C size={size} />;\n}\n\nconst ART_ICON: Record<string, string> = {\n  lotus: "Moon", rings: "Code2", fabric: "Shirt", crystals: "Atom", build: "Layers",\n  jellyfish: "Sparkles", forest: "Leaf", horizon: "Plane", galaxy: "Orbit",\n};\n\nfunction Art({ conversation, appearance, className = "lcu-art" }: { conversation: ChatConversation; appearance?: ChatAppearance; className?: string }) {\n  if (appearance?.image === null) return <div className={className} data-off="true" />;\n  const src = appearance?.image ?? previewOf(conversation as ChatConversation).attachment ?? `${ART_BASE}${artFor(conversation)}.webp`;\n  return <div className={className} style={{ backgroundImage: `url("${src}")` }} />;\n}\n\n/** LÉLU\'s state, from real application state only. */\nfunction presenceOf(processing: boolean, activityStatus: string | null): { label: string; state: string } {\n  if (activityStatus === "running") return { label: "Working", state: "working" };\n  if (processing) return { label: "Thinking", state: "thinking" };\n  return { label: "Here with you", state: "idle" };\n}\n\n\nexport default function ChatUniverse() {\n  const genesis = useGenesis();\n  const { conversations, activeConversationId, modules } = genesis.state;\n  const home = useHomeStore();\n  const voice = useVoice();\n  // The OG experience (or "open the original") shows the hub on its own backdrop; the saved choice is untouched.\n  const og = useSyncExternalStore(subscribeExperience, experience, experience) === "og";\n  useSyncExternalStore(subscribeUniverseOpen, universeOriginalBackdrop, universeOriginalBackdrop);\n  const mode = og || universeOriginalBackdrop() ? "workspace" : home.cosmosMode;\n  const archived = useArchived();\n  // Shared, so the surface resolver knows when the Universe owns a phone screen.\n  const open = useUniverseOpen();\n  const setOpen = setUniverseOpen;\n  const [range, setRange] = useState<TimelineRange>("24h");\n  // M17.2-WP02: the Neural Map card inside the Universe.\n  const [neural, setNeural] = useState(false);\n  const [filter, setFilter] = useState<"all" | "active" | "archived">("all");\n  const [view, setView] = useState<"grid" | "carousel">("grid");\n  const [railOpen, setRailOpen] = useState(false);\n  const [draft, setDraft] = useState("");\n  const [appearance, setAppearance] = useState<Record<string, ChatAppearance>>(() => loadAppearance());\n  const [hydrated, setHydrated] = useState(false);\n  const fileRef = useRef<HTMLInputElement>(null);\n  const inputRef = useRef<HTMLTextAreaElement>(null);\n  const carouselRef = useRef<HTMLDivElement>(null);\n\n  useEffect(() => {\n    const show = (event: Event) => {\n      setOpen(true);\n      const draft = (event as CustomEvent<{ draft?: string } | null>).detail?.draft;\n      if (typeof draft === "string" && draft.trim()) {\n        setDraft(draft.slice(0, 2000));\n        requestAnimationFrame(() => inputRef.current?.focus());\n      }\n    };\n    window.addEventListener(OPEN_UNIVERSE_EVENT, show);\n    return () => window.removeEventListener(OPEN_UNIVERSE_EVENT, show);\n  }, []);\n\n  // While open, the Universe owns the screen: home, nav and scene labels step aside.\n  useEffect(() => {\n    const root = document.documentElement;\n    if (open) root.dataset.leluUniverse = "open";\n    else delete root.dataset.leluUniverse;\n    return () => { delete root.dataset.leluUniverse; };\n  }, [open]);\n\n  const byId = useMemo(() => new Map([...conversations, ...archived].map((c) => [c.id, c])), [conversations, archived]);\n\n  /* The open set IS the module set: a chat window is the `chat:<id>` module\n     the host renders, ordered by when it was last touched. */\n  const openIds = useMemo(\n    () =>\n      Object.entries(modules)\n        .filter(([id, m]) => m.presentation !== "closed" && conversationIdOf(id) !== null)\n        .sort(([, a], [, b]) => a.updatedAt - b.updatedAt)\n        .map(([id]) => conversationIdOf(id))\n        .filter((id): id is string => id !== null && byId.has(id)),\n    [modules, byId],\n  );\n  const focusedId = openIds.length ? openIds[openIds.length - 1] : null;\n  const focused = focusedId ? byId.get(focusedId) ?? null : null;\n\n  const openKey = openIds.join("|");\n\n  // On a phone an open conversation window fills the screen and has its own\n  // composer; the Universe\'s composer leaves the tree so there is exactly one.\n  // A chat window only. This used to count EVERY module, so opening "Open chat"\n  // from the Projects window (an expanded module'... 25709 more characters,
+    expected: /preview = \(await file\.text\(\)\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/mission11-integration.test.ts:1:1858
+✖ each chat window owns one expandable control tab (1.401166ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ContextMenu/. Input:
+  
+  '/**\n' +
+    ' * LÉLU — one Chat Universe conversation, as a module window body.\n' +
+    ' *\n' +
+    ' * The Universe lists the chats; opening one opens `chat:<id>` in the ONE\n' +
+    ' * window host (GenesisModuleHost). Chrome, drag, resize, z-order, tabs and\n' +
+    " * layout are the Workspace Steward's — this file is the content:\n" +
+    ' *\n' +
+    ' *   the stage bar       how this conversation is staged: Chat, Cinematic,\n' +
+    ' *                       Board, Gallery, Present, 3D (WorkspaceStewardStore,\n' +
+    " *                       the same state LÉLU's workspace.stage tool sets)\n" +
+    ' *   the live turn       the same activity card the chat panel shows\n' +
+    ' *   the stage           every stage reads the SAME stored messages through\n' +
+    ' *                       chat/stage/conversationModel — never a copy\n' +
+    ' *   the composer        the same send path (`lelu-universe-send`) GenesisChat\n' +
+    ' *                       already listens to, so streaming, tools, queueing,\n' +
+    ' *                       steering and persistence are the ones that work\n' +
+    ' *\n' +
+    ' * Board (React Flow) and 3D (react-three-fiber) are lazy chunks: a person\n' +
+    ' * who never opens them never downloads them.\n' +
+    ' */\n' +
+    '\n' +
+    'import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";\n' +
+    'import { AnimatePresence, motion } from "framer-motion";\n' +
+    'import { chatWindowId, useGenesis } from "../../GenesisCore";\n' +
+    'import MultiChatStore from "../../../../../core/multichat/MultiChatStore";\n' +
+    'import { hasVisibleActivity } from "../../../../../core/multichat/TurnActivity";\n' +
+    'import WorkspaceStewardStore from "../../../../../core/interface/WorkspaceStewardStore";\n' +
+    'import type { StageMode } from "../../../../../core/interface/WorkspaceSteward";\n' +
+    'import ChatActivityCard from "../ChatActivity";\n' +
+    'import ChatMarkdown from "../ChatMarkdown";\n' +
+    'import StudioArtifactCards from "../../studio/StudioArtifactCards";\n' +
+    'import { currentActivity, subscribeActivity } from "../activityRecorder";\n' +
+    'import GenesisExecutionTimeline from "../../GenesisExecutionTimeline";\n' +
+    'import { dispatchUniverseSend } from "./ChatUniverse";\n' +
+    'import VoiceMicButton from "../../../../../core/voice/VoiceMicButton";\n' +
+    'import { CircularControl } from "../../../../../core/interaction";\n' +
+    'import { SlidersHorizontal } from "lucide-react";\n' +
+    'import VoiceInterim from "./VoiceInterim";\n' +
+    'import Model3DView from "../Model3DView";\n' +
+    'import SpatialSurfaces from "../SpatialSurface";\n' +
+    '\n' +
+    '/** A file attached in this window; a 3D file keeps its bytes so the reply can open it in three.js. */\n' +
+    'interface PendingAttachment {\n' +
+    '  id: string;\n' +
+    '  name: string;\n' +
+    '  type: string;\n' +
+    '  size: number;\n' +
+    '  preview: string;\n' +
+    '  dataUrl?: string;\n' +
+    '}\n' +
+    'import { buildStage, contentMessages } from "../stage/conversationModel";\n' +
+    'import { specOf, useWorks } from "../stage/works";\n' +
+    'import type { DeckSpec } from "../../../../../core/studio/StudioTypes";\n' +
+    'import { artifactKey, environmentOf, recommendEnvironment } from "../../../../../core/interface/Environments";\n' +
+    'import { parseWorkspaceCommand } from "../../../../../core/interface/WorkspaceSteward";\n' +
+    'import StudioStore from "../../../../../core/studio/StudioStore";\n' +
+    '\n' +
+    'const AUTO_OFF_KEY = "lelu.autoEnvironments.off";\n' +
+    'function autoEnvironmentsOff(): boolean {\n' +
+    '  try { return window.localStorage.getItem(AUTO_OFF_KEY) === "1"; } catch { return false; }\n' +
+    '}\n' +
+    'function setAutoEnvironmentsOff(off: boolean): void {\n' +
+    '  try { if (off) window.localStorage.setItem(AUTO_OFF_KEY, "1"); else window.localStorage.removeItem(AUTO_OFF_KEY); } catch { /* best-effort */ }\n' +
+    '}\n' +
+    'import StageSwitcher from "../stage/StageSwitcher";\n' +
+    'import CinematicStage from "../stage/CinematicStage";\n' +
+    'import GalleryStage from "../stage/GalleryStage";\n' +
+    'import PresentStage from "../stage/PresentStage";\n' +
+    'import "../stage/stage.css";\n' +
+    '\n' +
+    'const BoardStage = lazy(() => import("../stage/BoardStage"));\n' +
+    '// The making/finding environments and their Studio wiring: one lazy chunk.\n' +
+    'const EnvironmentStage = lazy(() => import("../stage/EnvironmentStages"));\n' +
+    'const ThreadStage = lazy(() => import("../thread/ThreadStage"));\n' +
+    'const ScenesPanel = lazy(() => import("../stage/EnvironmentStages").then((m) => ({ default: m.ScenesPanel })));\n' +
+    'const VisualsPanel = lazy(() => import("../stage/EnvironmentStages").then((m) => ({ default: m.VisualsPanel })));\n' +
+    'const DeckExport = lazy(() => import("../stage/EnvironmentStages").then((m) => ({ default: m.DeckExport })));\n' +
+    'const SpatialStage = lazy(() => import("../stage/SpatialStage"));\n' +
+    '\n' +
+    '/** The turn running in this chat, from the same record the chat panel shows. */\n' +
+    'function useLiveActivity(conversationId: string) {\n' +
+    '  const subscribe = useCallback((cb: () => void) => subscribeActivity(cb), []);\n' +
+    '  const snapshot = useCallback(() => currentActivity(conversationId), [conversationId]);\n' +
+    '  return useSyncExternalStore(subscribe, snapshot, snapshot);\n' +
+    '}\n' +
+    '\n' +
+    'function useStage(conversationId: string): StageMode {\n' +
+    '  const snapshot = useCallback(() => WorkspaceStewardStore.stageOf(conversationId), [conversationId]);\n' +
+    '  return useSyncExternalStore(WorkspaceStewardStore.subscribe, snapshot, snapshot);\n' +
+    '}\n' +
+    '\n' +
+    'function StageLoading({ label }: { label: string }) {\n' +
+    '  return <div className="lst-loading" role="status">Composing the {label}…</div>;\n' +
+    '}\n' +
+    '\n' +
+    'export default function UniverseChatWindow({\n' +
+    '  conversationId,\n' +
+    '  onClose,\n' +
+    '}: {\n' +
+    '  conversationId: string;\n' +
+    '  onClose: () => void;\n' +
+    '}) {\n' +
+    '  const genesis = useGenesis();\n' +
+    '  const { conversations } = genesis.state;\n' +
+    '  const conversation = useMemo(\n' +
+    '    () => conversations.find((c) => c.id === conversationId) ?? null,\n' +
+    '    [conversations, conversationId],\n' +
+    '  );\n' +
+    '  const liveActivity = useLiveActivity(conversationId);\n' +
+    '  const stage = useStage(conversationId);\n' +
+    '  const [draft, setDraft] = useState("");\n' +
+    '  const [controlsOpen, setControlsOpen] = useState(false);\n' +
+    '  const [spatialTab, setSpatialTab] = useState<"scenes" | "ideas">("scenes");\n' +
+    '  // A deck built in this conversation is what Present plays.\n' +
+    '  const conversationWorks = useWorks(conversationId);\n' +
+    '  const deckWork = conversationWorks.find((w) => w.kind === "deck");\n' +
+    '  const deck = deckWork ? (specOf(deckWork) as DeckSpec) : null;\n' +
+    '  // Files attached here ride with the message into the thread.\n' +
+    '  const [attached, setAttached] = useState<PendingAttachment[]>([]);\n' +
+    '  const fileRef = useRef<HTMLInputElement>(null);\n' +
+    '  const moduleId = chatWindowId(conversationId);\n' +
+    '  const presentation = genesis.state.modules[moduleId]?.presentation ?? "inline";\n' +
+    '  const threadRef = useRef<HTMLDivElement>(null);\n' +
+    '  const messageCount = conversation?.messages.length ?? 0;\n' +
+    '  const lastText = conversation?.messages[messageCount - 1]?.text ?? "";\n' +
+    '  const model = useMemo(\n' +
+    '    () => buildStage(conversation?.title ?? "", contentMessages(conversation?.messages ?? [])),\n' +
+    '    // Rebuilt when the conversation grows or its last (streaming) message changes.\n' +
+    '    // eslint-disable-next-line react-hooks/exhaustive-deps\n' +
+    '    [conversation?.title, messageCount, lastText],\n' +
+    '  );\n' +
+    '\n' +
+    '  useEffect(() => {\n' +
+    '    threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });\n' +
+    '  }, [messageCount, conversation?.processing, stage]);\n' +
+    '\n' +
+    '  /*\n' +
+    '   * LÉLU arranges the environment for the work, when a turn finishes:\n' +
+    '   * what was asked and what was made decide (Environments.recommendEnvironment,\n' +
+    '   * rules — no model call). Only from plain Chat, never over a stage the\n' +
+    '   * person chose; explicit layout commands already staged themselves.\n' +
+    '   */\n' +
+    '  const [autoNote, setAutoNote] = useState<{ stage: StageMode; reason: string } | null>(null);\n' +
+    '  // Keyed on the reply itself arriving (a finished assistant message), not on\n' +
+    '  // a processing flag: direct-command turns never set one. Replies that were\n' +
+    '  // already here when the window opened are history, not new work.\n' +
+    '  const lastMsg = conversation?.messages[conversation.messages.length - 1];\n' +
+    '  const seenReply = useRef<string | null>(lastMsg?.id ?? null);\n' +
+    '  const lastStatus = lastMsg?.activity?.status;\n' +
+    '  useEffect(() => {\n' +
+    '    if (!conversation || !lastMsg || lastMsg.role !== "assistant" || lastMsg.id === seenReply.current) return;\n' +
+    '    if (lastStatus === "running" || conversation.processing) return;\n' +
+    '    seenReply.current = lastMsg.id;\n' +
+    '    if (lastMsg.provider === "lelu-environment" || lastMsg.provider === "lelu-trail") return;\n' +
+    '    if (WorkspaceStewardStore.stageOf(conversation.id) !== "conversation") return;\n' +
+    '    if (autoEnvironmentsOff()) return;\n' +
+    '    const msgs = conversation.messages;\n' +
+    '    const lastUser = [...msgs].reverse().find((m) => m.role === "user");\n' +
+    '    if (!lastUser || parseWorkspaceCommand(lastUser.text)) return;\n' +
+    '    const studio = StudioStore.getInstance();\n' +
+    '    const made = (lastMsg.activity?.artifacts ?? []).map((a) => {\n' +
+    '      const art = studio.get(a.artifactId);\n' +
+    '      const medium = art ? (studio.latest(art).spec as { medium?: string }).medium : undefined;\n' +
+    '      return artifactKey({ kind: art?.kind ?? a.kind, medium });\n' +
+    '    });\n' +
+    '    const asked = lastUser.text.replace(/^\\/(research|chart|scene|film|diagram|art|data|sketch|collection)\\b/, (_m, c: string) => ({ research: "research", chart: "chart of", scene: "3d scene", film: "film", diagram: "diagram", art: "artwork", data: "data on", sketch: "sketch", collection: "fashion collection" })[c] ?? c);\n' +
+    '    // Research briefs are documents, but the work was research: the request leads there.\n' +
+    '    const rec = /^\\/research\\b/.test(lastUser.text) ? recommendEnvironment(asked) : recommendEnvironment(asked, made);\n' +
+    '    if (!rec || rec.stage === "conversation") return;\n' +
+    '    WorkspaceStewardStore.setStage(conversation.id, rec.stage);\n' +
+    '    if (environmentOf(rec.stage).layout === "fullscreen") WorkspaceStewardStore.setMode("fullscreen", chatWindowId(conversation.id));\n' +
+    '    WorkspaceStewardStore.record({ by: "lelu", what: `environment → ${rec.stage}`, reasons: [`opened ${environmentOf(rec.stage).label} because ${rec.reason} (no model call)`] });\n' +
+    '    setAutoNote(rec);\n' +
+    '    // eslint-disable-next-line react-hooks/exhaustive-deps\n' +
+    '  }, [lastMsg?.id, lastStatus, conversation?.processing]);\n' +
+    '\n' +
+    '  if (!conversation) {\n' +
+    '    return (\n' +
+    '      <div className="lst-root" data-stage="conversation">\n' +
+    '        <p className="lcu-empty">The conversation was deleted, so its wind'... 13306 more characters
+  
+      at TestContext.<anonymous> (/tmp/base-h133/tests/mission11-integration.test.ts:53:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/**\n * LÉLU — one Chat Universe conversation, as a module window body.\n *\n * The Universe lists the chats; opening one opens `chat:<id>` in the ONE\n * window host (GenesisModuleHost). Chrome, drag, resize, z-order, tabs and\n * layout are the Workspace Steward\'s — this file is the content:\n *\n *   the stage bar       how this conversation is staged: Chat, Cinematic,\n *                       Board, Gallery, Present, 3D (WorkspaceStewardStore,\n *                       the same state LÉLU\'s workspace.stage tool sets)\n *   the live turn       the same activity card the chat panel shows\n *   the stage           every stage reads the SAME stored messages through\n *                       chat/stage/conversationModel — never a copy\n *   the composer        the same send path (`lelu-universe-send`) GenesisChat\n *                       already listens to, so streaming, tools, queueing,\n *                       steering and persistence are the ones that work\n *\n * Board (React Flow) and 3D (react-three-fiber) are lazy chunks: a person\n * who never opens them never downloads them.\n */\n\nimport { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";\nimport { AnimatePresence, motion } from "framer-motion";\nimport { chatWindowId, useGenesis } from "../../GenesisCore";\nimport MultiChatStore from "../../../../../core/multichat/MultiChatStore";\nimport { hasVisibleActivity } from "../../../../../core/multichat/TurnActivity";\nimport WorkspaceStewardStore from "../../../../../core/interface/WorkspaceStewardStore";\nimport type { StageMode } from "../../../../../core/interface/WorkspaceSteward";\nimport ChatActivityCard from "../ChatActivity";\nimport ChatMarkdown from "../ChatMarkdown";\nimport StudioArtifactCards from "../../studio/StudioArtifactCards";\nimport { currentActivity, subscribeActivity } from "../activityRecorder";\nimport GenesisExecutionTimeline from "../../GenesisExecutionTimeline";\nimport { dispatchUniverseSend } from "./ChatUniverse";\nimport VoiceMicButton from "../../../../../core/voice/VoiceMicButton";\nimport { CircularControl } from "../../../../../core/interaction";\nimport { SlidersHorizontal } from "lucide-react";\nimport VoiceInterim from "./VoiceInterim";\nimport Model3DView from "../Model3DView";\nimport SpatialSurfaces from "../SpatialSurface";\n\n/** A file attached in this window; a 3D file keeps its bytes so the reply can open it in three.js. */\ninterface PendingAttachment {\n  id: string;\n  name: string;\n  type: string;\n  size: number;\n  preview: string;\n  dataUrl?: string;\n}\nimport { buildStage, contentMessages } from "../stage/conversationModel";\nimport { specOf, useWorks } from "../stage/works";\nimport type { DeckSpec } from "../../../../../core/studio/StudioTypes";\nimport { artifactKey, environmentOf, recommendEnvironment } from "../../../../../core/interface/Environments";\nimport { parseWorkspaceCommand } from "../../../../../core/interface/WorkspaceSteward";\nimport StudioStore from "../../../../../core/studio/StudioStore";\n\nconst AUTO_OFF_KEY = "lelu.autoEnvironments.off";\nfunction autoEnvironmentsOff(): boolean {\n  try { return window.localStorage.getItem(AUTO_OFF_KEY) === "1"; } catch { return false; }\n}\nfunction setAutoEnvironmentsOff(off: boolean): void {\n  try { if (off) window.localStorage.setItem(AUTO_OFF_KEY, "1"); else window.localStorage.removeItem(AUTO_OFF_KEY); } catch { /* best-effort */ }\n}\nimport StageSwitcher from "../stage/StageSwitcher";\nimport CinematicStage from "../stage/CinematicStage";\nimport GalleryStage from "../stage/GalleryStage";\nimport PresentStage from "../stage/PresentStage";\nimport "../stage/stage.css";\n\nconst BoardStage = lazy(() => import("../stage/BoardStage"));\n// The making/finding environments and their Studio wiring: one lazy chunk.\nconst EnvironmentStage = lazy(() => import("../stage/EnvironmentStages"));\nconst ThreadStage = lazy(() => import("../thread/ThreadStage"));\nconst ScenesPanel = lazy(() => import("../stage/EnvironmentStages").then((m) => ({ default: m.ScenesPanel })));\nconst VisualsPanel = lazy(() => import("../stage/EnvironmentStages").then((m) => ({ default: m.VisualsPanel })));\nconst DeckExport = lazy(() => import("../stage/EnvironmentStages").then((m) => ({ default: m.DeckExport })));\nconst SpatialStage = lazy(() => import("../stage/SpatialStage"));\n\n/** The turn running in this chat, from the same record the chat panel shows. */\nfunction useLiveActivity(conversationId: string) {\n  const subscribe = useCallback((cb: () => void) => subscribeActivity(cb), []);\n  const snapshot = useCallback(() => currentActivity(conversationId), [conversationId]);\n  return useSyncExternalStore(subscribe, snapshot, snapshot);\n}\n\nfunction useStage(conversationId: string): StageMode {\n  const snapshot = useCallback(() => WorkspaceStewardStore.stageOf(conversationId), [conversationId]);\n  return useSyncExternalStore(WorkspaceStewardStore.subscribe, snapshot, snapshot);\n}\n\nfunction StageLoading({ label }: { label: string }) {\n  return <div className="lst-loading" role="status">Composing the {label}…</div>;\n}\n\nexport default function UniverseChatWindow({\n  conversationId,\n  onClose,\n}: {\n  conversationId: string;\n  onClose: () => void;\n}) {\n  const genesis = useGenesis();\n  const { conversations } = genesis.state;\n  const conversation = useMemo(\n    () => conversations.find((c) => c.id === conversationId) ?? null,\n    [conversations, conversationId],\n  );\n  const liveActivity = useLiveActivity(conversationId);\n  const stage = useStage(conversationId);\n  const [draft, setDraft] = useState("");\n  const [controlsOpen, setControlsOpen] = useState(false);\n  const [spatialTab, setSpatialTab] = useState<"scenes" | "ideas">("scenes");\n  // A deck built in this conversation is what Present plays.\n  const conversationWorks = useWorks(conversationId);\n  const deckWork = conversationWorks.find((w) => w.kind === "deck");\n  const deck = deckWork ? (specOf(deckWork) as DeckSpec) : null;\n  // Files attached here ride with the message into the thread.\n  const [attached, setAttached] = useState<PendingAttachment[]>([]);\n  const fileRef = useRef<HTMLInputElement>(null);\n  const moduleId = chatWindowId(conversationId);\n  const presentation = genesis.state.modules[moduleId]?.presentation ?? "inline";\n  const threadRef = useRef<HTMLDivElement>(null);\n  const messageCount = conversation?.messages.length ?? 0;\n  const lastText = conversation?.messages[messageCount - 1]?.text ?? "";\n  const model = useMemo(\n    () => buildStage(conversation?.title ?? "", contentMessages(conversation?.messages ?? [])),\n    // Rebuilt when the conversation grows or its last (streaming) message changes.\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n    [conversation?.title, messageCount, lastText],\n  );\n\n  useEffect(() => {\n    threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });\n  }, [messageCount, conversation?.processing, stage]);\n\n  /*\n   * LÉLU arranges the environment for the work, when a turn finishes:\n   * what was asked and what was made decide (Environments.recommendEnvironment,\n   * rules — no model call). Only from plain Chat, never over a stage the\n   * person chose; explicit layout commands already staged themselves.\n   */\n  const [autoNote, setAutoNote] = useState<{ stage: StageMode; reason: string } | null>(null);\n  // Keyed on the reply itself arriving (a finished assistant message), not on\n  // a processing flag: direct-command turns never set one. Replies that were\n  // already here when the window opened are history, not new work.\n  const lastMsg = conversation?.messages[conversation.messages.length - 1];\n  const seenReply = useRef<string | null>(lastMsg?.id ?? null);\n  const lastStatus = lastMsg?.activity?.status;\n  useEffect(() => {\n    if (!conversation || !lastMsg || lastMsg.role !== "assistant" || lastMsg.id === seenReply.current) return;\n    if (lastStatus === "running" || conversation.processing) return;\n    seenReply.current = lastMsg.id;\n    if (lastMsg.provider === "lelu-environment" || lastMsg.provider === "lelu-trail") return;\n    if (WorkspaceStewardStore.stageOf(conversation.id) !== "conversation") return;\n    if (autoEnvironmentsOff()) return;\n    const msgs = conversation.messages;\n    const lastUser = [...msgs].reverse().find((m) => m.role === "user");\n    if (!lastUser || parseWorkspaceCommand(lastUser.text)) return;\n    const studio = StudioStore.getInstance();\n    const made = (lastMsg.activity?.artifacts ?? []).map((a) => {\n      const art = studio.get(a.artifactId);\n      const medium = art ? (studio.latest(art).spec as { medium?: string }).medium : undefined;\n      return artifactKey({ kind: art?.kind ?? a.kind, medium });\n    });\n    const asked = lastUser.text.replace(/^\\/(research|chart|scene|film|diagram|art|data|sketch|collection)\\b/, (_m, c: string) => ({ research: "research", chart: "chart of", scene: "3d scene", film: "film", diagram: "diagram", art: "artwork", data: "data on", sketch: "sketch", collection: "fashion collection" })[c] ?? c);\n    // Research briefs are documents, but the work was research: the request leads there.\n    const rec = /^\\/research\\b/.test(lastUser.text) ? recommendEnvironment(asked) : recommendEnvironment(asked, made);\n    if (!rec || rec.stage === "conversation") return;\n    WorkspaceStewardStore.setStage(conversation.id, rec.stage);\n    if (environmentOf(rec.stage).layout === "fullscreen") WorkspaceStewardStore.setMode("fullscreen", chatWindowId(conversation.id));\n    WorkspaceStewardStore.record({ by: "lelu", what: `environment → ${rec.stage}`, reasons: [`opened ${environmentOf(rec.stage).label} because ${rec.reason} (no model call)`] });\n    setAutoNote(rec);\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [lastMsg?.id, lastStatus, conversation?.processing]);\n\n  if (!conversation) {\n    return (\n      <div className="lst-root" data-stage="conversation">\n        <p className="lcu-empty">The conversation was deleted, so its wind'... 13306 more characters,
+    expected: /ContextMenu/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/neural-multiverse.test.ts:1:3832
+✖ V2's committed evidence matches the source as it is now (197.769143ms)
+  AssertionError [ERR_ASSERTION]: regenerate with: npx tsx scripts/neural/build-cognitive-architecture.ts
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'access',
+      'acquisition',
+      'agent',
+      'agentic',
+  ...
+      'user',
+  +   'utils',
+      'visual',
+      'voice',
+      'workflows',
+      'workspace',
+      'workspaces',
+  
+      at TestContext.<anonymous> (/tmp/base-h133/tests/neural-multiverse.test.ts:119:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'access',        'acquisition',              'agent',
+      'agentic',       'agents',                   'apiEcosystem',
+      'asre',          'atelier',                  'autonomy',
+      'avatar',        'browser',                  'build',
+      'capabilities',  'caretaker',                'cognition',
+      'config',        'conversation',             'core-root',
+      'cosmos',        'couture',                  'creative',
+      'curiosity',     'data',                     'diagnostics',
+      'earth',         'engineering',              'env',
+      'executive',     'experience',               'forge',
+      'geometry',      'identity',                 'integration',
+      'interaction',   'interface',                'media',
+      'memory',        'model',                    'multichat',
+      'native',        'neural',                   'notifications',
+      'observability', 'operational-intelligence', 'orchestrator',
+      'perception',    'perf',                     'performance',
+      'persistence',   'planning',                 'proactive',
+      'projects',      'reasoning',                'references',
+      'retrieval',     'router',                   'runtime',
+      'security',      'selfdev',                  'sentinel',
+      'skills',        'spatial',                  'spend',
+      'storage',       'studio',                   'sync',
+      'tasks',         'thread',                   'tools',
+      'ui',            'user',                     'utils',
+      'visual',        'voice',                    'workflows',
+      'workspace',     'workspaces',               'world',
+      'worlds'
+    ],
+    expected: [
+      'access',        'acquisition',              'agent',
+      'agentic',       'agents',                   'apiEcosystem',
+      'asre',          'atelier',                  'autonomy',
+      'avatar',        'browser',                  'build',
+      'capabilities',  'caretaker',                'cognition',
+      'config',        'conversation',             'core-root',
+      'cosmos',        'couture',                  'creative',
+      'curiosity',     'data',                     'diagnostics',
+      'earth',         'engineering',              'env',
+      'executive',     'experience',               'forge',
+      'geometry',      'identity',                 'integration',
+      'interaction',   'interface',                'media',
+      'memory',        'model',                    'multichat',
+      'native',        'neural',                   'notifications',
+      'observability', 'operational-intelligence', 'orchestrator',
+      'perception',    'perf',                     'performance',
+      'persistence',   'planning',                 'proactive',
+      'projects',      'reasoning',                'references',
+      'retrieval',     'router',                   'runtime',
+      'security',      'selfdev',                  'sentinel',
+      'skills',        'spatial',                  'spend',
+      'storage',       'studio',                   'sync',
+      'tasks',         'thread',                   'tools',
+      'ui',            'user',                     'visual',
+      'voice',         'workflows',                'workspace',
+      'workspaces',    'world',                    'worlds'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/self-change-awareness.test.ts:1:1080
+✖ journal entries are well-formed and name playbooks that exist (12.598023ms)
+  AssertionError [ERR_ASSERTION]: journal/2026-12-13-h1-58-straps.md names missing playbook []
+      at TestContext.<anonymous> (/tmp/base-h133/tests/self-change-awareness.test.ts:39:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/self-change-awareness.test.ts:1:1487
+✖ every playbook step is runnable or an explicit instruction, and its script exists (5.895296ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(pb.id && pb.title && pb.why, pb.id)
+  
+      at TestContext.<anonymous> (/tmp/base-h133/tests/self-change-awareness.test.ts:45:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/streaming-persistence.test.ts:1:2125
+✖ the deltas do land, on their own, without anyone flushing (405.214459ms)
+  AssertionError [ERR_ASSERTION]: a coalesced write never landed
+      at TestContext.<anonymous> (/tmp/base-h133/tests/streaming-persistence.test.ts:132:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (/tmp/base-h133/tests/streaming-persistence.test.ts:122:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/streaming-persistence.test.ts:1:2540
+✖ a finished turn is durable immediately, not in 250ms (2.228612ms)
+  AssertionError [ERR_ASSERTION]: flush did not write
+  
+  3 !== 1
+  
+      at TestContext.<anonymous> (/tmp/base-h133/tests/streaming-persistence.test.ts:147:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (/tmp/base-h133/tests/streaming-persistence.test.ts:135:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/supabase-config.test.ts:1:3063
+✖ skipping is a remembered, first-class answer (1.767201ms)
+  AssertionError [ERR_ASSERTION]: the choice must persist, or it nags
+      at TestContext.<anonymous> (/tmp/base-h133/tests/supabase-config.test.ts:118:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '/**\n * ==========================================================\n * LÉLU — SIGN-IN GATE\n *\n * The first thing a session asks, and only once.\n *\n * Cloud identity was reachable only by opening Settings and finding the\n * Supabase block, so most sessions simply ran signed out — and a signed-out\n * session silently keeps everything on one device. The Profile panel made it\n * worse by offering only "Sign out" while showing an empty identity, which\n * reads as "signed in, broken" rather than "not signed in".\n *\n * Email + password, through the existing client\'s signInWithPassword\n * (restored, Mission 3.7.3: a passwordless code/link flow had replaced it).\n * Normally the server\'s sign-in page has already signed the app in; this card\n * only appears if the app\'s session is missing.\n *\n * It uses the existing SupabasePersistence client. No second client, no\n * second auth path.\n * ==========================================================\n */\n\nimport { useCallback, useEffect, useState, type FormEvent } from "react";\nimport SupabasePersistence, {\n  type SupabaseAuthState,\n} from "../../../core/persistence/SupabasePersistence";\nimport { authCallbackError } from "../../../core/persistence/emailAuth";\nimport { layer } from "../../../core/ui/Layers";\nimport { useWorkspace } from "./useWorkspace";\n\nconst persistence = SupabasePersistence.getInstance();\n\nexport default function LeluSignInGate() {\n  const workspace = useWorkspace();\n  const [authState, setAuthState] = useState<SupabaseAuthState>(() =>\n    persistence.getAuthState(),\n  );\n  const [email, setEmail] = useState("");\n  const [password, setPassword] = useState("");\n  const [showPassword, setShowPassword] = useState(false);\n  const [busy, setBusy] = useState(false);\n  const [error, setError] = useState<string | null>(null);\n  /**\n   * The card is optional, so it must be closable.\n   *\n   * It is positioned over the bottom of the workspace, which is where every\n   * chat composer lives: measured in H1.22 with `elementFromPoint`, the point\n   * in the middle of the chat\'s own composer resolved to this card, so the\n   * draft could not be read or reached. A question that cannot be answered\n   * without blocking the product has to be answerable by closing it.\n   */\n  const [dismissed, setDismissed] = useState(false);\n  /**\n   * H1.37: on a phone the card covered the workspace.\n   *\n   * Measured at 390 × 844 with the development panel open: the card sat over\n   * the project list and over the new design surface, which is the same\n   * defect H1.22 measured for the chat composer. The question is optional, so\n   * on a narrow viewport it becomes a 40 px pill and expands only when the\n   * person asks to sign in. Nothing about the offer changes.\n   */\n  const [narrow, setNarrow] = useState(false);\n  const [opened, setOpened] = useState(false);\n\n  useEffect(() => {\n    if (typeof window === "undefined" || !window.matchMedia) return;\n    const query = window.matchMedia("(max-width: 720px)");\n    const apply = () => setNarrow(query.matches);\n    apply();\n    query.addEventListener?.("change", apply);\n    return () => query.removeEventListener?.("change", apply);\n  }, []);\n\n  useEffect(() => persistence.subscribeAuth(setAuthState), []);\n\n  /**\n   * Make persistence work out its own state before the gate judges it.\n   *\n   * Nothing initialized Supabase until the first chat turn, so at the moment\n   * this gate renders the status was still its initial "disabled" — and the\n   * gate reported "cloud sign-in unavailable" on a perfectly well configured\n   * deployment. Asking first is the difference between "not configured" and\n   * "not asked yet".\n   *\n   * `initialize()` is idempotent and returns early once connected, so this is\n   * safe under StrictMode\'s double mount.\n   */\n  const [probed, setProbed] = useState(false);\n  useEffect(() => {\n    let cancelled = false;\n    void persistence\n      .initialize()\n      .catch(() => undefined)\n      .finally(() => {\n        if (!cancelled) setProbed(true);\n      });\n    return () => {\n      cancelled = true;\n    };\n  }, []);\n\n  useEffect(() => {\n    // A cancelled or expired magic link comes back as an error in the URL\n    // fragment. Read only that error; never retain or display the fragment.\n    const message = authCallbackError(window.location.hash);\n    if (message) {\n      setError(message);\n      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);\n    }\n  }, []);\n\n  /** Email + password, through the existing client\'s signInWithPassword. */\n  const submit = useCallback(\n    async (event: FormEvent) => {\n      event.preventDefault();\n      setBusy(true);\n      setError(null);\n      try {\n        const result = await persistence.signInWithEmail(email, password);\n        if (result.error) setError(result.error);\n        else setPassword("");\n      } finally {\n        setBusy(false);\n      }\n    },\n    [email, password],\n  );\n\n  // Already signed in, answered, closed by the person, or still working it\n  // out — say nothing.\n  if (authState.session || dismissed) return null;\n  // Say nothing until persistence has actually answered. Showing the\n  // unconfigured message while still connecting is how a working deployment\n  // got told it had none.\n  if (!probed || authState.status === "connecting") return null;\n\n  /**\n   * Supabase cannot be reached: there is no account to sign in to, so there is\n   * no choice to make — and a choice that cannot be answered must not be a\n   * full-screen dialog.\n   *\n   * This used to render a "Continue" dialog here. It was the only thing a fresh\n   * guest could press, and its backdrop (`position: fixed`, `inset: 0`,\n   * `z-index: 600`, `pointer-events: auto`) sat between the person and the\n   * workspace: measured in docs/acceptance/autonomy-closure, every press on a\n   * surface landed on that backdrop instead of the surface. Saying nothing is\n   * the same answer the gate gives when someone is already signed in.\n   *\n   * Nothing is persisted on this path, on purpose: when the deployment later\n   * gains SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY, the gate must appear\n   * again, because then there really is something to sign in to.\n   */\n  if (authState.status === "disabled") return null;\n\n  /*\n   * Narrow viewport, not yet opened: a pill in the corner, out of the way of\n   * the workspace, the composer and every panel that scrolls.\n   */\n  if (!opened) {\n    return (\n      <div\n        data-lelu-signin-gate\n        data-lelu-signin-compact\n        role="region"\n        aria-label="Sign in to LÉLU"\n        style={{\n          position: "fixed",\n          right: 12,\n          bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)",\n          zIndex: layer("modal"),\n          display: "flex",\n          alignItems: "center",\n          gap: 4,\n          padding: 4,\n          borderRadius: 999,\n          border: "1px solid rgba(103, 232, 249, 0.22)",\n          background: "rgba(8, 16, 38, 0.9)",\n        }}\n      >\n        <button\n          type="button"\n          data-lelu-signin-open\n          onClick={() => setOpened(true)}\n          style={{\n            border: 0,\n            background: "transparent",\n            color: "rgba(226, 232, 240, 0.92)",\n            fontFamily: "inherit",\n            fontSize: 11,\n            letterSpacing: "0.08em",\n            textTransform: "uppercase",\n            padding: "6px 10px",\n            cursor: "pointer",\n          }}\n        >\n          Sign in\n        </button>\n        <button\n          type="button"\n          data-lelu-signin-dismiss\n          onClick={() => setDismissed(true)}\n          aria-label="Dismiss sign-in"\n          style={{ border: 0, background: "transparent", color: "inherit", fontFamily: "inherit", fontSize: 13, padding: "4px 8px", cursor: "pointer", opacity: 0.7 }}\n        >\n          ✕\n        </button>\n      </div>\n    );\n  }\n\n  return (\n    /**\n     * NOT A MODAL.\n     *\n     * This was `inset: 0` with a full-screen dim and `pointer-events: auto`,\n     * which made a first-run question the only thing a session could interact\n     * with: every press on the workspace, the field and the chat landed on the\n     * gate\'s backdrop instead of the thing under the finger (measured in\n     * docs/acceptance/autonomy-closure/press-center.json — `elementFromPoint`\n     * returned the gate for a point in the middle of a surface).\n     *\n     * Asking for an account is worth doing. Blocking the product until the\n     * question is answered is not: the answer is optional, so the question\n     * must be. It is now a positioned card that covers only itself.\n     */\n    <div\n      data-lelu-signin-gate\n      role="region"\n      aria-label="Sign in to LÉLU"\n      style={{\n        position: "fixed",\n        left: 12,\n        right: 12,\n        bottom: "calc(env(safe-area-inset-bottom, 0px) + 96px)",\n        zIndex: layer("modal"),\n        pointerEvents: "none",\n        display: "flex",\n        justifyContent: "center",\n      }}\n    >\n      <div\n        style={{\n          width: narrow || workspace.compact ? "100%" : "min(92vw, 420px)",\n          maxWidth: 420,\n          maxHeight: "min(58dvh, 420px)",\n          overflowY: "auto",\n          // The wrapper passes presses through; the card itself receives them.\n          pointerEvents: "auto",\n          borderRadius: 18,\n          border: "1px solid rgba(103, 232, 249, 0.22)",\n          background: "rgba(8, 16, 38, 0.96)",\n          color: "rgba(226, 232, 240, 0.92)",\n          padding: 20,\n          fontSize: 13,\n          lineHeight: 1.5,\n          boxShadow: "0 24px 64px rgba(2, 6, 23, 0.6)",\n        }}\n      >\n        <div\n          style={{\n            display: "flex",\n            alignItems: "center",\n            gap: 8,\n            fontSize: 10.5,\n            textTransform: "uppercase",\n            letterSpacing: "0.22em",\n            opacity: 0.6,\n            marginBottom: 10,\n          }}\n        >\n          <span style={{ flex: 1 }}>LÉLU · cloud identi'... 4299 more characters,
+    expected: /lelu\.auth\.skipped/,
+    operator: 'match',
+    diff: 'simple'
+  }

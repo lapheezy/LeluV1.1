@@ -1,0 +1,33 @@
+{
+  "id": "h1-33-offline-local-runtime",
+  "title": "Think with no provider: load a small GGUF in this process and run her engineering task offline",
+  "why": "Until H1.33 every 'local' rung was an HTTP client: it only answered when somebody else had already started a server on this machine. src/core/runtime/local/BundledModelRuntime.ts loads a quantised GGUF with node-llama-cpp (prebuilt llama.cpp, CPU) behind the same ReasonFn contract the cloud rungs use, and ReasoningRouter's local rung falls back to it when no server answers. H1.33 measured the result honestly: the path works and her selection step picks the right file, but the 1.5B model's implementation reply was not valid JSON in five attempts, so her task did not reach success. This playbook reproduces that measurement; it does not claim the task passed.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "weights",
+      "title": "Put one free quantised coder GGUF in the deletable cache and prove this process can run it",
+      "kind": "tsx",
+      "script": "scripts/h1-33/local-runtime.ts",
+      "why": "Needs a GGUF at .lelu-runtime/models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf (986,048,800 bytes, sha256 f530705d447660a4336c329981af164b471b60b974b1d808d57e8ec9fe23b239, Apache-2.0, from bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF) or a path in LELU_LOCAL_MODEL_PATH. The directory is gitignored and can be deleted at any time; the probe never downloads anything. Expected on four CPU threads: one short JSON answer, about 8 tokens/s, with the file's size and hash printed. If the file is absent the probe exits 1 and says so."
+    },
+    {
+      "id": "offline-run",
+      "title": "Run her engineering task with no key in the environment and the cloud rungs disabled",
+      "kind": "note",
+      "why": "env -i PATH=… HOME=… TMPDIR=/tmp LELU_LOCAL_MODEL_PATH=<gguf> ./node_modules/.bin/tsx scripts/h1-20/engineering.ts --provider local --label <label> --passes 4 --objective docs/missions/h1-33/evidence/objective.txt > docs/missions/h1-33/evidence/logs/68-local-her-test.txt 2>&1 — env -i matters: this machine exports GROQ_API_KEY_1..3 and OPENROUTER_API_KEY*, so unsetting GROQ_API_KEY alone still leaves usable credentials (measured: 2 Groq and 1 OpenRouter credential). With env -i both resolve to 0. --provider local sets order=[local] and allowCloud=false, so no cloud rung is attempted. The harness writes docs/missions/h1-20/evidence/engineering-<label>.json with every reply, its token counts and the router ledger; the router ledger records bundled=true, which is what proves the answer came from weights in this process."
+    },
+    {
+      "id": "read-the-result",
+      "title": "Read the run as it is: status, failure kind, files changed, and whether a test file exists",
+      "kind": "note",
+      "why": "H1.33's five runs all ended status=failed, failure=malformed-output, filesChanged=[]. The reply wrapped the test file in a backtick literal with real line breaks, so JSON did not parse at char 474 and nothing was applied. A run that ends awaiting-approval has a created tests/<name>.test.ts; a run that ends failed with no changed files has no test, and the three-arm check has nothing to measure. Do not replace a missing test with one written by hand — that changes who did the work."
+    },
+    {
+      "id": "gates",
+      "title": "Keep the repository sound and name pre-existing failures",
+      "kind": "note",
+      "why": "npm run typecheck must exit 0 for the touched files; this tree already has nine errors in src/core/projects/flagship/* (Specification.ts, TestChecks.ts, spec/PendantSpecification.ts) that this change does not touch. Run the edit path tests (tests/engineering-apply.test.ts, tests/line-diff.test.ts, tests/engineering-workflow-recovery.test.ts) and then npm test, and compare failing test IDENTITIES with the previous baseline, not only the count. If a local runtime changes nothing outside the local rung, the failing set must be identical."
+    }
+  ]
+}
