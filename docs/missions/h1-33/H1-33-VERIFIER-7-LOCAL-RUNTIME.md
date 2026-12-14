@@ -596,11 +596,11 @@ schema is now one flat object (`required: ["path"]`); which edit form it holds i
 | c | 800 | 0.90 t/s | 1,656 s | 768 | 885 s | stop | JSON unterminated |
 | d | 800 | 1.42 t/s | 1,075 s | 768 | 731 s | stop | JSON unterminated (same) |
 | e | 800 | 1.31 t/s | 1,158 s | 735 | 570 s | stop | JSON unterminated; copied the next function |
-| f | 1,600 | 1.48 t/s | 1,502 s | 1,508 | 1,407 s | length on the revision | **parsed, applied, checks ran** |
+| f | 1,600 | 1.54 t/s | 1,800 s (clamped) | 1,508 | 1,407 s | length on the revision | **parsed, applied, checks ran** |
 
 The deadline was the whole blocker at 600 s: attempt b returned nothing. With the bound computed from
 the rate, generation completes inside it (attempt f: 474.6 s of output for 1,508 tokens, **3.18
-tokens/s** for that answer).
+tokens/s measured for that answer**, inside its 1,800 s bound).
 
 **What attempt f wrote.** Her arithmetic is right this time — `"${Math.floor(ms / 3_600_000)}h
 ${Math.floor((ms % 3_600_000) / 60_000)}m"`, hours and floored minutes, sub-hour untouched. Her
@@ -615,3 +615,58 @@ typecheck `true`. The revision then sent a whole-file `create` for an existing f
 `changed=0`. The local lane is now blocked by the **shape of her edit** (a body-only replacement over a
 range that includes the signature), not by time, not by tokens, and not by the applier refusing to
 close a brace — that repair exists and never got the chance to run.
+
+## 19. She states the range, and the run judges her pick
+
+The fix text was hers and right. The pick was hers and wrong. So the pick became something she states
+and the run checks, before anything is written.
+
+**The statement.** Every line-range edit carries `holdsDeclaration`: `"whole"` when the range is the
+declaration from its signature line to its closing brace, `"body"` when it starts after the signature.
+`declarationsIn()` measures every declaration in the file; `judgeStatedRange()` compares her statement
+with it and with her own `replaceLines`.
+
+**What is refused, never repaired:**
+- a body-only statement over a range that starts at the signature line;
+- `"whole"` over a range that is only the body, or only part of the declaration;
+- a range that cuts a declaration in half or spans two;
+- a range that does not exist;
+- a replacement that starts at the signature line but does not put that line back.
+
+**The record.** `range.printed` carries the real lines at her range, with the file's own numbers, before
+the edit is applied — on success and on refusal. `range.refused` carries her statement and the finding.
+The re-ask carries the same printed lines. Two re-asks, then the run stops with
+`failure.kind = "range-not-resolved"` naming both the range she gave and the range that holds the
+declaration.
+
+**Two defects of mine, found by her runs and fixed with tests:**
+1. The flat edit schema completes every property, so a plain range edit arrived with `"create": "false"`
+   and `"insertAfterLine": -1`. The applier read `create` as a whole-file create and refused it over the
+   existing file — throwing away a range she had picked correctly. Test: *"empty and placeholder fields
+   do not change which form an edit uses"*.
+2. My own objective told her the closing brace was at line 270; it is 276. She trusted it and was
+   refused. The objective no longer carries line numbers; the window carries the measured site.
+
+Tests for the statement itself: *"a stated range is judged against the real file before anything is
+written"*, *"a range that keeps failing stops the run as range-not-resolved, with both ranges
+printed"*, *"a whole-declaration range she states is printed and applied"*.
+
+### The four attempts with the statement
+
+| # | ask | measured rate | bound | generated | wall | finish | outcome |
+|---|---|---|---|---|---|---|---|
+| g | 1,600 | 2.38 t/s | 1,269 s | 1,442 | 1,445 s | stop | she stated 266-270 "whole"; refused (declaration is 266-276); she then stated **266-276 "whole"**, refused by the empty-`create` defect; second re-ask aborted |
+| h | 1,600 | 1.02 t/s | 1,800 s | 1,601 | 802 s | length | cut at the cap |
+| h2 | 2,400 | 1.56 t/s | 1,800 s | 2,401 | 1,069 s | length | cut at the cap |
+| i | 1,600 | 1.39 t/s | 1,800 s | 1,601 | 716 s | length | degenerates: "This file is a placeholder for the test file" repeated |
+
+In h and i she wrote a whole test file into `replaceLines` — 6,037 and 5,151 characters — and ran past
+the cap. A "fix only, do not write a test" rule was added to the prompt between h2 and i; she repeated
+the placeholder sentence instead.
+
+**The honest reading.** The local 7B does not finish this. The deadline is not the limit any more: her
+replies end at the token cap (`finish=length`), 1,601 of 1,600, 2,401 of 2,400. It fills whatever room
+it is given. Her one correct statement (266-276, the real declaration) was thrown away by my own
+empty-field defect, and the replay of that same text against this base is refused on her own wrong
+`measuredLines` (278 stated; the file has 429). **No lane-of-record local run has applied and gone
+green. This is not a pass.**

@@ -1,0 +1,59 @@
+=== H1.33 log 82 — she states the range, and the run judges her pick
+date: 2026-12-14T16:26:01Z
+
+--- attempt g (engineering-h1-33-call2-7b-g.json)
+status failed failure None wall_s 1445.2 changed []
+  selection: out=166 69.7s finish=stop
+  implementation: out=1442 345.4s finish=stop
+  revision: out=494 248.2s finish=stop
+  revision: out=None 0.0s finish=None
+   deadline.set : selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound.
+   symbol.located : formatDuration → src/app/scene/genesis/integration/useIntegration.ts:266-276
+   deadline.set : implementation: ask 1600 tokens at 2.38 tokens/s → 1269 s bound.
+   range.printed : src/app/scene/genesis/integration/useIntegration.ts 266-270: / 266| export function formatDuration(ms: number | null | undefined): string { / 267|   if (ms == null || Number.isNaN(ms)) return "—"; / 268|   if (ms < 1000) return `${Math.round(ms)} ms`; / 269|   if (ms < 60_000) return `${(ms / 1000).
+   range.refused : src/app/scene/genesis/integration/useIntegration.ts lines 266-270 (stated: whole) — You said the range holds the whole declaration, but 266-270 is part of `formatDuration`, which is lines 266-276 of src/app/scene/genesis/integration/useIntegration.ts.
+   change.rejected : You said the range holds the whole declaration, but 266-270 is part of `formatDuration`, which is lines 266-276 of src/app/scene/genesis/integration/useIntegration.ts.
+   deadline.set : revision: ask 1500 tokens at 4.17 tokens/s → 707 s bound.
+   range.printed : src/app/scene/genesis/integration/useIntegration.ts 266-276: / 266| export function formatDuration(ms: number | null | undefined): string { / 267|   if (ms == null || Number.isNaN(ms)) return "—"; / 268|   if (ms < 1000) return `${Math.round(ms)} ms`; / 269|   if (ms < 60_000) return `${(ms / 1000).
+   revision.refused : Edit 1 would replace the whole existing file src/app/scene/genesis/integration/useIntegration.ts; existing files take search/replace edits.
+   deadline.set : revision: ask 1500 tokens at 4.17 tokens/s → 707 s bound.
+
+--- attempt h (engineering-h1-33-call2-7b-h.json)
+status failed failure truncated wall_s 801.7 changed []
+  selection: out=126 123.4s finish=stop
+  implementation: out=1601 435.0s finish=length
+  json-repair: out=1201 242.3s finish=length
+   deadline.set : selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound.
+   symbol.located : formatDuration → src/app/scene/genesis/integration/useIntegration.ts:266-271
+   deadline.set : implementation: ask 1600 tokens at 1.02 tokens/s → 1800 s bound.
+   deadline.set : json-repair: ask 1200 tokens at 3.68 tokens/s → 647 s bound.
+
+--- attempt h2 (engineering-h1-33-call2-7b-h2.json)
+status failed failure truncated wall_s 1069.2 changed []
+  selection: out=126 80.5s finish=stop
+  implementation: out=2401 652.1s finish=length
+  json-repair: out=1201 336.0s finish=length
+   deadline.set : selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound.
+   symbol.located : formatDuration → src/app/scene/genesis/integration/useIntegration.ts:266-271
+   deadline.set : implementation: ask 2400 tokens at 1.56 tokens/s → 1800 s bound.
+   deadline.set : json-repair: ask 1200 tokens at 3.68 tokens/s → 647 s bound.
+
+--- attempt i (engineering-h1-33-call2-7b-i.json)
+status failed failure truncated wall_s 716.0 changed []
+  selection: out=126 90.6s finish=stop
+  implementation: out=1601 402.6s finish=length
+  json-repair: out=1201 222.0s finish=length
+   deadline.set : selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound.
+   symbol.located : formatDuration → src/app/scene/genesis/integration/useIntegration.ts:266-271
+   deadline.set : implementation: ask 1600 tokens at 1.39 tokens/s → 1800 s bound.
+   deadline.set : json-repair: ask 1200 tokens at 3.98 tokens/s → 603 s bound.
+
+--- the replay of her own revision text (run g, reply 2), base HEAD
+run        docs/missions/h1-33/evidence/engineering-h1-33-call2-7b-g.json
+reply      2 (1442 completion tokens)
+edits      1, path=src/app/scene/genesis/integration/useIntegration.ts
+she stated 266-276, holdsDeclaration "whole"  (correct: the declaration is 266-276)
+she also stated measuredLines 278             (the file has 429 at this base)
+VERDICT    refused: "the file changed under the edit. The range was measured on
+           src/app/scene/genesis/integration/useIntegration.ts with 278 lines; the copy
+           this edit is applied to has 429."

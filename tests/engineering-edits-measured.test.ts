@@ -121,3 +121,41 @@ test("a one-statement body replacement applies and keeps the closing brace", () 
   // The old balance guard no longer throws this fix away.
   assert.equal(unbalancedEditRefusal(verdict.files, { [SOURCE]: source }), "");
 });
+
+/**
+ * H1.33 — the flat schema fills every field, and a filled field chooses nothing.
+ *
+ * Measured on the 7B lane: the grammar completed `create`, `insertAfterLine`,
+ * `text`, `search` and `replace` on a plain line-range edit, with values
+ * `"false"` and `-1`. The applier read `create` as a whole-file create and
+ * refused it over the existing file, dropping a range she had picked correctly
+ * (266-276, the real declaration of `formatDuration`).
+ */
+test("empty and placeholder fields do not change which form an edit uses", () => {
+  const source = filler(400);
+  const verdict = applyGeneratedEdits(
+    { [SOURCE]: source },
+    [
+      {
+        path: SOURCE,
+        lineFrom: 397,
+        lineTo: 399,
+        replaceLines: "  changed,",
+        measuredOn: SOURCE,
+        measuredLines: 400,
+        create: "false",
+        insertAfterLine: -1,
+        text: "",
+        search: "",
+        replace: "",
+        holdsDeclaration: "body",
+      },
+    ],
+  );
+
+  assert.equal(verdict.ok, true, verdict.ok ? "" : verdict.error);
+  if (!verdict.ok) return;
+  const lines = verdict.files[0].content.split("\n");
+  assert.equal(lines[396], "  changed,");
+  assert.equal(lines.length, 398);
+});

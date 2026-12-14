@@ -178,6 +178,188 @@ export function declarationRange(content: string, symbol: string): { lineFrom: n
   return { lineFrom: at + 1, lineTo: at + 1 };
 }
 
+/**
+ * THE RANGE A LINE EDIT REPLACES, AND WHAT OF THE DECLARATION IT HOLDS.
+ *
+ * H1.33 measured this twice on one lobe: her fix text was right
+ * (`${Math.floor(ms / 3_600_000)}h ${...}m`), she named lines 266-270 — the
+ * signature, the body and the closing brace — and sent a body-only replacement.
+ * The applied result deleted the signature, the test failed for a reason that
+ * was not the fix, and the next reply was a whole-file create, refused.
+ *
+ * A range is now something she states (`holdsDeclaration`: "whole" or "body"),
+ * and the statement is checked against the real file before anything is
+ * written. The lines at her range are printed into the run record first, so the
+ * refusal and the re-ask carry the file's own numbers, not a description of
+ * them. Nothing is repaired for her: the pick is hers.
+ */
+export interface StatedRange {
+  holdsDeclaration: "whole" | "body";
+}
+
+export type RangeVerdict =
+  | { ok: true; printed: string; declaration: { symbol: string; lineFrom: number; lineTo: number } | null }
+  | {
+      ok: false;
+      printed: string;
+      finding: string;
+      declaration: { symbol: string; lineFrom: number; lineTo: number } | null;
+    };
+
+/** Every declaration in a file, with its real range. */
+export function declarationsIn(content: string): Array<{ symbol: string; lineFrom: number; lineTo: number }> {
+  const lines = content.split("\n");
+  const header = /^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function\*?|class|interface|type|enum|const|let|var)\s+([A-Za-z_$][\w$]*)\b/;
+  const found: Array<{ symbol: string; lineFrom: number; lineTo: number }> = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = lines[index].match(header);
+    if (!match) continue;
+    let balance = 0;
+    let opened = false;
+    let end = index;
+    /*
+     * A LINE THAT ENDS IN A SEMICOLON IS THE WHOLE DECLARATION.
+     *
+     * Measured while writing the range judge: `export const other = 1;` has no
+     * brace, so the scan ran on to the next function's closing brace and
+     * claimed lines 1-5 — a range report that named the wrong symbol. A
+     * declaration that closes on its own line ends there.
+     */
+    if (/;\s*$/.test(lines[index])) {
+      found.push({ symbol: match[1], lineFrom: index + 1, lineTo: index + 1 });
+      continue;
+    }
+    for (let scan = index; scan < lines.length; scan += 1) {
+      for (const char of lines[scan]) {
+        if (char === "{") {
+          balance += 1;
+          opened = true;
+        } else if (char === "}") {
+          balance -= 1;
+        }
+      }
+      if (opened && balance <= 0) {
+        end = scan;
+        break;
+      }
+    }
+    found.push({ symbol: match[1], lineFrom: index + 1, lineTo: end + 1 });
+    if (end > index) index = end;
+  }
+  return found;
+}
+
+/** The real lines at a range, numbered as the file numbers them. */
+export function printedRange(content: string, lineFrom: number, lineTo: number): string {
+  const lines = content.split("\n");
+  const from = Math.max(1, lineFrom);
+  const to = Math.min(lines.length, lineTo);
+  return lines
+    .slice(from - 1, to)
+    .map((text, index) => `${from + index}| ${text}`)
+    .join("\n");
+}
+
+/**
+ * Does the range she stated hold what she said it holds?
+ *
+ * Refused, never repaired: a range that starts at a signature and carries only
+ * the body, a range that cuts a declaration in half, a range that does not
+ * exist, and a statement that does not match the file.
+ */
+export function judgeStatedRange(
+  path: string,
+  content: string,
+  edit: { lineFrom?: unknown; lineTo?: unknown; replaceLines?: unknown; holdsDeclaration?: unknown },
+): RangeVerdict {
+  const lines = content.split("\n");
+  const from = Number(edit.lineFrom);
+  const to = Number(edit.lineTo ?? edit.lineFrom);
+  const declares = declarationsIn(content);
+  const covering = declares.filter((entry) => entry.lineFrom <= to && entry.lineTo >= from);
+  const inside = covering.find((entry) => entry.lineFrom <= from && entry.lineTo >= to) ?? null;
+  const declaration = inside ?? covering[0] ?? null;
+  const printed = Number.isInteger(from) && Number.isInteger(to) && from >= 1
+    ? printedRange(content, from, Math.min(to, lines.length))
+    : "(the range is not a pair of whole numbers)";
+
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to < from || to > lines.length) {
+    return {
+      ok: false,
+      printed,
+      declaration,
+      finding:
+        `The range ${from}-${to} does not exist in ${path}, which has ${lines.length} lines.` +
+        (declaration ? ` \`${declaration.symbol}\` is declared there at lines ${declaration.lineFrom}-${declaration.lineTo}.` : ""),
+    };
+  }
+  const stated = edit.holdsDeclaration;
+  if (stated !== "whole" && stated !== "body") {
+    return {
+      ok: false,
+      printed,
+      declaration,
+      finding:
+        `Your edit does not say whether the range ${from}-${to} holds the whole declaration or only its body. ` +
+        `State \`"holdsDeclaration": "whole"\` when the range is exactly a declaration, or \`"holdsDeclaration": "body"\` ` +
+        `when it starts after the signature line.`,
+    };
+  }
+  if (!declaration) {
+    // Module-scope lines, not a declaration: nothing to compare against.
+    return { ok: true, printed, declaration: null };
+  }
+  const name = declaration.symbol;
+  const whole = declaration.lineFrom === from && declaration.lineTo === to;
+  const body = from > declaration.lineFrom && to === declaration.lineTo;
+  if (covering.length > 1 || (!inside && covering.length > 0)) {
+    return {
+      ok: false,
+      printed,
+      declaration,
+      finding:
+        `The range ${from}-${to} cuts through a declaration: \`${name}\` is lines ${declaration.lineFrom}-${declaration.lineTo} of ${path}. ` +
+        `Start at ${declaration.lineFrom} and end at ${declaration.lineTo}, or move inside the declaration.`,
+    };
+  }
+  if (stated === "body" && from === declaration.lineFrom) {
+    return {
+      ok: false,
+      printed,
+      declaration,
+      finding:
+        `You said the range holds only the body, but it starts at line ${from}, the signature line of \`${name}\` ` +
+        `(the whole declaration is ${declaration.lineFrom}-${declaration.lineTo}). A body-only range starts after ${from}.`,
+    };
+  }
+  if (stated === "whole" && !whole) {
+    return {
+      ok: false,
+      printed,
+      declaration,
+      finding:
+        `You said the range holds the whole declaration, but ${from}-${to} ${body ? "covers only the body" : "is part"} of \`${name}\`, ` +
+        `which is lines ${declaration.lineFrom}-${declaration.lineTo} of ${path}.`,
+    };
+  }
+  if (from === declaration.lineFrom) {
+    const header = lines[declaration.lineFrom - 1];
+    const replacement = typeof edit.replaceLines === "string" ? edit.replaceLines : "";
+    const keepsHeader = replacement.split("\n").some((line) => line.trimEnd() === header.trimEnd() || line.includes(header.trim()));
+    if (!keepsHeader) {
+      return {
+        ok: false,
+        printed,
+        declaration,
+        finding:
+          `The range starts at line ${from}, the first line of \`${name}\`, but your replacement does not carry that line ` +
+          `(\`${header.trim()}\`). A range that starts at the signature must put the signature back.`,
+      };
+    }
+  }
+  return { ok: true, printed, declaration };
+}
+
 /** The identifiers an objective names in backticks, or as `function NAME`. */
 export function namedSymbols(objective: string): string[] {
   const names = new Set<string>();
@@ -522,6 +704,15 @@ export const EDIT_REPLY_SCHEMA: Record<string, unknown> = {
           text: { type: "string" },
           search: { type: "string" },
           replace: { type: "string" },
+          /*
+           * WHAT THE RANGE HOLDS, STATED BY HER.
+           *
+           * H1.33 measured the cost of not asking: she named 266-270 (signature,
+           * body, brace), said nothing about it, and sent a body-only string. The
+           * work was right and the range was wrong. `judgeStatedRange` checks the
+           * statement against the real file before anything is written.
+           */
+          holdsDeclaration: { enum: ["whole", "body"] },
         },
         required: ["path"],
         additionalProperties: false,
@@ -1132,6 +1323,50 @@ export function unbalancedEditRefusal(
   return "";
 }
 
+/**
+ * Apply her edits only after her range statement is checked against the real file.
+ *
+ * The printed lines travel with the refusal, so the re-ask shows the file's own
+ * numbers. A refused range is never repaired into something else.
+ */
+export function applyStatedEdits(
+  originals: Record<string, string>,
+  edits: GeneratedEdit[],
+):
+  | { ok: true; files: Array<{ path: string; content: string; created: boolean }>; printed: string[] }
+  | {
+      ok: false;
+      error: string;
+      printed: string[];
+      rangeNotResolved: boolean;
+      stated?: string;
+      declaration?: string;
+    } {
+  const printed: string[] = [];
+  for (const edit of edits) {
+    if (typeof edit.lineFrom === "undefined" && typeof edit.lineTo === "undefined") continue;
+    const path = normalizeProjectPath(String(edit.path ?? ""));
+    const content = originals[path];
+    if (!path || content === undefined) continue;
+    const verdict = judgeStatedRange(path, content, edit);
+    printed.push(`${path} ${edit.lineFrom}-${edit.lineTo ?? edit.lineFrom}:\n${verdict.printed}`);
+    if (!verdict.ok) {
+      return {
+        ok: false,
+        error: verdict.finding,
+        printed,
+        rangeNotResolved: true,
+        stated: `${path} lines ${edit.lineFrom}-${edit.lineTo ?? edit.lineFrom} (stated: ${String(edit.holdsDeclaration ?? "unstated")})`,
+        declaration: verdict.declaration
+          ? `${verdict.declaration.symbol} is ${path} lines ${verdict.declaration.lineFrom}-${verdict.declaration.lineTo}`
+          : "no declaration covers that range",
+      };
+    }
+  }
+  const applied = applyGeneratedEdits(originals, edits);
+  return applied.ok ? { ok: true, files: applied.files, printed } : { ok: false, error: applied.error, printed, rangeNotResolved: false };
+}
+
 export function applyGeneratedEdits(
   originals: Record<string, string>,
   edits: GeneratedEdit[],
@@ -1142,7 +1377,25 @@ export function applyGeneratedEdits(
   for (const [index, edit] of edits.entries()) {
     const path = normalizeProjectPath(String(edit.path ?? ""));
     if (!path) return { ok: false, error: `Edit ${index + 1} has no path.` };
-    if (typeof edit.create === "string") {
+    /**
+     * AN EMPTY FIELD IS NOT A FORM.
+     *
+     * H1.33 measured this after the edit schema became one flat object: the
+     * grammar completes every property, so a plain line-range edit came back
+     * with `"create": ""` beside its range. The applier read the empty string as
+     * a whole-file create, refused it over an existing file, and threw away a
+     * range she had picked correctly (266-276, the real declaration). A field
+     * that says nothing selects nothing.
+     */
+    const hasRange = edit.lineFrom !== undefined || edit.lineTo !== undefined;
+    const hasSearch = typeof edit.search === "string" && edit.search.length > 0;
+    const createsFile =
+      typeof edit.create === "string" &&
+      edit.create.trim().length > 0 &&
+      !/^(true|false|null|0)$/i.test(edit.create.trim()) &&
+      !hasRange &&
+      !hasSearch;
+    if (createsFile) {
       if (path in originals) {
         return { ok: false, error: `Edit ${index + 1} would replace the whole existing file ${path}; existing files take search/replace edits.` };
       }
@@ -1157,7 +1410,16 @@ export function applyGeneratedEdits(
     if (!(path in working)) return { ok: false, error: `Edit ${index + 1} targets ${path}, which was not inspected.` };
 
     /* ---- insert form: add lines without consuming any existing line ---- */
-    if (edit.insertAfterLine !== undefined) {
+    // The flat schema fills `insertAfterLine` on every edit; only a non-empty
+    // `text` with no range and no search makes this the insert form.
+    const insertsLines =
+      edit.insertAfterLine !== undefined &&
+      Number(edit.insertAfterLine) >= 0 &&
+      !hasRange &&
+      !hasSearch &&
+      typeof edit.text === "string" &&
+      edit.text.trim().length > 0;
+    if (insertsLines) {
       const lines = working[path].split("\n");
       const after = Number(edit.insertAfterLine);
       if (!Number.isInteger(after) || after < 0 || after > lines.length) {
@@ -2125,14 +2387,17 @@ export async function runInternalEngineering(
         testExemplar ? excerpt(testExemplar).slice(0, 900) : "(example unavailable)",
         "",
         "Rules:",
-        '- Edit an existing file by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>"}.',
+        '- Edit an existing file by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>", "holdsDeclaration": "whole" | "body"}.',
+        "  STATE THE RANGE YOU PICK: lineFrom is the first line you replace, lineTo the last. `holdsDeclaration` is \"whole\" when that\nexact range is the declaration from its signature line to its closing brace, and \"body\" when it starts AFTER the signature line.",
+        "  A range that starts at a signature line must put that signature line back in replaceLines; a body-only string over it is refused.",
         "  lineFrom/lineTo are the numbers printed beside the lines. Copy the WHOLE lines of the range into replaceLines and change only what must change;",
         "  replaceLines must contain everything the range should become (use \"\" to delete the range). One range per edit; use several edits for several regions.",
         "  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.",
         "- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.",
         '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
         '- To ADD lines without changing any existing line: {"path": "...", "insertAfterLine": <line>, "text": "<the new lines>"}. Use this to put a new function after an existing function: insertAfterLine is that function\'s closing-brace line.',
-        "- You MUST add or extend a node:test test under tests/ that exercises the change.",
+        "- You MUST add or extend a node:test test under tests/ that exercises the change, UNLESS the objective names an existing test that already fails: then the test is written and this reply is the FIX ONLY.",
+        "- When the objective names an existing failing test, do NOT create or rewrite a test file, and do NOT put a whole file in replaceLines: replaceLines holds only the lines of your range.",
         "- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.",
         "- An objective that says \"read the file\" or \"save the file\" is describing steps this caller already did: the lines are below and the edit is applied for you.",
         '- Every string value is double-quoted JSON. To put code or a file body in a string, write its line breaks as \\n; never wrap a value in backticks.',
@@ -2305,7 +2570,14 @@ export async function runInternalEngineering(
     }
     mark("implementation", "proposed");
 
-    const staged = applyGeneratedEdits(originals, edits);
+    /**
+     * HOW MANY TIMES SHE HAS STATED A RANGE THAT DOES NOT HOLD WHAT SHE SAID.
+     *
+     * Two re-asks, then the run stops with `range-not-resolved` and both ranges
+     * printed: the one she gave and the one that holds the declaration.
+     */
+    let rangeRefusals = 0;
+    const staged = applyStatedEdits(originals, edits);
     /**
      * A LINE-RANGE EDIT MAY NOT LEAVE THE FILE UNBALANCED.
      *
@@ -2324,6 +2596,37 @@ export async function runInternalEngineering(
       mark("implementation", "rejected");
       record({ actor: "automated-validation", action: "change.rejected", detail: balanceProblem });
     }
+    /* The real lines at her range go into the record BEFORE anything is written. */
+    for (const entry of staged.printed) {
+      record({ actor: "automated-validation", action: "range.printed", detail: entry });
+    }
+    if (!staged.ok) {
+      if (staged.rangeNotResolved) {
+        rangeRefusals += 1;
+        record({ actor: "automated-validation", action: "range.refused", detail: `${staged.stated ?? ""} — ${staged.error}` });
+        if (rangeRefusals > 2) {
+          return result({
+            status: "failed",
+            summary:
+              `She stated ${staged.stated ?? "a range"}, and it does not hold what she said: ${staged.error} ` +
+              `The declaration is ${staged.declaration ?? "not located"}.`,
+            error: "range-not-resolved",
+            failure: {
+              kind: "range-not-resolved",
+              detail: `she stated ${staged.stated ?? "nothing"}; ${staged.declaration ?? "no declaration covers it"}; ${staged.error}`,
+            },
+            provider,
+            model,
+            issue,
+            plan,
+            filesInspected,
+            filesChanged: [],
+            revisions: 0,
+            workspace: { id: copy.id, root: copy.root },
+          });
+        }
+      }
+    }
     const accepted = staged.ok && !balanceProblem ? staged : null;
     /**
      * A REFUSED FIRST EDIT SET IS A FAILURE TO READ, NOT THE END OF THE RUN.
@@ -2341,7 +2644,11 @@ export async function runInternalEngineering(
       for (const file of currentFiles) await copy.write(file.path, file.content);
       record({ actor: "lelu-tool-execution", action: "change.staged", detail: `Wrote ${currentFiles.map((file) => file.path).join(", ")} into ${copy.root}.` });
     } else {
-      initialRefusal = balanceProblem || (staged.ok ? "" : staged.error);
+      initialRefusal =
+        balanceProblem ||
+        (staged.ok
+          ? ""
+          : [staged.error, ...(staged.printed.length > 0 ? ["THE REAL LINES AT THE RANGE YOU STATED (N| text):", ...staged.printed] : [])].join("\n"));
       if (!balanceProblem) mark("implementation", "rejected");
       if (!balanceProblem) record({ actor: "automated-validation", action: "change.rejected", detail: staged.ok ? "" : staged.error });
     }
@@ -2648,8 +2955,9 @@ export async function runInternalEngineering(
           persistenceContract,
           "",
           "Correct it with the SAME edit contract as before:",
-          '- Edit by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>"}.',
+          '- Edit by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>", "holdsDeclaration": "whole" | "body"}.',
           "  The numbers above are the file's current lines. Copy the whole range into replaceLines.",
+          "  State what your range holds: \"whole\" when it is exactly the declaration (signature line to closing brace), \"body\" when it starts after the signature. A body-only string over a range that starts at the signature is refused.",
           "- Or search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.",
           '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
           '- To ADD lines without changing any existing line: {"path": "...", "insertAfterLine": <line>, "text": "<the new lines>"}.',
@@ -2756,7 +3064,7 @@ export async function runInternalEngineering(
         }
         continue;
       }
-      const reapplied = applyGeneratedEdits(current, revisionEdits);
+      const reapplied = applyStatedEdits(current, revisionEdits);
       /*
        * THE SAME STRUCTURAL GUARD AS THE FIRST EDIT SET.
        *
@@ -2787,8 +3095,41 @@ export async function runInternalEngineering(
         }
         continue;
       }
+      for (const entry of reapplied.printed) {
+        record({ actor: "automated-validation", action: "range.printed", detail: entry });
+      }
       if (!reapplied.ok) {
         mark("revision", "rejected");
+        if (reapplied.rangeNotResolved) {
+          rangeRefusals += 1;
+          record({ actor: "automated-validation", action: "range.refused", detail: `${reapplied.stated ?? ""} — ${reapplied.error}` });
+          if (rangeRefusals > 2) {
+            return result({
+              status: "failed",
+              summary:
+                `She stated ${reapplied.stated ?? "a range"} twice more and it still does not hold what she said: ${reapplied.error} ` +
+                `The declaration is ${reapplied.declaration ?? "not located"}.`,
+              error: "range-not-resolved",
+              failure: {
+                kind: "range-not-resolved",
+                detail: `she stated ${reapplied.stated ?? "nothing"}; ${reapplied.declaration ?? "no declaration covers it"}; ${reapplied.error}`,
+              },
+              provider,
+              model,
+              issue,
+              plan,
+              filesInspected,
+              revisions,
+              workspace: { id: copy.id, root: copy.root },
+            });
+          }
+          lastEditRefusal = [
+            reapplied.error,
+            "THE REAL LINES AT THE RANGE YOU STATED (N| text):",
+            ...reapplied.printed,
+          ].join("\n");
+          continue;
+        }
         // A revision with one unusable edit used to end the run and throw away
         // every good edit in it. The refusal is now the input to the next
         // repair, so a bad path costs one pass instead of the whole objective.

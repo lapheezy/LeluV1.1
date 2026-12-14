@@ -78,6 +78,16 @@ process.stdout.write(
                 : "form=unknown"),
     ),
     verdict.ok ? "VERDICT    accepted" : `VERDICT    refused`,
+    verdict.ok
+      ? "APPLIED    " +
+        verdict.files
+          .map((file) => {
+            const lines = file.content.split("\n");
+            return `${file.path} lines 266-276 after her edit:\n` +
+              lines.slice(265, 276).map((text, index) => `${266 + index}| ${text}`).join("\n");
+          })
+          .join("\n")
+      : "",
     verdict.ok ? "" : `REFUSAL    ${verdict.error}`,
     "",
   ].join("\n"),

@@ -13,8 +13,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  applyStatedEdits,
   declarationRange,
   generationDeadlineMs,
+  judgeStatedRange,
   runInternalEngineering,
   symbolSites,
   type IsolatedCopy,
@@ -140,6 +142,166 @@ test("an objective naming a function sends that function's real line range", () 
   assert.deepEqual(sites.sites, [{ symbol: "formatDuration", path: "src/only.ts", lineFrom: 3, lineTo: 5 }]);
   assert.deepEqual(declarationRange(SOURCE, "formatDuration"), { lineFrom: 3, lineTo: 5 });
   assert.equal(declarationRange(SOURCE, "notHere"), null);
+});
+
+/**
+ * H1.33 — SHE PICKS THE RANGE, AND THE RUN CHECKS HER PICK.
+ *
+ * Her fix text was right and her range was wrong: 266-270 is the signature, the
+ * body and the closing brace, and she sent a body-only string over it. The range
+ * is now something she states and the file judges before anything is written.
+ */
+test("a stated range is judged against the real file before anything is written", () => {
+  const whole = judgeStatedRange("src/only.ts", SOURCE, {
+    lineFrom: 3,
+    lineTo: 5,
+    replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 3600000)}h 0m`;\n}",
+    holdsDeclaration: "whole",
+  });
+  assert.equal(whole.ok, true);
+  assert.deepEqual(whole.declaration, { symbol: "formatDuration", lineFrom: 3, lineTo: 5 });
+  assert.match(whole.printed, /3\| export function formatDuration/);
+
+  // The measured failure: the range starts at the signature, the text is a body.
+  const bodyOverSignature = judgeStatedRange("src/only.ts", SOURCE, {
+    lineFrom: 3,
+    lineTo: 5,
+    replaceLines: "  return `${Math.floor(ms / 3600000)}h 0m`;",
+    holdsDeclaration: "body",
+  });
+  assert.equal(bodyOverSignature.ok, false);
+  assert.match(
+    bodyOverSignature.ok === false ? bodyOverSignature.finding : "",
+    /starts at line 3, the signature line of `formatDuration` \(the whole declaration is 3-5\)/,
+  );
+  assert.match(bodyOverSignature.printed, /4\|   return/);
+
+  // A range that says "whole" but carries only the body.
+  const claimedWhole = judgeStatedRange("src/only.ts", SOURCE, {
+    lineFrom: 3,
+    lineTo: 5,
+    replaceLines: "  return `${Math.floor(ms / 3600000)}h 0m`;\n}",
+    holdsDeclaration: "whole",
+  });
+  assert.equal(claimedWhole.ok, false);
+  assert.match(claimedWhole.ok === false ? claimedWhole.finding : "", /does not carry that line/);
+
+  // A range that cuts a declaration in half.
+  const cut = judgeStatedRange("src/only.ts", SOURCE, {
+    lineFrom: 4,
+    lineTo: 7,
+    replaceLines: "  return \"x\";\n}",
+    holdsDeclaration: "body",
+  });
+  assert.equal(cut.ok, false);
+  assert.match(cut.ok === false ? cut.finding : "", /cuts through a declaration/);
+
+  // A range outside the file, and a statement that is missing.
+  assert.equal(judgeStatedRange("src/only.ts", SOURCE, { lineFrom: 20, lineTo: 24, holdsDeclaration: "whole" }).ok, false);
+  assert.equal(judgeStatedRange("src/only.ts", SOURCE, { lineFrom: 3, lineTo: 5 }).ok, false);
+
+  // The wrapper refuses the whole set rather than repairing her pick.
+  const applied = applyStatedEdits({ "src/only.ts": SOURCE }, [
+    {
+      path: "src/only.ts",
+      lineFrom: 3,
+      lineTo: 5,
+      replaceLines: "  return `${Math.floor(ms / 3600000)}h 0m`;",
+      holdsDeclaration: "body",
+      measuredOn: "src/only.ts",
+      measuredLines: SOURCE.split("\n").length,
+    },
+  ]);
+  assert.equal(applied.ok, false);
+  assert.equal(applied.ok === false && applied.rangeNotResolved, true);
+  assert.equal(applied.ok === false ? applied.declaration : "", "formatDuration is src/only.ts lines 3-5");
+});
+
+test("a range that keeps failing stops the run as range-not-resolved, with both ranges printed", async () => {
+  const prompts: string[] = [];
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    prompts.push(request.prompt);
+    if (request.prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "hour case", plan: "fix it", tests: [] }));
+    }
+    // The measured pick: signature line to closing brace, body-only text.
+    return ok(
+      JSON.stringify({
+        plan: "fix the hour case",
+        edits: [
+          {
+            path: "src/only.ts",
+            lineFrom: 3,
+            lineTo: 5,
+            replaceLines: "  return `${Math.floor(ms / 3600000)}h 0m`;",
+            holdsDeclaration: "body",
+            measuredOn: "src/only.ts",
+            measuredLines: SOURCE.split("\n").length,
+          },
+        ],
+        tests: ["tests/only.test.ts"],
+      }),
+    );
+  };
+
+  const run = await runInternalEngineering("Change `formatDuration` so an hour renders 1h 0m", {
+    copyFactory: { create: async () => redTestCopy() },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 4,
+  });
+
+  assert.equal(run.status, "failed");
+  assert.equal(run.failure?.kind, "range-not-resolved");
+  assert.match(run.failure?.detail ?? "", /she stated src\/only\.ts lines 3-5 \(stated: body\)/);
+  assert.match(run.failure?.detail ?? "", /formatDuration is src\/only\.ts lines 3-5/);
+
+  // The printed lines and the re-asks are in the record, not inferred.
+  const printed = run.attribution.filter((entry) => entry.action === "range.printed");
+  assert.ok(printed.length >= 3, `printed ${printed.length} ranges`);
+  assert.match(printed[0].detail, /3\| export function formatDuration/);
+  assert.ok(run.attribution.filter((entry) => entry.action === "range.refused").length >= 3);
+  const reasks = prompts.filter((prompt) => prompt.includes("THE REAL LINES AT THE RANGE YOU STATED"));
+  assert.ok(reasks.length >= 2, `she was re-asked ${reasks.length} times`);
+  assert.match(reasks[0], /A body-only range starts after 3|starts at line 3, the signature line/);
+});
+
+test("a whole-declaration range she states is printed and applied", async () => {
+  const copy = redTestCopy();
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    if (request.prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "hour case", plan: "fix it", tests: [] }));
+    }
+    return ok(
+      JSON.stringify({
+        plan: "fix the hour case",
+        edits: [
+          {
+            path: "src/only.ts",
+            lineFrom: 3,
+            lineTo: 5,
+            replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 3600000)}h 0m`;\n}",
+            holdsDeclaration: "whole",
+            measuredOn: "src/only.ts",
+            measuredLines: SOURCE.split("\n").length,
+          },
+        ],
+        tests: ["tests/only.test.ts"],
+      }),
+    );
+  };
+
+  const run = await runInternalEngineering("Change `formatDuration` so an hour renders 1h 0m", {
+    copyFactory: { create: async () => copy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 0,
+  });
+
+  const printed = run.attribution.find((entry) => entry.action === "range.printed");
+  assert.match(printed?.detail ?? "", /3\| export function formatDuration/);
+  assert.ok(run.attribution.some((entry) => entry.action === "change.staged"), "the edit she picked was applied");
+  assert.equal(copy.written.get("src/only.ts")?.includes("3600000"), true);
 });
 
 test("the prompt carries the symbol site, and a symbol nobody declares stops the run", async () => {
