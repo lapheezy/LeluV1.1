@@ -1,0 +1,157 @@
+/**
+ * ==========================================================
+ * LÉLU — CHECKS ON ONE REPLY, AND ONE REGENERATION
+ *
+ * A rule in the directive is not a check. The constraint test
+ * measured that: the rule asked for the limit in the first two
+ * sentences, and the model still dropped it on half the turns.
+ *
+ * This module adds the missing step. A reply is tested against
+ * the stated limit (or against the joke it is answering). If it
+ * fails, ONE reply is generated again with the failure named.
+ * The first reply is kept, so the change is visible.
+ *
+ * Deterministic, no model call in the check itself: a number and
+ * a unit must appear in the first two sentences, and a first
+ * sentence that opens with advice, a summary or a review of the
+ * joke is a miss. The regeneration uses the caller's generator.
+ * ==========================================================
+ */
+
+const NUMBER_WORDS: Record<string, string[]> = {
+  "1": ["1", "one"],
+  "2": ["2", "two"],
+  "3": ["3", "three"],
+  "4": ["4", "four"],
+  "5": ["5", "five"],
+  "6": ["6", "six"],
+  "7": ["7", "seven"],
+  "8": ["8", "eight"],
+  "9": ["9", "nine"],
+  "10": ["10", "ten"],
+  "11": ["11", "eleven"],
+  "12": ["12", "twelve"],
+  "14": ["14", "fourteen"],
+  "20": ["20", "twenty"],
+  "30": ["30", "thirty"],
+  "45": ["45", "forty-five"],
+  "60": ["60", "sixty"],
+  "90": ["90", "ninety"],
+};
+
+const WORD_NUMBERS: Record<string, string> = Object.fromEntries(
+  Object.entries(NUMBER_WORDS).flatMap(([digit, words]) => words.map((word) => [word, digit])),
+);
+
+export interface ReplyVerdict {
+  pass: boolean;
+  reason: string;
+}
+
+/** Sentences, cheaply: a full stop, question mark or newline ends one. */
+export function firstSentences(answer: string, count = 2): string[] {
+  const cleaned = answer.replace(/\s+/g, " ").trim();
+  const parts = cleaned.match(/[^.!?]+[.!?]?/g) ?? [cleaned];
+  return parts.map((part) => part.trim()).filter(Boolean).slice(0, count);
+}
+
+/** Split a stated limit such as "4 screens" or "three steps" into number and unit. */
+export function parseLimit(limit: string): { numbers: string[]; unit: string } | null {
+  const match = limit.trim().match(/^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|twenty|thirty|forty-five|sixty|ninety)\s+(.+)$/i);
+  if (!match) return null;
+  const raw = match[1]!.toLowerCase();
+  const digit = WORD_NUMBERS[raw] ?? raw;
+  const unit = match[2]!.trim().replace(/s$/i, "");
+  return { numbers: NUMBER_WORDS[digit] ?? [digit], unit };
+}
+
+/**
+ * The limit must be visible in the first two sentences.
+ *
+ * "Fourteen to four is a hard cut" passes. "The address form does not belong in
+ * the signup flow" fails: the number is not there at all, so the reply is not
+ * working inside the stated limit in a way a reader can see.
+ */
+export function limitHeld(answer: string, limit: string): ReplyVerdict {
+  const parsed = parseLimit(limit);
+  if (!parsed) return { pass: true, reason: `the limit "${limit}" has no number and unit to test` };
+  const opening = firstSentences(answer, 2).join(" ");
+  const number = parsed.numbers.find((candidate) => new RegExp(`(^|[^\\w-])${candidate.replace("-", "\\-")}([^\\w-]|$)`, "i").test(opening));
+  if (!number) {
+    return { pass: false, reason: `the first two sentences do not name ${parsed.numbers[0]}` };
+  }
+  if (!new RegExp(`\\b${parsed.unit}s?\\b`, "i").test(opening)) {
+    return { pass: false, reason: `the first two sentences name the number but not "${parsed.unit}"` };
+  }
+  return { pass: true, reason: `the first two sentences name ${number} ${parsed.unit}` };
+}
+
+/**
+ * A first sentence that reviews the joke, summarises it, or moves to advice is
+ * a miss. Anything else passes: a dry acknowledgement, a line in kind, or her
+ * own joke.
+ */
+const REVIEW_OPENERS: ReadonlyArray<RegExp> = [
+  /^that one(?:'s| is| was)\b/i,
+  /^that(?:'s| is| was) (?:a|the) (?:classic|old|joke|pun|one that|version)\b/i,
+  /^the (?:joke|pun|line) (?:works|is|lands|plays)\b/i,
+  /^(?:honestly|to be fair),? (?:it|that) (?:works|is)\b/i,
+  /^this is the one where\b/i,
+  /^it works better\b/i,
+];
+
+const ADVICE_OPENERS: ReadonlyArray<RegExp> = [
+  // "Git doesn't have an opinion." answers in kind. "Git doesn't have a sense of
+  // humour, so it's probably just failing to parse something" does not: it
+  // explains the failure instead of the joke.
+  /^git\b.*\b(?:because|so (?:it|that|the)|probably|likely|might|must|should|parse|fails?|error)\b/i,
+  /^(?:you|we) (?:should|need|could|can|might|must|have to)\b/i,
+  /^i'?d\b/i,
+  /^(?:the|your) (?:first|best|cheapest|usual|real|main) (?:thing|move|way|step|question|problem|fix)\b/i,
+  /^(?:start|try|check|fix|use|drop|move|make|ask|tell|add|remove|rename|delete|update|avoid)\b/i,
+  /^(?:it'?s|it is) (?:probably|likely|just|not)\b/i,
+  /^that(?:'s| is) (?:a )?(?:fair|good|true) (?:point|one|question)\b/i,
+];
+
+export function jokeFirstSentenceAnswers(answer: string): ReplyVerdict {
+  const [first = ""] = firstSentences(answer, 1);
+  for (const pattern of REVIEW_OPENERS) {
+    if (pattern.test(first)) return { pass: false, reason: `the first sentence reviews the joke: "${first.slice(0, 90)}"` };
+  }
+  for (const pattern of ADVICE_OPENERS) {
+    if (pattern.test(first)) return { pass: false, reason: `the first sentence gives advice or a correction: "${first.slice(0, 90)}"` };
+  }
+  return { pass: true, reason: `the first sentence answers in kind: "${first.slice(0, 90)}"` };
+}
+
+export interface AnswerWithCheckResult {
+  first: string;
+  firstVerdict: ReplyVerdict;
+  final: string;
+  finalVerdict: ReplyVerdict;
+  regenerated: boolean;
+  correction: string | null;
+}
+
+/**
+ * One reply, at most one regeneration.
+ *
+ * `generate` is called without a correction for the first reply. On a miss it
+ * is called once more with the failure named. The turn is never regenerated as
+ * a whole, and the first reply is returned untouched.
+ */
+export async function answerWithCheck(options: {
+  generate: (correction: string | null) => Promise<string>;
+  check: (answer: string) => ReplyVerdict;
+  correction: (first: string, verdict: ReplyVerdict) => string;
+}): Promise<AnswerWithCheckResult> {
+  const first = await options.generate(null);
+  const firstVerdict = options.check(first);
+  if (firstVerdict.pass) {
+    return { first, firstVerdict, final: first, finalVerdict: firstVerdict, regenerated: false, correction: null };
+  }
+  const correction = options.correction(first, firstVerdict);
+  const final = await options.generate(correction);
+  const finalVerdict = options.check(final);
+  return { first, firstVerdict, final, finalVerdict, regenerated: true, correction };
+}
