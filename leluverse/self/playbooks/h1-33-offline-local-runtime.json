@@ -44,6 +44,12 @@
       "why": "Measured 2026-12-14 on four CPU threads: the 1.5B answered at 6-7 tokens/s and wrote no runnable file; the 7B (4,683,074,336 bytes, sha256 1664fcca…) wrote a real test at 1.01 tokens/s but its fix call was aborted at the 600 s deadline with zero tokens; the free remote lane wrote the test and the fix at about 1-2 s per call. Groq enforces a daily token limit PER MODEL (openai/gpt-oss-120b was at 198242 of 200000; qwen/qwen3.8-27b had its own bucket), so a quota refusal on one model does not mean the provider is down — list /models, then pin GROQ_MODEL. A fix call needs the function's real line numbers in the objective, or the model edits the wrong function."
     },
     {
+      "id": "deletion-rule",
+      "title": "Never delete a tracked file to clean a tree, and dry-run anything that can delete many",
+      "kind": "note",
+      "why": "H1.33 lost five tracked evidence patches to one `rm docs/.../*.patch` that was meant for untracked copies; they were restored with `git checkout -- <path>`, and none were missing at the end. Rule: restore a tracked file with `git checkout -- <path>`, never with rm. Before any command that can delete more than one file, print the list first (`git clean -n`, `ls <pattern>`), then run it against that printed list. Delete only what can be downloaded again, and never with a wildcard."
+    },
+    {
       "id": "gates",
       "title": "Keep the repository sound and name pre-existing failures",
       "kind": "note",

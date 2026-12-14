@@ -1,0 +1,68 @@
+=== H1.33 log 81 — the local lane, four attempts, with the measured rate and the bound
+date: 2026-12-14T10:45:54Z
+
+--- attempt b (engineering-h1-33-call2-7b-b.json)
+status failed failure malformed-output wall_s 606.2 changed []
+  selection: out=157 91.9s finish=stop parses=True chars=688
+  implementation: out=568 382.3s finish=stop parses=False chars=1637
+  json-repair: out=600 131.6s finish=length parses=False chars=1765
+   deadline.set : selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound.
+   symbol.located : formatDuration → src/app/scene/genesis/integration/useIntegration.ts:266-271
+   deadline.set : implementation: ask 600 tokens at 1.71 tokens/s → 692 s bound.
+   deadline.set : json-repair: ask 600 tokens at 1.49 tokens/s → 787 s bound.
+
+--- attempt c (engineering-h1-33-call2-7b-c.json)
+status failed failure malformed-output wall_s 885.3 changed []
+  selection: out=117 129.7s finish=stop parses=True chars=503
+  implementation: out=768 581.1s finish=stop parses=False chars=2271
+  json-repair: out=800 174.1s finish=length parses=False chars=2396
+   deadline.set : selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound.
+   symbol.located : formatDuration → src/app/scene/genesis/integration/useIntegration.ts:266-271
+   deadline.set : implementation: ask 800 tokens at 0.90 tokens/s → 1656 s bound.
+   deadline.set : json-repair: ask 800 tokens at 1.32 tokens/s → 1149 s bound.
+
+--- attempt d (engineering-h1-33-call2-7b-d.json)
+status failed failure malformed-output wall_s 731.3 changed []
+  selection: out=117 82.5s finish=stop parses=True chars=477
+  implementation: out=768 451.4s finish=stop parses=False chars=2259
+  json-repair: out=800 196.9s finish=length parses=False chars=2404
+   deadline.set : selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound.
+   symbol.located : formatDuration → src/app/scene/genesis/integration/useIntegration.ts:266-271
+   deadline.set : implementation: ask 800 tokens at 1.42 tokens/s → 1075 s bound.
+   deadline.set : json-repair: ask 800 tokens at 1.70 tokens/s → 906 s bound.
+
+--- attempt e (engineering-h1-33-call2-7b-e.json)
+status failed failure malformed-output wall_s 570.0 changed []
+  selection: out=117 89.2s finish=stop parses=True chars=477
+  implementation: out=735 283.8s finish=stop parses=False chars=1919
+  json-repair: out=738 196.5s finish=stop parses=False chars=1934
+   deadline.set : selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound.
+   symbol.located : formatDuration → src/app/scene/genesis/integration/useIntegration.ts:266-271
+   deadline.set : implementation: ask 800 tokens at 1.31 tokens/s → 1158 s bound.
+   deadline.set : json-repair: ask 800 tokens at 2.59 tokens/s → 616 s bound.
+
+--- attempt f (the small ask, the measured bound, 1600-token room)
+status failed failure checks-failed wall_s 1406.8 changed []
+  selection: out=126 81.9s finish=stop
+  implementation: out=1508 474.6s finish=stop
+  revision: out=1501 749.1s finish=length
+   deadline.set : selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound.
+   symbol.located : formatDuration → src/app/scene/genesis/integration/useIntegration.ts:266-271
+   deadline.set : implementation: ask 1600 tokens at 1.54 tokens/s → 1800 s bound.
+   change.rejected : Edit 1 would replace the whole existing file src/app/scene/genesis/integration/useIntegration.ts; existing files take search/replace edits.
+   deadline.set : revision: ask 1500 tokens at 3.18 tokens/s → 910 s bound.
+  check syntax True exit 0 in 0ms
+  check test False ✖ formatDuration renders an hour or more with an hour unit and whole minutes (3.308146ms) | ✔ formatDuration keeps every
+  check typecheck True exit 0 in 47411ms
+  check syntax True exit 0 in 0ms
+  check test False ✖ formatDuration renders an hour or more with an hour unit and whole minutes (2.35631ms) | ✔ formatDuration keeps every 
+  check typecheck True exit 0 in 51450ms
+
+her fix text in attempt f (correct arithmetic, wrong range):
+  if (ms == null || Number.isNaN(ms)) return "—";
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;
+  if (ms < 3_600_000) return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
+  return `${Math.floor(ms / 3_600_000)}h ${Math.floor((ms % 3_600_000) / 60_000)}m`;
+  };
+  export function relativeTime(at: number | null | undefined, now = Date.now()): string {

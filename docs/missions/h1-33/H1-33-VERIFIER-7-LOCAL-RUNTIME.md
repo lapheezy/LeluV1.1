@@ -562,3 +562,56 @@ EXIT_CODE=1
 15 fail, 33 skipped, exit 1. The 15 failing names are still identical to the parent `de94203e` set:
 the `diff` against `evidence/full-suite-baseline-compare.log` is empty. The non-zero exit is those 15,
 not this change.
+
+## 18. The local lane, given the room the change needs
+
+Three pathway fixes went in first, each with a test.
+
+**The bound follows the measurement.** `generationDeadlineMs(maxTokens, tokensPerSecond)` =
+`ask / rate × 1.8 + 60 s`, clamped to 2 min – 30 min. The selection call runs first, so its real rate is
+known before the implementation is asked; `deadline.set` records the ask, the rate and the bound for
+every call. `BundledModelRuntime` also counts generated tokens in an `onToken` hook, because
+re-tokenising the text undercounted and reported a truncated reply as `finishReason: "stop"`.
+
+**A red test written on purpose has a name.** `WorkflowStatus` gained `red-test`: only test files
+created, syntax and typecheck green, a test that really ran and failed on assertions (not on a missing
+module or a syntax error). The run records `test.red-by-design` and returns no approval.
+
+**The prompt carries the symbol's site.** `symbolSites()` measures each symbol the objective names
+(backticked identifiers and `function NAME`) to a real file and line range; `symbolSiteBlock()` prints
+it, and the FILES window narrows to the declaration itself. A symbol no inspected file declares stops
+the run with `failure.kind = "symbol-not-found"` before any edit is asked for.
+
+Also measured, and fixed: `EDIT_REPLY_SCHEMA` as a `oneOf` union did not carry string escaping into
+the grammar — the ledger said `constrained: true` and the text was still an unterminated JSON string,
+twice. The same runtime with a flat single-object schema returned valid JSON on the first try. The
+schema is now one flat object (`required: ["path"]`); which edit form it holds is validated by
+`applyGeneratedEdits`.
+
+### The four local attempts
+
+| # | ask (tokens) | measured rate | bound | generated | wall | finish | outcome |
+|---|---|---|---|---|---|---|---|
+| b | 600 | 1.71 t/s | 692 s | 568 | 606 s | stop | JSON unterminated (oneOf schema) |
+| c | 800 | 0.90 t/s | 1,656 s | 768 | 885 s | stop | JSON unterminated |
+| d | 800 | 1.42 t/s | 1,075 s | 768 | 731 s | stop | JSON unterminated (same) |
+| e | 800 | 1.31 t/s | 1,158 s | 735 | 570 s | stop | JSON unterminated; copied the next function |
+| f | 1,600 | 1.48 t/s | 1,502 s | 1,508 | 1,407 s | length on the revision | **parsed, applied, checks ran** |
+
+The deadline was the whole blocker at 600 s: attempt b returned nothing. With the bound computed from
+the rate, generation completes inside it (attempt f: 474.6 s of output for 1,508 tokens, **3.18
+tokens/s** for that answer).
+
+**What attempt f wrote.** Her arithmetic is right this time — `"${Math.floor(ms / 3_600_000)}h
+${Math.floor((ms % 3_600_000) / 60_000)}m"`, hours and floored minutes, sub-hour untouched. Her
+**range** is wrong: she sent lines 266-270 (signature, body and closing brace) with `replaceLines` that
+contain the body only, then `};` and the header of `relativeTime`. The applied result deleted the
+signature and ran syntax, test and typecheck: syntax `true`, test `false` on the hour case only,
+typecheck `true`. The revision then sent a whole-file `create` for an existing file and was refused:
+
+> Edit 1 would replace the whole existing file src/app/scene/genesis/integration/useIntegration.ts;
+> existing files take search/replace edits.
+
+`changed=0`. The local lane is now blocked by the **shape of her edit** (a body-only replacement over a
+range that includes the signature), not by time, not by tokens, and not by the applier refusing to
+close a brace — that repair exists and never got the chance to run.

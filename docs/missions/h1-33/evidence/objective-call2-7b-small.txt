@@ -1,0 +1,7 @@
+`formatDuration` in src/app/scene/genesis/integration/useIntegration.ts (header at line 266, closing brace at line 270) renders 3600000 ms as "60m 0s".
+
+The failing assertion, from tests/001-useIntegration.test.ts: expected "1h 0m", actual "60m 0s"; expected "1h 30m", actual "90m 0s"; expected "2h 1m", actual "121m 1s".
+
+Change only formatDuration: an hour or more renders hours and whole remaining minutes, so 3600000 becomes "1h 0m", 5400000 becomes "1h 30m", 7260000 becomes "2h 1m". Every output below one hour stays exactly as it is ("240 ms", "1.5 s", "5m 5s").
+
+The replacement lines must cover ONLY the body of formatDuration and end with its closing brace. Do not include relativeTime or any other declaration in replaceLines.

@@ -122,7 +122,134 @@ export interface WorkflowDeps {
   baselineHash?: (path: string) => string | null;
 }
 
-export type WorkflowStatus = "awaiting-approval" | "failed" | "blocked";
+export type WorkflowStatus = "awaiting-approval" | "failed" | "blocked" | "red-test";
+
+/**
+ * HOW LONG A GENERATION MAY TAKE, FROM THE RATE THIS MACHINE JUST MEASURED.
+ *
+ * H1.33 measured the cost of a fixed deadline: the 7B wrote at 1.01 tokens/s,
+ * the implementation ask was 2,400 tokens, and the fixed 600 s bound aborted it
+ * with ZERO tokens returned. A deadline that ignores the rate is a deadline that
+ * decides the outcome. The bound is the ask divided by the measured rate, with
+ * 1.8x for the prefill, plus a minute; it is clamped so a broken measurement
+ * cannot hang the run or cut it short.
+ */
+export function generationDeadlineMs(maxTokens: number, tokensPerSecond?: number): number {
+  if (!tokensPerSecond || !Number.isFinite(tokensPerSecond) || tokensPerSecond <= 0) return 600_000;
+  const outputMs = (maxTokens / tokensPerSecond) * 1000 * 1.8;
+  return Math.max(120_000, Math.min(1_800_000, Math.ceil(outputMs) + 60_000));
+}
+
+/** A symbol the objective names, and where its declaration really is. */
+export interface SymbolSite {
+  symbol: string;
+  path: string;
+  lineFrom: number;
+  lineTo: number;
+}
+
+/**
+ * THE DECLARATION RANGE OF ONE SYMBOL, MEASURED IN THE FILE.
+ *
+ * Returns null when the symbol is not declared there. Used to put a symbol's
+ * real file and line numbers in the prompt before the model is asked about it.
+ */
+export function declarationRange(content: string, symbol: string): { lineFrom: number; lineTo: number } | null {
+  const lines = content.split("\n");
+  const escaped = symbol.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const declaration = new RegExp(
+    `^\\s*(?:export\\s+)?(?:default\\s+)?(?:async\\s+)?(?:function\\*?|class|interface|type|enum|const|let|var)\\s+${escaped}\\b`,
+  );
+  const at = lines.findIndex((line) => declaration.test(line));
+  if (at < 0) return null;
+  let balance = 0;
+  let opened = false;
+  for (let index = at; index < lines.length; index += 1) {
+    for (const char of lines[index]) {
+      if (char === "{") {
+        balance += 1;
+        opened = true;
+      } else if (char === "}") {
+        balance -= 1;
+      }
+    }
+    if (opened && balance <= 0) return { lineFrom: at + 1, lineTo: index + 1 };
+  }
+  return { lineFrom: at + 1, lineTo: at + 1 };
+}
+
+/** The identifiers an objective names in backticks, or as `function NAME`. */
+export function namedSymbols(objective: string): string[] {
+  const names = new Set<string>();
+  for (const match of objective.matchAll(/`([A-Za-z_$][\w$]*)`/g)) names.add(match[1]);
+  for (const match of objective.matchAll(/\b(?:function|class|interface|type|const)\s+([A-Za-z_$][\w$]*)/g)) names.add(match[1]);
+  return [...names];
+}
+
+/**
+ * Where every symbol the objective names is really declared.
+ *
+ * H1.33 measured the cost of omitting this: told to fix `formatDuration`, the
+ * remote lane edited `scannerPosture` at line 250 because the prompt never said
+ * where the function was. A symbol site is measured from the copy, printed with
+ * its real range, and a symbol that cannot be found stops the run before the
+ * model is asked about a file nobody located.
+ */
+export function symbolSites(
+  objective: string,
+  files: Readonly<Record<string, string>>,
+): { sites: SymbolSite[]; missing: string[] } {
+  const sites: SymbolSite[] = [];
+  const missing: string[] = [];
+  for (const symbol of namedSymbols(objective)) {
+    const found = Object.keys(files)
+      .sort()
+      .map((path) => ({ path, range: declarationRange(files[path], symbol) }))
+      .filter((entry): entry is { path: string; range: { lineFrom: number; lineTo: number } } => entry.range !== null);
+    if (found.length === 0) missing.push(symbol);
+    for (const entry of found) {
+      sites.push({ symbol, path: entry.path, lineFrom: entry.range.lineFrom, lineTo: entry.range.lineTo });
+    }
+  }
+  return { sites, missing };
+}
+
+/**
+ * The window each inspected file contributes when a symbol's site is known: the
+ * declaration and a little around it, with the file's own line numbers. A file
+ * without a site keeps the ordinary budgeted window.
+ */
+export function siteWindows(
+  paths: readonly string[],
+  files: Readonly<Record<string, string>>,
+  sites: readonly SymbolSite[],
+  objective: string,
+  budget: number,
+): string[] {
+  return paths.map((path) => {
+    const content = files[path];
+    if (content === undefined) return "";
+    const site = sites.find((entry) => entry.path === path);
+    if (!site) return budgetedWindows([path], files, objective, budget)[0] ?? "";
+    const lines = content.split("\n");
+    const from = Math.max(1, site.lineFrom - 3);
+    const to = Math.min(lines.length, site.lineTo + 2);
+    const body = lines
+      .slice(from - 1, to)
+      .map((text, index) => `${from + index}| ${text}`)
+      .join("\n");
+    return `\n=== ${path} lines ${from}-${to} (the declaration is ${site.symbol} at ${site.lineFrom}-${site.lineTo}) ===\n${body}`;
+  });
+}
+
+/** The block a prompt shows before it asks for an edit. */
+export function symbolSiteBlock(sites: readonly SymbolSite[]): string {
+  if (sites.length === 0) return "";
+  return [
+    "SYMBOL SITES (measured in this copy: these are the real files and the real lines; a line edit must use them)",
+    ...sites.map((site) => `  \`${site.symbol}\` is declared in ${site.path} at lines ${site.lineFrom}-${site.lineTo}`),
+  ].join("\n");
+}
 
 export interface WorkflowCheck {
   name: "syntax" | "test" | "typecheck";
@@ -219,6 +346,11 @@ export interface ModelReplyRecord {
   model?: string;
   finishReason?: string;
   truncated?: boolean;
+  /**
+   * The output rate this answer was actually produced at, when the runtime can
+   * count its own tokens. A caller sizes its next deadline from it.
+   */
+  tokensPerSecond?: number;
   usage?: { promptTokens: number | null; completionTokens: number | null };
   text: string;
   error?: string;
@@ -356,56 +488,43 @@ export const EDIT_REPLY_SCHEMA: Record<string, unknown> = {
        * `lineFrom`, `text`, `search` and `replace` at once — valid JSON, and
        * meaningless to apply.
        */
+      /*
+       * ONE FLAT OBJECT, NOT A `oneOf` UNION.
+       *
+       * H1.33 measured this: with the four edit shapes written as `oneOf`, the
+       * 7B's reply was still an unterminated JSON string (`constrained: true` in
+       * the ledger, invalid JSON in the text) — the union branch did not carry
+       * the string escaping into the grammar. The same runtime with a schema of
+       * one object and one string field returned valid JSON on the first try. The
+       * shape is enforced where the grammar can express it; which of the fields
+       * an edit uses is validated by `applyGeneratedEdits`, with a refusal that
+       * names the mistake.
+       */
       items: {
-        oneOf: [
-          {
-            type: "object",
-            properties: {
-              path: { type: "string" },
-              lineFrom: { type: "number" },
-              lineTo: { type: "number" },
-              replaceLines: { type: "string" },
-              /*
-               * THE FILE THE NUMBERS CAME FROM.
-               *
-               * H1.33 measured what its absence cost: two edit sets in one reply
-               * carried a range measured on one file and a `path` naming another,
-               * and the only thing that stopped it was a line-count error that
-               * named the wrong file and read like the model's mistake.
-               */
-              measuredOn: { type: "string" },
-              measuredLines: { type: "number" },
-            },
-            required: ["path", "lineFrom", "lineTo", "replaceLines", "measuredOn", "measuredLines"],
-            additionalProperties: false,
-          },
-          {
-            type: "object",
-            properties: { path: { type: "string" }, create: { type: "string" } },
-            required: ["path", "create"],
-            additionalProperties: false,
-          },
-          {
-            type: "object",
-            properties: {
-              path: { type: "string" },
-              insertAfterLine: { type: "number" },
-              text: { type: "string" },
-            },
-            required: ["path", "insertAfterLine", "text"],
-            additionalProperties: false,
-          },
-          {
-            type: "object",
-            properties: {
-              path: { type: "string" },
-              search: { type: "string" },
-              replace: { type: "string" },
-            },
-            required: ["path", "search", "replace"],
-            additionalProperties: false,
-          },
-        ],
+        type: "object",
+        properties: {
+          path: { type: "string" },
+          lineFrom: { type: "number" },
+          lineTo: { type: "number" },
+          replaceLines: { type: "string" },
+          /*
+           * THE FILE THE NUMBERS CAME FROM.
+           *
+           * H1.33 measured what its absence cost: two edit sets in one reply
+           * carried a range measured on one file and a `path` naming another,
+           * and the only thing that stopped it was a line-count error that
+           * named the wrong file and read like the model's mistake.
+           */
+          measuredOn: { type: "string" },
+          measuredLines: { type: "number" },
+          create: { type: "string" },
+          insertAfterLine: { type: "number" },
+          text: { type: "string" },
+          search: { type: "string" },
+          replace: { type: "string" },
+        },
+        required: ["path"],
+        additionalProperties: false,
       },
     },
     tests: { type: "array", maxItems: 4, items: { type: "string" } },
@@ -1558,9 +1677,31 @@ export async function runInternalEngineering(
     }
 
     const candidates = rankCandidatePaths(trimmedObjective, sources);
+    /**
+     * THE BOUND IS SET FROM THE RATE THIS RUN MEASURES, NOT FROM A CONSTANT.
+     *
+     * The selection call comes first on every rung, so its real output rate is
+     * known before the implementation is asked. Every later bound is that rate
+     * against the size of the ask, and both numbers are recorded.
+     */
+    let measuredTokensPerSecond: number | undefined;
+    const deadlineFor = (maxTokens: number, purpose: string): number => {
+      const timeoutMs = generationDeadlineMs(maxTokens, measuredTokensPerSecond);
+      record({
+        actor: "automated-validation",
+        action: "deadline.set",
+        detail:
+          `${purpose}: ask ${maxTokens} tokens at ` +
+          `${measuredTokensPerSecond ? measuredTokensPerSecond.toFixed(2) : "unmeasured"} tokens/s ` +
+          `→ ${Math.round(timeoutMs / 1000)} s bound.`,
+      });
+      return timeoutMs;
+    };
+
     const selection = await ask("selection", {
       system: SELECTION_SYSTEM,
       maxTokens: 1_200,
+      timeoutMs: deadlineFor(1_200, "selection"),
       temperature: 0,
       jsonSchema: SELECTION_REPLY_SCHEMA,
       prompt: [
@@ -1593,6 +1734,12 @@ export async function runInternalEngineering(
       });
     }
     record({ actor: "lelu-reasoning", action: "objective.analysed", detail: "Chose the files and explained the issue.", provider: selection.provider, model: selection.model, durationMs: selection.durationMs });
+    /** The measured rate this machine just produced, for every later bound. */
+    measuredTokensPerSecond =
+      selection.tokensPerSecond ??
+      (selection.usage?.completionTokens && selection.durationMs > 0
+        ? selection.usage.completionTokens / (selection.durationMs / 1000)
+        : undefined);
 
     const picked = extractJsonObject(selection.text);
     if (!picked) {
@@ -1714,6 +1861,47 @@ export async function runInternalEngineering(
     }
     const filesInspected = Object.keys(originals);
     record({ actor: "lelu-tool-execution", action: "source.read", detail: `Read ${filesInspected.join(", ")} from the isolated copy.` });
+
+    /**
+     * WHERE THE OBJECTIVE'S SYMBOLS REALLY ARE — OR STOP BEFORE ASKING.
+     *
+     * H1.33 measured the failure this prevents: the objective named
+     * `formatDuration`, the prompt never said where it was, and the model edited
+     * `scannerPosture` at line 250. When the objective names a symbol that no
+     * inspected file declares, the run must say so and stop, not ask a question
+     * about a file nobody located.
+     */
+    const located = symbolSites(objective, originals);
+    if (located.missing.length > 0) {
+      record({
+        actor: "automated-validation",
+        action: "symbol.not-found",
+        detail: `The objective names ${located.missing.map((name) => `\`${name}\``).join(", ")} and no inspected file declares it: ${filesInspected.join(", ") || "(none)"}.`,
+      });
+      return result({
+        status: "failed",
+        summary:
+          `The objective names ${located.missing.map((name) => `\`${name}\``).join(", ")}, and no file this run inspected declares it ` +
+          `(${filesInspected.join(", ") || "none"}). Nothing was asked and nothing was written.`,
+        error: "symbol not found",
+        failure: { kind: "symbol-not-found", detail: located.missing.join(", ") },
+        provider: selection.provider,
+        model: selection.model,
+        issue: typeof picked.issue === "string" ? picked.issue : "",
+        plan: typeof picked.plan === "string" ? picked.plan : "",
+        filesInspected,
+        workspace: { id: copy.id, root: copy.root },
+      });
+    }
+    const siteBlock = symbolSiteBlock(located.sites);
+    record({
+      actor: "automated-validation",
+      action: "symbol.located",
+      detail:
+        located.sites.length > 0
+          ? located.sites.map((site) => `${site.symbol} → ${site.path}:${site.lineFrom}-${site.lineTo}`).join("; ")
+          : "the objective names no symbol declared in the inspected files",
+    });
 
     const issue = typeof picked.issue === "string" ? picked.issue : "";
     const analysisPlan = typeof picked.plan === "string" ? picked.plan : "";
@@ -1889,7 +2077,7 @@ export async function runInternalEngineering(
       // A bounded edit set is what this step is for; the deadline is sized for
       // the hardware and the remainder is left to the revision loop.
       maxTokens: IMPLEMENTATION_OUTPUT_TOKENS,
-      timeoutMs: 600_000,
+      timeoutMs: deadlineFor(IMPLEMENTATION_OUTPUT_TOKENS, "implementation"),
       temperature: 0,
       prompt: [
         "OBJECTIVE",
@@ -1901,9 +2089,19 @@ export async function runInternalEngineering(
         "YOUR PLAN",
         analysisPlan || "(none recorded)",
         "",
+        ...(siteBlock ? [siteBlock, ""] : []),
         "FILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own",
         "(1-based); they are what a line edit must refer to, not the position inside the window.",
-        ...budgetedWindows(paths, originals, objective, budget),
+        /*
+         * THE WINDOW IS THE SYMBOL'S OWN LINES WHEN ITS SITE IS KNOWN.
+         *
+         * H1.33 measured why: shown ~150 lines, the 7B copied the following
+         * functions into `replaceLines`, ran past its token budget mid-string, and
+         * the whole reply was unusable twice in a row. The same small ask closed
+         * on the first try in the remote lane. A symbol's site is the smallest
+         * honest window, and it is already measured.
+         */
+        ...siteWindows(paths, originals, located.sites, objective, budget),
         ...(newTargets.length > 0
           ? [
               "",
@@ -1982,6 +2180,8 @@ export async function runInternalEngineering(
     const provider = implementation.provider;
     const model = implementation.model;
     record({ actor: "lelu-reasoning", action: "change.proposed", detail: "Produced a structured plan and edit set.", provider, model, durationMs: implementation.durationMs });
+    /** The implementation's own rate is the best evidence for the bound that follows. */
+    if (implementation.tokensPerSecond) measuredTokensPerSecond = implementation.tokensPerSecond;
 
     let answer = extractJsonObject(implementation.text);
     if (!answer) {
@@ -1995,7 +2195,7 @@ export async function runInternalEngineering(
         system: IMPLEMENTATION_SYSTEM,
         jsonSchema: EDIT_REPLY_SCHEMA,
         maxTokens: Math.min(REVISION_OUTPUT_TOKENS, 1_200),
-        timeoutMs: 600_000,
+        timeoutMs: deadlineFor(Math.min(REVISION_OUTPUT_TOKENS, 1_200), "json-repair"),
         temperature: 0,
         prompt: [
           implementation.truncated
@@ -2235,6 +2435,48 @@ export async function runInternalEngineering(
 
       // Nothing staged cannot be green: an empty change would otherwise pass the
       // checks of an untouched copy and be handed over as validated work.
+      /**
+       * A RED TEST WRITTEN ON PURPOSE IS A SUCCESS, NOT A BROKEN RUN.
+       *
+       * H1.33 measured this on every "write the failing test" call: the new test
+       * ran and failed, which is exactly the objective, and the run reported
+       * `checks-failed` because the test check wants green. The state now has a
+       * name of its own. The condition is narrow: ONLY test files were created,
+       * syntax and typecheck are green, a test really ran, and it failed with
+       * assertions rather than a crash or a missing module.
+       */
+      const createdOnlyTests =
+        currentFiles.length > 0 &&
+        currentFiles.every((file) => file.created && TEST_FILE_PATTERN.test(file.path));
+      const assertionFailure = /✖|failing tests/i.test(testRun.output) && !/Cannot find module|SyntaxError|ERR_MODULE_NOT_FOUND/i.test(testRun.output);
+      if (createdOnlyTests && syntax.ok && typecheck.ok && testRun.ok === false && assertionFailure) {
+        const filesChanged = currentFiles.map((file) => file.path);
+        const diff = await copy.diff(filesChanged);
+        record({
+          actor: "automated-validation",
+          action: "test.red-by-design",
+          detail: `Wrote ${filesChanged.join(", ")} and ran it: it fails on the current code, which is what this call asked for.`,
+        });
+        return result({
+          status: "red-test",
+          summary:
+            `The test was written and it fails on the current code, which is what this call asked for. ` +
+            `Failing assertions: ${firstLines(testRun.output, 12)}`,
+          provider,
+          model,
+          issue,
+          plan,
+          filesInspected,
+          filesChanged,
+          revisions,
+          diff,
+          patch: diff.map((entry) => entry.patch).join("\n"),
+          checks: steps,
+          baseHashes: hashBase(filesChanged),
+          workspace: { id: copy.id, root: copy.root },
+        });
+      }
+
       const green = currentFiles.length > 0 && syntax.ok && testRun.ok && typecheck.ok;
       if (green) break;
 
@@ -2256,7 +2498,7 @@ export async function runInternalEngineering(
           system: IMPLEMENTATION_SYSTEM,
           jsonSchema: TEST_ONLY_REPLY_SCHEMA,
           maxTokens: REVISION_OUTPUT_TOKENS,
-          timeoutMs: 600_000,
+          timeoutMs: deadlineFor(REVISION_OUTPUT_TOKENS, "test-only repair"),
           temperature: 0,
           prompt: [
             "OBJECTIVE",
@@ -2370,7 +2612,7 @@ export async function runInternalEngineering(
         system: IMPLEMENTATION_SYSTEM,
         jsonSchema: EDIT_REPLY_SCHEMA,
         maxTokens: REVISION_OUTPUT_TOKENS,
-        timeoutMs: 600_000,
+        timeoutMs: deadlineFor(REVISION_OUTPUT_TOKENS, "revision"),
         temperature: 0,
         prompt: [
           "OBJECTIVE",

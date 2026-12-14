@@ -299,18 +299,30 @@ export function createBundledModelRuntime(options: BundledRuntimeOptions = {}): 
         Math.max(1_000, request.timeoutMs ?? 900_000),
       );
       let reply: string;
+      /**
+       * THE TOKEN COUNT COMES FROM THE DECODER, NOT FROM RE-TOKENISING THE TEXT.
+       *
+       * H1.33 measured the cost of the old way: a reply cut at the 800-token
+       * budget re-tokenised to 735, so `finishReason` said "stop" and the run
+       * called a truncated reply malformed instead of truncated. Every generated
+       * token is counted as it is produced.
+       */
+      let generatedTokens = 0;
       try {
         reply = await session.prompt(prompt, {
           maxTokens,
           temperature: request.temperature ?? 0,
           signal: controller.signal,
+          onToken: () => {
+            generatedTokens += 1;
+          },
           ...(grammar ? { grammar } : {}),
         });
       } finally {
         clearTimeout(deadline);
       }
       const text = typeof reply === "string" ? reply : "";
-      const completionTokens = model.model.tokenize(text).length;
+      const completionTokens = generatedTokens > 0 ? generatedTokens : model.model.tokenize(text).length;
       return {
         ok: true,
         text,
@@ -319,6 +331,8 @@ export function createBundledModelRuntime(options: BundledRuntimeOptions = {}): 
         durationMs: Date.now() - started,
         finishReason: completionTokens >= maxTokens ? "length" : "stop",
         usage: { promptTokens, completionTokens },
+        /** Measured here, from this answer's own token count and wall time. */
+        tokensPerSecond: completionTokens / Math.max(0.001, (Date.now() - started) / 1000),
         truncated: completionTokens >= maxTokens,
         ...(grammar ? { constrained: true } : {}),
         ...(promptTruncated ? { promptTruncated: true } : {}),
