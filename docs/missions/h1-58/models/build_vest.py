@@ -877,10 +877,9 @@ def sheet_drips():
         return []
     out = []
     for d in data["drips"]:
-        # round 6: no clamp. The length is measured from the hem row, so every
-        # span is a real finger and the sheet's numbers set it.
-        out.append((d["centre_norm"], d["width_over_height"],
-                    d["length_over_height"]))
+        out.append((d["centre_norm"],
+                    float(np.clip(d["width_over_height"], 0.021, 0.052)),
+                    float(np.clip(d["length_over_height"], 0.079, 0.236))))
     return out
 
 
@@ -899,8 +898,6 @@ def hem_drips(mesh, surf, drips, s0, s1, rounds=5):
     H = max(float(V[:, 1].max()), 1.0)
     placed = []
     for n, (c, w_f, l_f) in enumerate(drips):
-        if l_f * H < 6.0:
-            continue            # the mask's notch row: a zero-length span, not a drip
         s = s0 + c * (s1 - s0)
         r = max(4.0, 0.5 * w_f * H)
         L = l_f * H

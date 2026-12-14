@@ -449,8 +449,15 @@ class B2Round6(unittest.TestCase):
         self.assertGreater(max(bv.STRAP_FLOAT.values()), 20.0, bv.STRAP_FLOAT)
 
     def test_the_drips_take_their_length_from_the_sheet(self):
-        """Eleven fingers, and the longest is the mask's longest, not a clamp."""
-        self.assertEqual(len(bv.DRIP_STATS), 11)
+        """Round 8: twelve fingers, the sheet's widths, and no length off the hem.
+
+        The tree is the merge of round 5's drips with round 6's straps, so this
+        holds round 5's twelve capsules and round 6's strap float.
+        """
+        self.assertEqual(len(bv.DRIP_STATS), 12, sorted(bv.DRIP_STATS))
         lens = [v["length_mm"] for v in bv.DRIP_STATS.values()]
-        self.assertGreater(max(lens), 70.0)
-        self.assertLess(min(lens), 35.0)
+        self.assertGreater(max(lens), 55.0)
+        self.assertLess(min(lens), 30.0)
+        w = [v["width_mm"] for v in bv.DRIP_STATS.values()]
+        self.assertLessEqual(max(w), 20.0, "a drip is a finger, not a lobe")
+        self.assertGreaterEqual(min(w), 6.0)

@@ -43,8 +43,32 @@ def render_solid(path):
     return R.fill_holes(vest)
 
 
+def body_top(m, frac=0.35):
+    """The vest body's top row: the first row whose width reaches 35 % of the vest's widest.
+
+    B2 round 8: the frame used to start at the highest gel pixel. On the sheet
+    that is a strap tip 15 px wide; on the render it can be a strap standing a
+    little above the shoulder, and then the same vest measures from two different
+    tops. The rule below finds the shoulder line on both: the highest row where
+    the vest is already a body and not a tab.
+    """
+    w = np.zeros(m.shape[0])
+    for y in range(m.shape[0]):
+        row = np.nonzero(m[y])[0]
+        if row.size:
+            w[y] = row.max() - row.min() + 1
+    wmax = w.max()
+    rows = np.nonzero(m.any(1))[0]
+    for y in rows:
+        if w[y] >= frac * wmax:
+            return int(y)
+    return int(rows.min())
+
+
 def profile(m):
-    rows, H = R.widths(m, STEPS)
+    """Widths from the body's top down, so every band is measured from the shoulder."""
+    t = body_top(m)
+    rows, H = R.widths(m[t:], STEPS)
     return {pc: w / H for pc, w, _, _ in rows}, H
 
 
@@ -76,6 +100,10 @@ def scaled_iou(a, b, band=None):
     ys1, xs1 = min(a.shape[0], cy + h), min(a.shape[1], cx + w)
     if ys1 > ys0 and xs1 > xs0:
         out[ys0:ys1, xs0:xs1] = b2[ys0 - cy:ys1 - cy, xs0 - cx:xs1 - cx]
+    t = body_top(a)
+    a = a[t:]
+    out = out[t:]
+    ya = np.nonzero(a.any(1))[0]
     if band is not None:
         ya = np.nonzero(a.any(1))[0]
         t, btm = int(ya.min()), int(ya.max())
