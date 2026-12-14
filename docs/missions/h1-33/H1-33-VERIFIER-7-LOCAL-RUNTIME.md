@@ -1321,3 +1321,5 @@ the unit test.
 exit 1**. The failing names are the baseline's, identical name for name. The five tests added in this
 part pass: two quoted lines measured, ambiguous first line with the copies shown, unmatched line
 refused, repeated last line measured to its first copy, and the replacement with no line numbers.
+
+Journal: `leluverse/self/journal/2026-12-14-two-quoted-lines.md` (commit `1c097cac`).

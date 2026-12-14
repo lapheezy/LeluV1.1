@@ -2,7 +2,7 @@
 date: 2026-12-14
 title: Two quoted lines instead of two numbers
 by: Freebuff
-commits: pending
+commits: 1c097cac
 playbooks: h1-33-offline-local-runtime
 ---
 
