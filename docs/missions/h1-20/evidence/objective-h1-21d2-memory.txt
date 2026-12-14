@@ -1,0 +1,19 @@
+Task: diagnose how you learn slang, before any fix is written. Freebuff has measured your real behaviour and needs your own reading of it.
+
+WHAT WAS OBSERVED, with your real modules:
+1. When a person wrote the term in double quotes ("gaffer-taped") and explained it as "fragile but somehow still working", the term was stored as a candidate with an EMPTY meaning.
+2. The same term in single quotes ('duct-taped') was not stored at all.
+3. The same meaning written without quotes was not stored at all.
+4. A person corrected you: "no — i meant sick as in broken, not sick as in good." Only the correction counter changed. No meaning for "sick" was stored.
+5. A taught term was not put in your per-turn voice directive until it had three exposures on separate days. So you cannot use a term you were taught once, in the same conversation.
+6. A term learned in one conversation can later appear in an unrelated conversation once it is established, because the store is global and has no conversation scope.
+
+YOUR TASK:
+A. Name each defect, with the file and the line or function where it lives. Read:
+   - src/core/identity/voice/LanguageObserver.ts (extractLingo, observeTurn)
+   - src/core/identity/voice/LinguisticProfile.ts (UserLingoEntry, observeLingo, getState)
+   - src/core/identity/voice/VoiceComposer.ts (the `understood` block)
+B. For each defect, propose the SMALLEST fix: the function, the field, the condition. Say what must stay unchanged (the global threshold for durable knowledge, the rule that understanding is not licence to imitate).
+C. Then make the code changes you are sure of. Keep the diff under 60 lines. Do not add a module. Do not add a canned response. Do not rewrite the identity.
+
+Write the diagnosis in your reply first. A clear diagnosis with a correct minimal fix is worth more than a large diff.

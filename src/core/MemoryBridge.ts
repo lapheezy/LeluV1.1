@@ -188,7 +188,11 @@ export default class MemoryBridge {
     // Guarded: voice composition must never cost a turn.
     let voice: string | undefined;
     try {
-      const composition = composeVoice({ prompt: request.prompt, recentMessages: request.messages });
+      const composition = composeVoice({
+        prompt: request.prompt,
+        recentMessages: request.messages,
+        conversationId: request.conversationId,
+      });
       voice = composition.text;
       trace.record(
         "VOICE",
@@ -776,7 +780,7 @@ Rules:
     // catchphrases, and external documents reach noteExternalContent()
     // instead — see LanguageObserver.
     try {
-      LanguageObserver.getInstance().observeTurn({ prompt, reply: response });
+      LanguageObserver.getInstance().observeTurn({ prompt, reply: response, conversationId });
     } catch (error) {
       console.warn("[MemoryBridge] language observation failed (contained)", error);
     }

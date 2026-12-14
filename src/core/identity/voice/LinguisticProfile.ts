@@ -102,6 +102,12 @@ export interface UserLingoEntry {
   lastSeenAt: number;
   /** Never spoken by LÉLU unless the user explicitly authorised mirroring. */
   mirrorAllowed: boolean;
+  /**
+   * Conversations in which the person taught this term. A single
+   * exposure is enough to understand it THERE; it is not enough to
+   * carry it into every other conversation.
+   */
+  learnedIn?: string[];
 }
 
 export interface VoiceDial {
@@ -620,7 +626,12 @@ export default class LinguisticProfile {
    * automatically added to her voice — that is what stops her turning
    * into an imitation of whoever she last spoke to.
    */
-  public observeLingo(term: string, at = Date.now(), meaning = ""): UserLingoEntry | null {
+  public observeLingo(
+    term: string,
+    at = Date.now(),
+    meaning = "",
+    options: { conversationId?: string; corrected?: boolean } = {},
+  ): UserLingoEntry | null {
     const cleaned = normaliseExpression(term);
     if (cleaned.length < 2 || cleaned.length > 40) return null;
     const state = this.getState();
@@ -630,7 +641,15 @@ export default class LinguisticProfile {
       existing.confidence = Math.min(1, Number((existing.confidence + 0.08).toFixed(3)));
       existing.lastSeenAt = at;
       existing.evidenceDays = addDay(existing.evidenceDays, at);
-      if (meaning && !existing.meaning) existing.meaning = meaning;
+      // A meaning is taken from the sentence that explains it, and a
+      // correction REPLACES a wrong one instead of only counting.
+      if (meaning && (options.corrected === true || !existing.meaning)) existing.meaning = meaning;
+      if (options.conversationId) {
+        const scopes = existing.learnedIn ?? [];
+        if (!scopes.includes(options.conversationId)) {
+          existing.learnedIn = [...scopes, options.conversationId].slice(-8);
+        }
+      }
       existing.status =
         existing.evidenceCount >= ESTABLISH_MIN_EVIDENCE && existing.confidence >= ESTABLISH_MIN_CONFIDENCE
           ? "established"
@@ -652,6 +671,7 @@ export default class LinguisticProfile {
       firstSeenAt: at,
       lastSeenAt: at,
       mirrorAllowed: false,
+      learnedIn: options.conversationId ? [options.conversationId] : [],
     };
     state.userLingo.push(created);
     this.save(state);

@@ -24,6 +24,8 @@ import { computeFamiliarity, familiarityLine, type FamiliarityState } from "./Fa
 import { classifyStance, describeStance, stanceRules, type ConversationStance } from "./ConversationStance";
 import { appraise, describeEmotion, isActionable, type EmotionalReading } from "./EmotionAppraisal";
 import VoicePerformance from "./VoicePerformance";
+import { referenceDirective } from "./CulturalReferences";
+import { constraintBlock } from "./ConstraintLedger";
 
 export interface VoiceComposition {
   /** The directive text handed to the provider. */
@@ -39,6 +41,8 @@ export interface VoiceComposition {
 export interface ComposeVoiceInput {
   prompt: string;
   recentMessages?: Array<{ role: string; content: string }>;
+  /** The conversation the turn belongs to. Scopes what was learned in it. */
+  conversationId?: string;
   now?: number;
 }
 
@@ -94,8 +98,18 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     .slice(0, 3)
     .map((item) => `"${item.text}" (${item.status}, not yet hers to use)`);
 
+  // A term taught in THIS conversation is usable here immediately, with the
+  // meaning the person gave. Durable knowledge still needs repeated evidence:
+  // the global threshold below is unchanged, so a single chat cannot rewrite
+  // what she knows in every other chat.
   const understood = state.userLingo
-    .filter((item) => item.status !== "candidate")
+    .filter(
+      (item) =>
+        item.status !== "candidate" ||
+        (item.meaning.length > 0 &&
+          Boolean(input.conversationId) &&
+          (item.learnedIn ?? []).includes(input.conversationId ?? "")),
+    )
     .slice(-6)
     .map((item) => {
       const allowed = item.mirrorAllowed ? "mirroring authorised" : "do not use it yourself";
@@ -117,6 +131,18 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     `This turn reads as: ${describeStance(stance)}.`,
     ...stanceRules(stance).map((rule) => `- ${rule}`),
   ];
+
+  // The constraints go directly after the turn's decisions. H1.21D2 measured
+  // that the same block placed near the end was ignored by the engine: she
+  // said "I don't know what your nine steps are" with the limit in view.
+  const constraints = constraintBlock([
+    ...(input.recentMessages ?? [])
+      .filter((message) => message.role === "user" && typeof message.content === "string")
+      .map((message) => message.content)
+      .slice(-8),
+    input.prompt ?? "",
+  ]);
+  if (constraints.length > 0) lines.push("", constraints);
 
   // Emotional read, said out loud only when it changed a decision. A
   // reading she cannot trust is reported as untrusted rather than acted on.
@@ -151,6 +177,9 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
       `Their vocabulary that she understands: ${understood.join(", ")}. Understanding it is not licence to repeat it back — she answers in her own words.`,
     );
   }
+
+  const reference = referenceDirective(input.prompt ?? "");
+  if (reference.length > 0) lines.push("", reference);
 
   lines.push(
     "",

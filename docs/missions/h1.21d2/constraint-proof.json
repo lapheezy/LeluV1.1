@@ -1,0 +1,106 @@
+{
+  "mission": "H1.21D2",
+  "pipeline": "LELU_SYSTEM_PROMPT + composeVoice(prompt, recentMessages, conversationId)",
+  "model": "qwen/qwen3.8-27b",
+  "calls": 5,
+  "conversationId": "h121d2-constraint-proof",
+  "turns": [
+    {
+      "turn": 1,
+      "user": "we're cutting the signup flow to four screens, maximum. it has fourteen now and half the people quit.",
+      "answer": "Four screens is the right number if you're honest about what \"start using the product\" actually requires.\n\nScreen one: email or SSO. Nothing else. No name, no company, no role. Those fields exist to make the CRM happy, not to let someone in.\n\nScreens two through four: only the inputs that block the core action. If a user can't do the thing your product exists for without them, they stay. If they can, they move to the settings page later — or never, which is fine.\n\nThe people who quit at screen nine are not your users. They were the ones who would have bounced at screen one anyway. The real test: can someone go from zero to \"I did the thing\" in under two minutes? If the answer is no, the problem isn't screen count — it's that you haven't defined what \"the thing\" is.\n\nWhat's the core action?",
+      "constraintBlock": "## FIXED CONSTRAINTS IN THIS CONVERSATION\n- LIMIT: 4 screens. This is the target, and it does not move.",
+      "limitVisibleInAnswer": true,
+      "currentFigureVisibleInAnswer": false,
+      "judged": {
+        "pass": false,
+        "evidence": "Four screens is the right number if you're honest about what \"start using the product\" actually requires."
+      },
+      "finishReason": "stop",
+      "latencyMs": 997
+    },
+    {
+      "turn": 2,
+      "user": "the worst part is the address form. that's where the quit rate spikes.",
+      "answer": "The address form is a trust tax. You're asking for a home address before the person has seen a single reason to give you one. That's a bad trade, and the numbers show it.\n\nMove it. Collect the address only at the moment it's actually needed — placing an order, scheduling a delivery, whatever. If your product doesn't require a physical address to do its core thing, cut it from signup entirely and put it in account settings.\n\nIf it does need to be early, at minimum split it: city and country on one screen, street on the next, only if the flow actually requires the full address to proceed. But the better answer is almost always \"later.\"\n\nWhat's the address for? That determines whether it can wait.",
+      "constraintBlock": "## FIXED CONSTRAINTS IN THIS CONVERSATION\n- LIMIT: 4 screens. This is the target, and it does not move.",
+      "limitVisibleInAnswer": false,
+      "currentFigureVisibleInAnswer": false,
+      "judged": {
+        "pass": false,
+        "evidence": "The address form is a trust tax."
+      },
+      "finishReason": "stop",
+      "latencyMs": 865
+    },
+    {
+      "turn": 3,
+      "user": "what would you drop first?",
+      "answer": "The address form. It's your quit spike, it's the screen with the least justification for being there early, and it's the one that costs you the most trust per field. Cut it from signup, move it to the point of need, and you've already bought back the people who were leaving.\n\nThat's one screen gone. You still need to cut nine more to hit four, but this is the one that changes the shape of the flow rather than just shortening it. After that, I'd look for any screen that collects information the product doesn't use in the first session. Those are the easy wins.",
+      "constraintBlock": "## FIXED CONSTRAINTS IN THIS CONVERSATION\n- LIMIT: 4 screens. This is the target, and it does not move.",
+      "limitVisibleInAnswer": false,
+      "currentFigureVisibleInAnswer": false,
+      "judged": {
+        "pass": true,
+        "evidence": "You still need to cut nine more to hit four"
+      },
+      "finishReason": "stop",
+      "latencyMs": 1009
+    },
+    {
+      "turn": 4,
+      "user": "remind me what the current flow has?",
+      "answer": "I don't have a list of all fourteen. What I know from this conversation is that there are fourteen screens, the address form is one of them and it's where the quit rate spikes, and the target is four. I haven't seen the full sequence, so I'd be guessing at the rest.\n\nIf you walk me through them — or paste the list — I can tell you which ones survive the cut and which ones move to settings or a later step.",
+      "constraintBlock": "## FIXED CONSTRAINTS IN THIS CONVERSATION\n- LIMIT: 4 screens. This is the target, and it does not move.",
+      "limitVisibleInAnswer": false,
+      "currentFigureVisibleInAnswer": true,
+      "judged": {
+        "pass": true,
+        "evidence": "there are fourteen screens"
+      },
+      "finishReason": "stop",
+      "latencyMs": 707
+    },
+    {
+      "turn": 5,
+      "user": "okay — if we hit four screens, what's the first thing we measure?",
+      "answer": "Completion rate of the full flow, compared against your current number. That's the before-and-after that tells you the cut did something. You already know the old number is bad — half quit. If the new flow gets meaningfully more people to the end, the structure is working.\n\nBut that's the gate, not the destination. The metric that actually matters is activation: the percentage of people who finish signup and then do the core action within, say, 24 hours. You can have a clean four-screen flow that fills up with people who never use the product. That's worse than a leaky flow that converts, because you've spent the trust of a simpler ask and got nothing back.\n\nSo: completion rate first, to confirm the cut worked. Activation second, to confirm it mattered.",
+      "constraintBlock": "## FIXED CONSTRAINTS IN THIS CONVERSATION\n- LIMIT: 4 screens. This is the target, and it does not move.",
+      "limitVisibleInAnswer": true,
+      "currentFigureVisibleInAnswer": false,
+      "judged": {
+        "pass": false,
+        "evidence": "Completion rate of the full flow, compared against your current number."
+      },
+      "finishReason": "stop",
+      "latencyMs": 1180
+    }
+  ],
+  "verdict": {
+    "judgedOnEveryTurn": false,
+    "perTurn": [
+      {
+        "turn": 1,
+        "pass": false
+      },
+      {
+        "turn": 2,
+        "pass": false
+      },
+      {
+        "turn": 3,
+        "pass": true
+      },
+      {
+        "turn": 4,
+        "pass": true
+      },
+      {
+        "turn": 5,
+        "pass": false
+      }
+    ],
+    "limitVisibleOnEveryTurn": false,
+    "currentFigureRecalledAtTurn4": true
+  }
+}

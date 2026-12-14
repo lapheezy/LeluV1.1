@@ -158,7 +158,9 @@ test("H1.21D.9 invalid answers are classified, not scored", () => {
   );
 });
 
-test("H1.21D.10 the language observer stores a quoted term, not an invented meaning", () => {
+test("H1.21D.10 the language observer stores a quoted term and the meaning the sentence gives", () => {
+  // H1.21D measured that the meaning was NOT stored and single quotes were
+  // not read. H1.21D2 fixes both; the durability rule is unchanged.
   LinguisticProfile.reset();
   LanguageObserver.reset();
   const profile = LinguisticProfile.getInstance();
@@ -169,17 +171,15 @@ test("H1.21D.10 the language observer stores a quoted term, not an invented mean
   });
   const stored = profile.getState().userLingo.find((entry) => entry.term === "gaffer-taped");
   assert.ok(stored, "the double-quoted term is observed");
-  assert.equal(stored.meaning, "", "the observer does not extract a meaning from prose");
-  assert.equal(stored.status, "candidate", "one exposure is not enough to render it");
+  assert.equal(stored.meaning, "fragile but somehow still working", "the meaning is taken from the sentence");
+  assert.equal(stored.status, "candidate", "one exposure is still not durable knowledge");
 
   observer.observeTurn({
     prompt: "same idea: when i say something is 'duct-taped', i mean fragile but working.",
   });
-  assert.equal(
-    profile.getState().userLingo.find((entry) => entry.term === "duct-taped"),
-    undefined,
-    "single quotes are not read by the observer",
-  );
+  const single = profile.getState().userLingo.find((entry) => entry.term === "duct-taped");
+  assert.ok(single, "single-quoted terms are read too");
+  assert.equal(single.meaning, "fragile but working");
 });
 
 test("H1.21D.11 a meaning is stored when a caller passes one, and rendered after three exposures", () => {
@@ -202,10 +202,10 @@ test("H1.21D.11 a meaning is stored when a caller passes one, and rendered after
   assert.equal(after.text.includes("fragile but somehow still working"), true, "its meaning travels with it");
 });
 
-test("H1.21D.12 extractLingo reads known slang and double-quoted terms only", () => {
+test("H1.21D.12 extractLingo reads known slang and both quote styles", () => {
   assert.ok(extractLingo("ngl this is mid").includes("mid"));
   assert.ok(extractLingo('call it "gaffer-taped"').includes("gaffer-taped"));
-  assert.equal(extractLingo("call it 'gaffer-taped'").includes("gaffer-taped"), false);
+  assert.equal(extractLingo("call it 'gaffer-taped'").includes("gaffer-taped"), true);
   assert.equal(
     extractLingo("a plan held together with gaffer tape and optimism").includes(
       "held together with gaffer tape and optimism",
