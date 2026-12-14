@@ -791,6 +791,8 @@ that log: `tsc <file>` beside a tsconfig (TS5112), and `tsc <file> --ignoreConfi
 import graph because the project's config flags were not applied). The copy and the repository agree
 on her change: both green.
 
+Journal: `leluverse/self/journal/2026-12-14-two-files-small-calls.md` (commit `92c1007d`).
+
 Logs: `88-twofile-red.log`, `89-twofile-green.log`, `90-twofile-mutation.log`, `91-repo-checks.log`,
 `92-twofile-read-back.txt`. Screenshots: `shots/part18-1-twofile.png`,
 `shots/part18-2-red-green-repo.png`.

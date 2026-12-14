@@ -2,7 +2,7 @@
 date: 2026-12-14
 title: Small calls for every objective, and a two-file change
 by: Codebuff, for the owner
-commits: pending
+commits: 92c1007d
 playbooks: h1-33-offline-local-runtime
 ---
 
