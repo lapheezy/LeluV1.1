@@ -100,6 +100,12 @@ export interface ReasonResult {
   /** Convenience: the provider said it stopped because of a length limit. */
   truncated?: boolean;
   /**
+   * The prompt did not fit the backend's context window and its middle was cut
+   * before the call. Only a runtime that loads weights itself can hit this
+   * (the bundled CPU runtime), and a run that was cut must say so.
+   */
+  promptTruncated?: boolean;
+  /**
    * Why this attempt failed, in the registry's own vocabulary. Absent on
    * success, so nothing downstream has to infer it from the message.
    */

@@ -59,6 +59,7 @@ import {
   type ReasonResult,
 } from "./InternalEngineeringReasoner.ts";
 import type { ProviderFailureKind } from "../AIProviderRegistry.ts";
+import { bundledModelRuntime, type BundledRuntimeStatus } from "../runtime/local/BundledModelRuntime.ts";
 
 export type ReasoningBackendId = "local" | "groq" | "openrouter";
 
@@ -77,6 +78,12 @@ export interface ReasoningPolicy {
   cloudTimeoutMs?: number;
   /** False = the zero-credential path only. Used to prove local independence. */
   allowCloud?: boolean;
+  /**
+   * The in-process GGUF runtime (`BundledModelRuntime`). `off` disables it, so a
+   * run can prove the SERVER path alone. Default `auto`: a local server wins
+   * when one answers, and the bundled weights are used when one does not.
+   */
+  localRuntime?: "auto" | "off";
 }
 
 export interface ReasoningAttempt {
@@ -97,6 +104,12 @@ export interface ReasoningAttempt {
   skipped?: string;
   /** Everything the local server had installed, when it was probed. */
   installedModels?: string[];
+  /**
+   * True when the reply came from weights loaded IN this process (the bundled
+   * GGUF runtime), not from a local server. A `local` attempt with no server
+   * and no bundle is a failure, never both.
+   */
+  bundled?: boolean;
 }
 
 export interface RoutedReasonResult extends ReasonResult {
@@ -124,6 +137,7 @@ export interface ReasoningRouter {
       lastFailure?: string;
     }>;
     localModels: string[];
+    bundled: BundledRuntimeStatus | null;
   }>;
 }
 
@@ -413,6 +427,22 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
     return lastProbe;
   };
 
+  /** The in-process runtime, or null when it is switched off. */
+  const bundled = (): ReturnType<typeof bundledModelRuntime> =>
+    policy.localRuntime === "off" ? null : bundledModelRuntime();
+
+  /** Does the bundled model file exist? Cached per router instance. */
+  let bundledProbe: { at: number; ok: boolean } | null = null;
+  const bundledReady = async (): Promise<boolean> => {
+    const runtime = bundled();
+    if (!runtime) return false;
+    if (bundledProbe && Date.now() - bundledProbe.at < MODEL_PROBE_TTL_MS) return bundledProbe.ok;
+
+    const status = await runtime.status();
+    bundledProbe = { at: Date.now(), ok: status.available };
+    return status.available;
+  };
+
   const providerFor = (id: ReasoningBackendId): AIProvider => {
     const meta = BACKEND_META[id];
     const credentials = meta.requiresApiKey
@@ -431,7 +461,14 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
       shutdown: async () => undefined,
       canHandle: () => true,
       isAvailable: async () => {
-        if (id === "local") return (await probe()).ok;
+        /*
+         * A local rung is available when EITHER a server answers on this
+         * machine OR the bundled GGUF runtime can load weights itself. H1.33
+         * item 1 measured the old behaviour: with no server the rung was
+         * skipped as "not available", so the zero-credential path could never
+         * be attempted at all.
+         */
+        if (id === "local") return (await probe()).ok || (await bundledReady());
         return credentials > 0;
       },
       health: async (): Promise<AIProviderHealth> => {
@@ -493,11 +530,44 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
     };
   };
 
-  const reasonLocal = async (request: ReasonRequest): Promise<ReasonResult & { installedModels: string[]; model: string }> => {
+  const reasonLocal = async (
+    request: ReasonRequest,
+  ): Promise<ReasonResult & { installedModels: string[]; model: string; bundled?: boolean }> => {
     const started = Date.now();
     const probed = await probe();
     const installed = probed.modelIds;
     if (!probed.ok) {
+      /*
+       * No server on this machine. Before H1.33 that was the end of the local
+       * rung, even when weights were sitting on disk: "local" meant "a server
+       * somebody else started". The bundled runtime is the same rung, loading
+       * the GGUF itself, so it is tried HERE rather than as a fourth backend.
+       */
+      const runtime = bundled();
+      if (runtime) {
+        const status = await runtime.status();
+        if (status.available) {
+          const reply = await runtime.reason(request);
+          return {
+            ...reply,
+            installedModels: [status.modelName],
+            bundled: true,
+          };
+        }
+        return {
+          ok: false,
+          text: "",
+          provider: BACKEND_META.local.label,
+          model: localModel,
+          durationMs: Date.now() - started,
+          error:
+            `no local server answered at ${localBaseUrl}${probed.error ? ` (${probed.error})` : ""} ` +
+            `and no bundled model file exists at ${status.modelPath}` +
+            (status.error ? ` (${status.error})` : ""),
+          failureKind: "network",
+          installedModels: installed,
+        };
+      }
       return {
         ok: false,
         text: "",
@@ -641,7 +711,7 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
         continue;
       }
 
-      let attempt: ReasonResult & { installedModels?: string[] };
+      let attempt: ReasonResult & { installedModels?: string[]; bundled?: boolean };
       if (id === "local") {
         attempt = await reasonLocal(request);
       } else {
@@ -671,6 +741,7 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
         ...(attempt.streamInterrupted ? { streamInterrupted: true } : {}),
         ...(structured ? { structured } : {}),
         ...(attempt.installedModels ? { installedModels: attempt.installedModels } : {}),
+        ...(attempt.bundled ? { bundled: true } : {}),
       };
 
       if (record.ok) {
@@ -710,6 +781,7 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
     ledger: () => [...attempts],
     describe: async () => {
       const probed = await probe();
+      const runtime = bundled();
       return {
         policy: {
           order,
@@ -718,6 +790,7 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
           localTimeoutMs,
           cloudTimeoutMs,
           allowCloud,
+          localRuntime: policy.localRuntime ?? "auto",
         },
         providers: order.map((id) => {
           const meta = BACKEND_META[id];
@@ -736,6 +809,7 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
           };
         }),
         localModels: probed.modelIds,
+        bundled: runtime ? await runtime.status() : null,
       };
     },
   };
