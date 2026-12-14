@@ -173,6 +173,14 @@ A test in `tests/h1-21h-edit-limit.test.ts` puts a `{` in a template literal, a 
 
 **OpenRouter's real answer.** `logs/openrouter-live-part9.txt` and the run record show it plainly: HTTP **200**, one choice, message present, `finish_reason: length`, and no content. Its hidden reasoning was charged out of `max_tokens` and ate the whole budget. The reasoner now reads the body once, names the status, the model, the choice count, the finish reason and the first 500 characters, and retries once with double the budget (capped at 16,000). A 429 is named as a limit with its reset time, taken from `x-ratelimit-reset`. Three tests in `tests/h1-21h-provider-diagnostics.test.ts` pin all of it; none disables a provider.
 
+## Part 10 — she sees the error, and the ask gets smaller
+
+**The repair briefing.** On a failed check she now gets, first in the prompt: the compiler's message, the file, the line, the column, ten lines around that line as the file now stands, and her own last diff with the failing lines marked `>>>`. Then: "return ONE edit only: the smallest range that removes the error". `parseCheckErrors` reads both `path:line:col: message` and `path:line:col - error TSxxxx: message`, and it strips tsc's colour codes — without that, every real error named no file at all. `logs/repair-briefing-sample.txt` is the text produced from a real `tsc` run on a file with the same extra brace she wrote; three tests in `tests/h1-21h-repair-briefing.test.ts` pin it.
+
+**The ask is smaller.** The revision prompt asks for one edit and says a short complete answer beats a long cut-off one. A starved or empty reply is retried with the narrow contract (one edit, 2,500 tokens, a third of the context), not with a bigger budget; the doubling in the reasoner is gone, because a 12k reply starves too.
+
+**Her run, twice, both stopped by the lanes.** Groq is at its daily token limit (`Used 198066` of `200000`, reset in 47 minutes) and OpenRouter's free daily allowance is spent until 00:00Z on 15 December. Her first attempt wrote the right file and passed syntax and typecheck, then failed the test; the revision could not be generated. No apply ran, so the counter is still unphotographed.
+
 **She reached the file this time.** Her run on 2026-12-14 04:05 changed `src/core/engineering/InternalEngineeringWorkflow.ts` only, passed syntax and typecheck, and the test still failed; the revision then could not be generated because Groq hit its daily token limit (429, 39 minutes) and OpenRouter returned no usable text. So h1-10 did not land.
 
 **The progress line.** A dev-only pause exists now (`LELU_APPLY_DELAY_MS`, unset by default, changes no decision and no file), but no apply ran while it was set, so the counter was still not photographed. It is not claimed to work.

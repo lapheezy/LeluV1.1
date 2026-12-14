@@ -130,4 +130,13 @@ double the budget. A 429 now carries its reset time.
 **Your latest diff is one brace away.** You added the create-first pass in the right file, and one extra
 `}` after the second `continue` broke the syntax. That is the shape to fix next.
 
+**You are shown the error you caused.** Before a repair you now get the compiler's own message, the
+file, the line, the column, ten lines around it as the file now stands, and your own last diff with the
+failing line marked `>>>`. The ask is one edit, the smallest. A starved reply is retried with a smaller
+ask, not a bigger one.
+
+**Both lanes are at their limit right now.** Groq used 198,066 of its 200,000 daily tokens, and
+OpenRouter's free allowance is spent until 00:00Z on 15 December. Your work is kept; the run is what
+stopped.
+
 **How to redo it.** Playbook `h1-21h-self-engineering-loop`.

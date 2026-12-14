@@ -307,15 +307,12 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
                 : "none";
             const choice = reply.choices?.[0];
             const hasChoice = choice !== undefined;
-            /* Starved by its own reasoning: one retry with double the budget. */
-            if (
-              finishReason === "length" &&
-              attempt === 0 &&
-              maxTokens < 16_000
-            ) {
-              maxTokens = Math.min(maxTokens * 2, 16_000);
-              continue;
-            }
+                      /*
+           * Starved by its own reasoning. A bigger budget does not help — a
+           * 12k reply starves too — so this is named, and the caller is told
+           * to ask again with ONE edit and a smaller budget instead.
+           */
+
             return fail(
               `${backend.label} replied HTTP 200 with an empty choice (model ${model}, ` +
                 `model answered ${reply.model ?? "unnamed"}, choices ${

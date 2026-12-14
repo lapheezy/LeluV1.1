@@ -1076,6 +1076,130 @@ export function applyGeneratedEdits(
   return { ok: true, files };
 }
 
+export interface CheckError {
+  path: string;
+  line: number;
+  column: number | null;
+  message: string;
+}
+
+/**
+ * The compiler's own words, with the place they name.
+ *
+ * H1.21H part 10: her revision added one `}` too many and the run only said
+ * "syntax, test, typecheck" — she was never shown the parser's message, so she
+ * could not answer it. Both shapes are read: `path:line:col: message` and
+ * `path:line:col - error TSxxxx: message`.
+ */
+export function parseCheckErrors(output: string): CheckError[] {
+  const found: CheckError[] = [];
+  for (const rawLine of output.split("\n")) {
+    /* tsc colours its output; a colour code is not part of the file's name. */
+    const raw = rawLine.replace(/\u001b\[[0-9;]*m/g, "");
+    const match = raw.match(/([\w./-]+\.tsx?)(?::(\d+)(?::(\d+))?|\((\d+),(\d+)\))\s*:?\s*(?:-\s*)?(?:error\s+(TS\d+):?)?\s*(.*)$/);
+    if (!match) continue;
+    const line = Number(match[2] ?? match[4]);
+    if (!Number.isFinite(line) || line <= 0) continue;
+    const columnRaw = match[3] ?? match[5];
+    const message = `${match[6] ? `${match[6]}: ` : ""}${(match[7] ?? "").trim()}`.trim();
+    if (!message) continue;
+    found.push({
+      path: match[1],
+      line,
+      column: columnRaw ? Number(columnRaw) : null,
+      message,
+    });
+    if (found.length >= 6) break;
+  }
+  return found;
+}
+
+/** Mark the diff lines that sit on a line the check named. */
+export function markDiffAtLines(diff: string, path: string, lines: number[]): string {
+  let inFile = false;
+  let newLine = 0;
+  return diff
+    .split("\n")
+    .map((text) => {
+      if (text.startsWith("--- ") || text.startsWith("+++ ")) return text;
+      if (text.startsWith("@@")) {
+        const hunk = text.match(/\+\d+/);
+        newLine = hunk ? Number(hunk[0].slice(1)) : 0;
+        inFile = true;
+        return text;
+      }
+      if (text.startsWith("diff ") || text.startsWith("index ")) {
+        inFile = /^diff .*/.test(text) ? text.includes(path) : inFile;
+        return text;
+      }
+      if (text.startsWith("+") && !text.startsWith("+++")) {
+        const mark = inFile && lines.includes(newLine) ? ">>> " : "    ";
+        const out = `${mark}${text}`;
+        newLine += 1;
+        return out;
+      }
+      if (!text.startsWith("-")) newLine += 1;
+      return text.startsWith(" ") && inFile ? `    ${text}` : text;
+    })
+    .join("\n");
+}
+
+/**
+ * The repair briefing: the exact error, its file, line and column, the ten
+ * lines around it as the file now stands, her own diff with those lines
+ * marked, and the smallest thing to do about it.
+ */
+export function errorBriefing(
+  current: Record<string, string>,
+  outputs: { syntax: string; typecheck: string; test: string },
+  diff: string,
+): string {
+  const seen = new Set<string>();
+  const errors = [
+    ...parseCheckErrors(outputs.syntax),
+    ...parseCheckErrors(outputs.typecheck),
+    ...parseCheckErrors(outputs.test),
+  ]
+    .filter((error) => {
+      const key = `${error.path}:${error.line}:${error.column}:${error.message}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 4);
+  if (errors.length === 0) return "";
+  const parts: string[] = ["=== THE ERROR YOU CAUSED — READ THIS FIRST ==="];
+  for (const error of errors) {
+    parts.push(
+      `FILE ${error.path}, LINE ${error.line}` +
+        (error.column ? `, COLUMN ${error.column}` : "") +
+        `\nTHE COMPILER SAYS: ${error.message}`,
+    );
+    const content =
+      current[error.path] ??
+      Object.entries(current).find(([path]) => path.endsWith(`/${error.path}`) || error.path.endsWith(`/${path}`))?.[1];
+    if (content) {
+      parts.push(
+        `THE FILE AS IT NOW STANDS, 10 LINES AROUND LINE ${error.line}:`,
+        windowAroundLine(content, error.line, 10),
+      );
+    }
+    if (diff.trim()) {
+      parts.push(
+        `YOUR OWN LAST DIFF, with the failing line(s) marked >>>:`,
+        markDiffAtLines(diff, error.path, errors.filter((entry) => entry.path === error.path).map((entry) => entry.line)),
+      );
+    }
+  }
+  parts.push(
+    "",
+    "WHAT TO DO: remove this exact error with the SMALLEST edit that changes fewest lines. Do not restructure, do not rewrite the function.",
+    "Return ONE edit only: the smallest range that removes the error, or the added line that fixes it.",
+    "=== END OF THE ERROR ===",
+  );
+  return parts.join("\n");
+}
+
 function firstLines(text: string, count = 6): string {
   return text
     .split("\n")
@@ -2509,6 +2633,20 @@ export async function runInternalEngineering(
       // More of the real failure than a six-line summary: a test's assertion
       // message and the compiler's `TSxxxx` line are what a repair needs, and
       // truncating them to a headline made revisions guess.
+      /* Her own diff, with the lines the checks named marked, goes in first. */
+      const diffBeforeRepair = await copy.diff(currentFiles.map((file) => file.path));
+      const briefing = errorBriefing(
+        Object.fromEntries([...Object.entries(originals), ...currentFiles.map((file) => [file.path, file.content] as const)]),
+        { syntax: syntax.output, typecheck: typecheck.output, test: testRun.output },
+        diffBeforeRepair.map((entry) => entry.patch).join("\n"),
+      );
+      if (briefing) {
+        record({
+          actor: "lelu-reasoning",
+          action: "error.shown",
+          detail: `The revision is given the compiler's own message, its file, line and column, ten lines around it and her marked diff (${parseCheckErrors(syntax.output).length + parseCheckErrors(typecheck.output).length + parseCheckErrors(testRun.output).length} error(s)).`,
+        });
+      }
       const failureText = [
         `SYNTAX (exit ${syntax.exitCode}): ${syntax.ok ? "ok" : firstLines(syntax.output, 30)}`,
         `TEST (exit ${testRun.exitCode ?? "n/a"}): ${testRun.ok ? "ok" : firstLines(testRun.output, 40)}`,
@@ -2543,10 +2681,24 @@ export async function runInternalEngineering(
       // Same bounded context as the implementation step, for the same measured
       // reason: the revision prompt carried every written file plus the lines
       // the checks named, and the provider answered 413 with an empty reply.
-      const askRevision = (budget: number): ReturnType<typeof ask> =>
+      /*
+       * A STARVED REPLY IS A BUDGET PROBLEM: ASK FOR LESS.
+       *
+       * H1.21H part 10: a 12,000-token answer is what starves, and doubling the
+       * budget once is not a plan. The narrow retry asks for one range and
+       * nothing else: a short, complete answer beats a long, cut-off one.
+       */
+      const NARROW_ASK = [
+        "YOUR LAST REPLY WAS CUT OFF BEFORE IT FINISHED. Answer smaller this time.",
+        "Return exactly ONE edit, and nothing else in the JSON:",
+        '- Option A: {"path": "<file>", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<only the replacement for those lines>"}',
+        '- Option B: {"path": "<file>", "insertAfterLine": <line>, "text": "<only the lines to add>"}',
+        "Do not restate the whole function. Do not add commentary inside replaceLines. The replacement must be complete for the range you name.",
+      ].join("\n");
+      const askRevision = (budget: number, narrow = false): ReturnType<typeof ask> =>
         ask("revision", {
         system: IMPLEMENTATION_SYSTEM,
-        maxTokens: REVISION_OUTPUT_TOKENS,
+        maxTokens: narrow ? Math.min(2_500, REVISION_OUTPUT_TOKENS) : REVISION_OUTPUT_TOKENS,
         timeoutMs: 600_000,
         temperature: 0,
         prompt: [
@@ -2556,7 +2708,9 @@ export async function runInternalEngineering(
           "YOUR PLAN",
           plan,
           "",
-          "THE CHANGE FAILED ITS CHECKS. Real output:",
+          briefing || "THE CHANGE FAILED ITS CHECKS. Real output:",
+          "",
+          "THE RAW CHECK OUTPUT (full, not a summary):",
           failureText.slice(0, 6_000),
           "",
           "CURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):",
@@ -2582,6 +2736,7 @@ export async function runInternalEngineering(
           "",
           persistenceContract,
           "",
+          "THE SHAPE OF THE ANSWER: ONE edit, the smallest that removes the error. If the error is on one line, return only that line's replacement.",
           "Correct it with the SAME edit contract as before:",
           '- Edit by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>"}.',
           "  The numbers above are the file's current lines. Copy the whole range into replaceLines.",
@@ -2589,6 +2744,8 @@ export async function runInternalEngineering(
           '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
           '- To ADD lines without changing any existing line: {"path": "...", "insertAfterLine": <line>, "text": "<the new lines>"}.',
           "",
+          narrow ? NARROW_ASK : "",
+          "Return only the replacement text for the range you name. A short, complete answer beats a long, cut-off one.",
           'Reply as JSON: {"plan": "what you corrected and why (2-5 sentences)", "edits": [{"path": "...", "lineFrom": 30, "lineTo": 32, "replaceLines": "..."}], "tests": ["tests/..."]}',
         ].join("\n"),
         });
@@ -2601,6 +2758,20 @@ export async function runInternalEngineering(
           detail: `The revision request was refused for size (${(revision.error ?? "").slice(0, 180)}); retrying with a third of the context.`,
         });
         revision = await askRevision(Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)));
+      }
+      /*
+       * A starved or empty reply is a budget problem: ask again with a smaller
+       * ask (ONE edit, a smaller budget), not a bigger one. Measured on
+       * OpenRouter: a 12k reply came back `finish_reason: length` with no
+       * content, twice.
+       */
+      if (!revision.ok && /empty choice|no usable|finish_reason length|length/i.test(revision.error ?? "")) {
+        record({
+          actor: "lelu-reasoning",
+          action: "reasoning.narrowed",
+          detail: `The revision reply was starved or empty (${(revision.error ?? "").slice(0, 180)}); retrying with one edit and a smaller budget.`,
+        });
+        revision = await askRevision(Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)), true);
       }
       if (!revision.ok) {
         return result({
@@ -2642,6 +2813,33 @@ export async function runInternalEngineering(
             detail: `The revision was cut off at ${revision.usage?.completionTokens ?? "unknown"} completion tokens; ${salvaged.length} complete edit(s) it had already written were kept.`,
           });
         }
+      }
+      /* Starved and nothing salvageable: ask again, smaller, not bigger. */
+      if (revisionEdits.length === 0 && revision.truncated) {
+        record({
+          actor: "lelu-reasoning",
+          action: "reasoning.narrowed",
+          detail: `The revision was cut off at ${revision.usage?.completionTokens ?? "unknown"} completion tokens with no complete edit; retrying with one edit and a smaller budget.`,
+        });
+        revision = await askRevision(Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)), true);
+        if (!revision.ok) {
+          return result({
+            status: "failed",
+            summary: `The revision could not be generated, even when asked for one edit: ${revision.error ?? "provider failure"}`,
+            error: revision.error ?? "revision failed",
+            provider,
+            model,
+            issue,
+            plan,
+            filesInspected,
+            filesChanged: currentFiles.map((file) => file.path),
+            revisions: revisions - 1,
+            workspace: { id: copy.id, root: copy.root },
+          });
+        }
+        record({ actor: "lelu-reasoning", action: "change.revised", detail: `Revision ${revisions} produced by the narrow ask.`, provider: revision.provider, model: revision.model, durationMs: revision.durationMs });
+        revisionAnswer = extractJsonObject(revision.text);
+        revisionEdits = revisionAnswer && Array.isArray(revisionAnswer.edits) ? (revisionAnswer.edits as GeneratedEdit[]) : [];
       }
       // A test path named in a REPAIR is held to the same contract: silently
       // dropping an unrunnable one let a run believe it had added a test.

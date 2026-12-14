@@ -49,22 +49,22 @@ test("a 429 free-tier limit names its status, model, reason and reset time", asy
   assert.notEqual(result.failureKind, "unknown");
 });
 
-test("a choice starved by reasoning is retried once with a bigger budget", async () => {
+test("a starved choice is a named failure, not a silent empty reply", async () => {
   process.env.OPENROUTER_API_KEY = "test-key-not-real";
   const tokens: number[] = [];
   globalThis.fetch = (async (_url: string, init: { body?: string }) => {
     const sent = JSON.parse(String(init.body)) as { max_tokens: number };
     tokens.push(sent.max_tokens);
-    const body =
-      tokens.length === 1
-        ? { model: "m", choices: [{ message: { content: null }, finish_reason: "length" }] }
-        : { model: "m", choices: [{ message: { content: "ok" }, finish_reason: "stop" }] };
-    return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+    return new Response(
+      JSON.stringify({ model: "m", choices: [{ message: { content: null }, finish_reason: "length" }] }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
   }) as typeof globalThis.fetch;
   const result = await createCloudReasoner("openrouter")({ system: "s", prompt: "p", maxTokens: 1_000 });
-  assert.equal(result.ok, true, result.error);
-  assert.equal(result.text, "ok");
-  assert.deepEqual(tokens, [1_000, 2_000], "one retry with double the budget");
+  assert.equal(result.ok, false);
+  assert.match(result.error ?? "", /finish_reason length/);
+  assert.match(result.error ?? "", /empty choice/);
+  assert.deepEqual(tokens, [1_000], "the budget is not doubled: the caller asks smaller instead");
 });
 
 test("a 200 with an empty choice shows the body it really sent", async () => {
