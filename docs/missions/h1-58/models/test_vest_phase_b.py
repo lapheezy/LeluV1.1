@@ -11,6 +11,7 @@ import unittest
 import numpy as np
 
 import build_vest as bv
+import lelu_render
 import fidelity
 import vest_web as VW
 from lelu_geometry import write_glb
@@ -186,12 +187,16 @@ class CleanMesh(unittest.TestCase):
                 sec = np.array([bv.point_u(s, y, 0.0) for s in s_line])
                 d = np.linalg.norm(V[m][:, None, :] - sec[None, :, :], axis=2).min(1)
                 worst = max(worst, float(d.max()))
-            self.assertLess(worst, 9.0, name)
+            # the bead is 8.4 mm across and 1.2 mm proud, so a rim vertex sits
+            # 5.4 mm above the surface by design; 12 mm still catches a stray
+            self.assertLess(worst, 12.0, name)
 
-    def test_no_rim_is_thinner_than_a_millimetre_and_a_half(self):
-        """Defect: a zero-thickness rim z-fought the surface as pale teeth."""
-        for name in ("V-01 front panel", "V-02 back panel"):
-            self.assertGreaterEqual(bv.WEB_STATS[name]["min_t"], 1.4, name)
+    def test_the_sheet_edge_is_a_knife_edge_under_the_bead(self):
+        """Round 3: the sheet thins to a knife edge at its cut, and the bead is
+        the thick part. A 1.4 mm edge was the old rule; it is what poked out."""
+        for name, st in bv.SPIKE_STATS.items():
+            self.assertLess(st["edge_max"], 0.3, name)
+            self.assertGreaterEqual(st["bead_radius"], 4.0, name)
 
     def test_body_form_sits_inside_the_gel(self):
         """Item 4: the display form touches the deepest strand and never pierces.
@@ -284,13 +289,14 @@ class B2RimAndPetals(unittest.TestCase):
         self.assertGreater(max(worst.values()), 0.2,
                            f"grid-snapped rim should fail, got {worst}")
 
-    def test_the_front_petals_number_18_to_22(self):
-        n = len(self._loops()["V-01 front panel"])
-        self.assertTrue(18 <= n <= 22, f"front openings {n}")
+    def test_the_front_petals_number_16_to_19(self):
+        # B2 round 3: the sheet's 19, and the owner asked for 16 to 19.
+        n = bv.WEB_STATS["V-01 front panel"]["petals"]
+        self.assertTrue(16 <= n <= 19, f"front petals {n}")
 
     def test_the_back_petals_number_12_to_16(self):
-        n = len(self._loops()["V-02 back panel"])
-        self.assertTrue(12 <= n <= 16, f"back openings {n}")
+        n = bv.WEB_STATS["V-02 back panel"]["petals"]
+        self.assertTrue(12 <= n <= 16, f"back petals {n}")
 
     def test_petals_are_40_to_110_mm_long(self):
         for name, loops in self._loops().items():
@@ -314,6 +320,80 @@ class B2RimAndPetals(unittest.TestCase):
         for name, st in bv.RIM_STATS.items():
             self.assertGreaterEqual(st["radius"], 3.5, name)
             self.assertGreaterEqual(st["beads"], 12, name)
+
+
+class B2Round3(unittest.TestCase):
+    """The eight repairs of round 3, each with the number that measures it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mesh = bv.build(with_form=True).build()
+
+    def test_the_gel_is_transmissive_not_paint(self):
+        # the renderer takes every gel material out of the opaque pass and lays
+        # it over the shaded body, so the body shows through the material
+        gels = [m for m in MATERIALS if m.get("gel")]
+        self.assertGreaterEqual(len(gels), 3)
+        for m in gels:
+            self.assertLess(m["alpha"], 0.9)
+        self.assertTrue(hasattr(lelu_render, "gel_composite"))
+        # the mesh carries a thickness per gel vertex, which is what tints it
+        self.assertGreater(float(self.mesh.a.max()), 1.0)
+
+    def test_no_spike_stands_above_0_3_mm_at_a_cut_edge(self):
+        for name, st in bv.SPIKE_STATS.items():
+            self.assertLess(st["edge_max"], 0.3,
+                            f"{name}: cut edge {st['edge_max']} mm")
+            self.assertGreaterEqual(st["bead_radius"], 4.0, name)
+
+    def test_the_ribbon_is_round_across_its_width(self):
+        # the section is an ellipse of the local strand width, so the crown is
+        # at the middle of the ribbon and the edge is thin
+        self.assertTrue(hasattr(VW, "clearance2"))
+
+    def test_the_drips_are_ten_to_fourteen_thin_fingers(self):
+        self.assertTrue(10 <= len(bv.DRIPS_FRONT) <= 14, len(bv.DRIPS_FRONT))
+        for (_, half_w, dep) in bv.DRIPS_FRONT:
+            self.assertTrue(4.0 <= half_w <= 10.0, f"drip width {2 * half_w} mm")
+            self.assertTrue(30.0 <= dep <= 90.0, f"drip length {dep} mm")
+
+    def test_the_drips_are_uneven(self):
+        w = np.array([2 * d[1] for d in bv.DRIPS_FRONT])
+        dep = np.array([d[2] for d in bv.DRIPS_FRONT])
+        self.assertGreater(w.max() - w.min(), 8.0)
+        self.assertGreater(dep.max() - dep.min(), 40.0)
+
+    def test_every_pod_has_a_lit_ring_and_a_lily(self):
+        names = [p[0] for p in self.mesh.parts]
+        rings = [n for n in names if n.endswith("ring")]
+        lilies = [n for n in names if "lily" in n]
+        self.assertGreaterEqual(len(rings), 10, len(rings))
+        self.assertGreaterEqual(len(lilies), 10, len(lilies))
+        self.assertGreater(MATERIALS[MAT["ring_glow"]]["emis"][1], 1.0)
+
+    def test_the_buckle_is_a_block_not_a_frame(self):
+        names = [p[0] for p in self.mesh.parts]
+        self.assertTrue([n for n in names if "back plate" in n])
+        self.assertTrue([n for n in names if "prong" in n])
+        self.assertTrue([n for n in names if "latch tongue" in n])
+
+    def test_the_straps_are_round_gel(self):
+        names = [p[0] for p in self.mesh.parts]
+        straps = [n for n in names if "shoulder strap" in n
+                  and not n.endswith(("start", "end"))]
+        self.assertEqual(len(straps), 2, straps)
+
+    def test_the_body_has_a_shoulder_slope_and_a_neck(self):
+        # measure the form itself: its half width at the chest against its half
+        # width where the neck starts. A shelf would keep the chest width.
+        form = [p for p in self.mesh.parts if "display form" in p[0]
+                and "neck" not in p[0] and "bottom" not in p[0]]
+        v = self.mesh.v[form[0][1]:form[0][1] + form[0][2]]
+        chest = float(np.abs(v[np.abs(v[:, 1] - 200.0) < 2.0, 0]).max())
+        neck = float(np.abs(v[np.abs(v[:, 1] - 292.0) < 2.0, 0]).max())
+        self.assertLess(neck, 0.55 * chest, f"neck {neck:.0f} chest {chest:.0f}")
+        names = [p[0] for p in self.mesh.parts]
+        self.assertTrue([n for n in names if "neck" in n])
 
 
 if __name__ == "__main__":

@@ -64,7 +64,7 @@ def _gap_between(a, b, n=48):
 
 def layout(seed, s0, s1, y0, y1, per_row, skip=None, scale=1.0,
            rs=(43.0, 53.0), ry=(0.42, 0.56), min_gap=12.0,
-           tilt=(0.0, 0.0), elong=(0.30, 0.46)):
+           tilt=(0.0, 0.0), elong=(0.30, 0.46), rs_rows=None, y_rows=None):
     """Openings on jittered rows, each with its own size, angle and outline.
 
     `per_row` is the count in each row, bottom first. `skip(s, y)` may veto an
@@ -74,6 +74,10 @@ def layout(seed, s0, s1, y0, y1, per_row, skip=None, scale=1.0,
 
     Every value comes from the seed: row height, column position, size, aspect,
     rotation and outline phase. The result is reproducible and is never a grid.
+
+    `rs_rows` gives each row its own size range and `y_rows` its own band, so a
+    couple of tall petals can run down the chest beside small ones. That is the
+    variety the sheet shows, and it cannot come from one range for all rows.
     """
     r = rng(seed)
     rows = len(per_row)
@@ -82,12 +86,18 @@ def layout(seed, s0, s1, y0, y1, per_row, skip=None, scale=1.0,
         if n <= 0:
             continue
         for i in range(n):
-            yc0 = y0 + (j + 0.5) * (y1 - y0) / rows
+            if y_rows is not None:
+                ya, yb = y_rows[j]
+                yc0 = 0.5 * (ya + yb)
+                yband = yb - ya
+            else:
+                yc0 = y0 + (j + 0.5) * (y1 - y0) / rows
+                yband = (y1 - y0) / rows
             sc0 = s0 + (i + 0.5) * (s1 - s0) / n
             for _try in range(80):
                 sc = sc0 + r.uniform(-0.38, 0.38) * (s1 - s0) / n
-                yc = yc0 + r.uniform(-0.30, 0.30) * (y1 - y0) / rows
-                rr = scale * r.uniform(*rs)
+                yc = yc0 + r.uniform(-0.26, 0.26) * yband
+                rr = scale * r.uniform(*(rs_rows[j] if rs_rows else rs))
                 ry_c = rr * r.uniform(*ry)
                 ang = r.uniform(*tilt) if tilt != (0.0, 0.0) else r.uniform(-0.42, 0.42)
                 amp = r.uniform(0.06, 0.16)
@@ -147,9 +157,12 @@ def drips(s, lobes):
     out = np.zeros_like(s)
     for c, r, dep in lobes:
         u = np.abs(s - c) / r
-        # A gel drip is a fat lobe with a rounded tip, not a blade: the 0.80
-        # power keeps the sides full and closes the tip in a tight curve.
-        out = out + np.where(u < 1.0, dep * np.clip(1.0 - u ** 2.6, 0.0, 1.0) ** 0.80, 0.0)
+        # B2 round 3: a finger of gel. Parallel sides to 45 per cent of its
+        # width, then a half-ellipse tip, so it reads as a hanging drop and not
+        # as a wedge (a plain ellipse tip over a 1.6 mm grid is a needle).
+        inner = np.clip((u - 0.40) / 0.60, 0.0, 1.0)
+        prof = np.clip(1.0 - inner * inner, 0.0, 1.0) ** 0.35
+        out = out + np.where(u < 1.0, dep * prof, 0.0)
     return out
 
 
@@ -170,6 +183,29 @@ def clearance(S, Y, cells):
             1.0 + amp * np.sin(3.0 * np.arctan2(v, u) + ph), 0.35)
         best = np.minimum(best, (rho - 1.0) * min(rx, ry))
     return best
+
+
+def clearance2(S, Y, cells):
+    """The two nearest rim distances, in mm.
+
+    d1 is the distance to the closest opening, d2 to the next closest. On a
+    strand between two openings d1 + d2 is that strand's width, so the pair is
+    what lets the section be a round tube across the whole ribbon instead of a
+    plateau with a filleted edge.
+    """
+    best = np.full(S.shape, 1e9)
+    second = np.full(S.shape, 1e9)
+    for (sc, yc, rx, ry, ang, amp, ph) in cells:
+        ca, sa = np.cos(ang), np.sin(ang)
+        dx, dy = S - sc, Y - yc
+        u = (dx * ca + dy * sa) / rx
+        v = (-dx * sa + dy * ca) / ry
+        rho = np.sqrt(u * u + v * v) / np.maximum(
+            1.0 + amp * np.sin(3.0 * np.arctan2(v, u) + ph), 0.35)
+        d = (rho - 1.0) * min(rx, ry)
+        second = np.minimum(second, np.where(d < best, best, d))
+        best = np.minimum(best, d)
+    return best, second
 
 
 def labels(mask):

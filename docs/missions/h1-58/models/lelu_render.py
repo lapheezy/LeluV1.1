@@ -44,14 +44,24 @@ MATERIALS = [
     # B2: the sheet's three measured tones. #8fd41a where the gel is thin,
     # #5c8f0d mid, #33520a deep. Emissive is only a trace of scatter, because at
     # 0.095 the gel read as flat mint plastic with no gloss.
-    dict(name="gel_neon", albedo=(0.561, 0.831, 0.102), metal=0.0, rough=0.10,
-         emis=(0.006, 0.020, 0.001), alpha=0.78),
-    dict(name="gel_mid", albedo=(0.361, 0.561, 0.051), metal=0.0, rough=0.12,
-         emis=(0.004, 0.012, 0.001), alpha=0.82),
-    dict(name="gel_deep", albedo=(0.200, 0.322, 0.039), metal=0.0, rough=0.16,
-         emis=(0.002, 0.006, 0.000), alpha=0.88),
-    dict(name="gel_jade", albedo=(0.200, 0.322, 0.039), metal=0.0, rough=0.16,
-         emis=(0.002, 0.006, 0.000), alpha=0.88),
+    # B2 round 3: the gel is a transmissive solid. `gel` tells the renderer to
+    # take it out of the opaque pass, shade the body first, then composite the
+    # gel over it with a transmission that falls as the gel gets thicker, using
+    # a per-vertex thickness in mm carried through the rasteriser.
+    dict(name="gel_neon", albedo=(0.620, 0.960, 0.120), metal=0.0, rough=0.06,
+         emis=(0.004, 0.012, 0.001), alpha=0.55, gel=1),
+    dict(name="gel_mid", albedo=(0.400, 0.700, 0.070), metal=0.0, rough=0.08,
+         emis=(0.003, 0.008, 0.001), alpha=0.72, gel=1),
+    dict(name="gel_deep", albedo=(0.180, 0.380, 0.030), metal=0.0, rough=0.10,
+         emis=(0.002, 0.005, 0.000), alpha=0.86, gel=1),
+    dict(name="gel_jade", albedo=(0.180, 0.380, 0.030), metal=0.0, rough=0.10,
+         emis=(0.002, 0.005, 0.000), alpha=0.86, gel=1),
+    # B2 round 3: the pod ring is a light, not a paint: high emissive, and the
+    # bloom pass picks it up because the material is in the opaque pass.
+    dict(name="ring_glow", albedo=(0.10, 0.90, 0.65), metal=0.0, rough=0.20,
+         emis=(0.10, 1.55, 1.10)),
+    dict(name="lily_mark", albedo=(0.55, 0.95, 0.85), metal=0.0, rough=0.30,
+         emis=(0.06, 0.55, 0.48)),
     dict(name="pod_black", albedo=(0.022, 0.025, 0.024), metal=0.0, rough=0.30),
     # item 5: a lit green centre has to read green, not white. The first value
     # (0.85 emissive) tonemapped to pale mint at the node close-up.
@@ -60,7 +70,7 @@ MATERIALS = [
     dict(name="gold", albedo=(1.000, 0.760, 0.330), metal=1.0, rough=0.16),
     dict(name="form_grey", albedo=(0.300, 0.305, 0.315), metal=0.0, rough=0.85),
     dict(name="gasket", albedo=(0.075, 0.075, 0.080), metal=0.0, rough=0.72),
-    dict(name="webbing", albedo=(0.055, 0.055, 0.060), metal=0.0, rough=0.80),
+    dict(name="webbing", albedo=(0.028, 0.028, 0.032), metal=0.0, rough=0.95),
     # phase 9: 0.345 read as frosted glass in the cutaway. A liner is a dark
     # woven matt, and at 0.13 the back panel no longer shows through it.
     dict(name="liner", albedo=(0.130, 0.124, 0.118), metal=0.0, rough=0.96),
@@ -121,20 +131,26 @@ class Mesh:
     """Triangle soup with normals and one material index per triangle."""
 
     def __init__(self):
-        self._v, self._n, self._t, self._m = [], [], [], []
+        self._v, self._n, self._t, self._m, self._a = [], [], [], [], []
         self._nv = self._nt = 0
         self.parts = []
 
-    def add_raw(self, name, verts, norms, tris, mat):
+    def add_raw(self, name, verts, norms, tris, mat, attrs=None):
         verts = np.asarray(verts, np.float64).reshape(-1, 3)
         norms = np.asarray(norms, np.float64).reshape(-1, 3)
         tris = np.asarray(tris, np.int64).reshape(-1, 3) + self._nv
         mat = np.full(len(tris), int(mat), np.int32) if np.isscalar(mat) else np.asarray(mat, np.int32)
+        # B2 round 3: one scalar per vertex, the local gel thickness in mm.
+        a = (np.zeros(len(verts)) if attrs is None
+             else np.asarray(attrs, np.float64).reshape(-1))
+        if len(a) != len(verts):
+            a = np.resize(a, len(verts))
         self.parts.append((name, self._nv, len(verts), self._nt, len(tris)))
         self._v.append(verts)
         self._n.append(norms)
         self._t.append(tris)
         self._m.append(mat)
+        self._a.append(a)
         self._nv += len(verts)
         self._nt += len(tris)
 
@@ -150,7 +166,7 @@ class Mesh:
                                np.stack([base[:, 0], base[:, 0] + 2, base[:, 0] + 3], 1)], 0)
         self.add_raw(name, quads.reshape(-1, 3), np.repeat(fn, 4, axis=0), tris, mat)
 
-    def add_quads(self, name, quads, norms, mat):
+    def add_quads(self, name, quads, norms, mat, attrs=None):
         """Quads with one normal per vertex, so the surface shades smoothly."""
         quads = np.asarray(quads, np.float64).reshape(-1, 4, 3)
         norms = np.asarray(norms, np.float64).reshape(-1, 4, 3)
@@ -163,7 +179,10 @@ class Mesh:
             np.stack([base[:, 0], base[:, 0] + 2, base[:, 0] + 3], 1)], 0)
         nl = np.linalg.norm(norms, axis=-1, keepdims=True)
         norms = norms / (nl + 1e-12)
-        self.add_raw(name, quads.reshape(-1, 3), norms.reshape(-1, 3), tris, mat)
+        aa = (None if attrs is None else
+              np.asarray(attrs, float).reshape(-1, 4).reshape(-1))
+        self.add_raw(name, quads.reshape(-1, 3), norms.reshape(-1, 3), tris, mat,
+                     attrs=aa)
 
     def add_flat_tris(self, name, tris_xyz, mat):
         t = np.asarray(tris_xyz, np.float64).reshape(-1, 3, 3)
@@ -189,6 +208,7 @@ class Mesh:
         self.n = n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
         self.t = np.concatenate(self._t)
         self.m = np.concatenate(self._m)
+        self.a = np.concatenate(self._a)
         return self
 
 
@@ -227,7 +247,7 @@ def _screen(mesh, cam, W, H, y_off=0, h_full=None):
 
 
 def rasterise(mesh, cam, W, H, zbuf=None, normal_buf=None, mat_buf=None,
-              depth_only=False, ortho=None, y_off=0, h_full=None):
+              depth_only=False, ortho=None, y_off=0, h_full=None, attr_buf=None):
     if ortho is None:
         zbuf = np.full((H, W), np.inf, np.float32) if zbuf is None else zbuf
         sx, sy, d = _screen(mesh, cam, W, H, y_off, h_full)
@@ -240,6 +260,8 @@ def rasterise(mesh, cam, W, H, zbuf=None, normal_buf=None, mat_buf=None,
         d = rel @ dv
     nbuf = np.zeros((H, W, 3), np.float32) if (normal_buf is None and not depth_only) else normal_buf
     mbuf = np.zeros((H, W), np.int16) if (mat_buf is None and not depth_only) else mat_buf
+    abuf = (np.zeros((H, W), np.float32)
+            if (attr_buf is None and not depth_only) else attr_buf)
 
     tri = mesh.t
     tz = d[tri].mean(1)
@@ -299,7 +321,10 @@ def rasterise(mesh, cam, W, H, zbuf=None, normal_buf=None, mat_buf=None,
         nbuf[ywin, xwin, 1] = ny / ln
         nbuf[ywin, xwin, 2] = nz / ln
         mbuf[ywin, xwin] = mesh.m[ti]
-    return zbuf, nbuf, mbuf
+        if abuf is not None and getattr(mesh, "a", None) is not None:
+            av = mesh.a
+            abuf[ywin, xwin] = (sa * av[a] + sb * av[b] + sc * av[c])
+    return zbuf, nbuf, mbuf, abuf
 
 
 KEY_DIR = np.array([-0.42, 0.62, 0.66])
@@ -480,7 +505,8 @@ def split_by_material(mesh, ids, keep):
         remap = np.zeros(vc, np.int64)
         remap[used] = np.arange(len(used))
         sub.add_raw(name, mesh.v[v0:v0 + vc][used], mesh.n[v0:v0 + vc][used],
-                    remap[local], mesh.m[t0:t0 + tc][tm])
+                    remap[local], mesh.m[t0:t0 + tc][tm],
+                    attrs=mesh.a[v0:v0 + vc][used])
     return sub.build() if sub.parts else None
 
 
@@ -493,7 +519,7 @@ def glass_composite(img, gmesh, cam, W, H, band=400, strength=50.0,
     Fresnel term and the reflection come from the environment, so edges go bright
     and the middle shows the lit emblem.
     """
-    zb, nb, mb = rasterise(gmesh, cam, W, H, y_off=y_off, h_full=h_full)
+    zb, nb, mb, _ab = rasterise(gmesh, cam, W, H, y_off=y_off, h_full=h_full)
     near = np.isfinite(zb)
     if depth is not None:
         # Only draw the glass where it is really the nearest surface. Without
@@ -547,6 +573,85 @@ def glass_composite(img, gmesh, cam, W, H, band=400, strength=50.0,
     return out
 
 
+def gel_composite(img, gmesh, cam, W, H, solid_depth, band=400, y_off=0,
+                  h_full=None, refract=0.010):
+    """Two-pass gel: the body is already shaded, now lay a transmissive gel on it.
+
+    A rasteriser has no refraction ray, so the refracted direction is projected
+    to a small screen offset and the shaded body is read there. The gel's own
+    per-vertex thickness (attributes, in mm) sets both the tint and how much of
+    the body shows: 1 mm of gel passes 70 per cent of what is behind it, 8 mm
+    passes 22 per cent, so a thin strand is clear and a thick one is deep.
+    """
+    zb, nb, mb, ab = rasterise(gmesh, cam, W, H, y_off=y_off, h_full=h_full,
+                               attr_buf=None, depth_only=False)
+    near = np.isfinite(zb)
+    if solid_depth is not None:
+        closer = zb <= np.where(np.isfinite(solid_depth), solid_depth, np.inf) * 1.0005 + 1e-3
+        near &= closer
+    if not near.any():
+        return img
+    hf = H if h_full is None else h_full
+    out = img.copy()
+    for y0 in range(0, H, band):
+        y1 = min(y0 + band, H)
+        m = near[y0:y1]
+        if not m.any():
+            continue
+        ys, xs = np.mgrid[y0:y1, 0:W]
+        dep = np.where(np.isfinite(zb[y0:y1]), zb[y0:y1], 1e6)
+        P = cam.point(xs.astype(float), ys + y_off, dep, W, hf)
+        V = cam.eye - P
+        V /= np.linalg.norm(V, axis=-1, keepdims=True) + 1e-12
+        N = nb[y0:y1].astype(np.float64)
+        N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
+        flip = (N * V).sum(-1) < 0
+        N[flip] *= -1
+        ndv = np.clip((N * V).sum(-1), 0, 1)
+        thick = np.clip(ab[y0:y1], 0.0, 14.0)
+
+        d = -V
+        eta = 1.0 / 1.45
+        ci = np.clip((N * d).sum(-1, keepdims=True), -1, 1)
+        k = np.clip(1 - eta * eta * (1 - ci * ci), 0, 1)
+        t = eta * d - (eta * ci + np.sqrt(k)) * N
+        # offsets are in pixels: 0.9 per mm of gel, so a 7 mm strand shifts the
+        # background about 6 px and the body stays recognisable behind it.
+        off = np.clip(0.9 * thick, 0.6, 5.0)
+        sx = np.clip(xs + (t * cam.r).sum(-1) * off, 0, W - 1).astype(np.int32)
+        sy = np.clip(ys - (t * cam.u).sum(-1) * off, 0, H - 1).astype(np.int32)
+        behind = img[sy, sx]
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dx or dy:
+                    behind = behind + img[np.clip(sy + dy, 0, H - 1),
+                                          np.clip(sx + dx, 0, W - 1)]
+        behind = behind / 9.0
+
+        # tint: neon where thin, deep olive where thick (the sheet's own ramp)
+        f = np.clip((thick - 1.0) / 7.0, 0, 1)[..., None]
+        tint = np.array([0.46, 0.98, 0.06]) * (1 - f) + np.array([0.10, 0.26, 0.02]) * f
+        # how much of the body survives a given thickness of gel
+        pass_t = np.clip(0.62 - 0.055 * thick, 0.16, 0.62)[..., None]
+        body = behind
+
+        F = (0.05 + 0.95 * (1 - ndv) ** 5)[..., None]
+        refl = 2 * ndv[..., None] * N - V
+        env = environment(refl)
+        Hk = KEY_DIR + V
+        Hk /= np.linalg.norm(Hk, axis=-1, keepdims=True) + 1e-12
+        ndh = np.clip((N * Hk).sum(-1), 0, 1)[..., None]
+        spec = (ndh ** 420) * 2.6 + (ndh ** 70) * 0.45 + (ndh ** 14) * 0.04
+
+        col = body * pass_t + tint * (1 - pass_t)
+        col = col + tint * 0.05
+        col = col * (1 - F) + env * (F * 0.9 + 0.10) + spec
+        sub = out[y0:y1]
+        sub[m] = np.clip(col[m], 0, 3.0)
+    print("  gel composite: transmission through the body, thickness tint")
+    return out
+
+
 def background(H, W, y_off=0, h_full=None):
     hf = H if h_full is None else h_full
     yy = (np.arange(y_off, y_off + H) + 0.5)[:, None] / hf
@@ -570,12 +675,18 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
     FULL_H = H * ss
     yoff = y0w * ss
     glass_ids = [i for i, mm in enumerate(MATERIALS) if mm.get("trans")]
+    gel_ids = [i for i, mm in enumerate(MATERIALS) if mm.get("gel")]
     glass = None
+    gel = None
     solid = mesh
     if glass_ids and mode == "shade":
         glass = split_by_material(mesh, glass_ids, keep=True)
         solid = split_by_material(mesh, glass_ids, keep=False) or mesh
-    zbuf, nbuf, mbuf = rasterise(solid, cam, RW, RH, y_off=yoff, h_full=FULL_H)
+    if gel_ids and mode == "shade":
+        # B2 round 3: the gel leaves the opaque pass, so the body is shaded first
+        gel = split_by_material(mesh, gel_ids, keep=True)
+        solid = split_by_material(solid, gel_ids, keep=False) or solid
+    zbuf, nbuf, mbuf, abuf = rasterise(solid, cam, RW, RH, y_off=yoff, h_full=FULL_H)
 
     if mode in ("normals", "depth"):
         near = np.isfinite(zbuf)
@@ -635,6 +746,8 @@ def render(mesh, cam, W, H, ss=2, shadows=True, band=512, shadow_res=1800,
     if glass is not None:
         img = glass_composite(img, glass, cam, RW, RH, depth=zbuf, y_off=yoff,
                               h_full=FULL_H)
+    if gel is not None:
+        img = gel_composite(img, gel, cam, RW, RH, zbuf, y_off=yoff, h_full=FULL_H)
     img = add_bloom(img, mbuf, RW, RH)
     out = img.reshape(y1w - y0w, ss, W, ss, 3).mean((1, 3))
     print(f"  render {label or 'image'} {W}x{H} ss={ss} tris={len(mesh.t):,} {time.time()-t0:.1f}s")
