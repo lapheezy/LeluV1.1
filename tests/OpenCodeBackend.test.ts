@@ -4,8 +4,7 @@ import OpenCodeBackend, { type CodingTask } from "../src/core/engineering/OpenCo
 
 test("run includes task code in request body", async () => {
   let capturedBody: string | undefined;
-  // Mock global fetch
-  global.fetch = async (_url: string, init?: any) => {
+  global.fetch = async (_url: string, init?: RequestInit) => {
     capturedBody = init?.body;
     return {
       ok: true,
