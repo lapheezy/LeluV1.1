@@ -163,7 +163,7 @@ No generated concept art was used.
 | Engine | Tier | Time | File | Geometry | Verdict from the pictures |
 | --- | --- | --- | --- | --- | --- |
 | TripoSR (CPU, local) | 128 res, no bg cut | 17.7 s, 3.8 GB | `models/vest-triposr-cpu.glb` | 196k verts / 39k tris, watertight, 3 components | A dark lumpy rock. The whole photo became one solid mass. No web, no openings, no drips. |
-| TripoSR (CPU, local) | 192 res, rembg cut | 44.8 s, 11.6 GB | `models/vest-triposr-cpu-r192.glb` | 35,574 verts / 70,984 tris, watertight, **45 components** | Still a solid slab, now with the man's silhouette fused in. No holes at all. **Fails the "no rigid shell" test outright.** |
+| TripoSR (CPU, local) | 192 res, rembg cut | 44.8 s, 11.6 GB | `models/vest-triposr-cpu-r192.glb` | 35,574 verts / 70,984 tris, watertight, **45 components**, unit scale | Still a solid slab, now with the man's silhouette fused in. No holes at all. **Fails the "no rigid shell" test outright.** |
 | H1.58 (current) | — | 2.09 s build | `models/h1-58-vest.glb` | 388,780 verts / 140,918 tris, not watertight, 147 named parts | A lime barrel with small teardrop holes, a raised bead on every rim, flat drips, opaque. Wrong scale of holes, no translucency, but at least it is a vest-shaped web with parts. |
 
 Judged criteria: organic web, open channels, variable thickness, smooth
@@ -212,6 +212,28 @@ account.
 
 All model pictures are rendered by `render_glb.py` from the GLB on disk, on the
 CPU. They are not screenshots of a vendor page.
+
+### LÉLU's own viewer
+
+`05-lelu-viewer-triposr-pendant.png` and `06-lelu-viewer-triposr-vest.png` are
+screenshots of `docs/missions/h1-58/viewer/` — the real three.js r160 viewer —
+loading the two downloaded GLBs. Both reported `ready`: pendant 37,144 triangles,
+vest 70,984 triangles, one part each.
+
+Two findings from that check:
+
+1. **LÉLU can display a downloaded GLB today.** The viewer needed no change to
+the loader; it only needed the file. The screenshots are of a copy of the viewer
+with the model URLs pointed at the benchmark files, so no repo file was changed.
+2. **TripoSR has no real-world scale.** The viewer prints `real size 1.0 × 0.5 ×
+0.4 mm` for the pendant and `1.0 × 0.7 × 0.5 mm` for the vest. TripoSR exports a
+unit-normalised mesh. Any production use needs a scale step, and the vest would
+still need a size in millimetres before a fit can be checked.
+
+The submit → track → retrieve path to a remote lane is **not** wired: the only
+Forge client in the app (`src/core/forge/ForgeClient.ts`) speaks Meshy with a
+paid server key, and `src/core/asre/foundry/*` has no three.ws provider. That
+work waits on the key and on part 2's approval.
 
 ---
 
