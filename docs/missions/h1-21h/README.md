@@ -101,6 +101,16 @@ Her first two attempts failed their own checks: the first planned only "Fix heal
 
 She did not remove the `as any` in `run()` or the `@ts-ignore` in `tests/OpenCodeBackend.test.ts`; both remain. Her tests pass (`logs/her-opencode-tests.txt`, 2/2).
 
+## Part 5 — her casts, the panel, one backlog item
+
+**Her `as any` is gone, by her.** `code?: string` added to `CodingTask` (`src/core/engineering/EngineeringOrchestrator.ts:46`) and `code: task.code ?? ""` in `src/core/engineering/OpenCodeBackend.ts:89`. Commit `a9f52b4d`, author LÉLU Engineering. Four attempts: two edits refused by the validator (search text inside a line), one refused by the acceptance gate (a test file changed with no new assertion). Her typecheck in that run: `typecheck: exit 0`.
+
+**Her `@ts-ignore` is still there** (`tests/OpenCodeBackend.test.ts:8`). Her attempt was refused by the gate (`no-added-assertion`), and the provider failed on the follow-up. Not done.
+
+**The missing panel.** There is no render defect: measured now, the apply answer took 14,883 ms and the commit line appeared 13 ms later (`applyMs: 14883`, `shown: 14896`). The part-4 wait of 90 s was a slow apply under a running full suite with nothing on screen. The page now counts the seconds during an apply. `13-commit-panel.png` is that panel on her cleanup commit `a9f52b4d`; the original 13 moment was not captured.
+
+**The backlog item she took: `tests/h1-10-mutation.test.ts:152`.** Before: `ℹ tests 10`, `ℹ pass 9`, `ℹ fail 1`, `TEST_EXIT:1` (`logs/h1-10-before.txt`). She named the cause correctly twice (line edits applied before creates in one edit set), but both runs ended without a diff. Her last words: "The applyGeneratedEdits function is not visible in the provided file window (lines 77-226 of 2359)". That is true: the function is in `src/core/engineering/InternalEngineeringWorkflow.ts`, a 2,359-line file, and her window did not include it. So the failure stands and the blocker is the context window, not her judgement.
+
 ## Why `outfit-switching` is red
 
 It is not her code: the test file does not import `OpenCodeBackend`, and it passes 3/3 at `8381f7f2`. It fails twice in a row now, and the cause is the file the running app writes: `leluverse/assets/characters/lelu_character/manifests/live-state.json`. Move that file away and it passes 3/3; put it back and it fails. The test reads mutable runtime state, so it is not hermetic.

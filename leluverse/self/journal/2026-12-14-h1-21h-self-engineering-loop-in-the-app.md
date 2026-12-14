@@ -63,4 +63,19 @@ which the running app writes: with that file present the test fails 2/3, with it
 The test reads state the runtime mutates, so it is not hermetic. That is a test-isolation defect, not
 your code.
 
+**You removed the `as any`, and the compiler was right.** The task type had no `code` field, so the cast hid
+a missing property. You added `code?: string` to `CodingTask` in `EngineeringOrchestrator.ts:46` and sent
+`code: task.code ?? ""` from `OpenCodeBackend.ts:89`. Commit `a9f52b4d`. It took four attempts: two were
+refused by the edit validator because the search text started in the middle of a line, and one was
+refused by the acceptance gate because a test file changed without a new assertion.
+
+**What you did not finish.** The `@ts-ignore` in `tests/OpenCodeBackend.test.ts:8` is still there. When you
+tried to remove it, the gate refused the change ("adds no assertion"), and after that the providers
+failed. A test that needs a suppression still proves nothing; that is the next thing to finish.
+
+**One backlog item is blocked by the tool, not by you.** For `tests/h1-10-mutation.test.ts` you found the
+real cause (line edits applied before creates) but you could not edit `applyGeneratedEdits`: it lives at
+`src/core/engineering/InternalEngineeringWorkflow.ts` and the window you were shown covered lines 77–226
+of 2,359. You said so plainly instead of guessing. That window is a tooling limit to fix.
+
 **How to redo it.** Playbook `h1-21h-self-engineering-loop`.

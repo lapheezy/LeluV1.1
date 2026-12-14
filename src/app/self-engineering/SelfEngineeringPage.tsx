@@ -96,6 +96,22 @@ export default function SelfEngineeringPage() {
   const [error, setError] = useState<string | null>(null);
   const [applied, setApplied] = useState<ApplyResult | null>(null);
   const [status, setStatus] = useState<string>("checking…");
+  /*
+   * H1.21H part 5: an apply is a real write plus a git commit, and under load
+   * it took 90+ seconds with nothing on screen to say so. A silent wait looks
+   * like a dead page, so the wait counts the seconds and says what is running.
+   */
+  const [applySeconds, setApplySeconds] = useState(0);
+
+  useEffect(() => {
+    if (busy !== "applying") {
+      setApplySeconds(0);
+      return;
+    }
+    const startedAt = Date.now();
+    const timer = setInterval(() => setApplySeconds(Math.round((Date.now() - startedAt) / 1000)), 1_000);
+    return () => clearInterval(timer);
+  }, [busy]);
 
   useEffect(() => {
     void (async () => {
@@ -206,7 +222,7 @@ export default function SelfEngineeringPage() {
             {busy === "running"
               ? "running — she is reading, editing and testing"
               : busy === "applying"
-                ? "applying — approval recorded"
+                ? `applying — writing the files and committing (${applySeconds}s)`
                 : committed
                   ? `applied and committed ${committed.slice(0, 8)}`
                   : waiting
@@ -297,7 +313,7 @@ export default function SelfEngineeringPage() {
                     Applying writes these files to the real project and commits them. Every check above passed against this exact patch.
                   </div>
                   <button type="button" onClick={() => void approve()} disabled={busy !== "idle"} style={{ ...button, justifySelf: "start", opacity: busy === "idle" ? 1 : 0.5 }}>
-                    {busy === "applying" ? "Applying and committing…" : `Approve and apply ${run.filesChanged.length} file(s)`}
+                    {busy === "applying" ? `Applying and committing… ${applySeconds}s` : `Approve and apply ${run.filesChanged.length} file(s)`}
                   </button>
                 </div>
               ) : (
