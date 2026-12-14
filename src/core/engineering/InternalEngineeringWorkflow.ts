@@ -1094,7 +1094,10 @@ export async function runInternalEngineering(
     const candidates = rankCandidatePaths(trimmedObjective, sources);
     const selection = await ask("selection", {
       system: SELECTION_SYSTEM,
-      maxTokens: 1_200,
+      // A selection is one small JSON object. 1,200 exceeded a provider's
+      // 1,000-output-token-per-minute window and the whole run was refused
+      // before any file was read; 900 answers the same question.
+      maxTokens: 900,
       temperature: 0,
       // H1.21G measured a selection reply cut at 127 characters with
       // `finishReason: length`: the hidden reasoning used the whole budget.
