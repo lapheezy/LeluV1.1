@@ -32,7 +32,7 @@ const TEST_FILE = ['import assert from "node:assert/strict";', 'import test from
 
 const OBJECTIVE = "Give the demo module a single exported value that says which runtime it describes";
 
-function copyFactory(): CopyFactory & { last(): IsolatedCopy } {
+function copyFactory(overrides: Record<string, string> = {}): CopyFactory & { last(): IsolatedCopy } {
   const created: IsolatedCopy[] = [];
   return {
     last() {
@@ -44,6 +44,7 @@ function copyFactory(): CopyFactory & { last(): IsolatedCopy } {
       const files = new Map<string, string>([
         ["src/core/engineering/Demo.ts", SOURCE],
         ["tests/demo-engineering.test.ts", TEST_FILE],
+        ...Object.entries(overrides),
       ]);
       const original = new Map(files);
       const copy: IsolatedCopy = {
@@ -223,6 +224,44 @@ test("a named existing test is read, and a create cannot replace it", async () =
   );
   assert.equal(run.filesChanged.length, 0);
   assert.equal(await factory.last().read("tests/demo-engineering.test.ts"), TEST_FILE);
+});
+
+test("the repository's existing test for the module is found, not guessed", async () => {
+  // The selection names no test. The test file already imports the module, so
+  // the loop must find it from the module's real name and put it in the window.
+  const selection = json({
+    files: ["src/core/engineering/Demo.ts"],
+    issue: "The module has no single description of the runtime.",
+    plan: "Add the description beside the constants.",
+    tests: [],
+  });
+  const implementation = json({
+    plan: "Add the description and extend the existing test.",
+    edits: [
+      { path: "src/core/engineering/Demo.ts", lineFrom: 2, lineTo: 2, replaceLines: 'const B = 2;\nconst DESCRIBES = "node";' },
+      { path: "tests/demo-engineering.test.ts", lineFrom: 2, lineTo: 2, replaceLines: 'import test from "node:test";\nimport assert from "node:assert/strict";\nassert.equal(typeof Demo, "object");' },
+    ],
+  });
+  const factory = copyFactory({
+    "tests/demo-engineering.test.ts": [
+      'import test from "node:test";',
+      'import assert from "node:assert/strict";',
+      'import { A } from "../src/core/engineering/Demo.ts";',
+      "test('Demo exposes A', () => assert.equal(A, 1));",
+      "",
+    ].join("\n"),
+  });
+
+  const run = await runInternalEngineering(OBJECTIVE, {
+    copyFactory: factory,
+    reason: reasoner([selection, implementation]),
+  });
+
+  assert.ok(
+    run.filesInspected.includes("tests/demo-engineering.test.ts"),
+    "a test that references the changed module is in front of her",
+  );
+  assert.ok(run.attribution.some((entry) => entry.action === "test.found"));
 });
 
 test("without a decision the same change stops at the one stop", async () => {

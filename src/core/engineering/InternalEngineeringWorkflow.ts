@@ -1232,7 +1232,42 @@ export async function runInternalEngineering(
 
     const issue = typeof picked.issue === "string" ? picked.issue : "";
     const analysisPlan = typeof picked.plan === "string" ? picked.plan : "";
-    const candidateTests = stringList(picked.tests).filter((path) => TEST_FILE_PATTERN.test(path));
+    const selectedTests = stringList(picked.tests).filter((path) => TEST_FILE_PATTERN.test(path));
+    /**
+     * THE REPOSITORY'S OWN TEST FOR THIS MODULE IS PART OF THE CHANGE.
+     *
+     * Measured in H1.21D3: she changed LanguageObserver correctly, the
+     * selection named no test, and the loop asked her to write one. She had
+     * never seen `tests/cultural-fluency-h1-21d2.test.ts`, which already
+     * imports `extractTeachings`, so she guessed `noteUserInput` and
+     * `getProfile`, created a new file and the test failed on an API that does
+     * not exist. A test that already imports the changed module is found from
+     * the module's real name, not from the model's memory.
+     */
+    const probingCopy = copy;
+    const relatedTestsFor = async (modules: string[]): Promise<string[]> => {
+      const names = modules
+        .map((path) => path.split("/").pop()!.replace(/\.(ts|tsx)$/, ""))
+        .filter((name) => name.length > 2);
+      if (names.length === 0) return [];
+      const found: string[] = [];
+      for (const path of tests) {
+        if (found.length >= 3) break;
+        const content = await probingCopy.read(path);
+        if (!content) continue;
+        if (names.some((name) => new RegExp(`\\b${name}\\b`).test(content))) found.push(path);
+      }
+      return found;
+    };
+    const discoveredTests = await relatedTestsFor(chosen.filter((path) => !TEST_FILE_PATTERN.test(path)));
+    if (discoveredTests.length > 0) {
+      record({
+        actor: "lelu-tool-execution",
+        action: "test.found",
+        detail: `${discoveredTests.join(", ")} already reference the changed module; they are its real test, so she extends them instead of guessing a new API.`,
+      });
+    }
+    const candidateTests = [...new Set([...selectedTests, ...discoveredTests])];
     /**
      * A TEST SHE NAMED IS PART OF THE CHANGE, SO IT IS PART OF THE WINDOW.
      *
@@ -1348,7 +1383,9 @@ export async function runInternalEngineering(
             ]
           : []),
         "",
-        candidateTests.length ? `Relevant existing tests: ${candidateTests.join(", ")}` : "No existing test was identified.",
+        candidateTests.length
+          ? `Relevant existing tests (these already exercise the files above; EXTEND one with a line edit): ${candidateTests.join(", ")}`
+          : "No existing test was identified.",
         "",
         persistenceContract,
         "",
@@ -1368,6 +1405,7 @@ export async function runInternalEngineering(
         "- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.",
         '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
         "- You MUST add or extend a node:test test under tests/ that exercises the change.",
+        "  When a relevant existing test is listed above, extend THAT file with a line edit and use its real imports and API.",
         "- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.",
         "- Keep the change small; it must pass a strict TypeScript build.",
         "- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.",
