@@ -46,4 +46,21 @@ error-shape wrapper. Those attempts are kept in `.lelu-runtime/self-engineering/
 work and are still red; they are listed in `docs/missions/h1-21h/README.md`, and none of them is about
 the loop.
 
+**You fixed your own breakage.** Your cycle-1 change made `contacted` true whenever the socket answered,
+so a `not_configured` reply read as contacted and `tests/opencode-integration.test.ts:97` went red. The
+loop put the real failure in front of you (7 tests, 6 pass, 1 fail, `true !== false` at line 97). Your
+first plan was only "Fix health logic to not mark not_configured as contacted", and your second attempt
+changed the `run()` signature instead of `health()` — both runs failed their checks. Your third plan
+was right: "use the server-provided contacted flag when present, defaulting to true only when absent".
+You changed one line to `contacted: typeof body.contacted === "boolean" ? body.contacted : true` and
+both the failing test and your own tests went green. Commit `8b58fa0d`, applied by the loop after the
+owner pressed approve. You did not remove the `as any` in `run()`, though you were asked to; that is
+still yours to clean.
+
+**One red test was not yours.** `tests/outfit-switching.test.ts` failed after your cycles, but it does
+not import your file and it passes at `8381f7f2`. The cause is `leluverse/assets/characters/lelu_character/manifests/live-state.json`,
+which the running app writes: with that file present the test fails 2/3, with it removed it passes 3/3.
+The test reads state the runtime mutates, so it is not hermetic. That is a test-isolation defect, not
+your code.
+
 **How to redo it.** Playbook `h1-21h-self-engineering-loop`.

@@ -84,6 +84,27 @@ Causes, as far as the evidence shows: the two `opencode-integration` failures ar
 
 ## Screenshots
 
-`artifacts/h1-21h/`: `03` page idle, `04` run awaiting approval, `05` commit `b2ec34f3` from part 2B, `08`/`09` cycle 1 before and after approval, `10`/`11` cycle 2 before and after approval.
+`artifacts/h1-21h/`: `03` page idle, `04` run awaiting approval, `05` commit `b2ec34f3` from part 2B, `08`/`09` cycle 1 before and after approval, `10`/`11` cycle 2 before and after approval, `12` her regression fix awaiting approval, `14` the Genesis scene page, `16`/`17` the command palette with "Open Self Engineering — run the loop, approve, commit" visible.
 
-`06-palette-command.png` was removed: the scene page did not open the palette under automation, so the image did not show the command. The command itself is in `GenesisCommandPalette.tsx` and the page it opens is screenshot `03`.
+Part 4 added: `logs/opencode-integration-before.txt` (7 tests, 6 pass, 1 fail, `TEST_EXIT:1`), `logs/opencode-integration-after.txt` (7/7, `TEST_EXIT:0`), `logs/her-opencode-tests.txt` (2/2), `logs/outfit-switching.txt` (two runs, both red, and no import of her file), `logs/outfit-switching-cause.txt` (red with the runtime file, green without it), `logs/full-suite-after-her-fix.txt`.
+
+## Part 4 — her regression fix
+
+Her own words before her third attempt: "Replace the hard‑coded `contacted: true` in the successful health response with logic that uses the server‑provided `contacted` flag when present, defaulting to true only when absent." Her diff, one line:
+
+```
+-      contacted: true,
++        contacted: typeof body.contacted === "boolean" ? body.contacted : true,
+```
+
+Her first two attempts failed their own checks: the first planned only "Fix health logic to not mark not_configured as contacted" and changed nothing in `health()`; the second changed the `run()` signature and left `health()` alone. Commit `8b58fa0d`, applied by the loop after the approval, recorded in `approvals/internal-mxmo0co0-dm7f8f.json`.
+
+She did not remove the `as any` in `run()` or the `@ts-ignore` in `tests/OpenCodeBackend.test.ts`; both remain. Her tests pass (`logs/her-opencode-tests.txt`, 2/2).
+
+## Why `outfit-switching` is red
+
+It is not her code: the test file does not import `OpenCodeBackend`, and it passes 3/3 at `8381f7f2`. It fails twice in a row now, and the cause is the file the running app writes: `leluverse/assets/characters/lelu_character/manifests/live-state.json`. Move that file away and it passes 3/3; put it back and it fails. The test reads mutable runtime state, so it is not hermetic.
+
+## Palette and scene page under automation
+
+The scene page loads but needs about 28 seconds before it takes input, and synthetic `Ctrl+K` did not open the palette. The real trigger is a `<button>` in the dock header; a forced click on it opens the palette with the command visible (`17-palette-self-engineering.png`). No app change was needed: the button works, the keyboard shortcut did not fire under automation.
