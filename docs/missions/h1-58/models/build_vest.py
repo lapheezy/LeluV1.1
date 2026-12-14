@@ -627,7 +627,7 @@ def pod(mesh, surf):
     # as a grey plate behind the dock, so the dock sits in the gel alone.
 
 
-def square_buckle(mesh, name, c, right, up, n, w=42.0, h=34.0, bar=7.0):
+def square_buckle(mesh, name, c, right, up, n, w=50.0, h=35.0, bar=8.0):
     """A square side-release buckle with a real body.
 
     B2 round 3: the old buckle was four 4.2 mm bars, so from the side it was a
@@ -807,17 +807,17 @@ def build(with_form=False):
     # down the chest (row 2, 60-100 mm), with smaller ones between them; the
     # rows are not the same height and no two petals share a size.
     panel(m, front, top_front, "V-01 front panel", VW.SEED, [5, 5, 5, 4, 3],
-          DRIPS_FRONT, skip=pod_skip, rs=(20.0, 30.0), gap=15.0,
+          DRIPS_FRONT, skip=pod_skip, rs=(20.0, 30.0), gap=16.0,
           tilt=(0.14, 0.50), elong=(0.30, 0.46),
-          rs_rows=[(26.0, 34.0), (23.0, 31.0), (21.0, 29.0), (20.0, 27.0),
-                   (19.0, 26.0)],
+          rs_rows=[(27.0, 35.0), (24.0, 32.0), (23.0, 30.0), (22.0, 29.0),
+                   (21.0, 28.0)],
           y_rows=[(34.0, 82.0), (86.0, 128.0), (132.0, 172.0), (176.0, 208.0),
                   (210.0, 234.0)])
     # item 6: the rear carries the same web with larger openings. 58-78 mm radii
     # against the front's 30-56 mm, and a fourth drip so the hem runs on round
     # the back to the far seam.
     panel(m, back, top_back, "V-02 back panel", VW.SEED + 9, [4, 4, 4, 3],
-          DRIPS_BACK, rs=(22.0, 32.0), gap=13.0,
+          DRIPS_BACK, rs=(22.0, 32.0), gap=16.0,
           tilt=(0.16, 0.55), elong=(0.30, 0.46),
           rs_rows=[(32.0, 40.0), (27.0, 35.0), (25.0, 33.0), (23.0, 31.0)],
           y_rows=[(38.0, 90.0), (94.0, 146.0), (150.0, 198.0), (202.0, 232.0)])

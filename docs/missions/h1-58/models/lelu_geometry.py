@@ -435,7 +435,24 @@ def write_glb(mesh, path, name="model"):
                 entry["extensions"] = {"KHR_materials_emissive_strength":
                                        {"emissiveStrength": round(float(peak), 3)}}
                 ext_used.add("KHR_materials_emissive_strength")
-        if m.get("trans") or m.get("alpha"):
+        if m.get("gel"):
+            # B2 round 3: the gel is a transmissive solid in the viewer too, not
+            # a blended sheet. KHR_materials_transmission lets what is behind it
+            # show through, KHR_materials_volume gives it a real interior, so a
+            # 9 mm strand reads deep at its middle and clear at its skin, and the
+            # IOR bends the body behind it.
+            entry["alphaMode"] = "OPAQUE"
+            ext = entry.setdefault("extensions", {})
+            ext["KHR_materials_transmission"] = {
+                "transmissionFactor": float(m.get("transmission", 0.92))}
+            ext["KHR_materials_volume"] = {
+                "thicknessFactor": float(m.get("thickness", 0.009)),
+                "attenuationDistance": float(m.get("atten", 0.045)),
+                "attenuationColor": [0.10, 0.26, 0.02]}
+            ext["KHR_materials_ior"] = {"ior": 1.45}
+            ext_used.update(["KHR_materials_transmission", "KHR_materials_volume",
+                             "KHR_materials_ior"])
+        if m.get("trans") or (m.get("alpha") and not m.get("gel")):
             # Blended transparency rather than transmission: a viewer's
             # transmission pass samples the bright backdrop and the dark cover
             # glass came out as a milky white panel. Blended alpha keeps the

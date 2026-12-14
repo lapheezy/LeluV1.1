@@ -141,6 +141,12 @@ class GelMaterials(unittest.TestCase):
             self.assertIn("gel_deep", names)
 
     def test_glb_keeps_the_alpha(self):
+        """Round 3: the gel leaves as a transmissive solid, not a blended sheet.
+
+        alphaMode BLEND alone shows the backdrop through the gel, not the body.
+        KHR_materials_transmission with KHR_materials_volume gives it an
+        interior, so the viewer shows what is behind the gel and how deep it is.
+        """
         mesh = build()
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "vest.glb")
@@ -150,10 +156,19 @@ class GelMaterials(unittest.TestCase):
             js_len = int.from_bytes(blob[12:16], "little")
             gltf = json.loads(blob[20:20 + js_len])
             by_name = {m["name"]: m for m in gltf["materials"]}
+            self.assertIn("KHR_materials_transmission", gltf["extensionsUsed"])
+            self.assertIn("KHR_materials_volume", gltf["extensionsUsed"])
             for name in ("gel_neon", "gel_jade"):
-                self.assertEqual(by_name[name]["alphaMode"], "BLEND")
-                self.assertLess(by_name[name]["pbrMetallicRoughness"]
-                                ["baseColorFactor"][3], 1.0)
+                gm = by_name[name]
+                self.assertEqual(gm["alphaMode"], "OPAQUE")
+                self.assertGreater(
+                    gm["extensions"]["KHR_materials_transmission"]["transmissionFactor"],
+                    0.8)
+                self.assertGreater(
+                    gm["extensions"]["KHR_materials_volume"]["thicknessFactor"], 0.001)
+                # alpha stays 1.0: transmission is the mechanism, not blending
+                self.assertEqual(by_name[name]["pbrMetallicRoughness"]
+                                 ["baseColorFactor"][3], 1.0)
 
 
 class CleanMesh(unittest.TestCase):

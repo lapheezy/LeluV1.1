@@ -211,8 +211,13 @@ def largest(m, step=4):
     return full & m
 
 
-def count_holes(m, step=2, min_frac=0.0004):
-    """Count enclosed voids in a mask: the openings woven through the vest."""
+def count_holes(m, step=2, min_frac=0.0016):
+    """Count enclosed voids in a mask: the openings woven through the vest.
+
+    B2 round 3: 0.0016 of the frame, so a pinhole between three strands (under
+    about 15 mm) is not counted as an opening on either image. The sheet and the
+    model are then counted by the same rule.
+    """
     h, w = m.shape
     small = m[::step, ::step]
     free = ~small
