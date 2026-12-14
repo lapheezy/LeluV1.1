@@ -2,7 +2,7 @@
 date: 2026-12-14
 title: The sixty seconds she found and fixed
 by: Codebuff, for the owner
-commits: pending
+commits: fd087e97
 playbooks: h1-33-offline-local-runtime
 ---
 

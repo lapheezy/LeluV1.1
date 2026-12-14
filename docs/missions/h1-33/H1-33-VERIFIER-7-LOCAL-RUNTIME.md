@@ -926,6 +926,8 @@ previous run's label in the heading, which I fixed before the later pictures.
   79 s.
 - The probe's expectation and her fix disagree on rounding; the record keeps both.
 
+Journal: `leluverse/self/journal/2026-12-14-duration-sixty.md` (commit `fd087e97`).
+
 ### 22.7 The full suite after this change
 
 `npm test`, log `evidence/full-suite-final8.log`: **4,204 tests, 4,156 pass, 15 fail, 33 skipped,
