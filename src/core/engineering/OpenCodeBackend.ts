@@ -86,7 +86,7 @@ export default class OpenCodeBackend implements CodingBackend {
         workspace: task.workspaceId,
         checks: task.checks ?? [],
         allowedPaths: task.allowedPaths ?? [],
-         code: (task as any).code ?? "",
+         code: task.code ?? "",
       }),
       signal: AbortSignal.any([signal, AbortSignal.timeout(150_000)]),
     });

@@ -43,6 +43,7 @@ export interface CodingTask {
   checks?: string[];
   /** Merge/push are never implied. */
   requiresMerge?: boolean;
+  code?: string;
 }
 
 export interface CommandRecord {
