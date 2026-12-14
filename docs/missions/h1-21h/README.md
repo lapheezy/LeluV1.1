@@ -179,7 +179,9 @@ A test in `tests/h1-21h-edit-limit.test.ts` puts a `{` in a template literal, a 
 
 **The ask is smaller.** The revision prompt asks for one edit and says a short complete answer beats a long cut-off one. A starved or empty reply is retried with the narrow contract (one edit, 2,500 tokens, a third of the context), not with a bigger budget; the doubling in the reasoner is gone, because a 12k reply starves too.
 
-**Her run, twice, both stopped by the lanes.** Groq is at its daily token limit (`Used 198066` of `200000`, reset in 47 minutes) and OpenRouter's free daily allowance is spent until 00:00Z on 15 December. Her first attempt wrote the right file and passed syntax and typecheck, then failed the test; the revision could not be generated. No apply ran, so the counter is still unphotographed.
+**A small probe is not a lane.** At 04:56 a 5-token Groq request answered `HTTP 200`, so the next run was started: it failed with `Used 198342, Requested 8521` — 1,658 of 200,000 tokens were left, enough for a one-word probe and nothing like a revision. Groq's own message names the wait (49 minutes); OpenRouter's free allowance is spent until 00:00Z on 15 December. The server restart also cleared a 15-minute quota cooldown that was still skipping Groq, which is why the same run that was skipped now reached the provider.
+
+**Her runs, all stopped by the lanes.** Groq is at its daily token limit (`Used 198066` of `200000`, reset in 47 minutes) and OpenRouter's free daily allowance is spent until 00:00Z on 15 December. Her first attempt wrote the right file and passed syntax and typecheck, then failed the test; the revision could not be generated. No apply ran, so the counter is still unphotographed.
 
 **She reached the file this time.** Her run on 2026-12-14 04:05 changed `src/core/engineering/InternalEngineeringWorkflow.ts` only, passed syntax and typecheck, and the test still failed; the revision then could not be generated because Groq hit its daily token limit (429, 39 minutes) and OpenRouter returned no usable text. So h1-10 did not land.
 
