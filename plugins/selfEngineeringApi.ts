@@ -63,6 +63,7 @@ import { createReasoningRouter } from "../src/core/engineering/ReasoningRouter.t
 import type { EngineerAdapter } from "./engineerApi.ts";
 import { createIsolatedCopyFactory } from "./isolatedCopy.ts";
 import { applyPersistedRun, commitAppliedRun } from "./engineeringApply.ts";
+import { ensureInternalPrincipal, readInternalPrincipal } from "./engineeringPrincipalStore.ts";
 import { loadEnvFilesIntoProcess } from "./loadEnvFiles.ts";
 
 interface Req {
@@ -262,11 +263,23 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
                 paidProvidersUsed: [],
               },
               workflow: {
-                steps: ["receive", "inspect", "analyse", "propose", "stage", "syntax", "test", "typecheck", "revise", "diff", "request-approval"],
-                appliesChanges: false,
+                steps: ["receive", "inspect", "analyse", "propose", "stage", "syntax", "test", "typecheck", "revise", "diff", "request-approval", "apply", "commit"],
+                // H1.21H: `/apply` writes the approved change and commits it.
+                appliesChanges: true,
                 approvesChanges: false,
-                approvalRequires: "an owner session (lelu-session or supabase); the local development identity is refused",
+                approvalRequires: "the owner's own page (same-origin, no sign-in) pressing approve; the run must be awaiting approval",
               },
+              principal: (() => {
+                const record = readInternalPrincipal();
+                return record
+                  ? {
+                      installed: true,
+                      principalId: record.principalId,
+                      issuedAt: record.issuedAt,
+                      paths: [...record.scope.paths],
+                    }
+                  : { installed: false, principalId: null, issuedAt: null, paths: [] };
+              })(),
             });
           } catch (error) {
             send(res, { ok: false, error: error instanceof Error ? error.message : String(error) }, 503);
@@ -318,7 +331,24 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
           const payload = await readBody(req);
 
           if (route === "/api/self/engineering/run") {
-            const objective = String(payload.objective ?? "").trim();
+            /*
+             * A GOAL, NOT A TASK.
+             *
+             * H1.21H part 3: she must find the work herself. This objective
+             * names her own engineering quality and the repository's real
+             * state and nothing else; the workflow shows her the real source
+             * and test file list, and she chooses the files, the defect and
+             * the reason. Her choice comes back in the run's `plan` and
+             * `summary`, which the page shows.
+             */
+            const GOAL_OBJECTIVE =
+              "Judge your own engineering quality from this repository as it really is. Find ONE real defect or real gap " +
+              "that matters in the code you can see, state in your plan why it matters, and fix it with the smallest honest " +
+              "change plus a test that would fail without your change. Do not create a toy helper, a placeholder or a function " +
+              "that exists only to prove the loop. If the first real defect you find is too big for one change, say so and " +
+              "choose the next real one.";
+            const wantsGoal = payload.goal === true;
+            const objective = wantsGoal ? GOAL_OBJECTIVE : String(payload.objective ?? "").trim();
             if (objective.length < 12) {
               send(res, { ok: false, error: "An engineering objective of at least 12 characters is required." }, 400);
               return;
@@ -536,7 +566,27 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
             };
             mkdirSync(path.dirname(approvalFile), { recursive: true });
             writeFileSync(approvalFile, JSON.stringify(approval, null, 1));
-            const outcome = applyPersistedRun({ workspaceRoot: adapter.workspaceRoot, persistRoot, runId });
+            /*
+             * The applier checks the internal engineering principal's recorded
+             * scope, so this runtime must hold the record. Installing here is
+             * the server side of the same authority the browser principal
+             * issues: same key, same scope defaults, durable in the runtime
+             * store file. No principal, no apply.
+             */
+            const principal = ensureInternalPrincipal({
+              issuedBy: localOwner ? "owner:local-development-ui" : "owner:engineering-api",
+            });
+            if (!principal.installed) {
+              writeFileSync(approvalFile, JSON.stringify({ ...approval, applied: false, error: principal.error }, null, 1));
+              send(res, { ok: false, error: principal.error ?? "The internal engineering principal is not installed." }, 503);
+              return;
+            }
+            const outcome = applyPersistedRun({
+              workspaceRoot: adapter.workspaceRoot,
+              persistRoot,
+              runId,
+              principalStoreFile: principal.file,
+            });
             if (!outcome.ok) {
               writeFileSync(approvalFile, JSON.stringify({ ...approval, applied: false, error: outcome.detail }, null, 1));
               send(res, { ok: false, error: outcome.detail, refused: outcome.refused ?? null, applied: [] }, 409);
@@ -583,6 +633,12 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
                 applied: outcome.applied,
                 backupDir: outcome.backupDir,
                 approval: { by: approval.by, provider: approval.provider, via: approval.via, at: approval.at },
+                principal: {
+                  principalId: principal.record.principalId,
+                  issuedAt: principal.record.issuedAt,
+                  paths: [...principal.record.scope.paths],
+                  scopeCheck: "the applier refused any path outside this scope",
+                },
                 commit: commit.ok ? commit.sha : null,
                 commitError: commit.ok ? null : commit.error,
                 appliedToRealProject: true,

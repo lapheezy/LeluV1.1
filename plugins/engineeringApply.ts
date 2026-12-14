@@ -43,6 +43,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { principalStoreFile, readInternalPrincipal } from "./engineeringPrincipalStore.ts";
+import { principalCoversPath } from "../src/core/engineering/InternalEngineeringScope.ts";
 
 
 export interface PersistedRunFile {
@@ -112,6 +114,8 @@ export function applyPersistedRun(options: {
   runId: string;
   paths?: string[];
   now?: () => number;
+  /** Where the principal's durable record lives; tests pass their own file. */
+  principalStoreFile?: string;
 }): ApplyOutcome {
   const { workspaceRoot, persistRoot, runId } = options;
   const run = readRun(persistRoot, runId);
@@ -142,19 +146,34 @@ export function applyPersistedRun(options: {
   const targets = [...changes, ...deleted].filter((entry) => !requested || requested.has(entry.path));
   if (targets.length === 0) return refuse(`Run "${runId}" has no changed files to apply.`);
 
+  /*
+   * The principal's own scope, read from its durable record. No record, no
+   * apply: an authority that cannot be found is not an authority. The rule is
+   * `principalCoversPath` from `InternalEngineeringScope`, the same function
+   * the browser principal uses, so the two paths cannot disagree. H1.21H.
+   */
+  const principal = readInternalPrincipal(options.principalStoreFile);
+  if (!principal) {
+    return refuse(
+      `No internal engineering principal record was found at ${principalStoreFile(options.principalStoreFile)}, ` +
+        "so nothing may be applied. Install the principal in this runtime first.",
+    );
+  }
+
   // ---- preconditions: scope, path safety, and the stale check ----
   for (const entry of targets) {
     const relative = entry.path.replace(/^\.?\//, "");
     if (!SAFE_PATH.test(relative) || relative.split("/").includes("..")) {
       return refuse(`"${relative}" is outside the paths an engineering change may touch (src/ or tests/, .ts/.tsx).`, relative);
     }
-    /*
-     * The scope on this path is `SAFE_PATH` above: `src/` or `tests/`, `.ts`
-     * or `.tsx`, no `..`. It is narrower than the internal principal's recorded
-     * scope (which also names plugins/, scripts/ and docs/), so the gate got
-     * stricter, not looser, when the principal's browser store left this
-     * Node-only program. H1.21H.
-     */
+    if (!principalCoversPath(principal, relative)) {
+      return refuse(
+        `The internal engineering principal's scope (${principal.scope.paths.join(", ")}) does not cover ` +
+          `"${relative}". Nothing was written.`,
+        relative,
+      );
+    }
+    /* `SAFE_PATH` above stays as an extra, stricter limit on top of the scope. */
     const absolute = path.join(workspaceRoot, relative);
     const expected = run.baseHashes?.[relative];
     const current = existsSync(absolute) ? fileDigest(readFileSync(absolute, "utf8")) : null;

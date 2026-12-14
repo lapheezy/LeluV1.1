@@ -225,6 +225,14 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
+            /*
+             * H1.21H: Groq sits behind Cloudflare, and a request with no
+             * User-Agent is answered `403 error code: 1010` — every run died
+             * at the reasoning step while the key was fine. The browser's
+             * stack sends one on its own; Node does not, so this path says
+             * who it is.
+             */
+            "User-Agent": "LELU-Engineering/1.0 (+https://github.com/lapheezy/LeluV1.1)",
             // Direct server-side call: the real header. The value is never
             // returned, logged or attached to an error.
             Authorization: `Bearer ${credential.key}`,

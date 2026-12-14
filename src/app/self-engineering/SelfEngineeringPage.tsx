@@ -134,6 +134,32 @@ export default function SelfEngineeringPage() {
     }
   }, [objective]);
 
+  /*
+   * Hand her the goal, not the task: she reads the repository's real file list
+   * and chooses the defect and the reason herself. Nothing in the page says
+   * what to change.
+   */
+  const handGoal = useCallback(async () => {
+    setBusy("running");
+    setError(null);
+    setApplied(null);
+    setRun(null);
+    try {
+      const response = await fetch("/api/self/engineering/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goal: true }),
+      });
+      const body = (await response.json()) as { ok?: boolean; run?: RunResult; error?: string };
+      if (body.run) setRun(body.run);
+      else setError(body.error ?? `The run returned no result (HTTP ${response.status}).`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setBusy("idle");
+    }
+  }, []);
+
   const approve = useCallback(async () => {
     if (!run) return;
     setBusy("applying");
@@ -155,7 +181,8 @@ export default function SelfEngineeringPage() {
   }, [run]);
 
   const acceptance = run?.attribution.find((entry) => entry.action === "check.test-acceptance");
-  const waiting = run?.status === "awaiting-approval";
+  const committed = applied?.commit ?? null;
+  const waiting = run?.status === "awaiting-approval" && !committed;
 
   return (
     <div style={{ minHeight: "100vh", background: "#07060f", color: ink, padding: "28px 22px", fontFamily: "system-ui, sans-serif" }}>
@@ -176,7 +203,17 @@ export default function SelfEngineeringPage() {
         <section style={panel}>
           <div style={{ fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: dim }}>Loop state</div>
           <div style={{ fontSize: 15, marginTop: 6 }} data-testid="loop-state">
-            {busy === "running" ? "running — she is reading, editing and testing" : busy === "applying" ? "applying — approval recorded" : waiting ? "awaiting your approval" : run ? `run ended ${run.status}` : "idle"}
+            {busy === "running"
+              ? "running — she is reading, editing and testing"
+              : busy === "applying"
+                ? "applying — approval recorded"
+                : committed
+                  ? `applied and committed ${committed.slice(0, 8)}`
+                  : waiting
+                    ? "awaiting your approval"
+                    : run
+                      ? `run ended ${run.status}`
+                      : "idle"}
           </div>
           <div style={{ fontSize: 12, color: dim, marginTop: 4 }}>{status}</div>
         </section>
@@ -190,9 +227,12 @@ export default function SelfEngineeringPage() {
             rows={3}
             style={{ width: "100%", marginTop: 8, boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: ink, border: "1px solid rgba(255,255,255,0.14)", borderRadius: 10, padding: 10, fontSize: 13 }}
           />
-          <div style={{ marginTop: 10 }}>
+          <div style={{ marginTop: 10, display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button type="button" onClick={() => void start()} disabled={busy !== "idle"} style={{ ...button, opacity: busy === "idle" ? 1 : 0.5 }}>
               {busy === "running" ? "Running…" : "Run the loop"}
+            </button>
+            <button type="button" onClick={() => void handGoal()} disabled={busy !== "idle"} style={{ ...button, opacity: busy === "idle" ? 1 : 0.5 }} data-testid="hand-goal">
+              {busy === "running" ? "She is choosing…" : "Hand her the goal — she chooses the work"}
             </button>
           </div>
         </section>
@@ -239,7 +279,19 @@ export default function SelfEngineeringPage() {
 
             <section style={panel}>
               <div style={{ fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: dim }}>Your approval</div>
-              {waiting ? (
+              {committed ? (
+                <div style={{ marginTop: 8, fontSize: 13 }} data-testid="commit">
+                  <div style={{ color: "#86efac" }}>
+                    Applied {applied?.applied.length ?? 0} file(s) and committed {committed.slice(0, 8)}.
+                  </div>
+                  <div style={{ ...mono, color: "#86efac", marginTop: 4 }}>{committed}</div>
+                  {applied?.approval ? (
+                    <div style={{ color: dim, marginTop: 4 }}>
+                      Approval: {applied.approval.by} ({applied.approval.provider}, {applied.approval.via})
+                    </div>
+                  ) : null}
+                </div>
+              ) : waiting ? (
                 <div style={{ marginTop: 8, display: "grid", gap: 10 }}>
                   <div style={{ fontSize: 13, color: dim }}>
                     Applying writes these files to the real project and commits them. Every check above passed against this exact patch.
@@ -253,21 +305,9 @@ export default function SelfEngineeringPage() {
                   This run is <strong>{run.status}</strong>, so there is nothing to approve. A change is only offered for approval when every check passed.
                 </p>
               )}
-              {applied ? (
+              {applied && !applied.commit ? (
                 <div style={{ marginTop: 12, fontSize: 13 }} data-testid="commit">
-                  {applied.commit ? (
-                    <>
-                      <div style={{ color: "#86efac" }}>Applied {applied.applied.length} file(s) and committed.</div>
-                      <div style={{ ...mono, color: "#86efac", marginTop: 4 }}>{applied.commit}</div>
-                      {applied.approval ? (
-                        <div style={{ color: dim, marginTop: 4 }}>
-                          Approval: {applied.approval.by} ({applied.approval.provider}, {applied.approval.via})
-                        </div>
-                      ) : null}
-                    </>
-                  ) : (
-                    <div style={{ color: "#fca5a5" }}>{applied.error ?? applied.commitError ?? "The apply did not commit."}</div>
-                  )}
+                  <div style={{ color: "#fca5a5" }}>{applied.error ?? applied.commitError ?? "The apply did not commit."}</div>
                 </div>
               ) : null}
             </section>

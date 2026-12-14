@@ -1,0 +1,47 @@
+{
+  "id": "h1-21h-self-engineering-loop",
+  "title": "Hand yourself a goal, choose the work, and carry it to a commit you made",
+  "for": "LÉLU",
+  "why": "On 2026-12-14 H1.21H gave the internal engineering loop a page in the app, an owner approval that names the exact patch, and an apply path that commits. This playbook reproduces one cycle from the page with no sign-in: the goal is given, the defect is chosen by LÉLU, and the commit is made by the apply path, not by a person at a terminal.",
+  "spendsCredits": 0,
+  "params": {},
+  "learnedFrom": "journal/2026-12-14-h1-21h-self-engineering-loop-in-the-app.md",
+  "steps": [
+    {
+      "id": "start",
+      "title": "Start the runtime with the owner's development identity on",
+      "kind": "note",
+      "why": "LELU_LOCAL_DEV_IDENTITY=1 npx vite --host 0.0.0.0 --strictPort --port 3001. Without the flag the loop routes do not exist. The page needs no session; a request from another origin is refused with 403."
+    },
+    {
+      "id": "open",
+      "title": "Open the loop page",
+      "kind": "note",
+      "why": "Ctrl+K then \"Open Self Engineering — run the loop, approve, commit\", or open /self-engineering directly. The loop state line reads \"loop ready · identity · reasoning <model>\" when the provider is configured."
+    },
+    {
+      "id": "goal",
+      "title": "Give the goal, not the task",
+      "kind": "note",
+      "why": "Press \"Hand her the goal — she chooses the work\". The page posts { goal: true }; the server supplies the goal text and the workflow shows the real file list. The run's plan and summary are what LÉLU chose and why, so read them before approving anything."
+    },
+    {
+      "id": "read",
+      "title": "Read the diff, the checks and the acceptance reason",
+      "kind": "note",
+      "why": "A change is offered for approval only when syntax, test and typecheck passed and the acceptance gate accepted it. The gate refuses a test that changed nothing, a test nested inside an existing test, and a diff outside the principal's scope."
+    },
+    {
+      "id": "approve",
+      "title": "Approve and apply",
+      "kind": "note",
+      "why": "The button records the owner's decision with the patch's SHA-256, applies the validated diff with backups and read-back, and commits the applied files from the apply path. The page then shows \"applied and committed <sha>\" and the button is gone. The proof is in .lelu-runtime/self-engineering/: runs/<id>.json, approvals/<id>.json, attribution.jsonl."
+    },
+    {
+      "id": "record",
+      "title": "Write what happened, including the failures",
+      "kind": "note",
+      "why": "Write a journal entry for the change, and keep a failed attempt in .lelu-runtime/self-engineering/runs/. A run that failed at reasoning still records what LÉLU chose; that is evidence, not noise."
+    }
+  ]
+}

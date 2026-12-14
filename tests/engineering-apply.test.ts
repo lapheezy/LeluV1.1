@@ -12,13 +12,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { applyPersistedRun, fileDigest, revertAppliedRun } from "../plugins/engineeringApply";
-import InternalEngineeringPrincipal from "../src/core/engineering/InternalEngineeringPrincipal";
+import { ensureInternalPrincipal, principalStoreFile } from "../plugins/engineeringPrincipalStore";
 
 interface Fixture {
   root: string;
   persistRoot: string;
   copyRoot: string;
   runId: string;
+  /** Where the real principal record lives for this fixture's runtime. */
+  principalStoreFile: string;
 }
 
 function fixture(options: { projectFiles: Record<string, string>; copyFiles: Record<string, string>; baseHashes?: Record<string, string | null> }): Fixture {
@@ -61,11 +63,16 @@ function fixture(options: { projectFiles: Record<string, string>; copyFiles: Rec
       checks: [{ name: "typecheck", ok: true }],
     }),
   );
-  return { root, persistRoot, copyRoot, runId };
+  // The applier checks the principal's real record, so the fixture gives its
+  // runtime one — the same install the server performs at the apply route.
+  const principalFile = path.join(root, ".lelu-runtime", "runtime-store.json");
+  const installation = ensureInternalPrincipal({ file: principalFile, issuedBy: "test" });
+  assert.equal(installation.installed, true, installation.error ?? "");
+
+  return { root, persistRoot, copyRoot, runId, principalStoreFile: principalStoreFile(principalFile) };
 }
 
 test("a validated run is written to the real project and reads back identically", () => {
-  InternalEngineeringPrincipal.getInstance().install({ issuedBy: "test", now: 1 });
   const f = fixture({
     projectFiles: { "src/existing.ts": "export const a = 1;\n" },
     copyFiles: {
@@ -73,7 +80,7 @@ test("a validated run is written to the real project and reads back identically"
       "src/created.ts": "export const b = 3;\n",
     },
   });
-  const outcome = applyPersistedRun({ workspaceRoot: f.root, persistRoot: f.persistRoot, runId: f.runId });
+  const outcome = applyPersistedRun({ workspaceRoot: f.root, persistRoot: f.persistRoot, runId: f.runId, principalStoreFile: f.principalStoreFile });
 
   assert.equal(outcome.ok, true, outcome.detail);
   assert.deepEqual(outcome.applied.sort(), ["src/created.ts", "src/existing.ts"]);
@@ -84,7 +91,6 @@ test("a validated run is written to the real project and reads back identically"
 });
 
 test("a target that changed since the run started is refused, not overwritten", () => {
-  InternalEngineeringPrincipal.getInstance().install({ issuedBy: "test", now: 1 });
   const f = fixture({
     projectFiles: { "src/moving.ts": "original\n" },
     copyFiles: { "src/moving.ts": "from the run\n" },
@@ -92,7 +98,7 @@ test("a target that changed since the run started is refused, not overwritten", 
   // Somebody else's newer work lands after the run recorded its base hash.
   writeFileSync(path.join(f.root, "src/moving.ts"), "newer work\n", "utf8");
 
-  const outcome = applyPersistedRun({ workspaceRoot: f.root, persistRoot: f.persistRoot, runId: f.runId });
+  const outcome = applyPersistedRun({ workspaceRoot: f.root, persistRoot: f.persistRoot, runId: f.runId, principalStoreFile: f.principalStoreFile });
 
   assert.equal(outcome.ok, false);
   assert.match(outcome.detail, /has changed in the real project/);
@@ -101,7 +107,6 @@ test("a target that changed since the run started is refused, not overwritten", 
 });
 
 test("a failure halfway through restores every file written before it", () => {
-  InternalEngineeringPrincipal.getInstance().install({ issuedBy: "test", now: 1 });
   const f = fixture({
     projectFiles: { "src/first.ts": "first original\n" },
     copyFiles: { "src/first.ts": "first changed\n" },
@@ -116,7 +121,7 @@ test("a failure halfway through restores every file written before it", () => {
   writeFileSync(runFile, JSON.stringify(run));
   // Deliberately NOT written into the copy: reading it must fail.
 
-  const outcome = applyPersistedRun({ workspaceRoot: f.root, persistRoot: f.persistRoot, runId: f.runId });
+  const outcome = applyPersistedRun({ workspaceRoot: f.root, persistRoot: f.persistRoot, runId: f.runId, principalStoreFile: f.principalStoreFile });
 
   assert.equal(outcome.ok, false);
   assert.equal(outcome.rolledBack, true, outcome.detail);
@@ -126,12 +131,11 @@ test("a failure halfway through restores every file written before it", () => {
 });
 
 test("a completed apply can be reverted from its backups", () => {
-  InternalEngineeringPrincipal.getInstance().install({ issuedBy: "test", now: 1 });
   const f = fixture({
     projectFiles: { "src/keep.ts": "before\n" },
     copyFiles: { "src/keep.ts": "after\n" },
   });
-  const applied = applyPersistedRun({ workspaceRoot: f.root, persistRoot: f.persistRoot, runId: f.runId });
+  const applied = applyPersistedRun({ workspaceRoot: f.root, persistRoot: f.persistRoot, runId: f.runId, principalStoreFile: f.principalStoreFile });
   assert.equal(applied.ok, true, applied.detail);
 
   const reverted = revertAppliedRun({ workspaceRoot: f.root, persistRoot: f.persistRoot, runId: f.runId });

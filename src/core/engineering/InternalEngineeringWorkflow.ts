@@ -1314,7 +1314,14 @@ export async function runInternalEngineering(
     const candidates = rankCandidatePaths(trimmedObjective, sources);
     const selection = await ask("selection", {
       system: SELECTION_SYSTEM,
-      maxTokens: 1_200,
+      /*
+       * H1.21H part 3: the selection reply is the one that carries her choice
+       * — files, issue, plan, tests — and a reasoning model spends a part of
+       * the budget thinking before it writes the JSON. At 1,200 tokens the
+       * reply arrived cut off and every open goal died as "unparseable
+       * analysis". The server-side salvage still runs on a real cut-off.
+       */
+      maxTokens: 2_400,
       temperature: 0,
       prompt: [
         "OBJECTIVE",
