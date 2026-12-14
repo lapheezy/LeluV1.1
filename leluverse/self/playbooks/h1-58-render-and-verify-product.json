@@ -45,6 +45,12 @@
       "title": "Commit, push, and prove the remote matches",
       "kind": "note",
       "why": "git rev-parse HEAD, cloud_git push, then git ls-remote to show the same SHA on the branch. Free space stays above 2 GB: the checkpoint tree is large, so keep renders small and check df -h /workspace after each phase."
+    },
+    {
+      "n": 8,
+      "do": "When a rim reads as a stair, stop tuning the material and sweep a tube along the same level set the cut was scored against: build the contour with the implicit function itself (not an approximation of it), lift the tube clear of the sheet's low edge, and cut the sheet inside the contour so the tube covers its edge. Measure the worst bead-segment deviation from the contour, and prove the metric by snapping the same contour to the build grid: the control must fail.",
+      "why": "Two B2 defects had geometric causes with material-looking symptoms: a torn fringe inside the holes was cell corners poking past the bead, and a comb of pale spikes was the tube crossing the sheet's low edge. No colour, roughness or emissive value could have fixed either. The control matters because a metric that passes both the smooth and the stair rim measures nothing.",
+      "learned": "2026-12-13, H1.58 B2"
     }
   ]
 }

@@ -26,8 +26,45 @@ def rng(seed):
     return np.random.default_rng(int(seed))
 
 
+def outline(cell, n=160):
+    """One opening's exact contour in (s, y), sampled at `n` angles.
+
+    This is the same level set that `coverage` scores against, so the curve is
+    the boundary of the void to the last digit, not a grid approximation of it.
+    The bead is swept along this curve.
+    """
+    sc, yc, rx, ry, ang, amp, ph = cell
+    th = np.linspace(0.0, 2.0 * np.pi, int(n), endpoint=False)
+    k = 1.0 + amp * np.sin(3.0 * th + ph)
+    u, v = k * np.cos(th) * rx, k * np.sin(th) * ry
+    ca, sa = np.cos(ang), np.sin(ang)
+    return np.stack([sc + u * ca - v * sa, yc + u * sa + v * ca], 1)
+
+
+def _gap_between(a, b, n=48):
+    """Signed clearance between two openings in mm (negative if they overlap).
+
+    Sampled on the two exact contours. The old test compared axis-aligned
+    half-axes, which passes for two tilted petals that actually cross, and that
+    is how the front merged into seven voids.
+    """
+    d = 1e9
+    for cell, other in ((a, b), (b, a)):
+        pts = outline(cell, n)
+        sc, yc, rx, ry, ang, amp, ph = other
+        ca, sa = np.cos(ang), np.sin(ang)
+        dx, dy = pts[:, 0] - sc, pts[:, 1] - yc
+        u = (dx * ca + dy * sa) / rx
+        v = (-dx * sa + dy * ca) / ry
+        rho = np.sqrt(u * u + v * v) / np.maximum(
+            1.0 + amp * np.sin(3.0 * np.arctan2(v, u) + ph), 0.35)
+        d = min(d, float(((rho - 1.0) * min(rx, ry)).min()))
+    return d
+
+
 def layout(seed, s0, s1, y0, y1, per_row, skip=None, scale=1.0,
-           rs=(43.0, 53.0), ry=(0.42, 0.56), min_gap=12.0):
+           rs=(43.0, 53.0), ry=(0.42, 0.56), min_gap=12.0,
+           tilt=(0.0, 0.0), elong=(0.30, 0.46)):
     """Openings on jittered rows, each with its own size, angle and outline.
 
     `per_row` is the count in each row, bottom first. `skip(s, y)` may veto an
@@ -44,28 +81,36 @@ def layout(seed, s0, s1, y0, y1, per_row, skip=None, scale=1.0,
     for j, n in enumerate(per_row):
         if n <= 0:
             continue
-        yc = y0 + (j + 0.5) * (y1 - y0) / rows
-        yc += r.uniform(-0.09, 0.09) * (y1 - y0) / rows
         for i in range(n):
-            sc = s0 + (i + 0.5) * (s1 - s0) / n
-            sc += r.uniform(-0.16, 0.16) * (s1 - s0) / n
-            rr = scale * r.uniform(*rs)
-            ry_c = rr * r.uniform(*ry)
-            ang = r.uniform(-0.42, 0.42)
-            amp = r.uniform(0.08, 0.26)
-            ph = r.uniform(0.0, 2.0 * np.pi)
-            if skip is not None and skip(sc, yc, rr, ry_c):
-                continue
-            clash = False
-            for (oc, oy, orr, ory, *_rest) in out:
-                dx = (sc - oc) / (rr + orr + min_gap)
-                dy = (yc - oy) / (ry_c + ory + min_gap)
-                if dx * dx + dy * dy < 1.0:
-                    clash = True
-                    break
-            if clash:
-                continue
-            out.append((sc, yc, rr, ry_c, ang, amp, ph))
+            yc0 = y0 + (j + 0.5) * (y1 - y0) / rows
+            sc0 = s0 + (i + 0.5) * (s1 - s0) / n
+            for _try in range(80):
+                sc = sc0 + r.uniform(-0.38, 0.38) * (s1 - s0) / n
+                yc = yc0 + r.uniform(-0.30, 0.30) * (y1 - y0) / rows
+                rr = scale * r.uniform(*rs)
+                ry_c = rr * r.uniform(*ry)
+                ang = r.uniform(*tilt) if tilt != (0.0, 0.0) else r.uniform(-0.42, 0.42)
+                amp = r.uniform(0.06, 0.16)
+                ph = r.uniform(0.0, 2.0 * np.pi)
+                cell = (sc, yc, rr, ry_c, ang, amp, ph)
+                # B2: a petal must fit inside the panel; one that crossed the
+                # neck edge was clipped and counted as a 27 mm half-void.
+                ol = outline(cell, 24)
+                if (ol[:, 0].min() < s0 - 10 or ol[:, 0].max() > s1 + 10
+                        or ol[:, 1].min() < y0 - 10 or ol[:, 1].max() > y1 + 10):
+                    continue
+                if skip is not None:
+                    # B2: test the whole outline, not just the centre. A petal
+                    # whose centre cleared the dock's plate but whose tip did
+                    # not was cut in half by it and left a 23 x 7 mm sliver.
+                    if skip(sc, yc, rr, ry_c) or any(
+                            skip(s_, y_, rr, ry_c)
+                            for (s_, y_) in ol):
+                        continue
+                if any(_gap_between(cell, o) < min_gap for o in out):
+                    continue
+                out.append(cell)
+                break
     return np.array(out, float)
 
 
@@ -106,6 +151,25 @@ def drips(s, lobes):
         # power keeps the sides full and closes the tip in a tight curve.
         out = out + np.where(u < 1.0, dep * np.clip(1.0 - u ** 2.6, 0.0, 1.0) ** 0.80, 0.0)
     return out
+
+
+def clearance(S, Y, cells):
+    """Distance in mm from each point to the nearest opening rim (0 on a rim).
+
+    This is what rounds a ribbon's section: the gel is 3.9 mm thick at the edge
+    of an opening and reaches its full 7 mm about 6 mm inside the strand, so the
+    cross-section is a dome with a fillet, not a slab with a cut edge.
+    """
+    best = np.full(S.shape, 1e9)
+    for (sc, yc, rx, ry, ang, amp, ph) in cells:
+        ca, sa = np.cos(ang), np.sin(ang)
+        dx, dy = S - sc, Y - yc
+        u = (dx * ca + dy * sa) / rx
+        v = (-dx * sa + dy * ca) / ry
+        rho = np.sqrt(u * u + v * v) / np.maximum(
+            1.0 + amp * np.sin(3.0 * np.arctan2(v, u) + ph), 0.35)
+        best = np.minimum(best, (rho - 1.0) * min(rx, ry))
+    return best
 
 
 def labels(mask):

@@ -44,12 +44,21 @@ SHOULDER_D1 = 160.0
 
 # The hem: a lobe list per panel. Depth and width are estimated from the sheet,
 # which shows thick drips, longest at centre front, each about a palm wide.
-DRIPS_FRONT = [(245.0, 44.0, 66.0), (152.0, 41.0, 44.0), (338.0, 41.0, 46.0),
-               (92.0, 32.0, 24.0), (400.0, 33.0, 26.0)]
-DRIPS_BACK = [(245.0, 44.0, 30.0), (152.0, 38.0, 22.0), (348.0, 38.0, 24.0),
-              (448.0, 30.0, 15.0)]
+# B2: twelve thin fingers across the front, longest about 90 mm at centre front,
+# not five fat lobes. Widths are half-widths, estimated from the sheet.
+DRIPS_FRONT = [(245.0, 26.0, 84.0), (205.0, 19.0, 50.0), (285.0, 19.0, 54.0),
+               (168.0, 17.0, 40.0), (322.0, 17.0, 44.0), (132.0, 16.0, 32.0),
+               (358.0, 16.0, 34.0), (100.0, 14.0, 26.0), (390.0, 14.0, 28.0),
+               (70.0, 12.0, 18.0), (420.0, 12.0, 20.0), (52.0, 11.0, 14.0),
+               (438.0, 11.0, 15.0)]
+DRIPS_BACK = [(245.0, 22.0, 40.0), (198.0, 16.0, 26.0), (292.0, 16.0, 28.0),
+              (155.0, 14.0, 20.0), (335.0, 14.0, 22.0), (115.0, 12.0, 15.0),
+              (375.0, 12.0, 16.0)]
 
 WEB_STATS = {}
+RIM_STATS = {}   # one entry per panel: how many beads were swept and how
+RIM_LOOPS = {}   # the (s, y) ring centres of every bead, for the chord test
+RIM_CELLS = {}   # the layout cell behind each bead, so the test can densify it
 
 
 def ellipse_perimeter(a, b):
@@ -177,7 +186,8 @@ def top_back(s):
 # ---------------------------------------------------------------------------
 
 def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0,
-              rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0, ni=224, nj=84):
+              rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0, ni=224, nj=84,
+              tilt=(1.05, 2.05), elong=(0.26, 0.40)):
     """One panel of gel: the material between the seeded openings.
 
     The grid is body-fitted: each column runs from its own hem height (drips
@@ -186,8 +196,9 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
     three vertical flow runs, and zero at an opening rim.
     """
     s0, s1 = SEAM_W - 8.0, PANEL_W + 8.0
-    cells = VW.layout(seed, s0 + 6.0, s1 - 6.0, 26.0, 236.0, per_row,
-                      skip=skip, scale=scale, rs=rs, ry=ry, min_gap=gap)
+    cells = VW.layout(seed, s0 + 6.0, s1 - 6.0, 40.0, 220.0, per_row,
+                      skip=skip, scale=scale, rs=rs, ry=ry, min_gap=gap,
+                      tilt=tilt, elong=elong)
     S = np.linspace(s0, s1, ni + 1)
     v = np.linspace(0.0, 1.0, nj + 1)[:, None]
     hem = -VW.drips(S, lobes)
@@ -213,10 +224,16 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
     # of every rim, and they z-fought as pale teeth. The thickness now falls over
     # the last 0.06 of coverage only, with a 0.6 mm floor, so the faces stay
     # apart everywhere and the rim is a hairline wall.
-    CUT = 0.35
-    taper = np.clip((cov - CUT) / 0.06, 0.0, 1.0)
-    thick = WEB_T * cov * (1.0 + 0.55 * np.clip(flow, 0.0, 1.0)) * 0.5 * taper
-    thick = np.maximum(thick, 0.75)
+    CUT = 0.55   # B2: the sheet is cut 1.3 mm inside the contour, so the bead
+    # covers its edge completely; at 0.35 the cell corners stuck out past the
+    # bead and printed a torn lip inside some holes.
+    # B2: round section. Half the thickness rises from 1.55 mm on a rim to the
+    # 3.5 mm crown about 6 mm inside the strand, so a ribbon's cross-section is
+    # a dome with a fillet into the bead, not a slab with a cut edge.
+    clear = VW.clearance(Sg, Y, cells)
+    round_ = 0.44 + 0.56 * np.tanh(np.clip(clear, 0.0, 60.0) / 3.2)
+    thick = WEB_T * 0.5 * round_ * (1.0 + 0.22 * np.clip(flow, 0.0, 1.0))
+    thick = np.maximum(thick, 1.55)
 
     Pt = surf.point(Sg, Y, thick)
     Pb = surf.point(Sg, Y, -thick)
@@ -234,6 +251,7 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
     wall_q, wall_n = [], []
     CUT = 0.35
     thick_v, thick_nv, thin_v, thin_nv = [], [], [], []
+    mid_v, mid_nv, deep_v, deep_nv = [], [], [], []
     back_v, back_nv = [], []
     wall_q, wall_n = [], []
     for j in range(nj):
@@ -244,7 +262,9 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
                 continue
             if min(c) >= CUT:
                 a, b, c2, d = idx
-                tv, tnv = thin_v, thin_nv
+                t = float(np.mean([np.linalg.norm(Pt[k] - Pb[k]) for k in idx]))
+                tv, tnv = ((deep_v, deep_nv) if t > 5.4 else
+                           (mid_v, mid_nv) if t > 3.4 else (thin_v, thin_nv))
                 tv += [Pt[a], Pt[b], Pt[c2], Pt[a], Pt[c2], Pt[d]]
                 tnv += [Nt[a], Nt[b], Nt[c2], Nt[a], Nt[c2], Nt[d]]
                 back_v += [Pb[a], Pb[c2], Pb[b], Pb[a], Pb[d], Pb[c2]]
@@ -294,33 +314,58 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
                 bot = bot_in
                 tmean = float(np.mean([np.linalg.norm(top[n] - bot[n])
                                        for n in range(len(top))]))
-                # Item 3: one gel material on the whole panel. A per-cell jade/
-                # neon switch printed vertical bands and, near a rim, pale
-                # teeth; thickness now reads through shading only.
-                tv, tnv = thin_v, thin_nv
+                # B2 three-tone gel: bright where thin, olive mid, near-black
+                # olive where thick, as the sheet's colours are.
+                tv, tnv = ((deep_v, deep_nv) if tmean > 5.4 else
+                           (mid_v, mid_nv) if tmean > 3.4 else (thin_v, thin_nv))
                 for n in range(1, len(top) - 1):
                     tv += [top[0], top[n], top[n + 1]]
                     tnv += [nrm[0], nrm[n], nrm[n + 1]]
                     back_v += [bot[0], bot[n + 1], bot[n]]
                     back_nv += [-nrm[0], -nrm[n + 1], -nrm[n]]
-                # the rim: a rounded bead, not a flat wall. Two strips meet on a
-                # ridge set 0.5 mm outside the contour, so the edge reads as a
-                # soft gel lip and no two faces are coplanar.
-                cen = np.mean(top + bot, axis=0)
-                m0 = 0.5 * (top[0] + bot[0])
-                m1 = 0.5 * (top[-1] + bot[-1])
-                d0 = m0 - cen
-                d0 /= np.linalg.norm(d0) + 1e-12
-                d1 = m1 - cen
-                d1 /= np.linalg.norm(d1) + 1e-12
-                m0 = m0 + 0.5 * d0
-                m1 = m1 + 0.5 * d1
-                dn = d0 + d1
-                dn /= np.linalg.norm(dn) + 1e-12
-                wall_q.append([top[0], top[-1], m1, m0])
-                wall_n.append([dn, dn, dn, dn])
-                wall_q.append([m0, m1, bot[-1], bot[0]])
-                wall_n.append([dn, dn, dn, dn])
+                # No rim quad here. The bead is one tube swept along each
+                # opening's exact contour, after this loop: a quad per cell was
+                # the stair, and its own ridge was the torn lip.
+    # ---------------------------------------------------------------- rim
+    # B2: one round bead swept along each opening's exact contour. The contour
+    # is `VW.outline`, the same level set `coverage` scores against, sampled at
+    # 200 angles; the tube is 3.6 mm and sits on the mid-surface, so it covers
+    # the sheet's 1.55 mm cut edge completely and reads as one piece of gel.
+    # The tube is lifted 1.2 mm off the mid-surface and made 4.2 mm thick, so its
+    # underside clears the sheet's low edge: at 3.6 mm on the mid-surface the two
+    # surfaces crossed and printed a comb of pale spikes inside every hole.
+    B2_BEAD_R = 4.2
+    B2_BEAD_UP = 1.2
+    bead_v, bead_n = [], []
+    loops = []
+    for cell in cells:
+        loop = VW.outline(cell, 200)
+        ss, ys = loop[:, 0], loop[:, 1]
+        P = surf.point(ss, ys, B2_BEAD_UP)
+        Nn = surf.normal(ss, ys)
+        Nn /= np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-12
+        T = np.roll(P, -1, axis=0) - np.roll(P, 1, axis=0)
+        T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-12
+        Bn = np.cross(Nn, T)
+        Bn /= np.linalg.norm(Bn, axis=1, keepdims=True) + 1e-12
+        ang = np.linspace(0.0, 2.0 * np.pi, 9)
+        ca, sa = np.cos(ang)[None, :, None], np.sin(ang)[None, :, None]
+        ring = P[:, None, :] + B2_BEAD_R * (ca * Nn[:, None, :] + sa * Bn[:, None, :])
+        RN = ca * Nn[:, None, :] + sa * Bn[:, None, :]
+        n = len(P)
+        for k in range(n):
+            k2 = (k + 1) % n
+            for m in range(8):
+                bead_v += [ring[k, m], ring[k, m + 1], ring[k2, m + 1],
+                           ring[k, m], ring[k2, m + 1], ring[k2, m]]
+                bead_n += [RN[k, m], RN[k, m + 1], RN[k2, m + 1],
+                           RN[k, m], RN[k2, m + 1], RN[k2, m]]
+        loops.append(loop)
+    RIM_LOOPS[name] = loops
+    RIM_CELLS[name] = list(cells)
+    RIM_STATS[name] = dict(beads=len(loops), radius=B2_BEAD_R,
+                           rings=sum(len(l) for l in loops))
+
     def add_tris(name, V, N, mat):
         if not V:
             return
@@ -329,12 +374,12 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
         N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
         mesh.add_raw(name, V, N, np.arange(len(V)).reshape(-1, 3), mat)
 
-    add_tris(name + " web thick", thick_v, thick_nv, MAT["gel_jade"])
+    add_tris(name + " web thick", thick_v, thick_nv, MAT["gel_deep"])
     add_tris(name + " web thin", thin_v, thin_nv, MAT["gel_neon"])
-    add_tris(name + " web back", back_v, back_nv, MAT["gel_jade"])
-    if wall_q:
-        mesh.add_quads(name + " web rim", np.array(wall_q), np.array(wall_n),
-                       MAT["gel_jade"])
+    add_tris(name + " web mid", mid_v, mid_nv, MAT["gel_mid"])
+    add_tris(name + " web deep", deep_v, deep_nv, MAT["gel_deep"])
+    add_tris(name + " web back", back_v, back_nv, MAT["gel_deep"])
+    add_tris(name + " web rim", bead_v, bead_n, MAT["gel_neon"])
 
     # the cut edge: a wall all round, so the hem, the seam and the neck end in
     # a 7 mm gel edge instead of a paper line
@@ -360,14 +405,18 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
     WEB_STATS[name] = dict(cells=len(cells), openings=len(ops),
                            cov=round(float(cov.mean()), 3),
                            widths=[round(o["w"]) for o in ops],
+                           longs=[round(max(o["w"], o["h"])) for o in ops],
+                           shorts=[round(min(o["w"], o["h"])) for o in ops],
                            areas=[round(o["area"]) for o in ops],
                            min_t=round(float(2.0 * thick[solid].min()), 3))
     return cells
 
 
 def panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0,
-          rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0):
-    web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip, scale, rs, ry, gap)
+          rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0,
+          tilt=(1.05, 2.05), elong=(0.26, 0.40)):
+    web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip, scale, rs, ry,
+              gap, tilt=tilt, elong=elong)
     # nodes are placed explicitly in build(): item 5 puts them only at web
     # junctions and on one spine line, not on a 3 x 2 grid.
 
@@ -494,26 +543,30 @@ def sensor_node(mesh, surf, s_c, y_c, name):
 
 
 def pod(mesh, surf):
-    """Black oval core pod at centre front on a two-arm bracket, green emblem."""
+    """The sheet's centre core dock: a slim black lozenge, 18 x 65 mm, seated.
+
+    B2: the old centre piece was a 42 x 60 ellipsoid standing 9 mm proud with a
+    green rectangle on it. The sheet shows an 18 x 65 lozenge that follows the
+    chest, with a small screen and a green pill light at its top.
+    """
     s_c, y_c = 245.0, 165.0
     p, n, right, up = _frame_at(surf.u0 + s_c, y_c)
     axes = np.stack([right, up, n], 1)
-    # two arms from the pod's top corners down to the web
+    # seated: the body is centred 3 mm proud, so half of it is in the web
+    ellipsoid(mesh, "V-20 dock", p + n * 3.0, 9.0, 32.5, 6.0, axes,
+              MAT["pod_black"], nu=36, nv=20)
+    box(mesh, "V-20 dock screen", p + n * 8.4 - up * 5.0, (10.0, 24.0, 0.9),
+        MAT["glass_black"], axes=axes)
+    box(mesh, "V-20 dock pill", p + n * 8.4 + up * 21.0, (7.0, 3.0, 0.9),
+        MAT["emblem_green"], axes=axes)
+    # two slim arms that disappear into the ribbon above the dock
     for sgn in (-1.0, 1.0):
-        a = p + n * 2.0 + up * 24.0 + right * (sgn * 12.0)
-        b = np.array(point_u(np.array([s_c + sgn * 50.0]), np.array([150.0]), 2.0))[0]
-        strip(mesh, f"V-20 bracket arm {'L' if sgn < 0 else 'R'}",
-              np.array([a, 0.5 * (a + b) + n * 3.0, b]),
-              np.array([n, n, n]), 5.0, 2.2, MAT["pod_black"])
-    ellipsoid(mesh, "V-20 pod", p + n * 9.0, 21.0, 30.0, 8.0, axes, MAT["pod_black"])
-    # a recessed flat seat, then one small green emblem on it. The seat is wide
-    # enough to swallow the emblem and low enough not to cut an arc across the
-    # pod's face: at 12.5 mm and 16.6 mm proud the first version printed a dark
-    # crescent under the emissive, and a second dot made the emblem a plus.
-    cylinder(mesh, "V-20 pod face", p + n * 9.5, p + n * 16.9, 15.0, MAT["pod_black"],
-             seg=32, caps=True)
-    box(mesh, "V-20 emblem", p + n * 17.1, (13.0, 6.0, 1.4), MAT["emblem_green"],
-        axes=axes)
+        a = p + n * 1.0 + up * 26.0 + right * (sgn * 6.0)
+        b = np.array(point_u(np.array([surf.u0 + s_c + sgn * 40.0]),
+                             np.array([198.0]), 1.5))[0]
+        strip(mesh, f"V-20 dock arm {'L' if sgn < 0 else 'R'}",
+              np.array([a, 0.5 * (a + b), b]), np.array([n, n, n]),
+              3.5, 2.0, MAT["pod_black"])
 
 
 def square_buckle(mesh, name, c, right, up, n, w=42.0, h=32.0, bar=6.0):
@@ -531,6 +584,47 @@ def square_buckle(mesh, name, c, right, up, n, w=42.0, h=32.0, bar=6.0):
             (4.0, 10.0, 2.2), MAT["pod_black"], axes=axes)
 
 
+def band_tube(mesh, name, pts, nrm, right, a, b, mat, nring=10):
+    """Sweep a rounded-rectangle section along a path: a band that reads as webbing.
+
+    B2: the closure was a flat `strip` 34 mm wide on the seam, whose plane is
+    tangent there, so from the side it read as a plate standing off the vest.
+    A section with flat faces and rounded edges, 35 x 6 mm, reads as webbing
+    from every angle and never shows a zero-thickness edge.
+    """
+    pts = np.asarray(pts, float)
+    nrm = np.asarray(nrm, float)
+    right = np.asarray(right, float)
+    n = len(pts)
+    ang = np.linspace(0.0, 2.0 * np.pi, nring + 1)[:-1]
+    ca, sa = np.cos(ang), np.sin(ang)
+    # superellipse: flat faces, rounded edges
+    ox = a * np.sign(ca) * np.abs(ca) ** 0.35
+    oz = b * np.sign(sa) * np.abs(sa) ** 0.35
+    V, N = [], []
+    for k in range(n):
+        k2 = min(k + 1, n - 1)
+        k1 = max(k - 1, 0)
+        T = pts[k2] - pts[k1]
+        T /= np.linalg.norm(T) + 1e-12
+        R = right[k] - T * np.dot(right[k], T)
+        R /= np.linalg.norm(R) + 1e-12
+        U = np.cross(T, R)
+        U /= np.linalg.norm(U) + 1e-12
+        V.append(pts[k][None, :] + ox[:, None] * R[None, :] + oz[:, None] * U[None, :])
+        N.append(np.outer(ox / a, R) + np.outer(oz / b, U))
+    V = np.array(V)
+    N = np.array(N)
+    N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
+    quad_v, quad_n = [], []
+    for k in range(n - 1):
+        for m in range(nring):
+            m2 = (m + 1) % nring
+            quad_v += [V[k, m], V[k, m2], V[k + 1, m2], V[k, m]]
+            quad_n += [N[k, m], N[k, m2], N[k + 1, m2], N[k, m]]
+    mesh.add_quads(name, np.array(quad_v), np.array(quad_n), mat)
+
+
 def webbing_belt(mesh, seam_u, name):
     """Black flat webbing down the seam with two square side-release buckles."""
     # The webbing stops 10 mm under the armhole floor (200 mm). At 236 mm it
@@ -544,8 +638,12 @@ def webbing_belt(mesh, seam_u, name):
         q = np.array(point_u(np.array([seam_u]), np.array([y]), WEB_T * 0.5))[0]
         pts.append(q + out * 1.1)
         nrms.append(out)
-    strip(mesh, name + " webbing", np.array(pts), np.array(nrms), 17.0, 0.8,
-          MAT["webbing"])
+    pts = np.array(pts)
+    nrms = np.array(nrms)
+    right = np.cross(np.broadcast_to([0.0, 1.0, 0.0], nrms.shape), nrms)
+    right /= np.linalg.norm(right, axis=1, keepdims=True) + 1e-12
+    band_tube(mesh, name + " webbing", pts + nrms * 2.4, nrms, right,
+              17.5, 3.0, MAT["webbing"])
     right = np.cross([0.0, 1.0, 0.0], out)
     right /= np.linalg.norm(right)
     for tag, y_b in ((" upper", 150.0), (" lower", 70.0)):
@@ -554,48 +652,37 @@ def webbing_belt(mesh, seam_u, name):
                       np.array([0.0, 1.0, 0.0]), out)
 
 
-def gel_strap(mesh, sf0, sf_dir, sb0, sb_dir, name):
-    """Narrow gel strap over the shoulder, meeting the front in a Y."""
-    u_c = -118.0 if sf_dir > 0 else 118.0
-    d = np.linspace(-8.0, 8.0, 5)
-    drop = 90.0
-    rows, Nall = [], []
+def gel_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w=20.0):
+    """A 40 mm gel ribbon over the shoulder, front edge to back edge.
+
+    B2: the old band went up the chest and then arced 6 mm across a 200 mm gap,
+    which stood off the body as a loop. This one climbs the front to its top
+    edge, crosses the shoulder shelf on a 26 mm arc with its crown facing up,
+    and comes down the back edge. It is the sheet's 40 mm strap.
+    """
     s_f = sf0 + sf_dir * 120.0
     s_b = sb0 + sb_dir * 120.0
-    for du in d:
-        u_f = -293.0 + s_f + du
-        u_b = 197.0 + s_b + du
-        u_b = ((u_b - u_f + 490.0) % 980.0) - 490.0 + u_f
-        y_f = float(np.asarray(top_front(s_f)).reshape(-1)[0])
-        y_b = float(np.asarray(top_back(s_b)).reshape(-1)[0])
-        ys_f = np.linspace(y_f - drop, y_f, 12)
-        ys_b = np.linspace(y_b - drop, y_b, 12)
-        P_f = np.array([point_u(u_f, y, WEB_T * 0.5 + 1.4) for y in ys_f])
-        P_b = np.array([point_u(u_b, y, WEB_T * 0.5 + 1.4) for y in ys_b])
-        a, b = P_f[-1], P_b[-1]
-        tt = np.linspace(0.0, 1.0, 12)[1:-1]
-        P_m = np.array([a + (b - a) * t + np.array([0.0, 6.0 * math.sin(math.pi * t), 0.0])
-                        for t in tt])
-        rows.append(np.vstack([P_f, P_m, P_b[::-1]]))
-        th = theta_of_u(np.array([u_f, u_b]))
-        Nr = np.stack([np.sin(th) / A, np.zeros_like(th), np.cos(th) / B], -1)
-        Nr /= np.linalg.norm(Nr, axis=-1, keepdims=True) + 1e-12
-        Nall.append(np.vstack([np.repeat(Nr[:1], 12, 0), np.repeat([[0.0, 1.0, 0.0]], 10, 0),
-                               np.repeat(Nr[1:], 12, 0)]))
-    band(mesh, name, np.array(rows), np.array(Nall), 1.9, MAT["gel_neon"])
-    # the Y: two arms from the strap's lower end out to the web
-    u_end = -293.0 + s_f
-    p_end = np.array(point_u(np.array([u_end]), np.array([float(np.asarray(
-        top_front(s_f)).reshape(-1)[0]) - drop]), WEB_T * 0.5 + 2.0))[0]
-    for sgn in (-1.0, 1.0):
-        q = np.array(point_u(np.array([u_end + sgn * 46.0]),
-                             np.array([float(np.asarray(top_front(s_f)).reshape(-1)[0]) - drop - 34.0]),
-                             WEB_T * 0.5 + 2.0))[0]
-        mid = 0.5 * (p_end + q) + np.array([0.0, 4.0, 0.0])
-        nn = np.array([normal_at_u(np.array([u_c + sgn * 20.0]),
-                                   np.array([120.0]))[0]] * 3)
-        strip(mesh, name + f" Y arm {'L' if sgn < 0 else 'R'}",
-              np.array([p_end, mid, q]), nn, 5.0, 1.9, MAT["gel_neon"])
+    u_f = -293.0 + s_f
+    u_b = 197.0 + s_b
+    u_b = ((u_b - u_f + 490.0) % 980.0) - 490.0 + u_f
+    y_f = float(np.asarray(top_front(s_f)).reshape(-1)[0])
+    y_b = float(np.asarray(top_back(s_b)).reshape(-1)[0])
+    off = WEB_T * 0.5 + 1.2
+    P = [np.array(point_u(np.array([u_f]), np.array([y]), off))[0]
+         for y in np.linspace(y_f - 55.0, y_f, 7)]
+    a = P[-1]
+    b = np.array(point_u(np.array([u_b]), np.array([y_b]), off))[0]
+    for t in np.linspace(0.08, 0.92, 9):
+        q = a + (b - a) * t
+        q[1] += 10.0 * math.sin(math.pi * t)
+        P.append(q)
+    P += [np.array(point_u(np.array([u_b]), np.array([y]), off))[0]
+          for y in np.linspace(y_b, y_b - 55.0, 7)[1:]]
+    P = np.array(P)
+    N = np.stack([P[:, 0], np.zeros(len(P)), P[:, 2]], 1)
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    N[6:16] = np.array([0.0, 1.0, 0.0])
+    strip(mesh, name, P, N, half_w, 2.6, MAT["gel_neon"])
 
 
 def body_form(mesh, inset=5.5):
@@ -636,13 +723,18 @@ def build(with_form=False):
     # the pod needs a solid plate, so no opening is placed behind it
     def pod_skip(sc, yc, rs, ry):
         return abs(sc - 245.0) < 52.0 and abs(yc - 162.0) < 54.0
-    panel(m, front, top_front, "V-01 front panel", VW.SEED, [5, 4, 4],
-          DRIPS_FRONT, skip=pod_skip, rs=(30.0, 56.0), ry=(0.38, 0.62))
+    # B2: elongated petals, spaced so they never merge. Six slots in the first
+    # two rows and five in the last two, because `layout` rejects any candidate
+    # that leaves less than `gap` mm of ribbon: 21 of 22 slots land on the front.
+    panel(m, front, top_front, "V-01 front panel", VW.SEED, [6, 6, 6, 5],
+          DRIPS_FRONT, skip=pod_skip, rs=(22.0, 34.0), gap=12.0,
+          tilt=(1.05, 2.05), elong=(0.26, 0.40))
     # item 6: the rear carries the same web with larger openings. 58-78 mm radii
     # against the front's 30-56 mm, and a fourth drip so the hem runs on round
     # the back to the far seam.
-    panel(m, back, top_back, "V-02 back panel", VW.SEED + 9, [3, 3],
-          DRIPS_BACK, rs=(58.0, 80.0), ry=(0.46, 0.64), gap=15.0)
+    panel(m, back, top_back, "V-02 back panel", VW.SEED + 9, [5, 4, 4, 3],
+          DRIPS_BACK, rs=(30.0, 44.0), gap=14.0,
+          tilt=(1.00, 2.10), elong=(0.26, 0.40))
     gel_strap(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")
     gel_strap(m, 538.0, -1.0, 48.0, 1.0, "V-01/V-02 shoulder strap B")
     pod(m, front)

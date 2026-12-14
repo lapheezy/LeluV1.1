@@ -143,3 +143,129 @@ def header():
         print("The numbers below compare renders with renders as negative controls.")
     print(f"floors: {FLOOR}")
     return n
+
+
+# ---------------------------------------------------------------- B2: the sheet
+# Phase B scored renders against renders. B2 scores the vest against the real
+# product sheet at reference/lelu-vest-sheet.png: one silhouette IoU and one
+# opening count per side, both measured on the same green key.
+
+SHEET = os.path.join(HERE, "..", "reference", "lelu-vest-sheet.png")
+
+
+def green(path, crop=None):
+    """The gel's mask: green dominant over red, and well clear of blue."""
+    img = np.asarray(Image.open(path).convert("RGB"), np.float64) / 255.0
+    if crop is not None:
+        x0, y0, x1, y1 = crop
+        img = img[y0:y1, x0:x1]
+    r, g, b = img[..., 0], img[..., 1], img[..., 2]
+    return (g > 1.10 * r) & (g > 1.30 * b) & (g > 0.28)
+
+
+def _components(m, step=4, want=None):
+    """Label 4-connected components of a mask, at 1/step resolution.
+
+    Returns (label image, list of pixel counts, list of component masks at full
+    resolution). No scipy in this toolchain, so this is a plain flood fill.
+    """
+    small = m[::step, ::step]
+    h, w = small.shape
+    lab = -np.ones((h, w), int)
+    sizes = []
+    for y0 in range(h):
+        row = small[y0]
+        for x0 in range(w):
+            if not row[x0] or lab[y0, x0] >= 0:
+                continue
+            n = len(sizes)
+            stack = [(y0, x0)]
+            lab[y0, x0] = n
+            c = 0
+            while stack:
+                y, x = stack.pop()
+                c += 1
+                if y > 0 and small[y - 1, x] and lab[y - 1, x] < 0:
+                    lab[y - 1, x] = n
+                    stack.append((y - 1, x))
+                if y + 1 < h and small[y + 1, x] and lab[y + 1, x] < 0:
+                    lab[y + 1, x] = n
+                    stack.append((y + 1, x))
+                if x > 0 and small[y, x - 1] and lab[y, x - 1] < 0:
+                    lab[y, x - 1] = n
+                    stack.append((y, x - 1))
+                if x + 1 < w and small[y, x + 1] and lab[y, x + 1] < 0:
+                    lab[y, x + 1] = n
+                    stack.append((y, x + 1))
+            sizes.append(c)
+    return lab, sizes
+
+
+def largest(m, step=4):
+    """The biggest green component: the worn vest on the sheet, the vest in a render."""
+    lab, sizes = _components(m, step)
+    if not sizes:
+        return np.zeros_like(m, bool)
+    k = int(np.argmax(sizes))
+    full = np.repeat(np.repeat(lab == k, step, 0), step, 1)[:m.shape[0], :m.shape[1]]
+    return full & m
+
+
+def count_holes(m, step=2, min_frac=0.0004):
+    """Count enclosed voids in a mask: the openings woven through the vest."""
+    h, w = m.shape
+    small = m[::step, ::step]
+    free = ~small
+    seen = np.zeros_like(free)
+    stack = [(y, x) for y in (0, small.shape[0] - 1) for x in range(small.shape[1])
+             if free[y, x]] + [(y, x) for x in (0, small.shape[1] - 1)
+                               for y in range(small.shape[0]) if free[y, x]]
+    while stack:
+        y, x = stack.pop()
+        if seen[y, x] or not free[y, x]:
+            continue
+        seen[y, x] = True
+        if y > 0:
+            stack.append((y - 1, x))
+        if y + 1 < small.shape[0]:
+            stack.append((y + 1, x))
+        if x > 0:
+            stack.append((y, x - 1))
+        if x + 1 < small.shape[1]:
+            stack.append((y, x + 1))
+    holes = free & ~seen
+    lab, sizes = _components(holes, 1)
+    return sum(1 for s in sizes if s >= min_frac * (h // step) * (w // step))
+
+
+def _bbox(m):
+    ys, xs = np.nonzero(m)
+    return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+
+
+def score_sheet(render_path, sheet=SHEET):
+    """Silhouette IoU and opening count: model against the product sheet.
+
+    Both masks are keyed by gel colour, cropped to their own bounding box and
+    the model is scaled to the sheet's box, so this measures shape, not size or
+    pose. The sheet is one photograph with the vest on a man and two flat
+    panels; the largest green component is the worn vest.
+    """
+    ref = largest(green(sheet))
+    mod = largest(green(render_path))
+    if not ref.any() or not mod.any():
+        return None
+    x0, y0, x1, y1 = _bbox(ref)
+    a = ref[y0:y1, x0:x1]
+    bx0, by0, bx1, by1 = _bbox(mod)
+    b = mod[by0:by1, bx0:bx1]
+    b_img = Image.fromarray((b * 255).astype(np.uint8)).resize(
+        (a.shape[1], a.shape[0]), Image.NEAREST)
+    b = np.asarray(b_img) > 127
+    inter = float((a & b).sum())
+    union = float((a | b).sum())
+    return dict(iou=round(inter / union if union else 0.0, 4),
+                openings_sheet=count_holes(a),
+                openings_model=count_holes(b),
+                aspect_sheet=round(a.shape[1] / a.shape[0], 3),
+                aspect_model=round(b.shape[1] / b.shape[0], 3))

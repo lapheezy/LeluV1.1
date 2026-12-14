@@ -41,10 +41,17 @@ MATERIALS = [
     # item 3: wet gel. Roughness 0.10/0.14 gives the strong tight specular the
     # sheet shows, the emissive term stands in for internal scatter, and alpha
     # 0.78/0.85 is what the GLB carries to the viewer as alphaMode BLEND.
-    dict(name="gel_neon", albedo=(0.100, 0.960, 0.160), metal=0.0, rough=0.10,
-         emis=(0.014, 0.095, 0.018), alpha=0.78),
-    dict(name="gel_jade", albedo=(0.014, 0.520, 0.100), metal=0.0, rough=0.14,
-         emis=(0.005, 0.038, 0.007), alpha=0.85),
+    # B2: the sheet's three measured tones. #8fd41a where the gel is thin,
+    # #5c8f0d mid, #33520a deep. Emissive is only a trace of scatter, because at
+    # 0.095 the gel read as flat mint plastic with no gloss.
+    dict(name="gel_neon", albedo=(0.561, 0.831, 0.102), metal=0.0, rough=0.10,
+         emis=(0.006, 0.020, 0.001), alpha=0.78),
+    dict(name="gel_mid", albedo=(0.361, 0.561, 0.051), metal=0.0, rough=0.12,
+         emis=(0.004, 0.012, 0.001), alpha=0.82),
+    dict(name="gel_deep", albedo=(0.200, 0.322, 0.039), metal=0.0, rough=0.16,
+         emis=(0.002, 0.006, 0.000), alpha=0.88),
+    dict(name="gel_jade", albedo=(0.200, 0.322, 0.039), metal=0.0, rough=0.16,
+         emis=(0.002, 0.006, 0.000), alpha=0.88),
     dict(name="pod_black", albedo=(0.022, 0.025, 0.024), metal=0.0, rough=0.30),
     # item 5: a lit green centre has to read green, not white. The first value
     # (0.85 emissive) tonemapped to pale mint at the node close-up.
