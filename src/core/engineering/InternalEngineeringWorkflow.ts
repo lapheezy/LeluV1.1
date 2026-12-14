@@ -753,18 +753,36 @@ export function escapesItsScope(content: string, atLine: number, added: string):
   return "the added text returns from module scope, where there is no function to return from";
 }
 
-/** A name used above the line that declares it. */
+/**
+ * A name used above the line that declares it, IN THE SCOPE THAT CAN SEE IT.
+ *
+ * H1.21H part 7: this check refused a correct edit because it collected every
+ * `const` in the file and ignored where each one lives. `whole` is a local of
+ * `budgetedWindows`; an edit inside `applyGeneratedEdits` cannot see it, so it
+ * was never "later". A name is only a candidate when its declaration is
+ * visible at the edit point: at module scope, or inside the same top-level
+ * declaration the edit sits in. A real use-before-declaration in the same
+ * scope is still refused.
+ */
 export function usesLaterDeclaration(
   content: string,
   fromLine: number,
   toLine: number,
   added: string,
 ): { name: string; line: number } | null {
+  const blocks = declaredBlocks(content);
+  const host = blocks.find((block) => block.from <= fromLine && fromLine <= block.to) ?? null;
+  const scopeOf = (line: number): DeclaredBlock | null =>
+    blocks.find((block) => block.from <= line && line <= block.to) ?? null;
   const declared = new Map<string, number>();
   for (const [index, text] of content.split("\n").entries()) {
     const match = text.match(/^\s*(?:export\s+)?(?:const|let)\s+([A-Za-z_$][\w$]*)\s*[=:]/);
     if (!match) continue;
-    declared.set(match[1], declared.has(match[1]) ? -1 : index + 1);
+    const line = index + 1;
+    const scope = scopeOf(line);
+    /* A local of another function is not in scope here, so it is not a candidate. */
+    if (scope !== host) continue;
+    declared.set(match[1], declared.has(match[1]) ? -1 : line);
   }
   // A name the edit declares itself is not "later".
   for (const match of added.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)/g)) declared.delete(match[1]);

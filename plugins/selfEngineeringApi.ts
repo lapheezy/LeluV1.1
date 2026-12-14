@@ -581,6 +581,17 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
               send(res, { ok: false, error: principal.error ?? "The internal engineering principal is not installed." }, 503);
               return;
             }
+            /*
+             * DEV-ONLY OBSERVABILITY PAUSE (H1.21H part 7).
+             *
+             * An apply of two small files finishes in under 350 ms, so the
+             * page's "applying — Ns" counter never had a second to show and
+             * could not be photographed. LELU_APPLY_DELAY_MS adds a real wait
+             * before the write, only when a developer sets it; it changes no
+             * decision, no check and no file. Unset, it is zero.
+             */
+            const applyDelayMs = Math.max(0, Math.min(30_000, Number(process.env.LELU_APPLY_DELAY_MS ?? 0)));
+            if (applyDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, applyDelayMs));
             const outcome = applyPersistedRun({
               workspaceRoot: adapter.workspaceRoot,
               persistRoot,

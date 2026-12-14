@@ -96,4 +96,16 @@ positive: it said the replacement uses `whole` before its declaration at line 12
 local inside `budgetedWindows`, not in the function you were editing. That validator is the next thing
 to fix, and it is mine.
 
+**The validator now knows what a scope is.** It used to collect every `const` in the file, so a local of
+`budgetedWindows` looked like a use-before-declaration inside `applyGeneratedEdits`. It now counts a
+declaration only when it is visible at the edit point: module scope, or the same top-level declaration
+the edit sits in. Your `whole` case passes, and a real use-before-declaration in the same function is
+still refused (`tests/h1-21h-edit-scope.test.ts`, 2 tests, both passing).
+
+**h1-10 is still open, for a new tooling reason each time.** With the whole function in front of you,
+your cause stayed right; the guards then refused a 245-line range ("more than one reviewable edit
+(60)") and, on the next try, an edit aimed at `src/core/engineering/ProjectEdit.ts`, which is not the
+file that fails. The failure is in `applyGeneratedEdits` in `InternalEngineeringWorkflow.ts`, and the
+smallest honest edit is a create-first pass under 60 lines.
+
 **How to redo it.** Playbook `h1-21h-self-engineering-loop`.

@@ -137,6 +137,17 @@ Two defects had to be fixed to get there: a one-line `const` with a regex in it 
 
 **The h1-10 item is still open.** With the whole function in her window she named the cause correctly again ("apply every create edit first, then the rest"), and her edit was refused by the edit validator with a false positive: "the replacement uses \"whole\" before its declaration at line 1246" — `whole` is a local in `budgetedWindows`, not in the function she edited. That validator is the next thing to fix.
 
+## Part 7 — the validator's scope, and the last `any`
+
+**The validator now binds names to their scope.** `usesLaterDeclaration` in `src/core/engineering/InternalEngineeringWorkflow.ts` only treats a declaration as a candidate when it is visible at the edit point: at module scope, or inside the same top-level declaration the edit sits in. A local of another function is not a candidate; a real use-before-declaration in the same function is still refused. Two tests in `tests/h1-21h-edit-scope.test.ts` pin both sides, and `logs/validator-tests.txt` shows `ℹ tests 10`, `ℹ pass 10`, `VALIDATOR_EXIT:0`:
+
+- `a local of another function is not a use-before-declaration` — her `whole` case: the edit inside `first` uses `whole`, declared later inside `second`; the check returns null and the edit applies.
+- `a real use-before-declaration in the same function is still refused` — `return later` above `const later` in the same function is reported at line 4 and the edit is refused.
+
+**Her h1-10 attempts, all kept.** With the whole function in her window she named the cause correctly every time. The refusals moved on to the next guard each time: a 245-line range ("more than one reviewable edit (60)"), then an edit to the wrong file (`ProjectEdit.ts`, which broke its syntax). `tests/h1-10-mutation.test.ts` is still 9 pass, 1 fail.
+
+**The progress line.** A dev-only pause exists now (`LELU_APPLY_DELAY_MS`, unset by default, changes no decision and no file), but no apply ran while it was set, so the counter was still not photographed. It is not claimed to work.
+
 ## Why `outfit-switching` is red
 
 It is not her code: the test file does not import `OpenCodeBackend`, and it passes 3/3 at `8381f7f2`. It fails twice in a row now, and the cause is the file the running app writes: `leluverse/assets/characters/lelu_character/manifests/live-state.json`. Move that file away and it passes 3/3; put it back and it fails. The test reads mutable runtime state, so it is not hermetic.
