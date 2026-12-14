@@ -80,6 +80,18 @@ export interface ReasonRequest {
   stream?: boolean;
   /** Bound for this request. Clamped by the backend's own ceiling. */
   timeoutMs?: number;
+  /**
+   * The JSON Schema the reply must satisfy, when the caller knows it.
+   *
+   * H1.33 measured why this exists: a 1.5B model wrote the right change and the
+   * right test, then put the test file inside a backtick literal with REAL line
+   * breaks, so the reply was not JSON at all (char 474) and nothing applied.
+   * A backend that can constrain decoding (the bundled llama.cpp runtime via a
+   * JSON-schema grammar) now shapes the reply while it is written; backends
+   * that cannot simply answer without the constraint, and the caller's own
+   * tolerant read still applies.
+   */
+  jsonSchema?: Record<string, unknown>;
 }
 
 export interface ReasonResult {
@@ -105,6 +117,12 @@ export interface ReasonResult {
    * (the bundled CPU runtime), and a run that was cut must say so.
    */
   promptTruncated?: boolean;
+  /**
+   * Decoding was constrained by a JSON-schema grammar. Absent on backends that
+   * cannot constrain, so a caller never has to infer whether the shape was
+   * enforced or merely hoped for.
+   */
+  constrained?: boolean;
   /**
    * Why this attempt failed, in the registry's own vocabulary. Absent on
    * success, so nothing downstream has to infer it from the message.

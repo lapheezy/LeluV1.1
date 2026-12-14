@@ -66,3 +66,30 @@ TO FINISH THIS STEP LATER
    Arm C = the same copy with the source file restored from HEAD.
 4. Run `tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test <her test>`
    in each copy and record the three exit codes. Expected: 0, non-zero, non-zero.
+
+=============================================================
+AFTER THE GRAMMAR PASS (log 70): STILL NOT RUNNABLE
+=============================================================
+
+Five further attempts ran with the reply shape enforced by a JSON-schema grammar (log 70). All five
+produced parseable replies, applied edits and wrote files. On the last two, syntax and typecheck on
+her own files were GREEN.
+
+The three arms still cannot run, and the reason is now precise:
+
+  * the test file she created in attempt 5, tests/001-useIntegration.test.ts, contains one line:
+        full content of the test file
+    There is no `describe`, no `it`, no assertion. Running it would run zero tests, so an arm table
+    built on it would report "no tests" for all three arms and mean nothing;
+  * her source edit in attempt 5 also removed `export function relativeTime(…)`. Arm A is supposed to
+    be "the correct fix, as she wrote it", and a tree that no longer exports a live function is not a
+    correct fix to judge a test against.
+
+So log 69's status stands: NOT RUN. The arm definitions and the measured ground truth above are
+still the right instrument; they need exactly one thing — a run that ends with a test file containing
+a real assertion and a source change that keeps every existing declaration.
+
+The runner is written and ready: `scripts/h1-33/three-arms.ts` takes the isolated copy, her test path
+and the changed source path, runs her test three times (as she left it; with an incomplete hour fix
+that drops the minutes; with the file restored from HEAD) and prints pass/fail for each arm. It
+restores her source file before it exits. It was not run, because there is no test for it to run.

@@ -110,6 +110,8 @@ export interface ReasoningAttempt {
    * and no bundle is a failure, never both.
    */
   bundled?: boolean;
+  /** The reply was shaped by a JSON-schema grammar (the bundled CPU runtime). */
+  constrained?: boolean;
 }
 
 export interface RoutedReasonResult extends ReasonResult {
@@ -742,6 +744,7 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
         ...(structured ? { structured } : {}),
         ...(attempt.installedModels ? { installedModels: attempt.installedModels } : {}),
         ...(attempt.bundled ? { bundled: true } : {}),
+        ...(attempt.constrained ? { constrained: true } : {}),
       };
 
       if (record.ok) {

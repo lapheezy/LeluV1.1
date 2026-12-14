@@ -253,6 +253,35 @@ export function createBundledModelRuntime(options: BundledRuntimeOptions = {}): 
       };
     };
 
+    /*
+     * THE SHAPE IS ENFORCED WHILE THE REPLY IS DECODED.
+     *
+     * `llama.createGrammarForJsonSchema(schema)` builds a GBNF grammar from the
+     * caller's JSON Schema, and `session.prompt(text, { grammar })` masks every
+     * token that would leave the grammar. A file body is a schema string, so its
+     * quotes and line breaks are escaped by the format rather than by the model
+     * — which is exactly where H1.33 measured the 1.5B model breaking.
+     */
+    let grammar: unknown;
+    if (request.jsonSchema) {
+      try {
+        /* The grammar must come from the SAME Llama instance as the model:
+         * a grammar from another instance is refused at decode time (measured). */
+        /* `createGrammarForJsonSchema` is ASYNC on this version (measured: a
+         * grammar used without awaiting it is a Promise, and the session refuses
+         * it as "created with a different Llama instance"). */
+        const builder = model.llama as {
+          createGrammarForJsonSchema?: (schema: unknown) => Promise<unknown>;
+        };
+        if (!builder?.createGrammarForJsonSchema) {
+          return fail("this runtime cannot build a JSON-schema grammar, so the constrained reply was not attempted");
+        }
+        grammar = await builder.createGrammarForJsonSchema(request.jsonSchema);
+      } catch (error) {
+        return fail(`the JSON-schema grammar could not be built: ${message(error)}`);
+      }
+    }
+
     let context: LoadedContext | null = null;
     try {
       context = await model.model.createContext({ contextSize });
@@ -275,6 +304,7 @@ export function createBundledModelRuntime(options: BundledRuntimeOptions = {}): 
           maxTokens,
           temperature: request.temperature ?? 0,
           signal: controller.signal,
+          ...(grammar ? { grammar } : {}),
         });
       } finally {
         clearTimeout(deadline);
@@ -290,6 +320,7 @@ export function createBundledModelRuntime(options: BundledRuntimeOptions = {}): 
         finishReason: completionTokens >= maxTokens ? "length" : "stop",
         usage: { promptTokens, completionTokens },
         truncated: completionTokens >= maxTokens,
+        ...(grammar ? { constrained: true } : {}),
         ...(promptTruncated ? { promptTruncated: true } : {}),
       };
     } catch (error) {

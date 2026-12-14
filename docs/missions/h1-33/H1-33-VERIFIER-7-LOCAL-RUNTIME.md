@@ -206,8 +206,77 @@ env -i PATH="$PATH" HOME="$HOME" TMPDIR=/tmp \
 | 2 | Machine re-checked: disk, CPU, memory | **done** | 4 CPU threads, 15 GiB RAM, 20G → 17G free (§2) |
 | 3 | Real local runtime behind `ReasonFn`, used by the local rung when no server answers | **done** | `BundledModelRuntime.ts`, router fallback, `bundled: true` in the ledger; free weights only, no key, no hosted endpoint |
 | 4 | Preferred route `node-llama-cpp` + small coder GGUF | **done** | 3.22.4, prebuilt CPU build, no fallback needed; exact outcome and the model-file warning recorded (§4) |
-| 5 | Her task with Groq/OpenRouter keys removed, cloud rungs off, selects/plans/writes the test, ends `success` | **NOT MET** | 5 attempts, all `failed / malformed-output`, 0 files changed, no test written (§5, log 68) |
-| 6 | Her test on three arms: pass on correct, fail on incomplete, fail on no fix | **NOT RUN — no test exists** | log 69: arms defined, ground truth measured, reason stated |
+| 5 | Her task with Groq/OpenRouter keys removed, cloud rungs off, selects/plans/writes the test, ends `success` | **NOT MET** | first pass: 5 attempts `failed / malformed-output` (log 68); second pass with the shape enforced: 5 attempts `failed / checks-failed`, test body still a placeholder (log 70, §12) |
+| 5b | The pathway holds her output to a shape: JSON-schema grammar, tolerant read | **done** | `EDIT_REPLY_SCHEMA` + `createGrammarForJsonSchema` + `{ grammar }`; 10/10 replies across both passes under the grammar parsed (§12) |
+| 6 | Her test on three arms: pass on correct, fail on incomplete, fail on no fix | **NOT RUN — no runnable test exists** | log 69: arms defined, ground truth measured, her passed test file is a placeholder (§12) |
 | 7 | Honest limits stated; item 1 marked with its true state | **done** | §8, and the verdict line at the top |
 | 8 | Repo sound: typecheck, edit-safety/integrity tests, full suite, new failures named | **done with named pre-existing failures** | 9 pre-existing typecheck errors, 1 pre-existing test failure, full-suite identity compared (§7) |
 | — | Groq and OpenRouter left enabled in the product | **done** | only the run's environment was cleaned; no provider code changed |
+
+## 12. Second pass — the cause was the pathway, and it is fixed
+
+The first pass ended with a shape failure: her reply was the right change and the right test, put
+inside a backtick literal with real line breaks, so `JSON.parse` died at char 474 and nothing applied.
+That was the pathway failing to hold her output to a shape, not her failing to write a test. Two
+changes, both in the pathway:
+
+**Constrained decoding.** `ReasonRequest.jsonSchema` carries the shape, `BundledModelRuntime` builds a
+grammar with `await llama.createGrammarForJsonSchema(schema)` and passes it as
+`session.prompt(text, { grammar })`. The schema is `EDIT_REPLY_SCHEMA` in
+`InternalEngineeringWorkflow.ts`: a `plan`, one or two `edits` (each EXACTLY one of the four shapes the
+applier accepts), and optional test paths. A file body is a JSON string field, so its line breaks and
+quotes are escaped by the format. Measured details: the call is async on node-llama-cpp 3.22.4, and the
+grammar must come from the same Llama instance as the model.
+
+**A tolerant read.** `extractJsonObject` still parses strictly first. Only when that fails does
+`escapeRawControlCharactersInStrings` escape raw line breaks and tabs inside string values and parse
+again. A reply with no object still yields nothing: prose is never accepted as a file.
+
+**Five attempts with the grammar on** (no provider, no key, cloud rungs off):
+
+| # | wall | calls | tokens in | tokens out | tok/s | syntax | test | typecheck | files |
+|---|---|---|---|---|---|---|---|---|---|
+| g1 | 256.1 s | 5 | 17,772 | 1,635 | 6.89 | false | false | false | 2 |
+| g2 | 289.4 s | 5 | 18,219 | 1,644 | 6.07 | false | false | false | 2 |
+| g3 | 500.2 s | 5 | 20,071 | 2,551 | 7.22 | true | false | false | 1 |
+| g4 | 491.3 s | 6 | 20,027 | 1,243 | 4.26 | true | false | **true** | 2 |
+| g5 | 518.7 s | 6 | 23,597 | 2,598 | 7.42 | true | false | **true** | 2 |
+
+Every reply in all five attempts was `constrained: true` and parsed. The shape problem is gone.
+
+Each attempt exposed a different real defect in the pathway, and each one was fixed:
+
+1. her line-range edit replaced the whole `formatDuration` body with one `if`, deleting the closing
+   brace → **balance guard**: an edit set that changes a file's brace balance is refused with the reason;
+2. the revision prompt carried no test contract → the contract (`node:test`, `assert`, real relative
+   import) is now stated where the fix is asked;
+3. typecheck ran the WHOLE project, which already has nine errors in `src/core/projects/flagship/`, so
+   no run could ever be green → **typecheck counts errors per file**: her files must be clean, the nine
+   elsewhere are reported as ignored;
+4. the prompt said "AT MOST ONE edit" while requiring a new test file too, so she never created the test
+   in the same reply and the test-only repair answered `"full content of the test file"` → the limit is
+   now TWO edits: one change to an existing file plus one `create` for the test;
+5. her revision swallowed `export function relativeTime(…)` (the guard then only ran on the first edit
+   set) → **the guard now runs on revisions too**.
+
+**What is still true and what is not.** The run does not end `success`. Attempt 5 wrote
+`tests/001-useIntegration.test.ts` whose body is the literal string `full content of the test file`, so
+the three-arm check still has nothing to run (log 69). Item 1 stays NOT MET. The next honest options,
+in order: one more run with the revision guard in place (untested here, not claimed); a different
+decode strategy — split the objective into "write the test" and "apply the fix" as two calls, and add
+a repeat penalty; a small fine-tune on this repository's edit JSON and `node:test` conventions; a
+bigger model, which Heru ruled out and which this log does not need.
+
+### Two facts this evidence proves, for the record
+
+1. **She picked the right file and the right change in 5 of 5 attempts (g1-g5), and 5 of 5 in the
+   first pass too.** In every one she named
+   `src/app/scene/genesis/integration/useIntegration.ts`, quoted the objective correctly, and planned
+   an hour branch on `formatDuration` with a `node:test` test asserting `"1h 0m"` and `"1h 30m"`.
+2. **The runtime works.** Every answer came from weights loaded in this process with no server, no key
+   and no provider: `bundled: true` and `constrained: true` on every ledger entry, 6.07-7.42 tokens/s
+   on four CPU threads, 4,186-project suite unaffected by it, the only dependency being
+   `node-llama-cpp` with prebuilt CPU binaries.
+
+The earlier H1.33 evidence (logs 66 and 67, and a `BundledModelRuntime.ts` from an attempt that died on
+a full disk) is not in this workspace; those numbers stay unproven here and are not claimed.

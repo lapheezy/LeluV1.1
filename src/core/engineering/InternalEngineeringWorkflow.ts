@@ -329,6 +329,145 @@ const IMPLEMENTATION_SYSTEM = [
 const NEW_FILE_PATTERN = /^(src|tests|plugins|scripts)\/[A-Za-z0-9_@+./-]+\.(ts|tsx)$/;
 const TEST_FILE_PATTERN = /^tests\/[A-Za-z0-9_.-]+\.test\.tsx?$/;
 
+/**
+ * THE SHAPE THIS PATHWAY CAN APPLY, AS A JSON SCHEMA.
+ *
+ * It is the same shape the prompt asks for in prose, written down where a
+ * backend can ENFORCE it while the reply is decoded. A field that carries a
+ * file body is just a string: the grammar makes it a JSON string, so its line
+ * breaks and quotes are escaped by the format instead of by the model.
+ */
+export const EDIT_REPLY_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    plan: { type: "string" },
+    edits: {
+      type: "array",
+      minItems: 1,
+      maxItems: 2,
+      /*
+       * One edit is ONE of the four shapes the applier accepts, not a blend.
+       * Measured without this: the model emitted an object carrying `create`,
+       * `lineFrom`, `text`, `search` and `replace` at once — valid JSON, and
+       * meaningless to apply.
+       */
+      items: {
+        oneOf: [
+          {
+            type: "object",
+            properties: {
+              path: { type: "string" },
+              lineFrom: { type: "number" },
+              lineTo: { type: "number" },
+              replaceLines: { type: "string" },
+            },
+            required: ["path", "lineFrom", "lineTo", "replaceLines"],
+            additionalProperties: false,
+          },
+          {
+            type: "object",
+            properties: { path: { type: "string" }, create: { type: "string" } },
+            required: ["path", "create"],
+            additionalProperties: false,
+          },
+          {
+            type: "object",
+            properties: {
+              path: { type: "string" },
+              insertAfterLine: { type: "number" },
+              text: { type: "string" },
+            },
+            required: ["path", "insertAfterLine", "text"],
+            additionalProperties: false,
+          },
+          {
+            type: "object",
+            properties: {
+              path: { type: "string" },
+              search: { type: "string" },
+              replace: { type: "string" },
+            },
+            required: ["path", "search", "replace"],
+            additionalProperties: false,
+          },
+        ],
+      },
+    },
+    tests: { type: "array", maxItems: 4, items: { type: "string" } },
+  },
+  required: ["plan", "edits"],
+  additionalProperties: false,
+};
+
+/** One new test file, for the repair that only the test is missing. */
+export const TEST_ONLY_REPLY_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: { path: { type: "string" }, create: { type: "string" } },
+  required: ["path", "create"],
+  additionalProperties: false,
+};
+
+/** Which files the objective is about. */
+export const SELECTION_REPLY_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    files: { type: "array", minItems: 1, maxItems: 4, items: { type: "string" } },
+    issue: { type: "string" },
+    plan: { type: "string" },
+    tests: { type: "array", maxItems: 4, items: { type: "string" } },
+  },
+  required: ["files", "issue", "plan"],
+  additionalProperties: false,
+};
+
+/**
+ * A file body written with REAL line breaks inside a JSON string.
+ *
+ * H1.33 measured this exactly: her reply carried the right change and the right
+ * test, then wrote the test file as
+ *
+ *     "content": `
+ *             import …
+ *
+ * A raw newline cannot sit inside a JSON string, so the parser died at char 474
+ * and five runs changed nothing. Escaping those control characters is the
+ * READER's job — the model is not the one who knows the wire format — so this
+ * walks the candidate, tracks string state and escapes only what JSON requires,
+ * inside string literals, and leaves everything else byte-identical. It cannot
+ * turn prose into a file: a reply with no object still yields nothing.
+ */
+export function escapeRawControlCharactersInStrings(candidate: string): string {
+  let out = "";
+  let inString = false;
+  let escaped = false;
+  for (const char of candidate) {
+    if (inString) {
+      if (escaped) {
+        out += char;
+        escaped = false;
+      } else if (char === "\\") {
+        out += char;
+        escaped = true;
+      } else if (char === '"') {
+        inString = false;
+        out += char;
+      } else if (char === "\n") {
+        out += "\\n";
+      } else if (char === "\r") {
+        out += "\\r";
+      } else if (char === "\t") {
+        out += "\\t";
+      } else {
+        out += char;
+      }
+      continue;
+    }
+    if (char === '"') inString = true;
+    out += char;
+  }
+  return out;
+}
+
 /** The first balanced JSON object in a model reply (fenced or bare). */
 export function extractJsonObject(text: string): Record<string, unknown> | null {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -351,12 +490,21 @@ export function extractJsonObject(text: string): Record<string, unknown> | null 
     else if (char === "}") {
       depth -= 1;
       if (depth === 0) {
-        try {
-          const parsed = JSON.parse(body.slice(start, index + 1)) as unknown;
-          return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
-        } catch {
-          return null;
-        }
+        const candidate = body.slice(start, index + 1);
+        const accept = (raw: string): Record<string, unknown> | null => {
+          try {
+            const parsed = JSON.parse(raw) as unknown;
+            return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+              ? (parsed as Record<string, unknown>)
+              : null;
+          } catch {
+            return null;
+          }
+        };
+        /* Strict first: a reply that is already valid JSON is never rewritten.
+         * Only a reply that fails is read again with the raw control characters
+         * inside its strings escaped. */
+        return accept(candidate) ?? accept(escapeRawControlCharactersInStrings(candidate));
       }
     }
   }
@@ -773,6 +921,69 @@ export function usesLaterDeclaration(
     if (pattern.test(added)) return { name, line };
   }
   return null;
+}
+
+/** Opening minus closing braces: 0 for a TypeScript file that parses. */
+function braceBalance(text: string): number {
+  let balance = 0;
+  for (const char of text) {
+    if (char === "{") balance += 1;
+    else if (char === "}") balance -= 1;
+  }
+  return balance;
+}
+
+/**
+ * Refuse an edit set that leaves a file structurally different from the file it
+ * started from. Returns the refusal, or "" when every edited file keeps its
+ * brace balance.
+ */
+export function unbalancedEditRefusal(
+  files: ReadonlyArray<{ path: string; content: string; created: boolean }>,
+  originals: Readonly<Record<string, string>>,
+): string {
+  for (const file of files) {
+    if (file.created) continue;
+    const before = originals[file.path];
+    if (before === undefined) continue;
+    const was = braceBalance(before);
+    const now = braceBalance(file.content);
+    if (was !== now) {
+      return (
+        `Your edit to ${file.path} left it unbalanced: ${now > was ? "+" : ""}${now - was} braces ` +
+        `(balance ${was} before, ${now} after). A line-range edit's replaceLines must contain ` +
+        `EVERYTHING the range becomes, including the closing brace of the function it covers — ` +
+        `replacing a function body with one statement deletes that brace. Send the whole function ` +
+        `(signature, body and closing brace) as replaceLines, or use insertAfterLine to add lines ` +
+        `without removing any.`
+      );
+    }
+    /*
+     * AND IT MAY NOT DELETE A DECLARATION THE FILE HAD.
+     *
+     * Measured next: after a range was refused, the model moved the range up and
+     * swallowed `export function relativeTime(…)` while keeping the braces
+     * balanced — the file still parsed, and a live function was gone. An edit
+     * that removes an exported declaration is not the small change this loop
+     * asks for, so it is refused with the names it would have removed.
+     */
+    const declarations = (text: string): Set<string> => {
+      const found = new Set<string>();
+      for (const match of text.matchAll(/^export\s+(?:async\s+)?(?:function|const|class|interface|type)\s+([A-Za-z_$][\w$]*)/gm)) {
+        found.add(match[1]!);
+      }
+      return found;
+    };
+    const gone = [...declarations(before)].filter((name) => !declarations(file.content).has(name));
+    if (gone.length > 0) {
+      return (
+        `Your edit to ${file.path} removes ${gone.map((name) => `\`${name}\``).join(", ")}, which the file ` +
+        `already exported. This loop adds or changes one thing; it never deletes a declaration that ` +
+        `something else may import. Move your range so it covers only the lines you change.`
+      );
+    }
+  }
+  return "";
 }
 
 export function applyGeneratedEdits(
@@ -1271,6 +1482,7 @@ export async function runInternalEngineering(
       system: SELECTION_SYSTEM,
       maxTokens: 1_200,
       temperature: 0,
+      jsonSchema: SELECTION_REPLY_SCHEMA,
       prompt: [
         "OBJECTIVE",
         trimmedObjective,
@@ -1590,6 +1802,7 @@ export async function runInternalEngineering(
     const askImplementation = (paths: readonly string[], budget: number): ReturnType<typeof ask> =>
       ask("implementation", {
       system: IMPLEMENTATION_SYSTEM,
+      jsonSchema: EDIT_REPLY_SCHEMA,
       // H1.11: a 4,096-token generation on four CPU cores did not finish inside
       // the 180 s local deadline. The call was aborted, the reply was empty, and
       // the run reported "no files" — a timeout dressed as an empty edit set.
@@ -1646,7 +1859,12 @@ export async function runInternalEngineering(
         "- An objective that says \"read the file\" or \"save the file\" is describing steps this caller already did: the lines are below and the edit is applied for you.",
         '- Every string value is double-quoted JSON. To put code or a file body in a string, write its line breaks as \\n; never wrap a value in backticks.',
         "- Keep the change small; it must pass a strict TypeScript build.",
-        "- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.",
+        // H1.33 measured the contradiction: this line said AT MOST ONE edit while
+        // the same prompt REQUIRED a new test file, which needs a second edit.
+        // The model obeyed the smaller limit, never created the test in the same
+        // reply, and the test-only repair then answered `"create": "full content
+        // of the test file"`. Two edits are what the objective actually needs.
+        "- Reply with AT MOST TWO edits: at most one change to an existing file, plus one {\"create\": ...} for the test file. Keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.",
         "",
         'Reply as JSON: {"plan": "what you change and why, 2-5 sentences", "edits": [{"path": "...", "lineFrom": 12, "lineTo": 14, "replaceLines": "..."} or {"path": "...", "create": "..."}], "tests": ["tests/..."]}',
       ].join("\n"),
@@ -1695,6 +1913,7 @@ export async function runInternalEngineering(
       // record and the model is asked once to re-emit only the JSON.
       const repair = await ask("json-repair", {
         system: IMPLEMENTATION_SYSTEM,
+        jsonSchema: EDIT_REPLY_SCHEMA,
         maxTokens: Math.min(REVISION_OUTPUT_TOKENS, 1_200),
         timeoutMs: 600_000,
         temperature: 0,
@@ -1808,6 +2027,25 @@ export async function runInternalEngineering(
 
     const staged = applyGeneratedEdits(originals, edits);
     /**
+     * A LINE-RANGE EDIT MAY NOT LEAVE THE FILE UNBALANCED.
+     *
+     * H1.33 measured why this is checked before anything is written: asked to
+     * add an hour branch inside `formatDuration`, the model sent
+     * `lineFrom: 267, lineTo: 271` — the whole function body — with ONE `if`
+     * line as `replaceLines`, so the closing brace it covered was gone. The file
+     * no longer parsed, and the revision drove the `if` statement at the end of
+     * the file instead. A brace count is crude, but a valid edit to a TypeScript
+     * file keeps its braces balanced, so a change in the balance is a real
+     * defect of the edit rather than something to discover from a parser at line
+     * 420. The refusal names what to send instead.
+     */
+    const balanceProblem = staged.ok ? unbalancedEditRefusal(staged.files, originals) : "";
+    if (staged.ok && balanceProblem) {
+      mark("implementation", "rejected");
+      record({ actor: "automated-validation", action: "change.rejected", detail: balanceProblem });
+    }
+    const accepted = staged.ok && !balanceProblem ? staged : null;
+    /**
      * A REFUSED FIRST EDIT SET IS A FAILURE TO READ, NOT THE END OF THE RUN.
      *
      * This used to return immediately, so an edit refused for a safety reason
@@ -1818,14 +2056,14 @@ export async function runInternalEngineering(
      */
     let currentFiles: Array<{ path: string; content: string; created: boolean }> = [];
     let initialRefusal = "";
-    if (staged.ok) {
-      currentFiles = staged.files;
+    if (accepted) {
+      currentFiles = accepted.files;
       for (const file of currentFiles) await copy.write(file.path, file.content);
       record({ actor: "lelu-tool-execution", action: "change.staged", detail: `Wrote ${currentFiles.map((file) => file.path).join(", ")} into ${copy.root}.` });
     } else {
-      initialRefusal = staged.error;
-      mark("implementation", "rejected");
-      record({ actor: "automated-validation", action: "change.rejected", detail: staged.error });
+      initialRefusal = balanceProblem || (staged.ok ? "" : staged.error);
+      if (!balanceProblem) mark("implementation", "rejected");
+      if (!balanceProblem) record({ actor: "automated-validation", action: "change.rejected", detail: staged.ok ? "" : staged.error });
     }
 
     const copyTests = new Set(tests);
@@ -1936,6 +2174,7 @@ export async function runInternalEngineering(
         for (const file of currentFiles) filesSoFar[file.path] = file.content;
         const testReply = await ask("revision", {
           system: IMPLEMENTATION_SYSTEM,
+          jsonSchema: TEST_ONLY_REPLY_SCHEMA,
           maxTokens: REVISION_OUTPUT_TOKENS,
           timeoutMs: 600_000,
           temperature: 0,
@@ -2049,6 +2288,7 @@ export async function runInternalEngineering(
       const askRevision = (budget: number): ReturnType<typeof ask> =>
         ask("revision", {
         system: IMPLEMENTATION_SYSTEM,
+        jsonSchema: EDIT_REPLY_SCHEMA,
         maxTokens: REVISION_OUTPUT_TOKENS,
         timeoutMs: 600_000,
         temperature: 0,
@@ -2091,6 +2331,17 @@ export async function runInternalEngineering(
           "- Or search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.",
           '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
           '- To ADD lines without changing any existing line: {"path": "...", "insertAfterLine": <line>, "text": "<the new lines>"}.',
+          "- A line-range edit must leave the function it touches COMPLETE: `replaceLines` is everything the range becomes, so a range that held a function body must still be a closed function. Replacing a function's body lines with one `if` statement deletes its closing brace and the file stops parsing.",
+          "",
+          // H1.33 measured this: the revision prompt did not carry the test
+          // contract, so the same awaiting test was re-emitted twice with
+          // `describe/it/expect` globals and a guessed import, and failed on the
+          // module not being found. The contract is stated where the fix is asked.
+          "TEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.",
+          "Every test imports them:",
+          '  import { describe, it } from "node:test";',
+          '  import assert from "node:assert/strict";',
+          "A test in tests/<name>.test.ts imports the module under test by a REAL relative specifier from tests/ — for example `../src/app/scene/genesis/integration/useIntegration.ts`.",
           "",
           'Reply as JSON: {"plan": "what you corrected and why (2-5 sentences)", "edits": [{"path": "...", "lineFrom": 30, "lineTo": 32, "replaceLines": "..."}], "tests": ["tests/..."]}',
         ].join("\n"),
@@ -2184,6 +2435,36 @@ export async function runInternalEngineering(
         continue;
       }
       const reapplied = applyGeneratedEdits(current, revisionEdits);
+      /*
+       * THE SAME STRUCTURAL GUARD AS THE FIRST EDIT SET.
+       *
+       * H1.33 measured what its absence cost: the first edit set was refused for
+       * deleting `export function relativeTime(…)`, so the model moved the same
+       * range into the REVISION, where nothing checked it, and the function was
+       * gone. A guard that only the first reply passes is not a guard.
+       */
+      const revisionStructure = reapplied.ok ? unbalancedEditRefusal(reapplied.files, current) : "";
+      if (reapplied.ok && revisionStructure) {
+        mark("revision", "rejected");
+        lastEditRefusal = revisionStructure;
+        record({ actor: "automated-validation", action: "revision.refused", detail: revisionStructure });
+        if (revisions >= maxRevisions + 1) {
+          return result({
+            status: "failed",
+            summary: `The revision is structurally unsafe: ${revisionStructure}`,
+            error: revisionStructure,
+            failure: { kind: "invalid-edits", detail: revisionStructure },
+            provider,
+            model,
+            issue,
+            plan,
+            filesInspected,
+            revisions,
+            workspace: { id: copy.id, root: copy.root },
+          });
+        }
+        continue;
+      }
       if (!reapplied.ok) {
         mark("revision", "rejected");
         // A revision with one unusable edit used to end the run and throw away

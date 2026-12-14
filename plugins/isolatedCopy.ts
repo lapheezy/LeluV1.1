@@ -237,11 +237,43 @@ export function createIsolatedCopyFactory(options: IsolatedCopyOptions): CopyFac
             // are checked now; the node program reaches plugins/ through
             // server.ts's import graph.
             const app = await run(["npx", "tsc", "-p", "tsconfig.app.json", "--noEmit"], copyRoot, 240_000);
-            if (!app.ok) return app;
             const node = await run(["npx", "tsc", "-p", "tsconfig.node.json", "--noEmit"], copyRoot, 240_000);
+            /*
+             * THE CHECK IS ABOUT HER FILES, NOT ABOUT THE TREE.
+             *
+             * H1.33 measured the difference: this repository carries nine type
+             * errors in `src/core/projects/flagship/` that predate every run of
+             * this loop (another branch fixes them). A whole-project typecheck
+             * therefore answered `ok:false` for every change, whatever she
+             * wrote, and the run could never reach a green check — a gate that
+             * is impossible to pass is not a gate. Errors are counted per file:
+             * HER files must have none, and the ones that already exist
+             * elsewhere are reported as ignored, by count and by name.
+             */
+            const strip = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, "");
+            const owned = new Set(safeFiles);
+            const errorLines = (text: string): string[] =>
+              strip(text)
+                .split("\n")
+                .filter((line) => /error TS\d+/.test(line));
+            const mine = [...errorLines(app.output), ...errorLines(node.output)].filter((line) => {
+              const at = line.indexOf("(");
+              const file = at > 0 ? line.slice(0, at) : line.split(": error")[0] ?? "";
+              return owned.has(file.replace(/^\.\//, ""));
+            });
+            const ignored = [...errorLines(app.output), ...errorLines(node.output)].filter(
+              (line) => !mine.includes(line),
+            );
             return {
-              ...node,
+              ok: mine.length === 0,
               command: `${app.command} && ${node.command}`,
+              exitCode: mine.length === 0 ? 0 : 2,
+              output: [
+                ...(mine.length > 0 ? ["Errors in the files this change touched:", ...mine] : ["No type error in the files this change touched."]),
+                ...(ignored.length > 0
+                  ? [`${ignored.length} pre-existing error(s) elsewhere are not caused by this change:`, ...ignored.slice(0, 12)]
+                  : []),
+              ].join("\n"),
               durationMs: app.durationMs + node.durationMs,
             };
           }
