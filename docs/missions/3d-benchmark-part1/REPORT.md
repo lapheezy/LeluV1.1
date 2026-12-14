@@ -302,3 +302,140 @@ second option: it lifts the 60 s ZeroGPU ceiling so the official TRELLIS.2 and
 Hunyuan3D Spaces answer.
 
 Nothing else is needed, and nothing was spent.
+
+---
+
+# Part 2 — the client and the four proven causes
+
+Date: 2026-12-14. Branch: `freebuff/808fbc2d96daf06beef2d77b`.
+All geometry work is in `docs/missions/3d-benchmark-part1/gel/` (copies). Nothing
+under `docs/missions/h1-58/` was edited, and the mission copy loads the H1.58
+viewer unchanged except for its model paths.
+
+## 1. The three.ws client
+
+| file | what it is |
+| --- | --- |
+| `src/core/forge/ThreeWsForge.ts` | client: submit, poll, inline `done`, download, named errors, record |
+| `scripts/forge-three-ws.ts` | runner: `--images`, `--out`, `--dry-run` |
+
+The key is read by `readKey()` from `process.env.THREE_API_KEY` and from nowhere
+else. It is never logged, never written, never put in a URL: `redact()` exists
+so a printed record can be cleaned, and `describeRequest()` prints the literal
+string `Bearer $THREE_API_KEY` in place of it. No key means
+`ThreeWsForgeError("missing_key")` and stop — there is no local fallback in this
+file, because a CPU model is not this service.
+
+Request: `POST https://three.ws/api/forge` with
+`{"image_urls":[1..6], "tier":"standard"}` and `Authorization: Bearer <key>`;
+then `GET /api/forge?job=<id>` until `done`/`failed`, then the GLB. An inline
+`done` with a `glb_url` and a null `job_id` is handled in the same path, with
+`inline: true`. Every job records `path`, `tier`, `backend`, `wallMs`
+(submit → bytes), `jobId`, `glbUrl`, `inline`, `bytes`.
+
+Failures are named, not guessed: `sign_in_required` and `invalid_key` from the
+401 body, `rate_limited` with `retryAfterSeconds` read from `Retry-After`
+(seconds or HTTP date), `provider_unavailable` and `backend_unconfigured` from
+the 503 body, `content_refused` from 422, plus `timeout` and `failed`. A failed
+job never yields bytes.
+
+Dry run, no key, real answer from the service (saved as
+`shots/part2-threews-dryrun.txt`):
+
+```
+request this client sends:
+{ "method": "POST", "url": "https://three.ws/api/forge",
+  "headers": { "Authorization": "Bearer $THREE_API_KEY", ... },
+  "body": { "image_urls": ["…/part2-vest-01-front.png"], "tier": "standard" } }
+
+missing_key: THREE_API_KEY is not set. …
+
+live answer without a key: HTTP 401
+{"error":"sign_in_required","message":"Sign in to make a 3D model. A three.ws account is free.",
+ "sign_in_url":"/login","api_keys_url":"/dashboard/api-keys"}
+```
+
+That is the whole path proven short of a real generation. `tsc` could not run
+(`node_modules` is not installed here and `tsc` is missing); the script was run
+with `tsx`, which transpiled and executed it. It has not been typechecked.
+
+## 2. The four causes, before and after
+
+All line numbers are in the forks under `gel/`.
+
+| # | cause | before | after |
+| --- | --- | --- | --- |
+| 1 | one swept ellipse, a barrel | `build_vest.py:38` `DEPTH_RATIO = 0.5`, `solve_torso()` and `Surface.point`/`normal` with `A*sin, B*cos` (`:131-140`) | `:93` `A, B = 175.0, 135.0`; `:96` `SECTION` table (hip 1000 mm, waist 840, chest 980, shoulder 400 mm across, 16 mm lumbar inset); `:132` `section()`; `:143` `point_at()` with a 2.25 superellipse and separate front/back terms; `:187` `Surface.normal` from finite differences of that surface |
+| 2 | gel clamped to a 3–4 mm sheet | `build_vest.py:232-236`, `thick = np.maximum(thick, 1.55)` | `:288` clearance-driven field, `:62` `BOSSES` (dock + six nodes), `:294` `np.clip(thick, 0.85, 4.60)`: **1.7 → 9.2 mm through, median 5.2, p95 7.7** |
+| 3 | web is a mesh of struts | `vest_web.py:20-21` `WEB_T = 7.0`, `FEATHER = 2.6`; front `[6,6,6,5]` `rs=(22,34)` `gap=12` | `:20` `WEB_T = 4.4`, `:22` `FEATHER = 1.80`; `build_vest.py:721` front `[4,3,4,3]` `rs=(34,56)` `gap=9`; `:727` back `[3,3,2]` `rs=(44,68)`. Openings **45–111 mm** (were 23–36), coverage **0.77** (was 0.83) |
+| 4 | opaque gel, BLEND only | `lelu_render.py:37-42` gel albedo with `alpha=0.78..0.88`, no transmission; `lelu_geometry.py:443-450` `alphaMode: BLEND` only | `lelu_render.py:55-73` `gel=True`, `transmission 0.86–0.96`, `thickness`, `attenuation`, `ior`, `tint`; `:569` `alpha_composite()` blends gel back to front; `:746` it runs. `lelu_geometry.py:439-458` writes `KHR_materials_transmission`, `KHR_materials_volume`, `KHR_materials_ior` **before** the alpha branch, so gel is never exported as BLEND |
+
+Two artifacts found and removed on the way, both mine: the 1.2 mm pull of the
+back face toward each opening (`:393` region) printed a comb of pale slivers
+inside every hole, and the 3.4 mm rim bead was a second surface inside the
+first under alpha blending. The bead radius is now 0; the rim is the sheet's own
+1.7 mm fillet.
+
+## 3. The models, reopened
+
+Vest `models/part2-vest-new.glb` (opened twice: trimesh and its JSON chunk):
+
+- **147,090 triangles, 385,136 vertices, 135 mesh objects, 68 materials**
+- 11,115,708 B; bounds 392.0 × 426.0 × 285.9 mm
+- `extensionsUsed`: `KHR_materials_emissive_strength`, `KHR_materials_ior`,
+  `KHR_materials_transmission`, `KHR_materials_volume`
+- transmission: `gel_neon 0.96`, `gel_mid 0.92`, `gel_deep`/`gel_jade 0.86`;
+  `alphaMode BLEND` only on `glass_black`
+- not watertight (the web is open by design); H1.58 was 140,918 tris,
+  388,780 verts, 11,138,488 B
+
+Pendant `models/part2-pendant-new.glb`: **35,661 triangles, 30,153 vertices, 328
+parts**, 1,387,668 B, bounds 119.0 × 262.5 × 11.1 mm. Same palette written, so
+the gel materials appear in the list even though no pendant part uses them.
+
+## 4. What the pictures show
+
+- `shots/part2-sheet-vest-old-vs-new.png` — H1.58 front beside part 2 front,
+  same 1600 × 2000, same 1085 mm camera, fov 30, ss=2, same key light.
+- `shots/part2-vest-01-front.png`, `-02-rear`, `-03-side`, `-04-three-quarter` —
+  the new vest at the H1.58 rig.
+- `shots/part2-lelu-vest-01-front.png`, `-02-back`, `-03-side`,
+  `-04-three-quarter` — the real LÉLU viewer, pointed at the new GLB, with the
+  transmission materials live in three.js (`gel_neon:transmission=0.96`).
+- `shots/part2-sheet-vest-vs-reference.png` — `ref/reference-vest-sheet.png`,
+  the new three-quarter render, and the viewer shot.
+- `shots/part2-pendant-01-front.png`, `-05-closeup-bezel-emblem.png` and
+  `shots/part2-lelu-pendant-01-front.png` … `-05-bezel-emblem.png` — the
+  pendant in the viewer: copper bezel, dark inset window with the emblem, bail
+  and jumper ring, the raised side sensor, and the control module at the rear.
+- `shots/part2-sheet-pendant-vs-reference.png`.
+
+## 5. Where it still fails, honestly
+
+- The CPU render is not refraction. `alpha_composite` multiplies the backdrop by
+  a per-thickness tint and adds a highlight and a rim; it shows gel through gel
+  and through the far side, but it does not bend light the way
+  `KHR_materials_transmission` does in three.js, where the same file reads as a
+  pale translucent lime.
+- A fine sawtooth still prints along some opening rims in the raster render. It
+  is smaller than before the bead removal but it is there.
+- The drips are thin fingers, not the reference's rounded lobes, and the
+  openings are still separate petals; the reference merges them into one
+  continuous web with a much heavier, wetter specular.
+- The shoulder is a slope in the section, not a strap over the shoulder. The
+  H1.58 straps were separate parts and were not carried over.
+- The waist is only 20 mm narrower than the chest; the section is measured but
+  the silhouette from the side still reads close to a cylinder.
+- In the viewer the copper reads flat: three.js has no environment map in this
+  page, so a metal has nothing to reflect.
+- No real generation ran. `THREE_API_KEY` does not exist yet, so the client is
+  proven only as far as the real `401`.
+
+## 6. To run it when the key exists
+
+```
+THREE_API_KEY=… npx tsx scripts/forge-three-ws.ts \
+  --images URL1,URL2,URL3,URL4 --out out/model.glb
+```
+
+It prints `job_id`, `path`, `tier`, `backend`, `inline`, `wall_ms`, `bytes`.
