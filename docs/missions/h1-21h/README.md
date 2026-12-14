@@ -251,6 +251,20 @@ The same three edits without the no-op returned `ok: true` and both files; the s
 
 **Checks.** `logs/part13-final-tests.txt`: 34 tests, 34 pass, 0 fail (h1-10-mutation, h1-21g-pipeline-acceptance, h1-21h-part13-record, OpenCodeBackend, self-awareness); `tsc -b --force` exit 0 (`logs/part13-tsc.txt`).
 
+## Part 14 — a quote is not a refusal, and her task finished alone
+
+**The guard her own task died on is gone.** Part 13's run chose a real defect and its first edit quoted `OpenCodeBackend.ts` lines 80-84 as they already read; the whole set was refused, so the real edit never ran, and one revision was not enough to answer the syntax error her only revision made. A range whose replacement equals the range is now a confirmation — skipped, with the rest of the set applied — whether or not it states `expectFirst`. A set that writes nothing is still refused, and names every range that only quoted the file back. The repair prompt now says: when a range already reads exactly as your replacement, state `expectFirst`.
+
+**Tests.** `tests/h1-21h-part14-guards.test.ts` pins the no-op quote followed by a real edit, the same with a new file, the all-confirmations refusal, and a stale `expectFirst`. `tests/h1-21g-pipeline-acceptance.test.ts` asserted the old rule (one no-op edit refuses the whole set) and now asserts the new one; it is the only test whose expectation changed, and the refusal of a set that writes nothing is still asserted there.
+
+**The window is only the code.** The head of the file and the file's total line count are gone: **3,659 characters over 77 lines** (was 4,717), the assertion at 149-153 and the declaration's part at 1099-1158 (`logs/part14-window.txt`).
+
+**The page and the run agree.** Handing her the goal clears the objective field. `part14-step1-cleared-goal.png` shows the field empty while the run is `running`.
+
+**Her own task, finished alone.** Lane `GROQ_MODEL=qwen/qwen3.8-27b` on Groq: its own bucket answered a real 8,500-token ask in 455 ms (`logs/part14-qwen.txt`) while `openai/gpt-oss-120b` was at 196,537 of 200,000 and OpenRouter key 7 was at its free daily limit. Run `internal-mxn441zw-uvm0kc`, **0 revisions, no refusal**, `provider: Groq`, `model: qwen/qwen3.8-27b`. She chose: *"The normalizePath function is a security-critical path containment check but is module-private, making it impossible to unit-test in isolation. Exporting it is the smallest honest change that closes this testability gap."* She exported `normalizePath` from `src/core/engineering/SandboxFS.ts` (one line) and wrote `tests/SandboxFS.normalizePath.test.ts` (24 lines, 12 assertions, 3 tests). Syntax exit 0, test passed in 838 ms, typecheck exit 0 in 47,754 ms, acceptance "12 added assertion(s) at the top level of a test". The owner pressed approve: **`1fa499a5`**, hers, `+25 / -1`, two files, `ui-press`. On the real tree the test is 3 of 3 and `tsc -b --force` is exit 0 (`logs/part14-her-test.txt`, `logs/part14-tsc-after.txt`).
+
+**Pictures.** `part14-step1-cleared-goal.png` (field cleared, run started), `part14-step2-her-plan-and-diff.png` (awaiting approval, `Groq / qwen/qwen3.8-27b`, her plan, her two files), `part14-step3-her-checks.png`, `part14-step4-her-commit.png` (her diff, the three checks, the acceptance line, `Applied 2 file(s) and committed 1fa499a5`).
+
 ## Why `outfit-switching` is red
 
 It is not her code: the test file does not import `OpenCodeBackend`, and it passes 3/3 at `8381f7f2`. It fails twice in a row now, and the cause is the file the running app writes: `leluverse/assets/characters/lelu_character/manifests/live-state.json`. Move that file away and it passes 3/3; put it back and it fails. The test reads mutable runtime state, so it is not hermetic.

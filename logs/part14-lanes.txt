@@ -1,0 +1,12 @@
+Groq GROQ_API_KEY_1 openai/gpt-oss-120b HTTP 429 146ms :: no choice ""
+  room: used 198048 of 200000, wait 10m57.504s, reset -
+Groq GROQ_API_KEY_2 openai/gpt-oss-120b HTTP 429 76ms :: no choice ""
+  room: used 197459 of 200000, wait 6m38.736s, reset -
+Groq GROQ_API_KEY_3 openai/gpt-oss-120b HTTP 200 338ms :: stop "READY"
+OpenRouter OPENROUTER_API_KEY nvidia/nemotron-3-ultra-550b-a55b:free HTTP 429 105ms :: no choice ""
+  room: used ? of ?, wait -, reset -
+OpenRouter OPENROUTER_API_KEY_2 nvidia/nemotron-3-ultra-550b-a55b:free HTTP 429 86ms :: no choice ""
+  room: used ? of ?, wait -, reset -
+OpenRouter OPENROUTER_API_KEY_7 nvidia/nemotron-3-ultra-550b-a55b:free HTTP 429 79ms :: no choice ""
+  room: used ? of ?, wait -, reset -
+note: docs/missions/h1-21h/lanes/2026-12-14.md
