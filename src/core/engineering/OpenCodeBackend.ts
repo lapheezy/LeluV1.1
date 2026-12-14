@@ -65,7 +65,7 @@ export default class OpenCodeBackend implements CodingBackend {
         detail: body.detail ?? "the probe returned no detail",
         checkedAt,
         ...(typeof body.latencyMs === "number" ? { latencyMs: body.latencyMs } : {}),
-        contacted: body.contacted === true,
+      contacted: true,
       };
     } catch (error) {
       return {
