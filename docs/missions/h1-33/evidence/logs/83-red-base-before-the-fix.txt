@@ -1,0 +1,31 @@
+✖ formatDuration renders an hour or more with an hour unit and whole minutes (1.892379ms)
+✔ formatDuration keeps every output below one hour exactly as it is today (0.161255ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 300.722701
+
+✖ failing tests:
+
+test at tests/001-useIntegration.test.ts:1:148
+✖ formatDuration renders an hour or more with an hour unit and whole minutes (1.892379ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '60m 0s' !== '1h 0m'
+  
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/001-useIntegration.test.ts:15:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '60m 0s',
+    expected: '1h 0m',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
