@@ -1,0 +1,21 @@
+# repository checks on her change, run in the working tree, not in the applier's copy
+# HEAD (the commit these checks ran at): 80d20b439b7f8fcffbd14c72c09e9a2315d88b58
+# her files: src/app/scene/genesis/integration/useIntegration.ts (fix), tests/formatDuration.test.ts (test)
+#
+# Two command forms failed before the check itself was run, both recorded here:
+#   1. `tsc <file>` beside a tsconfig  -> TS5112, the compiler refuses the form.
+#   2. `tsc <file> --ignoreConfig ...`  -> 166 TS5097/TS6142 errors from the project's
+#      whole import graph, because the flags of the project's config were not applied.
+# The project's own config is the check: `tsc --noEmit -p tsconfig.json`.
+REPO_TEST_EXIT=0
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+REPO_TYPECHECK_EXIT_WITH_HER_CHANGE=0
+errors with her change: 0
+REPO_TYPECHECK_EXIT_AT_HEAD=0
+errors at HEAD: 0
+HER_TEST_AT_HEAD_EXIT=0
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0

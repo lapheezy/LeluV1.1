@@ -1,0 +1,104 @@
+<!doctype html><meta charset=utf-8><style>body{background:#0b0b0c;color:#e8e6e3;font:12px/1.42 ui-monospace,Menlo,monospace;margin:0;padding:14px}
+h1{font:600 15px system-ui;margin:0 0 4px;color:#7cd0ff}h2{font:600 12.5px system-ui;margin:12px 0 5px;color:#9ae6b4}
+pre{white-space:pre-wrap;margin:0}.bad h2{color:#ff7b72}.ok h2{color:#7ee787}</style><h1>H1.33 — red, green, mutation, and the checks in the repository</h1><div class='bad'><h2>RED — her test against the code before her change</h2><pre># red: her test (tests/formatDuration.test.ts) against the code before her change
+# base: src/.../useIntegration.ts at b0b8a833   HEAD 80d20b43
+✖ formatDuration handles durations correctly (3.178738ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 403.49294
+
+✖ failing tests:
+
+test at tests/formatDuration.test.ts:1:259
+✖ formatDuration handles durations correctly (3.178738ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  &#x27;60m 0s&#x27; !== &#x27;1h 0m&#x27;
+  
+      at &lt;anonymous&gt; (/workspace/chats/84d15a2e8d81d60215320db5/tests/formatDuration.test.ts:14:12)
+      at Array.forEach (&lt;anonymous&gt;)
+      at TestContext.&lt;anonymous&gt; (/workspace/chats/84d15a2e8d81d60215320db5/tests/formatDuration.test.ts:13:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: &#x27;ERR_ASSERTION&#x27;,
+    actual: &#x27;60m 0s&#x27;,
+    expected: &#x27;1h 0m&#x27;,
+    operator: &#x27;strictEqual&#x27;,
+    diff: &#x27;simple&#x27;
+  }
+RED_EXIT=1
+</pre></div><div class='ok'><h2>GREEN — both of her files</h2><pre># green: her source and her test, the files the applier wrote
+✔ formatDuration handles durations correctly (0.639937ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 311.022041
+GREEN_EXIT=0
+</pre></div><div class='bad'><h2>MUTATION — one of her lines changed to hours + 0m</h2><pre># mutation: one of her lines changed (hours + minutes -&gt; hours + 0m)
+✖ formatDuration handles durations correctly (1.781067ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 272.082808
+
+✖ failing tests:
+
+test at tests/formatDuration.test.ts:1:259
+✖ formatDuration handles durations correctly (1.781067ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  &#x27;1h 0m&#x27; !== &#x27;1h 30m&#x27;
+  
+      at &lt;anonymous&gt; (/workspace/chats/84d15a2e8d81d60215320db5/tests/formatDuration.test.ts:14:12)
+      at Array.forEach (&lt;anonymous&gt;)
+      at TestContext.&lt;anonymous&gt; (/workspace/chats/84d15a2e8d81d60215320db5/tests/formatDuration.test.ts:13:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: &#x27;ERR_ASSERTION&#x27;,
+    actual: &#x27;1h 0m&#x27;,
+    expected: &#x27;1h 30m&#x27;,
+    operator: &#x27;strictEqual&#x27;,
+    diff: &#x27;simple&#x27;
+  }
+MUTATION_EXIT=1
+</pre></div><div class='ok'><h2>REPOSITORY CHECKS — her test, then the project's typecheck at HEAD and with her change</h2><pre># repository checks on her change, run in the working tree, not in the applier&#x27;s copy
+# HEAD (the commit these checks ran at): 80d20b439b7f8fcffbd14c72c09e9a2315d88b58
+# her files: src/app/scene/genesis/integration/useIntegration.ts (fix), tests/formatDuration.test.ts (test)
+#
+# Two command forms failed before the check itself was run, both recorded here:
+#   1. `tsc &lt;file&gt;` beside a tsconfig  -&gt; TS5112, the compiler refuses the form.
+#   2. `tsc &lt;file&gt; --ignoreConfig ...`  -&gt; 166 TS5097/TS6142 errors from the project&#x27;s
+#      whole import graph, because the flags of the project&#x27;s config were not applied.
+# The project&#x27;s own config is the check: `tsc --noEmit -p tsconfig.json`.
+REPO_TEST_EXIT=0
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+REPO_TYPECHECK_EXIT_WITH_HER_CHANGE=0
+errors with her change: 0
+REPO_TYPECHECK_EXIT_AT_HEAD=0
+errors at HEAD: 0
+HER_TEST_AT_HEAD_EXIT=0
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+</pre></div>

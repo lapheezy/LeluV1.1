@@ -1,0 +1,67 @@
+=== H1.33 log 92 — a two-file change, hers, read back from disk
+
+CALL 1 — the range (ask 48 tokens)
+{
+    "lineFrom": 266,
+    "lineTo": 271,
+    "holdsDeclaration": "whole"
+}
+
+THE LINES PRINTED AT HER RANGE
+src/app/scene/genesis/integration/useIntegration.ts 266-271:
+266| export function formatDuration(ms: number | null | undefined): string {
+267|   if (ms == null || Number.isNaN(ms)) return "—";
+268|   if (ms < 1000) return `${Math.round(ms)} ms`;
+269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;
+270|   return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
+271| }
+
+CALL 2 — the source replacement (ask 600 tokens)
+{
+    "replaceLines": "export function formatDuration(ms: number | null | undefined): string {\n  if (ms == null || Number.isNaN(ms)) return \"—\";\n  if (ms < 1000) return `${Math.round(ms)} ms`;\n  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n  if (ms < 3_600_000) return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;\n  const hours = Math.floor(ms / 3_600_000);\n  const minutes = Math.floor((ms % 3_600_000) / 60_000);\n  return `${hours}h ${minutes}m`;\n}"
+}
+
+CALL 3 — the test file (ask 900 tokens)
+{
+    "path": "tests/formatDuration.test.ts",
+    "create": "import { formatDuration } from '../src/app/scene/genesis/integration/useIntegration';\n\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\n\nconst testCases = [\n  { input: 3600000, expected: '1h 0m' },\n  { input: 5400000, expected: '1h 30m' },\n  { input: 7261000, expected: '2h 1m' }\n];\n\ntest('formatDuration handles durations correctly', () => {\n  testCases.forEach(({ input, expected }) => {\n    assert.strictEqual(formatDuration(input), expected);\n  });\n});\n"
+}
+
+READ BACK — source after the write
+sha256 25c8ae2256dc035a65b3902538b916b1f5bf608d106757f050e71bb43859ee22  bytes 15252
+266| export function formatDuration(ms: number | null | undefined): string {
+267|   if (ms == null || Number.isNaN(ms)) return "—";
+268|   if (ms < 1000) return `${Math.round(ms)} ms`;
+269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;
+270|   if (ms < 3_600_000) return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
+271|   const hours = Math.floor(ms / 3_600_000);
+272|   const minutes = Math.floor((ms % 3_600_000) / 60_000);
+273|   return `${hours}h ${minutes}m`;
+274| }
+275| 
+
+READ BACK — test file after the write
+sha256 9cc3683430c011295ebd83acb8bf42b1f0e393756094f527983dcac537ff4f10  bytes 479
+import { formatDuration } from '../src/app/scene/genesis/integration/useIntegration';
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const testCases = [
+  { input: 3600000, expected: '1h 0m' },
+  { input: 5400000, expected: '1h 30m' },
+  { input: 7261000, expected: '2h 1m' }
+];
+
+test('formatDuration handles durations correctly', () => {
+  testCases.forEach(({ input, expected }) => {
+    assert.strictEqual(formatDuration(input), expected);
+  });
+});
+
+CHECKS IN THE RUN
+  syntax: exit 0  exit 0 in 955ms
+  test: exit 0  passed in 993ms
+  typecheck: exit 0  exit 0 in 40059ms
+
+status awaiting-approval  wall 262.6 s  files ['src/app/scene/genesis/integration/useIntegration.ts', 'tests/formatDuration.test.ts']  revisions 0

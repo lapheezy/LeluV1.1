@@ -1,0 +1,70 @@
+<!doctype html><meta charset=utf-8><style>body{background:#0b0b0c;color:#e8e6e3;font:12px/1.42 ui-monospace,Menlo,monospace;margin:0;padding:14px}
+h1{font:600 15px system-ui;margin:0 0 4px;color:#7cd0ff}h2{font:600 12.5px system-ui;margin:12px 0 5px;color:#9ae6b4}
+pre{white-space:pre-wrap;margin:0}.bad h2{color:#ff7b72}.ok h2{color:#7ee787}</style><h1>H1.33 — her two-file change: range, source, test, read back</h1><pre>=== H1.33 log 92 — a two-file change, hers, read back from disk
+
+CALL 1 — the range (ask 48 tokens)
+{
+    &quot;lineFrom&quot;: 266,
+    &quot;lineTo&quot;: 271,
+    &quot;holdsDeclaration&quot;: &quot;whole&quot;
+}
+
+THE LINES PRINTED AT HER RANGE
+src/app/scene/genesis/integration/useIntegration.ts 266-271:
+266| export function formatDuration(ms: number | null | undefined): string {
+267|   if (ms == null || Number.isNaN(ms)) return &quot;—&quot;;
+268|   if (ms &lt; 1000) return `${Math.round(ms)} ms`;
+269|   if (ms &lt; 60_000) return `${(ms / 1000).toFixed(1)} s`;
+270|   return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
+271| }
+
+CALL 2 — the source replacement (ask 600 tokens)
+{
+    &quot;replaceLines&quot;: &quot;export function formatDuration(ms: number | null | undefined): string {\n  if (ms == null || Number.isNaN(ms)) return \&quot;—\&quot;;\n  if (ms &lt; 1000) return `${Math.round(ms)} ms`;\n  if (ms &lt; 60_000) return `${(ms / 1000).toFixed(1)} s`;\n  if (ms &lt; 3_600_000) return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;\n  const hours = Math.floor(ms / 3_600_000);\n  const minutes = Math.floor((ms % 3_600_000) / 60_000);\n  return `${hours}h ${minutes}m`;\n}&quot;
+}
+
+CALL 3 — the test file (ask 900 tokens)
+{
+    &quot;path&quot;: &quot;tests/formatDuration.test.ts&quot;,
+    &quot;create&quot;: &quot;import { formatDuration } from &#x27;../src/app/scene/genesis/integration/useIntegration&#x27;;\n\nimport assert from &#x27;node:assert/strict&#x27;;\nimport test from &#x27;node:test&#x27;;\n\nconst testCases = [\n  { input: 3600000, expected: &#x27;1h 0m&#x27; },\n  { input: 5400000, expected: &#x27;1h 30m&#x27; },\n  { input: 7261000, expected: &#x27;2h 1m&#x27; }\n];\n\ntest(&#x27;formatDuration handles durations correctly&#x27;, () =&gt; {\n  testCases.forEach(({ input, expected }) =&gt; {\n    assert.strictEqual(formatDuration(input), expected);\n  });\n});\n&quot;
+}
+
+READ BACK — source after the write
+sha256 25c8ae2256dc035a65b3902538b916b1f5bf608d106757f050e71bb43859ee22  bytes 15252
+266| export function formatDuration(ms: number | null | undefined): string {
+267|   if (ms == null || Number.isNaN(ms)) return &quot;—&quot;;
+268|   if (ms &lt; 1000) return `${Math.round(ms)} ms`;
+269|   if (ms &lt; 60_000) return `${(ms / 1000).toFixed(1)} s`;
+270|   if (ms &lt; 3_600_000) return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
+271|   const hours = Math.floor(ms / 3_600_000);
+272|   const minutes = Math.floor((ms % 3_600_000) / 60_000);
+273|   return `${hours}h ${minutes}m`;
+274| }
+275| 
+
+READ BACK — test file after the write
+sha256 9cc3683430c011295ebd83acb8bf42b1f0e393756094f527983dcac537ff4f10  bytes 479
+import { formatDuration } from &#x27;../src/app/scene/genesis/integration/useIntegration&#x27;;
+
+import assert from &#x27;node:assert/strict&#x27;;
+import test from &#x27;node:test&#x27;;
+
+const testCases = [
+  { input: 3600000, expected: &#x27;1h 0m&#x27; },
+  { input: 5400000, expected: &#x27;1h 30m&#x27; },
+  { input: 7261000, expected: &#x27;2h 1m&#x27; }
+];
+
+test(&#x27;formatDuration handles durations correctly&#x27;, () =&gt; {
+  testCases.forEach(({ input, expected }) =&gt; {
+    assert.strictEqual(formatDuration(input), expected);
+  });
+});
+
+CHECKS IN THE RUN
+  syntax: exit 0  exit 0 in 955ms
+  test: exit 0  passed in 993ms
+  typecheck: exit 0  exit 0 in 40059ms
+
+status awaiting-approval  wall 262.6 s  files [&#x27;src/app/scene/genesis/integration/useIntegration.ts&#x27;, &#x27;tests/formatDuration.test.ts&#x27;]  revisions 0
+</pre>

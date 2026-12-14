@@ -1,0 +1,7 @@
+`formatDuration` in src/app/scene/genesis/integration/useIntegration.ts renders 3600000 ms as "60m 0s".
+
+The failing assertion: expected "1h 0m", actual "60m 0s"; expected "1h 30m", actual "90m 0s"; expected "2h 1m", actual "121m 1s".
+
+Change only formatDuration: an hour or more renders whole hours and whole remaining minutes; every output below one hour stays exactly as it is.
+
+Then write its test in a NEW file under tests/ that fails on the current code and passes on the change.

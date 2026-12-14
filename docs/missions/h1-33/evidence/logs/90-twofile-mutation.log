@@ -1,0 +1,34 @@
+# mutation: one of her lines changed (hours + minutes -> hours + 0m)
+✖ formatDuration handles durations correctly (1.781067ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 272.082808
+
+✖ failing tests:
+
+test at tests/formatDuration.test.ts:1:259
+✖ formatDuration handles durations correctly (1.781067ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '1h 0m' !== '1h 30m'
+  
+      at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/formatDuration.test.ts:14:12)
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/tests/formatDuration.test.ts:13:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '1h 0m',
+    expected: '1h 30m',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+MUTATION_EXIT=1

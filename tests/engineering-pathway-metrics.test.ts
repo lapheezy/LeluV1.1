@@ -102,6 +102,17 @@ test("a red test written on purpose is named, not reported as checks-failed", as
     if (request.prompt.includes("CANDIDATE SOURCE FILES")) {
       return ok(JSON.stringify({ files: ["src/only.ts"], issue: "hour case missing", plan: "write the test", tests: [] }));
     }
+    if (request.prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      return ok(
+        JSON.stringify({
+          path: "tests/only.test.ts",
+          create:
+            'import { test } from "node:test";\nimport assert from "node:assert/strict";\n' +
+            'import { formatDuration } from "../src/only";\n' +
+            'test("formatDuration renders one hour or more", () => assert.equal(formatDuration(3_600_000), "1h 0m"));\n',
+        }),
+      );
+    }
     return ok(
       JSON.stringify({
         plan: "write the failing test only",
@@ -262,6 +273,18 @@ test("a whole-declaration range she states is printed and applied", async () => 
     if (request.prompt.includes("State ONLY the range you will replace")) {
       return ok(JSON.stringify({ lineFrom: 3, lineTo: 5, holdsDeclaration: "whole" }));
     }
+    if (request.prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      return ok(
+        JSON.stringify({
+          path: "tests/only.test.ts",
+          create:
+            'import { test } from "node:test";\nimport assert from "node:assert/strict";\n' +
+            'import { formatDuration } from "../src/only";\n' +
+            'test("formatDuration renders one hour or more", () => assert.equal(formatDuration(3_600_000), "1h 0m"));\n',
+        }),
+      );
+    }
+
     return ok(
       JSON.stringify({
         replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 3600000)}h 0m`;\n}",
@@ -298,6 +321,16 @@ test("the fix is asked in two small calls: the range, then its replacement", asy
     if (prompt.includes("CANDIDATE SOURCE FILES")) {
       return ok(JSON.stringify({ files: ["src/only.ts"], issue: "hour case", plan: "fix it", tests: [] }));
     }
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      seen.push("test");
+      budgets.push({ purpose: "test", maxTokens: request.maxTokens });
+      return ok(
+        JSON.stringify({
+          path: "tests/only.test.ts",
+          create: 'import { test } from "node:test";\nimport assert from "node:assert/strict";\n',
+        }),
+      );
+    }
     if (prompt.includes("State ONLY the range you will replace")) {
       seen.push("range");
       budgets.push({ purpose: "range", maxTokens: request.maxTokens });
@@ -326,12 +359,68 @@ test("the fix is asked in two small calls: the range, then its replacement", asy
     maxRevisionPasses: 0,
   });
 
-  assert.deepEqual(seen, ["range", "replacement"], `calls: ${seen.join(", ")}`);
+  assert.deepEqual(seen, ["range", "replacement", "test"], `calls: ${seen.join(", ")}`);
   assert.equal(budgets[0].maxTokens, 48);
   assert.equal(budgets[1].maxTokens, 600);
   assert.ok(run.attribution.some((entry) => entry.action === "range.printed"), "her range and its real lines are in the record");
   assert.ok(run.attribution.some((entry) => entry.action === "change.staged"), "her replacement reached the copy");
   assert.equal(copy.written.get("src/only.ts")?.includes("3600000"), true);
+});
+
+/**
+ * PART 18 — THE SPLIT DOES NOT DEPEND ON A NAMED SYMBOL.
+ *
+ * The objective below names nothing: no backticked identifier, no `function X`.
+ * The run still asks in small calls — the file, the range, the replacement, the
+ * test — and the record keeps each call's ask, budget and parsed answer.
+ */
+test("an objective that names no symbol is still asked in small calls", async () => {
+  const seen: Array<{ purpose: string; maxTokens?: number }> = [];
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "durations read as minutes", plan: "fix it", tests: [] }));
+    }
+    if (prompt.includes("Pick the ONE file the change belongs in")) {
+      seen.push({ purpose: "target", maxTokens: request.maxTokens });
+      assert.match(prompt, /src\/only\.ts holds .*formatDuration/, "the candidates are printed with what each holds");
+      return ok(JSON.stringify({ path: "src/only.ts" }));
+    }
+    if (prompt.includes("State ONLY the range you will replace")) {
+      seen.push({ purpose: "range", maxTokens: request.maxTokens });
+      return ok(JSON.stringify({ lineFrom: 3, lineTo: 5, holdsDeclaration: "whole" }));
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      seen.push({ purpose: "replacement", maxTokens: request.maxTokens });
+      return ok(JSON.stringify({ replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 3600000)}h 0m`;\n}" }));
+    }
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      seen.push({ purpose: "test", maxTokens: request.maxTokens });
+      return ok(JSON.stringify({ path: "tests/only.test.ts", create: 'import { test } from "node:test";\n' }));
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+
+  const copy = redTestCopy();
+  const run = await runInternalEngineering("Make the duration text show whole hours and minutes", {
+    copyFactory: { create: async () => copy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 0,
+  });
+
+  assert.deepEqual(
+    seen.map((entry) => entry.purpose),
+    ["target", "range", "replacement", "test"],
+    `calls: ${seen.map((entry) => entry.purpose).join(", ")}`,
+  );
+  assert.deepEqual(seen.map((entry) => entry.maxTokens), [64, 48, 600, 900]);
+  assert.ok(run.attribution.some((entry) => entry.action === "target.chosen"), "her file choice is recorded");
+  assert.ok(run.attribution.some((entry) => entry.action === "range.printed"), "her range and its lines are recorded");
+  assert.ok(run.attribution.some((entry) => entry.action === "test.written"), "her test file is recorded");
+  assert.ok(run.attribution.some((entry) => entry.action === "change.staged"), "both of her edits reached the copy");
+  assert.match(copy.written.get("src/only.ts") ?? "", /3600000/);
+  assert.equal(copy.written.has("tests/only.test.ts"), true);
 });
 
 test("the prompt carries the symbol site, and a symbol nobody declares stops the run", async () => {
@@ -368,7 +457,7 @@ test("the prompt carries the symbol site, and a symbol nobody declares stops the
   });
 
   const implementationPrompt = prompts.find((prompt) => prompt.includes("SYMBOL SITES")) ?? "";
-  assert.match(implementationPrompt, /`formatDuration` is declared in src\/only\.ts at lines 3-5/);
+  assert.match(implementationPrompt, /formatDuration is declared in src\/only\.ts at lines 3-5/);
   assert.ok(run.attribution.some((entry) => entry.action === "symbol.located"));
 
   // A symbol no inspected file declares stops the run BEFORE the edit is asked for.

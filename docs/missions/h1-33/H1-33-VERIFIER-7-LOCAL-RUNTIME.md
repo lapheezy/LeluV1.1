@@ -730,3 +730,95 @@ replacement prompt, that `range.printed` is recorded, and that her replacement r
 **Limit, stated plainly.** This is one declaration, one line range, one file. The two-call path runs
 when the objective names exactly one symbol whose site is measured; every other objective still uses
 the single implementation ask.
+
+## 21. Small calls for every objective, and a two-file change
+
+**The split no longer depends on a named symbol.** The single implementation ask is gone: every
+implementation objective is asked in small calls, each with its own budget, its own deadline from the
+measured rate, and its own record.
+
+| call | asked when | answer schema | ask |
+|---|---|---|---|
+| target | the objective names no symbol whose site is measured | `{path}` | 64 tokens |
+| range | always | `{lineFrom, lineTo, holdsDeclaration}` | 48 tokens |
+| replacement | always | `{replaceLines}` | 600 tokens |
+| test | no test the objective names already exists | `{path, create}` | 900 tokens |
+
+The target call prints the candidate files with what each holds (`src/x.ts holds a, b, c`). A
+test-only objective ("write the failing test") skips the source calls and asks only for the test.
+Every call's purpose is in `replies` with its ask and prompt, and its parse outcome is classified
+(`range.unparsed`, `test.refused`, …), so a bad call is that call's refusal, not the run's.
+
+New guard measured in the first two-file run: her test opened with
+`const assert = require('assert')`, and the run failed after her correct fix with *"require is not
+defined in ES module scope"*. The repository is ES modules, so the test call now checks the form
+before the file is written and re-asks once with the reason. She then wrote
+`import assert from 'node:assert/strict'; import test from 'node:test';`.
+
+### The run (`engineering-h1-33-twofile-k2.json`, offline)
+
+| call | ask | generated | wall | parsed |
+|---|---|---|---|---|
+| selection | 1,200 | 153 | 73.1 s | yes |
+| range | 48 | 37 | 25.7 s | yes |
+| replacement | 600 | 217 | 54.2 s | yes |
+| test | 900 | 194 | 67.0 s | yes |
+
+**Status `awaiting-approval`, 262.6 s, two files, zero revisions.** Syntax exit 0, test exit 0
+(993 ms), typecheck exit 0 (40,059 ms) — in the run's copy.
+
+**Both of her edits:**
+- range: `{"lineFrom": 266, "lineTo": 271, "holdsDeclaration": "whole"}` in
+  `src/app/scene/genesis/integration/useIntegration.ts`;
+- test: `tests/formatDuration.test.ts`, a create, not a range: three cases (3,600,000 → `1h 0m`,
+  5,400,000 → `1h 30m`, 7,261,000 → `2h 1m`).
+
+**Read back from disk:** source 15,252 bytes sha256 `25c8ae22…`, lines 266-274 with her hour branch;
+test 479 bytes sha256 `9cc36834…`, with the `node:test` and `node:assert/strict` imports.
+
+**Red → green → mutation**, in the repository, at `80d20b43`:
+
+| run | exit | result |
+|---|---|---|
+| red: her test against the old source (`b0b8a833`) | 1 | `'60m 0s' !== '1h 0m'` |
+| green: her source and her test | 0 | 1 test, 1 pass |
+| mutation: her line → `${hours}h 0m` | 1 | `'1h 0m' !== '1h 30m'` |
+
+**Checks in the repository, not the copy** (`logs/91-repo-checks.log`, HEAD `80d20b43`):
+her test `exit 0`; `tsc --noEmit -p tsconfig.json` with her change `exit 0`, 0 errors; the same at
+HEAD `exit 0`, 0 errors. Two earlier command forms failed for their own reasons and are recorded in
+that log: `tsc <file>` beside a tsconfig (TS5112), and `tsc <file> --ignoreConfig` (166 errors from the
+import graph because the project's config flags were not applied). The copy and the repository agree
+on her change: both green.
+
+Logs: `88-twofile-red.log`, `89-twofile-green.log`, `90-twofile-mutation.log`, `91-repo-checks.log`,
+`92-twofile-read-back.txt`. Screenshots: `shots/part18-1-twofile.png`,
+`shots/part18-2-red-green-repo.png`.
+
+Test for the no-symbol path: *"an objective that names no symbol is still asked in small calls"* —
+asserts the four calls in order, their budgets (64, 48, 600, 900), `target.chosen`, `range.printed`,
+`test.written`, and both edits reaching the copy.
+
+**Limits, stated.** One range edit per run: a change that needs two ranges in the same file still
+needs the revision loop. The test call is skipped whenever the objective names an existing test.
+
+**Compatibility, measured on the older pathway tests.** Nine tests in
+`tests/h1-4-internal-engineering.test.ts` answer a small call with a whole edit set, and two in
+`tests/engineering-workflow-recovery.test.ts` answer with unparseable or truncated text. Both shapes
+are kept working: an answer that is a complete edit set is used as her edit (the guards still judge
+it), and an answer that is neither a range nor an edit set goes to the existing repair path, so a
+truncated reply is still classified as `truncated` and a bad one still gets one bounded JSON repair.
+One of those tests looked for the discarded reply under the purpose `implementation`; it now looks
+under `target`, because that is the call it came from.
+
+### The full suite after this change
+
+`npm test` at 18:04 UTC, log `evidence/full-suite-final7.log`: **4,202 tests, 4,153 pass, 16 fail,
+33 skipped, exit 1**. The baseline before this turn was 4,200 / 4,152 / 15 / 33 — so the two tests
+added here pass (the no-symbol small-call test and her `tests/formatDuration.test.ts`), and the
+failing set is the same fifteen pre-existing names plus one more:
+*"an explicit revoke refuses grants issued before it"* (`tests/h1-4-internal-autonomy-access.test.ts`),
+which is not in this pathway and **passes when run alone** — it is load-sensitive, not caused by this
+change. The whole engineering set here passes: `engineering-pathway-metrics` 9/9,
+`engineering-edits-measured` 4/4, `h1-4-internal-engineering` 6/7 (the seventh is a pre-existing
+failure), `engineering-workflow-recovery` 6/6.

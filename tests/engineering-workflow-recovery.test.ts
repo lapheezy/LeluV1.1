@@ -118,8 +118,10 @@ test("an unparseable reply is kept and recovered by one bounded repair call", as
   assert.equal(run.status, "awaiting-approval", run.summary);
   const purposes = (run.replies ?? []).map((reply) => reply.purpose);
   assert.ok(purposes.includes("json-repair"));
-  // The discarded reply is still in the record, verbatim.
-  const first = (run.replies ?? []).find((reply) => reply.purpose === "implementation");
+  // The discarded reply is still in the record, verbatim. It came from the file
+  // call (this objective names no symbol), so it is recorded under that purpose.
+  const first = (run.replies ?? []).find((reply) => reply.purpose === "target")
+    ?? (run.replies ?? []).find((reply) => reply.purpose === "implementation");
   assert.match(first?.text ?? "", /no JSON at all/);
 });
 

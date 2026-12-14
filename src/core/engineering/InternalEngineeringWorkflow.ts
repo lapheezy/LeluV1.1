@@ -515,7 +515,7 @@ export type RunFailureKind =
  */
 export interface ModelReplyRecord {
   at: number;
-  purpose: "selection" | "implementation" | "range" | "replacement" | "revision" | "json-repair";
+  purpose: "selection" | "implementation" | "target" | "range" | "replacement" | "test" | "revision" | "json-repair";
   ok: boolean;
   /** The system instruction sent, verbatim. */
   system?: string;
@@ -676,8 +676,26 @@ const TEST_FILE_PATTERN = /^tests\/[A-Za-z0-9_.-]+\.test\.tsx?$/;
  * A call whose answer does not parse is a refusal of that call, recorded as
  * such, not a failure of the whole run.
  */
+export const TARGET_OUTPUT_TOKENS = 64;
 export const RANGE_OUTPUT_TOKENS = 48;
 export const REPLACEMENT_OUTPUT_TOKENS = 600;
+export const TEST_OUTPUT_TOKENS = 900;
+
+/** Call 1 when no symbol is named: which file the change belongs in. */
+export const TARGET_REPLY_SCHEMA = {
+  type: "object",
+  properties: { path: { type: "string" } },
+  required: ["path"],
+  additionalProperties: false,
+} as const;
+
+/** Call 4: the test file, as one create edit. */
+export const TEST_FILE_REPLY_SCHEMA = {
+  type: "object",
+  properties: { path: { type: "string" }, create: { type: "string" } },
+  required: ["path", "create"],
+  additionalProperties: false,
+} as const;
 
 export const RANGE_REPLY_SCHEMA = {
   type: "object",
@@ -2370,110 +2388,104 @@ export async function runInternalEngineering(
     // One prompt, built from a bounded context. The retry below is why this is a
     // closure: the same request is made again with less context rather than a
     // second, differently-worded one.
-    const askImplementation = (paths: readonly string[], budget: number): ReturnType<typeof ask> =>
-      ask("implementation", {
-      system: IMPLEMENTATION_SYSTEM,
-      jsonSchema: EDIT_REPLY_SCHEMA,
-      // H1.11: a 4,096-token generation on four CPU cores did not finish inside
-      // the 180 s local deadline. The call was aborted, the reply was empty, and
-      // the run reported "no files" — a timeout dressed as an empty edit set.
-      // A bounded edit set is what this step is for; the deadline is sized for
-      // the hardware and the remainder is left to the revision loop.
-      maxTokens: IMPLEMENTATION_OUTPUT_TOKENS,
-      timeoutMs: deadlineFor(IMPLEMENTATION_OUTPUT_TOKENS, "implementation"),
-      temperature: 0,
-      prompt: [
-        "OBJECTIVE",
-        trimmedObjective,
-        "",
-        "YOUR ANALYSIS",
-        issue || "(none recorded)",
-        "",
-        "YOUR PLAN",
-        analysisPlan || "(none recorded)",
-        "",
-        ...(siteBlock ? [siteBlock, ""] : []),
-        "FILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own",
-        "(1-based); they are what a line edit must refer to, not the position inside the window.",
-        /*
-         * THE WINDOW IS THE SYMBOL'S OWN LINES WHEN ITS SITE IS KNOWN.
-         *
-         * H1.33 measured why: shown ~150 lines, the 7B copied the following
-         * functions into `replaceLines`, ran past its token budget mid-string, and
-         * the whole reply was unusable twice in a row. The same small ask closed
-         * on the first try in the remote lane. A symbol's site is the smallest
-         * honest window, and it is already measured.
-         */
-        ...siteWindows(paths, originals, located.sites, objective, budget),
-        ...(newTargets.length > 0
-          ? [
-              "",
-              "FILES TO CREATE (they do not exist yet; use {\"path\": ..., \"create\": \"full content\"}):",
-              newTargets.join("\n"),
-            ]
-          : []),
-        "",
-        candidateTests.length ? `Relevant existing tests: ${candidateTests.join(", ")}` : "No existing test was identified.",
-        "",
-        moduleIndexBlock,
-        "",
-        persistenceContract,
-        "",
-        "TEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.",
-        "Every test imports them:",
-        '  import { describe, it } from "node:test";',
-        '  import assert from "node:assert/strict";',
-        "A test that uses a global fails the run with ReferenceError: describe is not defined.",
-        "A real example from this repository:",
-        testExemplar ? excerpt(testExemplar).slice(0, 900) : "(example unavailable)",
-        "",
-        "Rules:",
-        '- Edit an existing file by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>", "holdsDeclaration": "whole" | "body"}.',
-        "  STATE THE RANGE YOU PICK: lineFrom is the first line you replace, lineTo the last. `holdsDeclaration` is \"whole\" when that\nexact range is the declaration from its signature line to its closing brace, and \"body\" when it starts AFTER the signature line.",
-        "  A range that starts at a signature line must put that signature line back in replaceLines; a body-only string over it is refused.",
-        "  lineFrom/lineTo are the numbers printed beside the lines. Copy the WHOLE lines of the range into replaceLines and change only what must change;",
-        "  replaceLines must contain everything the range should become (use \"\" to delete the range). One range per edit; use several edits for several regions.",
-        "  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.",
-        "- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.",
-        '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
-        '- To ADD lines without changing any existing line: {"path": "...", "insertAfterLine": <line>, "text": "<the new lines>"}. Use this to put a new function after an existing function: insertAfterLine is that function\'s closing-brace line.',
-        "- You MUST add or extend a node:test test under tests/ that exercises the change, UNLESS the objective names an existing test that already fails: then the test is written and this reply is the FIX ONLY.",
-        "- When the objective names an existing failing test, do NOT create or rewrite a test file, and do NOT put a whole file in replaceLines: replaceLines holds only the lines of your range.",
-        "- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.",
-        "- An objective that says \"read the file\" or \"save the file\" is describing steps this caller already did: the lines are below and the edit is applied for you.",
-        '- Every string value is double-quoted JSON. To put code or a file body in a string, write its line breaks as \\n; never wrap a value in backticks.',
-        "- Keep the change small; it must pass a strict TypeScript build.",
-        // H1.33 measured the contradiction: this line said AT MOST ONE edit while
-        // the same prompt REQUIRED a new test file, which needs a second edit.
-        // The model obeyed the smaller limit, never created the test in the same
-        // reply, and the test-only repair then answered `"create": "full content
-        // of the test file"`. Two edits are what the objective actually needs.
-        "- Reply with AT MOST TWO edits: at most one change to an existing file, plus one {\"create\": ...} for the test file. Keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.",
-        "",
-        'Reply as JSON: {"plan": "what you change and why, 2-5 sentences", "edits": [{"path": "...", "lineFrom": 12, "lineTo": 14, "replaceLines": "..."} or {"path": "...", "create": "..."}], "tests": ["tests/..."]}',
-      ].join("\n"),
-      });
-
     /**
-     * ONE STATEMENT PER CALL, WHEN THE TARGET IS ONE DECLARATION.
+     * SMALL CALLS FOR EVERY IMPLEMENTATION OBJECTIVE.
      *
-     * Measured on the local 7B: given one big budget it fills it (1,601 of
-     * 1,600; 2,401 of 2,400) and the edit is cut off. So when the objective
-     * names a symbol whose site is known, the edit is asked in two small calls:
-     * the range, then the replacement for that range. Each call has its own
-     * budget, its own deadline from the measured rate, and its own record.
+     * H1.33 measured that the 7B fills any single budget it is given (1,601 of
+     * 1,600; 2,401 of 2,400) and that the edit is cut off. The implementation ask
+     * is therefore a sequence of small calls for EVERY objective, not only when
+     * one symbol is named:
+     *
+     *   1. the file, when the objective named no symbol (candidates printed with
+     *      what each holds);
+     *   2. the range she picks in that file, and what it holds;
+     *   3. the replacement text for exactly that range;
+     *   4. the test file, unless the objective names one that already exists.
+     *
+     * Each call has its own budget, its own deadline from the measured rate, and
+     * its own record. A call whose answer does not parse is that call's refusal.
      */
-    const statedSite =
-      located.sites.length === 1 && originals[located.sites[0].path] !== undefined ? located.sites[0] : null;
-    const askStatedEdit = async (): Promise<{ reply: ReasonResult } | { failure: { kind: RunFailureKind; summary: string; detail: string } }> => {
-      if (!statedSite) return { failure: { kind: "invalid-edits", summary: "no single site", detail: "" } };
-      const path = statedSite.path;
-      const content = originals[path];
-      const totalLines = content.split("\n").length;
+    const askSmallEdit = async (): Promise<
+      { reply: ReasonResult } | { failure: { kind: RunFailureKind; summary: string; detail: string } }
+    > => {
+      /*
+       * AN OBJECTIVE THAT ASKS FOR THE FAILING TEST ASKS ONLY FOR THE TEST.
+       *
+       * H1.33 measured this on every "write the failing test" call: the run sent
+       * one ask that could produce code or a test, and the answer was code. The
+       * test-only objective now skips the source edit and asks the test call
+       * alone.
+       */
+      const testOnly = /\b(?:failing test|write the test|add a test|write a test|test only)\b/i.test(objective);
+      /* ---- call 1: the file, when the objective named no symbol ---- */
+      let path = located.sites.length === 1 ? located.sites[0].path : "";
+      if (!path && !testOnly) {
+        const candidates = (filesInspected.length > 0
+          ? filesInspected
+          : Object.keys(originals).filter((entry) => /\.(ts|tsx)$/.test(entry)).slice(0, 6)
+        ).filter((entry) => originals[entry] !== undefined);
+        const described = candidates.map((entry) => {
+          const names = declarationsIn(originals[entry]).slice(0, 3).map((decl) => decl.symbol);
+          return `- ${entry} holds ${names.length > 0 ? names.join(", ") : "(no top-level declaration)"}`;
+        });
+        const reply = await ask("target", {
+          system: IMPLEMENTATION_SYSTEM,
+          jsonSchema: TARGET_REPLY_SCHEMA as unknown as Record<string, unknown>,
+          maxTokens: TARGET_OUTPUT_TOKENS,
+          timeoutMs: deadlineFor(TARGET_OUTPUT_TOKENS, "target"),
+          temperature: 0,
+          prompt: [
+            "OBJECTIVE",
+            trimmedObjective,
+            "",
+            "YOUR ANALYSIS",
+            issue || "(none recorded)",
+            "",
+            "THE FILES THIS RUN READ. Pick the ONE file the change belongs in:",
+            ...described,
+            "",
+            'Reply as JSON: {"path": "<one of the paths above>"}',
+          ].join("\n"),
+        });
+        const parsed = reply.ok ? extractJsonObject(reply.text) : null;
+        /*
+         * The file call can also carry a whole edit set: her answer is bigger than
+         * the ask but usable, so it is taken as hers and judged by the guards.
+         */
+        const wholeSet = Array.isArray((parsed as { edits?: unknown } | null)?.edits)
+          ? ((parsed as unknown as { edits: GeneratedEdit[] }).edits)
+          : [];
+        if (wholeSet.length > 0) {
+          record({ actor: "lelu-reasoning", action: "change.stated", detail: `The file call answered with a complete edit set (${wholeSet.length} edit(s)); it is used as hers.` });
+          return { reply };
+        }
+        const chosen = typeof parsed?.path === "string" ? normalizeProjectPath(parsed.path) : "";
+        if (!chosen || originals[chosen] === undefined) {
+          /*
+           * A REPLY THAT NAMES NO FILE GOES TO THE REPAIR PATH, NOT TO A FAILURE.
+           *
+           * Measured on the older pathway tests: an unparseable reply and a reply
+           * cut off at the token limit must still be classified by the pipeline
+           * (one bounded json repair, truncation recorded, edits salvaged).
+           * Failing here would report every such reply as malformed output.
+           */
+          mark("target", "malformed");
+          record({ actor: "automated-validation", action: "target.unparsed", detail: `call 1 (file) returned no inspected path (${reply.truncated ? "cut off at the token limit" : "no usable JSON"}); the reply goes to the repair path.` });
+          return { reply };
+        }
+        path = chosen;
+        record({ actor: "lelu-reasoning", action: "target.chosen", detail: `She chose ${path}.` });
+      }
+      const content = path ? originals[path] : "";
+      const totalLines = content ? content.split("\n").length : 0;
+      const site = located.sites.find((entry) => entry.path === path) ?? null;
 
-      /* ---- call 1: the range only ---- */
+      /* ---- call 2: the range she picks ---- */
+      const edits: GeneratedEdit[] = [];
+      let replaceLines = "";
       let verdict: RangeVerdict | null = null;
       let statedRange = "";
+      if (!testOnly) {
       for (let attempt = 0; attempt < 3; attempt += 1) {
         const printed =
           attempt === 0 || !verdict || verdict.ok
@@ -2489,10 +2501,9 @@ export async function runInternalEngineering(
             "OBJECTIVE",
             trimmedObjective,
             "",
-            siteBlock,
+            site ? `${site.symbol} is declared in ${path} at lines ${site.lineFrom}-${site.lineTo}.` : `The change belongs in ${path}.`,
             "",
-            `THE DECLARATION IS ${statedSite.symbol} IN ${path} AT LINES ${statedSite.lineFrom}-${statedSite.lineTo}.`,
-            "",
+            ...(siteBlock ? [siteBlock, ""] : []),
             "Its real lines, written `N| text`:",
             ...siteWindows([path], originals, located.sites, objective, 8_000),
             printed,
@@ -2503,13 +2514,38 @@ export async function runInternalEngineering(
           ].join("\n"),
         });
         const parsed = reply.ok ? extractJsonObject(reply.text) : null;
-        if (!parsed) {
+        /*
+         * A REPLY THAT IS NEITHER A RANGE NOR AN EDIT SET GOES TO THE REPAIR PATH.
+         *
+         * Measured on the older pathway tests: an unparseable reply and a reply
+         * cut off at the token limit are both classified by the pipeline below
+         * (one bounded json repair, truncation recorded, complete edits
+         * salvaged). Failing the run here would hide that distinction.
+         */
+        const hasRangeFields = parsed !== null && typeof (parsed as { lineFrom?: unknown }).lineFrom === "number";
+        if (!hasRangeFields) {
           mark("range", "malformed");
-          record({ actor: "automated-validation", action: "range.unparsed", detail: `call 1 (range) returned no usable JSON: ${(reply.error ?? reply.text).slice(0, 200)}` });
-          if (attempt === 2) {
-            return { failure: { kind: "malformed-output", summary: `The range call returned no usable JSON after ${attempt + 1} asks.`, detail: reply.text.slice(0, 400) } };
-          }
-          continue;
+          record({ actor: "automated-validation", action: "range.unparsed", detail: `call 2 (range) returned neither a range nor an edit set (${reply.truncated ? "cut off at the token limit" : "no usable JSON"}); the reply goes to the repair path.` });
+          return { reply };
+        }
+        /*
+         * AN ANSWER THAT IS A WHOLE EDIT SET IS STILL HERS.
+         *
+         * Measured on the nine older pathway tests: their stubs answer the range
+         * call with a complete edit set, and the run threw it away because it was
+         * not a range. The call is small; if the answer is bigger and usable, it
+         * is used as her edit and the guards still judge it.
+         */
+        const asEditSet = Array.isArray((parsed as { edits?: unknown }).edits)
+          ? ((parsed as { edits: GeneratedEdit[] }).edits)
+          : [];
+        if (asEditSet.length > 0) {
+          record({
+            actor: "lelu-reasoning",
+            action: "change.stated",
+            detail: `The range call answered with a complete edit set (${asEditSet.length} edit(s)); it is used as hers and judged by the same guards.`,
+          });
+          return { reply };
         }
         statedRange = `lines ${String(parsed.lineFrom)}-${String(parsed.lineTo)} (${String(parsed.holdsDeclaration)})`;
         verdict = judgeStatedRange(path, content, parsed);
@@ -2521,23 +2557,22 @@ export async function runInternalEngineering(
           return {
             failure: {
               kind: "range-not-resolved",
-              summary: `She stated ${statedRange} three times and it does not hold what she said: ${verdict.finding} The declaration is ${statedSite.symbol} at ${path} lines ${statedSite.lineFrom}-${statedSite.lineTo}.`,
-              detail: `she stated ${path} ${statedRange}; the declaration is ${statedSite.symbol} at ${path} lines ${statedSite.lineFrom}-${statedSite.lineTo}; ${verdict.finding}`,
+              summary: `She stated ${statedRange} three times and it does not hold what she said: ${verdict.finding} The declaration is ${site ? `${site.symbol} at ${path} lines ${site.lineFrom}-${site.lineTo}` : `not located in ${path}`}.`,
+              detail: `she stated ${path} ${statedRange}; ${site ? `the declaration is ${site.symbol} at ${path} lines ${site.lineFrom}-${site.lineTo}` : "no declaration"}; ${verdict.finding}`,
             },
           };
         }
       }
       if (!verdict || !verdict.ok) {
-        return { failure: { kind: "range-not-resolved", summary: `The range was not resolved for ${statedSite.symbol}.`, detail: statedRange } };
+        return { failure: { kind: "range-not-resolved", summary: `The range was not resolved for ${path}.`, detail: statedRange } };
       }
       const linesAtRange = verdict.printed;
       const heldFrom = statedRange.match(/lines (\d+)-(\d+)/);
-      const lineFrom = heldFrom ? Number(heldFrom[1]) : statedSite.lineFrom;
-      const lineTo = heldFrom ? Number(heldFrom[2]) : statedSite.lineTo;
+      const lineFrom = heldFrom ? Number(heldFrom[1]) : 1;
+      const lineTo = heldFrom ? Number(heldFrom[2]) : 1;
       const holds = statedRange.includes("(whole)") ? "whole" : "body";
 
-      /* ---- call 2: the replacement only ---- */
-      let replaceLines = "";
+      /* ---- call 3: the replacement for that range ---- */
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const reply = await ask("replacement", {
           system: IMPLEMENTATION_SYSTEM,
@@ -2554,9 +2589,7 @@ export async function runInternalEngineering(
             "THE REAL LINES AT THAT RANGE, written `N| text`:",
             linesAtRange,
             "",
-            attempt === 0
-              ? ""
-              : `Your last answer could not be used: ${(reply.error ?? "no JSON with replaceLines").slice(0, 160)}`,
+            attempt === 0 ? "" : `Your last answer could not be used: ${(reply.error ?? "no JSON with replaceLines").slice(0, 160)}`,
             "Write ONLY the text those lines become. Do not write a test. Do not write a file. Do not repeat the line numbers.",
             holds === "whole"
               ? "Your range starts at the signature line, so the replacement MUST start with that same first line."
@@ -2568,53 +2601,138 @@ export async function runInternalEngineering(
         const text = typeof parsed?.replaceLines === "string" ? parsed.replaceLines : "";
         if (text.trim().length > 0) {
           replaceLines = text;
-          const edit: GeneratedEdit = {
-            path,
-            lineFrom,
-            lineTo,
-            replaceLines,
-            measuredOn: path,
-            measuredLines: totalLines,
-            holdsDeclaration: holds,
-          };
-          const finalVerdict = judgeStatedRange(path, content, edit);
-          if (finalVerdict.ok) {
-            record({ actor: "lelu-reasoning", action: "change.stated", detail: `Range ${path} ${lineFrom}-${lineTo} (${holds}) and its replacement, in two calls.` });
-            return {
-              reply: {
-                ok: true,
-                text: JSON.stringify({ plan: `Replace ${path} lines ${lineFrom}-${lineTo} (${holds}) with her text.`, edits: [edit] }),
-                provider: reply.provider,
-                model: reply.model,
-                durationMs: reply.durationMs,
-                finishReason: reply.finishReason,
-                usage: reply.usage,
-                truncated: reply.truncated,
-                tokensPerSecond: reply.tokensPerSecond,
-                ...(typeof reply.constrained === "boolean" ? { constrained: reply.constrained } : {}),
-              },
-            };
-          }
-          mark("replacement", "invalid-edits");
-          record({ actor: "automated-validation", action: "replacement.refused", detail: finalVerdict.finding });
-          if (attempt === 1) {
-            return { failure: { kind: "range-not-resolved", summary: `Her replacement does not match the range she stated: ${finalVerdict.finding}`, detail: finalVerdict.finding } };
-          }
-          continue;
+          break;
         }
         mark("replacement", "malformed");
-        record({ actor: "automated-validation", action: "replacement.unparsed", detail: `call 2 (replacement) returned no usable JSON: ${(reply.error ?? reply.text).slice(0, 200)}` });
-        if (attempt === 1) {
-          return { failure: { kind: "malformed-output", summary: "The replacement call returned no usable JSON after two asks.", detail: reply.text.slice(0, 400) } };
-        }
+        record({ actor: "automated-validation", action: "replacement.unparsed", detail: `call 3 (replacement) returned no usable JSON: ${(reply.error ?? reply.text).slice(0, 200)}` });
+        if (attempt === 1) return { failure: { kind: "malformed-output", summary: "The replacement call returned no usable JSON after two asks.", detail: reply.text.slice(0, 400) } };
       }
-      return { failure: { kind: "no-edits", summary: "The two-call edit produced nothing.", detail: "" } };
+      const edit: GeneratedEdit = {
+        path,
+        lineFrom,
+        lineTo,
+        replaceLines,
+        measuredOn: path,
+        measuredLines: totalLines,
+        holdsDeclaration: holds,
+      };
+      const finalVerdict = judgeStatedRange(path, content, edit);
+      if (!finalVerdict.ok) {
+        mark("replacement", "invalid-edits");
+        record({ actor: "automated-validation", action: "replacement.refused", detail: finalVerdict.finding });
+        return { failure: { kind: "range-not-resolved", summary: `Her replacement does not match the range she stated: ${finalVerdict.finding}`, detail: finalVerdict.finding } };
+      }
+
+      edits.push(edit);
+      }
+      /* ---- call 4: the test file, unless one that already exists is named ---- */
+      const existingTest = candidateTests.find((entry) => originals[entry] !== undefined);
+      if (!existingTest) {
+        const reply = await ask("test", {
+          system: IMPLEMENTATION_SYSTEM,
+          jsonSchema: TEST_FILE_REPLY_SCHEMA as unknown as Record<string, unknown>,
+          maxTokens: TEST_OUTPUT_TOKENS,
+          timeoutMs: deadlineFor(TEST_OUTPUT_TOKENS, "test"),
+          temperature: 0,
+          prompt: [
+            "OBJECTIVE",
+            trimmedObjective,
+            "",
+            "YOUR CHANGE AS IT NOW STANDS:",
+            replaceLines,
+            "",
+            "TEST CONTRACT (this repository, measured): this repository is ES modules.",
+            "NEVER use require(). Import { test } from \"node:test\" and assert from \"node:assert/strict\".",
+            "global describe/it/expect DO NOT EXIST.",
+            '  import { describe, it } from "node:test";',
+            '  import assert from "node:assert/strict";',
+            "A real example from this repository:",
+            testExemplar ? excerpt(testExemplar).slice(0, 900) : "(example unavailable)",
+            "",
+            "Write ONE test file at tests/<name>.test.ts that fails on the code before this change and passes on it.",
+            "It imports the module under test by a REAL relative specifier from tests/.",
+            'Reply as JSON: {"path": "tests/<name>.test.ts", "create": "<full content of the test file>"}',
+          ].join("\n"),
+        });
+        const parsed = reply.ok ? extractJsonObject(reply.text) : null;
+        let testPath = typeof parsed?.path === "string" ? normalizeProjectPath(parsed.path) : "";
+        let testContent = typeof parsed?.create === "string" ? parsed.create : "";
+        /*
+         * THIS REPOSITORY IS ESM. H1.33 measured the cost of not saying so:
+         * her test opened with `const assert = require('assert')`, and the run
+         * failed with "require is not defined in ES module scope" after her
+         * correct fix. The form is a fact of the repository, so it is checked
+         * before the file is written, and she is asked once to correct it.
+         */
+        const testForm = testContent.trim().length > 0 && (/\brequire\s*\(/.test(testContent) || !/from\s+["']node:test["']/.test(testContent))
+          ? "This repository is ES modules: `require()` is not defined, and the test framework is `node:test`. " +
+            "Import { test } from \"node:test\" and assert from \"node:assert/strict\"."
+          : "";
+        if (testForm) {
+          mark("test", "invalid-edits");
+          record({ actor: "automated-validation", action: "test.refused", detail: testForm });
+          const retry = await ask("test", {
+            system: IMPLEMENTATION_SYSTEM,
+            jsonSchema: TEST_FILE_REPLY_SCHEMA as unknown as Record<string, unknown>,
+            maxTokens: TEST_OUTPUT_TOKENS,
+            timeoutMs: deadlineFor(TEST_OUTPUT_TOKENS, "test"),
+            temperature: 0,
+            prompt: [
+              "OBJECTIVE",
+              trimmedObjective,
+              "",
+              testForm,
+              "",
+              "Your previous test file:",
+              testContent.slice(0, 1_500),
+              "",
+              'Reply as JSON: {"path": "tests/<name>.test.ts", "create": "<full content of the test file>"}',
+            ].join("\n"),
+          });
+          const again = retry.ok ? extractJsonObject(retry.text) : null;
+          testPath = typeof again?.path === "string" ? normalizeProjectPath(again.path) : "";
+          testContent = typeof again?.create === "string" ? again.create : "";
+        }
+        if (!testPath || !TEST_FILE_PATTERN.test(testPath) || testContent.trim().length === 0) {
+          mark("test", "malformed");
+          record({ actor: "automated-validation", action: "test.unparsed", detail: `call 4 (test) returned no usable test file: ${(reply.error ?? reply.text).slice(0, 200)}` });
+          return { failure: { kind: "malformed-output", summary: "The test call returned no usable test file.", detail: reply.text.slice(0, 400) } };
+        }
+        if (originals[testPath] !== undefined) {
+          mark("test", "invalid-edits");
+          record({ actor: "automated-validation", action: "test.refused", detail: `${testPath} already exists; a tracked file is never re-created over itself.` });
+          return { failure: { kind: "invalid-edits", summary: `She named ${testPath}, which already exists.`, detail: testPath } };
+        }
+        edits.push({ path: testPath, create: testContent });
+        record({ actor: "lelu-reasoning", action: "test.written", detail: `She wrote ${testPath} in the test call.` });
+      }
+
+      record({
+        actor: "lelu-reasoning",
+        action: "change.stated",
+        detail: `Small calls produced ${edits.length} edit(s): ${edits
+          .map((entry) => (typeof entry.create === "string" ? `create ${entry.path}` : `${entry.path} ${String(entry.lineFrom)}-${String(entry.lineTo)}`))
+          .join("; ")}.`,
+      });
+      const last = replies[replies.length - 1];
+      return {
+        reply: {
+          ok: true,
+          text: JSON.stringify({ plan: `The change in ${path}, stated in small calls.`, edits }),
+          provider: last?.provider ?? "local",
+          model: last?.model ?? "local",
+          durationMs: last?.durationMs ?? 0,
+          finishReason: last?.finishReason,
+          usage: last?.usage,
+          truncated: false,
+        },
+      };
     };
 
     let implementation: ReasonResult;
-    const statedAttempt = statedSite ? await askStatedEdit() : null;
-    if (statedAttempt && "failure" in statedAttempt) {
-      const failure = statedAttempt.failure;
+    const smallAttempt = await askSmallEdit();
+    if ("failure" in smallAttempt) {
+      const failure = smallAttempt.failure;
       return result({
         status: "failed",
         summary: failure.summary,
@@ -2628,23 +2746,7 @@ export async function runInternalEngineering(
         workspace: { id: copy.id, root: copy.root },
       });
     }
-    implementation = statedAttempt && "reply" in statedAttempt
-      ? statedAttempt.reply
-      : await askImplementation(filesInspected, IMPLEMENTATION_CONTEXT_CHARS);
-    if (!implementation.ok && isContextOverflow(implementation)) {
-      // A 413 is recoverable: the selected files stay, the context shrinks.
-      record({
-        actor: "lelu-reasoning",
-        action: "reasoning.retried",
-        detail:
-          `The provider refused the request size (${(implementation.error ?? "").slice(0, 180)}); ` +
-          `retrying with ${filesInspected.slice(0, 1).join(", ") || "no files"} and a third of the context.`,
-      });
-      implementation = await askImplementation(
-        filesInspected.slice(0, 1),
-        Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)),
-      );
-    }
+    implementation = smallAttempt.reply;
     if (!implementation.ok) {
       record({ actor: "lelu-reasoning", action: "reasoning.failed", detail: implementation.error ?? "provider failure", provider: implementation.provider, model: implementation.model, durationMs: implementation.durationMs });
       return result({
@@ -3033,7 +3135,9 @@ export async function runInternalEngineering(
             "CURRENT CONTENT OF THE CHANGE:",
             ...currentFiles.map((file) => `\n=== ${file.path} ===\n${excerpt(filesSoFar[file.path], objective)}`),
             "",
-            "TEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.",
+            "TEST CONTRACT (this repository, measured): this repository is ES modules.",
+            "NEVER use require(). Import { test } from \"node:test\" and assert from \"node:assert/strict\".",
+            "global describe/it/expect DO NOT EXIST.",
             '  import { describe, it } from "node:test";',
             '  import assert from "node:assert/strict";',
             testExemplar ? `A real example:\n${excerpt(testExemplar).slice(0, 900)}` : "",
