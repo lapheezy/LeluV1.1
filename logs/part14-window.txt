@@ -1,0 +1,8 @@
+CHARS: 3659 LINES: 77
+==========================================================
+THE FAILING TEST: tests/h1-10-mutation.test.ts
+The assertion that fails (real line numbers):
+==========================================================
+--- src/core/engineering/InternalEngineeringWorkflow.ts lines 1099-1158: the part of `applyGeneratedEdits` that the objective is about. Name lines inside this range. ---
+--- end ---
+NUMBERED: 65 FIRST: 149|       }, LAST: 1158|  *

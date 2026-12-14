@@ -848,6 +848,8 @@ export function applyGeneratedEdits(
   const working: Record<string, string> = { ...originals };
   const created = new Set<string>();
   const touched = new Set<string>();
+  /* Ranges that already read as their replacement: confirmations, not changes. */
+  const confirmedRanges: Array<{ path: string; lineFrom: number; lineTo: number }> = [];
   for (const [index, edit] of edits.entries()) {
     const path = normalizeProjectPath(String(edit.path ?? ""));
     if (!path) return { ok: false, error: `Edit ${index + 1} has no path.` };
@@ -1016,29 +1018,26 @@ export function applyGeneratedEdits(
       }
       const replacementLines = edit.replaceLines === "" ? [] : edit.replaceLines.split("\n");
       /*
-       * AN EDIT THAT CHANGES NOTHING IS REFUSED, NOT DROPPED.
+       * A QUOTE OF THE CURRENT LINES IS A CONFIRMATION, NOT A REFUSAL (PART 14).
        *
-       * The return value below used to `filter` every path whose bytes were
-       * unchanged, so a wrong range that reproduced the lines it replaced simply
-       * vanished from the edit set while the run reported success. A no-op range
-       * is now a named refusal of the whole set, so the edit she wrote and the
-       * edit that is staged can never differ.
+       * Part 13 measured the cost of refusing it: she chose a real defect in
+       * `OpenCodeBackend.run()` and her first edit quoted lines 80-84 as they
+       * already read, so the whole set was refused — her real edit never ran.
+       * Part 12's rule only spared an edit that stated `expectFirst`, and she did
+       * not state it. A range whose replacement equals the range is now skipped,
+       * whether or not it states `expectFirst`, and the rest of the set applies.
+       *
+       * The guarantee that mattered is kept at the end of the function: a set
+       * that changes nothing at all is still refused by name, so a run can never
+       * report success while nothing was written.
        */
       const replacedRange = lines.slice(lineFrom - 1, lineTo);
       if (
         replacedRange.length === replacementLines.length &&
         replacedRange.every((line, at) => line === replacementLines[at])
       ) {
-        if (edit.expectFirst) {
-          // expectFirst confirms the existing content; skip this edit and continue with the set
-          continue;
-        }
-        return {
-          ok: false,
-          error:
-            `Edit ${index + 1} on ${path}: lines ${lineFrom}-${lineTo} already read exactly as the replacement, ` +
-            "so this edit changes nothing. Nothing was applied from this edit set; replace the lines that change.",
-        };
+        confirmedRanges.push({ path, lineFrom, lineTo });
+        continue;
       }
       const replaceEscape = escapesItsScope(working[path], lineFrom, edit.replaceLines);
       if (replaceEscape) {
@@ -1113,6 +1112,23 @@ export function applyGeneratedEdits(
   const files = [...touched]
     .filter((path) => created.has(path) || working[path] !== originals[path])
     .map((path) => ({ path, content: working[path], created: created.has(path) }));
+  /*
+   * A SET OF CONFIRMATIONS CHANGES NOTHING, AND SAYS SO.
+   *
+   * Skipping a no-op edit must not turn "nothing happened" into a success: the
+   * refusal that used to guard every set now guards the one set that deserves
+   * it — the set in which every edit quoted the file back.
+   */
+  if (files.length === 0 && confirmedRanges.length > 0) {
+    return {
+      ok: false,
+      error:
+        `No edit in this set changes anything: ${confirmedRanges
+          .map((range) => `lines ${range.lineFrom}-${range.lineTo} of ${range.path}`)
+          .join(", ")} already read exactly as the replacement, so this set changes nothing. ` +
+        "Nothing was applied from this edit set; replace the lines that change.",
+    };
+  }
   /*
    * A TEST MAY BE EDITED, BUT NOT WEAKENED — AND THAT IS CHECKED, NOT ASKED.
    *
@@ -1759,11 +1775,14 @@ export function namedDeclarationBlocks(
         .slice(shownFrom - 1, shownTo)
         .map((text, index) => `${shownFrom + index}| ${text}`)
         .join("\n");
-      const part =
-        `\n--- ${path} lines ${shownFrom}-${shownTo}: the part of the declaration \`${block.name}\` that the objective is about ` +
-        `(the whole declaration runs lines ${block.from}-${block.to}, ${block.to - block.from + 1} lines). ` +
-        `Lines outside ${shownFrom}-${shownTo} are NOT shown; name lines inside this range. ---\n${shown}\n` +
-        `--- end of the shown part of \`${block.name}\` (the declaration continues to line ${block.to}) ---`;
+      /*
+       * THE WINDOW IS THE CODE AND NOTHING ELSE (PART 14).
+       *
+       * The file's total line count and the declaration's full range were in the
+       * header; both are gone. What stays is the one line she must act on: the
+       * real numbers of the lines below, and the instruction to name them.
+       */
+      const part = `\n--- ${path} lines ${shownFrom}-${shownTo}: the part of \`${block.name}\` that the objective is about. Name lines inside this range. ---\n${shown}\n--- end ---`;
       if (parts.length > 0 && used + part.length > budget) break;
       used += part.length;
       parts.push(part);
@@ -1956,7 +1975,7 @@ export function budgetedWindows(
        * declaration's region, the file's header line and the failing test's
        * assertion stay, and the anchored region goes.
        */
-      if (whole) return `${lead}\n=== ${path} (${view.totalLines} lines) ===${whole}`;
+      if (whole) return `${lead}${whole}`;
       if (view.text.length <= share) return `${lead}${header}${headBlock}\n${view.text}${whole}`;
       // A pathological line length can still overflow. Keep the MIDDLE — the
       // anchor — and say how much is missing at each end.
@@ -3232,6 +3251,11 @@ export async function runInternalEngineering(
          * limit is stated here as a number she can obey, not as a preference.
          */
         "replaceLines MUST name at most 25 lines. Never restate a whole function.",
+        /*
+         * PART 14: her first edit quoted lines 80-84 as they already read and was
+         * refused, and the rest of her set never ran.
+         */
+        'When a range already reads exactly as your replacement, state "expectFirst": it confirms those lines instead of failing the set.',
         "If the change is bigger than 25 lines, return the ONE range that removes the error and name it exactly.",
         "Do not restate the whole function. Do not add commentary inside replaceLines. The replacement must be complete for the range you name.",
       ].join("\n");

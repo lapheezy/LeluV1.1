@@ -160,6 +160,12 @@ export default function SelfEngineeringPage() {
     setError(null);
     setApplied(null);
     setRun(null);
+    /*
+     * PART 14: a goal run left the PREVIOUS objective in the field, so the page
+     * said one thing and the run did another. The field is cleared when she is
+     * handed the goal, and the task on the page is then the task she chose.
+     */
+    setObjective("");
     try {
       const response = await fetch("/api/self/engineering/run", {
         method: "POST",

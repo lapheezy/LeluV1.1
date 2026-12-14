@@ -1,0 +1,4 @@
+qwen/qwen3.8-27b:free HTTP 404 208ms :: undefined "" tok
+qwen/qwen3.8-27b HTTP 402 63ms :: undefined "" tok
+qwen/qwen3.8-27b HTTP 200 455ms :: stop "READY" 3119tok
+qwen3.8-27b HTTP 404 45ms :: undefined "" tok

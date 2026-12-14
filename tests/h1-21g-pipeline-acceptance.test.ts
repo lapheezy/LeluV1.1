@@ -273,19 +273,36 @@ test("the real workflow does not accept a green test command when the assertion 
 /* The edit set: never silently discarded, never partially applied.    */
 /* ------------------------------------------------------------------ */
 
-test("a range that changes nothing is refused by name, so the edit set is never silently dropped", () => {
+test("a range that quotes the file back is a confirmation, and a set of only confirmations is still refused", () => {
   const originals = {
     "src/a.ts": "one\ntwo\nthree\n",
     "tests/a.test.ts": 'import test from "node:test";\ntest("a", () => {\n  assert.ok(true);\n});\n',
   };
 
+  /*
+   * PART 14 CHANGED THIS RULE, DELIBERATELY. It used to be "one edit that
+   * changes nothing refuses the whole set", and it cost her a real change: her
+   * first edit quoted lines 80-84 as they already read, so her real edit to
+   * `OpenCodeBackend.run()` never ran. A quote of the current lines is a
+   * confirmation and the rest of the set applies. The guarantee that mattered —
+   * a set that writes nothing never reports success — is asserted below.
+   */
   const realPlusNoop = applyGeneratedEdits(originals, [
     { path: "src/a.ts", search: "two", replace: "TWO" },
     { path: "src/a.ts", lineFrom: 3, lineTo: 3, replaceLines: "three" },
   ]);
-  assert.equal(realPlusNoop.ok, false, "one unusable edit refuses the whole set");
-  assert.match(realPlusNoop.ok ? "" : realPlusNoop.error, /changes nothing/);
-  assert.match(realPlusNoop.ok ? "" : realPlusNoop.error, /Nothing was applied from this edit set/);
+  assert.equal(realPlusNoop.ok, true, realPlusNoop.ok ? "" : realPlusNoop.error);
+  if (realPlusNoop.ok) {
+    assert.deepEqual(realPlusNoop.files.map((file) => file.path), ["src/a.ts"]);
+    assert.equal(realPlusNoop.files[0].content, "one\nTWO\nthree\n");
+  }
+
+  const onlyConfirmations = applyGeneratedEdits(originals, [
+    { path: "src/a.ts", lineFrom: 3, lineTo: 3, replaceLines: "three" },
+  ]);
+  assert.equal(onlyConfirmations.ok, false, "a set that writes nothing is still refused");
+  assert.match(onlyConfirmations.ok ? "" : onlyConfirmations.error, /changes nothing/);
+  assert.match(onlyConfirmations.ok ? "" : onlyConfirmations.error, /Nothing was applied from this edit set/);
 
   const searchNoop = applyGeneratedEdits(originals, [{ path: "src/a.ts", search: "two", replace: "two" }]);
   assert.equal(searchNoop.ok, false);
