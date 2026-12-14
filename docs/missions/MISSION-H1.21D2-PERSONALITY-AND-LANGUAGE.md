@@ -403,4 +403,5 @@ Environment: `GROQ_API_KEY_1..3` or `GROQ_API_KEYS`. The runner writes the rubri
 ## 11. Commits
 
 - Start: `260b4044df5fbd94fc210ba7239a65e30ed52659`
-- End: recorded in §13, and in the remote branch.
+- Measured work ends at: `5e11d5c2e5a52ed7ccb7951412c3119d184f67c6`
+- The commit that records this SHA is metadata and changes no measured file.

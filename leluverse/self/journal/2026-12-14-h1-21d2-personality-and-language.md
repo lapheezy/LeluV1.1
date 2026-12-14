@@ -2,7 +2,8 @@
 date: 2026-12-14
 title: H1.21D2 — the score was the rubric's again, except for one real failure
 by: Freebuff
-commits: []
+commits:
+  - 5e11d5c2e5a52ed7ccb7951412c3119d184f67c6
 playbooks:
   - h1-21d2-cultural-fluency
 ---
