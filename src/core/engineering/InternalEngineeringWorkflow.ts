@@ -281,6 +281,20 @@ export function declarationsIn(content: string): Array<{ symbol: string; lineFro
 }
 
 /** The real lines at a range, numbered as the file numbers them. */
+/**
+ * The same lines as text alone, with no `N| ` prefixes.
+ *
+ * A replacement is copied into the file, so the numbers must not be in the text
+ * it is asked to write. Measured 2026-12-14 (`h1-33-loop-k6`): her replacement
+ * carried the `276| ` prefixes into the source and it stopped parsing.
+ */
+export function plainRange(content: string, lineFrom: number, lineTo: number): string {
+  const lines = content.split("\n");
+  const start = Math.max(1, Math.min(lineFrom, lines.length));
+  const end = Math.max(start, Math.min(lineTo, lines.length));
+  return lines.slice(start - 1, end).join("\n");
+}
+
 export function printedRange(content: string, lineFrom: number, lineTo: number): string {
   const lines = content.split("\n");
   const from = Math.max(1, lineFrom);
@@ -321,7 +335,7 @@ export function judgeStatedRange(
       declaration,
       finding:
         `The range ${from}-${to} does not exist in ${path}, which has ${lines.length} lines.` +
-        (declaration ? ` \`${declaration.symbol}\` is declared there at lines ${declaration.lineFrom}-${declaration.lineTo}.` : ""),
+        (declaration ? ` That range touches \`${declaration.symbol}\`, which does not hold it.` : ""),
     };
   }
   const stated = edit.holdsDeclaration;
@@ -349,8 +363,15 @@ export function judgeStatedRange(
       printed,
       declaration,
       finding:
-        `The range ${from}-${to} cuts through a declaration: \`${name}\` is lines ${declaration.lineFrom}-${declaration.lineTo} of ${path}. ` +
-        `Start at ${declaration.lineFrom} and end at ${declaration.lineTo}, or move inside the declaration.`,
+        /*
+         * WHAT IS WRONG, NEVER WHERE TO END.
+         *
+         * Measured 2026-12-14: the refusal said "Start at 266 and end at 278",
+         * which is the answer to the range call. A guard states the defect of
+         * her range — which declaration it cuts, and that it starts inside one —
+         * and never the declaration's true first or last line.
+         */
+        `The range ${from}-${to} cuts through a declaration: it starts inside \`${name}\` and ends after that declaration finishes, so part of it is inside the range and part is not. Choose a range that cuts no declaration.`,
     };
   }
   if (stated === "body" && from === declaration.lineFrom) {
@@ -359,8 +380,7 @@ export function judgeStatedRange(
       printed,
       declaration,
       finding:
-        `You said the range holds only the body, but it starts at line ${from}, the signature line of \`${name}\` ` +
-        `(the whole declaration is ${declaration.lineFrom}-${declaration.lineTo}). A body-only range starts after ${from}.`,
+        `You said the range holds only the body, but it starts at the signature line of \`${name}\`. A body-only range starts after that line.`,
     };
   }
   if (stated === "whole" && !whole) {
@@ -369,8 +389,8 @@ export function judgeStatedRange(
       printed,
       declaration,
       finding:
-        `You said the range holds the whole declaration, but ${from}-${to} ${body ? "covers only the body" : "is part"} of \`${name}\`, ` +
-        `which is lines ${declaration.lineFrom}-${declaration.lineTo} of ${path}.`,
+        `You said the range holds the whole declaration, but the range you stated ${body ? "covers only the body of" : "is part of"} \`${name}\` in ${path}: ` +
+        `it does not run from the declaration's first line to its last.`,
     };
   }
   /*
@@ -1450,7 +1470,7 @@ export function applyStatedEdits(
         rangeNotResolved: true,
         stated: `${path} lines ${edit.lineFrom}-${edit.lineTo ?? edit.lineFrom} (stated: ${String(edit.holdsDeclaration ?? "unstated")})`,
         declaration: verdict.declaration
-          ? `${verdict.declaration.symbol} is ${path} lines ${verdict.declaration.lineFrom}-${verdict.declaration.lineTo}`
+          ? `${verdict.declaration.symbol} is declared in ${path}`
           : "no declaration covers that range",
       };
     }
@@ -2562,6 +2582,15 @@ export async function runInternalEngineering(
           attempt === 0 || !verdict || verdict.ok
             ? ""
             : `\nTHE REAL LINES AT THE RANGE YOU STATED:\n${verdict.printed}\n${verdict.finding}`;
+        /*
+         * THE RE-ASK DOES NOT CARRY THE ANSWER.
+         *
+         * Measured 2026-12-21: the first prompt names the symbol's real lines,
+         * which is a lookup. A RE-ASK after a refused range must not repeat
+         * them, or the guard hands her the range it just refused. The re-ask
+         * shows the file with its own line numbers and her refusal, nothing more.
+         */
+        const retrying = attempt > 0 && verdict !== null && !verdict.ok;
         const reply = await askSmall("range", {
           system: IMPLEMENTATION_SYSTEM,
           jsonSchema: RANGE_REPLY_SCHEMA as unknown as Record<string, unknown>,
@@ -2572,11 +2601,17 @@ export async function runInternalEngineering(
             "OBJECTIVE",
             trimmedObjective,
             "",
-            site ? `${site.symbol} is declared in ${path} at lines ${site.lineFrom}-${site.lineTo}.` : `The change belongs in ${path}.`,
+            retrying
+              ? `The change belongs in ${path}.`
+              : site
+                ? `${site.symbol} is declared in ${path} at lines ${site.lineFrom}-${site.lineTo}.`
+                : `The change belongs in ${path}.`,
             "",
-            ...(siteBlock ? [siteBlock, ""] : []),
+            ...(retrying || !siteBlock ? [] : [siteBlock, ""]),
             "Its real lines, written `N| text`:",
-            ...siteWindows([path], originals, located.sites, objective, 8_000),
+            retrying
+              ? budgetedWindows([path], originals, objective, 8_000)[0] ?? ""
+              : siteWindows([path], originals, located.sites, objective, 8_000).join("\n"),
             printed,
             "",
             "State ONLY the range you will replace: lineFrom is its first line, lineTo its last line, and holdsDeclaration",
@@ -2628,8 +2663,8 @@ export async function runInternalEngineering(
           return {
             failure: {
               kind: "range-not-resolved",
-              summary: `She stated ${statedRange} three times and it does not hold what she said: ${verdict.finding} The declaration is ${site ? `${site.symbol} at ${path} lines ${site.lineFrom}-${site.lineTo}` : `not located in ${path}`}.`,
-              detail: `she stated ${path} ${statedRange}; ${site ? `the declaration is ${site.symbol} at ${path} lines ${site.lineFrom}-${site.lineTo}` : "no declaration"}; ${verdict.finding}`,
+              summary: `She stated ${statedRange} three times and it does not hold what she said: ${verdict.finding} The declaration is ${site ? `${site.symbol} in ${path}` : `not located in ${path}`}.`,
+              detail: `she stated ${path} ${statedRange}; ${site ? `the declaration is ${site.symbol} in ${path}` : "no declaration"}; ${verdict.finding}`,
             },
           };
         }
@@ -2637,7 +2672,16 @@ export async function runInternalEngineering(
       if (!verdict || !verdict.ok) {
         return { failure: { kind: "range-not-resolved", summary: `The range was not resolved for ${path}.`, detail: statedRange } };
       }
-      const linesAtRange = verdict.printed;
+      /*
+       * NUMBERS ARE FOR READING, NOT FOR COPYING.
+       *
+       * Measured 2026-12-14 (`h1-33-loop-k6`): the replacement prompt showed the
+       * range as `N| text`, and her replacement carried the `276| ` prefixes
+       * into the file, so the source stopped parsing and revision 1 was spent
+       * on that. The replacement call is given the lines as text alone.
+       */
+      const statedBounds = statedRange.match(/lines (\d+)-(\d+)/);
+      const linesAtRange = plainRange(originals[path] ?? "", Number(statedBounds?.[1] ?? 1), Number(statedBounds?.[2] ?? 1));
       const heldFrom = statedRange.match(/lines (\d+)-(\d+)/);
       const lineFrom = heldFrom ? Number(heldFrom[1]) : 1;
       const lineTo = heldFrom ? Number(heldFrom[2]) : 1;
@@ -3415,7 +3459,187 @@ export async function runInternalEngineering(
         ].join("\n"),
         });
 
-      let revision = await askRevision(IMPLEMENTATION_CONTEXT_CHARS);
+      /**
+       * §23.7 — A REPAIR IS ASKED IN SMALL CALLS TOO.
+       *
+       * Measured 2026-12-14 (`h1-33-loop-k4`): revision 1 was a 1,500-token
+       * whole-edit-set ask, and she answered it with the right function and the
+       * wrong end line twice. The repair is now the same shape as the first
+       * edit: the range alone (48 tokens) with the failing check, the refusal
+       * and the real lines in front of her, then the replacement alone (600).
+       * No revision ask carries a whole edit set when a source file is at hand.
+       * If she gives no usable range, the old whole-set ask runs as a fallback.
+       */
+      const repairFile = (() => {
+        const changed = currentFiles
+          .map((file) => file.path)
+          .filter((path) => !TEST_FILE_PATTERN.test(path) && current[path] !== undefined);
+        const read = filesInspected.filter((path) => !TEST_FILE_PATTERN.test(path) && current[path] !== undefined);
+        return [...new Set([...changed, ...read])][0] ?? "";
+      })();
+      const repairBySmallCalls = async (): Promise<ReasonResult | null> => {
+        if (!repairFile) return null;
+        const content = current[repairFile];
+        const failureForAsk = failureText.slice(0, 5_000);
+        let stated: { lineFrom: number; lineTo: number; holdsDeclaration: string; replaceLines: string } | null = null;
+        for (let attempt = 0; attempt < 2 && !stated; attempt += 1) {
+          const reply = await askSmall("range", {
+            system: IMPLEMENTATION_SYSTEM,
+            jsonSchema: RANGE_REPLY_SCHEMA as unknown as Record<string, unknown>,
+            maxTokens: RANGE_OUTPUT_TOKENS,
+            timeoutMs: deadlineFor(RANGE_OUTPUT_TOKENS, `revision ${revisions}: range`),
+            temperature: 0,
+            prompt: [
+              "OBJECTIVE",
+              trimmedObjective,
+              "",
+              "THE CHANGE FAILED ITS CHECKS. Real output:",
+              failureForAsk,
+              "",
+              lastEditRefusal ? `WHAT WAS WRONG WITH YOUR LAST EDIT: ${lastEditRefusal.slice(0, 1_500)}` : "",
+              "",
+              `THE FILE YOU ARE REPAIRING, ${repairFile}, written as \`N| text\` with its real line numbers:`,
+              budgetedWindows([repairFile], current, objective, IMPLEMENTATION_CONTEXT_CHARS)[0] ?? excerpt(content, objective),
+              "",
+              "State ONLY the range of lines you will replace, and whether it is the whole declaration or its body.",
+              'Reply as JSON: {"lineFrom": <int>, "lineTo": <int>, "holdsDeclaration": "whole" | "body"}',
+            ].join("\n"),
+          });
+          const parsed = reply.ok ? extractJsonObject(reply.text) : null;
+          /*
+           * AN ANSWER THAT IS A WHOLE EDIT SET IS STILL HERS.
+           *
+           * The same rule as the first pass: the call is small, and a bigger
+           * usable answer is taken as hers and judged by the same guards. The
+           * ask she receives is still the range alone.
+           */
+          const revisionSet = Array.isArray((parsed as { edits?: unknown } | null)?.edits)
+            ? ((parsed as unknown as { edits: GeneratedEdit[] }).edits)
+            : [];
+          if (revisionSet.length > 0) {
+            record({ actor: "lelu-reasoning", action: "change.revised", detail: `Revision ${revisions}: the range call answered with a complete edit set (${revisionSet.length}); it is used as hers.` });
+            return { ...reply, finishReason: reply.finishReason ?? "stop" } as ReasonResult;
+          }
+          if (!parsed || typeof parsed.lineFrom !== "number") {
+            record({ actor: "automated-validation", action: "revision.range-unparsed", detail: `revision ${revisions}: the range call returned no range (${(reply.error ?? "no JSON").slice(0, 160)}).` });
+            continue;
+          }
+          const verdict = judgeStatedRange(repairFile, content, parsed);
+          record({ actor: "automated-validation", action: "range.printed", detail: `${repairFile} ${String(parsed.lineFrom)}-${String(parsed.lineTo)}:\n${verdict.printed}` });
+          if (!verdict.ok) {
+            lastEditRefusal = verdict.finding;
+            record({ actor: "automated-validation", action: "range.refused", detail: `${repairFile} lines ${String(parsed.lineFrom)}-${String(parsed.lineTo)} — ${verdict.finding}` });
+            continue;
+          }
+          for (let replacementAttempt = 0; replacementAttempt < 2 && !stated; replacementAttempt += 1) {
+            const answer = await askSmall("replacement", {
+              system: IMPLEMENTATION_SYSTEM,
+              jsonSchema: REPLACEMENT_REPLY_SCHEMA as unknown as Record<string, unknown>,
+              maxTokens: REPLACEMENT_OUTPUT_TOKENS,
+              timeoutMs: deadlineFor(REPLACEMENT_OUTPUT_TOKENS, `revision ${revisions}: replacement`),
+              temperature: 0,
+              prompt: [
+                "OBJECTIVE",
+                trimmedObjective,
+                "",
+                "THE CHANGE FAILED ITS CHECKS. Real output:",
+                failureForAsk,
+                "",
+                `YOU STATED THE RANGE ${String(parsed.lineFrom)}-${String(parsed.lineTo)} OF ${repairFile} (holdsDeclaration: ${String(parsed.holdsDeclaration)}).`,
+                "",
+                "THE REAL LINES AT THAT RANGE. Copy only the text, never a line number:",
+                plainRange(content, Number(parsed.lineFrom), Number(parsed.lineTo)),
+                "",
+                replacementAttempt === 0 ? "" : `Your last answer could not be used: ${(answer.error ?? "no JSON with replaceLines").slice(0, 160)}`,
+                "Write ONLY the text those lines become. Your text must fix the failure above.",
+                'Reply as JSON: {"replaceLines": "..."}',
+              ].join("\n"),
+            });
+            const replacement = answer.ok ? extractJsonObject(answer.text) : null;
+            const text = replacement && typeof replacement.replaceLines === "string" ? replacement.replaceLines : "";
+            if (!text) continue;
+            const original = content
+              .split("\n")
+              .slice(Number(parsed.lineFrom) - 1, Number(parsed.lineTo))
+              .join("\n");
+            if (text.trimEnd() === original.trimEnd()) {
+              const noop = "Your replacement is identical to the lines it replaces, so the check still fails with the same output. Change the value that is wrong.";
+              lastEditRefusal = noop;
+              record({ actor: "automated-validation", action: "change.unchanged", detail: noop });
+              continue;
+            }
+            stated = {
+              lineFrom: Number(parsed.lineFrom),
+              lineTo: Number(parsed.lineTo),
+              holdsDeclaration: String(parsed.holdsDeclaration),
+              replaceLines: text,
+            };
+          }
+        }
+        if (!stated) return null;
+        record({
+          actor: "lelu-reasoning",
+          action: "change.revised",
+          detail: `Revision ${revisions} is her range ${repairFile} ${stated.lineFrom}-${stated.lineTo} and her replacement; no whole edit set was asked.`,
+        });
+        return {
+          ok: true,
+          text: JSON.stringify({
+            plan: `Repair on ${repairFile} at her range ${stated.lineFrom}-${stated.lineTo}`,
+            edits: [
+              {
+                path: repairFile,
+                lineFrom: stated.lineFrom,
+                lineTo: stated.lineTo,
+                replaceLines: stated.replaceLines,
+                holdsDeclaration: stated.holdsDeclaration,
+              },
+            ],
+            tests: [],
+          }),
+          provider: "lelu-reasoning",
+          model: "small-calls",
+          durationMs: 0,
+          finishReason: "stop",
+        };
+      };
+      const smallRepair = await repairBySmallCalls();
+      /*
+       * NO WHOLE EDIT SET IS ASKED IN A REVISION.
+       *
+       * Measured 2026-12-14 (`h1-33-loop-k7`): her two refused ranges in
+       * revision 1 fell through to the old 1,500-token whole-set ask. The repair
+       * is the range and the replacement, so a repair with no usable range ends
+       * the revision with the refusal, and the next revision asks the range
+       * again. Nothing else is asked.
+       */
+      if (!smallRepair) {
+        mark("revision", "range-unresolved");
+        lastEditRefusal =
+          "Your range could not be used for a repair. State the range of the declaration that holds the wrong value: its first line, its last line, and whether that range is the whole declaration or only its body.";
+        record({ actor: "automated-validation", action: "revision.range-unresolved", detail: lastEditRefusal });
+        if (revisions >= maxRevisions) {
+          const filesChanged = currentFiles.map((file) => file.path);
+          const failedChecks = steps.filter((step) => step.ok === false).map((step) => step.name).join(", ");
+          return result({
+            status: "failed",
+            summary: `No usable range for a repair after ${revisions} revision(s). ${failedChecks ? `Failing checks: ${failedChecks}. ` : ""}${lastEditRefusal}`,
+            error: "range-unresolved",
+            failure: { kind: "revisions-exhausted", detail: lastEditRefusal },
+            provider,
+            model,
+            issue,
+            plan,
+            filesInspected,
+            filesChanged,
+            revisions,
+            diff: await copy.diff(filesChanged),
+            workspace: { id: copy.id, root: copy.root },
+          });
+        }
+        continue;
+      }
+      const revision = smallRepair;
       if (!revision.ok && isContextOverflow(revision)) {
         record({
           actor: "lelu-reasoning",

@@ -1031,3 +1031,163 @@ Journal: `leluverse/self/journal/2026-12-14-revision-loop-three-times.md` (commi
 exit 1**. The failing set is the same fifteen names as the baseline (diff empty): the load-sensitive
 one is not among them this time. The three new tests here pass — the aborted-call retry, the
 fix-and-test objective, and the no-op replacement refusal.
+
+## 24. The answer removed, the range asked alone, three runs, no repair
+
+PART 21 named two faults of mine and one thing to build: the refusal handed her the end line, and the
+revision still asked a 1,500-token whole edit set. Both are gone. She had three runs. She did not
+repair, and that is what this section reports.
+
+### 24.1 What a refusal says now
+
+Before: *"266-273 is part of `formatDuration`, which is lines 266-278… Start at 266 and end at 278."*
+The last sentence was my answer, not her judgment.
+
+Now (`src/core/engineering/InternalEngineeringWorkflow.ts`), from the live page of `h1-33-loop-k7`:
+
+- *"The range 266-273 cuts through a declaration: it starts inside `TraceSpanView` and ends after that
+  declaration finishes, so part of it is inside the range and part of it is not."* (`loop-k5`)
+- *"You said the range holds only the body, but it starts at the signature line of `formatDuration`. A
+  body-only range starts after that line."* (`loop-k7`, 611.2 s, 736.8 s, 1103.3 s, 1274.2 s)
+- *"You said the range holds the whole declaration, but the range you stated is part of
+  `normaliseFinding` in src/app/scene/genesis/integration/useIntegration.ts: it does not run from the
+  declaration's first line to its last."* (`loop-k7`, 993.2 s)
+
+No refusal names a declaration's first line, last line, or length. The `declaration` field of an
+unresolved range is `${symbol} is declared in ${path}`, and the range re-ask (`attempt > 0`) no longer
+prints the symbol site, `siteBlock` or the annotated `siteWindows`; it uses `budgetedWindows(...)[0]`
+alone. The first prompt keeps the site, because looking a declaration up is her reading, not my answer.
+
+Proof: `tests/engineering-pathway-metrics.test.ts` — *"no refusal names the declaration's true first or
+last line"*. Against a fixture whose declaration is lines 4-9 it judges three wrong ranges (a range
+that starts before it and cuts it, a range that starts at its signature and stops before its last
+line, and a body claim over the whole declaration). It asserts each is refused, that no finding says
+*"start at N and end at N"*, and that no finding contains the declaration's own bounds (`lines 4-9`,
+`whole declaration is 4-9`). It passes, and the live refusals in 24.1 carry the same shape.
+
+### 24.2 §23.7 built: the range alone, then its replacement
+
+`repairBySmallCalls()` replaced the 1,500-token revision ask. In a revision it asks, in order:
+
+1. the range — 48 tokens — with the failing check, the refusal text, and the real lines at her
+   previous range;
+2. the replacement for the range she states — 600 tokens — as one edit `{path, lineFrom, lineTo,
+   replaceLines, holdsDeclaration}`, which then runs through the same range, truncation,
+   unchanged-file and check guards as a first edit.
+
+An unchanged replacement sets `lastEditRefusal` plus `change.unchanged` and re-asks the replacement
+once. If the range reply is itself a complete edit set, it is taken as hers and judged — the ask she
+receives is still the range alone. If no usable range comes, the revision records
+`revision.range-unresolved` and the next revision asks the range again. No revision ask carries a
+whole edit set; that fallback fired in `loop-k7` only because that run started before the fix (see
+24.6).
+
+Proof: *"a revision asks the range alone and then the replacement, never a whole edit set"* asserts the
+revision's two calls, their 48/600 bounds, that the replacement ask carries no `N| ` prefixes, and that
+no revision prompt contains `CANDIDATE SOURCE FILES` or an `"edits"` array. It passes.
+
+### 24.3 What the runs measured
+
+| run | status | revisions | wall | files changed |
+| --- | --- | --- | --- | --- |
+| `h1-33-loop-k5` | `failed` / `range-not-resolved` | 0 | 553.6 s | none |
+| `h1-33-loop-k6` | `failed` / `revisions-exhausted` | 2 | 1,314.4 s | `useIntegration.ts`, `tests/useIntegration.test.ts` |
+| `h1-33-loop-k7` | `failed` / `revisions-exhausted` | 2 | 1,577.5 s | `useIntegration.ts`, `tests/useIntegration.test.ts` |
+
+Runs: `evidence/engineering-h1-33-loop-k5-range-not-resolved.json`,
+`…-k6-revisions-exhausted.json`, `…-k7-revisions-exhausted.json`. Exit codes and stderr:
+`evidence/run8.log`, `run9.log`, `run10.log`.
+
+**k5** — needed a symbol in the objective: the first objective named `formatDuration(59950)` in plain
+text, so no symbol was located, the range prompt carried no site, and she stated
+`133-265 (whole)` three times in a row (48-token calls, 37/26/26 tokens) and was refused each time. Her
+409-token selection was right; her range was 130 lines wide. My fault, fixed by naming the helpers in
+backticks in the objective.
+
+**k6** — her first edit for `formatDuration` was `266-278` and her test failed for real:
+`✖ formatDuration returns correct value for 59950 ms` and `✖ relativeTime returns correct value for
+90000000 ms` (check.test exit 1, 427.8 s in the picture below). Revision 1 then asked the range alone
+(48 tokens) and her replacement carried the page's `N| ` prefixes into `useIntegration.ts`, so the
+syntax check failed with `276:10: Expression expected. Revision 2 asked the range alone,
+480 s after an aborted call (the lane returned `This operation was aborted`, `deadline.extended`
+twice the bound, the retry answered), and her second replacement left the source parseable but the two
+checks still failed. `revisions-exhausted`, no green.
+
+**k7** — her first edit again did not change `formatDuration` for 59950, and both revisions' two range
+attempts were refused (`holds only the body, but it starts at the signature line`), after which that
+build's legacy fallback asked her a whole edit set and she answered with `normaliseFinding`'s range in
+the same file, refused for not running from the declaration's first line to its last.
+
+Three runs, twenty minutes each at 2.18-2.30 tokens/s, no green. I stop here rather than ask for a
+fourth: the rule was three, and nothing I may do for her (write her edit, name her range) is allowed.
+
+### 24.4 What was wrong on my side, in her runs
+
+1. **The objective named no symbol** (`k5`): fixed by backticks; `k6` and `k7` then located
+   `formatDuration` and `relativeTime` correctly at 84.5 s.
+2. **The replacement ask showed lines as `N| text`** (`k6`): she copied the prefixes into the file and
+   lost a revision to a syntax error. `plainRange()` now gives the replacement text with no numbers,
+   and the ask says "Copy only the text, never a line number".
+3. **A refused range fell back to a 1,500-token whole edit set** (`k7`, both revisions): removed while
+   `k7` ran; `revision.range-unresolved` ends that revision instead.
+
+None of these is her engineering. They are the pathway's prompt and plumbing, and each one cost her a
+run or a revision.
+
+### 24.5 The runner and the page
+
+The runner restarted twice in PART 20 and killed a run and the page server. Since then the page is
+served by `scripts/h1-33/static-server.mjs <port> <dir>` (plain Node, no bundler, no watch), started
+before the run and checked with `curl -o /dev/null -w "%{http_code}"` (`PAGE_HTTP=200`) before every
+run of this section. No run in this section was killed. `k5` (553.6 s), `k6` (1,314.4 s) and `k7`
+(1,577.5 s) each ended with their own `RUN_EXIT` line in `run8.log`, `run9.log`, `run10.log`.
+
+### 24.6 The pictures, opened and described
+
+- `shots/part21-1-live-k5-start.png` — 56 s, label `h1-33-loop-k5`, LIVE, the objective, the workspace
+  copy, 1,658 code files inspected, `selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound`.
+- `shots/part21-2-live-k6-start.png` — 47 s, label `h1-33-loop-k6`, same four steps, now with the
+  backticked objective.
+- `shots/part21-3-live-k7-start.png` — 52 s, label `h1-33-loop-k7`, same shape.
+- `shots/part21-4-live-k7-ended.png` — the whole run, 1,733 s, terminal step `check.typecheck` at
+  1,577.5 s. It shows: symbol located at 84.5 s (`formatDuration … 266-278`, `relativeTime …
+  280-287`); her range 266-278 printed at 141.1 s; replacement asked at 141.1 s / 600 tokens; test
+  refused at 308.2 s for `require()` and written at 425.3 s; staged at 426.4 s; `check.test` failed at
+  427.8 s with *"AssertionError [ERR_ASSERTION]: formatDuration should return '1m 0s' for 59950 ms"*;
+  revision 1's range asked at 478.4 s, printed at 611.2 s and refused with *"You said the range holds
+  only the body, but it starts at the signature line of `formatDuration`"*, once more at 736.8 s, then
+  the 1,500-token fallback at 993.2 s and her `normaliseFinding` range refused at 993.2 s; revision 2
+  the same shape, ending at 1,577.5 s on a failing `check.test`.
+
+The badge still says LIVE at the end of `part21-4`, because the page's terminal set does not include
+`check.typecheck` after a final failure — the run's own record says `failed`, the page does not. That
+is a page fault I did not fix in this part; I name it here rather than let the picture claim an end it
+does not draw.
+
+### 24.7 Honest list
+
+- **No green.** Three runs, no repair, no file in the repository changed by her. `formatDuration(59950)`
+  still prints `60.0 s` and `relativeTime` still prints `25h ago` at this HEAD. Nothing was applied,
+  so nothing is proven fixed.
+- **Her range judgment is the failure**, not her reading: in all three runs she located the right file
+  and the right declaration, and then stated a range that cut a declaration, called a body a whole
+  declaration, or started at the signature. The refusal text no longer tells her the end line; she
+  still does not find it.
+- **`k7`'s fallback** was the old build; the code now refuses to ask a whole edit set in a revision,
+  and that path is untested by a live run.
+- **The page badge** does not end after a final failing check (24.6).
+- **Pre-existing**: the fifteen failing test names of the baseline are unchanged.
+
+### 24.8 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final10.log`: **4,209 tests, 4,161 pass, 15 fail, 33 skipped,
+exit 1**. The failing names are the baseline's: 16 top-level `✖` lines in both runs, identical name for
+name (15 counted failures, one of them a parent whose two subtests the baseline printed indented). The
+three tests added in
+this part pass: the refusal with no declaration bounds, the range-only revision, and the replacement
+ask with no `N| ` prefixes. The two tests whose stubs answered a revision with a whole edit set still
+pass, because such an answer is taken as hers and judged.
+
+A first attempt at this suite used a quoted `tests/**/*.test.ts` glob: 4,176 tests, 14 fail, and a
+different failing name (`LÉLU works a real objective end to end with a real model…`, which `npm test`
+excludes). That number is not the suite; the `npm test` run above is.

@@ -1,0 +1,16 @@
+[node-llama-cpp] load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[AIProviderRegistry] Skipping Local (on-device) during failure cooldown. {
+  retryInMs: 29999,
+  reason: 'the bundled local runtime failed while generating: This operation was aborted',
+  credentialRefused: false
+}
+[AIProviderRegistry] Half-open recovery: Local (on-device) gets one real attempt although its cooldown had 30s left. {
+  provider: 'Local (on-device)',
+  reason: 'the bundled local runtime failed while generating: This operation was aborted'
+}
+
+[h1.20:h1-33-loop-k6] provider=local used=Local (bundled)/qwen2.5-coder-7b-instruct-q4_k_m.gguf status=failed failure=revisions-exhausted inspected=1 changed=2 revisions=2
+[h1.20:h1-33-loop-k6] checks: syntax=true test=false typecheck=true syntax=false test=false typecheck=true syntax=true test=false typecheck=true
+[h1.20:h1-33-loop-k6] attribution: {"lelu-tool-execution":7,"automated-validation":31,"lelu-reasoning":11}
+[h1.20:h1-33-loop-k6] files: src/app/scene/genesis/integration/useIntegration.ts, tests/useIntegration.test.ts
+RUN_EXIT=0

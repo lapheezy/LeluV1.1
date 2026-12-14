@@ -183,7 +183,7 @@ test("a stated range is judged against the real file before anything is written"
   assert.equal(bodyOverSignature.ok, false);
   assert.match(
     bodyOverSignature.ok === false ? bodyOverSignature.finding : "",
-    /starts at line 3, the signature line of `formatDuration` \(the whole declaration is 3-5\)/,
+    /starts at the signature line of `formatDuration`/,
   );
   assert.match(bodyOverSignature.printed, /4\|   return/);
 
@@ -225,7 +225,7 @@ test("a stated range is judged against the real file before anything is written"
   ]);
   assert.equal(applied.ok, false);
   assert.equal(applied.ok === false && applied.rangeNotResolved, true);
-  assert.equal(applied.ok === false ? applied.declaration : "", "formatDuration is src/only.ts lines 3-5");
+  assert.equal(applied.ok === false ? applied.declaration : "", "formatDuration is declared in src/only.ts");
 });
 
 test("a range that keeps failing stops the run as range-not-resolved, with both ranges printed", async () => {
@@ -252,7 +252,7 @@ test("a range that keeps failing stops the run as range-not-resolved, with both 
   assert.equal(run.status, "failed");
   assert.equal(run.failure?.kind, "range-not-resolved");
   assert.match(run.failure?.detail ?? "", /she stated src\/only\.ts lines 3-5 \(body\)/);
-  assert.match(run.failure?.detail ?? "", /the declaration is formatDuration at src\/only\.ts lines 3-5/);
+  assert.match(run.failure?.detail ?? "", /the declaration is formatDuration in src\/only\.ts/);
 
   // The printed lines and the re-asks are in the record, not inferred.
   const printed = run.attribution.filter((entry) => entry.action === "range.printed");
@@ -261,7 +261,17 @@ test("a range that keeps failing stops the run as range-not-resolved, with both 
   assert.ok(run.attribution.filter((entry) => entry.action === "range.refused").length >= 3);
   const reasks = prompts.filter((prompt) => prompt.includes("THE REAL LINES AT THE RANGE YOU STATED"));
   assert.ok(reasks.length >= 2, `she was re-asked ${reasks.length} times`);
-  assert.match(reasks[0], /A body-only range starts after 3|starts at line 3, the signature line/);
+  assert.match(reasks[0], /starts at the signature line of `formatDuration`/);
+  /*
+   * PART 21 — THE RE-ASK DOES NOT CARRY THE ANSWER.
+   *
+   * The declaration is lines 3-5. A re-ask that repeats that is the guard
+   * handing her the range it refused, so it must not appear in any re-ask.
+   */
+  for (const prompt of reasks) {
+    assert.equal(/lines 3-5/.test(prompt), false, "a re-ask named the declaration's true lines");
+    assert.equal(/declared in src\/only\.ts at lines/.test(prompt), false, "a re-ask named the declaration's true lines");
+  }
 });
 
 test("a whole-declaration range she states is printed and applied", async () => {
@@ -340,7 +350,10 @@ test("the fix is asked in two small calls: the range, then its replacement", asy
     if (prompt.includes("Write ONLY the text those lines become")) {
       seen.push("replacement");
       budgets.push({ purpose: "replacement", maxTokens: request.maxTokens });
-      assert.match(prompt, /3\| export function formatDuration/, "the printed lines at her range are in the prompt");
+      assert.match(prompt, /export function formatDuration/, "the lines at her range are in the prompt");
+      // PART 21: the replacement is copied into the file, so the ask carries no
+      // `N| ` prefixes for her to copy.
+      assert.equal(/\b3\| /.test(prompt), false, "the replacement ask carried line-number prefixes");
       return ok(
         JSON.stringify({
           replaceLines:
@@ -653,4 +666,83 @@ test("a replacement that leaves the source as it was is refused, not reported as
 
   assert.ok(run.attribution.some((entry) => entry.action === "change.unchanged"), "the no-op edit is named in the record");
   assert.equal(run.attribution.some((entry) => entry.action === "test.red-by-design"), false, "a no-op source edit is not a red-by-design pass");
+});
+
+/**
+ * PART 21 — A GUARD SAYS WHAT IS WRONG, NEVER WHERE TO END.
+ *
+ * Measured 2026-12-14: the refusal read "Start at 266 and end at 278", which is
+ * the answer to the call it was refusing. The declaration below is lines 4-9;
+ * no refusal about it may name 4 or 9 as its bounds.
+ */
+test("no refusal names the declaration's true first or last line", () => {
+  const content = ["// one", "// two", "// three", "export function f(ms: number): string {", "  const a = 1;", "  const b = 2;", "  const c = 3;", "  return `${a}${b}${c}`;", "}", "", "export const after = 1;", ""].join("\n");
+
+  const cuts = judgeStatedRange("src/x.ts", content, { lineFrom: 3, lineTo: 7, holdsDeclaration: "whole" });
+  const part = judgeStatedRange("src/x.ts", content, { lineFrom: 4, lineTo: 7, holdsDeclaration: "whole" });
+  const bodyClaim = judgeStatedRange("src/x.ts", content, { lineFrom: 4, lineTo: 9, holdsDeclaration: "body" });
+
+  for (const verdict of [cuts, part, bodyClaim]) {
+    assert.equal(verdict.ok, false);
+    assert.equal(/start at \d+ and end at \d+/i.test(verdict.finding), false, verdict.finding);
+    assert.equal(/lines 4-9/.test(verdict.finding), false, `the declaration's own bounds leaked: ${verdict.finding}`);
+    assert.equal(/whole declaration is 4-9/i.test(verdict.finding), false, verdict.finding);
+  }
+});
+
+/**
+ * PART 21 — A REVISION ASKS THE RANGE ALONE, THEN THE REPLACEMENT ALONE.
+ */
+test("a revision asks the range alone and then the replacement, never a whole edit set", async () => {
+  const revisionPrompts: string[] = [];
+  let rangeCalls = 0;
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("THE CHANGE FAILED ITS CHECKS")) {
+      revisionPrompts.push(prompt);
+      if (prompt.includes("State ONLY the range of lines you will replace")) {
+        return ok(JSON.stringify({ lineFrom: 3, lineTo: 5, holdsDeclaration: "whole" }));
+      }
+      if (prompt.includes("Write ONLY the text those lines become")) {
+        return ok(JSON.stringify({ replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 3600)}m 0s`;\n}" }));
+      }
+      return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+    }
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "a value is wrong", plan: "fix it", tests: [] }));
+    }
+    if (prompt.includes("Pick the ONE file the change belongs in")) return ok(JSON.stringify({ path: "src/only.ts" }));
+    if (prompt.includes("State ONLY the range you will replace")) {
+      rangeCalls += 1;
+      return ok(JSON.stringify({ lineFrom: 3, lineTo: 5, holdsDeclaration: "whole" }));
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      return ok(JSON.stringify({ replaceLines: "export function formatDuration(ms: number): string {\n  return `${Math.floor(ms / 60_000)}m 0s`;\n}" }));
+    }
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      return ok(JSON.stringify({ path: "tests/only.test.ts", create: 'import { test } from "node:test";\ntest("x", () => {});\n' }));
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+
+  const copy = redTestCopy();
+  const run = await runInternalEngineering("Fix the duration value and check it", {
+    copyFactory: { create: async () => copy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+
+  assert.ok(revisionPrompts.length >= 2, `revision asks: ${revisionPrompts.length}`);
+  const rangeAsk = revisionPrompts.find((prompt) => prompt.includes("State ONLY the range of lines you will replace"));
+  const replacementAsk = revisionPrompts.find((prompt) => prompt.includes("Write ONLY the text those lines become"));
+  assert.ok(rangeAsk, "the revision asked for the range alone");
+  assert.ok(replacementAsk, "the revision asked for the replacement alone");
+  assert.match(rangeAsk ?? "", /THE CHANGE FAILED ITS CHECKS/);
+  assert.match(replacementAsk ?? "", /THE CHANGE FAILED ITS CHECKS/);
+  for (const prompt of revisionPrompts) {
+    assert.equal(/Reply as JSON: \{"plan"/.test(prompt), false, "a revision ask carried a whole edit set");
+  }
+  assert.ok(rangeCalls >= 1, "the first pass asked a range");
+  assert.equal(revisionPrompts.length, 2, "the revision asked the range, then the replacement");
 });

@@ -262,11 +262,23 @@ test("a refused first edit set is fed back and repaired, not fatal", async () =>
     hash: (text) => `hash:${text.length}`,
   });
 
-  assert.equal(revisions, 1, `revisions=0: ${run.status} / ${run.summary}`);
+  /*
+   * PART 21 — THE REFUSAL IS FED BACK, AND THE SMALL CALLS CAN NOW REPAIR IT.
+   *
+   * The range call had no repair of its own before: a refused edit set waited
+   * for a revision. The range and the replacement are asked again now, so the
+   * run may end green with zero revisions. Both outcomes are a repair; what
+   * must hold is that the refusal reached her and the run did not end on it.
+   */
   assert.equal(run.status, "awaiting-approval", run.summary);
-  assert.equal(run.revisions, 1);
+  assert.ok((run.revisions ?? 0) <= 1, `revisions ${run.revisions}`);
   assert.equal(written.get("src/only.ts"), "export const only = 2;\n");
-  assert.ok((run.replies ?? []).some((reply) => reply.purpose === "revision"));
+  assert.ok(
+    run.attribution.some((entry) => ["change.rejected", "range.refused", "change.unchanged"].includes(entry.action)),
+    "the refusal is in the record",
+  );
+  // A repair is asked as a range now, so the reply is recorded under "range".
+  assert.ok(revisions === 0 || (run.replies ?? []).some((reply) => ["revision", "range"].includes(reply.purpose)));
 });
 
 /**
