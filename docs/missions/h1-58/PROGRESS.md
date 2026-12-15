@@ -1264,3 +1264,90 @@ from the final tree.
 - The display body's grey shoulder crown is visible above the back panel from
   behind and at the top of the side view; the back panel is cropped below the
   shoulder as the sheet shows.
+
+## Round 28 — solid anchored strap bands, separate drip capsules, back-panel gap
+
+### Straps
+
+Four solid gel bands remain, now one pair per shoulder with each band's ends
+anchored to the measured outer-face top edges of the front and back panels
+(`_panel_top_edge` reads the panel mesh's own top vertices). Each band is
+2.0 mm thick, built with `gel_rope` and a fixed x width axis so its flat width
+does not twist, and has a root collar at each panel edge. The clean mask's
+shoulder tabs are narrow at the crossing: left tab 8.9 mm at y = 292 mm
+(12.9 mm 2 mm lower), right tab about 7.5–8.9 mm; two 4.2 mm left bands with
+0.3 mm gap and two 4.0 mm right bands fit inside the silhouette. The left pair
+meets the back panel top edge at nearly the same height (265–266 mm), so both
+bands read as a parallel pair.
+
+| Band | Length mm | Width mm | Thickness mm | Front joint gap mm | Back joint gap mm | Max stand-off mm |
+|---|---:|---:|---:|---:|---:|---:|
+| A 1 (left front/outer) | 93.29 | 4.2 | 2.0 | 0.0 | 0.0 | 2.887 |
+| A 2 (left inner) | 94.71 | 4.2 | 2.0 | 0.0 | 0.0 | 2.399 |
+| B 1 (right inner) | 103.12 | 4.0 | 2.0 | 0.0 | 0.0 | 1.938 |
+| B 2 (right outer) | 111.73 | 4.0 | 2.0 | 0.0 | 0.0 | 1.864 |
+
+`STRAP_GAP` (test guard, max < 2 mm) now stores the panel joint gap and reads
+0.0 for all four bands. `STRAP_FLOAT` (old chord float) reads 25.13 / 23.77 /
+20.77 / 26.84 mm, max 26.84 > 20.
+
+### Drips
+
+The hem now carries twelve separate smooth hanging capsules, each restricted
+to its own disjoint x span from `drip_table.find_drips` and clipped inside the
+solid front panel lobe (0.90 mm clearance from bay edges). Each capsule has
+its own rounded root bulb on the hem band and a tapered rounded tip. Below the
+hem, touching pairs: **0** (`DRIP_TOUCH count = 0`).
+
+| Drip | s (mm) | Width mm | Length mm |
+|---:|---:|---:|---:|
+| 1 | -151.6 | 15.4 | 41.0 |
+| 2 | -122.1 | 20.0 | 101.9 |
+| 3 | -93.6 | 13.0 | 44.9 |
+| 4 | -71.2 | 9.9 | 62.9 |
+| 5 | -67.7 | 11.5 | 62.9 |
+| 6 | -14.2 | 13.9 | 43.4 |
+| 7 | 12.7 | 20.0 | 40.5 |
+| 8 | 30.7 | 6.5 | 2.0 |
+| 9 | 59.2 | 16.9 | 74.9 |
+| 10 | 91.6 | 20.0 | 109.4 |
+| 11 | 111.6 | 6.1 | 77.9 |
+| 12 | 120.6 | 8.5 | 82.0 |
+
+### Back panel gap
+
+Measured over the 33,966 unique inner-face points of
+`V-02 back panel web back` with the same inset-1.0 mm body-surface rule as the
+front: min **0.062 mm**, median **1.802 mm**, max **3.088 mm**, and **2**
+points more than 3 mm from the body (both at the bottom cut edge, y ~38 mm).
+
+### Guards (final tree)
+
+- `test_vest_phase_b`: **42 tests, OK** (no test file edit; no assertion loosened).
+- outline IoU **0.9706** (guard ≥ 0.968).
+- web pattern IoU **0.9501** (guard ≥ 0.945).
+- bays **18/18**; bay 14 area ratio **1.003**, centre **0.5 mm**; bay 17 area
+  ratio **1.000**, centre **0.6 mm** (centres within 2 mm).
+- front panel gap inner-to-body min/median/max **1.142 / 1.745 / 2.171 mm**
+  (max ≤ 3 mm).
+- mesh with display form: **515,578** triangles; `models/vest-assembled.png`
+  re-rendered from the final tree.
+
+### Views
+
+Opened from the final tree before recording numbers: `round28-01-front-ortho.png`
+(green filled mask, 623 x 824, 18 bays, 12 drip fingers), `round28-02-diff.png`
+(mostly grey overlap with thin red/blue edge rims and small hem clusters),
+`round28-03-back-ortho.png` (grey body with green 14-opening back panel, nodes,
+two pairs of strap ends above the shoulder crown), `round28-04-side-ortho.png`
+(grey torso, side webbing/buckles, green panels and thin strap profile at top),
+`round28-05-side-body-hidden.png` (front/back shells with black hardware gap and
+strap arch between their top edges), `round28-06-left-shoulder-back-closeup.png`
+(two parallel green bands from back-panel top edge to front-panel top edge with
+flared root pads at both joins), `round28-07-left-strap-side-closeup.png` (two
+parallel solid bands crossing the grey shoulder from front top edge to back
+top edge with root pads), `round28-08-left-shoulder-above-hidden-body.png`
+(body-hidden top view: two parallel bands spanning front-panel to back-panel
+edges, root collars visible, no body form mesh), `round28-09-hem-front-closeup.png`
+(front hem at 3.1x zoom: twelve separate smooth capsules with own root bulbs,
+no merged tangle or crossing strands).

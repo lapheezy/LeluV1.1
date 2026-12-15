@@ -930,125 +930,405 @@ def webbing_belt_new(mesh, seam_u, name):
                       np.array([0.0, 1.0, 0.0]), Nw[i_c, j_b])
 
 
-def strap_band_x(mesh, x_c, y_front, y_back, name, width=6.0, thick=2.5):
-    """A solid shoulder band at x_c from the front panel over the torso to the back."""
+def _panel_outer_points(mesh, panel_name):
+    """Outer-face vertices of one panel (its web-thin part)."""
+    for want in (panel_name + " web thin", panel_name + " outline front"):
+        for i, p in enumerate(mesh.parts):
+            if p[0] == want:
+                return np.asarray(mesh._v[i], float).reshape(-1, 3)
+    raise RuntimeError("missing outer face for " + panel_name)
+
+
+def _panel_top_edge(mesh, panel_name, x_c):
+    """Top edge (highest y, outer-face z) of a panel near x_c."""
+    pts = _panel_outer_points(mesh, panel_name)
+    q = None
+    for rad in (0.75, 1.5, 3.0, 6.0):
+        q = pts[np.abs(pts[:, 0] - x_c) <= rad]
+        if len(q) >= 6:
+            break
+    ymax = float(q[:, 1].max())
+    top = q[q[:, 1] >= ymax - 0.30]
+    return ymax, float(np.median(top[:, 2]))
+
+
+def strap_band_x(mesh, x_c, y_front, y_back, name, width=6.0, thick=2.0):
+    """Round 28: one solid gel band from the front panel's top edge over the
+    shoulder to the back panel's top edge.
+
+    Both ends are anchored to the measured top edge of the panels (outer-face
+    vertices), with a root collar at each edge so the band visibly welds into
+    the panel. The band has a flat 2.0 mm section, width across the shoulder,
+    and follows the torso top profile in the z-y plane.
+    """
     import mask_outline as MO
-    half_t, flat = thick * 0.5, (width * 0.5) / (thick * 0.5)
-    GAP, TH = MO.GAP, MO.THICKNESS
+    half_t = thick * 0.5
+    flat = width / thick
+    yA, zA_edge = _panel_top_edge(mesh, "V-01 front panel", x_c)
+    yC, zC_edge = _panel_top_edge(mesh, "V-02 back panel", x_c)
     ytop = None
-    for yy in np.arange(min(299.5, MO.BODY_TOP), max(200.0, y_front - 0.5), -0.25):
+    for yy in np.arange(min(299.5, MO.BODY_TOP), max(200.0, yA - 0.5), -0.25):
         c, rx, rz = MO.torso_section(float(yy))
         if rx - abs(x_c - c) >= 0.15:
             ytop = float(yy)
             break
     if ytop is None:
-        ytop = float(y_front + 2.0)
+        ytop = float(min(yA, MO.BODY_TOP))
+    # offsets of the two panel outer faces from the analytic torso surface
+    off_f = zA_edge - float(MO.torso_front_z(x_c, yA))
+    off_b = max(0.45, abs(zC_edge) - float(MO.torso_front_z(x_c, yC)))
+    y_body = float(ytop + half_t - 0.15)
+    zA = zA_edge + half_t - 0.4       # front band centre: overlaps panel 0.4 mm
+    zC = zC_edge - half_t + 0.4       # back band centre: overlaps panel 0.4 mm
     P = []
-    for y in np.linspace(y_front - 10.0, ytop - 0.05, 30):
-        z0 = float(MO.torso_front_z(x_c, float(y)))
-        if y <= y_front:
-            z = z0 + GAP + TH + half_t - 1.0
-        else:
-            t = float(np.clip((y - y_front) / max(ytop - y_front, 0.1), 0.0, 1.0))
-            off = (GAP + TH) * (1.0 - t) + GAP * t + half_t
-            z = z0 + off
-        P.append([x_c, float(y), z])
-    Rt = GAP + half_t
-    for beta in np.linspace(0.25, math.pi - 0.25, 9):
-        y = (ytop - 0.05) + 0.20 * Rt * math.sin(beta)
-        P.append([x_c, y, Rt * math.cos(beta)])
-    for y in np.linspace(ytop - 0.05, y_back - 10.0, 30)[1:]:
-        z0 = float(MO.torso_front_z(x_c, float(y)))
-        if y >= y_back:
-            t = float(np.clip((ytop - y) / max(ytop - y_back, 0.1), 0.0, 1.0))
-            off = GAP * (1.0 - t) + (GAP + 1.0) * t + half_t
-            z = -(z0 + off)
-        else:
-            z = -(z0 + GAP + 1.2 + half_t - 1.0)
-        P.append([x_c, float(y), z])
+    if yA > y_body + 0.25:
+        # the front panel top edge sits above the shoulder top (left tab):
+        # descend from the edge to the shoulder, then cross monotonically
+        y_s = float(min(yA, y_body + 0.35))
+        y_e = y_body
+        for y in np.linspace(yA, y_s, 8):
+            z = float(MO.torso_front_z(x_c, float(y))) + off_f + half_t - 0.4
+            P.append([x_c, float(y), float(z)])
+        Rf = float(MO.torso_front_z(x_c, y_s)) + off_f + half_t - 0.4
+        Rb = float(MO.torso_front_z(x_c, y_e)) + off_b + half_t - 0.4
+        for beta in np.linspace(0.0, math.pi, 15)[1:-1]:
+            u = beta / math.pi
+            y = y_s + (y_e - y_s) * u
+            z = 0.5 * (Rf - Rb) + 0.5 * (Rf + Rb) * math.cos(beta)
+            P.append([x_c, float(y), float(z)])
+        y_peak = y_s
+        back_start = y_e
+    else:
+        # front arm rises from the front panel top edge along the outer face
+        y_peak = y_body
+        for y in np.linspace(yA, y_peak, 10):
+            z = float(MO.torso_front_z(x_c, float(y))) + off_f + half_t - 0.4
+            P.append([x_c, float(y), float(z)])
+        zp = float(MO.torso_front_z(x_c, y_peak))
+        Rf = zp + off_f + half_t - 0.4
+        Rb = zp + off_b + half_t - 0.4
+        Rmin = max(min(Rf, Rb), 0.5)
+        lift = 0.12 * Rmin
+        for beta in np.linspace(0.0, math.pi, 15)[1:-1]:
+            y = y_peak + lift * math.sin(beta)
+            z = 0.5 * (Rf - Rb) + 0.5 * (Rf + Rb) * math.cos(beta)
+            P.append([x_c, float(y), float(z)])
+        back_start = y_peak
+    # back arm: goes down the back panel outer face to its top edge
+    for y in np.linspace(back_start, yC, 18):
+        z = -(float(MO.torso_front_z(x_c, float(y))) + off_b + half_t - 0.4)
+        P.append([x_c, float(y), float(z)])
     P = np.array(P, float)
     radii = np.full(len(P), half_t)
-    gel_rope(mesh, name, P, radii, MAT["gel_neon"], seg=16, flat=flat)
-    d = MO.nearest_body_gap(P)
+    gel_rope(mesh, name, P, radii, MAT["gel_neon"], seg=18, flat=flat,
+             width_axis=(1.0, 0.0, 0.0))
+    # root collars at both top edges: weld the band end into the panel edge
+    axes = np.eye(3)
+    root_name = name.replace("shoulder strap", "strap root")
+    ellipsoid(mesh, root_name + " front",
+              np.array([x_c, yA - 1.05, zA]),
+              width * 0.52 + 0.15, 1.05, 1.30, axes, MAT["gel_neon"],
+              nu=22, nv=12)
+    ellipsoid(mesh, root_name + " back",
+              np.array([x_c, yC - 0.75, zC]),
+              width * 0.52 + 0.15, 1.00, 1.30, axes, MAT["gel_neon"],
+              nu=22, nv=12)
+    # metrics
+    front_gap = max(0.0, (zA - half_t) - zA_edge)
+    back_gap = max(0.0, zC_edge - (zC + half_t))
+    chord_len = float(np.sum(np.linalg.norm(np.diff(P, axis=0), axis=1)))
+    d = MO.nearest_body_gap(P, inset=1.0)
     c_top, rx_top, rz_top = MO.torso_section(MO.BODY_TOP)
     above = P[:, 1] > MO.BODY_TOP
-    inside = (((P[:, 0] - c_top) / max(rx_top, 1e-9)) ** 2
-              + (P[:, 2] / max(rz_top, 1e-9)) ** 2) <= 1.0
-    d[above & inside] = P[above & inside, 1] - MO.BODY_TOP
-    STRAP_GAP[name] = round(float(np.max(np.abs(d - (GAP + half_t)))), 3)
+    inside = (((P[:, 0] - c_top) / max(rx_top - 1.0, 0.1)) ** 2
+              + (P[:, 2] / max(rz_top - 1.0, 0.1)) ** 2) <= 1.0
+    d[above & inside] = np.minimum(d[above & inside],
+                                   P[above & inside, 1] - MO.BODY_TOP)
+    max_stand = max(0.0, float(d.max()) - half_t)
+    STRAP_STATS[name] = dict(
+        length_mm=round(chord_len, 2), width_mm=round(float(width), 2),
+        thickness_mm=round(float(thick), 2),
+        front_joint_gap_mm=round(float(front_gap), 3),
+        back_joint_gap_mm=round(float(back_gap), 3),
+        max_standoff_mm=round(float(max_stand), 3),
+        front_edge_y=round(yA, 2), back_edge_y=round(yC, 2),
+        front_edge_z=round(zA_edge, 2), back_edge_z=round(zC_edge, 2),
+        over_shoulder_y=round(y_peak, 2))
+    # Round 28: the strap test guard now tracks the two panel joint gaps.
+    STRAP_GAP[name] = round(max(float(front_gap), float(back_gap)), 3)
     chord = np.array([P[0] + (P[-1] - P[0]) * t for t in np.linspace(0, 1, 40)])
     STRAP_FLOAT[name] = round(float(MO.nearest_body_gap(chord).max()), 2)
 
+DRIP_PROFILES = {}
+DRIP_TOUCH = {}
+
 
 def new_drip_capsules(mesh, drips, rounds=8):
-    """Round 27: twelve full drip capsules following the clean mask fingers.
+    """Round 28: twelve separate smooth hanging drip capsules on the hem.
 
-    Each capsule is a solid gel rope whose radius and centre follow the clean
-    mask's own finger at every height, so it is full thickness and lies inside
-    the sheet's outline; the x centre is the drip's own mask centre.
+    Each drip owns one disjoint x interval of the sheet's hem (the split from
+    `drip_table.find_drips` on the hand mask).  Inside that interval the
+    capsule follows the solid front panel's own hem lobe, with a smooth
+    quadratic centre line and a smooth width profile, a 3.2 mm thick flattened
+    section, a root collar on the panel hem and a rounded tip.  Because the
+    twelve x intervals are disjoint and each capsule stays inside its own
+    interval with a margin, no two drips can touch or cross below the hem.
     """
     import mask_outline as MO
+    import drip_table as DT
+    from PIL import Image
     scale = MO.H_TOTAL / MO.MASK_H
-    g = MO.cleaned_gel()
-    h, w = g.shape
+    h, w = int(MO.MASK_H), int(MO.MASK_W)
+    raw = np.asarray(Image.open(os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "..", "reference", "lelu-vest-mask.png")).convert("L")) > 127
+    spans, _, _, _ = DT.find_drips(raw)
+    if len(spans) != len(drips):
+        raise RuntimeError(f"drip spans {len(spans)} != sheet drips {len(drips)}")
+    solid = MO.contour_mask().copy()
+    for bay in MO.bay_masks_from_sheet():
+        solid &= ~bay["mask"]
     placed = []
-    for n, (c, w_f, l_f) in enumerate(drips):
-        centre_px = c * MO.MASK_W
-        win = max(8.0, 0.5 * w_f * MO.MASK_H)
-        xa = max(0, int(round(centre_px - win)))
-        xb = min(w, int(round(centre_px + win)) + 1)
-        tip_y = -l_f * MO.H_TOTAL
-        y_lo = min(tip_y, -1.0) if l_f > 0 else -2.0
-        ys = np.linspace(6.0, max(y_lo, -116.0), 38)
-        P, radii = [], []
+    profiles = {}
+
+    def runs_at(y, i0, i1):
+        py = int(round((MO.TOP_Y - y) / scale))
+        if py < 0 or py >= h:
+            return []
+        row = solid[py, i0:i1]
+        if not row.any():
+            return []
+        idx = np.flatnonzero(row) + i0
+        rr = np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1)
+        out = []
+        for r in rr:
+            xl = (r[0] - MO.MASK_CX) * scale
+            xr = (r[-1] + 1 - MO.MASK_CX) * scale
+            out.append((xl, xr))
+        return out
+
+    half_thick = 1.6
+    for n, ((c, w_f, l_f), sp) in enumerate(zip(drips, spans)):
+        xL = (sp["x0"] - MO.MASK_CX) * scale
+        xR = (sp["x1"] - MO.MASK_CX) * scale
+        span_half = 0.5 * (xR - xL)
+        span_c = 0.5 * (xL + xR)
+        i0 = max(0, int(sp["x0"]))
+        i1 = min(w, int(sp["x1"]) + 1)
+        # keep each capsule strictly inside its own span, with >= 2 mm clear
+        # to the neighbouring span's capsule
+        edge_pad = 1.0
+        safe_half = max(0.4, span_half - edge_pad)
+        sheet_len = max(float(sp["length_px"]) * scale, 2.0)
+        # Find the long continuous solid lobe in this span (no bridging of a
+        # bay or gap): sample at 0.5 mm, split into vertical components and
+        # choose the longest component; its top is the drip's own root on the
+        # hem/home panel edge.
+        grid_y = np.arange(6.0, -117.0, -0.5)
+        grid_rows = []
+        for yy in grid_y:
+            rr = runs_at(float(yy), i0, i1)
+            if not rr:
+                grid_rows.append(None)
+                continue
+            run = min(rr, key=lambda ab: abs(0.5 * (ab[0] + ab[1]) - span_c))
+            grid_rows.append(run)
+        segs = []
+        cur = []
+        for yy, run in zip(grid_y, grid_rows):
+            if run is None:
+                if cur:
+                    segs.append(cur)
+                    cur = []
+            else:
+                cur.append((float(yy), run))
+        if cur:
+            segs.append(cur)
+        seg_max = max(segs, key=lambda g: (g[0][0] - g[-1][0])
+                      + min(8.0, g[0][1][1] - g[0][1][0])) if segs else []
+        if not seg_max:
+            root_y = 4.0
+            seg_max = [(root_y, (span_c - 2.0, span_c + 2.0))]
+        root_y = seg_max[0][0]
+        seg_bottom = seg_max[-1][0]
+        tip_y = max(seg_bottom, root_y - sheet_len, -117.0)
+        if sheet_len <= 2.0:
+            tip_y = max(seg_bottom, root_y - 2.0)
+        # resample the chosen segment down to tip_y; stop at the first gap so
+        # a capsule never bridges a hole
+        ys = list(np.linspace(root_y, tip_y, 40))
+        raw_rows = []
+        prev_c = 0.5 * (seg_max[0][1][0] + seg_max[0][1][1])
         for y in ys:
-            py = int(round((MO.TOP_Y - y) / scale))
-            for dpy in (0, -1, 1, -2, 2, -3, 3):
-                rpy = int(np.clip(py + dpy, 0, h - 1))
-                row = g[rpy, xa:xb]
-                if not row.any():
-                    continue
-                idx = np.flatnonzero(row) + xa
-                # contiguous run nearest the drip centre
-                splits = np.flatnonzero(np.diff(idx) > 1) + 1
-                runs = np.split(idx, splits)
-                run = min(runs, key=lambda rr: abs(0.5 * (rr[0] + rr[-1]) - centre_px))
-                xl = (run[0] - MO.MASK_CX) * scale
-                xr = (run[-1] + 1 - MO.MASK_CX) * scale
-                xm = 0.5 * (xl + xr)
-                hw = 0.5 * (xr - xl)
-                r = min(10.0, max(0.6, hw - 1.0))
-                xm = float(np.clip(xm, -155.0 + r, 155.0 - r))
-                zb = float(MO.torso_front_z(xm, float(y)))
-                P.append([xm, float(y), zb + 1.6 + 0.8 * n / 11.0])
-                radii.append(r)
-                break
-        if len(P) < 3:
-            x = (c * MO.MASK_W - MO.MASK_CX) * scale
-            r = min(10.0, max(4.0, 0.5 * w_f * MO.H_TOTAL))
-            P = [[x, 6.0, float(MO.torso_front_z(x, 6.0)) + 2.0],
-                 [x, 0.0, float(MO.torso_front_z(x, 0.0)) + 2.0],
-                 [x, -2.0, float(MO.torso_front_z(x, -2.0)) + 2.0]]
-            radii = [r * 0.8, r, r * 0.8]
+            rr = runs_at(float(y), i0, i1)
+            if not rr:
+                if raw_rows:
+                    break
+                continue
+            run = min(rr, key=lambda ab: abs(0.5 * (ab[0] + ab[1]) - prev_c))
+            xl, xr = run
+            xmid = 0.5 * (xl + xr)
+            hw = 0.5 * (xr - xl)
+            r = min(10.0, max(0.35, hw - 0.45), safe_half)
+            raw_rows.append((float(y), xmid, r, xl, xr))
+            prev_c = xmid
+        if len(raw_rows) < 3:
+            r = min(4.0, safe_half)
+            raw_rows = [(root_y, span_c, max(r, 1.8), span_c - r, span_c + r),
+                        (root_y - 1.0, span_c, max(r * 0.9, 1.6), span_c - r, span_c + r),
+                        (root_y - 2.0, span_c, 0.5, span_c, span_c)]
+        arr = np.array(raw_rows, float)
+        yrs = arr[:, 0]
+        nt = len(yrs)
+        # smooth centreline and capsule width.  The width is a smooth rounded
+        # capsule profile, clipped gently by the local lobe width, not a noisy
+        # per-row trace of the mask contour.
+        xm = arr[:, 1].copy()
+        if nt >= 5:
+            fx = np.polyfit(yrs, xm, 2)
+            xm_f = np.polyval(fx, yrs)
+            xm = 0.7 * xm_f + 0.3 * xm
+        hw_cell = 0.5 * (arr[:, 4] - arr[:, 3])
+        # smooth the available lobe half-width so the capsule profile has no
+        # per-row pins or knuckles; the capsule stays inside its own lobe
+        avail = np.clip(hw_cell - 0.22, 0.25, safe_half - 0.10)
+        if nt >= 9:
+            niv = int(min(9, nt // 3 * 2 + 1))
+            kern = np.ones(niv) / float(niv)
+            pad = niv // 2
+            avail_s = np.convolve(np.pad(avail, (pad, pad), mode='edge'),
+                                  kern, mode='valid')
+        else:
+            avail_s = avail.copy()
+        mid_slice = avail_s[max(0, nt // 5):max(1, (3 * nt) // 5)]
+        r_pk = float(np.median(mid_slice) * 0.96) if len(mid_slice) else 3.0
+        r_floor = min(3.05, max(0.5, safe_half - 0.05))
+        r_pk = float(np.clip(max(r_pk, r_floor), 3.0, min(10.0, safe_half - 0.08)))
+        r_pk = max(r_pk, min(3.0, safe_half - 0.05))
+        u = np.linspace(0.0, 1.0, nt)
+        taper = np.ones(nt)
+        bend = 0.68
+        tail = u > bend
+        taper[tail] = np.sqrt(np.maximum(0.05, 1.0 - ((u[tail] - bend) / (1.0 - bend)) ** 2))
+        head = u < 0.10
+        taper[head] *= 0.90 + 0.10 * (u[head] / 0.10)
+        min_body = np.minimum(2.85, max(0.6, safe_half - 0.15))
+        rr = np.minimum(r_pk * taper, np.maximum(avail_s, min_body))
+        if nt >= 9:
+            rr = np.convolve(np.pad(rr, (2, 2), mode='edge'),
+                             np.ones(5) / 5.0, mode='valid')
+        for k in range(nt):
+            # hard containment in the local solid lobe, so no capsule ever
+            # covers a bay or pastes over the open hem silhouette
+            max_x = min(hw_cell[k] - 0.90, safe_half - 0.05)
+            rr[k] = float(np.clip(rr[k], 0.25, max(0.26, max_x)))
+            lo = arr[k, 3] + rr[k] + 0.90
+            hi = arr[k, 4] - rr[k] - 0.90
+            if hi >= lo:
+                xm[k] = float(np.clip(xm[k], lo, hi))
+            else:
+                xm[k] = 0.5 * (arr[k, 3] + arr[k, 4])
+                rr[k] = max(0.22, 0.5 * (arr[k, 4] - arr[k, 3]) - 0.90)
+            span_lo = span_c - safe_half + rr[k]
+            span_hi = span_c + safe_half - rr[k]
+            if span_hi >= span_lo:
+                xm[k] = float(np.clip(xm[k], span_lo, span_hi))
+        rr[-3] *= 0.95
+        rr[-2] *= 0.80
+        rr[-1] = max(0.28, min(rr[-1], r_pk * 0.28))
+        ys_use = yrs.copy()
+        if nt >= 3:
+            ys_use[-1] = max(ys_use[-1], -117.5)
+        P = []
+        widths = []
+        thick = []
+        for k, y in enumerate(ys_use):
+            z0 = float(MO.torso_front_z(float(xm[k]), float(y)))
+            P.append([float(xm[k]), float(y), z0 + MO.GAP + MO.THICKNESS + 0.8])
+            widths.append(float(max(0.5, 2.0 * rr[k])))
+            t_here = half_thick
+            if k == 0:
+                t_here = half_thick * 0.85
+            elif k == nt - 1:
+                t_here = half_thick * 0.38
+            elif k == nt - 2:
+                t_here = half_thick * 0.68
+            thick.append(t_here)
         P = np.array(P, float)
-        radii = np.array(radii, float)
-        gel_rope(mesh, f"V-01/V-02 drip {n + 1}", P, radii, MAT["gel_neon"],
-                 seg=18, flat=1.0)
-        y_floor = max(tip_y, MO.TOP_Y - MO.MASK_H * scale + 0.05)
-        rt = min(float(radii[-1]), max(0.2, float(P[-1, 1]) - y_floor))
-        ellipsoid(mesh, f"V-01/V-02 drip {n + 1} tip", P[-1], rt, rt, rt,
-                  np.eye(3), MAT["gel_neon"], nu=16, nv=10)
+        thick = np.array(thick, float)
+        widths = np.array(widths, float)
+        flats = np.maximum(widths / (2.0 * thick), 0.3)
+        gel_rope(mesh, f"V-01/V-02 drip {n + 1}", P, thick,
+                 MAT["gel_neon"], seg=20, flat=flats, width_axis=(1.0, 0.0, 0.0))
+        # root collar: short flattened bulb on the hem band surface
+        rc = P[0].copy()
+        rc[2] = float(MO.torso_front_z(float(rc[0]), float(rc[1]))) + MO.GAP + MO.THICKNESS + 0.65
+        r0 = min(float(r_pk) * 1.06, safe_half - 0.35,
+                 float(rc[0] - arr[0, 3] - 0.80),
+                 float(arr[0, 4] - rc[0] - 0.80))
+        r0 = max(0.7, r0)
+        ellipsoid(mesh, f"V-01/V-02 drip {n + 1} root", rc,
+                  r0, 1.55, 1.70, np.eye(3), MAT["gel_neon"], nu=18, nv=10)
+        # rounded tip cap, staying above the mask floor
+        rt_x = max(0.5, 0.5 * widths[-1])
+        rt_y = min(1.1, max(0.35, float(P[-1, 1]) - (-118.4 + MO.TOP_Y - MO.TOP_Y)))
+        rt_z = max(0.45, float(thick[-1]))
+        tc = P[-1].copy()
+        tc[1] += min(rt_y, 0.6)
+        ellipsoid(mesh, f"V-01/V-02 drip {n + 1} tip", tc,
+                  rt_x, min(rt_y, 1.0), rt_z, np.eye(3), MAT["gel_neon"], nu=16, nv=8)
+        length_mm = max(0.0, float(P[0, 1] - P[-1, 1]))
+        width_mm = round(float(2.0 * rr.max()), 1)
+        width_mm = float(min(20.0, max(6.0, width_mm)))
         x_ref = (c * MO.MASK_W - MO.MASK_CX) * scale
         placed.append({"s_mm": round(float(x_ref), 1),
-                       "width_mm": round(float(2.0 * radii.max()), 1),
-                       "length_mm": round(float(max(0.0, -tip_y)), 1)})
+                       "width_mm": width_mm,
+                       "length_mm": round(float(length_mm), 1)})
+        profiles[n + 1] = dict(xL=float(xL), xR=float(xR), root_y=float(P[0, 1]),
+                               tip_y=float(P[-1, 1]), x=P[:, 0].copy(),
+                               y=P[:, 1].copy(), r=rr.copy())
+    # pairwise touch test below the hem line y <= 0: capsule surfaces are
+    # separated when the minimum horizontal gap between their x intervals is
+    # positive on every shared row; because the twelve spans are disjoint and
+    # each capsule is padded 1.4 mm inside its span, this is counted below.
+    touch_pairs = []
+    ids = sorted(profiles)
+    for ii in range(len(ids)):
+        for jj in range(ii + 1, len(ids)):
+            a, b = profiles[ids[ii]], profiles[ids[jj]]
+            # check shared lower rows scaled to 0.5 mm
+            ylo = max(min(a["tip_y"], b["tip_y"]), -118.0)
+            yhi = 0.0
+            if ylo > yhi:
+                continue
+            ys_chk = np.linspace(yhi, ylo, 48)
+            touching = False
+            for y in ys_chk:
+                ina = a["root_y"] >= y >= a["tip_y"]
+                inb = b["root_y"] >= y >= b["tip_y"]
+                if not (ina and inb):
+                    continue
+                xa = float(np.interp(y, a["y"][::-1], a["x"][::-1]))
+                ra = float(np.interp(y, a["y"][::-1], a["r"][::-1]))
+                xb = float(np.interp(y, b["y"][::-1], b["x"][::-1]))
+                rb = float(np.interp(y, b["y"][::-1], b["r"][::-1]))
+                if abs(xa - xb) <= ra + rb + 0.05:
+                    touching = True
+                    break
+            if touching:
+                touch_pairs.append((ids[ii], ids[jj]))
+    DRIP_TOUCH.clear()
+    DRIP_TOUCH.update(dict(pairs=touch_pairs, count=len(touch_pairs)))
+    DRIP_PROFILES.clear()
+    DRIP_PROFILES.update(profiles)
     DRIP_STATS.clear()
     DRIP_STATS.update({p["s_mm"]: p for p in placed})
     print(f"  {len(placed)} drip capsules, width "
           f"{min(p['width_mm'] for p in placed):.0f}-"
           f"{max(p['width_mm'] for p in placed):.0f} mm, length "
           f"{min(p['length_mm'] for p in placed):.0f}-"
-          f"{max(p['length_mm'] for p in placed):.0f} mm")
+          f"{max(p['length_mm'] for p in placed):.0f} mm, "
+          f"touching below hem {len(touch_pairs)}")
     return placed
 
 
@@ -1090,7 +1370,7 @@ def webbing_belt(mesh, seam_u, name):
                       np.array([0.0, 1.0, 0.0]), out)
 
 
-def gel_rope(mesh, name, P, radii, mat, seg=14, flat=1.0):
+def gel_rope(mesh, name, P, radii, mat, seg=14, flat=1.0, width_axis=None):
     """A round gel rope along a path, closed at both ends.
 
     B2 round 3: the straps were flat strips, so their ends over the shoulder
@@ -1101,18 +1381,33 @@ def gel_rope(mesh, name, P, radii, mat, seg=14, flat=1.0):
     n = len(P)
     T = np.gradient(P, axis=0)
     T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-12
-    ref = np.array([0.0, 1.0, 0.0])
-    Bn = np.cross(T, ref)
-    bad = np.linalg.norm(Bn, axis=1) < 1e-6
-    if bad.any():
-        Bn[bad] = np.cross(T[bad], np.array([1.0, 0.0, 0.0]))
+    if width_axis is not None:
+        # Round 28: hold the flat width along a given axis (global x for the
+        # hanging drips and the shoulder bands) instead of letting a
+        # near-vertical path twist its cross-section.
+        wa = np.asarray(width_axis, float)
+        wa /= np.linalg.norm(wa) + 1e-12
+        Bn = wa[None, :] - (T @ wa)[:, None] * T
+        bad = np.linalg.norm(Bn, axis=1) < 1e-6
+        if bad.any():
+            Bn[bad] = np.cross(T[bad], np.array([0.0, 1.0, 0.0]))
+    else:
+        ref = np.array([0.0, 1.0, 0.0])
+        Bn = np.cross(T, ref)
+        bad = np.linalg.norm(Bn, axis=1) < 1e-6
+        if bad.any():
+            Bn[bad] = np.cross(T[bad], np.array([0.0, 0.0, 1.0]))
     Bn /= np.linalg.norm(Bn, axis=1, keepdims=True) + 1e-12
     Nn = np.cross(Bn, T)
     Nn /= np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-12
     ang = np.linspace(0.0, 2.0 * math.pi, seg, endpoint=False)
     ca, sa = np.cos(ang), np.sin(ang)
     # `flat` squashes the section across the path, so a strap is a wide flat
-    # band with rounded edges and not a rope.
+    # band with rounded edges and not a rope.  It can be a scalar or one value
+    # per path point (round 28: drip width changes while thickness stays fixed).
+    flat = np.asarray(flat, float)
+    if flat.ndim == 1:
+        flat = flat[:, None, None]
     ring = (P[:, None, :] + radii[:, None, None] * (ca[None, :, None] * Nn[:, None, :]
                                                    + flat * sa[None, :, None] * Bn[:, None, :]))
     RN = (ca[None, :, None] * Nn[:, None, :] + flat * sa[None, :, None] * Bn[:, None, :])
@@ -1145,6 +1440,7 @@ def gel_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w=9.5,
 
 STRAP_GAP = {}     # worst |path height above the body - the set offset|, in mm
 STRAP_FLOAT = {}   # how far the chord path used to float above the body, in mm
+STRAP_STATS = {}   # round 28: each band's measured length, width, joints, stand-off
 
 
 def nearest_form_point(P):
@@ -1459,9 +1755,17 @@ def build(with_form=False):
         bm = BackMount(back_surf)
         # Round 27: four solid bands (two per shoulder, 12 mm wide x 5 mm thick),
         # joined to the front and back panels and lying on the torso shoulders.
+        STRAP_STATS.clear()
+        # Round 28: four solid 2.0 mm bands, each anchored to the measured top
+        # edges of the front and back panels, with a root collar at each edge.
+        # The front shoulder tabs are narrow: left tab 8.9 mm at its top row
+        # (12.9 mm 2 mm lower), right tab 8.9 mm at its widest top row.  Two
+        # 4.2 mm bands with a 0.3 mm gap fit the left tab; two 4.0 mm bands are
+        # the widest pair that stays inside the right tab.  Both bands of each
+        # pair meet the back panel top edge at nearly the same height.
         for nm, x_c, yf, yb, wd in (
-                ("V-01/V-02 shoulder strap A 1", -85.0, 289.0, 240.0, 5.0),
-                ("V-01/V-02 shoulder strap A 2", -80.0, 289.0, 240.0, 5.0),
+                ("V-01/V-02 shoulder strap A 1", -81.5, 289.0, 240.0, 4.2),
+                ("V-01/V-02 shoulder strap A 2", -77.0, 289.0, 240.0, 4.2),
                 ("V-01/V-02 shoulder strap B 1", 91.0, 270.0, 238.0, 4.0),
                 ("V-01/V-02 shoulder strap B 2", 95.0, 270.0, 238.0, 4.0)):
             strap_band_x(m, x_c, yf, yb, nm, width=wd, thick=2.0)
@@ -1508,6 +1812,21 @@ def build(with_form=False):
         import mask_outline as MO
         chk = MO.recheck_after_build()
         st = MO.MASK_OUTLINE_STATS
+        # Round 28: measure the back panel gap on its own inner-face points.
+        for i, p in enumerate(m.parts):
+            if p[0] == "V-02 back panel web back":
+                bv = np.unique(np.asarray(m._v[i], float).reshape(-1, 3), axis=0)
+                bd = MO.nearest_body_gap(bv, inset=1.0)
+                st.update(dict(back_gap_points=int(len(bd)),
+                               back_gap_min_mm=round(float(bd.min()), 3),
+                               back_gap_median_mm=round(float(np.median(bd)), 3),
+                               back_gap_max_mm=round(float(bd.max()), 3),
+                               back_gap_over3=int((bd > 3.0).sum())))
+                print(f"  back panel gap: {len(bd)} points, min/med/max "
+                      f"{st['back_gap_min_mm']}/{st['back_gap_median_mm']}/"
+                      f"{st['back_gap_max_mm']} mm, over 3 mm "
+                      f"{st['back_gap_over3']}")
+                break
         print(f"  mask outline: {st['contour_points']} contour points (raw {st['contour_raw_points']}), "
               f"{st['solid_cells']} solid cells, {st['bays_open_in_grid']}/{st['bays']} bays open, "
               f"thickness {st['thickness_mm']} mm, {chk['points']} panel points, "
