@@ -242,6 +242,23 @@ _LAST_INNER = None
 _FRONT_SOLID = None
 
 
+def shoulder_top_curve():
+    """Smoothed mask-top y over x in mm for the two shoulder spans."""
+    poly = contour_mask()
+    sc = H_TOTAL / MASK_H
+    topf = np.full(MASK_W, np.nan)
+    for px in range(MASK_W):
+        col = np.flatnonzero(poly[:, px])
+        if len(col):
+            topf[px] = TOP_Y - int(col[0]) * sc
+    ok = np.isfinite(topf)
+    xmf = (np.arange(MASK_W)[ok] + 0.5 - MASK_CX) * sc
+    ymf = topf[ok]
+    ymf = np.convolve(np.pad(ymf, (2, 2), mode="edge"),
+                      np.ones(5) / 5.0, mode="valid")
+    return xmf, ymf
+
+
 def nearest_front_solid(x_mm, y_mm, clearance=14.0, avoid_pod=False):
     """Nearest clean-mask solid cell centre, clear of all bay cuts."""
     xs, ys, solid, cut_cells = _FRONT_SOLID
@@ -538,7 +555,7 @@ def shoulder_form_profile():
             if len(px) > 2:
                 xm = (px - MASK_CX) * sc
                 c2 = 0.5 * (float(xm.min()) + float(xm.max()))
-                a2 = max(0.5, 0.5 * (float(xm.max()) - float(xm.min())) - 9.0)
+                a2 = max(0.5, 0.5 * (float(xm.max()) - float(xm.min())) - 13.0)
                 b2 = BODY_DEPTH_RATIO * a2
                 w = float(np.clip((y - 236.0) / 10.0, 0.0, 1.0))
                 w = w * w * (3.0 - 2.0 * w)
@@ -592,7 +609,9 @@ def body_form(mesh, mat):
     wr = np.clip((xall - 86.0) / 6.0, 0.0, 1.0)
     wcap = np.maximum(wl, wr)
     mbx = np.interp(xall, xmf, ymf)
-    cap = mbx - 4.5
+    # Round 32: the sheet now sits on the smoothed ceiling (lower than the raw
+    # mask top), so the form cap drops with it and stays under the gel.
+    cap = mbx - 14.0
     P[:, :, 1] = np.where(wcap > 0.0,
                           np.minimum(yall, yall * (1.0 - wcap) + cap * wcap),
                           yall)

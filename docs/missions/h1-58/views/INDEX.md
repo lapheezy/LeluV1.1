@@ -232,3 +232,21 @@ These are masks at 0.5 mm per pixel from the straight-on orthographic camera
 | `round31-compare-right.png` | Same-scale side-by-side: reference right shoulder crop (left) against model front gel mask crop (right). |
 | `round31-front-ortho.png` | Final front orthographic gel mask, 623 x 824 px at 0.5 mm/px, 18 bays open. |
 | `round31-diff.png` | Difference to the clean sheet mask: mostly grey overlap with red/blue rims at shoulders and contours. |
+
+
+## Round 32
+
+- `round32-front.png`: front view; lowered solid shoulder sheets with shortened right hole.
+- `round32-back.png`: back view; sheets meet back panel, holes open.
+- `round32-3q.png`: three-quarter view of both shoulders.
+- `round32-shoulder-left-top.png`: top-down left shoulder close-up.
+- `round32-shoulder-right-top.png`: top-down right shoulder close-up.
+- `round32-shoulder-left-above-hidden.png`: above left shoulder, body hidden.
+- `round32-shoulder-right-above-hidden.png`: above right shoulder, body hidden.
+- `round32-hole-rim.png`: one hole rim close-up.
+- `round32-ref-left.png`: reference left shoulder crop.
+- `round32-compare-left.png`: reference vs model left shoulder compare.
+- `round32-ref-right.png`: reference right shoulder crop.
+- `round32-compare-right.png`: reference vs model right shoulder compare.
+- `round32-front-ortho.png`: front orthographic gel mask.
+- `round32-diff.png`: diff against clean sheet mask.

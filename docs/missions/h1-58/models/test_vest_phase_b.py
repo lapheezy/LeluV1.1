@@ -455,7 +455,8 @@ class B2Round6(unittest.TestCase):
             self.assertLessEqual(st["thickness_mm"], 6.0, (tag, st))
             self.assertEqual(st["front_joint_gap_mm"], 0.0, (tag, st))
             self.assertEqual(st["back_joint_gap_mm"], 0.0, (tag, st))
-            self.assertLessEqual(st["ceiling_violation_mm"], 2.5, (tag, st))
+            self.assertLessEqual(st["ceiling_violation_mm"], 0.2, (tag, st))
+            self.assertEqual(st["ceiling_violation_count"], 0, (tag, st))
             self.assertGreater(st["length_mm"], 100.0, (tag, st))
 
     def test_the_drips_take_their_length_from_the_sheet(self):
@@ -484,6 +485,9 @@ class B2Round6(unittest.TestCase):
                 self.assertGreaterEqual(rec["open_cells"], 2, (tag, rec))
                 self.assertGreaterEqual(rec["width_mm"], 5.0, (tag, rec))
                 self.assertGreaterEqual(rec["length_mm"], 5.0, (tag, rec))
+        big = max(r["length_mm"] for r in bv.SHOULDER_HOLE_STATS["B"])
+        self.assertGreaterEqual(big, 26.0, bv.SHOULDER_HOLE_STATS["B"])
+        self.assertLessEqual(big, 32.0, bv.SHOULDER_HOLE_STATS["B"])
 
     def test_drips_do_not_touch_below_the_hem(self):
         """Round 29: twelve separate capsules, zero touching pairs."""

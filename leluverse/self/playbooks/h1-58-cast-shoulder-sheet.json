@@ -1,0 +1,13 @@
+{
+  "title": "H1.58 clean cast shoulder sheet",
+  "when": "A shoulder gel sheet has a ragged rim or stair-stepped holes after a grid-based build.",
+  "steps": [
+    "Keep the clipped O-grid triangulation for the top surface, but build walls and fillets from closed curves, not from the extracted clipped boundary loops.",
+    "For the outer wall use the O-grid perimeter mapped through the smooth shoulder control surface, with local tangent-based inward/outward directions.",
+    "For each hole use an exact ellipse in (u, q), snapped to the same smooth control surface; derive hole width/length from the ellipse axes.",
+    "Set top-surface boundary vertices to the matching curve positions (outer edge on the perimeter, hole vertices snapped to the ellipse) so top and wall meet cleanly.",
+    "Soft-clamp every sheet point to the smoothed ceiling plus 0.2 mm, and verify the count above the limit is zero.",
+    "Keep the wall 5.0 mm thick with a 0.4 mm fillet on both edges and a 1.5 mm rim bead on each hole.",
+    "Run ortho_measure.py and unittest test_vest_phase_b; record silhouette, web IoU, bay agreement, hole sizes, ceiling violations and every guard beside the previous round."
+  ]
+}
