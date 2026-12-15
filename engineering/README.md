@@ -86,3 +86,35 @@ $PY engineering/capabilities/probe.py      # regenerate the registry
 $PY engineering/capabilities/bench.py      # regenerate the timings
 $PY engineering/tests/make_artifacts.py    # regenerate the four artifacts
 ```
+
+## Phase 3 additions
+
+```
+engineering/bin/lelu-eng              the command line, works from any directory
+engineering/service/workspace.py      one service layer: projects, locks, history, checkpoints
+engineering/service/cli.py            lelu-eng implementation
+engineering/service/supervisor.py     warm CAD process over a UNIX socket
+engineering/service/seed_projects.py  creates h1-58-vest and eeg-sensor-pendant
+engineering/workers/render_worker.py  render/mesh_png and dxf_png
+engineering/tests/test_workspace.py   21 isolation, persistence, lock and registry tests
+engineering/tests/bench_warm_cad.py   cold against warm CAD measurements
+```
+
+Examples:
+
+```bash
+BIN=engineering/bin/lelu-eng
+$BIN projects list
+$BIN project show --project h1-58-vest
+echo '{"path":"models/vest.glb"}' | $BIN mesh inspect --project h1-58-vest --in -
+echo '{"path":"models/vest.glb","axis":"front","mm_per_px":1.0,"name":"vest-front"}' \
+  | $BIN render mesh_png --project h1-58-vest --in -
+echo '{"path":"drawings/bracket.dxf","name":"bracket"}' \
+  | $BIN render dxf_png --project h1-59-phase2 --in -
+$BIN checkpoint --project h1-58-vest --name snap1
+$BIN resume --project h1-58-vest --name snap1
+$BIN cad make_part --project demo --warm --in params.json --out out.json
+```
+
+Runtime state (gitignored): `.lelu-engineering/projects/<id>/` for each project,
+`.lelu-engineering/shared/registry/` for the probe cache, the warm socket and logs.

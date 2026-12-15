@@ -1,7 +1,7 @@
 {
   "schema": "lelu.engineering.capabilities/1",
   "generated_by": "engineering/capabilities/probe.py",
-  "generated_utc": "2026-12-15T18:35:48+00:00",
+  "generated_utc": "2026-12-15T19:13:14+00:00",
   "environment": {
     "python": "3.12.3",
     "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
@@ -50,6 +50,15 @@
         "check_dxf",
         "drawing",
         "health"
+      ],
+      "error": null
+    },
+    "render": {
+      "healthy": true,
+      "operations": [
+        "dxf_png",
+        "health",
+        "mesh_png"
       ],
       "error": null
     }
@@ -603,6 +612,62 @@
         "probe": "filled circle r=60 px",
         "measured_area_px2": 11120.0,
         "expected_area_px2": 11309.734
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "architecture",
+        "electrical",
+        "general"
+      ]
+    },
+    {
+      "name": "renderer (headless)",
+      "version": "5.2.5",
+      "license": "MIT License",
+      "license_source": "metadata classifier",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "orthographic z-buffer mesh render and DXF plot, no display",
+      "operations": [
+        "mesh_png",
+        "dxf_png"
+      ],
+      "worker": "render",
+      "worker_operations": [
+        "dxf_png",
+        "health",
+        "mesh_png"
+      ],
+      "runtime_needs": [
+        "numpy 2.5.5",
+        "ezdxf 1.4.5",
+        "pillow 13.0.0"
+      ],
+      "input_formats": [
+        "STL",
+        "GLB",
+        "OBJ",
+        "PLY",
+        "DXF"
+      ],
+      "output_formats": [
+        "PNG",
+        "JSON"
+      ],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "trimesh + numpy rasteriser",
+        "version": "trimesh 5.2.5, opencv 5.1.0, ezdxf 1.4.5",
+        "probe": "10 mm cube from the front at 0.5 mm/px",
+        "painted_pixels": 400,
+        "image_size_px": [
+          112,
+          112
+        ]
       },
       "test_status": "pass",
       "project_compatibility": [

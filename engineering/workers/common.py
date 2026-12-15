@@ -54,6 +54,14 @@ def _inside(root: Path, candidate: Path) -> bool:
         return False
 
 
+def runtime_root() -> Path:
+    """The runtime root. ``LELU_ENG_RUNTIME_ROOT`` overrides it for tests."""
+    override = os.environ.get("LELU_ENG_RUNTIME_ROOT")
+    if override:
+        return Path(override).resolve()
+    return RUNTIME_ROOT
+
+
 def project_root(project_id: str) -> Path:
     """Return the isolated root of one project.
 
@@ -68,7 +76,7 @@ def project_root(project_id: str) -> Path:
             "bad_project_id",
             f"project_id {project_id!r} is not a single safe path segment",
         )
-    root = (RUNTIME_ROOT / "projects" / project_id).resolve()
+    root = (runtime_root() / "projects" / project_id).resolve()
     root.mkdir(parents=True, exist_ok=True)
     return root
 
@@ -216,10 +224,28 @@ def require(params: dict, key: str, kind, default=None):
     return value
 
 
+def safe_name(value: str, field: str = "name") -> str:
+    """Refuse a file name that is really a path."""
+    if not value or "/" in value or "\\" in value or ".." in value or value.startswith("."):
+        raise WorkerError(
+            "path_escape",
+            f"{field} {value!r} must be a plain file name, not a path",
+        )
+    return value
+
+
+def shown_path(path: Path) -> str:
+    """Show a path relative to the repository when it is inside it."""
+    try:
+        return str(path.relative_to(REPO_ROOT))
+    except ValueError:
+        return str(path)
+
+
 def write_json(path: Path, payload: dict) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, sort_keys=False) + "\n", encoding="utf-8")
-    return str(path.relative_to(REPO_ROOT))
+    return shown_path(path)
 
 
 def file_record(path: Path) -> dict:
@@ -228,7 +254,7 @@ def file_record(path: Path) -> dict:
 
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     return {
-        "path": str(path.relative_to(REPO_ROOT)),
+        "path": shown_path(path),
         "bytes": path.stat().st_size,
         "sha256": digest,
     }

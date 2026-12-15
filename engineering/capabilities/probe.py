@@ -183,6 +183,19 @@ TOOLS = [
         "project_compatibility": ["mechanical", "product", "architecture", "electrical", "general"],
     },
     {
+        "name": "renderer (headless)",
+        "distribution": "trimesh",
+        "worker": "render",
+        "decision": "INTEGRATE",
+        "role": "orthographic z-buffer mesh render and DXF plot, no display",
+        "operations": ["mesh_png", "dxf_png"],
+        "input_formats": ["STL", "GLB", "OBJ", "PLY", "DXF"],
+        "output_formats": ["PNG", "JSON"],
+        "runtime_needs": ["numpy 2.5.5", "ezdxf 1.4.5", "pillow 13.0.0"],
+        "compute": "CPU",
+        "project_compatibility": ["mechanical", "product", "architecture", "electrical", "general"],
+    },
+    {
         "name": "shapely",
         "distribution": "shapely",
         "worker": "vision",
@@ -254,8 +267,9 @@ def run_tests() -> dict:
 
 
 def build_registry(test_result: dict) -> dict:
-    health = {worker: call_worker(worker, "--health") for worker in ("cad", "mesh", "vision", "draw")}
-    operations = {worker: call_worker(worker, "--list") for worker in ("cad", "mesh", "vision", "draw")}
+    workers = ("cad", "mesh", "vision", "draw", "render")
+    health = {worker: call_worker(worker, "--health") for worker in workers}
+    operations = {worker: call_worker(worker, "--list") for worker in workers}
 
     tools = []
     for tool in TOOLS:

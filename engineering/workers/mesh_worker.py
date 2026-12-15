@@ -81,7 +81,22 @@ def _health(mesh: "trimesh.Trimesh") -> dict:
     _, counts = np.unique(edges, axis=0, return_counts=True)
     boundary = int((counts == 1).sum())
     nonmanifold = int((counts > 2).sum())
-    components = len(mesh.split(only_watertight=False))
+    # Connected components from face adjacency. trimesh's own split() is very
+    # slow on a large non-watertight mesh; this takes milliseconds.
+    adjacency = mesh.face_adjacency
+    if len(adjacency):
+        import scipy.sparse as sps
+        from scipy.sparse.csgraph import connected_components
+
+        face_count = len(mesh.faces)
+        rows = np.concatenate([adjacency[:, 0], adjacency[:, 1]])
+        cols = np.concatenate([adjacency[:, 1], adjacency[:, 0]])
+        graph = sps.coo_matrix(
+            (np.ones(len(rows)), (rows, cols)), shape=(face_count, face_count)
+        )
+        components = int(connected_components(graph, directed=False)[0])
+    else:
+        components = int(len(mesh.faces))
     return {
         "vertices": int(len(mesh.vertices)),
         "triangles": int(len(mesh.faces)),
