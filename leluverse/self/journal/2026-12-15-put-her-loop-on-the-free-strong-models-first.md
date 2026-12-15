@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: The free strong models first — the lane order, the reply floor, and who answered each call
 by: Freebuff
-commits: pending
+commits: 58e160d2
 playbooks: h1-33-offline-local-runtime
 ---
 
