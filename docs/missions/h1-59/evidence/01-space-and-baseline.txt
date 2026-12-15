@@ -1,0 +1,44 @@
+$ date -u
+Tue Dec 15 18:08:23 UTC 2026
+
+$ df -h
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         9.8G  561M  9.2G   6% /
+/dev/vdd        224M  184M   36M  84% /.agent37
+/dev/vdc         99G   71G   28G  72% /workspace
+tmpfs           7.9G   12K  7.9G   1% /run
+shm             2.0G     0  2.0G   0% /dev/shm
+tmpfs           7.9G   12K  7.9G   1% /.agent37/etc
+
+$ du -sh (top-level, separate to avoid du dedupe)
+5.5G	.
+4.0K	.git
+2.3G	docs
+2.0G	leluverse
+1.3G	artifacts
+21M	src
+21M	public
+12M	scripts
+5.2M	tests
+
+$ git status --short --branch
+## mission/h1-59-universal-visual-engineering
+?? docs/missions/h1-59/
+?? leluverse/self/journal/2026-12-15-h1-59-phase-1-audit.md
+
+$ git rev-parse HEAD
+a79b5da386acd4d73d5861354e2c4bfcb96db42f
+
+$ git status --short --ignored
+?? docs/missions/h1-59/
+?? leluverse/self/journal/2026-12-15-h1-59-phase-1-audit.md
+!! .env.local
+
+$ pip list (after cleanup)
+Package    Version
+---------- -------
+pip        24.0
+setuptools 68.1.2
+wheel      0.42.0
+
+Cleanup: temporary trimesh/numpy/pillow removed; H1.58 __pycache__ removed; no repo file or git history removed.
