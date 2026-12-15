@@ -986,7 +986,7 @@ def fit_to_sheet(mesh, limit=(0.45, 1.15)):
     return fac
 
 
-USE_MASK_PANEL = False  # round 20: wider form measured 0.7079, below the merge; off
+USE_MASK_PANEL = False  # round 21: x-only widening measured 0.5754, below the merge; off
 
 
 def build(with_form=False):
