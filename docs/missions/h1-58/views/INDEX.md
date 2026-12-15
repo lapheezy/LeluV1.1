@@ -187,3 +187,17 @@ These are masks at 0.5 mm per pixel from the straight-on orthographic camera
 | `round28-07-left-strap-side-closeup.png` | Front-left oblique side close-up on the left shoulder: two parallel solid green bands crossing the grey shoulder, each end meeting a panel top edge with a rounded root pad | Same 4.2 mm width limit; the view is oblique rather than pure profile so the width and root pads stay visible |
 | `round28-08-left-shoulder-above-hidden-body.png` | Body-hidden view from above-left of the shoulder: two parallel green bands lying across the shoulder top from the front-panel edge to the back-panel edge, with collars at both joins and no body-form mesh | Background/shadow and the body-hidden view make the surrounding gel read as a cut sheet; the pair is narrow because of the tab limit |
 | `round28-09-hem-front-closeup.png` | Front hem close-up at 3.1x zoom (2100 x 840, 136 mm vertical frame): twelve separate smooth green hanging capsules below the hem, each with its own root bulb on the hem band, rounded tips, clear gaps between neighbours | Some capsules are wavy or pinched where they follow the solid lobe width; drip 8 is a short 2 mm stub and drip 3/4/5 are thinner than the widest drops |
+
+## Round 29 — flat rectangular bands and back gap capped
+
+| File | What it proves |
+|---|---|
+| `round29-01-shoulder-top-flat.png` | Straight down on the left shoulder: two flat 4.2 mm top faces with straight edges and crisp corners; 134 px across the left band at rows 180, 450, 720 = 4.169 mm each (0.031111 mm/px), matching mesh 4.20 mm within 0.031 mm. |
+| `round29-02-band-meets-panel.png` | Close on the left pair's back ends: flat face, square side edge with 0.25 mm fillet and root pads seated on the back panel top edge; joint gap 0.0 mm. |
+| `round29-03-back-bottom-edge.png` | Lower back panel cut edge around y = 38 mm with grey body behind; the two >3 mm points were pulled in 0.095 mm max, new gap min/median/max 0.062 / 1.802 / 2.993 mm, over 3 mm = 0. |
+| `round28-01-front-ortho.png` | Updated from final tree: 623 x 824 front gel mask, 18 bays open, 12 drip fingers. |
+| `round28-02-diff.png` | Updated from final tree: sheet difference mostly grey overlap, thin red/blue rims, pattern IoU 0.9501. |
+| `round28-03-back-ortho.png` | Updated from final tree: back panel with 14 openings/nodes on body, both strap pairs at the shoulder top. |
+| `round28-04-side-ortho.png` | Updated from final tree: side view on body with grey torso, webbing/buckles, gel wrap and thin strap profile. |
+| `round28-05-side-body-hidden.png` | Updated from final tree: side view without body, separate shells, hardware in gap and flat strap pair joining panel top edges. |
+| `round28-09-hem-front-closeup.png` | Updated from final tree: 3.1x front hem with twelve separate smooth capsules, own roots, zero touching pairs. |

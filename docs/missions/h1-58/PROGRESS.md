@@ -1351,3 +1351,74 @@ top edge with root pads), `round28-08-left-shoulder-above-hidden-body.png`
 edges, root collars visible, no body form mesh), `round28-09-hem-front-closeup.png`
 (front hem at 3.1x zoom: twelve separate smooth capsules with own root bulbs,
 no merged tangle or crossing strands).
+
+## Round 29 — flat rectangular bands and back gap capped
+
+### Bands
+
+Widths stay 4.2 mm left and 4.0 mm right with 0.25 mm corner fillets (limit
+0.3 mm), thickness 2.0 mm, flat face against the body, same centre paths,
+lengths, root pads and 0.0 mm front/back joint gaps. The section is a
+24-vertex rounded rectangle built by `_rounded_rect_ring`; no drips changed.
+
+| Band | Length mm | Width min/median/max mm | Thickness mm | Width/thickness | Front gap mm | Back gap mm | Max stand-off mm |
+|---|---:|---|---:|---:|---:|---:|---:|
+| A 1 left outer | 93.29 | 4.20 / 4.20 / 4.20 | 2.00 | 2.10 | 0.0 | 0.0 | 2.887 |
+| A 2 left inner | 94.71 | 4.20 / 4.20 / 4.20 | 2.00 | 2.10 | 0.0 | 0.0 | 2.399 |
+| B 1 right inner | 103.12 | 4.00 / 4.00 / 4.00 | 2.00 | 2.00 | 0.0 | 0.0 | 1.938 |
+| B 2 right outer | 111.73 | 4.00 / 4.00 / 4.00 | 2.00 | 2.00 | 0.0 | 0.0 | 1.864 |
+
+Picture measurement of the left band in `round29-01-shoulder-top-flat.png`:
+camera half-height 14 mm on a 900 px high image gives 0.031111 mm/px. At
+rows 180, 450 and 720 the left band is 134 px across each time:
+**4.169 / 4.169 / 4.169 mm**, against the mesh 4.20 mm (difference 0.031 mm,
+inside the 0.3 mm limit). The second left band is also 134 px. The right pair
+is 4.00 mm on the mesh and is not in this left-shoulder top view.
+
+### Back gap pull
+
+The same 33,966 unique `V-02 back panel web back` points are measured.
+Only 2 points over the limit moved (by at most **0.095 mm**), and the largest
+move over every vertex of every `V-02 back panel*` part is **0.095 mm**
+(limit 0.5 mm). New gap: min **0.062 mm**, median **1.802 mm**, max
+**2.993 mm**, points over 3 mm **0**.
+
+### Guards and tests
+
+- `test_vest_phase_b`: **45 tests, OK** (42 previous tests unchanged plus 3
+  new tests for flat rectangular straps, zero drip contacts, and capped back
+  gap / largest move; no assertion removed or loosened).
+- Outline IoU **0.9706** (≥ 0.968).
+- Web pattern IoU **0.9501** (≥ 0.945).
+- Bays **18/18**; bay 14 ratio **1.003** centre **0.5 mm**; bay 17 ratio
+  **1.000** centre **0.6 mm**.
+- Front panel gap min/median/max **1.142 / 1.745 / 2.171 mm** (max ≤ 3 mm).
+- Drip contacts below the hem **0**.
+- Whole mesh with display form: **517,498** triangles.
+
+### Pictures from the final tree (one-line proof each)
+
+- `views/round29-01-shoulder-top-flat.png`: straight down on the left
+  shoulder; two 4.2 mm flat top faces with straight parallel edges and crisp
+  corners, 134 px = 4.169 mm at three rows, prove a flat strip, not a cord.
+- `views/round29-02-band-meets-panel.png`: close back-left view of the two
+  left band ends; broad flat face, square side edge and root pads meeting the
+  back panel top edge prove the flat section is seated with 0.0 mm joint gap.
+- `views/round29-03-back-bottom-edge.png`: lower back panel cut edge around
+  y = 38 mm with the body behind proves the pulled region; caption numbers are
+  gap 0.062 / 1.802 / 2.993 mm, over-3 count 0, largest panel move 0.095 mm.
+- `views/round28-01-front-ortho.png` (updated): final 623 x 824 front gel mask
+  with 18 open bays and 12 drip fingers proves the front silhouette is intact.
+- `views/round28-02-diff.png` (updated): difference to the clean sheet mask is
+  mostly grey overlap with thin red/blue rims, proving pattern IoU 0.9501.
+- `views/round28-03-back-ortho.png` (updated): green back panel with 14
+  openings and nodes on the grey body with both strap pairs at the shoulder
+  top proves back fit and attachment.
+- `views/round28-04-side-ortho.png` (updated): side view on the body shows the
+  grey torso, side webbing/buckles, gel wrap and thin strap profile at the top.
+- `views/round28-05-side-body-hidden.png` (updated): side view without the body
+  shows separate front/back shells, hardware in the gap and the strap pair
+  linking the panel top edges.
+- `views/round28-09-hem-front-closeup.png` (updated): 3.1x front hem close-up
+  shows twelve separate capsule drops with own roots and clear gaps, proving
+  zero touching below the hem.

@@ -470,6 +470,32 @@ class B2Round6(unittest.TestCase):
         self.assertLessEqual(max(w), 20.0, "a drip is a finger, not a lobe")
         self.assertGreaterEqual(min(w), 6.0)
 
+    def test_strap_bands_are_flat_rectangles(self):
+        """Round 29: four flat 2 mm bands, ratio >= 2, fillet <= 0.3 mm."""
+        self.assertEqual(len(bv.STRAP_STATS), 4, sorted(bv.STRAP_STATS))
+        for name, st in bv.STRAP_STATS.items():
+            self.assertEqual(st["section"], "flat rectangle", name)
+            self.assertAlmostEqual(st["thickness_mm"], 2.0, places=2, msg=name)
+            self.assertLessEqual(st["fillet_mm"], 0.3, name)
+            self.assertGreaterEqual(st["width_over_thickness"], 2.0, name)
+            self.assertAlmostEqual(st["width_min_mm"], st["width_median_mm"], places=2, msg=name)
+            self.assertAlmostEqual(st["width_max_mm"], st["width_median_mm"], places=2, msg=name)
+
+    def test_drips_do_not_touch_below_the_hem(self):
+        """Round 29: twelve separate capsules, zero touching pairs."""
+        self.assertEqual(bv.DRIP_TOUCH["pairs"], [])
+        self.assertEqual(bv.DRIP_TOUCH["count"], 0)
+
+    def test_back_panel_gap_is_capped_and_other_points_stay_put(self):
+        """Round 29: back gap max <= 3 mm, over-3 count 0, largest move <= 0.5 mm."""
+        import mask_outline as MO
+        st = MO.MASK_OUTLINE_STATS
+        self.assertEqual(st["back_gap_points"], 33966)
+        self.assertLessEqual(st["back_gap_max_mm"], 3.0, st)
+        self.assertEqual(st["back_gap_over3"], 0)
+        self.assertLessEqual(st["back_panel_move_max_mm"], 0.5, st)
+        self.assertLessEqual(st["back_gap_pull_moved_points"], 2, st)
+
 
 class MaskPanelTests(unittest.TestCase):
     """Round 16: the front panel built from the cleaned mask."""

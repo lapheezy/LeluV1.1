@@ -1020,8 +1020,10 @@ def strap_band_x(mesh, x_c, y_front, y_back, name, width=6.0, thick=2.0):
         P.append([x_c, float(y), float(z)])
     P = np.array(P, float)
     radii = np.full(len(P), half_t)
-    gel_rope(mesh, name, P, radii, MAT["gel_neon"], seg=18, flat=flat,
-             width_axis=(1.0, 0.0, 0.0))
+    # Round 29: flat rectangular strip (2.0 mm thick, 0.25 mm edge fillet),
+    # flat face on the body, square edges, same centre path and root pads.
+    sec = gel_rope(mesh, name, P, radii, MAT["gel_neon"], seg=24, flat=flat,
+                   width_axis=(1.0, 0.0, 0.0), rect_fillet=0.25)
     # root collars at both top edges: weld the band end into the panel edge
     axes = np.eye(3)
     root_name = name.replace("shoulder strap", "strap root")
@@ -1046,8 +1048,15 @@ def strap_band_x(mesh, x_c, y_front, y_back, name, width=6.0, thick=2.0):
                                    P[above & inside, 1] - MO.BODY_TOP)
     max_stand = max(0.0, float(d.max()) - half_t)
     STRAP_STATS[name] = dict(
-        length_mm=round(chord_len, 2), width_mm=round(float(width), 2),
-        thickness_mm=round(float(thick), 2),
+        length_mm=round(chord_len, 2),
+        width_mm=round(float(sec["width_median_mm"]), 2),
+        width_min_mm=round(float(sec["width_min_mm"]), 2),
+        width_median_mm=round(float(sec["width_median_mm"]), 2),
+        width_max_mm=round(float(sec["width_max_mm"]), 2),
+        thickness_mm=round(float(sec["thickness_mm"]), 2),
+        width_over_thickness=round(float(sec["width_over_thickness"]), 3),
+        section="flat rectangle",
+        fillet_mm=round(float(sec["fillet_mm"]), 2),
         front_joint_gap_mm=round(float(front_gap), 3),
         back_joint_gap_mm=round(float(back_gap), 3),
         max_standoff_mm=round(float(max_stand), 3),
@@ -1370,12 +1379,60 @@ def webbing_belt(mesh, seam_u, name):
                       np.array([0.0, 1.0, 0.0]), out)
 
 
-def gel_rope(mesh, name, P, radii, mat, seg=14, flat=1.0, width_axis=None):
-    """A round gel rope along a path, closed at both ends.
+def _rounded_rect_ring(seg, half_w, half_h, rf):
+    """Clockwise rounded-rectangle ring in the (width, thickness) frame.
 
-    B2 round 3: the straps were flat strips, so their ends over the shoulder
-    were flat tabs. A round section whose radius falls to 1 mm at each end
-    melts into the panel edge instead.
+    Starts at the +thickness face centre and runs toward +width.  Every
+    quadrant has 2 flat segments, 2 corner-fillet segments and 2 side segments
+    so the four extreme points (u = +/-half_w, v = +/-half_h) are real mesh
+    vertices and the flat faces stay flat.
+    """
+    if seg != 24:
+        raise ValueError("rounded rectangle ring uses seg=24")
+    rf = float(min(rf, 0.49 * half_w, 0.49 * half_h))
+    s = math.sqrt(0.5)
+    hw, hh = float(half_w), float(half_h)
+    pts = [(0.0, hh, 0.0, 1.0)]
+    # top-right quadrant, top centre -> right centre
+    pts += [(0.5 * (hw - rf), hh, 0.0, 1.0),
+            (hw - rf, hh, 0.0, 1.0),
+            (hw - rf + rf * s, hh - rf + rf * s, s, s),
+            (hw, hh - rf, 1.0, 0.0),
+            (hw, 0.5 * (hh - rf), 1.0, 0.0),
+            (hw, 0.0, 1.0, 0.0)]
+    # bottom-right quadrant, right centre -> bottom centre
+    pts += [(hw, -0.5 * (hh - rf), 1.0, 0.0),
+            (hw, -(hh - rf), 1.0, 0.0),
+            (hw - rf + rf * s, -(hh - rf) - rf * s, s, -s),
+            (hw - rf, -hh, 0.0, -1.0),
+            (0.5 * (hw - rf), -hh, 0.0, -1.0),
+            (0.0, -hh, 0.0, -1.0)]
+    # bottom-left quadrant, bottom centre -> left centre
+    pts += [(-0.5 * (hw - rf), -hh, 0.0, -1.0),
+            (-(hw - rf), -hh, 0.0, -1.0),
+            (-(hw - rf) - rf * s, -(hh - rf) - rf * s, -s, -s),
+            (-hw, -(hh - rf), -1.0, 0.0),
+            (-hw, -0.5 * (hh - rf), -1.0, 0.0),
+            (-hw, 0.0, -1.0, 0.0)]
+    # top-left quadrant, left centre -> top centre (start point omitted)
+    pts += [(-hw, 0.5 * (hh - rf), -1.0, 0.0),
+            (-hw, hh - rf, -1.0, 0.0),
+            (-(hw - rf) - rf * s, hh - rf + rf * s, -s, s),
+            (-(hw - rf), hh, 0.0, 1.0),
+            (-0.5 * (hw - rf), hh, 0.0, 1.0)]
+    arr = np.array(pts, float)
+    return arr[:, 0], arr[:, 1], arr[:, 2], arr[:, 3]
+
+
+def gel_rope(mesh, name, P, radii, mat, seg=14, flat=1.0, width_axis=None,
+             rect_fillet=None):
+    """A gel strip along a path, closed at both ends.
+
+    The default section is an ellipse: `radii` is the half thickness, and
+    `flat` is the width/thickness ratio (a scalar or one value per point), so
+    drips stay smooth capsules.  Round 29: when `rect_fillet` is given, the
+    section is a flat rounded rectangle with that corner fillet radius in mm;
+    the width and thickness extents are exact on the mesh vertices.
     """
     P = np.asarray(P, float)
     n = len(P)
@@ -1400,17 +1457,44 @@ def gel_rope(mesh, name, P, radii, mat, seg=14, flat=1.0, width_axis=None):
     Bn /= np.linalg.norm(Bn, axis=1, keepdims=True) + 1e-12
     Nn = np.cross(Bn, T)
     Nn /= np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-12
-    ang = np.linspace(0.0, 2.0 * math.pi, seg, endpoint=False)
-    ca, sa = np.cos(ang), np.sin(ang)
-    # `flat` squashes the section across the path, so a strap is a wide flat
-    # band with rounded edges and not a rope.  It can be a scalar or one value
-    # per path point (round 28: drip width changes while thickness stays fixed).
-    flat = np.asarray(flat, float)
-    if flat.ndim == 1:
-        flat = flat[:, None, None]
-    ring = (P[:, None, :] + radii[:, None, None] * (ca[None, :, None] * Nn[:, None, :]
-                                                   + flat * sa[None, :, None] * Bn[:, None, :]))
-    RN = (ca[None, :, None] * Nn[:, None, :] + flat * sa[None, :, None] * Bn[:, None, :])
+    radii = np.asarray(radii, float)
+    rr_flat = np.asarray(flat, float)
+    ring_metrics = None
+    if rect_fillet is not None:
+        if radii.ndim != 1 or not np.allclose(radii, radii[0]) or rr_flat.ndim != 0:
+            raise ValueError("rectangular strip needs constant radii and scalar flat")
+        hh = float(radii[0])
+        hw = float(radii[0] * float(rr_flat))
+        uu, vv, un, vn = _rounded_rect_ring(seg, hw, hh, float(rect_fillet))
+        ring = (P[:, None, :] + uu[None, :, None] * Bn[:, None, :]
+                + vv[None, :, None] * Nn[:, None, :])
+        RN = (un[None, :, None] * Bn[:, None, :]
+              + vn[None, :, None] * Nn[:, None, :])
+        # Measure the flat width and thickness from these own mesh vertices.
+        local = ring - P[:, None, :]
+        wprof = np.ptp((local * Bn[:, None, :]).sum(2), axis=1)
+        tprof = np.ptp((local * Nn[:, None, :]).sum(2), axis=1)
+        ring_metrics = dict(
+            width_min_mm=float(wprof.min()),
+            width_median_mm=float(np.median(wprof)),
+            width_max_mm=float(wprof.max()),
+            thickness_mm=float(np.median(tprof)),
+            thickness_min_mm=float(tprof.min()),
+            thickness_max_mm=float(tprof.max()),
+            width_over_thickness=float(np.median(wprof) / max(float(np.median(tprof)), 1e-9)),
+            fillet_mm=float(rect_fillet))
+    else:
+        ang = np.linspace(0.0, 2.0 * math.pi, seg, endpoint=False)
+        ca, sa = np.cos(ang), np.sin(ang)
+        # `flat` squashes the section across the path, so a strap is a wide
+        # flat band with rounded edges and not a rope.  It can be a scalar or
+        # one value per path point (round 28: drip width changes while
+        # thickness stays fixed).
+        if rr_flat.ndim == 1:
+            rr_flat = rr_flat[:, None, None]
+        ring = (P[:, None, :] + radii[:, None, None] * (ca[None, :, None] * Nn[:, None, :]
+                                                       + rr_flat * sa[None, :, None] * Bn[:, None, :]))
+        RN = (ca[None, :, None] * Nn[:, None, :] + rr_flat * sa[None, :, None] * Bn[:, None, :])
     qv, qn = [], []
     for k in range(n - 1):
         for m in range(seg):
@@ -1422,6 +1506,7 @@ def gel_rope(mesh, name, P, radii, mat, seg=14, flat=1.0, width_axis=None):
     for end, sgn in ((0, -1.0), (n - 1, 1.0)):
         tip = ring[end].mean(0) + T[end] * radii[end] * 1.2 * sgn
         fan_normal(mesh, name + (" start" if end == 0 else " end"), ring[end], T[end] * sgn, mat)
+    return ring_metrics
 
 
 def gel_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w=9.5,
@@ -1695,6 +1780,67 @@ def fit_to_sheet(mesh, limit=(0.45, 1.15)):
 USE_MASK_PANEL = False  # round 21: x-only widening measured 0.5754, below the merge; off
 
 
+def pull_back_web_points(mesh, part_name="V-02 back panel web back", limit=3.0,
+                         target=2.995):
+    """Round 29: pull only the inner-face back web vertices over the gap limit.
+
+    The nearest body surface is the same inset-1.0 mm torso ellipse used by
+    `mask_outline.nearest_body_gap`.  A vertex above `target` moves straight
+    toward its own nearest ellipse point just enough to reach `target`, so the
+    local dimple is below 0.1 mm and no other panel vertex moves.
+    """
+    import mask_outline as MO
+    part_idx = None
+    for i, p in enumerate(mesh.parts):
+        if p[0] == part_name:
+            part_idx = i
+            break
+    if part_idx is None:
+        return dict(moved=0, max_move_mm=0.0, before_max_mm=0.0, after_max_mm=0.0)
+    vv = np.asarray(mesh._v[part_idx], float).reshape(-1, 3)
+    key = np.round(vv, 9)
+    uniq, inv = np.unique(key, axis=0, return_inverse=True)
+    reps = np.zeros((len(uniq), 3), float)
+    seen = np.zeros(len(uniq), bool)
+    for k, gi in enumerate(inv):
+        if not seen[gi]:
+            reps[gi] = vv[k]
+            seen[gi] = True
+    before = MO.nearest_body_gap(reps, inset=1.0)
+    before_max = float(before.max())
+    cur = reps.copy()
+    moved = np.zeros(len(uniq), bool)
+    th = np.linspace(0.0, 2.0 * np.pi, 1441)
+    for _ in range(6):
+        d = MO.nearest_body_gap(cur, inset=1.0)
+        bad = np.where(d > target + 1e-6)[0]
+        if len(bad) == 0:
+            break
+        for idx in bad:
+            x, y, z = cur[idx]
+            xc, rx, rz = MO.torso_section(np.array([float(y)]))
+            xc, rx, rz = float(np.ravel(xc)[0]), float(np.ravel(rx)[0]), float(np.ravel(rz)[0])
+            rx = max(rx - 1.0, 0.1)
+            rz = max(rz - 1.0, 0.1)
+            ex = xc + rx * np.sin(th)
+            ez = rz * np.cos(th)
+            j = int(np.argmin((ex - x) ** 2 + (ez - z) ** 2))
+            q = np.array([float(ex[j]), float(y), float(ez[j])])
+            vec = q - cur[idx]
+            L = float(np.linalg.norm(vec))
+            if L < 1e-9:
+                continue
+            step = min((float(d[idx]) - target) * 1.03, 0.5)
+            cur[idx] = cur[idx] + vec / L * step
+            moved[idx] = True
+    move = np.linalg.norm(cur - reps, axis=1)
+    mesh._v[part_idx] = cur[inv].reshape(vv.shape)
+    after = MO.nearest_body_gap(cur, inset=1.0)
+    return dict(moved=int(moved.sum()), max_move_mm=float(move.max()),
+                before_max_mm=before_max, after_max_mm=float(after.max()),
+                after_over3=int((after > 3.0).sum()))
+
+
 def build(with_form=False):
     if USE_MASK_PANEL:
         # round 18: the tall display form, and the mask on it at true scale
@@ -1810,8 +1956,28 @@ def build(with_form=False):
         fit_to_sheet(m)
     if USE_MASK_OUTLINE and not USE_MASK_PANEL:
         import mask_outline as MO
-        chk = MO.recheck_after_build()
         st = MO.MASK_OUTLINE_STATS
+        # Round 29: pull in only the back-web points over 3 mm, and measure the
+        # largest move over every vertex of every V-02 back panel part.
+        snap = {}
+        for i, p in enumerate(m.parts):
+            if p[0].startswith("V-02 back panel"):
+                snap[i] = np.asarray(m._v[i], float).reshape(-1, 3).copy()
+        pull = pull_back_web_points(m)
+        max_panel_move = 0.0
+        for i, oldv in snap.items():
+            raw = np.asarray(m._v[i], float).reshape(-1, 3)
+            if raw.shape == oldv.shape:
+                max_panel_move = max(max_panel_move,
+                                     float(np.linalg.norm(raw - oldv, axis=1).max()))
+        st.update(dict(back_gap_pull_moved_points=int(pull["moved"]),
+                       back_gap_pull_max_move_mm=round(float(pull["max_move_mm"]), 3),
+                       back_panel_move_max_mm=round(float(max_panel_move), 3),
+                       back_gap_pre_max_mm=round(float(pull["before_max_mm"]), 3)))
+        print(f"  back panel pull: moved {pull['moved']} points, largest panel move "
+              f"{max_panel_move:.3f} mm, max {pull['before_max_mm']:.3f} -> "
+              f"{pull['after_max_mm']:.3f} mm")
+        chk = MO.recheck_after_build()
         # Round 28: measure the back panel gap on its own inner-face points.
         for i, p in enumerate(m.parts):
             if p[0] == "V-02 back panel web back":
