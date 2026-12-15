@@ -53,8 +53,9 @@ def _mask_extent(y):
 
 def width(y):
     y = np.asarray(y, float)
-    prof = np.interp(-y, [-v for v in KNOTS_Y], KNOTS_W)
-    return np.minimum(prof, 2.0 * _mask_extent(y) - 8.0)
+    # round 20: the body's front face is wider than the mask by 40 mm (20 each
+    # side), so every gel column lands on the body and none turns past its side
+    return 2.0 * _mask_extent(y) + 40.0
 
 
 def depth(y):
