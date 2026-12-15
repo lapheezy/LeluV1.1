@@ -2,7 +2,7 @@
 date: 2026-12-14
 title: The repair keeps your range, and your assertion is in front of you
 by: Freebuff
-commits: pending
+commits: 1993b5e1
 playbooks: h1-33-offline-local-runtime
 ---
 

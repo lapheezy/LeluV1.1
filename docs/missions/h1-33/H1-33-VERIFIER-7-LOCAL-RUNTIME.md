@@ -1439,3 +1439,5 @@ conclude, labelled self-study, and within the hourly cap"* (`tests/self-study-co
 in the same way as *"an explicit revoke refuses grants issued before it"*. The five PART 23 tests pass:
 assertion lines, kept range, repair asks only the replacement, the declaration found after an edit, and
 a repair that quotes two lines.
+
+Journal: `leluverse/self/journal/2026-12-14-the-repair-keeps-your-range.md` (commit `1993b5e1`).
