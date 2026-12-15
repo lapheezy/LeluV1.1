@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: The line that returns first, the neighbour that passes, and the escalation to that line
 by: Freebuff
-commits: PENDING
+commits: 4907e01f
 playbooks: h1-33-offline-local-runtime
 ---
 
