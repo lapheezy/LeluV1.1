@@ -152,7 +152,7 @@ def _write_svg(path: Path, dims: dict, scale: float) -> None:
             drawing.text(
                 text,
                 insert=(x1 + offset_x, y1 + offset_y),
-                font_size="3.5mm",
+                font_size="3.5",
                 fill="black",
                 stroke="none",
             )
@@ -165,7 +165,7 @@ def _write_svg(path: Path, dims: dict, scale: float) -> None:
         drawing.text(
             f"HOLE DIA {hole:.2f} mm",
             insert=(hole_x + hole / 2.0 + 2.0, height / 2.0),
-            font_size="3.5mm",
+            font_size="3.5",
             fill="black",
             stroke="none",
         )
@@ -174,7 +174,7 @@ def _write_svg(path: Path, dims: dict, scale: float) -> None:
         drawing.text(
             f"UNITS mm  SCALE 1:{1 / scale:.0f}",
             insert=(0, height + 16),
-            font_size="3.5mm",
+            font_size="3.5",
             fill="black",
             stroke="none",
         )

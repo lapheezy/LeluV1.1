@@ -362,7 +362,7 @@ class TestCommandLine(Base):
         self.make_part("alpha")
         project = self.runtime / "projects" / "alpha"
         self.assertTrue((project / "history.jsonl").exists())
-        records = list((project / "validation").glob("*.json"))
+        records = [p for p in (project / "validation").glob("*.json") if p.name != "revisions.json"]
         self.assertEqual(len(records), 1)
         record = json.loads(records[0].read_text())
         self.assertEqual(record["operation"], "make_part")

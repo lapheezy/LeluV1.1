@@ -17,6 +17,7 @@ import fcntl
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -189,14 +190,28 @@ class Workspace:
 
         Two processes that write to one project run one after the other. The
         lock is released when the process exits, even after a crash, so a dead
-        writer cannot leave the project locked.
+        writer cannot leave the project locked. A nested call in the same
+        process reuses the lock it already holds, so observation can take a
+        checkpoint inside an operation.
         """
         lock_path = self.root / ".lock"
+        key = str(lock_path)
+        if _HELD.get(key):
+            _HELD[key] += 1
+            try:
+                yield
+            finally:
+                _HELD[key] -= 1
+            return
         handle = lock_path.open("a+")
+        _HELD[key] = 1
         try:
             fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
             yield
         finally:
+            _HELD[key] -= 1
+            if _HELD[key] <= 0:
+                del _HELD[key]
             try:
                 fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
             finally:
@@ -249,12 +264,18 @@ class Workspace:
             digest.update(f"{record['path']}:{record['sha256']}\n".encode("utf-8"))
         return digest.hexdigest()
 
-    def checkpoint(self, name: str) -> dict:
+    def checkpoint(self, name: str, history: bool = True) -> dict:
         if not name or any(ch in name for ch in "/\\") or name.startswith("."):
             raise ServiceError("bad_name", f"checkpoint name {name!r} is not a safe file name")
         self.ensure_layout()
         with self.exclusive("checkpoint"):
             files = self.state_files()
+            blobs = self.root / "checkpoints" / "blobs"
+            blobs.mkdir(parents=True, exist_ok=True)
+            for record in files:
+                blob = blobs / record["sha256"]
+                if not blob.exists():
+                    shutil.copy2(self.root / record["path"], blob)
             manifest = {
                 "checkpoint": name,
                 "project_id": self.project_id,
@@ -269,17 +290,18 @@ class Workspace:
             tmp = self.root / "checkpoints" / f".{name}.{uuid.uuid4().hex}.tmp"
             tmp.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
             os.replace(tmp, target)
-            self.append_history(
-                {
-                    "utc": manifest["created_utc"],
-                    "project": self.project_id,
-                    "group": "workspace",
-                    "operation": "checkpoint",
-                    "ok": True,
-                    "state_hash": manifest["state_hash"],
-                    "name": name,
-                }
-            )
+            if history:
+                self.append_history(
+                    {
+                        "utc": manifest["created_utc"],
+                        "project": self.project_id,
+                        "group": "workspace",
+                        "operation": "checkpoint",
+                        "ok": True,
+                        "state_hash": manifest["state_hash"],
+                        "name": name,
+                    }
+                )
         return {
             "project_id": self.project_id,
             "checkpoint": name,
@@ -456,6 +478,134 @@ def call_worker(group: str, operation: str, params: dict, *, timeout: int = 900)
     return payload
 
 
+_HELD: dict[str, int] = {}
+
+
+class _ServiceShim:
+    call_worker = staticmethod(call_worker)
+
+
+def rollback(project_id: str, to: str | None = None) -> dict:
+    """Restore a project to a revision, by default the last PASS revision.
+
+    The restored files come from the content-addressed blobs written by the
+    checkpoint. A record explains why and carries a before and an after picture.
+    """
+    import observe
+
+    workspace = Workspace(project_id)
+    workspace.ensure_layout()
+    revisions = observe.load_revisions(workspace)
+    if not revisions:
+        raise ServiceError("no_revisions", f"project {project_id!r} has no revisions yet")
+    target = None
+    if to:
+        for rev in revisions:
+            if str(rev["revision"]) == str(to) or rev["checkpoint"] == to:
+                target = rev
+                break
+    else:
+        for rev in reversed(revisions):
+            if rev["verdict"] == "PASS":
+                target = rev
+                break
+    if target is None:
+        raise ServiceError("no_pass_revision", f"project {project_id!r} has no PASS revision to return to")
+
+    manifest_path = workspace.root / "checkpoints" / f"{target['checkpoint']}.json"
+    if not manifest_path.exists():
+        raise ServiceError("no_checkpoint", f"missing checkpoint manifest for revision {target['revision']}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    record_dir = workspace.root / "validation" / f"rollback-{stamp}"
+    record_dir.mkdir(parents=True, exist_ok=True)
+
+    def front_picture(model_path: Path, label: str) -> dict | None:
+        relative = model_path.relative_to(workspace.root).as_posix()
+        inspect = call_worker("mesh", "inspect", {"project_id": project_id, "path": relative})
+        if not inspect.get("ok"):
+            return None
+        extents = inspect["result"]["health"]["bounding_box_size_mm"]
+        scale = round(max(max(extents) / 420.0, 0.01), 4)
+        response = call_worker(
+            "render",
+            "mesh_png",
+            {"project_id": project_id, "path": relative, "axis": "front", "mm_per_px": scale, "name": f"rollback-{stamp}-{label}"},
+        )
+        if not response.get("ok"):
+            return None
+        produced = Path(response["result"]["files"][0]["path"])
+        produced = produced if produced.is_absolute() else REPO_ROOT / produced
+        target_png = record_dir / f"{label}.png"
+        target_png.write_bytes(produced.read_bytes())
+        # The picture lives in validation/; drop the render worker's copy so the
+        # project state hash reflects the restored files only.
+        for junk in (produced, *produced.parent.glob(produced.name)):
+            try:
+                junk.unlink()
+            except OSError:
+                pass
+        for junk in (workspace.root / "measurements").glob(f"rollback-{stamp}-{label}-render.json"):
+            junk.unlink()
+        return {"name": label, "path": str(target_png.relative_to(workspace.root)), "mm_per_px": scale}
+
+    def model_file() -> Path | None:
+        for folder, suffix in (("models", ".glb"), ("exports", ".stl")):
+            found = sorted((workspace.root / folder).glob(f"*{suffix}"))
+            if found:
+                return found[-1]
+        return None
+
+    before_hash = workspace.state_hash()
+    before_model = model_file()
+    before_picture = front_picture(before_model, "before") if before_model else None
+
+    with workspace.exclusive("rollback"):
+        wanted = {row["path"]: row["sha256"] for row in manifest["files"]}
+        for relative, digest in wanted.items():
+            blob = workspace.root / "checkpoints" / "blobs" / digest
+            dest = workspace.root / relative
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if not dest.exists() or sha256_file(dest) != digest:
+                if not blob.exists():
+                    raise ServiceError("missing_blob", f"the blob for {relative} is gone; the checkpoint cannot be restored")
+                shutil.copy2(blob, dest)
+        for row in workspace.state_files():
+            if row["path"] not in wanted:
+                (workspace.root / row["path"]).unlink()
+        after_hash = workspace.state_hash()
+        after_model = model_file()
+        after_picture = front_picture(after_model, "after") if after_model else None
+
+        record = {
+            "utc": now_utc(),
+            "project_id": project_id,
+            "reason": f"validation FAIL; roll back to the last PASS revision {target['revision']} ({target['checkpoint']})",
+            "target_revision": target["revision"],
+            "target_checkpoint": target["checkpoint"],
+            "target_state_hash": target["state_hash"],
+            "before_state_hash": before_hash,
+            "after_state_hash": after_hash,
+            "restored": after_hash == target["state_hash"],
+            "pictures": [p for p in (before_picture, after_picture) if p],
+        }
+        (record_dir / "rollback.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        workspace.append_history(
+            {
+                "utc": record["utc"],
+                "project": project_id,
+                "group": "workspace",
+                "operation": "rollback",
+                "ok": record["restored"],
+                "target_revision": target["revision"],
+                "state_hash": after_hash,
+            }
+        )
+        observe.write_report(_ServiceShim, workspace)
+    return record
+
+
 def call(
     project_id: str,
     group: str,
@@ -510,4 +660,28 @@ def call(
         (workspace.root / "validation" / name).write_text(
             json.dumps(record, indent=2) + "\n", encoding="utf-8"
         )
+        if group in {"cad", "mesh", "draw", "render"}:
+            try:
+                import observe as observe_mod
+
+                observation = observe_mod.observe(
+                    _ServiceShim,
+                    workspace,
+                    group,
+                    operation,
+                    safe_params,
+                    payload,
+                    (payload.get("tool") or {}).get("name"),
+                    started * 1000.0,
+                )
+                payload["_observation"] = {
+                    "op_id": observation["op_id"],
+                    "verdict": observation["verdict"],
+                    "revision": observation.get("revision"),
+                    "pictures": [p["path"] for p in observation["pictures"]],
+                    "failed_checks": [c["name"] for c in observation["checks"] if c["ok"] is False],
+                    "reasons": observation["reasons"],
+                }
+            except Exception as exc:  # noqa: BLE001
+                payload["_observation_error"] = f"{type(exc).__name__}: {exc}"
     return payload

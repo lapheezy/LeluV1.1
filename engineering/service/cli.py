@@ -36,6 +36,7 @@ from workspace import (  # noqa: E402
     Workspace,
     call,
     check_registry,
+    rollback,
     runtime_root,
 )
 
@@ -44,7 +45,7 @@ def parse(argv: list[str]) -> tuple[list[str], dict]:
     positional: list[str] = []
     options: dict = {"flags": set()}
     index = 0
-    value_options = {"--project", "--in", "--out", "--name", "--idle"}
+    value_options = {"--project", "--in", "--out", "--name", "--idle", "--to"}
     while index < len(argv):
         item = argv[index]
         if item.startswith("--"):
@@ -141,6 +142,13 @@ def main(argv: list[str] | None = None) -> int:
                 workspace.ensure_layout()
                 return emit({"ok": True, "project": workspace.read_project(), "root": str(workspace.root)}, out)
             raise ServiceError("bad_args", f"unknown project action {action!r}")
+
+        if head == "rollback":
+            project_id = options.get("project")
+            if not project_id:
+                raise ServiceError("bad_args", "rollback needs --project <id>")
+            record = rollback(project_id, options.get("to"))
+            return emit({"ok": True, "result": record}, out)
 
         if head in {"checkpoint", "resume"}:
             project_id = options.get("project")

@@ -1,0 +1,114 @@
+{
+  "source": {
+    "path": ".lelu-engineering/projects/h1-58-vest/models/vest.glb",
+    "bytes": 11138488,
+    "sha256": "705455e2ce2c009cb5a8f4eac917875d24dff62fc3d71433d9f293dfa13a2169"
+  },
+  "limits": {
+    "max_components": 1,
+    "max_boundary_edges": 0,
+    "max_nonmanifold_edges": 0,
+    "max_self_intersections": 0,
+    "max_zero_area_triangles": 0,
+    "min_wall_mm": 0.5,
+    "min_hole_mm": 1.0,
+    "max_edge_ragged_mm": 1.0,
+    "max_edge_reversals": 3,
+    "min_feature_mm": 0.5
+  },
+  "health": {
+    "vertices": 388780,
+    "triangles": 140918,
+    "volume_mm3": 1829555.375707,
+    "area_mm2": 566276.114001,
+    "watertight": false,
+    "winding_consistent": true,
+    "is_volume": false,
+    "euler_number": 125766,
+    "component_count": 125766,
+    "boundary_edges": 385110,
+    "nonmanifold_edges": 0,
+    "manifold": false,
+    "bounding_box_size_mm": [
+      408.435455,
+      341.838295,
+      227.154114
+    ]
+  },
+  "defects": [
+    {
+      "name": "watertight",
+      "measured": false,
+      "limit": true,
+      "ok": false,
+      "unit": "bool"
+    },
+    {
+      "name": "boundary_edges",
+      "measured": 385110,
+      "limit": 0,
+      "ok": false,
+      "unit": "edges"
+    },
+    {
+      "name": "nonmanifold_edges",
+      "measured": 0,
+      "limit": 0,
+      "ok": true,
+      "unit": "edges"
+    },
+    {
+      "name": "components",
+      "measured": 125766,
+      "limit": 1,
+      "ok": false,
+      "unit": "count"
+    },
+    {
+      "name": "zero_area_triangles",
+      "measured": 54,
+      "limit": 0,
+      "ok": false,
+      "unit": "triangles"
+    },
+    {
+      "name": "self_intersections",
+      "measured": null,
+      "limit": 0,
+      "ok": null,
+      "unit": "pairs",
+      "reason": "mesh has 140918 faces; the check is capped at 2000"
+    },
+    {
+      "name": "thin_wall_mm",
+      "measured": null,
+      "limit": 0.5,
+      "ok": null,
+      "unit": "mm",
+      "reason": "mesh has 140918 faces; the ray thickness check is capped at 50000"
+    },
+    {
+      "name": "small_feature_mm",
+      "measured": 0.0,
+      "limit": 0.5,
+      "ok": false,
+      "unit": "mm"
+    },
+    {
+      "name": "holes_below_min_mm",
+      "measured": 262,
+      "limit": 0,
+      "ok": false,
+      "unit": "holes",
+      "boundary_loops": 125766
+    }
+  ],
+  "verdict": "FAIL",
+  "pictures": [
+    {
+      "path": ".lelu-engineering/projects/h1-58-vest/observations/vest-defects-defects.png",
+      "bytes": 183714,
+      "sha256": "78300f815fb5f49820eb87ebdef9708d8f4dcf2b6f3b4bbdfd6af743632166d9"
+    }
+  ]
+}

@@ -59,6 +59,19 @@ except Exception as exc:  # noqa: BLE001
     ezdxf = None
     DXF_ERROR = f"{type(exc).__name__}: {exc}"
 
+try:
+    import io
+
+    import pypdfium2
+    from reportlab.graphics import renderPDF
+    from svglib.svglib import svg2rlg
+
+    to_pdf_png = None
+    PDF_ERROR = None
+except Exception as exc:  # noqa: BLE001
+    pypdfium2 = None
+    PDF_ERROR = f"{type(exc).__name__}: {exc}"
+
 
 def _need_engine() -> None:
     if trimesh is None:
@@ -500,7 +513,91 @@ def op_dxf_png(params: dict) -> dict:
     return report
 
 
-OPERATIONS = {"health": op_health, "mesh_png": op_mesh_png, "dxf_png": op_dxf_png}
+def _page_to_png(page, mm_per_px: float | None) -> tuple[np.ndarray, dict]:
+    """Rasterise one PDF page or SVG page at a stated millimetres-per-pixel scale."""
+    width_pt, height_pt = page.get_size()
+    width_mm = width_pt * 25.4 / 72.0
+    height_mm = height_pt * 25.4 / 72.0
+    if mm_per_px is None:
+        mm_per_px = max(width_mm, height_mm) / 900.0
+    px_per_pt = (25.4 / 72.0) / mm_per_px
+    bitmap = page.render(scale=px_per_pt)
+    image = bitmap.to_pil()
+    array = np.array(image.convert("RGB"))
+    array = cv2.cvtColor(array, cv2.COLOR_RGB2BGR)
+    return array, {
+        "width_px": int(array.shape[1]),
+        "height_px": int(array.shape[0]),
+        "page_mm": {"width": round(width_mm, 3), "height": round(height_mm, 3)},
+        "mm_per_px": round(float(mm_per_px), 6),
+    }
+
+
+def op_pdf_png(params: dict) -> dict:
+    _need_engine()
+    if pypdfium2 is None:
+        raise WorkerError("engine_missing", f"pypdfium2 did not import: {PDF_ERROR}")
+    project_id = require(params, "project_id", str)
+    relative = require(params, "path", str)
+    name = safe_name(require(params, "name", str, default="document"))
+    mm_per_px = params.get("mm_per_px")
+    mm_per_px = float(mm_per_px) if mm_per_px is not None else None
+
+    source = project_path(project_id, relative, must_exist=True)
+    document = pypdfium2.PdfDocument(str(source))
+    page = document[0]
+    image, info = _page_to_png(page, mm_per_px)
+    out = project_path(project_id, f"observations/{name}.png")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(out), image)
+    report = {
+        "source": file_record(source),
+        "pages": len(document),
+        "render": info,
+        "files": [file_record(out)],
+    }
+    write_json(project_path(project_id, f"measurements/{name}-render.json"), report)
+    return report
+
+
+def op_svg_png(params: dict) -> dict:
+    _need_engine()
+    if pypdfium2 is None:
+        raise WorkerError("engine_missing", f"svglib/pypdfium2 did not import: {PDF_ERROR}")
+    project_id = require(params, "project_id", str)
+    relative = require(params, "path", str)
+    name = safe_name(require(params, "name", str, default="drawing"))
+    mm_per_px = params.get("mm_per_px")
+    mm_per_px = float(mm_per_px) if mm_per_px is not None else None
+
+    source = project_path(project_id, relative, must_exist=True)
+    try:
+        drawing = svg2rlg(str(source))
+        pdf_bytes = renderPDF.drawToString(drawing)
+        document = pypdfium2.PdfDocument(io.BytesIO(pdf_bytes))
+    except Exception as exc:  # noqa: BLE001
+        raise WorkerError("unreadable_svg", f"svglib could not read {relative}: {exc}") from exc
+    page = document[0]
+    image, info = _page_to_png(page, mm_per_px)
+    out = project_path(project_id, f"observations/{name}.png")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(out), image)
+    report = {
+        "source": file_record(source),
+        "render": info,
+        "files": [file_record(out)],
+    }
+    write_json(project_path(project_id, f"measurements/{name}-render.json"), report)
+    return report
+
+
+OPERATIONS = {
+    "health": op_health,
+    "mesh_png": op_mesh_png,
+    "dxf_png": op_dxf_png,
+    "pdf_png": op_pdf_png,
+    "svg_png": op_svg_png,
+}
 
 if __name__ == "__main__":
     raise SystemExit(serve("render", TOOL, OPERATIONS))

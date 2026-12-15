@@ -1,7 +1,7 @@
 {
   "schema": "lelu.engineering.capabilities/1",
   "generated_by": "engineering/capabilities/probe.py",
-  "generated_utc": "2026-12-15T19:13:14+00:00",
+  "generated_utc": "2026-12-15T19:52:52+00:00",
   "environment": {
     "python": "3.12.3",
     "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
@@ -30,8 +30,14 @@
       "healthy": true,
       "operations": [
         "boolean",
+        "compare",
+        "defects",
         "health",
-        "inspect"
+        "inspect",
+        "ragged_edge",
+        "repair",
+        "revision_diff",
+        "silhouette"
       ],
       "error": null
     },
@@ -58,7 +64,9 @@
       "operations": [
         "dxf_png",
         "health",
-        "mesh_png"
+        "mesh_png",
+        "pdf_png",
+        "svg_png"
       ],
       "error": null
     }
@@ -212,8 +220,14 @@
       "worker": "mesh",
       "worker_operations": [
         "boolean",
+        "compare",
+        "defects",
         "health",
-        "inspect"
+        "inspect",
+        "ragged_edge",
+        "repair",
+        "revision_diff",
+        "silhouette"
       ],
       "runtime_needs": [
         "numpy 2.5.5"
@@ -281,8 +295,14 @@
       "worker": "mesh",
       "worker_operations": [
         "boolean",
+        "compare",
+        "defects",
         "health",
-        "inspect"
+        "inspect",
+        "ragged_edge",
+        "repair",
+        "revision_diff",
+        "silhouette"
       ],
       "runtime_needs": [
         "numpy 2.5.5"
@@ -535,8 +555,14 @@
       "worker": "mesh",
       "worker_operations": [
         "boolean",
+        "compare",
+        "defects",
         "health",
-        "inspect"
+        "inspect",
+        "ragged_edge",
+        "repair",
+        "revision_diff",
+        "silhouette"
       ],
       "runtime_needs": [],
       "input_formats": [],
@@ -638,7 +664,9 @@
       "worker_operations": [
         "dxf_png",
         "health",
-        "mesh_png"
+        "mesh_png",
+        "pdf_png",
+        "svg_png"
       ],
       "runtime_needs": [
         "numpy 2.5.5",
