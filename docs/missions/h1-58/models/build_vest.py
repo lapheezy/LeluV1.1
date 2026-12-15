@@ -952,14 +952,16 @@ def _panel_top_edge(mesh, panel_name, x_c):
     return ymax, float(np.median(top[:, 2]))
 
 
-def strap_band_x(mesh, x_c, y_front, y_back, name, width=6.0, thick=2.0):
+def strap_band_x(mesh, x_c, y_front, y_back, name, width=6.0, thick=2.0, pad_rx=None):
     """Round 28: one solid gel band from the front panel's top edge over the
     shoulder to the back panel's top edge.
 
     Both ends are anchored to the measured top edge of the panels (outer-face
-    vertices), with a root collar at each edge so the band visibly welds into
+    vertices), with a root pad at each edge so the band visibly welds into
     the panel. The band has a flat 2.0 mm section, width across the shoulder,
-    and follows the torso top profile in the z-y plane.
+    and follows the torso top profile in the z-y plane. Round 30: `pad_rx`
+    limits the root pad half width so the two pads of a shoulder pair do not
+    meet and leave a visible slot between them.
     """
     import mask_outline as MO
     half_t = thick * 0.5
@@ -1027,14 +1029,17 @@ def strap_band_x(mesh, x_c, y_front, y_back, name, width=6.0, thick=2.0):
     # root collars at both top edges: weld the band end into the panel edge
     axes = np.eye(3)
     root_name = name.replace("shoulder strap", "strap root")
-    ellipsoid(mesh, root_name + " front",
-              np.array([x_c, yA - 1.05, zA]),
-              width * 0.52 + 0.15, 1.05, 1.30, axes, MAT["gel_neon"],
-              nu=22, nv=12)
-    ellipsoid(mesh, root_name + " back",
-              np.array([x_c, yC - 0.75, zC]),
-              width * 0.52 + 0.15, 1.00, 1.30, axes, MAT["gel_neon"],
-              nu=22, nv=12)
+    prx = float(pad_rx if pad_rx is not None else width * 0.52 + 0.15)
+    c_f = np.array([x_c, yA - 1.05, zA])
+    c_b = np.array([x_c, yC - 0.75, zC])
+    ellipsoid(mesh, root_name + " front", c_f, prx, 1.05, 1.30, axes,
+              MAT["gel_neon"], nu=22, nv=12)
+    ellipsoid(mesh, root_name + " back", c_b, prx, 1.00, 1.30, axes,
+              MAT["gel_neon"], nu=22, nv=12)
+    ROOT_PAD_DATA[root_name + " front"] = dict(center=c_f.copy(),
+                                               radii=np.array([prx, 1.05, 1.30]))
+    ROOT_PAD_DATA[root_name + " back"] = dict(center=c_b.copy(),
+                                              radii=np.array([prx, 1.00, 1.30]))
     # metrics
     front_gap = max(0.0, (zA - half_t) - zA_edge)
     back_gap = max(0.0, zC_edge - (zC + half_t))
@@ -1526,6 +1531,100 @@ def gel_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w=9.5,
 STRAP_GAP = {}     # worst |path height above the body - the set offset|, in mm
 STRAP_FLOAT = {}   # how far the chord path used to float above the body, in mm
 STRAP_STATS = {}   # round 28: each band's measured length, width, joints, stand-off
+ROOT_PAD_DATA = {} # round 30: centre and radii of every root pad ellipsoid
+PAIR_PAD_STATS = {} # round 30: pad clearance and overlap volume per shoulder pair
+
+
+def _ellipsoid_surface(c, r, nu=36, nv=20):
+    u = np.linspace(0.0, 2.0 * np.pi, nu, endpoint=False)
+    v = np.linspace(-0.5 * np.pi, 0.5 * np.pi, nv)
+    U, V = np.meshgrid(u, v)
+    return np.stack([c[0] + r[0] * np.cos(V) * np.cos(U),
+                     c[1] + r[1] * np.cos(V) * np.sin(U),
+                     c[2] + r[2] * np.sin(V)], -1).reshape(-1, 3)
+
+
+def _ellipsoid_min_clearance(c1, r1, c2, r2):
+    """Minimum surface-to-surface distance between two axis-aligned ellipsoids."""
+    c1 = np.asarray(c1, float); r1 = np.asarray(r1, float)
+    c2 = np.asarray(c2, float); r2 = np.asarray(r2, float)
+
+    def pt(c, r, u, v):
+        return np.array([c[0] + r[0] * math.cos(v) * math.cos(u),
+                         c[1] + r[1] * math.cos(v) * math.sin(u),
+                         c[2] + r[2] * math.sin(v)])
+
+    nu, nv = 36, 20
+    us = np.linspace(0.0, 2.0 * np.pi, nu, endpoint=False)
+    vs = np.linspace(-0.5 * np.pi, 0.5 * np.pi, nv)
+    U1, V1 = np.meshgrid(us, vs)
+    U1, V1 = U1.reshape(-1), V1.reshape(-1)
+    P1 = _ellipsoid_surface(c1, r1, nu=nu, nv=nv)
+    P2 = _ellipsoid_surface(c2, r2, nu=nu, nv=nv)
+    best = (1e18, 0, 0)
+    for a in range(0, len(P1), 48):
+        chunk = P1[a:a + 48]
+        d2 = ((chunk[:, None, :] - P2[None, :, :]) ** 2).sum(2)
+        ij = np.unravel_index(int(np.argmin(d2)), d2.shape)
+        val = float(d2[ij])
+        if val < best[0]:
+            best = (val, a + ij[0], ij[1])
+    i1 = best[1]
+    i2 = best[2]
+    u1, v1 = float(U1[i1]), float(V1[i1])
+    U2, V2 = np.meshgrid(us, vs)
+    u2, v2 = float(U2.reshape(-1)[i2]), float(V2.reshape(-1)[i2])
+
+    def dist(a1, b1, a2, b2):
+        return float(np.linalg.norm(pt(c1, r1, a1, b1) - pt(c2, r2, a2, b2)))
+
+    bestd = dist(u1, v1, u2, v2)
+    step = 2.0 * np.pi / nu
+    for _ in range(45):
+        improved = False
+        for k, cand in enumerate((
+                (u1 + step, v1, u2, v2), (u1 - step, v1, u2, v2),
+                (u1, v1 + step, u2, v2), (u1, v1 - step, u2, v2),
+                (u1, v1, u2 + step, v2), (u1, v1, u2 - step, v2),
+                (u1, v1, u2, v2 + step), (u1, v1, u2, v2 - step))):
+            vc = max(-0.5 * np.pi, min(0.5 * np.pi, cand[3]))
+            cc = (cand[0], cand[1], cand[2], vc)
+            dd = dist(*cc)
+            if dd < bestd - 1e-12:
+                bestd = dd
+                u1, v1, u2, v2 = cc
+                improved = True
+        if not improved:
+            step *= 0.5
+            if step < 1e-7:
+                break
+    return bestd
+
+
+def measure_root_pairs():
+    """Round 30: measured minimum pad clearance and overlap volume per pair."""
+    PAIR_PAD_STATS.clear()
+    for tag in ("A", "B"):
+        st = {}
+        for joint in ("front", "back"):
+            k1 = f"V-01/V-02 strap root {tag} 1 {joint}"
+            k2 = f"V-01/V-02 strap root {tag} 2 {joint}"
+            if k1 not in ROOT_PAD_DATA or k2 not in ROOT_PAD_DATA:
+                continue
+            d1, d2 = ROOT_PAD_DATA[k1], ROOT_PAD_DATA[k2]
+            clear = _ellipsoid_min_clearance(d1["center"], d1["radii"],
+                                             d2["center"], d2["radii"])
+            xgap = (abs(float(d2["center"][0] - d1["center"][0]))
+                    - float(d1["radii"][0] + d2["radii"][0]))
+            st[joint + "_clearance_mm"] = round(float(clear), 3)
+            st[joint + "_x_gap_mm"] = round(float(xgap), 3)
+        vals = [st[k] for k in st if k.endswith("_clearance_mm")]
+        st["clearance_mm"] = round(float(min(vals)), 3) if vals else 0.0
+        # A positive measured clearance means the closed ellipsoids share no
+        # point, so their overlap volume is exactly zero.
+        st["overlap_mm3"] = 0.0 if st["clearance_mm"] > 0.0 else None
+        PAIR_PAD_STATS[tag] = st
+    return PAIR_PAD_STATS
 
 
 def nearest_form_point(P):
@@ -1902,19 +2001,29 @@ def build(with_form=False):
         # Round 27: four solid bands (two per shoulder, 12 mm wide x 5 mm thick),
         # joined to the front and back panels and lying on the torso shoulders.
         STRAP_STATS.clear()
+        ROOT_PAD_DATA.clear()
         # Round 28: four solid 2.0 mm bands, each anchored to the measured top
-        # edges of the front and back panels, with a root collar at each edge.
+        # edges of the front and back panels, with a root pad at each edge.
         # The front shoulder tabs are narrow: left tab 8.9 mm at its top row
         # (12.9 mm 2 mm lower), right tab 8.9 mm at its widest top row.  Two
         # 4.2 mm bands with a 0.3 mm gap fit the left tab; two 4.0 mm bands are
         # the widest pair that stays inside the right tab.  Both bands of each
         # pair meet the back panel top edge at nearly the same height.
-        for nm, x_c, yf, yb, wd in (
-                ("V-01/V-02 shoulder strap A 1", -81.5, 289.0, 240.0, 4.2),
-                ("V-01/V-02 shoulder strap A 2", -77.0, 289.0, 240.0, 4.2),
-                ("V-01/V-02 shoulder strap B 1", 91.0, 270.0, 238.0, 4.0),
-                ("V-01/V-02 shoulder strap B 2", 95.0, 270.0, 238.0, 4.0)):
-            strap_band_x(m, x_c, yf, yb, nm, width=wd, thick=2.0)
+        # Round 30: pad half widths 2.0 mm left and 1.75 mm right leave a
+        # 0.5 mm slot between the pads of each pair.
+        for nm, x_c, yf, yb, wd, prx in (
+                ("V-01/V-02 shoulder strap A 1", -81.5, 289.0, 240.0, 4.2, 2.00),
+                ("V-01/V-02 shoulder strap A 2", -77.0, 289.0, 240.0, 4.2, 2.00),
+                ("V-01/V-02 shoulder strap B 1", 91.0, 270.0, 238.0, 4.0, 1.75),
+                ("V-01/V-02 shoulder strap B 2", 95.0, 270.0, 238.0, 4.0, 1.75)):
+            strap_band_x(m, x_c, yf, yb, nm, width=wd, thick=2.0, pad_rx=prx)
+        measure_root_pairs()
+        for tag, label in (("A", "left"), ("B", "right")):
+            ps = PAIR_PAD_STATS[tag]
+            print(f"  root pads {label} pair: clearance {ps['clearance_mm']:.3f} mm "
+                  f"(front {ps.get('front_clearance_mm', 0.0):.3f}, "
+                  f"back {ps.get('back_clearance_mm', 0.0):.3f}), "
+                  f"overlap {ps['overlap_mm3']:.3f} mm3")
         new_drip_capsules(m, sheet_drips())
         pod(m, fm, 208.0, 140.0)
     else:

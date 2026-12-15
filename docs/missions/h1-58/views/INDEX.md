@@ -201,3 +201,15 @@ These are masks at 0.5 mm per pixel from the straight-on orthographic camera
 | `round28-04-side-ortho.png` | Updated from final tree: side view on body with grey torso, webbing/buckles, gel wrap and thin strap profile. |
 | `round28-05-side-body-hidden.png` | Updated from final tree: side view without body, separate shells, hardware in gap and flat strap pair joining panel top edges. |
 | `round28-09-hem-front-closeup.png` | Updated from final tree: 3.1x front hem with twelve separate smooth capsules, own roots, zero touching pairs. |
+
+## Round 30 — separate root pads with a slot at each pair joint
+
+| File | What it proves |
+|---|---|
+| `round30-01-left-pair-joint.png` | Close on the left pair back joint: two distinct oval root pads with a visible slot (0.5 mm in x) and flat band ends; minimum pad clearance 1.003 mm, overlap 0.000 mm3. |
+| `round30-02-right-pair-joint.png` | Close on the right pair back joint: two separate flat band ends and root pads with a visible slot; minimum pad clearance 1.099 mm, overlap 0.000 mm3. |
+| `round28-01-front-ortho.png` | Updated from final tree: 623 x 824 front gel mask, 18 bays open, 12 drip fingers. |
+| `round28-02-diff.png` | Updated from final tree: sheet difference mostly grey overlap with thin red/blue rims, pattern IoU 0.9501. |
+| `round28-03-back-ortho.png` | Updated from final tree: back panel with 14 openings/nodes on body and both strap pairs at the shoulder top. |
+| `round28-04-side-ortho.png` | Updated from final tree: side view on body with grey torso, webbing/buckles and gel wrap. |
+| `round28-09-hem-front-closeup.png` | Updated from final tree: 3.1x front hem with twelve separate smooth capsules and own roots, zero touching pairs. |

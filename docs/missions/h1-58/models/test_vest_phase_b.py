@@ -496,6 +496,13 @@ class B2Round6(unittest.TestCase):
         self.assertLessEqual(st["back_panel_move_max_mm"], 0.5, st)
         self.assertLessEqual(st["back_gap_pull_moved_points"], 2, st)
 
+    def test_root_pads_of_each_pair_have_a_slot(self):
+        """Round 30: each shoulder pair has >= 0.4 mm pad clearance and zero overlap."""
+        self.assertEqual(set(bv.PAIR_PAD_STATS), {"A", "B"}, bv.PAIR_PAD_STATS)
+        for tag, st in bv.PAIR_PAD_STATS.items():
+            self.assertGreaterEqual(st["clearance_mm"], 0.4, (tag, st))
+            self.assertEqual(st["overlap_mm3"], 0.0, (tag, st))
+
 
 class MaskPanelTests(unittest.TestCase):
     """Round 16: the front panel built from the cleaned mask."""

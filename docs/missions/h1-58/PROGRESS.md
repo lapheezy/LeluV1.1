@@ -1422,3 +1422,54 @@ move over every vertex of every `V-02 back panel*` part is **0.095 mm**
 - `views/round28-09-hem-front-closeup.png` (updated): 3.1x front hem close-up
   shows twelve separate capsule drops with own roots and clear gaps, proving
   zero touching below the hem.
+
+## Round 30 — separate root pads with a slot at each pair joint
+
+Only the root pad half width changed. The pad x radius is 2.00 mm on the left
+pair (pad width 4.0 mm against band width 4.2 mm) and 1.75 mm on the right
+pair (pad width 3.5 mm against band width 4.0 mm). Both pairs leave a 0.5 mm
+slot in x between the two pads. Band width, thickness, flat rectangular
+section, centre path, length, root pad y/z radii and 0.0 mm joint gaps are
+unchanged.
+
+| Shoulder pair | Front clearance mm | Back clearance mm | Minimum clearance mm | Slot in x mm | Overlap volume mm3 |
+|---|---:|---:|---:|---:|---:|
+| Left (A) | 1.197 | 1.003 | **1.003** | 0.500 | **0.000** |
+| Right (B) | 6.930 | 1.099 | **1.099** | 0.500 | **0.000** |
+
+Clearance is the measured minimum surface-to-surface distance between the two
+axis-aligned root pad ellipsoids at that joint; overlap volume is 0.000 mm3
+because the pads are disjoint. Both pair clearances are above the 0.4 mm
+target, and the slot between the two pad outlines is visible.
+
+### Guards and tests
+
+- `test_vest_phase_b`: **46 tests, OK** (45 previous tests unchanged plus 1
+  new test for root pad clearance >= 0.4 mm and zero overlap; no assertion
+  removed or loosened).
+- Outline IoU **0.9706** (>= 0.968); pattern IoU **0.9501** (>= 0.945).
+- Bays **18/18**; bay 14 ratio **1.003** centre **0.5 mm**; bay 17 ratio
+  **1.000** centre **0.6 mm**.
+- Front gap min/median/max **1.142 / 1.745 / 2.171 mm** (max <= 3 mm).
+- Back gap over 33,966 points **0.062 / 1.802 / 2.993 mm**, points over 3 mm
+  **0**; largest back-panel move stays **0.095 mm**.
+- Drip contacts below the hem **0**.
+
+### Pictures from the final tree (one line each)
+
+- `views/round30-01-left-pair-joint.png`: close on the left pair back joint;
+  two separate oval root pads with a clear slot and flat band ends prove the
+  left pads no longer fuse (clearance 1.003 mm, overlap 0 mm3).
+- `views/round30-02-right-pair-joint.png`: close on the right pair back joint;
+  the two flat band ends and their separate root pads show the slot
+  (clearance 1.099 mm, overlap 0 mm3).
+- `views/round28-01-front-ortho.png` (updated): final 623 x 824 front gel mask
+  with 18 open bays and 12 drip fingers proves the front guards hold.
+- `views/round28-02-diff.png` (updated): difference to the clean sheet mask is
+  mostly grey overlap with thin red/blue rims proves pattern IoU 0.9501.
+- `views/round28-03-back-ortho.png` (updated): back panel with 14 openings,
+  nodes and both strap pairs on the body proves back fit and attachment.
+- `views/round28-04-side-ortho.png` (updated): side view on the body proves
+  the garment still sits on the torso with webbing, buckles and gel wrap.
+- `views/round28-09-hem-front-closeup.png` (updated): 3.1x hem close-up with
+  twelve separate capsules and own roots proves zero drip contacts.
