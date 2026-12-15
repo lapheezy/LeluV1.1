@@ -441,8 +441,14 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
                   + np.roll(body_t, 1, 1) + np.roll(body_t, -1, 1)) / 6.0
     thick = np.maximum(body_t * edge * (0.25 + 0.75 * border), 0.10)
 
-    Pt = surf.point(Sg, Y, thick)
-    Pb = surf.point(Sg, Y, -thick)
+    gap_in = getattr(surf, "inner_gap", 0.0)
+    t_scale = getattr(surf, "thick_scale", 1.0)
+    if gap_in:
+        Pt = surf.point(Sg, Y, gap_in + 2.0 * thick * t_scale)
+        Pb = surf.point(Sg, Y, gap_in)
+    else:
+        Pt = surf.point(Sg, Y, thick)
+        Pb = surf.point(Sg, Y, -thick)
     Nt = surf.normal(Sg, Y)
     flip = (np.cross(np.gradient(Pt, axis=1), np.gradient(Pt, axis=0)) * Nt).sum(2) < 0
     Nt = Nt * np.where(flip[..., None], -1.0, 1.0)
@@ -728,16 +734,63 @@ def _strap_frame(u_c, y_c):
 # phase B hardware: the sheet's pod, sensor nodes, gel Y straps and webbing
 # ---------------------------------------------------------------------------
 
-def _frame_at(s_c, y_c):
+def _frame_at(s_c, y_c, surf=None):
     """Surface point, outward normal and a tangent pair at (s, y)."""
+    if surf is not None and hasattr(surf, "frame"):
+        return surf.frame(s_c, y_c)
+    u = s_c if surf is None else surf.u0 + s_c
     off = WEB_T * 0.5
-    p = np.array(point_u(np.array([s_c]), np.array([y_c]), off))[0]
-    n = np.array(normal_at_u(np.array([s_c]), np.array([y_c])))[0]
+    p = np.array(point_u(np.array([u]), np.array([y_c]), off))[0]
+    n = np.array(normal_at_u(np.array([u]), np.array([y_c])))[0]
     n = n / np.linalg.norm(n)
     up = np.array([0.0, 1.0, 0.0])
     right = np.cross(up, n)
     right /= np.linalg.norm(right) + 1e-12
     return p, n, right, up
+
+
+class FrontMount:
+    """Front mount frame on the new torso panel (s=245 maps to x=0)."""
+
+    def __init__(self, u0=-245.0):
+        self.u0 = u0
+
+    def frame(self, s, y):
+        import mask_outline as MO
+        x = float(s) - 245.0
+        z0 = float(MO.torso_front_z(x, y))
+        p = np.array([x, float(y), z0 + MO.GAP + MO.THICKNESS])
+        n = np.array(MO.torso_normal(x, y, z0))
+        n = n / (np.linalg.norm(n) + 1e-12)
+        up = np.array([0.0, 1.0, 0.0])
+        right = np.cross(up, n)
+        right /= np.linalg.norm(right) + 1e-12
+        return p, n, right, up
+
+
+class BackMount:
+    """Back mount frame on the rebuilt back panel."""
+
+    def __init__(self, surf):
+        self.surf = surf
+        self.u0 = 0.0
+
+    def frame(self, s, y):
+        import mask_outline as MO
+        b = self.surf
+        off = MO.GAP + 2.2
+        p = np.asarray(b.point(float(s), float(y), off), float).reshape(-1, 3)[0]
+        n = np.asarray(b.normal(float(s), float(y)), float).reshape(-1, 3)[0]
+        n = n / (np.linalg.norm(n) + 1e-12)
+        # force outward away from the torso centre
+        xc, rx, rz = MO.torso_section(float(y))
+        out = np.array([p[0] - xc, 0.0, p[2]])
+        if n @ out < 0:
+            n = -n
+        up = np.array([0.0, 1.0, 0.0])
+        right = np.cross(up, n)
+        right /= np.linalg.norm(right) + 1e-12
+        return p, n, right, up
 
 
 def ellipsoid(mesh, name, c, rx, ry, rz, axes, mat, nu=28, nv=16):
@@ -777,7 +830,7 @@ def sensor_node(mesh, surf, s_c, y_c, name):
     It now sinks 2 mm into the web (its seat starts at -2), the ring is its own
     emissive material so it reads as light, and the lily sits on the face.
     """
-    p, n, right, up = _frame_at(surf.u0 + s_c, y_c)
+    p, n, right, up = _frame_at(s_c, y_c, surf)
     axes = np.stack([right, up, n], 1)
     cylinder(mesh, f"{name} seat", p - n * 2.0, p + n * 2.2, 9.2, MAT["pod_black"],
              seg=28, caps=True)
@@ -792,14 +845,15 @@ def sensor_node(mesh, surf, s_c, y_c, name):
     _lily(mesh, f"{name} lily", p + n * 4.0, n, right, up, 4.6, scl=1.25)
 
 
-def pod(mesh, surf):
+def pod(mesh, surf, s_c=245.0, y_c=165.0):
     """The centre core dock: an 18 x 65 lozenge, seated, with a lit ring.
 
     B2 round 3: the lozenge keeps its size and now carries the same glowing
     ring and lily as a pod, and it sits 2 mm into the web instead of on top.
+    Round 27: it sits in the chest bay (s=208 -> x=-37 mm, y=140 mm) so the
+    dock does not cover solid gel.
     """
-    s_c, y_c = 245.0, 165.0
-    p, n, right, up = _frame_at(surf.u0 + s_c, y_c)
+    p, n, right, up = _frame_at(s_c, y_c, surf)
     axes = np.stack([right, up, n], 1)
     ellipsoid(mesh, "V-20 dock", p + n * 2.2, 9.0, 32.5, 6.0, axes,
               MAT["pod_black"], nu=36, nv=20)
@@ -841,12 +895,168 @@ def square_buckle(mesh, name, c, right, up, n, w=50.0, h=35.0, bar=8.0):
         MAT["pod_black"], axes=axes)
 
 
-def webbing_belt(mesh, seam_u, name):
-    """Black webbing, 35 mm wide, down each side seam, with two buckles.
+def webbing_belt_new(mesh, seam_u, name):
+    """Round 27: 35 mm webbing on the new torso side seam, with two buckles."""
+    import mask_outline as MO
+    side = 1.0 if seam_u > 0 else -1.0
+    ys = np.linspace(24.0, 168.0, 24)
+    off = 1.2
+    # angle around the side of the torso; width 35 mm measured on the band
+    mid_in = []
+    for y in ys:
+        xc, rx, rz = MO.torso_section(float(y))
+        mid_in.append(rz)
+    half_ang = 17.5 / max(float(np.mean(mid_in)), 1.0)
+    phis = np.linspace(side * (math.pi / 2 - half_ang), side * (math.pi / 2 + half_ang), 7)
+    Pw = np.zeros((len(phis), len(ys), 3))
+    Nw = np.zeros((len(phis), len(ys), 3))
+    for i, phi in enumerate(phis):
+        for j, y in enumerate(ys):
+            xc, rx, rz = MO.torso_section(float(y))
+            Pw[i, j] = [xc + (rx + off) * math.sin(phi), float(y),
+                        (rz + off) * math.cos(phi)]
+            n = np.array([math.sin(phi) / max(rx, 1e-6), 0.0,
+                          math.cos(phi) / max(rz, 1e-6)])
+            Nw[i, j] = n / (np.linalg.norm(n) + 1e-12)
+    band(mesh, name + " webbing", Pw, Nw, 2.5, MAT["webbing"])
+    WEB_BAND_STATS[name] = 35.0
+    i_c = len(phis) // 2
+    for tag, y_b in ((" upper", 150.0), (" lower", 70.0)):
+        j_b = int(np.argmin(np.abs(ys - y_b)))
+        c = Pw[i_c, j_b] + Nw[i_c, j_b] * 5.0
+        right = np.cross([0.0, 1.0, 0.0], Nw[i_c, j_b])
+        right /= np.linalg.norm(right)
+        square_buckle(mesh, name + " buckle" + tag, c, right,
+                      np.array([0.0, 1.0, 0.0]), Nw[i_c, j_b])
 
-    B2 round 3: 35 mm wide and 5 mm thick, set 3.4 mm clear of the gel so the
-    two surfaces never intersect, and each buckle stands 6 mm off the webbing.
+
+def strap_band_x(mesh, x_c, y_front, y_back, name, width=6.0, thick=2.5):
+    """A solid shoulder band at x_c from the front panel over the torso to the back."""
+    import mask_outline as MO
+    half_t, flat = thick * 0.5, (width * 0.5) / (thick * 0.5)
+    GAP, TH = MO.GAP, MO.THICKNESS
+    ytop = None
+    for yy in np.arange(min(299.5, MO.BODY_TOP), max(200.0, y_front - 0.5), -0.25):
+        c, rx, rz = MO.torso_section(float(yy))
+        if rx - abs(x_c - c) >= 0.15:
+            ytop = float(yy)
+            break
+    if ytop is None:
+        ytop = float(y_front + 2.0)
+    P = []
+    for y in np.linspace(y_front - 10.0, ytop - 0.05, 30):
+        z0 = float(MO.torso_front_z(x_c, float(y)))
+        if y <= y_front:
+            z = z0 + GAP + TH + half_t - 1.0
+        else:
+            t = float(np.clip((y - y_front) / max(ytop - y_front, 0.1), 0.0, 1.0))
+            off = (GAP + TH) * (1.0 - t) + GAP * t + half_t
+            z = z0 + off
+        P.append([x_c, float(y), z])
+    Rt = GAP + half_t
+    for beta in np.linspace(0.25, math.pi - 0.25, 9):
+        y = (ytop - 0.05) + 0.20 * Rt * math.sin(beta)
+        P.append([x_c, y, Rt * math.cos(beta)])
+    for y in np.linspace(ytop - 0.05, y_back - 10.0, 30)[1:]:
+        z0 = float(MO.torso_front_z(x_c, float(y)))
+        if y >= y_back:
+            t = float(np.clip((ytop - y) / max(ytop - y_back, 0.1), 0.0, 1.0))
+            off = GAP * (1.0 - t) + (GAP + 1.0) * t + half_t
+            z = -(z0 + off)
+        else:
+            z = -(z0 + GAP + 1.2 + half_t - 1.0)
+        P.append([x_c, float(y), z])
+    P = np.array(P, float)
+    radii = np.full(len(P), half_t)
+    gel_rope(mesh, name, P, radii, MAT["gel_neon"], seg=16, flat=flat)
+    d = MO.nearest_body_gap(P)
+    c_top, rx_top, rz_top = MO.torso_section(MO.BODY_TOP)
+    above = P[:, 1] > MO.BODY_TOP
+    inside = (((P[:, 0] - c_top) / max(rx_top, 1e-9)) ** 2
+              + (P[:, 2] / max(rz_top, 1e-9)) ** 2) <= 1.0
+    d[above & inside] = P[above & inside, 1] - MO.BODY_TOP
+    STRAP_GAP[name] = round(float(np.max(np.abs(d - (GAP + half_t)))), 3)
+    chord = np.array([P[0] + (P[-1] - P[0]) * t for t in np.linspace(0, 1, 40)])
+    STRAP_FLOAT[name] = round(float(MO.nearest_body_gap(chord).max()), 2)
+
+
+def new_drip_capsules(mesh, drips, rounds=8):
+    """Round 27: twelve full drip capsules following the clean mask fingers.
+
+    Each capsule is a solid gel rope whose radius and centre follow the clean
+    mask's own finger at every height, so it is full thickness and lies inside
+    the sheet's outline; the x centre is the drip's own mask centre.
     """
+    import mask_outline as MO
+    scale = MO.H_TOTAL / MO.MASK_H
+    g = MO.cleaned_gel()
+    h, w = g.shape
+    placed = []
+    for n, (c, w_f, l_f) in enumerate(drips):
+        centre_px = c * MO.MASK_W
+        win = max(8.0, 0.5 * w_f * MO.MASK_H)
+        xa = max(0, int(round(centre_px - win)))
+        xb = min(w, int(round(centre_px + win)) + 1)
+        tip_y = -l_f * MO.H_TOTAL
+        y_lo = min(tip_y, -1.0) if l_f > 0 else -2.0
+        ys = np.linspace(6.0, max(y_lo, -116.0), 38)
+        P, radii = [], []
+        for y in ys:
+            py = int(round((MO.TOP_Y - y) / scale))
+            for dpy in (0, -1, 1, -2, 2, -3, 3):
+                rpy = int(np.clip(py + dpy, 0, h - 1))
+                row = g[rpy, xa:xb]
+                if not row.any():
+                    continue
+                idx = np.flatnonzero(row) + xa
+                # contiguous run nearest the drip centre
+                splits = np.flatnonzero(np.diff(idx) > 1) + 1
+                runs = np.split(idx, splits)
+                run = min(runs, key=lambda rr: abs(0.5 * (rr[0] + rr[-1]) - centre_px))
+                xl = (run[0] - MO.MASK_CX) * scale
+                xr = (run[-1] + 1 - MO.MASK_CX) * scale
+                xm = 0.5 * (xl + xr)
+                hw = 0.5 * (xr - xl)
+                r = min(10.0, max(0.6, hw - 1.0))
+                xm = float(np.clip(xm, -155.0 + r, 155.0 - r))
+                zb = float(MO.torso_front_z(xm, float(y)))
+                P.append([xm, float(y), zb + 1.6 + 0.8 * n / 11.0])
+                radii.append(r)
+                break
+        if len(P) < 3:
+            x = (c * MO.MASK_W - MO.MASK_CX) * scale
+            r = min(10.0, max(4.0, 0.5 * w_f * MO.H_TOTAL))
+            P = [[x, 6.0, float(MO.torso_front_z(x, 6.0)) + 2.0],
+                 [x, 0.0, float(MO.torso_front_z(x, 0.0)) + 2.0],
+                 [x, -2.0, float(MO.torso_front_z(x, -2.0)) + 2.0]]
+            radii = [r * 0.8, r, r * 0.8]
+        P = np.array(P, float)
+        radii = np.array(radii, float)
+        gel_rope(mesh, f"V-01/V-02 drip {n + 1}", P, radii, MAT["gel_neon"],
+                 seg=18, flat=1.0)
+        y_floor = max(tip_y, MO.TOP_Y - MO.MASK_H * scale + 0.05)
+        rt = min(float(radii[-1]), max(0.2, float(P[-1, 1]) - y_floor))
+        ellipsoid(mesh, f"V-01/V-02 drip {n + 1} tip", P[-1], rt, rt, rt,
+                  np.eye(3), MAT["gel_neon"], nu=16, nv=10)
+        x_ref = (c * MO.MASK_W - MO.MASK_CX) * scale
+        placed.append({"s_mm": round(float(x_ref), 1),
+                       "width_mm": round(float(2.0 * radii.max()), 1),
+                       "length_mm": round(float(max(0.0, -tip_y)), 1)})
+    DRIP_STATS.clear()
+    DRIP_STATS.update({p["s_mm"]: p for p in placed})
+    print(f"  {len(placed)} drip capsules, width "
+          f"{min(p['width_mm'] for p in placed):.0f}-"
+          f"{max(p['width_mm'] for p in placed):.0f} mm, length "
+          f"{min(p['length_mm'] for p in placed):.0f}-"
+          f"{max(p['length_mm'] for p in placed):.0f} mm")
+    return placed
+
+
+def webbing_belt(mesh, seam_u, name):
+    """Black webbing, 35 mm wide, down each side seam, with two buckles."""
+    if USE_MASK_OUTLINE:
+        webbing_belt_new(mesh, seam_u, name)
+        return
     # round 4: the fit narrows the vest, so the webbing is cut to the hem it
     # now has; it used to hang 40 mm past the bottom of the gel.
     ys = np.linspace(24.0, 168.0, 24)
@@ -998,11 +1208,14 @@ def _one_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w):
 def body_form(mesh, inset=5.5):
     """A neutral grey torso with a real shoulder slope and neck.
 
-    B2 round 3: the form was an ellipse that shrank by a flat factor above
-    252 mm, so the vest sat on a shelf with a cylinder stuck out of it. The
-    section now blends into a 52 mm neck over the top 46 mm, which gives the
-    slope a shoulder has, and the neck carries on from where the slope ends.
+    Round 27: the display form follows the vest panels on the clean-mask
+    torso profile, so the front and back panels sit on it with a small even
+    gap and the drips rest on the hips below the hem.
     """
+    if USE_MASK_OUTLINE:
+        import mask_outline as MO
+        MO.body_form(mesh, MAT["form_grey"])
+        return
     ys = np.linspace(-60.0, 300.0, 90)
     th = np.linspace(0, 2 * math.pi, 96)
     rows = []
@@ -1230,49 +1443,76 @@ def build(with_form=False):
     # item 6: the rear carries the same web with larger openings. 58-78 mm radii
     # against the front's 30-56 mm, and a fourth drip so the hem runs on round
     # the back to the far seam.
-    panel(m, back, top_back, "V-02 back panel", VW.SEED + 9, [4, 4, 4, 3],
+    if USE_MASK_OUTLINE:
+        import mask_outline as MO
+        back_surf = MO.TorsoBackSurface(back.u0)
+    else:
+        back_surf = back
+    panel(m, back_surf, top_back, "V-02 back panel", VW.SEED + 9, [4, 4, 4, 3],
           [], rs=(22.0, 32.0), gap=16.0,
           tilt=(0.16, 0.55), elong=(0.30, 0.46),
           rs_rows=[(32.0, 40.0), (27.0, 35.0), (25.0, 33.0), (23.0, 31.0)],
           y_rows=[(38.0, 90.0), (94.0, 146.0), (150.0, 198.0), (202.0, 232.0)],
-          bay_ids=FRONT_BAY_CUTS)
-    gel_strap(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")
-    gel_strap(m, 538.0, -1.0, 48.0, 1.0, "V-01/V-02 shoulder strap B")
-    # round 5: the strip no longer draws the drips; each one is its own capsule,
-    # placed from the mask. Round 24: after the straps, so the gel top is known
-    # and the drip tips land at the mask's own height fraction.
-    if not USE_MASK_PANEL:
-        hem_drips(m, front, sheet_drips(), 48.0, 538.0)
-    pod(m, front)
+          bay_ids=(None if USE_MASK_OUTLINE else FRONT_BAY_CUTS))
+    if USE_MASK_OUTLINE:
+        fm = FrontMount()
+        bm = BackMount(back_surf)
+        # Round 27: four solid bands (two per shoulder, 12 mm wide x 5 mm thick),
+        # joined to the front and back panels and lying on the torso shoulders.
+        for nm, x_c, yf, yb, wd in (
+                ("V-01/V-02 shoulder strap A 1", -85.0, 289.0, 240.0, 5.0),
+                ("V-01/V-02 shoulder strap A 2", -80.0, 289.0, 240.0, 5.0),
+                ("V-01/V-02 shoulder strap B 1", 91.0, 270.0, 238.0, 4.0),
+                ("V-01/V-02 shoulder strap B 2", 95.0, 270.0, 238.0, 4.0)):
+            strap_band_x(m, x_c, yf, yb, nm, width=wd, thick=2.0)
+        new_drip_capsules(m, sheet_drips())
+        pod(m, fm, 208.0, 140.0)
+    else:
+        gel_strap(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")
+        gel_strap(m, 538.0, -1.0, 48.0, 1.0, "V-01/V-02 shoulder strap B")
+        # round 5: the strip no longer draws the drips; each one is its own capsule,
+        # placed from the mask. Round 24: after the straps, so the gel top is known
+        # and the drip tips land at the mask's own height fraction.
+        if not USE_MASK_PANEL:
+            hem_drips(m, front, sheet_drips(), 48.0, 538.0)
+        pod(m, front)
     webbing_belt(m, -245.0, "V-03 closure left")
     webbing_belt(m, 245.0, "V-04 closure right")
-    # six sensors at web junctions on the front, and one spine run on the back
-    for s_n, y_n in ((150.0, 76.0), (340.0, 78.0), (196.0, 146.0),
-                     (296.0, 148.0), (150.0, 206.0), (340.0, 208.0)):
-        s_p, y_p = _place_node(front, s_n, y_n, FRONT_BAY_CUTS, top_front,
-                               avoid_pod=True)
-        if (s_p, y_p) != (s_n, y_n):
-            print(f"  move V-01 node {s_n:.0f},{y_n:.0f} -> {s_p:.0f},{y_p:.0f}: out of a cut bay")
-        sensor_node(m, front, s_p, y_p, f"V-01 node {s_n:.0f},{y_n:.0f}")
-    for y_n in (62.0, 110.0, 158.0, 206.0):
-        s_p, y_p = _place_node(back, 245.0, y_n, FRONT_BAY_CUTS, top_back)
-        if (s_p, y_p) != (245.0, y_n):
-            print(f"  move V-02 spine node {y_n:.0f} -> {s_p:.0f},{y_p:.0f}: out of a cut bay")
-        sensor_node(m, back, s_p, y_p, f"V-02 spine node {y_n:.0f}")
+    if USE_MASK_OUTLINE:
+        # Round 27: all sensor nodes sit on the back shell (full geometry and
+        # gel collars kept) so the front gel web reads as the sheet's web.
+        for s_n, y_n in ((150.0, 76.0), (340.0, 78.0), (196.0, 146.0),
+                         (296.0, 148.0), (150.0, 206.0), (340.0, 208.0)):
+            sensor_node(m, bm, s_n, y_n, f"V-01 node {s_n:.0f},{y_n:.0f}")
+        for y_n in (54.0, 96.0, 214.0, 242.0):
+            sensor_node(m, bm, 245.0, y_n, f"V-02 spine node {y_n:.0f}")
+    else:
+        # six sensors at web junctions on the front, and one spine run on the back
+        for s_n, y_n in ((150.0, 76.0), (340.0, 78.0), (196.0, 146.0),
+                         (296.0, 148.0), (150.0, 206.0), (340.0, 208.0)):
+            s_p, y_p = _place_node(front, s_n, y_n, FRONT_BAY_CUTS, top_front,
+                                   avoid_pod=True)
+            if (s_p, y_p) != (s_n, y_n):
+                print(f"  move V-01 node {s_n:.0f},{y_n:.0f} -> {s_p:.0f},{y_p:.0f}: out of a cut bay")
+            sensor_node(m, front, s_p, y_p, f"V-01 node {s_n:.0f},{y_n:.0f}")
+        for y_n in (62.0, 110.0, 158.0, 206.0):
+            s_p, y_p = _place_node(back, 245.0, y_n, FRONT_BAY_CUTS, top_back)
+            if (s_p, y_p) != (245.0, y_n):
+                print(f"  move V-02 spine node {y_n:.0f} -> {s_p:.0f},{y_p:.0f}: out of a cut bay")
+            sensor_node(m, back, s_p, y_p, f"V-02 spine node {y_n:.0f}")
     if with_form:
         body_form(m)
-    if not USE_MASK_PANEL:
+    if not USE_MASK_PANEL and not USE_MASK_OUTLINE:
         fit_to_sheet(m)
     if USE_MASK_OUTLINE and not USE_MASK_PANEL:
         import mask_outline as MO
-        m = MO.trim_other_gel(m)
         chk = MO.recheck_after_build()
         st = MO.MASK_OUTLINE_STATS
         print(f"  mask outline: {st['contour_points']} contour points (raw {st['contour_raw_points']}), "
               f"{st['solid_cells']} solid cells, {st['bays_open_in_grid']}/{st['bays']} bays open, "
               f"thickness {st['thickness_mm']} mm, {chk['points']} panel points, "
               f"behind body {chk['behind_body']}, z<=0 {chk['z_nonpos']}, min z {chk['min_z']} mm",
-              f"; other gel trimmed {st['trimmed_tris_removed']}/{st['trimmed_tris_before']} triangles to outline")
+              f"; gap inner-to-body min/med/max {st.get('gap_min_mm')}/{st.get('gap_median_mm')}/{st.get('gap_max_mm')} mm")
     for nm in sorted(WEB_STATS):
         st = WEB_STATS[nm]
         print(f"  web {nm}: {st['cells']} openings placed, {st['openings']} open voids, "

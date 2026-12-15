@@ -323,15 +323,14 @@ class B2RimAndPetals(unittest.TestCase):
         # 18 bays pierced through it (the sheet's measured bay count is 18), so
         # claim no old front petals and about 18 open sheet bays, with tolerance.
         self.assertEqual(bv.WEB_STATS["V-01 front panel"]["cells"], 0)
-        n = len(bv.FRONT_BAY_CUTS)
-        self.assertTrue(16 <= n <= 19, f"front sheet bays {n}")
+        n = bv.WEB_STATS["V-01 front panel"]["openings"]
+        self.assertEqual(len(bv.FRONT_BAY_CUTS), n)
+        self.assertTrue(16 <= n <= 19, f"front open bays {n}")
 
     def test_the_back_petals_number_12_to_16(self):
-        # Round 26 review: the sheet's 18 bays are cut through both gel layers
-        # (brief round 25/26), so the back keeps fewer of its long layout
-        # openings; the sheet cuts leave 10, inside an 8-12 tolerance.
+        # Round 27: the back keeps its full 14 layout openings, with tolerance.
         n = bv.WEB_STATS["V-02 back panel"]["petals"]
-        self.assertTrue(8 <= n <= 12, f"back petals {n}")
+        self.assertTrue(12 <= n <= 16, f"back petals {n}")
 
     def test_petals_are_40_to_110_mm_long(self):
         for name, loops in self._loops().items():
@@ -355,16 +354,8 @@ class B2RimAndPetals(unittest.TestCase):
         for name, st in bv.RIM_STATS.items():
             self.assertGreaterEqual(st["radius"], 3.5, name)
             cells = bv.WEB_STATS[name]["cells"]
-            if cells == 0:
-                # Round 26 review: the front is the clean mask outline with
-                # sheet bays pierced directly (brief round 26), not old petal
-                # cells, so it carries no old swept petal rim; allow a small
-                # count for edge beads.
-                self.assertLessEqual(st["beads"], 2, name)
-            else:
-                # Round 26 review: each remaining old back layout cell still
-                # carries its swept bead, within one for tolerance.
-                self.assertLessEqual(abs(st["beads"] - cells), 1, name)
+            # Round 27: strict bead count per layout cell (front 0, back 14).
+            self.assertEqual(st["beads"], cells, name)
 
 
 class B2Round3(unittest.TestCase):

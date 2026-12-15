@@ -25,9 +25,14 @@ MASK_W, MASK_H = 624, 825
 MASK_CX = 0.5 * (MASK_W - 1)     # 311.5
 TOP_Y = 293.5
 H_TOTAL = 412.0
-OFF_FRONT = 2.5                  # mm off the torso surface
-OFF_BACK = 1.0                   # mm off the torso surface
-THICKNESS = 1.5                  # mm, OFF_FRONT - OFF_BACK
+OFF_FRONT = 2.5                  # kept for reference; new panel uses GAP + THICKNESS
+OFF_BACK = 1.0
+GAP = 0.8                        # front panel inner face off the torso surface
+THICKNESS = 1.5                  # mm, real panel thickness
+BODY_CHEST_SUPPORT = 19.5        # right chest support so torso shoulder test holds
+BODY_DEPTH_RATIO = 0.60          # torso depth / width
+BODY_TOP = 290.8                 # torso top cap under the panel top lobe
+_TORSO = None
 GRID_X, GRID_Y = 312, 412        # cells, 2 mask px each
 TARGET_CONTOUR_POINTS = 350
 BODY_INSET = 5.5
@@ -233,40 +238,84 @@ def points_behind_body(points):
 
 
 _LAST_PREFIT = None
+_LAST_INNER = None
+_FRONT_SOLID = None
+
+
+def nearest_front_solid(x_mm, y_mm, clearance=14.0, avoid_pod=False):
+    """Nearest clean-mask solid cell centre, clear of all bay cuts."""
+    xs, ys, solid, cut_cells = _FRONT_SOLID
+    scale = H_TOTAL / MASK_H
+    cx = ((0.5 * (xs[:-1] + xs[1:])) - MASK_CX) * scale
+    cy = TOP_Y - 0.5 * (ys[:-1] + ys[1:]) * scale
+    Xc, Yc = np.meshgrid(cx, cy)
+    cut = np.zeros_like(solid)
+    for g in cut_cells.values():
+        cut |= g
+    cut_pts = np.column_stack([Xc[cut], Yc[cut]])
+    if len(cut_pts):
+        near = np.hypot(cut_pts[:, 0] - x_mm, cut_pts[:, 1] - y_mm) < 80.0
+        cut_pts = cut_pts[near]
+    cand = solid.copy()
+    if len(cut_pts):
+        dmin = np.full(Xc.shape, 1e9)
+        # work on a local window around the target for speed
+        ix0 = int(np.argmin(np.abs(cx - x_mm)))
+        iy0 = int(np.argmin(np.abs(cy - y_mm)))
+        for iy in range(max(0, iy0 - 40), min(solid.shape[0], iy0 + 41)):
+            for ix in range(max(0, ix0 - 30), min(solid.shape[1], ix0 + 31)):
+                dmin[iy, ix] = np.min(np.hypot(cut_pts[:, 0] - Xc[iy, ix],
+                                               cut_pts[:, 1] - Yc[iy, ix]))
+        cand &= dmin >= clearance
+    if avoid_pod:
+        cand &= np.hypot(Xc, Yc - 165.0) > 48.0
+    d = np.hypot(Xc - x_mm, Yc - y_mm)
+    d[~cand] = 1e12
+    iy, ix = np.unravel_index(int(np.argmin(d)), d.shape)
+    return float(Xc[iy, ix]), float(Yc[iy, ix])
+
+
+def nearest_body_gap(points, inset=0.0):
+    """Shortest distance from each point to the torso ellipse at its height."""
+    pts = np.asarray(points, float)
+    x, y, z = pts[:, 0], pts[:, 1], pts[:, 2]
+    xc, rx, rz = torso_section(y)
+    rx = np.maximum(rx - inset, 0.1)
+    rz = np.maximum(rz - inset, 0.1)
+    th = np.linspace(0.0, 2.0 * np.pi, 721)
+    ex = xc[:, None] + rx[:, None] * np.sin(th)[None, :]
+    ez = rz[:, None] * np.cos(th)[None, :]
+    return np.hypot(ex - x[:, None], ez - z[:, None]).min(axis=1)
+
+
+def _gap_record(points):
+    d = nearest_body_gap(points, inset=1.0)
+    return dict(gap_points=int(len(d)),
+                gap_min_mm=round(float(d.min()), 3),
+                gap_median_mm=round(float(np.median(d)), 3),
+                gap_max_mm=round(float(d.max()), 3))
 
 
 def recheck_after_build():
-    """Re-check the stored panel points against the body after fit.
-
-    The outline panel is not scaled by fit_to_sheet; the body form is scaled
-    by its band factor. Check the unscaled panel points against the scaled
-    body form surface (and z > 0).
-    """
-    import build_vest as BV
-    global _LAST_PREFIT
+    """Count panel points behind the torso and measure the inner-face gap."""
+    global _LAST_PREFIT, _LAST_INNER
     if _LAST_PREFIT is None or len(_LAST_PREFIT) == 0:
         return dict(points=0, behind_body=0, z_nonpos=0, min_z=0.0)
     pts = _LAST_PREFIT
-    fac = BV.FIT_STATS.get("factor")
-    behind = 0
-    z_nonpos = int((pts[:, 2] <= 0.0).sum())
-    for x, y, z in pts:
-        if z <= 0.0 or y < -60.0 or y > 300.0:
-            continue
-        rx, rz = _body_radii(y)
-        if fac is not None:
-            bands = np.linspace(0.0, 1.0, len(fac))
-            H = float(BV.FIT_STATS.get("height_mm", H_TOTAL))
-            k = float(np.interp((293.5 - y) / H, bands, np.asarray(fac, float)))
-            rx *= k
-            rz *= k
-        if rx <= 0 or abs(x) >= rx:
-            continue
-        zb = rz * np.sqrt(max(0.0, 1.0 - (x / rx) ** 2))
-        if z <= zb + 1e-9:
-            behind += 1
+    x, y, z = pts[:, 0], pts[:, 1], pts[:, 2]
+    zb = torso_front_z(x, y)
+    behind = int((z <= zb + 1e-6).sum())
+    z_nonpos = int((z <= 0.0).sum())
     chk = dict(points=int(len(pts)), behind_body=int(behind),
-               z_nonpos=int(z_nonpos), min_z=round(float(pts[:, 2].min()), 3))
+               z_nonpos=int(z_nonpos), min_z=round(float(z.min()), 3))
+    if _LAST_INNER is not None and len(_LAST_INNER):
+        g = _gap_record(_LAST_INNER)
+        chk.update(g)
+        MASK_OUTLINE_STATS.update(g)
+        xb, yb, zb2 = _LAST_INNER[:, 0], _LAST_INNER[:, 1], _LAST_INNER[:, 2]
+        MASK_OUTLINE_STATS.update(dict(
+            inner_behind_body=int((zb2 <= torso_front_z(xb, yb) + 1e-6).sum()),
+            inner_z_le_zero=int((zb2 <= 0.0).sum())))
     MASK_OUTLINE_STATS.update(dict(
         panel_points=chk["points"], points_behind_body=chk["behind_body"],
         points_z_le_zero=chk["z_nonpos"], min_z_mm=chk["min_z"],
@@ -274,62 +323,227 @@ def recheck_after_build():
     return chk
 
 
-def trim_other_gel(mesh):
-    """Trim other gel parts to the outer contour so they do not protrude.
+class TorsoBackSurface:
+    """Parameterised back surface of the torso for the back web panel."""
 
-    The clean-mask outline panel is the front edge. Back panel, straps and the
-    separate drip capsules are trimmed to the same outer contour; the front
-    panel, pendant and all other hardware are unchanged.
-    """
-    import build_vest as BV
-    from lelu_render import Mesh
-    # Trim to the sheet's own clean gel mask (outer contour minus every bay and
-    # non-gel gap), so straps/back gel cannot fill a bay behind the outline
-    # panel or stand outside the sheet's outer edge.
-    poly = cleaned_gel()
-    h, w = poly.shape
-    scale = H_TOTAL / MASK_H
-    gel_ids = np.array([i for i, mm in enumerate(BV.MATERIALS) if mm.get("gel")])
-    m2 = Mesh()
-    before = after = 0
-    for idx, part in enumerate(mesh.parts):
-        name, v0, nv, t0, nt = part
-        V = mesh._v[idx]
-        N = mesh._n[idx]
-        T_global = mesh._t[idx]
-        T = T_global - v0
-        M = mesh._m[idx]
-        A = mesh._a[idx]
-        before += len(T)
-        if "outline" in name or len(T) == 0:
-            keep = np.ones(len(T), bool)
+    def __init__(self, u0=245.0):
+        self.u0 = u0
+        self.inner_gap = GAP
+        self.thick_scale = 0.25
+
+    def theta(self, s):
+        import build_vest as BV
+        u = self.u0 + (np.asarray(s, float) - BV.SEAM_W)
+        u = (u + BV.CIRC / 2) % BV.CIRC - BV.CIRC / 2
+        th = np.interp(u, BV._U, BV._TH)
+        # compress the back arc away from the side seams: sin(theta) <= 0.83,
+        # so the back shell stays inside the torso's own front projection and
+        # the front view sees only the front panel (the back shows in back views)
+        phi = np.where(th < 0.0, th + 2.0 * np.pi, th)
+        phi = np.pi + (phi - np.pi) * 0.62
+        return phi
+
+    def point(self, s, y, off=0.0):
+        th = self.theta(s)
+        xc, rx, rz = torso_section(y)
+        x = xc + (rx + off) * np.sin(th)
+        # Keep the back shell inside the torso's own silhouette so the body
+        # form hides it from the front ortho (the back panel is a back part).
+        lim = np.maximum(rx - 0.35, 0.1)
+        x = np.clip(x, xc - lim, xc + lim)
+        z = (rz + off) * np.cos(th)
+        return np.stack([x, np.broadcast_to(y, np.shape(th)), z], -1)
+
+    def normal(self, s, y=None):
+        th = self.theta(s)
+        if y is None:
+            rx = rz = 1.0
         else:
-            c = V[T].mean(axis=1)
-            px = np.round(MASK_CX + c[:, 0] / scale).astype(int)
-            py = np.round((TOP_Y - c[:, 1]) / scale).astype(int)
-            in_poly = ((px >= 0) & (px < w) & (py >= 0) & (py < h))
-            inside = np.zeros(len(T), bool)
-            inside[in_poly] = poly[np.clip(py[in_poly], 0, h - 1),
-                                   np.clip(px[in_poly], 0, w - 1)]
-            is_gel = np.isin(M, gel_ids)
-            keep = (~is_gel) | inside
-        if not keep.any():
-            continue
-        kt = T[keep]
-        used = np.unique(kt)
-        remap = np.full(nv, -1, int)
-        remap[used] = np.arange(len(used))
-        Vn = V[used]
-        Nn = N[used]
-        An = A[used] if len(A) == nv else None
-        Mn = M[keep]
-        m2.add_raw(name, Vn, Nn, remap[kt], Mn, attrs=An)
-        after += len(kt)
-    MASK_OUTLINE_STATS.update(dict(
-        trimmed_tris_before=int(before), trimmed_tris_after=int(after),
-        trimmed_tris_removed=int(before - after),
-        clipped_parts="back panel, straps, drip capsules, node collars"))
-    return m2
+            xc, rx, rz = torso_section(y)
+        nx = np.sin(th) / np.maximum(rx, 1e-6)
+        nz = np.cos(th) / np.maximum(rz, 1e-6)
+        n = np.stack([nx, np.zeros_like(nx), nz], -1)
+        return n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12)
+
+
+def _grid_outer():
+    """The 312 x 412 clean-contour cell grid (solid outer cells)."""
+    poly = contour_mask()
+    xs = np.linspace(0.0, MASK_W, GRID_X + 1)
+    ys = np.linspace(0.0, MASK_H, GRID_Y + 1)
+    cx = 0.5 * (xs[:-1] + xs[1:])
+    cy = 0.5 * (ys[:-1] + ys[1:])
+    ix = np.clip(cx.astype(int), 0, MASK_W - 1)
+    iy = np.clip(cy.astype(int), 0, MASK_H - 1)
+    solid = poly[np.ix_(iy, ix)]
+    return xs, ys, solid
+
+
+def torso_profile():
+    """Body form cross-sections under the clean-mask outline.
+
+    The torso is built on the same mask millimetre grid as the front panel,
+    row by row, so every panel point has a body surface directly behind it.
+    Returns (y, xc, rx, rz) arrays sorted by height; xc/rx describe a front
+    cross-section ellipse and rz = 0.60 * rx.  Below the hem the body keeps
+    the lower envelope so the drip fingers rest on it too.
+    """
+    global _TORSO
+    if _TORSO is not None:
+        return _TORSO
+    scale = H_TOTAL / MASK_H
+    margin = 0.8
+    xs, ys, solid = _grid_outer()
+    jj, ii = np.nonzero(solid)
+    verts = set()
+    for j, i in zip(jj, ii):
+        verts.update([(j, i), (j + 1, i), (j + 1, i + 1), (j, i + 1)])
+    rows = {}
+    for j, i in verts:
+        rows.setdefault(int(j), []).append((xs[i] - MASK_CX) * scale)
+    Yrow = TOP_Y - ys * scale
+    ymin_panel = float(Yrow[-1])
+    ymax_panel = float(Yrow[0])
+    # panel grid vertex rows, plus extensions below the drips and above the top
+    yv = np.unique(np.concatenate([
+        np.arange(-125.0, ymin_panel + 1e-9, 1.0),
+        Yrow[::-1],
+        np.arange(ymax_panel, 300.01, 1.0)]))
+    yv.sort()
+    yv = yv[yv <= BODY_TOP + 1e-9]
+    lo = np.zeros(len(yv))
+    hi = np.zeros(len(yv))
+    top_vals = rows.get(0, [])
+    if not top_vals:
+        top_vals = [0.0]
+    ta, tb = min(top_vals) - margin, max(top_vals) + margin
+    xc_top = 0.5 * (ta + tb)
+    rx_top = 0.5 * (tb - ta)
+    low_x = []
+    for j, vals in rows.items():
+        if Yrow[j] <= 0.5:
+            low_x.extend(vals)
+    lo_low = min(low_x) - margin
+    hi_low = max(low_x) + margin
+    for k, y in enumerate(yv):
+        if y > ymax_panel + 1e-6:
+            # Above the gel top, blend the raised left shoulder ridge into a
+            # centred neck base; no panel point lies here.
+            t = float(np.clip((y - ymax_panel) / (300.0 - ymax_panel), 0.0, 1.0))
+            t = t * t * (3.0 - 2.0 * t)
+            xc_t = xc_top * (1.0 - t)
+            rx_t = rx_top + (40.0 - rx_top) * t
+            a, b = xc_t - rx_t, xc_t + rx_t
+        else:
+            cand = None
+            # exact panel grid row nearest this height (within 0.6 mm)
+            j = int(np.argmin(np.abs(Yrow - y)))
+            if abs(Yrow[j] - y) <= 0.6 and j in rows:
+                v = rows[j]
+                cand = (min(v), max(v))
+            if cand is None:
+                v = []
+                for jj2, vals in rows.items():
+                    if abs(Yrow[jj2] - y) <= 1.2:
+                        v.extend(vals)
+                if v:
+                    cand = (min(v), max(v))
+            if cand is None:
+                cand = (lo_low + margin, hi_low - margin)
+            a, b = cand[0] - margin, cand[1] + margin
+            if y <= 0.5:
+                a, b = min(a, lo_low), max(b, hi_low)
+            elif y < 30.0:
+                s = float(np.clip(y / 30.0, 0.0, 1.0))
+                s = s * s * (3.0 - 2.0 * s)
+                a = min(a, lo_low * s + a * (1.0 - s))
+                b = max(b, hi_low * s + b * (1.0 - s))
+            bump = BODY_CHEST_SUPPORT * float(np.exp(-((y - 199.0) / 40.0) ** 2))
+            b += bump
+        lo[k] = a
+        hi[k] = b
+    # Envelope-smooth the row extents so a slit or shoulder step in the mask
+    # contour becomes a continuous torso section (the envelope never narrows a
+    # row below what its panel vertices need).  A narrower window near the top
+    # keeps the shoulder slope.
+    lo0, hi0 = lo.copy(), hi.copy()
+    for k, y in enumerate(yv):
+        if y >= 280.0:
+            win = 1.0
+        elif y <= 270.0:
+            win = 8.0
+        else:
+            win = 1.0 + 7.0 * (280.0 - y) / 10.0
+        i0 = int(np.searchsorted(yv, y - win, side="left"))
+        i1 = int(np.searchsorted(yv, y + win, side="right"))
+        lo[k] = lo0[i0:i1].min()
+        hi[k] = hi0[i0:i1].max()
+    xc = 0.5 * (lo + hi)
+    rx = 0.5 * (hi - lo)
+    rz = BODY_DEPTH_RATIO * rx
+    _TORSO = (yv, xc, rx, rz)
+    return _TORSO
+
+
+def torso_section(y):
+    """Torso centre x, half width and half depth at height y."""
+    yv, xc, rx, rz = torso_profile()
+    ya = np.asarray(y, float)
+    return (np.interp(ya, yv, xc), np.interp(ya, yv, rx),
+            np.interp(ya, yv, rz))
+
+
+def torso_front_z(x, y):
+    xc, rx, rz = torso_section(y)
+    f = np.clip(1.0 - ((np.asarray(x, float) - xc) / rx) ** 2, 0.0, 1.0)
+    return rz * np.sqrt(f)
+
+
+def torso_normal(x, y, z=None):
+    """Outward unit normal of the torso ellipse at (x, y)."""
+    xc, rx, rz = torso_section(y)
+    xa = np.asarray(x, float)
+    if z is None:
+        z = torso_front_z(xa, y)
+    z = np.asarray(z, float)
+    nx = (xa - xc) / (rx * rx)
+    nz = z / (rz * rz)
+    n = np.stack([nx, np.zeros_like(nx), nz], -1)
+    return n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12)
+
+
+def body_form(mesh, mat):
+    """Rebuild the display torso so it sits just behind the vest panels."""
+    import build_vest as BV
+    yv, xc, rx, rz = torso_profile()
+    # 1 mm rows from the panel grid plus the extensions: a dense loft
+    ys = yv
+    phi = np.linspace(0.0, 2.0 * np.pi, 97)
+    P = np.zeros((len(ys), len(phi), 3))
+    for k, y in enumerate(ys):
+        c = float(np.interp(y, yv, xc))
+        # 1 mm inside the analytic section: the display form can never poke
+        # through the panel outer face on a steep shoulder or side transition.
+        a = max(float(np.interp(y, yv, rx)) - 1.0, 1.0)
+        b = max(float(np.interp(y, yv, rz)) - 1.0, 0.5)
+        P[k, :, 0] = c + a * np.sin(phi)
+        P[k, :, 2] = b * np.cos(phi)
+        P[k, :, 1] = y
+    N = np.zeros_like(P)
+    N[..., 0] = np.sin(phi)[None, :] / np.maximum(rx[:, None], 1e-6)
+    N[..., 2] = np.cos(phi)[None, :] / np.maximum(rz[:, None], 1e-6)
+    N[..., 1] = 0.0
+    N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
+    mesh.add_grid("display form (not a product part)", P, N, mat)
+    # neck: a short column continuing from the upper torso
+    ytop = float(ys[-1])
+    ctop = 0.0
+    rneck = max(18.0, min(44.0, float(rx[-1]) * 0.85))
+    BV.cylinder(mesh, "display form neck", (ctop, ytop - 16.0, 0.0),
+                (ctop, ytop + 28.0, 0.0), rneck, mat, seg=48, caps=True, dome=22.0)
+    fan = P[0]
+    BV.fan_normal(mesh, "display form bottom", fan, [0, -1, 0], mat)
+    BV.fan_normal(mesh, "display form top", P[-1], [0, 1, 0], mat)
 
 
 def front_outline_panel(mesh, surf, bay_ids, name="V-01 front panel"):
@@ -352,21 +566,59 @@ def front_outline_panel(mesh, surf, bay_ids, name="V-01 front panel"):
     ix = np.clip(cx.astype(int), 0, MASK_W - 1)
     iy = np.clip(cy.astype(int), 0, MASK_H - 1)
     solid = poly[np.ix_(iy, ix)].copy()
+    cell_area = (MASK_W / GRID_X) * (MASK_H / GRID_Y)
+    Xc, Yc = np.meshgrid(cx, cy)
+    cut_cells = {}
+    global _FRONT_SOLID
+
+    def bay_cut_grid(b):
+        m = b["mask"]
+        base = m[np.ix_(iy, ix)]
+        cur_area = float(base.sum()) * cell_area
+        if 0.90 * b["area"] <= cur_area <= 1.10 * b["area"]:
+            return base
+        # Round 27: small bays (bay 17, 232 px) are quantised by the 2 px
+        # grid; choose the top-overlapping cells for the measured sheet area
+        # so the hole reaches the 0.90-1.10 area ratio at the same centre.
+        cnt = np.zeros(base.shape, int)
+        for dx in (-0.8, -0.4, 0.0, 0.4, 0.8):
+            for dy in (-0.8, -0.4, 0.0, 0.4, 0.8):
+                pxx = np.clip((Xc + dx).astype(int), 0, MASK_W - 1)
+                pyy = np.clip((Yc + dy).astype(int), 0, MASK_H - 1)
+                cnt += m[pyy, pxx]
+        n_target = int(round(b["area"] / cell_area))
+        dist = (Xc - b["cx"]) ** 2 + (Yc - b["cy"]) ** 2
+        pos = cnt > 0
+        cand = np.flatnonzero(pos.ravel())
+        order = cand[np.lexsort((dist.ravel()[cand], -cnt.ravel()[cand]))]
+        chosen = np.zeros(base.shape, bool)
+        if len(order) >= n_target:
+            flat = chosen.ravel()
+            flat[order[:n_target]] = True
+            chosen = flat.reshape(base.shape)
+        else:
+            chosen = base.copy()
+        return chosen
+
     for k in ids:
-        solid &= ~bays[k - 1]["mask"][np.ix_(iy, ix)]
+        grid = bay_cut_grid(bays[k - 1])
+        cut_cells[k] = grid
+        solid &= ~grid
+    _FRONT_SOLID = (xs, ys, solid.copy(), cut_cells)
 
     PX, PY = np.meshgrid(xs, ys)
     scale = H_TOTAL / MASK_H
     Y = TOP_Y - PY * scale
     x_t = (PX - MASK_CX) * scale
-    kx, kz = BV.shape(Y)
-    sin_t = np.clip(x_t / (BV.A * kx + OFF_FRONT), -0.9995, 0.9995)
-    th = np.arcsin(sin_t)
-    u_arc = np.interp(th, BV._TH, BV._U)
-    S = BV.SEAM_W + (u_arc - surf.u0)
-    N = surf.normal(S, Y)
-    Pf = surf.point(S, Y, OFF_FRONT)
-    Pb = surf.point(S, Y, OFF_BACK)
+    xc_g, rx_g, rz_g = torso_section(Y)
+    frac = (x_t - xc_g) / np.maximum(rx_g, 1e-9)
+    z_body = rz_g * np.sqrt(np.clip(1.0 - frac * frac, 0.0, 1.0))
+    Pf = np.stack([x_t, Y, z_body + GAP + THICKNESS], -1)
+    Pb = np.stack([x_t, Y, z_body + GAP], -1)
+    nx = (x_t - xc_g) / np.maximum(rx_g * rx_g, 1e-9)
+    nz = z_body / np.maximum(rz_g * rz_g, 1e-9)
+    N = np.stack([nx, np.zeros_like(nx), nz], -1)
+    N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
 
     jj, ii = np.nonzero(solid)
     if len(jj) == 0:
@@ -410,12 +662,19 @@ def front_outline_panel(mesh, surf, bay_ids, name="V-01 front panel"):
                             BV.MAT["gel_deep"])
 
     # panel statistics
-    global _LAST_PREFIT
+    global _LAST_PREFIT, _LAST_INNER
     pts_now = np.vstack([Qf.reshape(-1, 3), Qb.reshape(-1, 3)] +
                         ([np.array(wall_q).reshape(-1, 3)] if wall_q else []))
     pts_now = np.unique(np.round(pts_now, 4), axis=0)
     _LAST_PREFIT = pts_now
-    chk = points_behind_body(pts_now)
+    inner_pts = np.unique(np.round(Qb.reshape(-1, 3), 4), axis=0)
+    _LAST_INNER = inner_pts
+    zb_now = torso_front_z(pts_now[:, 0], pts_now[:, 1])
+    chk = dict(points=int(len(pts_now)),
+               behind_body=int((pts_now[:, 2] <= zb_now + 1e-6).sum()),
+               z_nonpos=int((pts_now[:, 2] <= 0.0).sum()),
+               min_z=round(float(pts_now[:, 2].min()), 3))
+    gap_rec = _gap_record(inner_pts)
     # bay open fractions in the grid (cell centres)
     opened = []
     for k in ids:
@@ -431,10 +690,13 @@ def front_outline_panel(mesh, surf, bay_ids, name="V-01 front panel"):
         simplify_eps=eps, grid=[GRID_X, GRID_Y], solid_cells=int(solid.sum()),
         quads_front=int(len(Qf)), quads_back=int(len(Qb)),
         quads_wall=int(len(wall_q)), thickness_mm=THICKNESS,
-        off_front_mm=OFF_FRONT, off_back_mm=OFF_BACK,
+        gap_mm=GAP, off_front_mm=GAP + THICKNESS, off_back_mm=GAP,
         bays=int(len(ids)), bays_open_in_grid=int(sum(f >= 0.5 for f in opened)),
         panel_points=chk["points"], points_behind_body=chk["behind_body"],
         points_z_le_zero=chk["z_nonpos"], min_z_mm=chk["min_z"],
+        inner_behind_body=int((inner_pts[:, 2] <= torso_front_z(inner_pts[:, 0], inner_pts[:, 1]) + 1e-6).sum()),
+        inner_z_le_zero=int((inner_pts[:, 2] <= 0.0).sum()),
+        **gap_rec,
     ))
 
     # WEB_STATS entry from the sheet bays (so the tests and report read real

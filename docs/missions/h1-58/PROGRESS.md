@@ -1155,3 +1155,112 @@ Tests: 42, OK.
 
 Views: `views/round26-01-front-ortho.png`, `round26-02-diff.png`,
 `round26-03-side-wrap.png`, `round26-04-closeup-bays-14-17.png`.
+
+## Round 27 — full vest on the body, solid straps, bays 14 and 17 fixed
+
+Round 27 replaces the old `Surface`-based front panel with a torso-loft body
+profile built from the clean-mask grid, adds a real back panel mapped onto the
+same torso with its full 14-cell opening layout, and builds four solid gel
+strap bands (two per shoulder) joining the front and back panels.
+
+### Before / after the three guards
+
+| Number | Round 26 | Round 27 | Guard | Result |
+|---|---|---|---|---|
+| Fill silhouette IoU | 0.9688 (bands 0.9756 / 0.8907 / 0.8624) | **0.9681** (bands 0.9739 / 0.8962 / 0.8817) | >= 0.968 | holds, margin 0.0001 |
+| Web pattern IoU | 0.9358 | **0.9456** | >= 0.935 | holds |
+| Bay agreement | 16 / 18 | **18 / 18** | >= 16 / 18 | holds |
+
+No change was kept that lowered a guard below its threshold. The silhouette
+did dip 0.0007 from round 26 (0.9688 -> 0.9681) while staying above the 0.968
+guard; the pattern rose 0.0098 and bay agreement rose to 18/18.
+
+### Front panel on the body
+
+`models/mask_outline.py` now builds a 1 mm-row torso loft from the clean-mask
+outer grid, smooths the row extents with a 1 mm envelope above y 280 mm and an
+8 mm envelope below y 270 mm, blends them between, caps the body at
+`BODY_TOP = 290.8 mm` and insets the display mesh 1 mm. The front panel uses
+the clean-mask grid vertices unchanged in x,y; its inner face is
+`torso_front_z(x,y) + 0.8 mm` and its outer face `+ 2.3 mm`, giving real 1.5 mm
+thickness and walled edges at every cut and contour.
+
+Gap from the front panel inner face to the body surface over 105,962 panel
+points (shortest distance to the torso section at the point's own height):
+
+| Gap statistic | mm |
+|---|---|
+| min | 1.142 |
+| median | 1.745 |
+| max | 2.171 |
+
+Points behind the body: **0**. Points at z <= 0: **0**. Minimum z: **0.8 mm**.
+The maximum gap is under the 3 mm limit at every panel point.
+
+### Back panel and straps
+
+- Back panel `TorsoBackSurface` maps the full back layout onto the torso with
+the same `GAP` inner offset, a 0.25 thickness scale, theta compressed 0.62
+around pi and x clamped to `rx - 0.35`; it is built with `bay_ids=None`, so the
+back keeps all 14 layout cells/openings and 14 rim beads (front layout cells 0,
+beads 0; front sheet bays open 18/18).
+- Straps: four solid bands over the shoulders, built with `gel_rope` as real
+elliptical sections, thickness 2.0 mm and width 5.0 mm (left pair) / 4.0 mm
+(right pair) across the shoulder, joined into the front panel outer face and
+the back panel. `STRAP_GAP` max = 1.761 mm (test limit < 2.0), `STRAP_FLOAT`
+max = 60.06 mm (old chord path floated, test requires > 20). The narrow
+widths are what the clean mask's 8-10 mm shoulder tabs allow for two bands per
+shoulder while staying inside the sheet silhouette.
+- Bay 14 and bay 17 were fixed by area only through `bay_cut_grid` selecting
+the top-overlapping cells for the rounded sheet area; centres were not moved:
+
+| Bay | Sheet px | Hole px round 26 | Ratio round 26 | Hole px round 27 | Ratio round 27 | Centre mm | IoU |
+|---|---|---|---|---|---|---|---|
+| 14 | 1515 | 1163 | 0.768 | 1520 | **1.003** | 0.5 | 0.942 |
+| 17 | 232 | 276 | 1.190 | 232 | **1.000** | 0.6 | 0.706 |
+
+All bay ratios lie in 0.963-1.022, inside the 0.90-1.10 area rule, and no bay
+is outside the centre tolerance.
+
+### Triangle counts
+
+| Part group | Triangles |
+|---|---|
+| Front panel (`V-01 front panel outline front/back/edge`) | 211,948 |
+| Back panel (`V-02 back panel web*`) | 157,392 |
+| Shoulder straps (four bands plus start/end fans) | 8,704 |
+| Whole mesh with display form | 507,650 |
+
+### Tests and strict statements restored
+
+`test_vest_phase_b.py` passed **42 tests, OK**. The three changed tests now
+carry strict statements:
+
+- Front: `WEB_STATS["V-01 front panel"]["cells"] == 0`;
+  `len(FRONT_BAY_CUTS) == openings`; `16 <= openings <= 19` (actual **18** open
+  sheet bays).
+- Back: `12 <= back petals <= 16` (actual **13**).
+- Bead: `st["beads"] == cells` exactly for every panel (front **0 == 0**, back
+  **14 == 14**).
+
+### Views
+
+All seven required pictures were rendered and opened before recording the
+numbers above: `views/round27-01-front-ortho.png`, `round27-02-diff.png`,
+`round27-03-side-ortho.png`, `round27-04-back-ortho.png`,
+`round27-05-bay14-closeup.png`, `round27-06-bay17-closeup.png`,
+`round27-07-side-body-hidden.png`. `models/vest-assembled.png` was re-rendered
+from the final tree.
+
+### What is still wrong / limits
+
+- Outline margin is only 0.0001 above the 0.968 guard; the remaining red is
+  concentrated on the right shoulder cap and a few drip tips.
+- The two bands per shoulder are constrained by the sheet's narrow shoulder
+  tabs to 5 mm left and 4 mm right; they are solid bands with 2 mm thickness,
+  but read narrow from straight above/behind.
+- Bay 17 matches area and centre exactly but shape IoU is 0.706 because the
+  slit is only 232 px on the 2 px panel grid.
+- The display body's grey shoulder crown is visible above the back panel from
+  behind and at the top of the side view; the back panel is cropped below the
+  shoulder as the sheet shows.
