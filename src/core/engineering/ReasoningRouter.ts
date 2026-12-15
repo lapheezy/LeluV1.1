@@ -63,6 +63,35 @@ import { bundledModelRuntime, type BundledRuntimeStatus } from "../runtime/local
 
 export type ReasoningBackendId = "local" | "groq" | "openrouter";
 
+/**
+ * PART 35 — ONE LANE: A BACKEND AND THE MODEL IT IS ASKED FOR.
+ *
+ * A lane is named so a record can say which model answered, and a lane that
+ * refuses for quota, credit or rate limit is skipped for THAT call while the
+ * next lane in the fixed order is tried. No lane is turned off and no provider
+ * is disabled: every call starts again at the first lane.
+ */
+export interface ReasoningLane {
+  /** Stable name for records, e.g. "groq:gpt-oss-120b". */
+  id: string;
+  backend: ReasoningBackendId;
+  /** Model id sent to the backend. Empty = the backend's configured model. */
+  model?: string;
+  /**
+   * PART 35 — a reasoning model spends completion tokens on hidden reasoning
+   * before its answer. A small structured ask (64 or 200 tokens) was cut to an
+   * empty reply (`Groq returned no usable text`). This floor keeps the reply
+   * budget large enough for the reasoning plus the answer; the workflow's own
+   * bound still decides the deadline.
+   */
+  minOutputTokens?: number;
+  /**
+   * PART 35 — the lane's reasoning effort when the caller does not set one.
+   * Only a backend that accepts `reasoning_effort` (Groq) sends it.
+   */
+  reasoningEffort?: "low" | "medium" | "high";
+}
+
 export interface ReasoningPolicy {
   /**
    * The rungs, in the order they may be tried. Deterministic on purpose: the
@@ -70,6 +99,13 @@ export interface ReasoningPolicy {
    * same mission are not comparable evidence.
    */
   order?: ReasoningBackendId[];
+  /**
+   * PART 35 — the lanes, in fixed order: the free strong models first, the
+   * local model last. When given, `reason` tries these lanes for EVERY call in
+   * this order. A lane that refuses for quota, credit or rate limit is skipped
+   * for that call and the next lane is tried; no lane is turned off.
+   */
+  lanes?: ReasoningLane[];
   /** Model to ask the local server for. Defaults to `resolveModel("local")`. */
   localModel?: string;
   /** Local server base (OpenAI-compatible). Defaults to `endpoint("localInference")`. */
@@ -89,6 +125,10 @@ export interface ReasoningPolicy {
 export interface ReasoningAttempt {
   at: string;
   backend: ReasoningBackendId;
+  /** PART 35 — the lane id, when the router was given lanes. */
+  lane?: string;
+  /** PART 35 — what this call was for, as the caller named it. */
+  purpose?: string;
   label: string;
   model: string;
   ok: boolean;
@@ -125,9 +165,10 @@ export interface ReasoningRouter {
   ledger(): ReasoningAttempt[];
   /** What the policy and the registry say right now, for evidence. */
   describe(): Promise<{
-    policy: Required<Omit<ReasoningPolicy, "localBaseUrl" | "localModel">> & {
+    policy: Required<Omit<ReasoningPolicy, "localBaseUrl" | "localModel" | "lanes">> & {
       localBaseUrl: string;
       localModel: string;
+      lanes: ReasoningLane[];
     };
     providers: Array<{
       backend: ReasoningBackendId;
@@ -416,6 +457,15 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
   const localTimeoutMs = policy.localTimeoutMs ?? DEFAULT_POLICY.localTimeoutMs;
   const cloudTimeoutMs = policy.cloudTimeoutMs ?? DEFAULT_POLICY.cloudTimeoutMs;
   const allowCloud = policy.allowCloud ?? DEFAULT_POLICY.allowCloud;
+  /** PART 35 — the lanes, kept in the order the policy gave them. */
+  const lanes: ReasoningLane[] = (policy.lanes ?? []).filter(
+    (lane) =>
+      lane !== null &&
+      typeof lane === "object" &&
+      typeof lane.id === "string" &&
+      lane.id.length > 0 &&
+      lane.backend in BACKEND_META,
+  );
 
   const registry = new AIProviderRegistry();
   const attempts: ReasoningAttempt[] = [];
@@ -672,6 +722,119 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
   };
 
   const reason: ReasonFn = async (request) => {
+    /*
+     * PART 35 — THE FIXED LANE ORDER.
+     *
+     * Every call starts at the first lane. A lane that refuses for quota,
+     * credit or rate limit (or fails for any other reason) is skipped for THIS
+     * call and the next lane is tried; nothing is disabled and no provider
+     * cooldown is applied across calls, so two lanes of the same provider
+     * (OpenRouter nemotron, then OpenRouter gemma) stay independent and a
+     * lane that refused once is tried again on the next call.
+     */
+    if (lanes.length > 0) {
+      const tried: RoutedReasonResult = { ...emptyResult(), backend: null, attempts: [] };
+      const asked = request.purpose ? { purpose: request.purpose } : {};
+      for (const lane of lanes) {
+        const meta = BACKEND_META[lane.backend];
+        if (!allowCloud && lane.backend !== "local") {
+          const skipped: ReasoningAttempt = {
+            at: new Date().toISOString(),
+            backend: lane.backend,
+            lane: lane.id,
+            ...asked,
+            label: meta.label,
+            model: lane.model ?? "",
+            ok: false,
+            durationMs: 0,
+            chars: 0,
+            skipped: "policy allowCloud=false (zero-credential path only)",
+          };
+          attempts.push(skipped);
+          tried.attempts.push(skipped);
+          continue;
+        }
+        if (lane.backend === "local") {
+          const probed = await probe();
+          if (!probed.ok && !(await bundledReady())) {
+            const skipped: ReasoningAttempt = {
+              at: new Date().toISOString(),
+              backend: lane.backend,
+              lane: lane.id,
+              ...asked,
+              label: meta.label,
+              model: lane.model ?? localModel,
+              ok: false,
+              durationMs: 0,
+              chars: 0,
+              skipped: "no local model is installed or the local server is not reachable",
+            };
+            attempts.push(skipped);
+            tried.attempts.push(skipped);
+            continue;
+          }
+        }
+        const laneRequest: ReasonRequest = {
+          ...request,
+          ...(lane.model ? { model: lane.model } : {}),
+          ...(lane.minOutputTokens !== undefined && (request.maxTokens ?? 0) < lane.minOutputTokens
+            ? { maxTokens: lane.minOutputTokens }
+            : {}),
+          ...(lane.reasoningEffort && !request.reasoningEffort ? { reasoningEffort: lane.reasoningEffort } : {}),
+        };
+        let attempt: ReasonResult & { installedModels?: string[]; bundled?: boolean };
+        if (lane.backend === "local") {
+          attempt = await reasonLocal(laneRequest);
+        } else {
+          const reasoner = (cloudReasoners[lane.backend] ??= createCloudReasoner(lane.backend));
+          attempt = await reasoner(laneRequest);
+        }
+        const structured = request.expect === "json" && attempt.ok ? validateStructured(attempt.text) : undefined;
+        const record: ReasoningAttempt = {
+          at: new Date().toISOString(),
+          backend: lane.backend,
+          lane: lane.id,
+          ...asked,
+          label: meta.label,
+          model: attempt.model || lane.model || "",
+          ok: attempt.ok && (structured ? structured.valid : true),
+          durationMs: attempt.durationMs,
+          chars: attempt.text.length,
+          ...(attempt.error ? { error: attempt.error } : {}),
+          ...(attempt.failureKind ? { failureKind: attempt.failureKind } : {}),
+          ...(attempt.finishReason ? { finishReason: attempt.finishReason } : {}),
+          ...(attempt.truncated ? { truncated: true } : {}),
+          ...(attempt.streamInterrupted ? { streamInterrupted: true } : {}),
+          ...(structured ? { structured } : {}),
+          ...(attempt.installedModels ? { installedModels: attempt.installedModels } : {}),
+          ...(attempt.bundled ? { bundled: true } : {}),
+          ...(attempt.constrained ? { constrained: true } : {}),
+        };
+        if (structured && !structured.valid) record.error = `structured output invalid (${structured.error})`;
+        attempts.push(record);
+        tried.attempts.push(record);
+        if (record.ok) {
+          return {
+            ...attempt,
+            ...(structured ? { structured } : {}),
+            backend: lane.backend,
+            lane: lane.id,
+            attempts: [...attempts],
+          } as RoutedReasonResult;
+        }
+      }
+      const summary = tried.attempts
+        .map((entry) => `${entry.lane ?? entry.label}${entry.skipped ? ` skipped=${entry.skipped}` : ` ${entry.failureKind ?? "failed"}${entry.error ? `: ${entry.error}` : ""}`}`)
+        .join(" | ");
+      return {
+        ...emptyResult(),
+        ok: false,
+        error: `every reasoning lane failed — ${summary}`,
+        durationMs: 0,
+        backend: null,
+        attempts: [...attempts],
+      } as RoutedReasonResult;
+    }
     const available = await registry.available();
     const availableNames = new Set(available.map((provider) => provider.name));
     const result: RoutedReasonResult = { ...emptyResult(), backend: null, attempts: [] };
@@ -788,6 +951,7 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
       return {
         policy: {
           order,
+          lanes,
           localBaseUrl,
           localModel,
           localTimeoutMs,

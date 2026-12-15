@@ -1,0 +1,520 @@
+{
+ "mission": "H1.20",
+ "label": "h1-35-lanes-k2",
+ "harness": "scripts/h1-20/engineering.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "One helper in src/app/scene/genesis/integration/useIntegration.ts prints a wrong value: `relativeTime`.\n\n`relativeTime` now prints a leading \"0d \" for gaps under one day: a gap of 1 hour reads \"0d 1h ago\", 2 hours reads \"0d 2h ago\", 23 hours reads \"0d 23h ago\". A gap of one hour or more and under one day must read as hours only: 1 hour must read \"1h ago\", 2 hours \"2h ago\", 23 hours \"23h ago\". A gap of one day or more must keep the day form: 24 hours must read \"1d 0h ago\", 25 hours \"1d 1h ago\", and 48 hours \"2d 0h ago\". Gaps under one hour stay \"just now\", \"Ns ago\" and \"Nm ago\".\n\nDo not touch `formatDuration`: it is already right (59950 reads \"1m 0s\", 305000 reads \"5m 5s\", 1500 reads \"1.5 s\", 3600000 reads \"1h 0m\").\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert relativeTime(now - 3_600_000, now) === \"1h ago\" and relativeTime(now - 82_800_000, now) === \"23h ago\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".",
+ "objectiveSource": "docs/missions/h1-33/evidence/objective-hour-range.txt",
+ "provider": "lanes",
+ "allowCloud": true,
+ "lanes": [
+  {
+   "id": "groq:gpt-oss-120b",
+   "backend": "groq",
+   "model": "openai/gpt-oss-120b",
+   "minOutputTokens": 800,
+   "reasoningEffort": "low"
+  },
+  {
+   "id": "openrouter:nemotron-3-ultra:free",
+   "backend": "openrouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "minOutputTokens": 1200
+  },
+  {
+   "id": "openrouter:gemma-4-31b:free",
+   "backend": "openrouter",
+   "model": "google/gemma-4-31b-it:free",
+   "minOutputTokens": 800
+  },
+  {
+   "id": "local:qwen2.5-coder-7b",
+   "backend": "local",
+   "model": "qwen2.5-coder:3b"
+  }
+ ],
+ "laneCalls": [
+  {
+   "at": "2026-12-15T13:27:44.134Z",
+   "lane": "groq:gpt-oss-120b",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "purpose": "selection",
+   "outcome": "answered",
+   "durationMs": 815,
+   "chars": 729
+  },
+  {
+   "at": "2026-12-15T13:27:44.420Z",
+   "lane": "groq:gpt-oss-120b",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "purpose": "target",
+   "outcome": "answered",
+   "durationMs": 276,
+   "chars": 62
+  },
+  {
+   "at": "2026-12-15T13:27:45.127Z",
+   "lane": "groq:gpt-oss-120b",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "purpose": "range",
+   "outcome": "answered",
+   "durationMs": 706,
+   "chars": 158
+  },
+  {
+   "at": "2026-12-15T13:27:45.835Z",
+   "lane": "groq:gpt-oss-120b",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "purpose": "replacement",
+   "outcome": "answered",
+   "durationMs": 707,
+   "chars": 525
+  }
+ ],
+ "passes": 2,
+ "startedAt": "2026-12-15T13:27:42.962Z",
+ "finishedAt": "2026-12-15T13:28:27.033Z",
+ "wallMs": 44071,
+ "runId": "internal-mxoqky9h-5vfi7f",
+ "status": "awaiting-approval",
+ "failure": null,
+ "providerUsed": "Groq",
+ "modelUsed": "openai/gpt-oss-120b",
+ "issue": "The `relativeTime` helper in `useIntegration.ts` incorrectly prefixes hour‑only durations with \"0d \". This causes outputs like \"0d 1h ago\" for gaps under one day, which violates the required formatting rules.",
+ "plan": "The change in src/app/scene/genesis/integration/useIntegration.ts, stated in small calls.",
+ "filesInspected": [
+  "src/app/scene/genesis/integration/useIntegration.ts",
+  "tests/useIntegration.test.ts"
+ ],
+ "filesChanged": [
+  "src/app/scene/genesis/integration/useIntegration.ts"
+ ],
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 930ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/app/scene/genesis/integration/useIntegration.ts",
+   "exitCode": 0,
+   "durationMs": 930
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 1063ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/001-useIntegration.test.ts tests/useIntegration.test.ts",
+   "exitCode": 0,
+   "durationMs": 1063
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 37967ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 37967
+  }
+ ],
+ "revisions": 0,
+ "diff": [
+  {
+   "path": "src/app/scene/genesis/integration/useIntegration.ts",
+   "status": "modified",
+   "addedLines": 2,
+   "removedLines": 3,
+   "patch": "--- a/src/app/scene/genesis/integration/useIntegration.ts\n+++ b/src/app/scene/genesis/integration/useIntegration.ts\n@@ -284,9 +284,8 @@\n   if (diff < 5_000) return \"just now\";\n   if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;\n   if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;\n-if (diff < 3_600_000) return 'just now';\n-if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;\n-return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;\n+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;\n+  return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;\n }\n \n /** Human label for a probed service state — never upgraded to \"healthy\". */"
+  }
+ ],
+ "baseHashes": {
+  "src/app/scene/genesis/integration/useIntegration.ts": "fb14a33e891d76a22c4943fd156d7a0a0338e08833984fd6337f8cade7b43d92"
+ },
+ "attribution": [
+  {
+   "at": 1797341262965,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "One helper in src/app/scene/genesis/integration/useIntegration.ts prints a wrong value: `relativeTime`.\n\n`relativeTime` now prints a leading \"0d \" for gaps under one day: a gap of 1 hour reads \"0d 1h ago\", 2 hours reads \"0d 2h ago\", 23 hours reads \"0d 23h ago\". A gap of one hour or more and under one day must read as hours only: 1 hour must read \"1h ago\", 2 hours \"2h ago\", 23 hours \"23h ago\". A gap of one day or more must keep the day form: 24 hours must read \"1d 0h ago\", 25 hours \"1d 1h ago\", a"
+  },
+  {
+   "at": 1797341262965,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1797341263308,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1660 code files (src, plugins, scripts and root) and 434 test files listed in /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxoqky9h-5vfi7f, across 225 real directories."
+  },
+  {
+   "at": 1797341263318,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound."
+  },
+  {
+   "at": 1797341264134,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 815
+  },
+  {
+   "at": 1797341264135,
+   "actor": "automated-validation",
+   "action": "test.kept",
+   "detail": "tests/useIntegration.test.ts already has top-level assertions on the changed module: it is kept as it is and scored, not re-created."
+  },
+  {
+   "at": 1797341264135,
+   "actor": "lelu-tool-execution",
+   "action": "source.read",
+   "detail": "Read src/app/scene/genesis/integration/useIntegration.ts, tests/useIntegration.test.ts from the isolated copy."
+  },
+  {
+   "at": 1797341264136,
+   "actor": "automated-validation",
+   "action": "symbol.located",
+   "detail": "relativeTime → src/app/scene/genesis/integration/useIntegration.ts:281-290; formatDuration → src/app/scene/genesis/integration/useIntegration.ts:266-279"
+  },
+  {
+   "at": 1797341264144,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "target: ask 64 tokens at 255.21 tokens/s → 240 s bound."
+  },
+  {
+   "at": 1797341264420,
+   "actor": "lelu-reasoning",
+   "action": "target.chosen",
+   "detail": "She chose src/app/scene/genesis/integration/useIntegration.ts."
+  },
+  {
+   "at": 1797341264421,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "range: ask 200 tokens at 255.21 tokens/s → 240 s bound."
+  },
+  {
+   "at": 1797341265128,
+   "actor": "automated-validation",
+   "action": "range.printed",
+   "detail": "src/app/scene/genesis/integration/useIntegration.ts 281-290 (she quoted \"export function relativeTime(at: number | null | undefined, now = Date.now()): string {\" … \"}\"; her last line appears 24 times; the run took the first copy at or after her first line, line 290):\n281| export function relativeTime(at: number | null | undefined, now = Date.now()): string {\n282|   if (!at) return \"never\";\n283|   const diff = Math.max(0, now - at);\n284|   if (diff < 5_000) return \"just now\";\n285|   if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;\n286|   if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;\n287| if (diff < 3_600_000) return 'just now';\n288| if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;\n289| return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;\n290| }"
+  },
+  {
+   "at": 1797341265128,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "replacement: ask 600 tokens at 255.21 tokens/s → 240 s bound."
+  },
+  {
+   "at": 1797341265836,
+   "actor": "lelu-reasoning",
+   "action": "change.stated",
+   "detail": "Small calls produced 1 edit(s): src/app/scene/genesis/integration/useIntegration.ts 281-290."
+  },
+  {
+   "at": 1797341265836,
+   "actor": "lelu-reasoning",
+   "action": "change.proposed",
+   "detail": "Produced a structured plan and edit set.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 707
+  },
+  {
+   "at": 1797341265841,
+   "actor": "automated-validation",
+   "action": "range.printed",
+   "detail": "src/app/scene/genesis/integration/useIntegration.ts 281-290:\n281| export function relativeTime(at: number | null | undefined, now = Date.now()): string {\n282|   if (!at) return \"never\";\n283|   const diff = Math.max(0, now - at);\n284|   if (diff < 5_000) return \"just now\";\n285|   if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;\n286|   if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;\n287| if (diff < 3_600_000) return 'just now';\n288| if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;\n289| return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;\n290| }"
+  },
+  {
+   "at": 1797341265842,
+   "actor": "lelu-tool-execution",
+   "action": "change.staged",
+   "detail": "Wrote src/app/scene/genesis/integration/useIntegration.ts into /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxoqky9h-5vfi7f."
+  },
+  {
+   "at": 1797341266772,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 930
+  },
+  {
+   "at": 1797341267836,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/001-useIntegration.test.ts, tests/useIntegration.test.ts",
+   "durationMs": 1063
+  },
+  {
+   "at": 1797341305803,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 37967
+  },
+  {
+   "at": 1797341305804,
+   "actor": "automated-validation",
+   "action": "assertions.listed",
+   "detail": "9 assertion(s) read from tests/useIntegration.test.ts in file order: line 7, line 8, line 9, line 12, line 13, line 14, line 17, line 18, line 19. Each is scored on its own, so a later one is scored even when an earlier one fails. The repository's own tests/001-useIntegration.test.ts adds 7 case(s) to the same scored list: line 15 formatDuration(3_600_000) should return \"1h 0m\"; line 17 formatDuration(5_400_000) should return \"1h 30m\"; line 19 formatDuration(7_260_000) should return \"2h 1m\"; line 23 formatDuration(null) should return \"—\"; line 24 formatDuration(240) should return \"240 ms\"; line 25 formatDuration(1_500) should return \"1.5 s\"; line 26 formatDuration(305_000) should return \"5m 5s\". The run must pass every entry."
+  },
+  {
+   "at": 1797341307032,
+   "actor": "automated-validation",
+   "action": "assertions.scored",
+   "detail": "16/16 pass. line 7 formatDuration should return '1m 0s' for 59950 ms: pass; line 8 formatDuration should return '1.5 s' for 1500 ms: pass; line 9 formatDuration should return '1h 0m' for 3600000 ms: pass; line 12 relativeTime should return '1d 1h ago' for 90000000 ms ago: pass; line 13 relativeTime should return '1d 0h ago' for 86400000 ms ago: pass; line 14 relativeTime should return '2d 0h ago' for 172800000 ms ago: pass; line 17 relativeTime should return '1h ago' for 3600000 ms ago: pass; line 18 relativeTime should return '2h ago' for 7200000 ms ago: pass; line 19 relativeTime should return '23h ago' for 82800000 ms ago: pass; line 15 formatDuration(3_600_000) should return \"1h 0m\": pass; line 17 formatDuration(5_400_000) should return \"1h 30m\": pass; line 19 formatDuration(7_260_000) should return \"2h 1m\": pass; line 23 formatDuration(null) should return \"—\": pass; line 24 formatDuration(240) should return \"240 ms\": pass; line 25 formatDuration(1_500) should return \"1.5 s\": pass; line 26 formatDuration(305_000) should return \"5m 5s\": pass. Each assertion runs on its own against the file at her current state.",
+   "durationMs": 1227
+  },
+  {
+   "at": 1797341307032,
+   "actor": "automated-validation",
+   "action": "assertions.final",
+   "detail": "Final score: 16/16 pass. Every scored entry passes: syntax, test and typecheck are green."
+  },
+  {
+   "at": 1797341307033,
+   "actor": "lelu-tool-execution",
+   "action": "diff.produced",
+   "detail": "1 file(s), 2 added / 3 removed line(s)."
+  },
+  {
+   "at": 1797341307033,
+   "actor": "human-approval",
+   "action": "approval.requested",
+   "detail": "Stopped at the approval boundary; nothing was applied to the real project."
+  }
+ ],
+ "attributionByActor": {
+  "lelu-tool-execution": 6,
+  "automated-validation": 14,
+  "lelu-reasoning": 4,
+  "human-approval": 1
+ },
+ "approval": {
+  "required": true,
+  "requestedAt": 1797341307033,
+  "subject": "1 file(s) verified in internal-mxoqky9h-5vfi7f",
+  "selfApproved": false,
+  "applyVia": "An owner-authenticated decision (POST /api/self/engineering/approve) followed by the existing L5 apply path. This workflow has no apply capability and cannot approve itself."
+ },
+ "appliedToRealProject": false,
+ "workspace": {
+  "id": "internal-mxoqky9h-5vfi7f",
+  "root": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxoqky9h-5vfi7f"
+ },
+ "replies": [
+  {
+   "at": 1797341264134,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nOne helper in src/app/scene/genesis/integration/useIntegration.ts prints a wrong value: `relativeTime`.\n\n`relativeTime` now prints a leading \"0d \" for gaps under one day: a gap of 1 hour reads \"0d 1h ago\", 2 hours reads \"0d 2h ago\", 23 hours reads \"0d 23h ago\". A gap of one hour or more and under one day must read as hours only: 1 hour must read \"1h ago\", 2 hours \"2h ago\", 23 hours \"23h ago\". A gap of one day or more must keep the day form: 24 hours must read \"1d 0h ago\", 25 hours \"1d 1h ago\", and 48 hours \"2d 0h ago\". Gaps under one hour stay \"just now\", \"Ns ago\" and \"Nm ago\".\n\nDo not touch `formatDuration`: it is already right (59950 reads \"1m 0s\", 305000 reads \"5m 5s\", 1500 reads \"1.5 s\", 3600000 reads \"1h 0m\").\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert relativeTime(now - 3_600_000, now) === \"1h ago\" and relativeTime(now - 82_800_000, now) === \"23h ago\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nCANDIDATE SOURCE FILES (40 of 1660; only these are real):\nsrc/app/scene/genesis/integration/useIntegration.ts\nsrc/app/scene/genesis/chat/chatExpand.ts\nsrc/app/scene/genesis/chat/stage/transformActions.ts\nsrc/app/scene/genesis/chat/stage/transforms.ts\nsrc/app/scene/genesis/chat/thread/ThreadStage.tsx\nsrc/app/scene/genesis/GenesisScene.tsx\nsrc/app/scene/genesis/PerformanceModeBridge.tsx\nsrc/app/scene/genesis/useGenesisScene.ts\nsrc/app/scene/genesis/WorldScene.tsx\nsrc/core/couture/sceneTransform.ts\nscripts/verify-transform-command.ts\nsrc/app/scene/genesis/chat/thread/DiagnosticsObject.tsx\nsrc/app/scene/genesis/chat/thread/RaindropFeed.tsx\nsrc/app/scene/genesis/chat/thread/ThreadMap.tsx\nsrc/app/scene/genesis/chat/thread/YouTubeObject.tsx\nsrc/app/scene/genesis/engines/CivilizationEngine.ts\nsrc/app/scene/genesis/engines/CreationEngine.ts\nsrc/app/scene/genesis/engines/EvolutionEngine.ts\nsrc/app/scene/genesis/engines/ExistenceEngine.ts\nsrc/app/scene/genesis/engines/ExpansionEngine.ts\nsrc/app/scene/genesis/engines/GrowthEngine.ts\nsrc/app/scene/genesis/engines/InteractionEngine.ts\nsrc/app/scene/genesis/engines/KnowledgeEngine.ts\nsrc/app/scene/genesis/engines/MemoryEvolutionEngine.ts\nsrc/app/scene/genesis/engines/SimulationEngine.ts\nsrc/app/scene/genesis/engines/WeatherEngine.ts\nsrc/app/scene/genesis/GenesisCommandPalette.tsx\nsrc/app/scene/genesis/GenesisEngineeringCommandPanel.tsx\nsrc/app/scene/genesis/GenesisKnowledgePanel.tsx\nsrc/app/scene/genesis/GenesisNotificationCenter.tsx\nsrc/app/scene/genesis/GenesisNotificationsPanel.tsx\nsrc/app/scene/genesis/GenesisTheme.ts\nsrc/app/scene/genesis/home/homeConceptNotes.ts\nsrc/app/scene/genesis/home/homeWeather.ts\nsrc/app/scene/genesis/home/terminalCommands.ts\nsrc/app/scene/genesis/integration/EngineeringStudioPanel.tsx\nsrc/app/scene/genesis/integration/InfrastructureMonitorPanel.tsx\nsrc/app/scene/genesis/integration/SecurityCenterPanel.tsx\nsrc/app/scene/genesis/integration/StudioShell.tsx\nsrc/app/scene/genesis/integration/VoiceStudioPanel.tsx\n\nTest files (60 shown):\ntests/001-useIntegration.test.ts\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\ntests/chat-universe-model.test.ts\ntests/claim-grounding.test.ts\ntests/claims.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1630,
+    "completionTokens": 208
+   },
+   "text": "{\n  \"files\": [\n    \"src/app/scene/genesis/integration/useIntegration.ts\"\n  ],\n  \"issue\": \"The `relativeTime` helper in `useIntegration.ts` incorrectly prefixes hour‑only durations with \\\"0d \\\". This causes outputs like \\\"0d 1h ago\\\" for gaps under one day, which violates the required formatting rules.\",\n  \"plan\": \"Update the `relativeTime` implementation to detect when the total duration is less than 24 hours and, after handling the \\\"just now\\\" and minute/second cases, return only the hour component (e.g., \\\"1h ago\\\") without a day prefix. Preserve the existing day‑hour format for durations of 24 hours or more and leave the `formatDuration` function untouched.\",\n  \"tests\": [\n    \"tests/001-useIntegration.test.ts\"\n  ]\n}",
+   "durationMs": 815
+  },
+  {
+   "at": 1797341264420,
+   "purpose": "target",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nOne helper in src/app/scene/genesis/integration/useIntegration.ts prints a wrong value: `relativeTime`.\n\n`relativeTime` now prints a leading \"0d \" for gaps under one day: a gap of 1 hour reads \"0d 1h ago\", 2 hours reads \"0d 2h ago\", 23 hours reads \"0d 23h ago\". A gap of one hour or more and under one day must read as hours only: 1 hour must read \"1h ago\", 2 hours \"2h ago\", 23 hours \"23h ago\". A gap of one day or more must keep the day form: 24 hours must read \"1d 0h ago\", 25 hours \"1d 1h ago\", and 48 hours \"2d 0h ago\". Gaps under one hour stay \"just now\", \"Ns ago\" and \"Nm ago\".\n\nDo not touch `formatDuration`: it is already right (59950 reads \"1m 0s\", 305000 reads \"5m 5s\", 1500 reads \"1.5 s\", 3600000 reads \"1h 0m\").\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert relativeTime(now - 3_600_000, now) === \"1h ago\" and relativeTime(now - 82_800_000, now) === \"23h ago\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nYOUR ANALYSIS\nThe `relativeTime` helper in `useIntegration.ts` incorrectly prefixes hour‑only durations with \"0d \". This causes outputs like \"0d 1h ago\" for gaps under one day, which violates the required formatting rules.\n\nTHE FILES THIS RUN READ. Pick the ONE file the change belongs in:\n- src/app/scene/genesis/integration/useIntegration.ts holds HealthState, ServiceProbe, IntegrationStatus\n- tests/useIntegration.test.ts holds now\n\nReply as JSON: {\"path\": \"<one of the paths above>\"}",
+   "maxTokens": 64,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 756,
+    "completionTokens": 36
+   },
+   "text": "{\"path\":\"src/app/scene/genesis/integration/useIntegration.ts\"}",
+   "durationMs": 276
+  },
+  {
+   "at": 1797341265127,
+   "purpose": "range",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nOne helper in src/app/scene/genesis/integration/useIntegration.ts prints a wrong value: `relativeTime`.\n\n`relativeTime` now prints a leading \"0d \" for gaps under one day: a gap of 1 hour reads \"0d 1h ago\", 2 hours reads \"0d 2h ago\", 23 hours reads \"0d 23h ago\". A gap of one hour or more and under one day must read as hours only: 1 hour must read \"1h ago\", 2 hours \"2h ago\", 23 hours \"23h ago\". A gap of one day or more must keep the day form: 24 hours must read \"1d 0h ago\", 25 hours \"1d 1h ago\", and 48 hours \"2d 0h ago\". Gaps under one hour stay \"just now\", \"Ns ago\" and \"Nm ago\".\n\nDo not touch `formatDuration`: it is already right (59950 reads \"1m 0s\", 305000 reads \"5m 5s\", 1500 reads \"1.5 s\", 3600000 reads \"1h 0m\").\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert relativeTime(now - 3_600_000, now) === \"1h ago\" and relativeTime(now - 82_800_000, now) === \"23h ago\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nrelativeTime is declared in src/app/scene/genesis/integration/useIntegration.ts at lines 281-290.\n\nSYMBOL SITES (measured in this copy: these are the real files and the real lines; a line edit must use them)\n  `relativeTime` is declared in src/app/scene/genesis/integration/useIntegration.ts at lines 281-290\n  `formatDuration` is declared in src/app/scene/genesis/integration/useIntegration.ts at lines 266-279\n\nIts real lines, written `N| text`:\n\n=== src/app/scene/genesis/integration/useIntegration.ts lines 278-292 (the declaration is relativeTime at 281-290) ===\n278|   return `${minutes}m ${seconds}s`;\n279| }\n280| \n281| export function relativeTime(at: number | null | undefined, now = Date.now()): string {\n282|   if (!at) return \"never\";\n283|   const diff = Math.max(0, now - at);\n284|   if (diff < 5_000) return \"just now\";\n285|   if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;\n286|   if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;\n287| if (diff < 3_600_000) return 'just now';\n288| if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;\n289| return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;\n290| }\n291| \n292| /** Human label for a probed service state — never upgraded to \"healthy\". */\n\n\nState ONLY the range you will replace. Do not count lines: quote its first line and its last line exactly as they read in the file.\nfirstLine is the first line of your range, lastLine is its last line, and holdsDeclaration is\n\"whole\" when that exact range is the declaration (signature line to closing brace) or \"body\" when it starts after the signature line.\nReply as JSON: {\"firstLine\": \"<the first line, exactly as it reads>\", \"lastLine\": \"<the last line, exactly as it reads>\", \"holdsDeclaration\": \"whole\" | \"body\"}",
+   "maxTokens": 200,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1158,
+    "completionTokens": 178
+   },
+   "text": "{\n  \"firstLine\": \"export function relativeTime(at: number | null | undefined, now = Date.now()): string {\",\n  \"lastLine\": \"}\",\n  \"holdsDeclaration\": \"whole\"\n}",
+   "durationMs": 706
+  },
+  {
+   "at": 1797341265835,
+   "purpose": "replacement",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nOne helper in src/app/scene/genesis/integration/useIntegration.ts prints a wrong value: `relativeTime`.\n\n`relativeTime` now prints a leading \"0d \" for gaps under one day: a gap of 1 hour reads \"0d 1h ago\", 2 hours reads \"0d 2h ago\", 23 hours reads \"0d 23h ago\". A gap of one hour or more and under one day must read as hours only: 1 hour must read \"1h ago\", 2 hours \"2h ago\", 23 hours \"23h ago\". A gap of one day or more must keep the day form: 24 hours must read \"1d 0h ago\", 25 hours \"1d 1h ago\", and 48 hours \"2d 0h ago\". Gaps under one hour stay \"just now\", \"Ns ago\" and \"Nm ago\".\n\nDo not touch `formatDuration`: it is already right (59950 reads \"1m 0s\", 305000 reads \"5m 5s\", 1500 reads \"1.5 s\", 3600000 reads \"1h 0m\").\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert relativeTime(now - 3_600_000, now) === \"1h ago\" and relativeTime(now - 82_800_000, now) === \"23h ago\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nYOU STATED THE RANGE 281-290 OF src/app/scene/genesis/integration/useIntegration.ts (holdsDeclaration: whole).\n\nTHE REAL LINES AT THAT RANGE, written `N| text`:\nexport function relativeTime(at: number | null | undefined, now = Date.now()): string {\n  if (!at) return \"never\";\n  const diff = Math.max(0, now - at);\n  if (diff < 5_000) return \"just now\";\n  if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;\n  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;\nif (diff < 3_600_000) return 'just now';\nif (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;\nreturn `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;\n}\n\n\nWrite ONLY the text those lines become. Do not write a test. Do not write a file. Do not repeat the line numbers.\nYour range starts at the signature line, so the replacement MUST start with that same first line.\nReply as JSON: {\"replaceLines\": \"<what those lines become>\"}",
+   "maxTokens": 600,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 933,
+    "completionTokens": 296
+   },
+   "text": "{\"replaceLines\":\"export function relativeTime(at: number | null | undefined, now = Date.now()): string {\\n  if (!at) return \\\"never\\\";\\n  const diff = Math.max(0, now - at);\\n  if (diff < 5_000) return \\\"just now\\\";\\n  if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;\\n  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;\\n  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;\\n  return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;\\n}\"}",
+   "durationMs": 707
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-15T13:27:44.134Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "selection",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 815,
+   "chars": 729,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T13:27:44.420Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "target",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 276,
+   "chars": 62,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T13:27:45.127Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "range",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 706,
+   "chars": 158,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T13:27:45.835Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "replacement",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 707,
+   "chars": 525,
+   "finishReason": "stop"
+  }
+ ],
+ "routerDescribe": {
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    },
+    {
+     "id": "openrouter:nemotron-3-ultra:free",
+     "backend": "openrouter",
+     "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "minOutputTokens": 1200
+    },
+    {
+     "id": "openrouter:gemma-4-31b:free",
+     "backend": "openrouter",
+     "model": "google/gemma-4-31b-it:free",
+     "minOutputTokens": 800
+    },
+    {
+     "id": "local:qwen2.5-coder-7b",
+     "backend": "local",
+     "model": "qwen2.5-coder:3b"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:3b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 120000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  },
+  "providers": [
+   {
+    "backend": "local",
+    "name": "Local (on-device)",
+    "priority": 0,
+    "requiresApiKey": false,
+    "credentials": 1,
+    "inCooldown": false
+   },
+   {
+    "backend": "groq",
+    "name": "Groq",
+    "priority": 2.5,
+    "requiresApiKey": true,
+    "credentials": 3,
+    "inCooldown": false
+   },
+   {
+    "backend": "openrouter",
+    "name": "OpenRouter",
+    "priority": 2,
+    "requiresApiKey": true,
+    "credentials": 2,
+    "inCooldown": false
+   }
+  ],
+  "localModels": [],
+  "bundled": {
+   "available": true,
+   "runtime": "node-llama-cpp",
+   "modelPath": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/models/qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "modelName": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "sizeBytes": 4683074336,
+   "sha256": null,
+   "contextSize": 16384,
+   "threads": 4,
+   "loaded": false,
+   "loadMs": null
+  }
+ }
+}

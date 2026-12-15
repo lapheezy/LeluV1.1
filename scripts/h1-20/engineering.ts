@@ -22,13 +22,42 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { runInternalEngineering } from "../../src/core/engineering/InternalEngineeringWorkflow.ts";
-import { createReasoningRouter } from "../../src/core/engineering/ReasoningRouter.ts";
+import { createReasoningRouter, type ReasoningLane } from "../../src/core/engineering/ReasoningRouter.ts";
+import type { ReasonFn, ReasonRequest, ReasonResult } from "../../src/core/engineering/InternalEngineeringReasoner.ts";
+import { PART35_LANES } from "../h1-33/lanes.ts";
 import { createIsolatedCopyFactory } from "../../plugins/isolatedCopy.ts";
 import { createNodeEngineerAdapter } from "../../plugins/nodeAdapters.ts";
 
 const ROOT = process.cwd();
 const EVIDENCE = path.join(ROOT, "docs/missions/h1-20/evidence");
 const LOCAL_MODEL = process.env.LELU_LOCAL_MODEL ?? "qwen2.5-coder:3b";
+
+/**
+ * PART 35 — THE LANE ORDER.
+ *
+ * The free strong models first, the local model last as fallback. The model
+ * ids are the router's own spelling: `resolveModel("groq")` and
+ * `resolveModel("openrouter")` for the two configured defaults, and the exact
+ * OpenRouter catalog id `google/gemma-4-31b-it:free` for the gemma lane.
+ * Nothing is turned off: every call starts at the first lane, and a lane that
+ * refuses for quota, credit or rate limit is skipped for that call only.
+ */
+const LANES: ReasoningLane[] = PART35_LANES;
+
+/** One lane attempt of one model call, as recorded for the proof. */
+interface LaneCall {
+  at: string;
+  lane: string;
+  backend: string;
+  label: string;
+  model: string;
+  purpose: string;
+  outcome: "answered" | "refused" | "skipped";
+  durationMs: number;
+  chars: number;
+  error?: string;
+  failureKind?: string;
+}
 
 function arg(name: string, fallback: string): string {
   const index = process.argv.indexOf(`--${name}`);
@@ -53,15 +82,25 @@ async function main(): Promise<void> {
     root: path.join(ROOT, ".lelu-runtime", "h1-20", "workspaces"),
   });
 
-  // `order: [provider]` and `allowCloud` decide which rung may answer. The
-  // router records which one actually did, so the evidence names it.
-  const router = createReasoningRouter({
-    order: [provider as "local" | "groq" | "openrouter"],
-    allowCloud: provider !== "local",
-    localModel: LOCAL_MODEL,
-    localTimeoutMs: 300_000,
-    cloudTimeoutMs: 120_000,
-  });
+  // `--lanes` runs the fixed lane order (Groq gpt-oss-120b, OpenRouter
+  // nemotron-3-ultra:free, OpenRouter gemma-4-31b:free, local last). Without
+  // it, `order: [provider]` and `allowCloud` decide which rung may answer.
+  const useLanes = process.argv.includes("--lanes");
+  const router = useLanes
+    ? createReasoningRouter({
+        lanes: LANES,
+        allowCloud: true,
+        localModel: LOCAL_MODEL,
+        localTimeoutMs: 300_000,
+        cloudTimeoutMs: 120_000,
+      })
+    : createReasoningRouter({
+        order: [provider as "local" | "groq" | "openrouter"],
+        allowCloud: provider !== "local",
+        localModel: LOCAL_MODEL,
+        localTimeoutMs: 300_000,
+        cloudTimeoutMs: 120_000,
+      });
 
   /*
    * A LIVE TAP, so a run can be watched while it runs.
@@ -81,10 +120,57 @@ async function main(): Promise<void> {
       }
     : undefined;
 
+  /*
+   * PART 35 — EVERY MODEL CALL IS RECORDED WITH ITS LANE, MODEL, QUESTION AND
+   * OUTCOME. The rows go to the live progress file as they happen and to the
+   * evidence record at the end; a refusal is kept word for word.
+   */
+  const laneCalls: LaneCall[] = [];
+  const emitProgress = (row: { actor: string; action: string; detail: string }): void => {
+    if (!progressPath) return;
+    try {
+      appendFileSync(progressPath, `${JSON.stringify({ label, at: Date.now(), ...row })}\n`, "utf8");
+    } catch {
+      /* the run does not depend on a viewer */
+    }
+  };
+  const recordReason: ReasonFn = async (request: ReasonRequest): Promise<ReasonResult> => {
+    const before = router.ledger().length;
+    const reply = await router.reason(request);
+    const fresh = router.ledger().slice(before);
+    const purpose = request.purpose ?? "call";
+    for (const attempt of fresh) {
+      const lane = attempt.lane ?? attempt.backend;
+      const outcome: LaneCall["outcome"] = attempt.skipped ? "skipped" : attempt.ok ? "answered" : "refused";
+      const detail =
+        outcome === "answered"
+          ? `lane ${lane} (${attempt.label}, model ${attempt.model}) ANSWERED "${purpose}" in ${attempt.durationMs} ms, ${attempt.chars} chars.`
+          : outcome === "skipped"
+            ? `lane ${lane} (${attempt.label}, model ${attempt.model || "(none)"}) SKIPPED "${purpose}": ${attempt.skipped ?? ""}`
+            : `lane ${lane} (${attempt.label}, model ${attempt.model || "(none)"}) REFUSED "${purpose}"${attempt.failureKind ? ` [${attempt.failureKind}]` : ""}: ${attempt.error ?? "no detail"}`;
+      laneCalls.push({
+        at: attempt.at,
+        lane,
+        backend: attempt.backend,
+        label: attempt.label,
+        model: attempt.model,
+        purpose,
+        outcome,
+        durationMs: attempt.durationMs,
+        chars: attempt.chars,
+        ...(attempt.error ? { error: attempt.error } : {}),
+        ...(attempt.failureKind ? { failureKind: attempt.failureKind } : {}),
+      });
+      emitProgress({ actor: "model-router", action: outcome === "answered" ? "lane.answered" : outcome === "skipped" ? "lane.skipped" : "lane.refused", detail });
+      process.stdout.write(`[h1.20:${label}] ${detail}\n`);
+    }
+    return reply;
+  };
+
   const started = Date.now();
   const result = await runInternalEngineering(objective, {
     copyFactory,
-    reason: router.reason,
+    reason: recordReason,
     hash: (text) => createHash("sha256").update(text).digest("hex"),
     maxRevisionPasses: Number.isFinite(passes) && passes >= 0 ? passes : 2,
     ...(onAttribution ? { onAttribution } : {}),
@@ -136,7 +222,9 @@ async function main(): Promise<void> {
         objective,
         objectiveSource: path.relative(ROOT, objectiveFile),
         provider,
-        allowCloud: provider !== "local",
+        allowCloud: useLanes ? true : provider !== "local",
+        lanes: useLanes ? LANES : [],
+        laneCalls,
         passes,
         startedAt: new Date(started).toISOString(),
         finishedAt: new Date(finished).toISOString(),
@@ -165,6 +253,7 @@ async function main(): Promise<void> {
         workspace: result.workspace,
         replies: result.replies ?? [],
         routerLedger: router.ledger(),
+        routerDescribe: await router.describe(),
       },
       null,
       1,

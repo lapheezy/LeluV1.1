@@ -201,6 +201,19 @@
         "Lead the objective with the defect that is still wrong (`relativeTime`), not with the helper that already works; a 7B model asked for a 14-line declaration's last line can misquote it three times and fail `range-not-resolved`.",
         "Fix only the helper with the defect: keep `formatDuration` and the day form of `relativeTime` exactly as they are, and re-run the real values for both ranges before applying."
       ]
+    },
+    {
+      "id": "try-the-free-strong-models-first-in-a-fixed-lane-order",
+      "title": "Try the free strong models first in a fixed lane order, fall back down it, and record who answered each call",
+      "kind": "rule",
+      "why": "Measured 2026-12-15 (`h1-35-lanes-k1`, `-k2`): with `policy.lanes` set to Groq `openai/gpt-oss-120b`, OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free`, OpenRouter `google/gemma-4-31b-it:free`, local last, and a reply floor on the reasoning lanes (800/1200/800 tokens; `reasoning_effort: \"low\"` on the Groq lane), every call of both runs (selection, target, range, replacement) was answered by lane 1 `groq:gpt-oss-120b` / `openai/gpt-oss-120b` in under 3 s each, both ended 16/16 `awaiting-approval` (k1 46.4 s, k2 44.1 s, 0 revisions), and the strong model's own replacement also removed the dead line and fixed the indentation. Without the reply floor (kept as `live-run-lanes-k1-attempt1`) the 64/200-token asks starved the reasoning models (Groq and OpenRouter returned no usable text; gemma replied 429) and the local 7B took over and misquoted the line.",
+      "steps": [
+        "Print the router's providers and each provider's configured model id with `scripts/h1-33/router-describe.ts` (`evidence/router-lanes.json`, `evidence/router-lanes.html`); confirm each id against the provider's own `/models` list before using it and keep the router's spelling.",
+        "Set the lane order in `scripts/h1-33/lanes.ts` (`PART35_LANES`): `groq:gpt-oss-120b`, `openrouter:nemotron-3-ultra:free`, `openrouter:gemma-4-31b:free`, then the local model last; never disable a provider and never remove a key.",
+        "In lane mode every call starts at lane 1; a lane that refuses for quota, credit, rate limit or no usable text is skipped for that call only and the next lane is tried; record and print the refusal word for word and the lane that took over, and never hide the local fallback.",
+        "Give each reasoning lane a reply floor (`minOutputTokens`, plus `reasoningEffort: \"low\"` for Groq): the workflow's small structured asks (64/200 tokens) are sized for the local 7B and an unfloored reasoning model spends the budget on hidden reasoning and returns empty text.",
+        "Record one row per model call — lane, model id, purpose, answered or refused, duration — and run the loop twice (`--provider lanes --lanes`); apply only when both runs pass all 16 scored entries on a strong lane."
+      ]
     }
   ]
 }

@@ -1,0 +1,9 @@
+[h1.20:h1-35-lanes-k1] lane groq:gpt-oss-120b (Groq, model openai/gpt-oss-120b) ANSWERED "selection" in 1074 ms, 887 chars.
+[h1.20:h1-35-lanes-k1] lane groq:gpt-oss-120b (Groq, model openai/gpt-oss-120b) ANSWERED "target" in 503 ms, 62 chars.
+[h1.20:h1-35-lanes-k1] lane groq:gpt-oss-120b (Groq, model openai/gpt-oss-120b) ANSWERED "range" in 887 ms, 158 chars.
+[h1.20:h1-35-lanes-k1] lane groq:gpt-oss-120b (Groq, model openai/gpt-oss-120b) ANSWERED "replacement" in 2548 ms, 530 chars.
+
+[h1.20:h1-35-lanes-k1] provider=lanes used=Groq/openai/gpt-oss-120b status=awaiting-approval inspected=2 changed=1 revisions=0
+[h1.20:h1-35-lanes-k1] checks: syntax=true test=true typecheck=true
+[h1.20:h1-35-lanes-k1] attribution: {"lelu-tool-execution":6,"automated-validation":14,"lelu-reasoning":4,"human-approval":1}
+[h1.20:h1-35-lanes-k1] files: src/app/scene/genesis/integration/useIntegration.ts

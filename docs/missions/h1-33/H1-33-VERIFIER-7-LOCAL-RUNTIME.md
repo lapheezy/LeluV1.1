@@ -2964,3 +2964,168 @@ assertions join the scored list"; "a green first pass is still scored: the list 
 are recorded, and no repair is asked"); none removed. The 15 failing test names and the 33 skipped
 are identical to final22; nothing was edited, loosened or skipped. The 15 failures are the same
 pre-existing ones, unrelated to `formatDuration` or `relativeTime`.
+
+## 38. PART 35 — the free strong models first, the local model last, and the proof of who answered
+
+### 38.1 The router's providers and configured model ids (item 1)
+
+Read from the router the loop uses (`ReasoningRouter.describe()`), written by
+`scripts/h1-33/router-describe.ts` to `evidence/router-lanes.json` + `router-lanes.html`, with
+`LELU_LOCAL_MODEL_PATH=.lelu-runtime/models/qwen2.5-coder-7b-instruct-q4_k_m.gguf`. The ids are the
+router's own spelling; the catalog check asked the providers' own `/models` lists (credentials loaded,
+no `env -i`).
+
+| backend | provider name | priority | credential slots | configured model id (router's spelling) | catalog check |
+|---|---|---|---|---|---|
+| local | Local (on-device) | 0 | 1 | `qwen2.5-coder-7b-instruct-q4_k_m.gguf` | bundled GGUF on disk, present |
+| openrouter | OpenRouter | 2 | 2 | `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter /models`: listed |
+| groq | Groq | 2.5 | 3 | `openai/gpt-oss-120b` | `groq /models`: listed |
+
+The gemma lane's model id `google/gemma-4-31b-it:free` is listed on `openrouter /models` too
+(`catalogCheck`: all four lanes accepted=yes). The router's default `policy.order` stays
+`local, groq, openrouter`; in lane mode the lane list decides the order.
+
+### 38.2 The lane order and the records (item 2)
+
+`ReasoningLane` in `ReasoningRouter.ts`: `id`, `backend`, `model`, and two optional fields added in
+this part: `minOutputTokens` and `reasoningEffort`. In lane mode (`policy.lanes`) every call starts
+at lane 1 and walks the lanes in order; a lane that refuses — no usable text, timeout, HTTP 429 for
+quota/credit/rate limit, no key — is skipped **for that call only** and the next lane is tried. Lane
+mode does not consult the registry cooldown, so the two OpenRouter lanes stay independent and a lane
+that refused once is retried on the next call. Nothing is turned off in settings: no provider
+disabled, keys untouched (groq 3 slots, openrouter 2 slots).
+
+`PART35_LANES` in `scripts/h1-33/lanes.ts`:
+
+| # | lane id | backend | model id | reply floor | reasoning effort |
+|---|---|---|---|---|---|
+| 1 | `groq:gpt-oss-120b` | groq | `openai/gpt-oss-120b` | 800 tokens | low |
+| 2 | `openrouter:nemotron-3-ultra:free` | openrouter | `nvidia/nemotron-3-ultra-550b-a55b:free` | 1200 tokens | — |
+| 3 | `openrouter:gemma-4-31b:free` | openrouter | `google/gemma-4-31b-it:free` | 800 tokens | — |
+| 4 | `local:qwen2.5-coder-7b` | local | the installed on-device model | — (kept small) | — |
+
+Records: `ReasonRequest.purpose` names what the call is for (`selection`, `target`, `range`,
+`replacement`, `repair`, …); every attempt record carries `lane` and `purpose`; the run prints and
+appends to the progress jsonl one row per attempt — `lane.answered`, `lane.refused`, `lane.skipped`
+with lane id, provider name, model id, purpose, duration, and the refusal text word for word. The
+evidence json carries `lanes`, `laneCalls` and `routerDescribe`.
+
+Why the reply floors: measured 2026-12-15, the strong reasoning models spend completion tokens on
+hidden reasoning before their answer. OpenRouter nemotron at `max_tokens` 200: HTTP 200,
+`finish: "error"`, empty content, 33 reasoning tokens; at 1500: valid JSON in 5.4 s (196 completion
+tokens, 169 reasoning). Groq `gpt-oss-120b`: valid JSON at 200 tokens (0.5 s) with
+`reasoning_effort: "low"`, and at 64 tokens; without it the 200-token range ask came back empty.
+The workflow's small structured asks were tuned for the 7B model (64/200 tokens), so the lane floor
+lets the reasoning plus the answer fit while the local lane keeps the small budgets.
+
+### 38.3 The lane calls and refusals (item 3)
+
+`h1-35-lanes-k1` and `h1-35-lanes-k2` (the two real runs, same objective, 16 scored entries, rules
+unchanged):
+
+| lane | model | calls | answered | refusals |
+|---|---|---|---|---|
+| groq:gpt-oss-120b | openai/gpt-oss-120b | 8 | 8 | 0 |
+| openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 0 | 0 | 0 |
+| openrouter:gemma-4-31b:free | google/gemma-4-31b-it:free | 0 | 0 | 0 |
+| local:qwen2.5-coder-7b | qwen2.5-coder-7b-instruct-q4_k_m.gguf | 0 | 0 | 0 |
+
+The first attempt of k1 (`live-run-lanes-k1-attempt1.jsonl`, kept as evidence, before the reply
+floor): the 200-token `range` call refused on all three strong lanes, and the refusals are recorded
+word for word and printed:
+
+- `groq:gpt-oss-120b` (Groq, `openai/gpt-oss-120b`) REFUSED "range" `[unknown]: Groq returned no usable text.`
+- `openrouter:nemotron-3-ultra:free` (OpenRouter, `nvidia/nemotron-3-ultra-550b-a55b:free`) REFUSED "range" `[unknown]: OpenRouter returned no usable text.`
+- `openrouter:gemma-4-31b:free` (OpenRouter, `google/gemma-4-31b-it:free`) REFUSED "range" `[server]: OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried.`
+- then `local:qwen2.5-coder-7b` (Local (on-device), `qwen2.5-coder-7b-instruct-q4_k_m.gguf`) ANSWERED "range" in 49672 ms, 270 chars → `range.unmatched` (bad quote), asked again (54811 ms) — the local fallback is shown, not hidden.
+
+Attempt 1 is not counted in the two-run table above; its calls: groq 4 calls / 2 answered / 2 refused
+(selection, target answered; range refused twice), nemotron 0/0/2, gemma 0/0/2, local 0/2/0.
+
+### 38.4 `h1-35-lanes-k1` — 16/16 pass, `awaiting-approval` at 46.4 s, 0 revisions
+
+Per turn, what answered: `selection` — groq:gpt-oss-120b (`openai/gpt-oss-120b`, 1074 ms, 887
+chars); `target` — same lane/model (503 ms, 62 chars); `range` — same lane/model (887 ms, 158
+chars); `replacement` — same lane/model (2548 ms, 530 chars). `range.printed` 281-290 (whole
+declaration; `}` appears 24 times, the run took the first copy after her first line, line 290);
+`change.staged`; `check.syntax` passed; `check.test` passed on `tests/001-useIntegration.test.ts,
+tests/useIntegration.test.ts`; `check.typecheck` passed; `assertions.listed` (9 assertions from
+`tests/useIntegration.test.ts`: lines 7, 8, 9, 12, 13, 14, 17, 18, 19 plus the repository's 7
+cases); `assertions.scored` 16/16 pass; `assertions.final` "Final score: 16/16 pass. Every scored
+entry passes: syntax, test and typecheck are green."; `diff.produced` 1 file, 2 added / 3 removed;
+`approval.requested`; `run.complete awaiting-approval after 46.4 s, 0 revision(s), 1 file(s)
+changed`.
+
+### 38.5 `h1-35-lanes-k2` — 16/16 pass, `awaiting-approval` at 44.1 s, 0 revisions
+
+Same rows: every one of the four calls answered by groq:gpt-oss-120b (`openai/gpt-oss-120b`;
+selection 815 ms, target 276 ms, range 706 ms, replacement 707 ms); range 281-290; syntax, test and
+typecheck passed; 16/16 pass; final 16/16; `awaiting-approval after 44.1 s, 0 revision(s), 1 file(s)
+changed`; patch byte-identical to k1's.
+
+No repair ask happened in either run (first-pass text passed all 16), so the model that produced the
+edit is the lane-1 model, Groq `openai/gpt-oss-120b`, through the `replacement` call, in both runs.
+No `repair.broke-neighbour` or revert row exists in this part.
+
+### 38.6 The tidy applied (item 4)
+
+Both runs' identical edit to `relativeTime` (lines 281-290, +2/−3) removed the unreachable
+`if (diff < 3_600_000) return 'just now';` line and indented the added lines. Applied to
+`src/app/scene/genesis/integration/useIntegration.ts`, the function now reads:
+
+```ts
+export function relativeTime(at: number | null | undefined, now = Date.now()): string {
+  if (!at) return "never";
+  const diff = Math.max(0, now - at);
+  if (diff < 5_000) return "just now";
+  if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
+  return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;
+}
+```
+
+No other line changed in the file (`git diff --stat`: 1 file, 2 insertions, 3 deletions). The 16
+entries were run again against the applied project: 16/16 pass (table as §37.2).
+
+### 38.7 Applied to the real project, seven values, tests (item 6)
+
+`git apply` fails on the run's patch ("corrupt patch at line 14", truncated hunk count, as in
+PART 34), so the identical lines were written with a script. Real values in the project (`tsx`):
+
+- `relativeTime(now - 3_600_000, now)` = `"1h ago"`
+- `relativeTime(now - 7_200_000, now)` = `"2h ago"`
+- `relativeTime(now - 82_800_000, now)` = `"23h ago"`
+- `relativeTime(now - 86_400_000, now)` = `"1d 0h ago"`
+- `relativeTime(now - 90_000_000, now)` = `"1d 1h ago"`
+- `formatDuration(59950)` = `"1m 0s"`
+- `formatDuration(305000)` = `"5m 5s"`
+
+Sanity: `formatDuration(1500)` = `"1.5 s"`, `formatDuration(3600000)` = `"1h 0m"`,
+`relativeTime(now - 172_800_000, now)` = `"2d 0h ago"`, `relativeTime(now - 120_000, now)` = `"2m ago"`.
+The applied module loads under `tsx` and all 16 entries read it green.
+
+Tests: `tests/useIntegration.test.ts` 9 asserts pass; the 20 tests of `tests/useIntegration.test.ts`,
+`tests/001-useIntegration.test.ts`, `tests/formatDuration.test.ts`, `tests/integration-studios.test.ts`
+20/20 pass; `tests/engineering-*.test.ts` 116/116 (including `tests/engineering-pathway-metrics.test.ts`
+53/53 with the new PART 35 lanes test); `tsc --noEmit` exit 0. No test was edited, loosened or skipped.
+
+The full suite after these changes: `docs/missions/h1-33/evidence/full-suite-final24.log` (`npm test`):
+4,249 tests, 4,201 pass, 15 fail, 33 skipped (final23: 4,248 / 4,200 / 15 / 33). Line-for-line diff of
+the test names with the timings stripped: **only one addition** — the new PART 35 test in
+`tests/engineering-pathway-metrics.test.ts` ("PART 35: the lane order is the free strong models first
+and the local model last, and every call records its lane, model and purpose"); none removed. The 15
+failing test names and the 33 skipped are identical to final23; nothing was edited, loosened or
+skipped. The 15 failures are the same pre-existing ones, unrelated to `formatDuration` or
+`relativeTime`.
+
+### 38.8 Pictures (item 5)
+
+- `shots/part35-1-router-providers-lanes.png` — the router's provider list and the lane order: Local (on-device) `qwen2.5-coder-7b-instruct-q4_k_m.gguf`, Groq `openai/gpt-oss-120b`, OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free`, and the four-lane order `groq:gpt-oss-120b` → `openrouter:nemotron-3-ultra:free` → `openrouter:gemma-4-31b:free` → `local:qwen2.5-coder-7b`.
+- `shots/part35-2-model-ids-and-catalog-check.png` — each lane's model id exactly as the router sends it, and the live catalog check: groq /models lists `openai/gpt-oss-120b`, openrouter /models lists the nemotron and gemma ids, the bundled GGUF is on disk (all "listed: yes").
+- `shots/part35-3-live-k1-start-lane-rows.png` — `h1-35-lanes-k1` start rows: label, RUN ENDED, objective, and `lane.answered` for `selection` (lane groq:gpt-oss-120b, Groq, model openai/gpt-oss-120b, 1074 ms) and `target` (503 ms), plus the range `lane.answered` row — the strong lane answers, not the local model.
+- `shots/part35-4-live-k1-range-replacement-lane-rows.png` — k1 middle rows: `lane.answered` for `range` (887 ms, quote range 281-290) and `replacement` (2548 ms, 530 chars) both on lane groq:gpt-oss-120b / `openai/gpt-oss-120b`, the staged change, syntax and test checks passed.
+- `shots/part35-5-live-k1-16-entry-score-end.png` — k1 end rows: `assertions.listed` (9 + 7), `assertions.scored` 16/16 pass naming each entry, `assertions.final` "Final score: 16/16 pass…", `diff.produced` 1 file 2 added / 3 removed, `approval.requested`, `run.complete awaiting-approval after 46.4 s, 0 revision(s), 1 file(s) changed`.
+- `shots/part35-6-live-k2-lane-rows.png` — `h1-35-lanes-k2` start rows: `lane.answered` for `selection` (815 ms) and `target` (276 ms) on lane groq:gpt-oss-120b / `openai/gpt-oss-120b` (the range row below it shows 706 ms on the same lane).
+- `shots/part35-7-live-k2-16-entry-score-end.png` — k2 end rows: the 16 entries scored 16/16 pass, `assertions.final` 16/16, `run.complete awaiting-approval after 44.1 s, 0 revision(s), 1 file(s) changed`.
+- `shots/part35-8-refusals-word-for-word-and-local-fallback.png` — the kept attempt 1 rows: all three strong lanes REFUSED the 200-token "range" call with the refusal word for word (`Groq returned no usable text.`, `OpenRouter returned no usable text.`, `OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried.`), the handover lane `local:qwen2.5-coder-7b` ANSWERED (49672 ms) and the local fallback is shown, not hidden.

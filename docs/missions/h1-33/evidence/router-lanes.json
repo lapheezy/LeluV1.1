@@ -1,0 +1,234 @@
+{
+  "mission": "H1.35",
+  "harness": "scripts/h1-33/router-describe.ts",
+  "generatedAt": "2026-12-15T13:32:08.008Z",
+  "router": {
+    "policy": {
+      "order": [
+        "local",
+        "groq",
+        "openrouter"
+      ],
+      "lanes": [
+        {
+          "id": "groq:gpt-oss-120b",
+          "backend": "groq",
+          "model": "openai/gpt-oss-120b",
+          "minOutputTokens": 800,
+          "reasoningEffort": "low"
+        },
+        {
+          "id": "openrouter:nemotron-3-ultra:free",
+          "backend": "openrouter",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "minOutputTokens": 1200
+        },
+        {
+          "id": "openrouter:gemma-4-31b:free",
+          "backend": "openrouter",
+          "model": "google/gemma-4-31b-it:free",
+          "minOutputTokens": 800
+        },
+        {
+          "id": "local:qwen2.5-coder-7b",
+          "backend": "local",
+          "model": "qwen2.5-coder:3b"
+        }
+      ],
+      "localBaseUrl": "http://127.0.0.1:11434/v1",
+      "localModel": "qwen2.5-coder:3b",
+      "localTimeoutMs": 300000,
+      "cloudTimeoutMs": 120000,
+      "allowCloud": true,
+      "localRuntime": "auto"
+    },
+    "providers": [
+      {
+        "backend": "local",
+        "name": "Local (on-device)",
+        "priority": 0,
+        "requiresApiKey": false,
+        "credentials": 1,
+        "inCooldown": false,
+        "modelConfigured": "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+      },
+      {
+        "backend": "groq",
+        "name": "Groq",
+        "priority": 2.5,
+        "requiresApiKey": true,
+        "credentials": 3,
+        "inCooldown": false,
+        "modelConfigured": "openai/gpt-oss-120b"
+      },
+      {
+        "backend": "openrouter",
+        "name": "OpenRouter",
+        "priority": 2,
+        "requiresApiKey": true,
+        "credentials": 2,
+        "inCooldown": false,
+        "modelConfigured": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      }
+    ],
+    "localModels": [],
+    "bundled": {
+      "available": true,
+      "modelName": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "modelPath": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/models/qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+    }
+  },
+  "credentialSlots": {
+    "groq": 3,
+    "openrouter": 2
+  },
+  "modelDefaults": [
+    {
+      "id": "groq",
+      "names": [
+        "GROQ_MODEL"
+      ],
+      "fallback": "openai/gpt-oss-120b",
+      "configured": "openai/gpt-oss-120b",
+      "overridden": false
+    },
+    {
+      "id": "local",
+      "names": [
+        "LOCAL_MODEL",
+        "OLLAMA_MODEL"
+      ],
+      "fallback": "qwen2.5-coder:1.5b",
+      "configured": "qwen2.5-coder:1.5b",
+      "overridden": false
+    },
+    {
+      "id": "openrouter",
+      "names": [
+        "OPENROUTER_MODEL"
+      ],
+      "fallback": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "configured": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "overridden": false
+    },
+    {
+      "id": "cerebras",
+      "names": [
+        "CEREBRAS_MODEL"
+      ],
+      "fallback": "gpt-oss-120b",
+      "configured": "gpt-oss-120b",
+      "overridden": false
+    },
+    {
+      "id": "mistral",
+      "names": [
+        "MISTRAL_MODEL"
+      ],
+      "fallback": "mistral-large-latest",
+      "configured": "mistral-large-latest",
+      "overridden": false
+    },
+    {
+      "id": "fireworks",
+      "names": [
+        "FIREWORKS_MODEL"
+      ],
+      "fallback": "accounts/fireworks/models/gpt-oss-120b",
+      "configured": "accounts/fireworks/models/gpt-oss-120b",
+      "overridden": false
+    },
+    {
+      "id": "fireworksCoding",
+      "names": [
+        "FIREWORKS_CODING_MODEL"
+      ],
+      "fallback": "accounts/fireworks/models/kimi-k3p1-pro",
+      "configured": "accounts/fireworks/models/kimi-k3p1-pro",
+      "overridden": false
+    },
+    {
+      "id": "anthropic",
+      "names": [
+        "ANTHROPIC_MODEL"
+      ],
+      "fallback": "claude-opus-5-5",
+      "configured": "claude-opus-5-5",
+      "overridden": false
+    },
+    {
+      "id": "gemini",
+      "names": [
+        "GEMINI_MODEL"
+      ],
+      "fallback": "gemini-2.0-flash",
+      "configured": "gemini-2.0-flash",
+      "overridden": false
+    },
+    {
+      "id": "githubModels",
+      "names": [
+        "GITHUB_MODEL"
+      ],
+      "fallback": "openai/gpt-4o",
+      "configured": "openai/gpt-4o",
+      "overridden": false
+    }
+  ],
+  "lanes": [
+    {
+      "id": "groq:gpt-oss-120b",
+      "backend": "groq",
+      "model": "openai/gpt-oss-120b",
+      "minOutputTokens": 800,
+      "reasoningEffort": "low"
+    },
+    {
+      "id": "openrouter:nemotron-3-ultra:free",
+      "backend": "openrouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "minOutputTokens": 1200
+    },
+    {
+      "id": "openrouter:gemma-4-31b:free",
+      "backend": "openrouter",
+      "model": "google/gemma-4-31b-it:free",
+      "minOutputTokens": 800
+    },
+    {
+      "id": "local:qwen2.5-coder-7b",
+      "backend": "local",
+      "model": "qwen2.5-coder:3b"
+    }
+  ],
+  "catalogCheck": [
+    {
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "accepted": true,
+      "catalog": "groq /models",
+      "status": 200
+    },
+    {
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "accepted": true,
+      "catalog": "openrouter /models",
+      "status": 200
+    },
+    {
+      "lane": "openrouter:gemma-4-31b:free",
+      "model": "google/gemma-4-31b-it:free",
+      "accepted": true,
+      "catalog": "openrouter /models",
+      "status": 200
+    },
+    {
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "accepted": true,
+      "catalog": "bundled GGUF (on disk)",
+      "status": 200
+    }
+  ]
+}

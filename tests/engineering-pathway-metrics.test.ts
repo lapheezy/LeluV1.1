@@ -42,6 +42,8 @@ import {
   type IsolatedCopy,
 } from "../src/core/engineering/InternalEngineeringWorkflow";
 import type { ReasonFn, ReasonRequest, ReasonResult } from "../src/core/engineering/InternalEngineeringReasoner";
+import { createReasoningRouter } from "../src/core/engineering/ReasoningRouter";
+import { resolveModel } from "../src/core/ProviderModels";
 
 function ok(text: string): ReasonResult {
   return {
@@ -2324,4 +2326,36 @@ test("a green first pass is still scored: the list and the final score are recor
   assert.equal(final, "Final score: 4/4 pass. Every scored entry passes: syntax, test and typecheck are green.");
   assert.equal(stub.seen.length, 0, "no repair ask: every scored entry passed on the first state");
   assert.equal(run.attribution.some((entry) => entry.action === "repair.planned"), false);
+});
+
+test("PART 35: the lane order is the free strong models first and the local model last, and every call records its lane, model and purpose", async () => {
+  const lanes = [
+    { id: "groq:gpt-oss-120b", backend: "groq" as const, model: resolveModel("groq") },
+    { id: "openrouter:nemotron-3-ultra:free", backend: "openrouter" as const, model: resolveModel("openrouter") },
+    { id: "openrouter:gemma-4-31b:free", backend: "openrouter" as const, model: "google/gemma-4-31b-it:free" },
+    { id: "local:qwen2.5-coder-7b", backend: "local" as const, model: "qwen2.5-coder:3b" },
+  ];
+  assert.equal(resolveModel("groq"), "openai/gpt-oss-120b");
+  assert.equal(resolveModel("openrouter"), "nvidia/nemotron-3-ultra-550b-a55b:free");
+  const router = createReasoningRouter({
+    lanes,
+    allowCloud: false,
+    localBaseUrl: "http://127.0.0.1:9",
+    localRuntime: "off",
+    localModel: "qwen2.5-coder:3b",
+  });
+  const described = await router.describe();
+  assert.deepEqual(described.policy.lanes.map((lane) => `${lane.id} ${lane.model}`), [
+    "groq:gpt-oss-120b openai/gpt-oss-120b",
+    "openrouter:nemotron-3-ultra:free nvidia/nemotron-3-ultra-550b-a55b:free",
+    "openrouter:gemma-4-31b:free google/gemma-4-31b-it:free",
+    "local:qwen2.5-coder-7b qwen2.5-coder:3b",
+  ]);
+  const reply = await router.reason({ system: "s", prompt: "p", purpose: "range" });
+  assert.equal(reply.ok, false);
+  const attempts = router.ledger();
+  assert.deepEqual(attempts.map((attempt) => attempt.lane), lanes.map((lane) => lane.id), "every lane is tried, in order; none is turned off");
+  assert.equal(attempts.every((attempt) => attempt.purpose === "range"), true, "each attempt records what it was asked");
+  assert.match(attempts[0].skipped ?? "", /allowCloud=false/);
+  assert.match(attempts[3].skipped ?? "", /no local model is installed/);
 });

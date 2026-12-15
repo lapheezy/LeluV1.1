@@ -81,6 +81,12 @@ export interface ReasonRequest {
   /** Bound for this request. Clamped by the backend's own ceiling. */
   timeoutMs?: number;
   /**
+   * PART 35 — what this call is for, as the caller names it ("selection",
+   * "range", "replacement", "repair", …). The router copies it into every
+   * attempt record, so a ledger says which model answered WHICH question.
+   */
+  purpose?: string;
+  /**
    * The JSON Schema the reply must satisfy, when the caller knows it.
    *
    * H1.33 measured why this exists: a 1.5B model wrote the right change and the
@@ -101,6 +107,8 @@ export interface ReasonResult {
   model: string;
   durationMs: number;
   error?: string;
+  /** PART 35 — the lane that answered, when the router was given lanes. */
+  lane?: string;
   /**
    * The provider's own completion metadata. Kept so a failure can be
    * classified instead of guessed at: `length` means the reply was cut off by

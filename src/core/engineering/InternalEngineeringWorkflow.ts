@@ -2841,7 +2841,7 @@ export async function runInternalEngineering(
     // The guard above already refused a run without reasoning; keeping the
     // check here lets the type narrow without an assertion.
     if (!reason) return { ok: false, text: "", provider: "none", model: "none", durationMs: 0, error: "no reasoner" };
-    const reply = await reason(request);
+    const reply = await reason({ ...request, purpose });
     capture(purpose, reply, {
       ...(typeof request.system === "string" ? { system: request.system } : {}),
       ...(typeof request.prompt === "string" ? { prompt: request.prompt } : {}),

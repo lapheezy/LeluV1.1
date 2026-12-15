@@ -1,0 +1,11 @@
+[h1.20:h1-35-lanes-k1] lane groq:gpt-oss-120b (Groq, model openai/gpt-oss-120b) ANSWERED "selection" in 1665 ms, 1011 chars.
+[h1.20:h1-35-lanes-k1] lane groq:gpt-oss-120b (Groq, model openai/gpt-oss-120b) ANSWERED "target" in 364 ms, 62 chars.
+[node-llama-cpp] load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[h1.20:h1-35-lanes-k1] lane groq:gpt-oss-120b (Groq, model openai/gpt-oss-120b) REFUSED "range" [unknown]: Groq returned no usable text.
+[h1.20:h1-35-lanes-k1] lane openrouter:nemotron-3-ultra:free (OpenRouter, model nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED "range" [unknown]: OpenRouter returned no usable text.
+[h1.20:h1-35-lanes-k1] lane openrouter:gemma-4-31b:free (OpenRouter, model google/gemma-4-31b-it:free) REFUSED "range" [server]: OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried.
+[h1.20:h1-35-lanes-k1] lane local:qwen2.5-coder-7b (Local (on-device), model qwen2.5-coder-7b-instruct-q4_k_m.gguf) ANSWERED "range" in 49672 ms, 270 chars.
+[h1.20:h1-35-lanes-k1] lane groq:gpt-oss-120b (Groq, model openai/gpt-oss-120b) REFUSED "range" [unknown]: Groq returned no usable text.
+[h1.20:h1-35-lanes-k1] lane openrouter:nemotron-3-ultra:free (OpenRouter, model nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED "range" [unknown]: OpenRouter returned no usable text.
+[h1.20:h1-35-lanes-k1] lane openrouter:gemma-4-31b:free (OpenRouter, model google/gemma-4-31b-it:free) REFUSED "range" [server]: OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried.
+[h1.20:h1-35-lanes-k1] lane local:qwen2.5-coder-7b (Local (on-device), model qwen2.5-coder-7b-instruct-q4_k_m.gguf) ANSWERED "range" in 54811 ms, 270 chars.
