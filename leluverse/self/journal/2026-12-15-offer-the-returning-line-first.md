@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: Offer the returning line first, and refuse a text that breaks a passing assertion
 by: Freebuff
-commits: PENDING
+commits: d0ec67bf
 playbooks: h1-33-offline-local-runtime
 ---
 
