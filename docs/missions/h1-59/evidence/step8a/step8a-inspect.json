@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "worker": "mesh",
+  "operation": "inspect",
+  "tool": {
+    "name": "trimesh+manifold3d",
+    "version": "trimesh 5.2.5, manifold3d 4.0.0",
+    "kernel": "manifold"
+  },
+  "elapsed_ms": 1167.29,
+  "result": {
+    "path": "exports/vest-step8a-wrapped-back.stl",
+    "health": {
+      "vertices": 109059,
+      "triangles": 218250,
+      "volume_mm3": 906834.466415,
+      "area_mm2": 1237696.17383,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "euler_number": -66,
+      "component_count": 1,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "bounding_box_size_mm": [
+        432.06279,
+        201.797577,
+        571.530991
+      ]
+    }
+  },
+  "_exit_code": 0,
+  "_observation": {
+    "op_id": "20261215T231247-mesh-inspect-e7284b",
+    "verdict": "PASS",
+    "revision": 13,
+    "pictures": [
+      "validation/20261215T231247-mesh-inspect-e7284b/front.png",
+      "validation/20261215T231247-mesh-inspect-e7284b/3q.png",
+      "validation/20261215T231247-mesh-inspect-e7284b/diff-vs-previous.png"
+    ],
+    "failed_checks": [],
+    "reasons": []
+  }
+}

@@ -49,12 +49,15 @@ Run:
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 import time
 
 import numpy as np
 import trimesh
+from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import gaussian_filter1d, maximum_filter1d, minimum_filter1d
 from scipy.spatial import cKDTree
 from shapely.geometry import Point, Polygon
 
@@ -516,6 +519,427 @@ def shoulder_holes(half: float, outline: np.ndarray) -> tuple[list[trimesh.Trime
 
 
 
+# ------------------------------------------------------------------ wrapped back (step 8a)
+
+WRAP_ARC_MM = 490.0             # rear half-ellipse arc at the chest row
+WRAP_DEPTH_RATIO = 0.49812735810474745  # b / a for a = 202.5 mm -> half arc 490.0 mm
+WRAP_PROFILE_STEP_MM = 0.5
+WRAP_PROFILE_WINDOW_MM = 8.0     # envelope half-window over row extents (like round 33)
+WRAP_PROFILE_SMOOTH_MM = 2.5     # gaussian smoothing of the envelope along height
+WRAP_BODY_MIN_INTERVAL_MM = 50.0  # ignore thin side strands when placing openings; keep shoulder lobes
+WRAP_SEGMENTS = 96              # points around each horizontal ellipse
+WRAP_Z_STEP_MM = 1.0            # loft ring spacing in height
+
+
+def wrap_profile() -> dict:
+    """Smooth local torso sections from the accepted outline.
+
+    At every height z the outline row has a left and right extreme. A +-8 mm
+    envelope takes the minimum left and maximum right so a slit or shoulder
+    step in the mask contour becomes a continuous torso section. The section is
+    an ellipse centred xc(z) with half-width rx(z) and half-depth
+    rz(z) = WRAP_DEPTH_RATIO * rx(z). At the chest row rx = 202.53 mm,
+    so the rear half arc is 490.0 mm and the chest width stays 405.0 mm.
+    """
+    poly = Polygon(outline_mm(M_POLY))
+    verts = np.asarray(poly.exterior.coords)[:-1]
+    x1, z1 = verts[:, 0], verts[:, 1]
+    x2, z2 = np.roll(x1, -1), np.roll(z1, -1)
+    zmin = max(float(np.minimum(z1, z2).min()), 0.0)
+    zmax = min(float(np.maximum(z1, z2).max()), HEIGHT_MM)
+    zs = np.arange(zmin + 0.05, zmax - 0.05, WRAP_PROFILE_STEP_MM)
+    lo = np.full(len(zs), np.nan)
+    hi = np.full(len(zs), np.nan)
+    body_lo = np.full(len(zs), np.nan)
+    body_hi = np.full(len(zs), np.nan)
+    for k, z in enumerate(zs):
+        m = ((z1 <= z) & (z2 > z)) | ((z2 <= z) & (z1 > z))
+        if not m.any():
+            m = (np.minimum(z1, z2) <= z) & (np.maximum(z1, z2) >= z)
+        if not m.any():
+            continue
+        den = z2[m] - z1[m]
+        den = np.where(np.abs(den) < 1e-12, 1e-12, den)
+        xm = np.sort(x1[m] + (x2[m] - x1[m]) * (z - z1[m]) / den)
+        lo[k] = xm.min()
+        hi[k] = xm.max()
+        if len(xm) % 2:
+            xm = np.unique(np.round(xm, 9))
+        ints = [(xm[i], xm[i + 1]) for i in range(0, len(xm) - 1, 2) if xm[i + 1] - xm[i] > 1e-6]
+        if ints:
+            keep = [iv for iv in ints if iv[1] - iv[0] >= WRAP_BODY_MIN_INTERVAL_MM]
+            if not keep:
+                keep = [max(ints, key=lambda iv: iv[1] - iv[0])]
+            body_lo[k] = min(iv[0] for iv in keep)
+            body_hi[k] = max(iv[1] for iv in keep)
+    ok = ~np.isnan(lo)
+    idx = np.where(ok)[0]
+    lo_f = np.interp(np.arange(len(zs)), idx, lo[ok])
+    hi_f = np.interp(np.arange(len(zs)), idx, hi[ok])
+    blo_f = np.interp(np.arange(len(zs)), idx, body_lo[ok])
+    bhi_f = np.interp(np.arange(len(zs)), idx, body_hi[ok])
+    size = max(int(round(2.0 * WRAP_PROFILE_WINDOW_MM / WRAP_PROFILE_STEP_MM)) + 1, 1)
+    lo_e = minimum_filter1d(lo_f, size=size, mode="nearest")
+    hi_e = maximum_filter1d(hi_f, size=size, mode="nearest")
+    sig = WRAP_PROFILE_SMOOTH_MM / WRAP_PROFILE_STEP_MM
+    lo_s = gaussian_filter1d(lo_e, sig, mode="nearest")
+    hi_s = gaussian_filter1d(hi_e, sig, mode="nearest")
+    # small uniform margin so the smoothed loft still covers every raw row
+    margin = float(np.nanmax(np.maximum(0.0, np.maximum(lo_s - lo, hi - hi_s)))) + 0.02
+    lo_env = lo_s - margin
+    hi_env = hi_s + margin
+    rx = 0.5 * (hi_env - lo_env)
+    xc = 0.5 * (hi_env + lo_env)
+    rz = WRAP_DEPTH_RATIO * rx
+    # raw row extents for the coverage check
+    return {
+        "zs": zs,
+        "lo": lo_env,
+        "hi": hi_env,
+        "xc": xc,
+        "rx": rx,
+        "rz": rz,
+        "raw_lo": lo,
+        "raw_hi": hi,
+        "body_lo": blo_f,
+        "body_hi": bhi_f,
+        "valid": ok,
+        "zmin": zmin,
+        "zmax": zmax,
+        "max_row_width_mm": float(np.nanmax(hi - lo)),
+        "max_row_width_z_mm": float(zs[int(np.nanargmax(hi - lo))]),
+        "max_rx_mm": float(rx.max()),
+        "max_rx_z_mm": float(zs[int(np.argmax(rx))]),
+    }
+
+
+def wrap_section(profile: dict, z):
+    """Smoothly interpolate (xc, rx, rz) at height z (clamped at the ends)."""
+    za = np.asarray(z, float)
+    zs = profile["zs"]
+    zc = np.clip(za, zs[0], zs[-1])
+    return (
+        PchipInterpolator(zs, profile["xc"])(zc),
+        PchipInterpolator(zs, profile["rx"])(zc),
+        PchipInterpolator(zs, profile["rz"])(zc),
+    )
+
+
+def wrap_loft(profile: dict, shrink: float = 0.0) -> trimesh.Trimesh:
+    """Closed loft of horizontal ellipses from z = -1 to height + 1."""
+    zmin = -1.0
+    zmax = HEIGHT_MM + 1.0
+    n = int(np.ceil((zmax - zmin) / WRAP_Z_STEP_MM)) + 1
+    zs = np.linspace(zmin, zmax, n)
+    xc, rx, rz = wrap_section(profile, zs)
+    rx = np.maximum(rx - shrink, 0.05)
+    rz = np.maximum(rz - shrink, 0.03)
+    theta = np.linspace(0.0, 2.0 * np.pi, WRAP_SEGMENTS, endpoint=False)
+    ct, st = np.cos(theta), np.sin(theta)
+    rings = np.stack(
+        [xc[:, None] + rx[:, None] * ct[None, :], rz[:, None] * st[None, :],
+         np.broadcast_to(zs[:, None], (n, WRAP_SEGMENTS))],
+        axis=-1,
+    )
+    verts = rings.reshape(-1, 3)
+    i = np.arange(WRAP_SEGMENTS)
+    j = (i + 1) % WRAP_SEGMENTS
+    strips = []
+    for k in range(n - 1):
+        a = k * WRAP_SEGMENTS + i
+        b = k * WRAP_SEGMENTS + j
+        c = (k + 1) * WRAP_SEGMENTS + j
+        d = (k + 1) * WRAP_SEGMENTS + i
+        strips.append(np.column_stack([a, b, c]))
+        strips.append(np.column_stack([a, c, d]))
+    faces = [np.vstack(strips)]
+    # bottom cap centre (outward -z) and top cap centre (outward +z)
+    bottom_c = np.array([[xc[0], 0.0, zs[0]]])
+    top_c = np.array([[xc[-1], 0.0, zs[-1]]])
+    off_b = len(verts)
+    verts = np.vstack([verts, bottom_c, top_c])
+    rb = i
+    rt = (n - 1) * WRAP_SEGMENTS + i
+    rbk = j
+    rtk = (n - 1) * WRAP_SEGMENTS + j
+    faces.append(np.column_stack([np.full(WRAP_SEGMENTS, off_b), rbk, rb]))
+    faces.append(np.column_stack([np.full(WRAP_SEGMENTS, off_b + 1), rt, rtk]))
+    mesh = trimesh.Trimesh(vertices=verts, faces=np.vstack(faces), process=True)
+    mesh.merge_vertices()
+    if mesh.volume < 0:
+        mesh.invert()
+    return mesh
+
+
+def _wrap_arc_table() -> tuple[np.ndarray, np.ndarray]:
+    """Arc length from the left back seam (theta = -pi/2) to theta on the nominal ellipse."""
+    a = CHEST_WIDTH_MM / 2.0
+    b = WRAP_DEPTH_RATIO * a
+    th = np.linspace(-0.5 * np.pi, 0.5 * np.pi, 20001)
+    speed = np.sqrt((a * np.cos(th)) ** 2 + (b * np.sin(th)) ** 2)
+    arc = np.concatenate([[0.0], np.cumsum(0.5 * (speed[:-1] + speed[1:]) * np.diff(th))])
+    arc *= WRAP_ARC_MM / arc[-1]
+    return arc, th
+
+
+def back_cutters_wrapped(profile: dict, half: float) -> tuple[list[trimesh.Trimesh], list[dict]]:
+    """14 round 33 openings on the wrapped back at their real arc spacing.
+
+    Panel arc coordinate u = s - 48 mm (0..490) is the arc length on the nominal
+    chest ellipse from left seam to right seam. At height z it maps to
+    theta(u) and then to the local section: x = xc(z) + rx(z) sin(theta).
+    Height and vertical semi-axis scale by k = 571.1538 / 412; the arc spacing
+    and the arc-direction semi-axis stay at round 33 millimetres (490 mm arc).
+    Openings that reach past a seam are clipped at u = 0 or 490.
+    """
+    arc_tab, th_tab = _wrap_arc_table()
+    k = HEIGHT_MM / ROUND33_H_TOTAL
+    clip_box = Polygon([(0.0, 0.0), (WRAP_ARC_MM, 0.0), (WRAP_ARC_MM, HEIGHT_MM), (0.0, HEIGHT_MM)])
+    outline_poly = Polygon(outline_mm(M_POLY))
+    cutters: list[trimesh.Trimesh] = []
+    info: list[dict] = []
+    for idx, (sc, yc, rr, ry_c, ang) in enumerate(ROUND33_BACK_CELLS):
+        u0 = sc - ROUND33_SEAM_W
+        zc = (yc + (ROUND33_H_TOTAL - ROUND33_TOP_Y)) * k
+        rx_arc = rr
+        rz_vert = ry_c * k
+        pts = rot_ellipse(u0, zc, rx_arc, rz_vert, ang, n=96)
+        orig = Polygon(pts)
+        clipped = orig.intersection(clip_box)
+        if clipped.is_empty:
+            continue
+        if clipped.geom_type != "Polygon":
+            clipped = max(clipped.geoms, key=lambda g: g.area)
+        orig_area = float(orig.area)
+        kept_area = float(clipped.area)
+        coords = np.asarray(clipped.exterior.coords)[:-1]
+        u = coords[:, 0]
+        z = coords[:, 1]
+        xc_k, rx_k, _rz_k = wrap_section(profile, z)
+        # Map panel arc u (0..490) onto the real main-body row at each height:
+        # find the body's left/right edges on the wrapped ellipse, then spread
+        # the panel arc between those edges. Thin side strands (<50 mm at that
+        # row) do not shift the seam; shoulder lobes count as body.
+        blo = np.interp(z, profile["zs"], profile["body_lo"])
+        bhi = np.interp(z, profile["zs"], profile["body_hi"])
+        theta_l = np.arcsin(np.clip((blo - xc_k) / rx_k, -1.0, 1.0))
+        theta_r = np.arcsin(np.clip((bhi - xc_k) / rx_k, -1.0, 1.0))
+        u_l = np.interp(theta_l, th_tab, arc_tab)
+        u_r = np.interp(theta_r, th_tab, arc_tab)
+        uu = u_l + (u / WRAP_ARC_MM) * (u_r - u_l)
+        theta = np.interp(np.clip(uu, 0.0, WRAP_ARC_MM), arc_tab, th_tab)
+        x = xc_k + rx_k * np.sin(theta)
+        mapped = np.column_stack([x, z])
+        mpoly = Polygon(mapped)
+        if not mpoly.is_valid:
+            mpoly = mpoly.buffer(0)
+        if mpoly.geom_type != "Polygon":
+            mpoly = max(mpoly.geoms, key=lambda g: g.area)
+        CUT_POLYS["back"].append(np.asarray(mpoly.exterior.coords)[:-1])
+        cutters.append(prism_along_y(np.asarray(mpoly.exterior.coords)[:-1], 0.0, half + 10.0))
+        # centre on the wrapped surface
+        blo_c = float(np.interp(zc, profile["zs"], profile["body_lo"]))
+        bhi_c = float(np.interp(zc, profile["zs"], profile["body_hi"]))
+        xc_c, rx_c, rz_c = wrap_section(profile, np.array([zc]))
+        xc_c, rx_c, rz_c = float(xc_c[0]), float(rx_c[0]), float(rz_c[0])
+        theta_lc = float(np.arcsin(np.clip((blo_c - xc_c) / rx_c, -1.0, 1.0)))
+        theta_rc = float(np.arcsin(np.clip((bhi_c - xc_c) / rx_c, -1.0, 1.0)))
+        u_lc = float(np.interp(theta_lc, th_tab, arc_tab))
+        u_rc = float(np.interp(theta_rc, th_tab, arc_tab))
+        theta_c = float(np.interp(np.clip(u_lc + (u0 / WRAP_ARC_MM) * (u_rc - u_lc), 0.0, WRAP_ARC_MM), arc_tab, th_tab))
+        x_c = xc_c + rx_c * np.sin(theta_c)
+        y_c = rz_c * np.cos(theta_c)
+        overlap = mpoly.intersection(outline_poly).area / mpoly.area if mpoly.area > 0 else 0.0
+        info.append({
+            "from_round33_cell": idx + 1,
+            "round33_s_y_mm": [sc, yc],
+            "round33_semi_axes_mm": [round(rr, 1), round(ry_c, 1)],
+            "tilt_rad": ang,
+            "arc_u_mm": round(u0, 1),
+            "centre_on_back_mm": [round(x_c, 1), round(y_c, 1), round(float(zc), 1)],
+            "size_arc_x_height_mm": [round(2.0 * rx_arc, 1), round(2.0 * rz_vert, 1)],
+            "height_scale_k": round(k, 4),
+            "clipped_at_seam_pct": round((1.0 - kept_area / orig_area) * 100.0, 2),
+            "outline_overlap_pct": round(overlap * 100.0, 1),
+        })
+    return cutters, info
+
+
+def build_wrapped_step8a(out_dir: str) -> dict:
+    """Step 8a: wrapped-back gel body, 1.5 mm walls, all through-holes."""
+    from trimesh import boolean
+
+    os.makedirs(out_dir, exist_ok=True)
+    t0 = time.time()
+    for key in CUT_POLYS:
+        CUT_POLYS[key].clear()
+    profile = wrap_profile()
+    outline = outline_mm(M_POLY)
+    poly = Polygon(outline)
+    reach = float(profile["rz"].max()) + 30.0
+    prism = prism_along_y(np.asarray(poly.exterior.coords)[:-1], -reach, reach)
+    outer_loft = wrap_loft(profile, 0.0)
+    outer = boolean.intersection([outer_loft, prism], engine="manifold")
+    outer.merge_vertices()
+    inner_poly = poly.buffer(-THICKNESS_MM, join_style=2)
+    inner_dropped = 0
+    if inner_poly.geom_type != "Polygon":
+        parts = sorted(inner_poly.geoms, key=lambda g: g.area, reverse=True)
+        inner_dropped = len(parts) - 1
+        inner_poly = parts[0]
+    inner_prism = prism_along_y(np.asarray(inner_poly.exterior.coords)[:-1], -reach, reach)
+    inner_loft = wrap_loft(profile, THICKNESS_MM)
+    inner = boolean.intersection([inner_loft, inner_prism], engine="manifold")
+    inner.merge_vertices()
+    shell = boolean.difference([outer, inner], engine="manifold")
+    shell.merge_vertices()
+    front, bay_rows = bay_cutters(reach)
+    back, back_rows = back_cutters_wrapped(profile, reach)
+    shoulder, shoulder_rows = shoulder_holes(reach, outline)
+    solid = boolean.difference([shell] + front + back + shoulder, engine="manifold")
+    solid, chips = drop_small_parts(solid)
+    stl_path = os.path.join(out_dir, "vest-step8a-wrapped-back.stl")
+    export(solid, stl_path)
+
+    arc_tab, _th = _wrap_arc_table()
+    from scipy.special import ellipe
+    a_max = float(profile["max_rx_mm"])
+    b_max = WRAP_DEPTH_RATIO * a_max
+    arc_max = 2.0 * a_max * float(ellipe(1.0 - (b_max / a_max) ** 2))
+    kc = int(np.argmin(np.abs(profile["zs"] - profile["max_row_width_z_mm"])))
+    a_chest = float(profile["rx"][kc])
+    b_chest = WRAP_DEPTH_RATIO * a_chest
+    arc_chest = 2.0 * a_chest * float(ellipe(1.0 - (b_chest / a_chest) ** 2))
+    # coverage check: every true row lies inside its envelope ellipse
+    ok = profile["valid"]
+    covered = bool(
+        np.all(profile["lo"][ok] <= profile["raw_lo"][ok] + 1e-6)
+        and np.all(profile["hi"][ok] >= profile["raw_hi"][ok] - 1e-6)
+    )
+    report = {
+        "step": "8a wrapped back",
+        "scale_mm_per_px": round(SCALE, 10),
+        "chest_width_mm": CHEST_WIDTH_MM,
+        "height_mm": round(HEIGHT_MM, 3),
+        "wrap": {
+            "arc_mm": WRAP_ARC_MM,
+            "depth_ratio_b_over_a": WRAP_DEPTH_RATIO,
+            "profile_window_mm": WRAP_PROFILE_WINDOW_MM,
+            "profile_smooth_mm": WRAP_PROFILE_SMOOTH_MM,
+            "body_min_interval_mm": WRAP_BODY_MIN_INTERVAL_MM,
+            "max_row_width_mm": round(profile["max_row_width_mm"], 3),
+            "max_row_width_z_mm": round(profile["max_row_width_z_mm"], 1),
+            "max_rx_mm": round(a_max, 3),
+            "max_rx_z_mm": round(profile["max_rx_z_mm"], 1),
+            "back_arc_at_max_rx_mm": round(arc_max, 3),
+            "back_arc_nominal_mm": WRAP_ARC_MM,
+            "back_arc_full_ellipse_at_chest_row_mm": round(arc_chest, 3),
+            "chest_row_rx_mm": round(a_chest, 3),
+            "back_depth_mm": round(2.0 * b_max, 3),
+            "profile_covers_outline_rows": covered,
+            "wall_mm": THICKNESS_MM,
+        },
+        "counts": {
+            "front_bays": len(front),
+            "back_openings": len(back),
+            "shoulder_holes": len(shoulder),
+        },
+        "back_openings": back_rows,
+        "shoulder_holes": shoulder_rows,
+        "outer_stats": mesh_stats(outer),
+        "inner_stats": mesh_stats(inner),
+        "inner_polygon_parts_dropped": inner_dropped,
+        "solid": mesh_stats(solid),
+        "dropped_chip_faces": chips,
+        "stl": stl_path,
+        "seconds": round(time.time() - t0, 1),
+    }
+    with open(os.path.join(out_dir, "vest-step8a-wrapped-back-report.json"), "w") as fh:
+        json.dump(report, fh, indent=2)
+    return report
+
+
+def _render_smooth_mesh(render_worker, mesh: trimesh.Trimesh, view, mm_per_px: float, label: str):
+    """Same orthographic rasteriser as render_worker, with smooth vertex normals."""
+    forward, right, up = view
+    vertices = np.asarray(mesh.vertices, dtype=np.float64)
+    faces = np.asarray(mesh.faces, dtype=np.int64)
+    centre = vertices.mean(axis=0)
+    local = vertices - centre
+    px = local @ right / mm_per_px
+    py = local @ up / mm_per_px
+    depth = local @ forward
+    width = int(math.ceil(px.max() - px.min())) + 92
+    height = int(math.ceil(py.max() - py.min())) + 92
+    if width > 1600 or height > 1600:
+        raise ValueError(f"image too large: {width} x {height} px")
+    sx = px + 46 - px.min()
+    sy = 46 + py.max() - py
+    fn = np.asarray(mesh.face_normals, dtype=np.float64)
+    light = -forward + 0.35 * up + 0.25 * right
+    light = light / np.linalg.norm(light)
+    shade = np.abs(fn @ light)
+    intensity = 0.28 + 0.72 * shade
+    colours = np.clip(intensity[:, None] * np.array([176.0, 180.0, 188.0])[None, :], 0, 255).astype(np.uint8)
+    triangles = np.stack([sx[faces], sy[faces]], axis=-1)
+    image, painted = render_worker._rasterise(
+        triangles,
+        (depth[faces[:, 0]], depth[faces[:, 1]], depth[faces[:, 2]]),
+        colours,
+        width,
+        height,
+    )
+    size = mesh.extents
+    render_worker._caption(
+        image,
+        [
+            f"{label}  {len(faces)} tris",
+            f"size {size[0]:.2f} x {size[1]:.2f} x {size[2]:.2f} mm",
+            f"scale {mm_per_px:.4f} mm/px  ({width} x {height} px)",
+        ],
+    )
+    return image, {
+        "width_px": width,
+        "height_px": height,
+        "mm_per_px": mm_per_px,
+        "painted_pixels": painted,
+        "triangles": int(len(faces)),
+        "model_size_mm": [round(float(v), 3) for v in size],
+    }
+
+
+def render_step8a_views(stl_path: str, out_dir: str) -> list[dict]:
+    """Front, back and 3q PNGs at build scale with the vest size printed."""
+    import cv2
+
+    workers = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "engineering", "workers"))
+    if workers not in sys.path:
+        sys.path.insert(0, workers)
+    import render_worker
+
+    os.makedirs(out_dir, exist_ok=True)
+    mesh = trimesh.load(stl_path, force="mesh")
+    views = [
+        ("step8a-wrapped-back-front.png", "step8a back-wrapped front", ("front", None, None)),
+        ("step8a-wrapped-back-back.png", "step8a back-wrapped back", ("back", None, None)),
+        ("step8a-wrapped-back-3q.png", "step8a back-wrapped 3q", (None, 30.0, 20.0)),
+        ("step8a-wrapped-back-3q-rear.png", "step8a back-wrapped 3q rear", (None, 150.0, 20.0)),
+    ]
+    extra = "chest 405.0 mm | wrapped back arc 490.0 mm | height 571.2 mm | 0.6923 mm/px"
+    written = []
+    for name, label, (axis, az, el) in views:
+        view = render_worker._camera(axis, az, el, up_axis="z")
+        image, info = _render_smooth_mesh(render_worker, mesh, view, SCALE, label)
+        pad = 22
+        canvas = np.full((image.shape[0] + pad, image.shape[1], 3), render_worker.BACKGROUND, dtype=np.uint8)
+        canvas[pad:, :, :] = image
+        cv2.putText(canvas, extra, (8, 15), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (220, 220, 220), 1, cv2.LINE_AA)
+        path = os.path.join(out_dir, name)
+        cv2.imwrite(path, cv2.cvtColor(canvas, cv2.COLOR_RGB2BGR))
+        written.append({"file": name, "label": label, "render": info})
+    return written
+
+
 # ------------------------------------------------------------------ step 5/6
 
 def tube_mesh(poly_xz: np.ndarray, depth: float, radius: float = BEAD_RADIUS_MM, sides: int = 8) -> trimesh.Trimesh:
@@ -757,6 +1181,15 @@ def main(argv: list[str] | None = None) -> int:
     if "--out" in argv:
         out_dir = argv[argv.index("--out") + 1]
     out_dir = os.path.abspath(out_dir)
+    if "--stage" in argv and argv[argv.index("--stage") + 1] == "8a":
+        report = build_wrapped_step8a(out_dir)
+        if "--render-dir" in argv:
+            render_dir = os.path.abspath(argv[argv.index("--render-dir") + 1])
+            report["renders"] = render_step8a_views(report["stl"], render_dir)
+            with open(os.path.join(out_dir, "vest-step8a-wrapped-back-report.json"), "w") as fh:
+                json.dump(report, fh, indent=2)
+        print(json.dumps(report, indent=2))
+        return 0
     report = build_all(out_dir)
     print(json.dumps(report, indent=2))
     return 0
