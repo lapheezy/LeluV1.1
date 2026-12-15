@@ -647,6 +647,225 @@ export function assertionInputAndExpected(text: string): { input: string; expect
 }
 
 /**
+ * PART 30 — THE LINE THAT ACTUALLY RETURNS FOR THIS INPUT.
+ *
+ * Measured 2026-12-15 (`h1-33-branchorder-k1`, `-k2`): four runs in a row read
+ * the whole function with line numbers and still added the new branch below
+ * `if (ms < 60_000) return ...`. `firstReturnForInput` reads the function's
+ * top-level `if (...) return ...` lines in source order and evaluates each
+ * numeric condition against the assertion's plain-number input with a tiny
+ * evaluator: `<`, `<=`, `>`, `>=`, `===`, `!==`, `&&`, `||`, parentheses, plain
+ * numbers and the function's own parameter. Any other condition is not a
+ * match. When no condition matches, or the input is not a plain number, it
+ * reports nothing — never a guess.
+ */
+
+/** The plain number in the first argument of an assertion input, or null. */
+export function plainNumberInput(input: string): number | null {
+  const trimmed = input.trim();
+  const open = trimmed.indexOf("(");
+  if (open <= 0 || !trimmed.endsWith(")")) return null;
+  const inside = trimmed.slice(open + 1, -1);
+  let depth = 0;
+  let quote = "";
+  let first = "";
+  for (let index = 0; index < inside.length; index += 1) {
+    const char = inside[index];
+    if (quote) {
+      first += char;
+      if (char === "\\") {
+        first += inside[index + 1] ?? "";
+        index += 1;
+      } else if (char === quote) {
+        quote = "";
+      }
+      continue;
+    }
+    if (char === '"' || char === "'" || char === "`") {
+      quote = char;
+      first += char;
+      continue;
+    }
+    if (char === "(" || char === "[" || char === "{") depth += 1;
+    if (char === ")" || char === "]" || char === "}") depth -= 1;
+    if (char === "," && depth === 0) break;
+    first += char;
+  }
+  const value = first.trim();
+  if (!/^-?\d+(?:\.\d+)?$/.test(value)) return null;
+  return Number(value);
+}
+
+/** The function name an assertion input calls: `formatDuration(59950)` → `formatDuration`. */
+export function inputFunctionName(input: string): string {
+  const match = /^([A-Za-z_$][\w$]*)\s*\(/.exec(input.trim());
+  return match ? match[1] : "";
+}
+
+/** Evaluate one numeric condition against the parameter value; null means not readable. */
+function evaluateNumericCondition(condition: string, params: Record<string, number>): boolean | null {
+  const tokens: string[] = [];
+  let index = 0;
+  while (index < condition.length) {
+    const rest = condition.slice(index);
+    if (/^\s/.test(rest)) {
+      index += 1;
+      continue;
+    }
+    const op = /^(<=|>=|===|!==|&&|\|\||<|>|\(|\))/.exec(rest);
+    if (op) {
+      tokens.push(op[1]);
+      index += op[1].length;
+      continue;
+    }
+    const number = /^-?\d[\d_]*(?:\.\d+)?/.exec(rest);
+    if (number) {
+      tokens.push(number[0]);
+      index += number[0].length;
+      continue;
+    }
+    const name = /^[A-Za-z_$][\w$]*/.exec(rest);
+    if (name) {
+      tokens.push(name[0]);
+      index += name[0].length;
+      continue;
+    }
+    return null;
+  }
+  let pos = 0;
+  const peek = (): string | undefined => tokens[pos];
+  const primary = (): number | boolean | null => {
+    const token = peek();
+    if (token === "(") {
+      pos += 1;
+      const inner = orExpr();
+      if (peek() !== ")") return null;
+      pos += 1;
+      return inner;
+    }
+    if (token === undefined) return null;
+    if (/^-?\d/.test(token)) {
+      pos += 1;
+      return Number(token.replace(/_/g, ""));
+    }
+    if (/^[A-Za-z_$]/.test(token)) {
+      pos += 1;
+      return Object.prototype.hasOwnProperty.call(params, token) ? params[token] : null;
+    }
+    return null;
+  };
+  const compare = (): number | boolean | null => {
+    const left = primary();
+    const op = peek();
+    if (op === "<" || op === "<=" || op === ">" || op === ">=" || op === "===" || op === "!==") {
+      pos += 1;
+      const right = primary();
+      if (typeof left !== "number" || typeof right !== "number") return null;
+      if (op === "<") return left < right;
+      if (op === "<=") return left <= right;
+      if (op === ">") return left > right;
+      if (op === ">=") return left >= right;
+      if (op === "===") return left === right;
+      return left !== right;
+    }
+    return left;
+  };
+  const andExpr = (): number | boolean | null => {
+    let left = compare();
+    while (peek() === "&&") {
+      pos += 1;
+      const right = compare();
+      if (left === false || right === false) left = false;
+      else if (left === true && right === true) left = true;
+      else left = null;
+    }
+    return left;
+  };
+  const orExpr = (): number | boolean | null => {
+    let left = andExpr();
+    while (peek() === "||") {
+      pos += 1;
+      const right = andExpr();
+      if (left === true || right === true) left = true;
+      else if (left === false && right === false) left = false;
+      else left = null;
+    }
+    return left;
+  };
+  const result = orExpr();
+  if (pos !== tokens.length) return null;
+  return typeof result === "boolean" ? result : null;
+}
+
+/** The condition of a one-line `if (...) return ...;` statement, or null. */
+function topLevelIfReturnCondition(line: string): string | null {
+  if (!/^if\s*\(/.test(line)) return null;
+  const open = line.indexOf("(");
+  let depth = 0;
+  let quote = "";
+  for (let index = open; index < line.length; index += 1) {
+    const char = line[index];
+    if (quote) {
+      if (char === "\\") index += 1;
+      else if (char === quote) quote = "";
+      continue;
+    }
+    if (char === '"' || char === "'" || char === "`") {
+      quote = char;
+      continue;
+    }
+    if (char === "(") depth += 1;
+    else if (char === ")") {
+      depth -= 1;
+      if (depth === 0) {
+        const rest = line.slice(index + 1).trim();
+        return rest.startsWith("return") ? line.slice(open + 1, index) : null;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * The first top-level `if (...) return ...` line of a function whose numeric
+ * condition is true for the assertion's input. Null when the input is not a
+ * plain number, when no condition is readable and true, or when the line is
+ * not a function declaration.
+ */
+export function firstReturnForInput(
+  content: string,
+  lineFrom: number,
+  lineTo: number,
+  input: string,
+): { line: number; text: string } | null {
+  const lines = content.split("\n");
+  const signature = lines[lineFrom - 1] ?? "";
+  const fn = /function\s+[A-Za-z_$][\w$]*\s*\(([^)]*)\)/.exec(signature);
+  if (!fn) return null;
+  const param = (fn[1].split(",")[0] ?? "").split(":")[0].trim().replace(/^\.\.\./, "");
+  if (!/^[A-Za-z_$][\w$]*$/.test(param)) return null;
+  const value = plainNumberInput(input);
+  if (value === null) return null;
+  const params: Record<string, number> = { [param]: value };
+  let depth = 0;
+  for (let index = lineFrom - 1; index < Math.min(lineTo, lines.length); index += 1) {
+    const raw = lines[index];
+    const line = raw.trim();
+    if (depth === 1) {
+      const condition = topLevelIfReturnCondition(line);
+      if (condition !== null && evaluateNumericCondition(condition, params) === true) {
+        return { line: index + 1, text: line };
+      }
+    }
+    for (const char of raw) {
+      if (char === "{") depth += 1;
+      else if (char === "}") depth = Math.max(0, depth - 1);
+    }
+  }
+  return null;
+}
+
+/**
  * PART 27 — A REPLACEMENT MUST STAY ON THE SURFACE OF THE OFFERED DECLARATION.
  *
  * Measured 2026-12-15 (`h1-33-history-k1`, `-k2`): her final-round text for the
@@ -3965,6 +4184,9 @@ export async function runInternalEngineering(
           const lastGave = new Map<string, { actual: string; expected: string }>();
           const repeated = new Map<string, number>();
           const noChange = new Map<string, { actual: string }>();
+          const noChangeCount = new Map<string, number>();
+          const escalated = new Set<string>();
+          const escalatedUsed = new Set<string>();
           const leftRange = new Map<string, number>();
           const refusedByRange = new Map<string, number>();
           const didNotLoad = new Set<string>();
@@ -4008,12 +4230,16 @@ export async function runInternalEngineering(
               .filter((candidate) => candidate.target !== null)
               .map((candidate) => ({ ...candidate, key: `${candidate.target!.symbol}|${candidate.entry.message}` }));
             const eligible = (): typeof withTarget =>
-              withTarget.filter(
-                (candidate) =>
-                  !stoppedAsking.has(candidate.key) &&
-                  (appliedCount.get(candidate.key) ?? 0) < 2 &&
-                  !triedInRound[round].has(candidate.key),
-              );
+              withTarget.filter((candidate) => {
+                if (stoppedAsking.has(candidate.key)) return false;
+                /*
+                 * PART 30 — after a second `repair.no-change` the assertion gets
+                 * one escalated ask with the narrow range around the line that
+                 * returns for this input, even though two repairs were applied.
+                 */
+                if (escalated.has(candidate.key)) return !escalatedUsed.has(candidate.key);
+                return (appliedCount.get(candidate.key) ?? 0) < 2 && !triedInRound[round].has(candidate.key);
+              });
             let usable = eligible();
             if (usable.length === 0 && round === 0) {
               round = 1;
@@ -4068,14 +4294,49 @@ export async function runInternalEngineering(
               stopped = "no-declaration";
               break;
             }
-            const range = { lineFrom: declaration.lineFrom, lineTo: declaration.lineTo, holdsDeclaration: "whole" as const };
+            /*
+             * PART 30 — the line that returns first for this input, and the
+             * nearest passing assertion for the same function in her test file.
+             */
+            const namedLine = inputExpected
+              ? firstReturnForInput(content, declaration.lineFrom, declaration.lineTo, inputExpected.input)
+              : null;
+            const escalating = escalated.has(key) && namedLine !== null;
+            if (escalated.has(key)) escalatedUsed.add(key);
+            const range = escalating
+              ? { lineFrom: (namedLine as { line: number }).line, lineTo: (namedLine as { line: number }).line, holdsDeclaration: "body" as const }
+              : { lineFrom: declaration.lineFrom, lineTo: declaration.lineTo, holdsDeclaration: "whole" as const };
+            const neighbour = (() => {
+              if (!inputExpected) return null;
+              const fnName = inputFunctionName(inputExpected.input);
+              const value = plainNumberInput(inputExpected.input);
+              const candidates = listed
+                .filter((entry) => entry.line !== assertion.atLine)
+                .map((entry) => ({
+                  entry,
+                  parsed: assertionInputAndExpected(entry.text),
+                  pass: scores.find((score) => score.line === entry.line)?.pass === true,
+                }))
+                .filter((item) => item.pass && item.parsed !== null && inputFunctionName(item.parsed.input) === fnName);
+              if (candidates.length === 0) return null;
+              candidates.sort((left, right) => {
+                const leftValue = plainNumberInput(left.parsed!.input);
+                const rightValue = plainNumberInput(right.parsed!.input);
+                if (value !== null && leftValue !== null && rightValue !== null) {
+                  return Math.abs(leftValue - value) - Math.abs(rightValue - value);
+                }
+                return Math.abs(left.entry.line - assertion.atLine) - Math.abs(right.entry.line - assertion.atLine);
+              });
+              const best = candidates[0];
+              return { text: best.entry.text, input: best.parsed!.input, expected: best.parsed!.expected };
+            })();
             const historyText = lastText.get(key);
             const historyGave = lastGave.get(key);
             const withHistory = historyText !== undefined && historyGave !== undefined;
             record({
               actor: "automated-validation",
               action: "repair.planned",
-              detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), the declaration this assertion calls. No range is asked.${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}${noChange.has(key) ? " The value did not change after that text; the re-ask says so." : ""}`,
+              detail: `${escalating ? `Repair ${used + 1} (escalated to line ${String((namedLine as { line: number }).line)})` : `Repair ${used + 1}${round === 1 ? " (final round)" : ""}`} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), ${escalating ? "the narrowest range that holds the line that returns first" : "the declaration this assertion calls"}. No range is asked.${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}${noChange.has(key) ? " The value did not change after that text; the re-ask says so." : ""}${namedLine ? ` The line that returns for this input is ${String(namedLine.line)} and the ask says so.` : " The line that returns for this input could not be found."}`,
             });
             /* PART 27 — the whole file's bytes, saved before anything is written. */
             const saved = (await copy.read(target.path)) ?? content;
@@ -4097,7 +4358,9 @@ export async function runInternalEngineering(
               const valueRule =
                 chainNoChange !== undefined
                   ? `Your last text gave ${JSON.stringify(chainNoChange.actual)} for this input, the same value it gave before that text. The new text must make this input return the expected value.`
-                  : "The replacement must make this input return the expected value. If a branch earlier in the function already returns for this input, change that branch or its condition.";
+                  : escalating
+                    ? "The new text must make this input return the expected value."
+                    : "The replacement must make this input return the expected value. If a branch earlier in the function already returns for this input, change that branch or its condition.";
               const answer = await askSmall("replacement", {
                 system: IMPLEMENTATION_SYSTEM,
                 jsonSchema: REPLACEMENT_REPLY_SCHEMA as unknown as Record<string, unknown>,
@@ -4111,6 +4374,27 @@ export async function runInternalEngineering(
                   "THE CHANGE FAILED ITS CHECKS. THE FAILING ASSERTION, VERBATIM:",
                   assertion.lines,
                   "",
+                  ...(neighbour
+                    ? [
+                        "NEIGHBOURING ASSERTION, ALREADY PASSING:",
+                        neighbour.text,
+                        `input: ${neighbour.input}`,
+                        `expected: ${neighbour.expected}`,
+                        "",
+                      ]
+                    : []),
+                  "THE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:",
+                  ...(inputExpected
+                    ? [`input: ${inputExpected.input}`, `expected: ${inputExpected.expected}`]
+                    : [`assertion: ${listedLine}`]),
+                  "",
+                  ...(namedLine
+                    ? [
+                        `THE VALUE FOR THIS INPUT IS PRODUCED BY LINE ${String(namedLine.line)}: ${namedLine.text}${namedLine.text.endsWith(";") ? "" : "."}`,
+                        "THE EXPECTED VALUE IS DIFFERENT, SO THAT LINE OR ITS CONDITION MUST CHANGE. ADDING A BRANCH BELOW IT CANNOT WORK, BECAUSE THAT LINE RETURNS FIRST.",
+                        "",
+                      ]
+                    : ["THE LINE THAT PRODUCES THE VALUE FOR THIS INPUT COULD NOT BE FOUND.", ""]),
                   ...(chainHasHistory
                     ? [
                         "YOUR LAST TEXT FOR THESE LINES",
@@ -4124,18 +4408,13 @@ export async function runInternalEngineering(
                         "",
                       ]
                     : []),
-                  `YOUR RANGE ${String(range.lineFrom)}-${String(range.lineTo)} OF ${target.path} (holdsDeclaration: whole): the declaration this assertion calls, printed after your edit.`,
+                  `YOUR RANGE ${String(range.lineFrom)}-${String(range.lineTo)} OF ${target.path} (holdsDeclaration: ${range.holdsDeclaration}): ${escalating ? "the narrowest range that holds the line that returns first" : "the declaration this assertion calls"}, printed after your edit.`,
                   "",
                   "THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:",
                   plainRange(content, range.lineFrom, range.lineTo),
                   "",
                   "THE WHOLE FUNCTION THIS RANGE BELONGS TO, EVERY LINE IN ORDER, WITH LINE NUMBERS. Read it to see the order of the branches; copy only the text, never a line number:",
                   printedRange(content, declaration.lineFrom, declaration.lineTo),
-                  "",
-                  "THE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:",
-                  ...(inputExpected
-                    ? [`input: ${inputExpected.input}`, `expected: ${inputExpected.expected}`]
-                    : [`assertion: ${listedLine}`]),
                   "",
                   ...(chainLeftRange > 0
                     ? [
@@ -4146,7 +4425,9 @@ export async function runInternalEngineering(
                   `RULE FOR YOUR ANSWER: ${valueRule}`,
                   "",
                   "Write ONLY the text those lines become. Your text must fix the failing assertion above.",
-                  "Your range starts at the signature line, so the replacement MUST start with that same first line.",
+                  ...(range.holdsDeclaration === "whole"
+                    ? ["Your range starts at the signature line, so the replacement MUST start with that same first line."]
+                    : ["Your range is one statement inside the function body, so the replacement MUST be only what that statement becomes."]),
                   'Reply as JSON: {"replaceLines": "..."}',
                 ].join("\n"),
               });
@@ -4156,13 +4437,13 @@ export async function runInternalEngineering(
                 record({ actor: "automated-validation", action: "repair.unusable", detail: `Repair ${used + 1} for "${assertion.message}" returned no usable replacement${candidate ? " (it carried line numbers)" : ""}.` });
                 break;
               }
-              const judged = judgeStatedRange(target.path, content, { lineFrom: range.lineFrom, lineTo: range.lineTo, holdsDeclaration: "whole", replaceLines: candidate });
+              const judged = judgeStatedRange(target.path, content, { lineFrom: range.lineFrom, lineTo: range.lineTo, holdsDeclaration: range.holdsDeclaration, replaceLines: candidate });
               if (!judged.ok) {
                 refusedByRange.set(key, (refusedByRange.get(key) ?? 0) + 1);
                 record({ actor: "automated-validation", action: "repair.refused", detail: `Repair ${used + 1} for "${assertion.message}" was refused: ${judged.finding}` });
                 break;
               }
-              const offSurface = offSurfaceFinding(target.symbol, plainRange(content, range.lineFrom, range.lineTo), candidate);
+              const offSurface = range.holdsDeclaration === "whole" ? offSurfaceFinding(target.symbol, plainRange(content, range.lineFrom, range.lineTo), candidate) : null;
               if (offSurface !== null) {
                 chainLeftRange += 1;
                 const left = (leftRange.get(key) ?? 0) + 1;
@@ -4264,11 +4545,30 @@ export async function runInternalEngineering(
                */
               if (after && after.actual !== "" && beforeActual !== undefined && beforeActual !== "" && after.actual === beforeActual) {
                 noChange.set(key, { actual: after.actual });
+                const times = (noChangeCount.get(key) ?? 0) + 1;
+                noChangeCount.set(key, times);
                 record({
                   actor: "automated-validation",
                   action: "repair.no-change",
                   detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}" was applied and the assertion still gives ${JSON.stringify(after.actual)} — the same value as before this repair. The next ask carries that fact beside your text.`,
                 });
+                /*
+                 * PART 30 — the second no-change for an assertion escalates: the
+                 * next ask offers only the line that returns for this input.
+                 */
+                if (times >= 2 && !escalated.has(key) && !escalatedUsed.has(key)) {
+                  const nowContent = live[target.path] ?? "";
+                  const nowDeclaration = declarationsIn(nowContent).find((item) => item.symbol === target.symbol);
+                  const found = nowDeclaration && inputExpected ? firstReturnForInput(nowContent, nowDeclaration.lineFrom, nowDeclaration.lineTo, inputExpected.input) : null;
+                  if (found !== null) {
+                    escalated.add(key);
+                    record({
+                      actor: "automated-validation",
+                      action: "repair.escalated-to-line",
+                      detail: `The value did not change twice for "${assertion.message}". Escalated to line ${String(found.line)} of ${target.path}: ${found.text} — the next ask offers that line alone.`,
+                    });
+                  }
+                }
               } else {
                 noChange.delete(key);
               }

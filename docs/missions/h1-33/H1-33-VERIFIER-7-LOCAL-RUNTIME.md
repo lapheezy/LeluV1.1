@@ -2365,3 +2365,137 @@ In `k1` her two texts for `formatDuration` were the same branch with `m 0s` and 
 `npm test`, log `evidence/full-suite-final18.log`: 4,235 tests, 4,187 pass, 15 fail, 33 skipped,
 exit 1. The 15 failures are the same names as before (`diff` of the `✖` lines against
 `full-suite-final17.log` is empty), so this part added 2 tests and broke none.
+
+## 33. The line that actually returns for this input, the neighbouring passing assertion, and the escalation to that line
+
+### 33.1 What changed
+
+**`firstReturnForInput(content, lineFrom, lineTo, input)`** (exported from
+`src/core/engineering/InternalEngineeringWorkflow.ts`) reads the function's top-level `if (...) return ...`
+lines in source order and evaluates each condition against the assertion's input. It reports the first
+line whose condition is true, or `null`. It never guesses:
+
+- only depth-1 lines inside the declaration count (`topLevelIfReturnCondition`), so a `return` inside a
+  block `if` is not a candidate;
+- the condition is read by a tiny recursive-descent evaluator (`evaluateNumericCondition`) that handles
+  `<`, `<=`, `>`, `>=`, `===`, `!==`, `&&`, `||`, parentheses, plain numbers (with `_` separators) and
+  the function's own first parameter — nothing else. Any other token makes the condition unreadable,
+  and an unreadable condition is not a match;
+- `plainNumberInput` reads the first argument of the assertion call and returns a number only when it is
+  a plain number: `formatDuration(59950)` → `59950`; `relativeTime(now - 90000000, now)` → `null`;
+- `inputFunctionName` reads the callee, for the neighbour lookup.
+
+For the real HEAD function, `firstReturnForInput(content, 266, 279, "formatDuration(59950)")` skips
+`if (ms == null || Number.isNaN(ms))` (unreadable: `==` and `Number.isNaN`) and reports **line 269**:
+`if (ms < 60_000) return \`${(ms / 1000).toFixed(1)} s\`;`. For `formatDuration(500)` it reports line 268
+(`ms < 1000`). For `relativeTime(now - 90000000, now)` it reports nothing, and the ask says so.
+
+**The ask.** In this order: the failing assertion verbatim; `NEIGHBOURING ASSERTION, ALREADY PASSING:`
+with the nearest passing assertion in her own test file for the same function (input and expected);
+`THE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:`; then either
+
+```
+THE VALUE FOR THIS INPUT IS PRODUCED BY LINE 269: if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;
+THE EXPECTED VALUE IS DIFFERENT, SO THAT LINE OR ITS CONDITION MUST CHANGE. ADDING A BRANCH BELOW IT CANNOT WORK, BECAUSE THAT LINE RETURNS FIRST.
+```
+
+or `THE LINE THAT PRODUCES THE VALUE FOR THIS INPUT COULD NOT BE FOUND.`; then the history block when
+there is one, the range, the plain range, the whole function with line numbers, the off-surface rule
+when it applies, the rule sentence, and the write instruction.
+
+**Escalation.** `repair.no-change` is counted per assertion. On the second one for the same assertion the
+run records `repair.escalated-to-line` with the line number and text, and the next ask offers the
+narrowest range that holds that line (`lineFrom = lineTo = N`, `holdsDeclaration: body`). That ask
+carries the named line and the value rule only — no branch-order sentence, no signature-line sentence,
+and no off-surface declaration check (a body line may introduce a `const`).
+
+### 33.2 Tests, before the live runs
+
+`tests/engineering-pathway-metrics.test.ts`: 44/44 pass (40 before, 4 added):
+
+- `firstReturnForInput` finds line 6 for `formatDuration(59950)` in the fixture, line 5 for `500`, and
+  `null` for `3600000` (a block `if`) and for `relativeTime(now - 90000000, now)`;
+- the evaluator reads `<=`, `>`, `&&`, `===`, `||`, `!==` and reports nothing for `n == 10`;
+- the ask carries the neighbour block, the named line, the must-change sentence, and the order
+  assertion → input/expected → named line → whole function → rule;
+- the second no-change escalates: three asks, `repair.no-change` twice, `repair.escalated-to-line` once
+  with line 6, the third ask at `YOUR RANGE 6-6 … (holdsDeclaration: body)`, no branch-order sentence,
+  and the third text applied to `6-6`.
+
+`tests/engineering-*.test.ts`: 107/107 pass. Typecheck: 0.
+
+### 33.3 The runs
+
+Both runs used the same command and a fresh copy, `--passes 2`, the same objective file.
+
+- `h1-33-firstreturn-k1` — 844.7 s, **4/6**. `repair.planned` Repair 1 for `formatDuration` at 376.9 s
+  carried *The line that returns for this input is 269 and the ask says so.*; applied 464.3 s; the
+  assertion still gave `"60.0 s"` → `repair.no-change` 499.1 s. Her text changed line 269's body to
+  `` `${Math.floor(ms / 1000)}s` `` and added a branch below it. `relativeTime` was repaired at 575.4 s
+  and line 12 passed from 614.1 s (5/6). Repair 2 (final round) at 697.2 s gave `"59s"` for 59950 and
+  `"1s"` for 1500 → 4/6 at 733.9 s; the final-round repair for `1500` at 810.3 s did not restore it;
+  `repair.capped` at 844.7 s (`2 applied, 0 refused, 0 left the range, 0 repeats` for 59950, `1 applied`
+  for 1500); `run.failed`.
+- `h1-33-firstreturn-k2` — 838.3 s, **4/6**. The same path: Repair 1 planned 357.9 s with line 269,
+  applied 542.4 s, `repair.no-change` 468.9 s, `relativeTime` fixed (5/6 at 581.7 s), Repair 2 (final
+  round) 728.5 s → `"59s"` and `"1s"`, `repair.capped` 838.2 s, `run.failed`.
+
+**No green. Both runs are 4/6, which is worse than PART 29's 5/6.** The named line was read: in both
+runs she changed line 269 itself instead of adding a branch below it — but she changed its *body*, not
+its condition, so 59950 still returns from that line (`"59s"`), and the same edit broke the passing
+`1500` assertion (`"1s"`). `repair.escalated-to-line` never fired in either run: the second text changed
+the value, so it was not a second `repair.no-change`, and the escalation path stayed unused.
+
+### 33.4 Pictures
+
+- `shots/part30-1-live-k1-start.png` — `h1-33-firstreturn-k1`, LIVE, 83 s, copy `internal-mxoel8v4-l0785h`:
+  objective received, copy made, 1658 code files and 433 test files, `objective.analysed` 62.5 s,
+  `symbol.located` `formatDuration` 266-278 and `relativeTime` 280-287, `target.chosen` 78.2 s.
+- `shots/part30-2-live-k1-ended.png` — the top of the `k1` page: *elapsed 1847 s · RUN ENDED* (the page's
+  own clock; the run record ends at 844.7 s), the same objective and copy rows, the range printed at
+  108.7 s with her quoted first and last line.
+- `shots/part30-3-live-k1-nochange.png` — `k1` at 499.1–697.2 s: `repair.no-change` 499.1 s for
+  `formatDuration` (`"60.0 s"`, the same value as before); `repair.planned` Repair 1 for `relativeTime`
+  with *The line that returns for this input could not be found.*; applied 575.4 s; 5/6 at 614.1 s;
+  `repair.final-round` 614.1 s; Repair 2 (final round) with *The line that returns for this input is 269
+  and the ask says so.*
+- `shots/part30-4-live-k1-capped.png` — `k1` end: Repair 1 (final round) for `1500` at 733.9 s with line
+  269 named; applied 810.3 s; 4/6 at 844.7 s (`"59s"` for 59950, `"1s"` for 1500); `repair.no-change`
+  844.7 s; `repair.capped` `2 applied, 0 refused, 0 left the range, 0 repeats` and `1 applied` for 1500;
+  `run.failed` 844.7 s.
+- `shots/part30-5-live-k2-start.png` — `h1-33-firstreturn-k2`, LIVE, 10 s, copy `internal-mxof45wg-5v1ls1`:
+  objective received, copy made, 1658 code files and 433 test files, selection bound 600 s.
+- `shots/part30-6-live-k2-ended.png` — the top of the `k2` page: *elapsed 910 s · RUN ENDED*;
+  `objective.analysed` 65.7 s, `symbol.located` 266-278 / 280-287, `target.chosen` 81.8 s, range printed
+  116.3 s.
+- `shots/part30-7-live-k2-nochange.png` — `k2` at 468.9–581.7 s: `repair.no-change` 468.9 s; Repair 1 for
+  `relativeTime` with the not-found sentence; applied 542.4 s; 5/6 at 581.7 s; Repair 2 (final round)
+  with *The line that returns for this input is 269 and the ask says so.*
+- `shots/part30-8-live-k2-capped.png` — `k2` end: Repair 1 (final round) for `1500` at 728.5 s with line
+  269 named; applied 802.4 s; 4/6 at 838.2 s; `repair.no-change` 838.2 s; `repair.capped` `2 applied, 0
+  refused, 0 left the range, 0 repeats` and `1 applied` for 1500; `run.failed` 838.2 s.
+
+### 33.5 What this measured, and the next change the runs show
+
+- **No green.** Both runs 4/6. At HEAD `formatDuration(59950)` is `"60.0 s"`, `formatDuration(30000)` is
+  `"30.0 s"` and `relativeTime(now - 90000000, now)` is `"25h ago"` — the runs were never applied to the
+  real project, so HEAD is unchanged.
+- **The named line moved her.** Four runs in a row added the branch below `if (ms < 60_000)`. In both of
+  these runs she edited line 269 itself. The sentence did what it said.
+- **But she changed the body, not the condition.** `if (ms < 60_000) return \`${Math.floor(ms / 1000)}s\``
+  still returns for 59950, and it breaks `1500`. The ask names the line and says the line *or its
+  condition* must change; the model chose the body.
+- **The escalation never ran.** It needs a second `repair.no-change` for the same assertion, and the
+  second text changed the value (`"60.0 s"` → `"59s"`), so the run recorded no second no-change. The
+  path is tested but unmeasured live.
+- **The next change the runs show:** the named line alone is not enough while the whole declaration is
+  the offered range — a whole-function rewrite lets her change the body and the passing assertion at
+  once. The narrow range should be offered on the *first* ask for a named line, not only after two
+  no-changes: `lineFrom = lineTo = N`, `holdsDeclaration: body`, so the only text she can write is that
+  one statement, and the condition is the only thing left to change.
+
+### 33.6 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final19.log`: 4,239 tests, 4,191 pass, 15 fail, 33 skipped,
+exit 1. The 15 failures are the same names as before (`diff` of the `✖` lines against
+`full-suite-final18.log` is empty), so this part added 4 tests and broke none.

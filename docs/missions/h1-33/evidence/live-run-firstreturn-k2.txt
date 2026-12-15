@@ -1,0 +1,6 @@
+[node-llama-cpp] load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+
+[h1.20:h1-33-firstreturn-k2] provider=local used=Local (bundled)/qwen2.5-coder-7b-instruct-q4_k_m.gguf status=failed failure=revisions-exhausted inspected=1 changed=2 revisions=0
+[h1.20:h1-33-firstreturn-k2] checks: syntax=true test=false typecheck=true syntax=true test=false typecheck=true syntax=true test=false typecheck=true syntax=true test=false typecheck=true syntax=true test=false typecheck=true
+[h1.20:h1-33-firstreturn-k2] attribution: {"lelu-tool-execution":9,"automated-validation":43,"lelu-reasoning":5}
+[h1.20:h1-33-firstreturn-k2] files: src/app/scene/genesis/integration/useIntegration.ts, tests/useIntegration.test.ts
