@@ -1564,3 +1564,25 @@ target, and the slot between the two pad outlines is visible.
 - Front silhouette and web IoU are above the guard limits but below the
   round-30 baseline by 0.0011 and 0.0034.
 - The sheet rises up to about 1.7 mm above the smoothed ceiling in places.
+
+
+## Round 33: shoulder edge guard recovery (local only)
+
+- Restarted from round 31 `581db6eb`. Carried over only the ceiling soft
+  clamp at +0.2 mm, the right large hole at 30.6 mm, and the 1.5 mm rim bead.
+- Front-panel top cells in the shoulder spans are trimmed below the sheet
+  front-edge curve. The edge curve is taken from the raw panel solid so the
+  round-31 silhouette is kept.
+- Guards: outline **0.9695** (round 31: 0.9695), web **0.9471** (round 31:
+  0.9467), bays **18/18**, back gap unchanged, drip contacts 0.
+- Ceiling: **0** points above +0.2 mm; worst **0.200 mm** both sides.
+- Right large hole: **30.6 x 20.9 mm**; left holes 13.6 x 32.1, 17.1 x 31.5,
+  11.0 x 21.9 mm.
+- Notch metric (panel top over sheet edge curve): left max **0.231 mm**,
+  right max **-0.097 mm**; count over 0.3 mm **0** both sides.
+- `test_vest_phase_b`: 46 tests, OK (ceiling limit 0.2 mm, zero violations,
+  right large hole 26..32 mm).
+- Pictures: 14 `round33-*` views in `views/`. All 14 were opened. The guards
+  and notch metric pass, but the close-ups, hole-rim, hidden-body and
+  front-ortho views still show large green triangular teeth along the
+  shoulder front edges. The notch metric does not capture those visual teeth.

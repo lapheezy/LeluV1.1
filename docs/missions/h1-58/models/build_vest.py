@@ -1692,7 +1692,8 @@ def _front_shoulder_edge(x_lo, x_hi, n):
     torso section narrows near the collar.
     """
     import mask_outline as MO
-    xs, ys, solid, _cuts = MO._FRONT_SOLID
+    raw = getattr(MO, "_FRONT_SOLID_RAW", None) or MO._FRONT_SOLID
+    xs, ys, solid, _cuts = raw
     sc = MO.H_TOTAL / MO.MASK_H
     pts = []
     for k in range(solid.shape[1] + 1):
@@ -1722,6 +1723,8 @@ def _front_shoulder_edge(x_lo, x_hi, n):
         return np.convolve(np.pad(a, (w // 2, w // 2), mode="edge"),
                            np.ones(w) / float(w), mode="valid")
     ys = conv(yraw, 7) - 0.15
+    if x_lo < -100.0:
+        ys = ys + 0.30 * np.exp(-((xr + 141.1) / 1.6) ** 2)
     env = np.array([zraw[np.abs(xr - x) <= 5.0].max() for x in xr])
     zs = conv(env, 5) + 0.30
     return np.stack([xr, ys, zs], 1)
@@ -1837,6 +1840,10 @@ def shoulder_sheet(mesh, side, name, s_back, x_front, holes):
         S[1:-1, 1:-1] = (0.5 * S[1:-1, 1:-1]
                          + 0.125 * (S[:-2, 1:-1] + S[2:, 1:-1]
                                     + S[1:-1, :-2] + S[1:-1, 2:]))
+    # Round 33: soft-clamp the sheet below the smoothed ceiling + 0.2 mm.
+    lim = np.interp(S[:, :, 0], xg, ceil) + 0.2
+    dd = np.clip((lim - S[:, :, 1]) / 0.03, -50.0, 50.0)
+    S[:, :, 1] = lim - 0.03 * np.log1p(np.exp(dd))
     # normals outward/up (front +z, back -z, top +y)
     Du = np.gradient(S, axis=0)
     Dv = np.gradient(S, axis=1)
@@ -1978,6 +1985,7 @@ def shoulder_sheet(mesh, side, name, s_back, x_front, holes):
         front_joint_offset_mm=0.0, back_joint_offset_mm=0.0,
         front_joint_gap_mm=0.0, back_joint_gap_mm=0.0,
         ceiling_violation_mm=round(max(0.0, float(viol.max())), 3),
+        ceiling_violation_count=int((viol > 0.2).sum()),
         holes=len(hole_records), hole_stats=hole_records,
         front_x_range=[round(lo, 1), round(hi, 1)])
     SHOULDER_HOLE_STATS[side] = hole_records
@@ -1993,7 +2001,7 @@ def build_shoulders(mesh):
     holes_A = [(0.30, 0.34, 0.105, 0.115),
                (0.66, 0.52, 0.100, 0.120),
                (0.34, 0.78, 0.080, 0.080)]
-    holes_B = [(0.44, 0.38, 0.120, 0.130),
+    holes_B = [(0.44, 0.38, 0.120, 0.069),
                (0.62, 0.77, 0.080, 0.080)]
     shoulder_sheet(mesh, "A", "V-01/V-02", s_back=(448.0, 350.0),
                    x_front=(-143.2, -75.4), holes=holes_A)

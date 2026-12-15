@@ -232,3 +232,21 @@ These are masks at 0.5 mm per pixel from the straight-on orthographic camera
 | `round31-compare-right.png` | Same-scale side-by-side: reference right shoulder crop (left) against model front gel mask crop (right). |
 | `round31-front-ortho.png` | Final front orthographic gel mask, 623 x 824 px at 0.5 mm/px, 18 bays open. |
 | `round31-diff.png` | Difference to the clean sheet mask: mostly grey overlap with red/blue rims at shoulders and contours. |
+
+
+## Round 33
+
+- `round33-front.png`: front; guards-shape shoulders with ragged front edge teeth.
+- `round33-back.png`: back; shoulder top edges still ragged.
+- `round33-3q.png`: three-quarter; shoulder sheets show ragged edge teeth.
+- `round33-shoulder-left-top.png`: left top close-up; teeth along front edge.
+- `round33-shoulder-right-top.png`: right top close-up; teeth along front edge.
+- `round33-shoulder-left-above-hidden.png`: left hidden-body; teeth visible.
+- `round33-shoulder-right-above-hidden.png`: right hidden-body; teeth visible.
+- `round33-hole-rim.png`: hole rim close-up; rim smooth, front edge teeth remain.
+- `round33-ref-left.png`: reference left crop.
+- `round33-compare-left.png`: reference vs model left compare.
+- `round33-ref-right.png`: reference right crop.
+- `round33-compare-right.png`: reference vs model right compare.
+- `round33-front-ortho.png`: ortho mask; shoulder top edges still notched.
+- `round33-diff.png`: diff; red/blue rims remain at shoulder tops.
