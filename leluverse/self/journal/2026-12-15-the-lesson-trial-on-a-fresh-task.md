@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: The lesson trial on a fresh task — the lesson arm scores much higher but clears the bar once in ten trials
 by: Freebuff
-commits: pending
+commits: 86ff439d
 playbooks: h1-33-offline-local-runtime
 ---
 
