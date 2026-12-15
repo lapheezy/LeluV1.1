@@ -283,6 +283,14 @@ export function createIsolatedCopyFactory(options: IsolatedCopyOptions): CopyFac
             }
             return run(["npx", "tsx", "scripts/syntax-check.mjs", ...safeFiles], copyRoot, 120_000);
           }
+          if (operation === "score-assertions") {
+            // PART 25: the scorer, then the test file it scores. It prints one
+            // JSON line; a failing assertion is data, not a failure.
+            if (safeFiles.length < 2) {
+              return { ok: false, command: "(none)", exitCode: null, output: "The scorer and the test file are both needed.", durationMs: 0 };
+            }
+            return run(["npx", "tsx", ...safeFiles], copyRoot, 300_000);
+          }
           if (safeFiles.length === 0) {
             return { ok: false, command: "(none)", exitCode: null, output: "No test file was named.", durationMs: 0 };
           }

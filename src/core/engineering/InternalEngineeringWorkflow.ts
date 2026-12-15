@@ -85,7 +85,7 @@ export interface IsolatedCopy {
   write(path: string, content: string): Promise<void>;
   /** Project-relative files under a prefix (src, tests). */
   list(prefix: string): Promise<string[]>;
-  run(operation: "syntax-files" | "test-files" | "typecheck", files: string[]): Promise<CheckResult>;
+  run(operation: "syntax-files" | "test-files" | "typecheck" | "score-assertions", files: string[]): Promise<CheckResult>;
   diff(paths: string[]): Promise<DiffEntry[]>;
 }
 
@@ -504,6 +504,124 @@ export function assertionDeclaration(
   }
   return null;
 }
+
+
+/**
+ * PART 25 — THE ASSERTION LIST COMES FROM HER TEST FILE, AND EACH ASSERTION IS
+ * SCORED ON ITS OWN.
+ *
+ * Measured 2026-12-15 (`h1-33-perassert-k1`, `-k2`): her test is a script of
+ * top-level `assert.strictEqual` calls, so node stops at the first one that
+ * throws and the output names only `formatDuration`. The `relativeTime`
+ * assertion was never in the output, so it could not be repaired. The list is
+ * now read from the test file she wrote, in file order, and every assertion is
+ * run on its own against the file at her current state.
+ */
+export type TestFileAssertion = { line: number; text: string; message: string };
+
+/** Every top-level `assert.*(…)` line of a test file, in file order. */
+export function assertionsInTestFile(content: string): TestFileAssertion[] {
+  const lines = content.split("\n");
+  const found: TestFileAssertion[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const raw = lines[index];
+    if (!/^assert\.(?:strictEqual|equal|notStrictEqual|deepStrictEqual|ok|match)\(/.test(raw)) continue;
+    const text = raw.trim();
+    const quoted = [...text.matchAll(/"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'/g)].map((match) => match[1] ?? match[2] ?? "");
+    const message = quoted.length > 0 ? quoted[quoted.length - 1] : text;
+    found.push({ line: index + 1, text, message });
+  }
+  return found;
+}
+
+/**
+ * The test file whose top-level asserts are the assertion list.
+ *
+ * Measured 2026-12-15 (`h1-33-eachassert-k1`): the relevant tests were
+ * `tests/001-useIntegration.test.ts` and `tests/useIntegration.test.ts`; the
+ * first has no top-level `assert.*` line, so reading only the first file found
+ * nothing. The list comes from the first relevant file that has such lines.
+ */
+export function pickAssertionTest(
+  live: Record<string, string>,
+  testPaths: string[],
+): { path: string; listed: TestFileAssertion[] } {
+  for (const path of testPaths) {
+    const listed = assertionsInTestFile(live[path] ?? "");
+    if (listed.length > 0) return { path, listed };
+  }
+  return { path: "", listed: [] };
+}
+
+/** One assertion's own result: the line, the call, what it gives, what it expects. */
+export type AssertionScore = { line: number; call: string; pass: boolean; actual: string; expected: string; message: string };
+
+/** The scorer's reply: one JSON object with an `assertions` array. */
+export function readAssertionScores(output: string): AssertionScore[] | null {
+  for (const line of output.split("\n").reverse()) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("{") || !trimmed.includes('"assertions"')) continue;
+    try {
+      const parsed = JSON.parse(trimmed) as { assertions?: unknown };
+      if (!Array.isArray(parsed.assertions)) return null;
+      return parsed.assertions
+        .filter((entry): entry is Record<string, unknown> => typeof entry === "object" && entry !== null)
+        .map((entry) => ({
+          line: Number(entry.line ?? 0),
+          call: String(entry.call ?? ""),
+          pass: entry.pass === true,
+          actual: String(entry.actual ?? ""),
+          expected: String(entry.expected ?? ""),
+          message: String(entry.message ?? ""),
+        }));
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * The scorer: imports the test file once per assertion, with the other assertion
+ * lines removed, so each one runs alone. One JSON line at the end.
+ */
+export const ASSERTION_SCORE_SCRIPT = [
+  "/* Score every top-level assert.* line of a test file, one at a time. */",
+  "import { readFileSync, writeFileSync, unlinkSync } from \"node:fs\";",
+  "import { pathToFileURL } from \"node:url\";",
+  "import path from \"node:path\";",
+  "",
+  "const file = process.argv[2];",
+  "if (!file) { console.error(\"usage: score-assertions <test-file>\"); process.exit(2); }",
+  "const text = readFileSync(file, \"utf8\");",
+  "const lines = text.split(\"\\n\");",
+  "const TOP = /^assert\\.(?:strictEqual|equal|notStrictEqual|deepStrictEqual|ok|match)\\(/;",
+  "const picked = [];",
+  "lines.forEach((line, index) => { if (TOP.test(line)) picked.push({ line: index + 1, text: line.trim() }); });",
+  "const scores = [];",
+  "if (picked.length === 0) {",
+  "  console.log(JSON.stringify({ assertions: scores, note: \"no top-level assert.* line\" }));",
+  "  process.exit(0);",
+  "}",
+  "const ext = path.extname(file);",
+  "for (const entry of picked) {",
+  "  const variant = lines.map((line, index) => (TOP.test(line) && index + 1 !== entry.line ? \"\" : line)).join(\"\\n\");",
+  "  const variantPath = path.join(path.dirname(file), \".lelu-each-\" + String(entry.line) + ext);",
+  "  writeFileSync(variantPath, variant, \"utf8\");",
+  "  const score = { line: entry.line, call: entry.text, pass: true, actual: \"\", expected: \"\", message: \"\" };",
+  "  try {",
+  "    await import(pathToFileURL(variantPath).href + \"?v=\" + String(entry.line) + \"-\" + String(Date.now()));",
+  "  } catch (error) {",
+  "    score.pass = false;",
+  "    score.actual = error && \"actual\" in error ? String(error.actual) : \"\";",
+  "    score.expected = error && \"expected\" in error ? String(error.expected) : \"\";",
+  "    score.message = error instanceof Error ? String(error.message).split(\"\\n\")[0] : String(error);",
+  "  }",
+  "  unlinkSync(variantPath);",
+  "  scores.push(score);",
+  "}",
+  "console.log(JSON.stringify({ assertions: scores }));",
+].join("\n");
 
 /**
  * The failing assertion as plain lines: the message, the call's `at …:line`,
@@ -3584,7 +3702,6 @@ export async function runInternalEngineering(
        * the whole loop stops at twenty minutes.
        */
       if (!assertionRepairsUsed && currentFiles.length > 0 && syntax.ok && typecheck.ok && testRun.ok === false) {
-        const firstAssertions = failingAssertions(testRun.output);
         /*
          * THE LIVE TEXT OF EVERY FILE, BUILT HERE.
          *
@@ -3600,7 +3717,71 @@ export async function runInternalEngineering(
         const testFiles = currentFiles
           .filter((file) => TEST_FILE_PATTERN.test(file.path))
           .map((file) => ({ path: file.path, content: live[file.path] ?? file.content }));
-        const firstPlan = firstAssertions
+        /*
+         * PART 25 — THE ASSERTION LIST FROM HER TEST FILE, SCORED ONE BY ONE.
+         *
+         * Her test is a script of top-level asserts, so node's output stops at
+         * the first throw and names one assertion. The list comes from the file
+         * she wrote, in file order, and the scorer runs each assertion alone.
+         */
+        const scoreScript = "scripts/h1-33-score-assertions.mjs";
+        const picked = pickAssertionTest(live, relevantTests.filter((path) => TEST_FILE_PATTERN.test(path)));
+        const scoredTest = picked.path;
+        const listed = picked.listed;
+        let scores: AssertionScore[] = [];
+        const scoreNow = async (): Promise<void> => {
+          if (listed.length === 0 || !scoredTest) return;
+          await copy.write(scoreScript, ASSERTION_SCORE_SCRIPT);
+          const scored = await copy.run("score-assertions", [scoreScript, scoredTest]);
+          const parsed = readAssertionScores(scored.output);
+          scores = parsed ?? [];
+          const summary = listed
+            .map((assertion) => {
+              const score = scores.find((entry) => entry.line === assertion.line);
+              const verdict =
+                score === undefined
+                  ? "not scored"
+                  : score.pass
+                    ? "pass"
+                    : `FAIL, gives ${JSON.stringify(score.actual)}, expects ${JSON.stringify(score.expected)}`;
+              return `line ${String(assertion.line)} ${assertion.message}: ${verdict}`;
+            })
+            .join("; ");
+          record({
+            actor: "automated-validation",
+            action: "assertions.scored",
+            detail: `${String(scores.filter((entry) => entry.pass).length)}/${String(listed.length)} pass. ${summary}. Each assertion runs on its own against the file at her current state.`,
+            durationMs: scored.durationMs,
+          });
+        };
+        const failingNow = (output: string): FailingAssertion[] => {
+          if (listed.length === 0 || scores.length === 0) return failingAssertions(output);
+          return listed
+            .map((assertion) => ({ assertion, score: scores.find((entry) => entry.line === assertion.line) }))
+            .filter((entry): entry is { assertion: TestFileAssertion; score: AssertionScore } => entry.score !== undefined && entry.score.pass === false)
+            .map(({ assertion, score }) => ({
+              message: assertion.message,
+              actual: score.actual ? `actual: ${JSON.stringify(score.actual)}` : "",
+              expected: score.expected ? `expected: ${JSON.stringify(score.expected)}` : "",
+              at: `${scoredTest}:${String(assertion.line)}`,
+              atPath: scoredTest,
+              atLine: assertion.line,
+              lines: [
+                assertion.text,
+                ...(score.actual ? [`actual: ${JSON.stringify(score.actual)}`] : []),
+                ...(score.expected ? [`expected: ${JSON.stringify(score.expected)}`] : []),
+              ].join("\n"),
+            }));
+        };
+        if (listed.length > 0) {
+          record({
+            actor: "automated-validation",
+            action: "assertions.listed",
+            detail: `${String(listed.length)} assertion(s) read from ${scoredTest} in file order: ${listed.map((assertion) => `line ${String(assertion.line)}`).join(", ")}. Each is scored on its own, so a later one is scored even when an earlier one fails.`,
+          });
+          await scoreNow();
+        }
+        const firstPlan = failingNow(testRun.output)
           .map((assertion) => ({ assertion, target: assertionDeclaration(assertion, sources, testFiles) }))
           .filter((entry) => entry.target !== null);
         if (firstPlan.length > 0) {
@@ -3634,7 +3815,7 @@ export async function runInternalEngineering(
               record({ actor: "automated-validation", action: "repair.capped", detail: `The per-assertion repairs stopped at the 20-minute wall cap after ${Math.round((Date.now() - startedAt) / 1000)} s.` });
               break;
             }
-            const assertions = failingAssertions(latestTest.output);
+            const assertions = failingNow(latestTest.output);
             if (assertions.length === 0) break;
             /*
              * THE FIRST ASSERTION THAT STILL HAS A REPAIR LEFT.
@@ -3722,6 +3903,7 @@ export async function runInternalEngineering(
               detail: `Repair ${used + 1} for "${assertion.message}" applied to ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}).`,
             });
             await runChecks();
+            if (listed.length > 0) await scoreNow();
             if (latestSyntax.ok && latestTest.ok && latestTypecheck.ok) {
               const filesChanged = currentFiles.map((file) => file.path);
               const diff = await copy.diff(filesChanged);

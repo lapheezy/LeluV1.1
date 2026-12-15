@@ -18,7 +18,10 @@ import {
   generationDeadlineMs,
   assertionDeclaration,
   assertionLines,
+  assertionsInTestFile,
   failingAssertions,
+  pickAssertionTest,
+  readAssertionScores,
   judgeStatedRange,
   measureStatedRange,
   rangeOfStatedDeclaration,
@@ -1144,9 +1147,10 @@ function assertionOutput(message: string, actual: string, expected: string, line
 }
 
 /** A copy whose test command answers with a scripted list of outputs. */
-function scriptedCopy(outputs: string[]): IsolatedCopy & { written: Map<string, string> } {
+function scriptedCopy(outputs: string[], scoreReplies: string[] = []): IsolatedCopy & { written: Map<string, string> } {
   const written = new Map<string, string>();
   let call = 0;
+  let scoreCall = 0;
   return {
     id: "copy-per-assert",
     root: "/tmp/copy-per-assert",
@@ -1167,6 +1171,11 @@ function scriptedCopy(outputs: string[]): IsolatedCopy & { written: Map<string, 
         call += 1;
         const ok = /^✔/m.test(output) && !/AssertionError/.test(output);
         return { ok, command: "tsx --test tests/only.test.ts", exitCode: ok ? 0 : 1, output, durationMs: 2 };
+      }
+      if (operation === "score-assertions") {
+        const output = scoreReplies[Math.min(scoreCall, Math.max(0, scoreReplies.length - 1))] ?? "";
+        scoreCall += 1;
+        return { ok: true, command: "tsx scripts/h1-33-score-assertions.mjs tests/only.test.ts", exitCode: 0, output, durationMs: 3 };
       }
       return { ok: true, command: operation, exitCode: 0, output: "", durationMs: 1 };
     },
@@ -1266,4 +1275,139 @@ test("a second failing assertion produces a second repair with a different kept 
   assert.equal(applied.length, 2, "both repairs were applied");
   assert.equal(run.status, "awaiting-approval", run.summary);
   assert.equal(copy.written.get("src/only.ts")?.includes("relativeTime"), true);
+});
+
+/**
+ * PART 25 — THE ASSERTION LIST COMES FROM HER TEST FILE, AND EACH ASSERTION IS
+ * SCORED ON ITS OWN.
+ */
+const THREE_ASSERTS = [
+  'import assert from "node:assert/strict";',
+  'import { formatDuration, relativeTime } from "../src/only";',
+  "",
+  "const now = Date.now();",
+  "",
+  `assert.strictEqual(formatDuration(59950), "1m 0s", "formatDuration should return '1m 0s' for 59950 ms");`,
+  `assert.strictEqual(formatDuration(1500), "1.5 s", "formatDuration should return '1.5 s' for 1500 ms");`,
+  `assert.strictEqual(relativeTime(now - 90000000, now), "1d 1h ago", "relativeTime should return '1d 1h ago'");`,
+  "",
+  `test('inside a test() block', () => {`,
+  '  assert.strictEqual(1, 1, "this one is not top level");',
+  "});",
+  "",
+].join("\n");
+
+const scoreLine = (entries: Array<{ line: number; pass: boolean; actual?: string; expected?: string; message?: string }>): string =>
+  JSON.stringify({
+    assertions: entries.map((entry) => ({
+      line: entry.line,
+      call: `assert.strictEqual(...) /* line ${String(entry.line)} */`,
+      pass: entry.pass,
+      actual: entry.actual ?? "",
+      expected: entry.expected ?? "",
+      message: entry.message ?? "",
+    })),
+  });
+
+test("the assertion list is read from her test file, in file order, and only top-level asserts count", () => {
+  const listed = assertionsInTestFile(THREE_ASSERTS);
+  assert.deepEqual(listed.map((entry) => entry.line), [6, 7, 8], "file order, and not the assert inside test()");
+  assert.equal(listed[0].message, "formatDuration should return '1m 0s' for 59950 ms");
+  assert.equal(listed[2].message, "relativeTime should return '1d 1h ago'");
+  assert.match(listed[0].text, /^assert\.strictEqual\(formatDuration\(59950\)/);
+});
+
+test("the scorer's reply is read as one result per assertion", () => {
+  const scores = readAssertionScores(scoreLine([
+    { line: 6, pass: false, actual: "60.0 s", expected: "1m 0s", message: "formatDuration should return '1m 0s' for 59950 ms" },
+    { line: 8, pass: true },
+  ]));
+  assert.equal(scores?.length, 2);
+  assert.equal(scores?.[0].pass, false);
+  assert.equal(scores?.[0].actual, "60.0 s");
+  assert.equal(scores?.[1].pass, true);
+  assert.equal(readAssertionScores("no json here"), null);
+});
+
+test("a script of three asserts gives three scores, and each failing assertion gets its own repair from its own declaration", async () => {
+  const outputOneAssertion = assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "60.0 s", "1m 0s", 6);
+  const scoreOne = scoreLine([
+    { line: 6, pass: false, actual: "60.0 s", expected: "1m 0s", message: "formatDuration should return '1m 0s' for 59950 ms" },
+    { line: 7, pass: true },
+    { line: 8, pass: false, actual: "25h ago", expected: "1d 1h ago", message: "relativeTime should return '1d 1h ago'" },
+  ]);
+  const scoreTwo = scoreLine([
+    { line: 6, pass: true },
+    { line: 7, pass: true },
+    { line: 8, pass: false, actual: "25h ago", expected: "1d 1h ago", message: "relativeTime should return '1d 1h ago'" },
+  ]);
+  const scoreThree = scoreLine([
+    { line: 6, pass: true },
+    { line: 7, pass: true },
+    { line: 8, pass: true },
+  ]);
+
+  let rangeCalls = 0;
+  const repairs: string[] = [];
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "two helpers", plan: "fix both", tests: [] }));
+    }
+    if (prompt.includes("Pick the ONE file the change belongs in")) return ok(JSON.stringify({ path: "src/only.ts" }));
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      return ok(JSON.stringify({ path: "tests/only.test.ts", create: THREE_ASSERTS }));
+    }
+    if (prompt.includes("State ONLY the range you will replace")) {
+      rangeCalls += 1;
+      return ok(JSON.stringify({ firstLine: "export function formatDuration(ms: number): string {", lastLine: "}", holdsDeclaration: "whole" }));
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      if (prompt.includes("THE FAILING ASSERTION, VERBATIM")) {
+        repairs.push(prompt);
+        if (prompt.includes("relativeTime should return")) {
+          return ok(JSON.stringify({ replaceLines: "export function relativeTime(ms: number): string {\n  return `${Math.floor(ms / 3_600_000)}h ago`;\n}" }));
+        }
+        return ok(JSON.stringify({ replaceLines: "export function formatDuration(ms: number): string {\n  return \"fixed\";\n}" }));
+      }
+      return ok(JSON.stringify({ replaceLines: "export function formatDuration(ms: number): string {\n  return \"first\";\n}" }));
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+
+  const copy = scriptedCopy([outputOneAssertion, outputOneAssertion, "✔ a (0.4ms)\n✔ b (0.3ms)"], [scoreOne, scoreTwo, scoreThree]);
+  const run = await runInternalEngineering("Fix both helpers in `src/only.ts`", {
+    copyFactory: { create: async () => copy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 2,
+  });
+
+  const listed = run.attribution.find((entry) => entry.action === "assertions.listed");
+  assert.equal(listed !== undefined, true);
+  assert.match(listed!.detail, /3 assertion\(s\) read from tests\/only\.test\.ts in file order: line 6, line 7, line 8/);
+  const scored = run.attribution.filter((entry) => entry.action === "assertions.scored").map((entry) => entry.detail);
+  assert.equal(scored.length, 3, "scored before the first repair and after each applied repair");
+  assert.match(scored[0], /1\/3 pass/, "all three are scored, and the failing two are named even though the first failed");
+  assert.match(scored[0], /line 8 relativeTime should return '1d 1h ago': FAIL, gives "25h ago", expects "1d 1h ago"/);
+  assert.equal(rangeCalls, 1, "the range is never asked for these repairs");
+  assert.equal(repairs.length, 2, "one repair per failing assertion");
+  assert.match(repairs[0], /YOUR RANGE 3-5 OF src\/only\.ts/);
+  assert.match(repairs[1], /YOUR RANGE 7-9 OF src\/only\.ts/, "relativeTime's own declaration, not formatDuration's");
+  assert.match(repairs[1], /actual: "25h ago"/, "the assertion carries its own actual");
+  assert.match(repairs[1], /expected: "1d 1h ago"/, "and its own expected");
+  assert.equal(run.status, "awaiting-approval", run.summary);
+});
+
+test("the assertion list comes from the relevant test file that carries top-level asserts", () => {
+  const picked = pickAssertionTest(
+    {
+      "tests/001-useIntegration.test.ts": 'import { test } from "node:test";\ntest("x", () => {});\n',
+      "tests/useIntegration.test.ts": THREE_ASSERTS,
+    },
+    ["tests/001-useIntegration.test.ts", "tests/useIntegration.test.ts"],
+  );
+  assert.equal(picked.path, "tests/useIntegration.test.ts", "skips the file with no top-level assert");
+  assert.deepEqual(picked.listed.map((entry) => entry.line), [6, 7, 8]);
+  assert.deepEqual(pickAssertionTest({}, ["tests/none.test.ts"]), { path: "", listed: [] });
 });

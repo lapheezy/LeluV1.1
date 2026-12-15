@@ -1599,3 +1599,193 @@ three new PART 24 tests pass, and all 26 tests in `tests/engineering-pathway-met
 
 Journal: `leluverse/self/journal/2026-12-15-one-repair-per-failing-assertion.md`. Playbook step:
 `repair-follows-the-assertion` in `leluverse/self/playbooks/h1-33-offline-local-runtime.json`.
+
+## 28. The assertion list from her test file, and every assertion scored on its own
+
+PART 27 closed with the next change: when the output names no further assertion and her test is a script
+of top-level asserts, read the assertion lines from the test file she wrote, and score each one on its
+own. This part does both. Two runs were made. In both, the second defect — `relativeTime` — was repaired
+in the copy; `formatDuration` was not. Nothing was applied to the real project.
+
+### 28.1 What changed
+
+**The list comes from her test file.** `assertionsInTestFile(content)` reads every top-level
+`assert.strictEqual(…)` (also `equal`, `notStrictEqual`, `deepStrictEqual`, `ok`, `match`) line of the
+test file she wrote, in file order, with its line number and its message. `pickAssertionTest(live, paths)`
+takes the first relevant test file that has such lines. No range is asked, and her source is never
+parsed for the list.
+
+**Every assertion is scored on its own.** `ASSERTION_SCORE_SCRIPT` is a small script the run writes to
+`scripts/h1-33-score-assertions.mjs` in the copy. For each assertion line it writes a variant of the
+test file with the *other* assert lines removed, imports it once, and catches the error: `actual`,
+`expected`, `message`. One JSON line at the end: `assertions: [{ line, call, pass, actual, expected,
+message }]`. It runs through a new copy operation, `score-assertions` (`npx tsx <scorer> <test file>`).
+After each applied repair the run re-scores every assertion.
+
+Try of the scorer on a copy of her test file against the real source at HEAD, before any run:
+
+```
+line 6 formatDuration(59950)  FAIL  gives "60.0 s"   expects "1m 0s"
+line 7 formatDuration(1500)   pass
+line 8 relativeTime(90e6)     FAIL  gives "25h ago"  expects "1d 1h ago"
+```
+
+**Records per score and per repair.**
+
+- `assertions.listed` — how many assertions, from which test file, which lines, in file order.
+- `assertions.scored` — `N/M pass`, then for each line: the message and `pass` or
+  `FAIL, gives "…", expects "…"`. Recorded before the first repair and after each applied repair.
+- `repair.planned` — the assertion, the kept range and its line numbers, *No range is asked*.
+- `repair.applied`, `repair.unusable`, `repair.refused`, `repair.no-declaration`, `repair.capped`.
+
+**One repair per failing assertion, in that order.** The declaration the assertion calls is the range,
+looked up again after her edit (`assertionDeclaration` + `declarationsIn`). Replacement only, 600
+tokens, the assertion line verbatim plus its own `actual:` and `expected:` from the score, and the real
+lines at that range in plain text with no numbers. No hint, no function, operator, value, branch or line
+named, and nothing said about what is wrong with her code. Caps unchanged: two repairs per assertion,
+eight rounds, twenty minutes wall; then the next failing assertion; `assertion-cap` when none is left.
+
+### 28.2 Tests, before the live runs
+
+All 30 tests in `tests/engineering-pathway-metrics.test.ts` pass; four are new:
+
+- *"the assertion list is read from her test file, in file order, and only top-level asserts count"* —
+  lines 6, 7, 8 of a three-assert script; the assert inside `test()` is not in the list.
+- *"the scorer's reply is read as one result per assertion"* — two results, one failing with
+  `actual: "60.0 s"`, one passing; plain text returns `null`.
+- *"a script of three asserts gives three scores, and each failing assertion gets its own repair from
+  its own declaration"* — the copy's test command prints one `AssertionError`; the scorer answers
+  1/3, 2/3, 3/3 pass over three calls; `assertions.scored` is recorded three times, and the first one
+  names both failing lines even though the first failed; repair 1 is `YOUR RANGE 3-5`
+  (`formatDuration`), repair 2 is `YOUR RANGE 7-9` (`relativeTime`) and carries `actual: "25h ago"` and
+  `expected: "1d 1h ago"`; `rangeCalls === 1`; run ends `awaiting-approval`.
+- *"the assertion list comes from the relevant test file that carries top-level asserts"* — with
+  `tests/001-useIntegration.test.ts` (no top-level assert) first, the list comes from
+  `tests/useIntegration.test.ts`.
+
+The other six engineering test files: 49 tests, 48 pass, 1 fail — the same baseline failure as PART 24
+(`a model that chooses a path outside src/ or tests/ fails without writing anything`, stale wording).
+
+### 28.3 The runs
+
+| run | status | wall | first score | repairs | final score | applied |
+| --- | --- | --- | --- | --- | --- | --- |
+| `h1-33-eachassert-k1` | `revisions-exhausted` (`run.failed`) | 1,376.5 s | 2/6 pass | 4 | 5/6 pass | no |
+| `h1-33-eachassert-k2` | `revisions-exhausted` (`run.failed`) | 1,700.5 s | 2/6 pass | 4 | 5/6 pass | no |
+
+Records: `docs/missions/h1-20/evidence/engineering-h1-33-eachassert-k1.json`, `-k2.json`, patches
+`-k1.patch`, `-k2.patch`; logs `evidence/h1-33-eachassert-k1.log`, `-k2.log`; progress
+`evidence/live-run-each-k1.txt`, `live-run.txt`. Copies `internal-mxo1pxbt-dkoyho` (`k1`) and
+`internal-mxo2sa0i-ba76fq` (`k2`).
+
+**The assertion list, both runs.** *6 assertion(s) read from tests/useIntegration.test.ts in file order:
+line 7, line 8, line 9, line 12, line 13, line 14.*
+
+**First score, both runs — 2/6 pass:**
+
+- line 7 `formatDuration should return '1m 0s' for 59950 ms` — FAIL, gives `"60.0 s"`, expects `"1m 0s"`
+- line 8 `formatDuration should return '1.5 s' for 1500 ms` — pass
+- line 9 `formatDuration should return '1h 0m' for 3600000 ms` — pass
+- line 12 `relativeTime should return '1d 1h ago' for 90000000 ms ago` — FAIL, gives `"25h ago"`, expects `"1d 1h ago"`
+- line 13 `relativeTime should return '1d 0h ago' for 86400000 ms ago` — FAIL, gives `"24h ago"`, expects `"1d 0h ago"`
+- line 14 `relativeTime should return '2d 0h ago' for 172800000 ms ago` — FAIL, gives `"48h ago"`, expects `"2d 0h ago"`
+
+Both defects showed in both runs from the first check. `relativeTime`'s assertion is the fourth line of
+her test, which node never reached in PART 24.
+
+**The repairs, in order (same both runs):**
+
+| # | assertion | kept range | planned → applied | after the check |
+| --- | --- | --- | --- | --- |
+| 1 | `formatDuration … 59950 ms` | 266-279 (`formatDuration`) | `k1` 940.1 → 1,009.1 s; `k2` 729.5 → 895.8 s | score still 2/6: line 7 gives `"60.0 s"` |
+| 2 | `formatDuration … 59950 ms` | 266-279 | `k1` 1,051.4 → 1,116.8 s; `k2` 981.8 → 1,115.9 s | score still 2/6 |
+| 3 | `relativeTime … '1d 1h ago'` | 277-284 (`relativeTime`) | `k1` 1,154.7 → 1,209.5 s; `k2` 1,194.9 → 1,299.7 s | score 4/6: line 12 now gives `"1d 0h ago"`; lines 13, 14 pass |
+| 4 | `relativeTime … '1d 1h ago'` | 277-285 | `k1` 1,246.3 → 1,334.9 s; `k2` 1,398.0 → 1,645.0 s | score 5/6: line 12 passes (`"1d 1h ago"`) |
+
+Each repair asked for 600 tokens: `k1` at 0.49 tokens/s → 1,800 s bound; `k2` at 1.55 tokens/s → 758 s
+bound. Every check after every repair exited 1 on the test command (line 7 is still the first throw);
+syntax and typecheck passed each time. Then `repair.capped` — *Every failing assertion in the output was
+repaired twice and still fails ("formatDuration should return '1m 0s' for 59950 ms")* — and
+`run.failed` at the wall of each run.
+
+**What she wrote.** In `k1` and `k2` the patch is the same shape. `relativeTime` now has:
+
+```ts
+  if (diff < 86_400_000) return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;
+  if (diff < 1_728_000_000) return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;
+  return `${Math.floor(diff / 86_400_000)}d 0h ago`;
+```
+
+— `1d 1h ago`, `1d 0h ago`, `2d 0h ago`: all three `relativeTime` assertions pass in both copies.
+`formatDuration` still begins with `if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;`, so `59950`
+still reads `60.0 s`. Both repairs on that assertion replaced the whole declaration and kept that line.
+
+### 28.4 Pictures
+
+- `shots/part25-1-live-k1-start.png` — `h1-33-eachassert-k1`, LIVE, elapsed 18 s: objective, workspace
+  copy `internal-mxo1pxbt-dkoyho`, 1,658 code files, 433 test files, `selection: 1200 tokens → 600 s bound`.
+- `shots/part25-2-live-k1-assertions.png` — the same run at 939–1,011 s: `change.staged` 892.5 s;
+  `check.test` 894.2 s failing with `formatDuration should return '1m 0s' for 59950 ms`;
+  `check.typecheck` 939.4 s passed; `assertions.listed` 939.4 s *6 assertion(s) read from
+  tests/useIntegration.test.ts in file order: line 7, line 8, line 9, line 12, line 13, line 14*;
+  `assertions.scored` 940.1 s *2/6 pass … line 7 … FAIL, gives "60.0 s", expects "1m 0s" … line 12 …
+  FAIL, gives "25h ago", expects "1d 1h ago" …*; `repair.planned` 940.1 s *Repair 1 for "formatDuration
+  … 59950 ms": … 266-279 (formatDuration) … No range is asked*; ask 600 tokens at 0.49 tokens/s → 1,800 s
+  bound; `repair.applied` 1,009.1 s; `check.test` 1,011.2 s still failing.
+- `shots/part25-6-live-k1-capped.png` — the end of `k1`: `assertions.scored` 1,246.3 s *4/6 pass … line
+  12 … FAIL, gives "1d 0h ago", expects "1d 1h ago"*; `repair.planned` 1,246.3 s *Repair 2 for
+  "relativeTime …": … 277-285 (relativeTime)*; ask 600 tokens at 0.49 tokens/s → 1,800 s; applied
+  1,334.9 s; `check.test` 1,337.5 s failing on `'1m 0s' for 59950 ms`; `assertions.scored` 1,376.5 s
+  *5/6 pass … line 12 … pass*; `repair.capped` 1,376.5 s; `run.failed` 1,376.5 s *after 1376.5 s*.
+- `shots/part25-5-live-k1-repairs.png` — the middle of `k1`: repair 1 for `relativeTime` applied
+  1,209.5 s on 277-284, check 1,211.2 s, score 1,246.3 s.
+- `shots/part25-3-live-k1-ended.png` — the top of the `k1` page after the run: *elapsed 1573 s · RUN
+  ENDED*, objective, copy, `objective.analysed` 375.8 s, symbols 266-278 / 280-287, range printed
+  477.2 s.
+- `shots/part25-4-live-k2-start.png` — `h1-33-eachassert-k2` on a fresh copy
+  `internal-mxo2sa0i-ba76fq`, LIVE, elapsed 31 s, 1,658 code files, 433 test files, selection 600 s bound.
+- `shots/part25-7-live-k2-ended.png` — top of the `k2` page: *elapsed 1811 s · RUN ENDED*,
+  `objective.analysed` 119.2 s, symbols 266-278 / 280-287, range printed 201.4 s.
+- `shots/part25-8-live-k2-assertions.png` — `k2` at 727–981 s: `assertions.listed` 727.2 s (lines 7, 8,
+  9, 12, 13, 14); `assertions.scored` 729.5 s *2/6 pass*; `repair.planned` 729.5 s *Repair 1 …
+  formatDuration … 266-279*; ask 600 tokens at 1.55 tokens/s → 758 s bound; applied 895.8 s; `check.test`
+  899.4 s failing; `assertions.scored` 981.8 s still *2/6 pass*; `repair.planned` 981.8 s repair 2.
+- `shots/part25-9-live-k2-capped.png` — the end of `k2`: `assertions.scored` 1,398.0 s *4/6 pass*;
+  `repair.planned` 1,398.0 s *Repair 2 for "relativeTime …": … 277-285*; ask 600 tokens at 1.55
+  tokens/s → 758 s; applied 1,645.0 s; `check.test` 1,647.8 s failing on `'1m 0s' for 59950 ms`;
+  `assertions.scored` 1,700.5 s *5/6 pass … line 12 … pass*; `repair.capped` 1,700.5 s; `run.failed`
+  1,700.5 s *after 1700.5 s*.
+
+### 28.5 What this measured, and the next change the runs show
+
+- **No green. Nothing applied.** At HEAD, from a real node run: `formatDuration(59950) = "60.0 s"` and
+  `relativeTime(now - 90000000) = "25h ago"`. Both defects stand in the real project.
+- **The assertion list from her file worked, and it was needed.** Six assertions, in file order, each
+  scored on its own: both defects showed from the first score in both runs. The `relativeTime`
+  assertion, invisible in PART 24, was the third repair and is now fixed in both copies:
+  `1d 1h ago`, `1d 0h ago`, `2d 0h ago` all pass (score 5/6).
+- **The `formatDuration` defect is one line, and two repairs did not move it.** With the assertion in
+  front of her (`gives "60.0 s", expects "1m 0s"`) she replaced all of 266-279 twice and kept
+  `if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;`. Both repairs on that assertion produced the
+  same rewrite, so the second repair was a blind retry: the ask was identical to the first.
+- **A fault of mine in this part, found and fixed before the two runs above.** The first
+  `eachassert-k1` attempt read only the first relevant test file (`tests/001-useIntegration.test.ts`,
+  no top-level assert), so the list was empty and the run fell back to the output assertion. It was
+  stopped, `pickAssertionTest` was added with a test, and the runs above are from after that fix. A
+  cloud runner restart also cut the first `k2` attempt during selection; it was re-run from a fresh
+  copy, and the numbers above are from that run.
+- **Next change the runs show:** the second repair on the same assertion should carry her own previous
+  text for those lines (`YOUR LAST TEXT FOR THESE LINES`) beside the assertion and its actual. That is
+  history, not a hint: no value, branch or line is named. In both runs, repair 2 repeated repair 1
+  because nothing in the ask said what she had already tried.
+
+### 28.6 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final14.log`: **4,225 tests, 4,177 pass, 15 fail, 33 skipped,
+exit 1**. The fifteen failing names are the same as `full-suite-final13.log`, name for name (`comm`
+shows nothing new). The four new PART 25 tests pass, and all 30 tests in
+`tests/engineering-pathway-metrics.test.ts` pass. Typecheck (`npx tsc --noEmit -p tsconfig.json`)
+exits 0.
+
+Journal: `leluverse/self/journal/2026-12-15-assertion-list-from-her-test-file.md`. Playbook step:
+`score-each-assertion` in `leluverse/self/playbooks/h1-33-offline-local-runtime.json`.

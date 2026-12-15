@@ -1,0 +1,4 @@
+# PART 25 — the two defects at HEAD (commit a9181d44); date 2026-12-15T03:07:47Z
+formatDuration(59950) = "60.0 s"
+relativeTime(now-90000000) = "25h ago"
+# expected: formatDuration(59950) === "1m 0s", relativeTime(now - 90000000) === "1d 1h ago"
