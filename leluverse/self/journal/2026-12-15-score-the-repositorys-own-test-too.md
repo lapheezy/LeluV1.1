@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: Score the repository's own test too — the run reaches 13/13 and the change is applied
 by: Freebuff
-commits: PENDING
+commits: 7524c507
 playbooks: h1-33-offline-local-runtime
 ---
 
