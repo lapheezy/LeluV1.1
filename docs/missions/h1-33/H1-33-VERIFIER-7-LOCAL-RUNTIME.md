@@ -2081,3 +2081,138 @@ did-not-load line are proven by the tests above, not by these runs. `repair.repe
 `npm test`, log `evidence/full-suite-final16.log`: 4,231 tests, 4,183 pass, 15 fail, 33 skipped,
 exit 1. The 15 failures are the same names as in `full-suite-final14.log` and `-final15.log` (`diff` of
 the `✖` lines is empty), so this part added 3 tests and broke none.
+
+## 31. A refusal is not a turn, the rule goes into the ask, and the cap tells the truth
+
+PART 30 ended with the off-surface rule refusing her duplicate-export text in both runs, but the refusal
+spent `formatDuration`'s final-round turn. This part keeps the turn, states the rule in the ask after a
+refusal, and makes `repair.capped` report the real counts. Two runs were made. Both reached 5/6 again:
+the re-ask after the refusal produced an on-surface text that was applied, but it added the new branch
+below the line that already returns for 59950, so `formatDuration(59950)` is still `"60.0 s"`.
+
+### 31.1 What changed
+
+**A refusal is not a turn.** When `offSurfaceFinding` refuses a replacement, the run records
+`repair.off-surface`, does not apply it, does not count it, and asks that same assertion again at once,
+in the same round, before any other assertion. The chain of asks within one step is bounded at five, so
+one refusal and one repeat can be followed by a terminal answer. An assertion is only left alone when
+it has had its two applied and loadable repairs, has produced text that left the range twice
+(`stoppedAsking`), has repeated its own last text twice, or names no declaration.
+
+**The rule is in the ask.** The ask that follows a refusal carries, before the instruction to write the
+text:
+
+> A RULE FOR YOUR ANSWER: a replacement for a declaration must declare exactly that one symbol, with the
+> same export the range had, and no other declaration.
+
+It says nothing about her text and nothing about what is wrong with her code. The first ask for an
+assertion carries no rule sentence.
+
+**The cap record is true.** `repair.capped` (per-assertion cap) now lists every still-failing assertion
+with the real counts: `"…": N applied, N refused, N left the range, N repeats`. Refusals by
+`judgeStatedRange` (`repair.refused`) are counted separately from `repair.off-surface`. No record says
+"repaired twice" any more. The two `repair.off-surface` records say which of the two happened:
+
+- first: *"…It was not applied and does not count; the assertion keeps its turn and is asked again in
+  the same round."*
+- second: *"…That assertion has now produced twice a text that left the range, so it is not asked
+  again."*
+
+**Unchanged:** the assertion list from her test file, one score per assertion, the declaration each
+assertion calls as the kept range, replacement only at 600 tokens, history in the second ask, the final
+round, `repair.repeated`, checkpoint and restore (`module.unloadable` / `repair.reverted`), and the caps
+(two applied and loadable repairs per assertion, twelve per run, twenty-five minutes).
+
+### 31.2 Tests, before the live runs
+
+All 38 tests in `tests/engineering-pathway-metrics.test.ts` pass; three are new or changed:
+
+- *"an off-surface text is refused, not applied, keeps the turn, and the next ask carries the rule
+  sentence"* — the refusal record says the assertion keeps its turn; the next apply is `Repair 1 for`
+  (round 0, no final round); the first ask has no rule sentence; the second ask has the exact rule
+  sentence and does not mention her text; the run reaches `awaiting-approval`.
+- *"two refusals in a row end that assertion, and the cap reports the true counts"* — two
+  `repair.off-surface` records, the second saying *twice a text that left the range, so it is not asked
+  again*; nothing written; `repair.capped` reads `"formatDuration …": 0 applied, 0 refused, 2 left the
+  range, 0 repeats` and does not contain "repaired twice".
+- *"repair.capped reports the true counts per assertion: applied, refused, left the range, repeats"* —
+  one on-surface repair applied and still failing, then two refusals: `repair.capped` reads `1 applied,
+  0 refused, 2 left the range, 0 repeats`.
+
+All 101 tests in `tests/engineering-*.test.ts` pass.
+
+### 31.3 The runs
+
+| run | status | wall | repairs applied | off-surface | reverted | repeats | first score | final score | applied |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `h1-33-refusekeeps-k1` | `revisions-exhausted` (`run.failed`) | 1,066.9 s | 4 | 1 | 0 | 0 | 2/6 | 5/6 | no |
+| `h1-33-refusekeeps-k2` | `revisions-exhausted` (`run.failed`) | 1,754.9 s | 4 | 1 | 0 | 0 | 2/6 | 5/6 | no |
+
+Records `docs/missions/h1-20/evidence/engineering-h1-33-refusekeeps-k1.json`, `-k2.json` and patches
+`-k1.patch`, `-k2.patch`; logs `evidence/h1-33-refusekeeps-k1.log`, `-k2.log`; progress
+`evidence/live-run-refusekeeps-k1.txt`, `-k2.txt`. Copies `internal-mxoa9ed8-06ep0c` (`k1`) and
+`internal-mxob0zda-zpepsq` (`k2`).
+
+**The same shape in both runs** (seconds from run start):
+
+| `k1` / `k2` | what |
+| --- | --- |
+| 425.3 / 859.1 | score 2/6: line 7 `"60.0 s"`, line 12 `"25h ago"`, line 13 `"24h ago"`, line 14 `"48h ago"` |
+| 425.3 → 519.5 / 859.1 → 973.1 | Repair 1, `formatDuration … 59950 ms`, range 266-279, applied; score 2/6 still |
+| 561.0 → 615.9 / 1034.2 → 1123.6 | Repair 1, `relativeTime … '1d 1h ago'`, range 281-288, applied; score 4/6 |
+| 655.0 / 1176.5 | `repair.final-round`; `repair.planned` Repair 2 (final round) for `formatDuration`, range 266-279 |
+| 804.8 / 1382.6 | **`repair.off-surface`**: *…It was not applied and does not count; the assertion keeps its turn and is asked again in the same round.* |
+| 804.8 / 1382.6 | `deadline.set` for `repair formatDuration` — the re-ask in the same round, before any other assertion |
+| 899.9 / 1572.7 | `repair.applied` Repair 2 (final round) for `formatDuration`, range 266-279 — an on-surface text; score 4/6 (line 7 still `"60.0 s"`) |
+| 935.2 → 1012.1 / 1622.0 → 1714.8 | Repair 2 (final round) for `relativeTime`, range 282-290, applied; score 5/6 |
+| 1066.9 / 1754.8 | `repair.capped`: *The per-assertion cap: "formatDuration should return '1m 0s' for 59950 ms": 2 applied, 0 refused, 1 left the range, 0 repeats. The run stops here and asks none of them again.*; `run.failed` |
+
+Both patches show the same two lines added to `formatDuration` below `if (ms < 60_000) return
+\`${(ms / 1000).toFixed(1)} s\`` — a branch that 59950 never reaches. `relativeTime` gives `"1d 1h ago"`
+for 25 hours; `formatDuration(59950)` still gives `"60.0 s"`.
+
+**No `module.unloadable`, no `repair.reverted`, no `repair.repeated` happened live.** The cursor of
+this part — refusal keeps the turn and the rule goes into the ask — is shown by the record order above
+and by the tests.
+
+### 31.4 Pictures
+
+- `shots/part28-1-live-k1-start.png` — `h1-33-refusekeeps-k1`, LIVE, 37 s, copy `internal-mxoa9ed8-06ep0c`.
+- `shots/part28-2-live-k1-ended.png` — top of the `k1` page: *elapsed 1260 s · RUN ENDED*;
+  `objective.analysed` 95.1 s, symbols 266-278 / 280-287, range printed 154.1 s.
+- `shots/part28-3-live-k1-reask.png` — `k1` at 804–1,014 s: `repair.off-surface` 804.8 s with *keeps its
+  turn and is asked again in the same round*; `deadline.set` 804.8 s for `repair formatDuration` (the
+  re-ask, same round); `repair.applied` 899.9 s *Repair 2 (final round) … 266-279 (formatDuration)*;
+  `assertions.scored` 935.2 s 4/6, line 7 `"60.0 s"`; then `repair.planned` for `relativeTime` 282-290
+  and its apply at 1,012.1 s.
+- `shots/part28-4-live-k1-capped.png` — `k1` end: `assertions.scored` 1,066.9 s 5/6; `repair.capped`
+  1,066.9 s with the true counts; `run.failed` 1,066.9 s.
+- `shots/part28-5-live-k2-start.png` — `h1-33-refusekeeps-k2`, LIVE, 19 s, copy `internal-mxob0zda-zpepsq`.
+- `shots/part28-6-live-k2-ended.png` — top of the `k2` page: *elapsed 1798 s · RUN ENDED*;
+  `objective.analysed` 255.6 s, range printed 345.5 s.
+- `shots/part28-7-live-k2-reask.png` — `k2` at 1,382–1,716 s: `repair.off-surface` 1,382.6 s; the
+  re-ask for `formatDuration` at 1,382.6 s; applied 1,572.7 s; 4/6 at 1,622.0 s; `relativeTime` 282-290
+  applied 1,714.8 s.
+- `shots/part28-8-live-k2-capped.png` — `k2` end: 5/6 at 1,754.8 s; `repair.capped` 1,754.8 s with the
+  true counts; `run.failed` 1,754.8 s.
+
+### 31.5 What this measured, and the next change the runs show
+
+- **No green. Nothing applied.** At HEAD, from a real node run: `formatDuration(59950) = "60.0 s"` and
+  `relativeTime(now - 90000000) = "25h ago"`. Both defects stand in the real project.
+- **A refusal no longer costs the turn.** In both runs the refused text was followed at once by a new
+  ask for the same assertion, in the same round, and that ask produced an on-surface text that was
+  applied. `relativeTime` is fixed in both copies (5/6). The cap record reports the real counts.
+- **Her applied text still does not change the value.** Both times the new branch was placed below
+  `if (ms < 60_000)`, so 59950 keeps returning `"60.0 s"`. The history in the next ask shows
+  `actual: "60.0 s"`, but not that this is exactly what it gave before her text.
+- **Next change the runs show:** when an applied repair leaves the failing assertion's actual exactly
+  what it was before that repair, record `repair.no-change` and add one line to the history beside her
+  text and what it gave — `THE VALUE DID NOT CHANGE.` That is a fact about the result of her own text,
+  not a hint at the answer.
+
+### 31.6 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final17.log`: 4,233 tests, 4,185 pass, 15 fail, 33 skipped,
+exit 1. The 15 failures are the same names as before (`diff` of the `✖` lines against
+`full-suite-final16.log` is empty), so this part added 2 tests and broke none.

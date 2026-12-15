@@ -3913,6 +3913,8 @@ export async function runInternalEngineering(
           const lastText = new Map<string, string>();
           const lastGave = new Map<string, { actual: string; expected: string }>();
           const repeated = new Map<string, number>();
+          const leftRange = new Map<string, number>();
+          const refusedByRange = new Map<string, number>();
           const didNotLoad = new Set<string>();
           let appliedTotal = 0;
           let round = 0;
@@ -3974,10 +3976,27 @@ export async function runInternalEngineering(
             }
             if (usable.length === 0) {
               stopped = "assertion-cap";
+              /*
+               * PART 28 — the cap record says what was true for each assertion:
+               * applied, refused, left the range, repeated. No sentence claims
+               * "repaired twice" when nothing was written.
+               */
+              const perAssertion = assertions.map((entry) => {
+                const found = withTarget.find(
+                  (candidate) => candidate.entry.atLine === entry.atLine && candidate.entry.message === entry.message,
+                );
+                if (!found) return `"${entry.message}": no declaration`;
+                const k = found.key;
+                const applied = appliedCount.get(k) ?? 0;
+                const refused = refusedByRange.get(k) ?? 0;
+                const left = leftRange.get(k) ?? 0;
+                const rep = repeated.get(k) ?? 0;
+                return `"${entry.message}": ${String(applied)} applied, ${String(refused)} refused, ${String(left)} left the range, ${String(rep)} repeat${rep === 1 ? "" : "s"}`;
+              });
               record({
                 actor: "automated-validation",
                 action: "repair.capped",
-                detail: `Every failing assertion was repaired twice, stopped after repeating its own last text, or named no declaration, and still fails (${assertions.map((entry) => `"${entry.message}"`).join(", ")}); the run stops on the per-assertion cap.`,
+                detail: `The per-assertion cap: ${perAssertion.join("; ")}. The run stops here and asks none of them again.`,
               });
               break;
             }
@@ -4007,7 +4026,9 @@ export async function runInternalEngineering(
             const saved = (await copy.read(target.path)) ?? content;
             let text = "";
             let applied = false;
-            for (let chain = 0; chain < 3; chain += 1) {
+            /* PART 28 — how many texts in this ask left the range, so the rule goes into the next ask. */
+            let chainLeftRange = 0;
+            for (let chain = 0; chain < 5; chain += 1) {
               const chainHistory = lastText.get(key);
               const chainGave = lastGave.get(key);
               const chainHasHistory = chainHistory !== undefined && chainGave !== undefined;
@@ -4042,6 +4063,12 @@ export async function runInternalEngineering(
                   "THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:",
                   plainRange(content, range.lineFrom, range.lineTo),
                   "",
+                  ...(chainLeftRange > 0
+                    ? [
+                        "A RULE FOR YOUR ANSWER: a replacement for a declaration must declare exactly that one symbol, with the same export the range had, and no other declaration.",
+                        "",
+                      ]
+                    : []),
                   "Write ONLY the text those lines become. Your text must fix the failing assertion above.",
                   "Your range starts at the signature line, so the replacement MUST start with that same first line.",
                   'Reply as JSON: {"replaceLines": "..."}',
@@ -4055,17 +4082,30 @@ export async function runInternalEngineering(
               }
               const judged = judgeStatedRange(target.path, content, { lineFrom: range.lineFrom, lineTo: range.lineTo, holdsDeclaration: "whole", replaceLines: candidate });
               if (!judged.ok) {
+                refusedByRange.set(key, (refusedByRange.get(key) ?? 0) + 1);
                 record({ actor: "automated-validation", action: "repair.refused", detail: `Repair ${used + 1} for "${assertion.message}" was refused: ${judged.finding}` });
                 break;
               }
               const offSurface = offSurfaceFinding(target.symbol, plainRange(content, range.lineFrom, range.lineTo), candidate);
               if (offSurface !== null) {
+                chainLeftRange += 1;
+                const left = (leftRange.get(key) ?? 0) + 1;
+                leftRange.set(key, left);
+                if (left >= 2) {
+                  stoppedAsking.add(key);
+                  record({
+                    actor: "automated-validation",
+                    action: "repair.off-surface",
+                    detail: `Repair ${used + 1} for "${assertion.message}" was refused: ${offSurface}. It was not applied and does not count. That assertion has now produced twice a text that left the range, so it is not asked again.`,
+                  });
+                  break;
+                }
                 record({
                   actor: "automated-validation",
                   action: "repair.off-surface",
-                  detail: `Repair ${used + 1} for "${assertion.message}" was refused: ${offSurface}. It was not applied and does not count.`,
+                  detail: `Repair ${used + 1} for "${assertion.message}" was refused: ${offSurface}. It was not applied and does not count; the assertion keeps its turn and is asked again in the same round.`,
                 });
-                break;
+                continue;
               }
               if (chainHistory !== undefined && normalizeCodeText(candidate) === normalizeCodeText(chainHistory)) {
                 const times = (repeated.get(key) ?? 0) + 1;

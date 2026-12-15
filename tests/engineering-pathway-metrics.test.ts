@@ -1592,7 +1592,7 @@ test("a replacement that leaves the surface of the offered declaration is refuse
   assert.equal(moduleLoadFailure("AssertionError [ERR_ASSERTION]: 60.0 s !== 1m 0s"), false);
 });
 
-test("an off-surface text is refused, not applied, and the assertion is asked again in the final round", async () => {
+test("an off-surface text is refused, not applied, keeps the turn, and the next ask carries the rule sentence", async () => {
   const T_OFF = 'export function formatDuration(ms: number): string {\n  return "off-surface-marker";\n}\n\nexport function relativeTime(ms: number): string {\n  return "off-surface-marker";\n}';
   const T_GOOD = 'export function formatDuration(ms: number): string {\n  return "1m 0s";\n}';
   const stub = oneAssertStub([T_OFF, T_GOOD]);
@@ -1609,14 +1609,70 @@ test("an off-surface text is refused, not applied, and the assertion is asked ag
 
   const refused = run.attribution.filter((entry) => entry.action === "repair.off-surface").map((entry) => entry.detail);
   assert.equal(refused.length, 1);
-  assert.match(refused[0], /was refused: the replacement must keep the export of the offered range and add no other\. It was not applied and does not count\./);
+  assert.match(refused[0], /was refused: the replacement must keep the export of the offered range and add no other\. It was not applied and does not count; the assertion keeps its turn and is asked again in the same round\./);
   assert.equal(refused[0].includes("relativeTime"), false, "the record does not name the function she should not add");
   assert.equal(copy.history.some((entry) => entry.content.includes("off-surface-marker")), false, "the refused text was never written");
   assert.equal(run.attribution.filter((entry) => entry.action === "repair.applied").length, 1, "only the text that stayed on the surface was applied");
-  assert.match(run.attribution.filter((entry) => entry.action === "repair.applied")[0].detail, /Repair 1( \(final round\))? for/);
-  assert.equal(stub.seen.length, 2, "the refused text, then the final-round ask");
-  assert.match(run.attribution.find((entry) => entry.action === "repair.final-round")?.detail ?? "", /Final round, one at a time, for "formatDuration should return '1m 0s' for 59950 ms"/);
+  assert.match(run.attribution.filter((entry) => entry.action === "repair.applied")[0].detail, /^Repair 1 for/, "the refusal was not a turn: the next apply is still repair 1 in round 0");
+  assert.equal(stub.seen.length, 2, "the refused text, then one more ask in the same round");
+  const rule = "A RULE FOR YOUR ANSWER: a replacement for a declaration must declare exactly that one symbol, with the same export the range had, and no other declaration.";
+  assert.equal(stub.seen[0].includes(rule), false, "no rule sentence before any refusal");
+  assert.equal(stub.seen[1].includes(rule), true, "the ask after a refusal states the rule plainly");
+  assert.equal(stub.seen[1].includes("off-surface-marker"), false, "the rule says nothing about her text");
+  assert.equal(run.attribution.some((entry) => entry.action === "repair.final-round"), false, "no final round was needed");
   assert.equal(run.status, "awaiting-approval", run.summary);
+});
+
+test("two refusals in a row end that assertion, and the cap reports the true counts", async () => {
+  const T_OFF1 = 'export function formatDuration(ms: number): string {\n  return "first-marker";\n}\n\nexport function relativeTime(ms: number): string {\n  return "first-marker";\n}';
+  const T_OFF2 = 'export function formatDuration(ms: number): string {\n  return "second-marker";\n}\n\nexport function relativeTime(ms: number): string {\n  return "second-marker";\n}';
+  const stub = oneAssertStub([T_OFF1, T_OFF2]);
+  const copy = scriptedCopy([assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4)], [ONE_ASSERT_SCORE]);
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+  assert.equal(stub.seen.length, 2, "one refusal, then one more ask in the same round");
+  const refused = run.attribution.filter((entry) => entry.action === "repair.off-surface").map((entry) => entry.detail);
+  assert.equal(refused.length, 2);
+  assert.match(refused[0], /keeps its turn and is asked again in the same round/);
+  assert.match(refused[1], /twice a text that left the range, so it is not asked again/);
+  assert.equal(run.attribution.filter((entry) => entry.action === "repair.applied").length, 0);
+  assert.equal(copy.history.some((entry) => entry.content.includes("marker")), false, "nothing was written");
+  const cap = run.attribution.filter((entry) => entry.action === "repair.capped").map((entry) => entry.detail);
+  assert.equal(cap.length, 1);
+  assert.match(cap[0], /"formatDuration should return '1m 0s' for 59950 ms": 0 applied, 0 refused, 2 left the range, 0 repeats/);
+  assert.equal(cap[0].includes("repaired twice"), false, "no sentence claims a repair when nothing was written");
+  assert.equal(run.status, "failed");
+});
+
+test("repair.capped reports the true counts per assertion: applied, refused, left the range, repeats", async () => {
+  const T_GOOD_FAIL = 'export function formatDuration(ms: number): string {\n  return "still-wrong";\n}';
+  const T_OFF1 = 'export function formatDuration(ms: number): string {\n  return "third-marker";\n}\n\nexport function relativeTime(ms: number): string {\n  return "third-marker";\n}';
+  const T_OFF2 = 'export function formatDuration(ms: number): string {\n  return "fourth-marker";\n}\n\nexport function relativeTime(ms: number): string {\n  return "fourth-marker";\n}';
+  const stub = oneAssertStub([T_GOOD_FAIL, T_OFF1, T_OFF2]);
+  const copy = scriptedCopy(
+    [
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4),
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4),
+    ],
+    [ONE_ASSERT_SCORE, ONE_ASSERT_SCORE],
+  );
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+  assert.equal(run.attribution.filter((entry) => entry.action === "repair.applied").length, 1, "only the on-surface text was applied");
+  assert.equal(run.attribution.filter((entry) => entry.action === "repair.off-surface").length, 2);
+  const cap = run.attribution.filter((entry) => entry.action === "repair.capped").map((entry) => entry.detail);
+  assert.equal(cap.length, 1);
+  assert.match(cap[0], /"formatDuration should return '1m 0s' for 59950 ms": 1 applied, 0 refused, 2 left the range, 0 repeats/);
+  assert.equal(cap[0].includes("repaired twice"), false);
+  assert.equal(run.status, "failed");
 });
 
 test("a replacement that breaks the file is reverted to the exact saved bytes, does not count, and is asked again with the did-not-load line", async () => {

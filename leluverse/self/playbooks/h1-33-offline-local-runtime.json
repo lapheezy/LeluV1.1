@@ -129,6 +129,12 @@
       "title": "Refuse text that leaves the offered declaration, and revert a file that stopped loading",
       "kind": "rule",
       "why": "Measured 2026-12-15 (`h1-33-onsurface-k1`, `-k2`): her final-round text for `formatDuration` also declared a second exported `relativeTime`. Now `offSurfaceFinding` reads the replacement first: an export added or dropped, a module-scope declaration other than the offered symbol, or the same name twice is `repair.off-surface` (not applied, not counted, the record states only the rule). Before every repair the whole file's bytes are saved; after applying, if `moduleLoadFailure` or every assertion scores with no actual and no expected, the run records `module.unloadable`, restores the exact bytes, records `repair.reverted` without counting it, and asks once more with `YOUR LAST TEXT FOR THESE LINES DID NOT LOAD.` beside her text. Both runs refused her text live and reached 5/6 (relativeTime fixed, formatDuration still `60.0 s`). Next: a refusal must not spend the assertion's turn."
+    },
+    {
+      "id": "a-refusal-is-not-a-turn",
+      "title": "A refusal keeps the assertion's turn, the rule goes into the ask, and the cap reports true counts",
+      "kind": "rule",
+      "why": "Measured 2026-12-15 (`h1-33-refusekeeps-k1`, `-k2`): the off-surface refusal spent `formatDuration`'s final-round turn, so the run moved on with only one applied repair. Now a refusal is followed at once by a re-ask for the same assertion in the same round; the re-ask carries `A RULE FOR YOUR ANSWER: a replacement for a declaration must declare exactly that one symbol, with the same export the range had, and no other declaration.`; two texts that leave the range stop that assertion. `repair.capped` lists each failing assertion with `N applied, N refused, N left the range, N repeats`. Both runs: the re-ask produced an on-surface text that was applied, `relativeTime` fixed, 5/6; `formatDuration` still 60.0 s because the new branch sits below `ms < 60_000`. Next: `repair.no-change` when the actual is unchanged."
     }
   ]
 }
