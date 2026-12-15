@@ -25,8 +25,10 @@ SHEET = os.path.join(REF, "lelu-vest-sheet.png")
 HAND = os.path.join(REF, "lelu-vest-mask.png")
 
 PX_MM = 0.765          # 1 mask px in mm: 631.2 mm over 825 px
-STEP = 4               # grid step in mask px
+STEP = 2               # grid step in mask px
 Y_TOP = 240.0          # the shoulder line, mm
+Y_HEM = 20.0           # the panel's hem on the torso, mm
+TORSO_ROWS = 0.70      # mask rows 0..70 % are the torso; 70..100 % are the drips
 S_CENTRE = 245.0       # the front panel's centre in s
 T_FRONT = 12.0         # gel thickness off the torso at the front face
 T_RIM = 5.0            # ... thinning to this at a bay's rim
@@ -61,12 +63,24 @@ def grid_of(field, step=STEP):
     return field[::step, ::step] >= 0.5
 
 
-def s_of(i):
-    return S_CENTRE + (np.asarray(i, float) * STEP - 312.0) * PX_MM
+def torso_arc(y):
+    """Arc width of the torso's front at a height, mm, from the body's own shape."""
+    import build_vest as BV
+    kx, kz = BV.shape(y)
+    k0 = 1.0
+    return 490.0 * ((BV.A * kx + BV.B * kz) / (BV.A * k0 + BV.B * k0))
 
 
-def y_of(j):
-    return Y_TOP - (np.asarray(j, float) * STEP) * PX_MM
+def map_to_body(mask_shape, ni, nj, step=STEP):
+    """Row -> height, column -> arc position on the torso; drips continue below the hem."""
+    h_px, w_px = mask_shape
+    jj = np.arange(nj, dtype=float)
+    y = Y_TOP - (jj * step) * (Y_TOP - Y_HEM) / (TORSO_ROWS * h_px)
+    arc = torso_arc(np.clip(y, Y_HEM, Y_TOP))
+    ii = np.arange(ni, dtype=float) * step
+    s = S_CENTRE + (ii[None, :] - w_px / 2.0) * (arc[:, None] / w_px)
+    Y = np.repeat(y[:, None], ni, axis=1)
+    return s, Y
 
 
 def _dist_to_edge(S):
@@ -97,8 +111,7 @@ def mask_panel(mesh, surf, name="V-01 front panel", mat_front=None, mat_edge=Non
     # thickness: 5 mm at the rim, 12 mm from 3 grid steps (about 9 mm) in
     t = T_RIM + (T_FRONT - T_RIM) * np.clip(dist / 3.0, 0.0, 1.0)
 
-    J, I = np.meshgrid(np.arange(nj), np.arange(ni), indexing="ij")
-    ss, yy = s_of(I), y_of(J)
+    ss, yy = map_to_body(mask.shape, ni, nj)
     Nrm = surf.normal(ss, yy)
     Nrm /= np.linalg.norm(Nrm, axis=-1, keepdims=True) + 1e-12
     Pf = surf.point(ss, yy, t)
@@ -162,7 +175,9 @@ def mask_panel(mesh, surf, name="V-01 front panel", mat_front=None, mat_edge=Non
         open_edges=int(open_edges),
         bays=len(bays), bays_open_in_mesh=int(opened),
         thickness=[T_RIM, T_FRONT, T_BACK],
-        smooth_passes=SMOOTH_PASSES, smooth_radius_px=SMOOTH_RADIUS,
+        torso_h_mm=Y_TOP - Y_HEM, torso_rows=TORSO_ROWS,
+        radius_mm=[round(float((__import__("build_vest").A * __import__("build_vest").shape(yy_)[0])), 1) for yy_ in (Y_TOP, 120.0, Y_HEM)],
+        grid_step_px=STEP, smooth_passes=SMOOTH_PASSES, smooth_radius_px=SMOOTH_RADIUS,
     )
     return S, bays
 
