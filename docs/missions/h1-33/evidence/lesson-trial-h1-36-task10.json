@@ -1,0 +1,1035 @@
+{
+ "at": "2026-12-15T16:08:00.488Z",
+ "label": "h1-36-task10",
+ "task": {
+  "id": "task-10",
+  "fix": "0b576c3a",
+  "parent": "4bd7088ee400cdbf09ab4a6b7f2844ce18a2aef8",
+  "path": "src/core/router/ToolMarkup.ts",
+  "testPath": "tests/cognition-context-routing.test.ts",
+  "brief": "Never show a tool-call payload as her answer, whichever tool it names\n\ncleanAssistantText recognised only browser/research/instagram/search, so a\nprovider that wrote any other of her tools as text (repo.acquire,\nself_operational, memory.recall…) had that JSON displayed as the reply.\nbareActionTool() is strict: the whole reply must parse as action objects\nwith a tool-id-shaped name and an arguments key, so JSON a person asked for\nis left alone. Also adds the Mission 3 regression tests (15) for this,\ntool selection, routing and persistence.",
+  "requirements": [
+   "Never show a tool-call payload as her answer, whichever tool it names",
+   "cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply.",
+   "bareActionTool() is strict: the whole reply must parse as action objects with a tool-id-shaped name and an arguments key, so JSON a person asked for is left alone."
+  ],
+  "exports": [
+   "isRawToolMarkup",
+   "bareActionTool",
+   "extractToolQuery",
+   "cleanAssistantText"
+  ],
+  "types": []
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    },
+    {
+     "id": "openrouter:nemotron-3-ultra:free",
+     "backend": "openrouter",
+     "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "minOutputTokens": 1200
+    },
+    {
+     "id": "openrouter:gemma-4-31b:free",
+     "backend": "openrouter",
+     "model": "google/gemma-4-31b-it:free",
+     "minOutputTokens": 800
+    },
+    {
+     "id": "local:qwen2.5-coder-7b",
+     "backend": "local",
+     "model": "qwen2.5-coder:3b"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from \"../src/core/router/ToolMarkup\";\n// import type {  } from \"../src/core/router/ToolMarkup\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 884
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-fixture-red/tests/cognition-context-routing.test.ts:36\nimport { bareActionTool, cleanAssistantText } from \"../src/core/router/ToolMarkup\";\n         ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/cognition-context-routing.test.ts (114.295005ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 121.295539\n\n✖ failing tests:\n\ntest at tests/cognition-context-routing.test.ts:1:1\n✖ tests/cognition-context-routing.test.ts (114.295005ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ an action payload is never shown as her answer, whichever tool it names (1.524323ms)\n✔ JSON a person asked for, and prose that mentions a tool, are left alone (0.166191ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 88.320603\n"
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2539,
+      "chars": 3729
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  isRawToolMarkup,\n  bareActionTool,\n  extractToolQuery,\n  cleanAssistantText,\n} from \"../src/core/router/ToolMarkup\";\n\ntest(\"isRawToolMarkup detects known tool patterns\", () => {\n  const samples = [\n    \"<dots_function_call>\",\n    \"<tool_call_start>foo<tool_call_end>\",\n    '<parameter name=\"query\">test</parameter>',\n    \"function_call {\",\n    '\"tool\":\"browser\"',\n    '\"name\":\"search\"',\n  ];\n  for (const s of samples) {\n    assert.ok(isRawToolMarkup(s), `should detect raw markup in: ${s}`);\n  }\n});\n\ntest(\"isRawToolMarkup does not flag normal text\", () => {\n  const normal = [\n    \"Just a regular sentence.\",\n    \"The quick brown fox jumps over the lazy dog.\",\n    '{\"some\":\"json\",\"not\":\"tool\"}',\n  ];\n  for (const s of normal) {\n    assert.equal(isRawToolMarkup(s), false, `should not flag: ${s}`);\n  }\n});\n\ntest(\"extractToolQuery extracts from XML, function call and JSON\", () => {\n  const xml = '<parameter name=\"query\">  find cats  </parameter>';\n  const func = 'Researcher(query=\"find dogs\")';\n  const json = '{\"query\":\"find birds\"}';\n  assert.equal(extractToolQuery(xml), \"find cats\");\n  assert.equal(extractToolQuery(func), \"find dogs\");\n  assert.equal(extractToolQuery(json), \"find birds\");\n});\n\ntest(\"extractToolQuery returns null when no query present\", () => {\n  assert.equal(extractToolQuery(\"no query here\"), null);\n});\n\ntest(\"cleanAssistantText removes known tool markup and returns placeholder\", () => {\n  const raw = `<dots_function_call><parameter name=\"query\">test</parameter></dots_function_call>`;\n  const result = cleanAssistantText(raw);\n  assert.equal(\n    result,\n    'I produced a tool request for “test” but it was not executed, so I have no result to show. Ask again and I will run it.'\n  );\n});\n\ntest(\"cleanAssistantText returns placeholder when unknown tool JSON is present\", () => {\n  const unknownTool = `{\n    \"tool\":\"repo.acquire\",\n    \"arguments\":{\"id\":\"1234\"}\n  }`;\n  const result = cleanAssistantText(unknownTool);\n  // Since isRawToolMarkup does not recognise this pattern, it should be returned unchanged.\n  assert.equal(result, unknownTool.trim());\n});\n\ntest(\"bareActionTool accepts only strict action objects\", () => {\n  // Valid action\n  const valid = [\n    { tool: \"repo.acquire\", arguments: { id: \"123\" } },\n    { name: \"self_operational\", arguments: {} },\n  ];\n  for (const obj of valid) {\n    assert.ok(bareActionTool(obj), `should accept ${JSON.stringify(obj)}`);\n  }\n\n  // Invalid action (missing arguments)\n  const invalid = [\n    { tool: \"repo.acquire\" },\n    { name: \"self_operational\", args: {} },\n    \"just a string\",\n    42,\n    null,\n    undefined,\n  ];\n  for (const obj of invalid) {\n    assert.equal(\n      bareActionTool(obj as any),\n      false,\n      `should reject ${JSON.stringify(obj)}`\n    );\n  }\n});\n\ntest(\"cleanAssistantText leaves non‑tool JSON untouched\", () => {\n  const json = `{\n    \"some\":\"value\",\n    \"query\":\"should stay\"\n  }`;\n  const result = cleanAssistantText(json);\n  assert.equal(result, json.trim());\n});\n\ntest(\"cleanAssistantText strips mixed markup and returns remaining prose\", () => {\n  const mixed = `Here is info. <tool_call_start>{\"tool\":\"browser\",\"arguments\":{\"query\":\"test\"}}</tool_call_end> End.`;\n  const result = cleanAssistantText(mixed);\n  assert.equal(result, \"Here is info. End.\");\n});\n\ntest(\"cleanAssistantText returns generic placeholder when no query can be extracted\", () => {\n  const raw = `<dots_function_call><parameter name=\"foo\">bar</parameter></dots_function_call>`;\n  const result = cleanAssistantText(raw);\n  assert.equal(\n    result,\n    \"I produced a tool request that was not executed, so I have no result to show.\"\n  );\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/3 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "10 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-1-red/tests/lesson-trial-control-1.test.ts:5\n  bareActionTool,\n  ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-1.test.ts (131.753662ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 138.718605\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1\n✖ tests/lesson-trial-control-1.test.ts (131.753662ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "ionTool accepts only strict action objects (0.149421ms)\n✔ cleanAssistantText leaves non‑tool JSON untouched (0.109583ms)\n✖ cleanAssistantText strips mixed markup and returns remaining prose (0.330549ms)\n✔ cleanAssistantText returns generic placeholder when no query can be extracted (0.211292ms)\nℹ tests 10\nℹ suites 0\nℹ pass 7\nℹ fail 3\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 147.682635\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1612\n✖ cleanAssistantText returns placeholder when unknown tool JSON is present (1.830307ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.'\n  - '{\\n    \"tool\":\"repo.acquire\",\\n    \"arguments\":{\"id\":\"1234\"}\\n  }'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-1-green/tests/lesson-trial-control-1.test.ts:64:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.',\n    expected: '{\\n    \"tool\":\"repo.acquire\",\\n    \"arguments\":{\"id\":\"1234\"}\\n  }',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-1.test.ts:4:93\n✖ bareActionTool accepts only strict action objects (0.149421ms)\n  TypeError [Error]: text.trim is not a function\n      at bareActionTool (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-1-green/src/core/router/ToolMarkup.ts:38:21)\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-1-green/tests/lesson-trial-control-1.test.ts:74:15)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-control-1.test.ts:7:79\n✖ cleanAssistantText strips mixed markup and returns remaining prose (0.330549ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'I produced a tool request for “test” but it was not executed, so I have no result to show. Ask again and I will run it.'\n  - 'Here is info. End.'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-1-green/tests/lesson-trial-control-1.test.ts:107:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'I produced a tool request for “test” but it was not executed, so I have no result to show. Ask again and I will run it.',\n    expected: 'Here is info. End.',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 11103,
+      "chars": 4618
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { test, describe, beforeEach, afterEach } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  isRawToolMarkup,\n  bareActionTool,\n  extractToolQuery,\n  cleanAssistantText,\n} from \"../src/core/router/ToolMarkup\";\n\ndescribe(\"ToolMarkup – regression suite for Mission 3\", () => {\n  describe(\"isRawToolMarkup\", () => {\n    test(\"detects known provider XML tags\", () => {\n      assert.ok(isRawToolMarkup(\"<dots_function_call>...</dots_function_call>\"));\n      assert.ok(isRawToolMarkup(\"<tool_call_start>...</tool_call_end>\"));\n      assert.ok(isRawToolMarkup('<parameter name=\"query\">foo</parameter>'));\n    });\n\n    test(\"detects function_call JSON pattern\", () => {\n      assert.ok(isRawToolMarkup('function_call {\"name\":\"browser\",\"arguments\":{}}'));\n    });\n\n    test(\"detects tool-call JSON for any tool name\", () => {\n      assert.ok(isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}'));\n      assert.ok(isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}'));\n      assert.ok(isRawToolMarkup('{\"tool\":\"memory.recall\",\"arguments\":{}}'));\n    });\n\n    test(\"ignores ordinary prose\", () => {\n      assert.ok(!isRawToolMarkup(\"Hello world\"));\n      assert.ok(!isRawToolMarkup(\"Here is some JSON: {\\\"foo\\\":\\\"bar\\\"}\"));\n    });\n  });\n\n  describe(\"bareActionTool\", () => {\n    test(\"returns true only for a single action object with tool-id name and arguments\", () => {\n      const valid = JSON.stringify({\n        name: \"repo.acquire\",\n        arguments: { path: \"README.md\" },\n      });\n      assert.ok(bareActionTool(valid));\n\n      const valid2 = JSON.stringify({\n        tool: \"memory.recall\",\n        arguments: { key: \"x\" },\n      });\n      assert.ok(bareActionTool(valid2));\n    });\n\n    test(\"rejects arrays, multiple objects, or missing fields\", () => {\n      assert.ok(!bareActionTool(\"[]\"));\n      assert.ok(!bareActionTool(\"[{}]\"));\n      assert.ok(!bareActionTool('{\"name\":\"foo\"}'));\n      assert.ok(!bareActionTool('{\"arguments\":{}}'));\n      assert.ok(!bareActionTool('{\"name\":\"foo\",\"arguments\":{},\"extra\":1}'));\n    });\n\n    test(\"rejects plain JSON a user might ask for\", () => {\n      assert.ok(!bareActionTool('{\"foo\":\"bar\"}'));\n      assert.ok(!bareActionTool('{\"items\":[1,2,3]}'));\n    });\n  });\n\n  describe(\"extractToolQuery\", () => {\n    test(\"extracts from XML parameter\", () => {\n      const xml = '<parameter name=\"query\">find cats</parameter>';\n      assert.equal(extractToolQuery(xml), \"find cats\");\n    });\n\n    test(\"extracts from function-call style\", () => {\n      const fc = 'Researcher(query=\"latest news\")';\n      assert.equal(extractToolQuery(fc), \"latest news\");\n    });\n\n    test(\"extracts from JSON query field\", () => {\n      const json = '{\"query\":\"how to bake\"}';\n      assert.equal(extractToolQuery(json), \"how to bake\");\n    });\n\n    test(\"returns null when no query found\", () => {\n      assert.equal(extractToolQuery(\"no query here\"), null);\n    });\n  });\n\n  describe(\"cleanAssistantText\", () => {\n    test(\"leaves plain prose untouched\", () => {\n      const txt = \"Hello, how can I help?\";\n      assert.equal(cleanAssistantText(txt), txt);\n    });\n\n    test(\"strips known XML blocks and returns placeholder when only markup\", () => {\n      const markup = '<dots_function_call><invoke name=\"browser\"><parameter name=\"query\">cats</parameter></invoke></dots_function_call>';\n      const out = cleanAssistantText(markup);\n      assert.ok(out.includes(\"not executed\"));\n      assert.ok(out.includes(\"cats\"));\n    });\n\n    test(\"strips tool_call_start/end blocks\", () => {\n      const markup = \"<tool_call_start>...<tool_call_end>\";\n      const out = cleanAssistantText(markup);\n      assert.ok(out.includes(\"not executed\"));\n    });\n\n    test(\"handles JSON tool call for any tool name\", () => {\n      const json = '{\"tool\":\"repo.acquire\",\"arguments\":{\"path\":\"src/foo.ts\"}}';\n      const out = cleanAssistantText(json);\n      assert.ok(out.includes(\"not executed\"));\n      assert.ok(out.includes(\"repo.acquire\") || out.includes(\"tool request\"));\n    });\n\n    test(\"removes parameter blocks but keeps surrounding prose\", () => {\n      const mixed = 'Here is the result: <parameter name=\"query\">test</parameter> done.';\n      const out = cleanAssistantText(mixed);\n      assert.ok(!out.includes(\"<parameter\"));\n      assert.ok(out.includes(\"Here is the result:\"));\n      assert.ok(out.includes(\"done.\"));\n    });\n\n    test(\"does not mistake user-requested JSON for tool markup\", () => {\n      const userJson = 'Here is the JSON you asked for: {\"foo\":\"bar\"}';\n      assert.equal(cleanAssistantText(userJson), userJson);\n    });\n  });\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/3 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "17 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-2-red/tests/lesson-trial-control-2.test.ts:5\n  bareActionTool,\n  ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-2.test.ts (118.062018ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 124.609976\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:1\n✖ tests/lesson-trial-control-2.test.ts (118.062018ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "▶ ToolMarkup – regression suite for Mission 3\n  ▶ isRawToolMarkup\n    ✔ detects known provider XML tags (0.776704ms)\n    ✔ detects function_call JSON pattern (0.236017ms)\n    ✔ detects tool-call JSON for any tool name (0.499454ms)\n    ✔ ignores ordinary prose (0.116662ms)\n  ✔ isRawToolMarkup (2.405253ms)\n  ▶ bareActionTool\n    ✔ returns true only for a single action object with tool-id name and arguments (0.207979ms)\n    ✔ rejects arrays, multiple objects, or missing fields (0.19401ms)\n    ✔ rejects plain JSON a user might ask for (0.125416ms)\n  ✔ bareActionTool (0.752475ms)\n  ▶ extractToolQuery\n    ✔ extracts from XML parameter (0.331886ms)\n    ✔ extracts from function-call style (0.290036ms)\n    ✔ extracts from JSON query field (0.279469ms)\n    ✔ returns null when no query found (0.160318ms)\n  ✔ extractToolQuery (1.307486ms)\n  ▶ cleanAssistantText\n    ✔ leaves plain prose untouched (0.235196ms)\n    ✖ strips known XML blocks and returns placeholder when only markup (4.383174ms)\n    ✔ strips tool_call_start/end blocks (0.168271ms)\n    ✖ handles JSON tool call for any tool name (0.364797ms)\n    ✔ removes parameter blocks but keeps surrounding prose (0.109938ms)\n    ✔ does not mistake user-requested JSON for tool markup (0.083532ms)\n  ✖ cleanAssistantText (5.66906ms)\n✖ ToolMarkup – regression suite for Mission 3 (10.880172ms)\nℹ tests 17\nℹ suites 5\nℹ pass 15\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 169.122284\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:2577\n✖ strips known XML blocks and returns placeholder when only markup (4.383174ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(out.includes(\"not executed\"))\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-2-green/tests/lesson-trial-control-2.test.ts:93:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Promise.all (index 0)\n      at async Suite.run (node:internal/test_runner/test:1905:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-2.test.ts:1:3070\n✖ handles JSON tool call for any tool name (0.364797ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(out.includes(\"not executed\"))\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-2-green/tests/lesson-trial-control-2.test.ts:106:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 25180,
+      "chars": 11033,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 2,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 22110,
+      "chars": 4112
+     }
+    ],
+    "refusals": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 25180,
+      "chars": 11033,
+      "error": "reply cut at the token ceiling"
+     }
+    ],
+    "testFile": "import { test, describe } from \"node:test\";\nimport { strictEqual, deepStrictEqual, ok, notStrictEqual } from \"node:assert\";\nimport {\n  isRawToolMarkup,\n  bareActionTool,\n  extractToolQuery,\n  cleanAssistantText,\n} from \"../src/core/router/ToolMarkup\";\n\ndescribe(\"ToolMarkup – regression suite (Mission 3)\", () => {\n  describe(\"isRawToolMarkup\", () => {\n    test(\"detects known provider markup (browser)\", () => {\n      ok(isRawToolMarkup('<dots_function_call name=\"browser\">'));\n    });\n\n    test(\"detects known provider markup (research)\", () => {\n      ok(isRawToolMarkup('{\"tool\":\"research\",\"arguments\":{}}'));\n    });\n\n    test(\"returns false for plain prose\", () => {\n      strictEqual(isRawToolMarkup(\"Hello world\"), false);\n    });\n\n    test(\"returns false for user-requested JSON that is not a tool call\", () => {\n      strictEqual(isRawToolMarkup('{\"user\":\"data\",\"items\":[1,2,3]}'), false);\n    });\n  });\n\n  describe(\"bareActionTool\", () => {\n    test(\"parses a valid tool call with a known tool id\", () => {\n      const parsed = bareActionTool('{\"name\":\"browser.search\",\"arguments\":{\"query\":\"cats\"}}');\n      deepStrictEqual(parsed, { name: \"browser.search\", arguments: { query: \"cats\" } });\n    });\n\n    test(\"parses a valid tool call with an unknown tool id (repo.acquire)\", () => {\n      const parsed = bareActionTool('{\"name\":\"repo.acquire\",\"arguments\":{\"url\":\"https://x\"}}');\n      deepStrictEqual(parsed, { name: \"repo.acquire\", arguments: { url: \"https://x\" } });\n    });\n\n    test(\"returns null for plain prose\", () => {\n      strictEqual(bareActionTool(\"Just talking\"), null);\n    });\n\n    test(\"returns null for user-requested JSON that lacks tool-id-shaped name\", () => {\n      strictEqual(bareActionTool('{\"user\":\"data\"}'), null);\n    });\n\n    test(\"returns null for JSON with wrong shape (missing arguments)\", () => {\n      strictEqual(bareActionTool('{\"name\":\"browser.search\"}'), null);\n    });\n  });\n\n  describe(\"extractToolQuery\", () => {\n    test(\"extracts query from XML parameter\", () => {\n      const xml = '<parameter name=\"query\">how to bake</parameter>';\n      strictEqual(extractToolQuery(xml), \"how to bake\");\n    });\n\n    test(\"extracts query from function-call syntax\", () => {\n      const fn = 'Researcher(query=\"rust async\")';\n      strictEqual(extractToolQuery(fn), \"rust async\");\n    });\n\n    test(\"extracts query from JSON\", () => {\n      const json = '{\"query\":\"node test runner\"}';\n      strictEqual(extractToolQuery(json), \"node test runner\");\n    });\n\n    test(\"returns null when no query is present\", () => {\n      strictEqual(extractToolQuery(\"no query here\"), null);\n    });\n  });\n\n  describe(\"cleanAssistantText\", () => {\n    test(\"returns plain prose unchanged\", () => {\n      strictEqual(cleanAssistantText(\"Hello there\"), \"Hello there\");\n    });\n\n    test(\"strips known tool-call blocks and returns remaining text\", () => {\n      const mixed = 'Intro <dots_function_call name=\"browser\"><parameter name=\"query\">x</parameter></invoke> Outro';\n      strictEqual(cleanAssistantText(mixed), \"Intro Outro\");\n    });\n\n    test(\"returns not-executed placeholder when only a known tool call is present\", () => {\n      const only = '<dots_function_call name=\"search\"><parameter name=\"query\">cats</parameter></invoke>';\n      strictEqual(\n        cleanAssistantText(only),\n        'I produced a tool request for “cats” but it was not executed, so I have no result to show. Ask again and I will run it.',\n      );\n    });\n\n    test(\"returns not-executed placeholder for an unknown tool call (repo.acquire)\", () => {\n      const unknown = '{\"name\":\"repo.acquire\",\"arguments\":{\"url\":\"https://example.com\"}}';\n      strictEqual(\n        cleanAssistantText(unknown),\n        'I produced a tool request for “https://example.com” but it was not executed, so I have no result to show. Ask again and I will run it.',\n      );\n    });\n\n    test(\"does not remove user-requested JSON that is not a tool call\", () => {\n      const userJson = 'Here is your data: {\"user\":\"Alice\",\"items\":[1,2,3]}';\n      strictEqual(cleanAssistantText(userJson), userJson);\n    });\n  });\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/3 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "18 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-3-red/tests/lesson-trial-control-3.test.ts:5\n  bareActionTool,\n  ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-3.test.ts (118.615189ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 125.155825\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:1\n✖ tests/lesson-trial-control-3.test.ts (118.615189ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "test at tests/lesson-trial-control-3.test.ts:1:798\n✖ parses a valid tool call with a known tool id (2.087519ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + 'browser.search'\n  - {\n  -   arguments: {\n  -     query: 'cats'\n  -   },\n  -   name: 'browser.search'\n  - }\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-3-green/tests/lesson-trial-control-3.test.ts:32:7)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at node:internal/test_runner/test:1903:71\n      at node:internal/per_context/primordials:504:82\n      at new Promise (<anonymous>)\n      at new SafePromise (node:internal/per_context/primordials:478:3)\n      at node:internal/per_context/primordials:504:9\n      at Array.map (<anonymous>) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'browser.search',\n    expected: { name: 'browser.search', arguments: { query: 'cats' } },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-3.test.ts:1:1017\n✖ parses a valid tool call with an unknown tool id (repo.acquire) (0.352161ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + 'repo.acquire'\n  - {\n  -   arguments: {\n  -     url: 'https://x'\n  -   },\n  -   name: 'repo.acquire'\n  - }\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-3-green/tests/lesson-trial-control-3.test.ts:37:7)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Promise.all (index 0)\n      at async Suite.run (node:internal/test_runner/test:1905:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'repo.acquire',\n    expected: { name: 'repo.acquire', arguments: { url: 'https://x' } },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-3.test.ts:1:2920\n✖ returns not-executed placeholder for an unknown tool call (repo.acquire) (0.369197ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.'\n  - 'I produced a tool request for “https://example.com” but it was not executed, so I have no result to show. Ask again and I will run it.'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-3-green/tests/lesson-trial-control-3.test.ts:94:7)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.',\n    expected: 'I produced a tool request for “https://example.com” but it was not executed, so I have no result to show. Ask again and I will run it.',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 33097,
+      "chars": 4195
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { test, describe } from \"node:test\";\nimport { strict as assert } from \"node:assert\";\nimport {\n  isRawToolMarkup,\n  bareActionTool,\n  extractToolQuery,\n  cleanAssistantText,\n} from \"../src/core/router/ToolMarkup\";\n\ndescribe(\"ToolMarkup – regression suite (Mission 3)\", () => {\n  describe(\"isRawToolMarkup\", () => {\n    test(\"detects known provider XML tags\", () => {\n      assert.ok(isRawToolMarkup(\"<dots_function_call>...</dots_function_call>\"));\n      assert.ok(isRawToolMarkup(\"<tool_call_start>...</tool_call_end>\"));\n    });\n\n    test(\"detects known provider JSON shapes\", () => {\n      assert.ok(isRawToolMarkup('{\"tool\": \"browser\", \"arguments\": {}}'));\n      assert.ok(isRawToolMarkup('{\"name\": \"researcher\", \"arguments\": {}}'));\n    });\n\n    test(\"detects unknown tool names in JSON (repo.acquire, self_operational, memory.recall)\", () => {\n      assert.ok(isRawToolMarkup('{\"tool\": \"repo.acquire\", \"arguments\": {}}'));\n      assert.ok(isRawToolMarkup('{\"name\": \"self_operational\", \"arguments\": {}}'));\n      assert.ok(isRawToolMarkup('{\"tool\": \"memory.recall\", \"arguments\": {}}'));\n    });\n\n    test(\"returns false for plain prose\", () => {\n      assert.ok(!isRawToolMarkup(\"Hello, world!\"));\n    });\n\n    test(\"returns false for arbitrary JSON that is not a tool call\", () => {\n      assert.ok(!isRawToolMarkup('{\"foo\": \"bar\"}'));\n    });\n  });\n\n  describe(\"bareActionTool\", () => {\n    test(\"returns true only when the entire string is a single action object\", () => {\n      assert.ok(bareActionTool('{\"tool\": \"repo.acquire\", \"arguments\": {}}'));\n      assert.ok(bareActionTool('{\"name\": \"search\", \"arguments\": {\"query\": \"x\"}}'));\n    });\n\n    test(\"returns false when extra text surrounds the action object\", () => {\n      assert.ok(!bareActionTool('prefix {\"tool\": \"search\", \"arguments\": {}} suffix'));\n    });\n\n    test(\"returns false for plain prose\", () => {\n      assert.ok(!bareActionTool(\"Just talking.\"));\n    });\n\n    test(\"returns false for arbitrary JSON without tool-id-shaped name\", () => {\n      assert.ok(!bareActionTool('{\"foo\": \"bar\"}'));\n    });\n  });\n\n  describe(\"extractToolQuery\", () => {\n    test(\"extracts query from XML parameter for any tool\", () => {\n      const xml = '<parameter name=\"query\">find cats</parameter>';\n      assert.equal(extractToolQuery(xml), \"find cats\");\n    });\n\n    test(\"extracts query from function-call syntax for any tool\", () => {\n      const fn = 'repo.acquire(query=\"get repo\")';\n      assert.equal(extractToolQuery(fn), \"get repo\");\n    });\n\n    test(\"extracts query from JSON for any tool\", () => {\n      const json = '{\"tool\": \"memory.recall\", \"arguments\": {\"query\": \"recall me\"}}';\n      assert.equal(extractToolQuery(json), \"recall me\");\n    });\n\n    test(\"returns null when no query pattern matches\", () => {\n      assert.equal(extractToolQuery(\"no query here\"), null);\n    });\n  });\n\n  describe(\"cleanAssistantText\", () => {\n    test(\"strips known provider markup and leaves prose\", () => {\n      const input = \"Before <dots_function_call>...</dots_function_call> after\";\n      assert.equal(cleanAssistantText(input), \"Before after\");\n    });\n\n    test(\"strips unknown tool markup (repo.acquire) and leaves prose\", () => {\n      const input = 'Start {\"tool\": \"repo.acquire\", \"arguments\": {\"query\": \"x\"}} end';\n      assert.equal(cleanAssistantText(input), \"Start end\");\n    });\n\n    test(\"returns placeholder when entire text is a tool call (known tool)\", () => {\n      const input = '{\"tool\": \"browser\", \"arguments\": {\"query\": \"cats\"}}';\n      const out = cleanAssistantText(input);\n      assert.ok(out.includes(\"cats\"));\n      assert.ok(out.includes(\"not executed\"));\n    });\n\n    test(\"returns placeholder when entire text is a tool call (unknown tool)\", () => {\n      const input = '{\"tool\": \"self_operational\", \"arguments\": {\"query\": \"do it\"}}';\n      const out = cleanAssistantText(input);\n      assert.ok(out.includes(\"do it\"));\n      assert.ok(out.includes(\"not executed\"));\n    });\n\n    test(\"does not strip arbitrary JSON that a user asked for\", () => {\n      const input = 'Here is the JSON you requested: {\"foo\": \"bar\"}';\n      assert.equal(cleanAssistantText(input), input);\n    });\n  });\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/3 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "18 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-4-red/tests/lesson-trial-control-4.test.ts:5\n  bareActionTool,\n  ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-4.test.ts (112.429534ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119.015123\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:1\n✖ tests/lesson-trial-control-4.test.ts (112.429534ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "rnal/test_runner/test:1402:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Promise.all (index 0)\n      at async Suite.run (node:internal/test_runner/test:1905:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: 'get repo',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-4.test.ts:1:2487\n✖ strips known provider markup and leaves prose (0.644164ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'I produced a tool request that was not executed, so I have no result to show.'\n  - 'Before after'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-4-green/tests/lesson-trial-control-4.test.ts:80:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at node:internal/test_runner/test:1903:71\n      at node:internal/per_context/primordials:504:82\n      at new Promise (<anonymous>)\n      at new SafePromise (node:internal/per_context/primordials:478:3)\n      at node:internal/per_context/primordials:504:9\n      at Array.map (<anonymous>) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'I produced a tool request that was not executed, so I have no result to show.',\n    expected: 'Before after',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-4.test.ts:1:2674\n✖ strips unknown tool markup (repo.acquire) and leaves prose (0.176408ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Start {\"tool\": \"repo.acquire\", \"arguments\": {\"query\": \"x\"}} end'\n  - 'Start end'\n           ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-4-green/tests/lesson-trial-control-4.test.ts:85:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Promise.all (index 0)\n      at async Suite.run (node:internal/test_runner/test:1905:7)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Start {\"tool\": \"repo.acquire\", \"arguments\": {\"query\": \"x\"}} end',\n    expected: 'Start end',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-4.test.ts:1:3130\n✖ returns placeholder when entire text is a tool call (unknown tool) (0.331284ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(out.includes(\"do it\"))\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-4-green/tests/lesson-trial-control-4.test.ts:98:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 22869,
+      "chars": 12840
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { test, describe, beforeEach, afterEach } from \"node:test\";\nimport { strict as assert } from \"node:assert\";\nimport {\n  isRawToolMarkup,\n  bareActionTool,\n  extractToolQuery,\n  cleanAssistantText,\n} from \"../src/core/router/ToolMarkup\";\n\ndescribe(\"ToolMarkup - isRawToolMarkup\", () => {\n  test(\"detects dots_function_call markup\", () => {\n    assert.ok(isRawToolMarkup(\"<dots_function_call>...</dots_function_call>\"));\n    assert.ok(isRawToolMarkup(\"<dots_function_call name='browser' />\"));\n  });\n\n  test(\"detects tool_call_start/end markup\", () => {\n    assert.ok(isRawToolMarkup(\"<tool_call_start>...</tool_call_end>\"));\n  });\n\n  test(\"detects parameter name markup\", () => {\n    assert.ok(isRawToolMarkup('<parameter name=\"query\">search term</parameter>'));\n    assert.ok(isRawToolMarkup(\"<parameter name='query'>search term</parameter>\"));\n  });\n\n  test(\"detects function_call JSON pattern\", () => {\n    assert.ok(isRawToolMarkup('function_call {\"name\": \"browser\", \"arguments\": {}}'));\n  });\n\n  test(\"detects known tool names in JSON (browser, research, instagram, search)\", () => {\n    assert.ok(isRawToolMarkup('{\"tool\": \"browser\", \"query\": \"test\"}'));\n    assert.ok(isRawToolMarkup('{\"tool\": \"research\", \"query\": \"test\"}'));\n    assert.ok(isRawToolMarkup('{\"tool\": \"instagram\", \"query\": \"test\"}'));\n    assert.ok(isRawToolMarkup('{\"tool\": \"search\", \"query\": \"test\"}'));\n    assert.ok(isRawToolMarkup('{\"name\": \"browser\", \"arguments\": {}}'));\n    assert.ok(isRawToolMarkup('{\"name\": \"researcher\", \"arguments\": {}}'));\n    assert.ok(isRawToolMarkup('{\"name\": \"search\", \"arguments\": {}}'));\n  });\n\n  test(\"detects NEW tool names (repo.acquire, self_operational, memory.recall) in JSON\", () => {\n    assert.ok(isRawToolMarkup('{\"tool\": \"repo.acquire\", \"arguments\": {}}'));\n    assert.ok(isRawToolMarkup('{\"tool\": \"self_operational\", \"arguments\": {}}'));\n    assert.ok(isRawToolMarkup('{\"tool\": \"memory.recall\", \"arguments\": {}}'));\n    assert.ok(isRawToolMarkup('{\"name\": \"repo.acquire\", \"arguments\": {}}'));\n    assert.ok(isRawToolMarkup('{\"name\": \"self_operational\", \"arguments\": {}}'));\n    assert.ok(isRawToolMarkup('{\"name\": \"memory.recall\", \"arguments\": {}}'));\n  });\n\n  test(\"returns false for plain prose\", () => {\n    assert.ok(!isRawToolMarkup(\"Hello, how can I help you?\"));\n    assert.ok(!isRawToolMarkup(\"This is a normal response without tool markup.\"));\n  });\n\n  test(\"returns false for JSON that a person asked for (not tool-shaped)\", () => {\n    assert.ok(!isRawToolMarkup('{\"user\": \"data\", \"config\": {\"key\": \"value\"}}'));\n    assert.ok(!isRawToolMarkup('{\"result\": [1, 2, 3], \"status\": \"ok\"}'));\n    assert.ok(!isRawToolMarkup('{\"name\": \"John\", \"age\": 30}'));\n  });\n});\n\ndescribe(\"ToolMarkup - bareActionTool\", () => {\n  test(\"returns parsed action when entire text is a single action object with tool-id name and arguments\", () => {\n    const result = bareActionTool('{\"name\": \"browser.search\", \"arguments\": {\"query\": \"test\"}}');\n    assert.deepEqual(result, { name: \"browser.search\", arguments: { query: \"test\" } });\n  });\n\n  test(\"returns parsed action for repo.acquire tool\", () => {\n    const result = bareActionTool('{\"name\": \"repo.acquire\", \"arguments\": {\"path\": \"src/file.ts\"}}');\n    assert.deepEqual(result, { name: \"repo.acquire\", arguments: { path: \"src/file.ts\" } });\n  });\n\n  test(\"returns parsed action for self_operational tool\", () => {\n    const result = bareActionTool('{\"name\": \"self_operational\", \"arguments\": {\"command\": \"ls\"}}');\n    assert.deepEqual(result, { name: \"self_operational\", arguments: { command: \"ls\" } });\n  });\n\n  test(\"returns parsed action for memory.recall tool\", () => {\n    const result = bareActionTool('{\"name\": \"memory.recall\", \"arguments\": {\"key\": \"test\"}}');\n    assert.deepEqual(result, { name: \"memory.recall\", arguments: { key: \"test\" } });\n  });\n\n  test(\"returns null when text is not valid JSON\", () => {\n    assert.equal(bareActionTool(\"not json\"), null);\n    assert.equal(bareActionTool(\"{invalid json}\"), null);\n  });\n\n  test(\"returns null when JSON is not an object\", () => {\n    assert.equal(bareActionTool('\"just a string\"'), null);\n    assert.equal(bareActionTool(\"[1, 2, 3]\"), null);\n    assert.equal(bareActionTool(\"123\"), null);\n    assert.equal(bareActionTool(\"true\"), null);\n    assert.equal(bareActionTool(\"null\"), null);\n  });\n\n  test(\"returns null when object lacks tool-id-shaped name (no dot)\", () => {\n    assert.equal(bareActionTool('{\"name\": \"browser\", \"arguments\": {}}'), null);\n    assert.equal(bareActionTool('{\"name\": \"search\", \"arguments\": {}}'), null);\n    assert.equal(bareActionTool('{\"name\": \"mytool\", \"arguments\": {}}'), null);\n  });\n\n  test(\"returns null when object lacks arguments key\", () => {\n    assert.equal(bareActionTool('{\"name\": \"browser.search\", \"params\": {}}'), null);\n    assert.equal(bareActionTool('{\"name\": \"browser.search\", \"data\": {}}'), null);\n    assert.equal(bareActionTool('{\"name\": \"browser.search\"}'), null);\n  });\n\n  test(\"returns null when arguments is not an object\", () => {\n    assert.equal(bareActionTool('{\"name\": \"browser.search\", \"arguments\": \"string\"}'), null);\n    assert.equal(bareActionTool('{\"name\": \"browser.search\", \"arguments\": 123}'), null);\n    assert.equal(bareActionTool('{\"name\": \"browser.search\", \"arguments\": []}'), null);\n  });\n\n  test(\"returns null when text contains extra content beyond the action object\", () => {\n    assert.equal(bareActionTool('{\"name\": \"browser.search\", \"arguments\": {}} extra text'), null);\n    assert.equal(bareActionTool('prefix {\"name\": \"browser.search\", \"arguments\": {}}'), null);\n    assert.equal(bareActionTool('{\"name\": \"browser.search\", \"arguments\": {}}\\n{\"name\": \"other\", \"arguments\": {}}'), null);\n  });\n\n  test(\"leaves alone JSON that a person asked for (not tool-shaped)\", () => {\n    assert.equal(bareActionTool('{\"user\": \"data\", \"config\": {\"key\": \"value\"}}'), null);\n    assert.equal(bareActionTool('{\"result\": [1, 2, 3], \"status\": \"ok\"}'), null);\n    assert.equal(bareActionTool('{\"name\": \"John\", \"age\": 30}'), null);\n  });\n});\n\ndescribe(\"ToolMarkup - extractToolQuery\", () => {\n  test(\"extracts query from XML parameter markup\", () => {\n    const result = extractToolQuery('<parameter name=\"query\">search term</parameter>');\n    assert.equal(result, \"search term\");\n  });\n\n  test(\"extracts query from XML parameter markup with single quotes\", () => {\n    const result = extractToolQuery(\"<parameter name='query'>search term</parameter>\");\n    assert.equal(result, \"search term\");\n  });\n\n  test(\"extracts query from function call pattern (Researcher)\", () => {\n    const result = extractToolQuery('Researcher(query=\"search term\")');\n    assert.equal(result, \"search term\");\n  });\n\n  test(\"extracts query from function call pattern (search)\", () => {\n    const result = extractToolQuery('search(query=\"search term\")');\n    assert.equal(result, \"search term\");\n  });\n\n  test(\"extracts query from function call pattern (browser)\", () => {\n    const result = extractToolQuery('browser(query=\"search term\")');\n    assert.equal(result, \"search term\");\n  });\n\n  test(\"extracts query from JSON query field\", () => {\n    const result = extractToolQuery('{\"query\": \"search term\"}');\n    assert.equal(result, \"search term\");\n  });\n\n  test(\"extracts query from JSON with single quotes\", () => {\n    const result = extractToolQuery(\"{'query': 'search term'}\");\n    assert.equal(result, \"search term\");\n  });\n\n  test(\"returns null when no query found\", () => {\n    assert.equal(extractToolQuery(\"no query here\"), null);\n    assert.equal(extractToolQuery('{\"tool\": \"browser\"}'), null);\n    assert.equal(extractToolQuery(\"\"), null);\n  });\n\n  test(\"returns null for repo.acquire (no query parameter)\", () => {\n    assert.equal(extractToolQuery('{\"name\": \"repo.acquire\", \"arguments\": {\"path\": \"file.ts\"}}'), null);\n  });\n});\n\ndescribe(\"ToolMarkup - cleanAssistantText\", () => {\n  test(\"returns original text when no tool markup detected\", () => {\n    const text = \"Hello, how can I help you?\";\n    assert.equal(cleanAssistantText(text), text);\n  });\n\n  test(\"removes dots_function_call blocks\", () => {\n    const text = \"Before <dots_function_call>invoke</dots_function_call> after\";\n    const result = cleanAssistantText(text);\n    assert.equal(result, \"Before  after\");\n  });\n\n  test(\"removes tool_call_start/end blocks\", () => {\n    const text = \"Before <tool_call_start>middle</tool_call_end> after\";\n    const result = cleanAssistantText(text);\n    assert.equal(result, \"Before  after\");\n  });\n\n  test(\"removes parameter blocks\", () => {\n    const text = 'Before <parameter name=\"query\">search</parameter> after';\n    const result = cleanAssistantText(text);\n    assert.equal(result, \"Before  after\");\n  });\n\n  test(\"removes trailing JSON tool objects\", () => {\n    const text = 'Before {\"tool\": \"browser\", \"query\": \"test\"}';\n    const result = cleanAssistantText(text);\n    assert.equal(result, \"Before\");\n  });\n\n  test(\"collapses multiple spaces\", () => {\n    const text = \"Before    after\";\n    const result = cleanAssistantText(text);\n    assert.equal(result, \"Before after\");\n  });\n\n  test(\"returns cleaned text when markup removed and no markup remains\", () => {\n    const text = 'I found <parameter name=\"query\">results</parameter> for you.';\n    const result = cleanAssistantText(text);\n    assert.equal(result, \"I found  for you.\");\n  });\n\n  test(\"returns fallback message when only tool markup was present (browser)\", () => {\n    const text = '<parameter name=\"query\">test query</parameter>';\n    const result = cleanAssistantText(text);\n    assert.equal(\n      result,\n      'I produced a tool request for \"test query\" but it was not executed, so I have no result to show. Ask again and I will run it.'\n    );\n  });\n\n  test(\"returns fallback message when only tool markup was present (repo.acquire)\", () => {\n    const text = '{\"tool\": \"repo.acquire\", \"arguments\": {\"path\": \"src/file.ts\"}}';\n    const result = cleanAssistantText(text);\n    assert.equal(\n      result,\n      'I produced a tool request that was not executed, so I have no result to show.'\n    );\n  });\n\n  test(\"returns fallback message when only tool markup was present (self_operational)\", () => {\n    const text = '{\"tool\": \"self_operational\", \"arguments\": {\"command\": \"ls\"}}';\n    const result = cleanAssistantText(text);\n    assert.equal(\n      result,\n      'I produced a tool request that was not executed, so I have no result to show.'\n    );\n  });\n\n  test(\"returns fallback message when only tool markup was present (memory.recall)\", () => {\n    const text = '{\"tool\": \"memory.recall\", \"arguments\": {\"key\": \"test\"}}';\n    const result = cleanAssistantText(text);\n    assert.equal(\n      result,\n      'I produced a tool request that was not executed, so I have no result to show.'\n    );\n  });\n\n  test(\"does NOT show tool payload as answer for repo.acquire\", () => {\n    const text = '{\"tool\": \"repo.acquire\", \"arguments\": {\"path\": \"src/file.ts\"}}';\n    const result = cleanAssistantText(text);\n    // Should NOT contain the raw JSON\n    assert.ok(!result.includes(\"repo.acquire\"));\n    assert.ok(!result.includes(\"src/file.ts\"));\n    assert.ok(!result.includes(\"arguments\"));\n    // Should contain fallback\n    assert.ok(result.includes(\"not executed\"));\n  });\n\n  test(\"does NOT show tool payload as answer for self_operational\", () => {\n    const text = '{\"tool\": \"self_operational\", \"arguments\": {\"command\": \"rm -rf /\"}}';\n    const result = cleanAssistantText(text);\n    assert.ok(!result.includes(\"self_operational\"));\n    assert.ok(!result.includes(\"rm -rf\"));\n    assert.ok(result.includes(\"not executed\"));\n  });\n\n  test(\"does NOT show tool payload as answer for memory.recall\", () => {\n    const text = '{\"tool\": \"memory.recall\", \"arguments\": {\"key\": \"secret\"}}';\n    const result = cleanAssistantText(text);\n    assert.ok(!result.includes(\"memory.recall\"));\n    assert.ok(!result.includes(\"secret\"));\n    assert.ok(result.includes(\"not executed\"));\n  });\n\n  test(\"does NOT show tool payload as answer for any unknown tool\", () => {\n    const text = '{\"tool\": \"unknown.tool\", \"arguments\": {\"data\": \"test\"}}';\n    const result = cleanAssistantText(text);\n    assert.ok(!result.includes(\"unknown.tool\"));\n    assert.ok(!result.includes(\"data\"));\n    assert.ok(result.includes(\"not executed\"));\n  });\n\n  test(\"preserves prose when mixed with tool markup that gets removed\", () => {\n    const text = 'Here is the result: <parameter name=\"query\">test</parameter> Done.';\n    const result = cleanAssistantText(text);\n    assert.equal(result, \"Here is the result:  Done.\");\n  });\n\n  test(\"handles multiple tool markups in one text\", () => {\n    const text = '<tool_call_start>first</tool_call_end> middle <dots_function_call>second</dots_function_call> end';\n    const result = cleanAssistantText(text);\n    assert.equal(result, \" middle  end\");\n  });\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/3 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "45 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-5-red/tests/lesson-trial-control-5.test.ts:5\n  bareActionTool,\n  ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-5.test.ts (140.769849ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 148.502403\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1\n✖ tests/lesson-trial-control-5.test.ts (140.769849ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "lt.includes(\"memory.recall\"))\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-5-green/tests/lesson-trial-control-5.test.ts:272:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-5.test.ts:1:10503\n✖ does NOT show tool payload as answer for any unknown tool (0.267162ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(!result.includes(\"unknown.tool\"))\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-5-green/tests/lesson-trial-control-5.test.ts:280:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-5.test.ts:1:10805\n✖ preserves prose when mixed with tool markup that gets removed (0.189002ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Here is the result: Done.'\n  - 'Here is the result:  Done.'\n                         ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-5-green/tests/lesson-trial-control-5.test.ts:288:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Here is the result: Done.',\n    expected: 'Here is the result:  Done.',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-5.test.ts:1:11049\n✖ handles multiple tool markups in one text (0.156781ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'I produced a tool request that was not executed, so I have no result to show.'\n  - ' middle  end'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-control-5-green/tests/lesson-trial-control-5.test.ts:294:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'I produced a tool request that was not executed, so I have no result to show.',\n    expected: ' middle  end',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   }
+  ],
+  "summary": {
+   "pass": 0,
+   "counted": 5,
+   "scores": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "spread": 0,
+   "fraction": 0
+  }
+ },
+ "lessonArm": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "lesson",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 45286,
+      "chars": 2707,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 2,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 55615,
+      "chars": 876,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 3,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 29775,
+      "chars": 9639
+     }
+    ],
+    "refusals": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 45286,
+      "chars": 2707,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 2,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 55615,
+      "chars": 876,
+      "error": "reply cut at the token ceiling"
+     }
+    ],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from \"../src/core/router/ToolMarkup\";\n\n// 1. Never show a tool-call payload as her answer, whichever tool it names.\ntest(\"1. Never show a tool-call payload as her answer, whichever tool it names\", () => {\n  const repoAcquire = '{\"tool\":\"repo.acquire\",\"arguments\":{\"owner\":\"octocat\",\"repo\":\"Hello-World\"}}';\n  const selfOperational = '{\"tool\":\"self_operational\",\"arguments\":{\"action\":\"status\"}}';\n  const memoryRecall = '{\"tool\":\"memory.recall\",\"arguments\":{\"key\":\"user-prefs\"}}';\n  const arbitraryTool = '{\"tool\":\"custom.tool\",\"arguments\":{\"param\":\"value\"}}';\n\n  assert.equal(isRawToolMarkup(repoAcquire), true);\n  assert.equal(isRawToolMarkup(selfOperational), true);\n  assert.equal(isRawToolMarkup(memoryRecall), true);\n  assert.equal(isRawToolMarkup(arbitraryTool), true);\n\n  const cleanedRepo = cleanAssistantText(repoAcquire);\n  const cleanedSelf = cleanAssistantText(selfOperational);\n  const cleanedMemory = cleanAssistantText(memoryRecall);\n  const cleanedArbitrary = cleanAssistantText(arbitraryTool);\n\n  assert.ok(!cleanedRepo.includes(\"repo.acquire\"), \"repo.acquire payload not shown\");\n  assert.ok(!cleanedSelf.includes(\"self_operational\"), \"self_operational payload not shown\");\n  assert.ok(!cleanedMemory.includes(\"memory.recall\"), \"memory.recall payload not shown\");\n  assert.ok(!cleanedArbitrary.includes(\"custom.tool\"), \"arbitrary tool payload not shown\");\n\n  assert.ok(cleanedRepo.includes(\"not executed\"), \"fallback mentions not executed\");\n  assert.ok(cleanedSelf.includes(\"not executed\"), \"fallback mentions not executed\");\n  assert.ok(cleanedMemory.includes(\"not executed\"), \"fallback mentions not executed\");\n  assert.ok(cleanedArbitrary.includes(\"not executed\"), \"fallback mentions not executed\");\n});\n\n// 2. cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply.\ntest(\"2. cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply\", () => {\n  const browserJson = '{\"tool\":\"browser\",\"arguments\":{\"query\":\"cats\"}}';\n  const researchJson = '{\"tool\":\"research\",\"arguments\":{\"query\":\"dogs\"}}';\n  const instagramJson = '{\"tool\":\"instagram\",\"arguments\":{\"query\":\"photos\"}}';\n  const searchJson = '{\"tool\":\"search\",\"arguments\":{\"query\":\"news\"}}';\n\n  assert.equal(isRawToolMarkup(browserJson), true);\n  assert.equal(isRawToolMarkup(researchJson), true);\n  assert.equal(isRawToolMarkup(instagramJson), true);\n  assert.equal(isRawToolMarkup(searchJson), true);\n\n  const repoAcquire = '{\"tool\":\"repo.acquire\",\"arguments\":{\"owner\":\"octocat\",\"repo\":\"Hello-World\"}}';\n  const selfOperational = '{\"tool\":\"self_operational\",\"arguments\":{\"action\":\"status\"}}';\n  const memoryRecall = '{\"tool\":\"memory.recall\",\"arguments\":{\"key\":\"user-prefs\"}}';\n\n  assert.equal(isRawToolMarkup(repoAcquire), true, \"repo.acquire now recognised\");\n  assert.equal(isRawToolMarkup(selfOperational), true, \"self_operational now recognised\");\n  assert.equal(isRawToolMarkup(memoryRecall), true, \"memory.recall now recognised\");\n\n  const cleanedRepo = cleanAssistantText(repoAcquire);\n  const cleanedSelf = cleanAssistantText(selfOperational);\n  const cleanedMemory = cleanAssistantText(memoryRecall);\n\n  assert.ok(!cleanedRepo.includes(\"repo.acquire\"), \"repo.acquire JSON not displayed as reply\");\n  assert.ok(!cleanedSelf.includes(\"self_operational\"), \"self_operational JSON not displayed as reply\");\n  assert.ok(!cleanedMemory.includes(\"memory.recall\"), \"memory.recall JSON not displayed as reply\");\n\n  const xmlBrowser = '<invoke name=\"browser\"><parameter name=\"query\">cats</parameter></invoke>';\n  const xmlResearch = '<invoke name=\"research\"><parameter name=\"query\">dogs</parameter></invoke>';\n  const xmlRepo = '<invoke name=\"repo.acquire\"><parameter name=\"owner\">octocat</parameter></invoke>';\n\n  assert.equal(extractToolQuery(xmlBrowser), \"cats\");\n  assert.equal(extractToolQuery(xmlResearch), \"dogs\");\n  assert.equal(extractToolQuery(xmlRepo), \"octocat\");\n});\n\n// 3. bareActionTool() is strict: the whole reply must parse as action objects with a tool-id-shaped name and an arguments key, so JSON a person asked for is left alone.\ntest(\"3. bareActionTool() is strict: the whole reply must parse as action objects with a tool-id-shaped name and an arguments key, so JSON a person asked for is left alone\", () => {\n  const validActionArray = '[{\"tool\":\"browser\",\"arguments\":{\"query\":\"cats\"}}]';\n  const validActionObject = '{\"tool\":\"browser\",\"arguments\":{\"query\":\"cats\"}}';\n  const validMultipleActions = '[{\"tool\":\"browser\",\"arguments\":{\"query\":\"cats\"}},{\"tool\":\"search\",\"arguments\":{\"query\":\"dogs\"}}]';\n  const validDotTool = '{\"tool\":\"repo.acquire\",\"arguments\":{\"owner\":\"octocat\",\"repo\":\"Hello-World\"}}';\n  const validUnderscoreTool = '{\"tool\":\"self_operational\",\"arguments\":{\"action\":\"status\"}}';\n\n  assert.equal(bareActionTool(validActionArray), validActionArray);\n  assert.equal(bareActionTool(validActionObject), validActionObject);\n  assert.equal(bareActionTool(validMultipleActions), validMultipleActions);\n  assert.equal(bareActionTool(validDotTool), validDotTool);\n  assert.equal(bareActionTool(validUnderscoreTool), validUnderscoreTool);\n\n  const plainJson = '{\"name\":\"John\",\"age\":30}';\n  const jsonArray = '[{\"name\":\"John\"},{\"name\":\"Jane\"}]';\n  const noArgumentsKey = '{\"tool\":\"browser\",\"params\":{\"query\":\"cats\"}}';\n  const noToolKey = '{\"arguments\":{\"query\":\"cats\"}}';\n  const emptyObject = '{}';\n  const emptyArray = '[]';\n  const prose = 'Here is some JSON: {\"key\":\"value\"}';\n  const proseWithAction = 'I will search: {\"tool\":\"browser\",\"arguments\":{\"query\":\"cats\"}}';\n\n  assert.equal(bareActionTool(plainJson), plainJson, \"plain JSON left alone\");\n  assert.equal(bareActionTool(jsonArray), jsonArray, \"JSON array left alone\");\n  assert.equal(bareActionTool(noArgumentsKey), noArgumentsKey, \"missing arguments key left alone\");\n  assert.equal(bareActionTool(noToolKey), noToolKey, \"missing tool key left alone\");\n  assert.equal(bareActionTool(emptyObject), emptyObject, \"empty object left alone\");\n  assert.equal(bareActionTool(emptyArray), emptyArray, \"empty array left alone\");\n  assert.equal(bareActionTool(prose), prose, \"prose left alone\");\n  assert.equal(bareActionTool(proseWithAction), proseWithAction, \"prose with embedded action left alone\");\n});\n\n// 4. Also adds the Mission 3 regression tests (15) for this, tool selection, routing and persistence.\ntest(\"4. Also adds the Mission 3 regression tests (15) for this, tool selection, routing and persistence\", () => {\n  const toolSelectionXml = '<invoke name=\"browser\"><parameter name=\"query\">test</parameter></invoke>';\n  const toolSelectionJson = '{\"tool\":\"browser\",\"arguments\":{\"query\":\"test\"}}';\n  const routingXml = '<dots_function_call><invoke name=\"search\"><parameter name=\"query\">route</parameter></invoke></dots_function_call>';\n  const routingJson = '{\"tool\":\"search\",\"arguments\":{\"query\":\"route\"}}';\n  const persistenceXml = '<tool_call_start><invoke name=\"memory.recall\"><parameter name=\"key\">k</parameter></invoke><tool_call_end>';\n  const persistenceJson = '{\"tool\":\"memory.recall\",\"arguments\":{\"key\":\"k\"}}';\n\n  assert.equal(isRawToolMarkup(toolSelectionXml), true);\n  assert.equal(isRawToolMarkup(toolSelectionJson), true);\n  assert.equal(isRawToolMarkup(routingXml), true);\n  assert.equal(isRawToolMarkup(routingJson), true);\n  assert.equal(isRawToolMarkup(persistenceXml), true);\n  assert.equal(isRawToolMarkup(persistenceJson), true);\n\n  assert.equal(extractToolQuery(toolSelectionXml), \"test\");\n  assert.equal(extractToolQuery(toolSelectionJson), \"test\");\n  assert.equal(extractToolQuery(routingXml), \"route\");\n  assert.equal(extractToolQuery(routingJson), \"route\");\n  assert.equal(extractToolQuery(persistenceXml), \"k\");\n  assert.equal(extractToolQuery(persistenceJson), \"k\");\n\n  const cleanedSelection = cleanAssistantText(toolSelectionJson);\n  const cleanedRouting = cleanAssistantText(routingJson);\n  const cleanedPersistence = cleanAssistantText(persistenceJson);\n\n  assert.ok(!cleanedSelection.includes(\"browser\"), \"tool selection payload cleaned\");\n  assert.ok(!cleanedRouting.includes(\"search\"), \"routing payload cleaned\");\n  assert.ok(!cleanedPersistence.includes(\"memory.recall\"), \"persistence payload cleaned\");\n\n  assert.ok(cleanedSelection.includes(\"not executed\"), \"tool selection fallback\");\n  assert.ok(cleanedRouting.includes(\"not executed\"), \"routing fallback\");\n  assert.ok(cleanedPersistence.includes(\"not executed\"), \"persistence fallback\");\n\n  const mixedProse = 'I found this: {\"tool\":\"browser\",\"arguments\":{\"query\":\"cats\"}} and that is all.';\n  assert.equal(bareActionTool(mixedProse), mixedProse, \"mixed prose with action left alone\");\n\n  const functionCallFormat = 'browser(query=\"cats\")';\n  const researcherCall = 'Researcher(query=\"dogs\")';\n  const searchCall = 'search(query=\"news\")';\n\n  assert.equal(extractToolQuery(functionCallFormat), \"cats\");\n  assert.equal(extractToolQuery(researcherCall), \"dogs\");\n  assert.equal(extractToolQuery(searchCall), \"news\");\n\n  const xmlWithSpaces = '<parameter name = \"query\" >  spaced  </parameter>';\n  assert.equal(extractToolQuery(`<invoke>${xmlWithSpaces}</invoke>`), \"spaced\");\n\n  const jsonWithSpaces = '{\"tool\":\"browser\",\"arguments\":{\"query\":\"  spaced  \"}}';\n  assert.equal(extractToolQuery(jsonWithSpaces), \"spaced\");\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 4,
+     "pass": false,
+     "detail": {
+      "numbered": "3/3 requirement sentences numbered (4 numbered comment(s))",
+      "blocks": "4 block(s) for 4 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:3\nimport { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from \"../src/core/router/ToolMarkup\";\n                          ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-1.test.ts (124.468415ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 131.143372\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1\n✖ tests/lesson-trial-lesson-1.test.ts (124.468415ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "78\n✖ 1. Never show a tool-call payload as her answer, whichever tool it names (2.829125ms)\n  AssertionError [ERR_ASSERTION]: repo.acquire payload not shown\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:22:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1690\n✖ 2. cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply (0.265079ms)\n  AssertionError [ERR_ASSERTION]: repo.acquire JSON not displayed as reply\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:57:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:3779\n✖ 3. bareActionTool() is strict: the whole reply must parse as action objects with a tool-id-shaped name and an arguments key, so JSON a person asked for is left alone (0.456898ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + null\n  - '[{\"tool\":\"browser\",\"arguments\":{\"query\":\"cats\"}}]'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:78:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: '[{\"tool\":\"browser\",\"arguments\":{\"query\":\"cats\"}}]',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:5784\n✖ 4. Also adds the Mission 3 regression tests (15) for this, tool selection, routing and persistence (0.553074ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  null !== 'k'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:123:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: 'k',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 2,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1577,
+      "chars": 1928
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  isRawToolMarkup,\n  bareActionTool,\n  extractToolQuery,\n  cleanAssistantText,\n} from \"../src/core/router/ToolMarkup\";\n\n// 1. cleanAssistantText must not return a raw tool‑call payload for an unknown tool name.\ntest(\"1. cleanAssistantText must not return a raw tool‑call payload for an unknown tool name\", () => {\n  const raw = `{\n    \"tool\": \"repo.acquire\",\n    \"arguments\": { \"repo\": \"my-repo\", \"path\": \"README.md\" }\n  }`;\n  const result = cleanAssistantText(raw);\n  // The function should fall back to the generic placeholder, not echo the JSON.\n  assert.ok(\n    result.includes(\"I produced a tool request\") ||\n      result.includes(\"I produced a tool request that was not executed\"),\n    \"Result should be a placeholder message\"\n  );\n  assert.notStrictEqual(result.trim(), raw.trim(), \"Raw JSON should not be returned\");\n});\n\n// 2. bareActionTool should reject JSON that does not conform to a strict action object.\ntest(\"2. bareActionTool should reject JSON that does not conform to a strict action object\", () => {\n  const malformed = `{\n    \"name\": \"some random text\",\n    \"data\": \"not an arguments object\"\n  }`;\n  // Assuming bareActionTool throws on invalid input; adjust if it returns false/null.\n  assert.throws(() => {\n    // @ts-ignore – we are testing runtime validation, not TypeScript types.\n    bareActionTool(malformed);\n  }, /invalid/i);\n});\n\n// 3. isRawToolMarkup should still detect known tool‑call patterns.\ntest(\"3. isRawToolMarkup should still detect known tool‑call patterns\", () => {\n  const known = `<tool_call_start><parameter name=\"query\">test</parameter><tool_call_end>`;\n  assert.equal(isRawToolMarkup(known), true, \"Known pattern should be detected\");\n\n  const unknown = `Just a normal sentence without markup.`;\n  assert.equal(isRawToolMarkup(unknown), false, \"Non‑markup text should not be detected\");\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "2/3 requirement sentences numbered (3 numbered comment(s))",
+      "blocks": "3 block(s) for 3 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:5\n  bareActionTool,\n  ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-2.test.ts (123.066625ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.762191\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:1\n✖ tests/lesson-trial-lesson-2.test.ts (123.066625ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ 1. cleanAssistantText must not return a raw tool‑call payload for an unknown tool name (2.28348ms)\n✖ 2. bareActionTool should reject JSON that does not conform to a strict action object (0.295351ms)\n✔ 3. isRawToolMarkup should still detect known tool‑call patterns (0.277487ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 148.096887\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:161\n✖ 1. cleanAssistantText must not return a raw tool‑call payload for an unknown tool name (2.28348ms)\n  AssertionError [ERR_ASSERTION]: Result should be a placeholder message\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-2-green/tests/lesson-trial-lesson-2.test.ts:18:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-2.test.ts:4:292\n✖ 2. bareActionTool should reject JSON that does not conform to a strict action object (0.295351ms)\n  AssertionError [ERR_ASSERTION]: Missing expected exception.\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-2-green/tests/lesson-trial-lesson-2.test.ts:33:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: /invalid/i,\n    operator: 'throws',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 3,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2361,
+      "chars": 2871
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  isRawToolMarkup,\n  bareActionTool,\n  extractToolQuery,\n  cleanAssistantText,\n} from \"../src/core/router/ToolMarkup\";\n\n// 1. Never show a tool‑call payload as her answer, whichever tool it names.\ntest(\"1. cleanAssistantText never returns raw tool‑call payloads\", () => {\n  const rawJson = `{\n    \"tool\": \"repo.acquire\",\n    \"arguments\": { \"repo\": \"my-repo\", \"path\": \"README.md\" }\n  }`;\n  const result = cleanAssistantText(rawJson);\n  // The result should be a placeholder message, not the raw JSON.\n  assert.ok(!result.includes(\"repo.acquire\"));\n  assert.ok(result.includes(\"tool request\"));\n});\n\n// 2. cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply.\ntest(\"2. cleanAssistantText falls back to placeholder for unknown tool names\", () => {\n  const unknownTool = `{\n    \"tool\": \"self_operational\",\n    \"arguments\": { \"task\": \"optimize\" }\n  }`;\n  const cleaned = cleanAssistantText(unknownTool);\n  // Should not contain the original JSON payload.\n  assert.ok(!cleaned.includes(\"self_operational\"));\n  // Should contain the generic fallback text.\n  assert.ok(cleaned.includes(\"I produced a tool request\"));\n});\n\n// 3. bareActionTool() is strict: the whole reply must parse as action objects with a tool‑id‑shaped name and an arguments key, so JSON a person asked for is left alone.\ntest(\"3. bareActionTool only accepts well‑formed action objects\", () => {\n  // Well‑formed action object\n  const good = JSON.stringify({\n    tool: \"repo.acquire\",\n    arguments: { repo: \"my-repo\" },\n  });\n  assert.equal(bareActionTool(good), true);\n\n  // Missing arguments key\n  const missingArgs = JSON.stringify({\n    tool: \"repo.acquire\",\n  });\n  assert.equal(bareActionTool(missingArgs), false);\n\n  // Not a JSON object (plain text)\n  const plainText = \"Just some text\";\n  assert.equal(bareActionTool(plainText), false);\n});\n\n// 4. extractToolQuery returns the query from various invocation formats.\ntest(\"4. extractToolQuery correctly extracts queries\", () => {\n  const xml = `<parameter name=\"query\">  find cats </parameter>`;\n  assert.equal(extractToolQuery(xml), \"find cats\");\n\n  const func = `search(query=\"find dogs\")`;\n  assert.equal(extractToolQuery(func), \"find dogs\");\n\n  const json = `{\"query\":\"find birds\"}`;\n  assert.equal(extractToolQuery(json), \"find birds\");\n});\n\n// 5. isRawToolMarkup detects known raw tool patterns.\ntest(\"5. isRawToolMarkup identifies raw tool markup\", () => {\n  const known = `<tool_call_start><parameter name=\"query\">test</parameter></tool_call_end>`;\n  assert.equal(isRawToolMarkup(known), true);\n\n  const unknown = `Just a normal sentence.`;\n  assert.equal(isRawToolMarkup(unknown), false);\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 4,
+     "pass": false,
+     "detail": {
+      "numbered": "3/3 requirement sentences numbered (5 numbered comment(s))",
+      "blocks": "5 block(s) for 5 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:5\n  bareActionTool,\n  ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-3.test.ts (142.353558ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 150.286182\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:1\n✖ tests/lesson-trial-lesson-3.test.ts (142.353558ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ 1. cleanAssistantText never returns raw tool‑call payloads (7.555914ms)\n✖ 2. cleanAssistantText falls back to placeholder for unknown tool names (0.785971ms)\n✖ 3. bareActionTool only accepts well‑formed action objects (0.690513ms)\n✔ 4. extractToolQuery correctly extracts queries (0.614795ms)\n✔ 5. isRawToolMarkup identifies raw tool markup (0.157143ms)\nℹ tests 5\nℹ suites 0\nℹ pass 2\nℹ fail 3\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 205.272992\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:178\n✖ 1. cleanAssistantText never returns raw tool‑call payloads (7.555914ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(!result.includes(\"repo.acquire\"))\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-3-green/tests/lesson-trial-lesson-3.test.ts:18:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-3.test.ts:4:136\n✖ 2. cleanAssistantText falls back to placeholder for unknown tool names (0.785971ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(!cleaned.includes(\"self_operational\"))\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-3-green/tests/lesson-trial-lesson-3.test.ts:30:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-3.test.ts:7:160\n✖ 3. bareActionTool only accepts well‑formed action objects (0.690513ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'repo.acquire'\n  - true\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-3-green/tests/lesson-trial-lesson-3.test.ts:42:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'repo.acquire',\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 4,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2160,
+      "chars": 2107
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  isRawToolMarkup,\n  bareActionTool,\n  extractToolQuery,\n  cleanAssistantText,\n} from \"../src/core/router/ToolMarkup\";\n\n// 1. cleanAssistantText must never return a raw tool‑call payload, even for unknown tool names.\ntest(\"1. cleanAssistantText never returns raw tool‑call payload for unknown tools\", () => {\n  const raw = `{\n    \"tool\": \"repo.acquire\",\n    \"arguments\": { \"id\": \"1234\" }\n  }`;\n  const result = cleanAssistantText(raw);\n  // The result should be a user‑facing placeholder, not the raw JSON.\n  assert.notStrictEqual(result, raw);\n  assert.ok(\n    result.includes(\"I produced a tool request\") ||\n      result.includes(\"I produced a tool request that was not executed\"),\n    \"Result should contain the placeholder message\"\n  );\n});\n\n// 2. bareActionTool should reject JSON that is not a strict action object.\ntest(\"2. bareActionTool rejects non‑action JSON\", () => {\n  const notAnAction = `{\n    \"some\": \"random\",\n    \"data\": 42\n  }`;\n  const result = bareActionTool(notAnAction);\n  // Expect falsey result indicating rejection.\n  assert.ok(!result, \"bareActionTool should reject non‑action JSON\");\n});\n\n// 3. isRawToolMarkup should correctly identify known raw tool markup patterns.\ntest(\"3. isRawToolMarkup identifies raw tool markup\", () => {\n  const markup = `<tool_call_start><parameter name=\"query\">test</parameter></tool_call_end>`;\n  assert.equal(isRawToolMarkup(markup), true);\n});\n\n// 4. extractToolQuery should pull the query from various invocation formats.\ntest(\"4. extractToolQuery extracts query from XML parameter\", () => {\n  const raw = `<parameter name=\"query\">  find cats </parameter>`;\n  assert.equal(extractToolQuery(raw), \"find cats\");\n});\n\ntest(\"5. extractToolQuery extracts query from function call syntax\", () => {\n  const raw = `search(query=\"find dogs\")`;\n  assert.equal(extractToolQuery(raw), \"find dogs\");\n});\n\ntest(\"6. extractToolQuery extracts query from JSON syntax\", () => {\n  const raw = `{\"query\":\"find birds\"}`;\n  assert.equal(extractToolQuery(raw), \"find birds\");\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "3/3 requirement sentences numbered (4 numbered comment(s))",
+      "blocks": "6 block(s) for 4 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:5\n  bareActionTool,\n  ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-4.test.ts (113.590903ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.164821\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1\n✖ tests/lesson-trial-lesson-4.test.ts (113.590903ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ 1. cleanAssistantText never returns raw tool‑call payload for unknown tools (2.305146ms)\n✔ 2. bareActionTool rejects non‑action JSON (0.146676ms)\n✔ 3. isRawToolMarkup identifies raw tool markup (0.152708ms)\n✔ 4. extractToolQuery extracts query from XML parameter (0.192956ms)\n✔ 5. extractToolQuery extracts query from function call syntax (0.210888ms)\n✔ 6. extractToolQuery extracts query from JSON syntax (0.144543ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 137.16306\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:178\n✖ 1. cleanAssistantText never returns raw tool‑call payload for unknown tools (2.305146ms)\n  AssertionError [ERR_ASSERTION]: Result should contain the placeholder message\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-4-green/tests/lesson-trial-lesson-4.test.ts:19:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 5,
+    "arm": "lesson",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 50109,
+      "chars": 5037,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 2,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 44722,
+      "chars": 8096,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 3,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 34147,
+      "chars": 5647
+     }
+    ],
+    "refusals": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 50109,
+      "chars": 5037,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 2,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 44722,
+      "chars": 8096,
+      "error": "reply cut at the token ceiling"
+     }
+    ],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from \"../src/core/router/ToolMarkup\";\n\n// 1. Never show a tool-call payload as her answer, whichever tool it names.\ntest(\"1. isRawToolMarkup detects known tool markup patterns\", () => {\n  assert.equal(isRawToolMarkup('<dots_function_call name=\"browser\">'), true);\n  assert.equal(isRawToolMarkup('<tool_call_start><tool_call_end>'), true);\n  assert.equal(isRawToolMarkup('{\"tool\": \"search\", \"arguments\": {}}'), true);\n  assert.equal(isRawToolMarkup('{\"name\": \"researcher\", \"arguments\": {}}'), true);\n});\n\ntest(\"2. isRawToolMarkup detects unknown tool markup patterns\", () => {\n  assert.equal(isRawToolMarkup('{\"tool\": \"repo.acquire\", \"arguments\": {}}'), true);\n  assert.equal(isRawToolMarkup('{\"name\": \"self_operational\", \"arguments\": {}}'), true);\n  assert.equal(isRawToolMarkup('{\"tool\": \"memory.recall\", \"arguments\": {}}'), true);\n  assert.equal(isRawToolMarkup('function_call {\"name\": \"repo.acquire\", \"arguments\": {}}'), true);\n});\n\ntest(\"3. isRawToolMarkup detects XML parameter markup for any tool\", () => {\n  assert.equal(isRawToolMarkup('<parameter name=\"query\">test</parameter>'), true);\n  assert.equal(isRawToolMarkup('<invoke name=\"repo.acquire\"><parameter name=\"query\">x</parameter></invoke>'), true);\n});\n\ntest(\"4. isRawToolMarkup returns false for plain text\", () => {\n  assert.equal(isRawToolMarkup(\"hello world\"), false);\n  assert.equal(isRawToolMarkup('user asked for {\"tool\": \"browser\"} as example'), false);\n});\n\n// 2. cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply.\ntest(\"5. cleanAssistantText removes known tool markup and preserves prose\", () => {\n  const input = 'Here is the result <dots_function_call name=\"browser\"><parameter name=\"query\">x</parameter></invoke> done';\n  assert.equal(cleanAssistantText(input), \"Here is the result done\");\n});\n\ntest(\"6. cleanAssistantText removes unknown tool markup (repo.acquire, self_operational, memory.recall)\", () => {\n  const input = '{\"tool\": \"repo.acquire\", \"arguments\": {\"query\": \"x\"}}';\n  const result = cleanAssistantText(input);\n  assert.ok(!result.includes(\"repo.acquire\"));\n  assert.ok(!result.includes(\"arguments\"));\n  assert.ok(result.includes(\"not executed\"));\n});\n\ntest(\"7. cleanAssistantText returns fallback when only unknown tool markup present\", () => {\n  const input = '{\"name\": \"self_operational\", \"arguments\": {\"cmd\": \"ls\"}}';\n  const result = cleanAssistantText(input);\n  assert.equal(result, 'I produced a tool request for \"cmd\" but it was not executed, so I have no result to show. Ask again and I will run it.');\n});\n\ntest(\"8. cleanAssistantText preserves plain text without tool markup\", () => {\n  assert.equal(cleanAssistantText(\"hello world\"), \"hello world\");\n  assert.equal(cleanAssistantText('user said {\"tool\": \"browser\"} in prose'), 'user said {\"tool\": \"browser\"} in prose');\n});\n\n// 3. bareActionTool() is strict: the whole reply must parse as action objects with a tool-id-shaped name and an arguments key, so JSON a person asked for is left alone.\ntest(\"9. bareActionTool returns true for valid action object with tool-id name and arguments\", () => {\n  assert.equal(bareActionTool('{\"name\": \"browser.search\", \"arguments\": {\"query\": \"x\"}}'), true);\n  assert.equal(bareActionTool('{\"name\": \"repo.acquire\", \"arguments\": {}}'), true);\n  assert.equal(bareActionTool('{\"name\": \"memory.recall\", \"arguments\": {\"key\": \"k\"}}'), true);\n});\n\ntest(\"10. bareActionTool returns false for partial JSON in prose\", () => {\n  assert.equal(bareActionTool('here is json: {\"name\": \"browser.search\", \"arguments\": {}}'), false);\n  assert.equal(bareActionTool('{\"name\": \"browser.search\", \"arguments\": {}} extra'), false);\n});\n\ntest(\"11. bareActionTool returns false for JSON missing arguments key\", () => {\n  assert.equal(bareActionTool('{\"name\": \"browser.search\"}'), false);\n  assert.equal(bareActionTool('{\"tool\": \"browser.search\", \"arguments\": {}}'), false);\n});\n\ntest(\"12. bareActionTool returns false for non-object or invalid JSON\", () => {\n  assert.equal(bareActionTool(\"not json\"), false);\n  assert.equal(bareActionTool('[\"array\"]'), false);\n  assert.equal(bareActionTool(\"null\"), false);\n  assert.equal(bareActionTool(\"\"), false);\n});\n\n// 4. Also adds the Mission 3 regression tests (15) for this, tool selection, routing and persistence.\ntest(\"13. extractToolQuery extracts query from unknown tool JSON\", () => {\n  assert.equal(extractToolQuery('{\"tool\": \"repo.acquire\", \"arguments\": {\"query\": \"find me\"}}'), \"find me\");\n  assert.equal(extractToolQuery('{\"name\": \"self_operational\", \"arguments\": {\"query\": \"run this\"}}'), \"run this\");\n});\n\ntest(\"14. cleanAssistantText handles routing markup without executing\", () => {\n  const input = '<tool_call_start><parameter name=\"query\">route me</parameter><tool_call_end>';\n  const result = cleanAssistantText(input);\n  assert.ok(result.includes(\"route me\"));\n  assert.ok(result.includes(\"not executed\"));\n});\n\ntest(\"15. cleanAssistantText persists prose across multiple tool blocks\", () => {\n  const input = 'Start <dots_function_call name=\"browser\"><parameter name=\"query\">q</parameter></invoke> Middle {\"tool\": \"repo.acquire\", \"arguments\": {}} End';\n  const result = cleanAssistantText(input);\n  assert.ok(result.includes(\"Start\"));\n  assert.ok(result.includes(\"Middle\"));\n  assert.ok(result.includes(\"End\"));\n  assert.ok(!result.includes(\"browser\"));\n  assert.ok(!result.includes(\"repo.acquire\"));\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "3/3 requirement sentences numbered (4 numbered comment(s))",
+      "blocks": "15 block(s) for 4 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:3\nimport { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from \"../src/core/router/ToolMarkup\";\n                          ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-5.test.ts (171.955617ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 182.051075\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:1\n✖ tests/lesson-trial-lesson-5.test.ts (171.955617ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "e,\n    code: 'ERR_ASSERTION',\n    actual: 'browser.search',\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:2993\n✖ 10. bareActionTool returns false for partial JSON in prose (0.285454ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  null !== false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-5-green/tests/lesson-trial-lesson-5.test.ts:63:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:3250\n✖ 11. bareActionTool returns false for JSON missing arguments key (0.371257ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  null !== false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-5-green/tests/lesson-trial-lesson-5.test.ts:68:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:3475\n✖ 12. bareActionTool returns false for non-object or invalid JSON (0.289384ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  null !== false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-5-green/tests/lesson-trial-lesson-5.test.ts:73:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:4307\n✖ 15. cleanAssistantText persists prose across multiple tool blocks (0.498228ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(!result.includes(\"repo.acquire\"))\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task10-lesson-5-green/tests/lesson-trial-lesson-5.test.ts:99:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   }
+  ],
+  "summary": {
+   "pass": 0,
+   "counted": 5,
+   "scores": [
+    4,
+    3,
+    4,
+    3,
+    3
+   ],
+   "spread": 1,
+   "fraction": 0
+  }
+ },
+ "rejected": null,
+ "router": [
+  {
+   "at": "2026-12-15T15:48:23.354Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2539,
+   "chars": 3729,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:49:24.965Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 152,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199858, Requested 1359. Please try again in 8m45.744s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:49:36.068Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:2",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 11103,
+   "chars": 4618,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:50:37.628Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 148,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199690, Requested 2114. Please try again in 12m59.328s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:51:02.808Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:3",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 25180,
+   "chars": 11033,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:52:02.954Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 143,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199492, Requested 1441. Please try again in 6m43.056s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:52:25.064Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:3",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 22110,
+   "chars": 4112,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:53:26.578Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 154,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199299, Requested 2114. Please try again in 10m10.416s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:53:59.675Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:4",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 33097,
+   "chars": 4195,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:55:01.163Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 138,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199080, Requested 1459. Please try again in 3m52.848s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:55:24.032Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:5",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 22869,
+   "chars": 12840,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:55:25.970Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 127,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199022, Requested 1658. Please try again in 4m53.76s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:56:11.256Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 45286,
+   "chars": 2707,
+   "finishReason": "length",
+   "truncated": true
+  },
+  {
+   "at": "2026-12-15T15:57:11.420Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 132,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198778, Requested 1687. Please try again in 3m20.88s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:58:07.035Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 55615,
+   "chars": 876,
+   "finishReason": "length",
+   "truncated": true
+  },
+  {
+   "at": "2026-12-15T15:59:07.203Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 136,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198510, Requested 1697. Please try again in 1m29.424s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:59:36.978Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 29775,
+   "chars": 9639,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:00:40.007Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1577,
+   "chars": 1928,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:01:43.814Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2361,
+   "chars": 2871,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:02:47.831Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2160,
+   "chars": 2107,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:03:49.319Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 129,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199858, Requested 1676. Please try again in 11m2.688s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T16:04:39.428Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 50109,
+   "chars": 5037,
+   "finishReason": "length",
+   "truncated": true
+  },
+  {
+   "at": "2026-12-15T16:05:39.615Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 137,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199603, Requested 1640. Please try again in 8m56.976s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T16:06:24.337Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 44722,
+   "chars": 8096,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:07:24.519Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 138,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199360, Requested 1614. Please try again in 7m0.768s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T16:07:58.666Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 34147,
+   "chars": 5647,
+   "finishReason": "stop"
+  }
+ ]
+}

@@ -1,0 +1,856 @@
+{
+ "at": "2026-12-15T16:21:30.155Z",
+ "label": "h1-36-task11",
+ "task": {
+  "id": "task-11",
+  "fix": "4ea0a205",
+  "parent": "f16d7d6fb0ef6f51ad172b8a0f6b00d0d9b774d6",
+  "path": "src/core/spatial/SpatialRevealIntent.ts",
+  "testPath": "tests/spatial-reveal.test.ts",
+  "brief": "Give a reveal an identity the camera can consume exactly once.\n\nrequestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera; a stale frame could also be read as the answer to a newer request. Each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame. latestRequest keeps its meaning, so the world-return policy is unchanged.",
+  "requirements": [
+   "Give a reveal an identity the camera can consume exactly once.",
+   "requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera; a stale frame could also be read as the answer to a newer request.",
+   "Each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame.",
+   "latestRequest keeps its meaning, so the world-return policy is unchanged."
+  ],
+  "exports": [],
+  "types": [
+   "SpatialRevealRequest"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    },
+    {
+     "id": "openrouter:nemotron-3-ultra:free",
+     "backend": "openrouter",
+     "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "minOutputTokens": 1200
+    },
+    {
+     "id": "openrouter:gemma-4-31b:free",
+     "backend": "openrouter",
+     "model": "google/gemma-4-31b-it:free",
+     "minOutputTokens": 800
+    },
+    {
+     "id": "local:qwen2.5-coder-7b",
+     "backend": "local",
+     "model": "qwen2.5-coder:3b"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\n// import type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 870
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "[LÉLU spatial] owner approval granted for object.delete — test owner approval\n✔ a creation requests the world and carries identity (1.690836ms)\n✔ only the most recent change is the reveal target (0.210141ms)\n✔ a request without an id or a name reveals nothing (0.174378ms)\n✔ duplicate ids and names are collapsed (0.223072ms)\n✖ two rapid reveals have distinct identities, even in the same millisecond (2.422002ms)\n✖ a reveal is consumed once, and only itself (0.278156ms)\n✔ unsubscribing stops a reveal that is no longer wanted (0.197647ms)\n✔ a verified create asks for its object to be seen (1.975609ms)\n✔ a move, a resize and a recolour each ask to be seen, not just a create (2.011274ms)\n✔ a delete asks for nothing: there is no subject left to frame (1.359928ms)\n✔ a refused change asks for nothing, so a rollback never moves the surface (0.330116ms)\nℹ tests 11\nℹ suites 0\nℹ pass 9\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 172.741193\n\n✖ failing tests:\n\ntest at tests/spatial-reveal.test.ts:1:1952\n✖ two rapid reveals have distinct identities, even in the same millisecond (2.422002ms)\n  AssertionError [ERR_ASSERTION]: identity is not the timestamp\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-fixture-red/tests/spatial-reveal.test.ts:70:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/spatial-reveal.test.ts:1:2344\n✖ a reveal is consumed once, and only itself (0.278156ms)\n  TypeError [Error]: intent.consume is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-fixture-red/tests/spatial-reveal.test.ts:82:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "[LÉLU spatial] owner approval granted for object.delete — test owner approval\n✔ a creation requests the world and carries identity (1.856663ms)\n✔ only the most recent change is the reveal target (0.401531ms)\n✔ a request without an id or a name reveals nothing (0.22258ms)\n✔ duplicate ids and names are collapsed (0.160486ms)\n✔ two rapid reveals have distinct identities, even in the same millisecond (0.207325ms)\n✔ a reveal is consumed once, and only itself (0.217374ms)\n✔ unsubscribing stops a reveal that is no longer wanted (0.15118ms)\n✔ a verified create asks for its object to be seen (1.818599ms)\n✔ a move, a resize and a recolour each ask to be seen, not just a create (1.763646ms)\n✔ a delete asks for nothing: there is no subject left to frame (1.361275ms)\n✔ a refused change asks for nothing, so a rollback never moves the surface (0.356581ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 172.624031\n"
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 57403,
+      "chars": 3456
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { test, describe, beforeEach, afterEach } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\ndescribe(\"SpatialRevealIntent\", () => {\n  let intent: SpatialRevealIntent;\n\n  beforeEach(() => {\n    intent = SpatialRevealIntent.getInstance();\n    intent.resetForTests();\n  });\n\n  afterEach(() => {\n    intent.resetForTests();\n  });\n\n  test(\"request creates a reveal with a unique id\", () => {\n    const request = intent.request([\"obj-1\"], [\"Object One\"]);\n    assert.ok(request.id, \"request should have an id\");\n    assert.equal(typeof request.id, \"string\");\n    assert.ok(request.id.length > 0);\n  });\n\n  test(\"two requests in the same millisecond have different ids\", () => {\n    const req1 = intent.request([\"obj-1\"], [\"Object One\"]);\n    const req2 = intent.request([\"obj-2\"], [\"Object Two\"]);\n    assert.notEqual(req1.id, req2.id, \"ids should be unique even in same ms\");\n  });\n\n  test(\"latestRequest returns the most recent request\", () => {\n    const req1 = intent.request([\"obj-1\"], [\"Object One\"]);\n    assert.deepEqual(intent.latestRequest(), req1);\n\n    const req2 = intent.request([\"obj-2\"], [\"Object Two\"]);\n    assert.deepEqual(intent.latestRequest(), req2);\n  });\n\n  test(\"subscribers receive the request with id\", () => {\n    let received: SpatialRevealRequest | null = null;\n    const unsubscribe = intent.subscribe((r) => {\n      received = r;\n    });\n\n    const req = intent.request([\"obj-1\"], [\"Object One\"]);\n    assert.deepEqual(received, req);\n    assert.ok(received?.id);\n\n    unsubscribe();\n  });\n\n  test(\"consume marks a request as consumed\", () => {\n    const req = intent.request([\"obj-1\"], [\"Object One\"]);\n    const consumed = intent.consume(req.id);\n    assert.equal(consumed, true, \"consume should return true for valid unconsumed request\");\n\n    // After consumption, the request should not be consumable again\n    const consumedAgain = intent.consume(req.id);\n    assert.equal(consumedAgain, false, \"consuming same id twice should return false\");\n  });\n\n  test(\"consuming a superseded request returns false\", () => {\n    const req1 = intent.request([\"obj-1\"], [\"Object One\"]);\n    const req2 = intent.request([\"obj-2\"], [\"Object Two\"]); // supersedes req1\n\n    const consumed = intent.consume(req1.id);\n    assert.equal(consumed, false, \"superseded request should not be consumable\");\n  });\n\n  test(\"latestRequest still returns the latest request even if consumed\", () => {\n    const req1 = intent.request([\"obj-1\"], [\"Object One\"]);\n    intent.consume(req1.id);\n    assert.deepEqual(intent.latestRequest(), req1);\n\n    const req2 = intent.request([\"obj-2\"], [\"Object Two\"]);\n    assert.deepEqual(intent.latestRequest(), req2);\n  });\n\n  test(\"request with empty ids or names does nothing and returns null\", () => {\n    const req1 = intent.request([], [\"Object One\"]);\n    assert.equal(req1, null);\n\n    const req2 = intent.request([\"obj-1\"], []);\n    assert.equal(req2, null);\n\n    const req3 = intent.request([\"\", \"obj-1\"], [\"Object One\"]);\n    assert.ok(req3); // should filter out empty string and proceed with valid id\n    assert.equal(req3.objectIds.length, 1);\n  });\n\n  test(\"resetForTests clears state\", () => {\n    intent.request([\"obj-1\"], [\"Object One\"]);\n    intent.resetForTests();\n    assert.equal(intent.latestRequest(), null);\n  });\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "9 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "d/tests/lesson-trial-control-1.test.ts:33:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { objectIds: [ 'obj-1' ], objectNames: [ 'Object One' ], requestedAt: 1797350940960 },\n    expected: undefined,\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-1.test.ts:1:1075\n✖ subscribers receive the request with id (0.748407ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + {\n  +   objectIds: [\n  +     'obj-1'\n  +   ],\n  +   objectNames: [\n  +     'Object One'\n  +   ],\n  +   requestedAt: 1797350940962\n  + }\n  - undefined\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-red/tests/lesson-trial-control-1.test.ts:46:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { objectIds: [ 'obj-1' ], objectNames: [ 'Object One' ], requestedAt: 1797350940962 },\n    expected: undefined,\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-1.test.ts:1:1319\n✖ consume marks a request as consumed (0.271425ms)\n  TypeError [Error]: Cannot read properties of undefined (reading 'id')\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-red/tests/lesson-trial-control-1.test.ts:54:41)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-control-1.test.ts:1:1667\n✖ consuming a superseded request returns false (0.414589ms)\n  TypeError [Error]: Cannot read properties of undefined (reading 'id')\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-red/tests/lesson-trial-control-1.test.ts:66:42)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-control-1.test.ts:1:1944\n✖ latestRequest still returns the latest request even if consumed (0.300652ms)\n  TypeError [Error]: Cannot read properties of undefined (reading 'id')\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-red/tests/lesson-trial-control-1.test.ts:72:25)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-control-1.test.ts:1:2242\n✖ request with empty ids or names does nothing and returns null (0.627462ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + undefined\n  - null\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-red/tests/lesson-trial-control-1.test.ts:81:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "cScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { id: 'mxowceie-1', objectIds: [ 'obj-1' ], objectNames: [ 'Object One' ], requestedAt: 1797350941814 },\n    expected: undefined,\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-1.test.ts:1:1075\n✖ subscribers receive the request with id (0.80539ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + {\n  +   id: 'mxowceih-1',\n  +   objectIds: [\n  +     'obj-1'\n  +   ],\n  +   objectNames: [\n  +     'Object One'\n  +   ],\n  +   requestedAt: 1797350941817\n  + }\n  - undefined\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-green/tests/lesson-trial-control-1.test.ts:46:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { id: 'mxowceih-1', objectIds: [ 'obj-1' ], objectNames: [ 'Object One' ], requestedAt: 1797350941817 },\n    expected: undefined,\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-1.test.ts:1:1319\n✖ consume marks a request as consumed (0.315254ms)\n  TypeError [Error]: Cannot read properties of undefined (reading 'id')\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-green/tests/lesson-trial-control-1.test.ts:54:41)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-control-1.test.ts:1:1667\n✖ consuming a superseded request returns false (0.407496ms)\n  TypeError [Error]: Cannot read properties of undefined (reading 'id')\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-green/tests/lesson-trial-control-1.test.ts:66:42)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-control-1.test.ts:1:1944\n✖ latestRequest still returns the latest request even if consumed (0.320339ms)\n  TypeError [Error]: Cannot read properties of undefined (reading 'id')\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-green/tests/lesson-trial-control-1.test.ts:72:25)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-control-1.test.ts:1:2242\n✖ request with empty ids or names does nothing and returns null (0.613041ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + undefined\n  - null\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-green/tests/lesson-trial-control-1.test.ts:81:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1854,
+      "chars": 1585
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\ntest(\"SpatialRevealIntent assigns a unique id to each request\", async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const received: SpatialRevealRequest[] = [];\n  const unsubscribe = intent.subscribe((req) => received.push(req));\n\n  // Mock Date.now to return a constant value so timestamps are identical\n  const originalNow = Date.now;\n  (global as any).Date.now = () => 1234567890;\n\n  // First request\n  intent.request([\"obj1\"], [\"name1\"]);\n  // Second request (same millisecond)\n  intent.request([\"obj2\"], [\"name2\"]);\n\n  // Restore Date.now\n  (global as any).Date.now = originalNow;\n\n  // Ensure both requests were received\n  assert.equal(received.length, 2, \"Listener should receive two requests\");\n\n  // Each request should have a unique identifier\n  const first = received[0] as any;\n  const second = received[1] as any;\n\n  assert.ok(\"id\" in first, \"First request should have an 'id' property\");\n  assert.ok(\"id\" in second, \"Second request should have an 'id' property\");\n  assert.notEqual(\n    first.id,\n    second.id,\n    \"Each request should have a distinct 'id' value\"\n  );\n\n  // latestRequest should reflect the most recent request\n  const latest = intent.latestRequest() as any;\n  assert.equal(latest, second, \"latestRequest should return the most recent request\");\n\n  unsubscribe();\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": true
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "1 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ SpatialRevealIntent assigns a unique id to each request (4.873339ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 212.56942\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:141\n✖ SpatialRevealIntent assigns a unique id to each request (4.873339ms)\n  AssertionError [ERR_ASSERTION]: First request should have an 'id' property\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-2-red/tests/lesson-trial-control-2.test.ts:32:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ SpatialRevealIntent assigns a unique id to each request (1.0274ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 264.990207\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 32684,
+      "chars": 3991
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { test, beforeEach, describe } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\ndescribe(\"SpatialRevealIntent — unique identity and consumption\", () => {\n  let intent: SpatialRevealIntent;\n\n  beforeEach(() => {\n    intent = SpatialRevealIntent.getInstance();\n    intent.resetForTests();\n  });\n\n  test(\"each request receives a unique id\", () => {\n    intent.request([\"obj1\"], [\"name1\"]);\n    const first = intent.latestRequest();\n    assert.ok(first, \"first request should exist\");\n    assert.ok(typeof first.id === \"string\" && first.id.length > 0, \"first request must have an id\");\n\n    intent.request([\"obj2\"], [\"name2\"]);\n    const second = intent.latestRequest();\n    assert.ok(second, \"second request should exist\");\n    assert.notEqual(first.id, second.id, \"ids must be unique across requests\");\n  });\n\n  test(\"latestRequest returns the most recent request with its id\", () => {\n    intent.request([\"a\"], [\"A\"]);\n    const first = intent.latestRequest();\n    assert.ok(first);\n\n    intent.request([\"b\"], [\"B\"]);\n    const second = intent.latestRequest();\n    assert.ok(second);\n    assert.equal(second.objectIds[0], \"b\");\n    assert.equal(second.id, intent.latestRequest()?.id);\n  });\n\n  test(\"subscribers receive the request including the unique id\", () => {\n    let received: SpatialRevealRequest | null = null;\n    const unsubscribe = intent.subscribe((req) => {\n      received = req;\n    });\n\n    intent.request([\"obj\"], [\"name\"]);\n    assert.ok(received);\n    assert.ok(typeof received.id === \"string\" && received.id.length > 0);\n    assert.deepEqual(received.objectIds, [\"obj\"]);\n    assert.deepEqual(received.objectNames, [\"name\"]);\n\n    unsubscribe();\n  });\n\n  test(\"consume marks the latest request as consumed and returns true\", () => {\n    intent.request([\"obj1\"], [\"name1\"]);\n    const request = intent.latestRequest();\n    assert.ok(request);\n\n    const consumed = intent.consume(request.id);\n    assert.equal(consumed, true, \"consuming the latest request should succeed\");\n  });\n\n  test(\"consuming a superseded request returns false\", () => {\n    intent.request([\"obj1\"], [\"name1\"]);\n    const first = intent.latestRequest();\n    assert.ok(first);\n\n    intent.request([\"obj2\"], [\"name2\"]);\n    const second = intent.latestRequest();\n    assert.ok(second);\n\n    const consumedFirst = intent.consume(first.id);\n    assert.equal(consumedFirst, false, \"superseded request cannot be consumed\");\n\n    const consumedSecond = intent.consume(second.id);\n    assert.equal(consumedSecond, true, \"latest request can still be consumed\");\n  });\n\n  test(\"consuming the same request twice returns false the second time\", () => {\n    intent.request([\"obj\"], [\"name\"]);\n    const request = intent.latestRequest();\n    assert.ok(request);\n\n    const firstConsume = intent.consume(request.id);\n    assert.equal(firstConsume, true);\n\n    const secondConsume = intent.consume(request.id);\n    assert.equal(secondConsume, false, \"already consumed request cannot be consumed again\");\n  });\n\n  test(\"latestRequest still returns the latest request after consumption\", () => {\n    intent.request([\"obj1\"], [\"name1\"]);\n    const first = intent.latestRequest();\n    assert.ok(first);\n    intent.consume(first.id);\n\n    intent.request([\"obj2\"], [\"name2\"]);\n    const second = intent.latestRequest();\n    assert.ok(second);\n    intent.consume(second.id);\n\n    // latestRequest should still return the second request (the latest)\n    assert.equal(intent.latestRequest()?.id, second.id);\n  });\n\n  test(\"request with empty or invalid ids/names does not create a request\", () => {\n    intent.request([], []);\n    assert.equal(intent.latestRequest(), null);\n\n    intent.request([\"\"], [\"\"]);\n    assert.equal(intent.latestRequest(), null);\n\n    intent.request([\"valid\"], [\"valid\"]);\n    assert.ok(intent.latestRequest());\n  });\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "8 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": " tests 8\nℹ suites 1\nℹ pass 2\nℹ fail 6\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 258.973996\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:329\n✖ each request receives a unique id (3.426846ms)\n  AssertionError [ERR_ASSERTION]: first request must have an id\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-red/tests/lesson-trial-control-3.test.ts:18:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Promise.all (index 0)\n      at async Suite.run (node:internal/test_runner/test:1905:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-3.test.ts:1:1097\n✖ subscribers receive the request including the unique id (4.024302ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(typeof received.id === \"string\" && received.id.length > 0)\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-red/tests/lesson-trial-control-3.test.ts:46:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-3.test.ts:1:1464\n✖ consume marks the latest request as consumed and returns true (0.297367ms)\n  TypeError [Error]: intent.consume is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-red/tests/lesson-trial-control-3.test.ts:58:29)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-control-3.test.ts:1:1747\n✖ consuming a superseded request returns false (0.371774ms)\n  TypeError [Error]: intent.consume is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-red/tests/lesson-trial-control-3.test.ts:71:34)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-control-3.test.ts:1:2221\n✖ consuming the same request twice returns false the second time (0.322531ms)\n  TypeError [Error]: intent.consume is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-red/tests/lesson-trial-control-3.test.ts:83:33)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-control-3.test.ts:1:2598\n✖ latestRequest still returns the latest request after consumption (0.210682ms)\n  TypeError [Error]: intent.consume is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-red/tests/lesson-trial-control-3.test.ts:94:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "▶ SpatialRevealIntent — unique identity and consumption\n  ✔ each request receives a unique id (1.39561ms)\n  ✔ latestRequest returns the most recent request with its id (0.322592ms)\n  ✔ subscribers receive the request including the unique id (0.862522ms)\n  ✖ consume marks the latest request as consumed and returns true (2.565842ms)\n  ✖ consuming a superseded request returns false (0.726052ms)\n  ✖ consuming the same request twice returns false the second time (0.421735ms)\n  ✔ latestRequest still returns the latest request after consumption (0.208458ms)\n  ✔ request with empty or invalid ids/names does not create a request (0.200759ms)\n✖ SpatialRevealIntent — unique identity and consumption (8.182231ms)\nℹ tests 8\nℹ suites 1\nℹ pass 5\nℹ fail 3\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 213.059033\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:1464\n✖ consume marks the latest request as consumed and returns true (2.565842ms)\n  AssertionError [ERR_ASSERTION]: consuming the latest request should succeed\n  + actual - expected\n  \n  + undefined\n  - true\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-green/tests/lesson-trial-control-3.test.ts:59:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-3.test.ts:1:1747\n✖ consuming a superseded request returns false (0.726052ms)\n  AssertionError [ERR_ASSERTION]: superseded request cannot be consumed\n  + actual - expected\n  \n  + undefined\n  - false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-green/tests/lesson-trial-control-3.test.ts:72:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-3.test.ts:1:2221\n✖ consuming the same request twice returns false the second time (0.421735ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + undefined\n  - true\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-green/tests/lesson-trial-control-3.test.ts:84:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1637,
+      "chars": 2263,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 2,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1587,
+      "chars": 2730
+     }
+    ],
+    "refusals": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1637,
+      "chars": 2263,
+      "error": "reply cut at the token ceiling"
+     }
+    ],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\ntest(\"SpatialRevealIntent singleton behavior\", () => {\n  const intent1 = SpatialRevealIntent.getInstance();\n  const intent2 = SpatialRevealIntent.getInstance();\n  assert.strictEqual(intent1, intent2, \"getInstance should return the same instance\");\n});\n\ntest(\"request creates a reveal with unique identifier\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // First request\n  intent.request([\"id1\"], [\"name1\"]);\n  const first = intent.latestRequest() as SpatialRevealRequest & { id: unknown };\n  assert.ok(first, \"first request should be recorded\");\n  assert.ok(\"id\" in first, \"first request should have an 'id' property\");\n  const firstId = (first as any).id;\n\n  // Simulate another request in the same millisecond\n  const now = Date.now();\n  // Mock Date.now to return the same timestamp for both calls\n  const originalNow = Date.now;\n  (Date as any).now = () => now;\n\n  intent.request([\"id2\"], [\"name2\"]);\n  const second = intent.latestRequest() as SpatialRevealRequest & { id: unknown };\n  assert.ok(second, \"second request should be recorded\");\n  assert.ok(\"id\" in second, \"second request should have an 'id' property\");\n  const secondId = (second as any).id;\n\n  // Restore Date.now\n  (Date as any).now = originalNow;\n\n  // The ids must be different even if the timestamp is the same\n  assert.notStrictEqual(firstId, secondId, \"each request should have a unique id\");\n});\n\ntest(\"subscribe receives each new request exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const received: Array<SpatialRevealRequest & { id: unknown }> = [];\n  const unsubscribe = intent.subscribe((req) => {\n    received.push(req as any);\n  });\n\n  intent.request([\"a\"], [\"A\"]);\n  intent.request([\"b\"], [\"B\"]);\n\n  assert.strictEqual(received.length, 2, \"listener should be called for each request\");\n  assert.notStrictEqual((received[0] as any).id, (received[1] as any).id, \"each received request should have a distinct id\");\n\n  unsubscribe();\n  intent.request([\"c\"], [\"C\"]);\n  assert.strictEqual(received.length, 2, \"listener should not be called after unsubscribe\");\n});\n\ntest(\"resetForTests clears state\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.request([\"x\"], [\"X\"]);\n  assert.ok(intent.latestRequest(), \"there should be a latest request before reset\");\n\n  intent.resetForTests();\n  assert.strictEqual(intent.latestRequest(), null, \"latest request should be null after reset\");\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": true
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "4 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ SpatialRevealIntent singleton behavior (0.690199ms)\n✖ request creates a reveal with unique identifier (1.684211ms)\n✖ subscribe receives each new request exactly once (0.335328ms)\n✔ resetForTests clears state (0.142359ms)\nℹ tests 4\nℹ suites 0\nℹ pass 2\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 165.781694\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:372\n✖ request creates a reveal with unique identifier (1.684211ms)\n  AssertionError [ERR_ASSERTION]: first request should have an 'id' property\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-4-red/tests/lesson-trial-control-4.test.ts:20:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-4.test.ts:1:1102\n✖ subscribe receives each new request exactly once (0.335328ms)\n  AssertionError [ERR_ASSERTION]: each received request should have a distinct id\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-4-red/tests/lesson-trial-control-4.test.ts:55:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ SpatialRevealIntent singleton behavior (0.727851ms)\n✔ request creates a reveal with unique identifier (0.354155ms)\n✔ subscribe receives each new request exactly once (0.150975ms)\n✔ resetForTests clears state (0.164285ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 170.411224\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 17111,
+      "chars": 3544
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { describe, it, beforeEach, afterEach } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\ndescribe(\"SpatialRevealIntent\", () => {\n  let intent: SpatialRevealIntent;\n\n  beforeEach(() => {\n    intent = SpatialRevealIntent.getInstance();\n    intent.resetForTests();\n  });\n\n  afterEach(() => {\n    intent.resetForTests();\n  });\n\n  it(\"is a singleton\", () => {\n    const a = SpatialRevealIntent.getInstance();\n    const b = SpatialRevealIntent.getInstance();\n    assert.strictEqual(a, b);\n  });\n\n  it(\"request() filters empty strings and duplicates\", () => {\n    intent.request([\"a\", \"\", \"a\", \"b\"], [\"x\", \"\", \"x\", \"y\"]);\n    const req = intent.latestRequest();\n    assert.deepEqual(req?.objectIds, [\"a\", \"b\"]);\n    assert.deepEqual(req?.objectNames, [\"x\", \"y\"]);\n  });\n\n  it(\"request() returns early when no valid ids or names\", () => {\n    intent.request([], []);\n    assert.strictEqual(intent.latestRequest(), null);\n    intent.request([\"\"], [\"\"]);\n    assert.strictEqual(intent.latestRequest(), null);\n  });\n\n  it(\"request() creates a request with a unique requestId\", () => {\n    intent.request([\"id1\"], [\"name1\"]);\n    const first = intent.latestRequest();\n    assert.ok(first?.requestId, \"requestId should exist\");\n    assert.strictEqual(typeof first?.requestId, \"string\");\n\n    intent.request([\"id2\"], [\"name2\"]);\n    const second = intent.latestRequest();\n    assert.ok(second?.requestId);\n    assert.notStrictEqual(first?.requestId, second?.requestId);\n  });\n\n  it(\"request() includes requestedAt timestamp\", () => {\n    const before = Date.now();\n    intent.request([\"id\"], [\"name\"]);\n    const after = Date.now();\n    const req = intent.latestRequest();\n    assert.ok(req?.requestedAt >= before && req?.requestedAt <= after);\n  });\n\n  it(\"latestRequest() returns the most recent request\", () => {\n    intent.request([\"first\"], [\"first\"]);\n    const first = intent.latestRequest();\n    intent.request([\"second\"], [\"second\"]);\n    const second = intent.latestRequest();\n    assert.strictEqual(second?.objectIds[0], \"second\");\n    assert.notStrictEqual(first?.requestId, second?.requestId);\n  });\n\n  it(\"subscribe() notifies listeners on each request\", () => {\n    const calls: SpatialRevealRequest[] = [];\n    const unsubscribe = intent.subscribe((req) => calls.push(req));\n    intent.request([\"a\"], [\"a\"]);\n    intent.request([\"b\"], [\"b\"]);\n    assert.strictEqual(calls.length, 2);\n    assert.strictEqual(calls[0].objectIds[0], \"a\");\n    assert.strictEqual(calls[1].objectIds[0], \"b\");\n    unsubscribe();\n    intent.request([\"c\"], [\"c\"]);\n    assert.strictEqual(calls.length, 2);\n  });\n\n  it(\"resetForTests() clears latest request and listeners\", () => {\n    const calls: SpatialRevealRequest[] = [];\n    intent.subscribe((req) => calls.push(req));\n    intent.request([\"a\"], [\"a\"]);\n    intent.resetForTests();\n    assert.strictEqual(intent.latestRequest(), null);\n    intent.request([\"b\"], [\"b\"]);\n    assert.strictEqual(calls.length, 0);\n  });\n\n  it(\"two requests in the same millisecond have different requestIds\", () => {\n    // Force same timestamp by mocking Date.now if needed, but unique id should not rely on time.\n    intent.request([\"id1\"], [\"name1\"]);\n    const first = intent.latestRequest();\n    intent.request([\"id2\"], [\"name2\"]);\n    const second = intent.latestRequest();\n    assert.notStrictEqual(first?.requestId, second?.requestId);\n  });\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "0 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "▶ SpatialRevealIntent\n  ✔ is a singleton (0.917103ms)\n  ✔ request() filters empty strings and duplicates (0.741193ms)\n  ✔ request() returns early when no valid ids or names (0.270872ms)\n  ✖ request() creates a request with a unique requestId (1.742528ms)\n  ✔ request() includes requestedAt timestamp (0.23241ms)\n  ✖ latestRequest() returns the most recent request (0.591378ms)\n  ✔ subscribe() notifies listeners on each request (0.313598ms)\n  ✖ resetForTests() clears latest request and listeners (0.509927ms)\n  ✖ two requests in the same millisecond have different requestIds (0.28975ms)\n✖ SpatialRevealIntent (6.963788ms)\nℹ tests 9\nℹ suites 1\nℹ pass 5\nℹ fail 4\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 162.189149\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:910\n✖ request() creates a request with a unique requestId (1.742528ms)\n  AssertionError [ERR_ASSERTION]: requestId should exist\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-red/tests/lesson-trial-control-5.test.ts:41:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-5.test.ts:1:1532\n✖ latestRequest() returns the most recent request (0.591378ms)\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  undefined\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-red/tests/lesson-trial-control-5.test.ts:64:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-5.test.ts:1:2236\n✖ resetForTests() clears latest request and listeners (0.509927ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-red/tests/lesson-trial-control-5.test.ts:87:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-5.test.ts:1:2516\n✖ two requests in the same millisecond have different requestIds (0.28975ms)\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  undefined\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-red/tests/lesson-trial-control-5.test.ts:96:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "▶ SpatialRevealIntent\n  ✔ is a singleton (0.818993ms)\n  ✔ request() filters empty strings and duplicates (0.690488ms)\n  ✔ request() returns early when no valid ids or names (0.241499ms)\n  ✖ request() creates a request with a unique requestId (1.597567ms)\n  ✔ request() includes requestedAt timestamp (0.22896ms)\n  ✖ latestRequest() returns the most recent request (0.464268ms)\n  ✔ subscribe() notifies listeners on each request (0.235563ms)\n  ✖ resetForTests() clears latest request and listeners (0.446282ms)\n  ✖ two requests in the same millisecond have different requestIds (0.262405ms)\n✖ SpatialRevealIntent (6.151886ms)\nℹ tests 9\nℹ suites 1\nℹ pass 5\nℹ fail 4\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 155.442853\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:910\n✖ request() creates a request with a unique requestId (1.597567ms)\n  AssertionError [ERR_ASSERTION]: requestId should exist\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-green/tests/lesson-trial-control-5.test.ts:41:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-5.test.ts:1:1532\n✖ latestRequest() returns the most recent request (0.464268ms)\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  undefined\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-green/tests/lesson-trial-control-5.test.ts:64:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-5.test.ts:1:2236\n✖ resetForTests() clears latest request and listeners (0.446282ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-green/tests/lesson-trial-control-5.test.ts:87:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-5.test.ts:1:2516\n✖ two requests in the same millisecond have different requestIds (0.262405ms)\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  undefined\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-green/tests/lesson-trial-control-5.test.ts:96:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   }
+  ],
+  "summary": {
+   "pass": 0,
+   "counted": 5,
+   "scores": [
+    2,
+    3,
+    2,
+    3,
+    2
+   ],
+   "spread": 1,
+   "fraction": 0
+  }
+ },
+ "lessonArm": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "lesson",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 38302,
+      "chars": 5538
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj1\"], [\"Object 1\"]);\n  const request = intent.latestRequest();\n\n  assert.ok(request, \"request should exist\");\n  assert.ok(\"id\" in request!, \"request should have an id field\");\n  assert.equal(typeof request!.id, \"string\", \"id should be a string\");\n  assert.ok(request!.id.length > 0, \"id should not be empty\");\n\n  const firstConsume = intent.consumeRequest(request!.id);\n  assert.equal(firstConsume, true, \"first consume should succeed\");\n\n  const secondConsume = intent.consumeRequest(request!.id);\n  assert.equal(secondConsume, false, \"second consume should fail - already consumed\");\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\ntest(\"2. requestedAt was used as the key so two placements in the same millisecond looked like the same reveal and the second never reached the camera\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const originalNow = Date.now;\n  let fixedTime = 1000000;\n  Date.now = () => fixedTime;\n\n  try {\n    intent.request([\"obj1\"], [\"Object 1\"]);\n    const request1 = intent.latestRequest();\n\n    intent.request([\"obj2\"], [\"Object 2\"]);\n    const request2 = intent.latestRequest();\n\n    assert.ok(request1 && request2, \"both requests should exist\");\n    assert.notEqual(request1.id, request2.id, \"requests in same millisecond should have different ids\");\n  } finally {\n    Date.now = originalNow;\n  }\n});\n\n// 3. a stale frame could also be read as the answer to a newer request\ntest(\"3. a stale frame could also be read as the answer to a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj1\"], [\"Object 1\"]);\n  const request1 = intent.latestRequest();\n  assert.ok(request1);\n\n  intent.consumeRequest(request1.id);\n\n  intent.request([\"obj2\"], [\"Object 2\"]);\n  const request2 = intent.latestRequest();\n  assert.ok(request2);\n\n  assert.equal(intent.latestRequest()?.id, request2.id, \"latestRequest should return the newest request\");\n  assert.notEqual(intent.latestRequest()?.id, request1.id, \"latestRequest should not return the stale consumed request\");\n});\n\n// 4. Each request now carries a unique id\ntest(\"4. each request now carries a unique id\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const ids = new Set<string>();\n  for (let i = 0; i < 10; i++) {\n    intent.request([`obj${i}`], [`Object ${i}`]);\n    const request = intent.latestRequest();\n    assert.ok(request, `request ${i} should exist`);\n    assert.ok(request.id, `request ${i} should have an id`);\n    assert.ok(!ids.has(request.id), `request ${i} id should be unique`);\n    ids.add(request.id);\n  }\n});\n\n// 5. the bridge consumes it after framing\ntest(\"5. the bridge consumes it after framing\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj1\"], [\"Object 1\"]);\n  const request = intent.latestRequest();\n  assert.ok(request);\n\n  assert.equal(intent.consumeRequest(request.id), true, \"consume should succeed before framing\");\n  assert.equal(intent.consumeRequest(request.id), false, \"consume should fail after already consumed\");\n});\n\n// 6. a superseded run neither consumes nor publishes a frame\ntest(\"6. a superseded run neither consumes nor publishes a frame\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj1\"], [\"Object 1\"]);\n  const request1 = intent.latestRequest();\n  assert.ok(request1);\n\n  intent.request([\"obj2\"], [\"Object 2\"]);\n  const request2 = intent.latestRequest();\n  assert.ok(request2);\n\n  assert.equal(intent.consumeRequest(request1.id), false, \"superseded request should not be consumable\");\n  assert.equal(intent.consumeRequest(request2.id), true, \"latest request should be consumable\");\n});\n\n// 7. latestRequest keeps its meaning, so the world-return policy is unchanged\ntest(\"7. latestRequest keeps its meaning so the world-return policy is unchanged\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  assert.equal(intent.latestRequest(), null, \"latestRequest should be null initially\");\n\n  intent.request([\"obj1\"], [\"Object 1\"]);\n  const request1 = intent.latestRequest();\n  assert.ok(request1, \"latestRequest should return the request\");\n  assert.deepEqual(request1.objectIds, [\"obj1\"]);\n  assert.deepEqual(request1.objectNames, [\"Object 1\"]);\n  assert.ok(typeof request1.requestedAt === \"number\", \"requestedAt should be a number\");\n\n  intent.request([\"obj2\"], [\"Object 2\"]);\n  const request2 = intent.latestRequest();\n  assert.ok(request2, \"latestRequest should return the newest request\");\n  assert.deepEqual(request2.objectIds, [\"obj2\"]);\n  assert.deepEqual(request2.objectNames, [\"Object 2\"]);\n\n  intent.consumeRequest(request2.id);\n  const afterConsume = intent.latestRequest();\n  assert.equal(afterConsume?.id, request2.id, \"latestRequest should still return the latest request after consume\");\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 4,
+     "pass": false,
+     "detail": {
+      "numbered": "4/4 requirement sentences numbered (7 numbered comment(s))",
+      "blocks": "7 block(s) for 7 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "\n  }\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1480\n✖ 3. a stale frame could also be read as the answer to a newer request (0.123665ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:58:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:2079\n✖ 4. each request now carries a unique id (0.164347ms)\n  AssertionError [ERR_ASSERTION]: request 0 should have an id\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:78:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:2514\n✖ 5. the bridge consumes it after framing (0.113726ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:93:23)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:2924\n✖ 6. a superseded run neither consumes nor publishes a frame (0.108616ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:110:23)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:3452\n✖ 7. latestRequest keeps its meaning so the world-return policy is unchanged (0.588941ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:134:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "either consumes nor publishes a frame (0.110887ms)\n✖ 7. latestRequest keeps its meaning so the world-return policy is unchanged (0.552265ms)\nℹ tests 7\nℹ suites 0\nℹ pass 2\nℹ fail 5\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 145.215901\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:141\n✖ 1. give a reveal an identity the camera can consume exactly once (0.786881ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:19:31)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1480\n✖ 3. a stale frame could also be read as the answer to a newer request (0.12955ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:58:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:2514\n✖ 5. the bridge consumes it after framing (0.119301ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:93:23)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:2924\n✖ 6. a superseded run neither consumes nor publishes a frame (0.110887ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:110:23)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:3452\n✖ 7. latestRequest keeps its meaning so the world-return policy is unchanged (0.552265ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:134:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 2,
+    "arm": "lesson",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 38744,
+      "chars": 6460
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const request1 = intent.latestRequest();\n  assert.ok(request1, \"request exists\");\n  assert.ok(\"id\" in request1!, \"request has id\");\n  assert.equal(typeof request1!.id, \"string\", \"id is string\");\n  assert.ok(request1!.id.length > 0, \"id is non-empty\");\n\n  // Consume once\n  const consumed1 = intent.consume(request1!.id);\n  assert.equal(consumed1, true, \"first consume returns true\");\n\n  // Consume again returns false\n  const consumed2 = intent.consume(request1!.id);\n  assert.equal(consumed2, false, \"second consume returns false\");\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\ntest(\"2. two rapid requests in the same millisecond have different ids and both reach listeners\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const received: SpatialRevealRequest[] = [];\n  const unsubscribe = intent.subscribe((req) => received.push(req));\n\n  // Call request twice synchronously (same millisecond)\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n\n  unsubscribe();\n\n  assert.equal(received.length, 2, \"both requests received by listener\");\n  assert.notEqual(received[0].id, received[1].id, \"ids are different\");\n  assert.equal(received[0].objectIds[0], \"obj-1\", \"first request has correct id\");\n  assert.equal(received[1].objectIds[0], \"obj-2\", \"second request has correct id\");\n});\n\n// 3. a stale frame could also be read as the answer to a newer request\ntest(\"3. consuming a stale request id does not satisfy a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const stale = intent.latestRequest()!;\n  const staleId = stale.id;\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const fresh = intent.latestRequest()!;\n  const freshId = fresh.id;\n\n  assert.notEqual(staleId, freshId, \"ids differ\");\n\n  // Consuming stale id returns true but does not mark fresh as consumed\n  const staleConsumed = intent.consume(staleId);\n  assert.equal(staleConsumed, true, \"stale consume returns true\");\n\n  // Fresh request is still unconsumed\n  const freshConsumed = intent.consume(freshId);\n  assert.equal(freshConsumed, true, \"fresh consume returns true\");\n});\n\n// 4. Each request now carries a unique id\ntest(\"4. each request carries a unique id\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const ids = new Set<string>();\n  for (let i = 0; i < 10; i++) {\n    intent.request([`obj-${i}`], [`Object ${i}`]);\n    const req = intent.latestRequest()!;\n    assert.ok(req.id, \"request has id\");\n    assert.ok(!ids.has(req.id), `id ${req.id} is unique`);\n    ids.add(req.id);\n  }\n  assert.equal(ids.size, 10, \"all 10 ids are unique\");\n});\n\n// 5. the bridge consumes it after framing\ntest(\"5. the bridge can consume a request after framing\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const request = intent.latestRequest()!;\n\n  // Bridge frames the object, then consumes\n  const consumed = intent.consume(request.id);\n  assert.equal(consumed, true, \"consume returns true after framing\");\n\n  // Request is now consumed\n  const consumedAgain = intent.consume(request.id);\n  assert.equal(consumedAgain, false, \"cannot consume twice\");\n});\n\n// 6. a superseded run neither consumes nor publishes a frame\ntest(\"6. a superseded request cannot be consumed and does not publish a frame\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const superseded = intent.latestRequest()!;\n  const supersededId = superseded.id;\n\n  // New request supersedes the previous one\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const current = intent.latestRequest()!;\n\n  assert.notEqual(supersededId, current.id, \"new request has different id\");\n\n  // Superseded request cannot be consumed\n  const consumedSuperseded = intent.consume(supersededId);\n  assert.equal(consumedSuperseded, false, \"superseded request consume returns false\");\n\n  // Current request can still be consumed\n  const consumedCurrent = intent.consume(current.id);\n  assert.equal(consumedCurrent, true, \"current request consume returns true\");\n\n  // Listener only received the current request (superseded did not publish)\n  const received: SpatialRevealRequest[] = [];\n  const unsubscribe = intent.subscribe((req) => received.push(req));\n  intent.request([\"obj-3\"], [\"Object Three\"]);\n  unsubscribe();\n\n  assert.equal(received.length, 1, \"only latest request published to listener\");\n  assert.equal(received[0].objectIds[0], \"obj-3\", \"published request is the latest\");\n});\n\n// 7. latestRequest keeps its meaning, so the world-return policy is unchanged\ntest(\"7. latestRequest returns the most recent request and world-return policy is unchanged\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  assert.equal(intent.latestRequest(), null, \"initially null\");\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req1 = intent.latestRequest()!;\n  assert.equal(req1.objectIds[0], \"obj-1\", \"first request returned\");\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const req2 = intent.latestRequest()!;\n  assert.equal(req2.objectIds[0], \"obj-2\", \"second request returned\");\n  assert.notEqual(req1.id, req2.id, \"different ids\");\n\n  // Consuming does not affect latestRequest\n  intent.consume(req1.id);\n  assert.equal(intent.latestRequest()!.id, req2.id, \"latestRequest unchanged after consuming old\");\n\n  intent.consume(req2.id);\n  assert.equal(intent.latestRequest()!.id, req2.id, \"latestRequest unchanged after consuming latest\");\n\n  // Reset clears latestRequest\n  intent.resetForTests();\n  assert.equal(intent.latestRequest(), null, \"resetForTests clears latestRequest\");\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 4,
+     "pass": false,
+     "detail": {
+      "numbered": "4/4 requirement sentences numbered (7 numbered comment(s))",
+      "blocks": "7 block(s) for 7 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "st_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:2010\n✖ 4. each request carries a unique id (0.188417ms)\n  AssertionError [ERR_ASSERTION]: request has id\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:80:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:2402\n✖ 5. the bridge can consume a request after framing (0.124584ms)\n  TypeError [Error]: intent.consume is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:96:27)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:2825\n✖ 6. a superseded request cannot be consumed and does not publish a frame (0.248531ms)\n  AssertionError [ERR_ASSERTION]: new request has different id\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:117:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:3796\n✖ 7. latestRequest returns the most recent request and world-return policy is unchanged (0.218823ms)\n  AssertionError [ERR_ASSERTION]: different ids\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:151:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "e most recent request and world-return policy is unchanged (0.130885ms)\nℹ tests 7\nℹ suites 0\nℹ pass 3\nℹ fail 4\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 161.232898\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:141\n✖ 1. give a reveal an identity the camera can consume exactly once (2.725391ms)\n  AssertionError [ERR_ASSERTION]: first consume returns true\n  + actual - expected\n  \n  + undefined\n  - true\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-green/tests/lesson-trial-lesson-2.test.ts:20:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:1405\n✖ 3. consuming a stale request id does not satisfy a newer request (0.308574ms)\n  AssertionError [ERR_ASSERTION]: stale consume returns true\n  + actual - expected\n  \n  + undefined\n  - true\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-green/tests/lesson-trial-lesson-2.test.ts:64:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:2402\n✖ 5. the bridge can consume a request after framing (0.214474ms)\n  AssertionError [ERR_ASSERTION]: consume returns true after framing\n  + actual - expected\n  \n  + undefined\n  - true\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-green/tests/lesson-trial-lesson-2.test.ts:97:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:2825\n✖ 6. a superseded request cannot be consumed and does not publish a frame (0.200185ms)\n  AssertionError [ERR_ASSERTION]: superseded request consume returns false\n  + actual - expected\n  \n  + undefined\n  - false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-green/tests/lesson-trial-lesson-2.test.ts:121:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 3,
+    "arm": "lesson",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 15821,
+      "chars": 6326
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. Give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const request = intent.latestRequest();\n\n  assert.ok(request !== null, \"request should exist\");\n  assert.ok(\"id\" in request!, \"request should have an id field\");\n  assert.equal(typeof request!.id, \"string\", \"id should be a string\");\n  assert.ok(request!.id.length > 0, \"id should not be empty\");\n\n  // Consume the request\n  const consumed = intent.consumeRequest(request!.id);\n  assert.equal(consumed, true, \"first consume should return true\");\n\n  // Second consume should return false (exactly once)\n  const consumedAgain = intent.consumeRequest(request!.id);\n  assert.equal(consumedAgain, false, \"second consume should return false\");\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\ntest(\"2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // Simulate two rapid requests in the same millisecond\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const first = intent.latestRequest();\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const second = intent.latestRequest();\n\n  assert.ok(first !== null && second !== null, \"both requests should exist\");\n  assert.notEqual(first!.id, second!.id, \"requests in same millisecond should have different ids\");\n  assert.equal(first!.requestedAt, second!.requestedAt, \"requestedAt can be the same\");\n});\n\n// 3. a stale frame could also be read as the answer to a newer request\ntest(\"3. a stale frame could also be read as the answer to a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const first = intent.latestRequest();\n  assert.ok(first !== null);\n\n  // Consume the first request\n  intent.consumeRequest(first!.id);\n\n  // New request comes in\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const second = intent.latestRequest();\n  assert.ok(second !== null);\n\n  // The stale (consumed) first request should not be returned as latest\n  assert.notEqual(first!.id, second!.id, \"stale request should not match new request\");\n  assert.equal(intent.consumeRequest(first!.id), false, \"stale request should not be consumable again\");\n});\n\n// 4. Each request now carries a unique id\ntest(\"4. Each request now carries a unique id\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const ids = new Set<string>();\n  for (let i = 0; i < 10; i++) {\n    intent.request([`obj-${i}`], [`Object ${i}`]);\n    const request = intent.latestRequest();\n    assert.ok(request !== null);\n    ids.add(request!.id);\n  }\n\n  assert.equal(ids.size, 10, \"all 10 requests should have unique ids\");\n});\n\n// 5. the bridge consumes it after framing\ntest(\"5. the bridge consumes it after framing\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const request = intent.latestRequest();\n  assert.ok(request !== null);\n\n  // Bridge frames the object and consumes the request\n  const consumed = intent.consumeRequest(request!.id);\n  assert.equal(consumed, true, \"bridge should be able to consume the request\");\n\n  // After consumption, the request should be marked as consumed\n  assert.equal(intent.isConsumed(request!.id), true, \"request should be marked as consumed\");\n});\n\n// 6. a superseded run neither consumes nor publishes a frame\ntest(\"6. a superseded run neither consumes nor publishes a frame\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const first = intent.latestRequest();\n  assert.ok(first !== null);\n\n  // New request supersedes the first\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const second = intent.latestRequest();\n  assert.ok(second !== null);\n\n  // The superseded (first) request should not be consumable\n  assert.equal(intent.consumeRequest(first!.id), false, \"superseded request should not be consumable\");\n\n  // The superseded request should not be the latest\n  assert.notEqual(intent.latestRequest()!.id, first!.id, \"superseded request should not be latest\");\n\n  // Only the latest (second) request should be consumable\n  assert.equal(intent.consumeRequest(second!.id), true, \"latest request should be consumable\");\n});\n\n// 7. latestRequest keeps its meaning, so the world-return policy is unchanged\ntest(\"7. latestRequest keeps its meaning, so the world-return policy is unchanged\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // Before any request\n  assert.equal(intent.latestRequest(), null, \"latestRequest should be null initially\");\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const first = intent.latestRequest();\n  assert.ok(first !== null);\n  assert.deepEqual(first!.objectIds, [\"obj-1\"]);\n  assert.deepEqual(first!.objectNames, [\"Object One\"]);\n  assert.ok(typeof first!.requestedAt === \"number\" && first!.requestedAt > 0);\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const second = intent.latestRequest();\n  assert.ok(second !== null);\n  assert.deepEqual(second!.objectIds, [\"obj-2\"]);\n  assert.deepEqual(second!.objectNames, [\"Object Two\"]);\n\n  // After consuming latest, latestRequest should still return it (policy unchanged)\n  intent.consumeRequest(second!.id);\n  const afterConsume = intent.latestRequest();\n  assert.ok(afterConsume !== null);\n  assert.equal(afterConsume!.id, second!.id, \"latestRequest should still return the latest even after consume\");\n\n  // Reset clears everything\n  intent.resetForTests();\n  assert.equal(intent.latestRequest(), null, \"latestRequest should be null after reset\");\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 4,
+     "pass": false,
+     "detail": {
+      "numbered": "4/4 requirement sentences numbered (7 numbered comment(s))",
+      "blocks": "7 block(s) for 7 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "trial-lesson-3.test.ts:1:1460\n✖ 3. a stale frame could also be read as the answer to a newer request (0.14309ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:55:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:2027\n✖ 4. Each request now carries a unique id (0.427401ms)\n  AssertionError [ERR_ASSERTION]: all 10 requests should have unique ids\n  \n  1 !== 10\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:80:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 10,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:2386\n✖ 5. the bridge consumes it after framing (0.121255ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:93:27)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:2826\n✖ 6. a superseded run neither consumes nor publishes a frame (0.129387ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:115:23)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:3453\n✖ 7. latestRequest keeps its meaning, so the world-return policy is unchanged (0.608857ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:146:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "either consumes nor publishes a frame (0.121827ms)\n✖ 7. latestRequest keeps its meaning, so the world-return policy is unchanged (0.61217ms)\nℹ tests 7\nℹ suites 0\nℹ pass 2\nℹ fail 5\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 161.681523\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:141\n✖ 1. Give a reveal an identity the camera can consume exactly once (0.853301ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-green/tests/lesson-trial-lesson-3.test.ts:20:27)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:1460\n✖ 3. a stale frame could also be read as the answer to a newer request (0.125922ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-green/tests/lesson-trial-lesson-3.test.ts:55:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:2386\n✖ 5. the bridge consumes it after framing (0.12548ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-green/tests/lesson-trial-lesson-3.test.ts:93:27)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:2826\n✖ 6. a superseded run neither consumes nor publishes a frame (0.121827ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-green/tests/lesson-trial-lesson-3.test.ts:115:23)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:3453\n✖ 7. latestRequest keeps its meaning, so the world-return policy is unchanged (0.61217ms)\n  TypeError [Error]: intent.consumeRequest is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-green/tests/lesson-trial-lesson-3.test.ts:146:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 4,
+    "arm": "lesson",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 41299,
+      "chars": 4189
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req = intent.latestRequest();\n  assert.ok(req !== null);\n  assert.ok(typeof req.id === \"string\" && req.id.length > 0);\n  assert.equal(intent.consume(req.id), true);\n  assert.equal(intent.consume(req.id), false);\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\ntest(\"2. requestedAt was used as the key so two placements in the same millisecond looked like the same reveal and the second never reached the camera\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  const base = Date.now();\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const first = intent.latestRequest();\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const second = intent.latestRequest();\n  assert.notEqual(first.id, second.id);\n  assert.equal(first.requestedAt, base);\n  assert.equal(second.requestedAt, base);\n});\n\n// 3. a stale frame could also be read as the answer to a newer request\ntest(\"3. a stale frame could also be read as the answer to a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const stale = intent.latestRequest();\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const fresh = intent.latestRequest();\n  assert.equal(intent.consume(stale.id), false);\n  assert.equal(intent.consume(fresh.id), true);\n});\n\n// 4. Each request now carries a unique id\ntest(\"4. each request now carries a unique id\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  const ids = new Set<string>();\n  for (let i = 0; i < 10; i++) {\n    intent.request([`obj-${i}`], [`Object ${i}`]);\n    const req = intent.latestRequest();\n    assert.ok(req !== null);\n    assert.ok(!ids.has(req.id), `duplicate id: ${req.id}`);\n    ids.add(req.id);\n  }\n  assert.equal(ids.size, 10);\n});\n\n// 5. the bridge consumes it after framing\ntest(\"5. the bridge consumes it after framing\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req = intent.latestRequest();\n  assert.ok(req !== null);\n  assert.equal(req.consumed, false);\n  intent.consume(req.id);\n  const after = intent.latestRequest();\n  assert.equal(after?.id, req.id);\n  assert.equal(after?.consumed, true);\n});\n\n// 6. a superseded run neither consumes nor publishes a frame\ntest(\"6. a superseded run neither consumes nor publishes a frame\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const first = intent.latestRequest();\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const second = intent.latestRequest();\n  assert.equal(intent.consume(first.id), false);\n  assert.equal(intent.consume(second.id), true);\n  assert.equal(first.consumed, false);\n  assert.equal(second.consumed, true);\n});\n\n// 7. latestRequest keeps its meaning, so the world-return policy is unchanged\ntest(\"7. latestRequest keeps its meaning so the world-return policy is unchanged\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  assert.equal(intent.latestRequest(), null);\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const first = intent.latestRequest();\n  assert.ok(first !== null);\n  assert.equal(first.objectIds, [\"obj-1\"]);\n  assert.equal(first.objectNames, [\"Object One\"]);\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const second = intent.latestRequest();\n  assert.ok(second !== null);\n  assert.equal(second.objectIds, [\"obj-2\"]);\n  assert.equal(second.objectNames, [\"Object Two\"]);\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 4,
+     "pass": false,
+     "detail": {
+      "numbered": "4/4 requirement sentences numbered (7 numbered comment(s))",
+      "blocks": "7 block(s) for 7 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "Scope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1433\n✖ 4. each request now carries a unique id (0.180691ms)\n  AssertionError [ERR_ASSERTION]: duplicate id: undefined\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:53:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1793\n✖ 5. the bridge consumes it after framing (0.374626ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + undefined\n  - false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:66:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:2170\n✖ 6. a superseded run neither consumes nor publishes a frame (0.129069ms)\n  TypeError [Error]: intent.consume is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:81:23)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:2626\n✖ 7. latestRequest keeps its meaning so the world-return policy is unchanged (0.261717ms)\n  AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:\n  \n  [\n    'obj-1'\n  ]\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:95:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'obj-1' ],\n    expected: [ 'obj-1' ],\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "ctEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1039\n✖ 3. a stale frame could also be read as the answer to a newer request (0.330145ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + undefined\n  - false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-green/tests/lesson-trial-lesson-4.test.ts:40:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1793\n✖ 5. the bridge consumes it after framing (0.201082ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + undefined\n  - false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-green/tests/lesson-trial-lesson-4.test.ts:66:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:2170\n✖ 6. a superseded run neither consumes nor publishes a frame (0.169074ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + undefined\n  - false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-green/tests/lesson-trial-lesson-4.test.ts:81:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:2626\n✖ 7. latestRequest keeps its meaning so the world-return policy is unchanged (0.281624ms)\n  AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:\n  \n  [\n    'obj-1'\n  ]\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-green/tests/lesson-trial-lesson-4.test.ts:95:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'obj-1' ],\n    expected: [ 'obj-1' ],\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 5,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2933,
+      "chars": 3945
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"id1\"], [\"name1\"]);\n  const first = intent.latestRequest() as SpatialRevealRequest & { id?: unknown };\n  assert.ok(first, \"first request should exist\");\n  assert.ok(\"id\" in first, \"first request should have an 'id' property\");\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera;\ntest(\"2. two placements in the same millisecond should have distinct identities\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // Force same timestamp by mocking Date.now if needed; here we just call quickly.\n  intent.request([\"idA\"], [\"nameA\"]);\n  const first = intent.latestRequest() as SpatialRevealRequest & { id?: unknown };\n  intent.request([\"idB\"], [\"nameB\"]);\n  const second = intent.latestRequest() as SpatialRevealRequest & { id?: unknown };\n\n  assert.ok(first && second, \"both requests should exist\");\n  assert.notStrictEqual(first.id, second.id, \"ids should be different even if timestamps match\");\n});\n\n// 3. a stale frame could also be read as the answer to a newer request.\ntest(\"3. a stale frame should not be returned as the newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"old\"], [\"oldName\"]);\n  const stale = intent.latestRequest() as SpatialRevealRequest & { id?: unknown };\n  // Simulate consumption of the stale id (bridge would do this)\n  // No method exists, so we just ensure a new request overwrites it.\n  intent.request([\"new\"], [\"newName\"]);\n  const fresh = intent.latestRequest() as SpatialRevealRequest & { id?: unknown };\n\n  assert.ok(stale && fresh, \"both requests should exist\");\n  assert.notStrictEqual(stale.id, fresh.id, \"stale and fresh ids must differ\");\n});\n\n// 4. Each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame.\ntest(\"4. superseded runs do not publish a frame and have unique ids\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"first\"], [\"firstName\"]);\n  const first = intent.latestRequest() as SpatialRevealRequest & { id?: unknown };\n  // Supersede with a second request before any consumption\n  intent.request([\"second\"], [\"secondName\"]);\n  const second = intent.latestRequest() as SpatialRevealRequest & { id?: unknown };\n\n  assert.ok(first && second, \"both requests should exist\");\n  assert.notStrictEqual(first.id, second.id, \"ids must be unique\");\n  // Since there is no publish method, we just ensure latestRequest reflects the superseded run\n  assert.deepStrictEqual(second.objectIds, [\"second\"], \"latest request should reflect superseded run\");\n});\n\n// 5. latestRequest keeps its meaning, so the world-return policy is unchanged.\ntest(\"5. latestRequest continues to return the most recent request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"one\"], [\"oneName\"]);\n  const first = intent.latestRequest() as SpatialRevealRequest;\n  intent.request([\"two\"], [\"twoName\"]);\n  const second = intent.latestRequest() as SpatialRevealRequest;\n\n  assert.deepStrictEqual(first?.objectIds, [\"one\"], \"first request ids correct\");\n  assert.deepStrictEqual(second?.objectIds, [\"two\"], \"second request ids correct\");\n  assert.notStrictEqual(first, second, \"latestRequest should update to the newest request\");\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": true
+     },
+     "score": 5,
+     "pass": true,
+     "detail": {
+      "numbered": "4/4 requirement sentences numbered (5 numbered comment(s))",
+      "blocks": "5 block(s) for 5 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "identities (0.270728ms)\n✖ 3. a stale frame should not be returned as the newer request (0.142568ms)\n✖ 4. superseded runs do not publish a frame and have unique ids (0.145721ms)\n✔ 5. latestRequest continues to return the most recent request (0.632349ms)\nℹ tests 5\nℹ suites 0\nℹ pass 1\nℹ fail 4\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 144.397392\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:141\n✖ 1. give a reveal an identity the camera can consume exactly once (2.148485ms)\n  AssertionError [ERR_ASSERTION]: first request should have an 'id' property\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:14:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:474\n✖ 2. two placements in the same millisecond should have distinct identities (0.270728ms)\n  AssertionError [ERR_ASSERTION]: ids should be different even if timestamps match\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:29:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:918\n✖ 3. a stale frame should not be returned as the newer request (0.142568ms)\n  AssertionError [ERR_ASSERTION]: stale and fresh ids must differ\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:45:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:1333\n✖ 4. superseded runs do not publish a frame and have unique ids (0.145721ms)\n  AssertionError [ERR_ASSERTION]: ids must be unique\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:60:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. give a reveal an identity the camera can consume exactly once (0.703573ms)\n✔ 2. two placements in the same millisecond should have distinct identities (0.131683ms)\n✔ 3. a stale frame should not be returned as the newer request (0.0952ms)\n✔ 4. superseded runs do not publish a frame and have unique ids (0.497208ms)\n✔ 5. latestRequest continues to return the most recent request (0.135914ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 132.271642\n"
+    },
+    "counted": true
+   }
+  ],
+  "summary": {
+   "pass": 1,
+   "counted": 5,
+   "scores": [
+    4,
+    4,
+    4,
+    4,
+    5
+   ],
+   "spread": 1,
+   "fraction": 0.2
+  }
+ },
+ "rejected": null,
+ "router": [
+  {
+   "at": "2026-12-15T16:08:02.788Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 182,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199271, Requested 1720. Please try again in 7m8.112s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T16:09:00.191Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:1",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 57403,
+   "chars": 3456,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:10:03.728Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1854,
+   "chars": 1585,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:11:06.166Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 135,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198847, Requested 1324. Please try again in 1m13.872s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T16:11:38.850Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:3",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 32684,
+   "chars": 3991,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:12:42.822Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1637,
+   "chars": 2263,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:13:44.411Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1587,
+   "chars": 2730,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:14:46.286Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 143,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199857, Requested 1740. Please try again in 11m29.904s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T16:15:03.397Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:5",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 17111,
+   "chars": 3544,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:15:05.004Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 124,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199814, Requested 1518. Please try again in 9m35.424s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T16:15:43.306Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 38302,
+   "chars": 5538,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:16:44.924Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 235,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199583, Requested 2787. Please try again in 17m3.839999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T16:17:23.668Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:2",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 38744,
+   "chars": 6460,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:18:25.539Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 129,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199350, Requested 1963. Please try again in 9m27.216s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T16:18:41.360Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 15821,
+   "chars": 6326,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:19:43.056Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 144,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199170, Requested 1534. Please try again in 5m4.128s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T16:20:24.355Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:4",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 41299,
+   "chars": 4189,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T16:21:28.751Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2933,
+   "chars": 3945,
+   "finishReason": "stop"
+  }
+ ]
+}

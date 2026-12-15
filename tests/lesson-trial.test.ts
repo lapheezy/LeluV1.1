@@ -1,0 +1,184 @@
+/**
+ * PART 36 — the lesson store and the trial scorer.
+ *
+ * These tests pin the parts that must not drift between arms: the lesson text
+ * and its ceiling, the requirement sentences a brief is scored against, and
+ * the five checks a written test file is scored on. They do not call a model
+ * and they do not run a copy; the trial itself is measured by the script.
+ */
+
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { LESSON_09, MAX_LESSON_CHARS, lessonText } from "../src/core/engineering/LessonStore";
+import {
+  briefOf,
+  exportsOf,
+  extractTestFile,
+  importLine,
+  mineTask,
+  testFileComplete,
+  quotedStrings,
+  requirementSentences,
+  scoreTestFile,
+  type MinedTask,
+} from "../src/core/engineering/LessonTrial";
+
+test("lesson-09 is short enough to inject, and prints the skeleton first", () => {
+  const text = lessonText(LESSON_09);
+  assert.ok(text.length <= MAX_LESSON_CHARS, `lesson is ${text.length} characters`);
+  assert.ok(text.startsWith("LESSON lesson-09"));
+  assert.ok(text.includes('import test from "node:test";'));
+  assert.ok(text.includes('import assert from "node:assert/strict";'));
+  assert.ok(text.includes("// import type {"));
+  assert.equal(LESSON_09.steps.length, 5);
+  for (const [index, step] of LESSON_09.steps.entries()) assert.ok(text.includes(`${index + 1}. ${step}`));
+  assert.ok(text.includes("REJECTED") && text.includes("ACCEPTED"));
+});
+
+test("the brief drops the tooling footer, which is not a requirement", () => {
+  const brief = briefOf("Subject line\n\nA sentence.\n\nGenerated with Codebuff 🤖\nCo-Authored-By: Codebuff <noreply@codebuff.com>");
+  assert.equal(brief, "Subject line\n\nA sentence.");
+});
+
+test("exports are read as values and types, separately", () => {
+  const { exports, types, defaultExport } = exportsOf(
+    'export interface Request { id: string }\nexport type Kind = "a" | "b";\nexport function parse(text: string): string { return text; }\nexport const LIMIT = 3;\nexport default class Store {}\n',
+  );
+  assert.deepEqual(types, ["Request", "Kind"]);
+  assert.deepEqual(exports, ["parse", "LIMIT"]);
+  assert.equal(defaultExport, "Store");
+});
+
+test("a requirement sentence names the module's work; a bookkeeping sentence does not", () => {
+  const moduleText = "export function parse(text: string): string { return text; }\n";
+  const brief = [
+    "Keep a quoted string whole",
+    "",
+    "parse() returned the raw text, so a quoted string kept its quotes. parse() must return the string without its quotes. Also adds the regression tests for this and the routing.",
+  ].join("\n");
+  const sentences = requirementSentences(brief, moduleText, "src/core/parse.ts");
+  assert.equal(sentences.length, 3);
+  assert.equal(sentences[0], "Keep a quoted string whole");
+  assert.ok(sentences[1]!.startsWith("parse() returned"));
+  assert.ok(sentences[2]!.startsWith("parse() must"));
+});
+
+test("a default export is named and imported as a default, not as a named export", () => {
+  const { exports, types, defaultExport } = exportsOf('export default class Store {}\nexport interface Req { id: string }\n');
+  assert.equal(defaultExport, "Store");
+  assert.deepEqual(exports, []);
+  assert.deepEqual(types, ["Req"]);
+  const own: MinedTask = {
+    ...task,
+    path: "src/core/spatial/SpatialRevealIntent.ts",
+    exports: [],
+    defaultExport: "SpatialRevealIntent",
+    types: ["SpatialRevealRequest"],
+  };
+  assert.equal(importLine(own), 'import SpatialRevealIntent from "../src/core/spatial/SpatialRevealIntent";');
+});
+
+test("quoted strings are taken whole and once", () => {
+  assert.deepEqual(quotedStrings('It read "a b" and \'c d\' and "a b".'), ["a b", "c d"]);
+});
+
+const task: MinedTask = {
+  id: "task-x",
+  fix: "f".repeat(40),
+  parent: "p".repeat(40),
+  path: "src/core/parse.ts",
+  testPath: "tests/parse.test.ts",
+  brief: 'parse() must return "a b" without its quotes.',
+  parentText: "export function parse(text: string): string { return text; }\n",
+  fixText: "export function parse(text: string): string { return text.replace(/\"/g, \"\"); }\n",
+  exports: ["parse"],
+  types: [],
+  requirements: ['parse() must return "a b" without its quotes.'],
+};
+
+test("a test file that follows all five steps scores 5/5", () => {
+  const text = [
+    'import test from "node:test";',
+    'import assert from "node:assert/strict";',
+    'import { parse } from "./parse";',
+    "",
+    "// 1. parse() must return \"a b\" without its quotes.",
+    'test("1. a quoted string loses its quotes", () => {',
+    '  assert.equal(parse(\'"a b"\'), "a b");',
+    "});",
+  ].join("\n");
+  const score = scoreTestFile(task, text, true);
+  assert.equal(score.score, 5);
+  assert.equal(score.pass, true);
+});
+
+test("a missing number, a missing quoted string or a type on a value import each cost one point", () => {
+  const noNumber = [
+    'import test from "node:test";',
+    'import assert from "node:assert/strict";',
+    'import { parse } from "./parse";',
+    'test("a quoted string loses its quotes", () => {',
+    '  assert.equal(parse(\'"a b"\'), "a b");',
+    "});",
+  ].join("\n");
+  assert.equal(scoreTestFile(task, noNumber, true).score, 3);
+
+  const noString = [
+    "// 1. the sentence",
+    'import test from "node:test";',
+    'test("1. it works", () => { assert.equal(parse("x"), "x"); });',
+  ].join("\n");
+  assert.equal(scoreTestFile(task, noString, true).checks.strings, false);
+
+  const typed: MinedTask = { ...task, types: ["Request"] };
+  const valueImport = [
+    "// 1. the sentence",
+    'import test from "node:test";',
+    'import { parse, Request } from "./parse";',
+    'test("1. it works", () => { assert.equal(parse(\'"a b"\'), "a b"); });',
+  ].join("\n");
+  assert.equal(scoreTestFile(typed, valueImport, true).checks.importType, false);
+  const typeImport = valueImport.replace('import { parse, Request } from "./parse";', 'import { parse } from "./parse";\nimport type { Request } from "./parse";');
+  assert.equal(scoreTestFile(typed, typeImport, true).checks.importType, true);
+});
+
+test("a file that is not red on the broken copy cannot pass", () => {
+  const text = [
+    "// 1. parse() must return \"a b\" without its quotes.",
+    'import test from "node:test";',
+    'import assert from "node:assert/strict";',
+    'import { parse } from "./parse";',
+    'test("1. a quoted string loses its quotes", () => { assert.equal(parse(\'"a b"\'), "a b"); });',
+  ].join("\n");
+  const score = scoreTestFile(task, text, false);
+  assert.equal(score.pass, false);
+  assert.equal(score.score, 4);
+});
+
+test("the reply's first fenced block is the test file", () => {
+  assert.equal(extractTestFile("Here it is:\n```ts\nimport test from \"node:test\";\n```\nDone."), 'import test from "node:test";');
+  assert.equal(extractTestFile("import test from \"node:test\";"), 'import test from "node:test";');
+});
+
+test("a real commit pair mines into a task with its brief and its own test", () => {
+  const mined = mineTask(process.cwd(), "0b576c3a", "src/core/router/ToolMarkup.ts", "task-10");
+  assert.equal(mined.path, "src/core/router/ToolMarkup.ts");
+  assert.equal(mined.testPath, "tests/cognition-context-routing.test.ts");
+  assert.notEqual(mined.parent, mined.fix);
+  assert.ok(mined.parentText.includes("isRawToolMarkup"));
+  assert.ok(!mined.parentText.includes("bareActionTool"));
+  assert.ok(mined.fixText.includes("bareActionTool"));
+  assert.equal(mined.requirements.length, 3);
+  assert.equal(mined.requirements[0], "Never show a tool-call payload as her answer, whichever tool it names");
+  assert.ok(mined.brief.includes("Never show a tool-call payload"));
+});
+
+test("a reply cut at the token ceiling is not accepted as a complete test file", () => {
+  const complete = '```ts\nimport test from "node:test";\ntest("a", () => { assert.ok(1); });\n```';
+  assert.equal(testFileComplete(complete), true);
+  const cut = '```ts\nimport test from "node:test";\ntest("a", () => { assert.ok("x`.length);\n';
+  assert.equal(testFileComplete(cut), false);
+  const cutBrace = '```ts\nimport test from "node:test";\ntest("a", () => { assert.ok(1);';
+  assert.equal(testFileComplete(cutBrace), false);
+});

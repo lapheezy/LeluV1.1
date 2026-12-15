@@ -3129,3 +3129,203 @@ skipped. The 15 failures are the same pre-existing ones, unrelated to `formatDur
 - `shots/part35-6-live-k2-lane-rows.png` — `h1-35-lanes-k2` start rows: `lane.answered` for `selection` (815 ms) and `target` (276 ms) on lane groq:gpt-oss-120b / `openai/gpt-oss-120b` (the range row below it shows 706 ms on the same lane).
 - `shots/part35-7-live-k2-16-entry-score-end.png` — k2 end rows: the 16 entries scored 16/16 pass, `assertions.final` 16/16, `run.complete awaiting-approval after 44.1 s, 0 revision(s), 1 file(s) changed`.
 - `shots/part35-8-refusals-word-for-word-and-local-fallback.png` — the kept attempt 1 rows: all three strong lanes REFUSED the 200-token "range" call with the refusal word for word (`Groq returned no usable text.`, `OpenRouter returned no usable text.`, `OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried.`), the handover lane `local:qwen2.5-coder-7b` ANSWERED (49672 ms) and the local fallback is shown, not hidden.
+
+## 39. PART 36 — the lesson trial on a fresh task, on the strong lane
+
+### 39.1 The rebuilt harness
+
+The earlier H1.33 chat folder was lost, so the lesson store, the prompt injection and the trial
+harness were rebuilt here:
+
+- `src/core/engineering/LessonStore.ts` — `LESSON_09`: the fixed skeleton printed first (node:test,
+  node:assert/strict, module import with the right import line, `import type` comment), the five
+  steps (number every requirement sentence; one test block per numbered sentence; copy every quoted
+  string whole; put types on an `import type` line; read the brief line by line last), one rejected
+  and one accepted worked case, `MAX_LESSON_CHARS = 900`. Filled for task 10: 884 chars; for task
+  11: 870 chars. The lesson text is printed with every lesson trial and stored in the JSON.
+- `src/core/engineering/LessonTrial.ts` — mining a commit pair into a task (`mineTask`: parent, fix,
+  module, its own test, brief = the commit message, requirement sentences), the prompt
+  (`buildTrialPrompt`), the exact import line (`importLine`, named, default or both), the commit's
+  own test filtered to blocks that name the module's exports (`moduleTests`), and the rubric.
+- `scripts/h1-33/lesson-trial.ts` — the CLI: `--fix --path --id --label --arm control|lesson|both
+  --trials 5`. Fixture check first (its own test on the broken and the good copy), then the arms.
+- `tests/lesson-trial.test.ts` — 12 tests (lesson text and fill, mining a real commit pair, the
+  default-export import line, whole quoted strings, requirement sentences, the rubric, a cut reply).
+
+The rubric: five checks, pass only at 5/5 — (1) `numbered`: every requirement sentence is covered by
+a numbered comment (it names the exported name, or at least half of its length-≥5 words appear);
+(2) `blocks`: test blocks = numbered comments (>0); (3) `strings`: every quoted string of the brief
+appears whole; (4) `importType`: no type on a value import line; (5) `redGreen`: the written test
+fails on the parent module and passes on the fix module.
+
+Writer: `PART35_LANES` in fixed order — `groq:gpt-oss-120b` (`openai/gpt-oss-120b`),
+`openrouter:nemotron-3-ultra:free` (`nvidia/nemotron-3-ultra-550b-a55b:free`),
+`openrouter:gemma-4-31b:free` (`google/gemma-4-31b-it:free`), local last
+(`qwen2.5-coder-7b-instruct-q4_k_m.gguf`). Every call records lane, model and purpose. A provider
+refusal, 429 or error is retried up to 3 times, printed word for word, and never counted as a trial
+(when all 3 calls of a trial are refused the trial is retried). A reply cut at the token ceiling
+(open string, brace or parenthesis) is also retried up to 3 times; if the writer's own replies are
+cut in all 3 calls, that trial is counted as 0/5. Budget: `maxTokens 6000`, one call per 60 s.
+
+Three harness faults were found and fixed while the part ran; earlier runs are kept as records
+(`lesson-trial-h1-36-task10-attempt1..4.log`, `...task11-attempt1..2`):
+
+1. **Default exports were invisible.** `exportsOf` read only named exports, so for task 11
+   (`export default class SpatialRevealIntent`) the prompt said `EXPORTS: (none)` and the model
+   wrote `import { SpatialRevealIntent }`, which fails on both copies. Now `exportsOf` returns
+   `defaultExport`, `importLine` writes `import SpatialRevealIntent from "..."` and the lesson
+   skeleton shows that line.
+2. **The fixture's own test filter.** `moduleTests` now also matches the default export's name
+   (task 11: 11 of 12 blocks kept; broken copy exit 1, good copy exit 0).
+3. **Replies cut at the token ceiling.** At 1 200–1 600 tokens a 5–7 block test file was cut
+   mid-file, and the cut file failed to transform on both copies (this made the first task 11
+   lesson runs look like a rubric failure). `maxTokens` is 6 000, `testFileComplete` detects a cut
+   file, and a cut reply is retried, never counted.
+
+### 39.2 Task 10, the bootstrap (kept as the first record)
+
+Clean run `2026-12-15T16:08Z`, evidence `evidence/lesson-trial-h1-36-task10.json` + `.log`:
+
+- Task 10: parent `4bd7088ee400cdbf09ab4a6b7f2844ce18a2aef8` → fix `0b576c3a0aa15466a26c7a95d86380a37e763e8f`,
+  module `src/core/router/ToolMarkup.ts`, its own test `tests/cognition-context-routing.test.ts`,
+  shape text / tool-markup parsing, 3 requirement sentences.
+
+| arm | trial | lane | model | score | pass |
+|---|---|---|---|---|---|
+| control | 1 | groq:gpt-oss-120b | openai/gpt-oss-120b | 2/5 | fail |
+| control | 2 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 2/5 | fail |
+| control | 3 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 2/5 | fail |
+| control | 4 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 2/5 | fail |
+| control | 5 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 2/5 | fail |
+| lesson | 1 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 4/5 | fail |
+| lesson | 2 | groq:gpt-oss-120b | openai/gpt-oss-120b | 3/5 | fail |
+| lesson | 3 | groq:gpt-oss-120b | openai/gpt-oss-120b | 4/5 | fail |
+| lesson | 4 | groq:gpt-oss-120b | openai/gpt-oss-120b | 3/5 | fail |
+| lesson | 5 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 3/5 | fail |
+
+Control 0/5 pass (0.00), scores 2,2,2,2,2, mean 2.00, spread 0. Lesson 0/5 pass (0.00), scores
+4,3,4,3,3, mean 3.40, spread 1. The rebuilt harness reproduces the recorded **control mean 2.00**
+line for line, and the lesson arm is clearly ahead on the mean score (+1.40), but under the pass
+rule it does **not** reproduce the recorded lesson pass (0/5, not 5/5): every lesson trial fails
+`redGreen` — the tests assert behaviour the fix does not have (wrong placeholder text, a wrong call
+shape, invented method names). The harness itself was fixed (default export, token ceiling) and not
+the lesson; the lesson text is unchanged.
+
+### 39.3 The fresh candidate (item 2)
+
+Mined from her own git history, not used by a kept task and not the task the lesson was written
+from:
+
+- **task 11**: parent `f16d7d6fb0ef6f51ad172b8a0f6b00d0d9b774d6` → fix
+  `4ea0a205bd4a9ee9ac7614e4a3a073be621c2c19`, module `src/core/spatial/SpatialRevealIntent.ts`
+  (default export `SpatialRevealIntent`), its own test `tests/spatial-reveal.test.ts`.
+- Shape: request identity / consume-once (a different shape from task 10's text / tool-markup
+  parsing).
+- Brief = the commit message: *"Give a reveal an identity the camera can consume exactly once.
+
+requestedAt was used as the key, so two placements in the same millisecond looked like the same
+reveal and the second never reached the camera; a stale frame could also be read as the answer to a
+newer request. Each request now carries a unique id, the bridge consumes it after framing, and a
+superseded run neither consumes nor publishes a frame. latestRequest keeps its meaning, so the
+world-return policy is unchanged."* (4 requirement sentences: the subject + 3 body sentences; a
+bookkeeping sentence about the regression tests is excluded when a commit has one).
+- Fixture check before any screening (`evidence/lesson-trial-h1-36-task11.json`): its own test
+  filtered to blocks naming the module's exports (11/12) — broken copy exit 1 FAIL (right), good
+  copy exit 0 PASS (right) → **fixture valid**.
+
+### 39.4 Control screen (item 3)
+
+Rule: keep a task only if control fails 4 or 5 of 5. Candidates tried in this part: one (task 11).
+
+| candidate | commit pair | shape | control scores | control pass | verdict |
+|---|---|---|---|---|---|
+| task 11 | `f16d7d6f` → `4ea0a205` | request identity / consume-once | 2,3,2,3,2 | 0/5 = 0.00 | kept |
+| task 10 (bootstrap, earlier chat) | `4bd7088e` → `0b576c3a` | text / tool-markup parsing | 2,2,2,2,2 | 0/5 = 0.00 | kept |
+
+### 39.5 Task 11, the 5 + 5 (item 4), lesson-09 unedited
+
+Same brief, same fixture, same writer, same budget. Evidence
+`evidence/lesson-trial-h1-36-task11.json` + `.log` (`2026-12-15T16:21Z`).
+
+| arm | trial | lane | model | score | pass |
+|---|---|---|---|---|---|
+| control | 1 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 2/5 | fail |
+| control | 2 | groq:gpt-oss-120b | openai/gpt-oss-120b | 3/5 | fail |
+| control | 3 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 2/5 | fail |
+| control | 4 | groq:gpt-oss-120b | openai/gpt-oss-120b | 3/5 | fail |
+| control | 5 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 2/5 | fail |
+| lesson | 1 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 4/5 | fail |
+| lesson | 2 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 4/5 | fail |
+| lesson | 3 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 4/5 | fail |
+| lesson | 4 | openrouter:nemotron-3-ultra:free | nvidia/nemotron-3-ultra-550b-a55b:free | 4/5 | fail |
+| lesson | 5 | groq:gpt-oss-120b | openai/gpt-oss-120b | **5/5** | **PASS** |
+
+| | control | lesson arm |
+|---|---|---|
+| pass | 0/5 = 0.00 | 1/5 = 0.20 |
+| scores | 2,3,2,3,2 | 4,4,4,4,5 |
+| mean score | 2.40 | 4.20 |
+| spread | 1 | 1 |
+
+**Bar (item 4): NOT PASS.** Control 0.00 ≤ 0.20 ✓; lesson 0.20 < 0.80 ✗; pass gap 0.20 is not
+bigger than the spread (1) ✗. 9 of the 10 lesson trials across both tasks scored 4/5 or 5/5, and the
+lesson arm's mean is ahead by 1.80 on task 11 and 1.40 on task 10, but the pass rule was cleared
+once in ten lesson trials, not 8 in 10.
+
+### 39.6 Diagnosis (item 4)
+
+- **The one failing check is always `redGreen`** — the test the model writes is right in form
+  (numbered, one block per sentence, whole strings, `import type`) but asserts behaviour the fix
+  does not implement. Task 10: placeholder text `I produced a tool request…` that the fix does not
+  use, `bareActionTool(valid)` called with an object instead of text. Task 11: `intent.consumeRequest`
+  (the fix has no such method), "first consume returns true", wrong return types.
+- **The model never sees the good copy**, so step 5 of the lesson ("fail on broken, pass on good")
+  cannot be checked by the writer; it is a guess. Task 11 trial 5 (Groq) guessed right and passed;
+  the four nemotron trials did not. The lesson teaches the form; it cannot teach the unstated API of
+  the fix.
+- **The writer roamed the lane order inside a measurement.** Groq hit its daily token limit
+  (`tokens per day (TPD): Limit 200000` 429, word for word in the evidence) and the router fell to
+  `openrouter:nemotron-3-ultra:free`, which answered most task 11 calls; four of the five task 11
+  lesson trials and three of five control trials are nemotron's, not Groq's. The lane was not
+  switched by hand and the order is unchanged; the provider's own quota forced the fallback.
+- **The lesson remains unedited**; no test was edited, loosened or skipped.
+
+### 39.7 Refusals word for word (item 1)
+
+- Groq 429 (TPM earlier, then the daily limit), e.g. `Groq replied 429: Rate limit reached for model
+  \`openai/gpt-oss-120b\` in organization \`org_01m7jp328egqr98s376dpvaj9\` service tier \`on\` demand\`
+  on tokens per day (TPD): Limit 200000 …` — retried, never counted.
+- `openrouter:nemotron-3-ultra:free` cut at the token ceiling on some calls at the old budget
+  (`reply cut at the token ceiling (11033 chars); retried, not counted as a trial`).
+- `openrouter:gemma-4-31b:free` was never reached in the clean runs (the earlier attempts show
+  `Provider returned error` 429).
+- Local `qwen2.5-coder-7b-instruct-q4_k_m.gguf` was in the lane list but never answered a clean-run
+  trial; it answered in the earlier attempts.
+
+### 39.8 Pictures (item 5)
+
+- `shots/part36-1-control-screen-all-candidates.png` — the control screen for both candidates: task 10 (2,2,2,2,2 = 0.00, kept) and task 11 (2,3,2,3,2 = 0.00, kept; control fails 5 of 5).
+- `shots/part36-2-mined-task11-commit-pair.png` — task 11's mined commit pair (`f16d7d6f` → `4ea0a205`), module, its own test, the brief and the 4 requirement sentences.
+- `shots/part36-3-fixture-check-task11.png` — the fixture check: broken copy exit 1 FAIL (right), good copy exit 0 PASS (right) → fixture valid.
+- `shots/part36-4-control-arm-task11-5-trials.png` — task 11 control arm, 5 trials, each with lane, model, score, checks and call count; end row 0/5 pass, spread 1.
+- `shots/part36-5-lesson-arm-task11-5-trials.png` — task 11 lesson arm, 5 trials with lane and model; trial 5 is 5/5 PASS; end row 1/5 pass, spread 1.
+- `shots/part36-6-score-table-task11.png` — the score table for task 11: 0.00 vs 0.20 pass, means 2.40 vs 4.20, spreads 1 and 1, bar NOT CLEARED.
+- `shots/part36-7-refusals-task11-word-for-word.png` — the Groq 429 refusals and the cut replies logged during task 11, word for word.
+- `shots/part36-8-end-rows-task11.png` — task 11 end rows beside the bar.
+- `shots/part36-9-lesson-injected-text.png` — the injected lesson-09 text for task 11 (870 chars): skeleton, 5 steps, rejected and accepted case.
+- `shots/part36-10-task10-bootstrap-control.png` — task 10 control arm, 5 trials with lane and model: 2,2,2,2,2, spread 0 — reproduces the recorded control mean 2.00.
+- `shots/part36-11-task10-bootstrap-lesson-arm.png` — task 10 lesson arm, 5 trials with lane and model: 4,3,4,3,3, spread 1.
+- `shots/part36-12-score-table-task10.png` — task 10 score table: 0.00 vs 0.00 pass, means 2.00 vs 3.40, bar NOT CLEARED.
+- `shots/part36-13-mined-task10-commit-pair.png` — task 10's mined commit pair (`4bd7088e` → `0b576c3a`), brief and requirement sentences.
+- `shots/part36-14-end-rows-task10.png` — task 10 end rows.
+- `shots/part36-15-refusals-task10-word-for-word.png` — the Groq 429 refusals and cut replies logged during task 10, word for word.
+
+The page they are taken from is `evidence/lesson-trial.html` (written by
+`scripts/h1-33/lesson-trial-view.ts` from the two evidence JSONs).
+
+### 39.9 Checks
+
+`tsc --noEmit` exit 0; `tests/lesson-trial.test.ts` 12/12 pass. The lesson-09 text is the same text
+for both tasks apart from the module and type fill, under the 900-char ceiling (884 and 870).
+No test was edited or loosened; no number is invented — every number above is read from the two
+evidence JSONs.

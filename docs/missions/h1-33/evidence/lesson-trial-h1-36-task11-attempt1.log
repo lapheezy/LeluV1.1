@@ -1,0 +1,145 @@
+[h1-36-task11] mined task-11: parent f16d7d6f → fix 4ea0a205; module src/core/spatial/SpatialRevealIntent.ts; its test tests/spatial-reveal.test.ts
+[h1-36-task11] brief: Give a reveal an identity the camera can consume exactly once. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera; a stale frame could also be read as the answer to a newer request. Each request now carries a
+[h1-36-task11] 4 requirement sentence(s):
+  1. Give a reveal an identity the camera can consume exactly once.
+  2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera; a stale frame could also be read as the answer to a newer request.
+  3. Each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame.
+  4. latestRequest keeps its meaning, so the world-return policy is unchanged.
+[h1-36-task11] fixture check (its own test, 11/12 tests name the module's exports): broken copy exit 1 FAIL (right); good copy exit 0 PASS (right) → fixture valid
+[node-llama-cpp] load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[h1-36-task11] control trial 1 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199993, Requested 1283. Please try again in 9m11.232s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task11] control trial 1 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter returned no usable text."
+[h1-36-task11] control trial 1 call 1: lane openrouter:gemma-4-31b:free (google/gemma-4-31b-it:free) REFUSED word for word: "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried."
+[h1-36-task11] control trial 1: lane local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 2 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: on a value import: SpatialRevealRequest; redGreen: not red-then-green
+[h1-36-task11] control trial 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 2/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 4 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task11] control trial 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 2/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 4 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task11] control trial 4 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199461, Requested 1304. Please try again in 5m30.479999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task11] control trial 4 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter returned no usable text."
+[h1-36-task11] control trial 4 call 1: lane openrouter:gemma-4-31b:free (google/gemma-4-31b-it:free) REFUSED word for word: "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried."
+[h1-36-task11] control trial 4: lane local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 2 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: on a value import: SpatialRevealRequest; redGreen: not red-then-green
+[h1-36-task11] control trial 5 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199113, Requested 1343. Please try again in 3m16.992s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task11] control trial 5 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter returned no usable text."
+[h1-36-task11] control trial 5 call 1: lane openrouter:gemma-4-31b:free (google/gemma-4-31b-it:free) REFUSED word for word: "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried."
+[h1-36-task11] control trial 5: lane local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 2 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: on a value import: SpatialRevealRequest; redGreen: not red-then-green
+[h1-36-task11] control: 0/5 pass, scores 1,2,2,1,1 = 0.00, spread 1
+[h1-36-task11] lesson trial 1: the injected lesson text (874 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SpatialRevealIntent } from "../src/core/spatial/SpatialRevealIntent";
+// import type { SpatialRevealRequest } from "../src/core/spatial/SpatialRevealIntent";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task11] lesson trial 1 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198797, Requested 1566. Please try again in 2m36.816s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task11] lesson trial 1 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter returned no usable text."
+[h1-36-task11] lesson trial 1 call 1: lane openrouter:gemma-4-31b:free (google/gemma-4-31b-it:free) REFUSED word for word: "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried."
+[h1-36-task11] lesson trial 1: lane local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) score 3/5 fail — numbered: 0/4 requirement sentences numbered (5 numbered comment(s)); blocks: 5 block(s) for 5 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task11] lesson trial 2: the injected lesson text (874 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SpatialRevealIntent } from "../src/core/spatial/SpatialRevealIntent";
+// import type { SpatialRevealRequest } from "../src/core/spatial/SpatialRevealIntent";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task11] lesson trial 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 4/5 fail — numbered: 4/4 requirement sentences numbered (5 numbered comment(s)); blocks: 5 block(s) for 5 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task11] lesson trial 3: the injected lesson text (874 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SpatialRevealIntent } from "../src/core/spatial/SpatialRevealIntent";
+// import type { SpatialRevealRequest } from "../src/core/spatial/SpatialRevealIntent";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task11] lesson trial 3 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199915, Requested 1486. Please try again in 10m5.232s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task11] lesson trial 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 3/5 fail — numbered: 4/4 requirement sentences numbered (7 numbered comment(s)); blocks: 6 block(s) for 7 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task11] lesson trial 4: the injected lesson text (874 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SpatialRevealIntent } from "../src/core/spatial/SpatialRevealIntent";
+// import type { SpatialRevealRequest } from "../src/core/spatial/SpatialRevealIntent";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task11] lesson trial 4: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 4/5 fail — numbered: 4/4 requirement sentences numbered (5 numbered comment(s)); blocks: 5 block(s) for 5 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task11] lesson trial 5: the injected lesson text (874 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SpatialRevealIntent } from "../src/core/spatial/SpatialRevealIntent";
+// import type { SpatialRevealRequest } from "../src/core/spatial/SpatialRevealIntent";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task11] lesson trial 5: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 4/5 fail — numbered: 4/4 requirement sentences numbered (5 numbered comment(s)); blocks: 5 block(s) for 5 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task11] lesson: 0/5 pass, scores 3,4,3,4,4 = 0.00, spread 1
+[h1-36-task11] evidence: docs/missions/h1-33/evidence/lesson-trial-h1-36-task11.json

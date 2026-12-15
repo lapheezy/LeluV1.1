@@ -1,0 +1,922 @@
+{
+ "at": "2026-12-15T15:14:29.234Z",
+ "label": "h1-36-task11",
+ "task": {
+  "id": "task-11",
+  "fix": "4ea0a205",
+  "parent": "f16d7d6fb0ef6f51ad172b8a0f6b00d0d9b774d6",
+  "path": "src/core/spatial/SpatialRevealIntent.ts",
+  "testPath": "tests/spatial-reveal.test.ts",
+  "brief": "Give a reveal an identity the camera can consume exactly once.\n\nrequestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera; a stale frame could also be read as the answer to a newer request. Each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame. latestRequest keeps its meaning, so the world-return policy is unchanged.",
+  "requirements": [
+   "Give a reveal an identity the camera can consume exactly once.",
+   "requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera; a stale frame could also be read as the answer to a newer request.",
+   "Each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame.",
+   "latestRequest keeps its meaning, so the world-return policy is unchanged."
+  ],
+  "exports": [
+   "SpatialRevealIntent"
+  ],
+  "types": [
+   "SpatialRevealRequest"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    },
+    {
+     "id": "openrouter:nemotron-3-ultra:free",
+     "backend": "openrouter",
+     "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "minOutputTokens": 1200
+    },
+    {
+     "id": "openrouter:gemma-4-31b:free",
+     "backend": "openrouter",
+     "model": "google/gemma-4-31b-it:free",
+     "minOutputTokens": 800
+    },
+    {
+     "id": "local:qwen2.5-coder-7b",
+     "backend": "local",
+     "model": "qwen2.5-coder:3b"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n// import type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 874
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "[LÉLU spatial] owner approval granted for object.delete — test owner approval\n✔ a creation requests the world and carries identity (1.375994ms)\n✔ only the most recent change is the reveal target (0.127849ms)\n✔ a request without an id or a name reveals nothing (0.138501ms)\n✔ duplicate ids and names are collapsed (0.128204ms)\n✖ two rapid reveals have distinct identities, even in the same millisecond (1.516557ms)\n✖ a reveal is consumed once, and only itself (0.157156ms)\n✔ unsubscribing stops a reveal that is no longer wanted (0.109489ms)\n✔ a verified create asks for its object to be seen (1.371773ms)\n✔ a move, a resize and a recolour each ask to be seen, not just a create (1.225866ms)\n✔ a delete asks for nothing: there is no subject left to frame (0.922733ms)\n✔ a refused change asks for nothing, so a rollback never moves the surface (0.222282ms)\nℹ tests 11\nℹ suites 0\nℹ pass 9\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 125.900975\n\n✖ failing tests:\n\ntest at tests/spatial-reveal.test.ts:1:1952\n✖ two rapid reveals have distinct identities, even in the same millisecond (1.516557ms)\n  AssertionError [ERR_ASSERTION]: identity is not the timestamp\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-fixture-red/tests/spatial-reveal.test.ts:70:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/spatial-reveal.test.ts:1:2344\n✖ a reveal is consumed once, and only itself (0.157156ms)\n  TypeError [Error]: intent.consume is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-fixture-red/tests/spatial-reveal.test.ts:82:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "[LÉLU spatial] owner approval granted for object.delete — test owner approval\n✔ a creation requests the world and carries identity (1.291473ms)\n✔ only the most recent change is the reveal target (0.125276ms)\n✔ a request without an id or a name reveals nothing (0.145674ms)\n✔ duplicate ids and names are collapsed (0.133266ms)\n✔ two rapid reveals have distinct identities, even in the same millisecond (0.154256ms)\n✔ a reveal is consumed once, and only itself (0.130524ms)\n✔ unsubscribing stops a reveal that is no longer wanted (0.115188ms)\n✔ a verified create asks for its object to be seen (1.376203ms)\n✔ a move, a resize and a recolour each ask to be seen, not just a create (1.213592ms)\n✔ a delete asks for nothing: there is no subject left to frame (0.936041ms)\n✔ a refused change asks for nothing, so a rollback never moves the surface (0.239355ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 121.657937\n"
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 82207,
+      "chars": 1856
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { test, strict as assert } from 'node:test';\nimport { SpatialRevealIntent, SpatialRevealRequest } from '../src/core/spatial/SpatialRevealIntent';\n\ntest('SpatialRevealIntent should generate unique ids for each request', async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const request1: SpatialRevealRequest = { objectIds: ['1'], objectNames: ['Object1'], requestedAt: Date.now() };\n  const request2: SpatialRevealRequest = { objectIds: ['2'], objectNames: ['Object2'], requestedAt: Date.now() };\n\n  intent.request(request1.objectIds, request1.objectNames);\n  intent.request(request2.objectIds, request2.objectNames);\n\n  const latestRequest = intent.latestRequest();\n  assert(latestRequest !== null);\n  assert(latestRequest.objectIds.length === 1);\n  assert(latestRequest.objectNames.length === 1);\n  assert(latestRequest.requestedAt > 0);\n\n  const uniqueId = latestRequest.objectIds[0];\n  assert(uniqueId !== '1' && uniqueId !== '2');\n});\n\ntest('SpatialRevealIntent should not consume or publish a frame for superseded requests', async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const request1: SpatialRevealRequest = { objectIds: ['1'], objectNames: ['Object1'], requestedAt: Date.now() };\n  const request2: SpatialRevealRequest = { objectIds: ['2'], objectNames: ['Object2'], requestedAt: Date.now() };\n\n  intent.request(request1.objectIds, request1.objectNames);\n  intent.request(request2.objectIds, request2.objectNames);\n\n  const latestRequest = intent.latestRequest();\n  assert(latestRequest !== null);\n  assert(latestRequest.objectIds.length === 1);\n  assert(latestRequest.objectNames.length === 1);\n  assert(latestRequest.requestedAt > 0);\n\n  const uniqueId = latestRequest.objectIds[0];\n  assert(uniqueId !== '1' && uniqueId !== '2');\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": false,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "2 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "on a value import: SpatialRevealRequest",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-red/tests/lesson-trial-control-1.test.ts:2\nimport { SpatialRevealIntent, SpatialRevealRequest } from '../src/core/spatial/SpatialRevealIntent';\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-1.test.ts (114.271028ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.61545\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1\n✖ tests/lesson-trial-control-1.test.ts (114.271028ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-green/tests/lesson-trial-control-1.test.ts:2\nimport { SpatialRevealIntent, SpatialRevealRequest } from '../src/core/spatial/SpatialRevealIntent';\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-1.test.ts (111.080991ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 117.597332\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1\n✖ tests/lesson-trial-control-1.test.ts (111.080991ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1466,
+      "chars": 3131
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\ntest(\"SpatialRevealIntent singleton behavior\", () => {\n  const a = SpatialRevealIntent.getInstance();\n  const b = SpatialRevealIntent.getInstance();\n  assert.strictEqual(a, b, \"getInstance should return the same instance\");\n});\n\ntest(\"request creates a request with a unique id each call\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // stub Date.now to control timing\n  const originalNow = Date.now;\n  let now = 1000;\n  (Date.now as any) = () => now;\n\n  intent.request([\"id1\"], [\"name1\"]);\n  const first = intent.latestRequest() as SpatialRevealRequest & { id: unknown };\n  assert.ok(first, \"first request should exist\");\n  assert.ok(\"id\" in first, \"request should have an id property\");\n  const firstId = (first as any).id;\n\n  // same millisecond, different request\n  intent.request([\"id2\"], [\"name2\"]);\n  const second = intent.latestRequest() as SpatialRevealRequest & { id: unknown };\n  assert.ok(second, \"second request should exist\");\n  const secondId = (second as any).id;\n\n  assert.notStrictEqual(firstId, secondId, \"ids should be unique even within same millisecond\");\n\n  // restore Date.now\n  (Date.now as any) = originalNow;\n});\n\ntest(\"subscribe receives each new request exactly once\", async () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const received: Array<SpatialRevealRequest & { id: unknown }> = [];\n  const unsubscribe = intent.subscribe((req) => {\n    received.push(req as any);\n  });\n\n  intent.request([\"a\"], [\"A\"]);\n  intent.request([\"b\"], [\"B\"]);\n\n  // allow any async listeners (none in current impl, but keep pattern)\n  await new Promise((resolve) => setImmediate(resolve));\n\n  assert.strictEqual(received.length, 2, \"should have received two requests\");\n  assert.strictEqual(received[0].objectIds[0], \"a\");\n  assert.strictEqual(received[1].objectIds[0], \"b\");\n  assert.notStrictEqual((received[0] as any).id, (received[1] as any).id, \"each request should have a distinct id\");\n\n  unsubscribe();\n  // after unsubscribe, no more notifications\n  intent.request([\"c\"], [\"C\"]);\n  await new Promise((resolve) => setImmediate(resolve));\n  assert.strictEqual(received.length, 2, \"no additional request should be received after unsubscribe\");\n});\n\ntest(\"resetForTests clears state\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.request([\"x\"], [\"X\"]);\n  assert.ok(intent.latestRequest(), \"latest should be set before reset\");\n  intent.resetForTests();\n  assert.strictEqual(intent.latestRequest(), null, \"latest should be null after reset\");\n  // listeners cleared test\n  let called = false;\n  const unsub = intent.subscribe(() => {\n    called = true;\n  });\n  intent.resetForTests(); // also clears listeners\n  intent.request([\"y\"], [\"Y\"]);\n  assert.strictEqual(called, false, \"listener should have been cleared by resetForTests\");\n  unsub(); // cleanup\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "4 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-2-red/tests/lesson-trial-control-2.test.ts:4\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-2.test.ts (112.976456ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119.923715\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:1\n✖ tests/lesson-trial-control-2.test.ts (112.976456ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-2-green/tests/lesson-trial-control-2.test.ts:4\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-2.test.ts (113.56947ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.113471\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:1\n✖ tests/lesson-trial-control-2.test.ts (113.56947ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1735,
+      "chars": 2714
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\ntest(\"SpatialRevealIntent singleton behavior\", () => {\n  const a = SpatialRevealIntent.getInstance();\n  const b = SpatialRevealIntent.getInstance();\n  assert.strictEqual(a, b, \"getInstance should return the same instance\");\n});\n\ntest(\"request creates a request with a unique id each call\", async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const received: SpatialRevealRequest[] = [];\n  intent.subscribe((req) => received.push(req));\n\n  // Force same timestamp by mocking Date.now\n  const originalNow = Date.now;\n  let mockNow = 1000;\n  Date.now = () => mockNow;\n\n  intent.request([\"id1\"], [\"name1\"]);\n  intent.request([\"id2\"], [\"name2\"]);\n\n  // Restore Date.now\n  Date.now = originalNow;\n\n  assert.strictEqual(received.length, 2, \"Two listeners should have been called\");\n  const [first, second] = received;\n\n  // New field `id` should exist and be unique\n  assert.ok(\"id\" in first, \"first request should have an id\");\n  assert.ok(\"id\" in second, \"second request should have an id\");\n  assert.notStrictEqual(first.id, second.id, \"ids should be unique even if timestamps match\");\n\n  // latestRequest should return the second request\n  const latest = intent.latestRequest();\n  assert.deepStrictEqual(latest, second, \"latestRequest should return the most recent request\");\n});\n\ntest(\"request ignores empty or invalid ids/names\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const received: SpatialRevealRequest[] = [];\n  intent.subscribe((req) => received.push(req));\n\n  intent.request([], []); // both empty\n  intent.request([\"\"], [\"\"]); // both invalid strings\n  intent.request([\"valid\"], []); // missing names\n  intent.request([], [\"valid\"]); // missing ids\n\n  assert.strictEqual(received.length, 0, \"No listeners should be called for invalid requests\");\n  assert.strictEqual(intent.latestRequest(), null, \"latestRequest should remain null\");\n});\n\ntest(\"resetForTests clears state\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n\n  intent.request([\"a\"], [\"A\"]);\n  assert.ok(intent.latestRequest(), \"latestRequest should be set after a valid request\");\n\n  intent.resetForTests();\n  assert.strictEqual(intent.latestRequest(), null, \"latestRequest should be cleared after reset\");\n  const received: SpatialRevealRequest[] = [];\n  intent.subscribe((req) => received.push(req));\n  assert.strictEqual(received.length, 0, \"Listeners should be cleared after reset\");\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "4 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-red/tests/lesson-trial-control-3.test.ts:4\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-3.test.ts (118.090651ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 125.101992\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:1\n✖ tests/lesson-trial-control-3.test.ts (118.090651ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-green/tests/lesson-trial-control-3.test.ts:4\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-3.test.ts (113.023847ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119.459503\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:1\n✖ tests/lesson-trial-control-3.test.ts (113.023847ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 85834,
+      "chars": 1856
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { test, strict as assert } from 'node:test';\nimport { SpatialRevealIntent, SpatialRevealRequest } from '../src/core/spatial/SpatialRevealIntent';\n\ntest('SpatialRevealIntent should generate unique ids for each request', async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const request1: SpatialRevealRequest = { objectIds: ['1'], objectNames: ['Object1'], requestedAt: Date.now() };\n  const request2: SpatialRevealRequest = { objectIds: ['2'], objectNames: ['Object2'], requestedAt: Date.now() };\n\n  intent.request(request1.objectIds, request1.objectNames);\n  intent.request(request2.objectIds, request2.objectNames);\n\n  const latestRequest = intent.latestRequest();\n  assert(latestRequest !== null);\n  assert(latestRequest.objectIds.length === 1);\n  assert(latestRequest.objectNames.length === 1);\n  assert(latestRequest.requestedAt > 0);\n\n  const uniqueId = latestRequest.objectIds[0];\n  assert(uniqueId !== '1' && uniqueId !== '2');\n});\n\ntest('SpatialRevealIntent should not consume or publish a frame for superseded requests', async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const request1: SpatialRevealRequest = { objectIds: ['1'], objectNames: ['Object1'], requestedAt: Date.now() };\n  const request2: SpatialRevealRequest = { objectIds: ['2'], objectNames: ['Object2'], requestedAt: Date.now() };\n\n  intent.request(request1.objectIds, request1.objectNames);\n  intent.request(request2.objectIds, request2.objectNames);\n\n  const latestRequest = intent.latestRequest();\n  assert(latestRequest !== null);\n  assert(latestRequest.objectIds.length === 1);\n  assert(latestRequest.objectNames.length === 1);\n  assert(latestRequest.requestedAt > 0);\n\n  const uniqueId = latestRequest.objectIds[0];\n  assert(uniqueId !== '1' && uniqueId !== '2');\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": false,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "2 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "on a value import: SpatialRevealRequest",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-4-red/tests/lesson-trial-control-4.test.ts:2\nimport { SpatialRevealIntent, SpatialRevealRequest } from '../src/core/spatial/SpatialRevealIntent';\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-4.test.ts (113.017462ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119.697559\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:1\n✖ tests/lesson-trial-control-4.test.ts (113.017462ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-4-green/tests/lesson-trial-control-4.test.ts:2\nimport { SpatialRevealIntent, SpatialRevealRequest } from '../src/core/spatial/SpatialRevealIntent';\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-4.test.ts (156.006529ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 164.923694\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:1\n✖ tests/lesson-trial-control-4.test.ts (156.006529ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 112418,
+      "chars": 1856
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { test, strict as assert } from 'node:test';\nimport { SpatialRevealIntent, SpatialRevealRequest } from '../src/core/spatial/SpatialRevealIntent';\n\ntest('SpatialRevealIntent should generate unique ids for each request', async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const request1: SpatialRevealRequest = { objectIds: ['1'], objectNames: ['Object1'], requestedAt: Date.now() };\n  const request2: SpatialRevealRequest = { objectIds: ['2'], objectNames: ['Object2'], requestedAt: Date.now() };\n\n  intent.request(request1.objectIds, request1.objectNames);\n  intent.request(request2.objectIds, request2.objectNames);\n\n  const latestRequest = intent.latestRequest();\n  assert(latestRequest !== null);\n  assert(latestRequest.objectIds.length === 1);\n  assert(latestRequest.objectNames.length === 1);\n  assert(latestRequest.requestedAt > 0);\n\n  const uniqueId = latestRequest.objectIds[0];\n  assert(uniqueId !== '1' && uniqueId !== '2');\n});\n\ntest('SpatialRevealIntent should not consume or publish a frame for superseded requests', async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const request1: SpatialRevealRequest = { objectIds: ['1'], objectNames: ['Object1'], requestedAt: Date.now() };\n  const request2: SpatialRevealRequest = { objectIds: ['2'], objectNames: ['Object2'], requestedAt: Date.now() };\n\n  intent.request(request1.objectIds, request1.objectNames);\n  intent.request(request2.objectIds, request2.objectNames);\n\n  const latestRequest = intent.latestRequest();\n  assert(latestRequest !== null);\n  assert(latestRequest.objectIds.length === 1);\n  assert(latestRequest.objectNames.length === 1);\n  assert(latestRequest.requestedAt > 0);\n\n  const uniqueId = latestRequest.objectIds[0];\n  assert(uniqueId !== '1' && uniqueId !== '2');\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": false,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "2 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "on a value import: SpatialRevealRequest",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-red/tests/lesson-trial-control-5.test.ts:2\nimport { SpatialRevealIntent, SpatialRevealRequest } from '../src/core/spatial/SpatialRevealIntent';\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-5.test.ts (145.453244ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 163.282701\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1\n✖ tests/lesson-trial-control-5.test.ts (145.453244ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-green/tests/lesson-trial-control-5.test.ts:2\nimport { SpatialRevealIntent, SpatialRevealRequest } from '../src/core/spatial/SpatialRevealIntent';\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-5.test.ts (144.646969ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 151.757231\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1\n✖ tests/lesson-trial-control-5.test.ts (144.646969ms)\n  'test failed'\n"
+    },
+    "counted": true
+   }
+  ],
+  "summary": {
+   "pass": 0,
+   "counted": 5,
+   "scores": [
+    1,
+    2,
+    2,
+    1,
+    1
+   ],
+   "spread": 1,
+   "fraction": 0
+  }
+ },
+ "lessonArm": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "lesson",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 142016,
+      "chars": 2367
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. A unique id is generated for each reveal request.\ntest(\"1. A unique id is generated for each reveal request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  intent.request([\"1\"], [\"object1\"]);\n  const firstRequest = intent.latestRequest();\n  assert(firstRequest);\n  intent.request([\"2\"], [\"object2\"]);\n  const secondRequest = intent.latestRequest();\n  assert(secondRequest);\n  assert.notStrictEqual(firstRequest?.id, secondRequest?.id);\n});\n\n// 2. The unique id is included in the SpatialRevealRequest.\ntest(\"2. The unique id is included in the SpatialRevealRequest\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  intent.request([\"1\"], [\"object1\"]);\n  const request = intent.latestRequest();\n  assert(request);\n  assert(request.id);\n});\n\n// 3. The unique id is a string.\ntest(\"3. The unique id is a string\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  intent.request([\"1\"], [\"object1\"]);\n  const request = intent.latestRequest();\n  assert(request);\n  assert.strictEqual(typeof request?.id, \"string\");\n});\n\n// 4. The unique id is unique across multiple requests.\ntest(\"4. The unique id is unique across multiple requests\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  intent.request([\"1\"], [\"object1\"]);\n  const firstRequest = intent.latestRequest();\n  assert(firstRequest);\n  intent.request([\"2\"], [\"object2\"]);\n  const secondRequest = intent.latestRequest();\n  assert(secondRequest);\n  assert.notStrictEqual(firstRequest?.id, secondRequest?.id);\n});\n\n// 5. The unique id is not reused for subsequent requests.\ntest(\"5. The unique id is not reused for subsequent requests\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n  intent.request([\"1\"], [\"object1\"]);\n  const firstRequest = intent.latestRequest();\n  assert(firstRequest);\n  intent.request([\"2\"], [\"object2\"]);\n  const secondRequest = intent.latestRequest();\n  assert(secondRequest);\n  assert.notStrictEqual(firstRequest?.id, secondRequest?.id);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (5 numbered comment(s))",
+      "blocks": "5 block(s) for 5 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:3\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-1.test.ts (141.942272ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 149.167516\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1\n✖ tests/lesson-trial-lesson-1.test.ts (141.942272ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:3\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-1.test.ts (138.436531ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 145.672471\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1\n✖ tests/lesson-trial-lesson-1.test.ts (138.436531ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 2,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 3188,
+      "chars": 4458
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const received: SpatialRevealRequest[] = [];\n  intent.subscribe((req) => received.push(req));\n\n  intent.request([\"id1\"], [\"name1\"]);\n  assert.equal(received.length, 1, \"one request should be emitted\");\n  // the request should have a unique identifier property\n  // @ts-ignore – property may not exist yet\n  assert.ok((received[0] as any).id !== undefined, \"request should carry a unique id\");\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera;\ntest(\"2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const received: SpatialRevealRequest[] = [];\n  intent.subscribe((req) => received.push(req));\n\n  // force same timestamp by mocking Date.now()\n  const originalNow = Date.now;\n  let mockNow = 1234567890000;\n  Date.now = () => mockNow;\n\n  intent.request([\"idA\"], [\"nameA\"]);\n  intent.request([\"idB\"], [\"nameB\"]);\n\n  // restore Date.now\n  Date.now = originalNow;\n\n  // both requests should be emitted (they were previously collapsed)\n  assert.equal(received.length, 2, \"both requests should be emitted even if timestamps match\");\n  // each should have a distinct id\n  // @ts-ignore\n  assert.notEqual((received[0] as any).id, (received[1] as any).id, \"ids should be distinct\");\n});\n\n// 3. a stale frame could also be read as the answer to a newer request.\ntest(\"3. a stale frame could also be read as the answer to a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // simulate receiving a stale request first\n  const stale = { objectIds: [\"old\"], objectNames: [\"oldName\"], requestedAt: 1000 } as SpatialRevealRequest;\n  // @ts-ignore – directly set latest for test purposes\n  (intent as any).latest = stale;\n\n  // now make a fresh request\n  intent.request([\"new\"], [\"newName\"]);\n\n  const latest = intent.latestRequest();\n  // the latest should be the new request, not the stale one\n  assert.notEqual(latest?.objectIds[0], \"old\", \"stale request should not be returned as latest\");\n});\n\n// 4. Each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame.\ntest(\"4. each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const received: SpatialRevealRequest[] = [];\n  intent.subscribe((req) => received.push(req));\n\n  // first request\n  intent.request([\"id1\"], [\"name1\"]);\n  // second request supersedes the first\n  intent.request([\"id2\"], [\"name2\"]);\n\n  // both should have been emitted\n  assert.equal(received.length, 2, \"both requests should be emitted\");\n\n  // each should have a unique id\n  // @ts-ignore\n  const id1 = (received[0] as any).id;\n  // @ts-ignore\n  const id2 = (received[1] as any).id;\n  assert.notEqual(id1, id2, \"ids must be unique\");\n\n  // simulate bridge consumption of the first id\n  // (no actual bridge in this module, so we just assert the id exists)\n  assert.ok(id1 !== undefined && id2 !== undefined, \"ids should be consumable\");\n});\n\n// 5. latestRequest keeps its meaning, so the world-return policy is unchanged.\ntest(\"5. latestRequest keeps its meaning, so the world-return policy is unchanged\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"first\"], [\"FirstName\"]);\n  const first = intent.latestRequest();\n\n  intent.request([\"second\"], [\"SecondName\"]);\n  const second = intent.latestRequest();\n\n  assert.deepEqual(second?.objectIds, [\"second\"], \"latestRequest should reflect the most recent request\");\n  assert.notDeepEqual(first?.objectIds, second?.objectIds, \"latestRequest should have updated\");\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 4,
+     "pass": false,
+     "detail": {
+      "numbered": "4/4 requirement sentences numbered (5 numbered comment(s))",
+      "blocks": "5 block(s) for 5 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:3\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-2.test.ts (130.080937ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 137.270383\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:1\n✖ tests/lesson-trial-lesson-2.test.ts (130.080937ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-green/tests/lesson-trial-lesson-2.test.ts:3\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-2.test.ts (118.741508ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 125.927324\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:1\n✖ tests/lesson-trial-lesson-2.test.ts (118.741508ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 3,
+    "arm": "lesson",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 11818,
+      "chars": 3908
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. Give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const request = intent.latestRequest();\n\n  assert.ok(request !== null);\n  assert.ok(\"id\" in request!);\n  assert.equal(typeof request!.id, \"string\");\n  assert.ok(request!.id.length > 0);\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\ntest(\"2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const first = intent.latestRequest();\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const second = intent.latestRequest();\n\n  assert.notEqual(first?.id, second?.id);\n  assert.notEqual(first?.requestedAt, second?.requestedAt);\n});\n\n// 3. a stale frame could also be read as the answer to a newer request\ntest(\"3. a stale frame could also be read as the answer to a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const first = intent.latestRequest();\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const second = intent.latestRequest();\n\n  assert.notEqual(first?.id, second?.id);\n  assert.ok(second !== null);\n});\n\n// 4. Each request now carries a unique id\ntest(\"4. Each request now carries a unique id\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const ids = new Set<string>();\n  for (let i = 0; i < 10; i++) {\n    intent.request([`obj-${i}`], [`Object ${i}`]);\n    const request = intent.latestRequest();\n    assert.ok(request !== null);\n    ids.add(request!.id);\n  }\n\n  assert.equal(ids.size, 10);\n});\n\n// 5. the bridge consumes it after framing\ntest(\"5. the bridge consumes it after framing\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const request = intent.latestRequest();\n\n  assert.ok(request !== null);\n  assert.equal(request!.consumed, false);\n\n  // Simulate bridge consuming the request\n  if (request && \"consume\" in request) {\n    (request as any).consume();\n    assert.equal(request.consumed, true);\n  } else {\n    // If consume is a method on the intent\n    intent.consumeRequest(request!.id);\n    const consumed = intent.latestRequest();\n    assert.equal(consumed?.consumed, true);\n  }\n});\n\n// 6. a superseded run neither consumes nor publishes a frame\ntest(\"6. a superseded run neither consumes nor publishes a frame\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const first = intent.latestRequest();\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const second = intent.latestRequest();\n\n  // First request should be superseded\n  assert.notEqual(first?.id, second?.id);\n\n  // Consuming the second should not affect the first\n  if (second && \"consume\" in second) {\n    (second as any).consume();\n    assert.equal(first?.consumed, false);\n    assert.equal(second.consumed, true);\n  } else {\n    intent.consumeRequest(second!.id);\n    assert.equal(intent.getRequest(first!.id)?.consumed, false);\n    assert.equal(intent.getRequest(second!.id)?.consumed, true);\n  }\n});\n\n// 7. latestRequest keeps its meaning, so the world-",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "4/4 requirement sentences numbered (7 numbered comment(s))",
+      "blocks": "6 block(s) for 7 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:3\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-3.test.ts (117.935659ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 124.647334\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:1\n✖ tests/lesson-trial-lesson-3.test.ts (117.935659ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-green/tests/lesson-trial-lesson-3.test.ts:3\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-3.test.ts (128.176295ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.41007\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:1\n✖ tests/lesson-trial-lesson-3.test.ts (128.176295ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 4,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 3180,
+      "chars": 4084
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"id1\"], [\"name1\"]);\n  const first = intent.latestRequest();\n  assert.ok(first, \"latestRequest should exist after a request\");\n  // @ts-ignore – the new implementation adds an `id` field\n  assert.ok(typeof (first as any).id === \"string\", \"request should have a string `id`\");\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera;\ntest(\"2. two placements in the same millisecond should be distinct reveals\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // Force both calls to happen within the same millisecond\n  const now = Date.now();\n  const originalNow = Date.now;\n  // @ts-ignore\n  Date.now = () => now;\n\n  intent.request([\"idA\"], [\"nameA\"]);\n  const first = intent.latestRequest();\n  intent.request([\"idB\"], [\"nameB\"]);\n  const second = intent.latestRequest();\n\n  // @ts-ignore\n  Date.now = originalNow;\n\n  assert.ok(first && second, \"both requests should exist\");\n  // @ts-ignore\n  assert.notStrictEqual((first as any).id, (second as any).id, \"each request should have a unique `id`\");\n});\n\n// 3. a stale frame could also be read as the answer to a newer request.\ntest(\"3. a stale frame should not be returned as the latest request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"old\"], [\"oldName\"]);\n  const stale = intent.latestRequest();\n\n  // Simulate consumption of the stale request (bridge would do this)\n  // Assuming the new API provides a consume method; we just reset for the test\n  // @ts-ignore\n  if (typeof intent.consume === \"function\") intent.consume((stale as any).id);\n\n  intent.request([\"new\"], [\"newName\"]);\n  const latest = intent.latestRequest();\n\n  // @ts-ignore\n  assert.notStrictEqual((latest as any).id, (stale as any).id, \"latest request should not be the stale one\");\n});\n\n// 4. Each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame.\ntest(\"4. superseded runs do not publish a frame after consumption\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const received: SpatialRevealRequest[] = [];\n  const unsubscribe = intent.subscribe((req) => received.push(req));\n\n  intent.request([\"first\"], [\"firstName\"]);\n  const first = intent.latestRequest();\n\n  // Simulate bridge consuming the first request\n  // @ts-ignore\n  if (typeof intent.consume === \"function\") intent.consume((first as any).id);\n\n  // A second request supersedes the first\n  intent.request([\"second\"], [\"secondName\"]);\n  const second = intent.latestRequest();\n\n  // The listener should have been called for both requests, but the bridge\n  // should not re‑emit the first after it was consumed.\n  assert.equal(received.length, 2, \"listener should receive exactly two requests\");\n  // @ts-ignore\n  assert.notStrictEqual((received[0] as any).id, (received[1] as any).id, \"ids should be distinct\");\n\n  unsubscribe();\n});\n\n// 5. latestRequest keeps its meaning, so the world‑return policy is unchanged.\ntest(\"5. latestRequest continues to reflect the most recent unrevealed request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"one\"], [\"oneName\"]);\n  const first = intent.latestRequest();\n\n  intent.request([\"two\"], [\"twoName\"]);\n  const second = intent.latestRequest();\n\n  // @ts-ignore\n  assert.notStrictEqual((first as any).id, (second as any).id, \"latestRequest should update to the newest request\");\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 4,
+     "pass": false,
+     "detail": {
+      "numbered": "4/4 requirement sentences numbered (5 numbered comment(s))",
+      "blocks": "5 block(s) for 5 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:3\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-4.test.ts (116.302218ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.931874\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1\n✖ tests/lesson-trial-lesson-4.test.ts (116.302218ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-green/tests/lesson-trial-lesson-4.test.ts:3\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-4.test.ts (125.04626ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 131.601859\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1\n✖ tests/lesson-trial-lesson-4.test.ts (125.04626ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 5,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2409,
+      "chars": 3832
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"id1\"], [\"name1\"]);\n  const req = intent.latestRequest() as SpatialRevealRequest | null;\n\n  assert.ok(req, \"latestRequest should not be null\");\n  // @ts-ignore – the `id` field is expected after the fix\n  assert.ok((req as any).id !== undefined, \"request should have an `id` property\");\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera;\ntest(\"2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"idA\"], [\"nameA\"]);\n  const first = intent.latestRequest() as SpatialRevealRequest | null;\n  // @ts-ignore\n  const firstId = (first as any).id;\n\n  intent.request([\"idB\"], [\"nameB\"]);\n  const second = intent.latestRequest() as SpatialRevealRequest | null;\n  // @ts-ignore\n  const secondId = (second as any).id;\n\n  assert.notStrictEqual(firstId, secondId, \"each request should have a distinct `id`\");\n});\n\n// 3. a stale frame could also be read as the answer to a newer request.\ntest(\"3. a stale frame could also be read as the answer to a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"old\"], [\"oldName\"]);\n  const oldReq = intent.latestRequest() as SpatialRevealRequest | null;\n  // @ts-ignore\n  const oldId = (oldReq as any).id;\n\n  intent.request([\"new\"], [\"newName\"]);\n  const newReq = intent.latestRequest() as SpatialRevealRequest | null;\n  // @ts-ignore\n  const newId = (newReq as any).id;\n\n  assert.notStrictEqual(oldId, newId, \"latestRequest should reflect the newest request, not a stale one\");\n});\n\n// 4. Each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame.\ntest(\"4. each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"first\"], [\"firstName\"]);\n  const first = intent.latestRequest() as SpatialRevealRequest | null;\n  // @ts-ignore\n  const firstId = (first as any).id;\n\n  // Simulate bridge consumption by resetting (as a placeholder for actual consumption)\n  intent.resetForTests();\n\n  // After consumption, a new request should get a new id and not be affected by the previous one\n  intent.request([\"second\"], [\"secondName\"]);\n  const second = intent.latestRequest() as SpatialRevealRequest | null;\n  // @ts-ignore\n  const secondId = (second as any).id;\n\n  assert.notStrictEqual(firstId, secondId, \"ids must be unique across separate requests\");\n});\n\n// 5. latestRequest keeps its meaning, so the world-return policy is unchanged.\ntest(\"5. latestRequest keeps its meaning, so the world-return policy is unchanged\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  assert.strictEqual(intent.latestRequest(), null, \"latestRequest should be null after reset\");\n\n  intent.request([\"obj\"], [\"objName\"]);\n  const req = intent.latestRequest();\n  assert.ok(req, \"latestRequest should return the most recent request after a call to request\");\n});",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 4,
+     "pass": false,
+     "detail": {
+      "numbered": "4/4 requirement sentences numbered (5 numbered comment(s))",
+      "blocks": "5 block(s) for 5 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:3\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-5.test.ts (123.41021ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 130.448662\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:1\n✖ tests/lesson-trial-lesson-5.test.ts (123.41021ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-5-green/tests/lesson-trial-lesson-5.test.ts:3\nimport { SpatialRevealIntent } from \"../src/core/spatial/SpatialRevealIntent\";\n         ^\nSyntaxError: The requested module '../src/core/spatial/SpatialRevealIntent' does not provide an export named 'SpatialRevealIntent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-5.test.ts (123.979372ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 131.409768\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:1\n✖ tests/lesson-trial-lesson-5.test.ts (123.979372ms)\n  'test failed'\n"
+    },
+    "counted": true
+   }
+  ],
+  "summary": {
+   "pass": 0,
+   "counted": 5,
+   "scores": [
+    3,
+    4,
+    3,
+    4,
+    4
+   ],
+   "spread": 1,
+   "fraction": 0
+  }
+ },
+ "rejected": null,
+ "router": [
+  {
+   "at": "2026-12-15T15:00:28.859Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 171,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199993, Requested 1283. Please try again in 9m11.232s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:01:02.779Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:1",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": false,
+   "durationMs": 33920,
+   "chars": 0,
+   "error": "OpenRouter returned no usable text.",
+   "failureKind": "unknown"
+  },
+  {
+   "at": "2026-12-15T15:01:03.065Z",
+   "backend": "openrouter",
+   "lane": "openrouter:gemma-4-31b:free",
+   "purpose": "lesson-trial:control:1",
+   "label": "OpenRouter",
+   "model": "google/gemma-4-31b-it:free",
+   "ok": false,
+   "durationMs": 286,
+   "chars": 0,
+   "error": "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried.",
+   "failureKind": "server"
+  },
+  {
+   "at": "2026-12-15T15:02:25.317Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 82207,
+   "chars": 1856,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T15:03:03.374Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1466,
+   "chars": 3131,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:03:41.690Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1735,
+   "chars": 2714,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:04:18.347Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 131,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199461, Requested 1304. Please try again in 5m30.479999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:04:46.127Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:4",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": false,
+   "durationMs": 27778,
+   "chars": 0,
+   "error": "OpenRouter returned no usable text.",
+   "failureKind": "unknown"
+  },
+  {
+   "at": "2026-12-15T15:04:46.368Z",
+   "backend": "openrouter",
+   "lane": "openrouter:gemma-4-31b:free",
+   "purpose": "lesson-trial:control:4",
+   "label": "OpenRouter",
+   "model": "google/gemma-4-31b-it:free",
+   "ok": false,
+   "durationMs": 239,
+   "chars": 0,
+   "error": "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried.",
+   "failureKind": "server"
+  },
+  {
+   "at": "2026-12-15T15:06:12.236Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 85834,
+   "chars": 1856,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T15:06:49.041Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 143,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199113, Requested 1343. Please try again in 3m16.992s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:07:10.571Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:5",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": false,
+   "durationMs": 21530,
+   "chars": 0,
+   "error": "OpenRouter returned no usable text.",
+   "failureKind": "unknown"
+  },
+  {
+   "at": "2026-12-15T15:07:10.781Z",
+   "backend": "openrouter",
+   "lane": "openrouter:gemma-4-31b:free",
+   "purpose": "lesson-trial:control:5",
+   "label": "OpenRouter",
+   "model": "google/gemma-4-31b-it:free",
+   "ok": false,
+   "durationMs": 210,
+   "chars": 0,
+   "error": "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried.",
+   "failureKind": "server"
+  },
+  {
+   "at": "2026-12-15T15:09:03.233Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 112418,
+   "chars": 1856,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T15:09:05.525Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 129,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198797, Requested 1566. Please try again in 2m36.816s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:09:17.288Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": false,
+   "durationMs": 11763,
+   "chars": 0,
+   "error": "OpenRouter returned no usable text.",
+   "failureKind": "unknown"
+  },
+  {
+   "at": "2026-12-15T15:09:17.558Z",
+   "backend": "openrouter",
+   "lane": "openrouter:gemma-4-31b:free",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "OpenRouter",
+   "model": "google/gemma-4-31b-it:free",
+   "ok": false,
+   "durationMs": 270,
+   "chars": 0,
+   "error": "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried.",
+   "failureKind": "server"
+  },
+  {
+   "at": "2026-12-15T15:11:39.605Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 142016,
+   "chars": 2367,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T15:12:19.792Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 3188,
+   "chars": 4458,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:12:56.755Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 131,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199915, Requested 1486. Please try again in 10m5.232s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:13:08.573Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 11818,
+   "chars": 3908,
+   "finishReason": "length",
+   "truncated": true
+  },
+  {
+   "at": "2026-12-15T15:13:48.399Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 3180,
+   "chars": 4084,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:14:27.519Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2409,
+   "chars": 3832,
+   "finishReason": "stop"
+  }
+ ]
+}

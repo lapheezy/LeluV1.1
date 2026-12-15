@@ -1,0 +1,143 @@
+[h1-36-task10] mined task-10: parent 4bd7088e → fix 0b576c3a; module src/core/router/ToolMarkup.ts; its test tests/cognition-context-routing.test.ts
+[h1-36-task10] brief: Never show a tool-call payload as her answer, whichever tool it names cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply. bareActionTool() 
+[h1-36-task10] 3 requirement sentence(s):
+  1. Never show a tool-call payload as her answer, whichever tool it names
+  2. cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply.
+  3. bareActionTool() is strict: the whole reply must parse as action objects with a tool-id-shaped name and an arguments key, so JSON a person asked for is left alone.
+[h1-36-task10] fixture check (its own test, 2/15 tests name the module's exports): broken copy exit 1 FAIL (right); good copy exit 0 PASS (right) → fixture valid
+[h1-36-task10] control trial 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 2/5 fail — numbered: 0/3 requirement sentences numbered (0 numbered comment(s)); blocks: 9 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] control trial 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 2/5 fail — numbered: 0/3 requirement sentences numbered (0 numbered comment(s)); blocks: 7 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[node-llama-cpp] load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[h1-36-task10] control trial 3 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198920, Requested 1416. Please try again in 2m25.152s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] control trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied with a body that is not JSON."
+[h1-36-task10] control trial 3 call 1: lane openrouter:gemma-4-31b:free (google/gemma-4-31b-it:free) REFUSED word for word: "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried."
+[h1-36-task10] control trial 3: lane local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) score 2/5 fail — numbered: 0/3 requirement sentences numbered (0 numbered comment(s)); blocks: 4 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] control trial 4: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 2/5 fail — numbered: 0/3 requirement sentences numbered (0 numbered comment(s)); blocks: 16 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] control trial 5 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199915, Requested 2032. Please try again in 14m1.104s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] control trial 5 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied with a body that is not JSON."
+[h1-36-task10] control trial 5 call 1: lane openrouter:gemma-4-31b:free (google/gemma-4-31b-it:free) REFUSED word for word: "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried."
+[h1-36-task10] control trial 5: lane local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) score 2/5 fail — numbered: 0/3 requirement sentences numbered (0 numbered comment(s)); blocks: 4 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] control: 0/5 pass, scores 2,2,2,2,2 = 0.00, spread 0
+[h1-36-task10] lesson trial 1: the injected lesson text (884 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from "../src/core/router/ToolMarkup";
+// import type {  } from "../src/core/router/ToolMarkup";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task10] lesson trial 1 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199507, Requested 1651. Please try again in 8m20.256s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] lesson trial 1 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter returned no usable text."
+[h1-36-task10] lesson trial 1 call 1: lane openrouter:gemma-4-31b:free (google/gemma-4-31b-it:free) REFUSED word for word: "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried."
+[h1-36-task10] lesson trial 1: lane local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) score 3/5 fail — numbered: 0/3 requirement sentences numbered (14 numbered comment(s)); blocks: 14 block(s) for 14 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] lesson trial 2: the injected lesson text (884 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from "../src/core/router/ToolMarkup";
+// import type {  } from "../src/core/router/ToolMarkup";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task10] lesson trial 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 4/5 fail — numbered: 3/3 requirement sentences numbered (3 numbered comment(s)); blocks: 3 block(s) for 3 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] lesson trial 3: the injected lesson text (884 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from "../src/core/router/ToolMarkup";
+// import type {  } from "../src/core/router/ToolMarkup";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task10] lesson trial 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 4/5 fail — numbered: 3/3 requirement sentences numbered (4 numbered comment(s)); blocks: 4 block(s) for 4 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] lesson trial 4: the injected lesson text (884 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from "../src/core/router/ToolMarkup";
+// import type {  } from "../src/core/router/ToolMarkup";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task10] lesson trial 4 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198580, Requested 1690. Please try again in 1m56.64s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] lesson trial 4 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter returned no usable text."
+[h1-36-task10] lesson trial 4 call 1: lane openrouter:gemma-4-31b:free (google/gemma-4-31b-it:free) REFUSED word for word: "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried."
+[h1-36-task10] lesson trial 4: lane local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) score 3/5 fail — numbered: 0/3 requirement sentences numbered (14 numbered comment(s)); blocks: 14 block(s) for 14 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] lesson trial 5: the injected lesson text (884 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from "../src/core/router/ToolMarkup";
+// import type {  } from "../src/core/router/ToolMarkup";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task10] lesson trial 5: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 4/5 fail — numbered: 3/3 requirement sentences numbered (7 numbered comment(s)); blocks: 7 block(s) for 7 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] lesson: 0/5 pass, scores 3,4,4,3,4 = 0.00, spread 1
+[h1-36-task10] evidence: docs/missions/h1-33/evidence/lesson-trial-h1-36-task10.json

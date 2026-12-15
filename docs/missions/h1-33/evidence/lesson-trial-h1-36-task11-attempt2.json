@@ -1,0 +1,890 @@
+{
+ "at": "2026-12-15T15:32:05.973Z",
+ "label": "h1-36-task11",
+ "task": {
+  "id": "task-11",
+  "fix": "4ea0a205",
+  "parent": "f16d7d6fb0ef6f51ad172b8a0f6b00d0d9b774d6",
+  "path": "src/core/spatial/SpatialRevealIntent.ts",
+  "testPath": "tests/spatial-reveal.test.ts",
+  "brief": "Give a reveal an identity the camera can consume exactly once.\n\nrequestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera; a stale frame could also be read as the answer to a newer request. Each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame. latestRequest keeps its meaning, so the world-return policy is unchanged.",
+  "requirements": [
+   "Give a reveal an identity the camera can consume exactly once.",
+   "requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera; a stale frame could also be read as the answer to a newer request.",
+   "Each request now carries a unique id, the bridge consumes it after framing, and a superseded run neither consumes nor publishes a frame.",
+   "latestRequest keeps its meaning, so the world-return policy is unchanged."
+  ],
+  "exports": [],
+  "types": [
+   "SpatialRevealRequest"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    },
+    {
+     "id": "openrouter:nemotron-3-ultra:free",
+     "backend": "openrouter",
+     "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "minOutputTokens": 1200
+    },
+    {
+     "id": "openrouter:gemma-4-31b:free",
+     "backend": "openrouter",
+     "model": "google/gemma-4-31b-it:free",
+     "minOutputTokens": 800
+    },
+    {
+     "id": "local:qwen2.5-coder-7b",
+     "backend": "local",
+     "model": "qwen2.5-coder:3b"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\n// import type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 870
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "[LÉLU spatial] owner approval granted for object.delete — test owner approval\n✔ a creation requests the world and carries identity (1.312901ms)\n✔ only the most recent change is the reveal target (0.128409ms)\n✔ a request without an id or a name reveals nothing (0.161161ms)\n✔ duplicate ids and names are collapsed (0.152695ms)\n✖ two rapid reveals have distinct identities, even in the same millisecond (1.556794ms)\n✖ a reveal is consumed once, and only itself (0.179016ms)\n✔ unsubscribing stops a reveal that is no longer wanted (0.1131ms)\n✔ a verified create asks for its object to be seen (1.374574ms)\n✔ a move, a resize and a recolour each ask to be seen, not just a create (1.324482ms)\n✔ a delete asks for nothing: there is no subject left to frame (0.953716ms)\n✔ a refused change asks for nothing, so a rollback never moves the surface (0.31447ms)\nℹ tests 11\nℹ suites 0\nℹ pass 9\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.972994\n\n✖ failing tests:\n\ntest at tests/spatial-reveal.test.ts:1:1952\n✖ two rapid reveals have distinct identities, even in the same millisecond (1.556794ms)\n  AssertionError [ERR_ASSERTION]: identity is not the timestamp\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-fixture-red/tests/spatial-reveal.test.ts:70:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/spatial-reveal.test.ts:1:2344\n✖ a reveal is consumed once, and only itself (0.179016ms)\n  TypeError [Error]: intent.consume is not a function\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-fixture-red/tests/spatial-reveal.test.ts:82:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "[LÉLU spatial] owner approval granted for object.delete — test owner approval\n✔ a creation requests the world and carries identity (1.276944ms)\n✔ only the most recent change is the reveal target (0.140494ms)\n✔ a request without an id or a name reveals nothing (0.138795ms)\n✔ duplicate ids and names are collapsed (0.156238ms)\n✔ two rapid reveals have distinct identities, even in the same millisecond (0.153864ms)\n✔ a reveal is consumed once, and only itself (0.1481ms)\n✔ unsubscribing stops a reveal that is no longer wanted (0.13474ms)\n✔ a verified create asks for its object to be seen (1.384774ms)\n✔ a move, a resize and a recolour each ask to be seen, not just a create (1.308198ms)\n✔ a delete asks for nothing: there is no subject left to frame (1.221807ms)\n✔ a refused change asks for nothing, so a rollback never moves the surface (0.29646ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.582178\n"
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 21514,
+      "chars": 1234
+     }
+    ],
+    "refusals": [],
+    "testFile": "import SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\nimport { test, describe, beforeEach, afterEach } from \"node:test\";\nimport { strictEqual, deepStrictEqual, ok, notStrictEqual, rejects } from \"node:assert\";\n\ndescribe(\"SpatialRevealIntent — unique id and consumption\", () => {\n  let intent: SpatialRevealIntent;\n\n  beforeEach(() => {\n    intent = SpatialRevealIntent.getInstance();\n    intent.resetForTests();\n  });\n\n  afterEach(() => {\n    intent.resetForTests();\n  });\n\n  test(\"each request receives a unique id\", () => {\n    intent.request([\"a\"], [\"A\"]);\n    const first = intent.latestRequest();\n    ok(first, \"first request exists\");\n    ok(typeof first!.id === \"string\" && first!.id.length > 0, \"first has id\");\n\n    intent.request([\"b\"], [\"B\"]);\n    const second = intent.latestRequest();\n    ok(second, \"second request exists\");\n    notStrictEqual(first!.id, second!.id, \"ids differ\");\n  });\n\n  test(\"latestRequest returns the most recent request with its id\", () => {\n    intent.request([\"x\"], [\"X\"]);\n    const r1 = intent.latestRequest();\n    intent.request([\"y\"], [\"Y\"]);\n    const r2 = intent.latestRequest();",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "2 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nError: Transform failed with 1 error:\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-red/tests/lesson-trial-control-1.test.ts:34:38: ERROR: Unexpected end of file\n    at failureErrorWithLog (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1748:15)\n    at /workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1017:50\n    at responseCallbacks.<computed> (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:884:9)\n    at handleIncomingPacket (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:939:12)\n    at Socket.readFromStdout (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:862:7)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Readable.push (node:internal/streams/readable:400:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {\n  name: 'TransformError'\n}\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-1.test.ts (127.530413ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 134.702204\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1\n✖ tests/lesson-trial-control-1.test.ts (127.530413ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nError: Transform failed with 1 error:\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-1-green/tests/lesson-trial-control-1.test.ts:34:38: ERROR: Unexpected end of file\n    at failureErrorWithLog (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1748:15)\n    at /workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1017:50\n    at responseCallbacks.<computed> (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:884:9)\n    at handleIncomingPacket (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:939:12)\n    at Socket.readFromStdout (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:862:7)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Readable.push (node:internal/streams/readable:400:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {\n  name: 'TransformError'\n}\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-1.test.ts (107.579456ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 113.994036\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1\n✖ tests/lesson-trial-control-1.test.ts (107.579456ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2148,
+      "chars": 3107
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\ntest(\"SpatialRevealIntent singleton behavior\", () => {\n  const intent1 = SpatialRevealIntent.getInstance();\n  const intent2 = SpatialRevealIntent.getInstance();\n  assert.strictEqual(intent1, intent2, \"getInstance should return the same instance\");\n});\n\ntest(\"request creates a reveal with a unique identifier\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // First request\n  intent.request([\"id1\"], [\"name1\"]);\n  const first = intent.latestRequest() as SpatialRevealRequest & { id: unknown };\n  assert.ok(first, \"first request should exist\");\n  assert.ok(\"id\" in first, \"first request should have an 'id' property\");\n  const firstId = (first as any).id;\n\n  // Simulate another request in the same millisecond\n  const now = Date.now();\n  // Mock Date.now to return the same timestamp for both calls\n  const originalNow = Date.now;\n  (Date as any).now = () => now;\n\n  intent.request([\"id2\"], [\"name2\"]);\n  const second = intent.latestRequest() as SpatialRevealRequest & { id: unknown };\n  assert.ok(second, \"second request should exist\");\n  assert.ok(\"id\" in second, \"second request should have an 'id' property\");\n  const secondId = (second as any).id;\n\n  // Restore Date.now\n  (Date as any).now = originalNow;\n\n  // The ids must be different even if the timestamp is the same\n  assert.notStrictEqual(firstId, secondId, \"each request should have a unique id\");\n});\n\ntest(\"subscribe receives each distinct request\", async () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const received: Array<SpatialRevealRequest & { id: unknown }> = [];\n\n  const unsubscribe = intent.subscribe((req) => {\n    received.push(req as any);\n  });\n\n  // First request\n  intent.request([\"a\"], [\"A\"]);\n  // Second request\n  intent.request([\"b\"], [\"B\"]);\n\n  // Allow any async listeners (if any) to run\n  await new Promise((resolve) => setImmediate(resolve));\n\n  assert.strictEqual(received.length, 2, \"should have received two requests\");\n  assert.notStrictEqual(\n    (received[0] as any).id,\n    (received[1] as any).id,\n    \"each received request should have a distinct id\"\n  );\n\n  unsubscribe();\n});\n\ntest(\"resetForTests clears state and listeners\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  let called = false;\n  const unsubscribe = intent.subscribe(() => {\n    called = true;\n  });\n\n  intent.request([\"x\"], [\"X\"]);\n  assert.ok(called, \"listener should be called before reset\");\n\n  intent.resetForTests();\n\n  // After reset, latestRequest should be null\n  assert.strictEqual(intent.latestRequest(), null, \"latestRequest should be null after reset\");\n\n  // Listener should have been removed\n  called = false;\n  intent.request([\"y\"], [\"Y\"]);\n  assert.strictEqual(called, false, \"listener should not be called after reset\");\n\n  unsubscribe(); // cleanup\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": true
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "4 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ SpatialRevealIntent singleton behavior (0.639847ms)\n✖ request creates a reveal with a unique identifier (1.450127ms)\n✖ subscribe receives each distinct request (6.472824ms)\n✔ resetForTests clears state and listeners (0.402923ms)\nℹ tests 4\nℹ suites 0\nℹ pass 2\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 141.64723\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:372\n✖ request creates a reveal with a unique identifier (1.450127ms)\n  AssertionError [ERR_ASSERTION]: first request should have an 'id' property\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-2-red/tests/lesson-trial-control-2.test.ts:21:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-2.test.ts:1:1092\n✖ subscribe receives each distinct request (6.472824ms)\n  AssertionError [ERR_ASSERTION]: each received request should have a distinct id\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-2-red/tests/lesson-trial-control-2.test.ts:62:10)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ SpatialRevealIntent singleton behavior (0.603547ms)\n✔ request creates a reveal with a unique identifier (0.25345ms)\n✔ subscribe receives each distinct request (4.455151ms)\n✔ resetForTests clears state and listeners (0.264219ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 134.129316\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2135,
+      "chars": 1857
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\ntest(\"each reveal request should have a unique identifier\", async (t) => {\n  // Arrange: get a fresh singleton and clear state\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // Stub Date.now to return a constant value so the timestamp cannot be used as a unique key\n  const originalNow = Date.now;\n  Date.now = () => 1234567890;\n\n  const captured: SpatialRevealRequest[] = [];\n  const unsubscribe = intent.subscribe((req) => captured.push(req));\n\n  // Act: fire two requests in the same \"millisecond\"\n  intent.request([\"id1\"], [\"name1\"]);\n  intent.request([\"id2\"], [\"name2\"]);\n\n  // Cleanup the stub\n  Date.now = originalNow;\n  unsubscribe();\n\n  // Assert: we should have captured two distinct request objects\n  assert.equal(captured.length, 2, \"two requests should have been captured\");\n\n  const [first, second] = captured;\n\n  // The new implementation is expected to add a unique `id` field to each request\n  // (the test will fail before the fix because the field does not exist)\n  assert.ok(\"id\" in first, \"first request should have an `id` property\");\n  assert.ok(\"id\" in second, \"second request should have an `id` property\");\n\n  // The ids must be different even though the timestamps are identical\n  assert.notEqual(\n    (first as any).id,\n    (second as any).id,\n    \"each request should have a distinct `id` value\"\n  );\n\n  // The rest of the payload should remain unchanged\n  assert.deepEqual(first.objectIds, [\"id1\"]);\n  assert.deepEqual(first.objectNames, [\"name1\"]);\n  assert.deepEqual(second.objectIds, [\"id2\"]);\n  assert.deepEqual(second.objectNames, [\"name2\"]);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": true
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "1 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ each reveal request should have a unique identifier (1.772721ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 171.832842\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:141\n✖ each reveal request should have a unique identifier (1.772721ms)\n  AssertionError [ERR_ASSERTION]: first request should have an `id` property\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-3-red/tests/lesson-trial-control-3.test.ts:33:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ each reveal request should have a unique identifier (1.389207ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 155.678168\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1703,
+      "chars": 2468
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\ntest(\"SpatialRevealIntent should generate unique request ids\", async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // First request\n  intent.request([\"obj1\"], [\"name1\"]);\n  const first = intent.latestRequest() as SpatialRevealRequest & { id: unknown };\n  assert.ok(first, \"first request should exist\");\n  assert.ok(\"id\" in first, \"first request should have an id\");\n  const firstId = (first as any).id;\n\n  // Simulate another request in the same millisecond\n  const now = Date.now();\n  // Mock Date.now to return the same timestamp for both calls\n  const originalNow = Date.now;\n  (Date as any).now = () => now;\n\n  intent.request([\"obj2\"], [\"name2\"]);\n  const second = intent.latestRequest() as SpatialRevealRequest & { id: unknown };\n  assert.ok(second, \"second request should exist\");\n  assert.ok(\"id\" in second, \"second request should have an id\");\n  const secondId = (second as any).id;\n\n  // Restore Date.now\n  (Date as any).now = originalNow;\n\n  // IDs must be distinct even if timestamps are equal\n  assert.notStrictEqual(firstId, secondId, \"request ids should be unique\");\n\n  // Ensure listeners receive the request with the id\n  let receivedId: unknown = null;\n  const unsubscribe = intent.subscribe((req) => {\n    receivedId = (req as any).id;\n  });\n\n  intent.request([\"obj3\"], [\"name3\"]);\n  const third = intent.latestRequest() as SpatialRevealRequest & { id: unknown };\n  assert.ok(third, \"third request should exist\");\n  assert.strictEqual(receivedId, (third as any).id, \"listener should receive the correct request id\");\n\n  unsubscribe();\n});\n\ntest(\"latestRequest should always return the most recent request\", async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"a\"], [\"A\"]);\n  const first = intent.latestRequest() as SpatialRevealRequest;\n  assert.deepEqual(first.objectIds, [\"a\"]);\n  assert.deepEqual(first.objectNames, [\"A\"]);\n\n  intent.request([\"b\"], [\"B\"]);\n  const second = intent.latestRequest() as SpatialRevealRequest;\n  assert.deepEqual(second.objectIds, [\"b\"]);\n  assert.deepEqual(second.objectNames, [\"B\"]);\n  assert.notStrictEqual(second, first, \"latestRequest should return a new object\");\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": true
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "2 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ SpatialRevealIntent should generate unique request ids (2.382153ms)\n✔ latestRequest should always return the most recent request (0.71264ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 204.463957\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:141\n✖ SpatialRevealIntent should generate unique request ids (2.382153ms)\n  AssertionError [ERR_ASSERTION]: first request should have an id\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-4-red/tests/lesson-trial-control-4.test.ts:14:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ SpatialRevealIntent should generate unique request ids (0.826984ms)\n✔ latestRequest should always return the most recent request (0.896129ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 168.277668\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 132702,
+      "chars": 2299
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { test, strict as assert } from 'node:test';\nimport SpatialRevealIntent, { SpatialRevealRequest } from '../src/core/spatial/SpatialRevealIntent';\n\ntest('SpatialRevealIntent should generate unique ids for each request', async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const request1 = intent.request(['obj1'], ['name1']);\n  const request2 = intent.request(['obj2'], ['name2']);\n\n  const latestRequest1 = intent.latestRequest();\n  const latestRequest2 = intent.latestRequest();\n\n  assert.notStrictEqual(latestRequest1, latestRequest2, 'Latest requests should be different');\n  assert.notStrictEqual(latestRequest1?.objectIds, latestRequest2?.objectIds, 'Object ids should be different');\n  assert.notStrictEqual(latestRequest1?.objectNames, latestRequest2?.objectNames, 'Object names should be different');\n  assert.notStrictEqual(latestRequest1?.requestedAt, latestRequest2?.requestedAt, 'Requested at should be different');\n});\n\ntest('SpatialRevealIntent should not consume or publish frames for superseded requests', async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const request1 = intent.request(['obj1'], ['name1']);\n  const request2 = intent.request(['obj2'], ['name2']);\n\n  const latestRequest = intent.latestRequest();\n  assert.strictEqual(latestRequest?.objectIds, ['obj2'], 'Latest request should be the second one');\n  assert.strictEqual(latestRequest?.objectNames, ['name2'], 'Latest request should be the second one');\n  assert.strictEqual(latestRequest?.requestedAt, request2.requestedAt, 'Latest request should be the second one');\n});\n\ntest('SpatialRevealIntent should return the most recent reveal', async (t) => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request(['obj1'], ['name1']);\n  intent.request(['obj2'], ['name2']);\n\n  const latestRequest = intent.latestRequest();\n  assert.strictEqual(latestRequest?.objectIds, ['obj2'], 'Latest request should be the second one');\n  assert.strictEqual(latestRequest?.objectNames, ['name2'], 'Latest request should be the second one');\n  assert.strictEqual(latestRequest?.requestedAt, intent.request(['obj2'], ['name2']).requestedAt, 'Latest request should be the second one');\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 2,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "3 block(s) for 0 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-red/tests/lesson-trial-control-5.test.ts:1\nimport { test, strict as assert } from 'node:test';\n               ^\nSyntaxError: The requested module 'node:test' does not provide an export named 'strict'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-5.test.ts (138.79759ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 146.131536\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1\n✖ tests/lesson-trial-control-5.test.ts (138.79759ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-control-5-green/tests/lesson-trial-control-5.test.ts:1\nimport { test, strict as assert } from 'node:test';\n               ^\nSyntaxError: The requested module 'node:test' does not provide an export named 'strict'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-5.test.ts (148.881924ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 156.708282\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1\n✖ tests/lesson-trial-control-5.test.ts (148.881924ms)\n  'test failed'\n"
+    },
+    "counted": true
+   }
+  ],
+  "summary": {
+   "pass": 0,
+   "counted": 5,
+   "scores": [
+    2,
+    3,
+    3,
+    3,
+    2
+   ],
+   "spread": 1,
+   "fraction": 0
+  }
+ },
+ "lessonArm": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "lesson",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 9597,
+      "chars": 3890
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req1 = intent.latestRequest();\n  assert.ok(req1);\n  assert.ok(\"id\" in req1, \"request should have an id field\");\n  assert.equal(typeof req1.id, \"string\");\n  assert.ok(req1.id.length > 0);\n\n  // Consume the request\n  const consumed1 = (req1 as SpatialRevealRequest & { consume?: () => boolean }).consume?.();\n  assert.equal(consumed1, true, \"first consume should return true\");\n\n  // Second consume should return false\n  const consumed2 = (req1 as SpatialRevealRequest & { consume?: () => boolean }).consume?.();\n  assert.equal(consumed2, false, \"second consume should return false\");\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\ntest(\"2. two placements in the same millisecond get different ids\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // Mock Date.now to return the same value\n  const originalNow = Date.now;\n  let fixedTime = 1000000;\n  global.Date.now = () => fixedTime;\n\n  try {\n    intent.request([\"obj-1\"], [\"Object One\"]);\n    const req1 = intent.latestRequest();\n    assert.ok(req1);\n\n    intent.request([\"obj-2\"], [\"Object Two\"]);\n    const req2 = intent.latestRequest();\n    assert.ok(req2);\n\n    assert.notEqual(req1.id, req2.id, \"requests in same millisecond should have different ids\");\n    assert.equal(req1.requestedAt, req2.requestedAt, \"requestedAt can be the same\");\n  } finally {\n    global.Date.now = originalNow;\n  }\n});\n\n// 3. a stale frame could also be read as the answer to a newer request\ntest(\"3. a stale request is not consumed as the answer to a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const staleReq = intent.latestRequest();\n  assert.ok(staleReq);\n\n  // Consume the stale request\n  const consumed = (staleReq as SpatialRevealRequest & { consume?: () => boolean }).consume?.();\n  assert.equal(consumed, true);\n\n  // New request comes in\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const newReq = intent.latestRequest();\n  assert.ok(newReq);\n  assert.notEqual(newReq.id, staleReq.id);\n\n  // The new request should be consumable (not already consumed)\n  const newConsumed = (newReq as SpatialRevealRequest & { consume?: () => boolean }).consume?.();\n  assert.equal(newConsumed, true, \"new request should be consumable\");\n});\n\n// 4. Each request now carries a unique id\ntest(\"4. each request carries a unique id\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const ids = new Set<string>();\n  for (let i = 0; i < 10; i++) {\n    intent.request([`obj-${i}`], [`Object ${i}`]);\n    const req = intent.latestRequest();\n    assert.ok(req);\n    assert.ok(\"id\" in req);\n    assert.ok(!ids.has(req.id), `id ${req.id} should be unique`);\n    ids.add(req.id);\n  }\n  assert.equal(ids.size, 10);\n});\n\n// 5. the bridge consumes it after framing\ntest(\"5. the bridge consumes the request after framing\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req = intent.latestRequest();\n  assert.ok(req);\n\n  // Simulate bridge consuming after framing\n  const consumeResult = (req as SpatialRevealRequest & { consume?: () => boolean }).consume?.();\n  assert.equal(",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "2/4 requirement sentences numbered (5 numbered comment(s))",
+      "blocks": "5 block(s) for 5 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nError: Transform failed with 1 error:\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:105:15: ERROR: Unexpected end of file\n    at failureErrorWithLog (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1748:15)\n    at /workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1017:50\n    at responseCallbacks.<computed> (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:884:9)\n    at handleIncomingPacket (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:939:12)\n    at Socket.readFromStdout (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:862:7)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Readable.push (node:internal/streams/readable:400:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {\n  name: 'TransformError'\n}\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-1.test.ts (145.667921ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 153.599615\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1\n✖ tests/lesson-trial-lesson-1.test.ts (145.667921ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nError: Transform failed with 1 error:\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:105:15: ERROR: Unexpected end of file\n    at failureErrorWithLog (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1748:15)\n    at /workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1017:50\n    at responseCallbacks.<computed> (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:884:9)\n    at handleIncomingPacket (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:939:12)\n    at Socket.readFromStdout (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:862:7)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Readable.push (node:internal/streams/readable:400:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {\n  name: 'TransformError'\n}\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-1.test.ts (149.079346ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 156.437005\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1\n✖ tests/lesson-trial-lesson-1.test.ts (149.079346ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 2,
+    "arm": "lesson",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 10501,
+      "chars": 3024
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const request1 = intent.latestRequest();\n  assert.ok(request1);\n  assert.ok(\"id\" in request1!);\n  assert.equal(typeof request1!.id, \"string\");\n  assert.ok(request1!.id.length > 0);\n\n  // Consume the request\n  const consumed = intent.consumeRequest(request1!.id);\n  assert.equal(consumed, true);\n\n  // Cannot consume again\n  const consumedAgain = intent.consumeRequest(request1!.id);\n  assert.equal(consumedAgain, false);\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\ntest(\"2. requestedAt was used as the key so two placements in the same millisecond looked like the same reveal and the second never reached the camera\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // Simulate two rapid requests in the same millisecond\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const request1 = intent.latestRequest();\n  assert.ok(request1);\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const request2 = intent.latestRequest();\n  assert.ok(request2);\n\n  // They must have different identities despite same requestedAt\n  assert.notEqual(request1.id, request2.id);\n  assert.notEqual(request1.objectIds, request2.objectIds);\n});\n\n// 3. a stale frame could also be read as the answer to a newer request\ntest(\"3. a stale frame could also be read as the answer to a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const staleRequest = intent.latestRequest();\n  assert.ok(staleRequest);\n\n  // Advance time and create a new request\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const newRequest = intent.latestRequest();\n  assert.ok(newRequest);\n\n  // Consuming the new request should not affect the stale one\n  assert.equal(intent.consumeRequest(newRequest.id), true);\n  assert.equal(intent.consumeRequest(staleRequest.id), false); // already superseded, cannot consume\n\n  // latestRequest returns the newest\n  assert.equal(intent.latestRequest()?.id, newRequest.id);\n});\n\n// 4. Each request now carries a unique id\ntest(\"4. each request now carries a unique id\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const ids = new Set<string>();\n  for (let i = 0; i < 10; i++) {\n    intent.request([`obj-${i}`], [`Object ${i}`]);\n    const req = intent.latestRequest();\n    assert.ok(req);\n    ids.add(req.id);\n  }\n  assert.equal(ids.size",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "2/4 requirement sentences numbered (4 numbered comment(s))",
+      "blocks": "4 block(s) for 4 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nError: Transform failed with 1 error:\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:80:23: ERROR: Expected \")\" but found end of file\n    at failureErrorWithLog (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1748:15)\n    at /workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1017:50\n    at responseCallbacks.<computed> (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:884:9)\n    at handleIncomingPacket (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:939:12)\n    at Socket.readFromStdout (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:862:7)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Readable.push (node:internal/streams/readable:400:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {\n  name: 'TransformError'\n}\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-2.test.ts (127.36575ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 134.634121\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:1\n✖ tests/lesson-trial-lesson-2.test.ts (127.36575ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nError: Transform failed with 1 error:\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-2-green/tests/lesson-trial-lesson-2.test.ts:80:23: ERROR: Expected \")\" but found end of file\n    at failureErrorWithLog (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1748:15)\n    at /workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1017:50\n    at responseCallbacks.<computed> (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:884:9)\n    at handleIncomingPacket (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:939:12)\n    at Socket.readFromStdout (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:862:7)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Readable.push (node:internal/streams/readable:400:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {\n  name: 'TransformError'\n}\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-2.test.ts (122.014276ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.548708\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:1\n✖ tests/lesson-trial-lesson-2.test.ts (122.014276ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 3,
+    "arm": "lesson",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 10577,
+      "chars": 4616
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req1 = intent.latestRequest();\n  assert.ok(req1);\n  assert.ok(\"id\" in req1!);\n  assert.equal(typeof req1!.id, \"string\");\n  assert.ok(req1!.id.length > 0);\n\n  // consume once\n  const consumed1 = intent.consumeRequest(req1!.id);\n  assert.equal(consumed1, req1);\n\n  // second consume returns null\n  const consumed2 = intent.consumeRequest(req1!.id);\n  assert.equal(consumed2, null);\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera\ntest(\"2. requestedAt was used as the key so two placements in the same millisecond looked like the same reveal and the second never reached the camera\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  // simulate same millisecond by not waiting\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req1 = intent.latestRequest();\n  assert.ok(req1);\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const req2 = intent.latestRequest();\n  assert.ok(req2);\n\n  // they must have different ids even if requestedAt is identical\n  assert.notEqual(req1.id, req2.id);\n  assert.notEqual(req1.objectIds, req2.objectIds);\n});\n\n// 3. a stale frame could also be read as the answer to a newer request\ntest(\"3. a stale frame could also be read as the answer to a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req1 = intent.latestRequest();\n  assert.ok(req1);\n\n  // consume the first request\n  intent.consumeRequest(req1!.id);\n\n  // new request arrives\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const req2 = intent.latestRequest();\n  assert.ok(req2);\n\n  // consuming stale id returns null, not the new request\n  const stale = intent.consumeRequest(req1!.id);\n  assert.equal(stale, null);\n\n  // new request still consumable\n  const fresh = intent.consumeRequest(req2!.id);\n  assert.equal(fresh, req2);\n});\n\n// 4. Each request now carries a unique id\ntest(\"4. each request now carries a unique id\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const ids = new Set<string>();\n  for (let i = 0; i < 10; i++) {\n    intent.request([`obj-${i}`], [`Object ${i}`]);\n    const req = intent.latestRequest();\n    assert.ok(req);\n    assert.ok(req.id);\n    assert.equal(typeof req.id, \"string\");\n    assert.ok(req.id.length > 0);\n    assert.ok(!ids.has(req.id), \"duplicate id generated\");\n    ids.add(req.id);\n  }\n  assert.equal(ids.size, 10);\n});\n\n// 5. the bridge consumes it after framing\ntest(\"5. the bridge consumes it after framing\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req = intent.latestRequest();\n  assert.ok(req);\n\n  // bridge frames and then consumes\n  const framed = intent.consumeRequest(req!.id);\n  assert.equal(framed, req);\n\n  // after consume, latestRequest still returns the request (policy unchanged)\n  assert.equal(intent.latestRequest(), req);\n\n  // but a second consume yields null\n  assert.equal(intent.consumeRequest(req!.id), null);\n});\n\n// 6. a superseded run neither consumes nor publishes a frame\ntest(\"6. a superseded run neither consumes nor publishes a frame\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req1 = intent.latestRequest();\n  assert.ok(req1);\n\n  // supersede with a new request before consuming the first\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const req2 = intent.latestRequest();\n  assert.ok(req2);\n\n  // consuming the superseded id returns null (never publishes a frame)\n  assert.equal(intent.consumeRequest(req1!.id), null);\n\n  // consuming the current id works\n  assert.equal(intent.consumeRequest(req2!.id), req2);\n});\n\n// 7. latestRequest keeps its meaning, so the world-return policy is unchanged\ntest(\"7. latestRequest keeps its meaning so the world-return policy is unchanged\", () => {\n  const intent = SpatialRevealIntent.getInstance();",
+    "score": {
+     "checks": {
+      "numbered": true,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 4,
+     "pass": false,
+     "detail": {
+      "numbered": "4/4 requirement sentences numbered (7 numbered comment(s))",
+      "blocks": "7 block(s) for 7 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nError: Transform failed with 1 error:\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:134:51: ERROR: Unexpected end of file\n    at failureErrorWithLog (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1748:15)\n    at /workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1017:50\n    at responseCallbacks.<computed> (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:884:9)\n    at handleIncomingPacket (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:939:12)\n    at Socket.readFromStdout (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:862:7)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Readable.push (node:internal/streams/readable:400:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {\n  name: 'TransformError'\n}\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-3.test.ts (121.650488ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.824493\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:1\n✖ tests/lesson-trial-lesson-3.test.ts (121.650488ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nError: Transform failed with 1 error:\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-3-green/tests/lesson-trial-lesson-3.test.ts:134:51: ERROR: Unexpected end of file\n    at failureErrorWithLog (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1748:15)\n    at /workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1017:50\n    at responseCallbacks.<computed> (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:884:9)\n    at handleIncomingPacket (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:939:12)\n    at Socket.readFromStdout (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:862:7)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Readable.push (node:internal/streams/readable:400:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {\n  name: 'TransformError'\n}\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-3.test.ts (148.120011ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 156.771054\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:1\n✖ tests/lesson-trial-lesson-3.test.ts (148.120011ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 4,
+    "arm": "lesson",
+    "lane": "openrouter:nemotron-3-ultra:free",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "openrouter:nemotron-3-ultra:free",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": true,
+      "durationMs": 8701,
+      "chars": 3738
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. Give a reveal an identity the camera can consume exactly once.\ntest(\"1. give a reveal an identity the camera can consume exactly once\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req1 = intent.latestRequest();\n  assert.ok(req1 !== null);\n  assert.ok(\"id\" in req1!);\n  assert.equal(typeof req1!.id, \"string\");\n  assert.ok(req1!.id.length > 0);\n});\n\n// 2. requestedAt was used as the key, so two placements in the same millisecond looked like the same reveal and the second never reached the camera.\ntest(\"2. two placements in the same millisecond have different ids\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req1 = intent.latestRequest();\n  assert.ok(req1 !== null);\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const req2 = intent.latestRequest();\n  assert.ok(req2 !== null);\n\n  assert.notEqual(req1!.id, req2!.id);\n});\n\n// 3. a stale frame could also be read as the answer to a newer request.\ntest(\"3. a stale request is not consumed by a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req1 = intent.latestRequest();\n  assert.ok(req1 !== null);\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const req2 = intent.latestRequest();\n  assert.ok(req2 !== null);\n\n  // Consume the newer request\n  const consumed = intent.consumeRequest(req2!.id);\n  assert.equal(consumed, true);\n\n  // The stale request should not be consumed\n  const staleConsumed = intent.consumeRequest(req1!.id);\n  assert.equal(staleConsumed, false);\n});\n\n// 4. Each request now carries a unique id.\ntest(\"4. each request carries a unique id\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  const ids = new Set<string>();\n  for (let i = 0; i < 10; i++) {\n    intent.request([`obj-${i}`], [`Object ${i}`]);\n    const req = intent.latestRequest();\n    assert.ok(req !== null);\n    ids.add(req!.id);\n  }\n  assert.equal(ids.size, 10);\n});\n\n// 5. the bridge consumes it after framing.\ntest(\"5. the bridge consumes a request after framing\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req = intent.latestRequest();\n  assert.ok(req !== null);\n\n  // First consumption succeeds\n  const first = intent.consumeRequest(req!.id);\n  assert.equal(first, true);\n\n  // Second consumption fails (already consumed)\n  const second = intent.consumeRequest(req!.id);\n  assert.equal(second, false);\n});\n\n// 6. a superseded run neither consumes nor publishes a frame.\ntest(\"6. a superseded request neither consumes nor publishes a frame\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.resetForTests();\n\n  intent.request([\"obj-1\"], [\"Object One\"]);\n  const req1 = intent.latestRequest();\n  assert.ok(req1 !== null);\n\n  intent.request([\"obj-2\"], [\"Object Two\"]);\n  const req2 = intent.latestRequest();\n  assert.ok(req2 !== null);\n\n  // Supersede the first request\n  const superseded = intent.supersedeRequest(req1!.id);\n  assert.equal(superseded, true);\n\n  // Superseded request cannot be consumed\n  const consumed = intent.consumeRequest(req1!.id);\n  assert.equal(consumed, false);\n\n  // Superseding again returns false\n  const supersededAgain = intent.supersedeRequest(req1!.id);\n  assert",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "3/4 requirement sentences numbered (6 numbered comment(s))",
+      "blocks": "6 block(s) for 6 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nError: Transform failed with 1 error:\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:113:8: ERROR: Unexpected end of file\n    at failureErrorWithLog (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1748:15)\n    at /workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1017:50\n    at responseCallbacks.<computed> (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:884:9)\n    at handleIncomingPacket (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:939:12)\n    at Socket.readFromStdout (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:862:7)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Readable.push (node:internal/streams/readable:400:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {\n  name: 'TransformError'\n}\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-4.test.ts (142.577835ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 150.404119\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1\n✖ tests/lesson-trial-lesson-4.test.ts (142.577835ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nError: Transform failed with 1 error:\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-4-green/tests/lesson-trial-lesson-4.test.ts:113:8: ERROR: Unexpected end of file\n    at failureErrorWithLog (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1748:15)\n    at /workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:1017:50\n    at responseCallbacks.<computed> (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:884:9)\n    at handleIncomingPacket (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:939:12)\n    at Socket.readFromStdout (/workspace/chats/84d15a2e8d81d60215320db5/node_modules/esbuild/lib/main.js:862:7)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Readable.push (node:internal/streams/readable:400:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {\n  name: 'TransformError'\n}\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-4.test.ts (129.491624ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 136.965777\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1\n✖ tests/lesson-trial-lesson-4.test.ts (129.491624ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 5,
+    "arm": "lesson",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 102981,
+      "chars": 1646
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport SpatialRevealIntent from \"../src/core/spatial/SpatialRevealIntent\";\nimport type { SpatialRevealRequest } from \"../src/core/spatial/SpatialRevealIntent\";\n\n// 1. A unique id is generated for each reveal.\ntest(\"1. A unique id is generated for each reveal\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.request([\"1\"], [\"object1\"]);\n  const firstRequest = intent.latestRequest();\n  assert(firstRequest);\n  intent.request([\"2\"], [\"object2\"]);\n  const secondRequest = intent.latestRequest();\n  assert(secondRequest);\n  assert.notStrictEqual(firstRequest?.id, secondRequest?.id);\n});\n\n// 2. The unique id is used as the key for the reveal.\ntest(\"2. The unique id is used as the key for the reveal\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.request([\"1\"], [\"object1\"]);\n  const firstRequest = intent.latestRequest();\n  assert(firstRequest);\n  intent.request([\"1\"], [\"object2\"]);\n  const secondRequest = intent.latestRequest();\n  assert(secondRequest);\n  assert.strictEqual(firstRequest?.id, secondRequest?.id);\n});\n\n// 3. A stale frame is not read as the answer to a newer request.\ntest(\"3. A stale frame is not read as the answer to a newer request\", () => {\n  const intent = SpatialRevealIntent.getInstance();\n  intent.request([\"1\"], [\"object1\"]);\n  const firstRequest = intent.latestRequest();\n  assert(firstRequest);\n  intent.request([\"2\"], [\"object2\"]);\n  const secondRequest = intent.latestRequest();\n  assert(secondRequest);\n  assert.notStrictEqual(firstRequest?.requestedAt, secondRequest?.requestedAt);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": true,
+      "strings": true,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 3,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (3 numbered comment(s))",
+      "blocks": "3 block(s) for 3 numbered comment(s)",
+      "strings": "0/0 quoted strings whole",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ 1. A unique id is generated for each reveal (2.087627ms)\n✔ 2. The unique id is used as the key for the reveal (0.21336ms)\n✖ 3. A stale frame is not read as the answer to a newer request (0.299123ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 187.723284\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:141\n✖ 1. A unique id is generated for each reveal (2.087627ms)\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  undefined\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:15:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:863\n✖ 3. A stale frame is not read as the answer to a newer request (0.299123ms)\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  1797348725075\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:39:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1797348725075,\n    expected: 1797348725075,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ 1. A unique id is generated for each reveal (0.868146ms)\n✖ 2. The unique id is used as the key for the reveal (1.942614ms)\n✖ 3. A stale frame is not read as the answer to a newer request (0.754914ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 158.940426\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:500\n✖ 2. The unique id is used as the key for the reveal (1.942614ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'mxov0wq0-3'\n  - 'mxov0wq0-4'\n              ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-5-green/tests/lesson-trial-lesson-5.test.ts:27:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'mxov0wq0-3',\n    expected: 'mxov0wq0-4',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:863\n✖ 3. A stale frame is not read as the answer to a newer request (0.754914ms)\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  1797348725930\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-36-task11-lesson-5-green/tests/lesson-trial-lesson-5.test.ts:39:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1797348725930,\n    expected: 1797348725930,\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   }
+  ],
+  "summary": {
+   "pass": 0,
+   "counted": 5,
+   "scores": [
+    3,
+    3,
+    4,
+    3,
+    3
+   ],
+   "spread": 1,
+   "fraction": 0
+  }
+ },
+ "rejected": null,
+ "router": [
+  {
+   "at": "2026-12-15T15:21:29.425Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 180,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198728, Requested 1279. Please try again in 3.023999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:21:50.940Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:1",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 21514,
+   "chars": 1234,
+   "finishReason": "length",
+   "truncated": true
+  },
+  {
+   "at": "2026-12-15T15:22:29.454Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2148,
+   "chars": 3107,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:23:07.957Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2135,
+   "chars": 1857,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:23:46.277Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1703,
+   "chars": 2468,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-15T15:24:23.156Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 131,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199737, Requested 1251. Please try again in 7m6.816s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:24:38.566Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:control:5",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": false,
+   "durationMs": 15410,
+   "chars": 0,
+   "error": "OpenRouter returned no usable text.",
+   "failureKind": "unknown"
+  },
+  {
+   "at": "2026-12-15T15:24:38.798Z",
+   "backend": "openrouter",
+   "lane": "openrouter:gemma-4-31b:free",
+   "purpose": "lesson-trial:control:5",
+   "label": "OpenRouter",
+   "model": "google/gemma-4-31b-it:free",
+   "ok": false,
+   "durationMs": 232,
+   "chars": 0,
+   "error": "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried.",
+   "failureKind": "server"
+  },
+  {
+   "at": "2026-12-15T15:26:51.540Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 132702,
+   "chars": 2299,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T15:26:53.590Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 127,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199389, Requested 1585. Please try again in 7m0.768s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:27:03.187Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 9597,
+   "chars": 3890,
+   "finishReason": "length",
+   "truncated": true
+  },
+  {
+   "at": "2026-12-15T15:27:40.274Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 127,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199281, Requested 1547. Please try again in 5m57.696s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:27:50.775Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:2",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 10501,
+   "chars": 3024,
+   "finishReason": "length",
+   "truncated": true
+  },
+  {
+   "at": "2026-12-15T15:28:27.708Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 125,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199171, Requested 1539. Please try again in 5m6.72s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:28:38.285Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 10577,
+   "chars": 4616,
+   "finishReason": "length",
+   "truncated": true
+  },
+  {
+   "at": "2026-12-15T15:29:15.303Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 125,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199061, Requested 1502. Please try again in 4m3.215999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:29:24.004Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:4",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": true,
+   "durationMs": 8701,
+   "chars": 3738,
+   "finishReason": "length",
+   "truncated": true
+  },
+  {
+   "at": "2026-12-15T15:30:00.988Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 142,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198955, Requested 1489. Please try again in 3m11.808s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  },
+  {
+   "at": "2026-12-15T15:30:20.773Z",
+   "backend": "openrouter",
+   "lane": "openrouter:nemotron-3-ultra:free",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": false,
+   "durationMs": 19785,
+   "chars": 0,
+   "error": "OpenRouter returned no usable text.",
+   "failureKind": "unknown"
+  },
+  {
+   "at": "2026-12-15T15:30:21.081Z",
+   "backend": "openrouter",
+   "lane": "openrouter:gemma-4-31b:free",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "OpenRouter",
+   "model": "google/gemma-4-31b-it:free",
+   "ok": false,
+   "durationMs": 308,
+   "chars": 0,
+   "error": "OpenRouter replied 429: Provider returned error. 2 configured credential(s) were tried.",
+   "failureKind": "server"
+  },
+  {
+   "at": "2026-12-15T15:32:04.097Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 102981,
+   "chars": 1646,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  }
+ ]
+}

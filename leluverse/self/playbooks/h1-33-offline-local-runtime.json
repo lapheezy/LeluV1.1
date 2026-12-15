@@ -214,6 +214,21 @@
         "Give each reasoning lane a reply floor (`minOutputTokens`, plus `reasoningEffort: \"low\"` for Groq): the workflow's small structured asks (64/200 tokens) are sized for the local 7B and an unfloored reasoning model spends the budget on hidden reasoning and returns empty text.",
         "Record one row per model call — lane, model id, purpose, answered or refused, duration — and run the loop twice (`--provider lanes --lanes`); apply only when both runs pass all 16 scored entries on a strong lane."
       ]
+    },
+    {
+      "id": "trial-a-lesson-on-a-mined-task-in-a-fixed-lane-order",
+      "title": "Trial a lesson on a mined commit pair: fixture check, control screen, then 5 + 5 trials on the fixed lane order",
+      "kind": "rule",
+      "why": "Measured 2026-12-15 (`h1-36-task10`, `h1-36-task11`): the rebuilt lesson-trial harness reproduced task 10's control mean 2.00 (2,2,2,2,2, 0/5 pass) and put the lesson arm ahead on the mean (3.40 vs 2.00) but not on the pass rule (0/5 vs 5/5 recorded); on the fresh mined task 11 (`f16d7d6f` -> `4ea0a205`) control 0/5 (2,3,2,3,2) and lesson 1/5 (4,4,4,4,5), the only failing check being red/green because the writer never sees the good copy. The harness needed maxTokens 6000 and a default-export-aware import line; lower token ceilings cut 5-7 block test files mid-file.",
+      "steps": [
+        "Mine a task from a real commit pair with `scripts/h1-33/lesson-trial.ts --fix <fix> --path <module> --id <task> --label <label> --arm both --trials 5`: parent = incomplete state, fix = correct state, brief = the commit message, its own test = the proof; print the brief and its requirement sentences first.",
+        "Run the fixture check before any trial: its own test, filtered with `moduleTests` to blocks naming the module's exports (named exports and the default export name), must fail on the parent copy (exit not 0) and pass on the fix copy (exit 0); stop if it does not.",
+        "Writer lane order is `PART35_LANES` in `scripts/h1-33/lanes.ts` (Groq `gpt-oss-120b`, OpenRouter nemotron, OpenRouter gemma, local last); print the lane and model that answered each trial call, print a provider refusal word for word, retry it up to 3 times and never count it as a trial.",
+        "Use `maxTokens 6000` and one call per 60 s; treat a reply cut at the token ceiling (an open string, brace or parenthesis, `testFileComplete`) as a failed call and retry it up to 3 times.",
+        "Screen control only: 5 trials, no lesson; keep the task only if control fails 4 or 5 of 5, and record a rejected candidate with its numbers.",
+        "Measure 5 control then 5 lesson trials with lesson-09 unedited; pass only at 5/5 of numbered, blocks, strings, importType and redGreen; report the pass fraction, the mean and the spread of each arm and the bar (control <= 0.20, lesson >= 0.80, gap > spread) read from the evidence JSON.",
+        "Render and photograph the events with `scripts/h1-33/lesson-trial-view.ts` -> `docs/missions/h1-33/evidence/lesson-trial.html`: the mined pair, the fixture check, the control screen, each arm's trials with lane and model, the score table, the refusals word for word and the end rows."
+      ]
     }
   ]
 }

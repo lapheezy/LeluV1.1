@@ -1,0 +1,146 @@
+[h1-36-task10] mined task-10: parent 4bd7088e → fix 0b576c3a; module src/core/router/ToolMarkup.ts; its test tests/cognition-context-routing.test.ts
+[h1-36-task10] brief: Never show a tool-call payload as her answer, whichever tool it names cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply. bareActionTool() 
+[h1-36-task10] 3 requirement sentence(s):
+  1. Never show a tool-call payload as her answer, whichever tool it names
+  2. cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply.
+  3. bareActionTool() is strict: the whole reply must parse as action objects with a tool-id-shaped name and an arguments key, so JSON a person asked for is left alone.
+[h1-36-task10] fixture check (its own test, 2/15 tests name the module's exports): broken copy exit 1 FAIL (right); good copy exit 0 PASS (right) → fixture valid
+[h1-36-task10] control trial 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 2/5 fail — numbered: 0/3 requirement sentences numbered (0 numbered comment(s)); blocks: 10 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] control trial 2 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199858, Requested 1359. Please try again in 8m45.744s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] control trial 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 2/5 fail — numbered: 0/3 requirement sentences numbered (0 numbered comment(s)); blocks: 17 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] control trial 3 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199690, Requested 2114. Please try again in 12m59.328s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] control trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) reply cut at the token ceiling (11033 chars); retried, not counted as a trial
+[h1-36-task10] control trial 3 call 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199492, Requested 1441. Please try again in 6m43.056s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] control trial 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 2/5 fail — numbered: 0/3 requirement sentences numbered (0 numbered comment(s)); blocks: 18 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] control trial 4 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199299, Requested 2114. Please try again in 10m10.416s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] control trial 4: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 2/5 fail — numbered: 0/3 requirement sentences numbered (0 numbered comment(s)); blocks: 18 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] control trial 5 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199080, Requested 1459. Please try again in 3m52.848s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] control trial 5: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 2/5 fail — numbered: 0/3 requirement sentences numbered (0 numbered comment(s)); blocks: 45 block(s) for 0 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] control: 0/5 pass, scores 2,2,2,2,2 = 0.00, spread 0
+[h1-36-task10] lesson trial 1: the injected lesson text (884 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from "../src/core/router/ToolMarkup";
+// import type {  } from "../src/core/router/ToolMarkup";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task10] lesson trial 1 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199022, Requested 1658. Please try again in 4m53.76s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] lesson trial 1 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) reply cut at the token ceiling (2707 chars); retried, not counted as a trial
+[h1-36-task10] lesson trial 1 call 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198778, Requested 1687. Please try again in 3m20.88s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] lesson trial 1 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) reply cut at the token ceiling (876 chars); retried, not counted as a trial
+[h1-36-task10] lesson trial 1 call 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198510, Requested 1697. Please try again in 1m29.424s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] lesson trial 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 4/5 fail — numbered: 3/3 requirement sentences numbered (4 numbered comment(s)); blocks: 4 block(s) for 4 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] lesson trial 2: the injected lesson text (884 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from "../src/core/router/ToolMarkup";
+// import type {  } from "../src/core/router/ToolMarkup";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task10] lesson trial 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/5 fail — numbered: 2/3 requirement sentences numbered (3 numbered comment(s)); blocks: 3 block(s) for 3 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] lesson trial 3: the injected lesson text (884 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from "../src/core/router/ToolMarkup";
+// import type {  } from "../src/core/router/ToolMarkup";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task10] lesson trial 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 4/5 fail — numbered: 3/3 requirement sentences numbered (5 numbered comment(s)); blocks: 5 block(s) for 5 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] lesson trial 4: the injected lesson text (884 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from "../src/core/router/ToolMarkup";
+// import type {  } from "../src/core/router/ToolMarkup";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task10] lesson trial 4: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/5 fail — numbered: 3/3 requirement sentences numbered (4 numbered comment(s)); blocks: 6 block(s) for 4 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] lesson trial 5: the injected lesson text (884 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isRawToolMarkup, bareActionTool, extractToolQuery, cleanAssistantText } from "../src/core/router/ToolMarkup";
+// import type {  } from "../src/core/router/ToolMarkup";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-36-task10] lesson trial 5 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199858, Requested 1676. Please try again in 11m2.688s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] lesson trial 5 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) reply cut at the token ceiling (5037 chars); retried, not counted as a trial
+[h1-36-task10] lesson trial 5 call 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199603, Requested 1640. Please try again in 8m56.976s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] lesson trial 5 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) reply cut at the token ceiling (8096 chars); retried, not counted as a trial
+[h1-36-task10] lesson trial 5 call 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199360, Requested 1614. Please try again in 7m0.768s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-36-task10] lesson trial 5: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 3/5 fail — numbered: 3/3 requirement sentences numbered (4 numbered comment(s)); blocks: 15 block(s) for 4 numbered comment(s); strings: 0/0 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-36-task10] lesson: 0/5 pass, scores 4,3,4,3,3 = 0.00, spread 1
+[h1-36-task10] evidence: docs/missions/h1-33/evidence/lesson-trial-h1-36-task10.json
