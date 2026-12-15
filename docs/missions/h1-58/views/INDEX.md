@@ -213,3 +213,22 @@ These are masks at 0.5 mm per pixel from the straight-on orthographic camera
 | `round28-03-back-ortho.png` | Updated from final tree: back panel with 14 openings/nodes on body and both strap pairs at the shoulder top. |
 | `round28-04-side-ortho.png` | Updated from final tree: side view on body with grey torso, webbing/buckles and gel wrap. |
 | `round28-09-hem-front-closeup.png` | Updated from final tree: 3.1x front hem with twelve separate smooth capsules and own roots, zero touching pairs. |
+
+## Round 31 — two solid gel shoulder sheets
+
+| File | What it proves |
+|---|---|
+| `round31-front.png` | Front view on the form: two solid gel shoulders sit over both shoulder tops with open holes and no straps. |
+| `round31-back.png` | Back view: the sheets join the back-panel top edges with holes visible and a shallow back neckline. |
+| `round31-3q.png` | Three-quarter view: both shoulder sheets, holes, seams and buckles together; neckline corners still look wavy. |
+| `round31-shoulder-left-top.png` | Top-down left close-up: smooth gel cap, three oval through-holes, sheet thickness. |
+| `round31-shoulder-right-top.png` | Top-down right close-up: two oval through-holes and panel joins touching the sheet edges. |
+| `round31-shoulder-left-above-hidden.png` | Body-hidden above-left view: continuous curved sheet band with three holes. |
+| `round31-shoulder-right-above-hidden.png` | Body-hidden above-right view: continuous curved band with two holes and clean joins. |
+| `round31-top-all.png` | Top view of the full vest: both sheets on the shoulder line, open holes, open neck gap. |
+| `round31-ref-left.png` | Reference left shoulder photo crop at mask scale (0.4994 mm/px). |
+| `round31-compare-left.png` | Same-scale side-by-side: reference left shoulder crop (left) against model front gel mask crop (right). |
+| `round31-ref-right.png` | Reference right shoulder photo crop at mask scale. |
+| `round31-compare-right.png` | Same-scale side-by-side: reference right shoulder crop (left) against model front gel mask crop (right). |
+| `round31-front-ortho.png` | Final front orthographic gel mask, 623 x 824 px at 0.5 mm/px, 18 bays open. |
+| `round31-diff.png` | Difference to the clean sheet mask: mostly grey overlap with red/blue rims at shoulders and contours. |

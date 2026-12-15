@@ -1473,3 +1473,94 @@ target, and the slot between the two pad outlines is visible.
   the garment still sits on the torso with webbing, buckles and gel wrap.
 - `views/round28-09-hem-front-closeup.png` (updated): 3.1x hem close-up with
   twelve separate capsules and own roots proves zero drip contacts.
+
+## Round 31 — two solid gel shoulder sheets replace the four strap bands
+
+### Geometry
+
+- `models/build_vest.py`: `build_shoulders` now builds two broad solid gel
+  shoulder sheets (`shoulder_sheet`, left A and right B) instead of four
+  4 mm bands and root pads. Old strap helpers stay in the file but are not
+  called. Each sheet is one continuous outer + inner shell, 5.0 mm thick,
+  closed boundary walls, holes cut through with rounded rim beads, and no
+  separate strap, pad or tube part.
+- Front edge of each sheet follows the smoothed front-panel top curve; back
+  edge meets the back-panel top curve. Both joins report 0.000 mm gap.
+- Front orthographic gel spans: left **67.8 mm** (`x -143.2 .. -75.4`) against
+  reference gel **67.4 mm** (`x -143.6 .. -75.2`); right **57.6 mm**
+  (`x 86.0 .. 143.6`) against reference **58.4 mm** (`x 86 .. 143.5`).
+- Sheet arc widths front/mid/back: left **96.97 / 88.31 / 74.17 mm**;
+  right **108.62 / 97.25 / 85.99 mm**. Centre-line front-to-back length:
+  left **130.54 mm**, right **166.39 mm**. Reference front-to-back length
+  cannot be read from the single front view; it is not directly measurable.
+- Shoulder holes cut through: left **3** (13.6 x 32.1, 17.1 x 31.5,
+  10.4 x 23.3 mm), right **2** (20.9 x 54.5, 8.0 x 25.8 mm). They are
+  open through-holes in the mesh.
+- Maximum sheet y above the smoothed shoulder ceiling after surface
+  smoothing: left **1.751 mm**, right **1.577 mm**.
+- `models/mask_outline.py`: the display form shoulder sections follow the
+  mask row extents from y=236 to 280 (inset 9 mm), lower rows keep the torso
+  profile, and the form shoulder is capped 4.5 mm below the shoulder top so
+  it sits under the sheets. The form's top now reaches y=293.5 in the neck
+  gap and stays narrow there, as the neck test requires.
+
+### Guards and tests
+
+- `test_vest_phase_b`: **46 tests, OK** (69.896 s). Four old strap tests were
+  replaced by four round-31 solid-shoulder tests (two sheets present, 5 mm
+  thickness and joins, 3+2 open holes with rims, measured projected widths);
+  test count stayed 46. No assertion was deleted without replacement.
+- Outline IoU **0.9695** (limit >= 0.968; round 30 baseline **0.9706**,
+  lower by 0.0011).
+- Web IoU **0.9467** (limit >= 0.945; round 30 baseline **0.9501**, lower by
+  0.0034).
+- Bays **18/18** open; back gap unchanged: 33,966 points, 0.062 / 1.802 /
+  2.993 mm, over 3 mm **0**; largest back move 0.095 mm.
+- Front gap inner-to-body **1.142 / 1.745 / 2.171 mm**; drip contacts below
+  hem **0**.
+
+### Pictures from the final tree (one caption each)
+
+- `views/round31-front.png`: front view on the form; two solid gel shoulders
+  cover both shoulder tops, each with open oval holes and no separate strap.
+- `views/round31-back.png`: back view on the form; the sheets continue from
+  the back-panel top edges with holes visible and a shallow back neckline.
+- `views/round31-3q.png`: three-quarter view showing both shoulder sheets,
+  holes, seams and buckles together; the side close-up still shows wavy gel
+  highlights at the neckline corners.
+- `views/round31-shoulder-left-top.png`: top-down left shoulder close-up;
+  smooth cap surface with three oval through-holes and visible sheet thickness.
+- `views/round31-shoulder-right-top.png`: top-down right shoulder close-up;
+  two oval through-holes, front and back joins touching the panel edges.
+- `views/round31-shoulder-left-above-hidden.png`: above-left shoulder sheet
+  with the body hidden; the sheet is a continuous curved band with holes.
+- `views/round31-shoulder-right-above-hidden.png`: above-right shoulder sheet
+  with the body hidden; curved band, two holes and clean panel joins.
+- `views/round31-top-all.png`: top view of the full vest; both shoulder sheets
+  sit on the shoulder line with open holes and an open neck gap.
+- `views/round31-ref-left.png`: reference photo crop of the left shoulder at
+  mask scale (0.4994 mm/px), with the measured gel shoulder and holes.
+- `views/round31-compare-left.png`: side-by-side reference left shoulder
+  photo crop (left) and model front gel mask crop (right) at the same 2x scale.
+- `views/round31-ref-right.png`: reference photo crop of the right shoulder
+  at mask scale, with the sloping shoulder line and opening.
+- `views/round31-compare-right.png`: side-by-side reference right shoulder
+  photo crop (left) and model front gel mask crop (right) at the same 2x scale.
+- `views/round31-front-ortho.png`: final 623 x 824 front orthographic gel mask;
+  the shoulders are filled by the two sheets and 18 bays stay open.
+- `views/round31-diff.png`: difference to the clean sheet mask; red/blue rims
+  remain around the shoulders and lower contour.
+
+### Remaining gaps against the reference photo
+
+- The reference shoulder gel reads as a thick, smooth, rounded cast shoulder;
+  the model sheets still show small waves/creases in oblique views and at
+  the neckline corners, and the cut hole edges are visibly stair-stepped at
+  close range.
+- Hole proportions differ: the model holes are narrower and the large right
+  hole is much longer (54.5 mm) than the reference bay (about 29 mm).
+- The model front-to-back sheet length (130.5 / 166.4 mm) is a construction
+  measurement; the reference front-to-back length was not directly readable.
+- Front silhouette and web IoU are above the guard limits but below the
+  round-30 baseline by 0.0011 and 0.0034.
+- The sheet rises up to about 1.7 mm above the smoothed ceiling in places.

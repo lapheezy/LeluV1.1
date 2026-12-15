@@ -512,26 +512,95 @@ def torso_normal(x, y, z=None):
     return n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12)
 
 
+_SHOULDER_FORM = None
+
+
+def shoulder_form_profile():
+    """Round 31: display-form sections trimmed under the solid shoulders.
+
+    From y=236 to the gel top the form follows the actual mask row extents
+    (not the broad torso envelope) inset 9 mm, so the mannequin shoulder
+    narrows under the gel sheet and never pokes through it.  Lower rows are
+    the normal torso profile.
+    """
+    global _SHOULDER_FORM
+    if _SHOULDER_FORM is not None:
+        return _SHOULDER_FORM
+    yv, xc, rx, rz = torso_profile()
+    poly = contour_mask()
+    sc = H_TOTAL / MASK_H
+    B = np.zeros((len(yv), 4), float)
+    for k, y in enumerate(yv):
+        c, a, b = float(xc[k]), float(rx[k]), float(rz[k])
+        if 236.0 <= y <= 280.0:
+            r = int(np.clip(round((TOP_Y - y) / sc), 0, MASK_H - 1))
+            px = np.flatnonzero(poly[r, :])
+            if len(px) > 2:
+                xm = (px - MASK_CX) * sc
+                c2 = 0.5 * (float(xm.min()) + float(xm.max()))
+                a2 = max(0.5, 0.5 * (float(xm.max()) - float(xm.min())) - 9.0)
+                b2 = BODY_DEPTH_RATIO * a2
+                w = float(np.clip((y - 236.0) / 10.0, 0.0, 1.0))
+                w = w * w * (3.0 - 2.0 * w)
+                c = c * (1.0 - w) + c2 * w
+                a = a * (1.0 - w) + a2 * w
+                b = b * (1.0 - w) + b2 * w
+        B[k] = (y, c, a, b)
+    _SHOULDER_FORM = B
+    return B
+
+
 def body_form(mesh, mat):
     """Rebuild the display torso so it sits just behind the vest panels."""
     import build_vest as BV
     yv, xc, rx, rz = torso_profile()
+    B = shoulder_form_profile()
     # 1 mm rows from the panel grid plus the extensions: a dense loft
     ys = yv
+    if float(ys[-1]) < TOP_Y - 0.01:
+        ys = np.concatenate([ys, np.linspace(float(ys[-1]) + 0.6, TOP_Y, 8)])
     phi = np.linspace(0.0, 2.0 * np.pi, 97)
     P = np.zeros((len(ys), len(phi), 3))
     for k, y in enumerate(ys):
-        c = float(np.interp(y, yv, xc))
+        c = float(np.interp(y, yv, B[:, 1]))
         # 1 mm inside the analytic section: the display form can never poke
         # through the panel outer face on a steep shoulder or side transition.
-        a = max(float(np.interp(y, yv, rx)) - 1.0, 1.0)
-        b = max(float(np.interp(y, yv, rz)) - 1.0, 0.5)
+        a = max(float(np.interp(y, yv, B[:, 2])) - 1.0, 1.0)
+        b = max(float(np.interp(y, yv, B[:, 3])) - 1.0, 0.5)
         P[k, :, 0] = c + a * np.sin(phi)
         P[k, :, 2] = b * np.cos(phi)
         P[k, :, 1] = y
+    # Round 31: cap the mannequin shoulder below the reference top silhouette
+    # in both shoulder columns, so the solid gel sheets sit on the form and the
+    # form never pokes through them.  The neck gap stays full to occlude the
+    # sheet behind the neckline in a front view.
+    poly_f = contour_mask()
+    scf = H_TOTAL / MASK_H
+    topf = np.full(MASK_W, np.nan)
+    for px in range(MASK_W):
+        colf = np.flatnonzero(poly_f[:, px])
+        if len(colf):
+            topf[px] = TOP_Y - int(colf[0]) * scf
+    okf = np.isfinite(topf)
+    xmf = (np.arange(MASK_W)[okf] + 0.5 - MASK_CX) * scf
+    ymf = topf[okf]
+    ymf = np.convolve(np.pad(ymf, (2, 2), mode="edge"),
+                      np.ones(5) / 5.0, mode="valid")
+    xall = P[:, :, 0]
+    yall = P[:, :, 1]
+    wl = np.clip((-76.0 - xall) / 6.0, 0.0, 1.0)
+    wr = np.clip((xall - 86.0) / 6.0, 0.0, 1.0)
+    wcap = np.maximum(wl, wr)
+    mbx = np.interp(xall, xmf, ymf)
+    cap = mbx - 4.5
+    P[:, :, 1] = np.where(wcap > 0.0,
+                          np.minimum(yall, yall * (1.0 - wcap) + cap * wcap),
+                          yall)
     N = np.zeros_like(P)
-    N[..., 0] = np.sin(phi)[None, :] / np.maximum(rx[:, None], 1e-6)
-    N[..., 2] = np.cos(phi)[None, :] / np.maximum(rz[:, None], 1e-6)
+    rxi = np.interp(ys, yv, rx)
+    rzi = np.interp(ys, yv, rz)
+    N[..., 0] = np.sin(phi)[None, :] / np.maximum(rxi[:, None], 1e-6)
+    N[..., 2] = np.cos(phi)[None, :] / np.maximum(rzi[:, None], 1e-6)
     N[..., 1] = 0.0
     N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
     mesh.add_grid("display form (not a product part)", P, N, mat)

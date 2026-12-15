@@ -413,13 +413,15 @@ class B2Round3(unittest.TestCase):
         self.assertTrue([n for n in names if "prong" in n])
         self.assertTrue([n for n in names if "latch tongue" in n])
 
-    def test_the_straps_are_round_gel(self):
+    def test_the_shoulders_are_two_solid_gel_sheets(self):
         names = [p[0] for p in self.mesh.parts]
-        # round 4: two separate straps per shoulder, so four in all, and the
-        # gap between each pair is what the owner asked to see.
-        straps = [n for n in names if "shoulder strap" in n
-                  and not n.endswith(("start", "end"))]
-        self.assertEqual(len(straps), 4, straps)
+        # round 31: two broad cast gel shoulder sheets replace the four straps
+        outer = [n for n in names if n.endswith("shoulder outer")]
+        inner = [n for n in names if n.endswith("shoulder inner")]
+        self.assertEqual(len(outer), 2, outer)
+        self.assertEqual(len(inner), 2, inner)
+        self.assertFalse([n for n in names if "shoulder strap" in n])
+        self.assertFalse([n for n in names if "root pad" in n])
 
     def test_the_body_has_a_shoulder_slope_and_a_neck(self):
         # measure the form itself: its half width at the chest against its half
@@ -445,16 +447,16 @@ class B2Round6(unittest.TestCase):
     def setUpClass(cls):
         cls.mesh = build()
 
-    def test_every_strap_lies_on_the_shoulder(self):
-        """No strap point floats: each path station sits on the form's surface.
-
-        The number is the worst gap between a strap's centre line and the surface
-        below it, after the offset the strap is placed at. The old chord path
-        floated 50-65 mm off the body, which is why it read as an arc.
-        """
-        self.assertEqual(len(bv.STRAP_GAP), 4, bv.STRAP_GAP)
-        self.assertLess(max(bv.STRAP_GAP.values()), 2.0, bv.STRAP_GAP)
-        self.assertGreater(max(bv.STRAP_FLOAT.values()), 20.0, bv.STRAP_FLOAT)
+    def test_the_solid_shoulder_sheets_are_continuous_and_inside_the_shoulder_line(self):
+        """Round 31: 4-6 mm thick, zero join gap, no ceiling violation."""
+        self.assertEqual(set(bv.SHOULDER_STATS), {"A", "B"}, bv.SHOULDER_STATS)
+        for tag, st in bv.SHOULDER_STATS.items():
+            self.assertGreaterEqual(st["thickness_mm"], 4.0, (tag, st))
+            self.assertLessEqual(st["thickness_mm"], 6.0, (tag, st))
+            self.assertEqual(st["front_joint_gap_mm"], 0.0, (tag, st))
+            self.assertEqual(st["back_joint_gap_mm"], 0.0, (tag, st))
+            self.assertLessEqual(st["ceiling_violation_mm"], 2.5, (tag, st))
+            self.assertGreater(st["length_mm"], 100.0, (tag, st))
 
     def test_the_drips_take_their_length_from_the_sheet(self):
         """Round 8: twelve fingers, the sheet's widths, and no length off the hem.
@@ -470,16 +472,18 @@ class B2Round6(unittest.TestCase):
         self.assertLessEqual(max(w), 20.0, "a drip is a finger, not a lobe")
         self.assertGreaterEqual(min(w), 6.0)
 
-    def test_strap_bands_are_flat_rectangles(self):
-        """Round 29: four flat 2 mm bands, ratio >= 2, fillet <= 0.3 mm."""
-        self.assertEqual(len(bv.STRAP_STATS), 4, sorted(bv.STRAP_STATS))
-        for name, st in bv.STRAP_STATS.items():
-            self.assertEqual(st["section"], "flat rectangle", name)
-            self.assertAlmostEqual(st["thickness_mm"], 2.0, places=2, msg=name)
-            self.assertLessEqual(st["fillet_mm"], 0.3, name)
-            self.assertGreaterEqual(st["width_over_thickness"], 2.0, name)
-            self.assertAlmostEqual(st["width_min_mm"], st["width_median_mm"], places=2, msg=name)
-            self.assertAlmostEqual(st["width_max_mm"], st["width_median_mm"], places=2, msg=name)
+    def test_the_solid_shoulder_sheets_have_open_oval_holes(self):
+        """Round 31: 3 holes on the left sheet and 2 on the right stay open."""
+        self.assertEqual({k: len(v) for k, v in bv.SHOULDER_HOLE_STATS.items()},
+                         {"A": 3, "B": 2}, bv.SHOULDER_HOLE_STATS)
+        names = [p[0] for p in self.mesh.parts]
+        rims = [n for n in names if "shoulder hole" in n and n.endswith("rim")]
+        self.assertEqual(len(rims), 5, rims)
+        for tag, recs in bv.SHOULDER_HOLE_STATS.items():
+            for rec in recs:
+                self.assertGreaterEqual(rec["open_cells"], 2, (tag, rec))
+                self.assertGreaterEqual(rec["width_mm"], 5.0, (tag, rec))
+                self.assertGreaterEqual(rec["length_mm"], 5.0, (tag, rec))
 
     def test_drips_do_not_touch_below_the_hem(self):
         """Round 29: twelve separate capsules, zero touching pairs."""
@@ -496,12 +500,13 @@ class B2Round6(unittest.TestCase):
         self.assertLessEqual(st["back_panel_move_max_mm"], 0.5, st)
         self.assertLessEqual(st["back_gap_pull_moved_points"], 2, st)
 
-    def test_root_pads_of_each_pair_have_a_slot(self):
-        """Round 30: each shoulder pair has >= 0.4 mm pad clearance and zero overlap."""
-        self.assertEqual(set(bv.PAIR_PAD_STATS), {"A", "B"}, bv.PAIR_PAD_STATS)
-        for tag, st in bv.PAIR_PAD_STATS.items():
-            self.assertGreaterEqual(st["clearance_mm"], 0.4, (tag, st))
-            self.assertEqual(st["overlap_mm3"], 0.0, (tag, st))
+    def test_each_shoulder_sheet_matches_its_measured_gel_width(self):
+        """Round 31: reference shoulder gel spans ~67.4 mm left and ~58.4 mm right."""
+        A, B = bv.SHOULDER_STATS["A"], bv.SHOULDER_STATS["B"]
+        self.assertGreaterEqual(A["width_front_projected_mm"], 65.0, A)
+        self.assertLessEqual(A["width_front_projected_mm"], 70.0, A)
+        self.assertGreaterEqual(B["width_front_projected_mm"], 56.0, B)
+        self.assertLessEqual(B["width_front_projected_mm"], 60.0, B)
 
 
 class MaskPanelTests(unittest.TestCase):

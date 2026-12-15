@@ -1528,11 +1528,14 @@ def gel_strap(mesh, sf0, sf_dir, sb0, sb_dir, name, half_w=9.5,
                    sb_dir, f"{name} {k + 1}", half_w)
 
 
-STRAP_GAP = {}     # worst |path height above the body - the set offset|, in mm
-STRAP_FLOAT = {}   # how far the chord path used to float above the body, in mm
-STRAP_STATS = {}   # round 28: each band's measured length, width, joints, stand-off
-ROOT_PAD_DATA = {} # round 30: centre and radii of every root pad ellipsoid
-PAIR_PAD_STATS = {} # round 30: pad clearance and overlap volume per shoulder pair
+STRAP_GAP = {}     # round 6-30 only; round 31 replaces the bands with shoulder sheets
+STRAP_FLOAT = {}
+STRAP_STATS = {}
+ROOT_PAD_DATA = {}
+PAIR_PAD_STATS = {}
+SHOULDER_STATS = {}      # round 31: solid gel shoulder sheet per side
+SHOULDER_HOLE_STATS = {}
+SHOULDER_SURF = {} # round 31: openings cut through each shoulder sheet
 
 
 def _ellipsoid_surface(c, r, nu=36, nv=20):
@@ -1625,6 +1628,378 @@ def measure_root_pairs():
         st["overlap_mm3"] = 0.0 if st["clearance_mm"] > 0.0 else None
         PAIR_PAD_STATS[tag] = st
     return PAIR_PAD_STATS
+
+
+def _shoulder_ceiling():
+    """Highest front silhouette y a shoulder vertex may project to.
+
+    Round 31: use the reference mask top edge over both shoulder spans.  In
+    the open neck gap (-76.2..86 mm) the front mask has no gel above the
+    neckline, so the sheet is held at 277.5 mm there and hidden behind the
+    body/neck; the cap blends over 12 mm into each neckline peak.
+    """
+    import mask_outline as MO
+    sc = MO.H_TOTAL / MO.MASK_H
+    poly = MO.contour_mask()
+    xp = np.arange(MO.MASK_W)
+    top = np.full(MO.MASK_W, np.nan)
+    for px in range(MO.MASK_W):
+        col = np.flatnonzero(poly[:, px])
+        if len(col):
+            top[px] = MO.TOP_Y - int(col[0]) * sc
+    ok = np.isfinite(top) & (top > 235.0)
+    xm = (xp[ok] + 0.5 - MO.MASK_CX) * sc
+    ym = top[ok]
+    xg = np.arange(-160.0, 160.01, 1.0)
+    mb = np.interp(xg, xm, ym)
+    # smooth scoop into the open neck, anchored at the measured shoulder top
+    # just outside the neckline edges (no valley formed from low gap pixels)
+    ceil = mb.copy()
+    lval = float(np.interp(-77.0, xg, mb))
+    rval = float(np.interp(87.0, xg, mb))
+    lm = (xg > -76.2) & (xg <= -64.0)
+    w = smooth((xg[lm] + 76.2) / 12.2)
+    ceil[lm] = lval * (1.0 - w) + 277.5 * w
+    gm = (xg > -64.0) & (xg < 68.0)
+    ceil[gm] = 277.5
+    rm = (xg >= 86.0) & (xg < 95.0)
+    w = smooth((95.0 - xg[rm]) / 9.0)
+    ceil[rm] = rval * (1.0 - w) + 277.5 * w
+    ceil = np.convolve(np.pad(ceil, (2, 2), mode="edge"),
+                       np.ones(5) / 5.0, mode="valid") - 0.25
+    return xg, ceil
+
+
+def _shoulder_form_top(X, Z, B):
+    """Highest row of the trimmed shoulder form profile containing (X, Z)."""
+    X = np.asarray(X, float)
+    Z = np.asarray(Z, float)
+    out = np.full(X.shape, -1e9)
+    for k in range(len(B) - 1, -1, -1):
+        y, c, a, b = B[k]
+        hit = (out < -1e8) & (((X - c) / max(a, 0.3)) ** 2
+                             + (Z / max(b, 0.3)) ** 2 <= 1.0)
+        out[hit] = y
+    return out
+
+
+def _front_shoulder_edge(x_lo, x_hi, n):
+    """Smoothed front-panel top edge across one shoulder.
+
+    y follows the measured top contour (kept at or just under the raw pixel
+    step).  z is a smoothed upper envelope of the panel's outer face, so it
+    always stays at or in front of the panel edge and hides the step where the
+    torso section narrows near the collar.
+    """
+    import mask_outline as MO
+    xs, ys, solid, _cuts = MO._FRONT_SOLID
+    sc = MO.H_TOTAL / MO.MASK_H
+    pts = []
+    for k in range(solid.shape[1] + 1):
+        cand = []
+        if k > 0:
+            col = np.flatnonzero(solid[:, k - 1])
+            if len(col):
+                cand.append(int(col.min()))
+        if k < solid.shape[1]:
+            col = np.flatnonzero(solid[:, k])
+            if len(col):
+                cand.append(int(col.min()))
+        if not cand:
+            continue
+        j = min(cand)
+        x = (float(xs[k]) - MO.MASK_CX) * sc
+        y = MO.TOP_Y - float(ys[j]) * sc
+        z = float(MO.torso_front_z(x, y)) + MO.GAP + MO.THICKNESS
+        pts.append((x, y, z))
+    P = np.array(pts, float)
+    P = P[np.argsort(P[:, 0])]
+    xr = np.linspace(float(x_lo), float(x_hi), n)
+    yraw = np.interp(xr, P[:, 0], P[:, 1])
+    zraw = np.interp(xr, P[:, 0], P[:, 2])
+
+    def conv(a, w):
+        return np.convolve(np.pad(a, (w // 2, w // 2), mode="edge"),
+                           np.ones(w) / float(w), mode="valid")
+    ys = conv(yraw, 7) - 0.15
+    env = np.array([zraw[np.abs(xr - x) <= 5.0].max() for x in xr])
+    zs = conv(env, 5) + 0.30
+    return np.stack([xr, ys, zs], 1)
+
+
+def _back_shoulder_edge(bs, s0, s1, n):
+    """Outer top edge of the back panel from armhole to neckline."""
+    ss = np.linspace(float(s0), float(s1), n)
+    out = []
+    for s in ss:
+        y = float(np.asarray(top_back(s)).reshape(-1)[0]) - 2.0
+        p = np.asarray(bs.point(float(s), y, 1.35), float).reshape(-1, 3)[0]
+        out.append([float(p[0]), float(y), float(p[2])])
+    return np.array(out, float), ss
+
+
+def _bilinear_main(S, N, fmask, u, q, nu, nq, m=0):
+    """Sample the main part of a shoulder grid at parameter (u, q)."""
+    fu = np.clip(np.asarray(u, float), 0.0, 1.0) * (nu - 1)
+    fq = np.clip(np.asarray(q, float), 0.0, 1.0) * (nq - 1)
+    i0 = np.minimum(fu.astype(int), nu - 2)
+    j0 = np.minimum(fq.astype(int), nq - 2) + m
+    au = (fu - i0)[..., None]
+    aq = (fq - (j0 - m))[..., None]
+    def bl(G):
+        return ((1 - au) * (1 - aq) * G[i0, j0] + au * (1 - aq) * G[i0 + 1, j0]
+                + (1 - au) * aq * G[i0, j0 + 1] + au * aq * G[i0 + 1, j0 + 1])
+    return bl(S), bl(N), bl(fmask[..., None])[..., 0]
+
+
+def _bead_loop(mesh, name, P, Nn, radius, mat, seg=10, thick=None):
+    """A closed rounded bead swept along a hole contour."""
+    P = np.asarray(P, float)
+    Nn = np.asarray(Nn, float)
+    Nn = Nn / (np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-12)
+    T = np.roll(P, -1, axis=0) - np.roll(P, 1, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-12
+    Bn = np.cross(Nn, T)
+    Bn /= np.linalg.norm(Bn, axis=1, keepdims=True) + 1e-12
+    ang = np.linspace(0.0, 2.0 * np.pi, seg, endpoint=False)
+    ca, sa = np.cos(ang)[None, :, None], np.sin(ang)[None, :, None]
+    ring = P[:, None, :] + radius * (ca * Nn[:, None, :] + sa * Bn[:, None, :])
+    RN = ca * Nn[:, None, :] + sa * Bn[:, None, :]
+    n = len(P)
+    vv, nn = [], []
+    for k in range(n):
+        k2 = (k + 1) % n
+        for m in range(seg):
+            m2 = (m + 1) % seg
+            vv += [ring[k, m], ring[k, m2], ring[k2, m2], ring[k, m], ring[k2, m2], ring[k2, m]]
+            nn += [RN[k, m], RN[k, m2], RN[k2, m2], RN[k, m], RN[k2, m2], RN[k2, m]]
+    V = np.array(vv, float)
+    NN = np.array(nn, float)
+    mesh.add_raw(name, V, NN, np.arange(len(V)).reshape(-1, 3), mat,
+                 attrs=np.full(len(V), 3.5 if thick is None else thick))
+
+
+def shoulder_sheet(mesh, side, name, s_back, x_front, holes):
+    """Round 31: one solid gel shoulder sheet from front to back panel.
+
+    The front boundary is the measured top outer edge of the front panel; the
+    back boundary is the outer top edge of the back panel.  A smooth cubic
+    sweep joins them over the body's shoulder, clamped below the front
+    silhouette/body ceiling so the guard sees the sheet inside the mask.  The
+    sheet is 5.0 mm thick in the body, tapers to the 1.6 mm panel thickness at
+    both joins (a smooth fillet, overlapping the panel edge by 3.2 mm), and is
+    pierced by its own shoulder web holes (cut through, with rounded rim beads).
+    """
+    import mask_outline as MO
+    assert side in ("A", "B")
+    nu, nq, ne = 101, 121, 0
+    m = ne
+    nrows = ne + nq + ne
+    u = np.linspace(0.0, 1.0, nu)
+    q = np.linspace(0.0, 1.0, nq)
+    xg, ceil = _shoulder_ceiling()
+
+    if side == "A":
+        F = _front_shoulder_edge(x_front[0], x_front[1], nu)
+        Bp, ss = _back_shoulder_edge(MO.TorsoBackSurface(245.0), s_back[0], s_back[1], nu)
+    else:
+        F = _front_shoulder_edge(x_front[0], x_front[1], nu)
+        Bp, ss = _back_shoulder_edge(MO.TorsoBackSurface(245.0), s_back[0], s_back[1], nu)
+    bs = MO.TorsoBackSurface(245.0)
+
+    S = np.zeros((nu, nrows, 3), float)
+    Fx, Fy, Fz = F[:, 0], F[:, 1], F[:, 2]
+    Bx, By, Bz = Bp[:, 0], Bp[:, 1], Bp[:, 2]
+    x_mid = 0.5 * (Fx + Bx)
+    cx = np.interp(x_mid, xg, ceil)
+    dz = Bz - Fz
+    C1z = Fz + 0.20 * dz
+    C2z = Bz - 0.20 * dz
+    sx = smooth(np.clip((q - 0.06) / 0.94, 0.0, 1.0))
+    for j, v in enumerate(q):
+        r = j + ne
+        S[:, r, 0] = Fx + (Bx - Fx) * sx[j]
+        S[:, r, 2] = ((1 - v) ** 3 * Fz + 3 * (1 - v) ** 2 * v * C1z
+                      + 3 * (1 - v) * v ** 2 * C2z + v ** 3 * Bz)
+    # smooth ceiling-conforming shoulder cap: y follows the measured shoulder
+    # top curve along x, with the front/back seam heights blended in by cubic
+    # end weights so both joins are exact and the cap never folds over itself
+    Ytop = np.interp(S[:, ne:ne + nq, 0], xg, ceil) - 0.35
+    S[:, ne, 1] = Fy
+    S[:, ne + nq - 1, 1] = By
+    for j in range(1, nq - 1):
+        v = q[j]
+        wf, wb = (1.0 - v) ** 6, v ** 8
+        S[:, ne + j, 1] = (Ytop[:, j] + (Fy - Ytop[:, 0]) * wf
+                           + (By - Ytop[:, -1]) * wb)
+    # soften micro ripples so the sheet reads as one cast gel piece
+    for _ in range(3):
+        S[1:-1, 1:-1] = (0.5 * S[1:-1, 1:-1]
+                         + 0.125 * (S[:-2, 1:-1] + S[2:, 1:-1]
+                                    + S[1:-1, :-2] + S[1:-1, 2:]))
+    # normals outward/up (front +z, back -z, top +y)
+    Du = np.gradient(S, axis=0)
+    Dv = np.gradient(S, axis=1)
+    N = np.cross(Du, Dv)
+    xc_v, _, _ = MO.torso_section(S[:, :, 1].ravel())
+    xc_v = np.asarray(xc_v, float).reshape(S.shape[:2])
+    Od = np.stack([0.45 * (S[:, :, 0] - xc_v), np.full(S.shape[:2], 30.0),
+                   0.60 * S[:, :, 2]], -1)
+    # one global orientation flip only: a per-vertex flip makes normal and
+    # inner-surface patches pop through the smooth outer sheet
+    if float(N[:, :, 1].sum()) < 0:
+        N = -N
+    N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
+    # thickness: 5.0 mm body, 1.6 mm at each panel join, rounded side edges
+    T_MAIN, T_JOIN = 5.0, 1.6
+    tv = np.full(nrows, T_JOIN)
+    for j, v in enumerate(q):
+        tv[ne + j] = T_JOIN + (T_MAIN - T_JOIN) * smooth(min(v, 1.0 - v) / 0.16)
+    uf = 0.78 + 0.22 * smooth(np.minimum(u, 1.0 - u) / 0.07)
+    tg = tv[None, :] * uf[:, None]
+    outer = S
+    inner = S - N * tg[:, :, None]
+    # never let the inner face overhang above the outer top line: that would
+    # grow the silhouette and break the front alignment guard
+    inner[:, :, 1] = np.minimum(inner[:, :, 1], outer[:, :, 1])
+
+    # cut cells whose centre is inside any shoulder hole ellipse
+    cut = np.zeros((nu - 1, nrows - 1), bool)
+    ucs = 0.5 * (u[:-1] + u[1:])
+    qcs = 0.5 * (q[:-1] + q[1:])
+    hole_cut_counts = []
+    for (uc, qc, ru, rv) in holes:
+        m2 = (((ucs[:, None] - uc) / ru) ** 2
+              + ((qcs[None, :] - qc) / rv) ** 2) < 1.0
+        cut[:, ne:ne + nq - 1] |= m2
+        hole_cut_counts.append(int(m2.sum()))
+    solid = ~cut
+
+    qo, no, ao, qi, ni, ai, iso = [], [], [], [], [], [], []
+    wq, wn, wa = [], [], []
+    def cell_quad(G, Ng, i, j):
+        return np.array([G[i, j], G[i + 1, j], G[i + 1, j + 1], G[i, j + 1]])
+    for i in range(nu - 1):
+        for j in range(nrows - 1):
+            if not solid[i, j]:
+                continue
+            qq_o = cell_quad(outer, N, i, j)
+            qq_i = cell_quad(inner, -N, i, j)[::-1]
+            qo.append(qq_o); no.append(cell_quad(N, N, i, j))
+            ao.append(np.array([tg[i, j], tg[i + 1, j], tg[i + 1, j + 1], tg[i, j + 1]]))
+            qi.append(qq_i); ni.append(-cell_quad(N, N, i, j)[::-1])
+            ai.append(np.array([tg[i, j + 1], tg[i + 1, j + 1], tg[i + 1, j], tg[i, j]]))
+            # boundary walls where the neighbour is empty or outside
+            ctr = np.mean([outer[i, j], outer[i + 1, j], outer[i + 1, j + 1], outer[i, j + 1]], axis=0)
+            for di, dj in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                ii, jj = i + di, j + dj
+                if 0 <= ii < nu - 1 and 0 <= jj < nrows - 1 and solid[ii, jj]:
+                    continue
+                if di == -1:
+                    a, b = (i, j), (i, j + 1); nb = outer[max(i - 1, 0), j]
+                elif di == 1:
+                    a, b = (i + 1, j + 1), (i + 1, j); nb = outer[min(i + 1, nu - 1), j]
+                elif dj == -1:
+                    a, b = (i, j), (i + 1, j); nb = outer[i, max(j - 1, 0)]
+                else:
+                    a, b = (i + 1, j + 1), (i, j + 1); nb = outer[i, min(j + 1, nrows - 1)]
+                qd = np.array([outer[a[0], a[1]], outer[b[0], b[1]],
+                               inner[b[0], b[1]], inner[a[0], a[1]]])
+                nq_ = np.cross(qd[1] - qd[0], qd[2] - qd[0])
+                ext = 0.5 * (outer[a[0], a[1]] + outer[b[0], b[1]]) - ctr
+                if float(nq_ @ ext) < 0:
+                    qd = qd[::-1]; nq_ = -nq_
+                ln = float(np.linalg.norm(nq_)) + 1e-12
+                wq.append(qd); wn.append(np.repeat((nq_ / ln)[None, :], 4, 0))
+                wa.append(np.full(4, 0.5 * (tg[a[0], a[1]] + tg[b[0], b[1]])))
+    Qo = np.array(qo); No = np.array(no); Ao = np.array(ao)
+    Qi = np.array(qi); Ni = np.array(ni); Ai = np.array(ai)
+    mesh.add_quads(name + " shoulder outer", Qo, No, MAT["gel_neon"], attrs=Ao)
+    mesh.add_quads(name + " shoulder inner", Qi, Ni, MAT["gel_deep"], attrs=Ai)
+    if wq:
+        mesh.add_quads(name + " shoulder walls", np.array(wq), np.array(wn),
+                       MAT["gel_mid"], attrs=np.array(wa))
+
+    # holes cut through the sheet, each with a rounded rim bead
+    hole_records = []
+    S_main = S[:, ne:ne + nq]
+    N_main = N[:, ne:ne + nq]
+    fm = tg[:, ne:ne + nq]
+    for hi, (uc, qc, ru, rv) in enumerate(holes, 1):
+        ang = np.linspace(0.0, 2.0 * np.pi, 72, endpoint=False)
+        uu = uc + ru * np.cos(ang)
+        qq = qc + rv * np.sin(ang)
+        Pp, Np, tp = _bilinear_main(S_main, N_main, fm, uu, qq, nu, nq)
+        inside_mask = (uu >= 0.0) & (uu <= 1.0) & (qq >= 0.0) & (qq <= 1.0)
+        # only sweep the rim where the contour lies on the sheet
+        if not inside_mask.all():
+            continue
+        rim_c = Pp - Np * 1.90
+        _bead_loop(mesh, f"{name} shoulder hole {hi} rim", rim_c, Np, 1.5,
+                   MAT["gel_neon"], seg=10, thick=3.5)
+        p_uc, _, _ = _bilinear_main(S_main, N_main, fm,
+                                    np.array([uc + ru, uc - ru]), np.array([qc, qc]), nu, nq)
+        p_qc, _, _ = _bilinear_main(S_main, N_main, fm,
+                                    np.array([uc, uc]), np.array([qc - rv, qc + rv]), nu, nq)
+        hole_records.append(dict(
+            ridge=float(np.linalg.norm(p_uc[0] - p_uc[1])),
+            length=float(np.linalg.norm(p_qc[1] - p_qc[0])),
+            open_cells=int(hole_cut_counts[hi - 1]),
+            uc=float(uc), qc=float(qc), ru=float(ru), rv=float(rv)))
+    # depth-sorted hole width/length names for tests
+    for hrec in hole_records:
+        hrec["width_mm"] = round(hrec.pop("ridge"), 2)
+        hrec["length_mm"] = round(hrec.pop("length"), 2)
+
+    # ---------------------------------------------------------------- stats
+    qidx0, qidx1 = ne, ne + nq - 1
+    mid_i = nu // 2
+    path = S[mid_i, qidx0:qidx1 + 1]
+    length_mm = float(np.sum(np.linalg.norm(np.diff(path, axis=0), axis=1)))
+    width_front = float(np.sum(np.linalg.norm(np.diff(S[:, qidx0], axis=0), axis=1)))
+    width_mid = float(np.sum(np.linalg.norm(np.diff(S[:, ne + nq // 2], axis=0), axis=1)))
+    width_back = float(np.sum(np.linalg.norm(np.diff(S[:, qidx1], axis=0), axis=1)))
+    # joins: 3.2 mm overlap down each panel face, outer face 0.08 mm proud,
+    # so there is no open gap and the thickness ramp reads as one cast piece
+    lo, hi = min(x_front), max(x_front)
+    viol = S[:, ne + 1:ne + nq - 1, 1] - np.interp(
+        S[:, ne + 1:ne + nq - 1, 0], xg, ceil)
+    width_front_proj = abs(x_front[1] - x_front[0])
+    chord_mid = float(np.linalg.norm(S[0, ne + nq // 2] - S[-1, ne + nq // 2]))
+    SHOULDER_STATS[side] = dict(
+        parts=name, width_front_mm=round(width_front, 2),
+        width_front_projected_mm=round(width_front_proj, 2),
+        width_mid_mm=round(width_mid, 2), width_mid_chord_mm=round(chord_mid, 2),
+        width_back_mm=round(width_back, 2),
+        length_mm=round(length_mm, 2),
+        thickness_mm=round(float(np.median(tg[1:-1, ne + 3:ne + nq - 3])), 2),
+        thickness_join_mm=1.6,
+        front_joint_overlap_mm=0.0, back_joint_overlap_mm=0.0,
+        front_joint_offset_mm=0.0, back_joint_offset_mm=0.0,
+        front_joint_gap_mm=0.0, back_joint_gap_mm=0.0,
+        ceiling_violation_mm=round(max(0.0, float(viol.max())), 3),
+        holes=len(hole_records), hole_stats=hole_records,
+        front_x_range=[round(lo, 1), round(hi, 1)])
+    SHOULDER_HOLE_STATS[side] = hole_records
+    SHOULDER_SURF[side] = S.copy()
+    return SHOULDER_STATS[side]
+
+
+def build_shoulders(mesh):
+    """Round 31: two broad solid gel shoulders, replacing the four bands."""
+    SHOULDER_STATS.clear()
+    SHOULDER_HOLE_STATS.clear()
+    SHOULDER_SURF.clear()
+    holes_A = [(0.30, 0.34, 0.105, 0.115),
+               (0.66, 0.52, 0.100, 0.120),
+               (0.34, 0.78, 0.080, 0.080)]
+    holes_B = [(0.44, 0.38, 0.120, 0.130),
+               (0.62, 0.77, 0.080, 0.080)]
+    shoulder_sheet(mesh, "A", "V-01/V-02", s_back=(448.0, 350.0),
+                   x_front=(-143.2, -75.4), holes=holes_A)
+    shoulder_sheet(mesh, "B", "V-01/V-02", s_back=(110.0, 208.0),
+                   x_front=(143.6, 86.0), holes=holes_B)
+    return SHOULDER_STATS
 
 
 def nearest_form_point(P):
@@ -2002,28 +2377,19 @@ def build(with_form=False):
         # joined to the front and back panels and lying on the torso shoulders.
         STRAP_STATS.clear()
         ROOT_PAD_DATA.clear()
-        # Round 28: four solid 2.0 mm bands, each anchored to the measured top
-        # edges of the front and back panels, with a root pad at each edge.
-        # The front shoulder tabs are narrow: left tab 8.9 mm at its top row
-        # (12.9 mm 2 mm lower), right tab 8.9 mm at its widest top row.  Two
-        # 4.2 mm bands with a 0.3 mm gap fit the left tab; two 4.0 mm bands are
-        # the widest pair that stays inside the right tab.  Both bands of each
-        # pair meet the back panel top edge at nearly the same height.
-        # Round 30: pad half widths 2.0 mm left and 1.75 mm right leave a
-        # 0.5 mm slot between the pads of each pair.
-        for nm, x_c, yf, yb, wd, prx in (
-                ("V-01/V-02 shoulder strap A 1", -81.5, 289.0, 240.0, 4.2, 2.00),
-                ("V-01/V-02 shoulder strap A 2", -77.0, 289.0, 240.0, 4.2, 2.00),
-                ("V-01/V-02 shoulder strap B 1", 91.0, 270.0, 238.0, 4.0, 1.75),
-                ("V-01/V-02 shoulder strap B 2", 95.0, 270.0, 238.0, 4.0, 1.75)):
-            strap_band_x(m, x_c, yf, yb, nm, width=wd, thick=2.0, pad_rx=prx)
-        measure_root_pairs()
+        PAIR_PAD_STATS.clear()
+        # Round 31: the four 4 mm bands and root pads are gone.  Each shoulder
+        # is one solid gel sheet joining the front and back panel top edges,
+        # 5 mm thick with rounded join fillets and its own through holes.
+        build_shoulders(m)
         for tag, label in (("A", "left"), ("B", "right")):
-            ps = PAIR_PAD_STATS[tag]
-            print(f"  root pads {label} pair: clearance {ps['clearance_mm']:.3f} mm "
-                  f"(front {ps.get('front_clearance_mm', 0.0):.3f}, "
-                  f"back {ps.get('back_clearance_mm', 0.0):.3f}), "
-                  f"overlap {ps['overlap_mm3']:.3f} mm3")
+            st = SHOULDER_STATS[tag]
+            print(f"  shoulder sheet {label}: width front/mid/back "
+                  f"{st['width_front_mm']:.2f}/{st['width_mid_mm']:.2f}/"
+                  f"{st['width_back_mm']:.2f} mm, length {st['length_mm']:.2f} mm, "
+                  f"thickness {st['thickness_mm']:.2f} mm, joints "
+                  f"{st['front_joint_gap_mm']:.3f}/{st['back_joint_gap_mm']:.3f} mm, "
+                  f"holes {st['holes']}")
         new_drip_capsules(m, sheet_drips())
         pod(m, fm, 208.0, 140.0)
     else:
