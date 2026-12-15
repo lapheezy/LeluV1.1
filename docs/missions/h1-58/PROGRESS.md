@@ -1003,3 +1003,23 @@ exist, so no number is a fidelity score:
 | old 75eaa805 vs new | must fail, fails | 0.9328 | 0.0154 | 0.0542 | 1.0396 | 0.0131 |
 | mirrored in Z | must fail, fails | 0.9426 | 0.0211 | 0.1317 | 0.9891 | 0.0030 |
 | scaled 1.2x | must fail, fails | 0.8096 | 0.0487 | 0.1471 | 1.1730 | 0.0599 |
+
+## Round 24 — openings and drip tips on the settled measure
+
+The settled measure is `outline_table.scaled_iou` on the filled silhouettes of
+the straight-on orthographic mask (`ortho_measure.py`) and the hand-cut sheet
+mask, scaled to the sheet height and aligned top and centre. The best tree
+before this round: whole **0.7171**, bands **0.7691 / 0.2763 / 0.2023**.
+
+| Change | Whole before | Whole after | Kept |
+|---|---|---|---|
+| Close the 17 front ovals (front solid) | 0.7171 | 0.7148 | no |
+| Cut bay 1 (largest, 24,440 px) | 0.7171 | 0.7168 | no |
+| Cut bay 2 (11,445 px) | 0.7171 | 0.7175 | briefly, then removed (merged two petals, broke 2 tests; lowered whole after drips) |
+| Bays 3-17 | 0.7175 | 0.7168-0.7175 | no |
+| Cut bay 18 (205 px) | 0.7175 | 0.7177 | briefly, then removed (lowered whole after drips) |
+| Drips to the mask's tips and widths, x on the surface s | 0.7177 (with both bays) | 0.7268 | yes (final without bays: 0.7273) |
+
+Final: whole **0.7273**, bands **0.7531 / 0.4356 / 0.3103** against the
+baseline **0.7171 / 0.7691 / 0.2763 / 0.2023**. `ortho_measure.py` now prints
+this score and writes the difference picture. Tests: 42, OK.

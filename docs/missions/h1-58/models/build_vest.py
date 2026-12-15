@@ -196,10 +196,103 @@ def top_back(s):
 # the gel web
 # ---------------------------------------------------------------------------
 
+# B2 round 24: the sheet's 18 bays cut through the gel. Positions and shapes are
+# read from the cleaned mask (sheet gel intersected with the hand cut), in the
+# mask's own 624 x 825 box at 0.765 mm per pixel. The mask box is mapped to the
+# model's front view: u across the projected width, v down the gel height.
+FRONT_BAY_CUTS = []       # round 24: no bay raised the whole once the drips were fixed
+TOP_Y = 293.5             # top of the gel, from the shoulder straps
+HEM_FRAC = 584.0 / 825.0  # sheet hem row over the mask height (drip_table)
+H_TOTAL = TOP_Y / HEM_FRAC
+_SHEET_BAY_MASKS = None
+
+
+def sheet_bay_masks():
+    """The 18 bays of the cleaned mask, largest first, as boolean rasters."""
+    global _SHEET_BAY_MASKS
+    if _SHEET_BAY_MASKS is not None:
+        return _SHEET_BAY_MASKS
+    from PIL import Image, ImageFilter
+    import ref_mask as R
+    here = os.path.dirname(os.path.abspath(__file__))
+    ref = os.path.join(here, "..", "reference")
+    sheet = np.asarray(Image.open(os.path.join(ref, "lelu-vest-sheet.png"))
+                       .convert("RGB"), float) / 255.0
+    hand = np.asarray(Image.open(os.path.join(ref, "lelu-vest-mask.png"))
+                      .convert("L")) > 127
+    x0, y0, x1, y1 = R.BOX
+    gel = R.green(sheet)[y0:y1, x0:x1] & hand
+    ys, xs = np.nonzero(gel)
+    ox, oy = int(xs.min()), int(ys.min())
+    gel = gel[oy:ys.max() + 1, ox:xs.max() + 1]
+    h, w = gel.shape
+    gim = Image.fromarray((gel * 255).astype(np.uint8))
+    closed = np.asarray(gim.filter(ImageFilter.MaxFilter(3))
+                        .filter(ImageFilter.MinFilter(3))) > 127
+    filled = R.fill_holes(closed, step=1)
+    todo = filled & ~closed
+    masks = []
+    while todo.any():
+        ys, xs = np.nonzero(todo)
+        y0_, x0_ = int(ys[0]), int(xs[0])
+        st = [(y0_, x0_)]
+        pts = []
+        while st:
+            y, x = st.pop()
+            if not (0 <= y < h and 0 <= x < w) or not todo[y, x]:
+                continue
+            todo[y, x] = False
+            pts.append((y, x))
+            st += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
+        if len(pts) >= 150:
+            a = np.array(pts)
+            m = np.zeros((h, w), bool)
+            m[a[:, 0], a[:, 1]] = True
+            masks.append(m)
+    masks.sort(key=lambda m: -int(m.sum()))
+    _SHEET_BAY_MASKS = masks
+    return masks
+
+
+def _bay_sample(surf, Sg, Yg, bay_ids):
+    """True where a grid point falls inside one of the selected sheet bays."""
+    masks = sheet_bay_masks()
+    h, w = masks[0].shape
+    theta = surf.theta(Sg)
+    us = 0.5 * (np.sin(theta) + 1.0)
+    vs = (TOP_Y - np.asarray(Yg, float)) / H_TOTAL
+    px = np.clip(np.round(us * w).astype(int), 0, w - 1)
+    py = np.clip(np.round(vs * h).astype(int), 0, h - 1)
+    ok = (us >= 0.0) & (us <= 1.0) & (vs >= 0.0) & (vs <= 1.0)
+    out = np.zeros(np.shape(Sg), bool)
+    for k in bay_ids:
+        out |= masks[int(k) - 1][py, px]
+    return out & ok
+
+
+def _bay_cells(surf, cells, bay_ids):
+    """Drop layout cells whose centre falls inside a cut bay."""
+    if not bay_ids or len(cells) == 0:
+        return cells
+    masks = sheet_bay_masks()
+    h, w = masks[0].shape
+    sc = cells[:, 0]
+    yc = cells[:, 1]
+    theta = surf.theta(sc)
+    us = 0.5 * (np.sin(theta) + 1.0)
+    vs = (TOP_Y - yc) / H_TOTAL
+    px = np.clip(np.round(us * w).astype(int), 0, w - 1)
+    py = np.clip(np.round(vs * h).astype(int), 0, h - 1)
+    ok = (us >= 0.0) & (us <= 1.0) & (vs >= 0.0) & (vs <= 1.0)
+    drop = np.zeros(len(cells), bool)
+    for k in bay_ids:
+        drop |= masks[int(k) - 1][py, px]
+    return cells[~(drop & ok)]
+
 def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0,
               rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0, ni=300, nj=112,
               tilt=(1.05, 2.05), elong=(0.26, 0.40), rs_rows=None,
-              y_rows=None):
+              y_rows=None, bay_ids=None):
     """One panel of gel: the material between the seeded openings.
 
     The grid is body-fitted: each column runs from its own hem height (drips
@@ -211,6 +304,8 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
     cells = VW.layout(seed, s0 + 6.0, s1 - 6.0, 40.0, 220.0, per_row,
                       skip=skip, scale=scale, rs=rs, ry=ry, min_gap=gap,
                       tilt=tilt, elong=elong, rs_rows=rs_rows, y_rows=y_rows)
+    if bay_ids:
+        cells = _bay_cells(surf, cells, bay_ids)
     S = np.linspace(s0, s1, ni + 1)
     v = np.linspace(0.0, 1.0, nj + 1)[:, None]
     hem = -VW.drips(S, lobes)
@@ -224,6 +319,10 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
     cov = np.maximum(cov, 1.0 - smooth(edge / 3.0))   # material reaches every cut edge
     edge_i = edge.astype(float)
     cov = np.clip(cov, 0.0, 1.0)
+    if bay_ids:
+        # round 24: the sheet's own bays, cut through the gel after the border
+        # force, so a bay that crosses the outer edge runs out to the edge.
+        cov = np.where(_bay_sample(surf, Sg, Y, bay_ids), 0.0, cov)
 
     # three thick runs from the shoulders and the sternum down to the hem
     flow = np.zeros_like(Sg)
@@ -465,9 +564,10 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
 def panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0,
           rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0,
           tilt=(1.05, 2.05), elong=(0.26, 0.40), rs_rows=None,
-          y_rows=None):
+          y_rows=None, bay_ids=None):
     web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip, scale, rs, ry,
-              gap, tilt=tilt, elong=elong, rs_rows=rs_rows, y_rows=y_rows)
+              gap, tilt=tilt, elong=elong, rs_rows=rs_rows, y_rows=y_rows,
+              bay_ids=bay_ids)
     # nodes are placed explicitly in build(): item 5 puts them only at web
     # junctions and on one spine line, not on a 3 x 2 grid.
 
@@ -877,9 +977,11 @@ def sheet_drips():
         return []
     out = []
     for d in data["drips"]:
+        # round 24: take the drip tips from the mask. The length is no longer
+        # clipped; the long right finger runs to the bottom of the mask.
         out.append((d["centre_norm"],
-                    float(np.clip(d["width_over_height"], 0.021, 0.052)),
-                    float(np.clip(d["length_over_height"], 0.079, 0.236))))
+                    float(d["width_over_height"]),
+                    max(0.0, float(d["length_over_height"]))))
     return out
 
 
@@ -891,21 +993,32 @@ def hem_drips(mesh, surf, drips, s0, s1, rounds=5):
     Each drip is now its own rope: a circle of the measured width along its whole
     length, a sphere at the tip of the same radius, and a lean of a few mm out
     from the body so it hangs out and not in.
+
+    Round 24: each drip's tip is the mask's own tip. The hem sits at y = 0 and
+    the hem row is HEM_FRAC of the gel height, so the full height is top / HEM_
+    FRAC and a drip whose mask tip is (HEM_FRAC + length_fraction) of the height
+    ends at y = -length_fraction * H_total. The x position is the surface's own
+    s coordinate (the old u = u0 + s was shifted one seam width to the right).
     """
     body = [mesh._v[i] for i in range(len(mesh.parts))
             if any(MATERIALS[int(k)].get("gel") for k in np.unique(mesh._m[i]))]
     V = np.vstack(body)
     H = max(float(V[:, 1].max()), 1.0)
+    H_total = H / HEM_FRAC
     placed = []
     for n, (c, w_f, l_f) in enumerate(drips):
         s = s0 + c * (s1 - s0)
-        r = max(4.0, 0.5 * w_f * H)
-        L = l_f * H
+        # round 24: the width is the mask's own span, capped at 20 mm so a drip
+        # stays a finger and not a lobe.
+        r = min(10.0, max(4.0, 0.5 * w_f * H_total))
+        tip_y = -l_f * H_total
+        y_end = min(6.0, tip_y + 1.2 * r)    # rope tip and sphere end at tip_y
+        L = 6.0 - tip_y
         out_s = 3.0 if c < 0.5 else -3.0          # lean out from the centre
         P = []
         for t in np.linspace(0.0, 1.0, rounds + 3):
-            y = 10.0 - L * t
-            u = surf.u0 + s + out_s * t
+            y = 6.0 + (y_end - 6.0) * t
+            u = surf.u0 + (s - SEAM_W) + out_s * t
             off = WEB_T * 0.5 + 1.0 + 2.0 * t
             P.append(np.array(point_u(np.array([u]), np.array([y]), off))[0])
         P = np.array(P)
@@ -918,7 +1031,7 @@ def hem_drips(mesh, surf, drips, s0, s1, rounds=5):
         ellipsoid(mesh, f"V-01/V-02 drip {n + 1} tip", tip, r, r, r, axes,
                   MAT["gel_neon"], nu=20, nv=12)
         placed.append({"s_mm": round(float(s), 1), "width_mm": round(2 * r, 1),
-                       "length_mm": round(float(L), 1)})
+                       "length_mm": round(float(max(0.0, -tip_y)), 1)})
     DRIP_STATS.clear()
     DRIP_STATS.update({p["s_mm"]: p for p in placed})
     print(f"  {len(placed)} drip capsules, width "
@@ -1023,7 +1136,7 @@ def build(with_form=False):
               rs_rows=[(27.0, 35.0), (24.0, 32.0), (23.0, 30.0), (22.0, 29.0),
                        (21.0, 28.0)],
               y_rows=[(34.0, 82.0), (86.0, 128.0), (132.0, 172.0), (176.0, 208.0),
-                      (210.0, 234.0)])
+                      (210.0, 234.0)], bay_ids=FRONT_BAY_CUTS)
     # item 6: the rear carries the same web with larger openings. 58-78 mm radii
     # against the front's 30-56 mm, and a fourth drip so the hem runs on round
     # the back to the far seam.
@@ -1032,12 +1145,13 @@ def build(with_form=False):
           tilt=(0.16, 0.55), elong=(0.30, 0.46),
           rs_rows=[(32.0, 40.0), (27.0, 35.0), (25.0, 33.0), (23.0, 31.0)],
           y_rows=[(38.0, 90.0), (94.0, 146.0), (150.0, 198.0), (202.0, 232.0)])
-    # round 5: the strip no longer draws the drips; each one is its own capsule,
-    # placed from the mask.
-    if not USE_MASK_PANEL:
-        hem_drips(m, front, sheet_drips(), 48.0, 538.0)
     gel_strap(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")
     gel_strap(m, 538.0, -1.0, 48.0, 1.0, "V-01/V-02 shoulder strap B")
+    # round 5: the strip no longer draws the drips; each one is its own capsule,
+    # placed from the mask. Round 24: after the straps, so the gel top is known
+    # and the drip tips land at the mask's own height fraction.
+    if not USE_MASK_PANEL:
+        hem_drips(m, front, sheet_drips(), 48.0, 538.0)
     pod(m, front)
     webbing_belt(m, -245.0, "V-03 closure left")
     webbing_belt(m, 245.0, "V-04 closure right")

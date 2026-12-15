@@ -9,6 +9,7 @@ tree) is filled into a pixel grid at PX_MM mm per pixel and the coverage is the
 front mask. It is written as bright gel green on black so the settled mask rule
 (`ref_mask.green`) reads it exactly as it reads a render.
 """
+import os
 import sys
 
 import numpy as np
@@ -75,8 +76,53 @@ def ortho_mask(mesh, px_mm=PX_MM):
     return gbuf[::-1], px_mm, (float(lo[0]), float(lo[1]))
 
 
+def score_image(path):
+    """Whole and three-band IoU against the sheet's filled outline.
+
+    The settled rule: `outline_table.scaled_iou` fills both silhouettes, scales
+    the model to the sheet's height, aligns top edge and centre, and measures
+    whole, 0-80 %, 80-90 % and 90-100 % of the height below the shoulder line.
+    """
+    import outline_table as OT
+    a = OT.sheet_solid()
+    b = OT.render_solid(path)
+    return (round(OT.scaled_iou(a, b), 4),
+            round(OT.scaled_iou(a, b, (0.0, 0.80)), 4),
+            round(OT.scaled_iou(a, b, (0.80, 0.90)), 4),
+            round(OT.scaled_iou(a, b, (0.90, 1.0)), 4))
+
+
+def write_diff(path, out):
+    """Difference picture in the sheet's 624 x 825 box.
+
+    grey  gel in both
+    red   model gel where the sheet has none
+    blue  sheet gel where the model has none
+    white neither
+    """
+    a = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                          "..", "reference", "lelu-vest-mask.png"))
+                   .convert("L")) > 127
+    img = Image.open(path).convert("RGB")
+    rgb = np.asarray(img)
+    m = (rgb[..., 1] > 100) & (rgb[..., 0] < 200)
+    mr = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize(
+        (a.shape[1], a.shape[0]), Image.NEAREST)) > 127
+    both = a & mr
+    red = mr & ~a
+    blue = a & ~mr
+    out_img = np.full(a.shape + (3,), 240, np.uint8)
+    out_img[both] = (170, 170, 170)
+    out_img[red] = (220, 40, 40)
+    out_img[blue] = (40, 80, 220)
+    Image.fromarray(out_img).save(out)
+    print(f"diff red {int(red.sum())} px blue {int(blue.sum())} px grey {int(both.sum())} px")
+    print(f"wrote {out}")
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "../views/phaseb-35-01-front-ortho.png"
+    diff = sys.argv[2] if len(sys.argv) > 2 else None
     mesh = BV.build(with_form=True).build()
     img, px_mm, lo = ortho_mask(mesh)
     ys, xs = np.nonzero(img)
@@ -87,6 +133,10 @@ def main():
     print(f"orthographic front: {crop.shape[1]} x {crop.shape[0]} px at {px_mm} mm/px, "
           f"gel {int(crop.sum())} px ({crop.sum() * px_mm * px_mm / 100.0:.1f} cm2)")
     print(f"wrote {out}")
+    whole, b0, b1, b2 = score_image(out)
+    print(f"score whole {whole:.4f}  bands {b0:.4f} / {b1:.4f} / {b2:.4f}")
+    if diff:
+        write_diff(out, diff)
 
 
 if __name__ == "__main__":

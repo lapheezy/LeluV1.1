@@ -133,3 +133,14 @@ started.
 | `phaseb-3-*` | Item 3, the wet neon gel: one saturated gel colour (0.10, 0.96, 0.16) at roughness 0.10 with a slight emissive term, alpha 0.78/0.85 written to the GLB as `alphaMode: BLEND`, and `views/viewer-check-vest-phaseb.png`: `viewer/index.html` loading `models/vest.glb` at 136,380 triangles with the grey board visible through the gel | Gloss is smooth-shaded only: there is no refraction and no thickness-dependent colour, so the sheet's "bright where thin, jade where thick" is carried by shading, not by the material; the two-tone material was tried first and printed hard vertical bands, so it was dropped |
 | `phaseb-4-*` | Item 4, body conformity: the same vest on a neutral grey torso form whose shoulder shelf is at the H1.38 shoulder crown (268 mm), so the web sits on the chest and waist, follows the waist taper and does not float; the form shows through every opening | The form is a display stand, not an H1.38 row: its depth is the proposed 0.5 chest ratio; the neck cylinder is an invention; the straps leave the shoulder at the crown, not over a deltoid |
 | `phaseb-5-*` | Item 5, the hardware at three tight framings: the black oval pod on its two-arm bracket with the green emblem, a sensor (black ring, green lit centre), and a square side-release buckle on the black webbing at rib height | The bracket arms are 10 mm wide and read as one stick at 1:1; the node positions are chosen by eye, not at measured junctions; the buckle is a frame and a latch tongue, with no spring bar |
+
+## Round 24 — openings and drip tips (orthographic)
+
+These are masks at 0.5 mm per pixel from the straight-on orthographic camera
+(`models/ortho_measure.py`), not shaded perspective views.
+
+| File | What it shows | What is still wrong |
+|---|---|---|
+| `round24-01-front-ortho.png` | Final front gel mask: the 17 small ovals remain, the drips now reach the mask's tips on all twelve fingers including the long right finger | The sheet's 18 bays are not cut into the web (all reverted by the measure); the hem is still a flat line between drips |
+| `round24-02-diff.png` | Final difference to the hand-cut sheet mask in the 624 x 825 box: red 81,750 px (was 91,561), blue 51,541 px (was 44,248), grey 233,892 px | Blue grew: the longer, wider drips and the flat hem still miss the sheet's wide drip roots and curved hem |
+| `round24-03-largest-bay-trial-cut.png` | 3x close-up of the trial cut of bay 1 (largest sheet bay, 24,440 px) through the gel, showing a real opening | Trial only and reverted: the cut merged with an existing oval and left its rim bead standing inside the opening; the whole fell 0.7171 to 0.7168 |
