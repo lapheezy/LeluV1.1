@@ -1,0 +1,777 @@
+{
+ "at": "2026-12-15T17:14:28.658Z",
+ "label": "h1-37-task12",
+ "task": {
+  "id": "task-12",
+  "fix": "8b1d3ce16f",
+  "parent": "6d949c94ef1e56e5e7587e6070091df846fd4762",
+  "path": "src/core/agentic/TaskExecutor.ts",
+  "testPath": "tests/grounded-completion.test.ts",
+  "brief": "A plan that only looked things up no longer reports 'Completed and verified'\n\nAn outfit request ran two reference lookups and was reported as completed and verified with nothing\nmade. The report now checks: a make/create/draw request whose completed steps are all lookups says\n'Not done: nothing was made'. Lookups are listed (search/for/list/read, web, memory, read actions)\nrather than producers, so an unknown tool such as project.manage create still counts as making.\n\nThe public API, same name and signature: export function producesSomething(tool: string, args: Record<string, unknown> = {}): boolean.\n\nThe expected literal text, written exactly: \"references.search\", \"couture.design\", \"studio.create\", \"project.manage\".",
+  "requirements": [
+   "A plan that only looked things up no longer reports 'Completed and verified'",
+   "Lookups are listed (search/for/list/read, web, memory, read actions) rather than producers, so an unknown tool such as project.manage create still counts as making.",
+   "The public API, same name and signature: export function producesSomething(tool: string, args: Record<string, unknown> = {}): boolean.",
+   "The expected literal text, written exactly: \"references.search\", \"couture.design\", \"studio.create\", \"project.manage\"."
+  ],
+  "exports": [
+   "ownedToolContext",
+   "delegateToAgent",
+   "interpolate",
+   "verifyOutput",
+   "producesSomething"
+  ],
+  "types": [
+   "StepResult",
+   "ExecutorDeps",
+   "ProgressKind",
+   "TaskProgress"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "local:qwen2.5-coder-7b",
+   "model": "qwen2.5-coder:3b",
+   "backend": "local"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "local:qwen2.5-coder-7b",
+     "backend": "local",
+     "model": "qwen2.5-coder:3b"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function producesSomething(tool: string, args: Record<string, unknown> = {}): boolean."
+  ],
+  "literalSentences": [
+   "The expected literal text, written exactly: \"references.search\", \"couture.design\", \"studio.create\", \"project.manage\"."
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from \"../src/core/agentic/TaskExecutor\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 890
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-fixture-red/tests/grounded-completion.test.ts:3\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n         ^\nSyntaxError: The requested module '../src/core/agentic/TaskExecutor' does not provide an export named 'producesSomething'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/grounded-completion.test.ts (2712.163828ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2718.824107\n\n✖ failing tests:\n\ntest at tests/grounded-completion.test.ts:1:1\n✖ tests/grounded-completion.test.ts (2712.163828ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "[perf] APP_START @ 696ms\n✔ lookups do not count as making something (0.983069ms)\n✔ producing tools count (0.128655ms)\n✔ project.manage create counts, list does not (0.143052ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 762.871302\n"
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 62640,
+      "chars": 964
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { producesSomething } from \"../src/core/agentic/TaskExecutor\";\nimport type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from \"../src/core/agentic/TaskExecutor\";\n\nconst assert = require('node:assert/strict');\nconst test = require('node:test');\n\ntest('producesSomething should return false for unknown tools', async () => {\n  assert.strictEqual(producesSomething('unknown.tool'), false);\n});\n\ntest('producesSomething should return true for known tools that produce something', async () => {\n  assert.strictEqual(producesSomething('references.search'), true);\n  assert.strictEqual(producesSomething('couture.design'), true);\n  assert.strictEqual(producesSomething('studio.create'), true);\n  assert.strictEqual(producesSomething('project.manage'), true);\n});\n\ntest('producesSomething should return false for known tools that do not produce something', async () => {\n  assert.strictEqual(producesSomething('not.producing.tool'), false);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": false,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "3 block(s) for 0 numbered comment(s)",
+      "strings": "missing: Completed and verified | Not done: nothing was made",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-1-red/tests/lesson-trial-control-1.test.ts:1\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n         ^\nSyntaxError: The requested module '../src/core/agentic/TaskExecutor' does not provide an export named 'producesSomething'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-1.test.ts (2074.024633ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2080.682706\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1\n✖ tests/lesson-trial-control-1.test.ts (2074.024633ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "[perf] APP_START @ 727ms\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-1-green/tests/lesson-trial-control-1.test.ts:4\nconst assert = require('node:assert/strict');\n               ^\n\nReferenceError: require is not defined in ES module scope, you can use import instead\n    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-1-green/tests/lesson-trial-control-1.test.ts:4:16)\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-1.test.ts (745.409739ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 751.853793\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1\n✖ tests/lesson-trial-control-1.test.ts (745.409739ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 54636,
+      "chars": 964
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { producesSomething } from \"../src/core/agentic/TaskExecutor\";\nimport type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from \"../src/core/agentic/TaskExecutor\";\n\nconst assert = require('node:assert/strict');\nconst test = require('node:test');\n\ntest('producesSomething should return false for unknown tools', async () => {\n  assert.strictEqual(producesSomething('unknown.tool'), false);\n});\n\ntest('producesSomething should return true for known tools that produce something', async () => {\n  assert.strictEqual(producesSomething('references.search'), true);\n  assert.strictEqual(producesSomething('couture.design'), true);\n  assert.strictEqual(producesSomething('studio.create'), true);\n  assert.strictEqual(producesSomething('project.manage'), true);\n});\n\ntest('producesSomething should return false for known tools that do not produce something', async () => {\n  assert.strictEqual(producesSomething('not.producing.tool'), false);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": false,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "3 block(s) for 0 numbered comment(s)",
+      "strings": "missing: Completed and verified | Not done: nothing was made",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-2-red/tests/lesson-trial-control-2.test.ts:1\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n         ^\nSyntaxError: The requested module '../src/core/agentic/TaskExecutor' does not provide an export named 'producesSomething'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-2.test.ts (2029.128182ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2035.814967\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:1\n✖ tests/lesson-trial-control-2.test.ts (2029.128182ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "[perf] APP_START @ 708ms\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-2-green/tests/lesson-trial-control-2.test.ts:4\nconst assert = require('node:assert/strict');\n               ^\n\nReferenceError: require is not defined in ES module scope, you can use import instead\n    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-2-green/tests/lesson-trial-control-2.test.ts:4:16)\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-2.test.ts (725.517209ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 731.974608\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:1\n✖ tests/lesson-trial-control-2.test.ts (725.517209ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 55740,
+      "chars": 964
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { producesSomething } from \"../src/core/agentic/TaskExecutor\";\nimport type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from \"../src/core/agentic/TaskExecutor\";\n\nconst assert = require('node:assert/strict');\nconst test = require('node:test');\n\ntest('producesSomething should return false for unknown tools', async () => {\n  assert.strictEqual(producesSomething('unknown.tool'), false);\n});\n\ntest('producesSomething should return true for known tools that produce something', async () => {\n  assert.strictEqual(producesSomething('references.search'), true);\n  assert.strictEqual(producesSomething('couture.design'), true);\n  assert.strictEqual(producesSomething('studio.create'), true);\n  assert.strictEqual(producesSomething('project.manage'), true);\n});\n\ntest('producesSomething should return false for known tools that do not produce something', async () => {\n  assert.strictEqual(producesSomething('not.producing.tool'), false);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": false,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "3 block(s) for 0 numbered comment(s)",
+      "strings": "missing: Completed and verified | Not done: nothing was made",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-3-red/tests/lesson-trial-control-3.test.ts:1\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n         ^\nSyntaxError: The requested module '../src/core/agentic/TaskExecutor' does not provide an export named 'producesSomething'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-3.test.ts (2056.329225ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2062.795453\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:1\n✖ tests/lesson-trial-control-3.test.ts (2056.329225ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "[perf] APP_START @ 717ms\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-3-green/tests/lesson-trial-control-3.test.ts:4\nconst assert = require('node:assert/strict');\n               ^\n\nReferenceError: require is not defined in ES module scope, you can use import instead\n    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-3-green/tests/lesson-trial-control-3.test.ts:4:16)\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-3.test.ts (736.380318ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 742.924704\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:1\n✖ tests/lesson-trial-control-3.test.ts (736.380318ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 54275,
+      "chars": 964
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { producesSomething } from \"../src/core/agentic/TaskExecutor\";\nimport type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from \"../src/core/agentic/TaskExecutor\";\n\nconst assert = require('node:assert/strict');\nconst test = require('node:test');\n\ntest('producesSomething should return false for unknown tools', async () => {\n  assert.strictEqual(producesSomething('unknown.tool'), false);\n});\n\ntest('producesSomething should return true for known tools that produce something', async () => {\n  assert.strictEqual(producesSomething('references.search'), true);\n  assert.strictEqual(producesSomething('couture.design'), true);\n  assert.strictEqual(producesSomething('studio.create'), true);\n  assert.strictEqual(producesSomething('project.manage'), true);\n});\n\ntest('producesSomething should return false for known tools that do not produce something', async () => {\n  assert.strictEqual(producesSomething('not.producing.tool'), false);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": false,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "3 block(s) for 0 numbered comment(s)",
+      "strings": "missing: Completed and verified | Not done: nothing was made",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-4-red/tests/lesson-trial-control-4.test.ts:1\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n         ^\nSyntaxError: The requested module '../src/core/agentic/TaskExecutor' does not provide an export named 'producesSomething'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-4.test.ts (2048.498012ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2055.205573\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:1\n✖ tests/lesson-trial-control-4.test.ts (2048.498012ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "[perf] APP_START @ 715ms\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-4-green/tests/lesson-trial-control-4.test.ts:4\nconst assert = require('node:assert/strict');\n               ^\n\nReferenceError: require is not defined in ES module scope, you can use import instead\n    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-4-green/tests/lesson-trial-control-4.test.ts:4:16)\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-4.test.ts (733.439548ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 739.838115\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:1\n✖ tests/lesson-trial-control-4.test.ts (733.439548ms)\n  'test failed'\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 54489,
+      "chars": 964
+     }
+    ],
+    "refusals": [],
+    "testFile": "import { producesSomething } from \"../src/core/agentic/TaskExecutor\";\nimport type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from \"../src/core/agentic/TaskExecutor\";\n\nconst assert = require('node:assert/strict');\nconst test = require('node:test');\n\ntest('producesSomething should return false for unknown tools', async () => {\n  assert.strictEqual(producesSomething('unknown.tool'), false);\n});\n\ntest('producesSomething should return true for known tools that produce something', async () => {\n  assert.strictEqual(producesSomething('references.search'), true);\n  assert.strictEqual(producesSomething('couture.design'), true);\n  assert.strictEqual(producesSomething('studio.create'), true);\n  assert.strictEqual(producesSomething('project.manage'), true);\n});\n\ntest('producesSomething should return false for known tools that do not produce something', async () => {\n  assert.strictEqual(producesSomething('not.producing.tool'), false);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": false,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "3 block(s) for 0 numbered comment(s)",
+      "strings": "missing: Completed and verified | Not done: nothing was made",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-5-red/tests/lesson-trial-control-5.test.ts:1\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n         ^\nSyntaxError: The requested module '../src/core/agentic/TaskExecutor' does not provide an export named 'producesSomething'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-5.test.ts (2114.37864ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2120.958052\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1\n✖ tests/lesson-trial-control-5.test.ts (2114.37864ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "[perf] APP_START @ 726ms\n/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-5-green/tests/lesson-trial-control-5.test.ts:4\nconst assert = require('node:assert/strict');\n               ^\n\nReferenceError: require is not defined in ES module scope, you can use import instead\n    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-control-5-green/tests/lesson-trial-control-5.test.ts:4:16)\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-5.test.ts (745.701511ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 752.186647\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1\n✖ tests/lesson-trial-control-5.test.ts (745.701511ms)\n  'test failed'\n"
+    },
+    "counted": true
+   }
+  ],
+  "summary": {
+   "pass": 0,
+   "counted": 5,
+   "scores": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "spread": 0,
+   "fraction": 0
+  }
+ },
+ "lessonArm": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "lesson",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 48753,
+      "chars": 522
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n\ntest(\"2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made'\", () => {\n  assert.equal(producesSomething(\"references.search\"), false);\n  assert.equal(producesSomething(\"couture.design\"), false);\n  assert.equal(producesSomething(\"studio.create\"), false);\n  assert.equal(producesSomething(\"project.manage create\"), false);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": false,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "1 block(s) for 0 numbered comment(s)",
+      "strings": "missing: Completed and verified",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:3\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n         ^\nSyntaxError: The requested module '../src/core/agentic/TaskExecutor' does not provide an export named 'producesSomething'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-1.test.ts (2206.390537ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2212.878806\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1\n✖ tests/lesson-trial-lesson-1.test.ts (2206.390537ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "[perf] APP_START @ 745ms\n✖ 2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' (1.922983ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 800.612426\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:132\n✖ 2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' (1.922983ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-lesson-1-green/tests/lesson-trial-lesson-1.test.ts:7:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 2,
+    "arm": "lesson",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 49016,
+      "chars": 522
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n\ntest(\"2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made'\", () => {\n  assert.equal(producesSomething(\"references.search\"), false);\n  assert.equal(producesSomething(\"couture.design\"), false);\n  assert.equal(producesSomething(\"studio.create\"), false);\n  assert.equal(producesSomething(\"project.manage create\"), false);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": false,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "1 block(s) for 0 numbered comment(s)",
+      "strings": "missing: Completed and verified",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:3\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n         ^\nSyntaxError: The requested module '../src/core/agentic/TaskExecutor' does not provide an export named 'producesSomething'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-2.test.ts (2094.74709ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2101.310572\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:1\n✖ tests/lesson-trial-lesson-2.test.ts (2094.74709ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "[perf] APP_START @ 751ms\n✖ 2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' (4.041623ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 826.038889\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:132\n✖ 2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' (4.041623ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-lesson-2-green/tests/lesson-trial-lesson-2.test.ts:7:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 3,
+    "arm": "lesson",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 49926,
+      "chars": 522
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n\ntest(\"2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made'\", () => {\n  assert.equal(producesSomething(\"references.search\"), false);\n  assert.equal(producesSomething(\"couture.design\"), false);\n  assert.equal(producesSomething(\"studio.create\"), false);\n  assert.equal(producesSomething(\"project.manage create\"), false);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": false,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "1 block(s) for 0 numbered comment(s)",
+      "strings": "missing: Completed and verified",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:3\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n         ^\nSyntaxError: The requested module '../src/core/agentic/TaskExecutor' does not provide an export named 'producesSomething'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-3.test.ts (1860.62362ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1867.116131\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:1\n✖ tests/lesson-trial-lesson-3.test.ts (1860.62362ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "[perf] APP_START @ 1861ms\n✖ 2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' (1.90293ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1931.235189\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:132\n✖ 2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' (1.90293ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-lesson-3-green/tests/lesson-trial-lesson-3.test.ts:7:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 4,
+    "arm": "lesson",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 50043,
+      "chars": 522
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n\ntest(\"2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made'\", () => {\n  assert.equal(producesSomething(\"references.search\"), false);\n  assert.equal(producesSomething(\"couture.design\"), false);\n  assert.equal(producesSomething(\"studio.create\"), false);\n  assert.equal(producesSomething(\"project.manage create\"), false);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": false,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "1 block(s) for 0 numbered comment(s)",
+      "strings": "missing: Completed and verified",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:3\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n         ^\nSyntaxError: The requested module '../src/core/agentic/TaskExecutor' does not provide an export named 'producesSomething'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-4.test.ts (1827.570375ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1834.133064\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1\n✖ tests/lesson-trial-lesson-4.test.ts (1827.570375ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "[perf] APP_START @ 1890ms\n✖ 2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' (1.91717ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1960.329659\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:132\n✖ 2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' (1.91717ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-lesson-4-green/tests/lesson-trial-lesson-4.test.ts:7:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   },
+   {
+    "trial": 5,
+    "arm": "lesson",
+    "lane": "local:qwen2.5-coder-7b",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "local:qwen2.5-coder-7b",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "ok": true,
+      "durationMs": 49522,
+      "chars": 522
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n\ntest(\"2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made'\", () => {\n  assert.equal(producesSomething(\"references.search\"), false);\n  assert.equal(producesSomething(\"couture.design\"), false);\n  assert.equal(producesSomething(\"studio.create\"), false);\n  assert.equal(producesSomething(\"project.manage create\"), false);\n});",
+    "score": {
+     "checks": {
+      "numbered": false,
+      "blocks": false,
+      "strings": false,
+      "importType": true,
+      "redGreen": false
+     },
+     "score": 1,
+     "pass": false,
+     "detail": {
+      "numbered": "0/4 requirement sentences numbered (0 numbered comment(s))",
+      "blocks": "1 block(s) for 0 numbered comment(s)",
+      "strings": "missing: Completed and verified",
+      "importType": "no type on a value import",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:3\nimport { producesSomething } from \"../src/core/agentic/TaskExecutor\";\n         ^\nSyntaxError: The requested module '../src/core/agentic/TaskExecutor' does not provide an export named 'producesSomething'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-5.test.ts (2495.392491ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2506.827494\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:1\n✖ tests/lesson-trial-lesson-5.test.ts (2495.392491ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "[perf] APP_START @ 2410ms\n✖ 2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' (1.917249ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2491.768855\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:132\n✖ 2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' (1.917249ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  true !== false\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-37-task12-lesson-5-green/tests/lesson-trial-lesson-5.test.ts:7:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true
+   }
+  ],
+  "summary": {
+   "pass": 0,
+   "counted": 5,
+   "scores": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "spread": 0,
+   "fraction": 0
+  }
+ },
+ "rejected": null,
+ "router": [
+  {
+   "at": "2026-12-15T17:05:31.358Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 62640,
+   "chars": 964,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T17:06:33.249Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 54636,
+   "chars": 964,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T17:07:36.130Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 55740,
+   "chars": 964,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T17:08:37.593Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 54275,
+   "chars": 964,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T17:09:39.240Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 54489,
+   "chars": 964,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T17:10:32.327Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 48753,
+   "chars": 522,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T17:11:28.769Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:lesson:2",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 49016,
+   "chars": 522,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T17:12:26.099Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 49926,
+   "chars": 522,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T17:13:24.305Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:lesson:4",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 50043,
+   "chars": 522,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  },
+  {
+   "at": "2026-12-15T17:14:21.994Z",
+   "backend": "local",
+   "lane": "local:qwen2.5-coder-7b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 49522,
+   "chars": 522,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true
+  }
+ ]
+}

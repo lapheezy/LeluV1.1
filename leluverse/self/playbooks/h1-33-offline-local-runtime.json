@@ -229,6 +229,20 @@
         "Measure 5 control then 5 lesson trials with lesson-09 unedited; pass only at 5/5 of numbered, blocks, strings, importType and redGreen; report the pass fraction, the mean and the spread of each arm and the bar (control <= 0.20, lesson >= 0.80, gap > spread) read from the evidence JSON.",
         "Render and photograph the events with `scripts/h1-33/lesson-trial-view.ts` -> `docs/missions/h1-33/evidence/lesson-trial.html`: the mined pair, the fixture check, the control screen, each arm's trials with lane and model, the score table, the refusals word for word and the end rows."
       ]
+    },
+    {
+      "id": "lock-one-lane-and-state-the-contract-in-the-brief",
+      "title": "Lock one lane for the whole part and write the API and literal sentences into the brief",
+      "kind": "rule",
+      "why": "Measured 2026-12-15 (`h1-37-task12`, locked lane local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf): Groq hit its daily token limit (429 TPD), nemotron and gemma hit OpenRouter free-models-per-day (429), so the local 7B hosted all ten trials; control 1,1,1,1,1 = 0.00 pass and lesson 1,1,1,1,1 = 0.00 pass (spread 0). A one-trial lead across different models is not a lesson difference; and a brief without the API and the expected literals is unguessable. The one failing assertion was `producesSomething(\"couture.design\") === false` while the fix returns `true`.",
+      "steps": [
+        "Build the contract brief with `contractBrief` / `mineContractTask` in `src/core/engineering/LessonTrial.ts`: the commit message plus `[API]` (the signature of every function the commit's own test imports) and `[LITERAL]` (the expected literal text the test asserts), no body, no branch order, no file edit; print both sentences per candidate.",
+        "Probe the lanes in `PART35_LANES` order with the task's own prompt, print every refusal word for word, lock the first lane that answers (`--from-lane` to resume from a refusing lane) and run every trial of both arms on that lane only; restart the whole part rather than mixing lanes.",
+        "Use `--pace-ms 3000` for the local lane and `maxTokens 6000`; keep the module prompt to the tested functions with `promptExcerpt` and keep the lesson fill under the 900-char ceiling.",
+        "Screen control 5 trials, keep only if control fails 4 or 5; then 5 control + 5 lesson with lesson-09 unedited.",
+        "If the lesson arm misses the bar, print for each failed trial the failing assertion, the actual value and what the fix commit does; state the literal -> expected value pairing when the model guesses one value for all literals.",
+        "Render and photograph with `scripts/h1-33/lesson-trial-view37.ts` -> `docs/missions/h1-33/evidence/lesson-trial-part37.html` into `docs/missions/h1-33/shots/part37-*.png`."
+      ]
     }
   ]
 }

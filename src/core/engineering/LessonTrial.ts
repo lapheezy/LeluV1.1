@@ -49,6 +49,10 @@ export interface MinedTask {
   types: string[];
   /** The requirement sentences the brief is scored against. */
   requirements: string[];
+  /** The part of the broken module the prompt shows (defaults to parentText). */
+  promptText?: string;
+  /** The exported names the commit's own test uses; the import line names only these. */
+  testedNames?: string[];
 }
 
 function git(root: string, args: string[]): string {
@@ -59,7 +63,7 @@ function git(root: string, args: string[]): string {
 export function briefOf(message: string): string {
   return message
     .split("\n")
-    .filter((line) => !/^(Generated with|Co-Authored-By:|Claude-Session:)/i.test(line.trim()))
+    .filter((line) => !/^(?:🤖\s*)?(Generated with|Co-Authored-By:|Claude-Session:)/i.test(line.trim()))
     .join("\n")
     .trim();
 }
@@ -148,13 +152,14 @@ export function moduleSpecifier(task: MinedTask): string {
 
 /** The ask. The lesson, when given, is printed first and verbatim. */
 /** The exact import line for the module: default import, named import, or both. */
-export function importLine(task: MinedTask): string {
+export function importLine(task: MinedTask, only?: string[]): string {
   const specifier = moduleSpecifier(task);
-  if (task.defaultExport) {
-    const named = task.exports.length > 0 ? `, { ${task.exports.join(", ")} }` : "";
-    return `import ${task.defaultExport}${named} from "${specifier}";`;
+  const named = only && only.length > 0 ? only.filter((name) => task.exports.includes(name)) : task.exports;
+  if (task.defaultExport && (!only || only.includes(task.defaultExport))) {
+    const list = named.length > 0 ? `, { ${named.join(", ")} }` : "";
+    return `import ${task.defaultExport}${list} from "${specifier}";`;
   }
-  return `import { ${task.exports.join(", ")} } from "${specifier}";`;
+  return `import { ${(named.length > 0 ? named : task.exports).join(", ")} } from "${specifier}";`;
 }
 
 export function buildTrialPrompt(task: MinedTask, lesson?: string): string {
@@ -166,12 +171,12 @@ export function buildTrialPrompt(task: MinedTask, lesson?: string): string {
     ...(task.defaultExport ? [`DEFAULT EXPORT: ${task.defaultExport} (a default export, not a named one)`] : []),
     `EXPORTS: ${task.exports.join(", ") || "(none named)"}`,
     `TYPES: ${task.types.join(", ") || "(none)"}`,
-    `IMPORT IT EXACTLY AS: ${importLine(task)}`,
+    `IMPORT IT EXACTLY AS: ${importLine(task, task.testedNames)}`,
     ...(task.types.length > 0 ? [`TYPES GO ON THEIR OWN LINE: import type { ${task.types.join(", ")} } from "${specifier}";`] : []),
     "",
     "THE MODULE AS IT IS NOW (the broken copy):",
     "```ts",
-    task.parentText.trimEnd(),
+    (task.promptText ?? task.parentText).trimEnd(),
     "```",
     "",
     "THE BRIEF (the commit message that describes the fix):",
@@ -336,4 +341,144 @@ export function testFileComplete(text: string): boolean {
     else if (char === ")") paren -= 1;
   }
   return inString === null && brace === 0 && paren === 0;
+}
+
+/** The exported function signatures of a module: name, params and return type, no body. */
+export function exportSignatures(text: string, only?: string[]): string[] {
+  const out: string[] = [];
+  const re = /^export\s+(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(text)) !== null) {
+    const name = match[1]!;
+    if (only && !only.includes(name)) continue;
+    const start = match.index;
+    let index = re.lastIndex - 1;
+    let depth = 0;
+    for (; index < text.length; index += 1) {
+      const char = text[index]!;
+      if (char === "(") depth += 1;
+      else if (char === ")") {
+        depth -= 1;
+        if (depth === 0) {
+          index += 1;
+          break;
+        }
+      }
+    }
+    while (index < text.length && text[index] !== "{") index += 1;
+    out.push(text.slice(start, index).replace(/\s+/g, " ").trim());
+  }
+  return out;
+}
+
+/** The names the commit's own test imports from the module. */
+export function testedExports(task: MinedTask, testText: string): string[] {
+  const base = task.path.replace(/\.tsx?$/, "");
+  const names: string[] = [];
+  for (const match of testText.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g)) {
+    const spec = match[2]!;
+    if (!base.endsWith(spec.replace(/^\.\.\//, ""))) continue;
+    for (const part of match[1]!.split(",")) {
+      const name = part.trim().split(/\s+as\s+/)[0]!.trim();
+      if (name && !name.startsWith("type ")) names.push(name);
+    }
+  }
+  return [...new Set(names)];
+}
+
+/** The string literals the commit's own test asserts as expected values, in order. */
+export function testLiterals(testText: string): string[] {
+  const found: string[] = [];
+  for (const line of testText.split("\n")) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("//") || trimmed.startsWith("*")) continue;
+    if (!/\bassert\.(?:equal|strictEqual|deepEqual|match|throws)\s*\(/.test(line)) continue;
+    const quoted = [...line.matchAll(/"([^"\n]{2,60})"|'([^'\n]{2,60})'|`([^`$\n]{2,60})`/g)].map(
+      (match) => match[1] ?? match[2] ?? match[3] ?? "",
+    );
+    const value = quoted.find((text) => text.length >= 2 && !text.startsWith("../") && text !== "node:assert/strict");
+    if (value && !found.includes(value)) found.push(value);
+  }
+  return found.slice(0, 10);
+}
+
+export interface ContractBrief {
+  brief: string;
+  apiSentences: string[];
+  literalSentences: string[];
+}
+
+/**
+ * PART 37 — a fair brief: the commit message facts plus the public name and
+ * signature of the functions its test calls, and the expected literals. No
+ * body, no branch order, no file edit. The reader can check every fact is
+ * stated, not hinted.
+ */
+export function contractBrief(task: MinedTask, testText: string): ContractBrief {
+  const used = testedExports(task, testText);
+  const signatures = exportSignatures(task.fixText, used.length > 0 ? used : undefined);
+  const literals = testLiterals(testText);
+  const apiSentence = signatures.length
+    ? `The public API, same name and signature: ${signatures.join("; ")}.`
+    : "";
+  const literalSentence = literals.length
+    ? `The expected literal text, written exactly: ${literals.map((value) => `"${value}"`).join(", ")}.`
+    : "";
+  const brief = [task.brief.trim(), ...(apiSentence ? [apiSentence] : []), ...(literalSentence ? [literalSentence] : [])].join("\n\n");
+  return { brief, apiSentences: apiSentence ? [apiSentence] : [], literalSentences: literalSentence ? [literalSentence] : [] };
+}
+
+/** A contract-briefed task: the brief states the API and the literals in plain words. */
+export function mineContractTask(root: string, fix: string, modulePath: string, id: string): MinedTask & { apiSentences: string[]; literalSentences: string[] } {
+  const task = mineTask(root, fix, modulePath, id);
+  const testText = git(root, ["show", `${fix}:${task.testPath}`]);
+  const contract = contractBrief(task, testText);
+  const commitSentences = requirementSentences(task.brief, task.fixText, modulePath);
+  const requirements = [
+    ...commitSentences,
+    ...contract.apiSentences.filter((sentence) => !commitSentences.includes(sentence)),
+    ...contract.literalSentences.filter((sentence) => !commitSentences.includes(sentence)),
+  ];
+  return {
+    ...task,
+    brief: contract.brief,
+    requirements,
+    apiSentences: contract.apiSentences,
+    literalSentences: contract.literalSentences,
+    promptText: promptExcerpt(task.parentText, testedExports(task, testText)),
+    testedNames: testedExports(task, testText),
+  };
+}
+
+/** The source of one exported function: from its `export` line to its closing brace. */
+export function functionSource(text: string, name: string): string | null {
+  const start = text.search(new RegExp("^export\\s+(?:async\\s+)?function\\s+" + name + "\\s*\\(", "m"));
+  if (start < 0) return null;
+  const braceStart = text.indexOf("{", start);
+  if (braceStart < 0) return null;
+  let depth = 0;
+  let inString: string | null = null;
+  for (let index = braceStart; index < text.length; index += 1) {
+    const char = text[index]!;
+    if (inString) {
+      if (char === "\\") index += 1;
+      else if (char === inString) inString = null;
+      continue;
+    }
+    if (char === '"' || char === "'" || char === "`") inString = char;
+    else if (char === "{") depth += 1;
+    else if (char === "}") {
+      depth -= 1;
+      if (depth === 0) return text.slice(start, index + 1);
+    }
+  }
+  return null;
+}
+
+/** The tested functions' source only, so a large module stays inside the prompt budget. */
+export function promptExcerpt(text: string, names: string[]): string {
+  if (text.length <= 6_000 || names.length === 0) return text;
+  const parts = names.map((name) => functionSource(text, name)).filter((part): part is string => Boolean(part));
+  if (parts.join("\n\n").length > text.length * 0.6) return text;
+  return parts.length > 0 ? parts.join("\n\n") : `${text.slice(0, 4_000)}\n// … (the rest of the module is omitted here)`;
 }

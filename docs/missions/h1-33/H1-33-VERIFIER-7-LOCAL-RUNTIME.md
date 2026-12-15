@@ -3329,3 +3329,105 @@ The page they are taken from is `evidence/lesson-trial.html` (written by
 for both tasks apart from the module and type fill, under the 900-char ceiling (884 and 870).
 No test was edited or loosened; no number is invented — every number above is read from the two
 evidence JSONs.
+
+## 40. PART 37 — a fair measurement
+
+### 40.1 The two faults fixed
+
+**Fault 1 — one lane and one model for every trial.** `scripts/h1-33/lesson-trial.ts` now probes
+the lanes in the fixed order (`PART35_LANES`) with the task's own prompt: the first lane that
+answers is locked (`LOCKED LANE: ...`) and a single-lane router runs every control and lesson
+trial on it. A lane that refuses is printed word for word and never mixed into the run; a part
+that cannot be finished on the locked lane is restarted whole on the lane that answers.
+
+Lane history in this part: Groq answered a short probe but refused the full prompt with
+`tokens per day (TPD): Limit 200000` (429, word for word in the evidence) and could not sustain
+the part; nemotron was tried, answered control and two lesson trials, then refused with
+`Rate limit exceeded: free-models-per-day` and was abandoned with the part restarted whole;
+gemma refused the probe with the same OpenRouter free-models daily limit; the local lane
+`qwen2.5-coder-7b-instruct-q4_k_m.gguf` answered the probe and stayed locked for all ten trials of
+this measurement. The refusal text, every attempt log and the partial runs are kept
+(`lesson-trial-h1-37-task12-attempt1..5.log`, `lesson-trial-h1-37-task12.log`).
+
+**Fault 2 — the contract brief.** `contractBrief` / `mineContractTask` in
+`src/core/engineering/LessonTrial.ts` build the brief from the commit message plus two plain
+sentences: the public name and signature of every function the commit's own test imports
+(`export function producesSomething(tool: string, args: Record<string, unknown> = {}): boolean`)
+and the expected literal text the test asserts. No body, no branch order, no file edit. Both
+sentences are printed for the candidate with `[API]` and `[LITERAL]` tags and stored in the
+evidence (`contract.apiSentences`, `contract.literalSentences`). The prompt shows only the broken
+module's tested function source when the module is large (owner: `promptExcerpt`), and the import
+line names the tested export only, so the lesson's fill stays under the 900-char ceiling (890).
+
+### 40.2 The candidate and the fixture
+
+Six candidates were mined from the git history with exits on one test and one module; none reuses
+task 10's shape (text / tool-markup parsing) or task 11's (request identity / consume-once).
+
+| candidate | module | shape | status |
+|---|---|---|---|
+| `51e7a256a5` | `src/core/router/RequestBudget.ts` | request sizing to the token limit | reviewed; not screened (the kept candidate passed) |
+| `829766303e` | `src/core/voice/gpuWorkers.ts` | voice worker identity | reviewed; not screened |
+| `643c29c0f5` | `src/core/selfdev/IndependentEngineeringCycle.ts` | refused discovery budget | reviewed; not screened |
+| `8b1d3ce16f` (task 12) | `src/core/agentic/TaskExecutor.ts` | lookup vs maker tool classification | fixture valid, control 0/5 → KEPT |
+| `c815ae7f13` | `src/core/studio/StudioTools.ts` | revision drops content | reviewed; not screened |
+| `994d59ccb6` | `src/core/asre/temporal/Flipbook.ts` | flipbook conflict carry | rejected: module does not exist in the parent commit |
+
+**task 12**: parent `6d949c94ef1e56e5e7587e6070091df846fd4762` → fix `8b1d3ce16fb7cf5ec44b2d41bc5ebb85701011d8`,
+module `src/core/agentic/TaskExecutor.ts`, its own test `tests/grounded-completion.test.ts`,
+4 requirement sentences. Contract sentences (printed with the candidate):
+`[API] The public API, same name and signature: export function producesSomething(tool: string, args: Record<string, unknown> = {}): boolean.`
+`[LITERAL] The expected literal text, written exactly: "references.search", "couture.design", "studio.create", "project.manage".`
+Fixture check: its own test (3/3 blocks naming the export) broken copy exit 1 FAIL (right), good
+copy exit 0 PASS (right) → fixture valid.
+
+### 40.3 The measurement (one lane: local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf)
+
+| arm | trial | lane | model | score | pass |
+|---|---|---|---|---|---|
+| control | 1 | local:qwen2.5-coder-7b | qwen2.5-coder-7b-instruct-q4_k_m.gguf | 1/5 | fail |
+| control | 2 | local:qwen2.5-coder-7b | qwen2.5-coder-7b-instruct-q4_k_m.gguf | 1/5 | fail |
+| control | 3 | local:qwen2.5-coder-7b | qwen2.5-coder-7b-instruct-q4_k_m.gguf | 1/5 | fail |
+| control | 4 | local:qwen2.5-coder-7b | qwen2.5-coder-7b-instruct-q4_k_m.gguf | 1/5 | fail |
+| control | 5 | local:qwen2.5-coder-7b | qwen2.5-coder-7b-instruct-q4_k_m.gguf | 1/5 | fail |
+| lesson | 1 | local:qwen2.5-coder-7b | qwen2.5-coder-7b-instruct-q4_k_m.gguf | 1/5 | fail |
+| lesson | 2 | local:qwen2.5-coder-7b | qwen2.5-coder-7b-instruct-q4_k_m.gguf | 1/5 | fail |
+| lesson | 3 | local:qwen2.5-coder-7b | qwen2.5-coder-7b-instruct-q4_k_m.gguf | 1/5 | fail |
+| lesson | 4 | local:qwen2.5-coder-7b | qwen2.5-coder-7b-instruct-q4_k_m.gguf | 1/5 | fail |
+| lesson | 5 | local:qwen2.5-coder-7b | qwen2.5-coder-7b-instruct-q4_k_m.gguf | 1/5 | fail |
+
+Control 0/5 pass (0.00), scores 1,1,1,1,1, mean 1.00, spread 0. Lesson 0/5 pass (0.00), scores
+1,1,1,1,1, mean 1.00, spread 0. **Bar: NOT PASS** — control ≤ 0.20 ✓, lesson ≥ 0.80 ✗ (0.00), gap
+0.00 not bigger than spread 0.
+
+### 40.4 The failing-assertion table (the deliverable)
+
+Every failed trial, the exact failing assertion, the actual value and what the fix commit does
+(`shots/part37-8-failing-assertions-actual-and-fix.png`):
+
+| arm | trials | failing assertion | actual / expected | what the fix really does |
+|---|---|---|---|---|
+| control | 1–5 | the file fails to load — no assertion name in the output | — | `producesSomething` does not exist in the parent module |
+| lesson | 1–5 | `assert.equal(producesSomething("couture.design"), false)` (test 2, line 7) | actual `true`, expected `false` | `LOOKUP_TOOL` matches names ending search/for/list/read/...; `couture.design` is not a lookup and with no `args.action` it counts as producing → `true`. The fix's own test calls it with `{action:"materials"}` (`false`) or `{action:"tech-pack"}` (`true`) |
+
+Diagnosis: on the local 7B the lesson text was not applied at all (0 numbered comments in all 10
+trials, one block, no whole literals), and its single test guessed one value for every literal.
+The contract brief states the literal names but not the value expected for each call; the fix's
+own test pairs each literal with an action argument. That pairing (literal → expected value) is
+the next thing the brief must state; the lesson was not edited.
+
+### 40.5 Checks and pictures
+
+`tsc --noEmit` exit 0; `tests/lesson-trial.test.ts` 12/12 pass (re-run below with the new view
+script present). No test edited, loosened or skipped.
+
+- `shots/part37-1-candidate-list.png` — the 6 dumped candidates and why each is kept, unscreened or rejected.
+- `shots/part37-2-contract-brief-api-and-literal-sentences.png` — task 12's mined pair, the `[API]` and `[LITERAL]` sentences highlighted, the brief and the 4 requirement sentences.
+- `shots/part37-3-fixture-check-task12.png` — fixture check: broken exit 1 FAIL, good exit 0 PASS → valid.
+- `shots/part37-4-locked-lane.png` — the locked lane `local:qwen2.5-coder-7b` / `qwen2.5-coder-7b-instruct-q4_k_m.gguf` and the gemma probe refusal word for word.
+- `shots/part37-5-control-arm-5-trials.png` — control arm: 5 trials, 1/5 each, lane and model on every row, 0/5 pass, spread 0.
+- `shots/part37-6-lesson-arm-5-trials.png` — lesson arm: 5 trials, 1/5 each, lane and model on every row, 0/5 pass, spread 0.
+- `shots/part37-7-score-table.png` — the score table: 0.00 vs 0.00 pass, mean 1.00 vs 1.00, spreads 0 and 0, NOT CLEARED.
+- `shots/part37-8-failing-assertions-actual-and-fix.png` — the failing assertion and actual value for every failed trial, beside the added lines of commit 8b1d3ce16f.
+- `shots/part37-9-refusals-word-for-word.png` — the Groq TPD 429 and OpenRouter free-models 429 refusals from the probe and the abandoned attempts, word for word.
+- `shots/part37-10-end-rows.png` — the end rows.

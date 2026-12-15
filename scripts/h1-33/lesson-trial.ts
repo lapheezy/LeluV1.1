@@ -31,6 +31,7 @@ import {
   extractTestFile,
   importLine,
   testFileComplete,
+  mineContractTask,
   mineTask,
   moduleSpecifier,
   moduleTests,
@@ -58,19 +59,71 @@ const LABEL = arg("label", `h1-36-${TASK_ID}`);
 const TRIALS = Number(arg("trials", "5"));
 const ARM = arg("arm", "both");
 const SCREEN = process.argv.includes("--screen");
+const FIRST_LANE = arg("from-lane", "");
+const PACE_MS = Number(arg("pace-ms", "60000"));
 const MAX_CALLS_PER_TRIAL = 3;
 /** Groq's free tier allows 8000 tokens per minute; a short pause keeps each call on lane 1. */
-const RETRY_WAIT_MS = 60_000;
+const RETRY_WAIT_MS = PACE_MS;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 if (!FIX || !MODULE) throw new Error("--fix <commit> and --path <module> are required");
 
-const router = createReasoningRouter({
+const BRIEF_MODE = arg("brief", "contract");
+
+let lockedLane: (typeof PART35_LANES)[number] | null = null;
+let router = createReasoningRouter({
   lanes: PART35_LANES,
   allowCloud: true,
   localTimeoutMs: 300_000,
   cloudTimeoutMs: 45_000,
 });
+
+/** PART 37 fault 1: one lane and one model for every trial of the whole part. */
+async function lockLane(): Promise<void> {
+  const probe = createReasoningRouter({
+    lanes: PART35_LANES,
+    allowCloud: true,
+    localTimeoutMs: 300_000,
+    cloudTimeoutMs: 45_000,
+  });
+  const startAt = PART35_LANES.findIndex((lane) => lane.id === FIRST_LANE);
+  for (const lane of PART35_LANES.slice(Math.max(0, startAt))) {
+    const single = createReasoningRouter({
+      lanes: [lane],
+      allowCloud: true,
+      localTimeoutMs: 300_000,
+      cloudTimeoutMs: 45_000,
+    });
+    const reply = await single.reason({
+      system: "You are LÉLU. Answer with one word.",
+      prompt: "Reply with the single word: ready",
+      maxTokens: 16,
+      temperature: 0,
+      purpose: `lesson-trial:probe:${lane.id}`,
+    });
+    for (const entry of single.ledger()) {
+      if (!entry.ok) {
+        process.stdout.write(
+          `[${LABEL}] lane probe: lane ${entry.lane ?? entry.backend} (${entry.model}) REFUSED word for word: ${JSON.stringify(entry.error ?? entry.skipped ?? "unknown")}\n`,
+        );
+      }
+    }
+    probe.ledger();
+    if (reply.ok && reply.text.trim()) {
+      lockedLane = lane;
+      router = createReasoningRouter({
+        lanes: [lane],
+        allowCloud: true,
+        localTimeoutMs: 300_000,
+        cloudTimeoutMs: 45_000,
+      });
+      (router as unknown as { ledger?: () => unknown[] }).ledger?.();
+      process.stdout.write(`[${LABEL}] LOCKED LANE: ${lane.id} (${lane.model}) — every trial of both arms runs on this lane only\n`);
+      return;
+    }
+  }
+  throw new Error("no lane answered the probe; no trial can run");
+}
 
 const factory = createIsolatedCopyFactory({
   adapter: createNodeEngineerAdapter("node"),
@@ -130,7 +183,7 @@ async function ask(task: MinedTask, arm: "control" | "lesson", trial: number): P
           module: moduleSpecifier(task),
           names: task.exports.join(", "),
           types: task.types.join(", "),
-          importLine: importLine(task),
+          importLine: importLine(task, task.testedNames),
         })
       : undefined;
   if (lesson) {
@@ -258,10 +311,19 @@ function summary(records: TrialRecord[]): { pass: number; counted: number; score
   };
 }
 
-const task = mineTask(ROOT, FIX, MODULE, TASK_ID);
+const mined =
+  BRIEF_MODE === "contract" ? mineContractTask(ROOT, FIX, MODULE, TASK_ID) : { ...mineTask(ROOT, FIX, MODULE, TASK_ID), apiSentences: [] as string[], literalSentences: [] as string[] };
+const task: MinedTask = mined;
 process.stdout.write(
-  `[${LABEL}] mined ${task.id}: parent ${task.parent.slice(0, 8)} → fix ${task.fix.slice(0, 8)}; module ${task.path}; its test ${task.testPath}\n` +
-    `[${LABEL}] brief: ${task.brief.replace(/\n+/g, " ").slice(0, 300)}\n` +
+  `[${LABEL}] mined ${task.id}: parent ${task.parent} → fix ${task.fix}; module ${task.path}; its test ${task.testPath}\n` +
+    `[${LABEL}] brief mode: ${BRIEF_MODE}\n` +
+    `[${LABEL}] brief: ${task.brief.replace(/\n+/g, " ").slice(0, 600)}\n` +
+    `[${LABEL}] API sentences (state the public name and signature):\n` +
+    (mined.apiSentences.length ? mined.apiSentences.map((sentence) => `  [API] ${sentence}`).join("\n") : "  (none)") +
+    "\n" +
+    `[${LABEL}] literal sentences (state the expected literal text):\n` +
+    (mined.literalSentences.length ? mined.literalSentences.map((sentence) => `  [LITERAL] ${sentence}`).join("\n") : "  (none)") +
+    "\n" +
     `[${LABEL}] ${task.requirements.length} requirement sentence(s):\n` +
     task.requirements.map((sentence, index) => `  ${index + 1}. ${sentence}`).join("\n") +
     "\n",
@@ -304,6 +366,10 @@ if (!fixtureOk) {
   process.stdout.write(`[${LABEL}] the task is not usable: its own test does not separate the two copies.\n`);
   process.exit(2);
 }
+
+/* --------------------- one lane for the whole part --------------------- */
+
+await lockLane();
 
 /* ----------------------------- the arms ----------------------------- */
 
@@ -348,7 +414,12 @@ const evidence = {
     exports: task.exports,
     types: task.types,
   },
-  writer: { lanes: PART35_LANES, policy: (await router.describe()).policy },
+  writer: {
+    lanes: PART35_LANES,
+    lockedLane: lockedLane ? { id: lockedLane.id, model: lockedLane.model, backend: lockedLane.backend } : null,
+    policy: (await router.describe()).policy,
+  },
+  contract: { apiSentences: mined.apiSentences, literalSentences: mined.literalSentences },
   lesson: {
     id: LESSON_09.id,
     text: (() => {
@@ -356,7 +427,7 @@ const evidence = {
         module: moduleSpecifier(task),
         names: task.exports.join(", "),
         types: task.types.join(", "),
-        importLine: importLine(task),
+        importLine: importLine(task, task.testedNames),
       });
       return text;
     })(),
@@ -364,7 +435,7 @@ const evidence = {
       module: moduleSpecifier(task),
       names: task.exports.join(", "),
       types: task.types.join(", "),
-      importLine: importLine(task),
+      importLine: importLine(task, task.testedNames),
     }).length,
   },
   fixture: {

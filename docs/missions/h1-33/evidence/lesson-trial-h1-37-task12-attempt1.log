@@ -1,0 +1,34 @@
+[h1-37-task12] mined task-12: parent 6d949c94ef1e56e5e7587e6070091df846fd4762 → fix 8b1d3ce16f; module src/core/agentic/TaskExecutor.ts; its test tests/grounded-completion.test.ts
+[h1-37-task12] brief mode: contract
+[h1-37-task12] brief: A plan that only looked things up no longer reports 'Completed and verified' An outfit request ran two reference lookups and was reported as completed and verified with nothing made. The report now checks: a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made'. Lookups are listed (search/for/list/read, web, memory, read actions) rather than producers, so an unknown tool such as project.manage create still counts as making. The public API, same name and signature: export function producesSomething(tool: string, args: Record<string, unknown> = {}): boo
+[h1-37-task12] API sentences (state the public name and signature):
+  [API] The public API, same name and signature: export function producesSomething(tool: string, args: Record<string, unknown> = {}): boolean.
+[h1-37-task12] literal sentences (state the expected literal text):
+  [LITERAL] The expected literal text, written exactly: "references.search", "couture.design", "studio.create", "project.manage".
+[h1-37-task12] 4 requirement sentence(s):
+  1. A plan that only looked things up no longer reports 'Completed and verified'
+  2. Lookups are listed (search/for/list/read, web, memory, read actions) rather than producers, so an unknown tool such as project.manage create still counts as making.
+  3. The public API, same name and signature: export function producesSomething(tool: string, args: Record<string, unknown> = {}): boolean.
+  4. The expected literal text, written exactly: "references.search", "couture.design", "studio.create", "project.manage".
+[h1-37-task12] fixture check (its own test, 3/3 tests name the module's exports): broken copy exit 1 FAIL (right); good copy exit 0 PASS (right) → fixture valid
+[h1-37-task12] LOCKED LANE: groq:gpt-oss-120b (openai/gpt-oss-120b) — every trial of both arms runs on this lane only
+[h1-37-task12] control trial 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 1 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green
+[h1-37-task12] control trial 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 2 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green
+[h1-37-task12] control trial 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 2 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green
+[h1-37-task12] control trial 4 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198509, Requested 1675. Please try again in 1m19.488s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-37-task12] control trial 4 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198509, Requested 1675. Please try again in 1m19.488s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-37-task12] control trial 4: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 2 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green
+[h1-37-task12] control trial 5: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 2 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green
+[h1-37-task12] control: 0/5 pass, scores 1,1,1,1,1 = 0.00, spread 0
+/workspace/chats/84d15a2e8d81d60215320db5/src/core/engineering/LessonStore.ts:112
+    throw new Error(
+          ^
+
+Error: The lesson is 966 characters; the injection ceiling is 900. Shorten it instead of letting the prompt cut it.
+    at lessonText (/workspace/chats/84d15a2e8d81d60215320db5/src/core/engineering/LessonStore.ts:112:11)
+    at ask (/workspace/chats/84d15a2e8d81d60215320db5/scripts/h1-33/lesson-trial.ts:179:9)
+    at runArm (/workspace/chats/84d15a2e8d81d60215320db5/scripts/h1-33/lesson-trial.ts:245:45)
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/scripts/h1-33/lesson-trial.ts:392:20)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.22.1

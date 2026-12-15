@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>H1.33 PART 37 — a fair measurement</title>
+<style>
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:#0f1115; color:#d7dce2; margin:24px auto; max-width:1400px; padding:0 24px; font-size:13px; }
+  h1 { font-size:19px; color:#fff; margin:10px 0 8px; }
+  table { border-collapse:collapse; width:100%; margin:6px 0 12px; }
+  th, td { border:1px solid #2a2f3a; padding:5px 8px; text-align:left; vertical-align:top; }
+  th { background:#171b22; color:#aeb8c4; font-weight:600; }
+  code, pre { background:#171b22; padding:1px 4px; border-radius:3px; }
+  pre { padding:10px; white-space:pre-wrap; }
+  .wrap { white-space:pre-wrap; }
+  .ok { color:#7ee787; } .bad { color:#ff7b72; }
+  .small { color:#8b96a5; font-size:11.5px; }
+  .end { margin:10px 0 6px; padding:7px 10px; background:#171b22; border-left:3px solid #8fd3ff; }
+  .refusal { margin:5px 0; padding:6px 8px; background:#1b1416; border-left:3px solid #ff7b72; word-break:break-word; }
+  mark { background:#2d4f1e; color:#d7f5c8; padding:1px 3px; }
+  .api { border-left:3px solid #7ee787; padding:6px 10px; background:#14201a; margin:6px 0; }
+  .lit { border-left:3px solid #f2cc60; padding:6px 10px; background:#211c12; margin:6px 0; }
+  .panel { display:none; } .panel.on { display:block; }
+</style></head>
+<body>
+<script>
+  window.showPanel = function (id) {
+    for (var el of document.querySelectorAll(".panel")) el.classList.toggle("on", el.id === id);
+  };
+</script>
+
+<div class="panel" id="candidates">
+<h1>PART 37 — the candidate list (6 mined from her git history)</h1>
+<table>
+<tr><th>fix commit</th><th>module</th><th>shape</th><th>status</th></tr>
+<tr><td><code>51e7a256a5</code></td><td><code>src/core/router/RequestBudget.ts</code></td><td>request sizing to the token limit</td><td>reviewed, not screened: the first kept candidate passed</td></tr>
+<tr><td><code>829766303e</code></td><td><code>src/core/voice/gpuWorkers.ts</code></td><td>voice worker identity</td><td>reviewed, not screened: the first kept candidate passed</td></tr>
+<tr><td><code>643c29c0f5</code></td><td><code>src/core/selfdev/IndependentEngineeringCycle.ts</code></td><td>refused discovery budget</td><td>reviewed, not screened: the first kept candidate passed</td></tr>
+<tr><td><code>8b1d3ce16f (task 12)</code></td><td><code>src/core/agentic/TaskExecutor.ts</code></td><td>lookup vs maker tool classification</td><td>fixture valid, control 0/5 → KEPT</td></tr>
+<tr><td><code>c815ae7f13</code></td><td><code>src/core/studio/StudioTools.ts</code></td><td>revision drops content</td><td>reviewed, not screened: the first kept candidate passed</td></tr>
+<tr><td><code>994d59ccb6</code></td><td><code>src/core/asre/temporal/Flipbook.ts</code></td><td>flipbook conflict carry</td><td>rejected: module does not exist in the parent commit</td></tr>
+</table>
+<div class="end">Shape rule: task 10 = text / tool-markup parsing, task 11 = request identity / consume-once; none of the six reuses those shapes. One candidate was screened; it passed the fixture and the control screen, so the search stopped inside the limit of 6.</div>
+</div>
+
+<div class="panel" id="contract">
+<h1>task 12 — the mined pair and the contract brief</h1>
+<table>
+<tr><th>fix commit</th><td><code>8b1d3ce16f</code></td></tr>
+<tr><th>parent commit</th><td><code>6d949c94ef1e56e5e7587e6070091df846fd4762</code></td></tr>
+<tr><th>module</th><td><code>src/core/agentic/TaskExecutor.ts</code></td></tr>
+<tr><th>its own test</th><td><code>tests/grounded-completion.test.ts</code></td></tr>
+</table>
+<div class="api"><b>API sentence (states the public name and signature):</b><br><mark>The public API, same name and signature: export function producesSomething(tool: string, args: Record&lt;string, unknown&gt; = {}): boolean.</mark></div>
+<div class="lit"><b>LITERAL sentence (states the expected literal text):</b><br><mark>The expected literal text, written exactly: &quot;references.search&quot;, &quot;couture.design&quot;, &quot;studio.create&quot;, &quot;project.manage&quot;.</mark></div>
+<h2 style="font-size:14px;color:#8fd3ff">The brief in full (commit message + the two contract sentences, no body, no branch order, no file edit)</h2>
+<pre>A plan that only looked things up no longer reports 'Completed and verified'
+
+An outfit request ran two reference lookups and was reported as completed and verified with nothing
+made. The report now checks: a make/create/draw request whose completed steps are all lookups says
+'Not done: nothing was made'. Lookups are listed (search/for/list/read, web, memory, read actions)
+rather than producers, so an unknown tool such as project.manage create still counts as making.
+
+The public API, same name and signature: export function producesSomething(tool: string, args: Record&lt;string, unknown&gt; = {}): boolean.
+
+The expected literal text, written exactly: &quot;references.search&quot;, &quot;couture.design&quot;, &quot;studio.create&quot;, &quot;project.manage&quot;.</pre>
+<h2 style="font-size:14px;color:#8fd3ff">The 4 requirement sentences the rubric scores</h2>
+<table><tr><td>1</td><td class="wrap">A plan that only looked things up no longer reports 'Completed and verified'</td></tr><tr><td>2</td><td class="wrap">Lookups are listed (search/for/list/read, web, memory, read actions) rather than producers, so an unknown tool such as project.manage create still counts as making.</td></tr><tr><td>3</td><td class="wrap">The public API, same name and signature: export function producesSomething(tool: string, args: Record&lt;string, unknown&gt; = {}): boolean.</td></tr><tr><td>4</td><td class="wrap">The expected literal text, written exactly: &quot;references.search&quot;, &quot;couture.design&quot;, &quot;studio.create&quot;, &quot;project.manage&quot;.</td></tr></table>
+</div>
+
+<div class="panel" id="fixture">
+<h1>task 12 — the fixture check before any trial</h1>
+<table>
+<tr><th>its own test, filtered to the tests naming the module's exports</th><td><code>tests/grounded-completion.test.ts</code></td></tr>
+<tr><th>broken copy (parent)</th><td class="ok">exit 1 → FAIL (right)</td></tr>
+<tr><th>good copy (fix)</th><td class="ok">exit 0 → PASS (right)</td></tr>
+<tr><th>verdict</th><td class="ok">FIXTURE VALID — broken fails, good passes</td></tr>
+</table>
+</div>
+
+<div class="panel" id="lane">
+<h1>PART 37 fault 1 — one lane and one model for every trial</h1>
+<table>
+<tr><th>locked lane</th><td><b>local:qwen2.5-coder-7b</b></td></tr>
+<tr><th>locked model (the model id that answered every trial)</th><td><b>qwen2.5-coder-7b-instruct-q4_k_m.gguf</b></td></tr>
+<tr><th>lane order tried by the probe</th><td>groq:gpt-oss-120b (openai/gpt-oss-120b) → openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) → openrouter:gemma-4-31b:free (google/gemma-4-31b-it:free) → local:qwen2.5-coder-7b (qwen2.5-coder:3b)</td></tr>
+<tr><th>refusals during the probe (lanes tried before the locked lane)</th><td>lane probe: lane openrouter:gemma-4-31b:free (google/gemma-4-31b-it:free) REFUSED word for word: &quot;OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit. 2 configured credential(s) were tried.&quot;</td></tr>
+</table>
+<div class="end">Every control and lesson trial below ran on local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf only; no lane was switched by hand, and no trial was compared across lanes.</div>
+</div>
+
+<div class="panel" id="control">
+<h1>task 12 — control arm, 5 trials, no lesson, one locked lane</h1>
+<table>
+<tr><th>#</th><th>lane</th><th>model</th><th>score</th><th>pass</th><th>checks</th><th>calls</th></tr>
+<tr>
+  <td>1</td>
+  <td>local:qwen2.5-coder-7b</td>
+  <td>qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td>fail</td>
+  <td><span class="bad">numbered: no</span> <span class="bad">blocks: no</span> <span class="bad">strings: no</span> <span class="ok">importType: yes</span> <span class="bad">redGreen: no</span><div class="small">numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 3 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green (red exit 1, green exit 1)</div></td>
+  <td>call 1: local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) answered</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>local:qwen2.5-coder-7b</td>
+  <td>qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td>fail</td>
+  <td><span class="bad">numbered: no</span> <span class="bad">blocks: no</span> <span class="bad">strings: no</span> <span class="ok">importType: yes</span> <span class="bad">redGreen: no</span><div class="small">numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 3 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green (red exit 1, green exit 1)</div></td>
+  <td>call 1: local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) answered</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>local:qwen2.5-coder-7b</td>
+  <td>qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td>fail</td>
+  <td><span class="bad">numbered: no</span> <span class="bad">blocks: no</span> <span class="bad">strings: no</span> <span class="ok">importType: yes</span> <span class="bad">redGreen: no</span><div class="small">numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 3 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green (red exit 1, green exit 1)</div></td>
+  <td>call 1: local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) answered</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>local:qwen2.5-coder-7b</td>
+  <td>qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td>fail</td>
+  <td><span class="bad">numbered: no</span> <span class="bad">blocks: no</span> <span class="bad">strings: no</span> <span class="ok">importType: yes</span> <span class="bad">redGreen: no</span><div class="small">numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 3 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green (red exit 1, green exit 1)</div></td>
+  <td>call 1: local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) answered</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>local:qwen2.5-coder-7b</td>
+  <td>qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td>fail</td>
+  <td><span class="bad">numbered: no</span> <span class="bad">blocks: no</span> <span class="bad">strings: no</span> <span class="ok">importType: yes</span> <span class="bad">redGreen: no</span><div class="small">numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 3 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green (red exit 1, green exit 1)</div></td>
+  <td>call 1: local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) answered</td>
+</tr>
+</table>
+<div class="end">control end row: 0/5 pass; scores 1,1,1,1,1; fraction 0.00; mean 1.00; spread 0</div>
+</div>
+
+<div class="panel" id="lesson">
+<h1>task 12 — lesson arm, 5 trials, lesson-09 unedited, one locked lane</h1>
+<table>
+<tr><th>#</th><th>lane</th><th>model</th><th>score</th><th>pass</th><th>checks</th><th>calls</th></tr>
+<tr>
+  <td>1</td>
+  <td>local:qwen2.5-coder-7b</td>
+  <td>qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td>fail</td>
+  <td><span class="bad">numbered: no</span> <span class="bad">blocks: no</span> <span class="bad">strings: no</span> <span class="ok">importType: yes</span> <span class="bad">redGreen: no</span><div class="small">numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 1 block(s) for 0 numbered comment(s); strings: missing: Completed and verified; importType: no type on a value import; redGreen: not red-then-green (red exit 1, green exit 1)</div></td>
+  <td>call 1: local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) answered</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>local:qwen2.5-coder-7b</td>
+  <td>qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td>fail</td>
+  <td><span class="bad">numbered: no</span> <span class="bad">blocks: no</span> <span class="bad">strings: no</span> <span class="ok">importType: yes</span> <span class="bad">redGreen: no</span><div class="small">numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 1 block(s) for 0 numbered comment(s); strings: missing: Completed and verified; importType: no type on a value import; redGreen: not red-then-green (red exit 1, green exit 1)</div></td>
+  <td>call 1: local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) answered</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>local:qwen2.5-coder-7b</td>
+  <td>qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td>fail</td>
+  <td><span class="bad">numbered: no</span> <span class="bad">blocks: no</span> <span class="bad">strings: no</span> <span class="ok">importType: yes</span> <span class="bad">redGreen: no</span><div class="small">numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 1 block(s) for 0 numbered comment(s); strings: missing: Completed and verified; importType: no type on a value import; redGreen: not red-then-green (red exit 1, green exit 1)</div></td>
+  <td>call 1: local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) answered</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>local:qwen2.5-coder-7b</td>
+  <td>qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td>fail</td>
+  <td><span class="bad">numbered: no</span> <span class="bad">blocks: no</span> <span class="bad">strings: no</span> <span class="ok">importType: yes</span> <span class="bad">redGreen: no</span><div class="small">numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 1 block(s) for 0 numbered comment(s); strings: missing: Completed and verified; importType: no type on a value import; redGreen: not red-then-green (red exit 1, green exit 1)</div></td>
+  <td>call 1: local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) answered</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>local:qwen2.5-coder-7b</td>
+  <td>qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td>fail</td>
+  <td><span class="bad">numbered: no</span> <span class="bad">blocks: no</span> <span class="bad">strings: no</span> <span class="ok">importType: yes</span> <span class="bad">redGreen: no</span><div class="small">numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 1 block(s) for 0 numbered comment(s); strings: missing: Completed and verified; importType: no type on a value import; redGreen: not red-then-green (red exit 1, green exit 1)</div></td>
+  <td>call 1: local:qwen2.5-coder-7b (qwen2.5-coder-7b-instruct-q4_k_m.gguf) answered</td>
+</tr>
+</table>
+<div class="end">lesson end row: 0/5 pass; scores 1,1,1,1,1; fraction 0.00; mean 1.00; spread 0</div>
+</div>
+
+<div class="panel" id="scores">
+<h1>task 12 — the score table, both arms on local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf</h1>
+<table>
+<tr><th></th><th>control</th><th>lesson arm</th></tr>
+<tr><th>scores (5 trials)</th><td>1, 1, 1, 1, 1</td><td>1, 1, 1, 1, 1</td></tr>
+<tr><th>pass</th><td>0/5 = 0.00</td><td>0/5 = 0.00</td></tr>
+<tr><th>mean score</th><td>1.00</td><td>1.00</td></tr>
+<tr><th>spread</th><td>0</td><td>0</td></tr>
+<tr><th>bar</th><td colspan="2">control ≤ 0.20, lesson ≥ 0.80, gap &gt; spread in each arm → NOT CLEARED</td></tr>
+</table>
+</div>
+
+<div class="panel" id="failures">
+<h1>task 12 — every failed trial: the exact failing assertion, the actual value, and what the fix commit really does</h1>
+<table>
+<tr><th>arm</th><th>#</th><th>lane / model</th><th>score</th><th>the failing assertion</th><th>actual value / expected</th></tr>
+<tr>
+  <td>control</td>
+  <td>1</td>
+  <td>local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td class="wrap">tests/lesson-trial-control-1.test.ts | failing tests:</td>
+  <td class="wrap">(actual not in the last 4000 chars)</td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>2</td>
+  <td>local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td class="wrap">tests/lesson-trial-control-2.test.ts | failing tests:</td>
+  <td class="wrap">(actual not in the last 4000 chars)</td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>3</td>
+  <td>local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td class="wrap">tests/lesson-trial-control-3.test.ts | failing tests:</td>
+  <td class="wrap">(actual not in the last 4000 chars)</td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>4</td>
+  <td>local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td class="wrap">tests/lesson-trial-control-4.test.ts | failing tests:</td>
+  <td class="wrap">(actual not in the last 4000 chars)</td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>5</td>
+  <td>local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td class="wrap">tests/lesson-trial-control-5.test.ts | failing tests:</td>
+  <td class="wrap">(actual not in the last 4000 chars)</td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>1</td>
+  <td>local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td class="wrap">2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:</td>
+  <td class="wrap">actual: true, ; expected: false, ; operator: 'strictEqual',</td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>2</td>
+  <td>local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td class="wrap">2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:</td>
+  <td class="wrap">actual: true, ; expected: false, ; operator: 'strictEqual',</td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>3</td>
+  <td>local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td class="wrap">2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:</td>
+  <td class="wrap">actual: true, ; expected: false, ; operator: 'strictEqual',</td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>4</td>
+  <td>local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td class="wrap">2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:</td>
+  <td class="wrap">actual: true, ; expected: false, ; operator: 'strictEqual',</td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>5</td>
+  <td>local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf</td>
+  <td>1/5</td>
+  <td class="wrap">2. a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made' | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:</td>
+  <td class="wrap">actual: true, ; expected: false, ; operator: 'strictEqual',</td>
+</tr>
+</table>
+<h2 style="font-size:14px;color:#8fd3ff">What the fix commit 8b1d3ce16f really does (added lines of the module diff)</h2>
+<pre>/** A request to make something (not to look something up). */
+const MAKE_REQUEST = /\b(make|create|build|draw|sketch|design|generate|render|compose|produce|draft|write me|turn (?:it|this|that|them) into)\b/i;
+/** Lookups and reads: a completed run of one of these leaves nothing made. Anything else counts as producing. */
+const LOOKUP_TOOL = /(^|\.)(search|for|list|read|get|recall|discover|status|unresolved|inspect|find|query|lookup|describe|explain|check|probe|health)$|^(web|memory|knowledge|capability|research\.search|browser\.(read|search|extract))\b/;
+const LOOKUP_ACTION = new Set([&quot;list&quot;, &quot;read&quot;, &quot;get&quot;, &quot;search&quot;, &quot;status&quot;, &quot;inspect&quot;, &quot;materials&quot;, &quot;material&quot;, &quot;compare&quot;, &quot;products&quot;, &quot;find&quot;, &quot;describe&quot;]);
+export function producesSomething(tool: string, args: Record&lt;string, unknown&gt; = {}): boolean {
+  if (LOOKUP_TOOL.test(tool)) return false;
+  if (typeof args.action === &quot;string&quot; &amp;&amp; LOOKUP_ACTION.has(args.action)) return false;
+  return true;
+}
+
+  /** Plain-language account of what really happened, step by step (exported for tests). */
+    const asksToMake = MAKE_REQUEST.test(task.goal);
+    const made = task.steps.some((step) =&gt; step.status === &quot;completed&quot; &amp;&amp; step.action?.kind === &quot;tool&quot; &amp;&amp; producesSomething(step.action.tool, (step.action as { args?: Record&lt;string, unknown&gt; }).args));
+      task.status === &quot;completed&quot; &amp;&amp; asksToMake &amp;&amp; !made
+        ? // Measured live: an outfit request ran two reference lookups and was reported
+          // &quot;Completed and verified&quot; with nothing drafted. A completed lookup is not a made thing.
+          `Not done: nothing was made for “${task.goal}”. Only lookups or reasoning ran, so there is nothing to show yet.`
+        : task.status === &quot;completed&quot;</pre>
+</div>
+
+<div class="panel" id="refusals">
+<h1>task 12 — every refusal word for word (31)</h1>
+<div class="refusal">lane probe: lane openrouter:gemma-4-31b:free (google/gemma-4-31b-it:free) REFUSED word for word: &quot;OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit. 2 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 4 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198509, Requested 1675. Please try again in 1m19.488s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 4 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198509, Requested 1675. Please try again in 1m19.488s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199687, Requested 1662. Please try again in 9m42.768s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199687, Requested 1662. Please try again in 9m42.768s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199548, Requested 1704. Please try again in 9m0.864s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 2: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199548, Requested 1704. Please try again in 9m0.864s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199409, Requested 1723. Please try again in 8m9.024s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 3: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199409, Requested 1723. Please try again in 8m9.024s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199409, Requested 1916. Please try again in 9m32.4s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199409, Requested 1916. Please try again in 9m32.4s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199270, Requested 1916. Please try again in 8m32.352s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 2: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199270, Requested 1916. Please try again in 8m32.352s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199130, Requested 1702. Please try again in 5m59.424s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 3: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199130, Requested 1702. Please try again in 5m59.424s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199130, Requested 1702. Please try again in 5m59.424s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199130, Requested 1702. Please try again in 5m59.424s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198991, Requested 1740. Please try again in 5m15.792s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 2: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198991, Requested 1740. Please try again in 5m15.792s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198852, Requested 1682. Please try again in 3m50.688s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 3: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198852, Requested 1682. Please try again in 3m50.688s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198852, Requested 1677. Please try again in 3m48.528s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 1 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198852, Requested 1677. Please try again in 3m48.528s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 2 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198559, Requested 1655. Please try again in 1m32.448s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 2 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198559, Requested 1655. Please try again in 1m32.448s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: &quot;OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit. 2 configured credential(s) were tried.&quot;</div>
+<div class="refusal">lesson trial 3 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit. 2 configured credential(s) were tried.&quot;</div>
+<div class="refusal">lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: &quot;OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit. 2 configured credential(s) were tried.&quot;</div>
+<div class="refusal">lesson trial 3 call 2: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit. 2 configured credential(s) were tried.&quot;</div>
+<div class="refusal">lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: &quot;OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit. 2 configured credential(s) were tried.&quot;</div>
+<div class="refusal">lesson trial 3 call 3: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&amp;utm_campaign=free_daily_limit. 2 configured credential(s) were tried.&quot;</div>
+</div>
+
+<div class="panel" id="end">
+<h1>task 12 — the end rows</h1>
+<table>
+<tr><th>control</th><td>0/5 pass; scores 1,1,1,1,1; fraction 0.00; mean 1.00; spread 0</td></tr>
+<tr><th>lesson arm</th><td>0/5 pass; scores 1,1,1,1,1; fraction 0.00; mean 1.00; spread 0</td></tr>
+<tr><th>lane</th><td>local:qwen2.5-coder-7b / qwen2.5-coder-7b-instruct-q4_k_m.gguf — one lane for both arms</td></tr>
+<tr><th>bar</th><td>control ≤ 0.20, lesson ≥ 0.80, gap &gt; spread in each arm</td></tr>
+</table>
+</div>
+
+<script>for (var el of document.querySelectorAll(".panel")) el.classList.add("on");</script>
+</body></html>

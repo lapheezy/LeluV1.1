@@ -1,0 +1,440 @@
+[h1-37-task12] mined task-12: parent 6d949c94ef1e56e5e7587e6070091df846fd4762 → fix 8b1d3ce16f; module src/core/agentic/TaskExecutor.ts; its test tests/grounded-completion.test.ts
+[h1-37-task12] brief mode: contract
+[h1-37-task12] brief: A plan that only looked things up no longer reports 'Completed and verified' An outfit request ran two reference lookups and was reported as completed and verified with nothing made. The report now checks: a make/create/draw request whose completed steps are all lookups says 'Not done: nothing was made'. Lookups are listed (search/for/list/read, web, memory, read actions) rather than producers, so an unknown tool such as project.manage create still counts as making. The public API, same name and signature: export function producesSomething(tool: string, args: Record<string, unknown> = {}): boo
+[h1-37-task12] API sentences (state the public name and signature):
+  [API] The public API, same name and signature: export function producesSomething(tool: string, args: Record<string, unknown> = {}): boolean.
+[h1-37-task12] literal sentences (state the expected literal text):
+  [LITERAL] The expected literal text, written exactly: "references.search", "couture.design", "studio.create", "project.manage".
+[h1-37-task12] 4 requirement sentence(s):
+  1. A plan that only looked things up no longer reports 'Completed and verified'
+  2. Lookups are listed (search/for/list/read, web, memory, read actions) rather than producers, so an unknown tool such as project.manage create still counts as making.
+  3. The public API, same name and signature: export function producesSomething(tool: string, args: Record<string, unknown> = {}): boolean.
+  4. The expected literal text, written exactly: "references.search", "couture.design", "studio.create", "project.manage".
+[h1-37-task12] fixture check (its own test, 3/3 tests name the module's exports): broken copy exit 1 FAIL (right); good copy exit 0 PASS (right) → fixture valid
+[h1-37-task12] LOCKED LANE: openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) — every trial of both arms runs on this lane only
+[h1-37-task12] control trial 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 10 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green
+[h1-37-task12] control trial 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 7 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green
+[h1-37-task12] control trial 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 10 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green
+[h1-37-task12] control trial 4: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 29 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green
+[h1-37-task12] control trial 5: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 1/5 fail — numbered: 0/4 requirement sentences numbered (0 numbered comment(s)); blocks: 52 block(s) for 0 numbered comment(s); strings: missing: Completed and verified | Not done: nothing was made; importType: no type on a value import; redGreen: not red-then-green
+[h1-37-task12] control: 0/5 pass, scores 1,1,1,1,1 = 0.00, spread 0
+[h1-37-task12] lesson trial 1: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 5/5 PASS — numbered: 4/4 requirement sentences numbered (7 numbered comment(s)); blocks: 7 block(s) for 7 numbered comment(s); strings: 6/6 quoted strings whole; importType: no type on a value import; redGreen: red on the broken copy, green on the good copy
+[h1-37-task12] lesson trial 2: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) score 4/5 fail — numbered: 4/4 requirement sentences numbered (6 numbered comment(s)); blocks: 6 block(s) for 6 numbered comment(s); strings: 6/6 quoted strings whole; importType: no type on a value import; redGreen: not red-then-green
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 3: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3: all 3 calls refused by a provider; not counted as a trial, trial retried
+[h1-37-task12] lesson trial 3: the injected lesson text (890 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { producesSomething } from "../src/core/agentic/TaskExecutor";
+// import type { StepResult, ExecutorDeps, ProgressKind, TaskProgress } from "../src/core/agentic/TaskExecutor";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-37-task12] lesson trial 3 call 1: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane openrouter:nemotron-3-ultra:free (nvidia/nemotron-3-ultra-550b-a55b:free) REFUSED word for word: "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
+[h1-37-task12] lesson trial 3 call 2: lane (no lane) () REFUSED word for word: "every reasoning lane failed — openrouter:nemotron-3-ultra:free quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried."
