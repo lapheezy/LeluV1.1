@@ -3123,6 +3123,36 @@ export async function runInternalEngineering(
       const content = await copy.read(path);
       if (content !== null) originals[path] = content;
     }
+    /**
+     * PART 34 — AN EXISTING TEST FILE WITH TOP-LEVEL ASSERTIONS ON THE CHANGED
+     * MODULE IS HER TEST.
+     *
+     * Measured 2026-12-15: after `tests/useIntegration.test.ts` became part of
+     * the tree, a later run on the same helper must keep it. Re-creating over it
+     * would erase an assertion for a range that already worked, and skipping it
+     * would leave that range unscored. So a test file in the copy whose name
+     * holds a chosen module's basename and whose top-level assertions call the
+     * code is read beside the source files: it is never re-created, it runs
+     * with the other tests, and its assertions join the scored list.
+     */
+    const chosenBasenames = chosen
+      .filter((path) => /\.(ts|tsx)$/.test(path) && !TEST_FILE_PATTERN.test(path))
+      .map((path) => path.split("/").pop()!.replace(/\.(ts|tsx)$/, "").toLowerCase())
+      .filter((name) => name.length > 2);
+    const existingAssertionTests: string[] = [];
+    for (const testPath of tests) {
+      const base = testPath.split("/").pop()!.replace(/\.test\.(ts|tsx)$/, "").toLowerCase();
+      if (!chosenBasenames.some((name) => base.includes(name))) continue;
+      const testContent = (await copy.read(testPath)) ?? "";
+      if (assertionsInTestFile(testContent).length === 0) continue;
+      originals[testPath] = testContent;
+      existingAssertionTests.push(testPath);
+      record({
+        actor: "automated-validation",
+        action: "test.kept",
+        detail: `${testPath} already has top-level assertions on the changed module: it is kept as it is and scored, not re-created.`,
+      });
+    }
     const filesInspected = Object.keys(originals);
     record({ actor: "lelu-tool-execution", action: "source.read", detail: `Read ${filesInspected.join(", ")} from the isolated copy.` });
 
@@ -3667,7 +3697,7 @@ export async function runInternalEngineering(
       edits.push(edit);
       }
       /* ---- call 4: the test file, unless one that already exists is named ---- */
-      const existingTest = candidateTests.find((entry) => originals[entry] !== undefined);
+      const existingTest = candidateTests.find((entry) => originals[entry] !== undefined) ?? existingAssertionTests[0];
       if (!existingTest) {
         const reply = await askSmall("test", {
           system: IMPLEMENTATION_SYSTEM,
@@ -4079,6 +4109,7 @@ export async function runInternalEngineering(
     let relevantTests = [...new Set([
       ...namedTests.filter(testIsRunnable),
       ...candidateTests.filter((path) => copyTests.has(path) && relatedTest(path)),
+      ...existingAssertionTests.filter((path) => copyTests.has(path)),
       ...currentFiles.filter((file) => file.created && TEST_FILE_PATTERN.test(file.path)).map((file) => file.path),
     ])];
     /**
@@ -4172,7 +4203,92 @@ export async function runInternalEngineering(
         });
       }
 
-      const green = currentFiles.length > 0 && syntax.ok && testRun.ok && typecheck.ok;
+      /*
+       * PART 34 — THE SCORED LIST AND ITS SCORE ARE RECORDED EVEN WHEN THE
+       * CHECKS PASS.
+       *
+       * Measured 2026-12-15 (`h1-33-hourrange-k1`): her first-pass text passed
+       * node:test and the run went straight to approval with no scored list and
+       * no final score. The list and its score are the evidence for "every
+       * scored entry passes", so they are taken here for every state that
+       * passes syntax and typecheck with a green test run. A scored entry that
+       * fails here is not green. A scorer that returns no answer (as in the
+       * scripted test copies) leaves the node:test result standing.
+       */
+      let scoredAllPass = true;
+      if (testRun.ok && currentFiles.length > 0 && syntax.ok && typecheck.ok) {
+        const live: Record<string, string> = { ...originals };
+        for (const file of currentFiles) live[file.path] = file.content;
+        const scoredTest = pickAssertionTest(live, relevantTests.filter((path) => TEST_FILE_PATTERN.test(path)));
+        const listed = scoredTest.listed;
+        const sources = currentFiles
+          .filter((file) => !TEST_FILE_PATTERN.test(file.path))
+          .map((file) => ({ path: file.path, content: live[file.path] ?? file.content }));
+        const repoVerifierContent = listed.length > 0 ? ((await copy.read(REPOSITORY_VERIFIER_FILE)) ?? "") : "";
+        const repoCases = repositoryCasesInFile(repoVerifierContent);
+        const repoModule = (() => {
+          for (const repoCase of repoCases) {
+            const name = inputFunctionName(repoCase.input);
+            const found = sources.find((source) => declarationsIn(source.content).some((entry) => entry.symbol === name));
+            if (found) return found.path;
+          }
+          return "";
+        })();
+        if (listed.length > 0 || repoCases.length > 0) {
+          record({
+            actor: "automated-validation",
+            action: "assertions.listed",
+            detail: `${String(listed.length)} assertion(s) read from ${scoredTest.path} in file order: ${listed.map((assertion) => `line ${String(assertion.line)}`).join(", ")}. Each is scored on its own, so a later one is scored even when an earlier one fails.${repoCases.length > 0 ? ` The repository's own ${REPOSITORY_VERIFIER_FILE} adds ${String(repoCases.length)} case(s) to the same scored list: ${repoCases.map((repoCase) => `line ${String(repoCase.line)} ${repoCase.message}`).join("; ")}. The run must pass every entry.` : ""}`,
+          });
+          let herScores: AssertionScore[] = [];
+          let herMs = 0;
+          if (listed.length > 0 && scoredTest.path) {
+            await copy.write("scripts/h1-33-score-assertions.mjs", ASSERTION_SCORE_SCRIPT);
+            const scored = await copy.run("score-assertions", ["scripts/h1-33-score-assertions.mjs", scoredTest.path]);
+            herScores = readAssertionScores(scored.output) ?? [];
+            herMs = scored.durationMs;
+          }
+          let repoScores: AssertionScore[] = [];
+          let repoMs = 0;
+          if (repoCases.length > 0 && repoModule !== "") {
+            await copy.write("scripts/h1-33-score-repository-cases.mjs", REPOSITORY_CASE_SCORE_SCRIPT);
+            const scored = await copy.run("score-assertions", ["scripts/h1-33-score-repository-cases.mjs", REPOSITORY_VERIFIER_FILE, repoModule]);
+            repoScores = readAssertionScores(scored.output) ?? [];
+            repoMs = scored.durationMs;
+          }
+          const verdictOf = (score: AssertionScore | undefined): string =>
+            score === undefined
+              ? "not scored"
+              : score.pass
+                ? "pass"
+                : `FAIL, gives ${JSON.stringify(score.actual)}, expects ${JSON.stringify(score.expected)}`;
+          const summary = [
+            listed.map((assertion) => `line ${String(assertion.line)} ${assertion.message}: ${verdictOf(herScores.find((entry) => entry.line === assertion.line))}`).join("; "),
+            repoCases.map((repoCase) => `line ${String(repoCase.line)} ${repoCase.message}: ${verdictOf(repoScores.find((entry) => entry.line === repoCase.line))}`).join("; "),
+          ].filter((part) => part !== "").join("; ");
+          const passing = herScores.filter((entry) => entry.pass === true).length + repoScores.filter((entry) => entry.pass === true).length;
+          const total = listed.length + repoCases.length;
+          record({
+            actor: "automated-validation",
+            action: "assertions.scored",
+            detail: `${String(passing)}/${String(total)} pass. ${summary}. Each assertion runs on its own against the file at her current state.`,
+            durationMs: herMs + repoMs,
+          });
+          scoredAllPass =
+            (herScores.length === 0 && repoScores.length === 0) ||
+            ((listed.length === 0 || (herScores.length === listed.length && herScores.every((score) => score.pass === true))) &&
+              (repoCases.length === 0 || (repoScores.length === repoCases.length && repoScores.every((score) => score.pass === true))));
+          record({
+            actor: "automated-validation",
+            action: scoredAllPass ? "assertions.final" : "assertions.failed",
+            detail: scoredAllPass
+              ? `Final score: ${String(passing)}/${String(total)} pass. Every scored entry passes: syntax, test and typecheck are green.`
+              : `Final score: ${String(passing)}/${String(total)} pass. Not every scored entry passes, so this state is not green.`,
+          });
+        }
+      }
+
+      const green = currentFiles.length > 0 && syntax.ok && testRun.ok && typecheck.ok && scoredAllPass;
       if (green) break;
 
       /*

@@ -2833,3 +2833,134 @@ identical; no test was edited, loosened or skipped.
 - `shots/part33-6-live-k2-scored-list.png` — k2's 8/13 scored row and first repair ask with the worked example, then 9/13 after her repair.
 - `shots/part33-7-live-k2-broke-neighbour.png` — k2's `repair.planned` for repo line 26, the 10/13 scored row and `repair.broke-neighbour` naming line 7 (`59950` gave `"60 s"` instead of `"1m 0s"`), reverted and asked again.
 - `shots/part33-8-live-k2-end-green.png` — k2 end rows: 13/13 pass, `check.test` passed on both test files, `approval.requested`, `run.complete awaiting-approval after 1355.4 s`.
+
+## 37. PART 34 — the hour range is scored and fixed; both runs end 16/16 and the change is applied
+
+### 37.1 The defect
+
+Measured on the PART 33 code: a gap from one hour to one day read with a leading `"0d "` — 1 h gave
+`"0d 1h ago"`, 2 h gave `"0d 2h ago"`, 23 h gave `"0d 23h ago"`. Before PART 33 the same gaps read
+`"1h ago"`, `"2h ago"`, `"23h ago"`. The line `if (diff < 86_400_000)` returned the day expression
+(`${Math.floor(diff / 86_400_000)}d …`) instead of the hour form. It was a regression of a range that
+worked. The fix is only in `relativeTime`: under one day `${Math.floor(diff / 3_600_000)}h ago`; one
+day or more keeps the day form her test already asserts. `formatDuration` is not touched.
+
+### 37.2 The 16 scored entries
+
+The 13 entries of PART 33 are unchanged, and `tests/useIntegration.test.ts` now carries three more
+assertions (lines 17, 18, 19) for the hour range. Result column: both live runs.
+
+| # | file:line | input | expected | result |
+|---|-----------|-------|----------|--------|
+| 1 | tests/useIntegration.test.ts:7 | `formatDuration(59950)` | `"1m 0s"` | pass |
+| 2 | tests/useIntegration.test.ts:8 | `formatDuration(1500)` | `"1.5 s"` | pass |
+| 3 | tests/useIntegration.test.ts:9 | `formatDuration(3600000)` | `"1h 0m"` | pass |
+| 4 | tests/useIntegration.test.ts:12 | `relativeTime(now - 90000000, now)` | `"1d 1h ago"` | pass |
+| 5 | tests/useIntegration.test.ts:13 | `relativeTime(now - 86400000, now)` | `"1d 0h ago"` | pass |
+| 6 | tests/useIntegration.test.ts:14 | `relativeTime(now - 172800000, now)` | `"2d 0h ago"` | pass |
+| 7 | tests/useIntegration.test.ts:17 | `relativeTime(now - 3_600_000, now)` | `"1h ago"` | pass |
+| 8 | tests/useIntegration.test.ts:18 | `relativeTime(now - 7_200_000, now)` | `"2h ago"` | pass |
+| 9 | tests/useIntegration.test.ts:19 | `relativeTime(now - 82_800_000, now)` | `"23h ago"` | pass |
+| 10 | tests/001-useIntegration.test.ts:15 | `formatDuration(3_600_000)` | `"1h 0m"` | pass |
+| 11 | tests/001-useIntegration.test.ts:17 | `formatDuration(5_400_000)` | `"1h 30m"` | pass |
+| 12 | tests/001-useIntegration.test.ts:19 | `formatDuration(7_260_000)` | `"2h 1m"` | pass |
+| 13 | tests/001-useIntegration.test.ts:23 | `formatDuration(null)` | `"—"` | pass |
+| 14 | tests/001-useIntegration.test.ts:24 | `formatDuration(240)` | `"240 ms"` | pass |
+| 15 | tests/001-useIntegration.test.ts:25 | `formatDuration(1_500)` | `"1.5 s"` | pass |
+| 16 | tests/001-useIntegration.test.ts:26 | `formatDuration(305_000)` | `"5m 5s"` | pass |
+
+### 37.3 What changed in the workflow
+
+1. **Her test file in the copy is her test, never re-created.** A test file in the isolated copy whose
+   name holds a chosen module's basename and whose top-level assertions call the code is read beside
+   the source files (`test.kept`), the test-writing call is skipped, it runs with the other tests, and
+   its assertions join the scored list. Without this a run would create over
+   `tests/useIntegration.test.ts` (losing lines 17-19) or not score it.
+2. **The scored list and its score are recorded even when the first pass passes.** Measured in k1
+   attempt 2: her first-pass text passed `node:test` and the run went straight to
+   `awaiting-approval` with no `assertions.listed`, no `assertions.scored` and no final score. The
+   green path now scores the 16 entries and records `assertions.listed`, `assertions.scored` and
+   `assertions.final` ("Final score: 16/16 pass…"); a scored entry that fails there is not green.
+3. **Attempts before the real runs** (evidence kept as `-attempt1`, `-attempt2`):
+   - attempt 1 of k1 and k2 led the objective with `formatDuration`. The model picked the 14-line
+     `formatDuration` declaration and misquoted its last line three times (`279| const seconds…`
+     instead of `279| }`), so both failed `range-not-resolved` (289.4 s and 323.9 s). The objective was
+     rewritten to lead with the `relativeTime` defect (the helper that is still wrong).
+   - attempt 2 of k1 (203.1 s in the old workflow) passed `node:test` on the first pass and ended at
+     approval with no scored list; k2 attempt 2 was stopped. That is what item 2 above fixes; k1 and
+     k2 were then run again with the same objective and the same labels.
+
+Tests: `tests/engineering-pathway-metrics.test.ts` 52/52 (2 new: an existing her-test file is kept
+and scored beside the repository cases; a green first pass is still scored and asks no repair);
+`tests/engineering-*.test.ts` 115/115; `tsc --noEmit` exit 0.
+
+### 37.4 `h1-33-hourrange-k1` — 16/16 pass, `awaiting-approval` at 203.1 s, 0 revisions
+
+`tests/useIntegration.test.ts` kept and scored; range 287-289 accepted (quoted last line `}` appears
+24 times; the run took the first copy after her first line, line 289); change staged; `check.syntax`
+passed, `check.test` passed on `tests/001-useIntegration.test.ts, tests/useIntegration.test.ts`,
+`check.typecheck` passed; `assertions.listed` — 9 assertions from `tests/useIntegration.test.ts`
+(lines 7, 8, 9, 12, 13, 14, 17, 18, 19) plus the repository's 7 cases; `assertions.scored` 16/16 pass;
+`assertions.final` "Final score: 16/16 pass. Every scored entry passes: syntax, test and typecheck are
+green."; `approval.requested`; `run.complete awaiting-approval after 203.1 s, 0 revision(s), 1 file(s)
+changed`.
+
+### 37.5 `h1-33-hourrange-k2` — 16/16 pass, `awaiting-approval` at 241.6 s, 0 revisions
+
+Same rows: range 287-289, `check.syntax`/`check.test`/`check.typecheck` passed, `assertions.listed`
+(9 + 7), `assertions.scored` 16/16 pass, `assertions.final` 16/16, `approval.requested`,
+`run.complete awaiting-approval after 241.6 s, 0 revision(s), 1 file(s) changed`. The patch is
+byte-identical to k1's.
+
+No repair ask and no revert happened in either run: her first-pass text passed all 16 scored entries,
+so there is no `repair.planned`/`repair.broke-neighbour` row or picture for PART 34. The edit both
+runs produced for lines 287-289 of `useIntegration.ts` is:
+
+```
+if (diff < 3_600_000) return 'just now';
+if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
+return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;
+```
+
+The first added line is unreachable (the line above already returns for `diff < 3_600_000`) and the
+three added lines are not indented. All 16 entries pass and every real value is right; the dead line
+and the missing indentation are left as the runs produced them and are named here as the next
+cleanup.
+
+### 37.6 Applied to the real project
+
+`git apply` fails on the run's patch ("corrupt patch at line 14", truncated hunk count, as in
+PART 33), so the identical lines were written with a script. Real values in the project (`tsx`):
+
+- `relativeTime(now - 3_600_000, now)` = `"1h ago"`
+- `relativeTime(now - 7_200_000, now)` = `"2h ago"`
+- `relativeTime(now - 82_800_000, now)` = `"23h ago"`
+- `relativeTime(now - 86_400_000, now)` = `"1d 0h ago"`
+- `relativeTime(now - 90_000_000, now)` = `"1d 1h ago"`
+- `formatDuration(59950)` = `"1m 0s"`
+- `formatDuration(305000)` = `"5m 5s"`
+
+Sanity: `formatDuration(1500)` = `"1.5 s"`, `formatDuration(3600000)` = `"1h 0m"`,
+`relativeTime(now - 48 * 3_600_000, now)` = `"2d 0h ago"`, `relativeTime(now - 120_000, now)` = `"2m ago"`.
+
+Tests: `tests/useIntegration.test.ts` 9 asserts pass (`node --test` counts it as 1 pass);
+`tests/001-useIntegration.test.ts` 2/2 pass; with `tests/formatDuration.test.ts` and
+`tests/integration-studios.test.ts` 20/20 pass. No test was edited, loosened or skipped.
+
+### 37.7 Pictures
+
+- `shots/part34-1-live-k1-start.png` — k1 start: label `h1-33-hourrange-k1`, RUN ENDED, the objective leading with `relativeTime` ("a gap of 1 hour reads \"0d 1h ago\" … must read \"1h ago\" …"), `test.kept` ("tests/useIntegration.test.ts already has top-level assertions on the changed module: it is kept as it is and scored, not re-created."), `source.read` both files, `range.printed` 287-289.
+- `shots/part34-2-live-k1-scored-16-final.png` — k1 end rows: `assertions.listed` (9 assertions from `tests/useIntegration.test.ts` lines 7, 8, 9, 12, 13, 14, 17, 18, 19 plus the repository's 7 cases), `assertions.scored` 16/16 pass naming each entry, `assertions.final` "Final score: 16/16 pass…", `approval.requested`, `run.complete awaiting-approval after 203.1 s, 0 revision(s), 1 file(s) changed`.
+- `shots/part34-3-live-k2-start.png` — k2 start: label `h1-33-hourrange-k2`, `test.kept`, `source.read`, `range.printed` 287-289.
+- `shots/part34-4-live-k2-scored-16-final.png` — k2 end rows: the 16-entry list, `assertions.scored` 16/16 pass, `assertions.final` 16/16, `approval.requested`, `run.complete awaiting-approval after 241.6 s, 0 revision(s), 1 file(s) changed`.
+
+### 37.8 The full suite after these changes
+
+`docs/missions/h1-33/evidence/full-suite-final23.log` (`npm test`): 4,248 tests, 4,200 pass, 15 fail,
+33 skipped (final22: 4,246 / 4,198 / 15 / 33). Line-for-line diff of the test names with timings
+stripped: **only additions** — the 2 new tests in `tests/engineering-pathway-metrics.test.ts`
+("an existing test file in the copy with top-level assertions is kept, not re-created, and its
+assertions join the scored list"; "a green first pass is still scored: the list and the final score
+are recorded, and no repair is asked"); none removed. The 15 failing test names and the 33 skipped
+are identical to final22; nothing was edited, loosened or skipped. The 15 failures are the same
+pre-existing ones, unrelated to `formatDuration` or `relativeTime`.

@@ -12,3 +12,8 @@ assert.strictEqual(formatDuration(3600000), "1h 0m", "formatDuration should retu
 assert.strictEqual(relativeTime(now - 90000000, now), "1d 1h ago", "relativeTime should return '1d 1h ago' for 90000000 ms ago");
 assert.strictEqual(relativeTime(now - 86400000, now), "1d 0h ago", "relativeTime should return '1d 0h ago' for 86400000 ms ago");
 assert.strictEqual(relativeTime(now - 172800000, now), "2d 0h ago", "relativeTime should return '2d 0h ago' for 172800000 ms ago");
+
+// PART 34: a gap from one hour to one day keeps the hour form it had before
+assert.strictEqual(relativeTime(now - 3_600_000, now), "1h ago", "relativeTime should return '1h ago' for 3600000 ms ago");
+assert.strictEqual(relativeTime(now - 7_200_000, now), "2h ago", "relativeTime should return '2h ago' for 7200000 ms ago");
+assert.strictEqual(relativeTime(now - 82_800_000, now), "23h ago", "relativeTime should return '23h ago' for 82800000 ms ago");

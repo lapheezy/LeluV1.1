@@ -188,6 +188,19 @@
         "Leave the repair loop only when every scored entry passes (her assertions and the repository cases); revert any text that breaks a passing entry and record it as `repair.broke-neighbour` with the entry named.",
         "Apply only when both live runs end wholly green; then run the five real values, her test, the repository verifier and the full suite diff by name."
       ]
+    },
+    {
+      "id": "score-the-hour-range-so-the-day-fix-breaks-nothing",
+      "title": "Score the hour range beside the day form: a fix for one range must not break a range that worked",
+      "kind": "rule",
+      "why": "Measured 2026-12-15 (`h1-33-hourrange-k1`, `-k2`): the PART 33 `relativeTime` change made every gap from 1 h to 24 h read with a leading \"0d \" (1h → \"0d 1h ago\", 2h → \"0d 2h ago\", 23h → \"0d 23h ago\"; before it read \"1h ago\", \"2h ago\", \"23h ago\"). Three assertions for that range were added to her test `tests/useIntegration.test.ts` (lines 17-19), giving 16 scored entries (9 hers + 7 repository). With the hour range scored, both runs ended 16/16 and `awaiting-approval` (k1 203.1 s, k2 241.6 s, 0 revisions). Two failed attempts came first: an objective that led with `formatDuration` made the 7B model quote the wrong last line of the 14-line declaration three times (`range-not-resolved`), and a green first pass recorded no scored list until the green path was scored too.",
+      "steps": [
+        "Keep one scored list of 16 entries: her 9 top-level assertions in `tests/useIntegration.test.ts` (including `relativeTime(now - 3_600_000, now)` → `\"1h ago\"`, `now - 7_200_000` → `\"2h ago\"`, `now - 82_800_000` → `\"23h ago\"`) plus the 7 `formatDuration` cases of `tests/001-useIntegration.test.ts`.",
+        "Treat a test file in the isolated copy that already has top-level assertions on the changed module as her test: read it beside the source files, record `test.kept`, skip the test-writing call, run it with the other tests, and score its assertions; never re-create over it.",
+        "Score the list and record `assertions.listed`, `assertions.scored` and `assertions.final` even when the first pass passes node:test: syntax, test and typecheck green with every scored entry passing is the only green; a scored entry that fails is not green.",
+        "Lead the objective with the defect that is still wrong (`relativeTime`), not with the helper that already works; a 7B model asked for a 14-line declaration's last line can misquote it three times and fail `range-not-resolved`.",
+        "Fix only the helper with the defect: keep `formatDuration` and the day form of `relativeTime` exactly as they are, and re-run the real values for both ranges before applying."
+      ]
     }
   ]
 }

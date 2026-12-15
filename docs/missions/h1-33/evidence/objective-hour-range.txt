@@ -1,0 +1,7 @@
+One helper in src/app/scene/genesis/integration/useIntegration.ts prints a wrong value: `relativeTime`.
+
+`relativeTime` now prints a leading "0d " for gaps under one day: a gap of 1 hour reads "0d 1h ago", 2 hours reads "0d 2h ago", 23 hours reads "0d 23h ago". A gap of one hour or more and under one day must read as hours only: 1 hour must read "1h ago", 2 hours "2h ago", 23 hours "23h ago". A gap of one day or more must keep the day form: 24 hours must read "1d 0h ago", 25 hours "1d 1h ago", and 48 hours "2d 0h ago". Gaps under one hour stay "just now", "Ns ago" and "Nm ago".
+
+Do not touch `formatDuration`: it is already right (59950 reads "1m 0s", 305000 reads "5m 5s", 1500 reads "1.5 s", 3600000 reads "1h 0m").
+
+Test contract: import test from "node:test" and assert from "node:assert/strict". "describe" does not exist in this repository. Assert relativeTime(now - 3_600_000, now) === "1h ago" and relativeTime(now - 82_800_000, now) === "23h ago" and relativeTime(now - 90000000, now) === "1d 1h ago".

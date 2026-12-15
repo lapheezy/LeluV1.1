@@ -1169,7 +1169,7 @@ function scriptedCopy(
   outputs: string[],
   scoreReplies: string[] = [],
   source: string = TWO_HELPERS,
-  options: { repoVerifier?: string; repoScoreReplies?: string[] } = {},
+  options: { repoVerifier?: string; repoScoreReplies?: string[]; existingTest?: string } = {},
 ): IsolatedCopy & { written: Map<string, string>; history: Array<{ path: string; content: string }> } {
   const written = new Map<string, string>();
   const history: Array<{ path: string; content: string }> = [];
@@ -1184,6 +1184,7 @@ function scriptedCopy(
     async read(path: string) {
       if (path === "src/only.ts") return written.get(path) ?? source;
       if (path === REPOSITORY_VERIFIER_FILE && options.repoVerifier !== undefined) return written.get(path) ?? options.repoVerifier;
+      if (path === "tests/only.test.ts" && options.existingTest !== undefined) return written.get(path) ?? options.existingTest;
       return written.get(path) ?? null;
     },
     async write(path: string, content: string) {
@@ -2220,4 +2221,107 @@ test("a text that breaks a repository case that passed before is reverted and re
   assert.equal(applied.length, 1, "only the text that kept every passing entry was applied");
   assert.equal(copy.written.get("src/only.ts")?.includes("ms === 30000"), false, "the text that broke the repository case is not in the file");
   assert.match(stub.seen[1], /THE NEW TEXT MADE `formatDuration\(30_000\)` RETURN "30 s" INSTEAD OF "30\.0 s"\./);
+});
+
+const FIRST_PASS_LATE = [
+  "export function formatDuration(ms: number | null | undefined): string {",
+  '  if (ms == null || Number.isNaN(ms)) return "—";',
+  "  if (ms < 1000) return `${Math.round(ms)} ms`;",
+  "  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;",
+  "  if (ms >= 3_600_000) {",
+  "    return `${Math.floor(ms / 3_600_000)}h 0m`;",
+  "  }",
+  '  return "1m 0s";',
+  "}",
+].join("\n");
+
+test("an existing test file in the copy with top-level assertions is kept, not re-created, and its assertions join the scored list", async () => {
+  const stub = oneAssertStub([WORKED_LINE, T_FULL], TWO_ASSERT_SCRIPT, FIRST_PASS_LATE);
+  const s1 = scoreLine([
+    { line: 4, pass: false, actual: "60.0 s", expected: "1m 0s", message: "formatDuration should return '1m 0s' for 59950 ms" },
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+  ]);
+  const s2 = scoreLine([
+    { line: 4, pass: true, actual: "1m 0s", expected: "1m 0s" },
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+  ]);
+  const r1 = scoreLine([
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+    { line: 6, pass: false, actual: "1m 0s", expected: "5m 5s", message: 'formatDuration(305_000) should return "5m 5s"' },
+  ]);
+  const r3 = scoreLine([
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+    { line: 6, pass: true, actual: "5m 5s", expected: "5m 5s" },
+  ]);
+  const fail305 = assertionOutput('formatDuration(305_000) should return "5m 5s"', "1m 0s", "5m 5s", 6);
+  const copy = scriptedCopy(
+    [
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "60.0 s", "1m 0s", 4),
+      fail305,
+      "✔ formatDuration prints 1m 0s (0.4ms)\n✔ formatDuration keeps every output below one hour exactly as it is today (0.6ms)",
+    ],
+    [s1, s2, s2],
+    DURATION_DECL,
+    { existingTest: TWO_ASSERT_SCRIPT, repoVerifier: REPO_CASES_SAMPLE, repoScoreReplies: [r1, r1, r3] },
+  );
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+
+  assert.equal(run.status, "awaiting-approval", run.summary);
+  assert.equal(copy.written.has("tests/only.test.ts"), false, "the existing her-test file is never re-created over itself");
+  const kept = run.attribution.filter((entry) => entry.action === "test.kept").map((entry) => entry.detail);
+  assert.deepEqual(kept, ["tests/only.test.ts already has top-level assertions on the changed module: it is kept as it is and scored, not re-created."]);
+  assert.equal(run.attribution.some((entry) => entry.action === "test.written"), false, "no test call was made: her test file already exists");
+  const listed = run.attribution.find((entry) => entry.action === "assertions.listed")?.detail ?? "";
+  assert.match(listed, /2 assertion\(s\) read from tests\/only\.test\.ts/);
+  assert.match(listed, /The repository's own tests\/001-useIntegration\.test\.ts adds 2 case\(s\) to the same scored list/);
+  const scored = run.attribution.filter((entry) => entry.action === "assertions.scored").map((entry) => entry.detail);
+  assert.match(scored[0], /^2\/4 pass\./, "2 of 4: her two assertions and the repository's two cases are scored together");
+  assert.match(scored[scored.length - 1], /^4\/4 pass\./);
+  assert.equal(stub.seen.length, 2, "one repair for her failing assertion, then one for the repository's own case");
+});
+
+test("a green first pass is still scored: the list and the final score are recorded, and no repair is asked", async () => {
+  const FIRST_PASS = [
+    "export function formatDuration(ms: number | null | undefined): string {",
+    '  return "1m 0s";',
+    "}",
+  ].join("\n");
+  const stub = oneAssertStub([], TWO_ASSERT_SCRIPT, FIRST_PASS);
+  const sPass = scoreLine([
+    { line: 4, pass: true, actual: "1m 0s", expected: "1m 0s" },
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+  ]);
+  const rPass = scoreLine([
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+    { line: 6, pass: true, actual: "5m 5s", expected: "5m 5s" },
+  ]);
+  const copy = scriptedCopy(
+    ["✔ formatDuration prints 1m 0s (0.4ms)\n✔ formatDuration keeps every output below one hour exactly as it is today (0.6ms)"],
+    [sPass],
+    SIMPLE_SOURCE,
+    { existingTest: TWO_ASSERT_SCRIPT, repoVerifier: REPO_CASES_SAMPLE, repoScoreReplies: [rPass] },
+  );
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+
+  assert.equal(run.status, "awaiting-approval", run.summary);
+  const listed = run.attribution.find((entry) => entry.action === "assertions.listed")?.detail ?? "";
+  assert.match(listed, /2 assertion\(s\) read from tests\/only\.test\.ts/);
+  assert.match(listed, /adds 2 case\(s\) to the same scored list/);
+  const scored = run.attribution.filter((entry) => entry.action === "assertions.scored").map((entry) => entry.detail);
+  assert.equal(scored.length, 1);
+  assert.match(scored[0], /^4\/4 pass\./);
+  const final = run.attribution.find((entry) => entry.action === "assertions.final")?.detail ?? "";
+  assert.equal(final, "Final score: 4/4 pass. Every scored entry passes: syntax, test and typecheck are green.");
+  assert.equal(stub.seen.length, 0, "no repair ask: every scored entry passed on the first state");
+  assert.equal(run.attribution.some((entry) => entry.action === "repair.planned"), false);
 });
