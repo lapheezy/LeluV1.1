@@ -596,6 +596,57 @@ export function normalizeCodeText(text: string): string {
 }
 
 /**
+ * PART 29 — THE EXACT INPUT AND THE EXPECTED VALUE OF AN ASSERTION.
+ *
+ * Read from its line: `assert.strictEqual(<input>, <expected>, "message")`.
+ * Measured 2026-12-15 (`h1-33-refusekeeps-k1`, `-k2`): the ask carried the
+ * assertion and what it gave, but not the exact input with the expected value
+ * beside the range. Now it does, every time.
+ */
+export function assertionInputAndExpected(text: string): { input: string; expected: string } | null {
+  const trimmed = text.trim().replace(/;+$/, "");
+  const open = trimmed.indexOf("(");
+  if (open < 0 || !trimmed.endsWith(")")) return null;
+  const inside = trimmed.slice(open + 1, -1);
+  const parts: string[] = [];
+  let depth = 0;
+  let quote = "";
+  let current = "";
+  for (let index = 0; index < inside.length; index += 1) {
+    const char = inside[index];
+    if (quote) {
+      current += char;
+      if (char === "\\") {
+        current += inside[index + 1] ?? "";
+        index += 1;
+      } else if (char === quote) {
+        quote = "";
+      }
+      continue;
+    }
+    if (char === '"' || char === "'" || char === "`") {
+      quote = char;
+      current += char;
+      continue;
+    }
+    if (char === "(" || char === "[" || char === "{") depth += 1;
+    if (char === ")" || char === "]" || char === "}") depth -= 1;
+    if (char === "," && depth === 0) {
+      parts.push(current);
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+  parts.push(current);
+  if (parts.length < 2) return null;
+  const input = parts[0].trim();
+  const expected = parts[1].trim();
+  if (!input || !expected) return null;
+  return { input, expected };
+}
+
+/**
  * PART 27 — A REPLACEMENT MUST STAY ON THE SURFACE OF THE OFFERED DECLARATION.
  *
  * Measured 2026-12-15 (`h1-33-history-k1`, `-k2`): her final-round text for the
@@ -3913,6 +3964,7 @@ export async function runInternalEngineering(
           const lastText = new Map<string, string>();
           const lastGave = new Map<string, { actual: string; expected: string }>();
           const repeated = new Map<string, number>();
+          const noChange = new Map<string, { actual: string }>();
           const leftRange = new Map<string, number>();
           const refusedByRange = new Map<string, number>();
           const didNotLoad = new Set<string>();
@@ -4006,6 +4058,9 @@ export async function runInternalEngineering(
             const key = chosen.key;
             triedInRound[round].add(key);
             const used = appliedCount.get(key) ?? 0;
+            const beforeActual = scores.find((score) => score.line === assertion.atLine)?.actual;
+            const listedLine = listed.find((entry) => entry.line === assertion.atLine)?.text ?? "";
+            const inputExpected = assertionInputAndExpected(listedLine);
             const content = live[target.path] ?? "";
             const lines = content.split("\n");
             const declaration = declarationsIn(content).find((entry) => entry.symbol === target.symbol);
@@ -4020,7 +4075,7 @@ export async function runInternalEngineering(
             record({
               actor: "automated-validation",
               action: "repair.planned",
-              detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), the declaration this assertion calls. No range is asked.${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}`,
+              detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), the declaration this assertion calls. No range is asked.${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}${noChange.has(key) ? " The value did not change after that text; the re-ask says so." : ""}`,
             });
             /* PART 27 — the whole file's bytes, saved before anything is written. */
             const saved = (await copy.read(target.path)) ?? content;
@@ -4033,6 +4088,16 @@ export async function runInternalEngineering(
               const chainGave = lastGave.get(key);
               const chainHasHistory = chainHistory !== undefined && chainGave !== undefined;
               const chainDidNotLoad = didNotLoad.has(key);
+              const chainNoChange = noChange.get(key);
+              /*
+               * PART 29 — one rule sentence for a repair that must change a
+               * value; after `repair.no-change` a different sentence, because
+               * the same one already stood and was followed.
+               */
+              const valueRule =
+                chainNoChange !== undefined
+                  ? `Your last text gave ${JSON.stringify(chainNoChange.actual)} for this input, the same value it gave before that text. The new text must make this input return the expected value.`
+                  : "The replacement must make this input return the expected value. If a branch earlier in the function already returns for this input, change that branch or its condition.";
               const answer = await askSmall("replacement", {
                 system: IMPLEMENTATION_SYSTEM,
                 jsonSchema: REPLACEMENT_REPLY_SCHEMA as unknown as Record<string, unknown>,
@@ -4055,6 +4120,7 @@ export async function runInternalEngineering(
                         `actual: ${JSON.stringify((chainGave as { actual: string; expected: string }).actual)}`,
                         `expected: ${JSON.stringify((chainGave as { actual: string; expected: string }).expected)}`,
                         ...(chainDidNotLoad ? ["", "YOUR LAST TEXT FOR THESE LINES DID NOT LOAD."] : []),
+                        ...(chainNoChange !== undefined ? ["", "THE VALUE DID NOT CHANGE."] : []),
                         "",
                       ]
                     : []),
@@ -4063,12 +4129,22 @@ export async function runInternalEngineering(
                   "THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:",
                   plainRange(content, range.lineFrom, range.lineTo),
                   "",
+                  "THE WHOLE FUNCTION THIS RANGE BELONGS TO, EVERY LINE IN ORDER, WITH LINE NUMBERS. Read it to see the order of the branches; copy only the text, never a line number:",
+                  printedRange(content, declaration.lineFrom, declaration.lineTo),
+                  "",
+                  "THE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:",
+                  ...(inputExpected
+                    ? [`input: ${inputExpected.input}`, `expected: ${inputExpected.expected}`]
+                    : [`assertion: ${listedLine}`]),
+                  "",
                   ...(chainLeftRange > 0
                     ? [
                         "A RULE FOR YOUR ANSWER: a replacement for a declaration must declare exactly that one symbol, with the same export the range had, and no other declaration.",
                         "",
                       ]
                     : []),
+                  `RULE FOR YOUR ANSWER: ${valueRule}`,
+                  "",
                   "Write ONLY the text those lines become. Your text must fix the failing assertion above.",
                   "Your range starts at the signature line, so the replacement MUST start with that same first line.",
                   'Reply as JSON: {"replaceLines": "..."}',
@@ -4181,6 +4257,21 @@ export async function runInternalEngineering(
             if (listed.length > 0) {
               const after = scores.find((score) => score.line === assertion.atLine);
               if (after) lastGave.set(key, { actual: after.actual, expected: after.expected });
+              /*
+               * PART 29 — `repair.no-change`: the applied text left the
+               * assertion's actual exactly as it was. The next ask carries
+               * her text, the value, and that the value did not change.
+               */
+              if (after && after.actual !== "" && beforeActual !== undefined && beforeActual !== "" && after.actual === beforeActual) {
+                noChange.set(key, { actual: after.actual });
+                record({
+                  actor: "automated-validation",
+                  action: "repair.no-change",
+                  detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}" was applied and the assertion still gives ${JSON.stringify(after.actual)} — the same value as before this repair. The next ask carries that fact beside your text.`,
+                });
+              } else {
+                noChange.delete(key);
+              }
             }
             if (latestSyntax.ok && latestTest.ok && latestTypecheck.ok) {
               const filesChanged = currentFiles.map((file) => file.path);

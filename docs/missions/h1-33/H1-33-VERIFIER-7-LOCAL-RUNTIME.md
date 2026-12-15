@@ -2216,3 +2216,152 @@ and by the tests.
 `npm test`, log `evidence/full-suite-final17.log`: 4,233 tests, 4,185 pass, 15 fail, 33 skipped,
 exit 1. The 15 failures are the same names as before (`diff` of the `✖` lines against
 `full-suite-final16.log` is empty), so this part added 2 tests and broke none.
+
+## 32. The no-change signal, the input and the expected value, and the whole function in the ask
+
+PART 28 ended at 5/6 with `relativeTime` fixed and `formatDuration` still `"60.0 s"`. This part adds
+`repair.no-change`, puts the exact input and expected value and the whole function (with line numbers)
+in the ask, and adds the branch-order rule sentence. Two runs were made. Both reached 5/6: in both,
+every repair to `formatDuration` was applied, reported `repair.no-change`, and still returned
+`"60.0 s"`.
+
+### 32.1 What changed
+
+**`repair.no-change`.** After a loadable repair, the run compares the failing assertion's actual with
+its actual before that repair. If they are the same (and not empty), it records:
+
+> Repair N for "…" was applied and the assertion still gives `"…"` — the same value as before this
+> repair. The next ask carries that fact beside your text.
+
+`repair.planned` for the next ask adds: *The value did not change after that text; the re-ask says so.*
+In the history block the next ask carries `THE VALUE DID NOT CHANGE.` after `actual` and `expected`.
+
+**The ask carries the input, the expected value and the whole function.** `assertionInputAndExpected`
+reads `assert.strictEqual(<input>, <expected>, "…")` from her assertion line. Every repair ask now
+contains, after the range:
+
+```
+THE WHOLE FUNCTION THIS RANGE BELONGS TO, EVERY LINE IN ORDER, WITH LINE NUMBERS. Read it to see the order of the branches; copy only the text, never a line number:
+<printedRange of the declaration>
+
+THE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:
+input: formatDuration(59950)
+expected: "1m 0s"
+```
+
+**Two rule sentences.** A normal repair ask carries:
+
+> RULE FOR YOUR ANSWER: The replacement must make this input return the expected value. If a branch
+> earlier in the function already returns for this input, change that branch or its condition.
+
+After `repair.no-change` the ask carries a different sentence instead (the same one is not repeated):
+
+> RULE FOR YOUR ANSWER: Your last text gave `"60.0 s"` for this input, the same value it gave before
+> that text. The new text must make this input return the expected value.
+
+The off-surface rule sentence from PART 28 is unchanged and still appears only after a refusal.
+
+**The second defect in her list.** `relativeTime(now - 90000000, now)` → `"1d 1h ago"` is already her
+own assertion (line 12 of `tests/useIntegration.test.ts`), next to `formatDuration(59950)` → `"1m 0s"`
+(line 7). `assertions.listed` in both runs reads *6 assertion(s) read from tests/useIntegration.test.ts
+in file order: line 7, line 8, line 9, line 12, line 13, line 14*, and the ask now prints
+`input: relativeTime(now - 90000000, now)` / `expected: "1d 1h ago"` beside its range.
+
+**Unchanged:** the assertion list from her test file, one score per assertion, the declaration each
+assertion calls as the kept range, replacement only at 600 tokens, history in the second ask, the final
+round, `repair.repeated`, `repair.off-surface` (keeps the turn), checkpoint and restore, and the caps.
+
+### 32.2 Tests, before the live runs
+
+All 40 tests in `tests/engineering-pathway-metrics.test.ts` pass; two are new and one assertion was
+scoped:
+
+- *"assertionInputAndExpected reads the exact input and the expected value from the assertion line"* —
+  `formatDuration(59950)` → `"1m 0s"`, `relativeTime(now - 90000000, now)` → `"1d 1h ago"` (a comma
+  inside the call does not split the arguments); `assertionsInTestFile(THREE_ASSERTS)` carries the
+  relativeTime assertion next to the formatDuration ones.
+- *"the ask carries the input, the expected value and the whole function; a repair that leaves the value
+  unchanged is repair.no-change and the re-ask says so in different words"* — the first ask has
+  `input: formatDuration(59950)`, `expected: "1m 0s"`, the numbered whole function (`3| export function
+  formatDuration…`), the branch-order sentence; the unchanged actual records `repair.no-change`; the
+  re-ask has `expected: "1m 0s"\n\nTHE VALUE DID NOT CHANGE.`, the no-change rule sentence, and not the
+  branch-order sentence.
+- The PART 22 assertion *"no line numbers in the lines she is asked to rewrite"* is now scoped to the
+  plain range block only, because the numbered whole function follows it (PART 29).
+
+All 103 tests in `tests/engineering-*.test.ts` pass.
+
+### 32.3 The runs
+
+| run | status | wall | repairs applied | no-change | off-surface | reverted | first score | final score | applied |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `h1-33-branchorder-k1` | `revisions-exhausted` (`run.failed`) | 849.8 s | 3 | 2 | 0 | 0 | 2/6 | 5/6 | no |
+| `h1-33-branchorder-k2` | `revisions-exhausted` (`run.failed`) | 1,095.6 s | 3 | 2 | 0 | 0 | 2/6 | 5/6 | no |
+
+Records `docs/missions/h1-20/evidence/engineering-h1-33-branchorder-k1.json`, `-k2.json`, patches
+`-k1.patch`, `-k2.patch`; logs `evidence/h1-33-branchorder-k1.log`, `-k2.log`; progress
+`evidence/live-run-branchorder-k1.txt`, `-k2.txt`. Copies `internal-mxocm7ts-dsuhvd` (`k1`) and
+`internal-mxod77i0-627wtg` (`k2`).
+
+**The same shape in both runs** (seconds from run start):
+
+| `k1` / `k2` | what |
+| --- | --- |
+| 487.0 / 467.3 | score 2/6: line 7 `"60.0 s"`, line 12 `"25h ago"`, line 13 `"24h ago"`, line 14 `"48h ago"` |
+| 561.5 / 581.5 | Repair 1, `formatDuration … 59950 ms`, range 266-279, applied |
+| 613.9 / 652.7 | score 2/6 (line 7 still `"60.0 s"`); **`repair.no-change`**: *Repair 1 … was applied and the assertion still gives `"60.0 s"` — the same value as before this repair. The next ask carries that fact beside your text.* |
+| 681.7 / 820.1 | Repair 1, `relativeTime … '1d 1h ago'`, range 281-288, applied; score 5/6 |
+| 716.9 / 904.3 | `repair.final-round`; `repair.planned` Repair 2 (final round) for `formatDuration`, range 266-279, with *The value did not change after that text; the re-ask says so.* |
+| 808.5 / 1,043.8 | Repair 2 (final round) for `formatDuration` applied — her text again puts the new branch below `if (ms < 60_000)` |
+| 849.8 / 1,095.6 | score 5/6, **`repair.no-change`** again, `repair.capped`: *The per-assertion cap: "formatDuration should return '1m 0s' for 59950 ms": 2 applied, 0 refused, 0 left the range, 0 repeats. The run stops here and asks none of them again.*; `run.failed` |
+
+In `k1` her two texts for `formatDuration` were the same branch with `m 0s` and then
+`m ${Math.floor((ms % 60_000) / 1000)}s`; in `k2` the patch shows one added branch. Both sit after
+`if (ms < 60_000) return \`${(ms / 1000).toFixed(1)} s\``. `relativeTime` now prints `"1d 1h ago"`.
+
+**Not green.** Both runs scored 5/6. Nothing was applied to the real project.
+
+### 32.4 Pictures
+
+- `shots/part29-1-live-k1-start.png` — `h1-33-branchorder-k1`, LIVE, 30 s, copy `internal-mxocm7ts-dsuhvd`;
+  objective text, 1,658 code files, selection 600 s bound.
+- `shots/part29-2-live-k1-ended.png` — top of the `k1` page: *elapsed 946 s · RUN ENDED*;
+  `objective.analysed` 112.8 s, symbols 266-278 / 280-287, range printed 204.2 s.
+- `shots/part29-3-live-k1-nochange.png` — `k1` at 613.9–716.9 s: score 2/6 at 613.9 s; `repair.no-change`
+  613.9 s (the fact sentence); `repair.planned` Repair 1 for `relativeTime` 281-288 at 613.9 s; applied
+  681.7 s; score 5/6 at 716.9 s; `repair.final-round` at 716.9 s.
+- `shots/part29-4-live-k1-capped.png` — `k1` end: `repair.planned` Repair 2 (final round) for
+  `formatDuration` 266-279 at 716.9 s with *The value did not change after that text; the re-ask says
+  so.*; applied 808.5 s; score 5/6 at 849.8 s; `repair.no-change` 849.8 s (Repair 2); `repair.capped`
+  849.8 s `2 applied, 0 refused, 0 left the range, 0 repeats`; `run.failed` 849.8 s.
+- `shots/part29-5-live-k2-start.png` — `h1-33-branchorder-k2`, LIVE, 22 s, copy `internal-mxod77i0-627wtg`.
+- `shots/part29-6-live-k2-ended.png` — top of the `k2` page: *elapsed 1175 s · RUN ENDED*;
+  `objective.analysed` 76.4 s, range printed 142.6 s.
+- `shots/part29-7-live-k2-nochange.png` — `k2` at 652.7–904.3 s: score 2/6 at 652.7 s; `repair.no-change`
+  652.7 s; `repair.planned` Repair 1 for `relativeTime` 281-288; applied 820.1 s; score 5/6 at 904.3 s.
+- `shots/part29-8-live-k2-capped.png` — `k2` end: `repair.planned` Repair 2 (final round) for
+  `formatDuration` 266-279 at 904.3 s; applied 1,043.8 s; score 5/6 at 1,095.6 s; `repair.no-change`
+  1,095.6 s; `repair.capped` `2 applied, 0 refused, 0 left the range, 0 repeats`; `run.failed`
+  1,095.6 s.
+
+### 32.5 What this measured, and the next change the runs show
+
+- **No green.** `formatDuration(59950)` is still `"60.0 s"` at HEAD and `relativeTime(now - 90000000)`
+  is still `"25h ago"`. Both runs scored 5/6.
+- **The no-change signal and the new ask ran in both runs.** `repair.no-change` fired after every
+  applied `formatDuration` repair (twice per run), the re-ask carried the input, the expected value,
+  the numbered whole function and the no-repeat sentence, and she was told the value did not change.
+- **She still put the branch below `if (ms < 60_000)`.** Reading the whole function with line numbers
+  and the branch-order rule did not move it. The next change the runs show is not another sentence
+  about the answer: two applied repairs with the same value are the cap, and a third identical
+  conversation would repeat this run. The next change I would make: when `repair.no-change` has fired
+  for an assertion, the final round offers the *smallest* range that still holds a decision — the
+  body lines she changed last time (`holdsDeclaration: body`, from the lines her text actually
+  touched), so the round can be spent on the branch that returns early rather than on rewriting the
+  whole function again. That is a change of the kept range, not a hint in the text.
+
+### 32.6 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final18.log`: 4,235 tests, 4,187 pass, 15 fail, 33 skipped,
+exit 1. The 15 failures are the same names as before (`diff` of the `✖` lines against
+`full-suite-final17.log` is empty), so this part added 2 tests and broke none.

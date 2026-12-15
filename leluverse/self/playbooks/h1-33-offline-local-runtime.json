@@ -135,6 +135,12 @@
       "title": "A refusal keeps the assertion's turn, the rule goes into the ask, and the cap reports true counts",
       "kind": "rule",
       "why": "Measured 2026-12-15 (`h1-33-refusekeeps-k1`, `-k2`): the off-surface refusal spent `formatDuration`'s final-round turn, so the run moved on with only one applied repair. Now a refusal is followed at once by a re-ask for the same assertion in the same round; the re-ask carries `A RULE FOR YOUR ANSWER: a replacement for a declaration must declare exactly that one symbol, with the same export the range had, and no other declaration.`; two texts that leave the range stop that assertion. `repair.capped` lists each failing assertion with `N applied, N refused, N left the range, N repeats`. Both runs: the re-ask produced an on-surface text that was applied, `relativeTime` fixed, 5/6; `formatDuration` still 60.0 s because the new branch sits below `ms < 60_000`. Next: `repair.no-change` when the actual is unchanged."
+    },
+    {
+      "id": "no-change-and-input-in-the-ask",
+      "title": "Record repair.no-change, and show the input, the expected value and the whole function in the ask",
+      "kind": "rule",
+      "why": "Measured 2026-12-15 (`h1-33-branchorder-k1`, `-k2`): after an applied repair the assertion's actual is compared with its actual before the repair; if equal, `repair.no-change` is recorded and the next ask carries `THE VALUE DID NOT CHANGE.` after actual and expected. Every repair ask carries `THE WHOLE FUNCTION THIS RANGE BELONGS TO, EVERY LINE IN ORDER, WITH LINE NUMBERS` and `THE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:` (`assertionInputAndExpected`). Rule sentence for a value-changing repair: `The replacement must make this input return the expected value. If a branch earlier in the function already returns for this input, change that branch or its condition.` After `repair.no-change` it is replaced by `Your last text gave <value> for this input, the same value it gave before that text. The new text must make this input return the expected value.` Both runs: 5/6, formatDuration repaired twice with `repair.no-change` twice (the branch stays below `ms < 60_000`), relativeTime fixed. Next: after a no-change, offer the body lines her text touched."
     }
   ]
 }

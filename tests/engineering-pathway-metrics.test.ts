@@ -17,6 +17,7 @@ import {
   declarationRange,
   generationDeadlineMs,
   assertionDeclaration,
+  assertionInputAndExpected,
   assertionLines,
   assertionsInTestFile,
   failingAssertions,
@@ -1026,7 +1027,9 @@ test("a revision asks only for the replacement, and the range comes from the fir
   assert.match(ask, /expected: '1m 0s'/, "what it wanted");
   assert.match(ask, /YOUR RANGE 3-5 OF src\/only\.ts \(holdsDeclaration: whole\)/, "the range is the declaration she stated");
   assert.match(ask, /THE REAL LINES AT THAT RANGE AFTER YOUR EDIT\. Copy only the text, never a line number:\nexport function formatDuration\(ms: number\): string \{\n  return "first";\n\}/, "the real lines at her range after her edit are in the ask");
-  assert.equal(/^\s*\d+\|\s/m.test(ask.split("THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:\n")[1] ?? ""), false, "no line numbers in the lines she is asked to rewrite");
+  // PART 29: the whole function is printed with line numbers for reading, after the plain range.
+  const rewrite = (ask.split("THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:\n")[1] ?? "").split("\n\n")[0];
+  assert.equal(/^\s*\d+\|\s/m.test(rewrite), false, "no line numbers in the lines she is asked to rewrite");
   assert.ok(run.attribution.some((entry) => entry.action === "repair.planned"), "the repair's own range is in the record");
   assert.ok(run.attribution.some((entry) => entry.action === "repair.applied"), "her repair was applied");
   assert.equal(copy.written.get("src/only.ts")?.includes('return "repaired";'), true, "her repair is what was written");
@@ -1714,5 +1717,63 @@ test("a replacement that breaks the file is reverted to the exact saved bytes, d
   assert.match(applied[1], /Repair 1( \(final round\))? for/, "the reverted repair was not counted, so the next one is still repair 1");
   const scored = run.attribution.filter((entry) => entry.action === "assertions.scored").map((entry) => entry.detail);
   assert.equal(scored.some((detail) => detail.includes('gives ""')), false, "no score was recorded from the file that did not load");
+  assert.equal(run.status, "awaiting-approval", run.summary);
+});
+
+
+/**
+ * PART 29 — THE NO-CHANGE SIGNAL, THE INPUT AND THE EXPECTED VALUE, AND THE
+ * WHOLE FUNCTION IN THE ASK.
+ */
+test("assertionInputAndExpected reads the exact input and the expected value from the assertion line", () => {
+  const duration = assertionInputAndExpected(
+    "assert.strictEqual(formatDuration(59950), \"1m 0s\", \"formatDuration should return '1m 0s' for 59950 ms\");",
+  );
+  assert.deepEqual(duration, { input: "formatDuration(59950)", expected: '"1m 0s"' });
+  const relative = assertionInputAndExpected(
+    "assert.strictEqual(relativeTime(now - 90000000, now), \"1d 1h ago\", \"relativeTime should return '1d 1h ago' for 90000000 ms ago\");",
+  );
+  assert.deepEqual(relative, { input: "relativeTime(now - 90000000, now)", expected: '"1d 1h ago"' }, "a comma inside the call does not split the arguments");
+  assert.equal(assertionInputAndExpected("console.log(1)"), null);
+  assert.deepEqual(assertionsInTestFile(THREE_ASSERTS).map((entry) => entry.message), [
+    "formatDuration should return '1m 0s' for 59950 ms",
+    "formatDuration should return '1.5 s' for 1500 ms",
+    "relativeTime should return '1d 1h ago'",
+  ], "relativeTime(now - 90000000) is its own assertion, next to formatDuration");
+});
+
+test("the ask carries the input, the expected value and the whole function; a repair that leaves the value unchanged is repair.no-change and the re-ask says so in different words", async () => {
+  const T1 = 'export function formatDuration(ms: number): string {\n  return "one";\n}';
+  const T2 = 'export function formatDuration(ms: number): string {\n  return "two";\n}';
+  const stub = oneAssertStub([T1, T2]);
+  const copy = scriptedCopy(
+    [
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4),
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4),
+      "✔ formatDuration prints 1m 0s (0.4ms)",
+    ],
+    [ONE_ASSERT_SCORE, ONE_ASSERT_SCORE, PASS_SCORE],
+  );
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+
+  const first = stub.seen[0];
+  assert.match(first, /THE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:\ninput: formatDuration\(59950\)\nexpected: "1m 0s"/);
+  assert.match(first, /THE WHOLE FUNCTION THIS RANGE BELONGS TO, EVERY LINE IN ORDER, WITH LINE NUMBERS/);
+  assert.match(first, /3\| export function formatDuration\(ms: number\): string \{\n4\| {3}return/);
+  assert.match(first, /The replacement must make this input return the expected value\. If a branch earlier in the function already returns for this input, change that branch or its condition\./);
+
+  const changed = run.attribution.filter((entry) => entry.action === "repair.no-change").map((entry) => entry.detail);
+  assert.equal(changed.length, 1);
+  assert.match(changed[0], /was applied and the assertion still gives "0m 59s" — the same value as before this repair\. The next ask carries that fact beside your text\./);
+  assert.equal(stub.seen.length, 2, "the ask that applied and then the re-ask in the final round");
+  const second = stub.seen[1];
+  assert.match(second, /expected: "1m 0s"\n\nTHE VALUE DID NOT CHANGE\./);
+  assert.match(second, /RULE FOR YOUR ANSWER: Your last text gave "0m 59s" for this input, the same value it gave before that text\. The new text must make this input return the expected value\./);
+  assert.equal(second.includes("If a branch earlier in the function already returns"), false, "the same rule sentence is not repeated as if nothing happened");
   assert.equal(run.status, "awaiting-approval", run.summary);
 });
