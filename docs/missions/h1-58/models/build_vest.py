@@ -986,6 +986,9 @@ def fit_to_sheet(mesh, limit=(0.45, 1.15)):
     return fac
 
 
+USE_MASK_PANEL = False  # round 16: the mask panel measured 0.5252, below the merge; off
+
+
 def build(with_form=False):
     WEB_STATS.clear()
     m = Mesh()
@@ -1000,13 +1003,18 @@ def build(with_form=False):
     # B2 round 3: the sheet's 19, so 17-19 here, and uneven. Two tall petals run
     # down the chest (row 2, 60-100 mm), with smaller ones between them; the
     # rows are not the same height and no two petals share a size.
-    panel(m, front, top_front, "V-01 front panel", VW.SEED, [6, 5, 5, 4, 3],
-          [], skip=pod_skip, rs=(20.0, 30.0), gap=17.0,
-          tilt=(0.14, 0.50), elong=(0.30, 0.46),
-          rs_rows=[(27.0, 35.0), (24.0, 32.0), (23.0, 30.0), (22.0, 29.0),
-                   (21.0, 28.0)],
-          y_rows=[(34.0, 82.0), (86.0, 128.0), (132.0, 172.0), (176.0, 208.0),
-                  (210.0, 234.0)])
+    if USE_MASK_PANEL:
+        # round 16: the front panel IS the cleaned mask; the bays are its bays
+        import mask_panel as MP
+        MP.mask_panel(m, front)
+    else:
+        panel(m, front, top_front, "V-01 front panel", VW.SEED, [6, 5, 5, 4, 3],
+              [], skip=pod_skip, rs=(20.0, 30.0), gap=17.0,
+              tilt=(0.14, 0.50), elong=(0.30, 0.46),
+              rs_rows=[(27.0, 35.0), (24.0, 32.0), (23.0, 30.0), (22.0, 29.0),
+                       (21.0, 28.0)],
+              y_rows=[(34.0, 82.0), (86.0, 128.0), (132.0, 172.0), (176.0, 208.0),
+                      (210.0, 234.0)])
     # item 6: the rear carries the same web with larger openings. 58-78 mm radii
     # against the front's 30-56 mm, and a fourth drip so the hem runs on round
     # the back to the far seam.
@@ -1017,7 +1025,8 @@ def build(with_form=False):
           y_rows=[(38.0, 90.0), (94.0, 146.0), (150.0, 198.0), (202.0, 232.0)])
     # round 5: the strip no longer draws the drips; each one is its own capsule,
     # placed from the mask.
-    hem_drips(m, front, sheet_drips(), 48.0, 538.0)
+    if not USE_MASK_PANEL:
+        hem_drips(m, front, sheet_drips(), 48.0, 538.0)
     gel_strap(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")
     gel_strap(m, 538.0, -1.0, 48.0, 1.0, "V-01/V-02 shoulder strap B")
     pod(m, front)
@@ -1031,7 +1040,8 @@ def build(with_form=False):
         sensor_node(m, back, 245.0, y_n, f"V-02 spine node {y_n:.0f}")
     if with_form:
         body_form(m)
-    fit_to_sheet(m)
+    if not USE_MASK_PANEL:
+        fit_to_sheet(m)
     for nm in sorted(WEB_STATS):
         st = WEB_STATS[nm]
         print(f"  web {nm}: {st['cells']} openings placed, {st['openings']} open voids, "

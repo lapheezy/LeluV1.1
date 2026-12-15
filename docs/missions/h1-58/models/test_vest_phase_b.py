@@ -461,3 +461,53 @@ class B2Round6(unittest.TestCase):
         w = [v["width_mm"] for v in bv.DRIP_STATS.values()]
         self.assertLessEqual(max(w), 20.0, "a drip is a finger, not a lobe")
         self.assertGreaterEqual(min(w), 6.0)
+
+
+class MaskPanelTests(unittest.TestCase):
+    """Round 16: the front panel built from the cleaned mask."""
+
+    def test_every_large_bay_is_an_opening_in_the_built_mesh(self):
+        """Each bay of the cleaned mask must come out open in the built grid."""
+        import numpy as np
+        import mask_panel as MP
+        from PIL import Image, ImageFilter
+        import ref_mask as R
+        mask = MP.cleaned_mask()
+        S = MP.grid_of(MP.smooth_field(mask))
+        im = Image.fromarray((mask * 255).astype(np.uint8))
+        closed = np.asarray(im.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))) > 127
+        v = R.fill_holes(closed, step=1) & ~closed
+        h, w = v.shape
+        todo, counts = v.copy(), []
+        while todo.any():
+            ys, xs = np.nonzero(todo)
+            st = [(int(ys[0]), int(xs[0]))]
+            pts = []
+            while st:
+                y, x = st.pop()
+                if not (0 <= y < h and 0 <= x < w) or not todo[y, x]:
+                    continue
+                todo[y, x] = False
+                pts.append((y, x))
+                st += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
+            if len(pts) >= 700:
+                opened = sum(0 if S[min(int(round(y / MP.STEP)), S.shape[0] - 1),
+                                     min(int(round(x / MP.STEP)), S.shape[1] - 1)] else 1
+                             for y, x in pts)
+                counts.append(opened / len(pts))
+        self.assertGreater(len(counts), 8)
+        for frac in counts:
+            self.assertGreaterEqual(frac, 0.5, f"a bay is only {frac:.2f} open in the mesh")
+
+    def test_mask_panel_is_wetight_and_keeps_the_mask_bays(self):
+        import build_vest as BV
+        import mask_panel as MP
+        m = BV.build().__class__()
+        surf = BV.Surface(u0=-245.0)
+        MP.mask_panel(m, surf)
+        st = MP.MASK_PANEL_STATS
+        self.assertGreater(st["quads_front"], 5000)
+        self.assertGreater(st["quads_wall"], 100)
+        self.assertLessEqual(st["open_edges"], 40)
+        self.assertEqual(st["bays_open_in_mesh"], st["bays"] - 2)
+        self.assertEqual(st["smooth_passes"], 2)
