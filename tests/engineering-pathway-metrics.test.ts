@@ -11,6 +11,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   applyStatedEdits,
@@ -31,6 +32,8 @@ import {
   readAssertionScores,
   judgeStatedRange,
   workedLineExample,
+  repositoryCasesInFile,
+  REPOSITORY_VERIFIER_FILE,
   measureStatedRange,
   rangeOfStatedDeclaration,
   resolveQuotedLines,
@@ -1166,11 +1169,13 @@ function scriptedCopy(
   outputs: string[],
   scoreReplies: string[] = [],
   source: string = TWO_HELPERS,
+  options: { repoVerifier?: string; repoScoreReplies?: string[] } = {},
 ): IsolatedCopy & { written: Map<string, string>; history: Array<{ path: string; content: string }> } {
   const written = new Map<string, string>();
   const history: Array<{ path: string; content: string }> = [];
   let call = 0;
   let scoreCall = 0;
+  let repoScoreCall = 0;
   return {
     id: "copy-per-assert",
     root: "/tmp/copy-per-assert",
@@ -1178,6 +1183,7 @@ function scriptedCopy(
     history,
     async read(path: string) {
       if (path === "src/only.ts") return written.get(path) ?? source;
+      if (path === REPOSITORY_VERIFIER_FILE && options.repoVerifier !== undefined) return written.get(path) ?? options.repoVerifier;
       return written.get(path) ?? null;
     },
     async write(path: string, content: string) {
@@ -1187,7 +1193,7 @@ function scriptedCopy(
     async list(prefix: string) {
       return prefix === "src" ? ["src/only.ts"] : ["tests/only.test.ts"];
     },
-    async run(operation) {
+    async run(operation, files: string[] = []) {
       if (operation === "test-files") {
         const output = outputs[Math.min(call, outputs.length - 1)];
         call += 1;
@@ -1195,6 +1201,12 @@ function scriptedCopy(
         return { ok, command: "tsx --test tests/only.test.ts", exitCode: ok ? 0 : 1, output, durationMs: 2 };
       }
       if (operation === "score-assertions") {
+        if (files[1] === REPOSITORY_VERIFIER_FILE) {
+          const replies = options.repoScoreReplies ?? [];
+          const output = replies[Math.min(repoScoreCall, Math.max(0, replies.length - 1))] ?? "";
+          repoScoreCall += 1;
+          return { ok: true, command: "tsx scripts/h1-33-score-repository-cases.mjs tests/001-useIntegration.test.ts src/only.ts", exitCode: 0, output, durationMs: 3 };
+        }
         const output = scoreReplies[Math.min(scoreCall, Math.max(0, scoreReplies.length - 1))] ?? "";
         scoreCall += 1;
         return { ok: true, command: "tsx scripts/h1-33-score-assertions.mjs tests/only.test.ts", exitCode: 0, output, durationMs: 3 };
@@ -2010,4 +2022,202 @@ test("workedLineExample builds one honest line for the named line, and nothing f
   assert.equal(example?.values, 'For formatDuration(59950) it returns "1m 0s". For formatDuration(1500) it returns "1.5 s".');
   assert.equal(workedLineExample("if (ms == null) return \"—\";", { input: "f(1)", expected: '"x"' }, { input: "f(2)", expected: '"y"' }), null);
   assert.equal(workedLineExample("if (ms < 60_000) return `${ms}s`;", { input: "f(1)", expected: '"x"' }, null), null, "no neighbour, no example");
+});
+
+/**
+ * PART 33 — THE REPOSITORY'S OWN VERIFIER CASES JOIN THE SCORED LIST.
+ *
+ * Measured 2026-12-15 (`h1-33-workedline-k1`, `-k2`): her six assertions
+ * passed 6/6, then the outer revision pass rewrote the declaration because
+ * `tests/001-useIntegration.test.ts` (305_000 → "5m 5s") failed while the
+ * repair loop scored only her six. The user's decision: score the
+ * repository's own test too; do not stop at 6/6 on her six.
+ */
+test("repositoryCasesInFile reads the repository's own verifier cases verbatim, underscores included", () => {
+  const content = readFileSync(new URL("./001-useIntegration.test.ts", import.meta.url), "utf8");
+  const cases = repositoryCasesInFile(content);
+  assert.deepEqual(
+    cases.map((entry) => [entry.line, entry.input, entry.expected]),
+    [
+      [15, "formatDuration(3_600_000)", '"1h 0m"'],
+      [17, "formatDuration(5_400_000)", '"1h 30m"'],
+      [19, "formatDuration(7_260_000)", '"2h 1m"'],
+      [23, "formatDuration(null)", '"—"'],
+      [24, "formatDuration(240)", '"240 ms"'],
+      [25, "formatDuration(1_500)", '"1.5 s"'],
+      [26, "formatDuration(305_000)", '"5m 5s"'],
+    ],
+    "every case is the file's own line, in file order, with its exact input and expected value",
+  );
+  const lines = content.split("\n");
+  assert.equal(cases.every((entry) => lines[entry.line - 1].trim() === entry.text), true, "no paraphrase, no invented case");
+  assert.equal(plainNumberInput("formatDuration(305_000)"), 305000, "an underscored number is a plain number");
+  assert.equal(plainNumberInput("formatDuration(1_500)"), 1500);
+  assert.equal(repositoryCasesInFile('assert.equal(formatDuration(1_500), "1.5 s");').length, 1, "an indented assert.equal line is read too");
+});
+
+const FIRST_LATE = [
+  "export function formatDuration(ms: number | null | undefined): string {",
+  '  if (ms == null || Number.isNaN(ms)) return "—";',
+  "  if (ms < 1000) return `${Math.round(ms)} ms`;",
+  "  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;",
+  '  if (ms < 60_000 * 60) return "1m 0s";',
+  "  if (ms >= 3_600_000) {",
+  "    return `${Math.floor(ms / 3_600_000)}h 0m`;",
+  "  }",
+  '  return "x";',
+  "}",
+].join("\n");
+
+const WORKED_LINE = 'if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? "1m 0s" : `${(ms / 1000).toFixed(1)} s`;';
+
+const T_FULL = [
+  "export function formatDuration(ms: number | null | undefined): string {",
+  '  if (ms == null || Number.isNaN(ms)) return "—";',
+  "  if (ms < 1000) return `${Math.round(ms)} ms`;",
+  '  if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? "1m 0s" : `${(ms / 1000).toFixed(1)} s`;',
+  "  if (ms < 60_000 * 60) return `${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s`;",
+  "  if (ms >= 3_600_000) {",
+  "    return `${Math.floor(ms / 3_600_000)}h ${Math.floor((ms % 3_600_000) / 60_000)}m`;",
+  "  }",
+  '  return "x";',
+  "}",
+].join("\n");
+
+const REPO_CASES_SAMPLE = [
+  'import test from "node:test";',
+  'import assert from "node:assert/strict";',
+  "",
+  'test("formatDuration keeps every output below one hour exactly as it is today", () => {',
+  '  assert.equal(formatDuration(1_500), "1.5 s");',
+  '  assert.equal(formatDuration(305_000), "5m 5s");',
+  "});",
+].join("\n");
+
+test("her six passing is not green while the repository's own case fails; the later branch is repaired with the whole declaration", async () => {
+  const stub = oneAssertStub([WORKED_LINE, T_FULL], TWO_ASSERT_SCRIPT, FIRST_LATE);
+  const s1 = scoreLine([
+    { line: 4, pass: false, actual: "60.0 s", expected: "1m 0s", message: "formatDuration should return '1m 0s' for 59950 ms" },
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+  ]);
+  const s2 = scoreLine([
+    { line: 4, pass: true, actual: "1m 0s", expected: "1m 0s" },
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+  ]);
+  const r1 = scoreLine([
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+    { line: 6, pass: false, actual: "1m 0s", expected: "5m 5s", message: 'formatDuration(305_000) should return "5m 5s"' },
+  ]);
+  const r3 = scoreLine([
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+    { line: 6, pass: true, actual: "5m 5s", expected: "5m 5s" },
+  ]);
+  const fail305 = assertionOutput('formatDuration(305_000) should return "5m 5s"', "1m 0s", "5m 5s", 6);
+  const copy = scriptedCopy(
+    [
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "60.0 s", "1m 0s", 4),
+      fail305,
+      "✔ formatDuration prints 1m 0s (0.4ms)\n✔ formatDuration keeps every output below one hour exactly as it is today (0.6ms)",
+    ],
+    [s1, s2, s2],
+    SIMPLE_SOURCE,
+    { repoVerifier: REPO_CASES_SAMPLE, repoScoreReplies: [r1, r1, r3] },
+  );
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+
+  assert.equal(run.status, "awaiting-approval", run.summary);
+  assert.equal(stub.seen.length, 2, "one repair for her assertion, then one for the repository's own case");
+  const [firstAsk, repoAsk] = stub.seen;
+  assert.match(firstAsk, /YOUR RANGE 6-6 OF src\/only\.ts \(holdsDeclaration: body\)/, "her assertion keeps the one-line range and the worked example");
+  assert.match(firstAsk, /EXAMPLE OF THE SHAPE, NOT A STRING TO COPY — ONE LINE FOR THIS RANGE:/);
+  assert.match(
+    repoAsk,
+    /THE FAILING ASSERTION, VERBATIM:\nassert\.equal\(formatDuration\(305_000\), "5m 5s"\);\nactual: "1m 0s"\nexpected: "5m 5s"/,
+    "the repository's own case verbatim, with what it gives and what it expects",
+  );
+  assert.match(repoAsk, /YOUR RANGE 3-12 OF src\/only\.ts \(holdsDeclaration: whole\): the declaration this assertion calls/, "a failing later branch gets the whole declaration");
+  assert.match(repoAsk, /THE VALUE FOR THIS INPUT IS PRODUCED BY LINE 7: if \(ms < 60_000 \* 60\) return "1m 0s";/);
+  assert.match(repoAsk, /TODAY LINE 7 RETURNS "1m 0s" FOR formatDuration\(305_000\): THAT IS WRONG\./);
+  assert.match(repoAsk, /YOUR NEW LINE MUST RETURN "5m 5s" FOR formatDuration\(305_000\) AND "1m 0s" FOR formatDuration\(59950\)\./);
+  assert.equal(repoAsk.includes("EXAMPLE OF THE SHAPE"), false, "no one-line worked example when the range is the whole declaration");
+
+  const listed = run.attribution.find((entry) => entry.action === "assertions.listed")?.detail ?? "";
+  assert.match(
+    listed,
+    /The repository's own tests\/001-useIntegration\.test\.ts adds 2 case\(s\) to the same scored list: line 5 formatDuration\(1_500\) should return "1\.5 s"; line 6 formatDuration\(305_000\) should return "5m 5s"\. The run must pass every entry\./,
+  );
+  const scored = run.attribution.filter((entry) => entry.action === "assertions.scored").map((entry) => entry.detail);
+  assert.match(scored[0], /^2\/4 pass\./, "initial: her failing assertion and the repository case, 2 of 4");
+  assert.match(scored[0], /line 6 formatDuration\(305_000\) should return "5m 5s": FAIL, gives "1m 0s", expects "5m 5s"/);
+  assert.match(scored[scored.length - 2], /^3\/4 pass\./, "after her repair: her assertions pass, the repository case still fails");
+  assert.match(scored[scored.length - 1], /^4\/4 pass\./, "green only when every entry passes");
+  const applied = run.attribution.filter((entry) => entry.action === "repair.applied").map((entry) => entry.detail);
+  assert.equal(applied.length, 2);
+  assert.match(applied[1], /applied to src\/only\.ts 3-12 \(formatDuration\)/);
+  const planned = run.attribution.filter((entry) => entry.action === "repair.planned").map((entry) => entry.detail);
+  assert.match(planned[1], /This entry is the repository's own case at tests\/001-useIntegration\.test\.ts:6\./);
+  assert.equal(copy.written.get("src/only.ts")?.includes("Math.floor(ms / 60_000)}m"), true, "the later branch now computes minutes and seconds");
+});
+
+const REPO_TWO_SAMPLE = [
+  'import test from "node:test";',
+  'import assert from "node:assert/strict";',
+  "",
+  'test("formatDuration keeps every output below one hour exactly as it is today", () => {',
+  '  assert.equal(formatDuration(1_500), "1.5 s");',
+  '  assert.equal(formatDuration(30_000), "30.0 s");',
+  "});",
+].join("\n");
+
+test("a text that breaks a repository case that passed before is reverted and recorded as repair.broke-neighbour with that entry named", async () => {
+  const T_BAD = 'if (ms < 60_000) return ms === 30000 ? "30 s" : ms >= 59_500 ? "1m 0s" : `${(ms / 1000).toFixed(1)} s`;';
+  const stub = oneAssertStub([T_BAD, WORKED_LINE], TWO_ASSERT_SCRIPT, DURATION_DECL);
+  const s1 = scoreLine([
+    { line: 4, pass: false, actual: "60.0 s", expected: "1m 0s", message: "formatDuration should return '1m 0s' for 59950 ms" },
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+  ]);
+  const sPass = scoreLine([
+    { line: 4, pass: true, actual: "1m 0s", expected: "1m 0s" },
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+  ]);
+  const rPass = scoreLine([
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+    { line: 6, pass: true, actual: "30.0 s", expected: "30.0 s" },
+  ]);
+  const rBroke = scoreLine([
+    { line: 5, pass: true, actual: "1.5 s", expected: "1.5 s" },
+    { line: 6, pass: false, actual: "30 s", expected: "30.0 s", message: 'formatDuration(30_000) should return "30.0 s"' },
+  ]);
+  const fail = assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "60.0 s", "1m 0s", 4);
+  const copy = scriptedCopy(
+    [fail, fail, fail, "✔ formatDuration prints 1m 0s (0.4ms)"],
+    [s1, sPass, s1, sPass],
+    SIMPLE_SOURCE,
+    { repoVerifier: REPO_TWO_SAMPLE, repoScoreReplies: [rPass, rBroke, rPass, rPass] },
+  );
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+
+  assert.equal(run.status, "awaiting-approval", run.summary);
+  const broke = run.attribution.filter((entry) => entry.action === "repair.broke-neighbour").map((entry) => entry.detail);
+  assert.equal(broke.length, 1);
+  assert.match(
+    broke[0],
+    /was not kept: line 6 of tests\/001-useIntegration\.test\.ts \(formatDuration\(30_000\)\) now gives "30 s" instead of "30\.0 s"\./,
+    "the repository case is named as the broken neighbour",
+  );
+  assert.match(broke[0], /THE NEW TEXT MADE `formatDuration\(30_000\)` RETURN "30 s" INSTEAD OF "30\.0 s"\. THAT IS NOT A REPAIR FOR THIS ASSERTION\./);
+  const applied = run.attribution.filter((entry) => entry.action === "repair.applied").map((entry) => entry.detail);
+  assert.equal(applied.length, 1, "only the text that kept every passing entry was applied");
+  assert.equal(copy.written.get("src/only.ts")?.includes("ms === 30000"), false, "the text that broke the repository case is not in the file");
+  assert.match(stub.seen[1], /THE NEW TEXT MADE `formatDuration\(30_000\)` RETURN "30 s" INSTEAD OF "30\.0 s"\./);
 });

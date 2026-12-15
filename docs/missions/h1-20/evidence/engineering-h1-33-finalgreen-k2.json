@@ -1,0 +1,919 @@
+{
+ "mission": "H1.20",
+ "label": "h1-33-finalgreen-k2",
+ "harness": "scripts/h1-20/engineering.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "Two helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".",
+ "objectiveSource": "docs/missions/h1-33/evidence/objective-two-defects.txt",
+ "provider": "local",
+ "allowCloud": false,
+ "passes": 2,
+ "startedAt": "2026-12-15T11:53:03.079Z",
+ "finishedAt": "2026-12-15T12:15:38.464Z",
+ "wallMs": 1355385,
+ "runId": "internal-mxon77mx-q4hmi2",
+ "status": "awaiting-approval",
+ "failure": null,
+ "providerUsed": "Local (bundled)",
+ "modelUsed": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+ "issue": "The `formatDuration` and `relativeTime` functions in `useIntegration.ts` are printing incorrect values. `formatDuration` should not print 60 seconds or more for durations below one minute, and `relativeTime` should print days and hours for durations of 24 hours or more.",
+ "plan": "The change in src/app/scene/genesis/integration/useIntegration.ts, stated in small calls.",
+ "filesInspected": [
+  "src/app/scene/genesis/integration/useIntegration.ts"
+ ],
+ "filesChanged": [
+  "src/app/scene/genesis/integration/useIntegration.ts",
+  "tests/useIntegration.test.ts"
+ ],
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1324ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/app/scene/genesis/integration/useIntegration.ts tests/useIntegration.test.ts",
+   "exitCode": 0,
+   "durationMs": 1324
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (1.079331ms) | ✖ formatDuration keeps every output below one hour exactly as it is today (2.421147ms) | node:internal/modules/run_main:107 | triggerUncaughtException( | ^ | AssertionError [ERR_ASSERTION]: formatDuration should return '1m 0s' for 59950 ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/001-useIntegration.test.ts tests/useIntegration.test.ts",
+   "exitCode": 1,
+   "durationMs": 1469
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 61611ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 61611
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1161ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/app/scene/genesis/integration/useIntegration.ts tests/useIntegration.test.ts",
+   "exitCode": 0,
+   "durationMs": 1161
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.701466ms) | ✖ formatDuration keeps every output below one hour exactly as it is today (1.580334ms) | node:internal/modules/run_main:107 | triggerUncaughtException( | ^ | AssertionError [ERR_ASSERTION]: relativeTime should return '1d 1h ago' for 90000000 ms ago",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/001-useIntegration.test.ts tests/useIntegration.test.ts",
+   "exitCode": 1,
+   "durationMs": 1159
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 53427ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 53427
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1155ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/app/scene/genesis/integration/useIntegration.ts tests/useIntegration.test.ts",
+   "exitCode": 0,
+   "durationMs": 1155
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.887336ms) | ✖ formatDuration keeps every output below one hour exactly as it is today (1.7216ms) | ✔ tests/useIntegration.test.ts (368.483287ms) | ℹ tests 3 | ℹ suites 0 | ℹ pass 2",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/001-useIntegration.test.ts tests/useIntegration.test.ts",
+   "exitCode": 1,
+   "durationMs": 1175
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 54824ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 54824
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1322ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/app/scene/genesis/integration/useIntegration.ts tests/useIntegration.test.ts",
+   "exitCode": 0,
+   "durationMs": 1322
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.720794ms) | ✖ formatDuration keeps every output below one hour exactly as it is today (1.560798ms) | node:internal/modules/run_main:107 | triggerUncaughtException( | ^ | AssertionError [ERR_ASSERTION]: formatDuration should return '1m 0s' for 59950 ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/001-useIntegration.test.ts tests/useIntegration.test.ts",
+   "exitCode": 1,
+   "durationMs": 1076
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 55735ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 55735
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1667ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/app/scene/genesis/integration/useIntegration.ts tests/useIntegration.test.ts",
+   "exitCode": 0,
+   "durationMs": 1667
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (1.024361ms) | ✖ formatDuration keeps every output below one hour exactly as it is today (2.233105ms) | ✔ tests/useIntegration.test.ts (379.788852ms) | ℹ tests 3 | ℹ suites 0 | ℹ pass 2",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/001-useIntegration.test.ts tests/useIntegration.test.ts",
+   "exitCode": 1,
+   "durationMs": 1609
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 55991ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 55991
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1260ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/app/scene/genesis/integration/useIntegration.ts tests/useIntegration.test.ts",
+   "exitCode": 0,
+   "durationMs": 1260
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 1405ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/001-useIntegration.test.ts tests/useIntegration.test.ts",
+   "exitCode": 0,
+   "durationMs": 1405
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 58810ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 58810
+  }
+ ],
+ "revisions": 0,
+ "diff": [
+  {
+   "path": "src/app/scene/genesis/integration/useIntegration.ts",
+   "status": "modified",
+   "addedLines": 4,
+   "removedLines": 2,
+   "patch": "--- a/src/app/scene/genesis/integration/useIntegration.ts\n+++ b/src/app/scene/genesis/integration/useIntegration.ts\n@@ -266,7 +266,8 @@\n export function formatDuration(ms: number | null | undefined): string {\n   if (ms == null || Number.isNaN(ms)) return \"—\";\n   if (ms < 1000) return `${Math.round(ms)} ms`;\n-  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n+  if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? '1m 0s' : `${(ms / 1000).toFixed(1)} s`;\n+  if (ms < 60_000 * 60) return `${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s`;\n   if (ms >= 3_600_000) {\n     const hours = Math.floor(ms / 3_600_000);\n     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n@@ -283,7 +284,8 @@\n   if (diff < 5_000) return \"just now\";\n   if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;\n   if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;\n-  return `${Math.floor(diff / 3_600_000)}h ago`;\n+  if (diff < 86_400_000) return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;\n+  return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;\n }\n \n /** Human label for a probed service state — never upgraded to \"healthy\". */"
+  },
+  {
+   "path": "tests/useIntegration.test.ts",
+   "status": "added",
+   "addedLines": 15,
+   "removedLines": 0,
+   "patch": "--- a/tests/useIntegration.test.ts\n+++ b/tests/useIntegration.test.ts\n@@ -0,0 +1,15 @@\n+import assert from \"node:assert/strict\";\n+import { formatDuration, relativeTime } from \"../src/app/scene/genesis/integration/useIntegration\";\n+\n+const now = Date.now();\n+\n+// Test formatDuration\n+assert.strictEqual(formatDuration(59950), \"1m 0s\", \"formatDuration should return '1m 0s' for 59950 ms\");\n+assert.strictEqual(formatDuration(1500), \"1.5 s\", \"formatDuration should return '1.5 s' for 1500 ms\");\n+assert.strictEqual(formatDuration(3600000), \"1h 0m\", \"formatDuration should return '1h 0m' for 3600000 ms\");\n+\n+// Test relativeTime\n+assert.strictEqual(relativeTime(now - 90000000, now), \"1d 1h ago\", \"relativeTime should return '1d 1h ago' for 90000000 ms ago\");\n+assert.strictEqual(relativeTime(now - 86400000, now), \"1d 0h ago\", \"relativeTime should return '1d 0h ago' for 86400000 ms ago\");\n+assert.strictEqual(relativeTime(now - 172800000, now), \"2d 0h ago\", \"relativeTime should return '2d 0h ago' for 172800000 ms ago\");\n+"
+  }
+ ],
+ "baseHashes": {
+  "src/app/scene/genesis/integration/useIntegration.ts": "c10fb6f061f1760472369bc3589cdbf906d9ce7b7d454f1a25bde3676a7ab696",
+  "tests/useIntegration.test.ts": null
+ },
+ "attribution": [
+  {
+   "at": 1797335583081,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Two helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1."
+  },
+  {
+   "at": 1797335583082,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1797335583502,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1658 code files (src, plugins, scripts and root) and 433 test files listed in /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxon77mx-q4hmi2, across 225 real directories."
+  },
+  {
+   "at": 1797335583514,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "selection: ask 1200 tokens at unmeasured tokens/s → 600 s bound."
+  },
+  {
+   "at": 1797335684200,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "durationMs": 100615
+  },
+  {
+   "at": 1797335684201,
+   "actor": "lelu-tool-execution",
+   "action": "source.read",
+   "detail": "Read src/app/scene/genesis/integration/useIntegration.ts from the isolated copy."
+  },
+  {
+   "at": 1797335684205,
+   "actor": "automated-validation",
+   "action": "symbol.located",
+   "detail": "formatDuration → src/app/scene/genesis/integration/useIntegration.ts:266-278; relativeTime → src/app/scene/genesis/integration/useIntegration.ts:280-287"
+  },
+  {
+   "at": 1797335684222,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "target: ask 64 tokens at 1.82 tokens/s → 240 s bound."
+  },
+  {
+   "at": 1797335715293,
+   "actor": "lelu-reasoning",
+   "action": "target.chosen",
+   "detail": "She chose src/app/scene/genesis/integration/useIntegration.ts."
+  },
+  {
+   "at": 1797335715293,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "range: ask 200 tokens at 1.82 tokens/s → 258 s bound."
+  },
+  {
+   "at": 1797335770213,
+   "actor": "automated-validation",
+   "action": "range.printed",
+   "detail": "src/app/scene/genesis/integration/useIntegration.ts 266-278 (she quoted \"266| export function formatDuration(ms: number | null | undefined): string {\" … \"278| }\"; her last line appears 24 times; the run took the first copy at or after her first line, line 278):\n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms >= 3_600_000) {\n271|     const hours = Math.floor(ms / 3_600_000);\n272|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n273|     return `${hours}h ${minutes}m`;\n274|   }\n275|   const minutes = Math.floor(ms / 60_000);\n276|   const seconds = Math.floor((ms % 60_000) / 1000);\n277|   return `${minutes}m ${seconds}s`;\n278| }"
+  },
+  {
+   "at": 1797335770214,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "replacement: ask 600 tokens at 1.82 tokens/s → 654 s bound."
+  },
+  {
+   "at": 1797335846390,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "test: ask 900 tokens at 1.82 tokens/s → 951 s bound."
+  },
+  {
+   "at": 1797335961517,
+   "actor": "automated-validation",
+   "action": "test.refused",
+   "detail": "This repository is ES modules: `require()` is not defined, and the test framework is `node:test`. Import { test } from \"node:test\" and assert from \"node:assert/strict\"."
+  },
+  {
+   "at": 1797335961517,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "test: ask 900 tokens at 1.82 tokens/s → 951 s bound."
+  },
+  {
+   "at": 1797336072978,
+   "actor": "lelu-reasoning",
+   "action": "test.written",
+   "detail": "She wrote tests/useIntegration.test.ts in the test call."
+  },
+  {
+   "at": 1797336072978,
+   "actor": "lelu-reasoning",
+   "action": "change.stated",
+   "detail": "Small calls produced 2 edit(s): src/app/scene/genesis/integration/useIntegration.ts 266-278; create tests/useIntegration.test.ts."
+  },
+  {
+   "at": 1797336072978,
+   "actor": "lelu-reasoning",
+   "action": "change.proposed",
+   "detail": "Produced a structured plan and edit set.",
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "durationMs": 111423
+  },
+  {
+   "at": 1797336072985,
+   "actor": "automated-validation",
+   "action": "range.printed",
+   "detail": "src/app/scene/genesis/integration/useIntegration.ts 266-278:\n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms >= 3_600_000) {\n271|     const hours = Math.floor(ms / 3_600_000);\n272|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n273|     return `${hours}h ${minutes}m`;\n274|   }\n275|   const minutes = Math.floor(ms / 60_000);\n276|   const seconds = Math.floor((ms % 60_000) / 1000);\n277|   return `${minutes}m ${seconds}s`;\n278| }"
+  },
+  {
+   "at": 1797336072986,
+   "actor": "lelu-tool-execution",
+   "action": "change.staged",
+   "detail": "Wrote src/app/scene/genesis/integration/useIntegration.ts, tests/useIntegration.test.ts into /workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxon77mx-q4hmi2."
+  },
+  {
+   "at": 1797336074310,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1324
+  },
+  {
+   "at": 1797336075779,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (1.079331ms) | ✖ formatDuration keeps every output below one hour exactly as it is today (2.421147ms) | node:internal/modules/run_main:107 | triggerUncaughtException( | ^ | AssertionError [ERR_ASSERTION]: formatDuration should return '1m 0s' for 59950 ms",
+   "durationMs": 1469
+  },
+  {
+   "at": 1797336137394,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 61611
+  },
+  {
+   "at": 1797336137399,
+   "actor": "automated-validation",
+   "action": "assertions.listed",
+   "detail": "6 assertion(s) read from tests/useIntegration.test.ts in file order: line 7, line 8, line 9, line 12, line 13, line 14. Each is scored on its own, so a later one is scored even when an earlier one fails. The repository's own tests/001-useIntegration.test.ts adds 7 case(s) to the same scored list: line 15 formatDuration(3_600_000) should return \"1h 0m\"; line 17 formatDuration(5_400_000) should return \"1h 30m\"; line 19 formatDuration(7_260_000) should return \"2h 1m\"; line 23 formatDuration(null) should return \"—\"; line 24 formatDuration(240) should return \"240 ms\"; line 25 formatDuration(1_500) should return \"1.5 s\"; line 26 formatDuration(305_000) should return \"5m 5s\". The run must pass every entry."
+  },
+  {
+   "at": 1797336139000,
+   "actor": "automated-validation",
+   "action": "assertions.scored",
+   "detail": "8/13 pass. line 7 formatDuration should return '1m 0s' for 59950 ms: FAIL, gives \"60.0 s\", expects \"1m 0s\"; line 8 formatDuration should return '1.5 s' for 1500 ms: pass; line 9 formatDuration should return '1h 0m' for 3600000 ms: pass; line 12 relativeTime should return '1d 1h ago' for 90000000 ms ago: FAIL, gives \"25h ago\", expects \"1d 1h ago\"; line 13 relativeTime should return '1d 0h ago' for 86400000 ms ago: FAIL, gives \"24h ago\", expects \"1d 0h ago\"; line 14 relativeTime should return '2d 0h ago' for 172800000 ms ago: FAIL, gives \"48h ago\", expects \"2d 0h ago\"; line 15 formatDuration(3_600_000) should return \"1h 0m\": pass; line 17 formatDuration(5_400_000) should return \"1h 30m\": pass; line 19 formatDuration(7_260_000) should return \"2h 1m\": pass; line 23 formatDuration(null) should return \"—\": pass; line 24 formatDuration(240) should return \"240 ms\": pass; line 25 formatDuration(1_500) should return \"1.5 s\": pass; line 26 formatDuration(305_000) should return \"5m 5s\": FAIL, gives \"1m 0s\", expects \"5m 5s\". Each assertion runs on its own against the file at her current state.",
+   "durationMs": 1600
+  },
+  {
+   "at": 1797336139010,
+   "actor": "automated-validation",
+   "action": "repair.planned",
+   "detail": "Repair 1 for \"formatDuration should return '1m 0s' for 59950 ms\": src/app/scene/genesis/integration/useIntegration.ts 269-269 (formatDuration), the line that returns first for this input. No range is asked. The line that returns for this input is 269 and the ask says so. The worked example in the ask: if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? \"1m 0s\" : `${(ms / 1000).toFixed(1)} s`;"
+  },
+  {
+   "at": 1797336139011,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "repair formatDuration: ask 600 tokens at 1.82 tokens/s → 654 s bound."
+  },
+  {
+   "at": 1797336221228,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1161
+  },
+  {
+   "at": 1797336222388,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.701466ms) | ✖ formatDuration keeps every output below one hour exactly as it is today (1.580334ms) | node:internal/modules/run_main:107 | triggerUncaughtException( | ^ | AssertionError [ERR_ASSERTION]: relativeTime should return '1d 1h ago' for 90000000 ms ago",
+   "durationMs": 1159
+  },
+  {
+   "at": 1797336275816,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 53427
+  },
+  {
+   "at": 1797336277280,
+   "actor": "automated-validation",
+   "action": "assertions.scored",
+   "detail": "9/13 pass. line 7 formatDuration should return '1m 0s' for 59950 ms: pass; line 8 formatDuration should return '1.5 s' for 1500 ms: pass; line 9 formatDuration should return '1h 0m' for 3600000 ms: pass; line 12 relativeTime should return '1d 1h ago' for 90000000 ms ago: FAIL, gives \"25h ago\", expects \"1d 1h ago\"; line 13 relativeTime should return '1d 0h ago' for 86400000 ms ago: FAIL, gives \"24h ago\", expects \"1d 0h ago\"; line 14 relativeTime should return '2d 0h ago' for 172800000 ms ago: FAIL, gives \"48h ago\", expects \"2d 0h ago\"; line 15 formatDuration(3_600_000) should return \"1h 0m\": pass; line 17 formatDuration(5_400_000) should return \"1h 30m\": pass; line 19 formatDuration(7_260_000) should return \"2h 1m\": pass; line 23 formatDuration(null) should return \"—\": pass; line 24 formatDuration(240) should return \"240 ms\": pass; line 25 formatDuration(1_500) should return \"1.5 s\": pass; line 26 formatDuration(305_000) should return \"5m 5s\": FAIL, gives \"1m 0s\", expects \"5m 5s\". Each assertion runs on its own against the file at her current state.",
+   "durationMs": 1463
+  },
+  {
+   "at": 1797336277280,
+   "actor": "lelu-tool-execution",
+   "action": "repair.applied",
+   "detail": "Repair 1 for \"formatDuration should return '1m 0s' for 59950 ms\" applied to src/app/scene/genesis/integration/useIntegration.ts 269-269 (formatDuration)."
+  },
+  {
+   "at": 1797336277282,
+   "actor": "automated-validation",
+   "action": "repair.planned",
+   "detail": "Repair 1 for \"relativeTime should return '1d 1h ago' for 90000000 ms ago\": src/app/scene/genesis/integration/useIntegration.ts 281-288 (relativeTime), the declaration this assertion calls. No range is asked. The line that returns for this input could not be found."
+  },
+  {
+   "at": 1797336277282,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "repair relativeTime: ask 600 tokens at 1.82 tokens/s → 654 s bound."
+  },
+  {
+   "at": 1797336378646,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1155
+  },
+  {
+   "at": 1797336379821,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.887336ms) | ✖ formatDuration keeps every output below one hour exactly as it is today (1.7216ms) | ✔ tests/useIntegration.test.ts (368.483287ms) | ℹ tests 3 | ℹ suites 0 | ℹ pass 2",
+   "durationMs": 1175
+  },
+  {
+   "at": 1797336434645,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 54824
+  },
+  {
+   "at": 1797336436497,
+   "actor": "automated-validation",
+   "action": "assertions.scored",
+   "detail": "12/13 pass. line 7 formatDuration should return '1m 0s' for 59950 ms: pass; line 8 formatDuration should return '1.5 s' for 1500 ms: pass; line 9 formatDuration should return '1h 0m' for 3600000 ms: pass; line 12 relativeTime should return '1d 1h ago' for 90000000 ms ago: pass; line 13 relativeTime should return '1d 0h ago' for 86400000 ms ago: pass; line 14 relativeTime should return '2d 0h ago' for 172800000 ms ago: pass; line 15 formatDuration(3_600_000) should return \"1h 0m\": pass; line 17 formatDuration(5_400_000) should return \"1h 30m\": pass; line 19 formatDuration(7_260_000) should return \"2h 1m\": pass; line 23 formatDuration(null) should return \"—\": pass; line 24 formatDuration(240) should return \"240 ms\": pass; line 25 formatDuration(1_500) should return \"1.5 s\": pass; line 26 formatDuration(305_000) should return \"5m 5s\": FAIL, gives \"1m 0s\", expects \"5m 5s\". Each assertion runs on its own against the file at her current state.",
+   "durationMs": 1851
+  },
+  {
+   "at": 1797336436497,
+   "actor": "lelu-tool-execution",
+   "action": "repair.applied",
+   "detail": "Repair 1 for \"relativeTime should return '1d 1h ago' for 90000000 ms ago\" applied to src/app/scene/genesis/integration/useIntegration.ts 281-288 (relativeTime)."
+  },
+  {
+   "at": 1797336436498,
+   "actor": "automated-validation",
+   "action": "repair.planned",
+   "detail": "Repair 1 for \"formatDuration(305_000) should return \"5m 5s\"\": src/app/scene/genesis/integration/useIntegration.ts 266-279 (formatDuration), the declaration this assertion calls. No range is asked. This entry is the repository's own case at tests/001-useIntegration.test.ts:26. The line that returns for this input is 270 and the ask says so."
+  },
+  {
+   "at": 1797336436498,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "repair formatDuration: ask 600 tokens at 1.82 tokens/s → 654 s bound."
+  },
+  {
+   "at": 1797336591463,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1322
+  },
+  {
+   "at": 1797336592539,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (0.720794ms) | ✖ formatDuration keeps every output below one hour exactly as it is today (1.560798ms) | node:internal/modules/run_main:107 | triggerUncaughtException( | ^ | AssertionError [ERR_ASSERTION]: formatDuration should return '1m 0s' for 59950 ms",
+   "durationMs": 1076
+  },
+  {
+   "at": 1797336648275,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 55735
+  },
+  {
+   "at": 1797336650070,
+   "actor": "automated-validation",
+   "action": "assertions.scored",
+   "detail": "10/13 pass. line 7 formatDuration should return '1m 0s' for 59950 ms: FAIL, gives \"60 s\", expects \"1m 0s\"; line 8 formatDuration should return '1.5 s' for 1500 ms: FAIL, gives \"2 s\", expects \"1.5 s\"; line 9 formatDuration should return '1h 0m' for 3600000 ms: pass; line 12 relativeTime should return '1d 1h ago' for 90000000 ms ago: pass; line 13 relativeTime should return '1d 0h ago' for 86400000 ms ago: pass; line 14 relativeTime should return '2d 0h ago' for 172800000 ms ago: pass; line 15 formatDuration(3_600_000) should return \"1h 0m\": pass; line 17 formatDuration(5_400_000) should return \"1h 30m\": pass; line 19 formatDuration(7_260_000) should return \"2h 1m\": pass; line 23 formatDuration(null) should return \"—\": pass; line 24 formatDuration(240) should return \"240 ms\": pass; line 25 formatDuration(1_500) should return \"1.5 s\": FAIL, gives \"2 s\", expects \"1.5 s\"; line 26 formatDuration(305_000) should return \"5m 5s\": pass. Each assertion runs on its own against the file at her current state.",
+   "durationMs": 1795
+  },
+  {
+   "at": 1797336650070,
+   "actor": "automated-validation",
+   "action": "repair.broke-neighbour",
+   "detail": "Repair 1 for \"formatDuration(305_000) should return \"5m 5s\"\" was not kept: line 7 (formatDuration(59950)) now gives \"60 s\" instead of \"1m 0s\". THE NEW TEXT MADE `formatDuration(59950)` RETURN \"60 s\" INSTEAD OF \"1m 0s\". THAT IS NOT A REPAIR FOR THIS ASSERTION. It was reverted to the bytes saved before it, it does not count against this assertion, and the assertion is asked once more in the same round with the same line as the range and both inputs in the ask."
+  },
+  {
+   "at": 1797336651737,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1667
+  },
+  {
+   "at": 1797336653346,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "✔ formatDuration renders an hour or more with an hour unit and whole minutes (1.024361ms) | ✖ formatDuration keeps every output below one hour exactly as it is today (2.233105ms) | ✔ tests/useIntegration.test.ts (379.788852ms) | ℹ tests 3 | ℹ suites 0 | ℹ pass 2",
+   "durationMs": 1609
+  },
+  {
+   "at": 1797336709338,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 55991
+  },
+  {
+   "at": 1797336710500,
+   "actor": "automated-validation",
+   "action": "assertions.scored",
+   "detail": "12/13 pass. line 7 formatDuration should return '1m 0s' for 59950 ms: pass; line 8 formatDuration should return '1.5 s' for 1500 ms: pass; line 9 formatDuration should return '1h 0m' for 3600000 ms: pass; line 12 relativeTime should return '1d 1h ago' for 90000000 ms ago: pass; line 13 relativeTime should return '1d 0h ago' for 86400000 ms ago: pass; line 14 relativeTime should return '2d 0h ago' for 172800000 ms ago: pass; line 15 formatDuration(3_600_000) should return \"1h 0m\": pass; line 17 formatDuration(5_400_000) should return \"1h 30m\": pass; line 19 formatDuration(7_260_000) should return \"2h 1m\": pass; line 23 formatDuration(null) should return \"—\": pass; line 24 formatDuration(240) should return \"240 ms\": pass; line 25 formatDuration(1_500) should return \"1.5 s\": pass; line 26 formatDuration(305_000) should return \"5m 5s\": FAIL, gives \"1m 0s\", expects \"5m 5s\". Each assertion runs on its own against the file at her current state.",
+   "durationMs": 1162
+  },
+  {
+   "at": 1797336710501,
+   "actor": "automated-validation",
+   "action": "repair.planned",
+   "detail": "Repair 1 for \"formatDuration(305_000) should return \"5m 5s\"\": src/app/scene/genesis/integration/useIntegration.ts 266-279 (formatDuration), the declaration this assertion calls. No range is asked. This entry is the repository's own case at tests/001-useIntegration.test.ts:26. The line that returns for this input is 270 and the ask says so."
+  },
+  {
+   "at": 1797336710501,
+   "actor": "automated-validation",
+   "action": "deadline.set",
+   "detail": "repair formatDuration: ask 600 tokens at 1.82 tokens/s → 654 s bound."
+  },
+  {
+   "at": 1797336876946,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1260
+  },
+  {
+   "at": 1797336878351,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/001-useIntegration.test.ts, tests/useIntegration.test.ts",
+   "durationMs": 1405
+  },
+  {
+   "at": 1797336937161,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 58810
+  },
+  {
+   "at": 1797336938462,
+   "actor": "automated-validation",
+   "action": "assertions.scored",
+   "detail": "13/13 pass. line 7 formatDuration should return '1m 0s' for 59950 ms: pass; line 8 formatDuration should return '1.5 s' for 1500 ms: pass; line 9 formatDuration should return '1h 0m' for 3600000 ms: pass; line 12 relativeTime should return '1d 1h ago' for 90000000 ms ago: pass; line 13 relativeTime should return '1d 0h ago' for 86400000 ms ago: pass; line 14 relativeTime should return '2d 0h ago' for 172800000 ms ago: pass; line 15 formatDuration(3_600_000) should return \"1h 0m\": pass; line 17 formatDuration(5_400_000) should return \"1h 30m\": pass; line 19 formatDuration(7_260_000) should return \"2h 1m\": pass; line 23 formatDuration(null) should return \"—\": pass; line 24 formatDuration(240) should return \"240 ms\": pass; line 25 formatDuration(1_500) should return \"1.5 s\": pass; line 26 formatDuration(305_000) should return \"5m 5s\": pass. Each assertion runs on its own against the file at her current state.",
+   "durationMs": 1300
+  },
+  {
+   "at": 1797336938462,
+   "actor": "lelu-tool-execution",
+   "action": "repair.applied",
+   "detail": "Repair 1 for \"formatDuration(305_000) should return \"5m 5s\"\" applied to src/app/scene/genesis/integration/useIntegration.ts 266-279 (formatDuration)."
+  },
+  {
+   "at": 1797336938463,
+   "actor": "human-approval",
+   "action": "approval.requested",
+   "detail": "Stopped at the approval boundary; nothing was applied to the real project."
+  }
+ ],
+ "attributionByActor": {
+  "lelu-tool-execution": 8,
+  "automated-validation": 44,
+  "lelu-reasoning": 5,
+  "human-approval": 1
+ },
+ "approval": {
+  "required": true,
+  "requestedAt": 1797336938463,
+  "subject": "2 file(s) verified in internal-mxon77mx-q4hmi2",
+  "selfApproved": false,
+  "applyVia": "An owner-authenticated decision (POST /api/self/engineering/approve) followed by the existing L5 apply path. This workflow has no apply capability and cannot approve itself."
+ },
+ "appliedToRealProject": false,
+ "workspace": {
+  "id": "internal-mxon77mx-q4hmi2",
+  "root": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-20/workspaces/internal-mxon77mx-q4hmi2"
+ },
+ "replies": [
+  {
+   "at": 1797335684200,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nCANDIDATE SOURCE FILES (40 of 1658; only these are real):\nsrc/app/scene/genesis/integration/useIntegration.ts\nsrc/app/scene/genesis/chat/chatExpand.ts\nsrc/app/scene/genesis/chat/thread/ThreadStage.tsx\nsrc/app/scene/genesis/GenesisScene.tsx\nsrc/app/scene/genesis/useGenesisScene.ts\nsrc/app/scene/genesis/WorldScene.tsx\nsrc/app/scene/genesis/chat/stage/transformActions.ts\nsrc/app/scene/genesis/chat/stage/transforms.ts\nsrc/app/scene/genesis/chat/thread/DiagnosticsObject.tsx\nsrc/app/scene/genesis/chat/thread/RaindropFeed.tsx\nsrc/app/scene/genesis/chat/thread/ThreadMap.tsx\nsrc/app/scene/genesis/chat/thread/YouTubeObject.tsx\nsrc/app/scene/genesis/engines/CivilizationEngine.ts\nsrc/app/scene/genesis/engines/CreationEngine.ts\nsrc/app/scene/genesis/engines/EvolutionEngine.ts\nsrc/app/scene/genesis/engines/ExistenceEngine.ts\nsrc/app/scene/genesis/engines/ExpansionEngine.ts\nsrc/app/scene/genesis/engines/GrowthEngine.ts\nsrc/app/scene/genesis/engines/InteractionEngine.ts\nsrc/app/scene/genesis/engines/KnowledgeEngine.ts\nsrc/app/scene/genesis/engines/MemoryEvolutionEngine.ts\nsrc/app/scene/genesis/engines/SimulationEngine.ts\nsrc/app/scene/genesis/engines/WeatherEngine.ts\nsrc/app/scene/genesis/GenesisCommandPalette.tsx\nsrc/app/scene/genesis/GenesisEngineeringCommandPanel.tsx\nsrc/app/scene/genesis/GenesisKnowledgePanel.tsx\nsrc/app/scene/genesis/GenesisNotificationCenter.tsx\nsrc/app/scene/genesis/GenesisNotificationsPanel.tsx\nsrc/app/scene/genesis/GenesisTheme.ts\nsrc/app/scene/genesis/home/chatWorkspace.ts\nsrc/app/scene/genesis/home/homeConceptNotes.ts\nsrc/app/scene/genesis/home/homeWeather.ts\nsrc/app/scene/genesis/home/terminalCommands.ts\nsrc/app/scene/genesis/integration/EngineeringStudioPanel.tsx\nsrc/app/scene/genesis/integration/InfrastructureMonitorPanel.tsx\nsrc/app/scene/genesis/integration/SecurityCenterPanel.tsx\nsrc/app/scene/genesis/integration/StudioShell.tsx\nsrc/app/scene/genesis/integration/VoiceStudioPanel.tsx\nsrc/app/scene/genesis/neural/AgentWorkspace.tsx\nsrc/app/scene/genesis/PerformanceModeBridge.tsx\n\nTest files (60 shown):\ntests/001-useIntegration.test.ts\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\ntests/chat-universe-model.test.ts\ntests/claim-grounding.test.ts\ntests/claims.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1492,
+    "completionTokens": 183
+   },
+   "text": "{\n    \"files\": [\"src/app/scene/genesis/integration/useIntegration.ts\"],\n    \"issue\": \"The `formatDuration` and `relativeTime` functions in `useIntegration.ts` are printing incorrect values. `formatDuration` should not print 60 seconds or more for durations below one minute, and `relativeTime` should print days and hours for durations of 24 hours or more.\",\n    \"plan\": \"Modify the `formatDuration` and `relativeTime` functions to correctly format durations according to the specified rules. For `formatDuration`, ensure that durations below one minute are formatted as 'Xm Ys'. For `relativeTime`, format durations of 24 hours or more as 'Xd Yh ago'. Keep other outputs unchanged.\",\n    \"tests\": [\"tests/001-useIntegration.test.ts\"]\n}",
+   "durationMs": 100615
+  },
+  {
+   "at": 1797335715293,
+   "purpose": "target",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nYOUR ANALYSIS\nThe `formatDuration` and `relativeTime` functions in `useIntegration.ts` are printing incorrect values. `formatDuration` should not print 60 seconds or more for durations below one minute, and `relativeTime` should print days and hours for durations of 24 hours or more.\n\nTHE FILES THIS RUN READ. Pick the ONE file the change belongs in:\n- src/app/scene/genesis/integration/useIntegration.ts holds HealthState, ServiceProbe, IntegrationStatus\n\nReply as JSON: {\"path\": \"<one of the paths above>\"}",
+   "maxTokens": 64,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 607,
+    "completionTokens": 22
+   },
+   "text": "{\n    \"path\": \"src/app/scene/genesis/integration/useIntegration.ts\"\n}",
+   "durationMs": 31034
+  },
+  {
+   "at": 1797335770212,
+   "purpose": "range",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nformatDuration is declared in src/app/scene/genesis/integration/useIntegration.ts at lines 266-278.\n\nSYMBOL SITES (measured in this copy: these are the real files and the real lines; a line edit must use them)\n  `formatDuration` is declared in src/app/scene/genesis/integration/useIntegration.ts at lines 266-278\n  `relativeTime` is declared in src/app/scene/genesis/integration/useIntegration.ts at lines 280-287\n\nIts real lines, written `N| text`:\n\n=== src/app/scene/genesis/integration/useIntegration.ts lines 263-280 (the declaration is formatDuration at 266-278) ===\n263|   return { verified: false, reason: \"The backend did not mark the change verified.\" };\n264| }\n265| \n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms >= 3_600_000) {\n271|     const hours = Math.floor(ms / 3_600_000);\n272|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n273|     return `${hours}h ${minutes}m`;\n274|   }\n275|   const minutes = Math.floor(ms / 60_000);\n276|   const seconds = Math.floor((ms % 60_000) / 1000);\n277|   return `${minutes}m ${seconds}s`;\n278| }\n279| \n280| export function relativeTime(at: number | null | undefined, now = Date.now()): string {\n\n\nState ONLY the range you will replace. Do not count lines: quote its first line and its last line exactly as they read in the file.\nfirstLine is the first line of your range, lastLine is its last line, and holdsDeclaration is\n\"whole\" when that exact range is the declaration (signature line to closing brace) or \"body\" when it starts after the signature line.\nReply as JSON: {\"firstLine\": \"<the first line, exactly as it reads>\", \"lastLine\": \"<the last line, exactly as it reads>\", \"holdsDeclaration\": \"whole\" | \"body\"}",
+   "maxTokens": 200,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1100,
+    "completionTokens": 54
+   },
+   "text": "{\n    \"firstLine\": \"266| export function formatDuration(ms: number | null | undefined): string {\",\n    \"lastLine\": \"278| }\",\n    \"holdsDeclaration\": \"whole\"\n}",
+   "durationMs": 54884
+  },
+  {
+   "at": 1797335846389,
+   "purpose": "replacement",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nYOU STATED THE RANGE 266-278 OF src/app/scene/genesis/integration/useIntegration.ts (holdsDeclaration: whole).\n\nTHE REAL LINES AT THAT RANGE, written `N| text`:\nexport function formatDuration(ms: number | null | undefined): string {\n  if (ms == null || Number.isNaN(ms)) return \"—\";\n  if (ms < 1000) return `${Math.round(ms)} ms`;\n  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n  if (ms >= 3_600_000) {\n    const hours = Math.floor(ms / 3_600_000);\n    const minutes = Math.floor((ms % 3_600_000) / 60_000);\n    return `${hours}h ${minutes}m`;\n  }\n  const minutes = Math.floor(ms / 60_000);\n  const seconds = Math.floor((ms % 60_000) / 1000);\n  return `${minutes}m ${seconds}s`;\n}\n\n\nWrite ONLY the text those lines become. Do not write a test. Do not write a file. Do not repeat the line numbers.\nYour range starts at the signature line, so the replacement MUST start with that same first line.\nReply as JSON: {\"replaceLines\": \"<what those lines become>\"}",
+   "maxTokens": 600,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 805,
+    "completionTokens": 263
+   },
+   "text": "{\n    \"replaceLines\": \"export function formatDuration(ms: number | null | undefined): string {\\n  if (ms == null || Number.isNaN(ms)) return \\\"—\\\";\\n  if (ms < 1000) return `${Math.round(ms)} ms`;\\n  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\\n  if (ms < 60_000 * 60) return \\\"1m 0s\\\";\\n  if (ms >= 3_600_000) {\\n    const hours = Math.floor(ms / 3_600_000);\\n    const minutes = Math.floor((ms % 3_600_000) / 60_000);\\n    return `${hours}h ${minutes}m`;\\n  }\\n  const minutes = Math.floor(ms / 60_000);\\n  const seconds = Math.floor((ms % 60_000) / 1000);\\n  return `${minutes}m ${seconds}s`;\\n}\"\n}",
+   "durationMs": 76141
+  },
+  {
+   "at": 1797335961516,
+   "purpose": "test",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nYOUR CHANGE AS IT NOW STANDS:\nexport function formatDuration(ms: number | null | undefined): string {\n  if (ms == null || Number.isNaN(ms)) return \"—\";\n  if (ms < 1000) return `${Math.round(ms)} ms`;\n  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n  if (ms < 60_000 * 60) return \"1m 0s\";\n  if (ms >= 3_600_000) {\n    const hours = Math.floor(ms / 3_600_000);\n    const minutes = Math.floor((ms % 3_600_000) / 60_000);\n    return `${hours}h ${minutes}m`;\n  }\n  const minutes = Math.floor(ms / 60_000);\n  const seconds = Math.floor((ms % 60_000) / 1000);\n  return `${minutes}m ${seconds}s`;\n}\n\nTEST CONTRACT (this repository, measured): this repository is ES modules.\nNEVER use require(). Import { test } from \"node:test\" and assert from \"node:assert/strict\".\nglobal describe/it/expect DO NOT EXIST.\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA real example from this repository:\n/**\n * ==========================================================\n * LÉLU — THE WORKSPACE DIFF SHOWS WHAT ACTUALLY CHANGED\n *\n * CATEGORY: unit. The real plugins/lineDiff.ts used by both engineer\n * adapters. Measured before (self-improvement run 11): edits at lines 60\n * and 590 of an 837-line file were reported \"+531/-523\", one block cut\n * off at 8,000 characters — her change could not be seen in it.\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport { lineChangeCounts, unifiedPatch } from \"../plugins/lineDiff\";\n\nconst file = Array.from({ length: 837 }, (_, i) => `line ${i + 1}`);\n\ntest(\"two small edits far apart are two small hunks, not one 500-line block\", () => {\n  const after = [...file];\n  after[59] = \"line 60 — edited\";\n  after.splice(590, 0, \"inserted after 590\", \"and another\");\n  cons\n\nWrite ONE test file at tests/<name>.test.ts that fails on the code before this change and passes on it.\nIt imports the module under test by a REAL relative specifier from tests/.\nReply as JSON: {\"path\": \"tests/<name>.test.ts\", \"create\": \"<full content of the test file>\"}",
+   "maxTokens": 900,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1124,
+    "completionTokens": 374
+   },
+   "text": "{\n    \"path\": \"tests/integration.test.ts\",\n    \"create\": \"import assert from \\\"node:assert/strict\\\";\\nimport { formatDuration, relativeTime } from \\\"../src/app/scene/genesis/integration/useIntegration\\\";\\n\\nconst now = Date.now();\\n\\n// Test formatDuration\\nassert.strictEqual(formatDuration(59950), \\\"1m 0s\\\", \\\"formatDuration should return '1m 0s' for 59950 ms\\\");\\nassert.strictEqual(formatDuration(1500), \\\"1.5 s\\\", \\\"formatDuration should return '1.5 s' for 1500 ms\\\");\\nassert.strictEqual(formatDuration(3600000), \\\"1h 0m\\\", \\\"formatDuration should return '1h 0m' for 3600000 ms\\\");\\n\\n// Test relativeTime\\nassert.strictEqual(relativeTime(now - 90000000, now), \\\"1d 1h ago\\\", \\\"relativeTime should return '1d 1h ago' for 90000000 ms ago\\\");\\nassert.strictEqual(relativeTime(now - 86400000, now), \\\"1d 0h ago\\\", \\\"relativeTime should return '1d 0h ago' for 86400000 ms ago\\\");\\nassert.strictEqual(relativeTime(now - 172800000, now), \\\"2d 0h ago\\\", \\\"relativeTime should return '2d 0h ago' for 172800000 ms ago\\\");\\n\"\n}",
+   "durationMs": 115090,
+   "outcome": "invalid-edits"
+  },
+  {
+   "at": 1797336072977,
+   "purpose": "test",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nThis repository is ES modules: `require()` is not defined, and the test framework is `node:test`. Import { test } from \"node:test\" and assert from \"node:assert/strict\".\n\nYour previous test file:\nimport assert from \"node:assert/strict\";\nimport { formatDuration, relativeTime } from \"../src/app/scene/genesis/integration/useIntegration\";\n\nconst now = Date.now();\n\n// Test formatDuration\nassert.strictEqual(formatDuration(59950), \"1m 0s\", \"formatDuration should return '1m 0s' for 59950 ms\");\nassert.strictEqual(formatDuration(1500), \"1.5 s\", \"formatDuration should return '1.5 s' for 1500 ms\");\nassert.strictEqual(formatDuration(3600000), \"1h 0m\", \"formatDuration should return '1h 0m' for 3600000 ms\");\n\n// Test relativeTime\nassert.strictEqual(relativeTime(now - 90000000, now), \"1d 1h ago\", \"relativeTime should return '1d 1h ago' for 90000000 ms ago\");\nassert.strictEqual(relativeTime(now - 86400000, now), \"1d 0h ago\", \"relativeTime should return '1d 0h ago' for 86400000 ms ago\");\nassert.strictEqual(relativeTime(now - 172800000, now), \"2d 0h ago\", \"relativeTime should return '2d 0h ago' for 172800000 ms ago\");\n\n\nReply as JSON: {\"path\": \"tests/<name>.test.ts\", \"create\": \"<full content of the test file>\"}",
+   "maxTokens": 900,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 885,
+    "completionTokens": 374
+   },
+   "text": "{\n    \"path\": \"tests/useIntegration.test.ts\",\n    \"create\": \"import assert from \\\"node:assert/strict\\\";\\nimport { formatDuration, relativeTime } from \\\"../src/app/scene/genesis/integration/useIntegration\\\";\\n\\nconst now = Date.now();\\n\\n// Test formatDuration\\nassert.strictEqual(formatDuration(59950), \\\"1m 0s\\\", \\\"formatDuration should return '1m 0s' for 59950 ms\\\");\\nassert.strictEqual(formatDuration(1500), \\\"1.5 s\\\", \\\"formatDuration should return '1.5 s' for 1500 ms\\\");\\nassert.strictEqual(formatDuration(3600000), \\\"1h 0m\\\", \\\"formatDuration should return '1h 0m' for 3600000 ms\\\");\\n\\n// Test relativeTime\\nassert.strictEqual(relativeTime(now - 90000000, now), \\\"1d 1h ago\\\", \\\"relativeTime should return '1d 1h ago' for 90000000 ms ago\\\");\\nassert.strictEqual(relativeTime(now - 86400000, now), \\\"1d 0h ago\\\", \\\"relativeTime should return '1d 0h ago' for 86400000 ms ago\\\");\\nassert.strictEqual(relativeTime(now - 172800000, now), \\\"2d 0h ago\\\", \\\"relativeTime should return '2d 0h ago' for 172800000 ms ago\\\");\\n\"\n}",
+   "durationMs": 111423
+  },
+  {
+   "at": 1797336220066,
+   "purpose": "replacement",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nTHE CHANGE FAILED ITS CHECKS. THE FAILING ASSERTION, VERBATIM:\nassert.strictEqual(formatDuration(59950), \"1m 0s\", \"formatDuration should return '1m 0s' for 59950 ms\");\nactual: \"60.0 s\"\nexpected: \"1m 0s\"\n\nNEIGHBOURING ASSERTION, ALREADY PASSING:\nassert.strictEqual(formatDuration(1500), \"1.5 s\", \"formatDuration should return '1.5 s' for 1500 ms\");\ninput: formatDuration(1500)\nexpected: \"1.5 s\"\nYOUR NEW LINE MUST ALSO KEEP `formatDuration(1500)` RETURNING \"1.5 s\".\n\nEXAMPLE OF THE SHAPE, NOT A STRING TO COPY — ONE LINE FOR THIS RANGE:\nif (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? \"1m 0s\" : `${(ms / 1000).toFixed(1)} s`;\nTHE RULE IN WORDS: round the milliseconds to the nearest 1000 first, and only then compare with 60_000.\nFor formatDuration(59950) it returns \"1m 0s\". For formatDuration(1500) it returns \"1.5 s\".\n\nTHE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:\ninput: formatDuration(59950)\nexpected: \"1m 0s\"\n\nTHE VALUE FOR THIS INPUT IS PRODUCED BY LINE 269: if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\nTHE EXPECTED VALUE IS DIFFERENT, SO THAT LINE OR ITS CONDITION MUST CHANGE. ADDING A BRANCH BELOW IT CANNOT WORK, BECAUSE THAT LINE RETURNS FIRST.\n\nTODAY LINE 269 RETURNS \"60.0 s\" FOR formatDuration(59950): THAT IS WRONG. IT RETURNS \"1.5 s\" FOR formatDuration(1500), WHICH IS RIGHT AND MUST STAY.\nYOUR NEW LINE MUST RETURN \"1m 0s\" FOR formatDuration(59950) AND \"1.5 s\" FOR formatDuration(1500).\n\nYOUR RANGE 269-269 OF src/app/scene/genesis/integration/useIntegration.ts (holdsDeclaration: body): the line that returns first for this input, printed after your edit.\n\nTHE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:\n  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n\nTHE WHOLE FUNCTION THIS RANGE BELONGS TO, EVERY LINE IN ORDER, WITH LINE NUMBERS. Read it to see the order of the branches; copy only the text, never a line number:\n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269|   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms < 60_000 * 60) return \"1m 0s\";\n271|   if (ms >= 3_600_000) {\n272|     const hours = Math.floor(ms / 3_600_000);\n273|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n274|     return `${hours}h ${minutes}m`;\n275|   }\n276|   const minutes = Math.floor(ms / 60_000);\n277|   const seconds = Math.floor((ms % 60_000) / 1000);\n278|   return `${minutes}m ${seconds}s`;\n279| }\n\nRULE FOR YOUR ANSWER: The replacement must make this input return the expected value. If a branch earlier in the function already returns for this input, change that branch or its condition.\n\nWrite ONLY the text those lines become. Your text must fix the failing assertion above.\nYour range is one statement inside the function body, so the replacement MUST be only what that statement becomes.\nReply as JSON: {\"replaceLines\": \"...\"}",
+   "maxTokens": 600,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1516,
+    "completionTokens": 74
+   },
+   "text": "{\n    \"replaceLines\": \"if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? '1m 0s' : `${(ms / 1000).toFixed(1)} s`;\"\n}",
+   "durationMs": 81017
+  },
+  {
+   "at": 1797336377490,
+   "purpose": "replacement",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nTHE CHANGE FAILED ITS CHECKS. THE FAILING ASSERTION, VERBATIM:\nassert.strictEqual(relativeTime(now - 90000000, now), \"1d 1h ago\", \"relativeTime should return '1d 1h ago' for 90000000 ms ago\");\nactual: \"25h ago\"\nexpected: \"1d 1h ago\"\n\nTHE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:\ninput: relativeTime(now - 90000000, now)\nexpected: \"1d 1h ago\"\n\nTHE LINE THAT PRODUCES THE VALUE FOR THIS INPUT COULD NOT BE FOUND.\n\nYOUR RANGE 281-288 OF src/app/scene/genesis/integration/useIntegration.ts (holdsDeclaration: whole): the declaration this assertion calls, printed after your edit.\n\nTHE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:\nexport function relativeTime(at: number | null | undefined, now = Date.now()): string {\n  if (!at) return \"never\";\n  const diff = Math.max(0, now - at);\n  if (diff < 5_000) return \"just now\";\n  if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;\n  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;\n  return `${Math.floor(diff / 3_600_000)}h ago`;\n}\n\nTHE WHOLE FUNCTION THIS RANGE BELONGS TO, EVERY LINE IN ORDER, WITH LINE NUMBERS. Read it to see the order of the branches; copy only the text, never a line number:\n281| export function relativeTime(at: number | null | undefined, now = Date.now()): string {\n282|   if (!at) return \"never\";\n283|   const diff = Math.max(0, now - at);\n284|   if (diff < 5_000) return \"just now\";\n285|   if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;\n286|   if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;\n287|   return `${Math.floor(diff / 3_600_000)}h ago`;\n288| }\n\nRULE FOR YOUR ANSWER: The replacement must make this input return the expected value. If a branch earlier in the function already returns for this input, change that branch or its condition.\n\nWrite ONLY the text those lines become. Your text must fix the failing assertion above.\nYour range starts at the signature line, so the replacement MUST start with that same first line.\nReply as JSON: {\"replaceLines\": \"...\"}",
+   "maxTokens": 600,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1133,
+    "completionTokens": 267
+   },
+   "text": "{\n    \"replaceLines\": \"export function relativeTime(at: number | null | undefined, now = Date.now()): string {\\n  if (!at) return \\\"never\\\";\\n  const diff = Math.max(0, now - at);\\n  if (diff < 5_000) return \\\"just now\\\";\\n  if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;\\n  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;\\n  if (diff < 86_400_000) return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;\\n  return `${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago`;\\n}\"\n}",
+   "durationMs": 100124
+  },
+  {
+   "at": 1797336590140,
+   "purpose": "replacement",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nTHE CHANGE FAILED ITS CHECKS. THE FAILING ASSERTION, VERBATIM:\nassert.equal(formatDuration(305_000), \"5m 5s\");\nactual: \"1m 0s\"\nexpected: \"5m 5s\"\n\nNEIGHBOURING ASSERTION, ALREADY PASSING:\nassert.equal(formatDuration(null), \"—\");\ninput: formatDuration(null)\nexpected: \"—\"\nYOUR NEW LINE MUST ALSO KEEP `formatDuration(null)` RETURNING \"—\".\n\nTHE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:\ninput: formatDuration(305_000)\nexpected: \"5m 5s\"\n\nTHE VALUE FOR THIS INPUT IS PRODUCED BY LINE 270: if (ms < 60_000 * 60) return \"1m 0s\";\nTHE EXPECTED VALUE IS DIFFERENT, SO THAT LINE OR ITS CONDITION MUST CHANGE. ADDING A BRANCH BELOW IT CANNOT WORK, BECAUSE THAT LINE RETURNS FIRST.\n\nTODAY LINE 270 RETURNS \"1m 0s\" FOR formatDuration(305_000): THAT IS WRONG. IT RETURNS \"—\" FOR formatDuration(null), WHICH IS RIGHT AND MUST STAY.\nYOUR NEW LINE MUST RETURN \"5m 5s\" FOR formatDuration(305_000) AND \"—\" FOR formatDuration(null).\n\nYOUR RANGE 266-279 OF src/app/scene/genesis/integration/useIntegration.ts (holdsDeclaration: whole): the declaration this assertion calls, printed after your edit.\n\nTHE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:\nexport function formatDuration(ms: number | null | undefined): string {\n  if (ms == null || Number.isNaN(ms)) return \"—\";\n  if (ms < 1000) return `${Math.round(ms)} ms`;\nif (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? '1m 0s' : `${(ms / 1000).toFixed(1)} s`;\n  if (ms < 60_000 * 60) return \"1m 0s\";\n  if (ms >= 3_600_000) {\n    const hours = Math.floor(ms / 3_600_000);\n    const minutes = Math.floor((ms % 3_600_000) / 60_000);\n    return `${hours}h ${minutes}m`;\n  }\n  const minutes = Math.floor(ms / 60_000);\n  const seconds = Math.floor((ms % 60_000) / 1000);\n  return `${minutes}m ${seconds}s`;\n}\n\nTHE WHOLE FUNCTION THIS RANGE BELONGS TO, EVERY LINE IN ORDER, WITH LINE NUMBERS. Read it to see the order of the branches; copy only the text, never a line number:\n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269| if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? '1m 0s' : `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms < 60_000 * 60) return \"1m 0s\";\n271|   if (ms >= 3_600_000) {\n272|     const hours = Math.floor(ms / 3_600_000);\n273|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n274|     return `${hours}h ${minutes}m`;\n275|   }\n276|   const minutes = Math.floor(ms / 60_000);\n277|   const seconds = Math.floor((ms % 60_000) / 1000);\n278|   return `${minutes}m ${seconds}s`;\n279| }\n\nRULE FOR YOUR ANSWER: The replacement must make this input return the expected value. If a branch earlier in the function already returns for this input, change that branch or its condition.\n\nWrite ONLY the text those lines become. Your text must fix the failing assertion above.\nYour range starts at the signature line, so the replacement MUST start with that same first line.\nReply as JSON: {\"replaceLines\": \"...\"}",
+   "maxTokens": 600,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1556,
+    "completionTokens": 290
+   },
+   "text": "{\n    \"replaceLines\": \"export function formatDuration(ms: number | null | undefined): string {\\n  if (ms == null || Number.isNaN(ms)) return \\\"—\\\";\\n  if (ms < 1000) return `${Math.round(ms)} ms`;\\n  if (ms < 60_000) return `${Math.round(ms / 1000)} s`;\\n  if (ms < 60_000 * 60) return `${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s`;\\n  if (ms >= 3_600_000) {\\n    const hours = Math.floor(ms / 3_600_000);\\n    const minutes = Math.floor((ms % 3_600_000) / 60_000);\\n    return `${hours}h ${minutes}m`;\\n  }\\n  const minutes = Math.floor(ms / 60_000);\\n  const seconds = Math.floor((ms % 60_000) / 1000);\\n  return `${minutes}m ${seconds}s`;\\n}\"\n}",
+   "durationMs": 153600
+  },
+  {
+   "at": 1797336875685,
+   "purpose": "replacement",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. A line-range edit must carry measuredOn (the exact path whose numbered lines you copied lineFrom and lineTo from) and measuredLines (that file's line count from the prompt); a range whose measuredOn is not the path is refused. If replaceLines opens a block, it must still close every brace the range covered: send the whole body including its closing brace, or the caller will add the missing closer for you. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTwo helpers in src/app/scene/genesis/integration/useIntegration.ts print a wrong value.\n\n`formatDuration` returns \"60.0 s\" for 59950. A duration below one minute must never print 60 seconds or more, so 59950 must print \"1m 0s\".\n\n`relativeTime` prints total hours only, so a duration of 25 hours reads \"25h ago\". A day or more must read as days and hours: 25 hours must read \"1d 1h ago\", 24 hours \"1d 0h ago\", and 48 hours \"2d 0h ago\".\n\nKeep every other output the same: formatDuration(1500) stays \"1.5 s\" and formatDuration(3600000) stays \"1h 0m\".\n\nTest contract: import test from \"node:test\" and assert from \"node:assert/strict\". \"describe\" does not exist in this repository. Assert formatDuration(59950) === \"1m 0s\" and relativeTime(now - 90000000, now) === \"1d 1h ago\".\n\nTHE CHANGE FAILED ITS CHECKS. THE FAILING ASSERTION, VERBATIM:\nassert.equal(formatDuration(305_000), \"5m 5s\");\nactual: \"1m 0s\"\nexpected: \"5m 5s\"\n\nNEIGHBOURING ASSERTION, ALREADY PASSING:\nassert.equal(formatDuration(null), \"—\");\ninput: formatDuration(null)\nexpected: \"—\"\nYOUR NEW LINE MUST ALSO KEEP `formatDuration(null)` RETURNING \"—\".\n\nTHE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:\ninput: formatDuration(305_000)\nexpected: \"5m 5s\"\n\nTHE VALUE FOR THIS INPUT IS PRODUCED BY LINE 270: if (ms < 60_000 * 60) return \"1m 0s\";\nTHE EXPECTED VALUE IS DIFFERENT, SO THAT LINE OR ITS CONDITION MUST CHANGE. ADDING A BRANCH BELOW IT CANNOT WORK, BECAUSE THAT LINE RETURNS FIRST.\n\nTODAY LINE 270 RETURNS \"1m 0s\" FOR formatDuration(305_000): THAT IS WRONG. IT RETURNS \"—\" FOR formatDuration(null), WHICH IS RIGHT AND MUST STAY.\nYOUR NEW LINE MUST RETURN \"5m 5s\" FOR formatDuration(305_000) AND \"—\" FOR formatDuration(null).\n\nYOUR LAST TEXT FOR THIS LINE BROKE AN ASSERTION THAT PASSED, SO IT WAS NOT KEPT:\nexport function formatDuration(ms: number | null | undefined): string {\n  if (ms == null || Number.isNaN(ms)) return \"—\";\n  if (ms < 1000) return `${Math.round(ms)} ms`;\n  if (ms < 60_000) return `${Math.round(ms / 1000)} s`;\n  if (ms < 60_000 * 60) return `${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s`;\n  if (ms >= 3_600_000) {\n    const hours = Math.floor(ms / 3_600_000);\n    const minutes = Math.floor((ms % 3_600_000) / 60_000);\n    return `${hours}h ${minutes}m`;\n  }\n  const minutes = Math.floor(ms / 60_000);\n  const seconds = Math.floor((ms % 60_000) / 1000);\n  return `${minutes}m ${seconds}s`;\n}\nTHE NEW TEXT MADE `formatDuration(59950)` RETURN \"60 s\" INSTEAD OF \"1m 0s\". THAT IS NOT A REPAIR FOR THIS ASSERTION.\n\nYOUR RANGE 266-279 OF src/app/scene/genesis/integration/useIntegration.ts (holdsDeclaration: whole): the declaration this assertion calls, printed after your edit.\n\nTHE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:\nexport function formatDuration(ms: number | null | undefined): string {\n  if (ms == null || Number.isNaN(ms)) return \"—\";\n  if (ms < 1000) return `${Math.round(ms)} ms`;\nif (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? '1m 0s' : `${(ms / 1000).toFixed(1)} s`;\n  if (ms < 60_000 * 60) return \"1m 0s\";\n  if (ms >= 3_600_000) {\n    const hours = Math.floor(ms / 3_600_000);\n    const minutes = Math.floor((ms % 3_600_000) / 60_000);\n    return `${hours}h ${minutes}m`;\n  }\n  const minutes = Math.floor(ms / 60_000);\n  const seconds = Math.floor((ms % 60_000) / 1000);\n  return `${minutes}m ${seconds}s`;\n}\n\nTHE WHOLE FUNCTION THIS RANGE BELONGS TO, EVERY LINE IN ORDER, WITH LINE NUMBERS. Read it to see the order of the branches; copy only the text, never a line number:\n266| export function formatDuration(ms: number | null | undefined): string {\n267|   if (ms == null || Number.isNaN(ms)) return \"—\";\n268|   if (ms < 1000) return `${Math.round(ms)} ms`;\n269| if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? '1m 0s' : `${(ms / 1000).toFixed(1)} s`;\n270|   if (ms < 60_000 * 60) return \"1m 0s\";\n271|   if (ms >= 3_600_000) {\n272|     const hours = Math.floor(ms / 3_600_000);\n273|     const minutes = Math.floor((ms % 3_600_000) / 60_000);\n274|     return `${hours}h ${minutes}m`;\n275|   }\n276|   const minutes = Math.floor(ms / 60_000);\n277|   const seconds = Math.floor((ms % 60_000) / 1000);\n278|   return `${minutes}m ${seconds}s`;\n279| }\n\nRULE FOR YOUR ANSWER: The replacement must make this input return the expected value. If a branch earlier in the function already returns for this input, change that branch or its condition.\n\nWrite ONLY the text those lines become. Your text must fix the failing assertion above.\nYour range starts at the signature line, so the replacement MUST start with that same first line.\nReply as JSON: {\"replaceLines\": \"...\"}",
+   "maxTokens": 600,
+   "provider": "Local (bundled)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1880,
+    "completionTokens": 326
+   },
+   "text": "{\n    \"replaceLines\": \"export function formatDuration(ms: number | null | undefined): string {\\n  if (ms == null || Number.isNaN(ms)) return \\\"—\\\";\\n  if (ms < 1000) return `${Math.round(ms)} ms`;\\n  if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? '1m 0s' : `${(ms / 1000).toFixed(1)} s`;\\n  if (ms < 60_000 * 60) return `${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s`;\\n  if (ms >= 3_600_000) {\\n    const hours = Math.floor(ms / 3_600_000);\\n    const minutes = Math.floor((ms % 3_600_000) / 60_000);\\n    return `${hours}h ${minutes}m`;\\n  }\\n  const minutes = Math.floor(ms / 60_000);\\n  const seconds = Math.floor((ms % 60_000) / 1000);\\n  return `${minutes}m ${seconds}s`;\\n}\"\n}",
+   "durationMs": 165141
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-15T11:54:44.200Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 100615,
+   "chars": 736,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-15T11:55:15.292Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 31034,
+   "chars": 69,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-15T11:56:10.212Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 54884,
+   "chars": 158,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-15T11:57:26.389Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 76141,
+   "chars": 612,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-15T11:59:21.516Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 115090,
+   "chars": 1024,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-15T12:01:12.977Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 111423,
+   "chars": 1027,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-15T12:03:40.066Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 81017,
+   "chars": 131,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-15T12:06:17.490Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 100124,
+   "chars": 581,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-15T12:09:50.140Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 153600,
+   "chars": 668,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  },
+  {
+   "at": "2026-12-15T12:14:35.685Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+   "ok": true,
+   "durationMs": 165141,
+   "chars": 720,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+   ],
+   "bundled": true,
+   "constrained": true
+  }
+ ]
+}

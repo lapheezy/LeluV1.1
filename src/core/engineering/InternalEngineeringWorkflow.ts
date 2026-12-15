@@ -692,8 +692,8 @@ export function plainNumberInput(input: string): number | null {
     first += char;
   }
   const value = first.trim();
-  if (!/^-?\d+(?:\.\d+)?$/.test(value)) return null;
-  return Number(value);
+  if (!/^-?\d[\d_]*(?:\.\d+)?$/.test(value)) return null;
+  return Number(value.replace(/_/g, ""));
 }
 
 /** The function name an assertion input calls: `formatDuration(59950)` → `formatDuration`. */
@@ -712,7 +712,7 @@ function evaluateNumericCondition(condition: string, params: Record<string, numb
       index += 1;
       continue;
     }
-    const op = /^(<=|>=|===|!==|&&|\|\||<|>|\(|\))/.exec(rest);
+    const op = /^(<=|>=|===|!==|&&|\|\||<|>|\(|\)|\*|\/)/.exec(rest);
     if (op) {
       tokens.push(op[1]);
       index += op[1].length;
@@ -754,12 +754,23 @@ function evaluateNumericCondition(condition: string, params: Record<string, numb
     }
     return null;
   };
+  const product = (): number | boolean | null => {
+    let left = primary();
+    while (peek() === "*" || peek() === "/") {
+      const op = peek();
+      pos += 1;
+      const right = primary();
+      if (typeof left !== "number" || typeof right !== "number") return null;
+      left = op === "*" ? left * right : left / right;
+    }
+    return left;
+  };
   const compare = (): number | boolean | null => {
-    const left = primary();
+    const left = product();
     const op = peek();
     if (op === "<" || op === "<=" || op === ">" || op === ">=" || op === "===" || op === "!==") {
       pos += 1;
-      const right = primary();
+      const right = product();
       if (typeof left !== "number" || typeof right !== "number") return null;
       if (op === "<") return left < right;
       if (op === "<=") return left <= right;
@@ -897,6 +908,79 @@ export function workedLineExample(
     values: `For ${inputExpected.input} it returns ${inputExpected.expected}. For ${neighbour.input} it returns ${neighbour.expected}.`,
   };
 }
+
+/**
+ * PART 33 — THE REPOSITORY'S OWN VERIFIER CASES JOIN THE SCORED LIST.
+ *
+ * Measured 2026-12-15 (`h1-33-workedline-k1`, `-k2`): her six assertions
+ * passed 6/6, then the outer revision pass rewrote the declaration because
+ * `tests/001-useIntegration.test.ts` (305_000 → "5m 5s") failed while the
+ * repair loop scored only her six. The cases of the repository's own verifier
+ * are now read from that file exactly as it states them and scored one by one
+ * beside her assertions; the run is green only when every entry passes.
+ */
+export const REPOSITORY_VERIFIER_FILE = "tests/001-useIntegration.test.ts";
+
+export type RepositoryCase = { line: number; text: string; call: string; input: string; expected: string; message: string };
+
+/** Every `assert.equal(<call>, <expected>)` case of a repository test file, in file order, verbatim. */
+export function repositoryCasesInFile(content: string): RepositoryCase[] {
+  const lines = content.split("\n");
+  const found: RepositoryCase[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const text = lines[index].trim();
+    const match = /^assert\.(?:equal|strictEqual)\(\s*(.+),\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)\s*\);$/.exec(text);
+    if (!match) continue;
+    const call = match[1].trim();
+    const expected = match[2];
+    const parsed = assertionInputAndExpected(`assert.equal(${call}, ${expected})`);
+    if (!parsed) continue;
+    found.push({ line: index + 1, text, call, input: parsed.input, expected, message: `${call} should return ${expected}` });
+  }
+  return found;
+}
+
+/**
+ * The repository-case scorer: reads every `assert.equal(<call>, <expected>)`
+ * case of a test file, imports the module the cases call, and runs each case
+ * on its own. One JSON line at the end, the same shape as ASSERTION_SCORE_SCRIPT.
+ */
+export const REPOSITORY_CASE_SCORE_SCRIPT = [
+  "/* Score every assert.equal/assert.strictEqual case of a test file, one at a time, against the module it calls. */",
+  'import { readFileSync } from "node:fs";',
+  'import { pathToFileURL } from "node:url";',
+  "",
+  "const file = process.argv[2];",
+  "const modulePath = process.argv[3];",
+  'if (!file || !modulePath) { console.error("usage: score-repository-cases <test-file> <module-file>"); process.exit(2); }',
+  'const lines = readFileSync(file, "utf8").split("\\n");',
+  'const CASE = /^assert\\.(?:equal|strictEqual)\\(\\s*(.+),\\s*("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)\\s*\\);$/;',
+  "const picked = [];",
+  "lines.forEach((line, index) => { const m = CASE.exec(line.trim()); if (m) picked.push({ line: index + 1, call: m[1].trim(), expected: m[2] }); });",
+  "const scores = [];",
+  "let mod = null;",
+  'let loadError = "";',
+  'try { mod = await import(pathToFileURL(modulePath).href + "?v=" + String(Date.now())); }',
+  "catch (error) { loadError = error instanceof Error ? String(error.message).split(\"\\n\")[0] : String(error); }",
+  "for (const entry of picked) {",
+  '  const score = { line: entry.line, call: entry.call, pass: false, actual: "", expected: "", message: "" };',
+  "  if (loadError !== \"\") { score.message = loadError; scores.push(score); continue; }",
+  "  try {",
+  '    const actual = new Function("mod", "with (mod) { return " + entry.call + "; }")(mod);',
+  '    const want = new Function("return " + entry.expected)();',
+  '    score.actual = String(actual);',
+  '    score.expected = String(want);',
+  "    if (actual === want) { score.pass = true; }",
+  '    else { score.message = entry.call + " gave " + JSON.stringify(score.actual) + ", expected " + JSON.stringify(score.expected); }',
+  "  } catch (error) {",
+  '    score.actual = "";',
+  '    score.expected = "";',
+  "    score.message = error instanceof Error ? String(error.message).split(\"\\n\")[0] : String(error);",
+  "  }",
+  "  scores.push(score);",
+  "}",
+  'console.log(JSON.stringify({ assertions: scores }));',
+].join("\n");
 
 /**
  * PART 27 — A REPLACEMENT MUST STAY ON THE SURFACE OF THE OFFERED DECLARATION.
@@ -4131,6 +4215,24 @@ export async function runInternalEngineering(
         const listed = picked.listed;
         let scores: AssertionScore[] = [];
         /*
+         * PART 33 — THE REPOSITORY'S OWN VERIFIER CASES JOIN THE SCORED LIST.
+         *
+         * The cases come from `tests/001-useIntegration.test.ts` exactly as it
+         * states them, scored one by one beside her assertions against the
+         * module they call. The run is green only when every entry passes.
+         */
+        const repoVerifierContent = listed.length > 0 ? ((await copy.read(REPOSITORY_VERIFIER_FILE)) ?? "") : "";
+        const repoCases = repositoryCasesInFile(repoVerifierContent);
+        const repoModule = (() => {
+          for (const repoCase of repoCases) {
+            const name = inputFunctionName(repoCase.input);
+            const found = sources.find((source) => declarationsIn(source.content).some((entry) => entry.symbol === name));
+            if (found) return found.path;
+          }
+          return "";
+        })();
+        let repoScores: AssertionScore[] = [];
+        /*
          * PART 27 — a score is taken, then recorded, so a file that stopped
          * loading can be reverted before any score is written down for it.
          */
@@ -4140,34 +4242,59 @@ export async function runInternalEngineering(
           const scored = await copy.run("score-assertions", [scoreScript, scoredTest]);
           return { entries: readAssertionScores(scored.output) ?? [], durationMs: scored.durationMs };
         };
-        const recordScores = (entries: AssertionScore[], durationMs: number): void => {
-          const summary = listed
-            .map((assertion) => {
-              const score = entries.find((entry) => entry.line === assertion.line);
-              const verdict =
-                score === undefined
-                  ? "not scored"
-                  : score.pass
-                    ? "pass"
-                    : `FAIL, gives ${JSON.stringify(score.actual)}, expects ${JSON.stringify(score.expected)}`;
-              return `line ${String(assertion.line)} ${assertion.message}: ${verdict}`;
-            })
+        const repoScoreScript = "scripts/h1-33-score-repository-cases.mjs";
+        const scoreRepoOnce = async (): Promise<{ entries: AssertionScore[]; durationMs: number }> => {
+          if (repoCases.length === 0 || repoModule === "") return { entries: [], durationMs: 0 };
+          await copy.write(repoScoreScript, REPOSITORY_CASE_SCORE_SCRIPT);
+          const scored = await copy.run("score-assertions", [repoScoreScript, REPOSITORY_VERIFIER_FILE, repoModule]);
+          return { entries: readAssertionScores(scored.output) ?? [], durationMs: scored.durationMs };
+        };
+        const scoreAll = async (): Promise<{ entries: AssertionScore[]; repoEntries: AssertionScore[]; durationMs: number }> => {
+          const her = await scoreOnce();
+          const repo = await scoreRepoOnce();
+          return { entries: her.entries, repoEntries: repo.entries, durationMs: her.durationMs + repo.durationMs };
+        };
+        const scoreFor = (path: string, line: number): AssertionScore | undefined =>
+          path === REPOSITORY_VERIFIER_FILE ? repoScores.find((entry) => entry.line === line) : scores.find((entry) => entry.line === line);
+        const listedTextAt = (path: string, line: number): string =>
+          (path === REPOSITORY_VERIFIER_FILE ? repoCases : listed).find((entry) => entry.line === line)?.text ?? "";
+        const entriesListed = (): Array<{ path: string; line: number; score: AssertionScore | undefined }> => [
+          ...listed.map((entry) => ({ path: scoredTest, line: entry.line, score: scores.find((score) => score.line === entry.line) })),
+          ...repoCases.map((entry) => ({ path: REPOSITORY_VERIFIER_FILE, line: entry.line, score: repoScores.find((score) => score.line === entry.line) })),
+        ];
+        const recordScores = (entries: AssertionScore[], repoEntries: AssertionScore[], durationMs: number): void => {
+          const verdictOf = (score: AssertionScore | undefined): string =>
+            score === undefined
+              ? "not scored"
+              : score.pass
+                ? "pass"
+                : `FAIL, gives ${JSON.stringify(score.actual)}, expects ${JSON.stringify(score.expected)}`;
+          const herSummary = listed
+            .map((assertion) => `line ${String(assertion.line)} ${assertion.message}: ${verdictOf(entries.find((entry) => entry.line === assertion.line))}`)
             .join("; ");
+          const repoSummary = repoCases
+            .map((repoCase) => `line ${String(repoCase.line)} ${repoCase.message}: ${verdictOf(repoEntries.find((entry) => entry.line === repoCase.line))}`)
+            .join("; ");
+          const summary = [herSummary, repoSummary].filter((part) => part !== "").join("; ");
+          const passing =
+            entries.filter((entry) => entry.pass === true).length + repoEntries.filter((entry) => entry.pass === true).length;
           record({
             actor: "automated-validation",
             action: "assertions.scored",
-            detail: `${String(entries.filter((entry) => entry.pass).length)}/${String(listed.length)} pass. ${summary}. Each assertion runs on its own against the file at her current state.`,
+            detail: `${String(passing)}/${String(listed.length + repoCases.length)} pass. ${summary}. Each assertion runs on its own against the file at her current state.`,
             durationMs,
           });
         };
         const scoreNow = async (): Promise<void> => {
-          const taken = await scoreOnce();
+          const taken = await scoreAll();
           scores = taken.entries;
-          recordScores(taken.entries, taken.durationMs);
+          repoScores = taken.repoEntries;
+          recordScores(taken.entries, taken.repoEntries, taken.durationMs);
         };
         const failingNow = (output: string): FailingAssertion[] => {
-          if (listed.length === 0 || scores.length === 0) return failingAssertions(output);
-          return listed
+          if (listed.length === 0 && repoCases.length === 0) return failingAssertions(output);
+          if (scores.length === 0 && repoScores.length === 0) return failingAssertions(output);
+          const herFails = listed
             .map((assertion) => ({ assertion, score: scores.find((entry) => entry.line === assertion.line) }))
             .filter((entry): entry is { assertion: TestFileAssertion; score: AssertionScore } => entry.score !== undefined && entry.score.pass === false)
             .map(({ assertion, score }) => ({
@@ -4183,13 +4310,30 @@ export async function runInternalEngineering(
                 ...(score.expected ? [`expected: ${JSON.stringify(score.expected)}`] : []),
               ].join("\n"),
             }));
+          const repoFails = repoCases
+            .map((repoCase) => ({ repoCase, score: repoScores.find((entry) => entry.line === repoCase.line) }))
+            .filter((entry): entry is { repoCase: RepositoryCase; score: AssertionScore } => entry.score !== undefined && entry.score.pass === false)
+            .map(({ repoCase, score }) => ({
+              message: repoCase.message,
+              actual: score.actual ? `actual: ${JSON.stringify(score.actual)}` : "",
+              expected: score.expected ? `expected: ${JSON.stringify(score.expected)}` : "",
+              at: `${REPOSITORY_VERIFIER_FILE}:${String(repoCase.line)}`,
+              atPath: REPOSITORY_VERIFIER_FILE,
+              atLine: repoCase.line,
+              lines: [
+                repoCase.text,
+                ...(score.actual ? [`actual: ${JSON.stringify(score.actual)}`] : []),
+                ...(score.expected ? [`expected: ${JSON.stringify(score.expected)}`] : []),
+              ].join("\n"),
+            }));
+          return [...herFails, ...repoFails];
         };
         let initialUnloadable = false;
         if (listed.length > 0) {
           record({
             actor: "automated-validation",
             action: "assertions.listed",
-            detail: `${String(listed.length)} assertion(s) read from ${scoredTest} in file order: ${listed.map((assertion) => `line ${String(assertion.line)}`).join(", ")}. Each is scored on its own, so a later one is scored even when an earlier one fails.`,
+            detail: `${String(listed.length)} assertion(s) read from ${scoredTest} in file order: ${listed.map((assertion) => `line ${String(assertion.line)}`).join(", ")}. Each is scored on its own, so a later one is scored even when an earlier one fails.${repoCases.length > 0 ? ` The repository's own ${REPOSITORY_VERIFIER_FILE} adds ${String(repoCases.length)} case(s) to the same scored list: ${repoCases.map((repoCase) => `line ${String(repoCase.line)} ${repoCase.message}`).join("; ")}. The run must pass every entry.` : ""}`,
           });
           await scoreNow();
           /*
@@ -4334,8 +4478,8 @@ export async function runInternalEngineering(
             const key = chosen.key;
             triedInRound[round].add(key);
             const used = appliedCount.get(key) ?? 0;
-            const beforeActual = scores.find((score) => score.line === assertion.atLine)?.actual;
-            const listedLine = listed.find((entry) => entry.line === assertion.atLine)?.text ?? "";
+            const beforeActual = scoreFor(assertion.atPath, assertion.atLine)?.actual;
+            const listedLine = listedTextAt(assertion.atPath, assertion.atLine);
             const inputExpected = assertionInputAndExpected(listedLine);
             const content = live[target.path] ?? "";
             const lines = content.split("\n");
@@ -4359,22 +4503,38 @@ export async function runInternalEngineering(
              * with the whole declaration offered, she changed the body of that
              * line and broke a passing assertion in the same text.
              */
-            const range = namedLine
+            /*
+             * PART 33 — the range: the one line when that line computes its
+             * value from the parameter (the under-a-minute branch), the whole
+             * declaration when the failing behaviour is in a later branch whose
+             * body is a constant (for example `if (ms < 60_000 * 60) return "1m 0s";`).
+             */
+            const declarationLine = content.split("\n")[declaration.lineFrom - 1] ?? "";
+            const paramMatch = /function\s+[A-Za-z_$][\w$]*\s*\(\s*([A-Za-z_$][\w$]*)/.exec(declarationLine);
+            const paramName = paramMatch ? paramMatch[1] : "";
+            const namedReturn = namedLine ? namedLine.text.replace(/^if\s*\([^)]*\)\s*return\s+/, "") : "";
+            const singleLine = namedLine !== null && paramName !== "" && new RegExp(`\\b${paramName}\\b`).test(namedReturn);
+            const range = singleLine && namedLine
               ? { lineFrom: namedLine.line, lineTo: namedLine.line, holdsDeclaration: "body" as const }
               : { lineFrom: declaration.lineFrom, lineTo: declaration.lineTo, holdsDeclaration: "whole" as const };
             /* The assertions that pass before this text: a text that breaks one is not a repair. */
-            const passingBefore = scores.filter((score) => score.pass === true).map((score) => score.line);
+            const passingBefore = entriesListed()
+              .filter((entry) => entry.score?.pass === true)
+              .map((entry) => ({ path: entry.path, line: entry.line }));
             const neighbour = (() => {
               if (!inputExpected) return null;
               const fnName = inputFunctionName(inputExpected.input);
               const value = plainNumberInput(inputExpected.input);
-              const candidates = listed
-                .filter((entry) => entry.line !== assertion.atLine)
-                .map((entry) => ({
-                  entry,
-                  parsed: assertionInputAndExpected(entry.text),
-                  pass: scores.find((score) => score.line === entry.line)?.pass === true,
-                }))
+              const candidates = entriesListed()
+                .filter((entry) => !(entry.path === assertion.atPath && entry.line === assertion.atLine))
+                .map((entry) => {
+                  const text = listedTextAt(entry.path, entry.line);
+                  return {
+                    entry: { line: entry.line, text },
+                    parsed: assertionInputAndExpected(text),
+                    pass: entry.score?.pass === true,
+                  };
+                })
                 .filter((item) => item.pass && item.parsed !== null && inputFunctionName(item.parsed.input) === fnName);
               if (candidates.length === 0) return null;
               candidates.sort((left, right) => {
@@ -4388,15 +4548,15 @@ export async function runInternalEngineering(
               const best = candidates[0];
               return { text: best.entry.text, input: best.parsed!.input, expected: best.parsed!.expected };
             })();
-            /* PART 32 — one worked line for THIS line, beside the neighbour. */
-            const worked = namedLine !== null ? workedLineExample(namedLine.text, inputExpected, neighbour) : null;
+            /* PART 32 — one worked line for THIS line, beside the neighbour. It stays for the one-line range, as it worked. */
+            const worked = singleLine && namedLine !== null ? workedLineExample(namedLine.text, inputExpected, neighbour) : null;
             const historyText = lastText.get(key);
             const historyGave = lastGave.get(key);
             const withHistory = historyText !== undefined && historyGave !== undefined;
             record({
               actor: "automated-validation",
               action: "repair.planned",
-              detail: `${escalating ? `Repair ${used + 1} (escalated to line ${String((namedLine as { line: number }).line)})` : `Repair ${used + 1}${round === 1 ? " (final round)" : ""}`} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), ${namedLine ? "the line that returns first for this input" : "the declaration this assertion calls"}. No range is asked.${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}${noChange.has(key) ? " The value did not change after that text; the re-ask says so." : ""}${namedLine ? ` The line that returns for this input is ${String(namedLine.line)} and the ask says so.` : " The line that returns for this input could not be found."}${worked ? ` The worked example in the ask: ${worked.line}` : ""}`,
+              detail: `${escalating ? `Repair ${used + 1} (escalated to line ${String((namedLine as { line: number }).line)})` : `Repair ${used + 1}${round === 1 ? " (final round)" : ""}`} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), ${singleLine ? "the line that returns first for this input" : "the declaration this assertion calls"}. No range is asked.${assertion.atPath === REPOSITORY_VERIFIER_FILE ? ` This entry is the repository's own case at ${REPOSITORY_VERIFIER_FILE}:${String(assertion.atLine)}.` : ""}${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}${noChange.has(key) ? " The value did not change after that text; the re-ask says so." : ""}${namedLine ? ` The line that returns for this input is ${String(namedLine.line)} and the ask says so.` : " The line that returns for this input could not be found."}${worked ? ` The worked example in the ask: ${worked.line}` : ""}`,
             });
             /* PART 27 — the whole file's bytes, saved before anything is written. */
             const saved = (await copy.read(target.path)) ?? content;
@@ -4493,7 +4653,7 @@ export async function runInternalEngineering(
                         "",
                       ]
                     : []),
-                  `YOUR RANGE ${String(range.lineFrom)}-${String(range.lineTo)} OF ${target.path} (holdsDeclaration: ${range.holdsDeclaration}): ${namedLine ? "the line that returns first for this input" : "the declaration this assertion calls"}, printed after your edit.`,
+                  `YOUR RANGE ${String(range.lineFrom)}-${String(range.lineTo)} OF ${target.path} (holdsDeclaration: ${range.holdsDeclaration}): ${singleLine ? "the line that returns first for this input" : "the declaration this assertion calls"}, printed after your edit.`,
                   "",
                   "THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:",
                   plainRange(content, range.lineFrom, range.lineTo),
@@ -4578,7 +4738,9 @@ export async function runInternalEngineering(
              * the repair does not count, and the assertion is asked once more
              * with her text and the fact that it did not load.
              */
-            const scoredAfter = listed.length > 0 ? await scoreOnce() : { entries: [] as AssertionScore[], durationMs: 0 };
+            const scoredAfter = listed.length > 0 || repoCases.length > 0
+              ? await scoreAll()
+              : { entries: [] as AssertionScore[], repoEntries: [] as AssertionScore[], durationMs: 0 };
             const everyEmpty =
               listed.length > 0 &&
               scoredAfter.entries.length === listed.length &&
@@ -4604,10 +4766,11 @@ export async function runInternalEngineering(
                 detail: `Repair ${used + 1} for "${assertion.message}" was reverted: ${target.path} was put back to the bytes saved before it was applied. It does not count against this assertion, and the assertion is asked once more with that text and what it gave.`,
               });
               await runChecks();
-              if (listed.length > 0) {
-                const back = await scoreOnce();
+              if (listed.length > 0 || repoCases.length > 0) {
+                const back = await scoreAll();
                 scores = back.entries;
-                recordScores(back.entries, back.durationMs);
+                repoScores = back.repoEntries;
+                recordScores(back.entries, back.repoEntries, back.durationMs);
               }
               lastText.set(key, text);
               lastGave.set(key, { actual: "", expected: "" });
@@ -4615,7 +4778,8 @@ export async function runInternalEngineering(
               continue;
             }
             scores = scoredAfter.entries;
-            if (listed.length > 0) recordScores(scoredAfter.entries, scoredAfter.durationMs);
+            repoScores = scoredAfter.repoEntries;
+            if (listed.length > 0 || repoCases.length > 0) recordScores(scoredAfter.entries, scoredAfter.repoEntries, scoredAfter.durationMs);
             /*
              * PART 31 — a text that breaks an assertion which passed before it
              * is not a repair. It is reverted, it does not count, and the
@@ -4623,12 +4787,13 @@ export async function runInternalEngineering(
              * single line as the range and both inputs in the ask.
              */
             const broken = passingBefore
-              .map((line) => ({ line, now: scores.find((score) => score.line === line) }))
+              .map((entry) => ({ ...entry, now: scoreFor(entry.path, entry.line) }))
               .find((item) => item.now !== undefined && item.now.pass === false && item.now.actual !== "");
             if (broken !== undefined && broken.now !== undefined) {
               const brokenLine = broken.line;
-              const brokenText = listed.find((entry) => entry.line === brokenLine)?.text ?? "";
+              const brokenText = listedTextAt(broken.path, brokenLine);
               const brokenInput = assertionInputAndExpected(brokenText)?.input ?? `line ${String(brokenLine)}`;
+              const brokenWhere = broken.path === REPOSITORY_VERIFIER_FILE ? `line ${String(brokenLine)} of ${REPOSITORY_VERIFIER_FILE}` : `line ${String(brokenLine)}`;
               const brokenGave = JSON.stringify(broken.now.actual);
               const brokenExpected = JSON.stringify(broken.now.expected);
               const sentence = `THE NEW TEXT MADE \`${brokenInput}\` RETURN ${brokenGave} INSTEAD OF ${brokenExpected}. THAT IS NOT A REPAIR FOR THIS ASSERTION.`;
@@ -4646,13 +4811,14 @@ export async function runInternalEngineering(
               record({
                 actor: "automated-validation",
                 action: "repair.broke-neighbour",
-                detail: `Repair ${used + 1} for "${assertion.message}" was not kept: line ${String(brokenLine)} (${brokenInput}) now gives ${brokenGave} instead of ${brokenExpected}. ${sentence} It was reverted to the bytes saved before it, it does not count against this assertion, and ${askedAgain ? "that assertion is not asked again" : "the assertion is asked once more in the same round with the same line as the range and both inputs in the ask"}.`,
+                detail: `Repair ${used + 1} for "${assertion.message}" was not kept: ${brokenWhere} (${brokenInput}) now gives ${brokenGave} instead of ${brokenExpected}. ${sentence} It was reverted to the bytes saved before it, it does not count against this assertion, and ${askedAgain ? "that assertion is not asked again" : "the assertion is asked once more in the same round with the same line as the range and both inputs in the ask"}.`,
               });
               await runChecks();
-              if (listed.length > 0) {
-                const back = await scoreOnce();
+              if (listed.length > 0 || repoCases.length > 0) {
+                const back = await scoreAll();
                 scores = back.entries;
-                recordScores(back.entries, back.durationMs);
+                repoScores = back.repoEntries;
+                recordScores(back.entries, back.repoEntries, back.durationMs);
               }
               continue;
             }
@@ -4666,8 +4832,8 @@ export async function runInternalEngineering(
             brokeNote.delete(key);
             lastText.set(key, text);
             didNotLoad.delete(key);
-            if (listed.length > 0) {
-              const after = scores.find((score) => score.line === assertion.atLine);
+            if (listed.length > 0 || repoCases.length > 0) {
+              const after = scoreFor(assertion.atPath, assertion.atLine);
               if (after) lastGave.set(key, { actual: after.actual, expected: after.expected });
               /*
                * PART 29 — `repair.no-change`: the applied text left the
@@ -4704,7 +4870,12 @@ export async function runInternalEngineering(
                 noChange.delete(key);
               }
             }
-            if (latestSyntax.ok && latestTest.ok && latestTypecheck.ok) {
+            /*
+             * PART 33 — the run may stop only when every scored entry passes:
+             * her assertions AND the repository's own verifier cases.
+             */
+            const repoGreen = repoScores.length === 0 || (repoScores.length === repoCases.length && repoScores.every((score) => score.pass === true));
+            if (latestSyntax.ok && latestTest.ok && latestTypecheck.ok && repoGreen) {
               const filesChanged = currentFiles.map((file) => file.path);
               const diff = await copy.diff(filesChanged);
               record({ actor: "human-approval", action: "approval.requested", detail: "Stopped at the approval boundary; nothing was applied to the real project." });

@@ -2714,3 +2714,122 @@ declaration that scores 4/6, so the end state of neither run is green.
 exit 1. Line-for-line against `full-suite-final19.log` with the timings stripped: the only differences
 are the 3 rewritten test lines (from PART 31) and 2 added tests (the one-line refusal and
 `workedLineExample`), `tests 4239 → 4242`, `pass 4191 → 4194`. The 15 failing test names are identical.
+
+## 36. PART 33 — the repository's own test cases join the scored list; both runs end 13/13 and the change is applied
+
+### 36.1 The decision, plain
+
+PART 32 ended 6/6 on her six assertions and the run then rewrote the declaration because
+`tests/001-useIntegration.test.ts` failed. The decision taken for PART 33: score the repository's own
+verifier cases beside her assertions; do not stop at 6/6 on her six. A 6/6 that the repository's own
+verifier fails is not green.
+
+### 36.2 What is scored now — the repository's own cases, verbatim
+
+Read from `tests/001-useIntegration.test.ts` (working tree) by `repositoryCasesInFile`; no case is
+paraphrased or invented. There is no `relativeTime` case in that file.
+
+| # | file line | input | expected |
+|---|-----------|-------|----------|
+| 1 | 15 | `formatDuration(3_600_000)` | `"1h 0m"` |
+| 2 | 17 | `formatDuration(5_400_000)` | `"1h 30m"` |
+| 3 | 19 | `formatDuration(7_260_000)` | `"2h 1m"` |
+| 4 | 23 | `formatDuration(null)` | `"—"` |
+| 5 | 24 | `formatDuration(240)` | `"240 ms"` |
+| 6 | 25 | `formatDuration(1_500)` | `"1.5 s"` |
+| 7 | 26 | `formatDuration(305_000)` | `"5m 5s"` |
+
+These 7 cases join her 6 assertions in one scored list of **13 entries**. Every entry is scored on its
+own, her file with `ASSERTION_SCORE_SCRIPT`, the repository file with `REPOSITORY_CASE_SCORE_SCRIPT`
+(same reply shape). The run is green only when all 13 pass.
+
+### 36.3 How the loop behaves now
+
+- `plainNumberInput` reads underscored numbers (`5_400_000` → 5400000); the tiny condition evaluator
+  reads `*` and `/` so `ms < 60_000 * 60` is evaluated (`305_000` → line 270).
+- **Range:** the one line when the returning line computes its value from the parameter (line 269 for
+  the under-a-minute branch); the whole declaration when the failing behaviour is in a later branch
+  whose body is a constant (`if (ms < 60_000 * 60) return "1m 0s";` for 305_000 → 266-279).
+- The worked example stays exactly as in PART 32, for the one-line range (it worked); no worked example
+  is shown when the range is the whole declaration.
+- The ask for a repository case says `This entry is the repository's own case at tests/001-useIntegration.test.ts:26`
+  and carries that line of the file verbatim, with actual and expected.
+- The run leaves the repair loop only when `latestSyntax.ok && latestTest.ok && latestTypecheck.ok &&
+  repoGreen` (`repoGreen`: every repository case scored and passing).
+- A text that breaks an entry that passed before (her assertion or a repository case) is reverted,
+  recorded as `repair.broke-neighbour` with the entry named, and does not count as a repair (live
+  example below, k2 at 1067.0 s).
+- No test was edited, loosened, skipped or deleted; no assertion was dropped from the list.
+
+Tests: `tests/engineering-pathway-metrics.test.ts` 50/50 pass (3 added: `repositoryCasesInFile` reads the
+real file's 7 cases; her six passing is not green while the repository case fails and the later branch is
+repaired with the whole declaration; a text that breaks a repository case is reverted and recorded as
+`repair.broke-neighbour`). `tests/engineering-*.test.ts` 113/113 pass
+(`evidence/h1-33-engineering-group-part33.log`). Typecheck: 0.
+
+### 36.4 `h1-33-finalgreen-k1` — 13/13, `awaiting-approval` at 1,765.8 s, 0 revisions
+
+- 1,180.0 s: `assertions.scored` **8/13 pass** — her line 7 (`59950` gives `"60.0 s"`), lines 12-14
+  (`relativeTime` gives `"25h ago"`, `"24h ago"`, `"48h ago"`) and repo line 26 (`305_000` gives
+  `"1m 0s"`) fail; the other 8 entries pass.
+- 1,180.0 s: first repair ask — line 269 alone, with the worked example.
+- 1,296.8 s: applied; `assertions.scored` **9/13 pass** (line 7 now `"1m 0s"`). `relativeTime` repair
+  planned → applied 1,441.8 s; `assertions.scored` **12/13 pass** (all her 6 and 6 of 7 repo cases pass).
+- 1,441.8 s: repair planned for `formatDuration(305_000)` — `tests/001-useIntegration.test.ts:26`, range
+  `266-279` whole declaration, line 270 named ("The line that returns for this input is 270").
+- 1,765.8 s: applied; `assertions.scored` **13/13 pass**; `check.test` passed on
+  `tests/001-useIntegration.test.ts, tests/useIntegration.test.ts`; `approval.requested`;
+  `run.complete` — `awaiting-approval after 1765.8 s, 0 revision(s), 2 file(s) changed`.
+
+### 36.5 `h1-33-finalgreen-k2` — 13/13, `awaiting-approval` at 1,355.4 s, 0 revisions
+
+- First attempt: cut by a runner restart at 985.9 s, when it was waiting for the reply to the repository
+  case (12/13 pass). Its rows are kept as `evidence/live-run-finalgreen-k2-interrupted.jsonl`. It was
+  restarted with the same label and the same brief.
+- 569.6 s: `assertions.scored` **8/13 pass** (same four entries failing as k1). First repair ask at
+  569.6 s — line 269 alone with the worked example; applied 680.4 s → **9/13 pass**.
+- 680.4 s: `relativeTime` repair planned → applied 853.4 s → **12/13 pass**; repair planned for
+  `formatDuration(305_000)` at 853.4 s (repo line 26, `266-279` whole declaration, line 270 named).
+- 1,067.0 s: the reply rewrote the declaration and broke `formatDuration(59950)` (`"60 s"` instead of
+  `"1m 0s"`) and `1500` (`"2 s"`): `assertions.scored` **10/13 pass**; `repair.broke-neighbour`: "was
+  not kept: line 7 (formatDuration(59950)) now gives "60 s" instead of "1m 0s" … It was reverted to the
+  bytes saved before it, it does not count against this assertion, and the assertion is asked once more
+  in the same round". Asked once more with the same range.
+- 1,355.4 s: **13/13 pass**; `check.test` passed on both files; `approval.requested`; `run.complete` —
+  `awaiting-approval after 1355.4 s, 0 revision(s), 2 file(s) changed`.
+
+Both patches for `src/app/scene/genesis/integration/useIntegration.ts` are byte-identical
+(`evidence/engineering-h1-33-finalgreen-k1.patch` and `-k2.patch` in `docs/missions/h1-20/evidence/`).
+
+### 36.6 Applied to the real project
+
+`src/app/scene/genesis/integration/useIntegration.ts` now has, and `tests/useIntegration.test.ts` (her
+own test from the run) is in the tree:
+
+- `formatDuration`: line 269 `if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? '1m 0s' : \`${(ms / 1000).toFixed(1)} s\`;` and the new line `if (ms < 60_000 * 60) return \`${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s\`;`
+- `relativeTime`: `if (diff < 86_400_000) return \`${Math.floor(diff / 86_400_000)}d ${Math.floor((diff % 86_400_000) / 3_600_000)}h ago\`;` and the same expression as the final return.
+
+Real values in the project (node, `tsx`): `formatDuration(59950)` = `"1m 0s"`, `formatDuration(1500)` =
+`"1.5 s"`, `formatDuration(30000)` = `"30.0 s"`, `formatDuration(3600000)` = `"1h 0m"`,
+`relativeTime(now - 90000000, now)` = `"1d 1h ago"`.
+
+Tests: `tests/useIntegration.test.ts` — all 6 asserts pass (exit 0; `node --test` counts it as 1 pass);
+`tests/001-useIntegration.test.ts` — 2/2 pass; together with `tests/formatDuration.test.ts` and
+`tests/integration-studios.test.ts` 20/20 pass. No test was edited, loosened or skipped.
+
+Full suite (`evidence/full-suite-final22.log`, `npm test`): 4,246 tests, 4,198 pass, 15 fail, 33 skipped.
+Line-for-line name diff against `full-suite-final21.log` with timings stripped: **only additions** — the
+3 new tests in `tests/engineering-pathway-metrics.test.ts`, `tests/useIntegration.test.ts`, and the
+counts (`tests 4242 → 4246`, `pass 4194 → 4198`). The 15 failing test names and the 33 skipped are
+identical; no test was edited, loosened or skipped.
+
+### 36.7 Pictures
+
+- `shots/part33-1-live-k1-start.png` — k1 start: label `h1-33-finalgreen-k1`, LIVE, copy `internal-mxolgs6i-jj9feb`.
+- `shots/part33-2-live-k2-start.png` — k2 start: label `h1-33-finalgreen-k2`, LIVE, copy `internal-mxomk162-ztq0uy`.
+- `shots/part33-3-live-k1-scored-list.png` — k1's `assertions.listed` ("6 assertion(s) read from tests/useIntegration.test.ts … The repository's own tests/001-useIntegration.test.ts adds 7 case(s) to the same scored list … The run must pass every entry"), `assertions.scored` 8/13 naming each of the 13 entries, and `repair.planned` with the worked example for line 269.
+- `shots/part33-4-live-k1-repo-case-ask.png` — k1's 12/13 scored row and the `repair.planned` row for the repository's own case `tests/001-useIntegration.test.ts:26` (`266-279` whole declaration, line 270 named).
+- `shots/part33-5-live-k1-end-green.png` — k1 end rows: 13/13 pass, `check.test` passed on both test files, `approval.requested`, `run.complete awaiting-approval after 1765.8 s`.
+- `shots/part33-6-live-k2-scored-list.png` — k2's 8/13 scored row and first repair ask with the worked example, then 9/13 after her repair.
+- `shots/part33-7-live-k2-broke-neighbour.png` — k2's `repair.planned` for repo line 26, the 10/13 scored row and `repair.broke-neighbour` naming line 7 (`59950` gave `"60 s"` instead of `"1m 0s"`), reverted and asked again.
+- `shots/part33-8-live-k2-end-green.png` — k2 end rows: 13/13 pass, `check.test` passed on both test files, `approval.requested`, `run.complete awaiting-approval after 1355.4 s`.

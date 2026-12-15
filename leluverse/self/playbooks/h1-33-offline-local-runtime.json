@@ -176,6 +176,18 @@
         "Repeat the worked line in `repair.planned` so the live page shows it.",
         "Next: stop the revision pass when every listed assertion passes, or also score the repository's own `formatDuration` test so 305_000 is repaired."
       ]
+    },
+    {
+      "id": "score-the-repositorys-own-test-too",
+      "title": "Score the repository's own verifier cases beside her assertions and never stop at 6/6 on her six",
+      "kind": "rule",
+      "why": "Measured 2026-12-15 (`h1-33-finalgreen-k1`, `-k2`): with the repository's `tests/001-useIntegration.test.ts` cases (7 `formatDuration` cases, read verbatim) joined to her 6 assertions in one scored list of 13, both runs ended 13/13 and `awaiting-approval` (k1 1765.8 s, k2 1355.4 s, 0 revisions); one k2 reply broke a passing entry and was reverted as `repair.broke-neighbour`. Without the repository cases (PART 32) a 6/6 on her six was undone by the revision step because 305_000 → \"5m 5s\" failed.",
+      "steps": [
+        "Read every assert.equal case of tests/001-useIntegration.test.ts verbatim with `repositoryCasesInFile` and score them one by one beside her assertions with `REPOSITORY_CASE_SCORE_SCRIPT`.",
+        "Use the one-line range with the worked example only when the returning line computes its value from the parameter; use the whole declaration when the failing behaviour is in a later branch whose body is a constant.",
+        "Leave the repair loop only when every scored entry passes (her assertions and the repository cases); revert any text that breaks a passing entry and record it as `repair.broke-neighbour` with the entry named.",
+        "Apply only when both live runs end wholly green; then run the five real values, her test, the repository verifier and the full suite diff by name."
+      ]
     }
   ]
 }
