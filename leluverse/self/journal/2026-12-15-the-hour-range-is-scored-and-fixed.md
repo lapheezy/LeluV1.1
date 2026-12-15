@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: Score the hour range too — a fix for one range must not break a range that worked
 by: Freebuff
-commits: pending
+commits: 36f20e89
 playbooks: h1-33-offline-local-runtime
 ---
 
