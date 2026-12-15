@@ -1,7 +1,7 @@
 {
   "schema": "lelu.engineering.capabilities/1",
   "generated_by": "engineering/capabilities/probe.py",
-  "generated_utc": "2026-12-15T19:52:52+00:00",
+  "generated_utc": "2026-12-15T20:09:51+00:00",
   "environment": {
     "python": "3.12.3",
     "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
@@ -31,6 +31,7 @@
       "operations": [
         "boolean",
         "compare",
+        "components",
         "defects",
         "health",
         "inspect",
@@ -221,6 +222,7 @@
       "worker_operations": [
         "boolean",
         "compare",
+        "components",
         "defects",
         "health",
         "inspect",
@@ -296,6 +298,7 @@
       "worker_operations": [
         "boolean",
         "compare",
+        "components",
         "defects",
         "health",
         "inspect",
@@ -556,6 +559,7 @@
       "worker_operations": [
         "boolean",
         "compare",
+        "components",
         "defects",
         "health",
         "inspect",

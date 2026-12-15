@@ -1,0 +1,60 @@
+{
+  "panel_mm": [
+    120.0,
+    3.0,
+    70.0
+  ],
+  "curve": "z = 18 - 0.0018 * x^2, x in [-60, 60]",
+  "cutter": {
+    "watertight": true,
+    "triangles": 2248
+  },
+  "sheet_mm": {
+    "length": 80.0,
+    "width": 20.0,
+    "thickness": 5.0,
+    "overlap": 0.4
+  },
+  "cut_panel": {
+    "watertight": true,
+    "components": 1,
+    "triangles": 1928
+  },
+  "welded": {
+    "watertight": true,
+    "components": 1,
+    "triangles": 4504,
+    "volume_mm3": 26846.393
+  },
+  "teeth": {
+    "view": "front",
+    "boundary": "top",
+    "span": [
+      0.02,
+      0.98
+    ],
+    "mm_per_px": 0.025,
+    "columns": 4616,
+    "max_deviation_mm": 0.0127,
+    "rms_deviation_mm": 0.0072,
+    "reversals": 0,
+    "verdict": "PASS"
+  },
+  "cut_edge_vs_curve": {
+    "limit_mm": 0.05,
+    "max_deviation_mm": 0.0,
+    "vertices_checked": 962
+  },
+  "limits": {
+    "teeth_deviation_mm": 0.15,
+    "teeth_reversals": 0,
+    "edge_mm": 0.05
+  },
+  "pictures": {
+    "cut-panel-front": "proof-cut-panel-front.png",
+    "welded-front": "proof-welded-front.png",
+    "welded-3q": "proof-welded-3q.png",
+    "cut-panel-edge": "proof-cut-panel-edge.png"
+  },
+  "passed": true
+}

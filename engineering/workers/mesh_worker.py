@@ -744,6 +744,102 @@ def op_ragged_edge(params: dict) -> dict:
     return report
 
 
+def _face_component_labels(mesh):
+    """Connected component label for every face (vertices joined by edges)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    vertices = np.asarray(mesh.vertices, dtype=np.float64)
+    faces = np.asarray(mesh.faces, dtype=np.int64)
+    edges = np.asarray(mesh.edges_unique, dtype=np.int64)
+    n = len(vertices)
+    if len(edges) == 0:
+        return np.zeros(len(faces), dtype=np.int64), 0
+    graph = coo_matrix((np.ones(len(edges)), (edges[:, 0], edges[:, 1])), shape=(n, n))
+    count, labels = connected_components(graph, directed=False)
+    face_labels = labels[faces[:, 0]]
+    return face_labels, int(count)
+
+
+def op_components(params: dict) -> dict:
+    """Colour every connected piece of a mesh so the pieces can be seen and counted."""
+    _need_engine()
+    project_id = require(params, "project_id", str)
+    relative = require(params, "path", str)
+    name = safe_name(require(params, "name", str, default="components"))
+    max_pixels = int(params.get("max_pixels", 900))
+
+    mesh, source = _load_mesh(project_id, relative)
+    face_labels, count = _face_component_labels(mesh)
+    unique, sizes = np.unique(face_labels, return_counts=True)
+    order = np.argsort(-sizes)
+    total = int(sizes.sum())
+    stats = {
+        "component_count": count,
+        "faces_in_largest": int(sizes[order[0]]),
+        "largest_fraction": round(float(sizes[order[0]]) / total, 4),
+        "median_faces": int(np.median(sizes)),
+        "components_with_one_face": int((sizes == 1).sum()),
+        "components_under_10_faces": int((sizes < 10).sum()),
+        "triangle_count": total,
+    }
+
+    # Distinct colour per component: golden-ratio hue walk, shaded by the face normal.
+    index = np.arange(len(unique), dtype=np.float64)
+    hue = (index * 0.61803398875) % 1.0
+    colours = cv2.cvtColor(
+        np.stack([(hue * 180).astype(np.uint8), np.full(len(unique), 220, np.uint8), np.full(len(unique), 235, np.uint8)], axis=1)[:, None, :],
+        cv2.COLOR_HSV2BGR,
+    )[:, 0, :].astype(np.float64)
+    palette = {int(label): colours[i] for i, label in enumerate(unique)}
+    face_colour = np.array([palette[int(label)] for label in face_labels], dtype=np.float64)
+
+    import render_worker
+
+    up_axis = "z" if source.suffix.lower() not in {".glb", ".gltf"} else "y"
+    faces = np.asarray(mesh.faces, dtype=np.int64)
+    vertices = np.asarray(mesh.vertices, dtype=np.float64)
+    files = []
+    for label, view in (("front", render_worker._camera("front", None, None, up_axis=up_axis)), ("3q", render_worker._camera(None, 30.0, 20.0, up_axis=up_axis))):
+        forward, right, up = view
+        local = vertices - vertices.mean(axis=0)
+        mm = max(float(max(mesh.extents)) / 420.0, 0.01)
+        px = local @ right / mm
+        py = local @ up / mm
+        width = int(np.ceil(px.max() - px.min())) + 92
+        height = int(np.ceil(py.max() - py.min())) + 92
+        scale = max(width / max_pixels, height / max_pixels, 1.0)
+        width = int(width / scale)
+        height = int(height / scale)
+        step = mm * scale
+        sx = px / scale + 46 - px.min() / scale
+        sy = 46 + py.max() / scale - py / scale
+        normals = np.asarray(mesh.face_normals, dtype=np.float64)
+        light = -forward + 0.35 * up + 0.25 * right
+        light = light / np.linalg.norm(light)
+        shade = 0.45 + 0.55 * np.abs(normals @ light)
+        flat = np.clip(face_colour * shade[:, None], 0, 255).astype(np.uint8)
+        depth = local @ forward
+        triangles = np.stack([sx[faces], sy[faces]], axis=-1)
+        image, painted = render_worker._rasterise(triangles, (depth[faces[:, 0]], depth[faces[:, 1]], depth[faces[:, 2]]), flat, width, height)
+        render_worker._caption(
+            image,
+            [
+                f"components {label}  {count} pieces",
+                f"source {source.name}  {len(faces)} tris",
+                f"scale {step:.4f} mm/px  ({width} x {height} px)",
+            ],
+        )
+        out = project_path(project_id, f"observations/{name}-{label}.png")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(out), image)
+        files.append(file_record(out))
+
+    report = {"source": file_record(source), **stats, "files": files}
+    write_json(project_path(project_id, f"measurements/{name}-components.json"), report)
+    return report
+
+
 def _voxel_mesh(matrix, pitch: float, origin):
     """Build a closed blocky surface mesh from a filled boolean voxel grid."""
     padded = np.pad(matrix.astype(bool), 1, constant_values=False)
@@ -965,6 +1061,7 @@ OPERATIONS = {
     "ragged_edge": op_ragged_edge,
     "repair": op_repair,
     "revision_diff": op_revision_diff,
+    "components": op_components,
 }
 
 if __name__ == "__main__":
