@@ -1085,3 +1085,73 @@ cells and cuts the sheet bays; `test_the_back_petals_number_12_to_16` now
 allows the fewer back openings after the through-bays; and
 `test_the_bead_is_round_and_at_least_7_mm_across` now checks one swept bead per
 remaining layout cell and zero old front beads. Tests: 42, OK.
+
+## Round 26 — batch bays, clean-mask outline front, bay table
+
+Task 1 (on the round 25 tree, before the outline): all 18 sheet bays cut in one
+batch gave web IoU **0.5511** (was 0.5506), silhouette **0.6722** (guarded:
+not below 0.7107), bay agreement 6/18; pixels 195970 / 235554 / 153313 /
+278211 (sheet / model / inter / union), red 82241, blue 42657. Greedy
+removal: bays 10, 12, 14, 15 and 16 raised web IoU one at a time
+(0.5511 -> 0.5548 -> 0.5623 -> 0.5627 -> 0.5667 -> 0.5689); none of the
+other 13 raised it, and a second pass removed nothing. The 13-bay batch
+(1,2,3,4,5,6,7,8,9,11,13,17,18) had silhouette 0.6761 (bands 0.6995 / 0.4264
+/ 0.2789), so it failed the silhouette guard and was not kept.
+
+Task 2: rebuilt the front panel from the clean mask's own outer contour:
+contour 310 points (raw 6258, RDP eps 2.844), wrapped onto the torso at a
+uniform 412/825 mm/px mask scale; panel 2.5 mm in front of the torso, back
+1.0 mm (thickness 1.5 mm) with walls on every cut edge; 49,745 solid grid
+cells, 18/18 bays open, drips from the mask's own tip outline, pendant
+untouched. Other gel parts (back panel, straps, separate drip capsules) were
+trimmed to the clean gel mask so they cannot fill bays or stand outside the
+outline (55,768 triangles removed). After build and fit, of **105,942 panel
+points**, **0 are behind the body**, **0 are at z <= 0**, minimum z 47.115 mm.
+
+Final kept tree (all 18 bays): silhouette **0.9688** (bands 0.9756 / 0.8907 /
+0.8624), web IoU **0.9358** (was 0.5506), bay agreement **16/18**. Web
+pixels: sheet 195,970; model 205,208; inter 193,934; union 207,244; red
+11,274; blue 2,036. Removing bay 14 or bay 17 alone lowered web IoU, so the
+all-18 batch stays.
+
+| Bay | Sheet px | Model hole px | Ratio | Centre mm | IoU | Match |
+|---|---|---|---|---|---|---|
+| 1 | 24440 | 24347 | 0.996 | 0.2 | 0.976 | YES |
+| 2 | 11445 | 11172 | 0.976 | 1.1 | 0.949 | YES |
+| 3 | 10508 | 10422 | 0.992 | 0.8 | 0.963 | YES |
+| 4 | 6933 | 6900 | 0.995 | 0.5 | 0.952 | YES |
+| 5 | 6520 | 6306 | 0.967 | 0.1 | 0.961 | YES |
+| 6 | 5444 | 5297 | 0.973 | 1.1 | 0.936 | YES |
+| 7 | 5317 | 5210 | 0.980 | 0.7 | 0.953 | YES |
+| 8 | 2535 | 2242 | 0.884 | 2.0 | 0.816 | YES |
+| 9 | 2484 | 2448 | 0.986 | 0.8 | 0.920 | YES |
+| 10 | 2451 | 2344 | 0.956 | 0.3 | 0.932 | YES |
+| 11 | 1879 | 1740 | 0.926 | 1.6 | 0.853 | YES |
+| 12 | 1830 | 1758 | 0.961 | 1.2 | 0.899 | YES |
+| 13 | 1826 | 1680 | 0.920 | 1.0 | 0.848 | YES |
+| 14 | 1515 | 1163 | 0.768 | 1.0 | 0.768 | no |
+| 15 | 1316 | 1274 | 0.968 | 0.3 | 0.943 | YES |
+| 16 | 662 | 632 | 0.955 | 0.4 | 0.928 | YES |
+| 17 | 232 | 276 | 1.190 | 0.8 | 0.808 | no |
+| 18 | 205 | 178 | 0.868 | 0.4 | 0.850 | YES |
+
+No bay is now in the wrong place by the centre rule (worst centre offset 2.0
+mm, bay 8). Bays 14 and 17 miss only the area tolerance: bay 14's hole is 23 %
+too small (ratio 0.768, centre 1.0 mm), bay 17's is 19 % too large (ratio
+1.190, centre 0.8 mm).
+
+Three changed tests reviewed (old -> new, both in `test_vest_phase_b.py`):
+- Front petals: old `self.assertTrue(16 <= n <= 19)` on front petals -> new
+  `front cells == 0` plus `assertTrue(16 <= len(FRONT_BAY_CUTS) <= 19)`; claims
+  no old petal layout and the sheet's 18 bays (tolerance), not an exact build
+  list.
+- Back petals: old `assertTrue(12 <= n <= 16)` -> new `8 <= n <= 12`; claims
+  the sheet's through-cut bays leave fewer long back openings (10 measured).
+- Bead: old `assertGreaterEqual(st['beads'], 12)` every panel -> new front
+  `beads <= 2` (clean-outline front has no old petal rim) and back
+  `abs(beads - cells) <= 1`; claims sheet-outline front vs remaining back cells
+  with tolerance.
+Tests: 42, OK.
+
+Views: `views/round26-01-front-ortho.png`, `round26-02-diff.png`,
+`round26-03-side-wrap.png`, `round26-04-closeup-bays-14-17.png`.

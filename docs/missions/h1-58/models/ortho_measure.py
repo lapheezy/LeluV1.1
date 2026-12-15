@@ -237,18 +237,28 @@ def bay_agreement(path):
             if best is None or ov > best[0]:
                 best = (ov, j)
         agree = False
+        model_area = 0
+        centre_mm = None
+        iou = 0.0
         why = "no hole"
         if best is not None and best[0] > 0:
-            c = comps[best[1]]
+            ov, j = best
+            c = comps[j]
+            model_area = int(c["area"])
             area_err = abs(c["area"] - bay["area"]) / bay["area"]
             dist = float(np.hypot(c["cx"] - bay["cx"], c["cy"] - bay["cy"]))
+            centre_mm = round(dist * 0.765, 1)
             radius = (bay["area"] / np.pi) ** 0.5
             centre_err = dist / radius if radius > 0 else 9e9
+            union = int((bay["mask"] | comp_masks[j]).sum())
+            iou = round(float(ov) / union if union else 0.0, 3)
             agree = area_err <= 0.15 and centre_err <= 0.15
             why = f"area err {area_err:.2f}, centre err {centre_err:.2f}"
         if agree:
             ok += 1
-        rows.append(dict(n=i, area=bay["area"], agree=agree, why=why))
+        rows.append(dict(n=i, area=bay["area"], model_area=model_area,
+                         ratio=round(model_area / bay["area"], 3) if bay["area"] else 0.0,
+                         centre_mm=centre_mm, iou=iou, agree=agree, why=why))
     return ok, rows
 
 
@@ -307,7 +317,10 @@ def main():
           f"inter {counts['inter']}  union {counts['union']}  red {counts['red']}  blue {counts['blue']}")
     print(f"bay agreement {ba}/18")
     for r in rows:
-        print(f"  bay {r['n']:2d} area {r['area']:5d} {'YES' if r['agree'] else 'no ':3s} ({r['why']})")
+        cm = f"{r['centre_mm']:.1f}" if r['centre_mm'] is not None else "-"
+        print(f"  bay {r['n']:2d} area {r['area']:5d} hole {r['model_area']:5d} "
+              f"ratio {r['ratio']:.3f} centre {cm:>5s} mm iou {r['iou']:.3f} "
+              f"{'YES' if r['agree'] else 'no ':3s} ({r['why']})")
     if diff:
         write_diff(out, diff)
 

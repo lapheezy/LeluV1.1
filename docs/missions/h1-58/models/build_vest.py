@@ -200,8 +200,9 @@ def top_back(s):
 # read from the cleaned mask (sheet gel intersected with the hand cut), in the
 # mask's own 624 x 825 box at 0.765 mm per pixel. The mask box is mapped to the
 # model's front view: u across the projected width, v down the gel height.
-FRONT_BAY_CUTS = [1, 2, 3, 4, 7, 9, 11, 13, 17, 18]  # bay numbers cut through the gel (largest first trials)
+FRONT_BAY_CUTS = list(range(1, 19))  # round 26: all 18 sheet bays cut through the gel
 CLOSE_FRONT_OPENINGS = True   # round 25 step 3: close the 17 old front ovals
+USE_MASK_OUTLINE = True       # round 26: front boundary from the clean mask contour
 TOP_Y = 293.5             # top of the gel, from the shoulder straps
 HEM_FRAC = 584.0 / 825.0  # sheet hem row over the mask height (drip_table)
 H_TOTAL = 412.0           # measured gel height after the round 24 drip fix
@@ -1139,9 +1140,14 @@ def fit_to_sheet(mesh, limit=(0.45, 1.15)):
     want_w = np.array([p["width_over_height"] for p in prof["widths"]], float)
 
     gel = []
-    for i in range(len(mesh.parts)):
-        if any(MATERIALS[int(k)].get("gel") for k in np.unique(mesh._m[i])):
-            gel.append(mesh._v[i])
+    for part in mesh.parts:
+        if "outline" in part[0]:
+            # round 26: the clean-mask outline panel already has the sheet's
+            # own aspect ratio, so fit_to_sheet must not rescale or measure it.
+            continue
+        idx = mesh.parts.index(part)
+        if any(MATERIALS[int(k)].get("gel") for k in np.unique(mesh._m[idx])):
+            gel.append(mesh._v[idx])
     if not gel:
         return None
     V = np.vstack(gel)
@@ -1159,6 +1165,8 @@ def fit_to_sheet(mesh, limit=(0.45, 1.15)):
     fac = np.clip(fac, limit[0], limit[1])
     fac = 0.5 * fac + 0.25 * (np.roll(fac, 1) + np.roll(fac, -1))
     for i in range(len(mesh.parts)):
+        if "outline" in mesh.parts[i][0]:
+            continue
         v = mesh._v[i]
         k = np.interp((top - v[:, 1]) / H, bands, fac)
         v[:, 0] *= k
@@ -1205,6 +1213,10 @@ def build(with_form=False):
         # round 16: the front panel IS the cleaned mask; the bays are its bays
         import mask_panel as MP
         MP.mask_panel(m, front)
+    elif USE_MASK_OUTLINE:
+        # round 26: front outer edge from the clean mask's own contour
+        import mask_outline as MO
+        MO.front_outline_panel(m, front, FRONT_BAY_CUTS)
     else:
         front_rows = ([0, 0, 0, 0, 0] if CLOSE_FRONT_OPENINGS
                       else [6, 5, 5, 4, 3])
@@ -1251,6 +1263,16 @@ def build(with_form=False):
         body_form(m)
     if not USE_MASK_PANEL:
         fit_to_sheet(m)
+    if USE_MASK_OUTLINE and not USE_MASK_PANEL:
+        import mask_outline as MO
+        m = MO.trim_other_gel(m)
+        chk = MO.recheck_after_build()
+        st = MO.MASK_OUTLINE_STATS
+        print(f"  mask outline: {st['contour_points']} contour points (raw {st['contour_raw_points']}), "
+              f"{st['solid_cells']} solid cells, {st['bays_open_in_grid']}/{st['bays']} bays open, "
+              f"thickness {st['thickness_mm']} mm, {chk['points']} panel points, "
+              f"behind body {chk['behind_body']}, z<=0 {chk['z_nonpos']}, min z {chk['min_z']} mm",
+              f"; other gel trimmed {st['trimmed_tris_removed']}/{st['trimmed_tris_before']} triangles to outline")
     for nm in sorted(WEB_STATS):
         st = WEB_STATS[nm]
         print(f"  web {nm}: {st['cells']} openings placed, {st['openings']} open voids, "
