@@ -234,19 +234,19 @@ These are masks at 0.5 mm per pixel from the straight-on orthographic camera
 | `round31-diff.png` | Difference to the clean sheet mask: mostly grey overlap with red/blue rims at shoulders and contours. |
 
 
-## Round 32
+## Round 33
 
-- `round32-front.png`: front view; lowered solid shoulder sheets with shortened right hole.
-- `round32-back.png`: back view; sheets meet back panel, holes open.
-- `round32-3q.png`: three-quarter view of both shoulders.
-- `round32-shoulder-left-top.png`: top-down left shoulder close-up.
-- `round32-shoulder-right-top.png`: top-down right shoulder close-up.
-- `round32-shoulder-left-above-hidden.png`: above left shoulder, body hidden.
-- `round32-shoulder-right-above-hidden.png`: above right shoulder, body hidden.
-- `round32-hole-rim.png`: one hole rim close-up.
-- `round32-ref-left.png`: reference left shoulder crop.
-- `round32-compare-left.png`: reference vs model left shoulder compare.
-- `round32-ref-right.png`: reference right shoulder crop.
-- `round32-compare-right.png`: reference vs model right shoulder compare.
-- `round32-front-ortho.png`: front orthographic gel mask.
-- `round32-diff.png`: diff against clean sheet mask.
+- `round33-front.png`: front; guards-shape shoulders with ragged front edge teeth.
+- `round33-back.png`: back; shoulder top edges still ragged.
+- `round33-3q.png`: three-quarter; shoulder sheets show ragged edge teeth.
+- `round33-shoulder-left-top.png`: left top close-up; teeth along front edge.
+- `round33-shoulder-right-top.png`: right top close-up; teeth along front edge.
+- `round33-shoulder-left-above-hidden.png`: left hidden-body; teeth visible.
+- `round33-shoulder-right-above-hidden.png`: right hidden-body; teeth visible.
+- `round33-hole-rim.png`: hole rim close-up; rim smooth, front edge teeth remain.
+- `round33-ref-left.png`: reference left crop.
+- `round33-compare-left.png`: reference vs model left compare.
+- `round33-ref-right.png`: reference right crop.
+- `round33-compare-right.png`: reference vs model right compare.
+- `round33-front-ortho.png`: ortho mask; shoulder top edges still notched.
+- `round33-diff.png`: diff; red/blue rims remain at shoulder tops.

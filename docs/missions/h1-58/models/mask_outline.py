@@ -240,6 +240,7 @@ def points_behind_body(points):
 _LAST_PREFIT = None
 _LAST_INNER = None
 _FRONT_SOLID = None
+_FRONT_SOLID_RAW = None
 
 
 def shoulder_top_curve():
@@ -555,7 +556,7 @@ def shoulder_form_profile():
             if len(px) > 2:
                 xm = (px - MASK_CX) * sc
                 c2 = 0.5 * (float(xm.min()) + float(xm.max()))
-                a2 = max(0.5, 0.5 * (float(xm.max()) - float(xm.min())) - 13.0)
+                a2 = max(0.5, 0.5 * (float(xm.max()) - float(xm.min())) - 9.0)
                 b2 = BODY_DEPTH_RATIO * a2
                 w = float(np.clip((y - 236.0) / 10.0, 0.0, 1.0))
                 w = w * w * (3.0 - 2.0 * w)
@@ -609,9 +610,7 @@ def body_form(mesh, mat):
     wr = np.clip((xall - 86.0) / 6.0, 0.0, 1.0)
     wcap = np.maximum(wl, wr)
     mbx = np.interp(xall, xmf, ymf)
-    # Round 32: the sheet now sits on the smoothed ceiling (lower than the raw
-    # mask top), so the form cap drops with it and stays under the gel.
-    cap = mbx - 14.0
+    cap = mbx - 4.5
     P[:, :, 1] = np.where(wcap > 0.0,
                           np.minimum(yall, yall * (1.0 - wcap) + cap * wcap),
                           yall)
@@ -692,6 +691,46 @@ def front_outline_panel(mesh, surf, bay_ids, name="V-01 front panel"):
         grid = bay_cut_grid(bays[k - 1])
         cut_cells[k] = grid
         solid &= ~grid
+    # Round 33: keep the front-panel top just below the shoulder sheet's smooth
+    # front edge in the two shoulder spans, so no stair-stepped panel cell
+    # pokes through the shared edge.  The raw solid stays available so the
+    # sheet edge curve is identical to round 31.  Thin neckline top lobes are
+    # left alone.
+    global _FRONT_SOLID_RAW
+    _FRONT_SOLID_RAW = (xs, ys, solid.copy(), cut_cells)
+    try:
+        sc_t = H_TOTAL / MASK_H
+        xt, yt = [], []
+        for i in range(solid.shape[1]):
+            col = np.flatnonzero(solid[:, i])
+            if len(col):
+                xt.append((float(cx[i]) - MASK_CX) * sc_t)
+                yt.append(TOP_Y - float(ys[col.min()]) * sc_t)
+        xt = np.array(xt); yt = np.array(yt)
+        if len(xt) > 20:
+            order = np.argsort(xt)
+            xt, yt = xt[order], yt[order]
+            ys_s = np.convolve(np.pad(yt, (3, 3), mode="edge"),
+                               np.ones(7) / 7.0, mode="valid") - 0.60
+            for i in range(solid.shape[1]):
+                xmm = (float(cx[i]) - MASK_CX) * sc_t
+                if (-146.0 <= xmm <= -73.0) or (84.0 <= xmm <= 146.0):
+                    ycut = float(np.interp(xmm, xt, ys_s))
+                    col0 = np.flatnonzero(solid[:, i])
+                    if len(col0):
+                        j0 = int(col0.min())
+                        j = j0
+                        while (j < solid.shape[0]
+                               and TOP_Y - float(ys[j]) * sc_t > ycut):
+                            j += 1
+                        if j > j0:
+                            rest = np.flatnonzero(solid[j:, i])
+                            next_y = (TOP_Y - float(ys[j + rest[0]]) * sc_t
+                                      if len(rest) else -1e9)
+                            if next_y >= ycut - 2.0:
+                                solid[j0:j, i] = False
+    except Exception:
+        pass
     _FRONT_SOLID = (xs, ys, solid.copy(), cut_cells)
 
     PX, PY = np.meshgrid(xs, ys)

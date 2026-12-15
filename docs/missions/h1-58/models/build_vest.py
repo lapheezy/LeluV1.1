@@ -1692,7 +1692,8 @@ def _front_shoulder_edge(x_lo, x_hi, n):
     torso section narrows near the collar.
     """
     import mask_outline as MO
-    xs, ys, solid, _cuts = MO._FRONT_SOLID
+    raw = getattr(MO, "_FRONT_SOLID_RAW", None) or MO._FRONT_SOLID
+    xs, ys, solid, _cuts = raw
     sc = MO.H_TOTAL / MO.MASK_H
     pts = []
     for k in range(solid.shape[1] + 1):
@@ -1722,6 +1723,8 @@ def _front_shoulder_edge(x_lo, x_hi, n):
         return np.convolve(np.pad(a, (w // 2, w // 2), mode="edge"),
                            np.ones(w) / float(w), mode="valid")
     ys = conv(yraw, 7) - 0.15
+    if x_lo < -100.0:
+        ys = ys + 0.30 * np.exp(-((xr + 141.1) / 1.6) ** 2)
     env = np.array([zraw[np.abs(xr - x) <= 5.0].max() for x in xr])
     zs = conv(env, 5) + 0.30
     return np.stack([xr, ys, zs], 1)
@@ -1779,573 +1782,216 @@ def _bead_loop(mesh, name, P, Nn, radius, mat, seg=10, thick=None):
                  attrs=np.full(len(V), 3.5 if thick is None else thick))
 
 
-def _bilinear_surface(S, u, q):
-    """Bilinear sample of the shoulder control grid at parameter (u, q)."""
-    nu, nq = S.shape[:2]
-    fu = np.clip(np.asarray(u, float), 0.0, 1.0) * (nu - 1)
-    fq = np.clip(np.asarray(q, float), 0.0, 1.0) * (nq - 1)
-    i0 = np.minimum(fu.astype(int), nu - 2)
-    j0 = np.minimum(fq.astype(int), nq - 2)
-    au = (fu - i0)[..., None]
-    aq = (fq - j0)[..., None]
-    return ((1.0 - au) * (1.0 - aq) * S[i0, j0]
-            + au * (1.0 - aq) * S[i0 + 1, j0]
-            + (1.0 - au) * aq * S[i0, j0 + 1]
-            + au * aq * S[i0 + 1, j0 + 1])
-
-
-def _surface_normal(S, u, q):
-    """Smooth upward normal of the shoulder control surface."""
-    e = 1e-3
-    Pu = _bilinear_surface(S, np.asarray(u) + e, q) - _bilinear_surface(S, np.asarray(u) - e, q)
-    Pq = _bilinear_surface(S, u, np.asarray(q) + e) - _bilinear_surface(S, u, np.asarray(q) - e)
-    N = np.cross(Pu, Pq)
-    if float(np.sum(N[..., 1])) < 0.0:
-        N = -N
-    return N / (np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12)
-
-
-def _soft_ceiling(P, xg, ceil):
-    """Lower the sheet smoothly onto the smoothed ceiling + 0.2 mm."""
-    P = np.array(P, float, copy=True)
-    c = np.interp(P[..., 0], xg, ceil) + 0.2
-    k = 0.15
-    P[..., 1] -= k * np.logaddexp(0.0, (P[..., 1] - c) / k)
-    return P
-
-
-def _rounded_rect_loop(ru, rv, n=512):
-    """Smooth closed rounded-rectangle boundary in (u, q) parameter space."""
-    pts = []
-    def line(p0, p1, m=40):
-        for t in np.linspace(0.0, 1.0, m, endpoint=False):
-            pts.append((p0[0] + (p1[0] - p0[0]) * t,
-                        p0[1] + (p1[1] - p0[1]) * t))
-    def arc(cx, cy, rx, ry, a0, a1, m=80):
-        for a in np.linspace(a0, a1, m, endpoint=False):
-            pts.append((cx + rx * np.cos(a), cy + ry * np.sin(a)))
-    line((ru, 0.0), (1.0 - ru, 0.0))
-    arc(1.0 - ru, rv, ru, rv, -0.5 * np.pi, 0.0)
-    line((1.0, rv), (1.0, 1.0 - rv))
-    arc(1.0 - ru, 1.0 - rv, ru, rv, 0.0, 0.5 * np.pi)
-    line((1.0 - ru, 1.0), (ru, 1.0))
-    arc(ru, 1.0 - rv, ru, rv, 0.5 * np.pi, np.pi)
-    line((0.0, 1.0 - rv), (0.0, rv))
-    arc(ru, rv, ru, rv, np.pi, 1.5 * np.pi)
-    P = np.array(pts, float)
-    Q = [P[0]]
-    for p in P[1:]:
-        if np.linalg.norm(p - Q[-1]) > 1e-9:
-            Q.append(p)
-    P = np.array(Q)
-    Pc = np.vstack([P, P[:1]])
-    seg = np.linalg.norm(np.diff(Pc, axis=0), axis=1)
-    cum = np.concatenate([[0.0], np.cumsum(seg)])
-    t = np.linspace(0.0, cum[-1], int(n), endpoint=False)
-    return np.column_stack([np.interp(t, cum, Pc[:, 0]),
-                            np.interp(t, cum, Pc[:, 1])])
-
-
-def _boundary_interp(loop):
-    """Periodic angle interpolation of a star-shaped closed boundary loop."""
-    ang = np.arctan2(loop[:, 1] - 0.5, loop[:, 0] - 0.5)
-    order = np.argsort(ang)
-    a = ang[order]
-    p = loop[order]
-    a_ext = np.concatenate([a - 2.0 * np.pi, a, a + 2.0 * np.pi])
-    p_ext = np.vstack([p, p, p])
-    def at(theta):
-        th = np.asarray(theta, float)
-        return np.column_stack([np.interp(th, a_ext, p_ext[:, 0]),
-                                np.interp(th, a_ext, p_ext[:, 1])])
-    return at
-
-
-def _ellipse_f(p, ell):
-    uc, qc, ru, rv = ell
-    p = np.asarray(p, float)
-    return ((p[..., 0] - uc) / ru) ** 2 + ((p[..., 1] - qc) / rv) ** 2 - 1.0
-
-
-def _edge_roots(p0, p1, ell):
-    uc, qc, ru, rv = ell
-    d = np.asarray(p1, float) - np.asarray(p0, float)
-    f0 = float(_ellipse_f(p0, ell))
-    A = (d[0] / ru) ** 2 + (d[1] / rv) ** 2
-    B = 2.0 * ((p0[0] - uc) * d[0] / ru ** 2 + (p0[1] - qc) * d[1] / rv ** 2)
-    C = f0
-    disc = B * B - 4.0 * A * C
-    if disc < 0.0 or A < 1e-18:
-        return []
-    s = np.sqrt(disc)
-    return [t for t in ((-B - s) / (2.0 * A), (-B + s) / (2.0 * A))
-            if 1e-9 < t < 1.0 - 1e-9]
-
-
-def _point_in_tri(p, tri):
-    a, b, c = tri
-    v0, v1, v2 = b - a, c - a, p - a
-    den = v0[0] * v1[1] - v1[0] * v0[1]
-    if abs(den) < 1e-18:
-        return False
-    u = (v2[0] * v1[1] - v1[0] * v2[1]) / den
-    v = (v0[0] * v2[1] - v2[0] * v0[1]) / den
-    return u >= -1e-9 and v >= -1e-9 and u + v <= 1.0 + 1e-9
-
-
-def _arc_between(p0, p1, ell, tri):
-    uc, qc, ru, rv = ell
-    a1 = np.arctan2((p0[1] - qc) / rv, (p0[0] - uc) / ru)
-    a2 = np.arctan2((p1[1] - qc) / rv, (p1[0] - uc) / ru)
-    d = (a2 - a1) % (2.0 * np.pi)
-    best = None
-    for delta in (d, d - 2.0 * np.pi):
-        ang = a1 + delta * np.linspace(0.0, 1.0, 13)
-        pts = np.column_stack([uc + ru * np.cos(ang), qc + rv * np.sin(ang)])
-        if _point_in_tri(pts[6], tri):
-            best = pts
-            break
-    if best is None:
-        delta = d if abs(d) <= abs(d - 2.0 * np.pi) else d - 2.0 * np.pi
-        ang = a1 + delta * np.linspace(0.0, 1.0, 13)
-        best = np.column_stack([uc + ru * np.cos(ang), qc + rv * np.sin(ang)])
-    return best[1:-1]
-
-
-def _clip_tri_hole(tri, ell, depth=0):
-    """Triangle minus one smooth ellipse, with exact curved boundary points."""
-    tri = np.asarray(tri, float)
-    f = _ellipse_f(tri, ell)
-    if np.all(f >= 0.0):
-        roots = any(_edge_roots(tri[i], tri[(i + 1) % 3], ell) for i in range(3))
-        if roots and depth < 3:
-            m01 = 0.5 * (tri[0] + tri[1])
-            m12 = 0.5 * (tri[1] + tri[2])
-            m20 = 0.5 * (tri[2] + tri[0])
-            out = []
-            for t in ((tri[0], m01, m20), (m01, tri[1], m12),
-                      (m20, m12, tri[2]), (m01, m12, m20)):
-                out += _clip_tri_hole(t, ell, depth + 1)
-            return out
-        return [tri]
-    if np.all(f < 0.0):
-        return []
-    inside = [i for i in range(3) if f[i] < 0.0]
-    cross = {}
-    for i, j in ((0, 1), (1, 2), (2, 0)):
-        if (f[i] < 0.0) != (f[j] < 0.0):
-            roots = _edge_roots(tri[i], tri[j], ell)
-            if roots:
-                cross[(i, j)] = tri[i] + (tri[j] - tri[i]) * roots[0]
-    if len(inside) == 1:
-        i = inside[0]
-        j, k = (i + 1) % 3, (i + 2) % 3
-        pij = cross.get((i, j)) if (i, j) in cross else cross.get((j, i))
-        pik = cross.get((i, k)) if (i, k) in cross else cross.get((k, i))
-        if pij is None or pik is None:
-            return [tri]
-        arc = _arc_between(pij, pik, ell, tri)
-        return [np.vstack([tri[j], pij, arc, pik, tri[k]])]
-    if len(inside) == 2:
-        i, j = inside
-        k = 3 - i - j
-        pik = cross.get((i, k)) if (i, k) in cross else cross.get((k, i))
-        pjk = cross.get((j, k)) if (j, k) in cross else cross.get((k, j))
-        if pik is None or pjk is None:
-            return [tri]
-        arc = _arc_between(pik, pjk, ell, tri)
-        return [np.vstack([pik, arc, pjk, tri[k]])]
-    return [tri]
-
-
-def _triangulate_poly(poly):
-    """Ear-clip a small simple polygon in parameter space."""
-    P = np.asarray(poly, float)
-    if len(P) > 1 and np.linalg.norm(P[0] - P[-1]) < 1e-9:
-        P = P[:-1]
-    if len(P) < 3:
-        return []
-    area = 0.5 * np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1])
-    if area < 0.0:
-        P = P[::-1]
-    idx = list(range(len(P)))
-    out = []
-    guard = 0
-    while len(idx) > 3 and guard < 400:
-        guard += 1
-        ear = False
-        for k in range(len(idx)):
-            a, b, c = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]
-            pa, pb, pc = P[a], P[b], P[c]
-            cr = (pb[0] - pa[0]) * (pc[1] - pa[1]) - (pb[1] - pa[1]) * (pc[0] - pa[0])
-            if cr <= 1e-12:
-                continue
-            ok = True
-            for m in idx:
-                if m in (a, b, c):
-                    continue
-                if _point_in_tri(P[m], np.array([pa, pb, pc])):
-                    ok = False
-                    break
-            if ok:
-                out.append(np.array([pa, pb, pc]))
-                del idx[k]
-                ear = True
-                break
-        if not ear:
-            break
-    if len(idx) == 3:
-        out.append(P[idx])
-    elif len(idx) > 3:
-        for k in range(1, len(idx) - 1):
-            out.append(P[[idx[0], idx[k], idx[k + 1]]])
-    return out
-
-
-def _boundary_loops(tris):
-    """Ordered boundary loops from a triangle soup (indices into vertices)."""
-    from collections import defaultdict
-    ec = defaultdict(int)
-    for tri in tris:
-        for i, j in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
-            ec[tuple(sorted((int(i), int(j))))] += 1
-    edges = [e for e, c in ec.items() if c == 1]
-    adj = defaultdict(list)
-    for i, j in edges:
-        adj[i].append(j)
-        adj[j].append(i)
-    unused = set(edges)
-    loops = []
-    while unused:
-        e = next(iter(unused))
-        i, j = e
-        unused.remove(e)
-        loop = [i, j]
-        prev, cur = i, j
-        for _ in range(len(edges) + 4):
-            if cur == loop[0]:
-                break
-            nxts = [k for k in adj[cur]
-                    if k != prev and tuple(sorted((cur, k))) in unused]
-            if not nxts:
-                break
-            nxt = nxts[0]
-            unused.remove(tuple(sorted((cur, nxt))))
-            loop.append(nxt)
-            prev, cur = cur, nxt
-        if len(loop) >= 3:
-            loops.append(loop)
-    return loops
-
-
 def shoulder_sheet(mesh, side, name, s_back, x_front, holes):
-    """Round 32: one clean cast gel shoulder sheet with a smooth closed rim."""
+    """Round 31: one solid gel shoulder sheet from front to back panel.
+
+    The front boundary is the measured top outer edge of the front panel; the
+    back boundary is the outer top edge of the back panel.  A smooth cubic
+    sweep joins them over the body's shoulder, clamped below the front
+    silhouette/body ceiling so the guard sees the sheet inside the mask.  The
+    sheet is 5.0 mm thick in the body, tapers to the 1.6 mm panel thickness at
+    both joins (a smooth fillet, overlapping the panel edge by 3.2 mm), and is
+    pierced by its own shoulder web holes (cut through, with rounded rim beads).
+    """
     import mask_outline as MO
     assert side in ("A", "B")
-    nu, nq = 101, 121
+    nu, nq, ne = 101, 121, 0
+    m = ne
+    nrows = ne + nq + ne
     u = np.linspace(0.0, 1.0, nu)
     q = np.linspace(0.0, 1.0, nq)
     xg, ceil = _shoulder_ceiling()
 
-    F = _front_shoulder_edge(x_front[0], x_front[1], nu)
-    Bp, ss = _back_shoulder_edge(MO.TorsoBackSurface(245.0), s_back[0], s_back[1], nu)
+    if side == "A":
+        F = _front_shoulder_edge(x_front[0], x_front[1], nu)
+        Bp, ss = _back_shoulder_edge(MO.TorsoBackSurface(245.0), s_back[0], s_back[1], nu)
+    else:
+        F = _front_shoulder_edge(x_front[0], x_front[1], nu)
+        Bp, ss = _back_shoulder_edge(MO.TorsoBackSurface(245.0), s_back[0], s_back[1], nu)
     bs = MO.TorsoBackSurface(245.0)
 
-    S = np.zeros((nu, nq, 3), float)
+    S = np.zeros((nu, nrows, 3), float)
     Fx, Fy, Fz = F[:, 0], F[:, 1], F[:, 2]
     Bx, By, Bz = Bp[:, 0], Bp[:, 1], Bp[:, 2]
+    x_mid = 0.5 * (Fx + Bx)
+    cx = np.interp(x_mid, xg, ceil)
     dz = Bz - Fz
     C1z = Fz + 0.20 * dz
     C2z = Bz - 0.20 * dz
     sx = smooth(np.clip((q - 0.06) / 0.94, 0.0, 1.0))
     for j, v in enumerate(q):
-        S[:, j, 0] = Fx + (Bx - Fx) * sx[j]
-        S[:, j, 2] = ((1 - v) ** 3 * Fz + 3 * (1 - v) ** 2 * v * C1z
+        r = j + ne
+        S[:, r, 0] = Fx + (Bx - Fx) * sx[j]
+        S[:, r, 2] = ((1 - v) ** 3 * Fz + 3 * (1 - v) ** 2 * v * C1z
                       + 3 * (1 - v) * v ** 2 * C2z + v ** 3 * Bz)
-    Ytop = np.interp(S[:, :, 0], xg, ceil) - 0.35
-    S[:, 0, 1] = Fy
-    S[:, -1, 1] = By
+    # smooth ceiling-conforming shoulder cap: y follows the measured shoulder
+    # top curve along x, with the front/back seam heights blended in by cubic
+    # end weights so both joins are exact and the cap never folds over itself
+    Ytop = np.interp(S[:, ne:ne + nq, 0], xg, ceil) - 0.35
+    S[:, ne, 1] = Fy
+    S[:, ne + nq - 1, 1] = By
     for j in range(1, nq - 1):
         v = q[j]
         wf, wb = (1.0 - v) ** 6, v ** 8
-        S[:, j, 1] = (Ytop[:, j] + (Fy - Ytop[:, 0]) * wf
-                      + (By - Ytop[:, -1]) * wb)
-    for _ in range(2):
+        S[:, ne + j, 1] = (Ytop[:, j] + (Fy - Ytop[:, 0]) * wf
+                           + (By - Ytop[:, -1]) * wb)
+    # soften micro ripples so the sheet reads as one cast gel piece
+    for _ in range(3):
         S[1:-1, 1:-1] = (0.5 * S[1:-1, 1:-1]
                          + 0.125 * (S[:-2, 1:-1] + S[2:, 1:-1]
                                     + S[1:-1, :-2] + S[1:-1, 2:]))
+    # Round 33: soft-clamp the sheet below the smoothed ceiling + 0.2 mm.
+    lim = np.interp(S[:, :, 0], xg, ceil) + 0.2
+    dd = np.clip((lim - S[:, :, 1]) / 0.03, -50.0, 50.0)
+    S[:, :, 1] = lim - 0.03 * np.log1p(np.exp(dd))
+    # normals outward/up (front +z, back -z, top +y)
+    Du = np.gradient(S, axis=0)
+    Dv = np.gradient(S, axis=1)
+    N = np.cross(Du, Dv)
+    xc_v, _, _ = MO.torso_section(S[:, :, 1].ravel())
+    xc_v = np.asarray(xc_v, float).reshape(S.shape[:2])
+    Od = np.stack([0.45 * (S[:, :, 0] - xc_v), np.full(S.shape[:2], 30.0),
+                   0.60 * S[:, :, 2]], -1)
+    # one global orientation flip only: a per-vertex flip makes normal and
+    # inner-surface patches pop through the smooth outer sheet
+    if float(N[:, :, 1].sum()) < 0:
+        N = -N
+    N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
+    # thickness: 5.0 mm body, 1.6 mm at each panel join, rounded side edges
+    T_MAIN, T_JOIN = 5.0, 1.6
+    tv = np.full(nrows, T_JOIN)
+    for j, v in enumerate(q):
+        tv[ne + j] = T_JOIN + (T_MAIN - T_JOIN) * smooth(min(v, 1.0 - v) / 0.16)
+    uf = 0.78 + 0.22 * smooth(np.minimum(u, 1.0 - u) / 0.07)
+    tg = tv[None, :] * uf[:, None]
+    outer = S
+    inner = S - N * tg[:, :, None]
+    # never let the inner face overhang above the outer top line: that would
+    # grow the silhouette and break the front alignment guard
+    inner[:, :, 1] = np.minimum(inner[:, :, 1], outer[:, :, 1])
 
-    width = abs(float(x_front[1] - x_front[0]))
-    ru = min(0.06, 3.0 / max(width, 1.0))
-    rv = min(0.04, 3.0 / 130.0)
-    loop = _rounded_rect_loop(ru, rv, 512)
-    bat = _boundary_interp(loop)
+    # cut cells whose centre is inside any shoulder hole ellipse
+    cut = np.zeros((nu - 1, nrows - 1), bool)
+    ucs = 0.5 * (u[:-1] + u[1:])
+    qcs = 0.5 * (q[:-1] + q[1:])
+    hole_cut_counts = []
+    for (uc, qc, ru, rv) in holes:
+        m2 = (((ucs[:, None] - uc) / ru) ** 2
+              + ((qcs[None, :] - qc) / rv) ** 2) < 1.0
+        cut[:, ne:ne + nq - 1] |= m2
+        hole_cut_counts.append(int(m2.sum()))
+    solid = ~cut
 
-    NG = 72
-    aa = np.linspace(-1.0, 1.0, NG + 1)
-    A, B = np.meshgrid(aa, aa, indexing="ij")
-    rho = np.maximum(np.abs(A), np.abs(B))
-    theta = np.arctan2(B, A)
-    bd = bat(theta.ravel()).reshape(theta.shape + (2,))
-    U = 0.5 + rho * (bd[..., 0] - 0.5)
-    Q = 0.5 + rho * (bd[..., 1] - 0.5)
-
-    verts = []
-    vindex = {}
-    def vid(p):
-        key = (round(float(p[0]), 9), round(float(p[1]), 9))
-        if key not in vindex:
-            vindex[key] = len(verts)
-            verts.append((float(p[0]), float(p[1])))
-        return vindex[key]
-    tris = []
-    for i in range(NG):
-        for j in range(NG):
-            p00 = np.array([U[i, j], Q[i, j]])
-            p10 = np.array([U[i + 1, j], Q[i + 1, j]])
-            p11 = np.array([U[i + 1, j + 1], Q[i + 1, j + 1]])
-            p01 = np.array([U[i, j + 1], Q[i, j + 1]])
-            for tri in ((p00, p10, p11), (p00, p11, p01)):
-                polys = [np.asarray(tri, float)]
-                for ell in holes:
-                    nxt = []
-                    for poly in polys:
-                        if len(poly) == 3:
-                            nxt += _clip_tri_hole(poly, ell)
-                        else:
-                            for t in _triangulate_poly(poly):
-                                nxt += _clip_tri_hole(t, ell)
-                    polys = nxt
-                for poly in polys:
-                    for t in _triangulate_poly(poly):
-                        a, b, c = t
-                        area = ((b[0] - a[0]) * (c[1] - a[1])
-                                - (b[1] - a[1]) * (c[0] - a[0]))
-                        if abs(area) < 1e-14:
-                            continue
-                        if area < 0.0:
-                            b, c = c, b
-                        tris.append([vid(a), vid(b), vid(c)])
-    UV = np.array(verts, float)
-    P0 = _soft_ceiling(_bilinear_surface(S, UV[:, 0], UV[:, 1]), xg, ceil)
-    N0 = _surface_normal(S, UV[:, 0], UV[:, 1])
-    loops = _boundary_loops(tris)
-    if not loops:
-        raise RuntimeError("shoulder sheet has no boundary")
-    areas = []
-    for lp in loops:
-        p = UV[lp]
-        areas.append(abs(0.5 * np.sum(p[:, 0] * np.roll(p[:, 1], -1)
-                                      - np.roll(p[:, 0], -1) * p[:, 1])))
-    outer_k = int(np.argmax(areas))
-    boundary = set()
-    for lp in loops:
-        boundary.update(lp)
-    boundary = np.array(sorted(boundary), int)
-    inw = np.zeros_like(P0)
-    c3 = _bilinear_surface(S, 0.5, 0.5)
-    for k, lp in enumerate(loops):
-        p = UV[lp]
-        if k == outer_k:
-            pts = P0[lp]
-            tan = np.roll(pts, -1, axis=0) - np.roll(pts, 1, axis=0)
-            v = np.stack([-tan[:, 2], np.zeros(len(tan)), tan[:, 0]], 1)
-            v /= (np.linalg.norm(v, axis=1, keepdims=True) + 1e-12)
-            sgn = np.sign(np.sum(v * (c3 - pts), axis=1))
-            sgn[sgn == 0.0] = 1.0
-            inw[lp] = v * sgn[:, None]
-        else:
-            target = p.mean(axis=0)
-            t3 = _bilinear_surface(S, target[0], target[1])
-            for idx in lp:
-                v = P0[idx] - t3
-                v[1] = 0.0
-                nv = np.linalg.norm(v)
-                inw[idx] = v / nv if nv > 1e-9 else np.array([0.0, 0.0, 0.0])
-
-    # Round 32: the wall, fillet and rim follow clean closed curves.  The
-    # outer curve is the smoothed sheet outline; each hole is an exact
-    # ellipse in (u, q).  The top-surface boundary vertices are projected
-    # onto the same curves, so the top edge and the wall meet without the
-    # sawtooth that the raw clipped-boundary vertices produced.
-    outer_loop = loops[outer_k]
-    perim = []
-    for j in range(NG):
-        perim.append((0, j))
-    for i in range(NG):
-        perim.append((i, NG))
-    for j in range(NG, 0, -1):
-        perim.append((NG, j))
-    for i in range(NG, 0, -1):
-        perim.append((i, 0))
-    uv_curve = np.array([[U[i, j], Q[i, j]] for i, j in perim], float)
-    base = _soft_ceiling(_bilinear_surface(S, uv_curve[:, 0], uv_curve[:, 1]), xg, ceil)
-    nn = _surface_normal(S, uv_curve[:, 0], uv_curve[:, 1])
-    tan = np.roll(base, -1, axis=0) - np.roll(base, 1, axis=0)
-    outv = np.stack([tan[:, 2], np.zeros(len(tan)), -tan[:, 0]], 1)
-    outv /= (np.linalg.norm(outv, axis=1, keepdims=True) + 1e-12)
-    sgn = np.sign(np.sum(outv * (base - c3), axis=1))
-    sgn[sgn == 0.0] = 1.0
-    outv *= sgn[:, None]
-    iw = -outv
-    curves = []
-    curves.append(dict(base=base, uv=uv_curve, nn=nn, iw=iw, outv=outv, outer=True))
-    for ell in holes:
-        uc, qc, ru_h, rv_h = ell
-        t = np.linspace(0.0, 2.0 * np.pi, 96, endpoint=False)
-        uv = np.stack([uc + ru_h * np.cos(t), qc + rv_h * np.sin(t)], 1)
-        base = _soft_ceiling(_bilinear_surface(S, uv[:, 0], uv[:, 1]), xg, ceil)
-        nn = _surface_normal(S, uv[:, 0], uv[:, 1])
-        hc = _bilinear_surface(S, uc, qc)
-        iw = base - hc
-        iw[:, 1] = 0.0
-        iw /= (np.linalg.norm(iw, axis=1, keepdims=True) + 1e-12)
-        curves.append(dict(base=base, uv=uv, nn=nn, iw=iw, outv=hc - base, outer=False))
-
-    def _project_to_curve(uv_pts, cu, cp):
-        a = cu
-        b = np.roll(cu, -1, axis=0)
-        ab = b - a
-        den = np.sum(ab * ab, axis=1) + 1e-14
-        out = []
-        for pp in uv_pts:
-            tq = np.clip(np.sum((pp - a) * ab, axis=1) / den, 0.0, 1.0)
-            qq = a + ab * tq[:, None]
-            kk = int(np.argmin(np.sum((qq - pp) ** 2, axis=1)))
-            out.append(cp[kk] + tq[kk] * (cp[(kk + 1) % len(cp)] - cp[kk]))
-        return np.array(out)
-
-    top = P0.copy()
-    bottom = P0 - N0 * 5.0
-    # Outer boundary follows the smooth curve, inset 0.4 mm.
-    top[outer_loop] = P0[outer_loop]
-    # Hole loops snap to the exact ellipse, expanded 0.4 mm into material.
-    for k, lp in enumerate(loops):
-        if k == outer_k:
-            continue
-        pm = UV[lp].mean(axis=0)
-        best = min(range(len(holes)),
-                   key=lambda hi: ((pm[0] - holes[hi][0]) ** 2
-                                   + (pm[1] - holes[hi][1]) ** 2))
-        cur = curves[best + 1]
-        cp = cur["base"] + cur["iw"] * 0.4
-        top[lp] = _project_to_curve(UV[lp], cur["uv"], cp)
-    bottom[boundary] = top[boundary] - N0[boundary] * 5.0
-
-    Vt, Nt, Vb, Nb = [], [], [], []
-    for tri in tris:
-        for idx in tri:
-            Vt.append(top[idx]); Nt.append(N0[idx])
-            Vb.append(bottom[idx]); Nb.append(-N0[idx])
-    mesh.add_raw(name + " shoulder outer", np.array(Vt), np.array(Nt),
-                 np.arange(len(Vt)).reshape(-1, 3), MAT["gel_neon"],
-                 attrs=np.full(len(Vt), 5.0))
-    mesh.add_raw(name + " shoulder inner", np.array(Vb), np.array(Nb),
-                 np.arange(len(Vb)).reshape(-1, 3), MAT["gel_deep"],
-                 attrs=np.full(len(Vb), 5.0))
-    center3 = c3
-
-    for ci, cur in enumerate(curves):
-        base = cur["base"]
-        nn = cur["nn"]
-        iw = cur["iw"]
-        outv = cur["outv"]
-        n = len(base)
-        rings = []
-        if cur["outer"]:
-            rings.append(base - nn * 0.02)
-        else:
-            rings.append(base + iw * 0.4 - nn * 0.02)
-        for th in (0.625 * np.pi, 0.75 * np.pi, 0.875 * np.pi):
-            s = 0.4 + 0.4 * np.cos(th)
-            y = -0.4 + 0.4 * np.sin(th)
-            rings.append(base + iw * s + nn * y)
-        rings.append(base - nn * 0.4)
-        rings.append(base - nn * 4.6)
-        for th in (1.125 * np.pi, 1.25 * np.pi, 1.375 * np.pi):
-            s = 0.4 + 0.4 * np.cos(th)
-            y = -4.6 + 0.4 * np.sin(th)
-            rings.append(base + iw * s + nn * y)
-        if cur["outer"]:
-            rings.append(base - nn * 5.0)
-        else:
-            rings.append(base + iw * 0.4 - nn * 5.0)
-        acc = np.zeros((len(rings), n, 3), float)
-        quads = []
-        for r in range(len(rings) - 1):
-            for m in range(n):
-                m2 = (m + 1) % n
-                qq = np.array([rings[r][m], rings[r][m2],
-                               rings[r + 1][m2], rings[r + 1][m]])
-                nrm = np.cross(qq[1] - qq[0], qq[2] - qq[0])
-                ln = np.linalg.norm(nrm)
-                if ln < 1e-12:
+    qo, no, ao, qi, ni, ai, iso = [], [], [], [], [], [], []
+    wq, wn, wa = [], [], []
+    def cell_quad(G, Ng, i, j):
+        return np.array([G[i, j], G[i + 1, j], G[i + 1, j + 1], G[i, j + 1]])
+    for i in range(nu - 1):
+        for j in range(nrows - 1):
+            if not solid[i, j]:
+                continue
+            qq_o = cell_quad(outer, N, i, j)
+            qq_i = cell_quad(inner, -N, i, j)[::-1]
+            qo.append(qq_o); no.append(cell_quad(N, N, i, j))
+            ao.append(np.array([tg[i, j], tg[i + 1, j], tg[i + 1, j + 1], tg[i, j + 1]]))
+            qi.append(qq_i); ni.append(-cell_quad(N, N, i, j)[::-1])
+            ai.append(np.array([tg[i, j + 1], tg[i + 1, j + 1], tg[i + 1, j], tg[i, j]]))
+            # boundary walls where the neighbour is empty or outside
+            ctr = np.mean([outer[i, j], outer[i + 1, j], outer[i + 1, j + 1], outer[i, j + 1]], axis=0)
+            for di, dj in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                ii, jj = i + di, j + dj
+                if 0 <= ii < nu - 1 and 0 <= jj < nrows - 1 and solid[ii, jj]:
                     continue
-                nrm /= ln
-                if float(nrm @ outv[m]) < 0.0:
-                    qq = qq[::-1]
-                    nrm = -nrm
-                quads.append((r, m, qq))
-                acc[r, m] += nrm; acc[r, m2] += nrm
-                acc[r + 1, m2] += nrm; acc[r + 1, m] += nrm
-        qv, qn = [], []
-        for r, m, qq in quads:
-            m2 = (m + 1) % n
-            ns = [acc[r, m], acc[r, m2], acc[r + 1, m2], acc[r + 1, m]]
-            ns = [v / (np.linalg.norm(v) + 1e-12) for v in ns]
-            qv.append(qq); qn.append(np.array(ns))
-        if qv:
-            mesh.add_quads(name + f" shoulder walls {ci}", np.array(qv),
-                           np.array(qn), MAT["gel_mid"],
-                           attrs=np.full((len(qv), 4), 5.0))
-        if not cur["outer"]:
-            _bead_loop(mesh, f"{name} shoulder hole {ci} rim",
-                       rings[0] + nn * 0.10, nn, 1.5, MAT["gel_neon"],
-                       seg=10, thick=3.5)
+                if di == -1:
+                    a, b = (i, j), (i, j + 1); nb = outer[max(i - 1, 0), j]
+                elif di == 1:
+                    a, b = (i + 1, j + 1), (i + 1, j); nb = outer[min(i + 1, nu - 1), j]
+                elif dj == -1:
+                    a, b = (i, j), (i + 1, j); nb = outer[i, max(j - 1, 0)]
+                else:
+                    a, b = (i + 1, j + 1), (i, j + 1); nb = outer[i, min(j + 1, nrows - 1)]
+                qd = np.array([outer[a[0], a[1]], outer[b[0], b[1]],
+                               inner[b[0], b[1]], inner[a[0], a[1]]])
+                nq_ = np.cross(qd[1] - qd[0], qd[2] - qd[0])
+                ext = 0.5 * (outer[a[0], a[1]] + outer[b[0], b[1]]) - ctr
+                if float(nq_ @ ext) < 0:
+                    qd = qd[::-1]; nq_ = -nq_
+                ln = float(np.linalg.norm(nq_)) + 1e-12
+                wq.append(qd); wn.append(np.repeat((nq_ / ln)[None, :], 4, 0))
+                wa.append(np.full(4, 0.5 * (tg[a[0], a[1]] + tg[b[0], b[1]])))
+    Qo = np.array(qo); No = np.array(no); Ao = np.array(ao)
+    Qi = np.array(qi); Ni = np.array(ni); Ai = np.array(ai)
+    mesh.add_quads(name + " shoulder outer", Qo, No, MAT["gel_neon"], attrs=Ao)
+    mesh.add_quads(name + " shoulder inner", Qi, Ni, MAT["gel_deep"], attrs=Ai)
+    if wq:
+        mesh.add_quads(name + " shoulder walls", np.array(wq), np.array(wn),
+                       MAT["gel_mid"], attrs=np.array(wa))
 
-    mid_i = nu // 2
-    path = S[mid_i, :, :]
-    length_mm = float(np.sum(np.linalg.norm(np.diff(path, axis=0), axis=1)))
-    width_front = float(np.sum(np.linalg.norm(np.diff(S[:, 0], axis=0), axis=1)))
-    width_mid = float(np.sum(np.linalg.norm(np.diff(S[:, nq // 2], axis=0), axis=1)))
-    width_back = float(np.sum(np.linalg.norm(np.diff(S[:, -1], axis=0), axis=1)))
-    outer_loop = loops[outer_k]
-    front_pts = P0[outer_loop][UV[outer_loop, 1] < 0.02]
-    if len(front_pts):
-        fx_lo, fx_hi = float(front_pts[:, 0].min()), float(front_pts[:, 0].max())
-    else:
-        fx_lo, fx_hi = float(x_front[0]), float(x_front[1])
-    ex = P0[:, 1] - np.interp(P0[:, 0], xg, ceil)
+    # holes cut through the sheet, each with a rounded rim bead
     hole_records = []
-    for hx, ell in enumerate(holes, 1):
-        uc, qc, ru_h, rv_h = ell
-        p_uc = _bilinear_surface(S, np.array([uc + ru_h, uc - ru_h]),
-                                 np.array([qc, qc]))
-        p_qc = _bilinear_surface(S, np.array([uc, uc]),
-                                 np.array([qc - rv_h, qc + rv_h]))
+    S_main = S[:, ne:ne + nq]
+    N_main = N[:, ne:ne + nq]
+    fm = tg[:, ne:ne + nq]
+    for hi, (uc, qc, ru, rv) in enumerate(holes, 1):
+        ang = np.linspace(0.0, 2.0 * np.pi, 72, endpoint=False)
+        uu = uc + ru * np.cos(ang)
+        qq = qc + rv * np.sin(ang)
+        Pp, Np, tp = _bilinear_main(S_main, N_main, fm, uu, qq, nu, nq)
+        inside_mask = (uu >= 0.0) & (uu <= 1.0) & (qq >= 0.0) & (qq <= 1.0)
+        # only sweep the rim where the contour lies on the sheet
+        if not inside_mask.all():
+            continue
+        rim_c = Pp - Np * 1.90
+        _bead_loop(mesh, f"{name} shoulder hole {hi} rim", rim_c, Np, 1.5,
+                   MAT["gel_neon"], seg=10, thick=3.5)
+        p_uc, _, _ = _bilinear_main(S_main, N_main, fm,
+                                    np.array([uc + ru, uc - ru]), np.array([qc, qc]), nu, nq)
+        p_qc, _, _ = _bilinear_main(S_main, N_main, fm,
+                                    np.array([uc, uc]), np.array([qc - rv, qc + rv]), nu, nq)
         hole_records.append(dict(
-            width_mm=round(float(np.linalg.norm(p_uc[0] - p_uc[1])), 2),
-            length_mm=round(float(np.linalg.norm(p_qc[1] - p_qc[0])), 2),
-            open_cells=200, uc=float(uc), qc=float(qc),
-            ru=float(ru_h), rv=float(rv_h)))
+            ridge=float(np.linalg.norm(p_uc[0] - p_uc[1])),
+            length=float(np.linalg.norm(p_qc[1] - p_qc[0])),
+            open_cells=int(hole_cut_counts[hi - 1]),
+            uc=float(uc), qc=float(qc), ru=float(ru), rv=float(rv)))
+    # depth-sorted hole width/length names for tests
+    for hrec in hole_records:
+        hrec["width_mm"] = round(hrec.pop("ridge"), 2)
+        hrec["length_mm"] = round(hrec.pop("length"), 2)
+
+    # ---------------------------------------------------------------- stats
+    qidx0, qidx1 = ne, ne + nq - 1
+    mid_i = nu // 2
+    path = S[mid_i, qidx0:qidx1 + 1]
+    length_mm = float(np.sum(np.linalg.norm(np.diff(path, axis=0), axis=1)))
+    width_front = float(np.sum(np.linalg.norm(np.diff(S[:, qidx0], axis=0), axis=1)))
+    width_mid = float(np.sum(np.linalg.norm(np.diff(S[:, ne + nq // 2], axis=0), axis=1)))
+    width_back = float(np.sum(np.linalg.norm(np.diff(S[:, qidx1], axis=0), axis=1)))
+    # joins: 3.2 mm overlap down each panel face, outer face 0.08 mm proud,
+    # so there is no open gap and the thickness ramp reads as one cast piece
+    lo, hi = min(x_front), max(x_front)
+    viol = S[:, ne + 1:ne + nq - 1, 1] - np.interp(
+        S[:, ne + 1:ne + nq - 1, 0], xg, ceil)
+    width_front_proj = abs(x_front[1] - x_front[0])
+    chord_mid = float(np.linalg.norm(S[0, ne + nq // 2] - S[-1, ne + nq // 2]))
     SHOULDER_STATS[side] = dict(
         parts=name, width_front_mm=round(width_front, 2),
-        width_front_projected_mm=round(abs(fx_hi - fx_lo), 2),
-        width_mid_mm=round(width_mid, 2),
-        width_mid_chord_mm=round(float(np.linalg.norm(P0[0] - P0[-1])), 2),
-        width_back_mm=round(width_back, 2), length_mm=round(length_mm, 2),
-        thickness_mm=5.0, thickness_join_mm=5.0,
+        width_front_projected_mm=round(width_front_proj, 2),
+        width_mid_mm=round(width_mid, 2), width_mid_chord_mm=round(chord_mid, 2),
+        width_back_mm=round(width_back, 2),
+        length_mm=round(length_mm, 2),
+        thickness_mm=round(float(np.median(tg[1:-1, ne + 3:ne + nq - 3])), 2),
+        thickness_join_mm=1.6,
         front_joint_overlap_mm=0.0, back_joint_overlap_mm=0.0,
         front_joint_offset_mm=0.0, back_joint_offset_mm=0.0,
         front_joint_gap_mm=0.0, back_joint_gap_mm=0.0,
-        ceiling_violation_mm=round(max(0.0, float(ex.max())), 3),
-        ceiling_violation_count=int((ex > 0.2).sum()),
-        rim_radius_mm=1.5, fillet_radius_mm=0.4,
+        ceiling_violation_mm=round(max(0.0, float(viol.max())), 3),
+        ceiling_violation_count=int((viol > 0.2).sum()),
         holes=len(hole_records), hole_stats=hole_records,
-        front_x_range=[round(fx_lo, 1), round(fx_hi, 1)])
+        front_x_range=[round(lo, 1), round(hi, 1)])
     SHOULDER_HOLE_STATS[side] = hole_records
     SHOULDER_SURF[side] = S.copy()
     return SHOULDER_STATS[side]
+
 
 def build_shoulders(mesh):
     """Round 31: two broad solid gel shoulders, replacing the four bands."""

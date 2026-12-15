@@ -1566,73 +1566,23 @@ target, and the slot between the two pad outlines is visible.
 - The sheet rises up to about 1.7 mm above the smoothed ceiling in places.
 
 
-## Round 32: clean cast shoulder sheets (local only, not pushed)
+## Round 33: shoulder edge guard recovery (local only)
 
-- `models/build_vest.py`: shoulder top surfaces stay on the clipped O-grid, but
-  outer walls/fillets now follow the O-grid perimeter and each hole wall
-  follows an exact ellipse in (u, q). Hole boundary vertices snap to the
-  ellipses; the outer top edge sits on the perimeter curve. Wall 5.0 mm,
-  fillet 0.4 mm, hole rim bead radius 1.5 mm.
-- Right large hole `rv` changed from 0.130 to 0.069. Measured hole lengths:
-  left **32.1 / 31.5 / 23.3 mm** (widths 13.6 / 17.1 / 10.4); right
-  **30.6 mm** (width 20.9) and 25.8 mm (width 8.0).
-- Sheet soft ceiling clamp: **0 points above ceiling + 0.2 mm**; worst
-  0.200 mm left and right (round 31: 1.751 / 1.577 mm).
-- Sheet widths front/mid/back: left **96.97 / 88.63 / 74.17 mm**, length
-  130.60 mm; right **108.62 / 97.92 / 85.99 mm**, length 166.57 mm.
-  Front projected spans left **67.5 mm**, right **57.3 mm**; joins 0.000 mm.
-- `models/mask_outline.py`: display-form shoulder cap lowered (mask top -14 mm;
-  shoulder profile inset 13 mm) so the form stays under the lowered sheet.
-  No panel trim is kept.
-- `models/test_vest_phase_b.py`: ceiling limit tightened to 0.2 mm with zero
-  violations, and right large hole length asserted 26..32 mm. Test count 46.
-
-### Guards and tests
-
-- `test_vest_phase_b`: **46 tests, OK**.
-- Outline IoU **0.9519** (limit >= 0.968; round 31 **0.9695**) — **moved down, fails limit**.
-- Web IoU **0.9104** (limit >= 0.945; round 31 **0.9467**) — **moved down, fails limit**.
-- Bays **18/18** open; back gap unchanged 33,966 points, 0.062 / 1.802 /
-  2.993 mm, over 3 mm **0**; largest back move 0.095 mm.
-- Front gap inner-to-body 1.142 / 1.745 / 2.171 mm; drip contacts below hem 0.
-
-### Pictures (one caption each)
-
-- `views/round32-front.png`: front view on the form; both shoulder sheets sit
-  lower on the ceiling with the shortened right large hole.
-- `views/round32-back.png`: back view on the form; shoulder sheets join the
-  back panel and show the open holes.
-- `views/round32-3q.png`: three-quarter view showing both shoulder sheets,
-  holes and lower ceiling seating together.
-- `views/round32-shoulder-left-top.png`: top-down left shoulder close-up; three
-  oval holes with smooth rim beads and the lowered sheet edge.
-- `views/round32-shoulder-right-top.png`: top-down right shoulder close-up; two
-  oval holes with the shortened large hole and smooth rim beads.
-- `views/round32-shoulder-left-above-hidden.png`: above-left product-only view
-  with the body hidden; the sheet top and hole curves are visible.
-- `views/round32-shoulder-right-above-hidden.png`: above-right product-only
-  view with the body hidden; shortened large hole and rim beads.
-- `views/round32-hole-rim.png`: close-up of one hole rim showing the 1.5 mm
-  rounded bead on the outer face.
-- `views/round32-ref-left.png`: reference left shoulder crop copied at mask
-  scale for the compare.
-- `views/round32-compare-left.png`: reference left shoulder crop (left) beside
-  the model front-ortho shoulder crop (right), matched in height.
-- `views/round32-ref-right.png`: reference right shoulder crop copied at mask
-  scale for the compare.
-- `views/round32-compare-right.png`: reference right shoulder crop (left)
-  beside the model front-ortho shoulder crop (right), matched in height.
-- `views/round32-front-ortho.png`: front orthographic gel mask of the final
-  tree; shows the remaining ragged top-edge notches at the shoulder sheets.
-- `views/round32-diff.png`: difference to the clean sheet mask; red/blue rims
-  are larger at the shoulder tops than round 31.
-
-### Remaining gaps
-
-- The shoulder rim is cleaner where the smooth curves are used, but the
-  orthographic gel mask still shows ragged notches along the shoulder top
-  edges, and silhouette/web IoU dropped below their limits. The front panel
-  top and hole clipping still interact at the sheet edge.
-- The right neck-corner spike is removed in the front compare, but the right
-  top close-up still shows small teeth along the back/neck edge.
-- Compare pictures use a matched-height crop, not an exact 2x same-scale crop.
+- Restarted from round 31 `581db6eb`. Carried over only the ceiling soft
+  clamp at +0.2 mm, the right large hole at 30.6 mm, and the 1.5 mm rim bead.
+- Front-panel top cells in the shoulder spans are trimmed below the sheet
+  front-edge curve. The edge curve is taken from the raw panel solid so the
+  round-31 silhouette is kept.
+- Guards: outline **0.9695** (round 31: 0.9695), web **0.9471** (round 31:
+  0.9467), bays **18/18**, back gap unchanged, drip contacts 0.
+- Ceiling: **0** points above +0.2 mm; worst **0.200 mm** both sides.
+- Right large hole: **30.6 x 20.9 mm**; left holes 13.6 x 32.1, 17.1 x 31.5,
+  11.0 x 21.9 mm.
+- Notch metric (panel top over sheet edge curve): left max **0.231 mm**,
+  right max **-0.097 mm**; count over 0.3 mm **0** both sides.
+- `test_vest_phase_b`: 46 tests, OK (ceiling limit 0.2 mm, zero violations,
+  right large hole 26..32 mm).
+- Pictures: 14 `round33-*` views in `views/`. All 14 were opened. The guards
+  and notch metric pass, but the close-ups, hole-rim, hidden-body and
+  front-ortho views still show large green triangular teeth along the
+  shoulder front edges. The notch metric does not capture those visual teeth.
