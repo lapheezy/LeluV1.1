@@ -1939,3 +1939,145 @@ export function relativeTime(at: number | null | undefined, now = Date.now()): s
 `npm test`, log `evidence/full-suite-final15.log`: 4,228 tests, 4,180 pass, 15 fail, 33 skipped,
 exit 1. The 15 failures are the same names as in `full-suite-final14.log` (`diff` of the `✖` lines is
 empty), so this part added 3 tests and broke none.
+
+## 30. Refuse text that leaves the range, and never score a file that stopped loading
+
+PART 29 ended with her final-round text for `formatDuration` also declaring a second
+`export function relativeTime`, the module refused to load, and every assertion scored with no actual
+and no expected. This part refuses that text before it is applied and keeps a checkpoint of the whole
+file for every repair. Two runs were made. Both ended at 5/6: `relativeTime` is fixed, `formatDuration`
+still gives `"60.0 s"`, and the run stopped on the per-assertion cap after it refused her final-round
+text for `formatDuration` as off-surface.
+
+### 30.1 What changed
+
+**`repair.off-surface`.** `offSurfaceFinding(symbol, rangeText, replacement)` reads the replacement
+before anything is written. It is refused when:
+
+- it adds an `export` the offered range did not have, or drops the `export` it had (the exported names
+  of the range and of the replacement must be the same set);
+- it declares a function, class, const, let, var, interface, type or enum at module scope other than
+  the declaration whose range was offered;
+- it declares the same name twice at module scope.
+
+Only module-scope declarations count, so a `const hours` inside the function body is not a second
+declaration. The record says only the rule: *"the replacement must keep the export of the offered range
+and add no other"*, *"…must declare only the one symbol of the offered range"*, *"…declares the same
+name twice"*. It never names the text she wrote. The refused text is not written and does not count; its turn in
+that round is spent (see 30.5).
+
+**Checkpoint and restore.** Before applying, the run reads and keeps the whole file's bytes
+(`copy.read`). After applying, it runs the checks and takes the score once **without recording it**
+(`scoreOnce` / `recordScores` are split, so an unloadable file never produces an `assertions.scored`
+record). A file is unloadable when the test output shows a transform error, a duplicate declaration or
+a missing module (`moduleLoadFailure`), or when every assertion scores with no actual and no expected.
+Then the run:
+
+1. records `module.unloadable` with what the loader said;
+2. writes the saved bytes back, exactly;
+3. records `repair.reverted` — does not count against the assertion's two;
+4. runs the checks and scores again on the restored file (so the current score is real);
+5. sets the history to her text with empty actual and expected, and asks that assertion again once,
+   with the line `YOUR LAST TEXT FOR THESE LINES DID NOT LOAD.` beside her text and what it gave.
+
+The run also records `module.unloadable` at the start and asks for no repair when the file does not load
+before any repair.
+
+**Unchanged:** the assertion list from her test file, one score per assertion, the declaration each
+assertion calls as the kept range, replacement only at 600 tokens, history in the second ask, the final
+round, `repair.repeated`, and the caps (two applied and loadable repairs per assertion, twelve per run,
+twenty-five minutes).
+
+### 30.2 Tests, before the live runs
+
+All 36 tests in `tests/engineering-pathway-metrics.test.ts` pass; three are new:
+
+- *"a replacement that leaves the surface of the offered declaration is refused"* — a local `const`
+  inside the body is accepted; a second `export function`, a dropped `export`, a module-scope `const`,
+  and the same name twice are refused; `moduleLoadFailure` is true for the real duplicate-export error
+  and false for an assertion failure.
+- *"an off-surface text is refused, not applied, and the assertion is asked again in the final round"* —
+  `repair.off-surface` once, with the rule only and without the name `relativeTime`; the marker text is
+  never written to the copy; only the text that stayed on the surface is applied; the assertion is asked
+  again in the final round and the run reaches `awaiting-approval`.
+- *"a replacement that breaks the file is reverted to the exact saved bytes, does not count, and is
+  asked again with the did-not-load line"* — a text on the surface that makes the module unloadable
+  (it calls an undefined name, so every assertion scores with empty actual and expected):
+  `module.unloadable` once, `repair.reverted` once, the copy receives exactly `TWO_HELPERS` back, the
+  next ask carries `YOUR LAST TEXT FOR THESE LINES DID NOT LOAD.` beside her text, the next repair is
+  still "Repair 1" (the reverted one did not count), and no `assertions.scored` record contains
+  `gives ""`.
+
+All 99 tests in `tests/engineering-*.test.ts` pass.
+
+### 30.3 The runs
+
+| run | status | wall | repairs applied | off-surface | reverted | repeats | first score | final score | applied |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `h1-33-onsurface-k1` | `revisions-exhausted` (`run.failed`) | 1,385.5 s | 3 | 1 | 0 | 0 | 2/6 | 5/6 | no |
+| `h1-33-onsurface-k2` | `revisions-exhausted` (`run.failed`) | 1,393.5 s | 3 | 1 | 0 | 0 | 2/6 | 5/6 | no |
+
+Records `docs/missions/h1-20/evidence/engineering-h1-33-onsurface-k1.json`, `-k2.json` and patches
+`-k1.patch`, `-k2.patch`; logs `evidence/h1-33-onsurface-k1.log`, `-k2.log`; progress
+`evidence/live-run-onsurface-k1.txt`, `-k2.txt`. Copies `internal-mxo7q2bw-hkwe47` (`k1`) and
+`internal-mxo8pn4r-yxvlhb` (`k2`).
+
+**The same shape in both runs** (seconds from the start of the repair block):
+
+| `k1` / `k2` | what |
+| --- | --- |
+| 0.0 / 0.0 | score 2/6: line 7 `"60.0 s"`, line 12 `"25h ago"`, line 13 `"24h ago"`, line 14 `"48h ago"` |
+| 0.1 / 0.1 → 114.8 / 100.5 | Repair 1, `formatDuration … 59950 ms`, range 266-279, applied; score 2/6 (line 7 still `"60.0 s"`) |
+| 168.3 / 160.1 → 263.3 / 250.1 | Repair 1, `relativeTime … '1d 1h ago'`, range 281-288, applied; score 4/6 (lines 12, 13, 14 pass) |
+| 360.6 / 310.9 | `repair.final-round`; `repair.planned` Repair 2 (final round) for `formatDuration`, range 266-279 |
+| 553.7 / 447.0 | **`repair.off-surface`**: *Repair 2 for "formatDuration should return '1m 0s' for 59950 ms" was refused: the replacement must keep the export of the offered range and add no other. It was not applied and does not count.* |
+| 553.7 / 447.0 | `repair.planned` Repair 2 (final round) for `relativeTime`, range 281-289 |
+| 674.4 / 573.2 | Repair 2 (final round) for `relativeTime` applied; score 5/6 |
+| 729.8 / 656.1 | `repair.capped` (only `formatDuration` fails); `run.failed` |
+
+`k1` and `k2` stop there. The patch shows the two applied edits that matter: a line added to
+`formatDuration` below the `ms < 60_000` branch (which still catches 59950 first), and the `relativeTime`
+body that now prints `1d 1h ago` for 25 hours. `formatDuration(59950)` still gives `"60.0 s"`;
+`relativeTime(now - 90000000)` gives `"1d 1h ago"`.
+
+**No `module.unloadable` and no `repair.reverted` happened live.** The off-surface rule refused her
+duplicate-export text before it was applied, so the file never stopped loading. The revert path and the
+did-not-load line are proven by the tests above, not by these runs. `repair.repeated` also did not fire.
+
+### 30.4 Pictures
+
+- `shots/part27-1-live-k1-start.png` — `h1-33-onsurface-k1`, LIVE, 31 s, copy `internal-mxo7q2bw-hkwe47`.
+- `shots/part27-2-live-k1-ended.png` — top of the `k1` page: *elapsed 1637 s · RUN ENDED*;
+  `objective.analysed` 112.8 s, symbols 266-278 / 280-287, range printed 185.8 s.
+- `shots/part27-3-live-k1-offsurface.png` — `k1` at 1,016–1,385 s: `repair.off-surface` 1209.4 s (the
+  rule only); `repair.planned` Repair 2 (final round) for `relativeTime` 281-289 at 1209.4 s; applied
+  1330.1 s; `assertions.scored` 1385.5 s *5/6 pass … line 7 FAIL, gives "60.0 s", expects "1m 0s"*;
+  `repair.capped` 1385.5 s; `run.failed` 1385.5 s.
+- `shots/part27-4-live-k2-start.png` — `h1-33-onsurface-k2`, LIVE, 18 s, copy `internal-mxo8pn4r-yxvlhb`.
+- `shots/part27-5-live-k2-ended.png` — top of the `k2` page: *elapsed 1520 s · RUN ENDED*;
+  `objective.analysed` 211.3 s, range printed 311.3 s.
+- `shots/part27-6-live-k2-offsurface.png` — `k2` at 1,048–1,393 s: `repair.off-surface` 1184.4 s;
+  `repair.planned` Repair 2 (final round) for `relativeTime` 281-289; applied 1310.6 s;
+  `assertions.scored` 1393.5 s *5/6 pass*; `repair.capped` 1393.5 s; `run.failed` 1393.5 s.
+
+### 30.5 What this measured, and the next change the runs show
+
+- **No green. Nothing applied.** At HEAD, from a real node run: `formatDuration(59950) = "60.0 s"` and
+  `relativeTime(now - 90000000) = "25h ago"`. Both defects stand in the real project.
+- **The off-surface rule worked live, twice.** In both runs her final-round text for the `formatDuration`
+  range was refused untouched; the file stayed loadable and the run went on to fix `relativeTime` (5/6).
+- **The rule cost `formatDuration` its last turn.** The refused text was never applied, yet the
+  assertion's final-round turn was spent on it, so the run capped while `formatDuration` had only one
+  applied repair.
+- **Next change the runs show:** a refused text must not spend the assertion's turn. When a replacement
+  is refused as off-surface (or is unusable), ask that same assertion again once in the same round, and
+  state the rule plainly in that ask — that a replacement for a declaration must declare exactly that
+  one symbol, with the export the range had, and no other declaration. The rule names no text and no
+  value. And the `repair.capped` record should say what was true for each assertion (applied count,
+  refusals, repeats) rather than "repaired twice".
+
+### 30.6 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final16.log`: 4,231 tests, 4,183 pass, 15 fail, 33 skipped,
+exit 1. The 15 failures are the same names as in `full-suite-final14.log` and `-final15.log` (`diff` of
+the `✖` lines is empty), so this part added 3 tests and broke none.

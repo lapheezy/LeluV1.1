@@ -20,7 +20,9 @@ import {
   assertionLines,
   assertionsInTestFile,
   failingAssertions,
+  moduleLoadFailure,
   normalizeCodeText,
+  offSurfaceFinding,
   pickAssertionTest,
   readAssertionScores,
   judgeStatedRange,
@@ -1153,20 +1155,26 @@ function assertionOutput(message: string, actual: string, expected: string, line
 }
 
 /** A copy whose test command answers with a scripted list of outputs. */
-function scriptedCopy(outputs: string[], scoreReplies: string[] = []): IsolatedCopy & { written: Map<string, string> } {
+function scriptedCopy(
+  outputs: string[],
+  scoreReplies: string[] = [],
+): IsolatedCopy & { written: Map<string, string>; history: Array<{ path: string; content: string }> } {
   const written = new Map<string, string>();
+  const history: Array<{ path: string; content: string }> = [];
   let call = 0;
   let scoreCall = 0;
   return {
     id: "copy-per-assert",
     root: "/tmp/copy-per-assert",
     written,
+    history,
     async read(path: string) {
       if (path === "src/only.ts") return TWO_HELPERS;
       return written.get(path) ?? null;
     },
     async write(path: string, content: string) {
       written.set(path, content);
+      history.push({ path, content });
     },
     async list(prefix: string) {
       return prefix === "src" ? ["src/only.ts"] : ["tests/only.test.ts"];
@@ -1188,7 +1196,7 @@ function scriptedCopy(outputs: string[], scoreReplies: string[] = []): IsolatedC
     async diff(paths) {
       return paths.map((path) => ({ path, status: "added" as const, addedLines: 1, removedLines: 0, patch: "" }));
     },
-  } as unknown as IsolatedCopy & { written: Map<string, string> };
+  } as unknown as IsolatedCopy & { written: Map<string, string>; history: Array<{ path: string; content: string }> };
 }
 
 test("each failing assertion is read with its own name, actual and expected", () => {
@@ -1536,4 +1544,119 @@ test("the same text twice stops asking that assertion and moves on", async () =>
   assert.match(repeated[1], /repeated your own last text for those lines a second time; it was not applied, it does not count, and that assertion is not asked again/);
   assert.equal(run.status, "failed");
   assert.equal(run.failure?.kind, "revisions-exhausted");
+});
+
+/**
+ * PART 27 — REFUSE TEXT THAT LEAVES THE RANGE, AND NEVER SCORE A FILE THAT
+ * STOPPED LOADING.
+ */
+const RANGE_TEXT = 'export function formatDuration(ms: number): string {\n  return "one";\n}';
+const PASS_SCORE = scoreLine([{ line: 4, pass: true }]);
+const EMPTY_SCORE = scoreLine([
+  { line: 4, pass: false, actual: "", expected: "", message: "The symbol \"relativeTime\" has already been declared" },
+]);
+const BROKEN_OUTPUT = [
+  "node:internal/modules/run_main:107",
+  "    triggerUncaughtException(",
+  "Error: Transform failed with 2 errors:",
+  '/tmp/copy-per-assert/src/only.ts:8:16: ERROR: Multiple exports with the same name "relativeTime"',
+  '/tmp/copy-per-assert/src/only.ts:8:16: ERROR: The symbol "relativeTime" has already been declared',
+].join("\n");
+
+test("a replacement that leaves the surface of the offered declaration is refused", () => {
+  assert.equal(
+    offSurfaceFinding("formatDuration", RANGE_TEXT, 'export function formatDuration(ms: number): string {\n  const hours = 1;\n  return `${hours}`;\n}'),
+    null,
+    "a local const inside the body is not a second declaration",
+  );
+  assert.match(
+    offSurfaceFinding("formatDuration", RANGE_TEXT, 'export function formatDuration(ms: number): string {\n  return "two";\n}\n\nexport function relativeTime(ms: number): string {\n  return "x";\n}') ?? "",
+    /keep the export of the offered range and add no other/,
+    "a second exported declaration is off the surface",
+  );
+  assert.match(
+    offSurfaceFinding("formatDuration", RANGE_TEXT, 'function formatDuration(ms: number): string {\n  return "two";\n}') ?? "",
+    /keep the export of the offered range/,
+    "dropping the export is off the surface",
+  );
+  assert.match(
+    offSurfaceFinding("formatDuration", RANGE_TEXT, 'export function formatDuration(ms: number): string {\n  return "two";\n}\n\nconst other = 1;') ?? "",
+    /declare only the one symbol/,
+    "a second declaration at module scope is off the surface",
+  );
+  assert.match(
+    offSurfaceFinding("formatDuration", RANGE_TEXT, 'export function formatDuration(ms: number): string {\n  return "two";\n}\n\nexport function formatDuration(ms: number): string {\n  return "three";\n}') ?? "",
+    /declares the same name twice/,
+  );
+  assert.equal(moduleLoadFailure(BROKEN_OUTPUT), true);
+  assert.equal(moduleLoadFailure("AssertionError [ERR_ASSERTION]: 60.0 s !== 1m 0s"), false);
+});
+
+test("an off-surface text is refused, not applied, and the assertion is asked again in the final round", async () => {
+  const T_OFF = 'export function formatDuration(ms: number): string {\n  return "off-surface-marker";\n}\n\nexport function relativeTime(ms: number): string {\n  return "off-surface-marker";\n}';
+  const T_GOOD = 'export function formatDuration(ms: number): string {\n  return "1m 0s";\n}';
+  const stub = oneAssertStub([T_OFF, T_GOOD]);
+  const copy = scriptedCopy(
+    [assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4), "✔ formatDuration prints 1m 0s (0.4ms)"],
+    [ONE_ASSERT_SCORE, PASS_SCORE],
+  );
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+
+  const refused = run.attribution.filter((entry) => entry.action === "repair.off-surface").map((entry) => entry.detail);
+  assert.equal(refused.length, 1);
+  assert.match(refused[0], /was refused: the replacement must keep the export of the offered range and add no other\. It was not applied and does not count\./);
+  assert.equal(refused[0].includes("relativeTime"), false, "the record does not name the function she should not add");
+  assert.equal(copy.history.some((entry) => entry.content.includes("off-surface-marker")), false, "the refused text was never written");
+  assert.equal(run.attribution.filter((entry) => entry.action === "repair.applied").length, 1, "only the text that stayed on the surface was applied");
+  assert.match(run.attribution.filter((entry) => entry.action === "repair.applied")[0].detail, /Repair 1( \(final round\))? for/);
+  assert.equal(stub.seen.length, 2, "the refused text, then the final-round ask");
+  assert.match(run.attribution.find((entry) => entry.action === "repair.final-round")?.detail ?? "", /Final round, one at a time, for "formatDuration should return '1m 0s' for 59950 ms"/);
+  assert.equal(run.status, "awaiting-approval", run.summary);
+});
+
+test("a replacement that breaks the file is reverted to the exact saved bytes, does not count, and is asked again with the did-not-load line", async () => {
+  /* On the surface, but the module cannot load: the name it calls does not exist. */
+  const T_BAD = 'export function formatDuration(ms: number): string {\n  return missingName(ms);\n}';
+  const T_GOOD = 'export function formatDuration(ms: number): string {\n  return "1m 0s";\n}';
+  const stub = oneAssertStub([T_BAD, T_GOOD]);
+  const copy = scriptedCopy(
+    [
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4),
+      "ReferenceError: missingName is not defined",
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4),
+      "✔ formatDuration prints 1m 0s (0.4ms)",
+    ],
+    [ONE_ASSERT_SCORE, EMPTY_SCORE, ONE_ASSERT_SCORE, PASS_SCORE],
+  );
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+
+  const unloadable = run.attribution.filter((entry) => entry.action === "module.unloadable").map((entry) => entry.detail);
+  assert.equal(unloadable.length, 1);
+  assert.match(unloadable[0], /left src\/only\.ts unable to load, so no score is taken from it/);
+  const reverted = run.attribution.filter((entry) => entry.action === "repair.reverted").map((entry) => entry.detail);
+  assert.equal(reverted.length, 1);
+  assert.match(reverted[0], /was reverted: src\/only\.ts was put back to the bytes saved before it was applied\. It does not count against this assertion/);
+  assert.equal(
+    copy.history.some((entry) => entry.path === "src/only.ts" && entry.content === TWO_HELPERS),
+    true,
+    "the revert wrote the exact bytes saved before the repair",
+  );
+  assert.equal(stub.seen.length, 2, "the text that did not load, then one more ask");
+  assert.match(stub.seen[1], /YOUR LAST TEXT FOR THESE LINES\nexport function formatDuration[\s\S]*missingName[\s\S]*YOUR LAST TEXT FOR THESE LINES DID NOT LOAD\./, "her text, and the fact that it did not load");
+  const applied = run.attribution.filter((entry) => entry.action === "repair.applied").map((entry) => entry.detail);
+  assert.equal(applied.length, 2);
+  assert.match(applied[1], /Repair 1( \(final round\))? for/, "the reverted repair was not counted, so the next one is still repair 1");
+  const scored = run.attribution.filter((entry) => entry.action === "assertions.scored").map((entry) => entry.detail);
+  assert.equal(scored.some((detail) => detail.includes('gives ""')), false, "no score was recorded from the file that did not load");
+  assert.equal(run.status, "awaiting-approval", run.summary);
 });

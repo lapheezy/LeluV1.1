@@ -596,6 +596,75 @@ export function normalizeCodeText(text: string): string {
 }
 
 /**
+ * PART 27 — A REPLACEMENT MUST STAY ON THE SURFACE OF THE OFFERED DECLARATION.
+ *
+ * Measured 2026-12-15 (`h1-33-history-k1`, `-k2`): her final-round text for the
+ * `formatDuration` range also declared a second `export function relativeTime`,
+ * so the module stopped loading and every assertion failed with no value. A
+ * replacement for a whole declaration must declare exactly that one symbol,
+ * with the export the range had and no other declaration at module scope.
+ *
+ * The finding says only what the rule is: it never names the text she wrote.
+ */
+type SurfaceDeclaration = { name: string; exported: boolean };
+
+/** The declarations at module scope of a piece of text, with their export flag. */
+function surfaceDeclarations(text: string): SurfaceDeclaration[] {
+  const found: SurfaceDeclaration[] = [];
+  let depth = 0;
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (depth === 0) {
+      const named = /^(export\s+)?(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var|interface|type|enum)\s+([A-Za-z_$][\w$]*)/.exec(line);
+      if (named) found.push({ name: named[2], exported: named[1] !== undefined });
+      const listed = /^(export\s+)\{([^}]*)\}/.exec(line);
+      if (listed) {
+        for (const part of listed[2].split(",")) {
+          const name = (part.trim().split(/\s+as\s+/).pop() ?? "").trim();
+          if (name) found.push({ name, exported: true });
+        }
+      }
+    }
+    for (const char of line) {
+      if (char === "{") depth += 1;
+      else if (char === "}") depth = Math.max(0, depth - 1);
+    }
+  }
+  return found;
+}
+
+/**
+ * Why a replacement leaves the surface of the offered range, or null when it
+ * stays on it. Refused, never repaired: an export added or dropped, a second
+ * declaration at module scope, and the same name declared twice.
+ */
+export function offSurfaceFinding(symbol: string, rangeText: string, replacement: string): string | null {
+  const before = surfaceDeclarations(rangeText);
+  const after = surfaceDeclarations(replacement);
+  const exportedBefore = [...new Set(before.filter((entry) => entry.exported).map((entry) => entry.name))].sort();
+  const exportedAfter = [...new Set(after.filter((entry) => entry.exported).map((entry) => entry.name))].sort();
+  if (exportedBefore.join(",") !== exportedAfter.join(",")) {
+    return "the replacement must keep the export of the offered range and add no other";
+  }
+  if (after.some((entry) => entry.name !== symbol)) {
+    return "the replacement must declare only the one symbol of the offered range";
+  }
+  const names = after.map((entry) => entry.name);
+  if (new Set(names).size !== names.length) {
+    return "the replacement declares the same name twice";
+  }
+  return null;
+}
+
+/**
+ * Did the file stop loading? A transform error, a duplicate declaration, a
+ * missing module or a syntax error means no assertion can be scored from it.
+ */
+export function moduleLoadFailure(output: string): boolean {
+  return /Transform failed|Multiple exports with the same name|has already been declared|SyntaxError|ERR_MODULE_NOT_FOUND|Cannot find module|Unexpected token|Failed to load/i.test(output);
+}
+
+/**
  * The scorer: imports the test file once per assertion, with the other assertion
  * lines removed, so each one runs alone. One JSON line at the end.
  */
@@ -3743,15 +3812,20 @@ export async function runInternalEngineering(
         const scoredTest = picked.path;
         const listed = picked.listed;
         let scores: AssertionScore[] = [];
-        const scoreNow = async (): Promise<void> => {
-          if (listed.length === 0 || !scoredTest) return;
+        /*
+         * PART 27 — a score is taken, then recorded, so a file that stopped
+         * loading can be reverted before any score is written down for it.
+         */
+        const scoreOnce = async (): Promise<{ entries: AssertionScore[]; durationMs: number }> => {
+          if (listed.length === 0 || !scoredTest) return { entries: [], durationMs: 0 };
           await copy.write(scoreScript, ASSERTION_SCORE_SCRIPT);
           const scored = await copy.run("score-assertions", [scoreScript, scoredTest]);
-          const parsed = readAssertionScores(scored.output);
-          scores = parsed ?? [];
+          return { entries: readAssertionScores(scored.output) ?? [], durationMs: scored.durationMs };
+        };
+        const recordScores = (entries: AssertionScore[], durationMs: number): void => {
           const summary = listed
             .map((assertion) => {
-              const score = scores.find((entry) => entry.line === assertion.line);
+              const score = entries.find((entry) => entry.line === assertion.line);
               const verdict =
                 score === undefined
                   ? "not scored"
@@ -3764,9 +3838,14 @@ export async function runInternalEngineering(
           record({
             actor: "automated-validation",
             action: "assertions.scored",
-            detail: `${String(scores.filter((entry) => entry.pass).length)}/${String(listed.length)} pass. ${summary}. Each assertion runs on its own against the file at her current state.`,
-            durationMs: scored.durationMs,
+            detail: `${String(entries.filter((entry) => entry.pass).length)}/${String(listed.length)} pass. ${summary}. Each assertion runs on its own against the file at her current state.`,
+            durationMs,
           });
+        };
+        const scoreNow = async (): Promise<void> => {
+          const taken = await scoreOnce();
+          scores = taken.entries;
+          recordScores(taken.entries, taken.durationMs);
         };
         const failingNow = (output: string): FailingAssertion[] => {
           if (listed.length === 0 || scores.length === 0) return failingAssertions(output);
@@ -3787,6 +3866,7 @@ export async function runInternalEngineering(
               ].join("\n"),
             }));
         };
+        let initialUnloadable = false;
         if (listed.length > 0) {
           record({
             actor: "automated-validation",
@@ -3794,11 +3874,24 @@ export async function runInternalEngineering(
             detail: `${String(listed.length)} assertion(s) read from ${scoredTest} in file order: ${listed.map((assertion) => `line ${String(assertion.line)}`).join(", ")}. Each is scored on its own, so a later one is scored even when an earlier one fails.`,
           });
           await scoreNow();
+          /*
+           * PART 27 — no repair may start from a file that does not load.
+           */
+          initialUnloadable =
+            scores.length === listed.length &&
+            scores.every((score) => score.pass === false && score.actual === "" && score.expected === "");
+          if (initialUnloadable) {
+            record({
+              actor: "automated-validation",
+              action: "module.unloadable",
+              detail: `The file does not load at the start, so no repair is asked and no score is taken from it: ${firstLines(testRun.output, 6)}`,
+            });
+          }
         }
         const firstPlan = failingNow(testRun.output)
           .map((assertion) => ({ assertion, target: assertionDeclaration(assertion, sources, testFiles) }))
           .filter((entry) => entry.target !== null);
-        if (firstPlan.length > 0) {
+        if (firstPlan.length > 0 && !initialUnloadable) {
           assertionRepairsUsed = true;
           const startedAt = Date.now();
           const WALL_MS = 25 * 60 * 1000;
@@ -3820,6 +3913,7 @@ export async function runInternalEngineering(
           const lastText = new Map<string, string>();
           const lastGave = new Map<string, { actual: string; expected: string }>();
           const repeated = new Map<string, number>();
+          const didNotLoad = new Set<string>();
           let appliedTotal = 0;
           let round = 0;
           let latestTest = testRun;
@@ -3909,9 +4003,15 @@ export async function runInternalEngineering(
               action: "repair.planned",
               detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), the declaration this assertion calls. No range is asked.${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}`,
             });
+            /* PART 27 — the whole file's bytes, saved before anything is written. */
+            const saved = (await copy.read(target.path)) ?? content;
             let text = "";
             let applied = false;
             for (let chain = 0; chain < 3; chain += 1) {
+              const chainHistory = lastText.get(key);
+              const chainGave = lastGave.get(key);
+              const chainHasHistory = chainHistory !== undefined && chainGave !== undefined;
+              const chainDidNotLoad = didNotLoad.has(key);
               const answer = await askSmall("replacement", {
                 system: IMPLEMENTATION_SYSTEM,
                 jsonSchema: REPLACEMENT_REPLY_SCHEMA as unknown as Record<string, unknown>,
@@ -3925,14 +4025,15 @@ export async function runInternalEngineering(
                   "THE CHANGE FAILED ITS CHECKS. THE FAILING ASSERTION, VERBATIM:",
                   assertion.lines,
                   "",
-                  ...(withHistory
+                  ...(chainHasHistory
                     ? [
                         "YOUR LAST TEXT FOR THESE LINES",
-                        historyText as string,
+                        chainHistory as string,
                         "",
                         "WHAT THAT TEXT GAVE FOR THIS ASSERTION:",
-                        `actual: ${JSON.stringify((historyGave as { actual: string; expected: string }).actual)}`,
-                        `expected: ${JSON.stringify((historyGave as { actual: string; expected: string }).expected)}`,
+                        `actual: ${JSON.stringify((chainGave as { actual: string; expected: string }).actual)}`,
+                        `expected: ${JSON.stringify((chainGave as { actual: string; expected: string }).expected)}`,
+                        ...(chainDidNotLoad ? ["", "YOUR LAST TEXT FOR THESE LINES DID NOT LOAD."] : []),
                         "",
                       ]
                     : []),
@@ -3957,7 +4058,16 @@ export async function runInternalEngineering(
                 record({ actor: "automated-validation", action: "repair.refused", detail: `Repair ${used + 1} for "${assertion.message}" was refused: ${judged.finding}` });
                 break;
               }
-              if (historyText !== undefined && normalizeCodeText(candidate) === normalizeCodeText(historyText)) {
+              const offSurface = offSurfaceFinding(target.symbol, plainRange(content, range.lineFrom, range.lineTo), candidate);
+              if (offSurface !== null) {
+                record({
+                  actor: "automated-validation",
+                  action: "repair.off-surface",
+                  detail: `Repair ${used + 1} for "${assertion.message}" was refused: ${offSurface}. It was not applied and does not count.`,
+                });
+                break;
+              }
+              if (chainHistory !== undefined && normalizeCodeText(candidate) === normalizeCodeText(chainHistory)) {
                 const times = (repeated.get(key) ?? 0) + 1;
                 repeated.set(key, times);
                 if (times >= 2) {
@@ -3979,17 +4089,56 @@ export async function runInternalEngineering(
             const entry = currentFiles.find((file) => file.path === target.path);
             if (entry) entry.content = next;
             else currentFiles.push({ path: target.path, content: next, created: false });
-            appliedCount.set(key, used + 1);
-            appliedTotal += 1;
-            lastText.set(key, text);
             record({
               actor: "lelu-tool-execution",
               action: "repair.applied",
               detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}" applied to ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}).`,
             });
             await runChecks();
+            /*
+             * PART 27 — load and score before anything is counted. A file that
+             * does not load gives no score: it is reverted to the saved bytes,
+             * the repair does not count, and the assertion is asked once more
+             * with her text and the fact that it did not load.
+             */
+            const scoredAfter = listed.length > 0 ? await scoreOnce() : { entries: [] as AssertionScore[], durationMs: 0 };
+            const everyEmpty =
+              listed.length > 0 &&
+              scoredAfter.entries.length === listed.length &&
+              scoredAfter.entries.every((score) => score.pass === false && score.actual === "" && score.expected === "");
+            if (moduleLoadFailure(latestTest.output) || everyEmpty) {
+              record({
+                actor: "automated-validation",
+                action: "module.unloadable",
+                detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}" left ${target.path} unable to load, so no score is taken from it: ${firstLines(latestTest.output, 6)}`,
+              });
+              await copy.write(target.path, saved);
+              live[target.path] = saved;
+              const restored = currentFiles.find((file) => file.path === target.path);
+              if (restored) restored.content = saved;
+              record({
+                actor: "automated-validation",
+                action: "repair.reverted",
+                detail: `Repair ${used + 1} for "${assertion.message}" was reverted: ${target.path} was put back to the bytes saved before it was applied. It does not count against this assertion, and the assertion is asked once more with that text and what it gave.`,
+              });
+              await runChecks();
+              if (listed.length > 0) {
+                const back = await scoreOnce();
+                scores = back.entries;
+                recordScores(back.entries, back.durationMs);
+              }
+              lastText.set(key, text);
+              lastGave.set(key, { actual: "", expected: "" });
+              didNotLoad.add(key);
+              continue;
+            }
+            scores = scoredAfter.entries;
+            if (listed.length > 0) recordScores(scoredAfter.entries, scoredAfter.durationMs);
+            appliedCount.set(key, used + 1);
+            appliedTotal += 1;
+            lastText.set(key, text);
+            didNotLoad.delete(key);
             if (listed.length > 0) {
-              await scoreNow();
               const after = scores.find((score) => score.line === assertion.atLine);
               if (after) lastGave.set(key, { actual: after.actual, expected: after.expected });
             }
