@@ -582,6 +582,20 @@ export function readAssertionScores(output: string): AssertionScore[] | null {
 }
 
 /**
+ * The text of a replacement, without whitespace and without comments.
+ *
+ * A repeat of her own last text for those lines, apart from whitespace and
+ * comments, is not a repair and is not counted as one.
+ */
+export function normalizeCodeText(text: string): string {
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|[^:])\/\/[^\n]*/g, "$1")
+    .replace(/\s+/g, "")
+    .trim();
+}
+
+/**
  * The scorer: imports the test file once per assertion, with the other assertion
  * lines removed, so each one runs alone. One JSON line at the end.
  */
@@ -3787,8 +3801,27 @@ export async function runInternalEngineering(
         if (firstPlan.length > 0) {
           assertionRepairsUsed = true;
           const startedAt = Date.now();
-          const WALL_MS = 20 * 60 * 1000;
-          const perAssertion = new Map<string, number>();
+          const WALL_MS = 25 * 60 * 1000;
+          const MAX_REPAIRS = 12;
+          /*
+           * PART 26 — HER OWN LAST TEXT, REPEATS THAT DO NOT COUNT, A FINAL ROUND.
+           *
+           * Measured 2026-12-15 (`h1-33-eachassert-k1`, `-k2`): the second repair
+           * on `formatDuration` repeated the first word for word, because nothing
+           * in the ask said what she had already written. Now her last text for
+           * those lines and what it gave are in the second ask; the same text
+           * again is `repair.repeated` (not applied, not counted); and after every
+           * failing assertion has had its turn, the still-failing ones get one
+           * more attempt in a final round, one at a time.
+           */
+          const appliedCount = new Map<string, number>();
+          const triedInRound: Array<Set<string>> = [new Set<string>(), new Set<string>()];
+          const stoppedAsking = new Set<string>();
+          const lastText = new Map<string, string>();
+          const lastGave = new Map<string, { actual: string; expected: string }>();
+          const repeated = new Map<string, number>();
+          let appliedTotal = 0;
+          let round = 0;
           let latestTest = testRun;
           let latestSyntax = syntax;
           let latestTypecheck = typecheck;
@@ -3809,40 +3842,57 @@ export async function runInternalEngineering(
             record({ actor: "automated-validation", action: "check.typecheck", detail: latestTypecheck.ok ? "passed" : firstLines(latestTypecheck.output), durationMs: latestTypecheck.durationMs });
           };
 
-          for (let round = 0; round < 8 && !stopped; round += 1) {
+          for (let step = 0; step < 24 && !stopped; step += 1) {
             if (Date.now() - startedAt > WALL_MS) {
               stopped = "wall-time-cap";
-              record({ actor: "automated-validation", action: "repair.capped", detail: `The per-assertion repairs stopped at the 20-minute wall cap after ${Math.round((Date.now() - startedAt) / 1000)} s.` });
+              record({ actor: "automated-validation", action: "repair.capped", detail: `The per-assertion repairs stopped at the 25-minute wall cap after ${Math.round((Date.now() - startedAt) / 1000)} s.` });
+              break;
+            }
+            if (appliedTotal >= MAX_REPAIRS) {
+              stopped = "repair-cap";
+              record({ actor: "automated-validation", action: "repair.capped", detail: `The run applied ${MAX_REPAIRS} repairs and the test still fails; it stops on the whole-run cap.` });
               break;
             }
             const assertions = failingNow(latestTest.output);
             if (assertions.length === 0) break;
-            /*
-             * THE FIRST ASSERTION THAT STILL HAS A REPAIR LEFT.
-             *
-             * Two repairs per assertion, then the run moves to the next failing
-             * assertion in the output. It stops only when every assertion in the
-             * output has had its two repairs.
-             */
-            const candidates = assertions.map((entry) => ({ entry, target: assertionDeclaration(entry, sources, testFiles) }));
-            const usable = candidates.filter(
-              (candidate) =>
-                candidate.target !== null &&
-                (perAssertion.get(`${candidate.target.symbol}|${candidate.entry.message}`) ?? 0) < 2,
-            );
+            const candidates = assertions.map((entry) => ({ entry, target: assertionDeclaration(entry, sources, testFiles), key: "" }));
+            const withTarget = candidates
+              .filter((candidate) => candidate.target !== null)
+              .map((candidate) => ({ ...candidate, key: `${candidate.target!.symbol}|${candidate.entry.message}` }));
+            const eligible = (): typeof withTarget =>
+              withTarget.filter(
+                (candidate) =>
+                  !stoppedAsking.has(candidate.key) &&
+                  (appliedCount.get(candidate.key) ?? 0) < 2 &&
+                  !triedInRound[round].has(candidate.key),
+              );
+            let usable = eligible();
+            if (usable.length === 0 && round === 0) {
+              round = 1;
+              usable = eligible();
+              if (usable.length > 0) {
+                record({
+                  actor: "automated-validation",
+                  action: "repair.final-round",
+                  detail: `Every failing assertion has had its turn. Final round, one at a time, for ${usable.map((candidate) => `"${candidate.entry.message}"`).join(", ")}; each carries your last text and what it gave.`,
+                });
+              }
+            }
             if (usable.length === 0) {
               stopped = "assertion-cap";
               record({
                 actor: "automated-validation",
                 action: "repair.capped",
-                detail: `Every failing assertion in the output was repaired twice and still fails (${assertions.map((entry) => `"${entry.message}"`).join(", ")}); the run stops on the per-assertion cap.`,
+                detail: `Every failing assertion was repaired twice, stopped after repeating its own last text, or named no declaration, and still fails (${assertions.map((entry) => `"${entry.message}"`).join(", ")}); the run stops on the per-assertion cap.`,
               });
               break;
             }
-            const assertion = usable[0].entry;
-            const target = usable[0].target as NonNullable<(typeof usable)[number]["target"]>;
-            const key = `${target.symbol}|${assertion.message}`;
-            const used = perAssertion.get(key) ?? 0;
+            const chosen = usable[0];
+            const assertion = chosen.entry;
+            const target = chosen.target as NonNullable<(typeof usable)[number]["target"]>;
+            const key = chosen.key;
+            triedInRound[round].add(key);
+            const used = appliedCount.get(key) ?? 0;
             const content = live[target.path] ?? "";
             const lines = content.split("\n");
             const declaration = declarationsIn(content).find((entry) => entry.symbol === target.symbol);
@@ -3851,59 +3901,98 @@ export async function runInternalEngineering(
               break;
             }
             const range = { lineFrom: declaration.lineFrom, lineTo: declaration.lineTo, holdsDeclaration: "whole" as const };
+            const historyText = lastText.get(key);
+            const historyGave = lastGave.get(key);
+            const withHistory = historyText !== undefined && historyGave !== undefined;
             record({
               actor: "automated-validation",
               action: "repair.planned",
-              detail: `Repair ${used + 1} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), the declaration this assertion calls. No range is asked.`,
+              detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), the declaration this assertion calls. No range is asked.${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}`,
             });
-            const answer = await askSmall("replacement", {
-              system: IMPLEMENTATION_SYSTEM,
-              jsonSchema: REPLACEMENT_REPLY_SCHEMA as unknown as Record<string, unknown>,
-              maxTokens: REPLACEMENT_OUTPUT_TOKENS,
-              timeoutMs: deadlineFor(REPLACEMENT_OUTPUT_TOKENS, `repair ${target.symbol}`),
-              temperature: 0,
-              prompt: [
-                "OBJECTIVE",
-                trimmedObjective,
-                "",
-                "THE CHANGE FAILED ITS CHECKS. THE FAILING ASSERTION, VERBATIM:",
-                assertion.lines,
-                "",
-                `YOUR RANGE ${String(range.lineFrom)}-${String(range.lineTo)} OF ${target.path} (holdsDeclaration: whole): the declaration this assertion calls, printed after your edit.`,
-                "",
-                "THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:",
-                plainRange(content, range.lineFrom, range.lineTo),
-                "",
-                "Write ONLY the text those lines become. Your text must fix the failing assertion above.",
-                "Your range starts at the signature line, so the replacement MUST start with that same first line.",
-                'Reply as JSON: {"replaceLines": "..."}',
-              ].join("\n"),
-            });
-            const parsed = answer.ok ? extractJsonObject(answer.text) : null;
-            const text = parsed && typeof parsed.replaceLines === "string" ? parsed.replaceLines : "";
-            perAssertion.set(key, used + 1);
-            if (!text || /^\s*\d+\|\s/m.test(text)) {
-              record({ actor: "automated-validation", action: "repair.unusable", detail: `Repair ${used + 1} for "${assertion.message}" returned no usable replacement${text ? " (it carried line numbers)" : ""}.` });
-              continue;
+            let text = "";
+            let applied = false;
+            for (let chain = 0; chain < 3; chain += 1) {
+              const answer = await askSmall("replacement", {
+                system: IMPLEMENTATION_SYSTEM,
+                jsonSchema: REPLACEMENT_REPLY_SCHEMA as unknown as Record<string, unknown>,
+                maxTokens: REPLACEMENT_OUTPUT_TOKENS,
+                timeoutMs: deadlineFor(REPLACEMENT_OUTPUT_TOKENS, `repair ${target.symbol}`),
+                temperature: 0,
+                prompt: [
+                  "OBJECTIVE",
+                  trimmedObjective,
+                  "",
+                  "THE CHANGE FAILED ITS CHECKS. THE FAILING ASSERTION, VERBATIM:",
+                  assertion.lines,
+                  "",
+                  ...(withHistory
+                    ? [
+                        "YOUR LAST TEXT FOR THESE LINES",
+                        historyText as string,
+                        "",
+                        "WHAT THAT TEXT GAVE FOR THIS ASSERTION:",
+                        `actual: ${JSON.stringify((historyGave as { actual: string; expected: string }).actual)}`,
+                        `expected: ${JSON.stringify((historyGave as { actual: string; expected: string }).expected)}`,
+                        "",
+                      ]
+                    : []),
+                  `YOUR RANGE ${String(range.lineFrom)}-${String(range.lineTo)} OF ${target.path} (holdsDeclaration: whole): the declaration this assertion calls, printed after your edit.`,
+                  "",
+                  "THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:",
+                  plainRange(content, range.lineFrom, range.lineTo),
+                  "",
+                  "Write ONLY the text those lines become. Your text must fix the failing assertion above.",
+                  "Your range starts at the signature line, so the replacement MUST start with that same first line.",
+                  'Reply as JSON: {"replaceLines": "..."}',
+                ].join("\n"),
+              });
+              const parsed = answer.ok ? extractJsonObject(answer.text) : null;
+              const candidate = parsed && typeof parsed.replaceLines === "string" ? parsed.replaceLines : "";
+              if (!candidate || /^\s*\d+\|\s/m.test(candidate)) {
+                record({ actor: "automated-validation", action: "repair.unusable", detail: `Repair ${used + 1} for "${assertion.message}" returned no usable replacement${candidate ? " (it carried line numbers)" : ""}.` });
+                break;
+              }
+              const judged = judgeStatedRange(target.path, content, { lineFrom: range.lineFrom, lineTo: range.lineTo, holdsDeclaration: "whole", replaceLines: candidate });
+              if (!judged.ok) {
+                record({ actor: "automated-validation", action: "repair.refused", detail: `Repair ${used + 1} for "${assertion.message}" was refused: ${judged.finding}` });
+                break;
+              }
+              if (historyText !== undefined && normalizeCodeText(candidate) === normalizeCodeText(historyText)) {
+                const times = (repeated.get(key) ?? 0) + 1;
+                repeated.set(key, times);
+                if (times >= 2) {
+                  stoppedAsking.add(key);
+                  record({ actor: "automated-validation", action: "repair.repeated", detail: `Repair ${used + 1} for "${assertion.message}" repeated your own last text for those lines a second time; it was not applied, it does not count, and that assertion is not asked again.` });
+                  break;
+                }
+                record({ actor: "automated-validation", action: "repair.repeated", detail: `Repair ${used + 1} for "${assertion.message}" was the same as your own last text for those lines, apart from whitespace and comments; it was not applied and does not count. The assertion is asked once more with the history beside it.` });
+                continue;
+              }
+              text = candidate;
+              applied = true;
+              break;
             }
-            const judged = judgeStatedRange(target.path, content, { lineFrom: range.lineFrom, lineTo: range.lineTo, holdsDeclaration: "whole", replaceLines: text });
-            if (!judged.ok) {
-              record({ actor: "automated-validation", action: "repair.refused", detail: `Repair ${used + 1} for "${assertion.message}" was refused: ${judged.finding}` });
-              continue;
-            }
+            if (!applied) continue;
             const next = [...lines.slice(0, range.lineFrom - 1), ...text.split("\n"), ...lines.slice(range.lineTo)].join("\n");
             await copy.write(target.path, next);
             live[target.path] = next;
             const entry = currentFiles.find((file) => file.path === target.path);
             if (entry) entry.content = next;
             else currentFiles.push({ path: target.path, content: next, created: false });
+            appliedCount.set(key, used + 1);
+            appliedTotal += 1;
+            lastText.set(key, text);
             record({
               actor: "lelu-tool-execution",
               action: "repair.applied",
-              detail: `Repair ${used + 1} for "${assertion.message}" applied to ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}).`,
+              detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}" applied to ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}).`,
             });
             await runChecks();
-            if (listed.length > 0) await scoreNow();
+            if (listed.length > 0) {
+              await scoreNow();
+              const after = scores.find((score) => score.line === assertion.atLine);
+              if (after) lastGave.set(key, { actual: after.actual, expected: after.expected });
+            }
             if (latestSyntax.ok && latestTest.ok && latestTypecheck.ok) {
               const filesChanged = currentFiles.map((file) => file.path);
               const diff = await copy.diff(filesChanged);

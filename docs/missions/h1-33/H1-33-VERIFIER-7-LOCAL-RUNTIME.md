@@ -1789,3 +1789,153 @@ exits 0.
 
 Journal: `leluverse/self/journal/2026-12-15-assertion-list-from-her-test-file.md`. Playbook step:
 `score-each-assertion` in `leluverse/self/playbooks/h1-33-offline-local-runtime.json`.
+
+## 29. Her own last text in the second ask, repeats that do not count, and a final round
+
+PART 28 closed with the next change: the second repair on an assertion should carry her own previous
+text for those lines. This part does that, adds the repeat rule, and adds a final round. Two runs were
+made. In both, the final-round repair left the module unloadable, so every assertion failed and nothing
+was applied.
+
+### 29.1 What changed
+
+**History in the second ask.** When an assertion fails again after her repair, the ask carries, under
+the exact line `YOUR LAST TEXT FOR THESE LINES`, her own text for those lines verbatim, then
+`WHAT THAT TEXT GAVE FOR THIS ASSERTION:` with `actual:` and `expected:` from the score taken right
+after that text was applied. Nothing else in the ask changed: no hint, no function, branch, operator or
+value named, no sentence about what is wrong with her code. The first ask for an assertion carries no
+history.
+
+**A repeat is not a repair.** `normalizeCodeText` drops whitespace and comments. If a replacement
+matches her own last text for those lines under that rule, the run records `repair.repeated`, does not
+apply it, does not count it against the assertion's two, and asks that assertion once more with the
+history beside it. A second repeat stops that assertion (`repair.repeated`, then it is not asked again).
+
+**Final round.** The run now works in two rounds. Round 0 gives every failing assertion one turn, in
+order, re-scoring after each applied repair. When no assertion in round 0 is left, `repair.final-round`
+is recorded and round 1 gives each still-failing assertion one more attempt, one at a time, with the
+history and its current actual. Caps: two applied repairs per assertion, twelve applied repairs for the
+whole run (`repair-cap`), twenty-five minutes wall (`wall-time-cap`), and `assertion-cap` when nothing is
+left to ask. Every record names the round: `Repair 2 (final round) for "…"`.
+
+### 29.2 Tests, before the live runs
+
+All 33 tests in `tests/engineering-pathway-metrics.test.ts` pass; four are new or changed:
+
+- *"normalizeCodeText ignores whitespace and comments, and nothing else"* — a line comment and a block
+  comment make no difference; `return 1;` and `return 2;` differ.
+- *"the second ask carries her own last text and what it gave; a repeat is not applied and does not
+  count; the final round gets the history"* — the first ask has no `YOUR LAST TEXT FOR THESE LINES`;
+  the second ask has her text verbatim under that exact line, then
+  `WHAT THAT TEXT GAVE FOR THIS ASSERTION:\nactual: "0m 59s"\nexpected: "1m 0s"`; a replacement that is
+  her text plus a comment is `repair.repeated`, never written to the copy, and asked once more; the new
+  text is applied as `Repair 2 (final round)`; `repair.final-round` names the assertion and says *each
+  carries your last text and what it gave*; the history block holds her text and nothing else (no
+  `hint`, `wrong`, `bug`, `instead`, `because`, `should be`), and the ask has no `you should use` or
+  `try using`.
+- *"the same text twice stops asking that assertion and moves on"* — one applied repair, two
+  `repair.repeated`, the second saying *that assertion is not asked again*, and the run ends `failed`.
+- The PART 23 test moved with the rule: its model repeats `"repaired"` on every repair, so it now gets
+  one applied repair, two repeats, and the cap.
+
+The other six engineering test files: 49 tests, 48 pass, 1 fail — the same baseline failure as before.
+
+### 29.3 The runs
+
+| run | status | wall | repairs applied | repeats | first score | best score | final score | applied |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `h1-33-history-k1` | `revisions-exhausted` (`run.failed`) | 1,848.8 s | 8 | 0 | 2/6 | 4/6 | 0/6 | no |
+| `h1-33-history-k2` | `revisions-exhausted` (`run.failed`) | 1,571.6 s | 8 | 0 | 2/6 | 4/6 | 0/6 | no |
+
+Records: `docs/missions/h1-20/evidence/engineering-h1-33-history-k1.json`, `-k2.json`, patches
+`-k1.patch`, `-k2.patch`; logs `evidence/h1-33-history-k1.log`, `-k2.log`; progress
+`evidence/live-run-history-k1.txt`, `-k2.txt`. Copies `internal-mxo4k2du-nr1vj6` (`k1`) and
+`internal-mxo61qit-gj8ds1` (`k2`).
+
+**The same shape in both runs:**
+
+| when (`k1` / `k2`, s into the repair block) | what |
+| --- | --- |
+| 0.0 / 0.0 | score 2/6: line 7 `"60.0 s"`, line 12 `"25h ago"`, line 13 `"24h ago"`, line 14 `"48h ago"` |
+| 0.0 / 0.0 → 101.0 / 111.2 | Repair 1, `formatDuration … 59950 ms`, range 266-279, applied; score still 2/6 |
+| 160.1 / 164.7 → 244.8 / 225.6 | Repair 1, `relativeTime … '1d 1h ago'`, range 281-288, applied; score 4/6 (lines 13, 14 pass) |
+| 289.8 / 262.8 | `repair.final-round`: *Every failing assertion has had its turn. Final round, one at a time, for "formatDuration … 59950 ms", "relativeTime … '1d 1h ago'"; each carries your last text and what it gave.* |
+| 289.8 / 262.8 → 392.7 / 369.6 | Repair 2 (final round), `formatDuration`, range 266-279, with her last text and what it gave in the ask; applied |
+| 431.0 / 409.7 | score **0/6**, every assertion `FAIL, gives "", expects ""` |
+| 431.0 → 1204.3 / 409.7 → 981.7 | repairs on the newly failing assertions (lines 8, 9, 12, 13, 14), all applied, score 0/6 each time |
+| 1204.3 / 981.7 | `repair.capped`; `run.failed` |
+
+**Why the score went to 0/6.** The check after the final-round repair says it plainly, in both runs:
+
+```
+Error: Transform failed with 2 errors:
+…/useIntegration.ts:288:16: ERROR: Multiple exports with the same name "relativeTime"
+…/useIntegration.ts:288:16: ERROR: The symbol "relativeTime" has already been declared
+```
+
+Her final-round text for the `formatDuration` range also declared a second
+`export function relativeTime(msAgo: number, now: number)`, so the module no longer loads and every
+assertion fails with no actual and no expected. The run then spent its remaining repairs on the newly
+failing assertions and stopped on the per-assertion cap. `k1`'s patch shows the duplicate:
+
+```ts
+export function relativeTime(msAgo: number, now: number): string {
+  const diff = now - msAgo;
+  if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+  …
+}
+
+export function relativeTime(at: number | null | undefined, now = Date.now()): string {
+```
+
+**No repeat happened live.** In both runs the model returned different text every time, so
+`repair.repeated` was never recorded; the rule is proven by the tests above, not by these runs.
+
+### 29.4 Pictures
+
+- `shots/part26-1-live-k1-start.png` — `h1-33-history-k1`, LIVE, elapsed 31 s: objective, copy
+  `internal-mxo4k2du-nr1vj6`, 1,658 code files, 433 test files, `selection: 1200 tokens → 600 s bound`.
+- `shots/part26-5-live-k1-ended.png` — top of the `k1` page after the run: *elapsed 4200 s · RUN ENDED*,
+  `objective.analysed` 105.5 s, symbols 266-278 / 280-287, range printed 209.3 s.
+- `shots/part26-6-live-k1-final-round.png` — `k1` at 934–1,075 s: `repair.final-round` 934.3 s *Every
+  failing assertion has had its turn. Final round, one at a time, for "formatDuration should return
+  '1m 0s' for 59950 ms", "relativeTime should return '1d 1h ago' for 90000000 ms ago"; each carries your
+  last text and what it gave.*; `repair.planned` 934.3 s *Repair 2 (final round) … 266-279
+  (formatDuration) … No range is asked. Your last text for these lines and what it gave are in this
+  ask.*; ask 600 tokens at 1.74 tokens/s → 680 s bound; `repair.applied` 1,037.2 s; `check.test`
+  1,038.6 s with *Multiple exports with the same name "relativeTime"*; `assertions.scored` 1,075.5 s
+  *0/6 pass … gives "", expects ""* for all six; `repair.planned` 1,075.5 s for line 8.
+- `shots/part26-2-live-k2-start.png` — `h1-33-history-k2` on a fresh copy `internal-mxo61qit-gj8ds1`,
+  LIVE, elapsed 35 s.
+- `shots/part26-3-live-k2-ended.png` — top of the `k2` page: *elapsed 1663 s · RUN ENDED*,
+  `objective.analysed` 132.7 s, range printed 215.1 s.
+- `shots/part26-4-live-k2-final-round.png` — `k2` at 852–999 s: `repair.final-round` 852.7 s (same
+  sentence); `repair.planned` 852.7 s *Repair 2 (final round) … 266-279 … Your last text for these lines
+  and what it gave are in this ask.*; ask 600 tokens at 1.38 tokens/s → 840 s; applied 959.5 s;
+  `check.test` 961.3 s with the duplicate-export error; `assertions.scored` 999.5 s *0/6 pass*.
+
+### 29.5 What this measured, and the next change the runs show
+
+- **No green. Nothing applied.** At HEAD, from a real node run: `formatDuration(59950) = "60.0 s"` and
+  `relativeTime(now - 90000000) = "25h ago"`. Both defects stand in the real project.
+- **The history ask and the final round ran as asked.** Both runs recorded `repair.final-round`, the
+  final-round `repair.planned` says *Your last text for these lines and what it gave are in this ask*,
+  and the tests pin the exact block. The repeat rule was not exercised live: the model never repeated
+  itself.
+- **Her final-round text broke the module.** For the `formatDuration` range she also declared a second
+  `export function relativeTime`, so `tsx` refused the file (`Multiple exports with the same name
+  "relativeTime"`) and all six assertions failed with no actual and no expected. The run kept repairing
+  the newly failing assertions until the per-assertion cap.
+- **Next change the runs show:** a replacement for a whole declaration must declare exactly that one
+  symbol. The run should refuse a replacement that adds or removes an `export`, or declares a second
+  function, beyond the declaration whose range was offered — record it (`repair.off-surface`), do not
+  apply it, and ask again with the history. That is a mechanical check on the text, not a hint: it names
+  no value, branch or line. A second, smaller change: when the scorer reports no actual and no expected
+  for every assertion, the module does not load, and the run should say so (`module.unloadable`) instead
+  of asking for repairs against an empty result.
+
+### 29.6 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final15.log`: 4,228 tests, 4,180 pass, 15 fail, 33 skipped,
+exit 1. The 15 failures are the same names as in `full-suite-final14.log` (`diff` of the `✖` lines is
+empty), so this part added 3 tests and broke none.

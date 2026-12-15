@@ -20,6 +20,7 @@ import {
   assertionLines,
   assertionsInTestFile,
   failingAssertions,
+  normalizeCodeText,
   pickAssertionTest,
   readAssertionScores,
   judgeStatedRange,
@@ -1010,8 +1011,13 @@ test("a revision asks only for the replacement, and the range comes from the fir
   assert.equal(rangeCalls, 1, "the range was asked once, in the first pass, and never again");
   // PART 24: the repair follows the failing assertion, so this copy (which never
   // goes green) gets two repairs on the same assertion and then the cap.
-  assert.equal(replacements, 3, "one replacement in the first pass and two repairs");
-  assert.equal(revisionPrompts.length, 2, "each repair asked for the replacement only");
+  // PART 26: the model repeats its own last text ("repaired") on the second
+  // ask, so it is recorded as `repair.repeated`, not applied, and asked once
+  // more; the second repeat stops that assertion.
+  assert.equal(replacements, 4, "one replacement in the first pass, one repair, and two asks in the final round");
+  assert.equal(revisionPrompts.length, 3, "each repair asked for the replacement only");
+  assert.equal(run.attribution.filter((entry) => entry.action === "repair.applied").length, 1, "a repeated text is never applied");
+  assert.equal(run.attribution.filter((entry) => entry.action === "repair.repeated").length, 2, "two repeats are recorded");
   const ask = revisionPrompts[0];
   assert.match(ask, /THE FAILING ASSERTION, VERBATIM:\nAssertionError \[ERR_ASSERTION\]: formatDuration should return '1m 0s' for 59950 ms/, "the failing assertion is printed plainly");
   assert.match(ask, /actual: '60\.0 s'/, "what it got");
@@ -1410,4 +1416,124 @@ test("the assertion list comes from the relevant test file that carries top-leve
   assert.equal(picked.path, "tests/useIntegration.test.ts", "skips the file with no top-level assert");
   assert.deepEqual(picked.listed.map((entry) => entry.line), [6, 7, 8]);
   assert.deepEqual(pickAssertionTest({}, ["tests/none.test.ts"]), { path: "", listed: [] });
+});
+
+/**
+ * PART 26 — HER OWN LAST TEXT, REPEATS THAT DO NOT COUNT, A FINAL ROUND.
+ */
+const ONE_ASSERT_SCRIPT = [
+  'import assert from "node:assert/strict";',
+  'import { formatDuration } from "../src/only";',
+  "",
+  `assert.strictEqual(formatDuration(59950), "1m 0s", "formatDuration should return '1m 0s' for 59950 ms");`,
+  "",
+].join("\n");
+
+const ONE_ASSERT_SCORE = scoreLine([
+  { line: 4, pass: false, actual: "0m 59s", expected: "1m 0s", message: "formatDuration should return '1m 0s' for 59950 ms" },
+]);
+
+function oneAssertStub(replies: string[]): { reason: ReasonFn; seen: string[]; replacements: () => number } {
+  const seen: string[] = [];
+  let replacements = 0;
+  let repairIndex = 0;
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "one helper", plan: "fix it", tests: [] }));
+    }
+    if (prompt.includes("Pick the ONE file the change belongs in")) return ok(JSON.stringify({ path: "src/only.ts" }));
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      return ok(JSON.stringify({ path: "tests/only.test.ts", create: ONE_ASSERT_SCRIPT }));
+    }
+    if (prompt.includes("State ONLY the range you will replace")) {
+      return ok(JSON.stringify({ firstLine: "export function formatDuration(ms: number): string {", lastLine: "}", holdsDeclaration: "whole" }));
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      replacements += 1;
+      if (!prompt.includes("THE CHANGE FAILED ITS CHECKS")) {
+        return ok(JSON.stringify({ replaceLines: "export function formatDuration(ms: number): string {\n  return \"first\";\n}" }));
+      }
+      seen.push(prompt);
+      const reply = replies[Math.min(repairIndex, replies.length - 1)];
+      repairIndex += 1;
+      return ok(JSON.stringify({ replaceLines: reply }));
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+  return { reason, seen, replacements: () => replacements };
+}
+
+test("normalizeCodeText ignores whitespace and comments, and nothing else", () => {
+  assert.equal(
+    normalizeCodeText("function a() {\n  // note\n  return 1;\n}"),
+    normalizeCodeText("function a() { return 1; }"),
+    "whitespace and a line comment make no difference",
+  );
+  assert.equal(normalizeCodeText("/* block */ function a() { return 1; }"), normalizeCodeText("function a() { return 1; }"));
+  assert.notEqual(normalizeCodeText("function a() { return 1; }"), normalizeCodeText("function a() { return 2; }"));
+});
+
+test("the second ask carries her own last text and what it gave; a repeat is not applied and does not count; the final round gets the history", async () => {
+  const T1 = "export function formatDuration(ms: number): string {\n  return \"one\";\n}";
+  const T1_AGAIN = "export function formatDuration(ms: number): string {\n  // same as before\n  return \"one\";\n}";
+  const T2 = "export function formatDuration(ms: number): string {\n  return \"two\";\n}";
+  const stub = oneAssertStub([T1, T1_AGAIN, T2]);
+  const copy = scriptedCopy([assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4)], [ONE_ASSERT_SCORE, ONE_ASSERT_SCORE, ONE_ASSERT_SCORE]);
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+
+  assert.equal(stub.seen.length, 3, "repair 1, then the final-round ask and one more after the repeat");
+  const first = stub.seen[0];
+  const second = stub.seen[1];
+  const afterRepeat = stub.seen[2];
+  assert.equal(first.includes("YOUR LAST TEXT FOR THESE LINES"), false, "no history in the first ask");
+  assert.equal(first.includes("WHAT THAT TEXT GAVE FOR THIS ASSERTION"), false, "no history in the first ask");
+  assert.match(
+    second,
+    /YOUR LAST TEXT FOR THESE LINES\nexport function formatDuration\(ms: number\): string \{\n  return "one";\n\}\n\nWHAT THAT TEXT GAVE FOR THIS ASSERTION:\nactual: "0m 59s"\nexpected: "1m 0s"\n/,
+    "her last text, verbatim under the exact line, with what it gave",
+  );
+  assert.match(afterRepeat, /YOUR LAST TEXT FOR THESE LINES\nexport function formatDuration\(ms: number\): string \{\n  return "one";\n\}/, "the repeat is asked once more with the same history");
+
+  const repeated = run.attribution.filter((entry) => entry.action === "repair.repeated").map((entry) => entry.detail);
+  assert.equal(repeated.length, 1);
+  assert.match(repeated[0], /was the same as your own last text for those lines, apart from whitespace and comments; it was not applied and does not count/);
+  const applied = run.attribution.filter((entry) => entry.action === "repair.applied").map((entry) => entry.detail);
+  assert.equal(applied.length, 2, "her first text and then the new one; the repeat was never applied");
+  assert.match(applied[1], /Repair 2 \(final round\) for "formatDuration should return '1m 0s' for 59950 ms"/);
+  const finalRound = run.attribution.find((entry) => entry.action === "repair.final-round");
+  assert.match(finalRound?.detail ?? "", /Every failing assertion has had its turn\. Final round, one at a time, for "formatDuration should return '1m 0s' for 59950 ms"; each carries your last text and what it gave\./);
+  assert.equal(copy.written.get("src/only.ts")?.includes('return "two";'), true);
+  assert.equal(copy.written.get("src/only.ts")?.includes("same as before"), false, "the repeated text was not written");
+
+  for (const prompt of stub.seen) {
+    const history = prompt.split("YOUR LAST TEXT FOR THESE LINES")[1]?.split("WHAT THAT TEXT GAVE FOR THIS ASSERTION")[0] ?? "";
+    assert.equal(/\b(hint|wrong|bug|instead|because|should be|you must change|replaces? the)\b/i.test(history), false, "the history block is her own text, nothing else");
+    assert.equal(/a function, an operator|you should use|try using/i.test(prompt), false, "no hint anywhere in the ask");
+  }
+});
+
+test("the same text twice stops asking that assertion and moves on", async () => {
+  const T1 = "export function formatDuration(ms: number): string {\n  return \"one\";\n}";
+  const stub = oneAssertStub([T1, T1, T1]);
+  const copy = scriptedCopy([assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4)], [ONE_ASSERT_SCORE, ONE_ASSERT_SCORE]);
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+  assert.equal(stub.seen.length, 3, "repair 1, the repeat, and the second repeat that stops it");
+  assert.equal(stub.replacements(), 4, "first pass plus those three");
+  assert.equal(run.attribution.filter((entry) => entry.action === "repair.applied").length, 1, "only the first text was applied");
+  const repeated = run.attribution.filter((entry) => entry.action === "repair.repeated").map((entry) => entry.detail);
+  assert.equal(repeated.length, 2);
+  assert.match(repeated[1], /repeated your own last text for those lines a second time; it was not applied, it does not count, and that assertion is not asked again/);
+  assert.equal(run.status, "failed");
+  assert.equal(run.failure?.kind, "revisions-exhausted");
 });
