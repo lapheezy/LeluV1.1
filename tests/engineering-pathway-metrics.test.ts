@@ -16,8 +16,10 @@ import {
   applyStatedEdits,
   declarationRange,
   generationDeadlineMs,
+  assertionLines,
   judgeStatedRange,
   measureStatedRange,
+  rangeOfStatedDeclaration,
   resolveQuotedLines,
   runInternalEngineering,
   symbolSites,
@@ -735,18 +737,17 @@ test("a revision asks the range alone and then the replacement, never a whole ed
     maxRevisionPasses: 1,
   });
 
-  assert.ok(revisionPrompts.length >= 2, `revision asks: ${revisionPrompts.length}`);
-  const rangeAsk = revisionPrompts.find((prompt) => prompt.includes("State ONLY the range you will replace"));
-  const replacementAsk = revisionPrompts.find((prompt) => prompt.includes("Write ONLY the text those lines become"));
-  assert.ok(rangeAsk, "the revision asked for the range alone");
-  assert.ok(replacementAsk, "the revision asked for the replacement alone");
-  assert.match(rangeAsk ?? "", /THE CHANGE FAILED ITS CHECKS/);
-  assert.match(replacementAsk ?? "", /THE CHANGE FAILED ITS CHECKS/);
-  for (const prompt of revisionPrompts) {
-    assert.equal(/Reply as JSON: \{"plan"/.test(prompt), false, "a revision ask carried a whole edit set");
-  }
+  /*
+   * PART 23: the range she stated in the first pass is kept for the repair, so
+   * the revision asks the replacement alone and never asks the range again.
+   */
   assert.ok(rangeCalls >= 1, "the first pass asked a range");
-  assert.equal(revisionPrompts.length, 2, "the revision asked the range, then the replacement");
+  assert.equal(revisionPrompts.length, 1, `revision asks: ${revisionPrompts.length}`);
+  assert.ok(revisionPrompts[0].includes("Write ONLY the text those lines become"), "the revision asked for the replacement alone");
+  assert.match(revisionPrompts[0], /THE CHANGE FAILED ITS CHECKS/);
+  assert.match(revisionPrompts[0], /YOUR RANGE 3-5 OF src\/only\.ts \(holdsDeclaration: whole\)/, "the range is the first statement");
+  assert.equal(/Reply as JSON: \{"plan"/.test(revisionPrompts[0]), false, "a revision ask carried a whole edit set");
+  assert.equal(revisionPrompts[0].includes("State ONLY the range you will replace"), false, "the revision did not ask the range again");
 });
 
 /**
@@ -888,4 +889,210 @@ test("her replacement carries no line numbers, and a numbered one is refused", a
   const written = copy.written.get("src/only.ts") ?? "";
   assert.equal(/^\s*\d+\|\s/m.test(written), false, "no line-number prefix reached the file");
   assert.equal(written.includes("3600000"), true, "her replacement is what was written");
+});
+
+/**
+ * PART 23 — A REPAIR KEEPS THE RANGE SHE ALREADY STATED.
+ *
+ * Measured 2026-12-14 (`h1-33-text-k10`): she picked 266-278, the whole
+ * declaration, with no re-ask, and the repair asked her for the range again.
+ * The repair now asks only for the replacement, for the declaration she stated,
+ * printed again from the edited file, with the failing assertion in front of her.
+ */
+function assertionFailureCopy(output: string): IsolatedCopy & { written: Map<string, string> } {
+  const written = new Map<string, string>();
+  return {
+    id: "copy-assert",
+    root: "/tmp/copy-assert",
+    written,
+    async read(path: string) {
+      if (path === "src/only.ts") return SOURCE;
+      return written.get(path) ?? null;
+    },
+    async write(path: string, content: string) {
+      written.set(path, content);
+    },
+    async list(prefix: string) {
+      return prefix === "src" ? ["src/only.ts"] : ["tests/only.test.ts"];
+    },
+    async run(operation) {
+      if (operation === "test-files") {
+        return { ok: false, command: "tsx --test tests/only.test.ts", exitCode: 1, output, durationMs: 2 };
+      }
+      return { ok: true, command: operation, exitCode: 0, output: "", durationMs: 1 };
+    },
+    async diff(paths) {
+      return paths.map((path) => ({ path, status: "added" as const, addedLines: 1, removedLines: 0, patch: "" }));
+    },
+  } as unknown as IsolatedCopy & { written: Map<string, string> };
+}
+
+const FAILING_ASSERTION = [
+  "✖ formatDuration renders one hour or more (1.2ms)",
+  "node:internal/modules/run_main:107",
+  "triggerUncaughtException(",
+  "^",
+  "AssertionError [ERR_ASSERTION]: formatDuration should return '1m 0s' for 59950 ms",
+  "    at Object.<anonymous> (/tmp/copy-assert/tests/only.test.ts:7:8)",
+  "    at Module._compile (node:internal/modules/cjs/loader:1234:14)",
+  "  {",
+  "    generatedMessage: false,",
+  "    code: 'ERR_ASSERTION',",
+  "    actual: '60.0 s',",
+  "    expected: '1m 0s',",
+  "    operator: 'strictEqual',",
+  "  }",
+].join("\n");
+
+test("assertionLines prints what it called, what it got and what it wanted, line by line", () => {
+  const lines = assertionLines(FAILING_ASSERTION).split("\n");
+  assert.equal(lines[0], "AssertionError [ERR_ASSERTION]: formatDuration should return '1m 0s' for 59950 ms");
+  assert.ok(lines.some((line) => /^at Object\.<anonymous> \(.*tests\/only\.test\.ts:7:8\)/.test(line)), "the call line is kept");
+  assert.ok(lines.includes("actual: '60.0 s',"), "what it got");
+  assert.ok(lines.includes("expected: '1m 0s',"), "what it wanted");
+  assert.equal(lines.some((line) => line.startsWith("at Module._compile")), false, "the node internals are not shown");
+});
+
+test("a revision asks only for the replacement, and the range comes from the first statement", async () => {
+  const revisionPrompts: string[] = [];
+  let rangeCalls = 0;
+  let replacements = 0;
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "hour case", plan: "fix it", tests: [] }));
+    }
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      return ok(JSON.stringify({ path: "tests/only.test.ts", create: 'import { test } from "node:test";\n' }));
+    }
+    if (prompt.includes("State ONLY the range you will replace")) {
+      rangeCalls += 1;
+      return ok(
+        JSON.stringify({
+          firstLine: "export function formatDuration(ms: number): string {",
+          lastLine: "}",
+          holdsDeclaration: "whole",
+        }),
+      );
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      replacements += 1;
+      if (prompt.includes("THE CHANGE FAILED ITS CHECKS")) revisionPrompts.push(prompt);
+      // The first replacement keeps the signature and changes the value; the
+      // repair follows the assertion and is a different text again.
+      return ok(
+        JSON.stringify({
+          replaceLines:
+            replacements === 1
+              ? "export function formatDuration(ms: number): string {\n  return \"first\";\n}"
+              : "export function formatDuration(ms: number): string {\n  return \"repaired\";\n}",
+        }),
+      );
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+
+  const copy = assertionFailureCopy(FAILING_ASSERTION);
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+
+  assert.equal(rangeCalls, 1, "the range was asked once, in the first pass, and never again");
+  assert.equal(replacements, 2, "one replacement in the first pass and one in the repair");
+  assert.equal(revisionPrompts.length, 1, "the revision asked for the replacement only");
+  const ask = revisionPrompts[0];
+  assert.match(ask, /THE FAILING ASSERTION, VERBATIM:\nAssertionError \[ERR_ASSERTION\]: formatDuration should return '1m 0s' for 59950 ms/, "the failing assertion is printed plainly");
+  assert.match(ask, /actual: '60\.0 s'/, "what it got");
+  assert.match(ask, /expected: '1m 0s'/, "what it wanted");
+  assert.match(ask, /YOUR RANGE 3-5 OF src\/only\.ts \(holdsDeclaration: whole\)/, "the range is the declaration she stated");
+  assert.match(ask, /THE REAL LINES AT THAT RANGE AFTER YOUR EDIT\. Copy only the text, never a line number:\nexport function formatDuration\(ms: number\): string \{\n  return "first";\n\}/, "the real lines at her range after her edit are in the ask");
+  assert.equal(/^\s*\d+\|\s/m.test(ask.split("THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:\n")[1] ?? ""), false, "no line numbers in the lines she is asked to rewrite");
+  assert.ok(run.attribution.some((entry) => entry.action === "range.kept"), "the kept range is in the record");
+  assert.ok(run.attribution.some((entry) => entry.action === "change.revised"), "her repair was applied");
+  assert.equal(copy.written.get("src/only.ts")?.includes('return "repaired";'), true, "her repair is what was written");
+});
+
+test("rangeOfStatedDeclaration finds the declaration she stated again after her edit", () => {
+  const edited = SOURCE.replace(
+    "  return `${Math.floor(ms / 60_000)}m 0s`;",
+    "  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;\n  return `${Math.floor(ms / 60_000)}m 0s`;",
+  );
+  const kept = rangeOfStatedDeclaration("src/only.ts", edited, {
+    firstLineText: "export function formatDuration(ms: number): string {",
+    holdsDeclaration: "whole",
+  });
+  assert.deepEqual(kept, { lineFrom: 3, lineTo: 6, holdsDeclaration: "whole" }, "the declaration grew by one line and the range grew with it");
+  const body = rangeOfStatedDeclaration("src/only.ts", edited, {
+    firstLineText: "export function formatDuration(ms: number): string {",
+    holdsDeclaration: "body",
+  });
+  assert.deepEqual(body, { lineFrom: 4, lineTo: 6, holdsDeclaration: "body" });
+  assert.equal(
+    rangeOfStatedDeclaration("src/only.ts", edited, { firstLineText: "export function gone(): void {", holdsDeclaration: "whole" }),
+    null,
+    "a signature that is gone leaves no kept range",
+  );
+});
+
+test("a repair that quotes two lines may still change the range", async () => {
+  let changed = 0;
+  let replacements = 0;
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "hour case", plan: "fix it", tests: [] }));
+    }
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      return ok(JSON.stringify({ path: "tests/only.test.ts", create: 'import { test } from "node:test";\n' }));
+    }
+    if (prompt.includes("State ONLY the range you will replace")) {
+      return ok(
+        JSON.stringify({
+          firstLine: "export function formatDuration(ms: number): string {",
+          lastLine: "}",
+          holdsDeclaration: "whole",
+        }),
+      );
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      replacements += 1;
+      if (!prompt.includes("THE CHANGE FAILED ITS CHECKS")) {
+        return ok(
+          JSON.stringify({
+            replaceLines: "export function formatDuration(ms: number): string {\n  return \"first\";\n}",
+          }),
+        );
+      }
+      // In the repair she quotes two lines: the other declaration.
+      return ok(
+        JSON.stringify({
+          firstLine: "export function after(): void {}",
+          lastLine: "export function after(): void {}",
+          holdsDeclaration: "whole",
+          // A range that starts at a signature must put that line back.
+          replaceLines: "export function after(): void {}\nexport const repaired = 1;",
+        }),
+      );
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+
+  const copy = assertionFailureCopy(FAILING_ASSERTION);
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+
+  assert.equal(replacements, 2);
+  const change = run.attribution.find((entry) => entry.action === "range.changed");
+  assert.ok(change, "the quoted change of range is in the record");
+  assert.match(change?.detail ?? "", /src\/only\.ts 7-7 \(whole\)/);
+  changed += 1;
+  assert.equal(changed, 1);
+  assert.equal(copy.written.get("src/only.ts")?.includes("export const repaired = 1;"), true, "her repair went to the range she quoted");
 });

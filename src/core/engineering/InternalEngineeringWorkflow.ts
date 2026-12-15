@@ -418,6 +418,56 @@ export function measureStatedRange(
 }
 
 /**
+ * The failing assertion as plain lines: the message, the call's `at …:line`,
+ * `actual:`, `expected:`, `operator:`. Nothing else.
+ */
+export function assertionLines(output: string): string {
+  const all = output.split("\n").map((line) => line.trimEnd());
+  const at = all.findIndex((line) => /AssertionError|ERR_ASSERTION/.test(line));
+  if (at < 0) return firstLines(output, 12).split(" | ").join("\n");
+  const picked: string[] = [];
+  let stack = 0;
+  for (let index = at; index < all.length && picked.length < 12; index += 1) {
+    const line = all[index].trim();
+    if (!line) continue;
+    if (/AssertionError|ERR_ASSERTION/.test(line)) {
+      picked.push(line);
+    } else if (/^at .*:\d+:\d+/.test(line) && stack < 1) {
+      picked.push(line);
+      stack += 1;
+    } else if (/^(actual|expected|operator|code):/.test(line)) {
+      picked.push(line);
+    }
+  }
+  return picked.join("\n");
+}
+
+/**
+ * The declaration she stated in the first pass, found again in the edited file.
+ *
+ * A repair keeps the range she chose: the declaration is located by the text of
+ * its first line she quoted, and its current bounds are the range. If the line
+ * is gone (she rewrote the signature), there is no kept range and the run asks
+ * her for one.
+ */
+export function rangeOfStatedDeclaration(
+  _path: string,
+  content: string,
+  declared: { firstLineText: string; holdsDeclaration: string },
+): { lineFrom: number; lineTo: number; holdsDeclaration: string } | null {
+  const lines = content.split("\n");
+  const wanted = declared.firstLineText.trimEnd();
+  if (!wanted.trim()) return null;
+  const decl = declarationsIn(content).find((entry) => (lines[entry.lineFrom - 1] ?? "").trimEnd() === wanted);
+  if (!decl) return null;
+  if (declared.holdsDeclaration === "body") {
+    if (decl.lineTo <= decl.lineFrom) return null;
+    return { lineFrom: decl.lineFrom + 1, lineTo: decl.lineTo, holdsDeclaration: "body" };
+  }
+  return { lineFrom: decl.lineFrom, lineTo: decl.lineTo, holdsDeclaration: "whole" };
+}
+
+/**
  * Does the range she stated hold what she said it holds?
  *
  * Refused, never repaired: a range that starts at a signature and carries only
@@ -2607,6 +2657,9 @@ export async function runInternalEngineering(
      * Each call has its own budget, its own deadline from the measured rate, and
      * its own record. A call whose answer does not parse is that call's refusal.
      */
+    // The declaration she chose in the first pass, kept by the text of its first
+    // line so a repair finds it again in the edited file (PART 23).
+    let declaredRepair: { path: string; firstLineText: string; holdsDeclaration: string } | null = null;
     const askSmallEdit = async (): Promise<
       { reply: ReasonResult } | { failure: { kind: RunFailureKind; summary: string; detail: string } }
     > => {
@@ -2801,6 +2854,15 @@ export async function runInternalEngineering(
         }
         statedRange = `lines ${String(measured.lineFrom)}-${String(measured.lineTo)} (${String(parsed.holdsDeclaration)})`;
         verdict = judgeStatedRange(path, content, { ...parsed, lineFrom: measured.lineFrom, lineTo: measured.lineTo });
+        if (verdict.ok) {
+          // The declaration she chose, kept by the text of its first line so a
+          // repair can find it again after her edit.
+          declaredRepair = {
+            path,
+            firstLineText: (content.split("\n")[measured.lineFrom - 1] ?? "").trimEnd(),
+            holdsDeclaration: String(parsed.holdsDeclaration),
+          };
+        }
         record({
           actor: "automated-validation",
           action: "range.printed",
@@ -3654,7 +3716,130 @@ export async function runInternalEngineering(
         if (!repairFile) return null;
         const content = current[repairFile];
         const failureForAsk = failureText.slice(0, 5_000);
+        /*
+         * THE FAILING ASSERTION, PLAINLY, LINE BY LINE.
+         *
+         * Measured 2026-12-14 (`h1-33-text-k10`): her replacement put the new
+         * branch after `if (ms < 60_000)`, and the test she wrote said exactly
+         * what it called, what it got and what it wanted. The repair ask prints
+         * those lines: the assertion message, the `at …:line` of the call, and
+         * `actual:` / `expected:`. Nothing else from me.
+         */
+        const assertionBlock = assertionLines(testRun.output || typecheck.output || syntax.output);
         let stated: { lineFrom: number; lineTo: number; holdsDeclaration: string; replaceLines: string } | null = null;
+        let lastRepairError = "";
+
+        type RepairRange = { lineFrom: number; lineTo: number; holdsDeclaration: string };
+
+        /*
+         * ONE REPLACEMENT ASK FOR A RANGE SHE ALREADY STATED.
+         *
+         * The range is the declaration she named in the first pass, found again
+         * in the edited file. She answers with the replacement only. If her
+         * reply also quotes two lines, that is how she changes the range, and
+         * the run measures and judges them like any other quotes.
+         */
+        const askReplacementFor = async (startRange: RepairRange): Promise<{ lineFrom: number; lineTo: number; holdsDeclaration: string; replaceLines: string } | null> => {
+          let range = startRange;
+          for (let replacementAttempt = 0; replacementAttempt < 2; replacementAttempt += 1) {
+            const answer = await askSmall("replacement", {
+              system: IMPLEMENTATION_SYSTEM,
+              jsonSchema: REPLACEMENT_REPLY_SCHEMA as unknown as Record<string, unknown>,
+              maxTokens: REPLACEMENT_OUTPUT_TOKENS,
+              timeoutMs: deadlineFor(REPLACEMENT_OUTPUT_TOKENS, `revision ${revisions}: replacement`),
+              temperature: 0,
+              prompt: [
+                "OBJECTIVE",
+                trimmedObjective,
+                "",
+                "THE CHANGE FAILED ITS CHECKS. THE FAILING ASSERTION, VERBATIM:",
+                assertionBlock,
+                "",
+                `YOUR RANGE ${String(range.lineFrom)}-${String(range.lineTo)} OF ${repairFile} (holdsDeclaration: ${range.holdsDeclaration}): the declaration you stated, printed again after your edit.`,
+                "",
+                "THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:",
+                plainRange(content, range.lineFrom, range.lineTo),
+                "",
+                replacementAttempt === 0 ? "" : `Your last answer could not be used: ${lastRepairError.slice(0, 160)}`,
+                "Write ONLY the text those lines become. Your text must fix the failing assertion above.",
+                range.holdsDeclaration === "whole"
+                  ? "Your range starts at the signature line, so the replacement MUST start with that same first line."
+                  : "Your range starts after the signature line: replace only those lines.",
+                'To use a different range, add "firstLine" and "lastLine" quoted from the file and "holdsDeclaration" to the same JSON.',
+                "If the failing assertion is about a different declaration than this range, quote that declaration's first and last line to change the range.",
+                'Reply as JSON: {"replaceLines": "..."}',
+              ].join("\n"),
+            });
+            const replacement = answer.ok ? extractJsonObject(answer.text) : null;
+            const text = replacement && typeof replacement.replaceLines === "string" ? replacement.replaceLines : "";
+            if (!text) {
+              lastRepairError = answer.error ?? "no JSON with replaceLines";
+              continue;
+            }
+            let active = range;
+            if (typeof (replacement as { firstLine?: unknown })?.firstLine === "string" && typeof (replacement as { lastLine?: unknown })?.lastLine === "string") {
+              const quoted = measureStatedRange(repairFile, content, replacement as { firstLine?: unknown; lastLine?: unknown });
+              if (!quoted.ok) {
+                lastRepairError = quoted.finding;
+                lastEditRefusal = quoted.finding;
+                record({ actor: "automated-validation", action: quoted.action, detail: `${repairFile} — ${quoted.finding}` });
+                continue;
+              }
+              const holds = String((replacement as { holdsDeclaration?: unknown }).holdsDeclaration ?? range.holdsDeclaration);
+              const judged = judgeStatedRange(repairFile, content, { ...(replacement as object), lineFrom: quoted.lineFrom, lineTo: quoted.lineTo, holdsDeclaration: holds });
+              if (!judged.ok) {
+                lastRepairError = judged.finding;
+                lastEditRefusal = judged.finding;
+                record({ actor: "automated-validation", action: "range.refused", detail: `${repairFile} lines ${String(quoted.lineFrom)}-${String(quoted.lineTo)} — ${judged.finding}` });
+                continue;
+              }
+              active = { lineFrom: quoted.lineFrom, lineTo: quoted.lineTo, holdsDeclaration: holds };
+              record({ actor: "automated-validation", action: "range.changed", detail: `Revision ${revisions}: she changed her repair range to ${repairFile} ${String(active.lineFrom)}-${String(active.lineTo)} (${active.holdsDeclaration}) by quoting two lines.` });
+            }
+            if (/^\s*\d+\|\s/m.test(text)) {
+              const numbered = "Your replacement carries line numbers from the listing. Write only the text those lines become, with no `N| ` prefix.";
+              lastRepairError = numbered;
+              lastEditRefusal = numbered;
+              record({ actor: "automated-validation", action: "replacement.numbered", detail: numbered });
+              continue;
+            }
+            const original = content
+              .split("\n")
+              .slice(active.lineFrom - 1, active.lineTo)
+              .join("\n");
+            if (text.trimEnd() === original.trimEnd()) {
+              const noop = "Your replacement is identical to the lines it replaces, so the check still fails with the same output. Change the value that is wrong.";
+              lastRepairError = noop;
+              lastEditRefusal = noop;
+              record({ actor: "automated-validation", action: "change.unchanged", detail: noop });
+              continue;
+            }
+            return { lineFrom: active.lineFrom, lineTo: active.lineTo, holdsDeclaration: active.holdsDeclaration, replaceLines: text };
+          }
+          return null;
+        };
+
+        /*
+         * A REPAIR KEEPS THE RANGE SHE ALREADY STATED.
+         *
+         * Measured 2026-12-14 (`h1-33-text-k10`): she picked 266-278, the whole
+         * declaration, with no re-ask, and the run then asked her for the range
+         * again in the repair; she quoted `}` and measured 266-271 twice. The
+         * declaration she chose is found again in the edited file by its first
+         * line, so the repair never asks her to count or to pick it again.
+         */
+        if (declaredRepair && declaredRepair.path === repairFile) {
+          const kept = rangeOfStatedDeclaration(repairFile, content, declaredRepair);
+          if (kept) {
+            record({
+              actor: "automated-validation",
+              action: "range.kept",
+              detail: `Revision ${revisions}: the range is ${repairFile} ${String(kept.lineFrom)}-${String(kept.lineTo)} (${kept.holdsDeclaration}), the declaration she stated, found again after her edit. Only the replacement is asked.`,
+            });
+            stated = await askReplacementFor(kept);
+          }
+        }
+
         for (let attempt = 0; attempt < 2 && !stated; attempt += 1) {
           const reply = await askSmall("range", {
             system: IMPLEMENTATION_SYSTEM,
@@ -3666,8 +3851,8 @@ export async function runInternalEngineering(
               "OBJECTIVE",
               trimmedObjective,
               "",
-              "THE CHANGE FAILED ITS CHECKS. Real output:",
-              failureForAsk,
+              "THE CHANGE FAILED ITS CHECKS. THE FAILING ASSERTION, VERBATIM:",
+              assertionBlock,
               "",
               lastEditRefusal ? `WHAT WAS WRONG WITH YOUR LAST EDIT: ${lastEditRefusal.slice(0, 1_500)}` : "",
               "",
@@ -3711,56 +3896,7 @@ export async function runInternalEngineering(
             record({ actor: "automated-validation", action: "range.refused", detail: `${repairFile} lines ${String(measured.lineFrom)}-${String(measured.lineTo)} — ${verdict.finding}` });
             continue;
           }
-          for (let replacementAttempt = 0; replacementAttempt < 2 && !stated; replacementAttempt += 1) {
-            const answer = await askSmall("replacement", {
-              system: IMPLEMENTATION_SYSTEM,
-              jsonSchema: REPLACEMENT_REPLY_SCHEMA as unknown as Record<string, unknown>,
-              maxTokens: REPLACEMENT_OUTPUT_TOKENS,
-              timeoutMs: deadlineFor(REPLACEMENT_OUTPUT_TOKENS, `revision ${revisions}: replacement`),
-              temperature: 0,
-              prompt: [
-                "OBJECTIVE",
-                trimmedObjective,
-                "",
-                "THE CHANGE FAILED ITS CHECKS. Real output:",
-                failureForAsk,
-                "",
-                `YOU STATED THE RANGE ${String(measured.lineFrom)}-${String(measured.lineTo)} OF ${repairFile} (holdsDeclaration: ${String(parsed.holdsDeclaration)}).`,
-                "",
-                "THE REAL LINES AT THAT RANGE. Copy only the text, never a line number:",
-                plainRange(content, measured.lineFrom, measured.lineTo),
-                "",
-                replacementAttempt === 0 ? "" : `Your last answer could not be used: ${(answer.error ?? "no JSON with replaceLines").slice(0, 160)}`,
-                "Write ONLY the text those lines become. Your text must fix the failure above.",
-                'Reply as JSON: {"replaceLines": "..."}',
-              ].join("\n"),
-            });
-            const replacement = answer.ok ? extractJsonObject(answer.text) : null;
-            const text = replacement && typeof replacement.replaceLines === "string" ? replacement.replaceLines : "";
-            if (!text) continue;
-            if (/^\s*\d+\|\s/m.test(text)) {
-              const numbered = "Your replacement carries line numbers from the listing. Write only the text those lines become, with no `N| ` prefix.";
-              lastEditRefusal = numbered;
-              record({ actor: "automated-validation", action: "replacement.numbered", detail: numbered });
-              continue;
-            }
-            const original = content
-              .split("\n")
-              .slice(measured.lineFrom - 1, measured.lineTo)
-              .join("\n");
-            if (text.trimEnd() === original.trimEnd()) {
-              const noop = "Your replacement is identical to the lines it replaces, so the check still fails with the same output. Change the value that is wrong.";
-              lastEditRefusal = noop;
-              record({ actor: "automated-validation", action: "change.unchanged", detail: noop });
-              continue;
-            }
-            stated = {
-              lineFrom: measured.lineFrom,
-              lineTo: measured.lineTo,
-              holdsDeclaration: String(parsed.holdsDeclaration),
-              replaceLines: text,
-            };
-          }
+          stated = await askReplacementFor({ lineFrom: measured.lineFrom, lineTo: measured.lineTo, holdsDeclaration: String(parsed.holdsDeclaration) });
         }
         if (!stated) return null;
         record({

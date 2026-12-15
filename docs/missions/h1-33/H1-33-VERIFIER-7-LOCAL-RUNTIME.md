@@ -1323,3 +1323,119 @@ part pass: two quoted lines measured, ambiguous first line with the copies shown
 refused, repeated last line measured to its first copy, and the replacement with no line numbers.
 
 Journal: `leluverse/self/journal/2026-12-14-two-quoted-lines.md` (commit `1c097cac`).
+
+## 26. The repair keeps her range, and the assertion drives it
+
+PART 23 said the repair was asking her to pick the range again. It is not any more. Three runs, `k11`,
+`k12`, `k13`: the range was kept in every revision and the range call was not asked again in any of
+them. She still did not repair. This section says what changed, what the runs measured, and what is
+left.
+
+### 26.1 What the repair ask carries
+
+When an edit is accepted, the run keeps the declaration she chose by the text of its first line
+(`declaredRepair`). In a revision, `rangeOfStatedDeclaration(path, current content, declared)` finds
+that same declaration again in the file **after her edit** and returns its current bounds. The range
+call is skipped. `k11` and `k13` show it: *"the range is … 266-279 (whole), the declaration she stated,
+found again after her edit. Only the replacement is asked"* — 266-278 became 266-279 because her own
+edit added a line.
+
+The repair ask then carries three things and nothing else:
+
+1. **the failing assertion, verbatim, line by line** — `assertionLines(testRun.output)` keeps the
+   `AssertionError` message, the `at …file:line:col` of the call, `actual:`, `expected:`,
+   `operator:`, `code:`; it drops node's internal frames;
+2. **the real lines at her range after her edit**, as text only (no `N| ` prefix);
+3. **her own objective**, unchanged.
+
+She answers with the replacement only. She may change the range in the same reply by quoting
+`firstLine` / `lastLine` / `holdsDeclaration`; the run measures and judges them like any other quotes
+(`range.changed`). The ask also says that, and that a whole-declaration range must start with the same
+signature line.
+
+Tests (all pass):
+- *"assertionLines prints what it called, what it got and what it wanted, line by line"* — message,
+  `at Object.<anonymous> (…tests/only.test.ts:7:8)`, `actual: '60.0 s',`, `expected: '1m 0s',`, and no
+  `at Module._compile`.
+- *"a revision asks only for the replacement, and the range comes from the first statement"* — the
+  range is asked once (first pass), the revision is one replacement ask, and that ask holds the
+  assertion, `YOUR RANGE 3-5 OF src/only.ts`, and the edited lines.
+- *"rangeOfStatedDeclaration finds the declaration she stated again after her edit"* — the range grows
+  from 3-5 to 3-6 when her edit adds a line; a body statement becomes 4-6; a signature that is gone
+  returns `null`.
+- *"a repair that quotes two lines may still change the range"* — her repair quotes another
+  declaration, the run measures 7-7, records `range.changed`, and her text goes there.
+
+### 26.2 The runs
+
+| run | status | revisions | wall | range in repair | files |
+| --- | --- | --- | --- | --- | --- |
+| `h1-33-keep-k11` | `revisions-exhausted` | 2 | 649.6 s | kept 266-279 | source + `tests/useIntegration.test.ts` |
+| `h1-33-keep-k12` | `revisions-exhausted` | 2 | 761.6 s | kept 266-279 | same |
+| `h1-33-keep-k13` | `revisions-exhausted` | 2 | 1,099.4 s | kept 266-279 | same |
+
+Runs: `evidence/engineering-h1-33-keep-k11/-k12/-k13-revisions-exhausted.json`; logs
+`evidence/run14.log`, `run15.log`, `run16.log`.
+
+In all three: her two quoted lines measured **266-278** in one ask (no re-ask), the replacement was
+asked, the test check failed on
+*"AssertionError [ERR_ASSERTION]: formatDuration should return '1m 0s' for 59950 ms"*, and both
+revisions asked **the replacement only** for the kept range. `k13`'s eight replies are selection,
+target, range 200, replacement 600, test 900, test 900, replacement 600, replacement 600: no range
+call after the first pass.
+
+Her repairs, each time, added one branch inside `formatDuration`:
+
+- `k11`/`k12`/`k13`, first edit: `if (ms < 60_000 * 60) return `${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s`;`
+- both revisions changed the same line and kept the same idea: `59950` reads `0m 59s`, not `1m 0s`.
+
+`relativeTime` was never edited in any run, so `relativeTime(now - 90000000)` still prints `25h ago`.
+
+### 26.3 Was a re-ask needed?
+
+No, in any run. The first range was accepted in one ask, and no revision asked for a range again: the
+kept range is the declaration she chose, measured again in the edited file. This is the part of PART 23
+that worked.
+
+### 26.4 Pictures
+
+- `shots/part23-1-live-k11-start.png` — 58 s, label `h1-33-keep-k11`, LIVE, objective, workspace copy,
+  1,658 code files, `selection: 1200 tokens → 600 s bound`.
+- `shots/part23-2-live-k13-ended.png` — the whole `k13` run, header `elapsed 1346 s · RUN ENDED`. It
+  shows the range printed at 209.3 s with *"her last line appears 24 times; the run took the first copy
+  at or after her first line, line 278"*; the replacement ask at 209.3 s; the test refused for
+  `require()` at 465.4 s and written at 607.0 s; `check.test` failing at 610.7 s with the `1m 0s`
+  assertion; `range.kept` at 685.8 s and 868.7 s with *"Only the replacement is asked"*; her two
+  repairs restaged at 797.3 s and 1,026.7 s; the same assertion failing again at 800.5 s and 1,029.4 s;
+  and `run.failed — failed / revisions-exhausted after 1099.4 s, 2 revision(s), 2 file(s) changed`.
+- No picture was taken during `k12`; its record is `engineering-h1-33-keep-k12-revisions-exhausted.json`
+  and `run15.log`.
+
+### 26.5 The honest list, and what I would change next
+
+- **No green. Nothing applied.** At HEAD `formatDuration(59950)` returns `"60.0 s"` and
+  `relativeTime(now - 90000000)` returns `"25h ago"`.
+- **The repair now asks the right question.** Three runs, six revisions, zero range asks after the
+  first pass, and the assertion in front of her every time.
+- **Her error is now narrow and arithmetic**: `Math.floor(ms / 60_000)` for a duration just under a
+  minute gives `0m 59s`, and the assertion says `1m 0s`. She read it and kept the floor.
+- **The second defect cannot be reached by a kept range.** She repaired `formatDuration` every time;
+  `relativeTime` needs a different declaration, and only her own two quoted lines could move the range
+  there. The ask says that in one sentence; she never used it. My next change, if it were mine to make,
+  would be one repair per failing assertion the run can name, with the declaration of that assertion
+  looked up and offered as the kept range — not the first file's first declaration.
+- **A fault of mine in this part**: the first repair attempt read `reply.error` inside the call that
+  declares `reply` earlier in PART 22; here a new one surfaced — `declaredRepair` was first declared
+  inside the small-call closure, so the revision could not see it (`declaredRepair is not defined`).
+  It is declared before `askSmallEdit` now, and the tests cover the kept range.
+- **Pre-existing failures**: the baseline's failing test names, unchanged (suite numbers in 26.6).
+
+### 26.6 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final12.log`: **4,218 tests, 4,169 pass, 16 fail, 33 skipped,
+exit 1**. Fifteen failing names are the baseline's. The sixteenth is *"a model is called only to
+conclude, labelled self-study, and within the hourly cap"* (`tests/self-study-conclusions.test.ts:309`,
+`assert.ok(operations.length > 0)`); it passes when run alone (1 test, 1 pass), so it is load-sensitive
+in the same way as *"an explicit revoke refuses grants issued before it"*. The five PART 23 tests pass:
+assertion lines, kept range, repair asks only the replacement, the declaration found after an edit, and
+a repair that quotes two lines.
