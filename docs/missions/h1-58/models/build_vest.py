@@ -986,7 +986,7 @@ def fit_to_sheet(mesh, limit=(0.45, 1.15)):
     return fac
 
 
-USE_MASK_PANEL = False  # round 18: mask on the tall form measured 0.6887, below the merge; off
+USE_MASK_PANEL = False  # round 19: mask on the tall form measured 0.7059, below the merge; off
 
 
 def build(with_form=False):

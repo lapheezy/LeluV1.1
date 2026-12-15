@@ -28,8 +28,33 @@ SMOOTH_PASSES = 2
 FORM_STATS = {}
 
 
+_MASK_HALF = None
+
+
+def _mask_extent(y):
+    """Half width of the cleaned mask at a height, mm (true scale, 0.765 mm/px)."""
+    global _MASK_HALF
+    if _MASK_HALF is None:
+        m = MP.cleaned_mask()
+        h, w = m.shape
+        xs = np.arange(w)[None, :]
+        has = m.any(1)
+        left = np.where(has, np.argmax(m, axis=1), w / 2.0)
+        right = np.where(has, w - 1 - np.argmax(m[:, ::-1], axis=1), w / 2.0)
+        half = np.maximum(right - w / 2.0, w / 2.0 - left) * PX
+        ys = Y_TOP - np.arange(h) * PX
+        half = half[::-1].copy()
+        k = 25                      # rolling max over about +/- 38 mm, so the form keeps shoulders
+        pad = np.pad(half, k, mode="edge")
+        half = np.array([pad[i:i + 2 * k + 1].max() for i in range(len(half))])
+        _MASK_HALF = (ys[::-1], half)
+    return np.interp(y, _MASK_HALF[0], _MASK_HALF[1])
+
+
 def width(y):
-    return np.interp(-np.asarray(y, float), [-v for v in KNOTS_Y], KNOTS_W)
+    y = np.asarray(y, float)
+    prof = np.interp(-y, [-v for v in KNOTS_Y], KNOTS_W)
+    return np.minimum(prof, 2.0 * _mask_extent(y) - 8.0)
 
 
 def depth(y):
@@ -37,23 +62,34 @@ def depth(y):
 
 
 def tall_point(s, y, off=0.0):
+    """x is the mask's own x at true scale; z is the body's depth at that (x, y).
+
+    The front view is therefore exactly the mask's silhouette at every height,
+    while the gel still wraps round the chest and waist in the side view.
+    """
     y = np.asarray(y, float)
+    x = np.asarray(s, float) - S_CENTRE
     wx, wz = width(y) / 2.0, depth(y) / 2.0
-    th = np.clip((np.asarray(s, float) - S_CENTRE) / np.maximum(wx, 1.0), -1.25, 1.25)
-    return np.stack([(wx + off) * np.sin(th), y, (wz + off) * np.cos(th)], -1)
+    q = np.clip(np.abs(x) / np.maximum(wx, 1.0), 0.0, 1.0)
+    z = wz * np.sqrt(np.maximum(0.0, 1.0 - q * q))
+    z = np.where(np.abs(x) > wx, -0.8 * (np.abs(x) - wx) + off * 0.0, z)
+    return np.stack([x, y, z + off], -1)
 
 
 def tall_normal(s, y):
     y = np.asarray(y, float)
+    x = np.asarray(s, float) - S_CENTRE
     wx, wz = width(y) / 2.0, depth(y) / 2.0
-    th = np.clip((np.asarray(s, float) - S_CENTRE) / np.maximum(wx, 1.0), -1.25, 1.25)
-    n = np.stack([np.sin(th) / wx, np.zeros_like(th), np.cos(th) / wz], -1)
+    q = np.clip(np.abs(x) / np.maximum(wx, 1.0), 0.0, 1.0)
+    nx = np.where(np.abs(x) > wx, np.sign(x), q * np.sign(x) / np.maximum(wx, 1.0))
+    nz = np.where(np.abs(x) > wx, 0.15, np.sqrt(np.maximum(0.0, 1.0 - q * q)) / np.maximum(wz, 1.0))
+    n = np.stack([nx, np.zeros_like(x), nz], -1)
     return n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12)
 
 
 def build_form(mesh, mat):
     """A plain grey display form, 631 mm from the shoulder line to the hem."""
-    ys = np.linspace(Y_HEM, Y_TOP + 34.0, 120)
+    ys = np.linspace(Y_HEM, Y_TOP + 34.0, 260)
     th = np.linspace(0, 2 * np.pi, 96)
     rows = []
     for y in ys:
@@ -69,7 +105,7 @@ def build_form(mesh, mat):
     mesh.add_grid("display form (not a product part)", P, N, mat)
     FORM_STATS.update(height_mm=Y_TOP - Y_HEM,
                       knots={str(int(y)): float(width(y)) for y in (240, 206, -34, -391)},
-                      arcs={str(int(y)): round(float(2.0 * np.arcsin(1.0) * width(y) / 2.0), 1)
+                      arcs={str(int(y)): round(float(np.pi * width(y) / 4.0), 1)
                             for y in (240, 206, -34, -391)})
     return P
 
