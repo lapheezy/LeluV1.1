@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: Her own last text in the second ask, and a final round
 by: Freebuff
-commits: 97237957
+commits: 27b4f87c
 playbooks: h1-33-offline-local-runtime
 ---
 
