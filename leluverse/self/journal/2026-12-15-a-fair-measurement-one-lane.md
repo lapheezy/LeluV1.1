@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: A fair measurement — one lane for both arms and a brief that states the contract
 by: Freebuff
-commits: pending
+commits: e88b5cdf
 playbooks: h1-33-offline-local-runtime
 ---
 
