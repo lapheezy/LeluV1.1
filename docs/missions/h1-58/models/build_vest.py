@@ -986,10 +986,19 @@ def fit_to_sheet(mesh, limit=(0.45, 1.15)):
     return fac
 
 
-USE_MASK_PANEL = False  # round 17: mask panel measured 0.6234, below the merge; off
+USE_MASK_PANEL = False  # round 18: mask on the tall form measured 0.6887, below the merge; off
 
 
 def build(with_form=False):
+    if USE_MASK_PANEL:
+        # round 18: the tall display form, and the mask on it at true scale
+        import tall_form as TF
+        WEB_STATS.clear()
+        m = Mesh()
+        TF.build_form(m, MAT["form_grey"])
+        TF.mask_panel_tall(m, MAT["gel_neon"], MAT["gel_deep"])
+        print("  tall form", TF.FORM_STATS)
+        return m
     WEB_STATS.clear()
     m = Mesh()
     front = Surface(u0=-245.0)
