@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: Refuse text that leaves the range, and never score a file that stopped loading
 by: Freebuff
-commits: 560f099c
+commits: cd8d7e16
 playbooks: h1-33-offline-local-runtime
 ---
 
