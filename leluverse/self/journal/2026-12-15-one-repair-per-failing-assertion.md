@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: One repair per failing assertion, and the declaration that assertion calls
 by: Freebuff
-commits: pending
+commits: aa849d4a
 playbooks: h1-33-offline-local-runtime
 ---
 

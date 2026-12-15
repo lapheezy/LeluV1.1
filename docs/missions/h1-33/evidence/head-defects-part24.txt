@@ -1,0 +1,5 @@
+# PART 24 — the two defects at HEAD after the commits
+# commit aa849d4a before this probe; date 2026-12-15T01:33:55Z
+formatDuration(59950) = "60.0 s"
+relativeTime(now-90000000) = "25h ago"
+# expected: formatDuration(59950) === "1m 0s", relativeTime(now - 90000000) === "1d 1h ago"
