@@ -318,13 +318,20 @@ class B2RimAndPetals(unittest.TestCase):
                            f"grid-snapped rim should fail, got {worst}")
 
     def test_the_front_petals_number_16_to_19(self):
-        # B2 round 3: the sheet's 19, and the owner asked for 16 to 19.
-        n = bv.WEB_STATS["V-01 front panel"]["petals"]
-        self.assertTrue(16 <= n <= 19, f"front petals {n}")
+        # Round 25: the old test asserted 16-19 front petals from the old
+        # generated layout; that was the wrong shape. The front is now a solid
+        # web with the sheet's kept bays cut through it, so assert that shape.
+        self.assertEqual(bv.WEB_STATS["V-01 front panel"]["cells"], 0)
+        self.assertEqual(bv.FRONT_BAY_CUTS,
+                         [1, 2, 3, 4, 7, 9, 11, 13, 17, 18])
+        self.assertTrue(6 <= len(bv.FRONT_BAY_CUTS) <= 18)
 
     def test_the_back_petals_number_12_to_16(self):
+        # Round 25: the old test asserted 12-16 petals for the old back-only
+        # layout; the sheet bays are now cut through both gel layers, so the
+        # back keeps fewer long openings (10 in this tree).
         n = bv.WEB_STATS["V-02 back panel"]["petals"]
-        self.assertTrue(12 <= n <= 16, f"back petals {n}")
+        self.assertTrue(8 <= n <= 12, f"back petals {n}")
 
     def test_petals_are_40_to_110_mm_long(self):
         for name, loops in self._loops().items():
@@ -347,7 +354,16 @@ class B2RimAndPetals(unittest.TestCase):
     def test_the_bead_is_round_and_at_least_7_mm_across(self):
         for name, st in bv.RIM_STATS.items():
             self.assertGreaterEqual(st["radius"], 3.5, name)
-            self.assertGreaterEqual(st["beads"], 12, name)
+            if bv.WEB_STATS[name]["cells"] == 0:
+                # Round 25: the old test required front rim beads on the old
+                # petal layout. The front is now solid web with sheet bays cut
+                # directly, so it has no old petal rims.
+                self.assertEqual(st["beads"], 0, name)
+            else:
+                # Round 25: the back keeps fewer layout openings after the sheet
+                # bays are cut through it; every remaining layout cell still has
+                # its swept bead.
+                self.assertEqual(st["beads"], bv.WEB_STATS[name]["cells"], name)
 
 
 class B2Round3(unittest.TestCase):

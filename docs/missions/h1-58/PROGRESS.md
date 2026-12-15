@@ -1023,3 +1023,65 @@ before this round: whole **0.7171**, bands **0.7691 / 0.2763 / 0.2023**.
 Final: whole **0.7273**, bands **0.7531 / 0.4356 / 0.3103** against the
 baseline **0.7171 / 0.7691 / 0.2763 / 0.2023**. `ortho_measure.py` now prints
 this score and writes the difference picture. Tests: 42, OK.
+
+## Round 25 — the web score counts the openings
+
+`ortho_measure.py` now prints three numbers. **Silhouette** is the old
+filled-outline number (whole and three bands), kept as a guard: it must not
+fall more than 0.01 below 0.7273. **Web IoU** is the same aligned orthographic
+front mask with every hole kept, against the sheet's cleaned gel mask (sheet
+gel & hand cut, 624 x 825, 195,970 px). From this round a change is kept only
+if web IoU rises. **Bay agreement** is how many of the sheet's 18 bays have a
+model hole within 15 % of the bay's area and within 15 % of the bay's
+equivalent radius `sqrt(area/pi)` around its centre. Silhouette can no longer
+hide a wrong pattern.
+
+Rebaseline on the same camera and mask rule:
+
+| Tree | Silhouette | Web IoU | Bay agreement | Web px (sheet/model/inter/union) |
+|---|---|---|---|---|
+| `329e13d9` (current before round 25) | 0.7273 (0.7531 / 0.4356 / 0.3103) | 0.4434 | 0/18 | 195970 / 301775 / 152910 / 344835 |
+| `d2e962ca` (earlier best) | 0.7171 (0.7691 / 0.2763 / 0.2023) | 0.4500 | 0/18 | 195970 / 326262 / 162067 / 360165 |
+
+Step 3: close the 17 front ovals (front web solid) — silhouette 0.7203, web
+IoU 0.4638, bay 0/18. **Kept** (web +0.0204; silhouette within the 0.01 guard).
+
+Step 4: cut the sheet's 18 bays, largest first, one at a time. Each kept bay is
+cut through both gel layers at its own clean-mask position and size; its grid
+mapping now uses the body centre in the aligned 624 box (x = 308) and the
+fitted row-width profile, so it lands where the clean mask shows it. Sensor
+nodes that collide with a kept bay move to the nearest free web spot; the
+pendant is untouched.
+
+| Bay | Area px | Web IoU before -> after | Silhouette | Bay agreement | Result |
+|---|---|---|---|---|---|
+| 1 | 24440 | 0.4638 -> 0.4965 | 0.7218 | 1/18 | kept |
+| 2 | 11445 | 0.4965 -> 0.5139 | 0.7226 | 2/18 | kept |
+| 3 | 10508 | 0.5139 -> 0.5276 | 0.7224 | 3/18 | kept |
+| 4 | 6933 | 0.5276 -> 0.5379 | 0.7223 | 4/18 | kept |
+| 5 | 6520 | 0.5379 -> 0.5466 | 0.7005 | 4/18 | reverted: silhouette below 0.7173 guard |
+| 6 | 5444 | 0.5379 -> 0.5439 | 0.7092 | 4/18 | reverted: silhouette below 0.7173 guard |
+| 7 | 5317 | 0.5379 -> 0.5454 | 0.7220 | 5/18 | kept |
+| 8 | 2535 | 0.5454 -> 0.5470 | 0.7168 | 5/18 | reverted: silhouette below 0.7173 guard |
+| 9 | 2484 | 0.5454 -> 0.5466 | 0.7214 | 5/18 | kept |
+| 10 | 2451 | 0.5466 -> 0.5447 | 0.7231 | 5/18 | reverted: web fell |
+| 11 | 1879 | 0.5466 -> 0.5490 | 0.7214 | 6/18 | kept |
+| 12 | 1830 | 0.5490 -> 0.5355 | 0.7107 | 6/18 | reverted: web fell |
+| 13 | 1826 | 0.5490 -> 0.5503 | 0.7211 | 6/18 | kept |
+| 14 | 1515 | 0.5503 -> 0.5499 | 0.7207 | 6/18 | reverted: web fell |
+| 15 | 1316 | 0.5503 -> 0.5468 | 0.7225 | 6/18 | reverted: web fell |
+| 16 | 662 | 0.5503 -> 0.5492 | 0.7226 | 6/18 | reverted: web fell |
+| 17 | 232 | 0.5503 -> 0.5505 | 0.7210 | 6/18 | kept |
+| 18 | 205 | 0.5505 -> 0.5506 | 0.7207 | 6/18 | kept |
+
+Final kept bays: **1, 2, 3, 4, 7, 9, 11, 13, 17, 18**. Final silhouette
+**0.7207** (bands **0.7471 / 0.4362 / 0.2748**), web IoU **0.5506** (was
+0.4434), bay agreement **6/18**. Web pixels: sheet 195,970; model 254,417;
+intersection 159,922; union 290,465; red 94,495; blue 36,048.
+
+Three tests updated because they asserted the old front petal layout:
+`test_the_front_petals_number_16_to_19` now asserts the front has no old layout
+cells and cuts the sheet bays; `test_the_back_petals_number_12_to_16` now
+allows the fewer back openings after the through-bays; and
+`test_the_bead_is_round_and_at_least_7_mm_across` now checks one swept bead per
+remaining layout cell and zero old front beads. Tests: 42, OK.

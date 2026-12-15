@@ -200,11 +200,41 @@ def top_back(s):
 # read from the cleaned mask (sheet gel intersected with the hand cut), in the
 # mask's own 624 x 825 box at 0.765 mm per pixel. The mask box is mapped to the
 # model's front view: u across the projected width, v down the gel height.
-FRONT_BAY_CUTS = []       # round 24: no bay raised the whole once the drips were fixed
+FRONT_BAY_CUTS = [1, 2, 3, 4, 7, 9, 11, 13, 17, 18]  # bay numbers cut through the gel (largest first trials)
+CLOSE_FRONT_OPENINGS = True   # round 25 step 3: close the 17 old front ovals
 TOP_Y = 293.5             # top of the gel, from the shoulder straps
 HEM_FRAC = 584.0 / 825.0  # sheet hem row over the mask height (drip_table)
-H_TOTAL = TOP_Y / HEM_FRAC
+H_TOTAL = 412.0           # measured gel height after the round 24 drip fix
 _SHEET_BAY_MASKS = None
+ALIGN_X0 = 308.0          # body centre x in the aligned 624 x 825 sheet box
+_BAY_PROFILE = None
+
+
+def _width_px(vs):
+    """Model row width in aligned sheet pixels at height fraction vs."""
+    global _BAY_PROFILE
+    if _BAY_PROFILE is None:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "..", "reference", "lelu-vest-profile.json")) as f:
+            prof = json.load(f)
+        _BAY_PROFILE = (np.array([p["height_pct"] for p in prof["widths"]], float),
+                        np.array([p["width_over_height"] for p in prof["widths"]], float) * 825.0)
+    pct, w = _BAY_PROFILE
+    return np.interp(np.asarray(vs, float) * 100.0, pct, w)
+
+
+def _bay_px(surf, Sg, Yg):
+    """Aligned sheet-pixel x and y of model surface points (round 25).
+
+    The model body is centred at ALIGN_X0 in the 624 x 825 sheet box, and
+    its local width follows the fitted profile. This maps each surface point
+    to the place it occupies in the orthographic front mask, so a bay from
+    the clean mask lands at its own position and size.
+    """
+    us = 0.5 * (np.sin(surf.theta(Sg)) + 1.0)
+    vs = (TOP_Y - np.asarray(Yg, float)) / H_TOTAL
+    x = ALIGN_X0 + (us - 0.5) * _width_px(vs)
+    return x, vs * 825.0
 
 
 def sheet_bay_masks():
@@ -254,16 +284,64 @@ def sheet_bay_masks():
     return masks
 
 
+def _bay_clear(surf, s_panel, y, bay_ids, margin_px=23):
+    """True when a node collar at (s_panel, y) clears every active bay."""
+    if not bay_ids:
+        return True
+    masks = sheet_bay_masks()
+    h, w = masks[0].shape
+    x, pyf = _bay_px(surf, np.asarray([s_panel], float), np.asarray([y], float))
+    if not (0.0 <= x[0] < w and 0.0 <= pyf[0] < h):
+        return False
+    px = int(round(x[0]))
+    py = int(round(pyf[0]))
+    r = int(margin_px)
+    y0, y1 = max(0, py - r), min(h, py + r + 1)
+    x0, x1 = max(0, px - r), min(w, px + r + 1)
+    yy, xx = np.ogrid[y0:y1, x0:x1]
+    disk = ((xx - px) ** 2 + (yy - py) ** 2) <= r * r
+    for k in bay_ids:
+        if (masks[int(k) - 1][y0:y1, x0:x1] & disk).any():
+            return False
+    return True
+
+
+def _place_node(surf, s_c, y_c, bay_ids, topf, avoid_pod=False):
+    """Keep a sensor node out of the cut bays; move the nearest free one."""
+    pref = SEAM_W + s_c
+    def meet_pod(sp):
+        if not avoid_pod:
+            return False
+        pxx, pyy = _bay_px(surf, np.asarray([sp], float), np.asarray([y_c], float))
+        return (pxx[0] - ALIGN_X0) ** 2 + (pyy[0] - 257.0) ** 2 < 50.0 ** 2
+    if _bay_clear(surf, pref, y_c, bay_ids) and not meet_pod(pref):
+        return s_c, y_c
+    cand = []
+    for ds in range(-176, 177, 16):
+        for dy in range(-112, 113, 16):
+            cand.append((ds * ds + dy * dy, ds, dy))
+    cand.sort()
+    for _, ds, dy in cand:
+        sp, y = pref + ds, y_c + dy
+        if sp < 60.0 or sp > 526.0 or y < 40.0 or y > 226.0:
+            continue
+        if y > float(np.asarray(topf(sp)).reshape(-1)[0]) - 18.0:
+            continue
+        if meet_pod(sp):
+            continue
+        if _bay_clear(surf, sp, y, bay_ids):
+            return sp - SEAM_W, y
+    return s_c, y_c
+
+
 def _bay_sample(surf, Sg, Yg, bay_ids):
     """True where a grid point falls inside one of the selected sheet bays."""
     masks = sheet_bay_masks()
     h, w = masks[0].shape
-    theta = surf.theta(Sg)
-    us = 0.5 * (np.sin(theta) + 1.0)
-    vs = (TOP_Y - np.asarray(Yg, float)) / H_TOTAL
-    px = np.clip(np.round(us * w).astype(int), 0, w - 1)
-    py = np.clip(np.round(vs * h).astype(int), 0, h - 1)
-    ok = (us >= 0.0) & (us <= 1.0) & (vs >= 0.0) & (vs <= 1.0)
+    x, pyf = _bay_px(surf, Sg, Yg)
+    px = np.clip(np.round(x).astype(int), 0, w - 1)
+    py = np.clip(np.round(pyf).astype(int), 0, h - 1)
+    ok = (x >= 0.0) & (x < w) & (pyf >= 0.0) & (pyf <= h)
     out = np.zeros(np.shape(Sg), bool)
     for k in bay_ids:
         out |= masks[int(k) - 1][py, px]
@@ -278,12 +356,10 @@ def _bay_cells(surf, cells, bay_ids):
     h, w = masks[0].shape
     sc = cells[:, 0]
     yc = cells[:, 1]
-    theta = surf.theta(sc)
-    us = 0.5 * (np.sin(theta) + 1.0)
-    vs = (TOP_Y - yc) / H_TOTAL
-    px = np.clip(np.round(us * w).astype(int), 0, w - 1)
-    py = np.clip(np.round(vs * h).astype(int), 0, h - 1)
-    ok = (us >= 0.0) & (us <= 1.0) & (vs >= 0.0) & (vs <= 1.0)
+    x, pyf = _bay_px(surf, sc, yc)
+    px = np.clip(np.round(x).astype(int), 0, w - 1)
+    py = np.clip(np.round(pyf).astype(int), 0, h - 1)
+    ok = (x >= 0.0) & (x < w) & (pyf >= 0.0) & (pyf <= h)
     drop = np.zeros(len(cells), bool)
     for k in bay_ids:
         drop |= masks[int(k) - 1][py, px]
@@ -564,10 +640,10 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
 def panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0,
           rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0,
           tilt=(1.05, 2.05), elong=(0.26, 0.40), rs_rows=None,
-          y_rows=None, bay_ids=None):
+          y_rows=None, bay_ids=None, ni=300, nj=112):
     web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip, scale, rs, ry,
               gap, tilt=tilt, elong=elong, rs_rows=rs_rows, y_rows=y_rows,
-              bay_ids=bay_ids)
+              bay_ids=bay_ids, ni=ni, nj=nj)
     # nodes are placed explicitly in build(): item 5 puts them only at web
     # junctions and on one spine line, not on a 3 x 2 grid.
 
@@ -1130,7 +1206,9 @@ def build(with_form=False):
         import mask_panel as MP
         MP.mask_panel(m, front)
     else:
-        panel(m, front, top_front, "V-01 front panel", VW.SEED, [6, 5, 5, 4, 3],
+        front_rows = ([0, 0, 0, 0, 0] if CLOSE_FRONT_OPENINGS
+                      else [6, 5, 5, 4, 3])
+        panel(m, front, top_front, "V-01 front panel", VW.SEED, front_rows,
               [], skip=pod_skip, rs=(20.0, 30.0), gap=17.0,
               tilt=(0.14, 0.50), elong=(0.30, 0.46),
               rs_rows=[(27.0, 35.0), (24.0, 32.0), (23.0, 30.0), (22.0, 29.0),
@@ -1144,7 +1222,8 @@ def build(with_form=False):
           [], rs=(22.0, 32.0), gap=16.0,
           tilt=(0.16, 0.55), elong=(0.30, 0.46),
           rs_rows=[(32.0, 40.0), (27.0, 35.0), (25.0, 33.0), (23.0, 31.0)],
-          y_rows=[(38.0, 90.0), (94.0, 146.0), (150.0, 198.0), (202.0, 232.0)])
+          y_rows=[(38.0, 90.0), (94.0, 146.0), (150.0, 198.0), (202.0, 232.0)],
+          bay_ids=FRONT_BAY_CUTS)
     gel_strap(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")
     gel_strap(m, 538.0, -1.0, 48.0, 1.0, "V-01/V-02 shoulder strap B")
     # round 5: the strip no longer draws the drips; each one is its own capsule,
@@ -1158,9 +1237,16 @@ def build(with_form=False):
     # six sensors at web junctions on the front, and one spine run on the back
     for s_n, y_n in ((150.0, 76.0), (340.0, 78.0), (196.0, 146.0),
                      (296.0, 148.0), (150.0, 206.0), (340.0, 208.0)):
-        sensor_node(m, front, s_n, y_n, f"V-01 node {s_n:.0f},{y_n:.0f}")
+        s_p, y_p = _place_node(front, s_n, y_n, FRONT_BAY_CUTS, top_front,
+                               avoid_pod=True)
+        if (s_p, y_p) != (s_n, y_n):
+            print(f"  move V-01 node {s_n:.0f},{y_n:.0f} -> {s_p:.0f},{y_p:.0f}: out of a cut bay")
+        sensor_node(m, front, s_p, y_p, f"V-01 node {s_n:.0f},{y_n:.0f}")
     for y_n in (62.0, 110.0, 158.0, 206.0):
-        sensor_node(m, back, 245.0, y_n, f"V-02 spine node {y_n:.0f}")
+        s_p, y_p = _place_node(back, 245.0, y_n, FRONT_BAY_CUTS, top_back)
+        if (s_p, y_p) != (245.0, y_n):
+            print(f"  move V-02 spine node {y_n:.0f} -> {s_p:.0f},{y_p:.0f}: out of a cut bay")
+        sensor_node(m, back, s_p, y_p, f"V-02 spine node {y_n:.0f}")
     if with_form:
         body_form(m)
     if not USE_MASK_PANEL:
