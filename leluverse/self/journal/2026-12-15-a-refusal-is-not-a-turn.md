@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: A refusal is not a turn, and the rule goes into the ask
 by: Freebuff
-commits: c46ac3e1
+commits: 7e5ac7a6
 playbooks: h1-33-offline-local-runtime
 ---
 
