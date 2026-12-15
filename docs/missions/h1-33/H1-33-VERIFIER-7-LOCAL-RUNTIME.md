@@ -1441,3 +1441,161 @@ assertion lines, kept range, repair asks only the replacement, the declaration f
 a repair that quotes two lines.
 
 Journal: `leluverse/self/journal/2026-12-14-the-repair-keeps-your-range.md` (commit `1993b5e1`).
+
+## 27. One repair per failing assertion, each with its own declaration
+
+PART 26 closed with the next change: *"one repair per failing assertion the run can name, with the
+declaration of that assertion looked up and offered as the kept range."* This part does that. Two runs
+were made; neither went green. This section says what changed, what the runs measured, and what the run
+itself shows next.
+
+### 27.1 What the repair now asks for
+
+After the check fails, the run reads the failing assertions out of the test output
+(`failingAssertions`): the `AssertionError` message, `actual:`, `expected:`, and the `at …file:line:col`
+of the call. For each one, `assertionDeclaration` finds the declaration the assertion calls:
+
+- the name on the failing line of the test first (`expectEvery(…)` on that line), then
+- the identifiers in the assertion message, matched against the declarations of the source files
+  (`declarationsIn`).
+
+The declaration that comes back is the range. It is not the first declaration of the file, and it is not
+the range she stated in the first pass: it is looked up again in the file **after** her edits.
+
+The repair is one ask per assertion, in order, one at a time, and the check runs after each applied
+repair:
+
+- **replacement only**, `REPLACEMENT_OUTPUT_TOKENS` = 600, no range asked;
+- the failing assertion, verbatim, line by line;
+- the real lines at that kept range after her edit, as plain text with no line numbers;
+- her objective, unchanged.
+
+No sentence says what is wrong with her code, and no function, operator or value is named. The expected
+value is not added anywhere: it is only inside the assertion block she already wrote.
+
+Caps: two repairs per assertion, eight rounds, a 20-minute wall. When an assertion has had its two
+repairs and still fails, the run moves to the next failing assertion in the output. It stops with
+`assertion-cap` only when every assertion in the output is capped, and with `wall-time-cap` at 20 minutes.
+Every step is a record: `repair.planned` (assertion, kept range, line numbers), `repair.applied`,
+`repair.unusable`, `repair.refused`, `repair.no-declaration`, `repair.capped`.
+
+### 27.2 Tests, before any live run
+
+All 26 tests in `tests/engineering-pathway-metrics.test.ts` pass, three of them new:
+
+- *"each failing assertion is read with its own name, actual and expected"* — message, `actual: '0m 59s',`,
+  `expected: '1m 0s',`, the test path and line 3.
+- *"the range for a repair is the declaration the assertion calls"* — an assertion that names
+  `relativeTime` returns `src/only.ts 7-9 (relativeTime)`, not `3-5 (formatDuration)`, the first
+  declaration of the file.
+- *"a second failing assertion produces a second repair with a different kept range, and no range is
+  asked again"* — a scripted copy fails first on `formatDuration`, then on `relativeTime`, then passes.
+  The range is asked **once** (first pass, `rangeCalls === 1`), the two repairs carry `YOUR RANGE 3-5` and
+  `YOUR RANGE 7-9`, the second repair's prompt has no range ask, and the records read
+  `Repair 1 for "formatDuration should return '1m 0s' for 59950 ms": src/only.ts 3-5 (formatDuration)` and
+  `Repair 1 for "relativeTime should return '1d 1h ago' …": src/only.ts 7-9 (relativeTime)`. Both applied;
+  the run ends `awaiting-approval`.
+
+Two PART 23 tests moved with the change: the one whose copy always fails now sees the per-assertion
+path (one replacement in the first pass, two repairs, then the cap), and the range-change test uses a
+failure that names no declaration, so the kept-range path still runs for that case. The other six
+engineering test files: 49 tests, 48 pass, 1 fail — *"a model that chooses a path outside src/ or tests/
+fails without writing anything"*, a baseline failure (it expects the older wording
+`neither an existing source file nor a valid new path`; the run now says
+`not a listed file, and config is not a real directory`).
+
+### 27.3 The runs
+
+| run | status | wall | repairs | kept range | check exit | applied to the real project |
+| --- | --- | --- | --- | --- | --- | --- |
+| `h1-33-perassert-k1` | `revisions-exhausted` (`run.failed`) | 696.4 s | 2, both `formatDuration` | 266-279 | 1 after each | no |
+| `h1-33-perassert-k2` | `revisions-exhausted` (`run.failed`) | 1,314.4 s | 2, both `formatDuration` | 266-279 | 1 after each | no |
+
+Records: `evidence/engineering-h1-33-perassert-k1.json`, `-k2.json`, patches `-k1.patch`, `-k2.patch`,
+logs `h1-33-perassert-k1.log`, `h1-33-perassert-k2.log`, progress `live-run-k1.txt`, `live-run.txt`.
+`k1`'s copy was `/…/workspaces/internal-mxnxzfc9-08v2o6`; `k2`'s was `internal-mxnznaqa-d60ver`.
+
+**What she did, both times.** She replaced the whole of `formatDuration` (266-279) and moved the branches:
+
+```ts
+  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;
+  if (ms < 60_000 * 60) return `${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s`;
+  if (ms < 3_600_000) { … `${minutes}m ${seconds}s` }
+  const hours = Math.floor(ms / 3_600_000);
+  const minutes = Math.floor((ms % 3_600_000) / 60_000);
+  return `${hours}h ${minutes}m`;
+```
+
+The order changed; the boundary did not. `59950` still takes the first branch and still reads `60.0 s`.
+The second repair repeated the same reorder, so the check failed again and the run stopped on that
+assertion's cap. Identical patches in `k1` and `k2`.
+
+**Why `relativeTime` never got a turn.** Her test is a script of top-level `assert.strictEqual` calls, so
+node stops at the first one that throws. The output carries **one** `AssertionError`
+(`formatDuration should return '1m 0s' for 59950 ms`) and nothing about `relativeTime`; the fourth
+assertion in `tests/useIntegration.test.ts` is never reached. The run cannot read an assertion that is
+not in the output, so the second defect stayed out of reach in both runs. The per-assertion code was
+ready for it: the scripted test above proves a second assertion in the output gets a second repair with
+its own declaration.
+
+### 27.4 Pictures
+
+- `shots/part24-1-live-k1-start.png` — `h1-33-perassert-k1`, LIVE, elapsed 313 s. Objective, workspace
+  copy (`internal-mxnxzfc9-08v2o6`), 1,658 code files, 433 test files, `selection: 1200 tokens → 600 s
+  bound`, `objective.analysed` 87.4 s, `symbol.located` *formatDuration → 266-278; relativeTime → 280-287*,
+  `range.printed` at 138.6 s with 266-278.
+- `shots/part24-3-live-k1-repairs.png` — the same run, scrolled: `repair.planned` at 434.7 s *Repair 1
+  for "formatDuration should return '1m 0s' for 59950 ms": … 266-279 (formatDuration), the declaration
+  this assertion calls. No range is asked*; `deadline.set` *repair formatDuration: ask 600 tokens at 2.10
+  tokens/s → 573 s bound*; `repair.applied` 506.9 s; `check.test` 508.5 s still
+  `AssertionError … '1m 0s' for 59950 ms`; `repair.planned` 550.6 s (repair 2, same range); applied
+  642.9 s; `check.test` 645.3 s still failing; `repair.capped` 696.4 s; `run.failed` 696.4 s.
+- `shots/part24-2-live-k1-ended.png` — the same page at the top: *elapsed 913 s · RUN ENDED*.
+- `shots/part24-4-live-k2-start.png` — a fresh run, `h1-33-perassert-k2`, LIVE, elapsed 25 s, new copy
+  `internal-mxnznaqa-d60ver`, 1,658 code files, 433 test files, selection 600 s bound.
+- `shots/part24-5-live-k2-ended.png` — *elapsed 1442 s · RUN ENDED*; `objective.analysed` 163.3 s,
+  `symbol.located` 266-278 / 280-287, range printed 240.9 s (266-278).
+- `shots/part24-6-live-k2-repairs.png` — `repair.planned` 649.0 s *Repair 1 … 266-279 (formatDuration) …
+  No range is asked*; ask 600 tokens at 1.13 tokens/s → 1,019 s bound; applied 1,101.9 s; `check.test`
+  1,104.9 s failing on `'1m 0s' for 59950 ms`; `repair.planned` 1,184.2 s (repair 2, same range);
+  applied 1,272.4 s; `check.test` 1,274.1 s failing; `repair.capped` 1,314.4 s *Every failing assertion
+  in the output was repaired twice and still fails ("formatDuration should return '1m 0s' for 59950
+  ms"); the run stops on the per-assertion cap*; `run.failed` 1,314.4 s.
+
+### 27.5 What this measured, and the next change the run shows
+
+- **No green. Nothing applied.** At HEAD `e52364fc`, from a real node run: `formatDuration(59950) =
+  "60.0 s"` and `relativeTime(now - 90000000) = "25h ago"`. Both defects stand.
+- **The pathway did what it was asked.** The range was never asked again in either run (one range call
+  each, in the first pass), it was her declaration's own range, and it grew 266-278 → 266-279 after her
+  edit because her edit added a line. Two repairs per run, each with the assertion in front of her, 600
+  tokens, plain lines.
+- **Her error is the boundary, and it did not move.** Both repairs reordered the branches and left
+  `if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;` at the top. `59950` is below one minute, so
+  the assertion's `'1m 0s'` is never met.
+- **The next defect needs the first one to pass, or a test that reports every assertion.** Her test
+  throws at the first failing top-level `assert`, so `relativeTime`'s assertion never appears in the
+  output. The run can only read what the output prints. My next change, if it were mine to make: when the
+  output names no further assertion and the test file it wrote is a script of top-level asserts, read the
+  assertion lines from that test file (`assertionLines` of each `assert.*` call in her test) and offer
+  them in the same order — still one repair per assertion, still the declaration that assertion calls,
+  still no range ask. That is a change of source for the assertion list, not a change of the ask.
+- **A fault of mine in this part.** The first version of the block read `current`, a map declared further
+  down for the revision path, and every run died with `Cannot access 'current' before initialization`
+  before the first check. The block now builds its own `live` map from `originals` and `currentFiles`;
+  the tests caught it and the two live runs confirm it. The cap also used to stop the whole run on the
+  first capped assertion; it now moves to the next one, as this part asked.
+- **A runner restart cut `k2` once.** The first `k2` attempt was stopped at repair 2 by a restart of the
+  cloud runner, at 00:38 UTC, with no further record. It was re-run from a fresh copy and the numbers
+  above are from that run.
+
+### 27.6 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final13.log`: **4,221 tests, 4,173 pass, 15 fail, 33 skipped,
+exit 1**. The fifteen failing names are the baseline's, name for name (`comm` against
+`full-suite-final12.log` shows nothing new). The sixteenth from PART 26, *"a model is called only to
+conclude, labelled self-study, and within the hourly cap"*, passed this time — it is load-sensitive. The
+three new PART 24 tests pass, and all 26 tests in `tests/engineering-pathway-metrics.test.ts` pass.
+
+Journal: `leluverse/self/journal/2026-12-15-one-repair-per-failing-assertion.md`. Playbook step:
+`repair-follows-the-assertion` in `leluverse/self/playbooks/h1-33-offline-local-runtime.json`.

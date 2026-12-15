@@ -16,7 +16,9 @@ import {
   applyStatedEdits,
   declarationRange,
   generationDeadlineMs,
+  assertionDeclaration,
   assertionLines,
+  failingAssertions,
   judgeStatedRange,
   measureStatedRange,
   rangeOfStatedDeclaration,
@@ -962,6 +964,8 @@ test("a revision asks only for the replacement, and the range comes from the fir
     if (prompt.includes("CANDIDATE SOURCE FILES")) {
       return ok(JSON.stringify({ files: ["src/only.ts"], issue: "hour case", plan: "fix it", tests: [] }));
     }
+    if (prompt.includes("Pick the ONE file the change belongs in")) return ok(JSON.stringify({ path: "src/only.ts" }));
+    if (prompt.includes("Pick the ONE file the change belongs in")) return ok(JSON.stringify({ path: "src/only.ts" }));
     if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
       return ok(JSON.stringify({ path: "tests/only.test.ts", create: 'import { test } from "node:test";\n' }));
     }
@@ -1001,8 +1005,10 @@ test("a revision asks only for the replacement, and the range comes from the fir
   });
 
   assert.equal(rangeCalls, 1, "the range was asked once, in the first pass, and never again");
-  assert.equal(replacements, 2, "one replacement in the first pass and one in the repair");
-  assert.equal(revisionPrompts.length, 1, "the revision asked for the replacement only");
+  // PART 24: the repair follows the failing assertion, so this copy (which never
+  // goes green) gets two repairs on the same assertion and then the cap.
+  assert.equal(replacements, 3, "one replacement in the first pass and two repairs");
+  assert.equal(revisionPrompts.length, 2, "each repair asked for the replacement only");
   const ask = revisionPrompts[0];
   assert.match(ask, /THE FAILING ASSERTION, VERBATIM:\nAssertionError \[ERR_ASSERTION\]: formatDuration should return '1m 0s' for 59950 ms/, "the failing assertion is printed plainly");
   assert.match(ask, /actual: '60\.0 s'/, "what it got");
@@ -1010,8 +1016,8 @@ test("a revision asks only for the replacement, and the range comes from the fir
   assert.match(ask, /YOUR RANGE 3-5 OF src\/only\.ts \(holdsDeclaration: whole\)/, "the range is the declaration she stated");
   assert.match(ask, /THE REAL LINES AT THAT RANGE AFTER YOUR EDIT\. Copy only the text, never a line number:\nexport function formatDuration\(ms: number\): string \{\n  return "first";\n\}/, "the real lines at her range after her edit are in the ask");
   assert.equal(/^\s*\d+\|\s/m.test(ask.split("THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:\n")[1] ?? ""), false, "no line numbers in the lines she is asked to rewrite");
-  assert.ok(run.attribution.some((entry) => entry.action === "range.kept"), "the kept range is in the record");
-  assert.ok(run.attribution.some((entry) => entry.action === "change.revised"), "her repair was applied");
+  assert.ok(run.attribution.some((entry) => entry.action === "repair.planned"), "the repair's own range is in the record");
+  assert.ok(run.attribution.some((entry) => entry.action === "repair.applied"), "her repair was applied");
   assert.equal(copy.written.get("src/only.ts")?.includes('return "repaired";'), true, "her repair is what was written");
 });
 
@@ -1080,7 +1086,9 @@ test("a repair that quotes two lines may still change the range", async () => {
     return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
   };
 
-  const copy = assertionFailureCopy(FAILING_ASSERTION);
+  // No `AssertionError` in the output: no assertion names a declaration, so the
+  // kept-range path runs and her quoted change of range is the thing measured.
+  const copy = assertionFailureCopy("✖ the value is wrong (1.2ms)\nℹ fail 1");
   const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
     copyFactory: { create: async () => copy },
     reason,
@@ -1095,4 +1103,167 @@ test("a repair that quotes two lines may still change the range", async () => {
   changed += 1;
   assert.equal(changed, 1);
   assert.equal(copy.written.get("src/only.ts")?.includes("export const repaired = 1;"), true, "her repair went to the range she quoted");
+});
+
+/**
+ * PART 24 — ONE REPAIR PER FAILING ASSERTION, EACH WITH ITS OWN DECLARATION.
+ *
+ * Measured 2026-12-14 (`h1-33-keep-k11/k12/k13`): every repair was asked for the
+ * declaration she picked in the first pass, so `relativeTime` was never in front
+ * of her. The repair now follows the assertion.
+ */
+const TWO_HELPERS = [
+  "export const other = 1;",
+  "",
+  "export function formatDuration(ms: number): string {",
+  "  return `${Math.floor(ms / 60_000)}m 0s`;",
+  "}",
+  "",
+  "export function relativeTime(ms: number): string {",
+  "  return `${Math.floor(ms / 3_600_000)}h ago`;",
+  "}",
+  "",
+].join("\n");
+
+function assertionOutput(message: string, actual: string, expected: string, line: number): string {
+  return [
+    "✖ the helper prints the wrong value (1.2ms)",
+    "node:internal/modules/run_main:107",
+    "triggerUncaughtException(",
+    "^",
+    `AssertionError [ERR_ASSERTION]: ${message}`,
+    `    at Object.<anonymous> (/tmp/copy-per-assert/tests/only.test.ts:${line}:8)`,
+    "  {",
+    "    generatedMessage: false,",
+    "    code: 'ERR_ASSERTION',",
+    `    actual: '${actual}',`,
+    `    expected: '${expected}',`,
+    "    operator: 'strictEqual',",
+    "  }",
+  ].join("\n");
+}
+
+/** A copy whose test command answers with a scripted list of outputs. */
+function scriptedCopy(outputs: string[]): IsolatedCopy & { written: Map<string, string> } {
+  const written = new Map<string, string>();
+  let call = 0;
+  return {
+    id: "copy-per-assert",
+    root: "/tmp/copy-per-assert",
+    written,
+    async read(path: string) {
+      if (path === "src/only.ts") return TWO_HELPERS;
+      return written.get(path) ?? null;
+    },
+    async write(path: string, content: string) {
+      written.set(path, content);
+    },
+    async list(prefix: string) {
+      return prefix === "src" ? ["src/only.ts"] : ["tests/only.test.ts"];
+    },
+    async run(operation) {
+      if (operation === "test-files") {
+        const output = outputs[Math.min(call, outputs.length - 1)];
+        call += 1;
+        const ok = /^✔/m.test(output) && !/AssertionError/.test(output);
+        return { ok, command: "tsx --test tests/only.test.ts", exitCode: ok ? 0 : 1, output, durationMs: 2 };
+      }
+      return { ok: true, command: operation, exitCode: 0, output: "", durationMs: 1 };
+    },
+    async diff(paths) {
+      return paths.map((path) => ({ path, status: "added" as const, addedLines: 1, removedLines: 0, patch: "" }));
+    },
+  } as unknown as IsolatedCopy & { written: Map<string, string> };
+}
+
+test("each failing assertion is read with its own name, actual and expected", () => {
+  const output = assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 3);
+  const [assertion] = failingAssertions(output);
+  assert.equal(assertion.message, "formatDuration should return '1m 0s' for 59950 ms");
+  assert.equal(assertion.actual, "actual: '0m 59s',");
+  assert.equal(assertion.expected, "expected: '1m 0s',");
+  assert.equal(assertion.atPath, "/tmp/copy-per-assert/tests/only.test.ts");
+  assert.equal(assertion.atLine, 3);
+});
+
+test("the range for a repair is the declaration the assertion calls", () => {
+  const output = assertionOutput("relativeTime should return '1d 1h ago' for a time 90,000,000 ms in the past", "25h ago", "1d 1h ago", 9);
+  const [assertion] = failingAssertions(output);
+  const target = assertionDeclaration(assertion, [{ path: "src/only.ts", content: TWO_HELPERS }], []);
+  assert.deepEqual(target, { path: "src/only.ts", symbol: "relativeTime", lineFrom: 7, lineTo: 9 }, "not the first declaration of the file");
+});
+
+test("a second failing assertion produces a second repair with a different kept range, and no range is asked again", async () => {
+  const outputs = [
+    assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 3),
+    assertionOutput("relativeTime should return '1d 1h ago' for a time 90,000,000 ms in the past", "25h ago", "1d 1h ago", 9),
+    "✔ formatDuration prints 1m 0s (0.4ms)\n✔ relativeTime prints 1d 1h ago (0.3ms)",
+  ];
+  let rangeCalls = 0;
+  const repairs: string[] = [];
+  const reason: ReasonFn = async (request: ReasonRequest) => {
+    const prompt = request.prompt;
+    if (prompt.includes("CANDIDATE SOURCE FILES")) {
+      return ok(JSON.stringify({ files: ["src/only.ts"], issue: "two helpers", plan: "fix both", tests: [] }));
+    }
+    if (prompt.includes("Pick the ONE file the change belongs in")) return ok(JSON.stringify({ path: "src/only.ts" }));
+    if (prompt.includes('Reply as JSON: {"path": "tests/<name>.test.ts"')) {
+      return ok(JSON.stringify({ path: "tests/only.test.ts", create: 'import { test } from "node:test";\n' }));
+    }
+    if (prompt.includes("State ONLY the range you will replace")) {
+      rangeCalls += 1;
+      return ok(
+        JSON.stringify({
+          firstLine: "export function formatDuration(ms: number): string {",
+          lastLine: "}",
+          holdsDeclaration: "whole",
+        }),
+      );
+    }
+    if (prompt.includes("Write ONLY the text those lines become")) {
+      if (prompt.includes("THE FAILING ASSERTION, VERBATIM")) {
+        repairs.push(prompt);
+        if (prompt.includes("relativeTime should return")) {
+          return ok(
+            JSON.stringify({
+              replaceLines: "export function relativeTime(ms: number): string {\n  return `${Math.floor(ms / 3_600_000)}h ago`;\n}",
+            }),
+          );
+        }
+        return ok(
+          JSON.stringify({
+            replaceLines: "export function formatDuration(ms: number): string {\n  return \"fixed\";\n}",
+          }),
+        );
+      }
+      return ok(
+        JSON.stringify({
+          replaceLines: "export function formatDuration(ms: number): string {\n  return \"first\";\n}",
+        }),
+      );
+    }
+    return ok(JSON.stringify({ edits: [], plan: "nothing", tests: [] }));
+  };
+
+  const copy = scriptedCopy(outputs);
+  const run = await runInternalEngineering("Fix both helpers in `src/only.ts`", {
+    copyFactory: { create: async () => copy },
+    reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 2,
+  });
+
+  assert.equal(rangeCalls, 1, "the range was asked once, in the first pass, and never again");
+  assert.equal(repairs.length, 2, "one repair per failing assertion");
+  assert.match(repairs[0], /YOUR RANGE 3-5 OF src\/only\.ts \(holdsDeclaration: whole\)/, "the first repair is formatDuration's own declaration");
+  assert.match(repairs[1], /YOUR RANGE 7-9 OF src\/only\.ts \(holdsDeclaration: whole\)/, "the second repair is relativeTime's own declaration");
+  assert.equal(repairs[1].includes("State ONLY the range"), false, "the second repair did not ask for a range");
+  const planned = run.attribution.filter((entry) => entry.action === "repair.planned").map((entry) => entry.detail);
+  assert.equal(planned.length, 2);
+  assert.match(planned[0], /"formatDuration should return '1m 0s' for 59950 ms": src\/only\.ts 3-5 \(formatDuration\)/);
+  assert.match(planned[1], /"relativeTime should return '1d 1h ago'[^"]*": src\/only\.ts 7-9 \(relativeTime\)/);
+  const applied = run.attribution.filter((entry) => entry.action === "repair.applied").map((entry) => entry.detail);
+  assert.equal(applied.length, 2, "both repairs were applied");
+  assert.equal(run.status, "awaiting-approval", run.summary);
+  assert.equal(copy.written.get("src/only.ts")?.includes("relativeTime"), true);
 });

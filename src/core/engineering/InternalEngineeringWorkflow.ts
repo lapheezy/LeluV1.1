@@ -418,6 +418,94 @@ export function measureStatedRange(
 }
 
 /**
+ * PART 24 — THE FAILING ASSERTIONS, EACH WITH ITS OWN DECLARATION.
+ *
+ * Measured 2026-12-14 (`h1-33-keep-k11/k12/k13`): every repair was asked for the
+ * declaration she picked in the first pass, so `relativeTime` was never in front
+ * of her and could not be repaired at all. A repair is now per failing
+ * assertion, and its range is the declaration that assertion calls.
+ */
+export type FailingAssertion = {
+  message: string;
+  actual: string;
+  expected: string;
+  at: string;
+  atPath: string;
+  atLine: number;
+  lines: string;
+};
+
+/** Every `AssertionError` block in a test run, in the order it printed. */
+export function failingAssertions(output: string): FailingAssertion[] {
+  const all = output.split("\n").map((line) => line.trimEnd());
+  const found: FailingAssertion[] = [];
+  for (let index = 0; index < all.length; index += 1) {
+    const head = all[index].match(/AssertionError \[ERR_ASSERTION\]:\s*(.*)$/);
+    if (!head) continue;
+    let actual = "";
+    let expected = "";
+    let at = "";
+    let atPath = "";
+    let atLine = 0;
+    const block: string[] = [all[index].trim()];
+    for (let next = index + 1; next < all.length && next < index + 16; next += 1) {
+      const line = all[next].trim();
+      if (/^actual:/.test(line)) {
+        actual = line;
+        block.push(line);
+      } else if (/^expected:/.test(line)) {
+        expected = line;
+        block.push(line);
+      } else if (/^operator:/.test(line)) {
+        block.push(line);
+      } else if (/^at .*:\d+:\d+/.test(line) && !at) {
+        at = line;
+        block.push(line);
+        const where = line.match(/([^\s()]+\.(?:ts|tsx|js|mjs)):(\d+):\d+/);
+        if (where) {
+          atPath = where[1];
+          atLine = Number(where[2]);
+        }
+      }
+    }
+    found.push({ message: head[1].trim(), actual, expected, at, atPath, atLine, lines: block.join("\n") });
+  }
+  return found;
+}
+
+/**
+ * The declaration an assertion calls, found in the source files.
+ *
+ * The name comes from the test's own line first (the call the assertion is on),
+ * then from the assertion message. The declaration is looked up by that name in
+ * the source files, so the range is the one the assertion names — never the
+ * first declaration of the file and never the range she stated in the first pass.
+ */
+export function assertionDeclaration(
+  assertion: FailingAssertion,
+  sources: Array<{ path: string; content: string }>,
+  testFiles: Array<{ path: string; content: string }>,
+): { path: string; symbol: string; lineFrom: number; lineTo: number } | null {
+  const names: string[] = [];
+  const test = testFiles.find((file) => assertion.atPath.endsWith(file.path) || file.path.endsWith(assertion.atPath));
+  if (test && assertion.atLine > 0) {
+    const line = test.content.split("\n")[assertion.atLine - 1] ?? "";
+    for (const match of line.matchAll(/([A-Za-z_$][\w$]*)\s*\(/g)) names.push(match[1]);
+  }
+  for (const match of assertion.message.matchAll(/([A-Za-z_$][\w$]*)\s*\(/g)) names.push(match[1]);
+  for (const match of assertion.message.matchAll(/\b([A-Za-z_$][\w$]{2,})\b/g)) names.push(match[1]);
+  for (const name of names) {
+    for (const source of sources) {
+      const declaration = declarationsIn(source.content).find((entry) => entry.symbol === name);
+      if (declaration) {
+        return { path: source.path, symbol: declaration.symbol, lineFrom: declaration.lineFrom, lineTo: declaration.lineTo };
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * The failing assertion as plain lines: the message, the call's `at …:line`,
  * `actual:`, `expected:`, `operator:`. Nothing else.
  */
@@ -3418,6 +3506,8 @@ export async function runInternalEngineering(
      * to write it — the same bounded pattern as the JSON repair.
      */
     let testOnlyRepairUsed = false;
+    /** PART 24: the per-assertion repairs run once, after the first failing check. */
+    let assertionRepairsUsed = false;
     for (let pass = 0; ; pass += 1) {
       const codeFiles = currentFiles.map((file) => file.path).filter((path) => /\.(ts|tsx)$/.test(path));
       const syntax = await copy.run("syntax-files", codeFiles);
@@ -3481,6 +3571,211 @@ export async function runInternalEngineering(
 
       const green = currentFiles.length > 0 && syntax.ok && testRun.ok && typecheck.ok;
       if (green) break;
+
+      /*
+       * PART 24 — ONE REPAIR PER FAILING ASSERTION, EACH WITH ITS OWN RANGE.
+       *
+       * Measured 2026-12-14 (`h1-33-keep-k11/k12/k13`): every repair was asked
+       * for the declaration she picked in the first pass, so `relativeTime` was
+       * never in front of her and could not be repaired. Here each failing
+       * assertion is read from the test output, the declaration it calls is
+       * found in the source, and one replacement is asked for that declaration's
+       * lines after her edit. No range is asked. Two repairs per assertion, and
+       * the whole loop stops at twenty minutes.
+       */
+      if (!assertionRepairsUsed && currentFiles.length > 0 && syntax.ok && typecheck.ok && testRun.ok === false) {
+        const firstAssertions = failingAssertions(testRun.output);
+        /*
+         * THE LIVE TEXT OF EVERY FILE, BUILT HERE.
+         *
+         * `current` is declared further down for the revision path; reading it
+         * here threw "Cannot access 'current' before initialization" and the run
+         * failed on my bug, not hers.
+         */
+        const live: Record<string, string> = { ...originals };
+        for (const file of currentFiles) live[file.path] = file.content;
+        const sources = currentFiles
+          .filter((file) => !TEST_FILE_PATTERN.test(file.path))
+          .map((file) => ({ path: file.path, content: live[file.path] ?? file.content }));
+        const testFiles = currentFiles
+          .filter((file) => TEST_FILE_PATTERN.test(file.path))
+          .map((file) => ({ path: file.path, content: live[file.path] ?? file.content }));
+        const firstPlan = firstAssertions
+          .map((assertion) => ({ assertion, target: assertionDeclaration(assertion, sources, testFiles) }))
+          .filter((entry) => entry.target !== null);
+        if (firstPlan.length > 0) {
+          assertionRepairsUsed = true;
+          const startedAt = Date.now();
+          const WALL_MS = 20 * 60 * 1000;
+          const perAssertion = new Map<string, number>();
+          let latestTest = testRun;
+          let latestSyntax = syntax;
+          let latestTypecheck = typecheck;
+          let stopped: string | null = null;
+
+          const runChecks = async (): Promise<void> => {
+            const codeFiles = currentFiles.map((file) => file.path).filter((path) => /\.(ts|tsx)$/.test(path));
+            latestSyntax = await copy.run("syntax-files", codeFiles);
+            steps.push({ name: "syntax", ok: latestSyntax.ok, detail: latestSyntax.ok ? `exit 0 in ${latestSyntax.durationMs}ms` : firstLines(latestSyntax.output), command: latestSyntax.command, exitCode: latestSyntax.exitCode, durationMs: latestSyntax.durationMs });
+            record({ actor: "automated-validation", action: "check.syntax", detail: latestSyntax.ok ? "passed" : firstLines(latestSyntax.output), durationMs: latestSyntax.durationMs });
+            latestTest = relevantTests.length > 0
+              ? await copy.run("test-files", relevantTests)
+              : { ok: false, command: "(none)", exitCode: null, output: "No relevant test file was identified or created — zero tests ran.", durationMs: 0 };
+            steps.push({ name: "test", ok: latestTest.ok, detail: latestTest.ok ? `passed in ${latestTest.durationMs}ms` : firstLines(latestTest.output), command: latestTest.command, exitCode: latestTest.exitCode, durationMs: latestTest.durationMs });
+            record({ actor: "automated-validation", action: "check.test", detail: latestTest.ok ? `passed: ${relevantTests.join(", ")}` : firstLines(latestTest.output), durationMs: latestTest.durationMs });
+            latestTypecheck = await copy.run("typecheck", []);
+            steps.push({ name: "typecheck", ok: latestTypecheck.ok, detail: latestTypecheck.ok ? `exit 0 in ${latestTypecheck.durationMs}ms` : firstLines(latestTypecheck.output), command: latestTypecheck.command, exitCode: latestTypecheck.exitCode, durationMs: latestTypecheck.durationMs });
+            record({ actor: "automated-validation", action: "check.typecheck", detail: latestTypecheck.ok ? "passed" : firstLines(latestTypecheck.output), durationMs: latestTypecheck.durationMs });
+          };
+
+          for (let round = 0; round < 8 && !stopped; round += 1) {
+            if (Date.now() - startedAt > WALL_MS) {
+              stopped = "wall-time-cap";
+              record({ actor: "automated-validation", action: "repair.capped", detail: `The per-assertion repairs stopped at the 20-minute wall cap after ${Math.round((Date.now() - startedAt) / 1000)} s.` });
+              break;
+            }
+            const assertions = failingAssertions(latestTest.output);
+            if (assertions.length === 0) break;
+            /*
+             * THE FIRST ASSERTION THAT STILL HAS A REPAIR LEFT.
+             *
+             * Two repairs per assertion, then the run moves to the next failing
+             * assertion in the output. It stops only when every assertion in the
+             * output has had its two repairs.
+             */
+            const candidates = assertions.map((entry) => ({ entry, target: assertionDeclaration(entry, sources, testFiles) }));
+            const usable = candidates.filter(
+              (candidate) =>
+                candidate.target !== null &&
+                (perAssertion.get(`${candidate.target.symbol}|${candidate.entry.message}`) ?? 0) < 2,
+            );
+            if (usable.length === 0) {
+              stopped = "assertion-cap";
+              record({
+                actor: "automated-validation",
+                action: "repair.capped",
+                detail: `Every failing assertion in the output was repaired twice and still fails (${assertions.map((entry) => `"${entry.message}"`).join(", ")}); the run stops on the per-assertion cap.`,
+              });
+              break;
+            }
+            const assertion = usable[0].entry;
+            const target = usable[0].target as NonNullable<(typeof usable)[number]["target"]>;
+            const key = `${target.symbol}|${assertion.message}`;
+            const used = perAssertion.get(key) ?? 0;
+            const content = live[target.path] ?? "";
+            const lines = content.split("\n");
+            const declaration = declarationsIn(content).find((entry) => entry.symbol === target.symbol);
+            if (!declaration) {
+              stopped = "no-declaration";
+              break;
+            }
+            const range = { lineFrom: declaration.lineFrom, lineTo: declaration.lineTo, holdsDeclaration: "whole" as const };
+            record({
+              actor: "automated-validation",
+              action: "repair.planned",
+              detail: `Repair ${used + 1} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), the declaration this assertion calls. No range is asked.`,
+            });
+            const answer = await askSmall("replacement", {
+              system: IMPLEMENTATION_SYSTEM,
+              jsonSchema: REPLACEMENT_REPLY_SCHEMA as unknown as Record<string, unknown>,
+              maxTokens: REPLACEMENT_OUTPUT_TOKENS,
+              timeoutMs: deadlineFor(REPLACEMENT_OUTPUT_TOKENS, `repair ${target.symbol}`),
+              temperature: 0,
+              prompt: [
+                "OBJECTIVE",
+                trimmedObjective,
+                "",
+                "THE CHANGE FAILED ITS CHECKS. THE FAILING ASSERTION, VERBATIM:",
+                assertion.lines,
+                "",
+                `YOUR RANGE ${String(range.lineFrom)}-${String(range.lineTo)} OF ${target.path} (holdsDeclaration: whole): the declaration this assertion calls, printed after your edit.`,
+                "",
+                "THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:",
+                plainRange(content, range.lineFrom, range.lineTo),
+                "",
+                "Write ONLY the text those lines become. Your text must fix the failing assertion above.",
+                "Your range starts at the signature line, so the replacement MUST start with that same first line.",
+                'Reply as JSON: {"replaceLines": "..."}',
+              ].join("\n"),
+            });
+            const parsed = answer.ok ? extractJsonObject(answer.text) : null;
+            const text = parsed && typeof parsed.replaceLines === "string" ? parsed.replaceLines : "";
+            perAssertion.set(key, used + 1);
+            if (!text || /^\s*\d+\|\s/m.test(text)) {
+              record({ actor: "automated-validation", action: "repair.unusable", detail: `Repair ${used + 1} for "${assertion.message}" returned no usable replacement${text ? " (it carried line numbers)" : ""}.` });
+              continue;
+            }
+            const judged = judgeStatedRange(target.path, content, { lineFrom: range.lineFrom, lineTo: range.lineTo, holdsDeclaration: "whole", replaceLines: text });
+            if (!judged.ok) {
+              record({ actor: "automated-validation", action: "repair.refused", detail: `Repair ${used + 1} for "${assertion.message}" was refused: ${judged.finding}` });
+              continue;
+            }
+            const next = [...lines.slice(0, range.lineFrom - 1), ...text.split("\n"), ...lines.slice(range.lineTo)].join("\n");
+            await copy.write(target.path, next);
+            live[target.path] = next;
+            const entry = currentFiles.find((file) => file.path === target.path);
+            if (entry) entry.content = next;
+            else currentFiles.push({ path: target.path, content: next, created: false });
+            record({
+              actor: "lelu-tool-execution",
+              action: "repair.applied",
+              detail: `Repair ${used + 1} for "${assertion.message}" applied to ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}).`,
+            });
+            await runChecks();
+            if (latestSyntax.ok && latestTest.ok && latestTypecheck.ok) {
+              const filesChanged = currentFiles.map((file) => file.path);
+              const diff = await copy.diff(filesChanged);
+              record({ actor: "human-approval", action: "approval.requested", detail: "Stopped at the approval boundary; nothing was applied to the real project." });
+              return result({
+                status: "awaiting-approval",
+                summary: `Verified ${filesChanged.length} file(s) in an isolated copy after ${used + 1} per-assertion repair(s); application needs an authorized apply.real-project.`,
+                provider,
+                model,
+                issue,
+                plan,
+                filesInspected,
+                filesChanged,
+                revisions,
+                diff,
+                patch: diff.map((item) => item.patch).join("\n"),
+                checks: steps,
+                approval: {
+                  required: true,
+                  requestedAt: now(),
+                  subject: `${filesChanged.length} file(s) verified in ${copy.id}`,
+                  selfApproved: false,
+                  applyVia: "An owner-authenticated decision (POST /api/self/engineering/approve) followed by the existing L5 apply path. This workflow has no apply capability and cannot approve itself.",
+                },
+                baseHashes: hashBase(filesChanged),
+                workspace: { id: copy.id, root: copy.root },
+              });
+            }
+          }
+
+          if (stopped) {
+            const filesChanged = currentFiles.map((file) => file.path);
+            const diff = await copy.diff(filesChanged);
+            return result({
+              status: "failed",
+              summary: `The per-assertion repairs stopped (${stopped}) after ${Math.round((Date.now() - startedAt) / 1000)} s; the test check still fails.`,
+              error: stopped,
+              failure: { kind: stopped === "wall-time-cap" ? "wall-time-cap" : "revisions-exhausted", detail: `${stopped}; ${firstLines(latestTest.output, 12)}` },
+              provider,
+              model,
+              issue,
+              plan,
+              filesInspected,
+              filesChanged,
+              revisions,
+              diff,
+              patch: diff.map((item) => item.patch).join("\n"),
+              checks: steps,
+              baseHashes: hashBase(filesChanged),
+              workspace: { id: copy.id, root: copy.root },
+            });
+          }
+        }
+      }
 
       const onlyTheTestIsMissing =
         !testOnlyRepairUsed &&

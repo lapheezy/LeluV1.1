@@ -1,108 +1,115 @@
 {
- "id": "h1-33-offline-local-runtime",
- "title": "Think with no provider: load a small GGUF in this process and run her engineering task offline",
- "why": "Until H1.33 every 'local' rung was an HTTP client: it only answered when somebody else had already started a server on this machine. src/core/runtime/local/BundledModelRuntime.ts loads a quantised GGUF with node-llama-cpp (prebuilt llama.cpp, CPU) behind the same ReasonFn contract the cloud rungs use, and ReasoningRouter's local rung falls back to it when no server answers. H1.33 measured the result honestly: the path works and her selection step picks the right file, but the 1.5B model's implementation reply was not valid JSON in five attempts, so her task did not reach success. This playbook reproduces that measurement; it does not claim the task passed.",
- "spendsCredits": 0,
- "steps": [
-  {
-   "id": "weights",
-   "title": "Put one free quantised coder GGUF in the deletable cache and prove this process can run it",
-   "kind": "tsx",
-   "script": "scripts/h1-33/local-runtime.ts",
-   "why": "Needs a GGUF at .lelu-runtime/models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf (986,048,800 bytes, sha256 f530705d447660a4336c329981af164b471b60b974b1d808d57e8ec9fe23b239, Apache-2.0, from bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF) or a path in LELU_LOCAL_MODEL_PATH. The directory is gitignored and can be deleted at any time; the probe never downloads anything. Expected on four CPU threads: one short JSON answer, about 8 tokens/s, with the file's size and hash printed. If the file is absent the probe exits 1 and says so."
-  },
-  {
-   "id": "offline-run",
-   "title": "Run her engineering task with no key in the environment and the cloud rungs disabled",
-   "kind": "note",
-   "why": "env -i PATH=\u2026 HOME=\u2026 TMPDIR=/tmp LELU_LOCAL_MODEL_PATH=<gguf> ./node_modules/.bin/tsx scripts/h1-20/engineering.ts --provider local --label <label> --passes 4 --objective docs/missions/h1-33/evidence/objective.txt > docs/missions/h1-33/evidence/logs/68-local-her-test.txt 2>&1 \u2014 env -i matters: this machine exports GROQ_API_KEY_1..3 and OPENROUTER_API_KEY*, so unsetting GROQ_API_KEY alone still leaves usable credentials (measured: 2 Groq and 1 OpenRouter credential). With env -i both resolve to 0. --provider local sets order=[local] and allowCloud=false, so no cloud rung is attempted. The harness writes docs/missions/h1-20/evidence/engineering-<label>.json with every reply, its token counts and the router ledger; the router ledger records bundled=true, which is what proves the answer came from weights in this process."
-  },
-  {
-   "id": "read-the-result",
-   "title": "Read the run as it is: status, failure kind, files changed, and whether a test file exists",
-   "kind": "note",
-   "why": "H1.33's five runs all ended status=failed, failure=malformed-output, filesChanged=[]. The reply wrapped the test file in a backtick literal with real line breaks, so JSON did not parse at char 474 and nothing was applied. A run that ends awaiting-approval has a created tests/<name>.test.ts; a run that ends failed with no changed files has no test, and the three-arm check has nothing to measure. Do not replace a missing test with one written by hand \u2014 that changes who did the work."
-  },
-  {
-   "id": "measured-edits",
-   "title": "Give a line-range edit the file it was measured on, and keep a replaced body closed",
-   "kind": "tsx",
-   "script": "scripts/h1-33/replay-edits.ts",
-   "why": "A line-range edit must carry measuredOn (the path whose numbered lines lineFrom/lineTo were copied from) and measuredLines (that file's line count), and applyGeneratedEdits checks them before it checks the range: a range copied from one file and sent with another file's path is refused with both names, and a file that changed under the edit is refused for that reason instead of a line-count error. A replacement that opens more blocks than it closes is repaired with the missing closers, at the indentation of the line the range ended on, so the change is kept and the file still parses. tests/engineering-edits-measured.test.ts holds a test for each case."
-  },
-  {
-   "id": "verdict",
-   "title": "Show the guard's own verdict on her edit set when a run changes nothing",
-   "kind": "tsx",
-   "script": "scripts/h1-33/replay-edits.ts",
-   "why": "A run that ends changed=0 keeps her reply text but not the refusal she received. This script replays one reply's edits, byte for byte, through the same exported applyGeneratedEdits against the file state the run started from (--ref <commit>), and prints the refusal verbatim. It writes nothing. The refusal text is also quoted in the prompt of her next call, which is the other place to read it; when a run ends without a change, quote one of the two, never a summary."
-  },
-  {
-   "id": "lanes",
-   "title": "Run the two calls on the lane that can finish, and name the lane",
-   "kind": "note",
-   "why": "Measured 2026-12-14 on four CPU threads: the 1.5B answered at 6-7 tokens/s and wrote no runnable file; the 7B (4,683,074,336 bytes, sha256 1664fcca\u2026) wrote a real test at 1.01 tokens/s but its fix call was aborted at the 600 s deadline with zero tokens; the free remote lane wrote the test and the fix at about 1-2 s per call. Groq enforces a daily token limit PER MODEL (openai/gpt-oss-120b was at 198242 of 200000; qwen/qwen3.8-27b had its own bucket), so a quota refusal on one model does not mean the provider is down \u2014 list /models, then pin GROQ_MODEL. A fix call needs the function's real line numbers in the objective, or the model edits the wrong function."
-  },
-  {
-   "id": "deletion-rule",
-   "title": "Never delete a tracked file to clean a tree, and dry-run anything that can delete many",
-   "kind": "note",
-   "why": "H1.33 lost five tracked evidence patches to one `rm docs/.../*.patch` that was meant for untracked copies; they were restored with `git checkout -- <path>`, and none were missing at the end. Rule: restore a tracked file with `git checkout -- <path>`, never with rm. Before any command that can delete more than one file, print the list first (`git clean -n`, `ls <pattern>`), then run it against that printed list. Delete only what can be downloaded again, and never with a wildcard."
-  },
-  {
-   "id": "gates",
-   "title": "Keep the repository sound and name pre-existing failures",
-   "kind": "note",
-   "why": "npm run typecheck must exit 0 for the touched files; this tree already has nine errors in src/core/projects/flagship/* (Specification.ts, TestChecks.ts, spec/PendantSpecification.ts) that this change does not touch. Run the edit path tests (tests/engineering-apply.test.ts, tests/line-diff.test.ts, tests/engineering-workflow-recovery.test.ts) and then npm test, and compare failing test IDENTITIES with the previous baseline, not only the count. If a local runtime changes nothing outside the local rung, the failing set must be identical."
-  },
-  {
-   "id": "watch",
-   "title": "Watch a run while it runs, instead of reading a record after it",
-   "kind": "manual",
-   "why": "The record is written at the end, so a run into the local lane gives no sign of progress for ten minutes. With LELU_ENGINEERING_PROGRESS=<path> the harness appends one JSON line per recorded step (WorkflowDeps.onAttribution), and docs/missions/h1-33/evidence/live-run.html reads that file every two seconds and shows each step, its actor and its detail. Keep the page open while the run holds the lane: on 2026-12-14 it showed the range header guard refuse her range 266-275 and the re-ask that followed, which no after-the-fact page could show as it happened.",
-   "spend": 0
-  },
-  {
-   "id": "small-call-bounds",
-   "title": "Bound a small call by its prompt, and retry once if the lane aborts",
-   "kind": "manual",
-   "why": "Measured 2026-12-14: a 48-token range ask at 1.55 tokens/s was bounded at the old 120 s floor and llama.cpp aborted inside it while still reading its prompt. generationDeadlineMs now floors at 240 s, and askSmall re-asks a call that aborted with twice the bound, recording deadline.extended. A small ask carries a long prompt; prefill is not output.",
-   "spend": 0
-  },
-  {
-   "id": "revision-loop",
-   "title": "Expect the repair loop to run, and check that she repairs, not just that it runs",
-   "kind": "manual",
-   "why": "Measured 2026-12-14 in three runs (k2, k3, k4): the loop puts the real failure, the real lines and the exact refusal in front of her and asks twice, and none of the three ended green. k2 repeated a test that used describe; k4 stated 266-273 as the whole declaration of formatDuration (it is 266-278) twice, after being told the numbers. k3 showed two pathway faults, now fixed: 'write a test' in a code objective made the run test-only, and a replacement identical to its range was staged as a change (change.unchanged now refuses it). When a range is refused during a revision, the next step is to ask the range alone, not a 1,500-token revision.",
-   "spend": 0
-  },
-  {
-   "id": "refusal-without-the-answer",
-   "title": "Say what her range does to the code, never where it ends",
-   "kind": "rule",
-   "why": "A guard that names the declaration's true first or last line, or says 'start at N and end at N', writes her engineering for her: her agreement with the range then proves nothing. Measured 2026-12-14: the old refusal told her 266-278 and she was still refused, and the number in the refusal was the only thing she could copy. The finding now names the declaration, the kind of cut and the file, and `judgeStatedRange` is tested against a 4-9 fixture so the bounds cannot leak back into the text. On a re-ask the annotated site windows are not printed either: the lookup is her reading.",
-   "spendsCredits": 0
-  },
-  {
-   "id": "revision-is-a-range-then-a-replacement",
-   "title": "Ask a revision as the range (48 tokens), then the replacement (600), never a 1,500-token edit set",
-   "kind": "rule",
-   "why": "Measured 2026-12-14 across `h1-33-loop-k5/k6/k7` (553.6 s, 1,314.4 s, 1,577.5 s, no green): the revision that asks a whole edit set at the moment she has already failed is the largest question in the run. `repairBySmallCalls()` asks the range with the failing check, the refusal and the printed lines at her previous range, then the replacement as plain text with no `N| ` prefixes for her to copy (k6 copied them into the source and lost a revision to `276:10: Expression expected`). An unchanged replacement is `change.unchanged` and one more replacement ask. A revision with no usable range records `revision.range-unresolved`; it does not fall back to a whole edit set.",
-   "spendsCredits": 0
-  },
-  {
-   "id": "range-is-two-quoted-lines",
-   "title": "Ask for the first and last line of the range, quoted, and let the run count",
-   "kind": "rule",
-   "why": "Measured 2026-12-14 (`h1-33-loop-k5/k6/k7`): she found the right file and declaration and got the numbers wrong. `resolveQuotedLines` finds the two quotes in the real file (`measureStatedRange` turns them into numbers) and `judgeStatedRange` judges the numbers as before. The first line must be unique; a repeated last line such as `}` is measured to its first copy at or after the first line and the record says so (k9 ended on that refusal before this rule). Two quoted lines need 200 output tokens, not 48 (k8 was cut off). The replacement call receives `plainRange` with no `N| ` prefixes and a numbered replacement is refused. The runner writes `run.failed`/`run.complete` as its last progress entry so the live page's badge ends.",
-   "spendsCredits": 0
-  },
-  {
-   "id": "repair-keeps-her-range",
-   "title": "Keep the declaration she stated; ask the repair for the replacement only",
-   "kind": "rule",
-   "why": "Measured 2026-12-14 (`h1-33-text-k10`): she picked the whole declaration 266-278 with no re-ask, and the repair asked her for the range again; she quoted `}` and measured 266-271 twice and the run died on that. Now the declaration is kept by the text of its first line and found again in the edited file (`rangeOfStatedDeclaration`), so the range call is skipped (k11/k12/k13: 266-279 after her edit, `range.kept` twice per run, no range ask). The repair ask carries the failing assertion line by line (`assertionLines`: message, `at file:line:col`, `actual:`, `expected:`), the edited lines as plain text, and her objective; she answers with the replacement. She may change the range by quoting `firstLine`/`lastLine`/`holdsDeclaration` in the same reply (`range.changed`), and a whole-declaration range must start with the same signature line.",
-   "spendsCredits": 0
-  }
- ]
+  "id": "h1-33-offline-local-runtime",
+  "title": "Think with no provider: load a small GGUF in this process and run her engineering task offline",
+  "why": "Until H1.33 every 'local' rung was an HTTP client: it only answered when somebody else had already started a server on this machine. src/core/runtime/local/BundledModelRuntime.ts loads a quantised GGUF with node-llama-cpp (prebuilt llama.cpp, CPU) behind the same ReasonFn contract the cloud rungs use, and ReasoningRouter's local rung falls back to it when no server answers. H1.33 measured the result honestly: the path works and her selection step picks the right file, but the 1.5B model's implementation reply was not valid JSON in five attempts, so her task did not reach success. This playbook reproduces that measurement; it does not claim the task passed.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "weights",
+      "title": "Put one free quantised coder GGUF in the deletable cache and prove this process can run it",
+      "kind": "tsx",
+      "script": "scripts/h1-33/local-runtime.ts",
+      "why": "Needs a GGUF at .lelu-runtime/models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf (986,048,800 bytes, sha256 f530705d447660a4336c329981af164b471b60b974b1d808d57e8ec9fe23b239, Apache-2.0, from bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF) or a path in LELU_LOCAL_MODEL_PATH. The directory is gitignored and can be deleted at any time; the probe never downloads anything. Expected on four CPU threads: one short JSON answer, about 8 tokens/s, with the file's size and hash printed. If the file is absent the probe exits 1 and says so."
+    },
+    {
+      "id": "offline-run",
+      "title": "Run her engineering task with no key in the environment and the cloud rungs disabled",
+      "kind": "note",
+      "why": "env -i PATH=… HOME=… TMPDIR=/tmp LELU_LOCAL_MODEL_PATH=<gguf> ./node_modules/.bin/tsx scripts/h1-20/engineering.ts --provider local --label <label> --passes 4 --objective docs/missions/h1-33/evidence/objective.txt > docs/missions/h1-33/evidence/logs/68-local-her-test.txt 2>&1 — env -i matters: this machine exports GROQ_API_KEY_1..3 and OPENROUTER_API_KEY*, so unsetting GROQ_API_KEY alone still leaves usable credentials (measured: 2 Groq and 1 OpenRouter credential). With env -i both resolve to 0. --provider local sets order=[local] and allowCloud=false, so no cloud rung is attempted. The harness writes docs/missions/h1-20/evidence/engineering-<label>.json with every reply, its token counts and the router ledger; the router ledger records bundled=true, which is what proves the answer came from weights in this process."
+    },
+    {
+      "id": "read-the-result",
+      "title": "Read the run as it is: status, failure kind, files changed, and whether a test file exists",
+      "kind": "note",
+      "why": "H1.33's five runs all ended status=failed, failure=malformed-output, filesChanged=[]. The reply wrapped the test file in a backtick literal with real line breaks, so JSON did not parse at char 474 and nothing was applied. A run that ends awaiting-approval has a created tests/<name>.test.ts; a run that ends failed with no changed files has no test, and the three-arm check has nothing to measure. Do not replace a missing test with one written by hand — that changes who did the work."
+    },
+    {
+      "id": "measured-edits",
+      "title": "Give a line-range edit the file it was measured on, and keep a replaced body closed",
+      "kind": "tsx",
+      "script": "scripts/h1-33/replay-edits.ts",
+      "why": "A line-range edit must carry measuredOn (the path whose numbered lines lineFrom/lineTo were copied from) and measuredLines (that file's line count), and applyGeneratedEdits checks them before it checks the range: a range copied from one file and sent with another file's path is refused with both names, and a file that changed under the edit is refused for that reason instead of a line-count error. A replacement that opens more blocks than it closes is repaired with the missing closers, at the indentation of the line the range ended on, so the change is kept and the file still parses. tests/engineering-edits-measured.test.ts holds a test for each case."
+    },
+    {
+      "id": "verdict",
+      "title": "Show the guard's own verdict on her edit set when a run changes nothing",
+      "kind": "tsx",
+      "script": "scripts/h1-33/replay-edits.ts",
+      "why": "A run that ends changed=0 keeps her reply text but not the refusal she received. This script replays one reply's edits, byte for byte, through the same exported applyGeneratedEdits against the file state the run started from (--ref <commit>), and prints the refusal verbatim. It writes nothing. The refusal text is also quoted in the prompt of her next call, which is the other place to read it; when a run ends without a change, quote one of the two, never a summary."
+    },
+    {
+      "id": "lanes",
+      "title": "Run the two calls on the lane that can finish, and name the lane",
+      "kind": "note",
+      "why": "Measured 2026-12-14 on four CPU threads: the 1.5B answered at 6-7 tokens/s and wrote no runnable file; the 7B (4,683,074,336 bytes, sha256 1664fcca…) wrote a real test at 1.01 tokens/s but its fix call was aborted at the 600 s deadline with zero tokens; the free remote lane wrote the test and the fix at about 1-2 s per call. Groq enforces a daily token limit PER MODEL (openai/gpt-oss-120b was at 198242 of 200000; qwen/qwen3.8-27b had its own bucket), so a quota refusal on one model does not mean the provider is down — list /models, then pin GROQ_MODEL. A fix call needs the function's real line numbers in the objective, or the model edits the wrong function."
+    },
+    {
+      "id": "deletion-rule",
+      "title": "Never delete a tracked file to clean a tree, and dry-run anything that can delete many",
+      "kind": "note",
+      "why": "H1.33 lost five tracked evidence patches to one `rm docs/.../*.patch` that was meant for untracked copies; they were restored with `git checkout -- <path>`, and none were missing at the end. Rule: restore a tracked file with `git checkout -- <path>`, never with rm. Before any command that can delete more than one file, print the list first (`git clean -n`, `ls <pattern>`), then run it against that printed list. Delete only what can be downloaded again, and never with a wildcard."
+    },
+    {
+      "id": "gates",
+      "title": "Keep the repository sound and name pre-existing failures",
+      "kind": "note",
+      "why": "npm run typecheck must exit 0 for the touched files; this tree already has nine errors in src/core/projects/flagship/* (Specification.ts, TestChecks.ts, spec/PendantSpecification.ts) that this change does not touch. Run the edit path tests (tests/engineering-apply.test.ts, tests/line-diff.test.ts, tests/engineering-workflow-recovery.test.ts) and then npm test, and compare failing test IDENTITIES with the previous baseline, not only the count. If a local runtime changes nothing outside the local rung, the failing set must be identical."
+    },
+    {
+      "id": "watch",
+      "title": "Watch a run while it runs, instead of reading a record after it",
+      "kind": "manual",
+      "why": "The record is written at the end, so a run into the local lane gives no sign of progress for ten minutes. With LELU_ENGINEERING_PROGRESS=<path> the harness appends one JSON line per recorded step (WorkflowDeps.onAttribution), and docs/missions/h1-33/evidence/live-run.html reads that file every two seconds and shows each step, its actor and its detail. Keep the page open while the run holds the lane: on 2026-12-14 it showed the range header guard refuse her range 266-275 and the re-ask that followed, which no after-the-fact page could show as it happened.",
+      "spend": 0
+    },
+    {
+      "id": "small-call-bounds",
+      "title": "Bound a small call by its prompt, and retry once if the lane aborts",
+      "kind": "manual",
+      "why": "Measured 2026-12-14: a 48-token range ask at 1.55 tokens/s was bounded at the old 120 s floor and llama.cpp aborted inside it while still reading its prompt. generationDeadlineMs now floors at 240 s, and askSmall re-asks a call that aborted with twice the bound, recording deadline.extended. A small ask carries a long prompt; prefill is not output.",
+      "spend": 0
+    },
+    {
+      "id": "revision-loop",
+      "title": "Expect the repair loop to run, and check that she repairs, not just that it runs",
+      "kind": "manual",
+      "why": "Measured 2026-12-14 in three runs (k2, k3, k4): the loop puts the real failure, the real lines and the exact refusal in front of her and asks twice, and none of the three ended green. k2 repeated a test that used describe; k4 stated 266-273 as the whole declaration of formatDuration (it is 266-278) twice, after being told the numbers. k3 showed two pathway faults, now fixed: 'write a test' in a code objective made the run test-only, and a replacement identical to its range was staged as a change (change.unchanged now refuses it). When a range is refused during a revision, the next step is to ask the range alone, not a 1,500-token revision.",
+      "spend": 0
+    },
+    {
+      "id": "refusal-without-the-answer",
+      "title": "Say what her range does to the code, never where it ends",
+      "kind": "rule",
+      "why": "A guard that names the declaration's true first or last line, or says 'start at N and end at N', writes her engineering for her: her agreement with the range then proves nothing. Measured 2026-12-14: the old refusal told her 266-278 and she was still refused, and the number in the refusal was the only thing she could copy. The finding now names the declaration, the kind of cut and the file, and `judgeStatedRange` is tested against a 4-9 fixture so the bounds cannot leak back into the text. On a re-ask the annotated site windows are not printed either: the lookup is her reading.",
+      "spendsCredits": 0
+    },
+    {
+      "id": "revision-is-a-range-then-a-replacement",
+      "title": "Ask a revision as the range (48 tokens), then the replacement (600), never a 1,500-token edit set",
+      "kind": "rule",
+      "why": "Measured 2026-12-14 across `h1-33-loop-k5/k6/k7` (553.6 s, 1,314.4 s, 1,577.5 s, no green): the revision that asks a whole edit set at the moment she has already failed is the largest question in the run. `repairBySmallCalls()` asks the range with the failing check, the refusal and the printed lines at her previous range, then the replacement as plain text with no `N| ` prefixes for her to copy (k6 copied them into the source and lost a revision to `276:10: Expression expected`). An unchanged replacement is `change.unchanged` and one more replacement ask. A revision with no usable range records `revision.range-unresolved`; it does not fall back to a whole edit set.",
+      "spendsCredits": 0
+    },
+    {
+      "id": "range-is-two-quoted-lines",
+      "title": "Ask for the first and last line of the range, quoted, and let the run count",
+      "kind": "rule",
+      "why": "Measured 2026-12-14 (`h1-33-loop-k5/k6/k7`): she found the right file and declaration and got the numbers wrong. `resolveQuotedLines` finds the two quotes in the real file (`measureStatedRange` turns them into numbers) and `judgeStatedRange` judges the numbers as before. The first line must be unique; a repeated last line such as `}` is measured to its first copy at or after the first line and the record says so (k9 ended on that refusal before this rule). Two quoted lines need 200 output tokens, not 48 (k8 was cut off). The replacement call receives `plainRange` with no `N| ` prefixes and a numbered replacement is refused. The runner writes `run.failed`/`run.complete` as its last progress entry so the live page's badge ends.",
+      "spendsCredits": 0
+    },
+    {
+      "id": "repair-keeps-her-range",
+      "title": "Keep the declaration she stated; ask the repair for the replacement only",
+      "kind": "rule",
+      "why": "Measured 2026-12-14 (`h1-33-text-k10`): she picked the whole declaration 266-278 with no re-ask, and the repair asked her for the range again; she quoted `}` and measured 266-271 twice and the run died on that. Now the declaration is kept by the text of its first line and found again in the edited file (`rangeOfStatedDeclaration`), so the range call is skipped (k11/k12/k13: 266-279 after her edit, `range.kept` twice per run, no range ask). The repair ask carries the failing assertion line by line (`assertionLines`: message, `at file:line:col`, `actual:`, `expected:`), the edited lines as plain text, and her objective; she answers with the replacement. She may change the range by quoting `firstLine`/`lastLine`/`holdsDeclaration` in the same reply (`range.changed`), and a whole-declaration range must start with the same signature line.",
+      "spendsCredits": 0
+    },
+    {
+      "id": "repair-follows-the-assertion",
+      "title": "Repair the declaration the failing assertion calls, one assertion at a time",
+      "kind": "rule",
+      "why": "Measured 2026-12-15 (`h1-33-perassert-k1`, `-k2`): the repair now reads the failing assertions out of the test output (`failingAssertions`: message, actual, expected, `at file:line:col`) and finds the declaration each one calls (`assertionDeclaration`: the name on the failing line of the test first, then the identifiers in the message against the declarations of the source). That declaration is the kept range, looked up again after her edit — not the first declaration of the file and not the range she stated in the first pass. One repair per assertion, in order, replacement only, 600 tokens, the assertion verbatim, the real lines as plain text, no range ask, no hint, and the check re-run after each applied repair. Two repairs per assertion, eight rounds, 20 minutes; then the run moves to the next failing assertion in the output and stops with `assertion-cap` only when every one is capped. Both runs kept 266-279 (`formatDuration`, 266-278 grown by her own added line), asked the range once, and made two repairs. Still no green: her repair reorders the branches and leaves the sub-minute line, so 59950 reads `60.0 s`; `relativeTime` never appears in the output because her test throws at the first top-level assert. Records: `repair.planned` (assertion, range, lines), `repair.applied`, `repair.unusable`, `repair.refused`, `repair.no-declaration`, `repair.capped`.",
+      "spendsCredits": 0
+    }
+  ]
 }
