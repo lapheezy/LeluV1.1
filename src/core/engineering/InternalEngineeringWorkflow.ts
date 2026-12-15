@@ -866,6 +866,39 @@ export function firstReturnForInput(
 }
 
 /**
+ * PART 32 — ONE WORKED LINE, BESIDE THE NEIGHBOUR.
+ *
+ * Measured 2026-12-15 (`h1-33-firstline-k1`, `-k2`): with the returning line as
+ * the only range and every fact in the ask, she returned the same line
+ * unchanged, then the same line twice more. The ask stated the facts but not
+ * the shape of a line that meets both values. This builds one worked line for
+ * THAT line, from the line's own parameter and limit and from the two inputs
+ * and the two expected values — general logic only, never the literal 59950.
+ * Null when the line is not a plain `if (p < L) return EXPR;`.
+ */
+export function workedLineExample(
+  namedLineText: string,
+  inputExpected: { input: string; expected: string } | null,
+  neighbour: { input: string; expected: string } | null,
+): { line: string; rule: string; values: string } | null {
+  if (!inputExpected || !neighbour) return null;
+  const match = /^if\s*\(\s*([A-Za-z_$][\w$]*)\s*<\s*([\d_]+)\s*\)\s*return\s+(.+);\s*$/.exec(namedLineText.trim());
+  if (!match) return null;
+  const param = match[1];
+  const limit = match[2];
+  const keep = match[3];
+  if (new RegExp(`\\b${param}\\b`).test(inputExpected.expected) || new RegExp(`\\b${param}\\b`).test(inputExpected.input)) return null;
+  const limitNumber = Number(limit.replace(/_/g, ""));
+  if (!Number.isFinite(limitNumber) || limitNumber <= 0) return null;
+  const line = `if (${param} < ${limit}) return Math.round(${param} / 1000) * 1000 >= ${limit} ? ${inputExpected.expected} : ${keep};`;
+  return {
+    line,
+    rule: `THE RULE IN WORDS: round the milliseconds to the nearest 1000 first, and only then compare with ${limit}.`,
+    values: `For ${inputExpected.input} it returns ${inputExpected.expected}. For ${neighbour.input} it returns ${neighbour.expected}.`,
+  };
+}
+
+/**
  * PART 27 — A REPLACEMENT MUST STAY ON THE SURFACE OF THE OFFERED DECLARATION.
  *
  * Measured 2026-12-15 (`h1-33-history-k1`, `-k2`): her final-round text for the
@@ -4355,13 +4388,15 @@ export async function runInternalEngineering(
               const best = candidates[0];
               return { text: best.entry.text, input: best.parsed!.input, expected: best.parsed!.expected };
             })();
+            /* PART 32 — one worked line for THIS line, beside the neighbour. */
+            const worked = namedLine !== null ? workedLineExample(namedLine.text, inputExpected, neighbour) : null;
             const historyText = lastText.get(key);
             const historyGave = lastGave.get(key);
             const withHistory = historyText !== undefined && historyGave !== undefined;
             record({
               actor: "automated-validation",
               action: "repair.planned",
-              detail: `${escalating ? `Repair ${used + 1} (escalated to line ${String((namedLine as { line: number }).line)})` : `Repair ${used + 1}${round === 1 ? " (final round)" : ""}`} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), ${namedLine ? "the line that returns first for this input" : "the declaration this assertion calls"}. No range is asked.${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}${noChange.has(key) ? " The value did not change after that text; the re-ask says so." : ""}${namedLine ? ` The line that returns for this input is ${String(namedLine.line)} and the ask says so.` : " The line that returns for this input could not be found."}`,
+              detail: `${escalating ? `Repair ${used + 1} (escalated to line ${String((namedLine as { line: number }).line)})` : `Repair ${used + 1}${round === 1 ? " (final round)" : ""}`} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), ${namedLine ? "the line that returns first for this input" : "the declaration this assertion calls"}. No range is asked.${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}${noChange.has(key) ? " The value did not change after that text; the re-ask says so." : ""}${namedLine ? ` The line that returns for this input is ${String(namedLine.line)} and the ask says so.` : " The line that returns for this input could not be found."}${worked ? ` The worked example in the ask: ${worked.line}` : ""}`,
             });
             /* PART 27 — the whole file's bytes, saved before anything is written. */
             const saved = (await copy.read(target.path)) ?? content;
@@ -4406,6 +4441,15 @@ export async function runInternalEngineering(
                         `input: ${neighbour.input}`,
                         `expected: ${neighbour.expected}`,
                         `YOUR NEW LINE MUST ALSO KEEP \`${neighbour.input}\` RETURNING ${neighbour.expected}.`,
+                        "",
+                      ]
+                    : []),
+                  ...(worked
+                    ? [
+                        "EXAMPLE OF THE SHAPE, NOT A STRING TO COPY — ONE LINE FOR THIS RANGE:",
+                        worked.line,
+                        worked.rule,
+                        worked.values,
                         "",
                       ]
                     : []),

@@ -30,6 +30,7 @@ import {
   pickAssertionTest,
   readAssertionScores,
   judgeStatedRange,
+  workedLineExample,
   measureStatedRange,
   rangeOfStatedDeclaration,
   resolveQuotedLines,
@@ -1869,6 +1870,13 @@ test("the first ask offers the returning line alone, with the neighbour that mus
   assert.match(ask, /YOUR NEW LINE MUST RETURN "1m 0s" FOR formatDuration\(59950\) AND "1\.5 s" FOR formatDuration\(1500\)\./);
   assert.match(ask, /YOUR RANGE 6-6 OF src\/only\.ts \(holdsDeclaration: body\): the line that returns first for this input/, "the first ask offers that one line, not the whole function");
   assert.equal(ask.includes("Your range starts at the signature line"), false);
+  assert.match(
+    ask,
+    /EXAMPLE OF THE SHAPE, NOT A STRING TO COPY — ONE LINE FOR THIS RANGE:\nif \(ms < 60_000\) return Math\.round\(ms \/ 1000\) \* 1000 >= 60_000 \? "1m 0s" : `\$\{\(ms \/ 1000\)\.toFixed\(1\)\} s`;\nTHE RULE IN WORDS: round the milliseconds to the nearest 1000 first, and only then compare with 60_000\.\nFor formatDuration\(59950\) it returns "1m 0s"\. For formatDuration\(1500\) it returns "1\.5 s"\./,
+    "one worked line for this line, from the two inputs and the two expected values",
+  );
+  const exampleLine = /NOT A STRING TO COPY — ONE LINE FOR THIS RANGE:\n([^\n]+)/.exec(ask)?.[1] ?? "";
+  assert.equal(exampleLine.includes("59950"), false, "the example is general logic, not the literal input");
   const assertionAt = ask.indexOf("THE FAILING ASSERTION, VERBATIM:");
   const inputAt = ask.indexOf("THE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:");
   const lineAt = ask.indexOf("THE VALUE FOR THIS INPUT IS PRODUCED BY LINE 6");
@@ -1985,4 +1993,21 @@ test("a single-line body range refuses a replacement with more than one line", (
     replaceLines: "if (ms < 59_500) return `1m 0s`;",
   });
   assert.equal(good.ok, true, good.finding);
+});
+
+test("workedLineExample builds one honest line for the named line, and nothing for a line it cannot read", () => {
+  const example = workedLineExample(
+    "if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;",
+    { input: "formatDuration(59950)", expected: '"1m 0s"' },
+    { input: "formatDuration(1500)", expected: '"1.5 s"' },
+  );
+  assert.equal(
+    example?.line,
+    "if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? \"1m 0s\" : `${(ms / 1000).toFixed(1)} s`;",
+  );
+  assert.equal(example?.line.includes("59950"), false, "no special case for the failing input");
+  assert.match(example?.rule ?? "", /round the milliseconds to the nearest 1000 first, and only then compare with 60_000/);
+  assert.equal(example?.values, 'For formatDuration(59950) it returns "1m 0s". For formatDuration(1500) it returns "1.5 s".');
+  assert.equal(workedLineExample("if (ms == null) return \"—\";", { input: "f(1)", expected: '"x"' }, { input: "f(2)", expected: '"y"' }), null);
+  assert.equal(workedLineExample("if (ms < 60_000) return `${ms}s`;", { input: "f(1)", expected: '"x"' }, null), null, "no neighbour, no example");
 });

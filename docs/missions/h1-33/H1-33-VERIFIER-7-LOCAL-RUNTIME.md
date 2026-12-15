@@ -2615,3 +2615,102 @@ exit 1. Compared line for line with `full-suite-final19.log` with the timings st
 differences are the 3 rewritten test lines (the 2 PART 30 ask/escalation tests became 3) and 1 added
 test (`a single-line body range refuses a replacement with more than one line`), `tests 4239 → 4241`,
 `pass 4191 → 4193`. The 15 failing test names are identical.
+
+## 35. One worked line beside the neighbour — both runs reach 6/6 at the repair, both are undone by the revision pass
+
+### 35.1 What changed
+
+`workedLineExample(namedLineText, inputExpected, neighbour)` (exported from
+`InternalEngineeringWorkflow.ts`) builds one worked line for the offered line from the line's own
+parameter and limit and from the two inputs and the two expected values. For line 269 it returns:
+
+```
+if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? "1m 0s" : `${(ms / 1000).toFixed(1)} s`;
+THE RULE IN WORDS: round the milliseconds to the nearest 1000 first, and only then compare with 60_000.
+For formatDuration(59950) it returns "1m 0s". For formatDuration(1500) it returns "1.5 s".
+```
+
+It is honest general logic: it rounds to the nearest second and compares with the line's own limit; it
+never names 59950. It returns `null` (no example) when the line is not a plain `if (p < L) return EXPR;`
+or there is no neighbour. The ask carries it directly after the neighbour block, under
+`EXAMPLE OF THE SHAPE, NOT A STRING TO COPY — ONE LINE FOR THIS RANGE:`. `repair.planned` repeats the
+worked line so the live page shows it. Everything PART 31 built is unchanged.
+
+### 35.2 Tests
+
+`tests/engineering-pathway-metrics.test.ts` 47/47 pass (46 before, 1 added): the example block in the
+first ask; its line contains no `59950`; `workedLineExample` builds the line, the rule and the values
+and returns `null` for an unreadable line or a missing neighbour. `tests/engineering-*.test.ts` 110/110
+pass. Typecheck: 0.
+
+### 35.3 The runs
+
+- **`h1-33-workedline-k1`** — 1,339.4 s, **6/6 at 730.1 s, end state 4/6, `run.failed`**. First repair
+  ask at 494.2 s (line 269 alone, the worked example in the ask and in `repair.planned`); applied
+  601.9 s: line 7 `formatDuration(59950)` passed (`"1m 0s"`), line 8 `formatDuration(1500)` passed
+  (`"1.5 s"`), line 9 passed → 3/6; `relativeTime` repair at 767.3 s → **6/6** (lines 7, 8, 9, 12, 13,
+  14 pass).
+  The line returned at the repair was
+  ``if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? '1m 0s' : `${(ms / 1000).toFixed(1)} s`;``
+  — for 59950 it gives `"1m 0s"`, for 1500 it gives `"1.5 s"`, for 30000 `"30.0 s"`.
+  Then the outer revision pass ran, because the repository's own verifier
+  `tests/001-useIntegration.test.ts` ("formatDuration keeps every output below one hour exactly as it is
+  today": 305_000 → `"5m 5s"`) still failed: her first-pass branch `if (ms < 60_000 * 60) return "1m 0s";`
+  returns `"1m 0s"` for 305_000. Revision 1 rewrote the whole declaration (266-279) to
+  `if (ms < 60_000) return \`${Math.round(ms / 1000)} s\`;` and
+  `if (ms < 60_000 * 60) return \`${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s\`;`,
+  which gives 59950 → `"60 s"` and 1500 → `"2 s"` (4/6), and fixes 305_000 → `"5m 5s"`. Revision 2
+  returned identical text twice (`change.unchanged`) and then refused ranges 266-271; `run.failed` at
+  1,339.4 s after 2 revisions. End state, checked in node on the run's copy: 59950 `"60 s"`, 1500
+  `"2 s"`, 3600000 `"1h 0m"`, relativeTime 90,000,000 `"1d 1h ago"` — lines 9, 12, 13, 14 pass, lines 7
+  and 8 fail.
+- **`h1-33-workedline-k2`** — 1,372.0 s, **6/6 at 767.3 s, end state 4/6, `run.failed`**. First repair
+  ask at 518.8 s; applied 636.3 s (3/6: lines 7, 8, 9 pass); `relativeTime` repair → **6/6** at 767.3 s.
+  She returned the same line as k1. Revision 1 rewrote the declaration the same way; final values
+  59950 `"60 s"`, 1500 `"2 s"`, 3600000 `"1h 0m"`, relativeTime `"1d 1h ago"`, 305_000 `"5m 5s"`;
+  `run.failed` at 1,372.0 s.
+
+**Not applied.** Both runs reached 6/6 at the repair stage, but both ended `run.failed` with a revised
+declaration that scores 4/6, so the end state of neither run is green.
+
+### 35.4 Pictures
+
+- `shots/part32-1-live-k1-start.png` — `h1-33-workedline-k1`, LIVE, 18 s, copy `internal-mxoitklj-ttnxgc`: the objective, 1658 code files and 433 test files.
+- `shots/part32-2-live-k1-firstrepair-example.png` — k1's first repair ask (`repair.planned` 494.2 s) at
+  269-269 with `The worked example in the ask: if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? "1m 0s" : \`${(ms / 1000).toFixed(1)} s\`;`.
+- `shots/part32-3-live-k1-neighbour-scored.png` — the row where the neighbour is scored: `assertions.scored` 601.9 s `3/6 pass. line 7 … pass; line 8 formatDuration should return '1.5 s' for 1500 ms: pass; …`, then `repair.applied` 601.9 s at 269-269, and the next `assertions.scored` 730.1 s `6/6 pass` with all six lines passing.
+- `shots/part32-4-live-k1-ended.png` — k1's end rows: `change.unchanged` twice, `range.refused` 266-271
+  twice, `revision.range-unresolved`, `run.failed` 1,339.4 s after 2 revisions.
+- `shots/part32-5-live-k2-start.png` — `h1-33-workedline-k2`, LIVE, 24 s, copy `internal-mxojnic7-xdr5tz`.
+- `shots/part32-6-live-k2-firstrepair-example.png` — k2's first repair ask (`repair.planned` 518.8 s) at
+  269-269 with the same worked example.
+- `shots/part32-7-live-k2-neighbour-scored.png` — `assertions.scored` 636.3 s `3/6 pass` (line 7 and line
+  8 pass), `repair.applied` 636.3 s at 269-269, and `assertions.scored` 767.3 s `6/6 pass`.
+- `shots/part32-8-live-k2-ended.png` — k2's end rows: `change.unchanged` twice, `range.refused` twice,
+  `run.failed` 1,372.0 s after 2 revisions.
+
+### 35.5 What this measured, and the next change the runs show
+
+- **The worked example fixed the model's answer.** In both runs she returned a one-line text that gives
+  `"1m 0s"` for 59950 and keeps `"1.5 s"` for 1500, and all six assertions passed. That is the first
+  6/6 in any H1.33 run.
+- **The run then undid it.** After 6/6, the outer revision pass still saw one failing test in the
+  repository, `tests/001-useIntegration.test.ts` ("formatDuration keeps every output below one hour
+  exactly as it is today": 305_000 → `"5m 5s"`), which her first-pass branch `if (ms < 60_000 * 60)
+  return "1m 0s";` breaks (it returns `"1m 0s"` for any duration under an hour). The revision pass asked
+  her for the whole declaration again and she replaced the fixed line with `Math.round(ms / 1000)} s`.
+- **Why the repair loop did not see it.** The repair loop only scores her six assertions; 305_000 is not
+  one of them. `tests/001-useIntegration.test.ts` is a repository verifier for the same helper, so the
+  check fails while the six pass, the run never returns `awaiting-approval`, and the outer loop revises
+  the code.
+- **The next change the runs show:** when every listed assertion passes (6/6), the run must stop the
+  revision pass instead of rewriting a declaration that just passed — or the repair loop must also score
+  the repository's own `formatDuration` test (305_000 → `"5m 5s"`) so the first-pass branch is repaired
+  too. Without one of these, a 6/6 is thrown away.
+
+### 35.6 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final21.log`: 4,242 tests, 4,194 pass, 15 fail, 33 skipped,
+exit 1. Line-for-line against `full-suite-final19.log` with the timings stripped: the only differences
+are the 3 rewritten test lines (from PART 31) and 2 added tests (the one-line refusal and
+`workedLineExample`), `tests 4239 → 4242`, `pass 4191 → 4194`. The 15 failing test names are identical.

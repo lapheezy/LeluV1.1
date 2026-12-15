@@ -165,6 +165,17 @@
         "After a repair is written, compare the scores of the assertions that passed before it; on a new failure revert to the saved bytes, record `repair.broke-neighbour` and re-ask once in the same round.",
         "Check with `tests/engineering-pathway-metrics.test.ts` (46 tests): first ask at 6-6, broke-neighbour revert and re-ask, one-line refusal."
       ]
+    },
+    {
+      "id": "one-worked-line-beside-the-neighbour",
+      "title": "Put one worked line built from the two inputs and the two expected values beside the neighbour",
+      "kind": "rule",
+      "why": "Measured 2026-12-15 (`h1-33-firstline-k1`, `-k2`): with the returning line named and the line alone offered, she returned that line unchanged. `workedLineExample(namedLineText, inputExpected, neighbour)` builds one line from the line's own parameter and limit and the two inputs and expected values (e.g. `if (ms < 60_000) return Math.round(ms / 1000) * 1000 >= 60_000 ? \"1m 0s\" : \\`${(ms / 1000).toFixed(1)} s\\`;`), with the rule in words (round to the nearest 1000 first, then compare with 60_000) and the value it returns for each input, labelled `EXAMPLE OF THE SHAPE, NOT A STRING TO COPY — ONE LINE FOR THIS RANGE:`. Both runs `h1-33-workedline-k1/k2` then reached 6/6 at 730.1 s and 767.3 s — but the outer revision pass then rewrote the declaration because `tests/001-useIntegration.test.ts` (305_000 → \"5m 5s\") failed, and the runs ended 4/6. Not applied.",
+      "steps": [
+        "Keep `workedLineExample` and its ask block after the neighbour; never put the literal failing input in the example.",
+        "Repeat the worked line in `repair.planned` so the live page shows it.",
+        "Next: stop the revision pass when every listed assertion passes, or also score the repository's own `formatDuration` test so 305_000 is repaired."
+      ]
     }
   ]
 }
