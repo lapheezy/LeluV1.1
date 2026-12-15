@@ -76,10 +76,13 @@ M_POLY = 8192          # points sampled from the smooth curve for the mesh
 
 DEPTH_MM = 202.5       # 0.5 x chest width
 TAPER = 0.80           # front/back faces shrink to 0.80 at depth +-DEPTH/2
-THICKNESS_MM = 3.5     # gel skin
+THICKNESS_MM = 1.5     # gel wall (step 5: every gel wall 1.5 mm)
 OVERLAP_MM = 0.4       # shoulder overlap union
 Y_CUT_MM = 422.0       # chest piece below, shoulder piece above (0.4 overlap)
 SAFE = Polygon  # typing alias
+OVERLAP_MM = 0.4
+BEAD_RADIUS_MM = 0.75   # 1.5 mm bead = round tube 1.5 mm across
+CUT_POLYS: dict = {"front": [], "back": [], "shoulder": []}
 
 REPORT: dict = {}
 
@@ -366,6 +369,7 @@ def bay_cutters(half: float) -> tuple[list[trimesh.Trimesh], list[dict]]:
         coords_px = np.asarray(simple.exterior.coords)
         coords = np.column_stack([(coords_px[:, 0] - X_MID_PX) * SCALE, (MASK_H - coords_px[:, 1]) * SCALE])
         poly = Polygon(coords)
+        CUT_POLYS["front"].append(coords)
         cutters.append(prism_along_y(coords, -(half + 10.0), 0.0))
         rows.append({
             "bay": k + 1,
@@ -379,28 +383,91 @@ def bay_cutters(half: float) -> tuple[list[trimesh.Trimesh], list[dict]]:
     return cutters, rows
 
 
+# Round 33 back panel openings (origin/vest-round33, commit d92ec0c6 tree,
+# build_vest.py line 2375): vest_web.layout(SEED+9, 46, 540, 40, 220,
+# per_row=[4,4,4,3], skip=None, scale=1.0, rs=(22,32), ry=(0.42,0.56),
+# min_gap=16, tilt=(0.16,0.55), elong=(0.30,0.46),
+# rs_rows=[(32,40),(27,35),(25,33),(23,31)],
+# y_rows=[(38,90),(94,146),(150,198),(202,232)]).
+# Each cell below is one opening from that call: (s, y, rr, ry, tilt), mm in
+# the round 33 panel frame (s = along the back panel, 46..540; y = above the
+# hem; rr, ry = semi-axes; tilt in radians).
+ROUND33_BACK_CELLS = [
+    (107.0, 66.1, 32.3, 17.3, 0.34),
+    (267.0, 67.0, 38.1, 20.6, 0.35),
+    (397.9, 63.1, 33.5, 15.4, 0.21),
+    (510.8, 61.4, 35.8, 18.4, 0.25),
+    (76.8, 123.7, 30.9, 16.7, 0.46),
+    (230.8, 118.7, 34.2, 15.1, 0.53),
+    (374.7, 119.4, 27.5, 12.3, 0.17),
+    (497.7, 113.3, 27.3, 12.9, 0.19),
+    (143.7, 183.3, 26.0, 12.7, 0.32),
+    (267.0, 181.8, 31.2, 15.6, 0.40),
+    (342.8, 175.2, 26.5, 13.3, 0.19),
+    (507.6, 166.5, 29.2, 12.4, 0.30),
+    (69.7, 212.7, 30.7, 13.2, 0.32),
+    (428.2, 209.4, 25.8, 12.8, 0.48),
+]
+ROUND33_SEAM_W, ROUND33_PANEL_W = 48.0, 538.0
+ROUND33_TOP_Y, ROUND33_H_TOTAL = 293.5, 412.0
+
+
+def rot_ellipse(cx: float, cz: float, rx: float, rz: float, ang: float, n: int = 56) -> np.ndarray:
+    t = np.linspace(0.0, 2.0 * np.pi, n, endpoint=False)
+    ca, sa = np.cos(ang), np.sin(ang)
+    dx = rx * np.cos(t)
+    dz = rz * np.sin(t)
+    return np.column_stack([cx + dx * ca - dz * sa, cz + dx * sa + dz * ca])
+
+
 def back_cutters(half: float, outline: np.ndarray) -> tuple[list[trimesh.Trimesh], list[dict]]:
-    """14 back openings: same-size ellipses on the back wall, spread inside it."""
-    face_poly = Polygon(outline * TAPER)
-    rx, rz = 14.0, 18.0
-    cands = []
-    for zc in np.arange(HEIGHT_MM - 70.0, 70.0, -6.0):
-        for xc in np.arange(-160.0, 160.01, 6.0):
-            if _inside(face_poly, ellipse_polygon(float(xc), float(zc), rx, rz), 2.0):
-                cands.append((float(xc), float(zc)))
-    sel: list[tuple[float, float]] = []
-    for xc, zc in cands:
-        if all((xc - px) ** 2 + (zc - pz) ** 2 >= 46.0 ** 2 for px, pz in sel):
-            sel.append((xc, zc))
-        if len(sel) == 14:
-            break
-    if len(sel) < 14:
-        raise RuntimeError(f"only {len(sel)} back opening places found")
+    """14 back openings from the round 33 layout, in the 405 mm frame.
+
+    Height scale k = 571.1538 / 412.0 = 1.3863 (round 33 vest height 412 mm to
+    the accepted height 571.15 mm). Semi-axes and heights are scaled by k, tilt
+    kept. The round 33 x is an arc position on a wrapped back panel 490 mm
+    wide (490 mm arc in a 335 mm wide vest); on the flat back face of this
+    solid (outline x 0.80 taper) an opening must fit inside the outline at its
+    height, so the arc fraction ((-1..+1) = seam to seam) sets the position
+    inside the available half width minus the opening radius.
+    """
+    k = HEIGHT_MM / ROUND33_H_TOTAL
+    face_poly = Polygon(_ring(outline, 0.0, TAPER)[:, [0, 2]])
+    s_mid = 0.5 * (ROUND33_SEAM_W + ROUND33_PANEL_W)
+    half_arc = 0.5 * (ROUND33_PANEL_W - ROUND33_SEAM_W)
     cutters = []
     info = []
-    for xc, zc in sel:
-        cutters.append(prism_along_y(ellipse_polygon(xc, zc, rx, rz), 0.0, half + 10.0))
-        info.append({"centre_mm": [round(xc, 1), round(zc, 1)], "size_mm": [2 * rx, 2 * rz]})
+    for i, (sc, yc, rr, ry_c, ang) in enumerate(ROUND33_BACK_CELLS):
+        rx, rz = rr * k, ry_c * k
+        zc = (yc - (ROUND33_TOP_Y - ROUND33_H_TOTAL)) * k
+        frac = (sc - s_mid) / half_arc
+        # available half width of the back face at this height
+        probe = face_poly.intersection(Polygon([(-300, zc - 1), (300, zc - 1), (300, zc + 1), (-300, zc + 1)]))
+        if probe.is_empty:
+            raise RuntimeError('back opening %d: no back face at z=%.1f' % (i + 1, zc))
+        xmin, _ymin, xmax, _ymax = probe.bounds
+        w = xmax if frac >= 0 else -xmin
+        r_eff = max(rx, rz)
+        limit = max(w - r_eff - 2.0, 0.0)
+        cx = frac * limit * 0.95
+        pts = rot_ellipse(cx, zc, rx, rz, ang)
+        for _try in range(40):
+            if _inside(face_poly, pts, 1.0):
+                break
+            cx *= 0.93
+            pts = rot_ellipse(cx, zc, rx, rz, ang)
+        CUT_POLYS["back"].append(pts)
+        cutters.append(prism_along_y(pts, 0.0, half + 10.0))
+        info.append({
+            "from_round33_cell": i + 1,
+            "round33_s_y_mm": [sc, yc],
+            "round33_axes_mm": [round(rr, 1), round(ry_c, 1)],
+            "tilt_rad": ang,
+            "centre_mm": [round(float(cx), 1), round(float(zc), 1)],
+            "size_mm": [round(2 * rx, 1), round(2 * rz, 1)],
+            "scale_k": round(k, 4),
+            "x_compressed": round(abs(float(cx)) / max(limit, 1e-6), 3) if limit > 0 else 0.0,
+        })
     return cutters, info
 
 
@@ -408,7 +475,7 @@ def shoulder_holes(half: float, outline: np.ndarray) -> tuple[list[trimesh.Trime
     """3 left + 2 right shoulder holes through the whole solid."""
     from shapely.geometry import MultiPolygon
 
-    face_poly = Polygon(outline * TAPER)
+    face_poly = Polygon(_ring(outline, 0.0, TAPER)[:, [0, 2]])
     # sizes from the round 31 shoulder sheet: full width x full height (mm)
     specs = {
         "left": [(13.6, 32.1), (17.1, 31.5), (10.4, 23.3)],
@@ -441,9 +508,105 @@ def shoulder_holes(half: float, outline: np.ndarray) -> tuple[list[trimesh.Trime
                 raise RuntimeError(f"no room for shoulder hole {w}x{h} on the {side}")
             xc, zc = best
             taken.append((xc, zc, rx))
-            cutters.append(prism_along_y(ellipse_polygon(xc, zc, rx, rz), -(half + 10.0), half + 10.0))
+            epts = ellipse_polygon(xc, zc, rx, rz)
+            CUT_POLYS["shoulder"].append(epts)
+            cutters.append(prism_along_y(epts, -(half + 10.0), half + 10.0))
             info.append({"side": side, "size_mm": [w, h], "centre_mm": [round(xc, 1), round(zc, 1)]})
     return cutters, info
+
+
+
+# ------------------------------------------------------------------ step 5/6
+
+def tube_mesh(poly_xz: np.ndarray, depth: float, radius: float = BEAD_RADIUS_MM, sides: int = 8) -> trimesh.Trimesh:
+    """Closed round tube swept along a closed planar path in the XZ plane."""
+    pts = np.asarray(poly_xz, float)
+    if np.allclose(pts[0], pts[-1]):
+        pts = pts[:-1]
+    n = len(pts)
+    t = np.roll(pts, -1, axis=0) - np.roll(pts, 1, axis=0)
+    ln = np.linalg.norm(t, axis=1, keepdims=True)
+    t = t / np.maximum(ln, 1e-9)
+    nrm = np.column_stack([-t[:, 1], t[:, 0]])
+    ang = np.linspace(0.0, 2.0 * np.pi, sides, endpoint=False)
+    ca, sa = np.cos(ang), np.sin(ang)
+    vx = pts[:, None, 0] + radius * ca[None, :] * nrm[:, 0:1]
+    vy = np.full((n, sides), depth) + radius * sa[None, :]
+    vz = pts[:, None, 1] + radius * ca[None, :] * nrm[:, 1:2]
+    verts = np.stack([vx, vy, vz], axis=-1).reshape(-1, 3)
+    i = np.arange(n)
+    j = np.roll(i, -1)
+    k = np.arange(sides)
+    l = np.roll(k, -1)
+    a = (i[:, None] * sides + k[None, :]).ravel()
+    b = (j[:, None] * sides + k[None, :]).ravel()
+    c = (j[:, None] * sides + l[None, :]).ravel()
+    d = (i[:, None] * sides + l[None, :]).ravel()
+    faces = np.vstack([np.column_stack([a, b, c]), np.column_stack([a, c, d])])
+    m = trimesh.Trimesh(vertices=verts, faces=faces, process=True)
+    if m.volume < 0:
+        m.invert()
+    return m
+
+
+def smooth_ring(poly_xz: np.ndarray, radius: float, segs: int = 6) -> np.ndarray:
+    """Round convex and concave corners to `radius` so a bead tube cannot fold."""
+    p = Polygon(poly_xz)
+    q = p.buffer(radius, quad_segs=segs).buffer(-radius, quad_segs=segs).buffer(-radius, quad_segs=segs).buffer(radius, quad_segs=segs)
+    if q.geom_type != "Polygon":
+        q = max(q.geoms, key=lambda g: g.area)
+    return np.asarray(q.exterior.coords)[:-1]
+
+
+def add_beads(solid: trimesh.Trimesh, outline: np.ndarray, half: float) -> tuple[trimesh.Trimesh, list[trimesh.Trimesh]]:
+    """1.5 mm bead along the outer outline and around every opening rim."""
+    beads = [tube_mesh(smooth_ring(outline, 1.5), 0.0)]
+    for coords in CUT_POLYS["front"]:
+        p = _ring(smooth_ring(coords, 1.0), 0.0, TAPER)[:, [0, 2]]
+        beads.append(tube_mesh(p, -half))
+    for pts in CUT_POLYS["back"]:
+        p = _ring(smooth_ring(pts, 1.0), 0.0, TAPER)[:, [0, 2]]
+        beads.append(tube_mesh(p, half))
+    for pts in CUT_POLYS["shoulder"]:
+        p = _ring(smooth_ring(pts, 1.0), 0.0, TAPER)[:, [0, 2]]
+        beads.append(tube_mesh(p, -half))
+        beads.append(tube_mesh(p, half))
+    beads = [b for b in beads if b.is_watertight and len(b.faces) > 0]
+    from trimesh import boolean
+
+    beaded = boolean.union([solid] + beads, engine="manifold")
+    beaded, chips = drop_small_parts(beaded)
+    return beaded, beads, chips
+
+
+def hardware_mesh() -> tuple[trimesh.Trimesh, list[dict]]:
+    """Metal rings: separate closed solids in their own file, never merged."""
+    specs = [
+        ("shoulder-left-front", -112.0, 0.0, 578.0, 7.0, 1.6),
+        ("shoulder-left-rear", -40.0, 0.0, 568.0, 6.0, 1.5),
+        ("shoulder-right-front", 110.0, 0.0, 560.0, 7.0, 1.6),
+        ("shoulder-right-rear", 40.0, 0.0, 570.0, 6.0, 1.5),
+        ("side-loop-left", -223.0, 0.0, 300.0, 8.0, 1.8),
+        ("side-loop-right", 223.0, 0.0, 300.0, 8.0, 1.8),
+    ]
+    meshes = []
+    info = []
+    for name, cx, cy, cz, major, minor in specs:
+        t = trimesh.creation.torus(major_radius=major, minor_radius=minor, major_segments=64, minor_segments=16)
+        t.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2.0, [1.0, 0.0, 0.0]))
+        t.apply_translation((cx, cy, cz))
+        meshes.append(t)
+        info.append({
+            "name": name,
+            "centre_mm": [cx, cy, cz],
+            "major_radius_mm": major,
+            "wire_radius_mm": minor,
+            "outer_diameter_mm": round(2.0 * (major + minor), 2),
+            "volume_mm3": round(float(t.volume), 1),
+            "watertight": bool(t.is_watertight),
+            "triangles": int(len(t.faces)),
+        })
+    return trimesh.util.concatenate(meshes), info
 
 
 # ------------------------------------------------------------------ checks
@@ -488,6 +651,8 @@ def build_all(out_dir: str) -> dict:
     os.makedirs(out_dir, exist_ok=True)
     t0 = time.time()
 
+    for key in CUT_POLYS:
+        CUT_POLYS[key].clear()
     # ---- step 1
     step1 = measure_outline()
 
@@ -550,6 +715,26 @@ def build_all(out_dir: str) -> dict:
     solid = boolean.union([chest_piece, shoulder_piece], engine="manifold")
     solid, chips_u = drop_small_parts(solid)
     export(solid, os.path.join(out_dir, "vest-solid.stl"))
+
+    # ---- step 5: 1.5 mm gel walls + 1.5 mm bead along outline and every opening
+    beaded, beads, chips_b = add_beads(solid, outline, half)
+    export(beaded, os.path.join(out_dir, "vest-step5-bead.stl"))
+    REPORT["step5_beads"] = {
+        "solid": mesh_stats(beaded),
+        "wall_mm": THICKNESS_MM,
+        "bead_diameter_mm": round(2.0 * BEAD_RADIUS_MM, 2),
+        "beads": len(beads),
+        "dropped_chip_faces": chips_b,
+    }
+
+    # ---- step 6: hardware, separate closed solids, never merged with the gel
+    hardware, rings = hardware_mesh()
+    export(hardware, os.path.join(out_dir, "vest-hardware.stl"))
+    REPORT["step6_hardware"] = {
+        "file": "vest-hardware.stl",
+        "rings": rings,
+        "merged_with_gel": False,
+    }
     REPORT["step4_shoulders"] = {
         "chest_piece": mesh_stats(chest_piece),
         "shoulder_piece": mesh_stats(shoulder_piece),

@@ -1045,6 +1045,103 @@ def op_revision_diff(params: dict) -> dict:
     return report
 
 
+
+def op_export_gate(params: dict) -> dict:
+    """Export gate: refuse to export a vest model that fails health or teeth.
+
+    Checks: watertight true, component_count 1, boundary_edges 0,
+    nonmanifold_edges 0, no zero-area triangles, and the teeth detector on
+    every requested silhouette edge (deviation and reversals limits).
+    On pass the model is copied to `dest`; on fail the call is refused with
+    the reasons and nothing is exported.
+    """
+    _need_engine()
+    import shutil
+
+    project_id = require(params, "project_id", str)
+    relative = require(params, "path", str)
+    dest = params.get("dest")
+    teeth = params.get("teeth", {}) or {}
+    views = teeth.get("views", ["front"])
+    boundaries = teeth.get("boundaries", ["top", "bottom"])
+    spans = teeth.get("spans", [[0.0, 0.25], [0.25, 0.5], [0.5, 0.75], [0.75, 1.0]])
+    mm_per_px = float(teeth.get("mm_per_px", 0.25))
+    tolerance_mm = float(teeth.get("tolerance_mm", 0.15))
+    max_reversals = int(teeth.get("max_reversals", 0))
+
+    mesh, source = _load_mesh(project_id, relative)
+    health = _health(mesh)
+    reasons = []
+    if not health["watertight"]:
+        reasons.append("watertight false")
+    if health["component_count"] != 1:
+        reasons.append("component_count %d (need 1)" % health["component_count"])
+    if health["boundary_edges"] != 0:
+        reasons.append("boundary_edges %d (need 0)" % health["boundary_edges"])
+    if health["nonmanifold_edges"] != 0:
+        reasons.append("nonmanifold_edges %d (need 0)" % health["nonmanifold_edges"])
+    if not health["winding_consistent"]:
+        reasons.append("winding inconsistent")
+    if not health["is_volume"]:
+        reasons.append("is_volume false")
+    zero = int((np.asarray(mesh.area_faces) < 1e-9).sum())
+    if zero:
+        reasons.append("zero_area_triangles %d (need 0)" % zero)
+
+    teeth_rows = []
+    if not reasons:
+        for view in views:
+            for boundary in boundaries:
+                for index, span in enumerate(spans):
+                    span = [float(span[0]), float(span[1])]
+                    row = op_ragged_edge({
+                        "project_id": project_id,
+                        "path": relative,
+                        "view": view,
+                        "boundary": boundary,
+                        "span": span,
+                        "mm_per_px": mm_per_px,
+                        "name": "gate-%s-%s-%02d" % (view, boundary, index + 1),
+                        "tolerance_mm": tolerance_mm,
+                        "max_reversals": max_reversals,
+                    })
+                    teeth_rows.append({
+                        "view": view,
+                        "boundary": boundary,
+                        "span": span,
+                        "max_deviation_mm": row["max_deviation_mm"],
+                        "reversals": row["reversals"],
+                        "verdict": row["verdict"],
+                    })
+                    if row["verdict"] != "PASS":
+                        reasons.append(
+                            "teeth %s %s span [%.2f, %.2f]: %.3f mm, %d reversals (limit %.2f mm, %d)"
+                            % (view, boundary, span[0], span[1], row["max_deviation_mm"], row["reversals"], tolerance_mm, max_reversals)
+                        )
+
+    report = {
+        "path": relative,
+        "health": health,
+        "zero_area_triangles": zero,
+        "teeth": teeth_rows,
+        "dest": dest,
+        "verdict": "PASS" if not reasons else "REFUSED",
+        "reasons": reasons,
+    }
+    if reasons:
+        raise WorkerError(
+            "export_refused",
+            "vest export gate refused %s: %s" % (relative, "; ".join(reasons)),
+            "the model did not export; fix the listed faults and run the gate again",
+        )
+    if dest:
+        target = project_path(project_id, dest)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        report["exported"] = file_record(target)
+    return report
+
+
 def _camera_with_up(view_name: str, up_axis: str):
     import render_worker
 
@@ -1062,6 +1159,7 @@ OPERATIONS = {
     "repair": op_repair,
     "revision_diff": op_revision_diff,
     "components": op_components,
+    "export_gate": op_export_gate,
 }
 
 if __name__ == "__main__":
