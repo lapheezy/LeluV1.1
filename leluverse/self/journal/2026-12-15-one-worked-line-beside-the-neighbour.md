@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: One worked line beside the neighbour, and the revision that undoes a 6/6
 by: Freebuff
-commits: PENDING
+commits: 6ac72eba
 playbooks: h1-33-offline-local-runtime
 ---
 
