@@ -2499,3 +2499,119 @@ the value, so it was not a second `repair.no-change`, and the escalation path st
 `npm test`, log `evidence/full-suite-final19.log`: 4,239 tests, 4,191 pass, 15 fail, 33 skipped,
 exit 1. The 15 failures are the same names as before (`diff` of the `✖` lines against
 `full-suite-final18.log` is empty), so this part added 4 tests and broke none.
+
+## 34. The returning line on the first ask, the neighbour that must keep passing, and `repair.broke-neighbour`
+
+### 34.1 What changed
+
+1. **First ask, one line.** When `firstReturnForInput` finds a line for the failing assertion's input,
+   that line is the range on the *first* ask: `lineFrom = lineTo = N`, `holdsDeclaration: body`, with the
+   same must-change sentence. There is no fall-back to the whole declaration while the line is known. A
+   replacement for a one-line body range must be one line: `judgeStatedRange` refuses a text with more
+   than one line (`The range N-N is one line, but your replacement has K lines. A replacement for that
+   range must be that one line: no line above it and no line below it.`).
+2. **The neighbour sentence.** Beside the passing neighbour, in capitals:
+   `` YOUR NEW LINE MUST ALSO KEEP `formatDuration(1500)` RETURNING "1.5 s". ``
+   and, after the must-change sentence:
+   `TODAY LINE 269 RETURNS "60.0 s" FOR formatDuration(59950): THAT IS WRONG. IT RETURNS "1.5 s" FOR formatDuration(1500), WHICH IS RIGHT AND MUST STAY.`
+   `YOUR NEW LINE MUST RETURN "1m 0s" FOR formatDuration(59950) AND "1.5 s" FOR formatDuration(1500).`
+3. **`repair.broke-neighbour`.** After a repair is written, the assertions that passed before it are
+   scored in the same pass. If one of them fails, the file is put back to the saved bytes and the run
+   records `repair.broke-neighbour` with the assertion line, the value it now gives and the sentence:
+   `THE NEW TEXT MADE `formatDuration(1500)` RETURN "1s" INSTEAD OF "1.5 s". THAT IS NOT A REPAIR FOR THIS ASSERTION.`
+   It is not counted, not recorded as `repair.applied`, and the assertion is asked once more in the same
+   round with the same single line, both inputs and her text with the sentence. If the second text
+   breaks a neighbour too, that assertion is not asked again.
+4. **The escalation record stays** for the second no-change, but the range is the named line in every ask.
+
+### 34.2 Tests
+
+`tests/engineering-pathway-metrics.test.ts` 46/46 pass (45 before, 1 added; 3 rewritten):
+
+- first ask at `YOUR RANGE 6-6 ... (holdsDeclaration: body): the line that returns first for this input`,
+  with the neighbour, the keep sentence, the named line and the must-change sentence;
+- `repair.broke-neighbour` record and sentence, revert to the saved bytes, one more ask in the same
+  round with the same line and both inputs, one `repair.applied` counted as Repair 1;
+- a single-line body range refuses a two-line replacement.
+
+`tests/engineering-*.test.ts` 108/108 pass. Typecheck: 0.
+
+### 34.3 The runs
+
+The command and the objective are the same as PART 30 (`--passes 2`). Three k1 attempts were needed
+because the first two exposed two gaps: a two-line replacement was accepted on the one-line range, and
+nothing told her what the neighbour must keep returning.
+
+- **k1 attempt 1** (`832 s`, 5/6): one-line range on the first ask; she wrote two lines; the extra branch
+  stayed below line 269. Final-round text `${Math.floor(ms / 1000)}s` broke `1500`; the revert and the
+  record worked; the re-ask got the same text again and the assertion was dropped. `5/6`.
+- **k1 attempt 2** (764.3 s, 5/6): the one-line refusal and the broke-note in the ask. First ask at
+  380.8 s at range 269-269: her text was the same line unchanged → `repair.no-change`. Final round:
+  `repair.broke-neighbour` twice (`"1s"` instead of `"1.5 s"`), reverted, re-asked, then dropped. `5/6`.
+- **k1 (final build)** (596.1 s, **5/6**): first ask at 347.2 s, range 269-269, the line named; she
+  returned the same line unchanged → `repair.no-change`; `relativeTime` fixed (5/6 at 520.6 s); final
+  round: `repair.repeated` twice (same text again), `repair.capped` `1 applied, 0 refused, 0 left the
+  range, 2 repeats`, `run.failed` at 596.1 s.
+- **k2 (final build)** (642.1 s, **5/6**): the same path. First ask at 401.1 s, range 269-269; the line
+  unchanged → no-change; `relativeTime` fixed (5/6 at 568.0 s); final round `repair.repeated` twice,
+  `repair.capped` `1 applied, 0 refused, 0 left the range, 2 repeats`, `run.failed` at 642.1 s.
+
+Passing lines in both runs: 8 (`formatDuration(1500)`), 9 (`formatDuration(3600000)`), 12
+(`relativeTime(now - 90000000, now)`), 13, 14. Failing line: 7 (`formatDuration(59950)` gives
+`"60.0 s"`).
+
+**No green. Both runs 5/6.** The line is named on the first ask and the range is that one line in both
+runs, and the model answers with the same line unchanged, then with the same line again after
+`repair.no-change`. The broke-neighbour guard did its job in the earlier build, but the final build
+never reached a text that broke `1500`.
+
+### 34.4 Pictures
+
+- `shots/part31-1-live-k1-start.png` — `h1-33-firstline-k1`, LIVE, 13 s, copy `internal-mxohclln-uo5acs`:
+  objective received, copy made, 1658 code files and 433 test files, selection bound 600 s.
+- `shots/part31-2-live-k1-firstrepair.png` — the first repair ask (`repair.planned` 347.2 s): Repair 1
+  for `formatDuration` at `269-269 (formatDuration), the line that returns first for this input … The
+  line that returns for this input is 269 and the ask says so.`; applied 426.2 s; `repair.no-change`
+  426.2 s; then Repair 1 for `relativeTime` with the not-found sentence.
+- `shots/part31-3-live-k1-ended.png` — the top of the `k1` page after the run: *RUN ENDED* (the page's
+  clock, 1,592 s; the run record ends at 596.1 s), objective, copy, `objective.analysed` 59.3 s,
+  `symbol.located` 266-278 / 280-287, range printed 105.1 s.
+- `shots/part31-4-live-k1-capped.png` — `k1` end: 5/6 at 520.6 s; `repair.final-round` 520.6 s; Repair 2
+  (final round) at 269-269 with *The value did not change after that text; the re-ask says so.*;
+  `repair.repeated` 557.1 s and 596.1 s; `repair.capped` `1 applied, 0 refused, 0 left the range, 2
+  repeats`; `run.failed` 596.1 s.
+- `shots/part31-5-live-k2-start.png` — `h1-33-firstline-k2`, LIVE, 13 s, copy `internal-mxohq8re-4skgmq`:
+  objective, copy, 1658 code files and 433 test files, selection bound 600 s.
+- `shots/part31-6-live-k2-firstrepair.png` — the first repair ask (`repair.planned` 401.1 s) at
+  269-269, applied 473.7 s, `repair.no-change` 473.7 s, then `relativeTime` with the not-found sentence.
+- `shots/part31-7-live-k2-ended.png` — the top of the `k2` page: *RUN ENDED* (1,914 s on the page clock;
+  642.1 s in the record), `objective.analysed` 67.2 s, `symbol.located` 67.2 s, `target.chosen` 86.2 s,
+  range printed 127.0 s.
+- `shots/part31-8-live-k2-capped.png` — `k2` end: 5/6 at 568.0 s; `repair.final-round`; Repair 2 at
+  269-269; `repair.repeated` 604.6 s and 642.1 s; `repair.capped` `1 applied, 0 refused, 0 left the
+  range, 2 repeats`; `run.failed` 642.1 s.
+- `shots/part31-9-live-k1-attempt2-brokenneighbour.png` — the `repair.broke-neighbour` row from k1
+  attempt 2 (the earlier build): `Repair 2 for "formatDuration should return '1m 0s' for 59950 ms" was
+  not kept: line 8 (formatDuration(1500)) now gives "1s" instead of "1.5 s". THE NEW TEXT MADE
+  `formatDuration(1500)` RETURN "1s" INSTEAD OF "1.5 s". THAT IS NOT A REPAIR FOR THIS ASSERTION.` then
+  the revert, 5/6 again at 658.7 s and the re-ask.
+
+### 34.5 What this measured, and the next change the runs show
+
+- Both runs 5/6; not green. At HEAD `formatDuration(59950)` is `"60.0 s"`, `formatDuration(1500)` is
+  `"1.5 s"`, `formatDuration(30000)` is `"30.0 s"` and `relativeTime(now - 90000000, now)` is
+  `"25h ago"`. Nothing was applied to the real project because no run was green.
+- The guard and the one-line range work as specified. The model's answer to a one-line range with every
+  fact it needs is to return the same line unchanged, then the same line again.
+- The next change the runs show: the ask states the facts but not the shape of the new line. A one-line
+  replacement for this boundary needs a conditional in the return (`ms >= 59_500 ? "1m 0s" : …`). One
+  worked line built from the two inputs and the two expected values — shown as an example, not as the
+  answer — is the next thing to try, or a larger local model.
+
+### 34.6 The full suite after these changes
+
+`npm test`, log `evidence/full-suite-final20.log`: 4,241 tests, 4,193 pass, 15 fail, 33 skipped,
+exit 1. Compared line for line with `full-suite-final19.log` with the timings stripped: the only
+differences are the 3 rewritten test lines (the 2 PART 30 ask/escalation tests became 3) and 1 added
+test (`a single-line body range refuses a replacement with more than one line`), `tests 4239 → 4241`,
+`pass 4191 → 4193`. The 15 failing test names are identical.

@@ -153,6 +153,18 @@
         "Record `repair.escalated-to-line` with the line number when `repair.no-change` fires a second time for the same assertion; offer only that line as the range (holdsDeclaration: body) and skip the off-surface declaration check and the signature-line sentence for that range.",
         "Verify with `tests/engineering-pathway-metrics.test.ts`: unit tests for 59950, 500, relativeTime and `==`, a two-assert neighbour test, and a three-ask escalation test."
       ]
+    },
+    {
+      "id": "offer-the-returning-line-first",
+      "title": "Offer the returning line as the range on the first ask, and refuse a text that breaks a passing assertion",
+      "kind": "rule",
+      "why": "Measured 2026-12-15 (`h1-33-firstline-k1/k2`): with the whole declaration offered, she changed the body of the returning line and broke a passing assertion in the same text. `firstReturnForInput` finds the line for the assertion's input, and that single line is the range on the first ask (`lineFrom = lineTo = N`, `holdsDeclaration: body`), with `judgeStatedRange` refusing a replacement that has more than one line. Beside the passing neighbour the ask carries `YOUR NEW LINE MUST ALSO KEEP \\`formatDuration(1500)\\\" RETURNING \"1.5 s\".` style sentence, and a line about what the line returns today for both inputs. After any repair the assertions that passed before it are scored in the same pass; if one fails the text is not applied (`repair.broke-neighbour` with the assertion line, the value it now gives, and `THE NEW TEXT MADE \\`formatDuration(1500)\\\" RETURN \"1s\" INSTEAD OF \"1.5 s\". THAT IS NOT A REPAIR FOR THIS ASSERTION.`), the bytes are put back, and the assertion is asked once more in the same round. Both runs: 5/6, the returning line was the range and the line named in both, and the model returned the same line unchanged twice.",
+      "steps": [
+        "In the repair loop, when `firstReturnForInput` finds a line, set the range to that one line with `holdsDeclaration: body` on the first ask; never fall back to the whole declaration while the line is known.",
+        "In `judgeStatedRange`, refuse a replacement with more than one line for a one-line body range.",
+        "After a repair is written, compare the scores of the assertions that passed before it; on a new failure revert to the saved bytes, record `repair.broke-neighbour` and re-ask once in the same round.",
+        "Check with `tests/engineering-pathway-metrics.test.ts` (46 tests): first ask at 6-6, broke-neighbour revert and re-ask, one-line refusal."
+      ]
     }
   ]
 }

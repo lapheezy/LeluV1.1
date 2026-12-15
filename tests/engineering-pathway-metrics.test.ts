@@ -1839,16 +1839,15 @@ test("the tiny evaluator reads <, <=, >, >=, ===, !==, &&, || and plain integers
   assert.equal(firstReturnForInput(COND, 1, 6, "pick(11)"), null, "`n == 10` is not in the evaluator, so nothing is reported");
 });
 
-test("the ask names the line that returns first, the neighbouring passing assertion, and the must-change sentence", async () => {
-  const T_GOOD =
-    'export function formatDuration(ms: number | null | undefined): string {\n  if (ms == null || Number.isNaN(ms)) return "—";\n  if (ms < 59_500) return `${(ms / 1000).toFixed(1)} s`;\n  return "1m 0s";\n}';
-  const stub = oneAssertStub([T_GOOD], TWO_ASSERT_SCRIPT, DURATION_DECL);
+test("the first ask offers the returning line alone, with the neighbour that must keep passing", async () => {
+  const T_LINE = "if (ms < 59_500) return `${(ms / 1000).toFixed(1)} s`;";
+  const stub = oneAssertStub([T_LINE], TWO_ASSERT_SCRIPT, DURATION_DECL);
   const initial = scoreLine([
-    { line: 4, pass: false, actual: "0m 59s", expected: "1m 0s", message: "formatDuration should return '1m 0s' for 59950 ms" },
+    { line: 4, pass: false, actual: "60.0 s", expected: "1m 0s", message: "formatDuration should return '1m 0s' for 59950 ms" },
     { line: 5, pass: true },
   ]);
   const copy = scriptedCopy(
-    [assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4), "✔ formatDuration prints 1m 0s (0.4ms)"],
+    [assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "60.0 s", "1m 0s", 4), "✔ formatDuration prints 1m 0s (0.4ms)"],
     [initial, scoreLine([{ line: 4, pass: true }, { line: 5, pass: true }])],
     SIMPLE_SOURCE,
   );
@@ -1861,30 +1860,86 @@ test("the ask names the line that returns first, the neighbouring passing assert
   const ask = stub.seen[0];
   assert.match(
     ask,
-    /NEIGHBOURING ASSERTION, ALREADY PASSING:\nassert\.strictEqual\(formatDuration\(1500\), "1\.5 s", "formatDuration should return '1\.5 s' for 1500 ms"\);\ninput: formatDuration\(1500\)\nexpected: "1\.5 s"/,
-    "the nearest passing assertion for the same function",
+    /NEIGHBOURING ASSERTION, ALREADY PASSING:\nassert\.strictEqual\(formatDuration\(1500\), "1\.5 s", "formatDuration should return '1\.5 s' for 1500 ms"\);\ninput: formatDuration\(1500\)\nexpected: "1\.5 s"\nYOUR NEW LINE MUST ALSO KEEP `formatDuration\(1500\)` RETURNING "1\.5 s"\./,
+    "the nearest passing assertion and the sentence that says it must keep passing",
   );
   assert.match(ask, /THE VALUE FOR THIS INPUT IS PRODUCED BY LINE 6: if \(ms < 60_000\) return `\$\{\(ms \/ 1000\)\.toFixed\(1\)\} s`;/);
   assert.match(ask, /THE EXPECTED VALUE IS DIFFERENT, SO THAT LINE OR ITS CONDITION MUST CHANGE\. ADDING A BRANCH BELOW IT CANNOT WORK, BECAUSE THAT LINE RETURNS FIRST\./);
+  assert.match(ask, /TODAY LINE 6 RETURNS "60\.0 s" FOR formatDuration\(59950\): THAT IS WRONG\. IT RETURNS "1\.5 s" FOR formatDuration\(1500\), WHICH IS RIGHT AND MUST STAY\./);
+  assert.match(ask, /YOUR NEW LINE MUST RETURN "1m 0s" FOR formatDuration\(59950\) AND "1\.5 s" FOR formatDuration\(1500\)\./);
+  assert.match(ask, /YOUR RANGE 6-6 OF src\/only\.ts \(holdsDeclaration: body\): the line that returns first for this input/, "the first ask offers that one line, not the whole function");
+  assert.equal(ask.includes("Your range starts at the signature line"), false);
   const assertionAt = ask.indexOf("THE FAILING ASSERTION, VERBATIM:");
   const inputAt = ask.indexOf("THE INPUT AND THE EXPECTED VALUE FOR THIS ASSERTION:");
   const lineAt = ask.indexOf("THE VALUE FOR THIS INPUT IS PRODUCED BY LINE 6");
   const wholeAt = ask.indexOf("THE WHOLE FUNCTION THIS RANGE BELONGS TO");
   const ruleAt = ask.indexOf("RULE FOR YOUR ANSWER:");
   assert.ok(assertionAt < inputAt && inputAt < lineAt && lineAt < wholeAt && wholeAt < ruleAt, "the order: assertion, input and expected, the line, the whole function, the rule");
+  const applied = run.attribution.filter((entry) => entry.action === "repair.applied").map((entry) => entry.detail);
+  assert.equal(applied.length, 1);
+  assert.match(applied[0], /applied to src\/only\.ts 6-6 \(formatDuration\)/);
   assert.equal(run.status, "awaiting-approval", run.summary);
 });
 
-test("the second no-change escalates to the line that returns first, with that line alone as the range and no branch-order rule", async () => {
-  const T1 = DURATION_DECL.replace('return "x";', 'return "x1";');
-  const T2 = T1.replace('return "x1";', 'return "y";');
+test("a text that breaks a passing assertion is not applied, is recorded as repair.broke-neighbour, and is asked again once in the same round", async () => {
+  const T_BAD = "if (ms < 60_000) return `${Math.floor(ms / 1000)}s`;";
+  const T_GOOD = "if (ms < 59_500) return `${(ms / 1000).toFixed(1)} s`;";
+  const stub = oneAssertStub([T_BAD, T_GOOD], TWO_ASSERT_SCRIPT, DURATION_DECL);
+  const initial = scoreLine([
+    { line: 4, pass: false, actual: "60.0 s", expected: "1m 0s", message: "formatDuration should return '1m 0s' for 59950 ms" },
+    { line: 5, pass: true },
+  ]);
+  const broke = scoreLine([
+    { line: 4, pass: false, actual: "59s", expected: "1m 0s", message: "formatDuration should return '1m 0s' for 59950 ms" },
+    { line: 5, pass: false, actual: "1s", expected: "1.5 s", message: "formatDuration should return '1.5 s' for 1500 ms" },
+  ]);
+  const copy = scriptedCopy(
+    [
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "60.0 s", "1m 0s", 4),
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "59s", "1m 0s", 4),
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "60.0 s", "1m 0s", 4),
+      "✔ formatDuration prints 1m 0s (0.4ms)",
+    ],
+    [initial, broke, initial, scoreLine([{ line: 4, pass: true }, { line: 5, pass: true }])],
+    SIMPLE_SOURCE,
+  );
+  const run = await runInternalEngineering("Change `formatDuration` so 59950 renders 1m 0s", {
+    copyFactory: { create: async () => copy },
+    reason: stub.reason,
+    hash: (text) => `hash:${text.length}`,
+    maxRevisionPasses: 1,
+  });
+  const brokeRows = run.attribution.filter((entry) => entry.action === "repair.broke-neighbour").map((entry) => entry.detail);
+  assert.equal(brokeRows.length, 1);
+  assert.match(
+    brokeRows[0],
+    /line 5 \(formatDuration\(1500\)\) now gives "1s" instead of "1\.5 s"\. THE NEW TEXT MADE `formatDuration\(1500\)` RETURN "1s" INSTEAD OF "1\.5 s"\. THAT IS NOT A REPAIR FOR THIS ASSERTION\./,
+  );
+  assert.equal(stub.seen.length, 2, "the text that broke the neighbour, then one more ask in the same round");
+  assert.match(stub.seen[1], /THE NEW TEXT MADE `formatDuration\(1500\)` RETURN "1s" INSTEAD OF "1\.5 s"\. THAT IS NOT A REPAIR FOR THIS ASSERTION\./, "the re-ask says what the text broke");
+  assert.match(stub.seen[1], /YOUR RANGE 6-6 OF src\/only\.ts \(holdsDeclaration: body\)/, "the same single line is offered again");
+  assert.match(stub.seen[1], /input: formatDuration\(59950\)/);
+  assert.match(stub.seen[1], /input: formatDuration\(1500\)/, "both inputs are in the ask");
+  const applied = run.attribution.filter((entry) => entry.action === "repair.applied").map((entry) => entry.detail);
+  assert.equal(applied.length, 1, "only the text that kept the neighbour was applied and counted");
+  assert.match(applied[0], /Repair 1 for/);
+  const onlyWrites = copy.history.filter((entry) => entry.path === "src/only.ts").map((entry) => entry.content);
+  const badAt = onlyWrites.findIndex((content) => content.includes("Math.floor(ms / 1000)}s"));
+  assert.ok(badAt > 0, "the text that broke the neighbour was written");
+  assert.equal(onlyWrites[badAt + 1], onlyWrites[badAt - 1], "it was reverted to the bytes saved before it");
+  assert.equal(run.status, "awaiting-approval", run.summary);
+});
+
+test("the second no-change escalates to the line that returns first, and the range stays that one line", async () => {
+  const T1 = "if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;";
+  const T2 = "if (ms < 60_000) return `${Math.floor(ms / 1000)}.${Math.floor((ms % 1000) / 100)} s`;";
   const T3 = "if (ms < 60_000) return ms >= 59_000 ? \"1m 0s\" : `${(ms / 1000).toFixed(1)} s`;";
   const stub = oneAssertStub([T1, T2, T3], ONE_ASSERT_SCRIPT, DURATION_DECL);
   const copy = scriptedCopy(
     [
-      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4),
-      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4),
-      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "0m 59s", "1m 0s", 4),
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "60.0 s", "1m 0s", 4),
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "60.0 s", "1m 0s", 4),
+      assertionOutput("formatDuration should return '1m 0s' for 59950 ms", "60.0 s", "1m 0s", 4),
       "✔ formatDuration prints 1m 0s (0.4ms)",
     ],
     [ONE_ASSERT_SCORE, ONE_ASSERT_SCORE, ONE_ASSERT_SCORE, PASS_SCORE],
@@ -1901,13 +1956,33 @@ test("the second no-change escalates to the line that returns first, with that l
   const escalated = run.attribution.filter((entry) => entry.action === "repair.escalated-to-line").map((entry) => entry.detail);
   assert.equal(escalated.length, 1);
   assert.match(escalated[0], /The value did not change twice for "formatDuration should return '1m 0s' for 59950 ms"\. Escalated to line 6 of src\/only\.ts: if \(ms < 60_000\) return/);
+  for (const ask of stub.seen) {
+    assert.match(ask, /YOUR RANGE 6-6 OF src\/only\.ts \(holdsDeclaration: body\)/, "every ask offers that one line");
+  }
   const third = stub.seen[2];
-  assert.match(third, /YOUR RANGE 6-6 OF src\/only\.ts \(holdsDeclaration: body\): the narrowest range that holds the line that returns first/);
   assert.match(third, /THE VALUE FOR THIS INPUT IS PRODUCED BY LINE 6: if \(ms < 60_000\) return/);
   assert.equal(third.includes("If a branch earlier in the function already returns"), false, "nothing else about branch order in the escalated ask");
-  assert.equal(third.includes("Your range starts at the signature line"), false, "the escalated range is one statement inside the body");
+  assert.equal(third.includes("Your range starts at the signature line"), false, "the range is one statement inside the body");
   const applied = run.attribution.filter((entry) => entry.action === "repair.applied").map((entry) => entry.detail);
   assert.equal(applied.length, 3);
   assert.match(applied[2], /applied to src\/only\.ts 6-6 \(formatDuration\)/);
   assert.equal(run.status, "awaiting-approval", run.summary);
+});
+
+test("a single-line body range refuses a replacement with more than one line", () => {
+  const bad = judgeStatedRange("src/only.ts", FUNCTION_WITH_RETURNS, {
+    lineFrom: 6,
+    lineTo: 6,
+    holdsDeclaration: "body",
+    replaceLines: "if (ms < 60_000) return \"a\";\nif (ms < 100) return \"b\";",
+  });
+  assert.equal(bad.ok, false);
+  assert.match(bad.finding ?? "", /The range 6-6 is one line, but your replacement has 2 lines\. A replacement for that range must be that one line: no line above it and no line below it\./);
+  const good = judgeStatedRange("src/only.ts", FUNCTION_WITH_RETURNS, {
+    lineFrom: 6,
+    lineTo: 6,
+    holdsDeclaration: "body",
+    replaceLines: "if (ms < 59_500) return `1m 0s`;",
+  });
+  assert.equal(good.ok, true, good.finding);
 });

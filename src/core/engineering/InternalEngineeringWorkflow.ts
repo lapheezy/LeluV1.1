@@ -1095,6 +1095,21 @@ export function judgeStatedRange(
         `The range ${from}-${to} cuts through a declaration: it starts inside \`${name}\` and ends after that declaration finishes, so part of it is inside the range and part is not. Choose a range that cuts no declaration.`,
     };
   }
+  /*
+   * PART 31 — the returning line is offered alone, so the replacement is that
+   * one line: no line above it and no line below it.
+   */
+  if (stated === "body" && from === to && typeof edit.replaceLines === "string") {
+    const replacementLines = edit.replaceLines.split("\n").map((line) => line.trim()).filter((line) => line.length > 0);
+    if (replacementLines.length !== 1) {
+      return {
+        ok: false,
+        printed,
+        declaration,
+        finding: `The range ${from}-${to} is one line, but your replacement has ${String(replacementLines.length)} lines. A replacement for that range must be that one line: no line above it and no line below it.`,
+      };
+    }
+  }
   if (stated === "body" && from === declaration.lineFrom) {
     return {
       ok: false,
@@ -4187,6 +4202,8 @@ export async function runInternalEngineering(
           const noChangeCount = new Map<string, number>();
           const escalated = new Set<string>();
           const escalatedUsed = new Set<string>();
+          const brokeNeighbourAsked = new Set<string>();
+          const brokeNote = new Map<string, { text: string; sentence: string }>();
           const leftRange = new Map<string, number>();
           const refusedByRange = new Map<string, number>();
           const didNotLoad = new Set<string>();
@@ -4303,9 +4320,17 @@ export async function runInternalEngineering(
               : null;
             const escalating = escalated.has(key) && namedLine !== null;
             if (escalated.has(key)) escalatedUsed.add(key);
-            const range = escalating
-              ? { lineFrom: (namedLine as { line: number }).line, lineTo: (namedLine as { line: number }).line, holdsDeclaration: "body" as const }
+            /*
+             * PART 31 — the returning line is the range on the FIRST ask, not
+             * only after two no-changes. Measured 2026-12-15 (`-k1`, `-k2`):
+             * with the whole declaration offered, she changed the body of that
+             * line and broke a passing assertion in the same text.
+             */
+            const range = namedLine
+              ? { lineFrom: namedLine.line, lineTo: namedLine.line, holdsDeclaration: "body" as const }
               : { lineFrom: declaration.lineFrom, lineTo: declaration.lineTo, holdsDeclaration: "whole" as const };
+            /* The assertions that pass before this text: a text that breaks one is not a repair. */
+            const passingBefore = scores.filter((score) => score.pass === true).map((score) => score.line);
             const neighbour = (() => {
               if (!inputExpected) return null;
               const fnName = inputFunctionName(inputExpected.input);
@@ -4336,7 +4361,7 @@ export async function runInternalEngineering(
             record({
               actor: "automated-validation",
               action: "repair.planned",
-              detail: `${escalating ? `Repair ${used + 1} (escalated to line ${String((namedLine as { line: number }).line)})` : `Repair ${used + 1}${round === 1 ? " (final round)" : ""}`} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), ${escalating ? "the narrowest range that holds the line that returns first" : "the declaration this assertion calls"}. No range is asked.${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}${noChange.has(key) ? " The value did not change after that text; the re-ask says so." : ""}${namedLine ? ` The line that returns for this input is ${String(namedLine.line)} and the ask says so.` : " The line that returns for this input could not be found."}`,
+              detail: `${escalating ? `Repair ${used + 1} (escalated to line ${String((namedLine as { line: number }).line)})` : `Repair ${used + 1}${round === 1 ? " (final round)" : ""}`} for "${assertion.message}": ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}), ${namedLine ? "the line that returns first for this input" : "the declaration this assertion calls"}. No range is asked.${withHistory ? " Your last text for these lines and what it gave are in this ask." : ""}${noChange.has(key) ? " The value did not change after that text; the re-ask says so." : ""}${namedLine ? ` The line that returns for this input is ${String(namedLine.line)} and the ask says so.` : " The line that returns for this input could not be found."}`,
             });
             /* PART 27 — the whole file's bytes, saved before anything is written. */
             const saved = (await copy.read(target.path)) ?? content;
@@ -4380,6 +4405,7 @@ export async function runInternalEngineering(
                         neighbour.text,
                         `input: ${neighbour.input}`,
                         `expected: ${neighbour.expected}`,
+                        `YOUR NEW LINE MUST ALSO KEEP \`${neighbour.input}\` RETURNING ${neighbour.expected}.`,
                         "",
                       ]
                     : []),
@@ -4395,6 +4421,13 @@ export async function runInternalEngineering(
                         "",
                       ]
                     : ["THE LINE THAT PRODUCES THE VALUE FOR THIS INPUT COULD NOT BE FOUND.", ""]),
+                  ...(namedLine && inputExpected
+                    ? [
+                        `TODAY LINE ${String(namedLine.line)} RETURNS ${JSON.stringify(beforeActual ?? "")} FOR ${inputExpected.input}: THAT IS WRONG.${neighbour ? ` IT RETURNS ${neighbour.expected} FOR ${neighbour.input}, WHICH IS RIGHT AND MUST STAY.` : ""}`,
+                        `YOUR NEW LINE MUST RETURN ${inputExpected.expected} FOR ${inputExpected.input}${neighbour ? ` AND ${neighbour.expected} FOR ${neighbour.input}` : ""}.`,
+                        "",
+                      ]
+                    : []),
                   ...(chainHasHistory
                     ? [
                         "YOUR LAST TEXT FOR THESE LINES",
@@ -4408,7 +4441,15 @@ export async function runInternalEngineering(
                         "",
                       ]
                     : []),
-                  `YOUR RANGE ${String(range.lineFrom)}-${String(range.lineTo)} OF ${target.path} (holdsDeclaration: ${range.holdsDeclaration}): ${escalating ? "the narrowest range that holds the line that returns first" : "the declaration this assertion calls"}, printed after your edit.`,
+                  ...(brokeNote.get(key) !== undefined
+                    ? [
+                        "YOUR LAST TEXT FOR THIS LINE BROKE AN ASSERTION THAT PASSED, SO IT WAS NOT KEPT:",
+                        (brokeNote.get(key) as { text: string; sentence: string }).text,
+                        (brokeNote.get(key) as { text: string; sentence: string }).sentence,
+                        "",
+                      ]
+                    : []),
+                  `YOUR RANGE ${String(range.lineFrom)}-${String(range.lineTo)} OF ${target.path} (holdsDeclaration: ${range.holdsDeclaration}): ${namedLine ? "the line that returns first for this input" : "the declaration this assertion calls"}, printed after your edit.`,
                   "",
                   "THE REAL LINES AT THAT RANGE AFTER YOUR EDIT. Copy only the text, never a line number:",
                   plainRange(content, range.lineFrom, range.lineTo),
@@ -4486,11 +4527,6 @@ export async function runInternalEngineering(
             const entry = currentFiles.find((file) => file.path === target.path);
             if (entry) entry.content = next;
             else currentFiles.push({ path: target.path, content: next, created: false });
-            record({
-              actor: "lelu-tool-execution",
-              action: "repair.applied",
-              detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}" applied to ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}).`,
-            });
             await runChecks();
             /*
              * PART 27 — load and score before anything is counted. A file that
@@ -4504,6 +4540,11 @@ export async function runInternalEngineering(
               scoredAfter.entries.length === listed.length &&
               scoredAfter.entries.every((score) => score.pass === false && score.actual === "" && score.expected === "");
             if (moduleLoadFailure(latestTest.output) || everyEmpty) {
+              record({
+                actor: "lelu-tool-execution",
+                action: "repair.applied",
+                detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}" applied to ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}).`,
+              });
               record({
                 actor: "automated-validation",
                 action: "module.unloadable",
@@ -4531,8 +4572,54 @@ export async function runInternalEngineering(
             }
             scores = scoredAfter.entries;
             if (listed.length > 0) recordScores(scoredAfter.entries, scoredAfter.durationMs);
+            /*
+             * PART 31 — a text that breaks an assertion which passed before it
+             * is not a repair. It is reverted, it does not count, and the
+             * assertion is asked once more in the same round with the same
+             * single line as the range and both inputs in the ask.
+             */
+            const broken = passingBefore
+              .map((line) => ({ line, now: scores.find((score) => score.line === line) }))
+              .find((item) => item.now !== undefined && item.now.pass === false && item.now.actual !== "");
+            if (broken !== undefined && broken.now !== undefined) {
+              const brokenLine = broken.line;
+              const brokenText = listed.find((entry) => entry.line === brokenLine)?.text ?? "";
+              const brokenInput = assertionInputAndExpected(brokenText)?.input ?? `line ${String(brokenLine)}`;
+              const brokenGave = JSON.stringify(broken.now.actual);
+              const brokenExpected = JSON.stringify(broken.now.expected);
+              const sentence = `THE NEW TEXT MADE \`${brokenInput}\` RETURN ${brokenGave} INSTEAD OF ${brokenExpected}. THAT IS NOT A REPAIR FOR THIS ASSERTION.`;
+              await copy.write(target.path, saved);
+              live[target.path] = saved;
+              const restored = currentFiles.find((file) => file.path === target.path);
+              if (restored) restored.content = saved;
+              brokeNote.set(key, { text, sentence });
+              const askedAgain = brokeNeighbourAsked.has(key);
+              if (askedAgain) stoppedAsking.add(key);
+              else {
+                brokeNeighbourAsked.add(key);
+                triedInRound[round].delete(key);
+              }
+              record({
+                actor: "automated-validation",
+                action: "repair.broke-neighbour",
+                detail: `Repair ${used + 1} for "${assertion.message}" was not kept: line ${String(brokenLine)} (${brokenInput}) now gives ${brokenGave} instead of ${brokenExpected}. ${sentence} It was reverted to the bytes saved before it, it does not count against this assertion, and ${askedAgain ? "that assertion is not asked again" : "the assertion is asked once more in the same round with the same line as the range and both inputs in the ask"}.`,
+              });
+              await runChecks();
+              if (listed.length > 0) {
+                const back = await scoreOnce();
+                scores = back.entries;
+                recordScores(back.entries, back.durationMs);
+              }
+              continue;
+            }
+            record({
+              actor: "lelu-tool-execution",
+              action: "repair.applied",
+              detail: `Repair ${used + 1}${round === 1 ? " (final round)" : ""} for "${assertion.message}" applied to ${target.path} ${String(range.lineFrom)}-${String(range.lineTo)} (${target.symbol}).`,
+            });
             appliedCount.set(key, used + 1);
             appliedTotal += 1;
+            brokeNote.delete(key);
             lastText.set(key, text);
             didNotLoad.delete(key);
             if (listed.length > 0) {
