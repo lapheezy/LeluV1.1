@@ -22,18 +22,28 @@ PAD_MM = 20.0
 
 
 def ortho_mask(mesh, px_mm=PX_MM):
+    """Straight-on orthographic front view WITH a depth test.
+
+    The first pass took the union of every gel triangle, front and back, so the
+    back panel filled the front panel's openings and the mask came out a solid
+    slab. A view sees the nearest surface: keep the largest z per pixel and its
+    material, then the mask is the pixels whose nearest surface is gel.
+    """
     V = np.vstack(mesh._v if hasattr(mesh, "_v") else mesh.v)
     T = np.vstack(mesh._t if hasattr(mesh, "_t") else mesh.t)
     M = np.concatenate(mesh._m if hasattr(mesh, "_m") else mesh.m)
     gel_ids = np.array([i for i, mm in enumerate(BV.MATERIALS) if mm.get("gel")])
-    tris = T[np.isin(M, gel_ids)]
+    is_gel = np.isin(M, gel_ids)
     lo = V[:, :2].min(0) - PAD_MM
     hi = V[:, :2].max(0) + PAD_MM
     W = int(np.ceil((hi[0] - lo[0]) / px_mm))
     H = int(np.ceil((hi[1] - lo[1]) / px_mm))
-    img = np.zeros((H, W), bool)
+    zbuf = np.full((H, W), -1e18, np.float32)
+    gbuf = np.zeros((H, W), bool)
     P = (V[:, :2] - lo) / px_mm
-    for a, b, c in tris:
+    Z = V[:, 2]
+    for tri_i, (a, b, c) in enumerate(T):
+        gel_flag = bool(is_gel[tri_i])
         x0, y0 = P[a]
         x1, y1 = P[b]
         x2, y2 = P[c]
@@ -53,8 +63,16 @@ def ortho_mask(mesh, px_mm=PX_MM):
         w1 = ((x2 - gx) * (y0 - gy) - (x0 - gx) * (y2 - gy)) / area
         w2 = 1.0 - w0 - w1
         inside = (w0 >= -1e-9) & (w1 >= -1e-9) & (w2 >= -1e-9)
-        img[py0:py1 + 1, px0:px1 + 1] |= inside
-    return img[::-1], px_mm, (float(lo[0]), float(lo[1]))
+        if not inside.any():
+            continue
+        zz = w0 * Z[a] + w1 * Z[b] + w2 * Z[c]
+        sub = zbuf[py0:py1 + 1, px0:px1 + 1]
+        win = inside & (zz > sub)
+        if not win.any():
+            continue
+        sub[win] = zz[win]
+        gbuf[py0:py1 + 1, px0:px1 + 1][win] = gel_flag
+    return gbuf[::-1], px_mm, (float(lo[0]), float(lo[1]))
 
 
 def main():
