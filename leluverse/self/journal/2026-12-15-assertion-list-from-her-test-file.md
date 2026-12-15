@@ -2,7 +2,7 @@
 date: 2026-12-15
 title: The assertion list comes from your test file, and every assertion is scored on its own
 by: Freebuff
-commits: pending
+commits: 14b15ebf
 playbooks: h1-33-offline-local-runtime
 ---
 
