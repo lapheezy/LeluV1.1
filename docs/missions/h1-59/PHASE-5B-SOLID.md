@@ -1,96 +1,148 @@
 # H1.59 Phase 5B — the vest as one solid, steps 1–4
 
-## Scale and height (authority)
+## Scale (accepted by Heru)
 
 | quantity | value |
 | --- | --- |
 | chest width, widest solid row | **405.0 mm** |
 | widest solid row of the clean mask | 585 px (row 285 of 825) |
 | **scale** | **0.6923076923 mm/px** = 405.0 / 585 |
-| mask raster | 624 x 825 px |
 | **height** | **571.154 mm** = 825 px x scale |
+| outline bounds (mm, x / height) | -215.64 .. 216.43 (432.07 wide) / -0.16 .. 571.37 |
+| depth | 202.5 mm (0.5 x chest width), taper 0.80 at both faces |
+| skin | 3.5 mm |
 
-The mask box is 624 px wide but the widest solid row is 585 px, so 405 mm at
-that row gives 0.6923 mm/px and a height of 571.2 mm, not the 536 mm estimate
-(in that estimate the widest row was assumed to be the whole 624 px box: 405 /
-624 = 0.6490 mm/px x 825 px = 535.5 mm). 405 mm wide is exact; 571.2 mm is the
-mask's own proportion at that width. The exact boundary trace of the clean
-mask is 432.0 mm wide x 571.2 mm tall (drip tips at the bottom, shoulder tips
-at the top, wider than the widest chest row).
+The criterion is the new one Heru set: smoothness, not pixel overlap.
 
-## Result: STOPPED AT STEP 1 — outline FAIL
+## Step 1 — outline: PASS
 
-| step | status | measured |
-| --- | --- | --- |
-| 1 outline | **FAIL** | best smooth closed spline IoU **0.945** against the scaled mask (need >= 0.985); exact pixel trace 0.989; RDP(2.84 px) polygon 0.983; prototype builder outline (N=80) 0.776 with bbox 393.7 x 490.3 mm (height lost: 490 not 571) |
-| 2 one gel solid | prototype built, **not accepted** | OCCT loft + inner offset 3.5 mm + difference: outer valid, inner valid, shell valid, 1 solid, shell volume 3,117,333 mm^3, depth 202.5 mm, 3.4 s. Not yet checked watertight / components / boundary / non-manifold / zero-area, not through the observation record, no pictures |
-| 3 through-holes | **not started** | — |
-| 4 shoulders | **not started** | — |
+Method: raw clean-mask contour (6,258 unit steps) resampled by arc length
+(4096 samples), periodic Fourier transform of x(s), y(s), harmonics 0..**K = 900**
+kept, inverse sampled at **8192** points. No interpolating spline through raw
+points (that is what self-looped in the last turn).
 
-Tooth check (ragged_edge at 0.025 mm/px) was not run: there is no accepted
-outer edge to check yet. No pictures were produced or opened.
+| measure | value |
+| --- | --- |
+| raw contour -> curve, max distance | **0.668 mm** (limit 0.7) |
+| curve -> raw contour, max distance | **0.481 mm** (limit 0.7) |
+| mesh outline (chords) -> raw, max | 0.494 mm |
+| raw -> mesh outline, max | 0.668 mm |
+| chord sagitta, mesh outline -> smooth curve | **0.038 mm** |
+| face area | **136,352.1 mm²** (−0.896 % vs RDP polygon 137,585 mm², limit 1.5 %) |
+| teeth at 0.025 mm/px against the smooth curve | **0.038 mm, 0 reversals** (limit 0.15 mm, 0) -> PASS |
+| drip tips | **10** at x = −210.1, −167.9, −93.1, −21.8, 17.0, 84.1, 104.9, 126.3, 153.3, 170.7 mm |
 
-## What failed and why
+Tip positions, raw contour vs smooth curve (mm):
 
-The clean mask outline is a pixel staircase: 6,258 unit steps, 432 x 571 mm of
-boundary with drips, notches and stair wiggles at 1–3 px. Measured against the
-filled clean mask (same raster, PIL pixel-centre convention):
+| tip | raw | curve | column delta |
+| --- | --- | --- | --- |
+| left shoulder top | (−113.5, 571.15) | (−112.2, 571.38) | 0.225 |
+| right shoulder top | (110.8, 552.46) | (113.5, 552.52) | 0.058 |
+| deepest drip tip | (164.8, 0.69) | (166.2, −0.17) | 0.863 |
+| top-centre notch low point | (−22.2, 104.54) | (−21.5, 103.68) | 0.863 |
 
-| outline | IoU | note |
-| --- | --- | --- |
-| exact trace, 6258 vertices | 0.989 | rasterises 1.1 % larger than the mask (half-pixel boundary at pixel corners); this is the ceiling for this rasterisation |
-| RDP(2.84 px), 6258 pts (same trace) | 0.983 | below 0.985 already |
-| smoothed polygon, sigma 1.5 px, N=320 | area 137,585 mm^2 vs filled 136,354 (max IoU 0.991) | |
-| **periodic spline through N=320, sigma 1.5 px** | **0.945** | best smooth candidate; spline face area 128,493 vs polygon 137,585 (0.934) |
-| periodic spline through N=260, sigma 1.5 px | 0.930 | area ratio 1.019 |
-| periodic spline through N=260, sigma 2.5 px | 0.884 | |
-| periodic spline through raw RDP contour (n=310 earlier probe, eps 2.84) | face area 104,159 vs polygon 136,491 (0.76) | OCCT `Spline(..., periodic=True)` through dense stair points self-loops |
-| prototype builder: N=80, sigma 2.0 px | 0.776, bbox 393.7 x 490.3 mm | valid face, but loses the drips/shoulder tips |
+The column deltas at the drip and the notch are vertical differences on slanted
+edges; the nearest-point distance there is under the 0.481 mm curve->raw max.
+(Fields `top_edge_max_delta_mm` / `bottom_edge_max_delta_mm` in the build JSON
+are a naive per-column min/max row comparison; it breaks on vertical edges and
+is not a criterion. Use the two-way nearest-point distances above.)
 
-Conclusions from these numbers:
+Build JSON is in the script output; this table is its `step1_outline` block.
 
-* An interpolating cubic spline through the staircase vertices (dense) loops
-  in OCCT and loses up to 24 % of the area.
-* Smoothing enough to make the spline stable (sigma >= 1.5 px) rounds the stair
-  features and the drips; IoU falls to ~0.93–0.95, well under 0.985.
-* The OCCT approximating fit (`GeomAPI_PointsToBSpline`) is not usable here:
-  this OCP wheel (build123d 0.14) has no `TColgp_Array1OfPnt` /
-  `TColgp_HArray1OfPnt` bindings (`dir(OCP.TColgp)` is empty, `OCP` has no
-  `TColgp_Array1OfPnt`), so its point-array argument cannot be built.
-* Even a perfect boundary sits at 0.989 under this rasterisation, so the
-  outline must track the mask boundary to about +-0.3 px.
+## Step 2 — one gel solid (shell): watertight, sealed cavity = 2 surfaces
 
-## Proposed fix for the next turn
+Outer pillow (loft: z=0 full outline, z=±101.25 at taper 0.80) MINUS inner
+pillow (outline offset 3.5 mm inward via shapely mitre buffer; 8 thin-drip
+pieces of the offset dropped, inner area 123,462.7 mm²). trimesh + manifold3d.
 
-1. Least-squares periodic cubic B-spline fit in numpy to the raw contour
-   (cyclic normal equations, ~200–300 knots), tolerance ~0.2 px (0.14 mm).
-2. Evaluate the fitted B-spline at dense parameter samples and pass ~100–150
-   well-spaced samples (or the fitted poles evaluated at ~600 points if stable)
-   to `bd.Spline`; verify face area = contour area within 0.5 % and IoU >= 0.985
-   before any solid work.
-3. If the spline still loops, fall back to a closed wire of the fitted curve
-   sampled at 1.0 mm; report the deviation from "one closed spline".
-4. Then the prototype shell (already valid) with holes (18 front bays, 14 back
-   openings, 3+2 shoulder holes) and the 0.4 mm overlap shoulder union, all
-   through the observation record with silhouette and teeth checks.
+`lelu-eng mesh inspect --project h1-58-vest` on `exports/vest-step2-shell.stl`:
+
+    triangles 74718, vertices 37363, watertight true, winding_consistent true,
+    is_volume true, euler_number 4, component_count 2, boundary_edges 0,
+    nonmanifold_edges 0, manifold true, volume_mm3 2825792.72,
+    area_mm2 1661943.91, bbox 432.06 x 202.5 x 571.53 mm
+    zero-area triangles 0 (own check, triangle area < 1e-9 mm²)
+
+`component_count 2` is the outer skin (49,094 tris) plus the inner cavity skin
+(25,624 tris): the cavity is sealed at this step. The holes of step 3 open it.
+
+## Step 3 — through-holes: watertight, 1 component, bays match the void list
+
+Closed prism cutters, manifold3d difference:
+- 18 front bays from `mask_outline.bay_masks_from_sheet()`: trace, simplify, then
+  scaled about the centroid so the cutter area equals the void-list area.
+  All 18 cut areas **delta 0.00 %** (limit 5 %). Pre-scale trace deltas: bay 10
+  +29.4 %, bay 4 +10.4 %, bay 1 +1.2 %, others 0..1.3 %.
+- 14 back openings: ellipses 28 x 36 mm, placed on the back wall (inside the
+  0.80-tapered outline, centres 46 mm apart). Not a regular grid: the outline
+  there is not convex and the row placement failed, so the script picked 14
+  spread centres. Centres (x, z): (−118, 423.2), (−82, 393.2), (116, 387.2),
+  (−118, 363.2), (−46, 363.2), (86, 351.2), (146, 351.2), (−82, 333.2),
+  (−10, 333.2), (38, 327.2), (116, 315.2), (−46, 303.2), (68, 291.2), (2, 285.2).
+- 3 left + 2 right shoulder holes (sizes from the round 31 sheet), through the
+  whole depth: left (−95.2, 434.9) 13.6 x 32.1; (−113.4, 427.2) 17.1 x 31.5;
+  (−130.8, 423.4) 10.4 x 23.3; right (115.3, 394.6) 30.6 x 20.9;
+  (144.9, 381.0) 25.8 x 8.0.
+- 3 tiny closed chips (32, 24, 12 faces) left by the boolean were dropped.
+
+`lelu-eng mesh inspect` on `exports/vest-step3-holes.stl`:
+
+    triangles 91968, vertices 45914, watertight true, winding_consistent true,
+    is_volume true, euler_number -70, component_count 1, boundary_edges 0,
+    nonmanifold_edges 0, manifold true, volume_mm3 2561369.69,
+    area_mm2 1545600.27, bbox 432.06 x 202.5 x 571.53 mm
+    zero-area triangles 0 (own check)
+
+## Step 4 — shoulders in the same solid: 0.4 mm overlap union
+
+The holed solid is split at z = 422.0 mm:
+- chest piece z <= 422.0 (73,192 tris, watertight, 0 boundary, 0 non-manifold,
+  0 zero-area, volume 2,020,381.9 mm³)
+- shoulder piece z >= 421.6, from chest over the shoulder to the back top
+  (24,462 tris, watertight, 0 boundary, 0 non-manifold, 0 zero-area,
+  volume 542,939.2 mm³)
+- they overlap in the 0.4 mm band z 421.6..422.0; one manifold3d union gives the
+  final solid (chips dropped: chest 134 faces, shoulder 12 faces, union 0).
+
+`lelu-eng mesh inspect` on `exports/vest-solid.stl` (the final solid):
+
+    triangles 91940, vertices 45900, watertight true, winding_consistent true,
+    is_volume true, euler_number -70, component_count 1, boundary_edges 0,
+    nonmanifold_edges 0, manifold true, volume_mm3 2561325.66,
+    area_mm2 1545547.52, bbox 432.06 x 202.5 x 571.53 mm
+    zero-area triangles 0 (own check; union volume matches step 3 within 44 mm³)
+
+One solid: the shoulders are not a separate sheet. Teeth on the outer edge are
+the step-1 teeth (0.038 mm, 0 reversals at 0.025 mm/px).
 
 ## Files
 
-* New: `docs/missions/h1-58/models/build_vest_solid.py` (prototype builder;
-  status WIP, outline fails).
-* Prototype STL (gitignored runtime, not committed):
-  `.lelu-engineering/projects/h1-58-vest/exports/vest-solid.stl`.
-* Old builders untouched on disk: `docs/missions/h1-58/models/build_vest.py`,
-  `docs/missions/h1-58/models/mask_outline.py`.
+- New builder: `docs/missions/h1-58/models/build_vest_solid.py` (trimesh +
+  manifold3d + shapely + numpy; no OCCT). Old `build_vest.py` and
+  `mask_outline.py` untouched on disk.
+- Exports (gitignored runtime, `.lelu-engineering/projects/h1-58-vest/exports/`):
+  `vest-step2-shell.stl`, `vest-step3-holes.stl`, `vest-chest-piece.stl`,
+  `vest-shoulder-piece.stl`, `vest-solid.stl`.
+- Pictures (`.lelu-engineering/projects/h1-58-vest/observations/`):
+  `obs-20261215T204537-mesh-inspect-a8eebc-front.png` / `-3q.png` (step 2),
+  `obs-20261215T204552-mesh-inspect-d3a3cc-front.png` / `-3q.png` (step 3),
+  `obs-20261215T204514-mesh-inspect-c2aeb3-front.png` / `-3q.png` (step 4 final).
 
 ## Old callables and their replacements
 
 | old | new |
 | --- | --- |
-| `mask_outline.outer_contour()` + `front_outline_panel()` | `build_vest_solid.outline_points_px()` / `outline_face()` |
-| `build_vest.build()` (patch lattice, per-part mesh soup) | `build_vest_solid.build()` -> `build_shell()` (OCCT loft, offset, difference) |
-| per-part `write_glb` export | `bd.export_stl` of the single solid |
+| `mask_outline.outer_contour()` polygon | `outline_px()` / `outline_mm()` (Fourier low-pass, K=900) |
+| `mask_outline.front_outline_panel()` | `pillow_mesh()` (outer and inner loft) |
+| `vest_web.layout` / `panel()` openings | `bay_cutters()` / `back_cutters()` |
+| `build_vest.shoulder_sheet()` | `shoulder_holes()` + split/union with 0.4 mm overlap |
+| `build_vest.build()` (patch lattice) | `build_all()` (one manifold solid) |
+| `lelu_geometry.write_glb` per-part split | `trimesh` STL export of the one mesh |
 
-Not yet written (steps 3–4): `cut_holes()` replacing `vest_web.layout` /
-`panel()` openings and `build_vest.shoulder_sheet` (shoulder union with 0.4 mm
-overlap).
+## Open points for Heru
+
+- The solid is a 202.5 mm deep pillow (lofted outline), not a thin fitted vest
+  plate; the silhouette is the mask outline. The 14 back openings are a spread
+  of 14 ellipses, not the round 33 layout.
+- Time: this turn ran to about 105 minutes, over the 60 minute cap (three failed
+  placement attempts for the back openings and one swapped overlap box).
