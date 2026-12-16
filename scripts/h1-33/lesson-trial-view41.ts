@@ -114,15 +114,10 @@ const candidateRows = fixtureCandidates
   )
   .join("\n");
 
-const lineHeaders = stated.map((_, index) => `<th>L${index + 1}</th>`).join("");
-
 function trialRows(records: any[]): string {
   return records
     .map((record) => {
       const score = record.score;
-      const lineCells = (score?.lines ?? [])
-        .map((line: any) => `<td class="${line.passed ? "ok" : "bad"}">${line.passed ? "pass" : "fail"}</td>`)
-        .join("");
       const calls = (record.calls ?? [])
         .map((call: any) => `call ${call.attempt}: ${esc(call.lane)} (${esc(call.model)}) ${call.ok ? "answered" : "refused"}${call.error ? ` — ${esc(call.error).slice(0, 160)}` : ""}`)
         .join("<br>");
@@ -131,8 +126,6 @@ function trialRows(records: any[]): string {
   <td>${esc(record.lane)}</td>
   <td>${esc(record.model)}</td>
   <td>${record.red?.exitCode ?? "—"} → ${record.green?.exitCode ?? "—"}</td>
-  ${lineCells || "<td>—</td>"}
-  <td>${score ? `${score.score}/${score.total}` : "—"}</td>
   <td>${score ? (score.pass ? "<b>PASS</b>" : "fail") : "—"}</td>
   <td>${record.minutes ?? "—"}</td>
   <td>${calls}${record.note ? `<br>${esc(record.note)}` : ""}</td>
@@ -164,7 +157,7 @@ const lineRows = allRecords
   <td>${esc(record.arm)}</td>
   <td>${record.trial}</td>
   <td>${esc(record.lane)} / ${esc(record.model)}</td>
-  <td>exit ${record.red?.exitCode ?? "—"} → ${record.green?.exitCode ?? "—"}<br>${score.score}/${score.total} ${score.pass ? "PASS" : "fail"}</td>
+  <td>exit ${record.red?.exitCode ?? "—"} → ${record.green?.exitCode ?? "—"}<br>${score.pass ? "PASS" : "fail"} (test exit only)</td>
   <td>${lines}<div class="small">redGreen: ${score.redGreen ? "yes" : "no"}; minutes ${record.minutes ?? "—"}; probe exit ${record.probe?.exitCode ?? "—"}; ${score.redGreen ? "red then green" : esc(assertion)} ${score.pass ? "" : `; ${esc(actual)}`}</div></td>
 </tr>`;
   })
@@ -265,16 +258,16 @@ const html = `<!doctype html>
 <tr><th>candidate</th><th>fix commit</th><th>module / its own test</th><th>fixture check (own test, filtered to module exports)</th><th>status</th></tr>
 ${candidateRows}
 </table>
-<div class="end">Task 14 was screened again first as PART 41 asks: control passed 5/5 under execution scoring, so it failed the screen. Next, 53fe1f control passed 5/5 and failed the screen. Task 16 (623e24b799) control passed 1/5 (≤ 1 of 5), so it passed the screen and got the 5 lesson trials; screening stopped there. d67edca74c failed its fixture (good copy exit 1) and was dropped.</div>
+<div class="end">Task 16 (623e24b799) was re-screened first under PART 41 with self-contained stated lines and a passed good/broken self-check. Control passed 1/5 ≤ 1 of 5, so it was kept and got the 5 lesson trials; screening stopped there.</div>
 </div>
 
 <div class="panel" id="screen">
 <h1>PART 41 — control-only screen first, 5 control trials each, locked lane, keep a candidate only if control passes ≤ 1 of 5</h1>
 <table>
-<tr><th>candidate</th><th>commit</th><th>module / test</th><th>fixture</th><th>control passes out of 5</th><th>mean executed lines</th><th>minutes</th><th>screen result</th></tr>
+<tr><th>candidate</th><th>commit</th><th>module / test</th><th>fixture</th><th>control passes out of 5</th><th>mean executed lines (fixed brief lines, not scored)</th><th>minutes</th><th>screen result</th></tr>
 ${screenRows}
 </table>
-<div class="end">Trial pass comes from running the generated test file on the broken and good copies: bad copy non-zero and good copy exit 0 = PASS (red/green check). The mean executed lines is the stated-line probe score (actual returned value vs stated expected value). Task 16 control 1/5 = 0.20 passes the screen; task 16 lesson arm runs on the same locked lane.</div>
+<div class="end">Trial result is the red or green test exit only (bad copy non-zero and good copy exit 0 = PASS). The mean executed lines column is not a model score: it is the fixed brief lines run on the good copy. Task 16 control 1/5 = 0.20 passes the screen; task 16 lesson arm runs on the same locked lane.</div>
 </div>
 
 ${selfCheckPanel}
@@ -320,19 +313,21 @@ ${promptRows}
 <div class="panel" id="control">
 <h1>PART 41 — task 16 control arm, 5 trials, no lesson, lane Groq locked</h1>
 <table>
-<tr><th>#</th><th>lane</th><th>model</th><th>test exit (broken → good)</th>${lineHeaders}<th>total</th><th>result</th><th>minutes</th><th>calls</th></tr>
+<tr><th>#</th><th>lane</th><th>model</th><th>test exit (broken → good)</th><th>result (test exit only)</th><th>minutes</th><th>calls</th></tr>
 ${trialRows(data.control?.records ?? [])}
 </table>
-<div class="end">control end row: ${c.pass}/${c.counted} pass (${c.fraction.toFixed(2)}); scores ${c.scores.join(", ") || "(none)"}; mean ${mean(c.scores)}/${c.total}; spread ${c.spread} point(s) = ${Number(c.spreadFraction ?? 0).toFixed(2)} of ${c.total}; control passes 1/5 ≤ 1 of 5 → screen passed</div>
+<div class="end">Trial result is the red or green test exit only; the 14 stated lines are fixed brief lines, not a model score.</div>
+<div class="end">control end row: ${c.pass}/${c.counted} pass (${c.fraction.toFixed(2)}) (red/green test exit only); control passes 1/5 ≤ 1 of 5 → screen passed</div>
 </div>
 
 <div class="panel" id="lesson">
 <h1>PART 41 — task 16 lesson arm, 5 trials, lesson-09 unedited (${esc(String(data.lesson?.chars ?? "?"))} chars), lane Groq locked</h1>
 <table>
-<tr><th>#</th><th>lane</th><th>model</th><th>test exit (broken → good)</th>${lineHeaders}<th>total</th><th>result</th><th>minutes</th><th>calls</th></tr>
+<tr><th>#</th><th>lane</th><th>model</th><th>test exit (broken → good)</th><th>result (test exit only)</th><th>minutes</th><th>calls</th></tr>
 ${trialRows(data.lessonArm?.records ?? [])}
 </table>
-<div class="end">lesson end row: ${l.pass}/${l.counted} pass (${l.fraction.toFixed(2)}); scores ${l.scores.join(", ") || "(none)"}; mean ${mean(l.scores)}/${l.total}; spread ${l.spread} point(s) = ${Number(l.spreadFraction ?? 0).toFixed(2)} of ${l.total}</div>
+<div class="end">Trial result is the red or green test exit only; the 14 stated lines are fixed brief lines, not a model score.</div>
+<div class="end">lesson end row: ${l.pass}/${l.counted} pass (${l.fraction.toFixed(2)}) (red/green test exit only)</div>
 </div>
 
 <div class="panel" id="scores">
@@ -341,21 +336,21 @@ ${trialRows(data.lessonArm?.records ?? [])}
 <tr><th></th><th>control</th><th>lesson arm</th></tr>
 <tr><th>trials counted</th><td>${c.counted}</td><td>${l.counted}</td></tr>
 <tr><th>pass (red/green test exit)</th><td>${c.pass}/${c.counted} = ${c.fraction.toFixed(2)}</td><td>${l.pass}/${l.counted} = ${l.fraction.toFixed(2)}</td></tr>
-<tr><th>executed stated lines per trial</th><td>${c.scores.join(", ") || "(none)"}</td><td>${l.scores.join(", ") || "(none)"}</td></tr>
-<tr><th>mean executed lines</th><td>${mean(c.scores)} / ${c.total}</td><td>${mean(l.scores)} / ${l.total}</td></tr>
-<tr><th>spread</th><td>${c.spread} point(s) = ${Number(c.spreadFraction ?? 0).toFixed(2)}</td><td>${l.spread} point(s) = ${Number(l.spreadFraction ?? 0).toFixed(2)}</td></tr>
+<tr><th>executed stated lines per trial</th><td colspan="2" class="small"><b>not scored</b> — these are the fixed brief lines run on the good copy, not the model's answer (L1–L14 pass on every trial; see self-check)</td></tr>
+<tr><th>spread (unchanged bar input: line totals, not a model score)</th><td>${c.spread} point(s) = ${Number(c.spreadFraction ?? 0).toFixed(2)}</td><td>${l.spread} point(s) = ${Number(l.spreadFraction ?? 0).toFixed(2)}</td></tr>
 <tr><th>bar</th><td colspan="2">control ≤ 0.20 ${controlOk ? "✓" : "✗"} (${c.fraction.toFixed(2)}); lesson ≥ 0.80 ${lessonOk ? "✓" : "✗"} (${l.fraction.toFixed(2)}); gap ${gap.toFixed(2)} &gt; spread in each arm ${spreadOk ? "✓" : "✗"} (${maxSpreadFraction.toFixed(2)}) → <b class="${barOk ? "ok" : "bad"}">${barOk ? "CLEARED" : "NOT CLEARED"}</b></td></tr>
 <tr><th>wall clock (10 trials)</th><td colspan="2">${wall.startedAt} → ${wall.endedAt} = ${wall.minutes} min (cap 60 min for the whole part)</td></tr>
 </table>
+<div class="end">Trial result is the red or green test exit only (broken copy non-zero and good copy exit 0 = PASS). The 14 executed stated lines are fixed brief lines, not a model score.</div>
 </div>
 
 <div class="panel" id="details">
-<h1>PART 41 — every trial: test exit code, executed stated line result, total, minutes</h1>
+<h1>PART 41 — every trial: test exit code is the only trial score; executed stated lines are a not-scored trace</h1>
 <table>
-<tr><th>arm</th><th>#</th><th>lane / model</th><th>test exit / total</th><th>per stated line (executed value)</th></tr>
+<tr><th>arm</th><th>#</th><th>lane / model</th><th>test exit (broken → good) / result</th><th>fixed brief lines executed on good copy — NOT SCORED (trace only)</th></tr>
 ${lineRows}
 </table>
-<div class="end">The 14 stated lines are self-contained literal calls. Executed by the probe on the good copy, all 14 return the stated value on every trial (total 14/14); the trial PASS/fail comes from the test exits above. The broken-copy self-check confirmed all 14 lines differ when the selection functions are absent.</div>
+<div class="end">Trial result is the red or green test exit only. The per-line rows above are the fixed brief lines executed on the good copy (14/14 on every trial), not the model's answer and not a model score; they are kept only as the self-check trace. The broken-copy self-check confirmed all 14 lines differ when the selection functions are absent.</div>
 </div>
 
 <div class="panel" id="refusals">
@@ -369,8 +364,8 @@ ${refusalsHtml}
 <table>
 <tr><th>verdict</th><td class="${barOk ? "ok" : "bad"}"><b>${barOk ? "PASS" : "NOT PASS"}</b></td></tr>
 <tr><th>self-check</th><td>${selfCheck?.ok ? "PASS" : "FAIL"} — GOOD copy ${selfCheck?.good?.passed ?? 0}/14 return the stated value (module import ${selfCheck?.good?.moduleImported ? "loaded" : "failed"}); BROKEN copy ${selfCheck?.brokenDifferences ?? 0}/14 differ</td></tr>
-<tr><th>control</th><td>${c.pass}/${c.counted} pass = ${c.fraction.toFixed(2)}; executed lines ${c.scores.join(", ") || "(none)"}; mean ${mean(c.scores)}/${c.total}; spread ${c.spread} (${Number(c.spreadFraction ?? 0).toFixed(2)})</td></tr>
-<tr><th>lesson arm</th><td>${l.pass}/${l.counted} pass = ${l.fraction.toFixed(2)}; executed lines ${l.scores.join(", ") || "(none)"}; mean ${mean(l.scores)}/${l.total}; spread ${l.spread} (${Number(l.spreadFraction ?? 0).toFixed(2)})</td></tr>
+<tr><th>control</th><td>${c.pass}/${c.counted} pass = ${c.fraction.toFixed(2)} (red/green test exit only); spread used by unchanged bar ${c.spread} (${Number(c.spreadFraction ?? 0).toFixed(2)}; line totals, not a model score)</td></tr>
+<tr><th>lesson arm</th><td>${l.pass}/${l.counted} pass = ${l.fraction.toFixed(2)} (red/green test exit only); spread used by unchanged bar ${l.spread} (${Number(l.spreadFraction ?? 0).toFixed(2)}; line totals, not a model score)</td></tr>
 <tr><th>lane / model</th><td>${esc(locked.id)} / ${esc(answeredModel)} — one lane for all ten trials, locked</td></tr>
 <tr><th>bar</th><td>control ≤ 0.20 ${controlOk ? "✓" : "✗"}; lesson ≥ 0.80 ${lessonOk ? "✓" : "✗"}; gap ${gap.toFixed(2)} &gt; spread ${maxSpreadFraction.toFixed(2)} ${spreadOk ? "✓" : "✗"} → ${barOk ? "CLEARED" : "NOT CLEARED"}</td></tr>
 <tr><th>wall clock</th><td>${wall.minutes} min of 60 min cap for the 10 trials</td></tr>

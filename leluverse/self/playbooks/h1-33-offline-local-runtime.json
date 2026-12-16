@@ -295,6 +295,17 @@
         "Run the 5-trial control screen first (`--screen --arm control --trials 5 --lane groq:gpt-oss-120b --pace-ms 45000`); keep only control ≤ 1 of 5, then run 5 lesson trials (`--arm lesson --trials 5`, same locked lane, lesson-09 unedited).",
         "Report test exit broken → good, each line pass/fail from executed value, total, PASS/fail, minutes, spread and bar (control ≤ 0.20, lesson ≥ 0.80, gap > each spread). Task 16 gave control 0.20, lesson 1.00, gap 0.80 → PASS. Render with scripts/h1-33/lesson-trial-view41.ts to shots/part41-*.png."
       ]
+    },
+    {
+      "id": "save-generated-trials-and-mark-lines-not-scored",
+      "title": "Save every generated trial test and log, and never show fixed brief-line execution as a model score",
+      "kind": "rule",
+      "why": "PART 41 CHECK found the 10 generated tests only inside the evidence JSON and the score/trial tables showing the 14 stated lines (14/14 on every row) as if they were a model score. The lines are fixed brief lines run on the good copy, not the model answer. Trial result is the red/green test exit only: control 0.20, lesson 1.00, gap 0.80 > spread 0.00, PASS; bar and code unchanged.",
+      "steps": [
+        "Export each record `testFile` from the final evidence JSON to `docs/missions/h1-33/evidence/part41-trials/<arm>-<n>.test.ts` (control-1..5, lesson-1..5). Write a matching `<arm>-<n>.log` with `test exit broken`, `test exit good`, the red/green result, minutes and both test outputs; write `run-log.txt` with all 10 two-exit-code rows.",
+        "In the evidence view and report, drop the 14 line columns from the trial and score tables or mark them `not scored`; keep per-line execution only as a not-scored self-check trace. Add one line under each trial table: trial result is the red or green test exit only.",
+        "Keep the code, scoring method and bar unchanged; re-render `lesson-trial-part41.html` and `shots/part41-*.png`, update report §44.4, run `tsc --noEmit` and `tests/lesson-trial.test.ts` + `tests/self-awareness.test.ts`, commit, then push the branch with cloud_git (no force-push)."
+      ]
     }
   ]
 }

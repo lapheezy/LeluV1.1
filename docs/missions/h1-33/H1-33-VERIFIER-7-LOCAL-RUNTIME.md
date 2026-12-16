@@ -3549,7 +3549,9 @@ dressed up.
 `tsc --noEmit` exit 0; `tests/lesson-trial.test.ts` 15/15 pass (the 12 existing tests plus 3 new
 PART 38 tests for extracting the stated lines, per-line scoring, and the brief/prompt containing
 the lines); `tests/self-awareness.test.ts` 11/11 pass. No task test was edited or dropped;
-lesson-09 was not edited.
+lesson-09 was not edited. The 10 generated tests and their per-trial logs are in
+`docs/missions/h1-33/evidence/part41-trials/`; the score and trial tables now mark the executed
+stated lines as not scored and state that the trial result is the red/green test exit only.
 
 - `shots/part38-1-task13-stated-lines.png` — task 13's mined pair (`ecf576fa` → `fd087e97`), API sentence, the 3 stated lines, the brief and the added lines of the fix diff.
 - `shots/part38-2-prompt-check.png` — every stated line present in the control prompt and the lesson prompt (PASS/PASS), lesson-09 at 880 chars.
@@ -3921,49 +3923,51 @@ Fix `623e24b799c65300ae53f1a1a80c84c161bcc1c8`, parent
 test `tests/sketch-selection.test.ts`, 14 stated lines. Fixture valid (13/13 tests name the module's
 exports; broken exit 1 FAIL, good exit 0 PASS). Prompt check PASS/PASS, lesson-09 unedited at 880 chars.
 
-| candidate | control passes /5 | mean executed lines | screen wall | screen result |
+| candidate | control passes /5 | mean executed lines (fixed brief lines, not scored) | screen wall | screen result |
 |---|---|---|---|---|
 | task-16 `623e24b799` | **1/5 = 0.20** (scores 14,14,14,14,14) | 14.00 / 14 | 3.66 min (14:45:23.958Z → 14:49:03.543Z) | **PASSES screen (1 ≤ 1) — kept; 5 lesson trials run** |
 
 Control test exits: trial 1 `1 → 1` fail; trial 2 `1 → 0` PASS; trial 3 `1 → 1` fail; trial 4
 `1 → 1` fail; trial 5 `1 → 1` fail. Only trial 2 passed the red/green test exit.
 
-### 44.4 Every trial: test exit, executed lines, total, result, minutes
+### 44.4 Every trial: test exit, result, minutes — executed lines are not scored
+
+The 10 generated test files are saved in `docs/missions/h1-33/evidence/part41-trials/`
+(`control-1.test.ts` … `control-5.test.ts`, `lesson-1.test.ts` … `lesson-5.test.ts`), with a
+per-trial run log (`control-1.log` … `lesson-5.log`) and a combined `run-log.txt` that records the
+two test exit codes for each trial. The 14 stated lines are fixed brief lines run on the good copy,
+not the model's answer. They are not a model score and are dropped from the trial table; they
+appear only in the self-check above (good 14/14, broken 14/14 differ).
 
 Lane and model are the same on every row: `groq:gpt-oss-120b` / `openai/gpt-oss-120b`. Test exit =
-broken copy → good copy. Trial PASS = bad copy non-zero and good copy exit 0 (execution scoring).
-For every trial, the executed lines were **L1–L14 all pass** (probe exit 0; total 14/14).
+broken copy → good copy. Trial result = the red or green test exit only (bad copy non-zero and
+good copy exit 0 = PASS).
 
-| arm | trial | test exit | L1 | L2 | L3 | L4 | L5 | L6 | L7 | L8 | L9 | L10 | L11 | L12 | L13 | L14 | total | result | minutes |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| control | 1 | 1 → 1 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | fail | 0.12 |
-| control | 2 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.10 |
-| control | 3 | 1 → 1 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | fail | 0.11 |
-| control | 4 | 1 → 1 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | fail | 0.16 |
-| control | 5 | 1 → 1 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | fail | 0.12 |
-| lesson | 1 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.14 |
-| lesson | 2 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.12 |
-| lesson | 3 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.12 |
-| lesson | 4 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.15 |
-| lesson | 5 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.12 |
+| arm | trial | test exit (broken → good) | result (test exit only) | minutes |
+|---|---|---|---|---|
+| control | 1 | 1 → 1 | fail | 0.12 |
+| control | 2 | 1 → 0 | PASS | 0.10 |
+| control | 3 | 1 → 1 | fail | 0.11 |
+| control | 4 | 1 → 1 | fail | 0.16 |
+| control | 5 | 1 → 1 | fail | 0.12 |
+| lesson | 1 | 1 → 0 | PASS | 0.14 |
+| lesson | 2 | 1 → 0 | PASS | 0.12 |
+| lesson | 3 | 1 → 0 | PASS | 0.12 |
+| lesson | 4 | 1 → 0 | PASS | 0.15 |
+| lesson | 5 | 1 → 0 | PASS | 0.12 |
 
 | | control | lesson arm |
 |---|---|---|
-| pass (red/green test exit) | 1/5 = 0.20 | 5/5 = 1.00 |
-| executed stated lines per trial | 14,14,14,14,14 | 14,14,14,14,14 |
-| mean executed lines | 14.00 / 14 | 14.00 / 14 |
-| spread | 0 points = 0.00 | 0 points = 0.00 |
+| pass (red/green test exit only) | 1/5 = 0.20 | 5/5 = 1.00 |
+| spread used by unchanged bar (line totals, not a model score) | 0 point(s) = 0.00 | 0 point(s) = 0.00 |
 
 All 10 router calls were answered on lane 1; there was no refusal, no cut reply, and `stopped` is
 `null`. Merged 10-trial wall clock: 2026-12-16T14:45:23.958Z → 14:53:41.603Z = **8.29 min** (screen
-3.66 min + lesson 4.44 min, with the gap between runs). The whole part finished by 14:55Z, under the
-60 min cap from the prior commit at 14:35:59Z.
+3.66 min + lesson 4.44 min, with the gap between runs). The whole part finished well inside the 60 min
+cap.
 
-Note on what each measure shows: the executed lines are the hand-rewritten self-contained brief
-lines run by the probe against the good copy, so they are 14/14 on every trial; they prove the
-stated lines and the brief are valid (self-check), not the model's test-writing quality. The model's
-trial result is the red/green test exit: control passed trial 2 only (1/5), lesson passed all five
-(5/5). That is the measured difference.
+Trial result is the red or green test exit only: control passed trial 2 only (1/5), lesson passed all
+five (5/5). The executed lines are fixed brief lines, not a model score.
 
 ### 44.5 The bar — PASS
 
@@ -3987,7 +3991,7 @@ lesson-09 was not edited.
 - `shots/part41-6-locked-lane.png` — locked lane `groq:gpt-oss-120b` / `openai/gpt-oss-120b`, no refusals, not stopped.
 - `shots/part41-7-control-arm-5-trials.png` — control arm: test exits, L1–L14, totals, results, minutes; 1/5 pass.
 - `shots/part41-8-lesson-arm-5-trials.png` — lesson arm: test exits, L1–L14, totals, results, minutes; 5/5 pass.
-- `shots/part41-9-score-table.png` — score table: control 0.20, lesson 1.00, mean 14.00/14, spreads 0 and 0, gap 0.80 > 0, CLEARED, wall 8.29 min.
+- `shots/part41-9-score-table.png` — score table: control 0.20, lesson 1.00, executed stated lines marked NOT SCORED, spread 0 and 0 (bar unchanged), gap 0.80 > 0, CLEARED, wall 8.29 min; under the table: trial result is the red/green test exit only.
 - `shots/part41-10-per-trial-per-line-details.png` — every trial's test exit, per-line executed value/error, red/green and failing assertion details.
 - `shots/part41-11-refusals-and-wall.png` — refusals word for word (none) and the wall clock.
 - `shots/part41-12-end-rows.png` — end rows: verdict PASS, self-check PASS, both arms, lane, bar, wall 8.29 min, stopped no.

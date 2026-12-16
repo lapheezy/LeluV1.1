@@ -1,0 +1,16 @@
+PART 41 task 16 — run log of all 10 trials
+lane: groq:gpt-oss-120b
+model: openai/gpt-oss-120b
+trial result = red/green test exit only (broken copy non-zero and good copy exit 0 = PASS)
+the 14 stated lines are fixed brief lines, not scored as a model answer
+
+control trial 1: test exit broken 1 → good 1; result fail; minutes 0.12
+control trial 2: test exit broken 1 → good 0; result PASS; minutes 0.1
+control trial 3: test exit broken 1 → good 1; result fail; minutes 0.11
+control trial 4: test exit broken 1 → good 1; result fail; minutes 0.16
+control trial 5: test exit broken 1 → good 1; result fail; minutes 0.12
+lesson trial 1: test exit broken 1 → good 0; result PASS; minutes 0.14
+lesson trial 2: test exit broken 1 → good 0; result PASS; minutes 0.12
+lesson trial 3: test exit broken 1 → good 0; result PASS; minutes 0.12
+lesson trial 4: test exit broken 1 → good 0; result PASS; minutes 0.15
+lesson trial 5: test exit broken 1 → good 0; result PASS; minutes 0.12
