@@ -13,6 +13,7 @@ import test from "node:test";
 import { LESSON_09, MAX_LESSON_CHARS, lessonText } from "../src/core/engineering/LessonStore";
 import {
   briefOf,
+  buildStatedProbe,
   buildTrialPrompt,
   contractBrief,
   expectedLines,
@@ -20,6 +21,9 @@ import {
   extractTestFile,
   importLine,
   mineTask,
+  parseStatedLine,
+  parseStatedProbeOutput,
+  scoreExecutedLines,
   testFileComplete,
   quotedStrings,
   requirementSentences,
@@ -231,6 +235,51 @@ test("PART 38: a trial scores only the stated lines, and a line passes only when
   const notRedGreen = scoreStatedLines(stated, testText, false);
   assert.equal(notRedGreen.score, 2);
   assert.equal(notRedGreen.pass, false);
+});
+
+test("PART 40: a stated line parses into function, arguments and literal expected value", () => {
+  const parsed = parseStatedLine("formatDuration(60000) -> '1m 0s'");
+  assert.deepEqual(parsed, { call: "formatDuration(60000)", fn: "formatDuration", args: "60000", expected: "'1m 0s'" });
+  const object = parseStatedLine('isExecutionEvent({ type: "tool_started", taskId: "t" } as never) -> true');
+  assert.equal(object?.fn, "isExecutionEvent");
+  assert.equal(object?.args, '{ type: "tool_started", taskId: "t" } as never');
+  assert.equal(object?.expected, "true");
+});
+
+test("PART 40: the probe imports the module and calls the function, never reading a test file's text", () => {
+  const probe = buildStatedProbe(task, ['parse("a b") -> \'a b\'']);
+  assert.ok(probe.includes('import("../src/core/parse")'));
+  assert.ok(probe.includes('mod["parse"]("a b")'));
+  assert.ok(probe.includes("const expected = 'a b';"));
+  assert.ok(probe.includes("STATED_PROBE="));
+  assert.ok(!probe.includes("assert"));
+});
+
+test("PART 40: executed rows score each line by the returned value and the red/green check", () => {
+  const stated = ["formatDuration(60000) -> '1m 0s'", "formatDuration(119500) -> '1m 59s'"];
+  const output = [
+    "noise",
+    'STATED_PROBE=[{"index":1,"passed":true,"actual":"1m 0s","expected":"1m 0s"},{"index":2,"passed":false,"actual":"1m 60s","expected":"1m 59s"}]',
+    "",
+  ].join("\n");
+  const rows = parseStatedProbeOutput(output);
+  assert.ok(rows && rows.length === 2);
+  const partial = scoreExecutedLines(stated, rows, true);
+  assert.equal(partial.score, 1);
+  assert.equal(partial.total, 2);
+  assert.equal(partial.pass, true, "the trial passes from the red/green test exit, not from the line count");
+  assert.equal(partial.lines[0]!.passed, true);
+  assert.equal(partial.lines[1]!.passed, false);
+  assert.match(partial.lines[0]!.detail, /returned .*1m 0s.*; expected .*1m 0s/);
+
+  const allPass = scoreExecutedLines(stated, rows?.map((row) => ({ ...row, passed: true })) ?? null, true);
+  assert.equal(allPass.score, 2);
+  assert.equal(allPass.pass, true);
+  const notRedGreen = scoreExecutedLines(stated, rows?.map((row) => ({ ...row, passed: true })) ?? null, false);
+  assert.equal(notRedGreen.pass, false);
+  const noProbe = scoreExecutedLines(stated, null, true, "probe did not print a result");
+  assert.equal(noProbe.score, 0);
+  assert.equal(noProbe.pass, false);
 });
 
 test("PART 38: the contract brief states the lines and the writer's prompt contains them exactly", () => {

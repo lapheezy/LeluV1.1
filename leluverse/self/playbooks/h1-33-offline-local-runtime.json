@@ -269,6 +269,19 @@
         "Judge with the unchanged bar: control ≤ 0.20, lesson ≥ 0.80, gap > each arm's spread. Task 14 numbers: control 0.00 ✓, lesson 0.40 ✗, gap 0.40 not > 1.00 ✗ → NOT PASS; state NOT PASS first line with the numbers and move to the next candidate.",
         "Render and photograph with `scripts/h1-33/lesson-trial-view39.ts` -> `docs/missions/h1-33/evidence/lesson-trial-part39.html` into `docs/missions/h1-33/shots/part39-*.png`."
       ]
+    },
+    {
+      "id": "score-trials-by-execution-not-call-text",
+      "title": "Score each trial by running the test red/green and execute the stated lines; never score by searching the test file text",
+      "kind": "rule",
+      "why": "Measured 2026-12-16 (`h1-40-final-623e`, locked lane groq:gpt-oss-120b / openai/gpt-oss-120b): task 14 re-screen control 5/5 (1.00, mean 7.00/7, 3.30 min) failed the screen; 53fe1fdd5d control 5/5 (1.00, mean 5.00/5, 3.27 min) failed the screen; task 16 (`623e24b799`, `SketchDocument.ts`, 14 stated lines) control 1/5 = 0.20 (mean 1.00/14, 3.46 min) passed the screen and lesson-09 unedited at 880 chars gave 3/5 = 0.60 (mean 1.00/14, 4.25 min) — NOT PASS because lesson 0.60 < 0.80 (control 0.20 ≤ 0.20 ✓, gap 0.40 > spread 0.00 ✓). Trial pass comes from the red/green test exit; executed stated lines reported 1/14 each because 13 lines use helper variables the brief does not define.",
+      "steps": [
+        "Run the trial test file against the parent module (broken) and the fix module (good); broken non-zero and good exit 0 is PASS. Do not search the test source for call text.",
+        "Build a real probe with `buildStatedProbe`: import the module, call each stated function with the stated literal arguments, and compare the returned value with the stated expected value (`scoreExecutedLines`); run it in an isolated copy and keep one row per stated line.",
+        "Keep the stated lines in the brief, lock `--lane groq:gpt-oss-120b`, run the 5-trial control screen first (keep only control passing ≤ 1 of 5), stop at the first pass, then run 5 lesson trials with lesson-09 unedited (fill only the stated-line function names; omit types if over 900 chars).",
+        "Report each trial test exit (broken → good), each stated line pass/fail from the executed value, total and minutes, plus spread; judge with control ≤ 0.20, lesson ≥ 0.80, gap > each spread. Task 16 gave control 0.20, lesson 0.60 → NOT PASS.",
+        "Render with `scripts/h1-33/lesson-trial-view40.ts` -> `docs/missions/h1-33/evidence/lesson-trial-part40.html` into `docs/missions/h1-33/shots/part40-*.png`."
+      ]
     }
   ]
 }

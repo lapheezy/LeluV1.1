@@ -1,0 +1,1528 @@
+{
+ "at": "2026-12-16T14:28:21.370Z",
+ "label": "h1-40-lesson-623e",
+ "task": {
+  "id": "task-16",
+  "fix": "623e24b799",
+  "parent": "ff2e858a7a0e0f12f3ae83d5983aed5de2176b2f",
+  "path": "src/core/creative/SketchDocument.ts",
+  "testPath": "tests/sketch-selection.test.ts",
+  "brief": "Let a sketch be selected, moved and resized\n\nThe sketch document could only draw: a stroke was permanent once committed.\nThis adds a pure selection model (bounds, path hit-testing, translate, scale\nabout a corner, remove, duplicate) and a Select tool over it, with one undo\nstep per gesture and autosave. It also records the mission's portfolio,\nlicence and acceptance evidence.\n\nThe public API, same name and signature: export function elementBounds(element: SketchElement): SketchBounds; export function selectionBounds(elements: readonly SketchElement[]): SketchBounds | null; export function hitTestElement(element: SketchElement, x: number, y: number, tolerance = 6): boolean; export function findElementAt( doc: SketchDocument, x: number, y: number, tolerance = 6, ):; export function translateElement(element: SketchElement, dx: number, dy: number): SketchElement; export function scaleElementAbout(element: SketchElement, factor: number, origin: SketchPoint): SketchElement; export function removeElement(doc: SketchDocument, elementId: string): SketchDocument; export function duplicateElement( doc: SketchDocument, elementId: string, ):; export function replaceElement(doc: SketchDocument, next: SketchElement): SketchDocument.\n\nOn the good copy, the test must assert these lines (each gives the literal arguments and the expected return value, copied from the fix commit's own test):\n- hitTestElement(line, 150, 100) -> true\n- hitTestElement(line, 150, 160) -> false\n- hitTestElement(line, 202, 101, 4) -> true\n- hitTestElement(outline, 2, 50) -> true\n- hitTestElement(outline, 50, 50) -> false\n- hitTestElement(filled, 50, 50) -> true\n- hitTestElement(text, 12, 25) -> true\n- hitTestElement(text, 500, 500) -> false\n- hitTestElement(image, 39, 19) -> true\n- hitTestElement(image, 44, 19, 6) -> true\n- hitTestElement(image, 60, 19, 6) -> false\n- findElementAt(doc, 900, 900) -> null\n- selectionBounds([]) -> null\n- findElementAt(reloaded, 100, 100) -> null",
+  "requirements": [
+   "The sketch document could only draw: a stroke was permanent once committed.",
+   "It also records the mission's portfolio, licence and acceptance evidence.",
+   "The public API, same name and signature: export function elementBounds(element: SketchElement): SketchBounds; export function selectionBounds(elements: readonly SketchElement[]): SketchBounds | null; export function hitTestElement(element: SketchElement, x: number, y: number, tolerance = 6): boolean; export function findElementAt( doc: SketchDocument, x: number, y: number, tolerance = 6, ):; export function translateElement(element: SketchElement, dx: number, dy: number): SketchElement; export function scaleElementAbout(element: SketchElement, factor: number, origin: SketchPoint): SketchElement; export function removeElement(doc: SketchDocument, elementId: string): SketchDocument; export function duplicateElement( doc: SketchDocument, elementId: string, ):; export function replaceElement(doc: SketchDocument, next: SketchElement): SketchDocument.",
+   "The test must assert hitTestElement(line, 150, 100) -> true.",
+   "The test must assert hitTestElement(line, 150, 160) -> false.",
+   "The test must assert hitTestElement(line, 202, 101, 4) -> true.",
+   "The test must assert hitTestElement(outline, 2, 50) -> true.",
+   "The test must assert hitTestElement(outline, 50, 50) -> false.",
+   "The test must assert hitTestElement(filled, 50, 50) -> true.",
+   "The test must assert hitTestElement(text, 12, 25) -> true.",
+   "The test must assert hitTestElement(text, 500, 500) -> false.",
+   "The test must assert hitTestElement(image, 39, 19) -> true.",
+   "The test must assert hitTestElement(image, 44, 19, 6) -> true.",
+   "The test must assert hitTestElement(image, 60, 19, 6) -> false.",
+   "The test must assert findElementAt(doc, 900, 900) -> null.",
+   "The test must assert selectionBounds([]) -> null.",
+   "The test must assert findElementAt(reloaded, 100, 100) -> null."
+  ],
+  "exports": [
+   "elementBounds",
+   "selectionBounds",
+   "hitTestElement",
+   "findElementAt",
+   "translateElement",
+   "scaleElementAbout",
+   "removeElement",
+   "duplicateElement",
+   "replaceElement",
+   "emptyDocument",
+   "renderDocumentToCanvas",
+   "preloadSketchImages",
+   "exportDocument"
+  ],
+  "types": [
+   "SketchStrokeTool",
+   "SketchShapeKind",
+   "SketchPoint",
+   "SketchStroke",
+   "SketchTextElement",
+   "SketchImageElement",
+   "SketchElement",
+   "SketchLayer",
+   "SketchDocument",
+   "SketchExportFormat",
+   "SketchBounds"
+  ],
+  "expectedLines": [
+   "hitTestElement(line, 150, 100) -> true",
+   "hitTestElement(line, 150, 160) -> false",
+   "hitTestElement(line, 202, 101, 4) -> true",
+   "hitTestElement(outline, 2, 50) -> true",
+   "hitTestElement(outline, 50, 50) -> false",
+   "hitTestElement(filled, 50, 50) -> true",
+   "hitTestElement(text, 12, 25) -> true",
+   "hitTestElement(text, 500, 500) -> false",
+   "hitTestElement(image, 39, 19) -> true",
+   "hitTestElement(image, 44, 19, 6) -> true",
+   "hitTestElement(image, 60, 19, 6) -> false",
+   "findElementAt(doc, 900, 900) -> null",
+   "selectionBounds([]) -> null",
+   "findElementAt(reloaded, 100, 100) -> null"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "hitTestElement(line, 150, 100) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement(line, 150, 160) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement(line, 202, 101, 4) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement(outline, 2, 50) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement(outline, 50, 50) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement(filled, 50, 50) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement(text, 12, 25) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement(text, 500, 500) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement(image, 39, 19) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement(image, 44, 19, 6) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement(image, 60, 19, 6) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "findElementAt(doc, 900, 900) -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "selectionBounds([]) -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "findElementAt(reloaded, 100, 100) -> null",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function elementBounds(element: SketchElement): SketchBounds; export function selectionBounds(elements: readonly SketchElement[]): SketchBounds | null; export function hitTestElement(element: SketchElement, x: number, y: number, tolerance = 6): boolean; export function findElementAt( doc: SketchDocument, x: number, y: number, tolerance = 6, ):; export function translateElement(element: SketchElement, dx: number, dy: number): SketchElement; export function scaleElementAbout(element: SketchElement, factor: number, origin: SketchPoint): SketchElement; export function removeElement(doc: SketchDocument, elementId: string): SketchDocument; export function duplicateElement( doc: SketchDocument, elementId: string, ):; export function replaceElement(doc: SketchDocument, next: SketchElement): SketchDocument."
+  ],
+  "lineSentences": [
+   "The test must assert hitTestElement(line, 150, 100) -> true.",
+   "The test must assert hitTestElement(line, 150, 160) -> false.",
+   "The test must assert hitTestElement(line, 202, 101, 4) -> true.",
+   "The test must assert hitTestElement(outline, 2, 50) -> true.",
+   "The test must assert hitTestElement(outline, 50, 50) -> false.",
+   "The test must assert hitTestElement(filled, 50, 50) -> true.",
+   "The test must assert hitTestElement(text, 12, 25) -> true.",
+   "The test must assert hitTestElement(text, 500, 500) -> false.",
+   "The test must assert hitTestElement(image, 39, 19) -> true.",
+   "The test must assert hitTestElement(image, 44, 19, 6) -> true.",
+   "The test must assert hitTestElement(image, 60, 19, 6) -> false.",
+   "The test must assert findElementAt(doc, 900, 900) -> null.",
+   "The test must assert selectionBounds([]) -> null.",
+   "The test must assert findElementAt(reloaded, 100, 100) -> null."
+  ],
+  "expectedLines": [
+   "hitTestElement(line, 150, 100) -> true",
+   "hitTestElement(line, 150, 160) -> false",
+   "hitTestElement(line, 202, 101, 4) -> true",
+   "hitTestElement(outline, 2, 50) -> true",
+   "hitTestElement(outline, 50, 50) -> false",
+   "hitTestElement(filled, 50, 50) -> true",
+   "hitTestElement(text, 12, 25) -> true",
+   "hitTestElement(text, 500, 500) -> false",
+   "hitTestElement(image, 39, 19) -> true",
+   "hitTestElement(image, 44, 19, 6) -> true",
+   "hitTestElement(image, 60, 19, 6) -> false",
+   "findElementAt(doc, 900, 900) -> null",
+   "selectionBounds([]) -> null",
+   "findElementAt(reloaded, 100, 100) -> null"
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { hitTestElement, findElementAt, selectionBounds } from \"../src/core/creative/SketchDocument\";\n// import type { <types> } from \"../src/core/creative/SketchDocument\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 880
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-lesson-623e-fixture-red/tests/sketch-selection.test.ts:15\n  duplicateElement,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'duplicateElement'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/sketch-selection.test.ts (125.367691ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 132.11955\n\n✖ failing tests:\n\ntest at tests/sketch-selection.test.ts:1:1\n✖ tests/sketch-selection.test.ts (125.367691ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ a stroke's bounds include its width, so a thin line is still hittable (0.786137ms)\n✔ hit-testing follows the drawn path, not the bounding box (0.180253ms)\n✔ an unfilled rectangle hits on its outline; a filled one hits inside (0.130759ms)\n✔ text and image elements hit anywhere in their box (0.108929ms)\n✔ selection picks the TOPMOST element and skips hidden or locked layers (0.199772ms)\n✔ translate moves a stroke's points and a text/image frame (0.570406ms)\n✔ scaling about a corner keeps that corner fixed and grows the rest (0.240733ms)\n✔ scaling is bounded, so a collapsed drag cannot produce a zero-size element (0.153246ms)\n✔ removing an element leaves every other element alone (0.177098ms)\n✔ duplicating offsets the copy, gives it a new id, and keeps the original (0.508934ms)\n✔ replacing an element updates it in place, in whichever layer holds it (0.15823ms)\n✔ the selection box spans every selected element (0.162979ms)\n✔ an edited document round-trips through JSON with its transform intact (0.132794ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 139.96617\n"
+  }
+ },
+ "control": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "lessonArm": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 3750,
+      "chars": 4410
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  duplicateElement,\n  elementBounds,\n  findElementAt,\n  hitTestElement,\n  removeElement,\n  replaceElement,\n  scaleElementAbout,\n  selectionBounds,\n  translateElement,\n} from \"../src/core/creative/SketchDocument\";\nimport type {\n  SketchStrokeTool,\n  SketchShapeKind,\n  SketchPoint,\n  SketchStroke,\n  SketchTextElement,\n  SketchImageElement,\n  SketchElement,\n  SketchLayer,\n  SketchDocument,\n  SketchExportFormat,\n  SketchBounds,\n} from \"../src/core/creative/SketchDocument\";\n\n// Sample elements for testing\nconst line: SketchStroke = {\n  id: \"line-1\",\n  kind: \"stroke\",\n  tool: \"pencil\",\n  color: \"#000000\",\n  size: 5,\n  opacity: 1,\n  points: [{ x: 100, y: 100 }, { x: 200, y: 100 }],\n  erase: false,\n};\n\nconst outline: SketchStroke = {\n  id: \"outline-1\",\n  kind: \"stroke\",\n  tool: \"pen\",\n  color: \"#ff0000\",\n  size: 4,\n  opacity: 1,\n  points: [{ x: 0, y: 0 }, { x: 0, y: 100 }],\n  shape: \"rect\",\n  erase: false,\n};\n\nconst filled: SketchStroke = {\n  id: \"filled-1\",\n  kind: \"stroke\",\n  tool: \"brush\",\n  color: \"#00ff00\",\n  size: 4,\n  opacity: 1,\n  points: [{ x: 40, y: 40 }, { x: 60, y: 60 }],\n  shape: \"rect\",\n  fill: true,\n  erase: false,\n};\n\nconst text: SketchTextElement = {\n  id: \"text-1\",\n  kind: \"text\",\n  text: \"Hello\",\n  x: 10,\n  y: 20,\n  color: \"#0000ff\",\n  fontSize: 12,\n};\n\nconst image: SketchImageElement = {\n  id: \"image-1\",\n  kind: \"image\",\n  x: 30,\n  y: 10,\n  width: 20,\n  height: 20,\n  dataUrl: \"data:image/png;base64,iVBORw0KGgo=\",\n};\n\nconst layer: SketchLayer = {\n  id: \"layer-1\",\n  name: \"Layer 1\",\n  visible: true,\n  opacity: 1,\n  locked: false,\n  elements: [line, outline, filled, text, image],\n};\n\nconst doc: SketchDocument = {\n  id: \"doc-1\",\n  name: \"TestDoc\",\n  width: 500,\n  height: 500,\n  background: \"#ffffff\",\n  layers: [layer],\n  activeLayerId: layer.id,\n  createdAt: Date.now(),\n  updatedAt: Date.now(),\n};\n\nconst reloaded: SketchDocument = {\n  ...doc,\n  layers: [{ ...layer, elements: [] }], // empty elements for reloaded test\n};\n\n// 1. hitTestElement(line, 150, 100) -> true\ntest(\"1. hitTestElement(line, 150, 100) -> true\", () => {\n  assert.strictEqual(hitTestElement(line, 150, 100), true);\n});\n\n// 2. hitTestElement(line, 150, 160) -> false\ntest(\"2. hitTestElement(line, 150, 160) -> false\", () => {\n  assert.strictEqual(hitTestElement(line, 150, 160), false);\n});\n\n// 3. hitTestElement(line, 202, 101, 4) -> true\ntest(\"3. hitTestElement(line, 202, 101, 4) -> true\", () => {\n  assert.strictEqual(hitTestElement(line, 202, 101, 4), true);\n});\n\n// 4. hitTestElement(outline, 2, 50) -> true\ntest(\"4. hitTestElement(outline, 2, 50) -> true\", () => {\n  assert.strictEqual(hitTestElement(outline, 2, 50), true);\n});\n\n// 5. hitTestElement(outline, 50, 50) -> false\ntest(\"5. hitTestElement(outline, 50, 50) -> false\", () => {\n  assert.strictEqual(hitTestElement(outline, 50, 50), false);\n});\n\n// 6. hitTestElement(filled, 50, 50) -> true\ntest(\"6. hitTestElement(filled, 50, 50) -> true\", () => {\n  assert.strictEqual(hitTestElement(filled, 50, 50), true);\n});\n\n// 7. hitTestElement(text, 12, 25) -> true\ntest(\"7. hitTestElement(text, 12, 25) -> true\", () => {\n  assert.strictEqual(hitTestElement(text, 12, 25), true);\n});\n\n// 8. hitTestElement(text, 500, 500) -> false\ntest(\"8. hitTestElement(text, 500, 500) -> false\", () => {\n  assert.strictEqual(hitTestElement(text, 500, 500), false);\n});\n\n// 9. hitTestElement(image, 39, 19) -> true\ntest(\"9. hitTestElement(image, 39, 19) -> true\", () => {\n  assert.strictEqual(hitTestElement(image, 39, 19), true);\n});\n\n// 10. hitTestElement(image, 44, 19, 6) -> true\ntest(\"10. hitTestElement(image, 44, 19, 6) -> true\", () => {\n  assert.strictEqual(hitTestElement(image, 44, 19, 6), true);\n});\n\n// 11. hitTestElement(image, 60, 19, 6) -> false\ntest(\"11. hitTestElement(image, 60, 19, 6) -> false\", () => {\n  assert.strictEqual(hitTestElement(image, 60, 19, 6), false);\n});\n\n// 12. findElementAt(doc, 900, 900) -> null\ntest(\"12. findElementAt(doc, 900, 900) -> null\", () => {\n  assert.strictEqual(findElementAt(doc, 900, 900), null);\n});\n\n// 13. selectionBounds([]) -> null\ntest(\"13. selectionBounds([]) -> null\", () => {\n  assert.strictEqual(selectionBounds([]), null);\n});\n\n// 14. findElementAt(reloaded, 100, 100) -> null\ntest(\"14. findElementAt(reloaded, 100, 100) -> null\", () => {\n  assert.strictEqual(findElementAt(reloaded, 100, 100), null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "hitTestElement(line, 150, 100) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(line, 150, 160) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(line, 202, 101, 4) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(outline, 2, 50) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: outline is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(outline, 50, 50) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: outline is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(filled, 50, 50) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: filled is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(text, 12, 25) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: text is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(text, 500, 500) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: text is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(image, 39, 19) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(image, 44, 19, 6) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(image, 60, 19, 6) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "findElementAt(doc, 900, 900) -> null",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: doc is not defined",
+       "actual": "(no value)",
+       "expected": "null"
+      },
+      {
+       "line": "selectionBounds([]) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "findElementAt(reloaded, 100, 100) -> null",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: reloaded is not defined",
+       "actual": "(no value)",
+       "expected": "null"
+      }
+     ],
+     "score": 1,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "hitTestElement(line, 150, 100) -> true: fail (execution failed: ReferenceError: line is not defined)",
+      "line 2": "hitTestElement(line, 150, 160) -> false: fail (execution failed: ReferenceError: line is not defined)",
+      "line 3": "hitTestElement(line, 202, 101, 4) -> true: fail (execution failed: ReferenceError: line is not defined)",
+      "line 4": "hitTestElement(outline, 2, 50) -> true: fail (execution failed: ReferenceError: outline is not defined)",
+      "line 5": "hitTestElement(outline, 50, 50) -> false: fail (execution failed: ReferenceError: outline is not defined)",
+      "line 6": "hitTestElement(filled, 50, 50) -> true: fail (execution failed: ReferenceError: filled is not defined)",
+      "line 7": "hitTestElement(text, 12, 25) -> true: fail (execution failed: ReferenceError: text is not defined)",
+      "line 8": "hitTestElement(text, 500, 500) -> false: fail (execution failed: ReferenceError: text is not defined)",
+      "line 9": "hitTestElement(image, 39, 19) -> true: fail (execution failed: ReferenceError: image is not defined)",
+      "line 10": "hitTestElement(image, 44, 19, 6) -> true: fail (execution failed: ReferenceError: image is not defined)",
+      "line 11": "hitTestElement(image, 60, 19, 6) -> false: fail (execution failed: ReferenceError: image is not defined)",
+      "line 12": "findElementAt(doc, 900, 900) -> null: fail (execution failed: ReferenceError: doc is not defined)",
+      "line 13": "selectionBounds([]) -> null: pass (returned null; expected null)",
+      "line 14": "findElementAt(reloaded, 100, 100) -> null: fail (execution failed: ReferenceError: reloaded is not defined)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-lesson-623e-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:6\n  findElementAt,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'findElementAt'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-1.test.ts (111.080735ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 117.440844\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1\n✖ tests/lesson-trial-lesson-1.test.ts (111.080735ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. hitTestElement(line, 150, 100) -> true (0.827ms)\n✔ 2. hitTestElement(line, 150, 160) -> false (0.099219ms)\n✔ 3. hitTestElement(line, 202, 101, 4) -> true (0.079848ms)\n✔ 4. hitTestElement(outline, 2, 50) -> true (0.146616ms)\n✔ 5. hitTestElement(outline, 50, 50) -> false (0.091157ms)\n✔ 6. hitTestElement(filled, 50, 50) -> true (0.238423ms)\n✔ 7. hitTestElement(text, 12, 25) -> true (0.086174ms)\n✔ 8. hitTestElement(text, 500, 500) -> false (0.089871ms)\n✔ 9. hitTestElement(image, 39, 19) -> true (0.095724ms)\n✔ 10. hitTestElement(image, 44, 19, 6) -> true (0.151718ms)\n✔ 11. hitTestElement(image, 60, 19, 6) -> false (0.084907ms)\n✔ 12. findElementAt(doc, 900, 900) -> null (0.130123ms)\n✔ 13. selectionBounds([]) -> null (0.102237ms)\n✔ 14. findElementAt(reloaded, 100, 100) -> null (0.068327ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.600072\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE=[{\"index\":1,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":2,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":3,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":4,\"passed\":false,\"error\":\"ReferenceError: outline is not defined\"},{\"index\":5,\"passed\":false,\"error\":\"ReferenceError: outline is not defined\"},{\"index\":6,\"passed\":false,\"error\":\"ReferenceError: filled is not defined\"},{\"index\":7,\"passed\":false,\"error\":\"ReferenceError: text is not defined\"},{\"index\":8,\"passed\":false,\"error\":\"ReferenceError: text is not defined\"},{\"index\":9,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":10,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":11,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":12,\"passed\":false,\"error\":\"ReferenceError: doc is not defined\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":false,\"error\":\"ReferenceError: reloaded is not defined\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 2,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 3,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 4,
+       "passed": false,
+       "error": "ReferenceError: outline is not defined"
+      },
+      {
+       "index": 5,
+       "passed": false,
+       "error": "ReferenceError: outline is not defined"
+      },
+      {
+       "index": 6,
+       "passed": false,
+       "error": "ReferenceError: filled is not defined"
+      },
+      {
+       "index": 7,
+       "passed": false,
+       "error": "ReferenceError: text is not defined"
+      },
+      {
+       "index": 8,
+       "passed": false,
+       "error": "ReferenceError: text is not defined"
+      },
+      {
+       "index": 9,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 10,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 11,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 12,
+       "passed": false,
+       "error": "ReferenceError: doc is not defined"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": false,
+       "error": "ReferenceError: reloaded is not defined"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:24:52.387Z",
+    "endedAt": "2026-12-16T14:24:57.980Z",
+    "minutes": 0.09
+   },
+   {
+    "trial": 2,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 4357,
+      "chars": 4281
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  duplicateElement,\n  elementBounds,\n  findElementAt,\n  hitTestElement,\n  removeElement,\n  replaceElement,\n  scaleElementAbout,\n  selectionBounds,\n  translateElement,\n} from \"../src/core/creative/SketchDocument\";\nimport type {\n  SketchStrokeTool,\n  SketchShapeKind,\n  SketchPoint,\n  SketchStroke,\n  SketchTextElement,\n  SketchImageElement,\n  SketchElement,\n  SketchLayer,\n  SketchDocument,\n  SketchExportFormat,\n  SketchBounds,\n} from \"../src/core/creative/SketchDocument\";\n\n// sample elements ---------------------------------------------------------\n\nconst line: SketchStroke = {\n  id: \"line-1\",\n  kind: \"stroke\",\n  tool: \"line\" as SketchStrokeTool,\n  color: \"#000\",\n  size: 2,\n  opacity: 1,\n  points: [\n    { x: 100, y: 100 },\n    { x: 200, y: 100 },\n  ],\n  erase: false,\n};\n\nconst outline: SketchStroke = {\n  id: \"rect-1\",\n  kind: \"stroke\",\n  tool: \"pencil\" as SketchStrokeTool,\n  color: \"#000\",\n  size: 2,\n  opacity: 1,\n  points: [\n    { x: 0, y: 0 },\n    { x: 100, y: 100 },\n  ],\n  shape: \"rect\" as SketchShapeKind,\n  erase: false,\n};\n\nconst filled: SketchStroke = {\n  ...outline,\n  id: \"filled-1\",\n  fill: true,\n};\n\nconst text: SketchTextElement = {\n  id: \"text-1\",\n  kind: \"text\",\n  text: \"hello\",\n  x: 10,\n  y: 20,\n  color: \"#000\",\n  fontSize: 12,\n};\n\nconst image: SketchImageElement = {\n  id: \"img-1\",\n  kind: \"image\",\n  x: 30,\n  y: 10,\n  width: 20,\n  height: 20,\n  dataUrl: \"data:image/png;base64,\",\n};\n\nconst layer: SketchLayer = {\n  id: \"layer-1\",\n  name: \"Layer 1\",\n  visible: true,\n  opacity: 1,\n  locked: false,\n  elements: [line, outline, filled, text, image],\n};\n\nconst doc: SketchDocument = {\n  id: \"doc-1\",\n  name: \"TestDoc\",\n  width: 500,\n  height: 500,\n  background: \"#fff\",\n  layers: [layer],\n  activeLayerId: layer.id,\n  createdAt: Date.now(),\n  updatedAt: Date.now(),\n};\n\nconst reloaded: SketchDocument = {\n  ...doc,\n  layers: [{ ...layer, elements: [] }], // empty document after removal\n};\n\n// 1. hitTestElement(line, 150, 100) -> true\ntest(\"1. hitTestElement(line, 150, 100) -> true\", () => {\n  assert.equal(hitTestElement(line, 150, 100), true);\n});\n\n// 2. hitTestElement(line, 150, 160) -> false\ntest(\"2. hitTestElement(line, 150, 160) -> false\", () => {\n  assert.equal(hitTestElement(line, 150, 160), false);\n});\n\n// 3. hitTestElement(line, 202, 101, 4) -> true\ntest(\"3. hitTestElement(line, 202, 101, 4) -> true\", () => {\n  assert.equal(hitTestElement(line, 202, 101, 4), true);\n});\n\n// 4. hitTestElement(outline, 2, 50) -> true\ntest(\"4. hitTestElement(outline, 2, 50) -> true\", () => {\n  assert.equal(hitTestElement(outline, 2, 50), true);\n});\n\n// 5. hitTestElement(outline, 50, 50) -> false\ntest(\"5. hitTestElement(outline, 50, 50) -> false\", () => {\n  assert.equal(hitTestElement(outline, 50, 50), false);\n});\n\n// 6. hitTestElement(filled, 50, 50) -> true\ntest(\"6. hitTestElement(filled, 50, 50) -> true\", () => {\n  assert.equal(hitTestElement(filled, 50, 50), true);\n});\n\n// 7. hitTestElement(text, 12, 25) -> true\ntest(\"7. hitTestElement(text, 12, 25) -> true\", () => {\n  assert.equal(hitTestElement(text, 12, 25), true);\n});\n\n// 8. hitTestElement(text, 500, 500) -> false\ntest(\"8. hitTestElement(text, 500, 500) -> false\", () => {\n  assert.equal(hitTestElement(text, 500, 500), false);\n});\n\n// 9. hitTestElement(image, 39, 19) -> true\ntest(\"9. hitTestElement(image, 39, 19) -> true\", () => {\n  assert.equal(hitTestElement(image, 39, 19), true);\n});\n\n// 10. hitTestElement(image, 44, 19, 6) -> true\ntest(\"10. hitTestElement(image, 44, 19, 6) -> true\", () => {\n  assert.equal(hitTestElement(image, 44, 19, 6), true);\n});\n\n// 11. hitTestElement(image, 60, 19, 6) -> false\ntest(\"11. hitTestElement(image, 60, 19, 6) -> false\", () => {\n  assert.equal(hitTestElement(image, 60, 19, 6), false);\n});\n\n// 12. findElementAt(doc, 900, 900) -> null\ntest(\"12. findElementAt(doc, 900, 900) -> null\", () => {\n  assert.equal(findElementAt(doc, 900, 900), null);\n});\n\n// 13. selectionBounds([]) -> null\ntest(\"13. selectionBounds([]) -> null\", () => {\n  assert.equal(selectionBounds([]), null);\n});\n\n// 14. findElementAt(reloaded, 100, 100) -> null\ntest(\"14. findElementAt(reloaded, 100, 100) -> null\", () => {\n  assert.equal(findElementAt(reloaded, 100, 100), null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "hitTestElement(line, 150, 100) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(line, 150, 160) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(line, 202, 101, 4) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(outline, 2, 50) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: outline is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(outline, 50, 50) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: outline is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(filled, 50, 50) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: filled is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(text, 12, 25) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: text is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(text, 500, 500) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: text is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(image, 39, 19) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(image, 44, 19, 6) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(image, 60, 19, 6) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "findElementAt(doc, 900, 900) -> null",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: doc is not defined",
+       "actual": "(no value)",
+       "expected": "null"
+      },
+      {
+       "line": "selectionBounds([]) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "findElementAt(reloaded, 100, 100) -> null",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: reloaded is not defined",
+       "actual": "(no value)",
+       "expected": "null"
+      }
+     ],
+     "score": 1,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "hitTestElement(line, 150, 100) -> true: fail (execution failed: ReferenceError: line is not defined)",
+      "line 2": "hitTestElement(line, 150, 160) -> false: fail (execution failed: ReferenceError: line is not defined)",
+      "line 3": "hitTestElement(line, 202, 101, 4) -> true: fail (execution failed: ReferenceError: line is not defined)",
+      "line 4": "hitTestElement(outline, 2, 50) -> true: fail (execution failed: ReferenceError: outline is not defined)",
+      "line 5": "hitTestElement(outline, 50, 50) -> false: fail (execution failed: ReferenceError: outline is not defined)",
+      "line 6": "hitTestElement(filled, 50, 50) -> true: fail (execution failed: ReferenceError: filled is not defined)",
+      "line 7": "hitTestElement(text, 12, 25) -> true: fail (execution failed: ReferenceError: text is not defined)",
+      "line 8": "hitTestElement(text, 500, 500) -> false: fail (execution failed: ReferenceError: text is not defined)",
+      "line 9": "hitTestElement(image, 39, 19) -> true: fail (execution failed: ReferenceError: image is not defined)",
+      "line 10": "hitTestElement(image, 44, 19, 6) -> true: fail (execution failed: ReferenceError: image is not defined)",
+      "line 11": "hitTestElement(image, 60, 19, 6) -> false: fail (execution failed: ReferenceError: image is not defined)",
+      "line 12": "findElementAt(doc, 900, 900) -> null: fail (execution failed: ReferenceError: doc is not defined)",
+      "line 13": "selectionBounds([]) -> null: pass (returned null; expected null)",
+      "line 14": "findElementAt(reloaded, 100, 100) -> null: fail (execution failed: ReferenceError: reloaded is not defined)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-lesson-623e-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:6\n  findElementAt,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'findElementAt'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-2.test.ts (109.370107ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 115.681908\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:1\n✖ tests/lesson-trial-lesson-2.test.ts (109.370107ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. hitTestElement(line, 150, 100) -> true (0.855908ms)\n✔ 2. hitTestElement(line, 150, 160) -> false (0.1002ms)\n✔ 3. hitTestElement(line, 202, 101, 4) -> true (0.084366ms)\n✔ 4. hitTestElement(outline, 2, 50) -> true (0.141282ms)\n✔ 5. hitTestElement(outline, 50, 50) -> false (0.10991ms)\n✔ 6. hitTestElement(filled, 50, 50) -> true (0.092211ms)\n✔ 7. hitTestElement(text, 12, 25) -> true (0.080508ms)\n✔ 8. hitTestElement(text, 500, 500) -> false (0.097676ms)\n✔ 9. hitTestElement(image, 39, 19) -> true (0.100954ms)\n✔ 10. hitTestElement(image, 44, 19, 6) -> true (0.133424ms)\n✔ 11. hitTestElement(image, 60, 19, 6) -> false (0.082446ms)\n✔ 12. findElementAt(doc, 900, 900) -> null (0.130219ms)\n✔ 13. selectionBounds([]) -> null (0.104039ms)\n✔ 14. findElementAt(reloaded, 100, 100) -> null (0.068128ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 138.941184\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE=[{\"index\":1,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":2,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":3,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":4,\"passed\":false,\"error\":\"ReferenceError: outline is not defined\"},{\"index\":5,\"passed\":false,\"error\":\"ReferenceError: outline is not defined\"},{\"index\":6,\"passed\":false,\"error\":\"ReferenceError: filled is not defined\"},{\"index\":7,\"passed\":false,\"error\":\"ReferenceError: text is not defined\"},{\"index\":8,\"passed\":false,\"error\":\"ReferenceError: text is not defined\"},{\"index\":9,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":10,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":11,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":12,\"passed\":false,\"error\":\"ReferenceError: doc is not defined\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":false,\"error\":\"ReferenceError: reloaded is not defined\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 2,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 3,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 4,
+       "passed": false,
+       "error": "ReferenceError: outline is not defined"
+      },
+      {
+       "index": 5,
+       "passed": false,
+       "error": "ReferenceError: outline is not defined"
+      },
+      {
+       "index": 6,
+       "passed": false,
+       "error": "ReferenceError: filled is not defined"
+      },
+      {
+       "index": 7,
+       "passed": false,
+       "error": "ReferenceError: text is not defined"
+      },
+      {
+       "index": 8,
+       "passed": false,
+       "error": "ReferenceError: text is not defined"
+      },
+      {
+       "index": 9,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 10,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 11,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 12,
+       "passed": false,
+       "error": "ReferenceError: doc is not defined"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": false,
+       "error": "ReferenceError: reloaded is not defined"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:25:42.988Z",
+    "endedAt": "2026-12-16T14:25:49.162Z",
+    "minutes": 0.1
+   },
+   {
+    "trial": 3,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 3876,
+      "chars": 4493
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  duplicateElement,\n  elementBounds,\n  findElementAt,\n  hitTestElement,\n  removeElement,\n  replaceElement,\n  scaleElementAbout,\n  selectionBounds,\n  translateElement,\n} from \"../src/core/creative/SketchDocument\";\nimport type {\n  SketchStrokeTool,\n  SketchShapeKind,\n  SketchPoint,\n  SketchStroke,\n  SketchTextElement,\n  SketchImageElement,\n  SketchElement,\n  SketchLayer,\n  SketchDocument,\n  SketchExportFormat,\n  SketchBounds,\n} from \"../src/core/creative/SketchDocument\";\n\n// Sample elements for testing\nconst line: SketchStroke = {\n  id: \"line-1\",\n  kind: \"stroke\",\n  tool: \"pencil\",\n  color: \"#000000\",\n  size: 5,\n  opacity: 1,\n  points: [{ x: 100, y: 100 }, { x: 200, y: 100 }],\n  erase: false,\n};\n\nconst outline: SketchStroke = {\n  id: \"outline-1\",\n  kind: \"stroke\",\n  tool: \"pen\",\n  color: \"#ff0000\",\n  size: 4,\n  opacity: 1,\n  points: [{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 100, y: 100 }, { x: 100, y: 0 }, { x: 0, y: 0 }],\n  shape: \"rect\",\n  erase: false,\n};\n\nconst filled: SketchStroke = {\n  id: \"filled-1\",\n  kind: \"stroke\",\n  tool: \"brush\",\n  color: \"#00ff00\",\n  size: 4,\n  opacity: 1,\n  points: [{ x: 40, y: 40 }, { x: 60, y: 40 }, { x: 60, y: 60 }, { x: 40, y: 60 }, { x: 40, y: 40 }],\n  shape: \"rect\",\n  fill: true,\n  erase: false,\n};\n\nconst text: SketchTextElement = {\n  id: \"text-1\",\n  kind: \"text\",\n  text: \"Hello\",\n  x: 10,\n  y: 20,\n  color: \"#0000ff\",\n  fontSize: 12,\n};\n\nconst image: SketchImageElement = {\n  id: \"image-1\",\n  kind: \"image\",\n  x: 30,\n  y: 10,\n  width: 20,\n  height: 20,\n  dataUrl: \"data:image/png;base64,iVBORw0KGgo=\",\n};\n\nconst doc: SketchDocument = {\n  id: \"doc-1\",\n  name: \"TestDoc\",\n  width: 500,\n  height: 500,\n  background: \"#ffffff\",\n  layers: [\n    {\n      id: \"layer-1\",\n      name: \"Layer 1\",\n      visible: true,\n      opacity: 1,\n      locked: false,\n      elements: [line, outline, filled, text, image],\n    },\n  ],\n  activeLayerId: \"layer-1\",\n  createdAt: Date.now(),\n  updatedAt: Date.now(),\n};\n\nconst reloaded: SketchDocument = {\n  ...doc,\n  layers: [{ ...doc.layers[0], elements: [] }],\n};\n\n// 1. hitTestElement(line, 150, 100) -> true\ntest(\"1. hitTestElement(line, 150, 100) -> true\", () => {\n  assert.strictEqual(hitTestElement(line, 150, 100), true);\n});\n\n// 2. hitTestElement(line, 150, 160) -> false\ntest(\"2. hitTestElement(line, 150, 160) -> false\", () => {\n  assert.strictEqual(hitTestElement(line, 150, 160), false);\n});\n\n// 3. hitTestElement(line, 202, 101, 4) -> true\ntest(\"3. hitTestElement(line, 202, 101, 4) -> true\", () => {\n  assert.strictEqual(hitTestElement(line, 202, 101, 4), true);\n});\n\n// 4. hitTestElement(outline, 2, 50) -> true\ntest(\"4. hitTestElement(outline, 2, 50) -> true\", () => {\n  assert.strictEqual(hitTestElement(outline, 2, 50), true);\n});\n\n// 5. hitTestElement(outline, 50, 50) -> false\ntest(\"5. hitTestElement(outline, 50, 50) -> false\", () => {\n  assert.strictEqual(hitTestElement(outline, 50, 50), false);\n});\n\n// 6. hitTestElement(filled, 50, 50) -> true\ntest(\"6. hitTestElement(filled, 50, 50) -> true\", () => {\n  assert.strictEqual(hitTestElement(filled, 50, 50), true);\n});\n\n// 7. hitTestElement(text, 12, 25) -> true\ntest(\"7. hitTestElement(text, 12, 25) -> true\", () => {\n  assert.strictEqual(hitTestElement(text, 12, 25), true);\n});\n\n// 8. hitTestElement(text, 500, 500) -> false\ntest(\"8. hitTestElement(text, 500, 500) -> false\", () => {\n  assert.strictEqual(hitTestElement(text, 500, 500), false);\n});\n\n// 9. hitTestElement(image, 39, 19) -> true\ntest(\"9. hitTestElement(image, 39, 19) -> true\", () => {\n  assert.strictEqual(hitTestElement(image, 39, 19), true);\n});\n\n// 10. hitTestElement(image, 44, 19, 6) -> true\ntest(\"10. hitTestElement(image, 44, 19, 6) -> true\", () => {\n  assert.strictEqual(hitTestElement(image, 44, 19, 6), true);\n});\n\n// 11. hitTestElement(image, 60, 19, 6) -> false\ntest(\"11. hitTestElement(image, 60, 19, 6) -> false\", () => {\n  assert.strictEqual(hitTestElement(image, 60, 19, 6), false);\n});\n\n// 12. findElementAt(doc, 900, 900) -> null\ntest(\"12. findElementAt(doc, 900, 900) -> null\", () => {\n  assert.strictEqual(findElementAt(doc, 900, 900), null);\n});\n\n// 13. selectionBounds([]) -> null\ntest(\"13. selectionBounds([]) -> null\", () => {\n  assert.strictEqual(selectionBounds([]), null);\n});\n\n// 14. findElementAt(reloaded, 100, 100) -> null\ntest(\"14. findElementAt(reloaded, 100, 100) -> null\", () => {\n  assert.strictEqual(findElementAt(reloaded, 100, 100), null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "hitTestElement(line, 150, 100) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(line, 150, 160) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(line, 202, 101, 4) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(outline, 2, 50) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: outline is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(outline, 50, 50) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: outline is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(filled, 50, 50) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: filled is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(text, 12, 25) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: text is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(text, 500, 500) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: text is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(image, 39, 19) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(image, 44, 19, 6) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(image, 60, 19, 6) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "findElementAt(doc, 900, 900) -> null",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: doc is not defined",
+       "actual": "(no value)",
+       "expected": "null"
+      },
+      {
+       "line": "selectionBounds([]) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "findElementAt(reloaded, 100, 100) -> null",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: reloaded is not defined",
+       "actual": "(no value)",
+       "expected": "null"
+      }
+     ],
+     "score": 1,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "hitTestElement(line, 150, 100) -> true: fail (execution failed: ReferenceError: line is not defined)",
+      "line 2": "hitTestElement(line, 150, 160) -> false: fail (execution failed: ReferenceError: line is not defined)",
+      "line 3": "hitTestElement(line, 202, 101, 4) -> true: fail (execution failed: ReferenceError: line is not defined)",
+      "line 4": "hitTestElement(outline, 2, 50) -> true: fail (execution failed: ReferenceError: outline is not defined)",
+      "line 5": "hitTestElement(outline, 50, 50) -> false: fail (execution failed: ReferenceError: outline is not defined)",
+      "line 6": "hitTestElement(filled, 50, 50) -> true: fail (execution failed: ReferenceError: filled is not defined)",
+      "line 7": "hitTestElement(text, 12, 25) -> true: fail (execution failed: ReferenceError: text is not defined)",
+      "line 8": "hitTestElement(text, 500, 500) -> false: fail (execution failed: ReferenceError: text is not defined)",
+      "line 9": "hitTestElement(image, 39, 19) -> true: fail (execution failed: ReferenceError: image is not defined)",
+      "line 10": "hitTestElement(image, 44, 19, 6) -> true: fail (execution failed: ReferenceError: image is not defined)",
+      "line 11": "hitTestElement(image, 60, 19, 6) -> false: fail (execution failed: ReferenceError: image is not defined)",
+      "line 12": "findElementAt(doc, 900, 900) -> null: fail (execution failed: ReferenceError: doc is not defined)",
+      "line 13": "selectionBounds([]) -> null: pass (returned null; expected null)",
+      "line 14": "findElementAt(reloaded, 100, 100) -> null: fail (execution failed: ReferenceError: reloaded is not defined)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-lesson-623e-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:6\n  findElementAt,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'findElementAt'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-3.test.ts (108.069238ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 114.346177\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:1\n✖ tests/lesson-trial-lesson-3.test.ts (108.069238ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. hitTestElement(line, 150, 100) -> true (0.828624ms)\n✔ 2. hitTestElement(line, 150, 160) -> false (0.094785ms)\n✔ 3. hitTestElement(line, 202, 101, 4) -> true (0.08123ms)\n✔ 4. hitTestElement(outline, 2, 50) -> true (0.137255ms)\n✔ 5. hitTestElement(outline, 50, 50) -> false (0.098166ms)\n✔ 6. hitTestElement(filled, 50, 50) -> true (0.092902ms)\n✔ 7. hitTestElement(text, 12, 25) -> true (0.081416ms)\n✔ 8. hitTestElement(text, 500, 500) -> false (0.087508ms)\n✔ 9. hitTestElement(image, 39, 19) -> true (0.105131ms)\n✔ 10. hitTestElement(image, 44, 19, 6) -> true (0.140767ms)\n✔ 11. hitTestElement(image, 60, 19, 6) -> false (0.080648ms)\n✔ 12. findElementAt(doc, 900, 900) -> null (0.14253ms)\n✔ 13. selectionBounds([]) -> null (0.122124ms)\n✔ 14. findElementAt(reloaded, 100, 100) -> null (0.067905ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 130.477637\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE=[{\"index\":1,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":2,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":3,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":4,\"passed\":false,\"error\":\"ReferenceError: outline is not defined\"},{\"index\":5,\"passed\":false,\"error\":\"ReferenceError: outline is not defined\"},{\"index\":6,\"passed\":false,\"error\":\"ReferenceError: filled is not defined\"},{\"index\":7,\"passed\":false,\"error\":\"ReferenceError: text is not defined\"},{\"index\":8,\"passed\":false,\"error\":\"ReferenceError: text is not defined\"},{\"index\":9,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":10,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":11,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":12,\"passed\":false,\"error\":\"ReferenceError: doc is not defined\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":false,\"error\":\"ReferenceError: reloaded is not defined\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 2,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 3,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 4,
+       "passed": false,
+       "error": "ReferenceError: outline is not defined"
+      },
+      {
+       "index": 5,
+       "passed": false,
+       "error": "ReferenceError: outline is not defined"
+      },
+      {
+       "index": 6,
+       "passed": false,
+       "error": "ReferenceError: filled is not defined"
+      },
+      {
+       "index": 7,
+       "passed": false,
+       "error": "ReferenceError: text is not defined"
+      },
+      {
+       "index": 8,
+       "passed": false,
+       "error": "ReferenceError: text is not defined"
+      },
+      {
+       "index": 9,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 10,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 11,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 12,
+       "passed": false,
+       "error": "ReferenceError: doc is not defined"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": false,
+       "error": "ReferenceError: reloaded is not defined"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:26:34.164Z",
+    "endedAt": "2026-12-16T14:26:39.774Z",
+    "minutes": 0.09
+   },
+   {
+    "trial": 4,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 4124,
+      "chars": 4438
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  duplicateElement,\n  elementBounds,\n  findElementAt,\n  hitTestElement,\n  removeElement,\n  replaceElement,\n  scaleElementAbout,\n  selectionBounds,\n  translateElement,\n} from \"../src/core/creative/SketchDocument\";\nimport type {\n  SketchStrokeTool,\n  SketchShapeKind,\n  SketchPoint,\n  SketchStroke,\n  SketchTextElement,\n  SketchImageElement,\n  SketchElement,\n  SketchLayer,\n  SketchDocument,\n  SketchExportFormat,\n  SketchBounds,\n} from \"../src/core/creative/SketchDocument\";\n\n// Sample elements for testing\nconst line: SketchStroke = {\n  id: \"line-1\",\n  kind: \"stroke\",\n  tool: \"pencil\" as SketchStrokeTool,\n  color: \"#000000\",\n  size: 2,\n  opacity: 1,\n  points: [{ x: 100, y: 100 }, { x: 200, y: 100 }],\n  erase: false,\n};\n\nconst outline: SketchStroke = {\n  id: \"outline-1\",\n  kind: \"stroke\",\n  tool: \"pen\" as SketchStrokeTool,\n  color: \"#ff0000\",\n  size: 4,\n  opacity: 1,\n  points: [{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 100, y: 100 }, { x: 100, y: 0 }, { x: 0, y: 0 }],\n  erase: false,\n};\n\nconst filled: SketchStroke = {\n  id: \"filled-1\",\n  kind: \"stroke\",\n  tool: \"brush\" as SketchStrokeTool,\n  color: \"#00ff00\",\n  size: 4,\n  opacity: 1,\n  points: [{ x: 40, y: 40 }, { x: 60, y: 40 }, { x: 60, y: 60 }, { x: 40, y: 60 }, { x: 40, y: 40 }],\n  fill: true,\n  erase: false,\n};\n\nconst text: SketchTextElement = {\n  id: \"text-1\",\n  kind: \"text\",\n  text: \"Hello\",\n  x: 10,\n  y: 20,\n  color: \"#0000ff\",\n  fontSize: 12,\n};\n\nconst image: SketchImageElement = {\n  id: \"image-1\",\n  kind: \"image\",\n  x: 30,\n  y: 10,\n  width: 20,\n  height: 20,\n  dataUrl: \"data:image/png;base64,iVBORw0KGgo=\",\n};\n\nconst layer: SketchLayer = {\n  id: \"layer-1\",\n  name: \"Layer 1\",\n  visible: true,\n  opacity: 1,\n  locked: false,\n  elements: [line, outline, filled, text, image],\n};\n\nconst doc: SketchDocument = {\n  id: \"doc-1\",\n  name: \"TestDoc\",\n  width: 1200,\n  height: 900,\n  background: \"#ffffff\",\n  layers: [layer],\n  activeLayerId: layer.id,\n  createdAt: Date.now(),\n  updatedAt: Date.now(),\n};\n\nconst reloaded: SketchDocument = { ...doc, layers: [{ ...layer, elements: [] }] };\n\n// 1. hitTestElement(line, 150, 100) -> true\ntest(\"1. hitTestElement(line, 150, 100) -> true\", () => {\n  assert.equal(hitTestElement(line, 150, 100), true);\n});\n\n// 2. hitTestElement(line, 150, 160) -> false\ntest(\"2. hitTestElement(line, 150, 160) -> false\", () => {\n  assert.equal(hitTestElement(line, 150, 160), false);\n});\n\n// 3. hitTestElement(line, 202, 101, 4) -> true\ntest(\"3. hitTestElement(line, 202, 101, 4) -> true\", () => {\n  assert.equal(hitTestElement(line, 202, 101, 4), true);\n});\n\n// 4. hitTestElement(outline, 2, 50) -> true\ntest(\"4. hitTestElement(outline, 2, 50) -> true\", () => {\n  assert.equal(hitTestElement(outline, 2, 50), true);\n});\n\n// 5. hitTestElement(outline, 50, 50) -> false\ntest(\"5. hitTestElement(outline, 50, 50) -> false\", () => {\n  assert.equal(hitTestElement(outline, 50, 50), false);\n});\n\n// 6. hitTestElement(filled, 50, 50) -> true\ntest(\"6. hitTestElement(filled, 50, 50) -> true\", () => {\n  assert.equal(hitTestElement(filled, 50, 50), true);\n});\n\n// 7. hitTestElement(text, 12, 25) -> true\ntest(\"7. hitTestElement(text, 12, 25) -> true\", () => {\n  assert.equal(hitTestElement(text, 12, 25), true);\n});\n\n// 8. hitTestElement(text, 500, 500) -> false\ntest(\"8. hitTestElement(text, 500, 500) -> false\", () => {\n  assert.equal(hitTestElement(text, 500, 500), false);\n});\n\n// 9. hitTestElement(image, 39, 19) -> true\ntest(\"9. hitTestElement(image, 39, 19) -> true\", () => {\n  assert.equal(hitTestElement(image, 39, 19), true);\n});\n\n// 10. hitTestElement(image, 44, 19, 6) -> true\ntest(\"10. hitTestElement(image, 44, 19, 6) -> true\", () => {\n  assert.equal(hitTestElement(image, 44, 19, 6), true);\n});\n\n// 11. hitTestElement(image, 60, 19, 6) -> false\ntest(\"11. hitTestElement(image, 60, 19, 6) -> false\", () => {\n  assert.equal(hitTestElement(image, 60, 19, 6), false);\n});\n\n// 12. findElementAt(doc, 900, 900) -> null\ntest(\"12. findElementAt(doc, 900, 900) -> null\", () => {\n  assert.strictEqual(findElementAt(doc, 900, 900), null);\n});\n\n// 13. selectionBounds([]) -> null\ntest(\"13. selectionBounds([]) -> null\", () => {\n  assert.strictEqual(selectionBounds([]), null);\n});\n\n// 14. findElementAt(reloaded, 100, 100) -> null\ntest(\"14. findElementAt(reloaded, 100, 100) -> null\", () => {\n  assert.strictEqual(findElementAt(reloaded, 100, 100), null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "hitTestElement(line, 150, 100) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(line, 150, 160) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(line, 202, 101, 4) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(outline, 2, 50) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: outline is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(outline, 50, 50) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: outline is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(filled, 50, 50) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: filled is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(text, 12, 25) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: text is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(text, 500, 500) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: text is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(image, 39, 19) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(image, 44, 19, 6) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(image, 60, 19, 6) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "findElementAt(doc, 900, 900) -> null",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: doc is not defined",
+       "actual": "(no value)",
+       "expected": "null"
+      },
+      {
+       "line": "selectionBounds([]) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "findElementAt(reloaded, 100, 100) -> null",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: reloaded is not defined",
+       "actual": "(no value)",
+       "expected": "null"
+      }
+     ],
+     "score": 1,
+     "total": 14,
+     "pass": false,
+     "redGreen": false,
+     "detail": {
+      "line 1": "hitTestElement(line, 150, 100) -> true: fail (execution failed: ReferenceError: line is not defined)",
+      "line 2": "hitTestElement(line, 150, 160) -> false: fail (execution failed: ReferenceError: line is not defined)",
+      "line 3": "hitTestElement(line, 202, 101, 4) -> true: fail (execution failed: ReferenceError: line is not defined)",
+      "line 4": "hitTestElement(outline, 2, 50) -> true: fail (execution failed: ReferenceError: outline is not defined)",
+      "line 5": "hitTestElement(outline, 50, 50) -> false: fail (execution failed: ReferenceError: outline is not defined)",
+      "line 6": "hitTestElement(filled, 50, 50) -> true: fail (execution failed: ReferenceError: filled is not defined)",
+      "line 7": "hitTestElement(text, 12, 25) -> true: fail (execution failed: ReferenceError: text is not defined)",
+      "line 8": "hitTestElement(text, 500, 500) -> false: fail (execution failed: ReferenceError: text is not defined)",
+      "line 9": "hitTestElement(image, 39, 19) -> true: fail (execution failed: ReferenceError: image is not defined)",
+      "line 10": "hitTestElement(image, 44, 19, 6) -> true: fail (execution failed: ReferenceError: image is not defined)",
+      "line 11": "hitTestElement(image, 60, 19, 6) -> false: fail (execution failed: ReferenceError: image is not defined)",
+      "line 12": "findElementAt(doc, 900, 900) -> null: fail (execution failed: ReferenceError: doc is not defined)",
+      "line 13": "selectionBounds([]) -> null: pass (returned null; expected null)",
+      "line 14": "findElementAt(reloaded, 100, 100) -> null: fail (execution failed: ReferenceError: reloaded is not defined)",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-lesson-623e-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:6\n  findElementAt,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'findElementAt'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-4.test.ts (115.59391ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 121.936052\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1\n✖ tests/lesson-trial-lesson-4.test.ts (115.59391ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ 1. hitTestElement(line, 150, 100) -> true (0.851567ms)\n✔ 2. hitTestElement(line, 150, 160) -> false (0.095492ms)\n✔ 3. hitTestElement(line, 202, 101, 4) -> true (0.082062ms)\n✔ 4. hitTestElement(outline, 2, 50) -> true (0.074773ms)\n✔ 5. hitTestElement(outline, 50, 50) -> false (0.086096ms)\n✖ 6. hitTestElement(filled, 50, 50) -> true (1.576403ms)\n✔ 7. hitTestElement(text, 12, 25) -> true (0.147357ms)\n✔ 8. hitTestElement(text, 500, 500) -> false (0.098592ms)\n✔ 9. hitTestElement(image, 39, 19) -> true (0.123599ms)\n✔ 10. hitTestElement(image, 44, 19, 6) -> true (0.127875ms)\n✔ 11. hitTestElement(image, 60, 19, 6) -> false (0.08632ms)\n✔ 12. findElementAt(doc, 900, 900) -> null (0.126533ms)\n✔ 13. selectionBounds([]) -> null (0.097215ms)\n✔ 14. findElementAt(reloaded, 100, 100) -> null (0.075002ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.363217\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1715\n✖ 6. hitTestElement(filled, 50, 50) -> true (1.576403ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-lesson-623e-lesson-4-green/tests/lesson-trial-lesson-4.test.ts:133:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE=[{\"index\":1,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":2,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":3,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":4,\"passed\":false,\"error\":\"ReferenceError: outline is not defined\"},{\"index\":5,\"passed\":false,\"error\":\"ReferenceError: outline is not defined\"},{\"index\":6,\"passed\":false,\"error\":\"ReferenceError: filled is not defined\"},{\"index\":7,\"passed\":false,\"error\":\"ReferenceError: text is not defined\"},{\"index\":8,\"passed\":false,\"error\":\"ReferenceError: text is not defined\"},{\"index\":9,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":10,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":11,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":12,\"passed\":false,\"error\":\"ReferenceError: doc is not defined\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":false,\"error\":\"ReferenceError: reloaded is not defined\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 2,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 3,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 4,
+       "passed": false,
+       "error": "ReferenceError: outline is not defined"
+      },
+      {
+       "index": 5,
+       "passed": false,
+       "error": "ReferenceError: outline is not defined"
+      },
+      {
+       "index": 6,
+       "passed": false,
+       "error": "ReferenceError: filled is not defined"
+      },
+      {
+       "index": 7,
+       "passed": false,
+       "error": "ReferenceError: text is not defined"
+      },
+      {
+       "index": 8,
+       "passed": false,
+       "error": "ReferenceError: text is not defined"
+      },
+      {
+       "index": 9,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 10,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 11,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 12,
+       "passed": false,
+       "error": "ReferenceError: doc is not defined"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": false,
+       "error": "ReferenceError: reloaded is not defined"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:27:24.778Z",
+    "endedAt": "2026-12-16T14:27:30.817Z",
+    "minutes": 0.1
+   },
+   {
+    "trial": 5,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 3808,
+      "chars": 4387
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  duplicateElement,\n  elementBounds,\n  findElementAt,\n  hitTestElement,\n  removeElement,\n  replaceElement,\n  scaleElementAbout,\n  selectionBounds,\n  translateElement,\n} from \"../src/core/creative/SketchDocument\";\nimport type {\n  SketchStrokeTool,\n  SketchShapeKind,\n  SketchPoint,\n  SketchStroke,\n  SketchTextElement,\n  SketchImageElement,\n  SketchElement,\n  SketchLayer,\n  SketchDocument,\n  SketchExportFormat,\n  SketchBounds,\n} from \"../src/core/creative/SketchDocument\";\n\n// Mock elements matching the test expectations\nconst line: SketchStroke = {\n  id: \"line-1\",\n  kind: \"stroke\",\n  tool: \"pencil\" as SketchStrokeTool,\n  color: \"#000\",\n  size: 5,\n  opacity: 1,\n  points: [{ x: 100, y: 100 }, { x: 200, y: 100 }],\n  erase: false,\n};\n\nconst outline: SketchStroke = {\n  id: \"outline-1\",\n  kind: \"stroke\",\n  tool: \"pencil\" as SketchStrokeTool,\n  color: \"#000\",\n  size: 5,\n  opacity: 1,\n  points: [{ x: 0, y: 0 }, { x: 100, y: 0 }],\n  shape: \"rect\" as SketchShapeKind,\n  erase: false,\n};\n\nconst filled: SketchStroke = {\n  id: \"filled-1\",\n  kind: \"stroke\",\n  tool: \"pencil\" as SketchStrokeTool,\n  color: \"#000\",\n  size: 5,\n  opacity: 1,\n  points: [{ x: 40, y: 40 }, { x: 60, y: 60 }],\n  shape: \"rect\" as SketchShapeKind,\n  fill: true,\n  erase: false,\n};\n\nconst text: SketchTextElement = {\n  id: \"text-1\",\n  kind: \"text\",\n  text: \"hello\",\n  x: 10,\n  y: 20,\n  color: \"#000\",\n  fontSize: 12,\n};\n\nconst image: SketchImageElement = {\n  id: \"image-1\",\n  kind: \"image\",\n  x: 30,\n  y: 10,\n  width: 20,\n  height: 20,\n  dataUrl: \"data:image/png;base64,\",\n};\n\nconst doc: SketchDocument = {\n  id: \"doc-1\",\n  name: \"test\",\n  width: 1000,\n  height: 1000,\n  background: \"#fff\",\n  layers: [\n    {\n      id: \"layer-1\",\n      name: \"Layer 1\",\n      visible: true,\n      opacity: 1,\n      locked: false,\n      elements: [line, outline, filled, text, image],\n    },\n  ],\n  activeLayerId: \"layer-1\",\n  createdAt: Date.now(),\n  updatedAt: Date.now(),\n};\n\nconst reloaded: SketchDocument = { ...doc, layers: [] }; // empty layers for the last test\n\n// 1. hitTestElement(line, 150, 100) -> true\ntest(\"1. hitTestElement(line, 150, 100) -> true\", () => {\n  assert.equal(hitTestElement(line, 150, 100), true);\n});\n\n// 2. hitTestElement(line, 150, 160) -> false\ntest(\"2. hitTestElement(line, 150, 160) -> false\", () => {\n  assert.equal(hitTestElement(line, 150, 160), false);\n});\n\n// 3. hitTestElement(line, 202, 101, 4) -> true\ntest(\"3. hitTestElement(line, 202, 101, 4) -> true\", () => {\n  assert.equal(hitTestElement(line, 202, 101, 4), true);\n});\n\n// 4. hitTestElement(outline, 2, 50) -> true\ntest(\"4. hitTestElement(outline, 2, 50) -> true\", () => {\n  assert.equal(hitTestElement(outline, 2, 50), true);\n});\n\n// 5. hitTestElement(outline, 50, 50) -> false\ntest(\"5. hitTestElement(outline, 50, 50) -> false\", () => {\n  assert.equal(hitTestElement(outline, 50, 50), false);\n});\n\n// 6. hitTestElement(filled, 50, 50) -> true\ntest(\"6. hitTestElement(filled, 50, 50) -> true\", () => {\n  assert.equal(hitTestElement(filled, 50, 50), true);\n});\n\n// 7. hitTestElement(text, 12, 25) -> true\ntest(\"7. hitTestElement(text, 12, 25) -> true\", () => {\n  assert.equal(hitTestElement(text, 12, 25), true);\n});\n\n// 8. hitTestElement(text, 500, 500) -> false\ntest(\"8. hitTestElement(text, 500, 500) -> false\", () => {\n  assert.equal(hitTestElement(text, 500, 500), false);\n});\n\n// 9. hitTestElement(image, 39, 19) -> true\ntest(\"9. hitTestElement(image, 39, 19) -> true\", () => {\n  assert.equal(hitTestElement(image, 39, 19), true);\n});\n\n// 10. hitTestElement(image, 44, 19, 6) -> true\ntest(\"10. hitTestElement(image, 44, 19, 6) -> true\", () => {\n  assert.equal(hitTestElement(image, 44, 19, 6), true);\n});\n\n// 11. hitTestElement(image, 60, 19, 6) -> false\ntest(\"11. hitTestElement(image, 60, 19, 6) -> false\", () => {\n  assert.equal(hitTestElement(image, 60, 19, 6), false);\n});\n\n// 12. findElementAt(doc, 900, 900) -> null\ntest(\"12. findElementAt(doc, 900, 900) -> null\", () => {\n  assert.equal(findElementAt(doc, 900, 900), null);\n});\n\n// 13. selectionBounds([]) -> null\ntest(\"13. selectionBounds([]) -> null\", () => {\n  assert.equal(selectionBounds([]), null);\n});\n\n// 14. findElementAt(reloaded, 100, 100) -> null\ntest(\"14. findElementAt(reloaded, 100, 100) -> null\", () => {\n  assert.equal(findElementAt(reloaded, 100, 100), null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "hitTestElement(line, 150, 100) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(line, 150, 160) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(line, 202, 101, 4) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: line is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(outline, 2, 50) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: outline is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(outline, 50, 50) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: outline is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(filled, 50, 50) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: filled is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(text, 12, 25) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: text is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(text, 500, 500) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: text is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement(image, 39, 19) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(image, 44, 19, 6) -> true",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement(image, 60, 19, 6) -> false",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: image is not defined",
+       "actual": "(no value)",
+       "expected": "false"
+      },
+      {
+       "line": "findElementAt(doc, 900, 900) -> null",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: doc is not defined",
+       "actual": "(no value)",
+       "expected": "null"
+      },
+      {
+       "line": "selectionBounds([]) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "findElementAt(reloaded, 100, 100) -> null",
+       "passed": false,
+       "detail": "execution failed: ReferenceError: reloaded is not defined",
+       "actual": "(no value)",
+       "expected": "null"
+      }
+     ],
+     "score": 1,
+     "total": 14,
+     "pass": false,
+     "redGreen": false,
+     "detail": {
+      "line 1": "hitTestElement(line, 150, 100) -> true: fail (execution failed: ReferenceError: line is not defined)",
+      "line 2": "hitTestElement(line, 150, 160) -> false: fail (execution failed: ReferenceError: line is not defined)",
+      "line 3": "hitTestElement(line, 202, 101, 4) -> true: fail (execution failed: ReferenceError: line is not defined)",
+      "line 4": "hitTestElement(outline, 2, 50) -> true: fail (execution failed: ReferenceError: outline is not defined)",
+      "line 5": "hitTestElement(outline, 50, 50) -> false: fail (execution failed: ReferenceError: outline is not defined)",
+      "line 6": "hitTestElement(filled, 50, 50) -> true: fail (execution failed: ReferenceError: filled is not defined)",
+      "line 7": "hitTestElement(text, 12, 25) -> true: fail (execution failed: ReferenceError: text is not defined)",
+      "line 8": "hitTestElement(text, 500, 500) -> false: fail (execution failed: ReferenceError: text is not defined)",
+      "line 9": "hitTestElement(image, 39, 19) -> true: fail (execution failed: ReferenceError: image is not defined)",
+      "line 10": "hitTestElement(image, 44, 19, 6) -> true: fail (execution failed: ReferenceError: image is not defined)",
+      "line 11": "hitTestElement(image, 60, 19, 6) -> false: fail (execution failed: ReferenceError: image is not defined)",
+      "line 12": "findElementAt(doc, 900, 900) -> null: fail (execution failed: ReferenceError: doc is not defined)",
+      "line 13": "selectionBounds([]) -> null: pass (returned null; expected null)",
+      "line 14": "findElementAt(reloaded, 100, 100) -> null: fail (execution failed: ReferenceError: reloaded is not defined)",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-lesson-623e-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:6\n  findElementAt,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'findElementAt'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-5.test.ts (106.640932ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 113.080172\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:1\n✖ tests/lesson-trial-lesson-5.test.ts (106.640932ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ 1. hitTestElement(line, 150, 100) -> true (0.81965ms)\n✔ 2. hitTestElement(line, 150, 160) -> false (0.101959ms)\n✔ 3. hitTestElement(line, 202, 101, 4) -> true (0.082469ms)\n✖ 4. hitTestElement(outline, 2, 50) -> true (1.567505ms)\n✔ 5. hitTestElement(outline, 50, 50) -> false (0.097867ms)\n✔ 6. hitTestElement(filled, 50, 50) -> true (0.089077ms)\n✔ 7. hitTestElement(text, 12, 25) -> true (0.077392ms)\n✔ 8. hitTestElement(text, 500, 500) -> false (0.09097ms)\n✔ 9. hitTestElement(image, 39, 19) -> true (0.106936ms)\n✔ 10. hitTestElement(image, 44, 19, 6) -> true (0.155039ms)\n✔ 11. hitTestElement(image, 60, 19, 6) -> false (0.086729ms)\n✔ 12. findElementAt(doc, 900, 900) -> null (0.12492ms)\n✔ 13. selectionBounds([]) -> null (0.096021ms)\n✔ 14. findElementAt(reloaded, 100, 100) -> null (0.081442ms)\nℹ tests 14\nℹ suites 0\nℹ pass 13\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 138.252121\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:1391\n✖ 4. hitTestElement(outline, 2, 50) -> true (1.567505ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  false !== true\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-lesson-623e-lesson-5-green/tests/lesson-trial-lesson-5.test.ts:125:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE=[{\"index\":1,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":2,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":3,\"passed\":false,\"error\":\"ReferenceError: line is not defined\"},{\"index\":4,\"passed\":false,\"error\":\"ReferenceError: outline is not defined\"},{\"index\":5,\"passed\":false,\"error\":\"ReferenceError: outline is not defined\"},{\"index\":6,\"passed\":false,\"error\":\"ReferenceError: filled is not defined\"},{\"index\":7,\"passed\":false,\"error\":\"ReferenceError: text is not defined\"},{\"index\":8,\"passed\":false,\"error\":\"ReferenceError: text is not defined\"},{\"index\":9,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":10,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":11,\"passed\":false,\"error\":\"ReferenceError: image is not defined\"},{\"index\":12,\"passed\":false,\"error\":\"ReferenceError: doc is not defined\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":false,\"error\":\"ReferenceError: reloaded is not defined\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 2,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 3,
+       "passed": false,
+       "error": "ReferenceError: line is not defined"
+      },
+      {
+       "index": 4,
+       "passed": false,
+       "error": "ReferenceError: outline is not defined"
+      },
+      {
+       "index": 5,
+       "passed": false,
+       "error": "ReferenceError: outline is not defined"
+      },
+      {
+       "index": 6,
+       "passed": false,
+       "error": "ReferenceError: filled is not defined"
+      },
+      {
+       "index": 7,
+       "passed": false,
+       "error": "ReferenceError: text is not defined"
+      },
+      {
+       "index": 8,
+       "passed": false,
+       "error": "ReferenceError: text is not defined"
+      },
+      {
+       "index": 9,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 10,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 11,
+       "passed": false,
+       "error": "ReferenceError: image is not defined"
+      },
+      {
+       "index": 12,
+       "passed": false,
+       "error": "ReferenceError: doc is not defined"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": false,
+       "error": "ReferenceError: reloaded is not defined"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:28:15.823Z",
+    "endedAt": "2026-12-16T14:28:21.370Z",
+    "minutes": 0.09
+   }
+  ],
+  "summary": {
+   "pass": 3,
+   "counted": 5,
+   "scores": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "total": 14,
+   "mean": 1,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0.6
+  }
+ },
+ "rejected": null,
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T14:24:06.073Z",
+  "endedAt": "2026-12-16T14:28:21.370Z",
+  "minutes": 4.25
+ },
+ "router": [
+  {
+   "at": "2026-12-16T14:24:56.140Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 3750,
+   "chars": 4410,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:25:47.346Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 4357,
+   "chars": 4281,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:26:38.041Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 3876,
+   "chars": 4493,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:27:28.903Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 4124,
+   "chars": 4438,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:28:19.632Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 3808,
+   "chars": 4387,
+   "finishReason": "stop"
+  }
+ ]
+}

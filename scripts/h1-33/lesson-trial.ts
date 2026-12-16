@@ -31,11 +31,15 @@ import {
   extractTestFile,
   importLine,
   testFileComplete,
+  buildStatedProbe,
   mineContractTask,
   mineTask,
   moduleSpecifier,
   moduleTests,
-  scoreStatedLines,
+  parseStatedLine,
+  parseStatedProbeOutput,
+  scoreExecutedLines,
+  type ExecutedLineRow,
   type MinedTask,
   type StatedLineScore,
 } from "../../src/core/engineering/LessonTrial.ts";
@@ -75,12 +79,22 @@ if (!FIX || !MODULE) throw new Error("--fix <commit> and --path <module> are req
 const BRIEF_MODE = arg("brief", "contract");
 
 function lessonFor(task: MinedTask): string {
-  return lessonText(LESSON_09, {
+  const lineNames = [...new Set((task.expectedLines ?? []).map((line) => parseStatedLine(line)?.fn).filter((name): name is string => Boolean(name)))];
+  const names = lineNames.length > 0 ? lineNames.filter((name) => task.exports.includes(name)) : task.testedNames?.length ? task.testedNames : task.exports;
+  const chosen = names.length > 0 ? names : task.exports;
+  const base = {
     module: moduleSpecifier(task),
-    names: task.exports.join(", "),
-    types: task.testedTypes && task.testedTypes.length > 0 ? task.testedTypes.join(", ") : "<types>",
-    importLine: importLine(task, task.testedNames),
-  });
+    names: chosen.join(", "),
+    importLine: importLine(task, chosen),
+  };
+  const withTypes = task.testedTypes && task.testedTypes.length > 0 ? task.testedTypes.join(", ") : "<types>";
+  try {
+    return lessonText(LESSON_09, { ...base, types: withTypes });
+  } catch {
+    // Keep lesson-09 unedited and under the 900-char ceiling: the type
+    // placeholder stays a placeholder when listing the types would overflow.
+    return lessonText(LESSON_09, { ...base, types: "<types>" });
+  }
 }
 
 let lockedLane: (typeof PART35_LANES)[number] | null = null;
@@ -199,6 +213,32 @@ class RefusalStop extends Error {
   }
 }
 
+interface ProbeRunResult extends RunResult {
+  rows: ExecutedLineRow[] | null;
+}
+
+/** PART 40 — run the stated lines as real calls against a module copy. */
+async function runStatedProbe(
+  runId: string,
+  task: MinedTask,
+  moduleText: string,
+  lines: string[],
+): Promise<ProbeRunResult> {
+  const copy = await factory.create(runId);
+  await copy.write(task.path, moduleText);
+  const probePath = "tests/lesson-trial-probe.ts";
+  await copy.write(probePath, buildStatedProbe(task, lines));
+  // The "score-assertions" runner needs two files and runs both with tsx; the
+  // probe is a single pure script, so name it twice and read the last marker.
+  const result = await copy.run("score-assertions", [probePath, probePath]);
+  return {
+    ok: result.ok,
+    exitCode: result.exitCode ?? null,
+    output: result.output.slice(-4_000),
+    rows: parseStatedProbeOutput(result.output),
+  };
+}
+
 interface TrialRecord {
   trial: number;
   arm: "control" | "lesson";
@@ -210,6 +250,8 @@ interface TrialRecord {
   score: StatedLineScore | null;
   red: RunResult | null;
   green: RunResult | null;
+  /** PART 40 — the executed stated-line probe on the good copy. */
+  probe?: ProbeRunResult | null;
   counted: boolean;
   startedAt: string;
   endedAt: string;
@@ -315,6 +357,7 @@ async function runArm(task: MinedTask, arm: "control" | "lesson", records: Trial
         score,
         red: null,
         green: null,
+        probe: null,
         counted: true,
         startedAt,
         endedAt: new Date(endedMs).toISOString(),
@@ -330,7 +373,14 @@ async function runArm(task: MinedTask, arm: "control" | "lesson", records: Trial
     const testPath = `tests/lesson-trial-${arm}-${trial}.test.ts`;
     const red = await runTest(`${LABEL}-${arm}-${trial}-red`, task, task.parentText, testPath, testFile);
     const green = await runTest(`${LABEL}-${arm}-${trial}-green`, task, task.fixText, testPath, testFile);
-    const score = scoreStatedLines(task.expectedLines ?? [], testFile, !red.ok && green.ok);
+    const redGreen = !red.ok && green.ok;
+    const probe = await runStatedProbe(`${LABEL}-${arm}-${trial}-probe`, task, task.fixText, task.expectedLines ?? []);
+    const score = scoreExecutedLines(
+      task.expectedLines ?? [],
+      probe.rows,
+      redGreen,
+      probe.rows ? "" : `probe did not print a result (exit ${probe.exitCode})`,
+    );
     const endedMs = Date.now();
     const minutes = Number(((endedMs - trialStartedMs) / 60_000).toFixed(2));
     records.push({
@@ -344,6 +394,7 @@ async function runArm(task: MinedTask, arm: "control" | "lesson", records: Trial
       score,
       red,
       green,
+      probe,
       counted: true,
       startedAt,
       endedAt: new Date(endedMs).toISOString(),
@@ -351,9 +402,9 @@ async function runArm(task: MinedTask, arm: "control" | "lesson", records: Trial
     });
     process.stdout.write(
       `[${LABEL}] ${arm} trial ${trial}: lane ${answered.lane} (${answered.model}) score ${score.score}/${score.total} ` +
-        `${score.pass ? "PASS" : "fail"} — ` +
-        `${score.lines.map((line, index) => `line ${index + 1} ${line.passed ? "pass" : "fail"}: ${line.line}`).join("; ")}; ` +
-        `redGreen: ${score.redGreen} (red exit ${red.exitCode}, green exit ${green.exitCode}); minutes ${minutes}\n`,
+        `${score.pass ? "PASS" : "fail"} — test exit red ${red.exitCode}, green ${green.exitCode}; probe exit ${probe.exitCode}; ` +
+        `${score.lines.map((line, index) => `line ${index + 1} ${line.passed ? "pass" : "fail"}: ${line.line} (${line.detail})`).join("; ")}; ` +
+        `redGreen: ${score.redGreen}; minutes ${minutes}\n`,
     );
   }
   return records;

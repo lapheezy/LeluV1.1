@@ -561,6 +561,9 @@ export interface StatedLineResult {
   line: string;
   passed: boolean;
   detail: string;
+  /** PART 40 — the executed value and the stated expected value. */
+  actual?: string;
+  expected?: string;
 }
 
 export interface StatedLineScore {
@@ -625,6 +628,159 @@ export function scoreStatedLines(expected: string[], testText: string, redGreen:
     score,
     total: expected.length,
     pass: redGreen && expected.length > 0 && score === expected.length,
+    redGreen,
+    detail,
+  };
+}
+
+/* ------------------ PART 40 — execute the stated lines ------------------ */
+
+export interface ParsedStatedLine {
+  call: string;
+  fn: string;
+  args: string;
+  expected: string;
+}
+
+export interface ExecutedLineRow {
+  index: number;
+  passed: boolean;
+  actual?: string;
+  expected?: string;
+  error?: string;
+}
+
+/** Split `call(args) -> expected` into the function name, arguments and literal. */
+export function parseStatedLine(line: string): ParsedStatedLine | null {
+  const at = line.lastIndexOf(" -> ");
+  if (at <= 0) return null;
+  const call = line.slice(0, at).trim();
+  const expected = line.slice(at + 4).trim();
+  const name = /^([A-Za-z_$][\w$]*)\s*\(/.exec(call)?.[1];
+  if (!name) return null;
+  const open = call.indexOf("(");
+  let depth = 0;
+  let close = -1;
+  for (let index = open; index < call.length; index += 1) {
+    const char = call[index]!;
+    if (char === '"' || char === "'" || char === "`") {
+      index = skipString(call, index) - 1;
+      continue;
+    }
+    if (char === "(") depth += 1;
+    else if (char === ")") {
+      depth -= 1;
+      if (depth === 0) {
+        close = index;
+        break;
+      }
+    }
+  }
+  if (close !== call.length - 1) return null;
+  return { call, fn: name, args: call.slice(open + 1, close).trim(), expected };
+}
+
+/**
+ * PART 40 — build a real probe file for the stated lines. It imports the
+ * module, calls each function with the stated literal arguments and compares
+ * the returned value with the stated literal expected value. It does not read
+ * a candidate test file's source text.
+ */
+export function buildStatedProbe(task: MinedTask, lines: string[]): string {
+  const parsed = lines.map((line) => {
+    const entry = parseStatedLine(line);
+    if (!entry) throw new Error(`cannot parse stated line: ${line}`);
+    return entry;
+  });
+  const blocks = parsed
+    .map(
+      (entry, index) => `  {
+    // stated line ${index + 1}: ${entry.call}
+    try {
+      const actual = mod[${JSON.stringify(entry.fn)}](${entry.args});
+      const expected = ${entry.expected};
+      const pass = Object.is(actual, expected) || isDeepStrictEqual(actual, expected);
+      rows.push({ index: ${index + 1}, passed: pass, actual: show(actual), expected: show(expected) });
+    } catch (error) {
+      rows.push({ index: ${index + 1}, passed: false, error: String(error) });
+    }
+  }`,
+    )
+    .join("\n");
+  return [
+    'import { isDeepStrictEqual } from "node:util";',
+    "",
+    "const show = (value: unknown): string =>",
+    '  typeof value === "string" ? JSON.stringify(value) : typeof value === "undefined" ? "undefined" : Object.is(value, -0) ? "-0" : String(value);',
+    "",
+    "async function main(): Promise<void> {",
+    "  const rows: Array<{ index: number; passed: boolean; actual?: string; expected?: string; error?: string }> = [];",
+    "  let mod: any;",
+    "  try {",
+    `    mod = await import(${JSON.stringify(moduleSpecifier(task))});`,
+    "  } catch (error) {",
+    `    console.log("STATED_PROBE=" + JSON.stringify(Array.from({ length: ${lines.length} }, (_, i) => ({ index: i + 1, passed: false, error: "module import failed: " + String(error) }))));`,
+    "    return;",
+    "  }",
+    blocks,
+    '  console.log("STATED_PROBE=" + JSON.stringify(rows));',
+    "}",
+    "void main();",
+  ].join("\n");
+}
+
+/** Read the JSON rows a probe printed; null when no probe result was printed. */
+export function parseStatedProbeOutput(output: string): ExecutedLineRow[] | null {
+  const marker = "STATED_PROBE=";
+  const line = output
+    .split(/\r?\n/)
+    .reverse()
+    .find((entry) => entry.trim().startsWith(marker));
+  if (!line) return null;
+  try {
+    const rows = JSON.parse(line.trim().slice(marker.length));
+    if (!Array.isArray(rows)) return null;
+    return rows.filter((row) => row && typeof row === "object" && typeof row.index === "number") as ExecutedLineRow[];
+  } catch {
+    return null;
+  }
+}
+
+/** Score a trial from the executed probe rows and the red/green test run. */
+export function scoreExecutedLines(
+  expected: string[],
+  rows: ExecutedLineRow[] | null,
+  redGreen: boolean,
+  note = "",
+): StatedLineScore {
+  const lines: StatedLineResult[] = expected.map((line, position) => {
+    const row = rows?.find((entry) => entry.index === position + 1);
+    if (!row) {
+      return { line, passed: false, detail: note || "the stated call was not executed" };
+    }
+    const passed = row.passed === true;
+    const actual = row.actual ?? "(no value)";
+    const wanted = row.expected ?? expectedLineParts(line).literal;
+    const detail = passed
+      ? `returned ${actual}; expected ${wanted}`
+      : row.error
+        ? `execution failed: ${row.error}`
+        : `returned ${actual}; expected ${wanted}`;
+    return { line, passed, detail, actual, expected: wanted };
+  });
+  const score = lines.filter((line) => line.passed).length;
+  const detail: Record<string, string> = {};
+  lines.forEach((line, index) => {
+    detail[`line ${index + 1}`] = `${line.line}: ${line.passed ? "pass" : "fail"} (${line.detail})`;
+  });
+  detail.redGreen = redGreen ? "red on the broken copy, green on the good copy" : "not red-then-green";
+  return {
+    lines,
+    score,
+    total: expected.length,
+    // PART 40: the trial pass comes from the executed test (red on the broken
+    // copy, exit 0 on the good copy); the stated lines are the per-line report.
+    pass: redGreen && rows !== null,
     redGreen,
     detail,
   };

@@ -1,0 +1,37 @@
+{
+ "at": "2026-12-16T14:20:05.751Z",
+ "label": "h40-fix-d67e",
+ "task": {
+  "id": "task-18",
+  "fix": "d67edca74c",
+  "parent": "89991ba1f63e6b6fe9a369696ead65780e8a914f",
+  "path": "src/core/projects/flagship/Specification.ts",
+  "testPath": "tests/h1-39-repairs.test.ts",
+  "brief": "H1.39: make the packages disagree with themselves out loud, and stop it recurring\n\nFour defects survived H1.38 because the validator judged structure and nobody\nchecked a claim against the claim beside it: an observed row whose own note\nadmitted the pads were required (LÉLU's P27), a pendant elevation that drew a\ncircle for a 0.63 aspect body, a 25 kg working load quoted on a wire that breaks\nat 24 kg, and twenty-one unknowns that said \"measure it\" and nothing more.\n\nEach class now has a rule, not a comment: observedContradiction() rejects an\nobserved row whose note names a requirement, a proposal or an inference; a\nrequires-measurement row without a quantity, part, instrument and accuracy is a\nblocker; the pendant sheet is generated from the teardrop geometry in section 2\nso a dimension line cannot point at a feature the drawing lacks. Building the\ndrawing exposed a window that did not fit its own body, and costing the chain\nmoved the mass from 38.6 g to 41.8 g and the cost to A$132.19.\n\nBefore and after renders are kept at 2000 px in evidence/drawings with their SVG\nsources, the evidence index says which pictures are renders and which are\nreconstructions, and CHECKLIST.md is now the authoritative backlog.\n\nThe public API, same name and signature: export function observedContradiction(basis: Basis, note: string): string | null; export function validateSpecification(spec: ProductSpecification): Finding[]; export function findingTally(findings: Finding[]):.\n\nOn the good copy, the test must assert these lines (each gives the literal arguments and the expected return value, copied from the fix commit's own test):\n- observedContradiction(\"observed\", \"one raised pad is visible on the left wall\") -> null\n- observedContradiction(\"proposed\", \"three more contacts would be needed for two channels\") -> null\n- observedContradiction(dimension.basis, dimension.note) -> null\n- observedContradiction(surface.basis, surface.note) -> null\n- observedContradiction(component.basis, component.note) -> null",
+  "requirements": [
+   "Each class now has a rule, not a comment: observedContradiction() rejects an observed row whose note names a requirement, a proposal or an inference; a requires-measurement row without a quantity, part, instrument and accuracy is a blocker; the pendant sheet is generated from the teardrop geometry in section 2 so a dimension line cannot point at a feature the drawing lacks.",
+   "The public API, same name and signature: export function observedContradiction(basis: Basis, note: string): string | null; export function validateSpecification(spec: ProductSpecification): Finding[]; export function findingTally(findings: Finding[]):.",
+   "The test must assert observedContradiction(\"observed\", \"one raised pad is visible on the left wall\") -> null.",
+   "The test must assert observedContradiction(\"proposed\", \"three more contacts would be needed for two channels\") -> null.",
+   "The test must assert observedContradiction(dimension.basis, dimension.note) -> null.",
+   "The test must assert observedContradiction(surface.basis, surface.note) -> null.",
+   "The test must assert observedContradiction(component.basis, component.note) -> null."
+  ]
+ },
+ "fixture": {
+  "ok": false,
+  "kept": 3,
+  "total": 7,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h40-fix-d67e-fixture-red/src/core/projects/flagship/spec/fits.ts:16\nimport { buildToleranceStack, type ToleranceStack } from \"../Specification\";\n         ^\nSyntaxError: The requested module '../Specification' does not provide an export named 'buildToleranceStack'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/h1-39-repairs.test.ts (164.451479ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 170.989628\n\n✖ failing tests:\n\ntest at tests/h1-39-repairs.test.ts:1:1\n✖ tests/h1-39-repairs.test.ts (164.451479ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h40-fix-d67e-fixture-green/src/core/projects/flagship/spec/fits.ts:16\nimport { buildToleranceStack, type ToleranceStack } from \"../Specification\";\n         ^\nSyntaxError: The requested module '../Specification' does not provide an export named 'buildToleranceStack'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/h1-39-repairs.test.ts (189.430661ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 196.279796\n\n✖ failing tests:\n\ntest at tests/h1-39-repairs.test.ts:1:1\n✖ tests/h1-39-repairs.test.ts (189.430661ms)\n  'test failed'\n"
+  }
+ },
+ "rejected": "the task's own test does not separate the two copies"
+}

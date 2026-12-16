@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>H1.33 PART 40 — execution scoring, screen first, one locked Groq lane</title>
+<style>
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:#0f1115; color:#d7dce2; margin:24px auto; max-width:1500px; padding:0 24px; font-size:12px; }
+  h1 { font-size:18px; color:#fff; margin:10px 0 8px; }
+  h2 { font-size:13px; color:#8fd3ff; }
+  table { border-collapse:collapse; width:100%; margin:6px 0 12px; }
+  th, td { border:1px solid #2a2f3a; padding:4px 6px; text-align:left; vertical-align:top; }
+  th { background:#171b22; color:#aeb8c4; font-weight:600; }
+  code, pre { background:#171b22; padding:1px 4px; border-radius:3px; }
+  pre { padding:10px; white-space:pre-wrap; }
+  .wrap { white-space:pre-wrap; }
+  .ok { color:#7ee787; } .bad { color:#ff7b72; }
+  .small { color:#8b96a5; font-size:11px; }
+  .end { margin:10px 0 6px; padding:7px 10px; background:#171b22; border-left:3px solid #8fd3ff; }
+  .refusal { margin:5px 0; padding:6px 8px; background:#1b1416; border-left:3px solid #ff7b72; word-break:break-word; }
+  mark { background:#2d4f1e; color:#d7f5c8; padding:1px 3px; }
+  .api { border-left:3px solid #7ee787; padding:6px 10px; background:#14201a; margin:6px 0; }
+  .lit { border-left:3px solid #f2cc60; padding:6px 10px; background:#211c12; margin:6px 0; }
+  .method { border-left:3px solid #8fd3ff; padding:6px 10px; background:#131c24; margin:6px 0; }
+  .panel { display:none; } .panel.on { display:block; }
+</style></head>
+<body>
+<script>
+  window.showPanel = function (id) {
+    for (var el of document.querySelectorAll(".panel")) el.classList.toggle("on", el.id === id);
+  };
+</script>
+
+<div class="panel" id="candidates">
+<h1>PART 40 — fresh candidates, fixture checks, and the screen path</h1>
+<table>
+<tr><th>candidate</th><th>fix commit</th><th>module / its own test</th><th>fixture check (own test, filtered to module exports)</th><th>status</th></tr>
+<tr>
+  <td>task-16</td>
+  <td><code>623e24b799</code></td>
+  <td><code>src/core/creative/SketchDocument.ts</code><br><code>tests/sketch-selection.test.ts</code></td>
+  <td class="ok">exit 1 FAIL (right); exit 0 PASS (right) → <b>valid</b></td>
+  <td>screened: control 1/5 ≤ 1 → kept; lesson arm run</td>
+</tr>
+<tr>
+  <td>task-14</td>
+  <td><code>b4f158782f</code></td>
+  <td><code>src/app/scene/genesis/GenesisExecutionTimeline.tsx</code><br><code>tests/ui-truthfulness.test.ts</code></td>
+  <td class="ok">exit 1 FAIL (right); exit 0 PASS (right) → <b>valid</b></td>
+  <td>screened again: control 5/5 &gt; 1 → failed screen</td>
+</tr>
+<tr>
+  <td>task-15</td>
+  <td><code>53fe1fdd5d</code></td>
+  <td><code>src/core/voice/elevenLabsStt.ts</code><br><code>tests/voice-elevenlabs.test.ts</code></td>
+  <td class="ok">exit 1 FAIL (right); exit 0 PASS (right) → <b>valid</b></td>
+  <td>screened: control 5/5 &gt; 1 → failed screen</td>
+</tr>
+<tr>
+  <td>candidate</td>
+  <td><code>50cfc79b66</code></td>
+  <td><code>src/core/cosmos/objects/continuity.ts</code><br><code>tests/cosmos-object-continuity.test.ts</code></td>
+  <td class="ok">exit 1 FAIL (right); exit 0 PASS (right) → <b>valid</b></td>
+  <td>fixture-valid; not screened — screening stopped at task-16</td>
+</tr>
+<tr>
+  <td>candidate</td>
+  <td><code>2dcaacbef6</code></td>
+  <td><code>src/core/voice/VoiceEngine.ts</code><br><code>tests/voice-stream-boundary.test.ts</code></td>
+  <td class="ok">exit 1 FAIL (right); exit 0 PASS (right) → <b>valid</b></td>
+  <td>fixture-valid; not screened — screening stopped at task-16</td>
+</tr>
+<tr>
+  <td>candidate</td>
+  <td><code>4e9eab221d</code></td>
+  <td><code>src/app/scene/genesis/avatar/presencePlacement.ts</code><br><code>tests/avatar-presence.test.ts</code></td>
+  <td class="ok">exit 1 FAIL (right); exit 0 PASS (right) → <b>valid</b></td>
+  <td>fixture-valid; not screened — screening stopped at task-16</td>
+</tr>
+<tr>
+  <td>candidate</td>
+  <td><code>6bf290ec0b</code></td>
+  <td><code>src/core/router/SurfaceResolver.ts</code><br><code>tests/spatial-nav-hidden.test.ts</code></td>
+  <td class="ok">exit 1 FAIL (right); exit 0 PASS (right) → <b>valid</b></td>
+  <td>fixture-valid; not screened — screening stopped at task-16</td>
+</tr>
+<tr>
+  <td>rejected</td>
+  <td><code>d67edca74c</code></td>
+  <td><code>src/core/projects/flagship/Specification.ts</code><br><code>tests/h1-39-repairs.test.ts</code></td>
+  <td class="bad">exit 1 FAIL (right); exit 1 FAIL (wrong) → <b>INVALID</b></td>
+  <td>dropped before screening — own test fails on good copy</td>
+</tr>
+</table>
+<div class="end">Task 14 was screened again first as PART 40 asks: control passed 5/5 under execution scoring, so it failed the screen. Next, 53fe1f control passed 5/5 and failed the screen. Task 16 (623e24b799) control passed 1/5 (≤ 1 of 5), so it passed the screen and got the 5 lesson trials; screening stopped there. d67edca74c failed its fixture (good copy exit 1) and was dropped.</div>
+</div>
+
+<div class="panel" id="screen">
+<h1>PART 40 — control-only screen first, 5 control trials each, locked lane, keep a candidate only if control passes ≤ 1 of 5</h1>
+<table>
+<tr><th>candidate</th><th>commit</th><th>module / test</th><th>fixture</th><th>control passes out of 5</th><th>mean executed lines</th><th>minutes</th><th>screen result</th></tr>
+<tr>
+  <td>task-14</td>
+  <td><code>b4f158782f</code></td>
+  <td><code>src/app/scene/genesis/GenesisExecutionTimeline.tsx</code><br><code>tests/ui-truthfulness.test.ts</code></td>
+  <td>valid</td>
+  <td class="bad"><b>5/5 = 1.00</b></td>
+  <td>7.00 / 7</td>
+  <td>3.30 min</td>
+  <td class="bad">FAILS screen (5/5 &gt; 1) — not kept</td>
+</tr>
+<tr>
+  <td>task-15</td>
+  <td><code>53fe1fdd5d</code></td>
+  <td><code>src/core/voice/elevenLabsStt.ts</code><br><code>tests/voice-elevenlabs.test.ts</code></td>
+  <td>valid</td>
+  <td class="bad"><b>5/5 = 1.00</b></td>
+  <td>5.00 / 5</td>
+  <td>3.27 min</td>
+  <td class="bad">FAILS screen (5/5 &gt; 1) — not kept</td>
+</tr>
+<tr>
+  <td>task-16</td>
+  <td><code>623e24b799</code></td>
+  <td><code>src/core/creative/SketchDocument.ts</code><br><code>tests/sketch-selection.test.ts</code></td>
+  <td>valid</td>
+  <td class="ok"><b>1/5 = 0.20</b></td>
+  <td>1.00 / 14</td>
+  <td>screen run wall clock 3.46 min</td>
+  <td class="ok">PASSES screen (1/5 ≤ 1) — kept; 5 lesson trials run</td>
+</tr>
+</table>
+<div class="end">Trial pass comes from running the generated test file on the broken and good copies: bad copy non-zero and good copy exit 0 = PASS (red/green check). The mean executed lines is the stated-line probe score (actual returned value vs stated expected value). Task 16 control 1/5 = 0.20 passes the screen; task 16 lesson arm runs on the same locked lane.</div>
+</div>
+
+<div class="panel" id="task">
+<h1>PART 40 — task 16, the fresh candidate that passed the screen</h1>
+<table>
+<tr><th>fix commit</th><td><code>623e24b799</code></td></tr>
+<tr><th>parent commit</th><td><code>ff2e858a7a0e0f12f3ae83d5983aed5de2176b2f</code></td></tr>
+<tr><th>module</th><td><code>src/core/creative/SketchDocument.ts</code></td></tr>
+<tr><th>its own test</th><td><code>tests/sketch-selection.test.ts</code></td></tr>
+<tr><th>shape</th><td>sketch hit testing and selection bounds</td></tr>
+</table>
+<div class="method"><b>PART 40 scoring method:</b> each trial's generated test file is executed against the parent module (broken) and the fix module (good); red then green is PASS. Each stated line is checked by executing it: a probe imports the module, calls the function with the stated literal arguments, and compares the returned value with the stated expected value. No source text search for the call is used.</div>
+<div class="api"><b>API sentence:</b><br><mark>The public API, same name and signature: export function elementBounds(element: SketchElement): SketchBounds; export function selectionBounds(elements: readonly SketchElement[]): SketchBounds | null; export function hitTestElement(element: SketchElement, x: number, y: number, tolerance = 6): boolean; export function findElementAt( doc: SketchDocument, x: number, y: number, tolerance = 6, ):; export function translateElement(element: SketchElement, dx: number, dy: number): SketchElement; export function scaleElementAbout(element: SketchElement, factor: number, origin: SketchPoint): SketchElement; export function removeElement(doc: SketchDocument, elementId: string): SketchDocument; export function duplicateElement( doc: SketchDocument, elementId: string, ):; export function replaceElement(doc: SketchDocument, next: SketchElement): SketchDocument.</mark></div>
+<div class="lit"><b>STATED LINES (14) — literal arguments -&gt; expected return value on the good copy, copied from the fix commit's own test:</b><br><mark>1. hitTestElement(line, 150, 100) -&gt; true</mark><br><mark>2. hitTestElement(line, 150, 160) -&gt; false</mark><br><mark>3. hitTestElement(line, 202, 101, 4) -&gt; true</mark><br><mark>4. hitTestElement(outline, 2, 50) -&gt; true</mark><br><mark>5. hitTestElement(outline, 50, 50) -&gt; false</mark><br><mark>6. hitTestElement(filled, 50, 50) -&gt; true</mark><br><mark>7. hitTestElement(text, 12, 25) -&gt; true</mark><br><mark>8. hitTestElement(text, 500, 500) -&gt; false</mark><br><mark>9. hitTestElement(image, 39, 19) -&gt; true</mark><br><mark>10. hitTestElement(image, 44, 19, 6) -&gt; true</mark><br><mark>11. hitTestElement(image, 60, 19, 6) -&gt; false</mark><br><mark>12. findElementAt(doc, 900, 900) -&gt; null</mark><br><mark>13. selectionBounds([]) -&gt; null</mark><br><mark>14. findElementAt(reloaded, 100, 100) -&gt; null</mark></div>
+<h2>The brief in full (commit message + API sentence + stated lines)</h2>
+<pre>Let a sketch be selected, moved and resized
+
+The sketch document could only draw: a stroke was permanent once committed.
+This adds a pure selection model (bounds, path hit-testing, translate, scale
+about a corner, remove, duplicate) and a Select tool over it, with one undo
+step per gesture and autosave. It also records the mission's portfolio,
+licence and acceptance evidence.
+
+The public API, same name and signature: export function elementBounds(element: SketchElement): SketchBounds; export function selectionBounds(elements: readonly SketchElement[]): SketchBounds | null; export function hitTestElement(element: SketchElement, x: number, y: number, tolerance = 6): boolean; export function findElementAt( doc: SketchDocument, x: number, y: number, tolerance = 6, ):; export function translateElement(element: SketchElement, dx: number, dy: number): SketchElement; export function scaleElementAbout(element: SketchElement, factor: number, origin: SketchPoint): SketchElement; export function removeElement(doc: SketchDocument, elementId: string): SketchDocument; export function duplicateElement( doc: SketchDocument, elementId: string, ):; export function replaceElement(doc: SketchDocument, next: SketchElement): SketchDocument.
+
+On the good copy, the test must assert these lines (each gives the literal arguments and the expected return value, copied from the fix commit's own test):
+- hitTestElement(line, 150, 100) -&gt; true
+- hitTestElement(line, 150, 160) -&gt; false
+- hitTestElement(line, 202, 101, 4) -&gt; true
+- hitTestElement(outline, 2, 50) -&gt; true
+- hitTestElement(outline, 50, 50) -&gt; false
+- hitTestElement(filled, 50, 50) -&gt; true
+- hitTestElement(text, 12, 25) -&gt; true
+- hitTestElement(text, 500, 500) -&gt; false
+- hitTestElement(image, 39, 19) -&gt; true
+- hitTestElement(image, 44, 19, 6) -&gt; true
+- hitTestElement(image, 60, 19, 6) -&gt; false
+- findElementAt(doc, 900, 900) -&gt; null
+- selectionBounds([]) -&gt; null
+- findElementAt(reloaded, 100, 100) -&gt; null</pre>
+<h2>Added lines of the fix commit's module diff (what the good copy does)</h2>
+<pre>/**
+ * ==========================================================
+ * SELECTION GEOMETRY
+ *
+ * The document model has always been able to draw; it could not answer
+ * &quot;which element is under this point?&quot; or &quot;move/resize this element&quot;.
+ * Those are pure questions about the elements, so they live here — the
+ * canvas surface stays a renderer, and the same functions are testable
+ * without a DOM.
+ * ==========================================================
+ */
+
+export interface SketchBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The box a single element occupies, in document pixels. */
+export function elementBounds(element: SketchElement): SketchBounds {
+  if (element.kind === &quot;text&quot;) {
+    // No font metrics outside a canvas: a deliberate, stable estimate.
+    return {
+      x: element.x,
+      y: element.y,
+      width: Math.max(1, element.text.length * element.fontSize * 0.55),
+      height: Math.max(1, element.fontSize * 1.2),
+    };
+  }
+  if (element.kind === &quot;image&quot;) {
+    return { x: element.x, y: element.y, width: Math.max(1, element.width), height: Math.max(1, element.height) };
+  }
+  const points = element.points;
+  if (points.length === 0) {
+    return { x: 0, y: 0, width: 0, height: 0 };
+  }
+  let minX = points[0].x;
+  let minY = points[0].y;
+  let maxX = points[0].x;
+  let maxY = points[0].y;
+  for (const point of points) {
+    if (point.x &lt; minX) minX = point.x;
+    if (point.y &lt; minY) minY = point.y;
+    if (point.x &gt; maxX) maxX = point.x;
+    if (point.y &gt; maxY) maxY = point.y;
+  }
+  const pad = element.size / 2;
+  return { x: minX - pad, y: minY - pad, width: maxX - minX + pad * 2, height: maxY - minY + pad * 2 };
+}
+
+/** The box around every element in a selection, or null when empty. */
+export function selectionBounds(elements: readonly SketchElement[]): SketchBounds | null {
+  if (elements.length === 0) {
+    return null;
+  }
+  const boxes = elements.map(elementBounds);
+  const left = Math.min(...boxes.map((b) =&gt; b.x));
+  const top = Math.min(...boxes.map((b) =&gt; b.y));
+  const right = Math.max(...boxes.map((b) =&gt; b.x + b.width));
+  const bottom = Math.max(...boxes.map((b) =&gt; b.y + b.height));
+  return { x: left, y: top, width: Math.max(1, right - left), height: Math.max(1, bottom - top) };
+}
+
+function distanceToSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const lengthSq = dx * dx + dy * dy;
+  if (lengthSq === 0) {
+    return Math.hypot(px - ax, py - ay);
+  }
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSq));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+/**
+ * Is this point on the element? Strokes hit on their path (with a
+ * tolerance in document pixels), shapes on their outline, and text/images
+ * on their box — the same rule a person would use with a pointer.
+ */
+export function hitTestElement(element: SketchElement, x: number, y: number, tolerance = 6): boolean {
+  if (element.kind !== &quot;stroke&quot;) {
+    const box = elementBounds(element);
+    return x &gt;= box.x - tolerance &amp;&amp; x &lt;= box.x + box.width + tolerance &amp;&amp; y &gt;= box.y - tolerance &amp;&amp; y &lt;= box.y + box.height + tolerance;
+  }
+  const reach = Math.max(tolerance, element.size / 2 + tolerance);
+  if (element.shape === &quot;rect&quot; || element.shape === &quot;ellipse&quot;) {
+    const box = elementBounds(element);
+    if (element.fill) {
+      return x &gt;= box.x - reach &amp;&amp; x &lt;= box.x + box.width + reach &amp;&amp; y &gt;= box.y - reach &amp;&amp; y &lt;= box.y + box.height + reach;
+    }
+    // Outline: near any of the four edges.
+      return (
+      (x &gt;= box.x - reach &amp;&amp; x &lt;= box.x + box.width + reach &amp;&amp; Math.abs(y - box.y) &lt;= reach) ||
+      (x &gt;= box.x - reach &amp;&amp; x &lt;= box.x + box.width + reach &amp;&amp; Math.abs(y - (box.y + box.height)) &lt;= reach) ||
+      (y &gt;= box.y - reach &amp;&amp; y &lt;= box.y + box.height + reach &amp;&amp; Math.abs(x - box.x) &lt;= reach) ||
+      (y &gt;= box.y - reach &amp;&amp; y &lt;= box.y + box.height + reach &amp;&amp; Math.abs(x - (box.x + box.width)) &lt;= reach)
+    );
+  }
+  const points = element.points;
+  if (points.length === 1) {
+    return Math.hypot(x - points[0].x, y - points[0].y) &lt;= reach;
+  }
+  for (let i = 1; i &lt; points.length; i += 1) {
+    if (distanceToSegment(x, y, points[i - 1].x, points[i - 1].y, points[i].x, points[i].y) &lt;= reach) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * The topmost element at a point, from the visible, unlocked layers —
+ * the same precedence the renderer uses (later layers and later
+ * elements are drawn on top).
+ */
+export function findElementAt(
+  doc: SketchDocument,
+  x: number,
+  y: number,
+  tolerance = 6,
+): { layerId: string; element: SketchElement } | null {
+  for (let layerIndex = doc.layers.length - 1; layerIndex &gt;= 0; layerIndex -= 1) {
+    const layer = doc.layers[layerIndex];
+    if (!layer.visible || layer.locked) {
+      continue;
+    }
+    for (let elementIndex = layer.elements.length - 1; elementIndex &gt;= 0; elementIndex -= 1) {
+      const element = layer.elements[elementIndex];
+      if (hitTestElement(element, x, y, tolerance)) {
+        return { layerId: layer.id, element };
+      }
+    }
+  }
+  return null;
+}
+
+/** Move an element by a delta, keeping its own representation. */
+export function translateElement(element: SketchElement, dx: number, dy: number): SketchElement {
+  if (element.kind === &quot;stroke&quot;) {
+    return { ...element, points: element.points.map((point) =&gt; ({ x: point.x + dx, y: point.y + dy })) };
+  }
+  return { ...element, x: element.x + dx, y: element.y + dy };
+}
+
+/**
+ * Scale an element about an origin. Strokes keep their number of points,
+ * so a moved/resized stroke is still the same editable path; text scales
+ * its font with its box, and images scale their frame.
+ */
+export function scaleElementAbout(element: SketchElement, factor: number, origin: SketchPoint): SketchElement {
+  const safe = Math.max(0.05, factor);
+  const sx = (value: number) =&gt; origin.x + (value - origin.x) * safe;
+  const sy = (value: number) =&gt; origin.y + (value - origin.y) * safe;
+  if (element.kind === &quot;stroke&quot;) {
+    return {
+      ...element,
+      points: element.points.map((point) =&gt; ({ x: sx(point.x), y: sy(point.y) })),
+      size: Math.max(0.5, element.size * safe),
+    };
+  }
+  if (element.kind === &quot;text&quot;) {
+    return { ...element, x: sx(element.x), y: sy(element.y), fontSize: Math.max(6, element.fontSize * safe) };
+  }
+  const box = elementBounds(element);
+  return {
+    ...element,
+    x: sx(element.x),
+    y: sy(element.y),
+    width: Math.max(1, box.width * safe),
+    height: Math.max(1, box.height * safe),
+  };
+}
+
+/** Remove one element from whichever layer holds it. */
+export function removeElement(doc: SketchDocument, elementId: string): SketchDocument {
+  return {
+    ...doc,
+    layers: doc.layers.map((layer) =&gt; ({
+      ...layer,
+      elements: layer.elements.filter((element) =&gt; element.id !== elementId),
+    })),
+  };
+}
+
+/** Copy an element onto its own layer, slightly offset, and select the copy. */
+export function duplicateElement(
+  doc: SketchDocument,
+  elementId: string,
+): { doc: SketchDocument; elementId: string | null } {
+  const layer = doc.layers.find((item) =&gt; item.elements.some((element) =&gt; element.id === elementId));
+  const source = layer?.elements.find((element) =&gt; element.id === elementId);
+  if (!layer || !source) {
+    return { doc, elementId: null };
+  }
+  const id = makeId(&quot;el&quot;);
+  const copy = translateElement(structuredClone(source), 12, 12);
+  copy.id = id;
+  return {
+    doc: {
+      ...doc,
+      layers: doc.layers.map((item) =&gt; (item.id === layer.id ? { ...item, elements: [...item.elements, copy] } : item)),
+    },
+    elementId: id,
+  };
+}
+
+/** Replace one element in place, in whichever layer holds it. */
+export function replaceElement(doc: SketchDocument, next: SketchElement): SketchDocument {
+  return {
+    ...doc,
+    layers: doc.layers.map((layer) =&gt; ({
+      ...layer,
+      elements: layer.elements.map((element) =&gt; (element.id === next.id ? next : element)),
+    })),
+  };
+}
+
+</pre>
+</div>
+
+<div class="panel" id="promptcheck">
+<h1>PART 40 — the stated lines are in the writer's prompt (checked before the trials)</h1>
+<table>
+<tr><th>#</th><th>stated line</th><th>control prompt</th><th>lesson prompt</th></tr>
+<tr><td>1</td><td class="wrap"><code>hitTestElement(line, 150, 100) -&gt; true</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>2</td><td class="wrap"><code>hitTestElement(line, 150, 160) -&gt; false</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>3</td><td class="wrap"><code>hitTestElement(line, 202, 101, 4) -&gt; true</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>4</td><td class="wrap"><code>hitTestElement(outline, 2, 50) -&gt; true</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>5</td><td class="wrap"><code>hitTestElement(outline, 50, 50) -&gt; false</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>6</td><td class="wrap"><code>hitTestElement(filled, 50, 50) -&gt; true</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>7</td><td class="wrap"><code>hitTestElement(text, 12, 25) -&gt; true</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>8</td><td class="wrap"><code>hitTestElement(text, 500, 500) -&gt; false</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>9</td><td class="wrap"><code>hitTestElement(image, 39, 19) -&gt; true</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>10</td><td class="wrap"><code>hitTestElement(image, 44, 19, 6) -&gt; true</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>11</td><td class="wrap"><code>hitTestElement(image, 60, 19, 6) -&gt; false</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>12</td><td class="wrap"><code>findElementAt(doc, 900, 900) -&gt; null</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>13</td><td class="wrap"><code>selectionBounds([]) -&gt; null</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>14</td><td class="wrap"><code>findElementAt(reloaded, 100, 100) -&gt; null</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+</table>
+<div class="end ok">prompt check: control PASS, lesson PASS — every stated line appears exactly in both prompts. Fixture: broken copy exit 1 FAIL (right), good copy exit 0 PASS (right) → valid. Lesson-09 injected: 880 chars (unedited, under the 900 ceiling).</div>
+</div>
+
+<div class="panel" id="lane">
+<h1>PART 40 — one lane, locked: Groq, no fallback</h1>
+<table>
+<tr><th>locked lane</th><td><b>groq:gpt-oss-120b</b></td></tr>
+<tr><th>model</th><td><b>openai/gpt-oss-120b</b></td></tr>
+<tr><th>how locked</th><td>--lane groq:gpt-oss-120b; every call of all ten trials on this lane only; no other lane is in the router policy</td></tr>
+<tr><th>refusals during the run</th><td>none</td></tr>
+<tr><th>stopped mid-run</th><td>no</td></tr>
+</table>
+<div class="end">One lane, locked for every screen and lesson call in this part. If Groq had refused, the run would stop whole and keep the words; no lane switch was allowed. No refusal happened; no reply was cut; all calls answered on lane 1.</div>
+</div>
+
+<div class="panel" id="control">
+<h1>PART 40 — task 16 control arm, 5 trials, no lesson, lane Groq locked</h1>
+<table>
+<tr><th>#</th><th>lane</th><th>model</th><th>test exit (broken → good)</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>L6</th><th>L7</th><th>L8</th><th>L9</th><th>L10</th><th>L11</th><th>L12</th><th>L13</th><th>L14</th><th>total</th><th>result</th><th>minutes</th><th>calls</th></tr>
+<tr>
+  <td>1</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td>1 → 1</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="ok">pass</td><td class="bad">fail</td>
+  <td>1/14</td>
+  <td>fail</td>
+  <td>0.11</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td>1 → 1</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="ok">pass</td><td class="bad">fail</td>
+  <td>1/14</td>
+  <td>fail</td>
+  <td>0.09</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td>1 → 0</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="ok">pass</td><td class="bad">fail</td>
+  <td>1/14</td>
+  <td><b>PASS</b></td>
+  <td>0.08</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td>1 → 1</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="ok">pass</td><td class="bad">fail</td>
+  <td>1/14</td>
+  <td>fail</td>
+  <td>0.08</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td>1 → 1</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="ok">pass</td><td class="bad">fail</td>
+  <td>1/14</td>
+  <td>fail</td>
+  <td>0.09</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+</table>
+<div class="end">control end row: 1/5 pass (0.20); scores 1, 1, 1, 1, 1; mean 1.00/14; spread 0 point(s) = 0.00 of 14; control passes 1/5 ≤ 1 of 5 → screen passed</div>
+</div>
+
+<div class="panel" id="lesson">
+<h1>PART 40 — task 16 lesson arm, 5 trials, lesson-09 unedited (880 chars), lane Groq locked</h1>
+<table>
+<tr><th>#</th><th>lane</th><th>model</th><th>test exit (broken → good)</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>L6</th><th>L7</th><th>L8</th><th>L9</th><th>L10</th><th>L11</th><th>L12</th><th>L13</th><th>L14</th><th>total</th><th>result</th><th>minutes</th><th>calls</th></tr>
+<tr>
+  <td>1</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td>1 → 0</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="ok">pass</td><td class="bad">fail</td>
+  <td>1/14</td>
+  <td><b>PASS</b></td>
+  <td>0.09</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td>1 → 0</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="ok">pass</td><td class="bad">fail</td>
+  <td>1/14</td>
+  <td><b>PASS</b></td>
+  <td>0.1</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td>1 → 0</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="ok">pass</td><td class="bad">fail</td>
+  <td>1/14</td>
+  <td><b>PASS</b></td>
+  <td>0.09</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td>1 → 1</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="ok">pass</td><td class="bad">fail</td>
+  <td>1/14</td>
+  <td>fail</td>
+  <td>0.1</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td>1 → 1</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="ok">pass</td><td class="bad">fail</td>
+  <td>1/14</td>
+  <td>fail</td>
+  <td>0.09</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+</table>
+<div class="end">lesson end row: 3/5 pass (0.60); scores 1, 1, 1, 1, 1; mean 1.00/14; spread 0 point(s) = 0.00 of 14</div>
+</div>
+
+<div class="panel" id="scores">
+<h1>PART 40 — task 16 score table, both arms on groq:gpt-oss-120b / openai/gpt-oss-120b</h1>
+<table>
+<tr><th></th><th>control</th><th>lesson arm</th></tr>
+<tr><th>trials counted</th><td>5</td><td>5</td></tr>
+<tr><th>pass (red/green test exit)</th><td>1/5 = 0.20</td><td>3/5 = 0.60</td></tr>
+<tr><th>executed stated lines per trial</th><td>1, 1, 1, 1, 1</td><td>1, 1, 1, 1, 1</td></tr>
+<tr><th>mean executed lines</th><td>1.00 / 14</td><td>1.00 / 14</td></tr>
+<tr><th>spread</th><td>0 point(s) = 0.00</td><td>0 point(s) = 0.00</td></tr>
+<tr><th>bar</th><td colspan="2">control ≤ 0.20 ✓ (0.20); lesson ≥ 0.80 ✗ (0.60); gap 0.40 &gt; spread in each arm ✓ (0.00) → <b class="bad">NOT CLEARED</b></td></tr>
+<tr><th>wall clock (10 trials)</th><td colspan="2">2026-12-16T14:20:29.785Z → 2026-12-16T14:28:21.370Z = 7.86 min (cap 60 min for the whole part)</td></tr>
+</table>
+</div>
+
+<div class="panel" id="details">
+<h1>PART 40 — every trial: test exit code, executed stated line result, total, minutes</h1>
+<table>
+<tr><th>arm</th><th>#</th><th>lane / model</th><th>test exit / total</th><th>per stated line (executed value)</th></tr>
+<tr>
+  <td>control</td>
+  <td>1</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 1<br>1/14 fail</td>
+  <td><div class="bad">line 1: hitTestElement(line, 150, 100) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 2: hitTestElement(line, 150, 160) -&gt; false — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 3: hitTestElement(line, 202, 101, 4) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 4: hitTestElement(outline, 2, 50) -&gt; true — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 5: hitTestElement(outline, 50, 50) -&gt; false — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 6: hitTestElement(filled, 50, 50) -&gt; true — fail (execution failed: ReferenceError: filled is not defined)</div><div class="bad">line 7: hitTestElement(text, 12, 25) -&gt; true — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 8: hitTestElement(text, 500, 500) -&gt; false — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 9: hitTestElement(image, 39, 19) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 10: hitTestElement(image, 44, 19, 6) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 11: hitTestElement(image, 60, 19, 6) -&gt; false — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 12: findElementAt(doc, 900, 900) -&gt; null — fail (execution failed: ReferenceError: doc is not defined)</div><div class="ok">line 13: selectionBounds([]) -&gt; null — pass (returned null; expected null)</div><div class="bad">line 14: findElementAt(reloaded, 100, 100) -&gt; null — fail (execution failed: ReferenceError: reloaded is not defined)</div><div class="small">redGreen: no; minutes 0.11; probe exit 0; hitTestElement behavior | findElementAt on a reloaded document returns null for empty hit | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: ; actual: false, ; expected: true, ; operator: 'strictEqual', ; actual: { layerId: 'layer-1', element: { id: 'outline-1', kind: 'stroke', tool: 'pen', color: '#000', size: 2, opacity: 1, points: [Array], shape: 'rect', erase: false } },</div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>2</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 1<br>1/14 fail</td>
+  <td><div class="bad">line 1: hitTestElement(line, 150, 100) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 2: hitTestElement(line, 150, 160) -&gt; false — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 3: hitTestElement(line, 202, 101, 4) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 4: hitTestElement(outline, 2, 50) -&gt; true — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 5: hitTestElement(outline, 50, 50) -&gt; false — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 6: hitTestElement(filled, 50, 50) -&gt; true — fail (execution failed: ReferenceError: filled is not defined)</div><div class="bad">line 7: hitTestElement(text, 12, 25) -&gt; true — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 8: hitTestElement(text, 500, 500) -&gt; false — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 9: hitTestElement(image, 39, 19) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 10: hitTestElement(image, 44, 19, 6) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 11: hitTestElement(image, 60, 19, 6) -&gt; false — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 12: findElementAt(doc, 900, 900) -&gt; null — fail (execution failed: ReferenceError: doc is not defined)</div><div class="ok">line 13: selectionBounds([]) -&gt; null — pass (returned null; expected null)</div><div class="bad">line 14: findElementAt(reloaded, 100, 100) -&gt; null — fail (execution failed: ReferenceError: reloaded is not defined)</div><div class="small">redGreen: no; minutes 0.09; probe exit 0; findElementAt on reloaded document with no matching element returns null | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: ; actual: { layerId: 'layer-1', element: { id: 'line-1', kind: 'stroke', tool: 'pencil', color: '#000000', size: 2, opacity: 1, points: [Array], erase: false } }, ; expected: null, ; operator: 'strictEqual',</div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>3</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0<br>1/14 PASS</td>
+  <td><div class="bad">line 1: hitTestElement(line, 150, 100) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 2: hitTestElement(line, 150, 160) -&gt; false — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 3: hitTestElement(line, 202, 101, 4) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 4: hitTestElement(outline, 2, 50) -&gt; true — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 5: hitTestElement(outline, 50, 50) -&gt; false — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 6: hitTestElement(filled, 50, 50) -&gt; true — fail (execution failed: ReferenceError: filled is not defined)</div><div class="bad">line 7: hitTestElement(text, 12, 25) -&gt; true — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 8: hitTestElement(text, 500, 500) -&gt; false — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 9: hitTestElement(image, 39, 19) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 10: hitTestElement(image, 44, 19, 6) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 11: hitTestElement(image, 60, 19, 6) -&gt; false — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 12: findElementAt(doc, 900, 900) -&gt; null — fail (execution failed: ReferenceError: doc is not defined)</div><div class="ok">line 13: selectionBounds([]) -&gt; null — pass (returned null; expected null)</div><div class="bad">line 14: findElementAt(reloaded, 100, 100) -&gt; null — fail (execution failed: ReferenceError: reloaded is not defined)</div><div class="small">redGreen: yes; minutes 0.08; probe exit 0; red then green </div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>4</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 1<br>1/14 fail</td>
+  <td><div class="bad">line 1: hitTestElement(line, 150, 100) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 2: hitTestElement(line, 150, 160) -&gt; false — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 3: hitTestElement(line, 202, 101, 4) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 4: hitTestElement(outline, 2, 50) -&gt; true — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 5: hitTestElement(outline, 50, 50) -&gt; false — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 6: hitTestElement(filled, 50, 50) -&gt; true — fail (execution failed: ReferenceError: filled is not defined)</div><div class="bad">line 7: hitTestElement(text, 12, 25) -&gt; true — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 8: hitTestElement(text, 500, 500) -&gt; false — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 9: hitTestElement(image, 39, 19) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 10: hitTestElement(image, 44, 19, 6) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 11: hitTestElement(image, 60, 19, 6) -&gt; false — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 12: findElementAt(doc, 900, 900) -&gt; null — fail (execution failed: ReferenceError: doc is not defined)</div><div class="ok">line 13: selectionBounds([]) -&gt; null — pass (returned null; expected null)</div><div class="bad">line 14: findElementAt(reloaded, 100, 100) -&gt; null — fail (execution failed: ReferenceError: reloaded is not defined)</div><div class="small">redGreen: no; minutes 0.08; probe exit 0; findElementAt and selectionBounds edge cases | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: ; actual: { layerId: 'layer-1', element: { id: 'line-1', kind: 'stroke', tool: 'pencil', color: '#000000', size: 2, opacity: 1, points: [Array], erase: false } }, ; expected: null, ; operator: 'strictEqual',</div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>5</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 1<br>1/14 fail</td>
+  <td><div class="bad">line 1: hitTestElement(line, 150, 100) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 2: hitTestElement(line, 150, 160) -&gt; false — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 3: hitTestElement(line, 202, 101, 4) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 4: hitTestElement(outline, 2, 50) -&gt; true — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 5: hitTestElement(outline, 50, 50) -&gt; false — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 6: hitTestElement(filled, 50, 50) -&gt; true — fail (execution failed: ReferenceError: filled is not defined)</div><div class="bad">line 7: hitTestElement(text, 12, 25) -&gt; true — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 8: hitTestElement(text, 500, 500) -&gt; false — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 9: hitTestElement(image, 39, 19) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 10: hitTestElement(image, 44, 19, 6) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 11: hitTestElement(image, 60, 19, 6) -&gt; false — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 12: findElementAt(doc, 900, 900) -&gt; null — fail (execution failed: ReferenceError: doc is not defined)</div><div class="ok">line 13: selectionBounds([]) -&gt; null — pass (returned null; expected null)</div><div class="bad">line 14: findElementAt(reloaded, 100, 100) -&gt; null — fail (execution failed: ReferenceError: reloaded is not defined)</div><div class="small">redGreen: no; minutes 0.09; probe exit 0; outline miss inside | hitTestElement behavior | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: ; actual: true, ; expected: false, ; operator: 'strictEqual',</div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>1</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0<br>1/14 PASS</td>
+  <td><div class="bad">line 1: hitTestElement(line, 150, 100) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 2: hitTestElement(line, 150, 160) -&gt; false — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 3: hitTestElement(line, 202, 101, 4) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 4: hitTestElement(outline, 2, 50) -&gt; true — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 5: hitTestElement(outline, 50, 50) -&gt; false — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 6: hitTestElement(filled, 50, 50) -&gt; true — fail (execution failed: ReferenceError: filled is not defined)</div><div class="bad">line 7: hitTestElement(text, 12, 25) -&gt; true — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 8: hitTestElement(text, 500, 500) -&gt; false — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 9: hitTestElement(image, 39, 19) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 10: hitTestElement(image, 44, 19, 6) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 11: hitTestElement(image, 60, 19, 6) -&gt; false — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 12: findElementAt(doc, 900, 900) -&gt; null — fail (execution failed: ReferenceError: doc is not defined)</div><div class="ok">line 13: selectionBounds([]) -&gt; null — pass (returned null; expected null)</div><div class="bad">line 14: findElementAt(reloaded, 100, 100) -&gt; null — fail (execution failed: ReferenceError: reloaded is not defined)</div><div class="small">redGreen: yes; minutes 0.09; probe exit 0; red then green </div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>2</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0<br>1/14 PASS</td>
+  <td><div class="bad">line 1: hitTestElement(line, 150, 100) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 2: hitTestElement(line, 150, 160) -&gt; false — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 3: hitTestElement(line, 202, 101, 4) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 4: hitTestElement(outline, 2, 50) -&gt; true — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 5: hitTestElement(outline, 50, 50) -&gt; false — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 6: hitTestElement(filled, 50, 50) -&gt; true — fail (execution failed: ReferenceError: filled is not defined)</div><div class="bad">line 7: hitTestElement(text, 12, 25) -&gt; true — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 8: hitTestElement(text, 500, 500) -&gt; false — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 9: hitTestElement(image, 39, 19) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 10: hitTestElement(image, 44, 19, 6) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 11: hitTestElement(image, 60, 19, 6) -&gt; false — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 12: findElementAt(doc, 900, 900) -&gt; null — fail (execution failed: ReferenceError: doc is not defined)</div><div class="ok">line 13: selectionBounds([]) -&gt; null — pass (returned null; expected null)</div><div class="bad">line 14: findElementAt(reloaded, 100, 100) -&gt; null — fail (execution failed: ReferenceError: reloaded is not defined)</div><div class="small">redGreen: yes; minutes 0.1; probe exit 0; red then green </div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>3</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0<br>1/14 PASS</td>
+  <td><div class="bad">line 1: hitTestElement(line, 150, 100) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 2: hitTestElement(line, 150, 160) -&gt; false — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 3: hitTestElement(line, 202, 101, 4) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 4: hitTestElement(outline, 2, 50) -&gt; true — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 5: hitTestElement(outline, 50, 50) -&gt; false — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 6: hitTestElement(filled, 50, 50) -&gt; true — fail (execution failed: ReferenceError: filled is not defined)</div><div class="bad">line 7: hitTestElement(text, 12, 25) -&gt; true — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 8: hitTestElement(text, 500, 500) -&gt; false — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 9: hitTestElement(image, 39, 19) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 10: hitTestElement(image, 44, 19, 6) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 11: hitTestElement(image, 60, 19, 6) -&gt; false — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 12: findElementAt(doc, 900, 900) -&gt; null — fail (execution failed: ReferenceError: doc is not defined)</div><div class="ok">line 13: selectionBounds([]) -&gt; null — pass (returned null; expected null)</div><div class="bad">line 14: findElementAt(reloaded, 100, 100) -&gt; null — fail (execution failed: ReferenceError: reloaded is not defined)</div><div class="small">redGreen: yes; minutes 0.09; probe exit 0; red then green </div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>4</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 1<br>1/14 fail</td>
+  <td><div class="bad">line 1: hitTestElement(line, 150, 100) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 2: hitTestElement(line, 150, 160) -&gt; false — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 3: hitTestElement(line, 202, 101, 4) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 4: hitTestElement(outline, 2, 50) -&gt; true — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 5: hitTestElement(outline, 50, 50) -&gt; false — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 6: hitTestElement(filled, 50, 50) -&gt; true — fail (execution failed: ReferenceError: filled is not defined)</div><div class="bad">line 7: hitTestElement(text, 12, 25) -&gt; true — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 8: hitTestElement(text, 500, 500) -&gt; false — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 9: hitTestElement(image, 39, 19) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 10: hitTestElement(image, 44, 19, 6) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 11: hitTestElement(image, 60, 19, 6) -&gt; false — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 12: findElementAt(doc, 900, 900) -&gt; null — fail (execution failed: ReferenceError: doc is not defined)</div><div class="ok">line 13: selectionBounds([]) -&gt; null — pass (returned null; expected null)</div><div class="bad">line 14: findElementAt(reloaded, 100, 100) -&gt; null — fail (execution failed: ReferenceError: reloaded is not defined)</div><div class="small">redGreen: no; minutes 0.1; probe exit 0; 6. hitTestElement(filled, 50, 50) -&gt; true | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: ; actual: false, ; expected: true, ; operator: 'strictEqual',</div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>5</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 1<br>1/14 fail</td>
+  <td><div class="bad">line 1: hitTestElement(line, 150, 100) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 2: hitTestElement(line, 150, 160) -&gt; false — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 3: hitTestElement(line, 202, 101, 4) -&gt; true — fail (execution failed: ReferenceError: line is not defined)</div><div class="bad">line 4: hitTestElement(outline, 2, 50) -&gt; true — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 5: hitTestElement(outline, 50, 50) -&gt; false — fail (execution failed: ReferenceError: outline is not defined)</div><div class="bad">line 6: hitTestElement(filled, 50, 50) -&gt; true — fail (execution failed: ReferenceError: filled is not defined)</div><div class="bad">line 7: hitTestElement(text, 12, 25) -&gt; true — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 8: hitTestElement(text, 500, 500) -&gt; false — fail (execution failed: ReferenceError: text is not defined)</div><div class="bad">line 9: hitTestElement(image, 39, 19) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 10: hitTestElement(image, 44, 19, 6) -&gt; true — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 11: hitTestElement(image, 60, 19, 6) -&gt; false — fail (execution failed: ReferenceError: image is not defined)</div><div class="bad">line 12: findElementAt(doc, 900, 900) -&gt; null — fail (execution failed: ReferenceError: doc is not defined)</div><div class="ok">line 13: selectionBounds([]) -&gt; null — pass (returned null; expected null)</div><div class="bad">line 14: findElementAt(reloaded, 100, 100) -&gt; null — fail (execution failed: ReferenceError: reloaded is not defined)</div><div class="small">redGreen: no; minutes 0.09; probe exit 0; 4. hitTestElement(outline, 2, 50) -&gt; true | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: ; actual: false, ; expected: true, ; operator: 'strictEqual',</div></td>
+</tr>
+</table>
+<div class="end">Task 16's stated lines come from the fix test and several use helper variables (<code>line</code>, <code>outline</code>, <code>filled</code>, <code>text</code>, <code>image</code>, <code>doc</code>, <code>reloaded</code>) that the brief does not define. Executing the stated lines literally therefore fails 13 of 14 with <code>ReferenceError</code>, and only line 13 (<code>selectionBounds([]) -&gt; null</code>) returns the expected value on every trial. This is shown as the executed fact; the trial pass/fail comes from the test exit codes above.</div>
+</div>
+
+<div class="panel" id="refusals">
+<h1>PART 40 — refusals word for word (0)</h1>
+<div class='end ok'>no refusal in the locked-lane runs</div>
+<div class="end">wall clock start 2026-12-16T14:20:29.785Z; end 2026-12-16T14:28:21.370Z; elapsed 7.86 min. stopped mid-run: no.</div>
+</div>
+
+<div class="panel" id="end">
+<h1>PART 40 — the end rows</h1>
+<table>
+<tr><th>verdict</th><td class="bad"><b>NOT PASS</b></td></tr>
+<tr><th>control</th><td>1/5 pass = 0.20; executed lines 1, 1, 1, 1, 1; mean 1.00/14; spread 0 (0.00)</td></tr>
+<tr><th>lesson arm</th><td>3/5 pass = 0.60; executed lines 1, 1, 1, 1, 1; mean 1.00/14; spread 0 (0.00)</td></tr>
+<tr><th>lane / model</th><td>groq:gpt-oss-120b / openai/gpt-oss-120b — one lane for all ten trials, locked</td></tr>
+<tr><th>bar</th><td>control ≤ 0.20 ✓; lesson ≥ 0.80 ✗; gap 0.40 &gt; spread 0.00 ✓ → NOT CLEARED</td></tr>
+<tr><th>wall clock</th><td>7.86 min of 60 min cap for the 10 trials</td></tr>
+<tr><th>stopped mid-run</th><td>no</td></tr>
+</table>
+</div>
+
+<script>for (var el of document.querySelectorAll(".panel")) el.classList.add("on");</script>
+</body></html>

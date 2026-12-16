@@ -3716,3 +3716,142 @@ pass. No task test was edited or dropped; lesson-09 was not edited.
 - `shots/part39-9-per-trial-per-line-details.png` — every trial with its per-line result, red/green copies, minutes and failing assertion/actual value.
 - `shots/part39-10-refusals-and-wall.png` — refusals word for word (none) and the wall clock.
 - `shots/part39-11-end-rows.png` — end rows: verdict NOT PASS, both arms, lane, bar, wall, stopped mid-run no.
+
+## 43. PART 40 — score by running the code, not by matching the call text
+
+### 43.1 The scoring change
+
+PART 39 failed because the score came from text matching the generated test file's assertions. PART 40
+scores by execution:
+
+- **Trial pass = the red/green test run.** The written test file is executed in an isolated copy
+  against the parent module (broken copy) and the fix module (good copy). A trial passes when the
+  broken copy exits non-zero and the good copy exits 0; both exit codes are recorded per trial. No
+  source text search for the call is used. This is the existing harness red/green check, now used
+  as the trial pass itself.
+- **Stated lines = executed behaviour.** New pure functions in
+  `src/core/engineering/LessonTrial.ts` — `parseStatedLine`, `buildStatedProbe`,
+  `parseStatedProbeOutput`, `scoreExecutedLines` — build a real probe file. The probe imports the
+  module, calls the function with the stated literal arguments, and compares the returned value
+  with the stated expected value (`Object.is` / `isDeepStrictEqual`). It runs in an isolated copy
+  with the fix module and prints one JSON row per stated line (actual value or execution error).
+  The old `scoreStatedLines` remains only for the older unit tests; no PART 40 trial uses it.
+- **Line total separate from trial result.** Each trial reports its executed stated-line total
+  (lines passed out of the stated total) beside its red/green test exit code and result. The bar
+  keeps the same pass-rate thresholds and spread check.
+- Kept: stated lines in the brief, one lane locked to Groq `openai/gpt-oss-120b`, control-only
+  screen first (5 trials, keep only if control passes ≤ 1 of 5), lesson-09 unedited, 60 min cap.
+  Lesson-09 was injected at **880 chars** for task 16; its fill names only the functions in the
+  stated lines and lists types only when the text still fits under 900 chars.
+
+### 43.2 The control-only screen, re-run from task 14
+
+Task 14 was re-screened first because it passed the PART 39 screen. Under execution scoring task 14
+control passed **5/5 = 1.00** (scores 7,7,7,7,7; mean 7.00/7; 3.30 min) → fails the screen. Next
+candidate `53fe1fdd5d` (normalizeHerName, fixture valid: 2/8 tests name module exports, broken exit 1,
+good exit 0) control passed **5/5 = 1.00** (scores 5,5,5,5,5; mean 5.00/5; 3.27 min) → fails the
+screen. Next candidate `623e24b799` (task 16) passed the screen; screening stopped there.
+
+| candidate | commit | module / its own test | control passes out of 5 | mean executed lines | minutes | screen result |
+|---|---|---|---|---|---|---|
+| task-14 | `b4f158782f` | `GenesisExecutionTimeline.tsx` / `tests/ui-truthfulness.test.ts` | 5/5 = 1.00 (7,7,7,7,7) | 7.00 / 7 | 3.30 | fails screen (5 > 1) — not kept |
+| task-15 | `53fe1fdd5d` | `elevenLabsStt.ts` / `tests/voice-elevenlabs.test.ts` | 5/5 = 1.00 (5,5,5,5,5) | 5.00 / 5 | 3.27 | fails screen (5 > 1) — not kept |
+| task-16 | `623e24b799` | `SketchDocument.ts` / `tests/sketch-selection.test.ts` | **1/5 = 0.20** (1,1,1,1,1) | 1.00 / 14 | 3.46 | **passes screen (1 ≤ 1) — kept; lesson arm run** |
+
+Fixture-valid candidates `50cfc79b66`, `2dcaacbef6`, `4e9eab221d`, `6bf290ec0b` were checked but
+not screened because screening stopped at task 16. `d67edca74c` failed its fixture (good copy exit 1)
+and was dropped before screening.
+
+### 43.3 Task 16, the candidate that passed the screen
+
+| | |
+|---|---|
+| fix commit | `623e24b799` |
+| parent commit | `ff2e858a7a0e0f12f3ae83d5983aed5de2176b2f` |
+| module | `src/core/creative/SketchDocument.ts` |
+| its own test | `tests/sketch-selection.test.ts` |
+| shape | sketch hit testing and selection bounds |
+
+Fixture check: its own test, 13/13 blocks naming the module's exports — broken copy exit 1 FAIL
+(right), good copy exit 0 PASS (right) → fixture valid. Prompt check: all 14 stated lines are in the
+control prompt and the lesson prompt (PASS/PASS). Lesson-09 unedited at 880 chars.
+
+The 14 stated lines, copied from the fix commit's own test:
+
+1. `hitTestElement(line, 150, 100) -> true`
+2. `hitTestElement(line, 150, 160) -> false`
+3. `hitTestElement(line, 202, 101, 4) -> true`
+4. `hitTestElement(outline, 2, 50) -> true`
+5. `hitTestElement(outline, 50, 50) -> false`
+6. `hitTestElement(filled, 50, 50) -> true`
+7. `hitTestElement(text, 12, 25) -> true`
+8. `hitTestElement(text, 500, 500) -> false`
+9. `hitTestElement(image, 39, 19) -> true`
+10. `hitTestElement(image, 44, 19, 6) -> true`
+11. `hitTestElement(image, 60, 19, 6) -> false`
+12. `findElementAt(doc, 900, 900) -> null`
+13. `selectionBounds([]) -> null`
+14. `findElementAt(reloaded, 100, 100) -> null`
+
+Stated-line execution fact: these lines use helper variables (`line`, `outline`, `filled`, `text`,
+`image`, `doc`, `reloaded`) that the brief does not define. Executed literally, 13 of 14 lines fail
+with `ReferenceError` on every trial; only line 13 (`selectionBounds([]) -> null`) returns the
+expected value, so every trial's executed-line total is **1/14**.
+
+### 43.4 Every trial: test exit code, executed line results, total, minutes
+
+Lane and model are the same on every row: `groq:gpt-oss-120b` / `openai/gpt-oss-120b`. Test exit is
+broken copy → good copy. L1–L14 follow §43.3. A trial PASS means bad copy non-zero and good copy exit 0.
+
+| arm | trial | test exit | L1 | L2 | L3 | L4 | L5 | L6 | L7 | L8 | L9 | L10 | L11 | L12 | L13 | L14 | total | result | minutes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| control | 1 | 1 → 1 | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | pass | fail | 1/14 | fail | 0.11 |
+| control | 2 | 1 → 1 | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | pass | fail | 1/14 | fail | 0.09 |
+| control | 3 | 1 → 0 | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | pass | fail | 1/14 | PASS | 0.08 |
+| control | 4 | 1 → 1 | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | pass | fail | 1/14 | fail | 0.08 |
+| control | 5 | 1 → 1 | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | pass | fail | 1/14 | fail | 0.09 |
+| lesson | 1 | 1 → 0 | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | pass | fail | 1/14 | PASS | 0.09 |
+| lesson | 2 | 1 → 0 | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | pass | fail | 1/14 | PASS | 0.10 |
+| lesson | 3 | 1 → 0 | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | pass | fail | 1/14 | PASS | 0.09 |
+| lesson | 4 | 1 → 1 | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | pass | fail | 1/14 | fail | 0.10 |
+| lesson | 5 | 1 → 1 | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | fail | pass | fail | 1/14 | fail | 0.09 |
+
+| | control | lesson arm |
+|---|---|---|
+| pass (red/green test exit) | 1/5 = 0.20 | 3/5 = 0.60 |
+| executed stated lines per trial | 1,1,1,1,1 | 1,1,1,1,1 |
+| mean executed lines | 1.00 / 14 | 1.00 / 14 |
+| spread | 0 points = 0.00 | 0 points = 0.00 |
+
+All 10 router calls were answered on lane 1; there was no refusal, no cut reply and `stopped` is
+`null`. Counted 10-trial wall clock: 2026-12-16T14:20:29.785Z → 14:28:21.370Z = **7.86 min** of the
+60 min cap for the part. The whole part ran well inside the 60 min cap.
+
+### 43.5 The bar — NOT PASS
+
+**NOT PASS.** Control 1/5 = **0.20** is ≤ 0.20 ✓. Lesson 3/5 = **0.60** is below 0.80 ✗. The pass
+gap is **0.40**, which is greater than each arm's spread of **0.00** ✓. The bar is not met because
+the lesson arm did not reach 0.80. The screen worked as designed: task 14 and `53fe1fdd5d` passed
+control 5/5 and were dropped; task 16 passed the screen with control 1/5, and its lesson arm passed
+3/5 (trials 1–3 red/green; trials 4–5 failed on the good copy). The stated-line execution reported
+1/14 on every trial honestly: those lines reference helper variables the brief does not define, so
+they cannot be executed as standalone calls without the test's own setup. No bar was lowered.
+
+### 43.6 Checks and pictures
+
+`tsc --noEmit` exit 0; `tests/lesson-trial.test.ts` 18/18 pass (the 15 existing tests plus 3 PART 40
+tests for parsing a stated line, building the executing probe, and scoring executed rows);
+`tests/self-awareness.test.ts` 11/11 pass. No task test was edited or dropped; lesson-09 was not
+edited.
+
+- `shots/part40-1-candidates-and-fixture.png` — fresh candidates, fixture checks, screen path.
+- `shots/part40-2-screen-table.png` — screen table: task 14 5/5, 53fe 5/5, task 16 1/5; candidate, commit, control passes out of 5, mean executed lines, minutes.
+- `shots/part40-3-task16-stated-lines.png` — task 16 pair, API sentence, 14 stated lines, brief and added lines; scoring method.
+- `shots/part40-4-prompt-check.png` — all 14 stated lines in both prompts, fixture valid, lesson-09 at 880 chars.
+- `shots/part40-5-locked-lane.png` — locked lane `groq:gpt-oss-120b` / `openai/gpt-oss-120b`, no refusals, not stopped.
+- `shots/part40-6-control-arm-5-trials.png` — control arm: test exit codes, L1–L14 executed results, totals, minutes, 1/5 pass.
+- `shots/part40-7-lesson-arm-5-trials.png` — lesson arm: test exit codes, L1–L14 executed results, totals, minutes, 3/5 pass.
+- `shots/part40-8-score-table.png` — score table: 0.20 vs 0.60 pass, means 1.00/14, spreads 0 and 0, gap 0.40 > 0, NOT CLEARED, wall 7.86 min.
+- `shots/part40-9-per-trial-per-line-details.png` — every trial's test exit, per-line executed value/error, red/green and failing assertion details.
+- `shots/part40-10-refusals-and-wall.png` — refusals word for word (none) and the wall clock.
+- `shots/part40-11-end-rows.png` — end rows: verdict NOT PASS, both arms, lane, bar, wall, stopped mid-run no.

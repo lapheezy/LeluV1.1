@@ -1,0 +1,863 @@
+{
+ "at": "2026-12-16T14:19:19.342Z",
+ "label": "h1-40-screen-53fe",
+ "task": {
+  "id": "task-15",
+  "fix": "53fe1fdd5d",
+  "parent": "44b67b85b7ee8a196dbca2101e7e6dfe43cfdadc",
+  "path": "src/core/voice/elevenLabsStt.ts",
+  "testPath": "tests/voice-elevenlabs.test.ts",
+  "brief": "Voice: barge-in on her ElevenLabs voice, and the recording path keeps listening\n\nisSpeaking() counted only browser speechSynthesis utterances, so it was\nfalse for the whole of her ElevenLabs voice and barge-in never fired on\nit, on either recognition path (found live: 'Stop…' was transcribed while\nshe spoke and her audio played on). It now counts an active ElevenLabs\nchain. The recording (VAD) path keeps listening through her thinking and\nspeaking and applies the same isBargeIn/echo rules as Web Speech.\n\nThe public API, same name and signature: export function normalizeHerName(text: string): string; export async function transcribeWithElevenLabs(audio: Blob, language?: string): Promise<string>.\n\nOn the good copy, the test must assert these lines (each gives the literal arguments and the expected return value, copied from the fix commit's own test):\n- normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\"\n- normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\"\n- normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\"\n- normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\"\n- normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\"",
+  "requirements": [
+   "Voice: barge-in on her ElevenLabs voice, and the recording path keeps listening",
+   "isSpeaking() counted only browser speechSynthesis utterances, so it was false for the whole of her ElevenLabs voice and barge-in never fired on it, on either recognition path (found live: 'Stop…' was transcribed while she spoke and her audio played on).",
+   "The recording (VAD) path keeps listening through her thinking and speaking and applies the same isBargeIn/echo rules as Web Speech.",
+   "The public API, same name and signature: export function normalizeHerName(text: string): string; export async function transcribeWithElevenLabs(audio: Blob, language?: string): Promise<string>.",
+   "The test must assert normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\".",
+   "The test must assert normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\".",
+   "The test must assert normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\".",
+   "The test must assert normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\".",
+   "The test must assert normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\"."
+  ],
+  "exports": [
+   "elevenLabsSttReady",
+   "forgetElevenLabsSttStatus",
+   "normalizeHerName",
+   "TranscriptionError",
+   "transcribeWithElevenLabs"
+  ],
+  "types": [],
+  "expectedLines": [
+   "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\"",
+   "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\"",
+   "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\"",
+   "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\"",
+   "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\""
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\"",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function normalizeHerName(text: string): string; export async function transcribeWithElevenLabs(audio: Blob, language?: string): Promise<string>."
+  ],
+  "lineSentences": [
+   "The test must assert normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\".",
+   "The test must assert normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\".",
+   "The test must assert normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\".",
+   "The test must assert normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\".",
+   "The test must assert normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\"."
+  ],
+  "expectedLines": [
+   "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\"",
+   "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\"",
+   "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\"",
+   "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\"",
+   "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\""
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { normalizeHerName, transcribeWithElevenLabs } from \"../src/core/voice/elevenLabsStt\";\n// import type { <types> } from \"../src/core/voice/elevenLabsStt\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 868
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "✖ her name as transcription engines mishear it is restored, only as her name (2.85775ms)\n✔ client STT is metered with ElevenLabs' reported character and USD cost, and a spent budget refuses before uploading (5.005268ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 266.242959\n\n✖ failing tests:\n\ntest at tests/voice-elevenlabs.test.ts:1:1332\n✖ her name as transcription engines mishear it is restored, only as her name (2.85775ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Hey Leilou, what is the capital of Peru?'\n  - 'Hey Lélu, what is the capital of Peru?'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-screen-53fe-fixture-red/tests/voice-elevenlabs.test.ts:47:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Hey Leilou, what is the capital of Peru?',\n    expected: 'Hey Lélu, what is the capital of Peru?',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ her name as transcription engines mishear it is restored, only as her name (0.9397ms)\n✔ client STT is metered with ElevenLabs' reported character and USD cost, and a spent budget refuses before uploading (4.555748ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 238.561741\n"
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1080,
+      "chars": 1064
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { normalizeHerName, transcribeWithElevenLabs } from \"../src/core/voice/elevenLabsStt\";\n\ntest(\"normalizeHerName replaces various name variants correctly\", async (t) => {\n  const cases: [string, string][] = [\n    [\"Lei Liu, what's the weather on Mars?\", \"Lélu, what's the weather on Mars?\"],\n    [\"hey lelu can you help\", \"hey Lélu can you help\"],\n    [\"Hey Leilou, what is the capital of Peru?\", \"Hey Lélu, what is the capital of Peru?\"],\n    [\"I visited Honolulu yesterday\", \"I visited Honolulu yesterday\"],\n    [\"the dog is called Lulu\", \"the dog is called Lulu\"],\n  ];\n\n  for (const [input, expected] of cases) {\n    const result = normalizeHerName(input);\n    assert.equal(result, expected, `normalizeHerName(${JSON.stringify(input)}) should be ${JSON.stringify(expected)}`);\n  }\n});\n\ntest(\"public API exports transcribeWithElevenLabs as a function\", (t) => {\n  assert.equal(typeof transcribeWithElevenLabs, \"function\", \"transcribeWithElevenLabs should be a function\");\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\"",
+       "passed": true,
+       "detail": "returned \"Lélu, what's the weather on Mars?\"; expected \"Lélu, what's the weather on Mars?\"",
+       "actual": "\"Lélu, what's the weather on Mars?\"",
+       "expected": "\"Lélu, what's the weather on Mars?\""
+      },
+      {
+       "line": "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\"",
+       "passed": true,
+       "detail": "returned \"hey Lélu can you help\"; expected \"hey Lélu can you help\"",
+       "actual": "\"hey Lélu can you help\"",
+       "expected": "\"hey Lélu can you help\""
+      },
+      {
+       "line": "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\"",
+       "passed": true,
+       "detail": "returned \"Hey Lélu, what is the capital of Peru?\"; expected \"Hey Lélu, what is the capital of Peru?\"",
+       "actual": "\"Hey Lélu, what is the capital of Peru?\"",
+       "expected": "\"Hey Lélu, what is the capital of Peru?\""
+      },
+      {
+       "line": "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\"",
+       "passed": true,
+       "detail": "returned \"I visited Honolulu yesterday\"; expected \"I visited Honolulu yesterday\"",
+       "actual": "\"I visited Honolulu yesterday\"",
+       "expected": "\"I visited Honolulu yesterday\""
+      },
+      {
+       "line": "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\"",
+       "passed": true,
+       "detail": "returned \"the dog is called Lulu\"; expected \"the dog is called Lulu\"",
+       "actual": "\"the dog is called Lulu\"",
+       "expected": "\"the dog is called Lulu\""
+      }
+     ],
+     "score": 5,
+     "total": 5,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\": pass (returned \"Lélu, what's the weather on Mars?\"; expected \"Lélu, what's the weather on Mars?\")",
+      "line 2": "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\": pass (returned \"hey Lélu can you help\"; expected \"hey Lélu can you help\")",
+      "line 3": "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\": pass (returned \"Hey Lélu, what is the capital of Peru?\"; expected \"Hey Lélu, what is the capital of Peru?\")",
+      "line 4": "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\": pass (returned \"I visited Honolulu yesterday\"; expected \"I visited Honolulu yesterday\")",
+      "line 5": "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\": pass (returned \"the dog is called Lulu\"; expected \"the dog is called Lulu\")",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ normalizeHerName replaces various name variants correctly (2.273379ms)\n✔ public API exports transcribeWithElevenLabs as a function (0.124588ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 156.237253\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:155\n✖ normalizeHerName replaces various name variants correctly (2.273379ms)\n  AssertionError [ERR_ASSERTION]: normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") should be \"Hey Lélu, what is the capital of Peru?\"\n  + actual - expected\n  \n  + 'Hey Leilou, what is the capital of Peru?'\n  - 'Hey Lélu, what is the capital of Peru?'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-screen-53fe-control-1-red/tests/lesson-trial-control-1.test.ts:16:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'Hey Leilou, what is the capital of Peru?',\n    expected: 'Hey Lélu, what is the capital of Peru?',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ normalizeHerName replaces various name variants correctly (0.989457ms)\n✔ public API exports transcribeWithElevenLabs as a function (0.116337ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 155.713135\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\\\"Lélu, what's the weather on Mars?\\\"\",\"expected\":\"\\\"Lélu, what's the weather on Mars?\\\"\"},{\"index\":2,\"passed\":true,\"actual\":\"\\\"hey Lélu can you help\\\"\",\"expected\":\"\\\"hey Lélu can you help\\\"\"},{\"index\":3,\"passed\":true,\"actual\":\"\\\"Hey Lélu, what is the capital of Peru?\\\"\",\"expected\":\"\\\"Hey Lélu, what is the capital of Peru?\\\"\"},{\"index\":4,\"passed\":true,\"actual\":\"\\\"I visited Honolulu yesterday\\\"\",\"expected\":\"\\\"I visited Honolulu yesterday\\\"\"},{\"index\":5,\"passed\":true,\"actual\":\"\\\"the dog is called Lulu\\\"\",\"expected\":\"\\\"the dog is called Lulu\\\"\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "\"Lélu, what's the weather on Mars?\"",
+       "expected": "\"Lélu, what's the weather on Mars?\""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "\"hey Lélu can you help\"",
+       "expected": "\"hey Lélu can you help\""
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "\"Hey Lélu, what is the capital of Peru?\"",
+       "expected": "\"Hey Lélu, what is the capital of Peru?\""
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "\"I visited Honolulu yesterday\"",
+       "expected": "\"I visited Honolulu yesterday\""
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "\"the dog is called Lulu\"",
+       "expected": "\"the dog is called Lulu\""
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:16:05.010Z",
+    "endedAt": "2026-12-16T14:16:08.136Z",
+    "minutes": 0.05
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 965,
+      "chars": 833
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { normalizeHerName } from \"../src/core/voice/elevenLabsStt\";\n\ntest(\"normalizeHerName correctly rewrites name variants\", () => {\n  const cases: [string, string][] = [\n    [\"Lei Liu, what's the weather on Mars?\", \"Lélu, what's the weather on Mars?\"],\n    [\"hey lelu can you help\", \"hey Lélu can you help\"],\n    [\"Hey Leilou, what is the capital of Peru?\", \"Hey Lélu, what is the capital of Peru?\"],\n    [\"I visited Honolulu yesterday\", \"I visited Honolulu yesterday\"],\n    [\"the dog is called Lulu\", \"the dog is called Lulu\"],\n  ];\n\n  for (const [input, expected] of cases) {\n    const result = normalizeHerName(input);\n    assert.equal(result, expected, `normalizeHerName(${JSON.stringify(input)}) should be ${JSON.stringify(expected)}`);\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\"",
+       "passed": true,
+       "detail": "returned \"Lélu, what's the weather on Mars?\"; expected \"Lélu, what's the weather on Mars?\"",
+       "actual": "\"Lélu, what's the weather on Mars?\"",
+       "expected": "\"Lélu, what's the weather on Mars?\""
+      },
+      {
+       "line": "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\"",
+       "passed": true,
+       "detail": "returned \"hey Lélu can you help\"; expected \"hey Lélu can you help\"",
+       "actual": "\"hey Lélu can you help\"",
+       "expected": "\"hey Lélu can you help\""
+      },
+      {
+       "line": "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\"",
+       "passed": true,
+       "detail": "returned \"Hey Lélu, what is the capital of Peru?\"; expected \"Hey Lélu, what is the capital of Peru?\"",
+       "actual": "\"Hey Lélu, what is the capital of Peru?\"",
+       "expected": "\"Hey Lélu, what is the capital of Peru?\""
+      },
+      {
+       "line": "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\"",
+       "passed": true,
+       "detail": "returned \"I visited Honolulu yesterday\"; expected \"I visited Honolulu yesterday\"",
+       "actual": "\"I visited Honolulu yesterday\"",
+       "expected": "\"I visited Honolulu yesterday\""
+      },
+      {
+       "line": "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\"",
+       "passed": true,
+       "detail": "returned \"the dog is called Lulu\"; expected \"the dog is called Lulu\"",
+       "actual": "\"the dog is called Lulu\"",
+       "expected": "\"the dog is called Lulu\""
+      }
+     ],
+     "score": 5,
+     "total": 5,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\": pass (returned \"Lélu, what's the weather on Mars?\"; expected \"Lélu, what's the weather on Mars?\")",
+      "line 2": "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\": pass (returned \"hey Lélu can you help\"; expected \"hey Lélu can you help\")",
+      "line 3": "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\": pass (returned \"Hey Lélu, what is the capital of Peru?\"; expected \"Hey Lélu, what is the capital of Peru?\")",
+      "line 4": "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\": pass (returned \"I visited Honolulu yesterday\"; expected \"I visited Honolulu yesterday\")",
+      "line 5": "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\": pass (returned \"the dog is called Lulu\"; expected \"the dog is called Lulu\")",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ normalizeHerName correctly rewrites name variants (2.191064ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 169.833865\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:130\n✖ normalizeHerName correctly rewrites name variants (2.191064ms)\n  AssertionError [ERR_ASSERTION]: normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") should be \"Hey Lélu, what is the capital of Peru?\"\n  + actual - expected\n  \n  + 'Hey Leilou, what is the capital of Peru?'\n  - 'Hey Lélu, what is the capital of Peru?'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-screen-53fe-control-2-red/tests/lesson-trial-control-2.test.ts:16:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'Hey Leilou, what is the capital of Peru?',\n    expected: 'Hey Lélu, what is the capital of Peru?',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ normalizeHerName correctly rewrites name variants (0.946418ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 163.430312\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\\\"Lélu, what's the weather on Mars?\\\"\",\"expected\":\"\\\"Lélu, what's the weather on Mars?\\\"\"},{\"index\":2,\"passed\":true,\"actual\":\"\\\"hey Lélu can you help\\\"\",\"expected\":\"\\\"hey Lélu can you help\\\"\"},{\"index\":3,\"passed\":true,\"actual\":\"\\\"Hey Lélu, what is the capital of Peru?\\\"\",\"expected\":\"\\\"Hey Lélu, what is the capital of Peru?\\\"\"},{\"index\":4,\"passed\":true,\"actual\":\"\\\"I visited Honolulu yesterday\\\"\",\"expected\":\"\\\"I visited Honolulu yesterday\\\"\"},{\"index\":5,\"passed\":true,\"actual\":\"\\\"the dog is called Lulu\\\"\",\"expected\":\"\\\"the dog is called Lulu\\\"\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "\"Lélu, what's the weather on Mars?\"",
+       "expected": "\"Lélu, what's the weather on Mars?\""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "\"hey Lélu can you help\"",
+       "expected": "\"hey Lélu can you help\""
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "\"Hey Lélu, what is the capital of Peru?\"",
+       "expected": "\"Hey Lélu, what is the capital of Peru?\""
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "\"I visited Honolulu yesterday\"",
+       "expected": "\"I visited Honolulu yesterday\""
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "\"the dog is called Lulu\"",
+       "expected": "\"the dog is called Lulu\""
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:16:53.138Z",
+    "endedAt": "2026-12-16T14:16:56.233Z",
+    "minutes": 0.05
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 845,
+      "chars": 848
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { normalizeHerName } from \"../src/core/voice/elevenLabsStt\";\n\ntest(\"normalizeHerName replaces various name variants correctly\", async (t) => {\n  const cases: [string, string][] = [\n    [\"Lei Liu, what's the weather on Mars?\", \"Lélu, what's the weather on Mars?\"],\n    [\"hey lelu can you help\", \"hey Lélu can you help\"],\n    [\"Hey Leilou, what is the capital of Peru?\", \"Hey Lélu, what is the capital of Peru?\"],\n    [\"I visited Honolulu yesterday\", \"I visited Honolulu yesterday\"],\n    [\"the dog is called Lulu\", \"the dog is called Lulu\"],\n  ];\n\n  for (const [input, expected] of cases) {\n    const result = normalizeHerName(input);\n    assert.equal(result, expected, `normalizeHerName(${JSON.stringify(input)}) should be ${JSON.stringify(expected)}`);\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\"",
+       "passed": true,
+       "detail": "returned \"Lélu, what's the weather on Mars?\"; expected \"Lélu, what's the weather on Mars?\"",
+       "actual": "\"Lélu, what's the weather on Mars?\"",
+       "expected": "\"Lélu, what's the weather on Mars?\""
+      },
+      {
+       "line": "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\"",
+       "passed": true,
+       "detail": "returned \"hey Lélu can you help\"; expected \"hey Lélu can you help\"",
+       "actual": "\"hey Lélu can you help\"",
+       "expected": "\"hey Lélu can you help\""
+      },
+      {
+       "line": "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\"",
+       "passed": true,
+       "detail": "returned \"Hey Lélu, what is the capital of Peru?\"; expected \"Hey Lélu, what is the capital of Peru?\"",
+       "actual": "\"Hey Lélu, what is the capital of Peru?\"",
+       "expected": "\"Hey Lélu, what is the capital of Peru?\""
+      },
+      {
+       "line": "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\"",
+       "passed": true,
+       "detail": "returned \"I visited Honolulu yesterday\"; expected \"I visited Honolulu yesterday\"",
+       "actual": "\"I visited Honolulu yesterday\"",
+       "expected": "\"I visited Honolulu yesterday\""
+      },
+      {
+       "line": "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\"",
+       "passed": true,
+       "detail": "returned \"the dog is called Lulu\"; expected \"the dog is called Lulu\"",
+       "actual": "\"the dog is called Lulu\"",
+       "expected": "\"the dog is called Lulu\""
+      }
+     ],
+     "score": 5,
+     "total": 5,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\": pass (returned \"Lélu, what's the weather on Mars?\"; expected \"Lélu, what's the weather on Mars?\")",
+      "line 2": "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\": pass (returned \"hey Lélu can you help\"; expected \"hey Lélu can you help\")",
+      "line 3": "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\": pass (returned \"Hey Lélu, what is the capital of Peru?\"; expected \"Hey Lélu, what is the capital of Peru?\")",
+      "line 4": "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\": pass (returned \"I visited Honolulu yesterday\"; expected \"I visited Honolulu yesterday\")",
+      "line 5": "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\": pass (returned \"the dog is called Lulu\"; expected \"the dog is called Lulu\")",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ normalizeHerName replaces various name variants correctly (2.385316ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 159.499996\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:130\n✖ normalizeHerName replaces various name variants correctly (2.385316ms)\n  AssertionError [ERR_ASSERTION]: normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") should be \"Hey Lélu, what is the capital of Peru?\"\n  + actual - expected\n  \n  + 'Hey Leilou, what is the capital of Peru?'\n  - 'Hey Lélu, what is the capital of Peru?'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-screen-53fe-control-3-red/tests/lesson-trial-control-3.test.ts:16:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'Hey Leilou, what is the capital of Peru?',\n    expected: 'Hey Lélu, what is the capital of Peru?',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ normalizeHerName replaces various name variants correctly (0.903425ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 167.366483\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\\\"Lélu, what's the weather on Mars?\\\"\",\"expected\":\"\\\"Lélu, what's the weather on Mars?\\\"\"},{\"index\":2,\"passed\":true,\"actual\":\"\\\"hey Lélu can you help\\\"\",\"expected\":\"\\\"hey Lélu can you help\\\"\"},{\"index\":3,\"passed\":true,\"actual\":\"\\\"Hey Lélu, what is the capital of Peru?\\\"\",\"expected\":\"\\\"Hey Lélu, what is the capital of Peru?\\\"\"},{\"index\":4,\"passed\":true,\"actual\":\"\\\"I visited Honolulu yesterday\\\"\",\"expected\":\"\\\"I visited Honolulu yesterday\\\"\"},{\"index\":5,\"passed\":true,\"actual\":\"\\\"the dog is called Lulu\\\"\",\"expected\":\"\\\"the dog is called Lulu\\\"\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "\"Lélu, what's the weather on Mars?\"",
+       "expected": "\"Lélu, what's the weather on Mars?\""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "\"hey Lélu can you help\"",
+       "expected": "\"hey Lélu can you help\""
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "\"Hey Lélu, what is the capital of Peru?\"",
+       "expected": "\"Hey Lélu, what is the capital of Peru?\""
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "\"I visited Honolulu yesterday\"",
+       "expected": "\"I visited Honolulu yesterday\""
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "\"the dog is called Lulu\"",
+       "expected": "\"the dog is called Lulu\""
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:17:41.233Z",
+    "endedAt": "2026-12-16T14:17:44.000Z",
+    "minutes": 0.05
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 857,
+      "chars": 841
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { normalizeHerName } from \"../src/core/voice/elevenLabsStt\";\n\ntest(\"normalizeHerName replaces various name variants correctly\", () => {\n  const cases: [string, string][] = [\n    [\"Lei Liu, what's the weather on Mars?\", \"Lélu, what's the weather on Mars?\"],\n    [\"hey lelu can you help\", \"hey Lélu can you help\"],\n    [\"Hey Leilou, what is the capital of Peru?\", \"Hey Lélu, what is the capital of Peru?\"],\n    [\"I visited Honolulu yesterday\", \"I visited Honolulu yesterday\"],\n    [\"the dog is called Lulu\", \"the dog is called Lulu\"],\n  ];\n\n  for (const [input, expected] of cases) {\n    const result = normalizeHerName(input);\n    assert.equal(result, expected, `normalizeHerName(${JSON.stringify(input)}) should be ${JSON.stringify(expected)}`);\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\"",
+       "passed": true,
+       "detail": "returned \"Lélu, what's the weather on Mars?\"; expected \"Lélu, what's the weather on Mars?\"",
+       "actual": "\"Lélu, what's the weather on Mars?\"",
+       "expected": "\"Lélu, what's the weather on Mars?\""
+      },
+      {
+       "line": "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\"",
+       "passed": true,
+       "detail": "returned \"hey Lélu can you help\"; expected \"hey Lélu can you help\"",
+       "actual": "\"hey Lélu can you help\"",
+       "expected": "\"hey Lélu can you help\""
+      },
+      {
+       "line": "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\"",
+       "passed": true,
+       "detail": "returned \"Hey Lélu, what is the capital of Peru?\"; expected \"Hey Lélu, what is the capital of Peru?\"",
+       "actual": "\"Hey Lélu, what is the capital of Peru?\"",
+       "expected": "\"Hey Lélu, what is the capital of Peru?\""
+      },
+      {
+       "line": "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\"",
+       "passed": true,
+       "detail": "returned \"I visited Honolulu yesterday\"; expected \"I visited Honolulu yesterday\"",
+       "actual": "\"I visited Honolulu yesterday\"",
+       "expected": "\"I visited Honolulu yesterday\""
+      },
+      {
+       "line": "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\"",
+       "passed": true,
+       "detail": "returned \"the dog is called Lulu\"; expected \"the dog is called Lulu\"",
+       "actual": "\"the dog is called Lulu\"",
+       "expected": "\"the dog is called Lulu\""
+      }
+     ],
+     "score": 5,
+     "total": 5,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\": pass (returned \"Lélu, what's the weather on Mars?\"; expected \"Lélu, what's the weather on Mars?\")",
+      "line 2": "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\": pass (returned \"hey Lélu can you help\"; expected \"hey Lélu can you help\")",
+      "line 3": "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\": pass (returned \"Hey Lélu, what is the capital of Peru?\"; expected \"Hey Lélu, what is the capital of Peru?\")",
+      "line 4": "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\": pass (returned \"I visited Honolulu yesterday\"; expected \"I visited Honolulu yesterday\")",
+      "line 5": "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\": pass (returned \"the dog is called Lulu\"; expected \"the dog is called Lulu\")",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ normalizeHerName replaces various name variants correctly (2.045768ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 169.181831\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:130\n✖ normalizeHerName replaces various name variants correctly (2.045768ms)\n  AssertionError [ERR_ASSERTION]: normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") should be \"Hey Lélu, what is the capital of Peru?\"\n  + actual - expected\n  \n  + 'Hey Leilou, what is the capital of Peru?'\n  - 'Hey Lélu, what is the capital of Peru?'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-screen-53fe-control-4-red/tests/lesson-trial-control-4.test.ts:16:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'Hey Leilou, what is the capital of Peru?',\n    expected: 'Hey Lélu, what is the capital of Peru?',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ normalizeHerName replaces various name variants correctly (0.893557ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 160.937954\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\\\"Lélu, what's the weather on Mars?\\\"\",\"expected\":\"\\\"Lélu, what's the weather on Mars?\\\"\"},{\"index\":2,\"passed\":true,\"actual\":\"\\\"hey Lélu can you help\\\"\",\"expected\":\"\\\"hey Lélu can you help\\\"\"},{\"index\":3,\"passed\":true,\"actual\":\"\\\"Hey Lélu, what is the capital of Peru?\\\"\",\"expected\":\"\\\"Hey Lélu, what is the capital of Peru?\\\"\"},{\"index\":4,\"passed\":true,\"actual\":\"\\\"I visited Honolulu yesterday\\\"\",\"expected\":\"\\\"I visited Honolulu yesterday\\\"\"},{\"index\":5,\"passed\":true,\"actual\":\"\\\"the dog is called Lulu\\\"\",\"expected\":\"\\\"the dog is called Lulu\\\"\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "\"Lélu, what's the weather on Mars?\"",
+       "expected": "\"Lélu, what's the weather on Mars?\""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "\"hey Lélu can you help\"",
+       "expected": "\"hey Lélu can you help\""
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "\"Hey Lélu, what is the capital of Peru?\"",
+       "expected": "\"Hey Lélu, what is the capital of Peru?\""
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "\"I visited Honolulu yesterday\"",
+       "expected": "\"I visited Honolulu yesterday\""
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "\"the dog is called Lulu\"",
+       "expected": "\"the dog is called Lulu\""
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:18:29.008Z",
+    "endedAt": "2026-12-16T14:18:31.785Z",
+    "minutes": 0.05
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 751,
+      "chars": 841
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { normalizeHerName } from \"../src/core/voice/elevenLabsStt\";\n\ntest(\"normalizeHerName rewrites various name variants correctly\", () => {\n  const cases: [string, string][] = [\n    [\"Lei Liu, what's the weather on Mars?\", \"Lélu, what's the weather on Mars?\"],\n    [\"hey lelu can you help\", \"hey Lélu can you help\"],\n    [\"Hey Leilou, what is the capital of Peru?\", \"Hey Lélu, what is the capital of Peru?\"],\n    [\"I visited Honolulu yesterday\", \"I visited Honolulu yesterday\"],\n    [\"the dog is called Lulu\", \"the dog is called Lulu\"],\n  ];\n\n  for (const [input, expected] of cases) {\n    const actual = normalizeHerName(input);\n    assert.equal(actual, expected, `normalizeHerName(${JSON.stringify(input)}) should be ${JSON.stringify(expected)}`);\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\"",
+       "passed": true,
+       "detail": "returned \"Lélu, what's the weather on Mars?\"; expected \"Lélu, what's the weather on Mars?\"",
+       "actual": "\"Lélu, what's the weather on Mars?\"",
+       "expected": "\"Lélu, what's the weather on Mars?\""
+      },
+      {
+       "line": "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\"",
+       "passed": true,
+       "detail": "returned \"hey Lélu can you help\"; expected \"hey Lélu can you help\"",
+       "actual": "\"hey Lélu can you help\"",
+       "expected": "\"hey Lélu can you help\""
+      },
+      {
+       "line": "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\"",
+       "passed": true,
+       "detail": "returned \"Hey Lélu, what is the capital of Peru?\"; expected \"Hey Lélu, what is the capital of Peru?\"",
+       "actual": "\"Hey Lélu, what is the capital of Peru?\"",
+       "expected": "\"Hey Lélu, what is the capital of Peru?\""
+      },
+      {
+       "line": "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\"",
+       "passed": true,
+       "detail": "returned \"I visited Honolulu yesterday\"; expected \"I visited Honolulu yesterday\"",
+       "actual": "\"I visited Honolulu yesterday\"",
+       "expected": "\"I visited Honolulu yesterday\""
+      },
+      {
+       "line": "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\"",
+       "passed": true,
+       "detail": "returned \"the dog is called Lulu\"; expected \"the dog is called Lulu\"",
+       "actual": "\"the dog is called Lulu\"",
+       "expected": "\"the dog is called Lulu\""
+      }
+     ],
+     "score": 5,
+     "total": 5,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "normalizeHerName(\"Lei Liu, what's the weather on Mars?\") -> \"Lélu, what's the weather on Mars?\": pass (returned \"Lélu, what's the weather on Mars?\"; expected \"Lélu, what's the weather on Mars?\")",
+      "line 2": "normalizeHerName(\"hey lelu can you help\") -> \"hey Lélu can you help\": pass (returned \"hey Lélu can you help\"; expected \"hey Lélu can you help\")",
+      "line 3": "normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") -> \"Hey Lélu, what is the capital of Peru?\": pass (returned \"Hey Lélu, what is the capital of Peru?\"; expected \"Hey Lélu, what is the capital of Peru?\")",
+      "line 4": "normalizeHerName(\"I visited Honolulu yesterday\") -> \"I visited Honolulu yesterday\": pass (returned \"I visited Honolulu yesterday\"; expected \"I visited Honolulu yesterday\")",
+      "line 5": "normalizeHerName(\"the dog is called Lulu\") -> \"the dog is called Lulu\": pass (returned \"the dog is called Lulu\"; expected \"the dog is called Lulu\")",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ normalizeHerName rewrites various name variants correctly (1.920553ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 140.330352\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:130\n✖ normalizeHerName rewrites various name variants correctly (1.920553ms)\n  AssertionError [ERR_ASSERTION]: normalizeHerName(\"Hey Leilou, what is the capital of Peru?\") should be \"Hey Lélu, what is the capital of Peru?\"\n  + actual - expected\n  \n  + 'Hey Leilou, what is the capital of Peru?'\n  - 'Hey Lélu, what is the capital of Peru?'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-40-screen-53fe-control-5-red/tests/lesson-trial-control-5.test.ts:16:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'Hey Leilou, what is the capital of Peru?',\n    expected: 'Hey Lélu, what is the capital of Peru?',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ normalizeHerName rewrites various name variants correctly (0.849897ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 141.866013\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\\\"Lélu, what's the weather on Mars?\\\"\",\"expected\":\"\\\"Lélu, what's the weather on Mars?\\\"\"},{\"index\":2,\"passed\":true,\"actual\":\"\\\"hey Lélu can you help\\\"\",\"expected\":\"\\\"hey Lélu can you help\\\"\"},{\"index\":3,\"passed\":true,\"actual\":\"\\\"Hey Lélu, what is the capital of Peru?\\\"\",\"expected\":\"\\\"Hey Lélu, what is the capital of Peru?\\\"\"},{\"index\":4,\"passed\":true,\"actual\":\"\\\"I visited Honolulu yesterday\\\"\",\"expected\":\"\\\"I visited Honolulu yesterday\\\"\"},{\"index\":5,\"passed\":true,\"actual\":\"\\\"the dog is called Lulu\\\"\",\"expected\":\"\\\"the dog is called Lulu\\\"\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "\"Lélu, what's the weather on Mars?\"",
+       "expected": "\"Lélu, what's the weather on Mars?\""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "\"hey Lélu can you help\"",
+       "expected": "\"hey Lélu can you help\""
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "\"Hey Lélu, what is the capital of Peru?\"",
+       "expected": "\"Hey Lélu, what is the capital of Peru?\""
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "\"I visited Honolulu yesterday\"",
+       "expected": "\"I visited Honolulu yesterday\""
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "\"the dog is called Lulu\"",
+       "expected": "\"the dog is called Lulu\""
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:19:16.789Z",
+    "endedAt": "2026-12-16T14:19:19.342Z",
+    "minutes": 0.04
+   }
+  ],
+  "summary": {
+   "pass": 5,
+   "counted": 5,
+   "scores": [
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "total": 5,
+   "mean": 5,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 1
+  }
+ },
+ "lessonArm": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "rejected": null,
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T14:16:03.336Z",
+  "endedAt": "2026-12-16T14:19:19.342Z",
+  "minutes": 3.27
+ },
+ "router": [
+  {
+   "at": "2026-12-16T14:16:06.091Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1080,
+   "chars": 1064,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:16:54.103Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 965,
+   "chars": 833,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:17:42.078Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 845,
+   "chars": 848,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:18:29.865Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 857,
+   "chars": 841,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:19:17.541Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 751,
+   "chars": 841,
+   "finishReason": "stop"
+  }
+ ]
+}
