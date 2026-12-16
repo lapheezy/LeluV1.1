@@ -1,0 +1,54 @@
+{
+  "files": [
+    {
+      "path": "docs/missions/h1-59/evidence/step8d42/measure-d42.json",
+      "bytes": 5806,
+      "sha256": "f3a2b88e17842ab363a6f042fd4bb14004a39f8ddb517f703284911309fe46a0"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d42/pics/step8d42-assembly-3q.png",
+      "bytes": 1086634,
+      "sha256": "caa3cdf46d807cd87ee5d244d32b46b9f844c4bddfb17fa1a0b9bdc12629f1c3"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d42/pics/step8d42-assembly-back.png",
+      "bytes": 826598,
+      "sha256": "deababdf37c8b0230381fb53427531989e4144520207e96c1dea89cb2a556341"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d42/pics/step8d42-assembly-front.png",
+      "bytes": 949054,
+      "sha256": "a2bc2c4be6bd20793f08d633ecf8ae50227c33f51bc420d0b6fadae551c45449"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d42/pics/step8d42-bead-set.png",
+      "bytes": 357435,
+      "sha256": "1e35ca5fa21c9b7478fc9e73d412adef9caacaf6956d1cb8544e60c087203917"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d42/pics/step8d42-hem.png",
+      "bytes": 741483,
+      "sha256": "8986b95e440cc76f11d2c15d44af7fc901580117ab6a4b614b410e7a611a019f"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d42/render-d42.json",
+      "bytes": 1695,
+      "sha256": "da378df9405426e49d7af660028c56898ceeeca221678a368de791725d00a6a6"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d42/shell-d42-report.json",
+      "bytes": 461,
+      "sha256": "cd368a603f7af71cc415431766c1a4654c5ebb68a670c06dae1c59c2172d744e"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d42/shell-d42.stl",
+      "bytes": 18840684,
+      "sha256": "2ecad647880b02770833f2eab77c331369991d4b4a5c75c065bd85781ab272c2"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d42/vest-assembly-d42.stl",
+      "bytes": 24925884,
+      "sha256": "e8f35ed0b560f3152a48f447c551d2b62734b13c1b4b11aee34e9c5bae341c5a"
+    }
+  ]
+}
