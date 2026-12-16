@@ -30,7 +30,9 @@ import { garmentAssembly, patternAssembly } from "./components";
 import { buildGarment } from "./garment";
 import { draftPattern, BASE_SIZE, normalizeMeasurements, type BodyMeasurements, type GarmentStyle, type SizeLabel } from "./pattern";
 import { GARMENTS, gradeMeasurements, wideCargoTrousers, type GarmentId } from "./fashionBlocks";
-import { cuttingLayoutSvg, patternSheetSvg, techPack, techPackMarkdown } from "./sewing";
+import { slimeVest, validateVestParams, vestParamsForSize, type VestBlockParams } from "./vestBlock";
+import { VEST_BLOCK_PRESET } from "./vestBlockPreset";
+import { cuttingLayoutSvg, patternSheetDxf, patternSheetSvg, techPack, techPackMarkdown } from "./sewing";
 import { buildProduct, PRODUCT_TEMPLATES } from "./product";
 import { objectWorldBox, SPATIAL_RELATIONS, positionedRelativeTo, type SpatialRelation } from "./layout";
 import { getCreativeSelection, hasCreativeFocusListener, requestCreativeFocus, selectCreativeObject } from "./selection";
@@ -175,12 +177,13 @@ export const COUTURE_TOOLS: ToolDefinition[] = [
   definition(
     "couture.design",
     "Design with the Creative Engine",
-    "Fashion design to sewing. action=tech-pack makes a whole outfit ready to sew in one call: true-scale patterns for each garment (wide-cargo-trousers, oversized-bomber, crossover-bralette), cutting layouts, fabric metres, bill of materials and the sewing order, delivered as a document in the chat (PDF/Word). Also: draft a single pattern from body measurements, build a simulated garment, compare textiles, build a parametric product or jewellery, inspect an object. Everything runs locally: no generation API.",
+    "Fashion design to sewing. action=tech-pack makes a whole outfit ready to sew in one call: true-scale patterns for each garment (wide-cargo-trousers, oversized-bomber, crossover-bralette, slime-vest), cutting layouts, fabric metres, bill of materials and the sewing order, delivered as a document in the chat (PDF/Word). The slime-vest block is data-driven: pass vestParams derived from the P4 reference record, vest-spec.json and traced mask, or omit it to use the built-in P4 preset. Also: draft a single pattern from body measurements, build a simulated garment, compare textiles, build a parametric product or jewellery, inspect an object. Everything runs locally: no generation API.",
     {
       type: "object",
       properties: {
         action: { type: "string", enum: ["materials", "material", "compare", "draft-pattern", "build-garment", "product", "products", "inspect", "tech-pack"], description: "tech-pack: patterns (true scale), cutting layouts, fabric quantities, bill of materials and sewing order for a whole outfit, as a document in the chat." },
-        garments: { type: "array", items: { type: "string", enum: Object.keys(GARMENTS) }, description: "tech-pack garments; default: the LÉLU outfit (wide-cargo-trousers, oversized-bomber, crossover-bralette)." },
+        garments: { type: "array", items: { type: "string", enum: Object.keys(GARMENTS) }, description: "tech-pack garments; default: the LÉLU outfit (wide-cargo-trousers, oversized-bomber, crossover-bralette, slime-vest)." },
+        vestParams: { type: "object", description: "Slime vest parameters derived from the P4 record/spec and traced mask; omitted = built-in P4 preset." },
         measurements: { type: "object", description: "Body measurements in mm (bust, underbust, waist, hip, height, neck, shoulder, armLength, wrist, backLength, hipDepth…). Missing ones use the base set and are reported." },
         size: { type: "string", description: "Size label XXS–3XL, default M." },
         reference: { type: "string", description: "The reference the outfit follows, e.g. owner:U-09." },
@@ -316,10 +319,27 @@ const designExecutor: ToolExecutor = {
       const m = gradeMeasurements(norm.measurements, size);
       const ids = (Array.isArray(args.garments) && args.garments.length ? args.garments : Object.keys(GARMENTS)).map(String).filter((g): g is GarmentId => g in GARMENTS);
       if (!ids.length) return { ok: false, content: `No garment I can draft. Garments: ${Object.keys(GARMENTS).join(", ")}.` };
-      const patterns = ids.map((g) => GARMENTS[g](m, { size }));
+      let vestOverride: VestBlockParams | undefined;
+      if (args.vestParams && typeof args.vestParams === "object") {
+        try {
+          vestOverride = args.vestParams as VestBlockParams;
+          validateVestParams(vestOverride);
+        } catch (error) {
+          return { ok: false, content: `Vest block params refused: ${error instanceof Error ? error.message : String(error)}. Nothing was drafted.` };
+        }
+      }
+      const patterns = ids.map((g) => {
+        if (g === "slime-vest") {
+          const base = vestOverride ?? VEST_BLOCK_PRESET;
+          const chosen = vestOverride ? base : vestParamsForSize(base, size);
+          return slimeVest(chosen, { size, measurements: m });
+        }
+        return GARMENTS[g](m, { size });
+      });
       const reference = str(args, "reference") || undefined;
       const tp = techPack(patterns, { title: str(args, "name") || "LÉLU outfit", reference });
       const sheets = patterns.map((p) => ({ garment: p.garment, ...patternSheetSvg(p) }));
+      const dxfs = patterns.filter((p) => p.garment === "slime-vest").map((p) => ({ garment: p.garment, ...patternSheetDxf(p) }));
       const layouts = tp.layouts.map((l) => ({ fabric: l.fabric, svg: cuttingLayoutSvg(l) }));
       const toImage = async (svg: string, scale: number) => {
         try {
@@ -362,7 +382,7 @@ const designExecutor: ToolExecutor = {
       return {
         ok: doc.ok && tp.checks.failed.length === 0,
         content: `Tech pack for ${tp.title}, size ${size}: ${patterns.map((p) => `${p.name} (${p.pieces.length} pieces)`).join(", ")}. Fabric: ${tp.layouts.map((l) => `${l.fabric} ${((l.lengthMm * 1.1) / 1000).toFixed(2)} m`).join(", ")}. Checks ${tp.checks.ok}/${tp.checks.total}.${unmeasured.length ? ` Base-set measurements used for: ${unmeasured.join(", ")}.` : ""}\n${doc.content}`,
-        data: { techPack: { size, garments: ids, layouts: tp.layouts.map((l) => ({ fabric: l.fabric, metres: +(l.lengthMm / 1000).toFixed(2), widthMm: l.widthMm })), bom: tp.bom, checks: tp.checks }, files: [...sheets.map((s2) => ({ name: `${s2.garment}-pattern-true-scale.svg`, mime: "image/svg+xml", content: s2.svg })), ...layouts.map((l) => ({ name: `cutting-${l.fabric}.svg`, mime: "image/svg+xml", content: l.svg })), { name: "tech-pack.md", mime: "text/markdown", content: techPackMarkdown(tp) }], document: doc.data },
+        data: { techPack: { size, garments: ids, layouts: tp.layouts.map((l) => ({ fabric: l.fabric, metres: +(l.lengthMm / 1000).toFixed(2), widthMm: l.widthMm })), bom: tp.bom, checks: tp.checks }, files: [...sheets.map((s2) => ({ name: `${s2.garment}-pattern-true-scale.svg`, mime: "image/svg+xml", content: s2.svg })), ...dxfs.map((d) => ({ name: `${d.garment}-pattern-true-scale.dxf`, mime: "application/dxf", content: d.dxf })), ...layouts.map((l) => ({ name: `cutting-${l.fabric}.svg`, mime: "image/svg+xml", content: l.svg })), { name: "tech-pack.md", mime: "text/markdown", content: techPackMarkdown(tp) }], document: doc.data },
       };
     }
 
@@ -376,6 +396,26 @@ const designExecutor: ToolExecutor = {
         return {
           ok: true,
           content: `Drafted ${t.title}: ${t.pieces.length} pieces (${t.pieces.map((p) => `${p.label} ×${p.cut}`).join(", ")}), ${t.checks.filter((c) => c.ok).length}/${t.checks.length} checks. Derived: ${Object.entries(t.derived).map(([k, v]) => `${k} ${v} mm`).join(", ")}. Use action tech-pack for the true-scale pattern, cutting layout and sewing order.`,
+          data: { pieces: t.pieces.map((p) => p.id), checks: t.checks, derived: t.derived },
+        };
+      }
+      const category = String((style as { category?: unknown }).category ?? "");
+      if (category === "vest" || category === "slime-vest") {
+        const size = str(args, "size") || BASE_SIZE;
+        const m = normalizeMeasurements(given).measurements;
+        let vestParams: VestBlockParams = VEST_BLOCK_PRESET;
+        if (args.vestParams && typeof args.vestParams === "object") {
+          vestParams = args.vestParams as VestBlockParams;
+          try {
+            validateVestParams(vestParams);
+          } catch (error) {
+            return { ok: false, content: `Vest block params refused: ${error instanceof Error ? error.message : String(error)}. Nothing was drafted.` };
+          }
+        }
+        const t = slimeVest(vestParams, { size, measurements: m });
+        return {
+          ok: true,
+          content: `Drafted ${t.title}: ${t.pieces.length} pieces (${t.pieces.map((p) => `${p.label} ×${p.cut}`).join(", ")}), ${t.checks.filter((c) => c.ok).length}/${t.checks.length} checks. Use action tech-pack for the true-scale pattern, cutting layout and sewing order.`,
           data: { pieces: t.pieces.map((p) => p.id), checks: t.checks, derived: t.derived },
         };
       }

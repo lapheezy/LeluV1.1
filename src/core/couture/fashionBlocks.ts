@@ -27,11 +27,23 @@
  */
 
 import { BASE_SIZE, DEFAULT_MEASUREMENTS, GRADE_RULES, SIZES, edgeLength, netOutline, type BodyMeasurements, type Pattern, type PatternCheck, type PatternPiece, type PatternPoint, type Seam, type SeamType } from "./pattern";
+import { slimeVest, vestParamsForSize } from "./vestBlock";
+import { VEST_BLOCK_PRESET } from "./vestBlockPreset";
 
-export type Fabric = "shell" | "lining" | "rib" | "mesh";
+export type Fabric = "shell" | "lining" | "rib" | "mesh" | "gel" | "trim";
 
 export interface FashionPiece extends PatternPiece {
   fabric: Fabric;
+}
+
+export interface FashionHardware {
+  id: string;
+  item: string;
+  quantity: number;
+  unit?: string;
+  diameterMm?: number;
+  placement: string;
+  note?: string;
 }
 
 export interface FashionPattern extends Omit<Pattern, "pieces" | "style"> {
@@ -41,9 +53,11 @@ export interface FashionPattern extends Omit<Pattern, "pieces" | "style"> {
   /** Measurements the draft derived because they were not given. */
   derived: Record<string, number>;
   details: string[];
+  /** Hardware items and placement for a technical block (the slime vest). */
+  hardware?: FashionHardware[];
 }
 
-export type GarmentId = "wide-cargo-trousers" | "oversized-bomber" | "crossover-bralette";
+export type GarmentId = "wide-cargo-trousers" | "oversized-bomber" | "crossover-bralette" | "slime-vest";
 
 const P = (x: number, y: number, edge: string, curve?: { cx: number; cy: number }): PatternPoint => ({ x, y, edge, ...(curve ? { curve } : {}) });
 
@@ -296,4 +310,5 @@ export const GARMENTS: Record<GarmentId, (m: BodyMeasurements, o: { size?: strin
   "wide-cargo-trousers": wideCargoTrousers,
   "oversized-bomber": oversizedBomber,
   "crossover-bralette": crossoverBralette,
+  "slime-vest": (m, o) => slimeVest(vestParamsForSize(VEST_BLOCK_PRESET, o.size), { size: o.size, measurements: m }),
 };

@@ -1,0 +1,279 @@
+{
+  "kind": "p5-vest-proof-run",
+  "date": "2026-12-16",
+  "source": {
+    "referenceRecord": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/vest-reference-record.json",
+    "referenceRecordId": "reference-vest-h1-58",
+    "spec": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/vest-spec.json",
+    "specHash": "48214550",
+    "mask": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+    "maskSha256": "ecfdd29cb32e1a720360eb96227b5188a972ffc539855d3229c85cff9b5ba7e1",
+    "chestWidthMm": 405,
+    "vestLengthMm": 571.15,
+    "openingCount": 18,
+    "openingMinAreaPx": 200,
+    "traceCheck": {
+      "ok": true,
+      "details": [
+        "18 openings traced, minimum area 251 px, minimum polygon area 185 px²"
+      ]
+    }
+  },
+  "choices": {
+    "vestDepthMm": {
+      "value": 160,
+      "unit": "mm",
+      "source": "chosen-default",
+      "note": "Chosen default for P5 construction: the P4 reference marks vest depth unknown. This is an explicit design choice, not a measurement, and is not taken from H1-59."
+    },
+    "wallThicknessMm": {
+      "value": 6,
+      "unit": "mm",
+      "source": "chosen-default",
+      "note": "Chosen default for P5 construction: the P4 reference marks wall thickness unknown. This is an explicit design choice, not a measurement, and is not taken from H1-59."
+    },
+    "backOpeningCount": {
+      "value": 6,
+      "unit": "openings",
+      "source": "chosen-default",
+      "note": "Chosen default for P5 construction: the P4 reference marks back opening count unknown. This is an explicit design choice, not a measurement, and is not taken from H1-59."
+    },
+    "backArcMm": {
+      "value": 360,
+      "unit": "mm",
+      "source": "chosen-default",
+      "note": "Chosen default for P5 construction: the P4 reference marks back arc unknown. This is an explicit design choice, not a measurement, and is not taken from H1-59."
+    }
+  },
+  "pieces": {
+    "count": 13,
+    "frontOpeningFragments": 19,
+    "uniqueFrontOpeningIds": 18,
+    "backOpeningCount": 6,
+    "totalNetAreaMm2": 743028
+  },
+  "derived": {
+    "chestWidthMm": 405,
+    "vestLengthMm": 571.15,
+    "frontLeftWidthMm": 215.18,
+    "frontRightWidthMm": 189.82,
+    "frontCombinedWidthMm": 405,
+    "backWidthMm": 405,
+    "backPanelHeightMm": 491.15,
+    "backHemWidthMm": 360,
+    "seamAllowanceMm": 10,
+    "shoulderStrapLengthMm": 80,
+    "hemDripLengthMm": 56.8,
+    "sideClosureLengthMm": 110,
+    "necklineTrimLengthMm": 330.59
+  },
+  "checks": {
+    "ok": 111,
+    "total": 111,
+    "failed": []
+  },
+  "scaleCheck": {
+    "pass": true,
+    "svgNetWidthMm": 405,
+    "dxfNetWidthMm": 405,
+    "cutWidthMm": 425
+  },
+  "layouts": [
+    {
+      "fabric": "gel",
+      "widthMm": 1200,
+      "lengthMm": 583,
+      "utilisation": 0.51,
+      "placements": 6
+    },
+    {
+      "fabric": "lining",
+      "widthMm": 1400,
+      "lengthMm": 583,
+      "utilisation": 0.432,
+      "placements": 3
+    },
+    {
+      "fabric": "trim",
+      "widthMm": 800,
+      "lengthMm": 184,
+      "utilisation": 0.226,
+      "placements": 9
+    }
+  ],
+  "bomLines": 10,
+  "hardwareItems": 6,
+  "sewingSteps": 10,
+  "grading": [
+    {
+      "size": "S",
+      "chestWidthMm": 385,
+      "frontCombinedWidthMm": 385,
+      "backWidthMm": 385,
+      "ok": true
+    },
+    {
+      "size": "M",
+      "chestWidthMm": 405,
+      "frontCombinedWidthMm": 405,
+      "backWidthMm": 405,
+      "ok": true
+    },
+    {
+      "size": "L",
+      "chestWidthMm": 425,
+      "frontCombinedWidthMm": 425,
+      "backWidthMm": 425,
+      "ok": true
+    }
+  ],
+  "techPack": {
+    "title": "Slime Vest",
+    "size": "M",
+    "checks": {
+      "ok": 111,
+      "total": 111,
+      "failed": []
+    },
+    "toolDispatcher": {
+      "ok": true,
+      "files": [
+        {
+          "name": "slime-vest-pattern-true-scale.svg",
+          "mime": "image/svg+xml",
+          "bytes": 62165,
+          "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e"
+        },
+        {
+          "name": "slime-vest-pattern-true-scale.dxf",
+          "mime": "application/dxf",
+          "bytes": 323180,
+          "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65"
+        },
+        {
+          "name": "cutting-gel.svg",
+          "mime": "image/svg+xml",
+          "bytes": 1648,
+          "sha256": "2c880ea1977f59aff26c14752441e602783f7df04301c423548e52bac42ce767"
+        },
+        {
+          "name": "cutting-lining.svg",
+          "mime": "image/svg+xml",
+          "bytes": 1045,
+          "sha256": "b2d1ad45fec74fbe10dfcec462a7f2b8d2af4f6804bc2f4feecb8476382f04fe"
+        },
+        {
+          "name": "cutting-trim.svg",
+          "mime": "image/svg+xml",
+          "bytes": 2303,
+          "sha256": "657b79b3a49bd5036e96425d212a1d0cd72b935f2fb4440f24c6f327ef5f1b7b"
+        },
+        {
+          "name": "tech-pack.md",
+          "mime": "text/markdown",
+          "bytes": 7595,
+          "sha256": "f061fdebf4ee7e3d5e8c9f61ef3e91f4834ceca2ae69b99a567e07e7a4e4d86d"
+        }
+      ],
+      "document": {
+        "id": "art_834910853cdc",
+        "rev": 1,
+        "exports": [
+          {
+            "format": "pdf",
+            "filename": "Slime-Vest-tech-pack-size-M.pdf",
+            "ok": true,
+            "size": 20927
+          },
+          {
+            "format": "docx",
+            "filename": "Slime-Vest-tech-pack-size-M.docx",
+            "ok": true,
+            "size": 13299
+          }
+        ]
+      },
+      "studioExports": [
+        {
+          "format": "pdf",
+          "file": "vest-tech-pack.pdf",
+          "bytes": 20927,
+          "sha256": "a83dcdbfbff29b7c4732d309a0543e9d185fc47a3a3927c49b710e7076acfc16",
+          "ok": true,
+          "checks": [
+            {
+              "name": "opens",
+              "ok": true,
+              "detail": "read as PDF"
+            },
+            {
+              "name": "title",
+              "ok": true,
+              "detail": "Slime Vest — tech pack (size M)"
+            },
+            {
+              "name": "content",
+              "ok": true,
+              "detail": "129/129 expected passages found"
+            },
+            {
+              "name": "pages",
+              "ok": true,
+              "detail": "4 pages"
+            }
+          ]
+        },
+        {
+          "format": "docx",
+          "file": "vest-tech-pack.docx",
+          "bytes": 13299,
+          "sha256": "00b933ac612b85c4467b76cf86ad61ee792d224df9ed8aa2e7c144f0e7b7ba98",
+          "ok": true,
+          "checks": [
+            {
+              "name": "opens",
+              "ok": true,
+              "detail": "read as DOCX"
+            },
+            {
+              "name": "title",
+              "ok": true,
+              "detail": "Slime Vest — tech pack (size M)"
+            },
+            {
+              "name": "content",
+              "ok": true,
+              "detail": "129/129 expected passages found"
+            },
+            {
+              "name": "tables",
+              "ok": true,
+              "detail": "3 found, 3 expected"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "files": [
+    "vest-block-params.json",
+    "pieces.json",
+    "vest-pattern-true-scale.svg",
+    "vest-pattern-true-scale.dxf",
+    "scale-check.json",
+    "scale-check.txt",
+    "cutting-layout.json",
+    "cutting-layout-gel.svg",
+    "cutting-layout-lining.svg",
+    "cutting-layout-trim.svg",
+    "bom.json",
+    "hardware.json",
+    "sewing-order.json",
+    "seam-checks.json",
+    "grading.json",
+    "tech-pack.md",
+    "vest-tech-pack.pdf",
+    "vest-tech-pack.docx"
+  ],
+  "uiView": "No dedicated Couture pattern-view UI exists in this build; the block is a Couture data model consumed by the tool and Studio document exports. No UI screenshot is claimed."
+}
