@@ -19,7 +19,7 @@ sys.path.insert(0, HERE)
 import build_vest_solid as B  # noqa: E402
 import build_back_panel as P  # noqa: E402
 
-OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d27/shell")
+OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d29/shell")
 U_TOTAL = 2.0 * B.WRAP_ARC_MM
 GRID = 2.5
 
@@ -117,9 +117,10 @@ def build():
     arc_tab, th_tab = B._wrap_arc_table()
     outline = clean_outline()
     dom = domain_from_outline(profile, arc_tab, th_tab)
-    # Join the two shell halves across the side seam u=490 for the full height.
-    seam_bridge = Polygon([(487.5, 0.0), (492.5, 0.0), (492.5, B.HEIGHT_MM + 1.0), (487.5, B.HEIGHT_MM + 1.0)])
-    dom = unary_union([dom, seam_bridge]).buffer(0)
+    # Stitch the cut edges at u=490 by using the shared domain boundary,
+    # and fill the missing front chest region before holes are cut.
+    chest_patch = Polygon([(545.0, 290.0), (600.0, 290.0), (600.0, 505.0), (545.0, 505.0)])
+    dom = unary_union([dom, chest_patch]).buffer(0)
     holes = []
     k = B.HEIGHT_MM / B.ROUND33_H_TOTAL
     cells = []
@@ -363,7 +364,7 @@ def build():
 def main():
     os.makedirs(OUT, exist_ok=True)
     solid, cells, domain, outer, loops = build()
-    stl = os.path.join(OUT, "vest-whole-grid-d27.stl")
+    stl = os.path.join(OUT, "vest-whole-grid-d29.stl")
     solid.export(stl)
     # Read the saved STL back from disk. Every reported number must come from
     # this read-back mesh, not from the in-memory build mesh.
@@ -373,7 +374,7 @@ def main():
     report = {"solid": stl, "read_back": True, "inspect": {**stats, "components": len(parts)}, "cells": cells,
               "armhole": {"centre_mm": [202.5, 455.0], "top_mm": 500.0, "shoulder_line_mm": 571.2, "gel_above_mm": 71.2},
               "hem_mm": 0.0}
-    with open(os.path.join(OUT, "vest-whole-grid-d27-report.json"), "w") as fh:
+    with open(os.path.join(OUT, "vest-whole-grid-d29-report.json"), "w") as fh:
         json.dump(report, fh, indent=2)
     with open(os.path.join(OUT, "loops.json"), "w") as fh:
         json.dump({"shell": stl, "loops": loops}, fh, indent=2)
