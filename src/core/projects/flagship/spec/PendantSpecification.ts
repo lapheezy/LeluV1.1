@@ -1764,7 +1764,6 @@ export const PENDANT_SPECIFICATION: ProductSpecification = {
   wearability: WEARABILITY,
   bom: withMass(BOM_BASED, PENDANT_MASS),
   tests: withTestPlan([...TESTS, ...PENDANT_EXTRA_TESTS], PENDANT_TEST_PLAN),
-  fits: PENDANT_FITS,
   stages: STAGES,
   standards: STANDARDS,
   openQuestions: [

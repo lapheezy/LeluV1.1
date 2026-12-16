@@ -39,7 +39,7 @@ import ResidueMigration, { type ResidueReport } from "./memory/ResidueMigration"
 import MemoryHealing, { type HealingStatus } from "./memory/MemoryHealing";
 import DeletionGuard, { type GuardStats } from "./memory/DeletionGuard";
 import DeletionLedger from "./memory/DeletionLedger";
-import { agentSystemPrompt } from "./agents/AgentTypes";
+import { agentSystemPrompt, capabilityScopeForTools } from "./agents/AgentTypes";
 import AgentStore from "./agents/AgentStore";
 import Shaman from "./agents/Shaman";
 import ProactiveCore from "./proactive/ProactiveCore";
@@ -1428,6 +1428,9 @@ export default class AIService {
       ...(scope?.conversationId ? { conversationId: scope.conversationId } : {}),
       // WP19: usage of this run is attributed to the agent and its registry record.
       agentId: agent.id,
+      // Per-agent capability scope travels with the request into schema
+      // selection and dispatch. Absent only for the unrestricted main runtime.
+      capabilityScope: agent.capabilityScope ?? capabilityScopeForTools(agent.tools),
       ...(usageConversationId ? { usageConversationId } : {}),
       ...(conversationOnly ? { conversationOnly: true, forceIntent: "chat" as const } : {}),
       ...(() => {

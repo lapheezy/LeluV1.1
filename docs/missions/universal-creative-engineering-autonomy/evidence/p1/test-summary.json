@@ -1,0 +1,156 @@
+{
+  "typecheck": {
+    "command": "npm run typecheck",
+    "exitCode": 0,
+    "errors": 0
+  },
+  "batchA": {
+    "files": [
+      "tests/agent-bounds.test.ts",
+      "tests/agent-cognition.test.ts",
+      "tests/agentic-execution.test.ts",
+      "tests/agentic-live.test.ts",
+      "tests/atelier-tools.test.ts",
+      "tests/couture-objects.test.ts",
+      "tests/couture-scene-transform.test.ts",
+      "tests/h1-29-atelier.test.ts",
+      "tests/p1-capability-scope.test.ts",
+      "tests/tool-availability.test.ts",
+      "tests/tool-calling.test.ts",
+      "tests/tool-discovery-execution.test.ts",
+      "tests/tool-payload-budget.test.ts",
+      "tests/tool-schema-scoping.test.ts",
+      "tests/workforce-registration-integrity.test.ts"
+    ],
+    "tests": 147,
+    "pass": 147,
+    "fail": 0,
+    "skipped": 0,
+    "exitCode": 0
+  },
+  "batchB": {
+    "files": [
+      "tests/creative-autonomy.test.ts",
+      "tests/creative-build.test.ts",
+      "tests/creative-continuity.test.ts",
+      "tests/creative-correction.test.ts",
+      "tests/creative-framing.test.ts",
+      "tests/creative-kit.test.ts",
+      "tests/creative-placement.test.ts",
+      "tests/forge-attachment.test.ts",
+      "tests/forge-coat-weights.test.ts",
+      "tests/forge-pipeline.test.ts",
+      "tests/forge-skinned-item.test.ts",
+      "tests/forge-tools.test.ts",
+      "tests/forge-wardrobe-inventory.test.ts",
+      "tests/forge-wardrobe.test.ts",
+      "tests/forge.test.ts"
+    ],
+    "tests": 116,
+    "pass": 116,
+    "fail": 0,
+    "skipped": 0,
+    "exitCode": 0
+  },
+  "combination": {
+    "typecheck": {
+      "exitCode": 0,
+      "errors": 0
+    },
+    "batchA": {
+      "exitCode": 0,
+      "tests": 147,
+      "pass": 147,
+      "fail": 0,
+      "skipped": 0
+    },
+    "batchB": {
+      "exitCode": 0,
+      "tests": 116,
+      "pass": 116,
+      "fail": 0,
+      "skipped": 0
+    },
+    "extraAgentTests": {
+      "exitCode": 0,
+      "tests": 146,
+      "pass": 145,
+      "fail": 0,
+      "skipped": 1
+    },
+    "selectionRegressionTests": {
+      "exitCode": 0,
+      "tests": 131,
+      "pass": 131,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "catalog": {
+    "registryTotal": 279,
+    "unscopedCount": 279,
+    "fashionDesignerScope": [
+      "core",
+      "fashion",
+      "couture",
+      "creative",
+      "forge",
+      "product"
+    ],
+    "fashionDesignerCount": 75,
+    "allToolsHaveFamilies": true
+  },
+  "negativeTests": {
+    "outOfScopeDirectDispatch": "sandbox_read refused with: outside this agent's capability scope; nothing executed",
+    "outOfScopeWithApproval": "sandbox_read refused before approval consumption; scope cannot be lifted by approval",
+    "outOfScopeViaProviderResolver": "sandbox_read refused with: outside this agent's capability scope",
+    "inScopePositive": "couture_design executed and returned structured materials data",
+    "forgeApprove": "refused at autonomy level 2; scope does not lift spending gate"
+  },
+  "extraAgentTests": {
+    "files": [
+      "tests/asre-agent-tools.test.ts",
+      "tests/autonomy-bridge.test.ts",
+      "tests/delegation-durability.test.ts",
+      "tests/deploy-pull-agent.test.ts",
+      "tests/engineering-agent.test.ts",
+      "tests/live-agent.test.ts",
+      "tests/memory-hardening.test.ts",
+      "tests/memory-model.test.ts",
+      "tests/shaman-routing.test.ts"
+    ],
+    "tests": 146,
+    "pass": 145,
+    "fail": 0,
+    "skipped": 1,
+    "exitCode": 0
+  },
+  "totalTargeted": {
+    "tests": 540,
+    "pass": 539,
+    "fail": 0,
+    "skipped": 1
+  },
+  "selectionRegressionTests": {
+    "files": [
+      "tests/cognition-context-routing.test.ts",
+      "tests/creation-studio-tools.test.ts",
+      "tests/engineering-command-center.test.ts",
+      "tests/engineering-workspace.test.ts",
+      "tests/environment-cognition-live.test.ts",
+      "tests/environment-integration.test.ts",
+      "tests/environment-orchestration-engine.test.ts",
+      "tests/interface-orchestration.test.ts",
+      "tests/live-cognition-model-loop.test.ts",
+      "tests/mission-continuity.test.ts",
+      "tests/repo-workforce-chat.test.ts",
+      "tests/runtime-integrity.test.ts",
+      "tests/world-tools.test.ts"
+    ],
+    "tests": 131,
+    "pass": 131,
+    "fail": 0,
+    "skipped": 0,
+    "exitCode": 0
+  }
+}

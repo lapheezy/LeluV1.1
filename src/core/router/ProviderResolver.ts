@@ -732,8 +732,8 @@ export default class ProviderResolver {
     const offeredTools =
       toolMode !== "none" && provider.supportsTools === true && context.request.allowTools === true
         ? toolMode === "reduced"
-          ? reducedToolSchemas(context.request.prompt, context.intent)
-          : toolSchemasForRequest(context.request.prompt, context.intent)
+          ? reducedToolSchemas(context.request.prompt, context.intent, context.request.capabilityScope)
+          : toolSchemasForRequest(context.request.prompt, context.intent, context.request.capabilityScope)
         : [];
     const requestedTier: SchemaTier =
       toolMode === "reduced" ? "REDUCED" : toolMode === "none" ? "NONE" : "FULL";

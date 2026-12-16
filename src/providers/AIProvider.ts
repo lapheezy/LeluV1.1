@@ -6,6 +6,7 @@
  */
 
 import type { AIIntent } from "../core/router/AIIntent.ts";
+import type { CapabilityFamily } from "../core/tools/CapabilityFamilies.ts";
 
 /**
  * The output budget a conversational request asks for when nothing named one.
@@ -309,6 +310,15 @@ export interface AIRequest {
    */
   agentId?:
     string;
+
+  /**
+   * Capability families this request's agent may use. Absent means the
+   * unrestricted main LÉLU runtime; an explicit list narrows schema
+   * selection and dispatch to tools whose families intersect it.
+   * Never sent to a provider.
+   */
+  capabilityScope?:
+    CapabilityFamily[];
 
   /**
    * The ConversationRegistry record usage is attributed to when it differs

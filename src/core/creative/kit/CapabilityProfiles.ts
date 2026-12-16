@@ -47,7 +47,7 @@ export const CAPABILITY_PROFILES: Record<string, CapabilityProfile> = {
   },
   "creative.build": {
     purpose: "construct an artifact from parameters", input: "builder (or a subject in words) + parameter overrides", output: "GLB, glTF, JSON; layered live view with steps and derivation",
-    runtime: "browser (any)", offline: true, network: "none", credentials: "none", limits: "400 objects per scene; builders: gearbox, cabin, molecule",
+    runtime: "browser (any)", offline: true, network: "none", credentials: "none", limits: "400 objects per scene; builders: gearbox, v8, cabin, molecule, circuit, cell, fabric, furniture, garment",
     license: "three.js — MIT", resources: "CPU for construction (< 5 ms), GPU for the live view",
     fallbacks: ["WebGPU", "WebGL2", "export-only (no live view)"],
   },
@@ -107,8 +107,8 @@ export const CAPABILITY_PROFILES: Record<string, CapabilityProfile> = {
     credentials: "none", limits: "—", license: "—", resources: "< 2 s probe", fallbacks: [],
   },
   "tools.catalog": {
-    purpose: "discover tools by capability", input: "optional filter", output: "profiles", runtime: "browser (any)", offline: true, network: "none",
-    credentials: "none", limits: "—", license: "—", resources: "none", fallbacks: [],
+    purpose: "discover tools by capability, family and scope", input: "optional filter and family", output: "tool metadata + profiles, scoped to the requesting agent", runtime: "browser (any)", offline: true, network: "none",
+    credentials: "none", limits: "all registered tools; scope-filtered when the request carries a capabilityScope", license: "—", resources: "none", fallbacks: [],
   },
   // Existing tools (profiles only — their executors are unchanged).
   "studio.create": {

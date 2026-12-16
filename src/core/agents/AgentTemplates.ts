@@ -12,6 +12,8 @@
  */
 
 import type { LeluAgent, AgentTool } from "./AgentTypes";
+import { capabilityScopeForTools } from "./AgentTypes";
+import type { CapabilityFamily } from "../tools/CapabilityFamilies";
 
 export interface AgentTemplate {
   id: string;
@@ -23,7 +25,39 @@ export interface AgentTemplate {
   capabilities: string[];
   tools: AgentTool[];
   knowledge: string[];
+  /** Capability families this template's agents may discover and dispatch. */
+  capabilityScope?: CapabilityFamily[];
 }
+
+/** Explicit per-template scopes: each fits the job and never grants everything. */
+const TEMPLATE_CAPABILITY_SCOPES: Record<string, CapabilityFamily[]> = {
+  designer: ["core", "creative", "product"],
+  artist: ["core", "creative"],
+  renderer: ["core", "creative"],
+  video: ["core", "creative"],
+  researcher: ["core", "research", "memory"],
+  "resource-intelligence": ["core", "research", "resources", "engineering"],
+  jewelry: ["core", "creative", "couture", "product"],
+  fashion: ["core", "fashion", "couture", "creative", "forge", "product"],
+  marketing: ["core", "research", "projects", "creative", "studio"],
+  builder: ["core", "engineering", "projects", "studio"],
+  engineer: ["core", "engineering", "self"],
+  "dream-engineering": ["core", "research", "memory"],
+  "reality-engineering": ["core", "research", "memory"],
+  "life-engineering": ["core", "memory", "projects"],
+  "path-intelligence": ["core", "research", "projects", "memory"],
+  "contingency-intelligence": ["core", "research", "memory"],
+  "holistic-health": ["core", "research", "memory"],
+  biomedical: ["core", "research", "memory"],
+  pharmacology: ["core", "research", "memory"],
+  "clinical-literature": ["core", "research", "memory"],
+  bioinformatics: ["core", "research", "engineering", "science"],
+  "computational-biology": ["core", "research", "engineering", "science"],
+  biotechnology: ["core", "research"],
+  "bioengineering-architect": ["core", "research", "engineering", "projects"],
+  "research-critic": ["core", "research", "memory"],
+  biosecurity: ["core", "research"],
+};
 
 export const AGENT_TEMPLATES: AgentTemplate[] = [
   {
@@ -406,6 +440,14 @@ export const SCIENTIFIC_AGENT_TEMPLATES: AgentTemplate[] = [
   },
 ];
 
+// Every template carries an explicit scope. A template added later without
+// one gets a conservative scope derived from its declared tools.
+for (const template of [...AGENT_TEMPLATES, ...EXECUTIVE_AGENT_TEMPLATES, ...SCIENTIFIC_AGENT_TEMPLATES]) {
+  if (!template.capabilityScope) {
+    template.capabilityScope = TEMPLATE_CAPABILITY_SCOPES[template.id] ?? capabilityScopeForTools(template.tools);
+  }
+}
+
 export function agentFromTemplate(template: AgentTemplate): LeluAgent {
   const now = Date.now();
   return {
@@ -418,6 +460,7 @@ export function agentFromTemplate(template: AgentTemplate): LeluAgent {
     personality: template.personality,
     capabilities: [...template.capabilities],
     tools: [...template.tools],
+    capabilityScope: [...(template.capabilityScope ?? capabilityScopeForTools(template.tools))],
     memoryAccess: "read",
     knowledge: [...template.knowledge],
     provider: null,

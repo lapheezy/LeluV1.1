@@ -21,6 +21,7 @@ import {
   agentFromTemplate,
   type AgentTemplate,
 } from "./AgentTemplates";
+import { capabilityScopeForTools } from "./AgentTypes";
 import { isExecutiveId, templateIdOf } from "./ExecutiveOwnership";
 import type { ExecutiveId } from "../executive/ExecutiveBoard";
 import type { AgentTask, AgentTaskStatus, AgentExecution, LeluAgent, AgentStatus, DelegatorId } from "./AgentTypes";
@@ -52,6 +53,7 @@ export default class AgentStore {
     // be in flight. Anything persisted as "running" is a claim nothing backs.
     this.markInterruptedTasks();
     this.backfillTemplateIds();
+    this.backfillCapabilityScopes();
     this.seedOnce("resource-intelligence");
   }
 
@@ -83,6 +85,25 @@ export default class AgentStore {
       if (!templateId) return agent;
       changed = true;
       return { ...agent, templateId };
+    });
+    if (changed) this.kv.set(AgentStore.KEY, next);
+  }
+
+  /**
+   * Give agents persisted before capabilityScope existed a scope from their
+   * template, or a conservative one derived from their declared tools.
+   */
+  private backfillCapabilityScopes(): void {
+    let changed = false;
+    const templates = [...AGENT_TEMPLATES, ...EXECUTIVE_AGENT_TEMPLATES, ...SCIENTIFIC_AGENT_TEMPLATES];
+    const next = this.list().map((agent) => {
+      if (agent.capabilityScope && agent.capabilityScope.length > 0) return agent;
+      const template = agent.templateId ? templates.find((item) => item.id === agent.templateId) : undefined;
+      changed = true;
+      return {
+        ...agent,
+        capabilityScope: template?.capabilityScope ? [...template.capabilityScope] : capabilityScopeForTools(agent.tools),
+      };
     });
     if (changed) this.kv.set(AgentStore.KEY, next);
   }
@@ -213,6 +234,7 @@ export default class AgentStore {
       personality: input.personality ?? "",
       capabilities: input.capabilities ?? [],
       tools: input.tools ?? ["chat"],
+      capabilityScope: input.capabilityScope ?? capabilityScopeForTools(input.tools ?? ["chat"]),
       memoryAccess: input.memoryAccess ?? "none",
       knowledge: input.knowledge ?? [],
       provider: input.provider ?? null,

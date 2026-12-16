@@ -979,7 +979,7 @@ export function findingTally(findings: Finding[]): { blocker: number; major: num
 
 /** Coverage by basis, so a package can say how much of itself is guesswork. */
 export function basisCoverage(spec: ProductSpecification): Record<Basis, number> {
-  const counts: Record<Basis, number> = { observed: 0, inferred: 0, proposed: 0, "requires-measurement": 0 };
+  const counts: Record<Basis, number> = { observed: 0, inferred: 0, proposed: 0, computed: 0, "requires-measurement": 0 };
   for (const dimension of spec.dimensions) counts[dimension.basis] += 1;
   for (const surface of spec.surfaces) counts[surface.basis] += 1;
   for (const component of spec.components) counts[component.basis] += 1;

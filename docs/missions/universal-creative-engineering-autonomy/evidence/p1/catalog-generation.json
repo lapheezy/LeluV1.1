@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-12-16T16:49:46.190Z",
+  "tool": "tools.catalog",
+  "registryTotal": 279,
+  "unscopedCount": 279,
+  "fashionDesignerScope": [
+    "core",
+    "fashion",
+    "couture",
+    "creative",
+    "forge",
+    "product"
+  ],
+  "fashionDesignerCount": 75,
+  "allToolsHaveFamilies": true
+}

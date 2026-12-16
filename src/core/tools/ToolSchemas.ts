@@ -29,19 +29,20 @@ import {
   toolPermitted,
 } from "./ToolDispatcher";
 import { isMissionResume } from "../router/continuationContext";
+import type { CapabilityFamily } from "./CapabilityFamilies";
 
 /**
  * Every tool that is registered, executable and currently permitted,
  * in provider-neutral form.
  */
-export function toolSchemasForModel(): ToolSchema[] {
+export function toolSchemasForModel(capabilityScope?: readonly CapabilityFamily[]): ToolSchema[] {
   const registry = ToolRegistry.getInstance();
   const schemas: ToolSchema[] = [];
 
   for (const id of executableToolIds()) {
     const definition = registry.get(id);
     if (!definition) continue;
-    if (!toolPermitted(id)) continue;
+    if (!toolPermitted(id, capabilityScope)) continue;
 
     const parameters = executorParameters(id);
     if (!parameters) continue;
@@ -115,8 +116,12 @@ export function scopeToolSchemas(
  * never a second list, and it fails OPEN: a turn always keeps the discovery
  * tools, so a capability outside the selected set stays findable.
  */
-export function toolSchemasForRequest(prompt = "", intent?: string): ToolSchema[] {
-  return selectToolSchemas(toolSchemasForModel(), prompt, intent);
+export function toolSchemasForRequest(
+  prompt = "",
+  intent?: string,
+  capabilityScope?: readonly CapabilityFamily[],
+): ToolSchema[] {
+  return selectToolSchemas(toolSchemasForModel(capabilityScope), prompt, intent);
 }
 
 /**
@@ -131,6 +136,7 @@ export const DISCOVERY_TOOL_NAMES: readonly string[] = [
   "capabilities_list",
   "capabilities_activate",
   "system_config",
+  "tools_catalog",
 ];
 
 /**
@@ -239,6 +245,17 @@ const FAMILY_HINTS: Array<[RegExp, string[]]> = [
   [/\b(remember|recall|memory|memories|discuss|discussed|yesterday|earlier|conversation|chats?)\b/i, ["memory_recall", "memory_store", "chats_read", "chats_list"]],
   [/\b(file|files|folder|directory|write|save|sandbox|script|code)\b/i, ["sandbox_read", "sandbox_write", "sandbox_execute", "project_search", "project_manage"]],
   [/\b(website|web ?app|app|game|build|scaffold|studio|deploy|publish)\b/i, ["studio_engine", "studio_project_create", "studio_create", "studio_build", "studio_preview", "creator_build", "studio_deploy"]],
+  // Parametric construction and revision: creative.build / creative.modify
+  // are the general builders; creative.inspect explains what was built.
+  [/\b(construct|build me|parametric|gearbox|gear train|v8|engine|cabin|molecule|circuit|cell|fabric|furniture|garment|builder|parameter\w*)\b/i, ["creative_build", "creative_modify", "creative_inspect", "creative_domains", "creative_export"]],
+  [/\b(modify|revise|change|tweak|variant|revision|adjust)\b/i, ["creative_modify", "creative_build", "creative_inspect"]],
+  // 3D Forge: planning is local, spending stays behind forge_approve.
+  [/\b(forge|3d forge|meshy|wear|look|wardrobe|dress|rig|animation|promote|3d job|approve job)\b/i, ["forge_status", "forge_job", "forge_plan", "forge_promote", "forge_library", "forge_place", "forge_wear", "forge_look", "forge_wardrobe", "forge_dress", "forge_approve"]],
+  // Workshop / flagship product work: the real executors are atelier.* and
+  // the creative builders; no workshop.* or flagship.* tool ids exist yet.
+  [/\b(atelier|workshop|flagship|product specification|design project|directions|derive|assess|product package|reconstruct|foundry|asre)\b/i, ["atelier_project", "atelier_directions", "atelier_component", "atelier_derive", "atelier_select", "atelier_sources", "atelier_assess", "atelier_export", "atelier_open", "creative_build", "asre_status", "foundry_status"]],
+  // Engineering source-code tools: only offered when the turn is about code.
+  [/\b(engineering|source code|typecheck|type check|test suite|sandbox|github|repository|repo|codebase|commit|branch|compile|refactor|patch|diff|validate project)\b/i, ["sandbox_read", "sandbox_write", "sandbox_execute", "workspace_typecheck", "workspace_test", "workspace_build", "project_search", "project_read", "project_edit", "project_write", "project_validate", "project_diff", "project_manage", "repo_inspect", "repo_status", "github_files", "github_branches"]],
   [/\b(workflow|automation|pipeline|steps?)\b/i, ["workflow_list", "workflow_run", "workflow_author", "workflow_status"]],
   [/\b(project|repository|repo|codebase|function|module|import)\b/i, ["project_search", "project_preview", "repo_inspect", "repo_status", "project_manage"]],
   [/\b(avatar|body|gesture|wave|dance|companion|hologram|holographic|walk|move|face me|come here|closer)\b/i, ["avatar_gesture", "avatar_companion", "avatar_move"]],
@@ -347,10 +364,11 @@ export function selectToolSchemas(
   }
 
   const discovery = schemas.filter((schema) => DISCOVERY_TOOL_NAMES.includes(String(schema.name)));
-  const wanted = new Set(words(prompt));
+  const signal = intent ? `${prompt} ${intent}` : prompt;
+  const wanted = new Set(words(signal));
   const hinted = new Set<string>();
   for (const [pattern, names] of FAMILY_HINTS) {
-    if (pattern.test(prompt)) for (const name of names) hinted.add(name);
+    if (pattern.test(signal)) for (const name of names) hinted.add(name);
   }
   // The ledger set travels together when the turn is about the LEDGER
   // (a mission tool was hinted). self_operational alone is raised by the
@@ -438,6 +456,7 @@ export const REDUCED_TOOL_LIMIT = 3;
 export function reducedToolSchemas(
   prompt: string | ToolSchema[] = "",
   intent?: string,
+  capabilityScope?: readonly CapabilityFamily[],
 ): ToolSchema[] {
   // Two call shapes exist and both must stay honest: production passes
   // (prompt, intent) and the resolver's retry decides from the derived list;
@@ -445,7 +464,7 @@ export function reducedToolSchemas(
   // from the registry in the second shape invented tools the caller never
   // had, which is exactly what the reduced-set tests exist to prevent.
   const givenList = Array.isArray(prompt);
-  const schemas = givenList ? prompt : toolSchemasForModel();
+  const schemas = givenList ? prompt : toolSchemasForModel(capabilityScope);
   const text = givenList ? (intent ?? "") : prompt;
   const scoped = selectToolSchemas(schemas, text, givenList ? undefined : intent);
   if (scoped.length <= REDUCED_TOOL_LIMIT) return scoped;
@@ -463,7 +482,7 @@ export function reducedToolSchemas(
  * Used by the verification script and the capability matrix so the
  * offered set can be inspected rather than assumed.
  */
-export function toolSchemaDiagnostics(): Array<{
+export function toolSchemaDiagnostics(capabilityScope?: readonly CapabilityFamily[]): Array<{
   id: string;
   registered: boolean;
   available: boolean;
@@ -473,7 +492,7 @@ export function toolSchemaDiagnostics(): Array<{
   const registry = ToolRegistry.getInstance();
   return executableToolIds().map((id) => {
     const definition = registry.get(id);
-    const permitted = toolPermitted(id);
+    const permitted = toolPermitted(id, capabilityScope);
     return {
       id,
       registered: Boolean(definition),
