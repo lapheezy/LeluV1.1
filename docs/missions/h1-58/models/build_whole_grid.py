@@ -19,7 +19,7 @@ sys.path.insert(0, HERE)
 import build_vest_solid as B  # noqa: E402
 import build_back_panel as P  # noqa: E402
 
-OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d8")
+OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d9")
 U_TOTAL = 2.0 * B.WRAP_ARC_MM
 GRID = 3.0
 
@@ -197,12 +197,15 @@ def build():
 def main():
     os.makedirs(OUT, exist_ok=True)
     solid, cells, domain, outer = build()
-    stl = os.path.join(OUT, "vest-whole-grid-d8.stl")
+    stl = os.path.join(OUT, "vest-whole-grid-d9.stl")
     solid.export(stl)
-    parts = solid.split(only_watertight=False)
-    stats = B.mesh_stats(solid)
-    report = {"solid": stl, "inspect": {**stats, "components": len(parts)}, "cells": cells, "beads": 0}
-    with open(os.path.join(OUT, "vest-whole-grid-d8-report.json"), "w") as fh:
+    # Read the saved STL back from disk. Every reported number must come from
+    # this read-back mesh, not from the in-memory build mesh.
+    saved = trimesh.load(stl, force="mesh")
+    parts = saved.split(only_watertight=False)
+    stats = B.mesh_stats(saved)
+    report = {"solid": stl, "read_back": True, "inspect": {**stats, "components": len(parts)}, "cells": cells, "beads": 0}
+    with open(os.path.join(OUT, "vest-whole-grid-d9-report.json"), "w") as fh:
         json.dump(report, fh, indent=2)
     print(json.dumps(report, indent=2))
 
