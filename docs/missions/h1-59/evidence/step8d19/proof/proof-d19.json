@@ -1,0 +1,1027 @@
+{
+  "shell": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/shell/vest-whole-grid-d18.stl",
+  "disc_proof": {
+    "opening-1": {
+      "loop_vertices": 384,
+      "plane_centre_xyz": [
+        90.578,
+        84.237,
+        439.841
+      ],
+      "faces_inside_ellipse": 8616,
+      "faces_within_5mm_real_sheet": 2,
+      "faces_more_than_5mm_far_wall": 8614,
+      "min_distance_mm": 0.932,
+      "max_distance_mm": 187.231,
+      "near_distances_mm": [
+        2.282,
+        0.932
+      ],
+      "far_distance_examples_mm": [
+        185.626,
+        185.596,
+        185.641,
+        185.367,
+        185.354
+      ]
+    },
+    "opening-2": {
+      "loop_vertices": 384,
+      "plane_centre_xyz": [
+        -28.194,
+        84.927,
+        474.979
+      ],
+      "faces_inside_ellipse": 3598,
+      "faces_within_5mm_real_sheet": 743,
+      "faces_more_than_5mm_far_wall": 2855,
+      "min_distance_mm": 1.942,
+      "max_distance_mm": 182.086,
+      "near_distances_mm": [
+        4.091,
+        4.155,
+        4.226,
+        4.216,
+        4.469,
+        4.494,
+        4.481,
+        4.5,
+        4.419,
+        4.44,
+        4.591,
+        4.555,
+        4.374,
+        4.377,
+        3.277,
+        3.362,
+        3.983,
+        3.96,
+        4.076,
+        4.137
+      ],
+      "far_distance_examples_mm": [
+        177.923,
+        177.91,
+        178.169,
+        178.108,
+        178.225
+      ]
+    },
+    "opening-3": {
+      "loop_vertices": 384,
+      "plane_centre_xyz": [
+        -132.725,
+        -61.247,
+        197.386
+      ],
+      "faces_inside_ellipse": 338,
+      "faces_within_5mm_real_sheet": 0,
+      "faces_more_than_5mm_far_wall": 338,
+      "min_distance_mm": 7.284,
+      "max_distance_mm": 29.656,
+      "near_distances_mm": [],
+      "far_distance_examples_mm": [
+        19.236,
+        19.173,
+        19.187,
+        19.243,
+        19.443
+      ]
+    },
+    "opening-4": {
+      "loop_vertices": 384,
+      "plane_centre_xyz": [
+        -130.718,
+        59.33,
+        352.698
+      ],
+      "faces_inside_ellipse": 2893,
+      "faces_within_5mm_real_sheet": 962,
+      "faces_more_than_5mm_far_wall": 1931,
+      "min_distance_mm": 0.006,
+      "max_distance_mm": 16.137,
+      "near_distances_mm": [
+        4.392,
+        4.389,
+        4.082,
+        4.083,
+        4.168,
+        4.17,
+        4.179,
+        4.199,
+        0.392,
+        0.398,
+        0.501,
+        0.55,
+        0.435,
+        0.42,
+        0.529,
+        0.458,
+        0.628,
+        0.614,
+        0.579,
+        0.566
+      ],
+      "far_distance_examples_mm": [
+        10.421,
+        10.638,
+        10.636,
+        10.6,
+        10.56
+      ]
+    },
+    "opening-5": {
+      "loop_vertices": 361,
+      "plane_centre_xyz": [
+        -58.018,
+        -64.796,
+        354.727
+      ],
+      "faces_inside_ellipse": 1418,
+      "faces_within_5mm_real_sheet": 10,
+      "faces_more_than_5mm_far_wall": 1408,
+      "min_distance_mm": 0.1,
+      "max_distance_mm": 195.638,
+      "near_distances_mm": [
+        1.28,
+        1.255,
+        1.337,
+        1.395,
+        1.33,
+        0.158,
+        0.1,
+        0.164,
+        0.215,
+        0.239
+      ],
+      "far_distance_examples_mm": [
+        12.41,
+        12.444,
+        12.588,
+        12.482,
+        34.28
+      ]
+    },
+    "opening-6": {
+      "loop_vertices": 384,
+      "plane_centre_xyz": [
+        44.785,
+        88.706,
+        369.512
+      ],
+      "faces_inside_ellipse": 4311,
+      "faces_within_5mm_real_sheet": 369,
+      "faces_more_than_5mm_far_wall": 3942,
+      "min_distance_mm": 0.004,
+      "max_distance_mm": 198.746,
+      "near_distances_mm": [
+        1.063,
+        1.077,
+        0.954,
+        0.858,
+        0.757,
+        0.76,
+        2.488,
+        2.429,
+        2.478,
+        2.451,
+        2.465,
+        2.434,
+        2.487,
+        2.45,
+        0.319,
+        0.338,
+        3.492,
+        3.44,
+        3.328,
+        3.269
+      ],
+      "far_distance_examples_mm": [
+        184.265,
+        184.316,
+        184.769,
+        184.758,
+        184.389
+      ]
+    },
+    "opening-7": {
+      "loop_vertices": 384,
+      "plane_centre_xyz": [
+        -154.337,
+        -51.502,
+        142.089
+      ],
+      "faces_inside_ellipse": 854,
+      "faces_within_5mm_real_sheet": 0,
+      "faces_more_than_5mm_far_wall": 854,
+      "min_distance_mm": 5.819,
+      "max_distance_mm": 45.075,
+      "near_distances_mm": [],
+      "far_distance_examples_mm": [
+        10.632,
+        10.607,
+        10.694,
+        10.661,
+        10.589
+      ]
+    },
+    "opening-8": {
+      "loop_vertices": 297,
+      "plane_centre_xyz": [
+        99.571,
+        50.114,
+        204.455
+      ],
+      "faces_inside_ellipse": 3081,
+      "faces_within_5mm_real_sheet": 796,
+      "faces_more_than_5mm_far_wall": 2285,
+      "min_distance_mm": 0.001,
+      "max_distance_mm": 193.435,
+      "near_distances_mm": [
+        0.315,
+        0.311,
+        0.267,
+        0.226,
+        0.129,
+        0.068,
+        0.294,
+        0.222,
+        1.207,
+        1.161,
+        1.059,
+        1.018,
+        0.972,
+        0.974,
+        0.034,
+        0.075,
+        0.16,
+        0.191,
+        0.212,
+        0.143
+      ],
+      "far_distance_examples_mm": [
+        170.845,
+        170.854,
+        158.951,
+        158.949,
+        158.893
+      ]
+    },
+    "opening-9": {
+      "loop_vertices": 384,
+      "plane_centre_xyz": [
+        36.303,
+        90.475,
+        409.31
+      ],
+      "faces_inside_ellipse": 8352,
+      "faces_within_5mm_real_sheet": 3202,
+      "faces_more_than_5mm_far_wall": 5150,
+      "min_distance_mm": 0.171,
+      "max_distance_mm": 198.482,
+      "near_distances_mm": [
+        2.869,
+        2.828,
+        2.724,
+        2.661,
+        2.673,
+        2.798,
+        2.855,
+        2.723,
+        2.808,
+        2.935,
+        2.959,
+        2.842,
+        2.792,
+        3.117,
+        3.154,
+        2.729,
+        2.551,
+        2.505,
+        2.787,
+        2.707
+      ],
+      "far_distance_examples_mm": [
+        193.655,
+        193.78,
+        193.712,
+        193.11,
+        192.999
+      ]
+    },
+    "opening-10": {
+      "loop_vertices": 384,
+      "plane_centre_xyz": [
+        40.899,
+        82.041,
+        408.804
+      ],
+      "faces_inside_ellipse": 8227,
+      "faces_within_5mm_real_sheet": 608,
+      "faces_more_than_5mm_far_wall": 7619,
+      "min_distance_mm": 1.256,
+      "max_distance_mm": 181.834,
+      "near_distances_mm": [
+        2.769,
+        2.686,
+        2.671,
+        2.72,
+        2.762,
+        2.771,
+        2.736,
+        2.692,
+        2.827,
+        2.851,
+        2.814,
+        2.844,
+        2.723,
+        2.544,
+        2.58,
+        2.561,
+        2.565,
+        2.481,
+        2.525,
+        2.754
+      ],
+      "far_distance_examples_mm": [
+        171.632,
+        168.326,
+        168.541,
+        168.443,
+        168.399
+      ]
+    },
+    "opening-11": {
+      "loop_vertices": 384,
+      "plane_centre_xyz": [
+        -81.696,
+        -28.392,
+        240.053
+      ],
+      "faces_inside_ellipse": 489,
+      "faces_within_5mm_real_sheet": 0,
+      "faces_more_than_5mm_far_wall": 489,
+      "min_distance_mm": 6.101,
+      "max_distance_mm": 192.235,
+      "near_distances_mm": [],
+      "far_distance_examples_mm": [
+        53.968,
+        54.004,
+        54.116,
+        53.929,
+        53.571
+      ]
+    },
+    "opening-12": {
+      "loop_vertices": 58,
+      "plane_centre_xyz": [
+        169.294,
+        40.653,
+        272.333
+      ],
+      "faces_inside_ellipse": 1018,
+      "faces_within_5mm_real_sheet": 803,
+      "faces_more_than_5mm_far_wall": 215,
+      "min_distance_mm": 1.179,
+      "max_distance_mm": 6.103,
+      "near_distances_mm": [
+        4.227,
+        4.325,
+        4.309,
+        4.162,
+        3.975,
+        3.876,
+        4.262,
+        4.251,
+        2.696,
+        2.028,
+        2.061,
+        2.052,
+        2.049,
+        2.76,
+        3.076,
+        3.091,
+        3.102,
+        3.099,
+        2.013,
+        1.931
+      ],
+      "far_distance_examples_mm": [
+        5.635,
+        5.67,
+        5.718,
+        5.659,
+        5.551
+      ]
+    },
+    "opening-13": {
+      "loop_vertices": 385,
+      "plane_centre_xyz": [
+        -85.432,
+        78.452,
+        407.96
+      ],
+      "faces_inside_ellipse": 8008,
+      "faces_within_5mm_real_sheet": 4315,
+      "faces_more_than_5mm_far_wall": 3693,
+      "min_distance_mm": 0.006,
+      "max_distance_mm": 213.962,
+      "near_distances_mm": [
+        2.234,
+        2.204,
+        2.379,
+        2.32,
+        1.739,
+        1.869,
+        3.491,
+        3.303,
+        3.365,
+        3.358,
+        3.393,
+        3.475,
+        2.146,
+        2.177,
+        3.23,
+        2.331,
+        2.31,
+        3.224,
+        3.261,
+        3.248
+      ],
+      "far_distance_examples_mm": [
+        208.887,
+        208.887,
+        208.81,
+        208.733,
+        208.647
+      ]
+    },
+    "opening-14": {
+      "loop_vertices": 384,
+      "plane_centre_xyz": [
+        -118.515,
+        -8.501,
+        254.045
+      ],
+      "faces_inside_ellipse": 368,
+      "faces_within_5mm_real_sheet": 46,
+      "faces_more_than_5mm_far_wall": 322,
+      "min_distance_mm": 0.56,
+      "max_distance_mm": 335.708,
+      "near_distances_mm": [
+        2.565,
+        2.641,
+        2.162,
+        2.205,
+        2.387,
+        2.318,
+        2.192,
+        2.169,
+        2.208,
+        2.27,
+        2.101,
+        2.051,
+        2.097,
+        2.048,
+        2.251,
+        2.262,
+        2.322,
+        2.403,
+        2.096,
+        2.165
+      ],
+      "far_distance_examples_mm": [
+        74.338,
+        74.403,
+        74.401,
+        74.333,
+        73.792
+      ]
+    }
+  },
+  "bead_volumes": {
+    "total": 43,
+    "groups": {
+      "back_opening": {
+        "count": 14,
+        "min": 14.675,
+        "max": 5411.683,
+        "mean": 2656.239
+      },
+      "shoulder": {
+        "count": 10,
+        "min": 39.965,
+        "max": 3280.197,
+        "mean": 1057.963
+      },
+      "front_bay": {
+        "count": 18,
+        "min": 766.018,
+        "max": 27048.49,
+        "mean": 4416.013
+      },
+      "outline": {
+        "count": 1,
+        "min": 104831.805,
+        "max": 104831.805,
+        "mean": 104831.805
+      }
+    },
+    "flagged_over_20pct_from_group_mean": [
+      {
+        "kind": "back_opening",
+        "volume_mm3": 1148.941,
+        "mean": 2656.239
+      },
+      {
+        "kind": "back_opening",
+        "volume_mm3": 2020.471,
+        "mean": 2656.239
+      },
+      {
+        "kind": "back_opening",
+        "volume_mm3": 3893.601,
+        "mean": 2656.239
+      },
+      {
+        "kind": "back_opening",
+        "volume_mm3": 5411.683,
+        "mean": 2656.239
+      },
+      {
+        "kind": "back_opening",
+        "volume_mm3": 1105.8,
+        "mean": 2656.239
+      },
+      {
+        "kind": "back_opening",
+        "volume_mm3": 4088.796,
+        "mean": 2656.239
+      },
+      {
+        "kind": "back_opening",
+        "volume_mm3": 1615.963,
+        "mean": 2656.239
+      },
+      {
+        "kind": "back_opening",
+        "volume_mm3": 3693.496,
+        "mean": 2656.239
+      },
+      {
+        "kind": "back_opening",
+        "volume_mm3": 4022.357,
+        "mean": 2656.239
+      },
+      {
+        "kind": "back_opening",
+        "volume_mm3": 1690.636,
+        "mean": 2656.239
+      },
+      {
+        "kind": "back_opening",
+        "volume_mm3": 3730.854,
+        "mean": 2656.239
+      },
+      {
+        "kind": "back_opening",
+        "volume_mm3": 14.675,
+        "mean": 2656.239
+      },
+      {
+        "kind": "shoulder",
+        "volume_mm3": 178.389,
+        "mean": 1057.963
+      },
+      {
+        "kind": "shoulder",
+        "volume_mm3": 618.251,
+        "mean": 1057.963
+      },
+      {
+        "kind": "shoulder",
+        "volume_mm3": 1426.127,
+        "mean": 1057.963
+      },
+      {
+        "kind": "shoulder",
+        "volume_mm3": 3280.197,
+        "mean": 1057.963
+      },
+      {
+        "kind": "shoulder",
+        "volume_mm3": 779.717,
+        "mean": 1057.963
+      },
+      {
+        "kind": "shoulder",
+        "volume_mm3": 39.965,
+        "mean": 1057.963
+      },
+      {
+        "kind": "shoulder",
+        "volume_mm3": 1458.015,
+        "mean": 1057.963
+      },
+      {
+        "kind": "shoulder",
+        "volume_mm3": 2085.128,
+        "mean": 1057.963
+      },
+      {
+        "kind": "shoulder",
+        "volume_mm3": 500.815,
+        "mean": 1057.963
+      },
+      {
+        "kind": "shoulder",
+        "volume_mm3": 213.024,
+        "mean": 1057.963
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 27048.49,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 1122.566,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 2166.707,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 6704.441,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 3358.538,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 3162.667,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 2489.989,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 3203.256,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 766.018,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 2296.666,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 8827.676,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 1089.669,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 773.149,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 2735.265,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 1450.034,
+        "mean": 4416.013
+      },
+      {
+        "kind": "front_bay",
+        "volume_mm3": 1924.313,
+        "mean": 4416.013
+      }
+    ],
+    "note": "outline bead, expected large; one bead per outline loop",
+    "rows": [
+      {
+        "name": "opening-1",
+        "kind": "back_opening",
+        "volume_mm3": 1148.941,
+        "watertight": true,
+        "loop_match_mm": 2.7181
+      },
+      {
+        "name": "opening-2",
+        "kind": "back_opening",
+        "volume_mm3": 2020.471,
+        "watertight": true,
+        "loop_match_mm": 2.7188
+      },
+      {
+        "name": "opening-3",
+        "kind": "back_opening",
+        "volume_mm3": 2565.404,
+        "watertight": true,
+        "loop_match_mm": 2.708
+      },
+      {
+        "name": "opening-4",
+        "kind": "back_opening",
+        "volume_mm3": 3893.601,
+        "watertight": true,
+        "loop_match_mm": 2.7178
+      },
+      {
+        "name": "opening-5",
+        "kind": "back_opening",
+        "volume_mm3": 5411.683,
+        "watertight": true,
+        "loop_match_mm": 2.7248
+      },
+      {
+        "name": "opening-6",
+        "kind": "back_opening",
+        "volume_mm3": 2184.673,
+        "watertight": true,
+        "loop_match_mm": 2.7288
+      },
+      {
+        "name": "opening-7",
+        "kind": "back_opening",
+        "volume_mm3": 1105.8,
+        "watertight": true,
+        "loop_match_mm": 2.7151
+      },
+      {
+        "name": "opening-8",
+        "kind": "back_opening",
+        "volume_mm3": 4088.796,
+        "watertight": true,
+        "loop_match_mm": 2.7192
+      },
+      {
+        "name": "opening-9",
+        "kind": "back_opening",
+        "volume_mm3": 1615.963,
+        "watertight": true,
+        "loop_match_mm": 2.724
+      },
+      {
+        "name": "opening-10",
+        "kind": "back_opening",
+        "volume_mm3": 3693.496,
+        "watertight": true,
+        "loop_match_mm": 2.7239
+      },
+      {
+        "name": "opening-11",
+        "kind": "back_opening",
+        "volume_mm3": 4022.357,
+        "watertight": true,
+        "loop_match_mm": 2.7094
+      },
+      {
+        "name": "opening-12",
+        "kind": "back_opening",
+        "volume_mm3": 1690.636,
+        "watertight": true,
+        "loop_match_mm": 2.7311
+      },
+      {
+        "name": "opening-13",
+        "kind": "back_opening",
+        "volume_mm3": 3730.854,
+        "watertight": true,
+        "loop_match_mm": 2.7198
+      },
+      {
+        "name": "opening-14",
+        "kind": "back_opening",
+        "volume_mm3": 14.675,
+        "watertight": true,
+        "loop_match_mm": 2.7168
+      },
+      {
+        "name": "shoulder-01-back",
+        "kind": "shoulder",
+        "volume_mm3": 178.389,
+        "watertight": true,
+        "loop_match_mm": 2.7249
+      },
+      {
+        "name": "shoulder-01-front",
+        "kind": "shoulder",
+        "volume_mm3": 618.251,
+        "watertight": true,
+        "loop_match_mm": 2.7382
+      },
+      {
+        "name": "shoulder-02-back",
+        "kind": "shoulder",
+        "volume_mm3": 1426.127,
+        "watertight": true,
+        "loop_match_mm": 2.7382
+      },
+      {
+        "name": "shoulder-02-front",
+        "kind": "shoulder",
+        "volume_mm3": 3280.197,
+        "watertight": true,
+        "loop_match_mm": 2.7344
+      },
+      {
+        "name": "shoulder-03-back",
+        "kind": "shoulder",
+        "volume_mm3": 779.717,
+        "watertight": true,
+        "loop_match_mm": 2.7409
+      },
+      {
+        "name": "shoulder-03-front",
+        "kind": "shoulder",
+        "volume_mm3": 39.965,
+        "watertight": true,
+        "loop_match_mm": 2.7365
+      },
+      {
+        "name": "shoulder-04-back",
+        "kind": "shoulder",
+        "volume_mm3": 1458.015,
+        "watertight": true,
+        "loop_match_mm": 2.7125
+      },
+      {
+        "name": "shoulder-04-front",
+        "kind": "shoulder",
+        "volume_mm3": 2085.128,
+        "watertight": true,
+        "loop_match_mm": 2.7261
+      },
+      {
+        "name": "shoulder-05-back",
+        "kind": "shoulder",
+        "volume_mm3": 500.815,
+        "watertight": true,
+        "loop_match_mm": 2.7205
+      },
+      {
+        "name": "shoulder-05-front",
+        "kind": "shoulder",
+        "volume_mm3": 213.024,
+        "watertight": true,
+        "loop_match_mm": 2.7283
+      },
+      {
+        "name": "front-bay-01",
+        "kind": "front_bay",
+        "volume_mm3": 27048.49,
+        "watertight": true,
+        "loop_match_mm": 2.7265
+      },
+      {
+        "name": "front-bay-02",
+        "kind": "front_bay",
+        "volume_mm3": 1122.566,
+        "watertight": true,
+        "loop_match_mm": 2.7172
+      },
+      {
+        "name": "front-bay-03",
+        "kind": "front_bay",
+        "volume_mm3": 2166.707,
+        "watertight": true,
+        "loop_match_mm": 2.7209
+      },
+      {
+        "name": "front-bay-04",
+        "kind": "front_bay",
+        "volume_mm3": 6704.441,
+        "watertight": true,
+        "loop_match_mm": 2.7281
+      },
+      {
+        "name": "front-bay-05",
+        "kind": "front_bay",
+        "volume_mm3": 5266.106,
+        "watertight": true,
+        "loop_match_mm": 2.7217
+      },
+      {
+        "name": "front-bay-06",
+        "kind": "front_bay",
+        "volume_mm3": 5102.676,
+        "watertight": true,
+        "loop_match_mm": 2.7192
+      },
+      {
+        "name": "front-bay-07",
+        "kind": "front_bay",
+        "volume_mm3": 3358.538,
+        "watertight": true,
+        "loop_match_mm": 2.7218
+      },
+      {
+        "name": "front-bay-08",
+        "kind": "front_bay",
+        "volume_mm3": 3162.667,
+        "watertight": true,
+        "loop_match_mm": 2.7244
+      },
+      {
+        "name": "front-bay-09",
+        "kind": "front_bay",
+        "volume_mm3": 2489.989,
+        "watertight": true,
+        "loop_match_mm": 2.7064
+      },
+      {
+        "name": "front-bay-10",
+        "kind": "front_bay",
+        "volume_mm3": 3203.256,
+        "watertight": true,
+        "loop_match_mm": 2.7229
+      },
+      {
+        "name": "front-bay-11",
+        "kind": "front_bay",
+        "volume_mm3": 766.018,
+        "watertight": true,
+        "loop_match_mm": 2.7259
+      },
+      {
+        "name": "front-bay-12",
+        "kind": "front_bay",
+        "volume_mm3": 2296.666,
+        "watertight": true,
+        "loop_match_mm": 2.7248
+      },
+      {
+        "name": "front-bay-13",
+        "kind": "front_bay",
+        "volume_mm3": 8827.676,
+        "watertight": true,
+        "loop_match_mm": 2.7016
+      },
+      {
+        "name": "front-bay-14",
+        "kind": "front_bay",
+        "volume_mm3": 1089.669,
+        "watertight": true,
+        "loop_match_mm": 2.7296
+      },
+      {
+        "name": "front-bay-15",
+        "kind": "front_bay",
+        "volume_mm3": 773.149,
+        "watertight": true,
+        "loop_match_mm": 2.7207
+      },
+      {
+        "name": "front-bay-16",
+        "kind": "front_bay",
+        "volume_mm3": 2735.265,
+        "watertight": true,
+        "loop_match_mm": 2.7282
+      },
+      {
+        "name": "front-bay-17",
+        "kind": "front_bay",
+        "volume_mm3": 1450.034,
+        "watertight": true,
+        "loop_match_mm": 2.7367
+      },
+      {
+        "name": "front-bay-18",
+        "kind": "front_bay",
+        "volume_mm3": 1924.313,
+        "watertight": true,
+        "loop_match_mm": 2.7176
+      },
+      {
+        "name": "outline",
+        "kind": "outline",
+        "volume_mm3": 104831.805,
+        "watertight": true,
+        "loop_match_mm": 2.7081
+      }
+    ]
+  }
+}
