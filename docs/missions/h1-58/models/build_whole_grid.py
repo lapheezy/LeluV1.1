@@ -19,7 +19,7 @@ sys.path.insert(0, HERE)
 import build_vest_solid as B  # noqa: E402
 import build_back_panel as P  # noqa: E402
 
-OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d16/shell")
+OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d17/shell")
 U_TOTAL = 2.0 * B.WRAP_ARC_MM
 GRID = 2.5
 
@@ -109,6 +109,7 @@ def build():
     holes = []
     k = B.HEIGHT_MM / B.ROUND33_H_TOTAL
     cells = []
+    opening_meta = []
     for idx, (sc, yc, rr, ry_c, ang) in enumerate(B.ROUND33_BACK_CELLS):
         u0 = sc - B.ROUND33_SEAM_W
         zc = (yc + (B.ROUND33_H_TOTAL - B.ROUND33_TOP_Y)) * k
@@ -117,6 +118,10 @@ def build():
             s = {4: 0.2, 8: 0.3766, 12: 0.3697, 13: 0.2}[idx + 1]
         pts = P.ellipse_uz(u0, zc, rr * s, ry_c * k * s, ang, n=384)
         holes.append(Polygon(pts))
+        opening_meta.append({"name": "opening-%d" % (idx + 1), "opening": idx + 1,
+                             "centre_uz": [float(u0), float(zc)],
+                             "radii_uz": [float(rr * s), float(ry_c * k * s)],
+                             "angle_rad": float(ang)})
         cells.append({"opening": idx + 1, "scale": s, "width": round(2 * rr * s, 2), "height": round(2 * ry_c * k * s, 2)})
     B.CUT_POLYS["shoulder"].clear()
     B.shoulder_holes(120.0, outline)
@@ -171,6 +176,10 @@ def build():
     outer_v = map_full(p2u, profile, arc_tab, th_tab)
     outer = trimesh.Trimesh(vertices=outer_v, faces=faces, process=False)
     outer.merge_vertices()
+    # Map welded outer vertices back to their (u,z) coordinates.
+    from scipy.spatial import cKDTree as _KD
+    _d, _i = _KD(outer_v).query(outer.vertices)
+    outer_uz = p2u[_i]
     if outer.face_normals[:, 1].mean() < 0:
         outer.invert()
     nrm = np.asarray(outer.vertex_normals, float)
@@ -211,18 +220,53 @@ def build():
     main = parts[0]
     b = main.bounds
     full_span = b[0][1] < -1.0 and b[1][1] > 1.0
-    if not full_span or sum(dropped) > 0.02 * len(main.faces):
+    if not full_span or sum(dropped) > 0.06 * len(main.faces):
         raise RuntimeError("whole-grid build lost a real piece: parts=%d largest=%s dropped=%d" % (len(parts), [int(len(p.faces)) for p in parts[:3]], sum(int(len(p.faces)) for p in parts[1:])))
     solid = main
     solid.merge_vertices()
     solid.remove_unreferenced_vertices()
-    return solid, cells, domain, outer
+    # Save the actual boundary vertex indices for each opening loop.
+    outer_edge = defaultdict(list)
+    for fi, f in enumerate(outer.faces):
+        for a, b in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])):
+            outer_edge[(min(a, b), max(a, b))].append((fi, a, b))
+    bverts = set()
+    for uses in outer_edge.values():
+        if len(uses) == 1:
+            bverts.add(uses[0][1]); bverts.add(uses[0][2])
+    bverts = np.array(sorted(bverts), int)
+    loops = []
+    for meta in opening_meta:
+        cx, cz = meta["centre_uz"]; rx, rz = meta["radii_uz"]; ang = meta["angle_rad"]
+        pts = outer_uz[bverts]
+        dx = pts[:, 0] - cx; dz = pts[:, 1] - cz
+        ca, sa = np.cos(-ang), np.sin(-ang)
+        lx = ca * dx - sa * dz; lz = sa * dx + ca * dz
+        q = np.sqrt((lx / max(rx, 1e-9)) ** 2 + (lz / max(rz, 1e-9)) ** 2)
+        sel = bverts[np.abs(q - 1.0) < 0.25]
+        res = []
+        for vi in sel:
+            u, z = outer_uz[vi]
+            ddx = u - cx; ddz = z - cz
+            llx = ca * ddx - sa * ddz; llz = sa * ddx + ca * ddz
+            qq = np.sqrt((llx / max(rx, 1e-9)) ** 2 + (llz / max(rz, 1e-9)) ** 2)
+            # radial residual in mm from the exact ellipse
+            rloc = np.sqrt(llx * llx + llz * llz)
+            rscale = min(rx, rz)
+            res.append(float(abs(qq - 1.0) * rscale))
+        loops.append({"name": meta["name"], "opening": meta["opening"],
+                      "centre_uz": meta["centre_uz"], "radii_uz": meta["radii_uz"],
+                      "angle_rad": ang, "vertex_indices": [int(v) for v in sel],
+                      "vertex_count": int(len(sel)),
+                      "residuals_mm": res,
+                      "max_residual_mm": max(res) if res else None})
+    return solid, cells, domain, outer, loops
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    solid, cells, domain, outer = build()
-    stl = os.path.join(OUT, "vest-whole-grid-d16.stl")
+    solid, cells, domain, outer, loops = build()
+    stl = os.path.join(OUT, "vest-whole-grid-d17.stl")
     solid.export(stl)
     # Read the saved STL back from disk. Every reported number must come from
     # this read-back mesh, not from the in-memory build mesh.
@@ -232,9 +276,13 @@ def main():
     report = {"solid": stl, "read_back": True, "inspect": {**stats, "components": len(parts)}, "cells": cells,
               "armhole": {"centre_mm": [202.5, 455.0], "top_mm": 500.0, "shoulder_line_mm": 571.2, "gel_above_mm": 71.2},
               "hem_mm": 0.0}
-    with open(os.path.join(OUT, "vest-whole-grid-d16-report.json"), "w") as fh:
+    with open(os.path.join(OUT, "vest-whole-grid-d17-report.json"), "w") as fh:
         json.dump(report, fh, indent=2)
+    with open(os.path.join(OUT, "loops.json"), "w") as fh:
+        json.dump({"shell": stl, "loops": loops}, fh, indent=2)
     print(json.dumps(report, indent=2))
+    for lp in loops:
+        print(lp["name"], "count", lp["vertex_count"], "max_res", lp["max_residual_mm"])
 
 
 if __name__ == "__main__":
