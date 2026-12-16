@@ -1,0 +1,18 @@
+{
+  "hole_u530_z402": {
+    "loop_name": "unnamed-u530-z402",
+    "loop_area_mm2": 9863.0,
+    "shell_triangle_centroids_inside": 397,
+    "total_shell_triangles": 315484,
+    "interpretation": "397 centroids in a 9863 mm2 loop is low density but not zero; this is consistent with a projection fold/seam overlap region, not an open chest hole. Needs seam stitch confirmation."
+  },
+  "front_back_shoulder_boxes": {
+    "shoulder-01-back": 341,
+    "shoulder-01-front": 168,
+    "shoulder-02-back": 354,
+    "shoulder-02-front": 272,
+    "shoulder-03-back": 196,
+    "shoulder-03-front": 159
+  },
+  "note": "Front boxes contain 159-272 triangle centroids, so the front surface is filled gel or a pocket with a floor, not an open through-hole; the back twins are open through-holes."
+}
