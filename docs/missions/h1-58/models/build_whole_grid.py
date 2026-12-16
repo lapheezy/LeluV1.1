@@ -19,7 +19,7 @@ sys.path.insert(0, HERE)
 import build_vest_solid as B  # noqa: E402
 import build_back_panel as P  # noqa: E402
 
-OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d15/shell")
+OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d16/shell")
 U_TOTAL = 2.0 * B.WRAP_ARC_MM
 GRID = 2.5
 
@@ -173,8 +173,11 @@ def build():
     outer.merge_vertices()
     if outer.face_normals[:, 1].mean() < 0:
         outer.invert()
-    outer.fix_normals()
     nrm = np.asarray(outer.vertex_normals, float)
+    radial = outer.vertices - outer.vertices.mean(axis=0)
+    if float((nrm * radial).sum(axis=1).mean()) < 0.0:
+        outer.invert()
+        nrm = np.asarray(outer.vertex_normals, float)
     inner_v = outer.vertices - nrm * B.THICKNESS_MM
     edge_faces = defaultdict(list)
     for fi, f in enumerate(outer.faces):
@@ -219,7 +222,7 @@ def build():
 def main():
     os.makedirs(OUT, exist_ok=True)
     solid, cells, domain, outer = build()
-    stl = os.path.join(OUT, "vest-whole-grid-d15.stl")
+    stl = os.path.join(OUT, "vest-whole-grid-d16.stl")
     solid.export(stl)
     # Read the saved STL back from disk. Every reported number must come from
     # this read-back mesh, not from the in-memory build mesh.
@@ -229,7 +232,7 @@ def main():
     report = {"solid": stl, "read_back": True, "inspect": {**stats, "components": len(parts)}, "cells": cells,
               "armhole": {"centre_mm": [202.5, 455.0], "top_mm": 500.0, "shoulder_line_mm": 571.2, "gel_above_mm": 71.2},
               "hem_mm": 0.0}
-    with open(os.path.join(OUT, "vest-whole-grid-d15-report.json"), "w") as fh:
+    with open(os.path.join(OUT, "vest-whole-grid-d16-report.json"), "w") as fh:
         json.dump(report, fh, indent=2)
     print(json.dumps(report, indent=2))
 
