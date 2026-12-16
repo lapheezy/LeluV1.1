@@ -60,7 +60,52 @@
         "wallThicknessMm",
         "backOpeningCount",
         "backArcMm"
-      ]
+      ],
+      "referencePack": {
+        "manifestPath": "docs/missions/h1-58/reference/vest-reference-pack/ref-pack-manifest.json",
+        "manifestSha256": "043fcbe4ee49d6d0c13e6fb459163af0f228a156fb6a13d651486e5eef5764b2",
+        "imageCount": 15,
+        "totalBytes": 2041914,
+        "pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "noVestPages": [
+          4,
+          5,
+          10,
+          11,
+          12
+        ],
+        "shapeOnlyPages": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8,
+          9
+        ],
+        "statedDimensionPages": [
+          14,
+          15
+        ],
+        "measurementCount": 12,
+        "supportFileCount": 16
+      }
     },
     "pendant": {
       "stated": [],
@@ -111,6 +156,9 @@
       "fieldCount": 14,
       "referenceFields": 1,
       "chosenDefaults": 13,
+      "referencePackViews": 15,
+      "referencePackStatedDimensions": 6,
+      "referencePackMeasurements": 12,
       "productFindings": [
         {
           "severity": "minor",

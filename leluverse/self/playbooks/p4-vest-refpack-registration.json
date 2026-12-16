@@ -1,0 +1,35 @@
+{
+  "id": "p4-vest-refpack-registration",
+  "title": "Extract the Slime Vest visual reference pack losslessly, overlay each view and register all 15 images in the P4 reference system",
+  "why": "The owner uploaded a 15-page Slime Vest visual reference PDF with one JPEG per page. The pack is extracted at full resolution with no rescale and no re-encode, every page is viewed and overlaid, pages with no vest or mislabeled pages are recorded, the two pages that state dimensions are measured from their own arrows without inventing a single uniform scale, and the P4 Reference.ts/Spec.ts record registers every view by path, size, hash and what it settles. P6 and D59 stay paused; no H1-59 value is used.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "extract",
+      "title": "Extract all 15 raw DCTDecode JPEG streams from the PDF and write the base manifest",
+      "kind": "python",
+      "script": "scripts/p4-extract-vest-refpack.py",
+      "why": "Standard library only. Reads the PDF page tree in order, takes each image stream's exact /Length bytes, checks JPEG SOI/EOI and SOF width/height against PDF width/height, writes canonical images under docs/missions/h1-58/reference/vest-reference-pack/ and byte-identical evidence copies under evidence/ref-pack/images/, and writes ref-pack-manifest.json in both folders. Expected: 15 images, 2,041,914 image bytes, PDF sha256 bedce96e...; never rescale or re-encode, and never edit the PDF. If an existing canonical file differs from the PDF stream the script fails."
+    },
+    {
+      "id": "overlays",
+      "title": "Draw and measure one overlay per image, then merge pixel observations and measurements into the manifest",
+      "kind": "tsx",
+      "script": "scripts/p4-refpack-overlays.mjs",
+      "why": "Creates evidence/ref-pack/overlays/overlay-01..15 PNGs at source pixel size and overlay-metrics.json, then updates both manifests. Pages 4, 5, 10, 11 and 12 must show 0 green gel pixels and get an orange no-vest frame/banner; pages 1, 2, 3, 6, 7, 8 and 9 get cyan traced boundaries/shape boxes with dimensionless ratios and no mm scale; page 8 records the PDF label contradiction; page 7 records two buckles per side versus one on pages 2, 3 and 9; pages 13-15 get board overlays. Pages 14 and 15 are the only pages with stated dimensions: panel 34 arrows measure 69 px for 420 mm (6.0870 mm/px) and 91 px for 500 mm (5.4945 mm/px), and page 15 arrows measure 95 px front / 91 px back for 420 mm and 116 px for 500 mm (4.4211 / 4.6154 / 4.3103 mm/px). The script uses a self-contained pixel font because sharp/librsvg has no fontconfig; never re-enable SVG text without checking the rendered PNG. Look at the overlays after running."
+    },
+    {
+      "id": "proof",
+      "title": "Rebuild the P4 vest reference record and spec with the verified pack attached",
+      "kind": "tsx",
+      "script": "scripts/p4-reference-proof.ts",
+      "why": "Runs the real buildReferenceRecord, adaptReferenceToSpec and validateSpecification over the P4 images and the referencePackManifestPath. Regenerates evidence/p4/vest-reference-record.json, vest-spec.json, run-summary.json and overlays. Expected: record.referencePack has 15 images and 15 pack support files plus the clean mask (16 supportFiles), vest-spec exposes 15 pack views, 6 stated dimensions and 12 measurements, and the flagship hash stays 48214550 with the existing P4 field values unchanged. Keep stated.chestWidthMm at 405 mm and keep the four H1-59-only unknowns null: depth 202.5 mm, wall 1.5/3.5 mm, 14 back openings, 490 mm back arc."
+    },
+    {
+      "id": "gate",
+      "title": "Run typecheck and the three reference test files",
+      "kind": "note",
+      "why": "Run npm run typecheck, then npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/p4-reference-pack.test.ts tests/p4-reference-spec.test.ts tests/references.test.ts. Save logs under evidence/ref-pack/test-logs/ as .txt (plain .log files are git-ignored). Expected: typecheck exit 0; 20 tests, 19 pass, 1 pre-existing skip, 0 fail. The new tests must cover manifest verification, 0-green no-vest pages, shape-only sizes unknown, stated dimensions on pages 14/15, measured arrow spans and refusal of a tampered manifest; the six existing P4 tests must keep passing. Do not fold this into P6 or resume D59, and do not import H1-59 values."
+    }
+  ]
+}

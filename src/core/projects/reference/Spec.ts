@@ -20,7 +20,13 @@ import { buildSpec, PENDANT_PARAMS, VEST_PARAMS, type FlagshipId, type FlagshipP
 import { PENDANT_SPECIFICATION } from "../flagship/spec/PendantSpecification";
 import { VEST_SPECIFICATION } from "../flagship/spec/VestSpecification";
 import type { Dimension, ProductSpecification } from "../flagship/Specification";
-import type { ReferenceConfidence, ReferenceFamily, ReferenceRecord } from "./Reference";
+import type {
+  ReferenceConfidence,
+  ReferenceFamily,
+  ReferencePackMeasurement,
+  ReferencePackStatedDimension,
+  ReferenceRecord,
+} from "./Reference";
 
 export interface ChosenDefault {
   value: number;
@@ -54,6 +60,34 @@ export interface SpecValidation {
   issues: SpecValidationIssue[];
 }
 
+export interface AdaptedPackView {
+  page: number;
+  path: string;
+  evidencePath?: string;
+  overlayPath?: string;
+  widthPx: number;
+  heightPx: number;
+  bytes: number;
+  sha256: string;
+  title: string;
+  view: string;
+  whatItShows: string;
+  settles: string[];
+  scaleStatus: string;
+  vestVisible: boolean;
+}
+
+export interface AdaptedReferencePack {
+  manifestPath: string;
+  manifestSha256: string;
+  imageCount: number;
+  totalBytes: number;
+  views: AdaptedPackView[];
+  statedDimensions: Array<ReferencePackStatedDimension & { page: number; imagePath: string; evidencePath?: string }>;
+  measurements: Array<ReferencePackMeasurement & { page: number; imagePath: string }>;
+  note: string;
+}
+
 export interface AdaptedSpec {
   kind: "adapted-spec";
   family: ReferenceFamily;
@@ -62,6 +96,7 @@ export interface AdaptedSpec {
   productSpecification: ProductSpecification;
   fields: SpecFieldBinding[];
   validation: SpecValidation;
+  referencePack?: AdaptedReferencePack;
 }
 
 export class SpecRefusedError extends Error {
@@ -480,15 +515,66 @@ export function adaptReferenceToSpec(
 
   const baseProduct = family === "slime-vest" ? VEST_SPECIFICATION : PENDANT_SPECIFICATION;
   const productSpecification = adaptProductDimensions(family, baseProduct, fields);
+  const packRecord = record.referencePack;
+  const referencePack: AdaptedReferencePack | undefined = packRecord
+    ? {
+        manifestPath: packRecord.manifestPath,
+        manifestSha256: packRecord.manifestSha256,
+        imageCount: packRecord.imageCount,
+        totalBytes: packRecord.totalBytes,
+        views: packRecord.images.map((image) => ({
+          page: image.page,
+          path: image.path,
+          ...(image.evidencePath ? { evidencePath: image.evidencePath } : {}),
+          ...(image.overlayPath ? { overlayPath: image.overlayPath } : {}),
+          widthPx: image.widthPx,
+          heightPx: image.heightPx,
+          bytes: image.bytes,
+          sha256: image.sha256,
+          title: image.title,
+          view: image.view,
+          whatItShows: image.whatItShows,
+          settles: image.settles,
+          scaleStatus: image.scaleStatus,
+          vestVisible: image.vestVisible,
+        })),
+        statedDimensions: packRecord.images.flatMap((image) =>
+          image.statedDimensions.map((dimension) => ({
+            ...dimension,
+            page: image.page,
+            imagePath: image.path,
+            ...(image.evidencePath ? { evidencePath: image.evidencePath } : {}),
+          })),
+        ),
+        measurements: packRecord.images.flatMap((image) =>
+          image.measurements.map((measurement) => ({
+            ...measurement,
+            page: image.page,
+            imagePath: image.path,
+          })),
+        ),
+        note: `Received vest reference pack: ${packRecord.imageCount} images verified from ${packRecord.sourcePdf.path}; shape-only views keep sizes unknown; pages 14 and 15 carry stated dimensions and separately recorded arrow spans. No H1-59 value is used.`,
+      }
+    : undefined;
+  const productSpecificationWithPack = referencePack
+    ? {
+        ...productSpecification,
+        references: [
+          ...productSpecification.references,
+          `Received vest reference pack (${referencePack.imageCount} images, ${referencePack.totalBytes} bytes, manifest ${referencePack.manifestPath}): shape-only views keep sizes unknown; pages 14-15 state reference dimensions (420 mm width, 500 mm length, 880-1120 mm adjustable chest) and their arrows do not give one uniform scale.`,
+        ],
+      }
+    : productSpecification;
 
   return {
     kind: "adapted-spec",
     family,
     referenceId: record.id,
     flagship,
-    productSpecification,
+    productSpecification: productSpecificationWithPack,
     fields,
     validation,
+    ...(referencePack ? { referencePack } : {}),
   };
 }
 

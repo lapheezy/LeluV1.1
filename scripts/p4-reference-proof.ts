@@ -32,6 +32,7 @@ export const VEST_REFERENCE_INPUT: ReferenceInput = {
   notes: [
     "Reference image is the existing LÉLU Slime Vest product sheet in docs/missions/h1-58/reference/; no new image was fetched.",
     "All vest values in this proof come from the reference files held in this branch plus the stated 405 mm anchor.",
+    "The received 15-page visual reference pack is registered through its verified manifest; its stated dimensions and shape-only views do not replace the P4 anchor or its four H1-59-only unknowns.",
   ],
   createdAt: "2026-12-16T00:00:00.000Z",
   vestMeasurement: {
@@ -41,6 +42,7 @@ export const VEST_REFERENCE_INPUT: ReferenceInput = {
     openingMinAreaPx: 200,
     overlayCrop: { x: 618, y: 1296, width: 624, height: 825 },
   },
+  referencePackManifestPath: "docs/missions/h1-58/reference/vest-reference-pack/ref-pack-manifest.json",
 };
 
 export const PENDANT_REFERENCE_INPUT: ReferenceInput = {
@@ -104,6 +106,27 @@ export function runP4Proof(outputDir: string) {
         h159OnlyUnknown: Object.entries(vestRecord.unknown)
           .filter(([, value]) => value.onlyOnH159)
           .map(([key]) => key),
+        referencePack: vestRecord.referencePack
+          ? {
+              manifestPath: vestRecord.referencePack.manifestPath,
+              manifestSha256: vestRecord.referencePack.manifestSha256,
+              imageCount: vestRecord.referencePack.imageCount,
+              totalBytes: vestRecord.referencePack.totalBytes,
+              pages: vestRecord.referencePack.images.map((image) => image.page),
+              noVestPages: vestRecord.referencePack.images.filter((image) => !image.vestVisible).map((image) => image.page),
+              shapeOnlyPages: vestRecord.referencePack.images
+                .filter((image) => image.shapeObservation)
+                .map((image) => image.page),
+              statedDimensionPages: vestRecord.referencePack.images
+                .filter((image) => image.statedDimensions.length > 0)
+                .map((image) => image.page),
+              measurementCount: vestRecord.referencePack.images.reduce(
+                (sum, image) => sum + image.measurements.length,
+                0,
+              ),
+              supportFileCount: vestRecord.supportFiles.length,
+            }
+          : null,
       },
       pendant: {
         stated: Object.keys(pendantRecord.stated),
@@ -119,6 +142,9 @@ export function runP4Proof(outputDir: string) {
         fieldCount: vestSpec.fields.length,
         referenceFields: vestSpec.fields.filter((field) => field.origin === "reference").length,
         chosenDefaults: vestSpec.fields.filter((field) => field.origin === "chosen-default").length,
+        referencePackViews: vestSpec.referencePack?.views.length ?? 0,
+        referencePackStatedDimensions: vestSpec.referencePack?.statedDimensions.length ?? 0,
+        referencePackMeasurements: vestSpec.referencePack?.measurements.length ?? 0,
         productFindings: vestFindings.map((finding) => ({ severity: finding.severity, where: finding.where })),
       },
       pendant: {

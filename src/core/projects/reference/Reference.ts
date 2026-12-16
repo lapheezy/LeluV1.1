@@ -21,7 +21,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
 import { decodePng, encodePng, type RgbaImage } from "../../asre/image/png";
@@ -58,6 +58,97 @@ export interface UnknownValue {
   onlyOnH159?: boolean;
 }
 
+export interface ReferencePackStatedDimension {
+  id: string;
+  label: string;
+  value?: number;
+  minValue?: number;
+  maxValue?: number;
+  unit: string;
+  display: string;
+  source: string;
+}
+
+export interface ReferencePackMeasurement {
+  id: string;
+  value: number;
+  unit: string;
+  source: string;
+  confidence: ReferenceConfidence;
+  method: string;
+  statedDimension?: string;
+  impliedScaleMmPerPx?: number;
+  note?: string;
+}
+
+export interface ReferencePackShapeObservation {
+  subject: string;
+  bboxPx: { x: number; y: number; widthPx: number; heightPx: number };
+  areaPx: number;
+  heightToWidthRatio: number;
+  fillFractionOfBBox?: number;
+  sizes: string;
+  note: string;
+}
+
+export interface ReferencePackImage {
+  page: number;
+  pageIndex: number;
+  pdfPageObject?: number;
+  pdfImageObject?: number;
+  filename: string;
+  path: string;
+  evidencePath?: string;
+  widthPx: number;
+  heightPx: number;
+  bytes: number;
+  sha256: string;
+  title: string;
+  view: string;
+  whatItShows: string;
+  settles: string[];
+  scaleStatus: string;
+  vestVisible: boolean;
+  statedDimensions: ReferencePackStatedDimension[];
+  measurements: ReferencePackMeasurement[];
+  observedPixels?: {
+    greenPixelCount: number;
+    largestGreenComponent?: {
+      x: number;
+      y: number;
+      widthPx: number;
+      heightPx: number;
+      areaPx: number;
+      heightToWidthRatio: number;
+      fillFraction?: number;
+      fillFractionOfBBox?: number;
+    } | null;
+    vestVisible?: boolean;
+    panel34VestGreenBBoxPx?: { x: number; y: number; widthPx: number; heightPx: number };
+  };
+  shapeObservation?: ReferencePackShapeObservation;
+  overlayPath?: string;
+  overlayRelativePath?: string;
+  unmeasuredStatedDimensions?: Array<{ id: string; reason: string }>;
+}
+
+export interface ReferencePackRecord {
+  manifestPath: string;
+  manifestSha256: string;
+  sourcePdf: {
+    path: string;
+    bytes: number;
+    sha256: string;
+    pageCount: number;
+    note?: string;
+  };
+  imageCount: number;
+  totalBytes: number;
+  measurementPolicy: string;
+  notes: string[];
+  images: ReferencePackImage[];
+}
+
 export interface ReferenceRecord {
   kind: "reference-record";
   id: string;
@@ -76,6 +167,7 @@ export interface ReferenceRecord {
     sha256: string;
     role: string;
   }>;
+  referencePack?: ReferencePackRecord;
   stated: Record<string, StatedNumber>;
   measured: Record<string, MeasuredNumber>;
   unknown: Record<string, UnknownValue>;
@@ -119,6 +211,8 @@ export interface ReferenceInput {
   createdAt?: string;
   vestMeasurement?: VestMeasurementInput;
   pendantMeasurement?: PendantMeasurementInput;
+  /** Optional manifest for received vest reference-pack images (path, size, sha256, what each settles). */
+  referencePackManifestPath?: string;
 }
 
 const ZLIB = {
@@ -412,6 +506,188 @@ function statedToRecord(measures: StatedMeasureInput[]): Record<string, StatedNu
   return stated;
 }
 
+function jpegDimensions(bytes: Uint8Array): { widthPx: number; heightPx: number } {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+    throw new Error("not a JPEG: missing SOI marker");
+  }
+  if (bytes[bytes.length - 2] !== 0xff || bytes[bytes.length - 1] !== 0xd9) {
+    throw new Error("not a complete JPEG: missing EOI marker");
+  }
+  const sofMarkers = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+  let offset = 2;
+  while (offset + 1 < bytes.length) {
+    if (bytes[offset] !== 0xff) {
+      offset += 1;
+      continue;
+    }
+    while (offset < bytes.length && bytes[offset] === 0xff) offset += 1;
+    if (offset >= bytes.length) break;
+    const marker = bytes[offset];
+    offset += 1;
+    if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) continue;
+    if (offset + 1 >= bytes.length) break;
+    const segmentLength = (bytes[offset] << 8) | bytes[offset + 1];
+    if (segmentLength < 2 || offset + segmentLength > bytes.length) {
+      throw new Error(`bad JPEG segment length at marker 0x${marker.toString(16)}`);
+    }
+    if (sofMarkers.has(marker)) {
+      if (segmentLength < 7) throw new Error("short JPEG SOF segment");
+      const heightPx = (bytes[offset + 3] << 8) | bytes[offset + 4];
+      const widthPx = (bytes[offset + 5] << 8) | bytes[offset + 6];
+      return { widthPx, heightPx };
+    }
+    offset += segmentLength;
+  }
+  throw new Error("JPEG has no SOF marker");
+}
+
+interface ReferencePackManifestFile {
+  kind?: string;
+  family?: string;
+  sourcePdf?: {
+    path: string;
+    bytes: number;
+    sha256: string;
+    pageCount: number;
+    note?: string;
+  };
+  imageCount?: number;
+  totalBytes?: number;
+  measurementPolicy?: string;
+  notes?: string[];
+  images?: ReferencePackImage[];
+}
+
+function loadReferencePack(manifestPath: string): ReferencePackRecord {
+  if (!existsSync(manifestPath)) throw new Error(`vest reference pack manifest not found: ${manifestPath}`);
+  const manifestBytes = new Uint8Array(readFileSync(manifestPath));
+  let manifest: ReferencePackManifestFile;
+  try {
+    manifest = JSON.parse(new TextDecoder().decode(manifestBytes)) as ReferencePackManifestFile;
+  } catch (error) {
+    throw new Error(`vest reference pack manifest is not valid JSON: ${manifestPath}: ${String(error)}`);
+  }
+  if (manifest.kind !== "vest-reference-pack-manifest") {
+    throw new Error(`unexpected vest reference pack kind in ${manifestPath}: ${String(manifest.kind)}`);
+  }
+  if (manifest.family !== "slime-vest") {
+    throw new Error(`unexpected vest reference pack family in ${manifestPath}: ${String(manifest.family)}`);
+  }
+  if (!Array.isArray(manifest.images) || manifest.images.length === 0) {
+    throw new Error(`vest reference pack has no images: ${manifestPath}`);
+  }
+  if (manifest.imageCount !== manifest.images.length) {
+    throw new Error(`vest reference pack imageCount ${String(manifest.imageCount)} != ${manifest.images.length} images`);
+  }
+  if (!manifest.sourcePdf || !manifest.sourcePdf.path || !existsSync(manifest.sourcePdf.path)) {
+    throw new Error(`vest reference pack source PDF is missing: ${String(manifest.sourcePdf?.path)}`);
+  }
+  const pdfBytes = new Uint8Array(readFileSync(manifest.sourcePdf.path));
+  if (pdfBytes.length !== manifest.sourcePdf.bytes) {
+    throw new Error(`vest reference pack source PDF byte count mismatch: ${manifest.sourcePdf.path}`);
+  }
+  if (sha256(pdfBytes) !== manifest.sourcePdf.sha256) {
+    throw new Error(`vest reference pack source PDF sha256 mismatch: ${manifest.sourcePdf.path}`);
+  }
+  if (manifest.sourcePdf.pageCount !== manifest.images.length) {
+    throw new Error(`vest reference pack source PDF page count mismatch: ${manifest.sourcePdf.pageCount}`);
+  }
+
+  let totalBytes = 0;
+  const pages = new Set<number>();
+  for (const [index, entry] of manifest.images.entries()) {
+    if (!entry || typeof entry !== "object") throw new Error(`reference pack image ${index} is not an object`);
+    if (entry.page !== index + 1 || entry.pageIndex !== index) {
+      throw new Error(`reference pack image ${index} has non-sequential page/pageIndex ${entry.page}/${entry.pageIndex}`);
+    }
+    if (pages.has(entry.page)) throw new Error(`reference pack page ${entry.page} is duplicated`);
+    pages.add(entry.page);
+    if (typeof entry.path !== "string" || !existsSync(entry.path)) {
+      throw new Error(`reference pack page ${entry.page} image is missing: ${String(entry.path)}`);
+    }
+    const bytes = new Uint8Array(readFileSync(entry.path));
+    if (bytes.length !== entry.bytes) {
+      throw new Error(`reference pack page ${entry.page} byte count mismatch: ${entry.path}`);
+    }
+    if (sha256(bytes) !== entry.sha256) {
+      throw new Error(`reference pack page ${entry.page} sha256 mismatch: ${entry.path}`);
+    }
+    const dims = jpegDimensions(bytes);
+    if (dims.widthPx !== entry.widthPx || dims.heightPx !== entry.heightPx) {
+      throw new Error(
+        `reference pack page ${entry.page} JPEG dimensions ${dims.widthPx}x${dims.heightPx} != manifest ${entry.widthPx}x${entry.heightPx}`,
+      );
+    }
+    if (entry.evidencePath) {
+      if (!existsSync(entry.evidencePath)) {
+        throw new Error(`reference pack page ${entry.page} evidence copy is missing: ${entry.evidencePath}`);
+      }
+      const evidenceBytes = new Uint8Array(readFileSync(entry.evidencePath));
+      if (evidenceBytes.length !== entry.bytes || sha256(evidenceBytes) !== entry.sha256) {
+        throw new Error(`reference pack page ${entry.page} evidence copy differs from canonical image: ${entry.evidencePath}`);
+      }
+    }
+    if (entry.overlayPath && !existsSync(entry.overlayPath)) {
+      throw new Error(`reference pack page ${entry.page} overlay is missing: ${entry.overlayPath}`);
+    }
+    if (typeof entry.whatItShows !== "string" || !entry.whatItShows.trim()) {
+      throw new Error(`reference pack page ${entry.page} has no whatItShows sentence`);
+    }
+    if (!Array.isArray(entry.settles) || entry.settles.length === 0 || entry.settles.some((line) => !line.trim())) {
+      throw new Error(`reference pack page ${entry.page} has no settles records`);
+    }
+    if (!Array.isArray(entry.statedDimensions)) {
+      throw new Error(`reference pack page ${entry.page} has no statedDimensions array`);
+    }
+    if (!Array.isArray(entry.measurements)) {
+      throw new Error(`reference pack page ${entry.page} has no measurements array`);
+    }
+    if (entry.scaleStatus === "stated-dimensions" && entry.statedDimensions.length === 0) {
+      throw new Error(`reference pack page ${entry.page} says stated-dimensions but has no statedDimensions`);
+    }
+    if (entry.scaleStatus !== "stated-dimensions" && entry.statedDimensions.length > 0) {
+      throw new Error(`reference pack page ${entry.page} lists statedDimensions without stated-dimensions status`);
+    }
+    for (const dimension of entry.statedDimensions) {
+      const numeric =
+        typeof dimension.value === "number"
+          ? dimension.value
+          : typeof dimension.minValue === "number" && typeof dimension.maxValue === "number"
+            ? dimension.minValue
+            : NaN;
+      if (!dimension.id || !dimension.unit || !dimension.source || !Number.isFinite(numeric)) {
+        throw new Error(`reference pack page ${entry.page} has an incomplete stated dimension`);
+      }
+    }
+    for (const measurement of entry.measurements) {
+      if (
+        !measurement.id ||
+        !Number.isFinite(measurement.value) ||
+        !measurement.unit ||
+        !measurement.source ||
+        !measurement.method ||
+        !["high", "medium", "low"].includes(measurement.confidence)
+      ) {
+        throw new Error(`reference pack page ${entry.page} has an incomplete measurement ${String(measurement.id)}`);
+      }
+    }
+    totalBytes += bytes.length;
+  }
+  if (manifest.totalBytes !== totalBytes) {
+    throw new Error(`vest reference pack totalBytes ${String(manifest.totalBytes)} != ${totalBytes}`);
+  }
+  return {
+    manifestPath,
+    manifestSha256: sha256(manifestBytes),
+    sourcePdf: manifest.sourcePdf,
+    imageCount: manifest.images.length,
+    totalBytes,
+    measurementPolicy: manifest.measurementPolicy ?? "",
+    notes: manifest.notes ?? [],
+    images: manifest.images,
+  };
+}
+
 function buildVestRecord(input: ReferenceInput): ReferenceRecord {
   if (!input.vestMeasurement) throw new Error("vest reference input needs vestMeasurement");
   const stated = statedToRecord(input.statedMeasures);
@@ -422,6 +698,7 @@ function buildVestRecord(input: ReferenceInput): ReferenceRecord {
   const imageBytes = new Uint8Array(readFileSync(input.imagePath));
   const image = decodePng(imageBytes, ZLIB);
   const geometry = measureVestGeometry(input.vestMeasurement);
+  const referencePack = input.referencePackManifestPath ? loadReferencePack(input.referencePackManifestPath) : undefined;
   const bboxWidthPx = geometry.bbox.maxX - geometry.bbox.minX + 1;
   const bboxHeightPx = geometry.bbox.maxY - geometry.bbox.minY + 1;
   const scaleMmPerPx = anchor.value / geometry.anchorSpanPx;
@@ -589,6 +866,27 @@ function buildVestRecord(input: ReferenceInput): ReferenceRecord {
     ),
   };
 
+  const supportFiles: ReferenceRecord["supportFiles"] = [
+    {
+      path: input.vestMeasurement.maskPath,
+      widthPx: geometry.maskWidth,
+      heightPx: geometry.maskHeight,
+      sha256: geometry.maskSha256,
+      role: "clean binary vest mask (right half of lelu-vest-mask-clean.png, offset x=640)",
+    },
+  ];
+  if (referencePack) {
+    for (const view of referencePack.images) {
+      supportFiles.push({
+        path: view.path,
+        widthPx: view.widthPx,
+        heightPx: view.heightPx,
+        sha256: view.sha256,
+        role: `reference pack page ${view.page} (${view.view}${view.vestVisible ? "" : ", no vest visible"}): ${view.settles.join("; ")}`,
+      });
+    }
+  }
+
   return {
     kind: "reference-record",
     id: input.id,
@@ -600,15 +898,8 @@ function buildVestRecord(input: ReferenceInput): ReferenceRecord {
       heightPx: image.height,
       sha256: sha256(imageBytes),
     },
-    supportFiles: [
-      {
-        path: input.vestMeasurement.maskPath,
-        widthPx: geometry.maskWidth,
-        heightPx: geometry.maskHeight,
-        sha256: geometry.maskSha256,
-        role: "clean binary vest mask (right half of lelu-vest-mask-clean.png, offset x=640)",
-      },
-    ],
+    supportFiles,
+    ...(referencePack ? { referencePack } : {}),
     stated,
     measured,
     unknown,
@@ -617,6 +908,13 @@ function buildVestRecord(input: ReferenceInput): ReferenceRecord {
       "Stated chest width is the only stated measure and is the scale anchor.",
       "Measured values come from plain pixel work on the current-branch mask; no vision model or H1-59 value is used.",
       "H1-59-only values (depth 202.5 mm, wall 1.5/3.5 mm, 14 back openings, 490 mm back arc) stay unknown in this record.",
+      ...(referencePack
+        ? [
+            `Reference pack: ${referencePack.imageCount} received images (${referencePack.totalBytes} bytes) from ${referencePack.sourcePdf.path}; manifest ${referencePack.manifestPath} verified by bytes, sha256 and JPEG dimensions.`,
+            "Reference pack stated dimensions live under referencePack.statedDimensions and page 14/15 arrow measurements under referencePack.images[].measurements; they do not replace the P4 stated chestWidthMm 405 mm anchor, measured mask values or the four H1-59-only unknowns.",
+            "Reference pack pages 4, 5, 10, 11 and 12 show no slime vest (0 green gel pixels); page 8 is labelled bottom/underside interior but shows a front exterior; pages 14 and 15 state numeric dimensions.",
+          ]
+        : []),
     ],
   };
 }

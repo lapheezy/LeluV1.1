@@ -1,0 +1,28 @@
+✔ P4 reference pack registers all 15 images with path, size, hash and what each settles (3474.750561ms)
+✔ P4 Spec.ts surfaces the 15 pack views, stated dimensions and measurements without changing the spec (6982.768376ms)
+✔ P4 Reference.ts refuses a tampered reference pack manifest (3209.393933ms)
+✔ P4 Reference.ts builds the vest record with stated, measured and unknown kept apart (3281.198523ms)
+✔ P4 Reference.ts builds the pendant record with copper bezel pixels and absolute millimetres unknown (2813.337572ms)
+✔ P4 Reference.ts renders real overlay PNGs for vest and pendant (7148.847691ms)
+✔ P4 Spec.ts adapts the vest record through Spec.ts and VestSpecification.ts with provenance (3159.214026ms)
+✔ P4 Spec.ts adapts the pendant record and uses the copper bezel chosen default (2771.105941ms)
+✔ P4 Spec.ts refuses a spec that asks for a value the reference marks unknown without a chosen default (2791.380461ms)
+✔ discovery: every downloaded atlas file and every owner upload becomes an entry with a dev-server URL (1.919543ms)
+✔ retrieval: by id or code, with the owner's crop kept (0.181266ms)
+✔ categorisation and search: category, franchise, text and target (0.458612ms)
+✔ missing assets: blocked, PDF, no-preview, rate-limited, logo-only and mismatched entries are recorded, never substituted (0.265994ms)
+✔ relationships: references point at real families, layers and places, or at recorded planned targets (0.261694ms)
+✔ every committed label uses known categories and only valid targets (no relation to something that does not exist) (0.457942ms)
+✔ every owner upload is labelled; atlas labels use atlas codes (0.274175ms)
+✔ tools: search, for, unresolved report the registry; without a library they say so (1.070877ms)
+✔ the images stay local: reference/ is Git-ignored and never under public/ or in a build (0.344151ms)
+﹣ local library (only where it exists): every downloaded or uploaded file on disk is labelled (0.246082ms) # SKIP
+✔ image workspaces: a reference, a photo or her visual becomes a full-screen 2D world (no 3D), framed in the image's palette (1.469242ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 36512.925981
