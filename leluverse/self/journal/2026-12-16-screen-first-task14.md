@@ -2,7 +2,7 @@
 date: 2026-12-16
 title: Screen control first, then trial the lesson on the first candidate that fails control
 by: Freebuff
-commits: pending
+commits: 9c03712b
 playbooks: h1-33-offline-local-runtime
 ---
 
