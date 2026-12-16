@@ -1,0 +1,121 @@
+{
+  "solid": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d16/shell/vest-whole-grid-d16.stl",
+  "read_back": true,
+  "inspect": {
+    "triangles": 323860,
+    "vertices": 161848,
+    "watertight": true,
+    "winding_consistent": true,
+    "is_volume": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume_mm3": 703487.5,
+    "area_mm2": 956247.8,
+    "bounds_mm": [
+      -204.45,
+      -100.9,
+      -1.0,
+      203.93,
+      100.9,
+      569.0
+    ],
+    "components": 1
+  },
+  "cells": [
+    {
+      "opening": 1,
+      "scale": 1.0,
+      "width": 64.6,
+      "height": 47.97
+    },
+    {
+      "opening": 2,
+      "scale": 1.0,
+      "width": 76.2,
+      "height": 57.12
+    },
+    {
+      "opening": 3,
+      "scale": 1.0,
+      "width": 67.0,
+      "height": 42.7
+    },
+    {
+      "opening": 4,
+      "scale": 0.2,
+      "width": 14.32,
+      "height": 10.2
+    },
+    {
+      "opening": 5,
+      "scale": 1.0,
+      "width": 61.8,
+      "height": 46.3
+    },
+    {
+      "opening": 6,
+      "scale": 1.0,
+      "width": 68.4,
+      "height": 41.87
+    },
+    {
+      "opening": 7,
+      "scale": 1.0,
+      "width": 55.0,
+      "height": 34.1
+    },
+    {
+      "opening": 8,
+      "scale": 0.3766,
+      "width": 20.56,
+      "height": 13.47
+    },
+    {
+      "opening": 9,
+      "scale": 1.0,
+      "width": 52.0,
+      "height": 35.21
+    },
+    {
+      "opening": 10,
+      "scale": 1.0,
+      "width": 62.4,
+      "height": 43.25
+    },
+    {
+      "opening": 11,
+      "scale": 1.0,
+      "width": 53.0,
+      "height": 36.88
+    },
+    {
+      "opening": 12,
+      "scale": 0.3697,
+      "width": 21.59,
+      "height": 12.71
+    },
+    {
+      "opening": 13,
+      "scale": 0.2,
+      "width": 12.28,
+      "height": 7.32
+    },
+    {
+      "opening": 14,
+      "scale": 1.0,
+      "width": 51.6,
+      "height": 35.49
+    }
+  ],
+  "armhole": {
+    "centre_mm": [
+      202.5,
+      455.0
+    ],
+    "top_mm": 500.0,
+    "shoulder_line_mm": 571.2,
+    "gel_above_mm": 71.2
+  },
+  "hem_mm": 0.0
+}

@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "worker": "mesh",
+  "operation": "ragged_edge",
+  "tool": {
+    "name": "trimesh+manifold3d",
+    "version": "trimesh 5.2.5, manifold3d 4.0.0",
+    "kernel": "manifold"
+  },
+  "elapsed_ms": 8448.59,
+  "result": {
+    "source": {
+      "path": ".lelu-engineering/projects/h1-58-vest/models/vest.glb",
+      "bytes": 11138488,
+      "sha256": "705455e2ce2c009cb5a8f4eac917875d24dff62fc3d71433d9f293dfa13a2169"
+    },
+    "view": "front",
+    "boundary": "top",
+    "span": [
+      0.05,
+      0.35
+    ],
+    "mm_per_px": 1.0,
+    "columns": 126,
+    "fit_degree": 3,
+    "max_deviation_mm": 5.8189,
+    "rms_deviation_mm": 2.321,
+    "reversals": 42,
+    "limits": {
+      "tolerance_mm": 1.0,
+      "max_reversals": 3
+    },
+    "verdict": "FAIL",
+    "files": [
+      {
+        "path": ".lelu-engineering/projects/h1-58-vest/observations/vest-shoulder-edge.png",
+        "bytes": 7499,
+        "sha256": "89dcdc9c4367004ced6ce31c1da7f3a0f6189b5f33a324ebab59ab7a8d7f0556"
+      }
+    ]
+  }
+}

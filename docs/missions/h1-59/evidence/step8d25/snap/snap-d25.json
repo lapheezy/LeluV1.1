@@ -1,0 +1,1097 @@
+{
+  "shell": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d23/shell/vest-whole-grid-d23.stl",
+  "loops": [
+    {
+      "name": "outline",
+      "points": 11578,
+      "perimeter": 5788.63,
+      "area": 501241.0,
+      "max_snap_mm": 28.305,
+      "mean_snap_mm": 1.694,
+      "over_1_5mm": true
+    },
+    {
+      "name": "unnamed-u516-z394",
+      "points": 2453,
+      "perimeter": 1225.63,
+      "area": 25935.0,
+      "max_snap_mm": 2.589,
+      "mean_snap_mm": 0.587,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-01",
+      "points": 1432,
+      "perimeter": 716.0,
+      "area": 9759.0,
+      "max_snap_mm": 1.777,
+      "mean_snap_mm": 0.393,
+      "over_1_5mm": true
+    },
+    {
+      "name": "unnamed-u613-z312",
+      "points": 848,
+      "perimeter": 424.0,
+      "area": 5940.0,
+      "max_snap_mm": 1.704,
+      "mean_snap_mm": 0.493,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-03",
+      "points": 712,
+      "perimeter": 356.0,
+      "area": 4263.0,
+      "max_snap_mm": 1.709,
+      "mean_snap_mm": 0.345,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-05",
+      "points": 704,
+      "perimeter": 352.0,
+      "area": 3320.0,
+      "max_snap_mm": 4.085,
+      "mean_snap_mm": 0.711,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-06",
+      "points": 664,
+      "perimeter": 332.0,
+      "area": 2802.0,
+      "max_snap_mm": 5.757,
+      "mean_snap_mm": 0.757,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-1",
+      "points": 492,
+      "perimeter": 246.0,
+      "area": 2798.0,
+      "max_snap_mm": 1.483,
+      "mean_snap_mm": 0.404,
+      "over_1_5mm": false
+    },
+    {
+      "name": "opening-2",
+      "points": 462,
+      "perimeter": 230.71,
+      "area": 2652.0,
+      "max_snap_mm": 1.451,
+      "mean_snap_mm": 0.269,
+      "over_1_5mm": false
+    },
+    {
+      "name": "front-bay-04",
+      "points": 612,
+      "perimeter": 306.0,
+      "area": 2640.0,
+      "max_snap_mm": 1.858,
+      "mean_snap_mm": 0.302,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-07",
+      "points": 484,
+      "perimeter": 242.0,
+      "area": 2072.0,
+      "max_snap_mm": 1.688,
+      "mean_snap_mm": 0.344,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-3",
+      "points": 404,
+      "perimeter": 202.0,
+      "area": 1913.0,
+      "max_snap_mm": 2.308,
+      "mean_snap_mm": 0.404,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-6",
+      "points": 400,
+      "perimeter": 200.0,
+      "area": 1776.0,
+      "max_snap_mm": 1.777,
+      "mean_snap_mm": 0.308,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-10",
+      "points": 372,
+      "perimeter": 186.0,
+      "area": 1633.0,
+      "max_snap_mm": 1.531,
+      "mean_snap_mm": 0.284,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-11",
+      "points": 424,
+      "perimeter": 212.0,
+      "area": 1524.0,
+      "max_snap_mm": 1.555,
+      "mean_snap_mm": 0.437,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-10",
+      "points": 356,
+      "perimeter": 178.0,
+      "area": 1445.0,
+      "max_snap_mm": 1.85,
+      "mean_snap_mm": 0.413,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-9",
+      "points": 344,
+      "perimeter": 172.0,
+      "area": 1380.0,
+      "max_snap_mm": 1.512,
+      "mean_snap_mm": 0.358,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-14",
+      "points": 340,
+      "perimeter": 170.0,
+      "area": 1312.0,
+      "max_snap_mm": 2.39,
+      "mean_snap_mm": 0.477,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-02-front",
+      "points": 376,
+      "perimeter": 188.0,
+      "area": 1278.0,
+      "max_snap_mm": 2.304,
+      "mean_snap_mm": 0.597,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-11",
+      "points": 312,
+      "perimeter": 156.0,
+      "area": 1192.0,
+      "max_snap_mm": 1.775,
+      "mean_snap_mm": 0.391,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-7",
+      "points": 316,
+      "perimeter": 157.8,
+      "area": 1187.0,
+      "max_snap_mm": 2.103,
+      "mean_snap_mm": 0.462,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-09",
+      "points": 360,
+      "perimeter": 180.0,
+      "area": 1123.0,
+      "max_snap_mm": 1.644,
+      "mean_snap_mm": 0.447,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-13",
+      "points": 464,
+      "perimeter": 232.0,
+      "area": 1082.0,
+      "max_snap_mm": 1.635,
+      "mean_snap_mm": 0.489,
+      "over_1_5mm": true
+    },
+    {
+      "name": "unnamed-u590-z28",
+      "points": 344,
+      "perimeter": 172.0,
+      "area": 793.0,
+      "max_snap_mm": 7.76,
+      "mean_snap_mm": 1.498,
+      "over_1_5mm": true
+    },
+    {
+      "name": "unnamed-u391-z28",
+      "points": 344,
+      "perimeter": 172.0,
+      "area": 792.0,
+      "max_snap_mm": 7.76,
+      "mean_snap_mm": 1.45,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-14",
+      "points": 304,
+      "perimeter": 152.0,
+      "area": 766.0,
+      "max_snap_mm": 3.918,
+      "mean_snap_mm": 0.792,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-03-back",
+      "points": 200,
+      "perimeter": 100.0,
+      "area": 449.0,
+      "max_snap_mm": 1.609,
+      "mean_snap_mm": 0.512,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-16",
+      "points": 236,
+      "perimeter": 118.0,
+      "area": 443.0,
+      "max_snap_mm": 2.226,
+      "mean_snap_mm": 0.612,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-04-back",
+      "points": 188,
+      "perimeter": 94.0,
+      "area": 440.0,
+      "max_snap_mm": 2.027,
+      "mean_snap_mm": 0.489,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-04-front",
+      "points": 188,
+      "perimeter": 94.0,
+      "area": 440.0,
+      "max_snap_mm": 1.525,
+      "mean_snap_mm": 0.392,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-02-back",
+      "points": 200,
+      "perimeter": 100.0,
+      "area": 429.0,
+      "max_snap_mm": 1.428,
+      "mean_snap_mm": 0.542,
+      "over_1_5mm": false
+    },
+    {
+      "name": "unnamed-u147-z494",
+      "points": 132,
+      "perimeter": 66.0,
+      "area": 170.0,
+      "max_snap_mm": 1.467,
+      "mean_snap_mm": 0.516,
+      "over_1_5mm": false
+    },
+    {
+      "name": "opening-4",
+      "points": 116,
+      "perimeter": 58.0,
+      "area": 150.0,
+      "max_snap_mm": 1.85,
+      "mean_snap_mm": 0.391,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-05-back",
+      "points": 128,
+      "perimeter": 64.0,
+      "area": 148.0,
+      "max_snap_mm": 1.779,
+      "mean_snap_mm": 0.434,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-05-front",
+      "points": 128,
+      "perimeter": 64.0,
+      "area": 148.0,
+      "max_snap_mm": 1.701,
+      "mean_snap_mm": 0.429,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-13",
+      "points": 88,
+      "perimeter": 44.0,
+      "area": 88.0,
+      "max_snap_mm": 1.048,
+      "mean_snap_mm": 0.35,
+      "over_1_5mm": false
+    },
+    {
+      "name": "front-bay-17",
+      "points": 136,
+      "perimeter": 68.0,
+      "area": 86.0,
+      "max_snap_mm": 1.462,
+      "mean_snap_mm": 0.369,
+      "over_1_5mm": false
+    },
+    {
+      "name": "front-bay-18",
+      "points": 72,
+      "perimeter": 36.0,
+      "area": 35.0,
+      "max_snap_mm": 1.392,
+      "mean_snap_mm": 0.287,
+      "over_1_5mm": false
+    }
+  ],
+  "missing": [
+    {
+      "u": 28.8,
+      "z": 335.76,
+      "C": 0,
+      "R_center": 0.0,
+      "R0_median": 0.0,
+      "R_dip": 0.0,
+      "name": "opening-5",
+      "class": "not an enclosed hole: the zero region is open to the outline/outside (no through-hole contour)",
+      "zero_component_cells": 3086
+    },
+    {
+      "u": 449.7,
+      "z": 321.34,
+      "C": 0,
+      "R_center": 0.0,
+      "R0_median": 192.2,
+      "R_dip": 192.2,
+      "name": "opening-8",
+      "class": "not a separate hole: its zero region is merged into a large missing-surface gap (component 25935 cells, u 398..614, z 273..498)",
+      "zero_component_cells": 25935
+    },
+    {
+      "u": 459.6,
+      "z": 395.09,
+      "C": 0,
+      "R_center": 0.0,
+      "R0_median": 0.0,
+      "R_dip": 0.0,
+      "name": "opening-12",
+      "class": "not a separate hole: its zero region is merged into a large missing-surface gap (component 25935 cells, u 398..614, z 273..498)",
+      "zero_component_cells": 25935
+    },
+    {
+      "u": 76.51,
+      "z": 488.95,
+      "C": 1,
+      "R_center": 169.37,
+      "R0_median": 169.756,
+      "R_dip": 0.386,
+      "name": "shoulder-01-back",
+      "class": "filled with gel in the cover map (C=1)",
+      "zero_component_cells": null
+    },
+    {
+      "u": 903.49,
+      "z": 488.95,
+      "C": 1,
+      "R_center": 169.454,
+      "R0_median": 169.874,
+      "R_dip": 0.421,
+      "name": "shoulder-01-front",
+      "class": "filled with gel in the cover map (C=1)",
+      "zero_component_cells": null
+    },
+    {
+      "u": 856.54,
+      "z": 493.35,
+      "C": 0,
+      "R_center": 0.0,
+      "R0_median": 0.0,
+      "R_dip": 0.0,
+      "name": "shoulder-03-front",
+      "class": "enclosed hole exists (component 1278 cells) but the contour was named for another seed; check naming",
+      "zero_component_cells": 1278
+    },
+    {
+      "u": 586.01,
+      "z": 311.76,
+      "C": 1,
+      "R_center": 171.444,
+      "R0_median": 171.987,
+      "R_dip": 0.542,
+      "name": "front-bay-02",
+      "class": "filled with gel in the cover map (C=1)",
+      "zero_component_cells": null
+    },
+    {
+      "u": 535.81,
+      "z": 318.17,
+      "C": 1,
+      "R_center": 191.598,
+      "R0_median": 190.805,
+      "R_dip": -0.793,
+      "name": "front-bay-08",
+      "class": "filled with gel in the cover map (C=1)",
+      "zero_component_cells": null
+    },
+    {
+      "u": 570.18,
+      "z": 478.62,
+      "C": 1,
+      "R_center": 167.697,
+      "R0_median": 168.924,
+      "R_dip": 1.227,
+      "name": "front-bay-12",
+      "class": "filled with gel in the cover map (C=1)",
+      "zero_component_cells": null
+    },
+    {
+      "u": 895.93,
+      "z": 495.71,
+      "C": 1,
+      "R_center": 167.153,
+      "R0_median": 167.194,
+      "R_dip": 0.041,
+      "name": "front-bay-15",
+      "class": "filled with gel in the cover map (C=1)",
+      "zero_component_cells": null
+    }
+  ],
+  "unnamed": [
+    {
+      "u": 516.21,
+      "z": 394.35,
+      "C": 0,
+      "R_center": 0.0,
+      "R0_median": 0.0,
+      "R_dip": 0.0,
+      "name": "unnamed-u516-z394",
+      "perimeter": 1230.0,
+      "area": 25935.0,
+      "what": "large missing-surface gap in the cover map, not a bead feature",
+      "zero_component_cells": 25935,
+      "bounds_u": [
+        398,
+        614
+      ],
+      "bounds_z": [
+        273,
+        498
+      ],
+      "touches_border": false
+    },
+    {
+      "u": 612.8,
+      "z": 311.9,
+      "C": 0,
+      "R_center": 0.0,
+      "R0_median": 0.0,
+      "R_dip": 0.0,
+      "name": "unnamed-u613-z312",
+      "perimeter": 424.0,
+      "area": 5940.0,
+      "what": "large missing-surface gap in the cover map, not a bead feature",
+      "zero_component_cells": 5940,
+      "bounds_u": [
+        581,
+        645
+      ],
+      "bounds_z": [
+        243,
+        380
+      ],
+      "touches_border": false
+    },
+    {
+      "u": 590.36,
+      "z": 27.81,
+      "C": 0,
+      "R_center": 0.0,
+      "R0_median": 0.0,
+      "R_dip": 0.0,
+      "name": "unnamed-u590-z28",
+      "perimeter": 172.0,
+      "area": 793.0,
+      "what": "small gap at the hem edge",
+      "zero_component_cells": 793,
+      "bounds_u": [
+        560,
+        621
+      ],
+      "bounds_z": [
+        17,
+        39
+      ],
+      "touches_border": false
+    },
+    {
+      "u": 390.63,
+      "z": 27.82,
+      "C": 0,
+      "R_center": 0.0,
+      "R0_median": 0.0,
+      "R_dip": 0.0,
+      "name": "unnamed-u391-z28",
+      "perimeter": 172.0,
+      "area": 792.0,
+      "what": "small gap at the hem edge",
+      "zero_component_cells": 792,
+      "bounds_u": [
+        359,
+        420
+      ],
+      "bounds_z": [
+        17,
+        39
+      ],
+      "touches_border": false
+    },
+    {
+      "u": 146.59,
+      "z": 493.88,
+      "C": 0,
+      "R_center": 0.0,
+      "R0_median": 129.637,
+      "R_dip": 129.637,
+      "name": "unnamed-u147-z494",
+      "perimeter": 66.0,
+      "area": 170.0,
+      "what": "small missing-surface gap / unnamed outline irregularity",
+      "zero_component_cells": 170,
+      "bounds_u": [
+        141,
+        151
+      ],
+      "bounds_z": [
+        483,
+        504
+      ],
+      "touches_border": false
+    }
+  ],
+  "crops": [
+    {
+      "name": "opening-5",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-opening-5.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        -31.2,
+        88.8
+      ],
+      "crop_box_z_mm": [
+        275.8,
+        395.8
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "opening-8",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-opening-8.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        389.7,
+        509.7
+      ],
+      "crop_box_z_mm": [
+        261.3,
+        381.3
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "opening-12",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-opening-12.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        399.6,
+        519.6
+      ],
+      "crop_box_z_mm": [
+        335.1,
+        455.1
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "shoulder-01-back",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-shoulder-01-back.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        16.5,
+        136.5
+      ],
+      "crop_box_z_mm": [
+        428.9,
+        549.0
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "shoulder-01-front",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-shoulder-01-front.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        843.5,
+        963.5
+      ],
+      "crop_box_z_mm": [
+        428.9,
+        549.0
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "shoulder-03-front",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-shoulder-03-front.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        796.5,
+        916.5
+      ],
+      "crop_box_z_mm": [
+        433.4,
+        553.4
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "front-bay-02",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-front-bay-02.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        526.0,
+        646.0
+      ],
+      "crop_box_z_mm": [
+        251.8,
+        371.8
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "front-bay-08",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-front-bay-08.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        475.8,
+        595.8
+      ],
+      "crop_box_z_mm": [
+        258.2,
+        378.2
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "front-bay-12",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-front-bay-12.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        510.2,
+        630.2
+      ],
+      "crop_box_z_mm": [
+        418.6,
+        538.6
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "front-bay-15",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-front-bay-15.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        835.9,
+        955.9
+      ],
+      "crop_box_z_mm": [
+        435.7,
+        555.7
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "unnamed-u516-z394",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-unnamed-u516-z394.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        366.2,
+        666.2
+      ],
+      "crop_box_z_mm": [
+        244.4,
+        544.4
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 1200,
+      "height_px": 1200
+    },
+    {
+      "name": "unnamed-u613-z312",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-unnamed-u613-z312.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        462.8,
+        762.8
+      ],
+      "crop_box_z_mm": [
+        161.9,
+        461.9
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 1200,
+      "height_px": 1200
+    },
+    {
+      "name": "unnamed-u590-z28",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-unnamed-u590-z28.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        530.4,
+        650.4
+      ],
+      "crop_box_z_mm": [
+        -32.2,
+        87.8
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "unnamed-u391-z28",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-unnamed-u391-z28.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        330.6,
+        450.6
+      ],
+      "crop_box_z_mm": [
+        -32.2,
+        87.8
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    },
+    {
+      "name": "unnamed-u147-z494",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d25/snap/pics/step8d25-unnamed-u147-z494.png",
+      "px_per_mm": 4.0,
+      "crop_box_u_mm": [
+        86.6,
+        206.6
+      ],
+      "crop_box_z_mm": [
+        433.9,
+        553.9
+      ],
+      "centre_error_mm": 0.0,
+      "width_px": 480,
+      "height_px": 480
+    }
+  ],
+  "any_snap_over_1_5mm": true,
+  "snap_over_1_5": [
+    {
+      "name": "outline",
+      "points": 11578,
+      "perimeter": 5788.63,
+      "area": 501241.0,
+      "max_snap_mm": 28.305,
+      "mean_snap_mm": 1.694,
+      "over_1_5mm": true
+    },
+    {
+      "name": "unnamed-u516-z394",
+      "points": 2453,
+      "perimeter": 1225.63,
+      "area": 25935.0,
+      "max_snap_mm": 2.589,
+      "mean_snap_mm": 0.587,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-01",
+      "points": 1432,
+      "perimeter": 716.0,
+      "area": 9759.0,
+      "max_snap_mm": 1.777,
+      "mean_snap_mm": 0.393,
+      "over_1_5mm": true
+    },
+    {
+      "name": "unnamed-u613-z312",
+      "points": 848,
+      "perimeter": 424.0,
+      "area": 5940.0,
+      "max_snap_mm": 1.704,
+      "mean_snap_mm": 0.493,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-03",
+      "points": 712,
+      "perimeter": 356.0,
+      "area": 4263.0,
+      "max_snap_mm": 1.709,
+      "mean_snap_mm": 0.345,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-05",
+      "points": 704,
+      "perimeter": 352.0,
+      "area": 3320.0,
+      "max_snap_mm": 4.085,
+      "mean_snap_mm": 0.711,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-06",
+      "points": 664,
+      "perimeter": 332.0,
+      "area": 2802.0,
+      "max_snap_mm": 5.757,
+      "mean_snap_mm": 0.757,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-04",
+      "points": 612,
+      "perimeter": 306.0,
+      "area": 2640.0,
+      "max_snap_mm": 1.858,
+      "mean_snap_mm": 0.302,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-07",
+      "points": 484,
+      "perimeter": 242.0,
+      "area": 2072.0,
+      "max_snap_mm": 1.688,
+      "mean_snap_mm": 0.344,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-3",
+      "points": 404,
+      "perimeter": 202.0,
+      "area": 1913.0,
+      "max_snap_mm": 2.308,
+      "mean_snap_mm": 0.404,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-6",
+      "points": 400,
+      "perimeter": 200.0,
+      "area": 1776.0,
+      "max_snap_mm": 1.777,
+      "mean_snap_mm": 0.308,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-10",
+      "points": 372,
+      "perimeter": 186.0,
+      "area": 1633.0,
+      "max_snap_mm": 1.531,
+      "mean_snap_mm": 0.284,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-11",
+      "points": 424,
+      "perimeter": 212.0,
+      "area": 1524.0,
+      "max_snap_mm": 1.555,
+      "mean_snap_mm": 0.437,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-10",
+      "points": 356,
+      "perimeter": 178.0,
+      "area": 1445.0,
+      "max_snap_mm": 1.85,
+      "mean_snap_mm": 0.413,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-9",
+      "points": 344,
+      "perimeter": 172.0,
+      "area": 1380.0,
+      "max_snap_mm": 1.512,
+      "mean_snap_mm": 0.358,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-14",
+      "points": 340,
+      "perimeter": 170.0,
+      "area": 1312.0,
+      "max_snap_mm": 2.39,
+      "mean_snap_mm": 0.477,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-02-front",
+      "points": 376,
+      "perimeter": 188.0,
+      "area": 1278.0,
+      "max_snap_mm": 2.304,
+      "mean_snap_mm": 0.597,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-11",
+      "points": 312,
+      "perimeter": 156.0,
+      "area": 1192.0,
+      "max_snap_mm": 1.775,
+      "mean_snap_mm": 0.391,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-7",
+      "points": 316,
+      "perimeter": 157.8,
+      "area": 1187.0,
+      "max_snap_mm": 2.103,
+      "mean_snap_mm": 0.462,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-09",
+      "points": 360,
+      "perimeter": 180.0,
+      "area": 1123.0,
+      "max_snap_mm": 1.644,
+      "mean_snap_mm": 0.447,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-13",
+      "points": 464,
+      "perimeter": 232.0,
+      "area": 1082.0,
+      "max_snap_mm": 1.635,
+      "mean_snap_mm": 0.489,
+      "over_1_5mm": true
+    },
+    {
+      "name": "unnamed-u590-z28",
+      "points": 344,
+      "perimeter": 172.0,
+      "area": 793.0,
+      "max_snap_mm": 7.76,
+      "mean_snap_mm": 1.498,
+      "over_1_5mm": true
+    },
+    {
+      "name": "unnamed-u391-z28",
+      "points": 344,
+      "perimeter": 172.0,
+      "area": 792.0,
+      "max_snap_mm": 7.76,
+      "mean_snap_mm": 1.45,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-14",
+      "points": 304,
+      "perimeter": 152.0,
+      "area": 766.0,
+      "max_snap_mm": 3.918,
+      "mean_snap_mm": 0.792,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-03-back",
+      "points": 200,
+      "perimeter": 100.0,
+      "area": 449.0,
+      "max_snap_mm": 1.609,
+      "mean_snap_mm": 0.512,
+      "over_1_5mm": true
+    },
+    {
+      "name": "front-bay-16",
+      "points": 236,
+      "perimeter": 118.0,
+      "area": 443.0,
+      "max_snap_mm": 2.226,
+      "mean_snap_mm": 0.612,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-04-back",
+      "points": 188,
+      "perimeter": 94.0,
+      "area": 440.0,
+      "max_snap_mm": 2.027,
+      "mean_snap_mm": 0.489,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-04-front",
+      "points": 188,
+      "perimeter": 94.0,
+      "area": 440.0,
+      "max_snap_mm": 1.525,
+      "mean_snap_mm": 0.392,
+      "over_1_5mm": true
+    },
+    {
+      "name": "opening-4",
+      "points": 116,
+      "perimeter": 58.0,
+      "area": 150.0,
+      "max_snap_mm": 1.85,
+      "mean_snap_mm": 0.391,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-05-back",
+      "points": 128,
+      "perimeter": 64.0,
+      "area": 148.0,
+      "max_snap_mm": 1.779,
+      "mean_snap_mm": 0.434,
+      "over_1_5mm": true
+    },
+    {
+      "name": "shoulder-05-front",
+      "points": 128,
+      "perimeter": 64.0,
+      "area": 148.0,
+      "max_snap_mm": 1.701,
+      "mean_snap_mm": 0.429,
+      "over_1_5mm": true
+    }
+  ],
+  "snap_pass_count": 7,
+  "crop_note": "Crops were generated by projecting the (u,z) centre through the back camera; the first inspected crops are mostly background because the projection/crop box misses the shell. They are not yet usable proof pictures."
+}

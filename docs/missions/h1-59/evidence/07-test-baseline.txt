@@ -1,0 +1,44 @@
+Baseline test/typecheck attempt on branch mission/h1-59-universal-visual-engineering at a79b5da386acd4d73d5861354e2c4bfcb96db42f
+
+$ npm run typecheck
+NOT RUN: node_modules is absent and the lean-disk instruction forbids installing it. Missing: tsc, vite, tsx, react types and all other package.json devDependencies.
+
+$ npm test
+NOT RUN: node_modules is absent; package.json test script requires tsx, typescript and all imported dependencies.
+
+== pre-existing ignored files (not produced by this audit; mtime 2026-12-15 17:50:18, before this turn) ==
+2026-12-15 17:50:18.284546797 +0000 411597 .g_test
+2026-12-15 17:50:18.284546797 +0000 0 .g_tsc
+2026-12-15 17:50:18.282592956 +0000 142692 .g_build
+2026-12-15 17:50:18.283546797 +0000 68984 .g_lint
+
+== .g_test summary lines ==
+ℹ tests 1756
+ℹ suites 15
+ℹ pass 1754
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ duration_ms 216439.050261
+fail lines:
+0
+
+== .g_tsc size ==
+0 .g_tsc
+
+== .g_lint summary ==
+Found 134 warnings and 0 errors.
+Finished in 169ms on 1151 files with 104 rules using 8 threads.
+
+== .g_build header (shows stale branch/date) ==
+$ tsc -b && vite build
+[env] bare secret names supplied ANTHROPIC_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, GITHUB_MODELS_TOKEN, MESHY_API_KEY, ELEVENLABS_API_KEY, SUPABASE_PUBLISHABLE_KEY
+[runtime-key-bridge] publishing provider keys from unprefixed names: SUPABASE_PUBLISHABLE_KEY → __LELU_SUPABASE_PUBLISHABLE_KEY__
+[build] LÉLU fff0f86+dirty on claude/mission-5-4b-10-spatial-hardening (production) at 2026-11-08T07:55:29.319Z
+
+== conclusion ==
+The 15 failing tests / 9 typecheck errors expectation is NEITHER CONFIRMED NOR REFUTED. The suite and typecheck could not be executed this turn.
+
+== supplementary: H1.58 Python model test suite ==
+$ cd docs/missions/h1-58/models && python3 -m unittest test_vest_phase_b
+Started after temporary user-space install of numpy 2.5.5 and pillow 13.0.0; did not finish inside the 5-minute cloud command limit (33 progress dots written to /tmp/h158.log); process killed. Result not used as a pass or fail. Journal from H1.58 round 32 reports 46 tests OK; not re-verified this turn.

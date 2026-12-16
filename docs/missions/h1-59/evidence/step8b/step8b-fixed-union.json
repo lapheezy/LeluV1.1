@@ -1,0 +1,28 @@
+{
+  "fixed_union": {
+    "faces": 556486,
+    "vertices": 277719,
+    "watertight": true,
+    "winding_consistent": true,
+    "volume_mm3": 1186195.2,
+    "area_mm2": 1590600.7,
+    "components": 1,
+    "bounds_mm": [
+      -215.64,
+      -102.0,
+      -0.91,
+      217.17,
+      102.0,
+      572.01
+    ],
+    "beads": 43,
+    "bead_faces_sum": 494192,
+    "boolean_debris_faces_cleaned": 10,
+    "dropped_chip_faces": []
+  },
+  "wrapped_step8a": {
+    "faces": 218250,
+    "components": 1,
+    "dropped_chip_faces": []
+  }
+}

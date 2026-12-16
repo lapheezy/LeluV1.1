@@ -1,0 +1,380 @@
+{
+  "method": "outer-surface radial ripple; inner wall (about 1.5 mm inside) excluded",
+  "z100_450": [
+    {
+      "z": 100,
+      "n": 1179,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 105,
+      "n": 1179,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 110,
+      "n": 1179,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 115,
+      "n": 1179,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 120,
+      "n": 1183,
+      "ripple_outer_mm": 0.002
+    },
+    {
+      "z": 125,
+      "n": 1179,
+      "ripple_outer_mm": 0.005
+    },
+    {
+      "z": 130,
+      "n": 1177,
+      "ripple_outer_mm": 0.003
+    },
+    {
+      "z": 135,
+      "n": 1179,
+      "ripple_outer_mm": 0.004
+    },
+    {
+      "z": 140,
+      "n": 1178,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 145,
+      "n": 1173,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 150,
+      "n": 1169,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 155,
+      "n": 1174,
+      "ripple_outer_mm": 0.002
+    },
+    {
+      "z": 160,
+      "n": 1069,
+      "ripple_outer_mm": 0.004
+    },
+    {
+      "z": 165,
+      "n": 1026,
+      "ripple_outer_mm": 0.741
+    },
+    {
+      "z": 170,
+      "n": 1016,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 175,
+      "n": 1027,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 180,
+      "n": 992,
+      "ripple_outer_mm": 0.002
+    },
+    {
+      "z": 185,
+      "n": 987,
+      "ripple_outer_mm": 0.765
+    },
+    {
+      "z": 190,
+      "n": 946,
+      "ripple_outer_mm": 0.002
+    },
+    {
+      "z": 195,
+      "n": 959,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 200,
+      "n": 960,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 205,
+      "n": 958,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 210,
+      "n": 967,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 215,
+      "n": 999,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 220,
+      "n": 1003,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 225,
+      "n": 1023,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 230,
+      "n": 1111,
+      "ripple_outer_mm": 0.006
+    },
+    {
+      "z": 235,
+      "n": 976,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 240,
+      "n": 969,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 245,
+      "n": 997,
+      "ripple_outer_mm": 0.002
+    },
+    {
+      "z": 250,
+      "n": 861,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 255,
+      "n": 855,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 260,
+      "n": 830,
+      "ripple_outer_mm": 0.018
+    },
+    {
+      "z": 265,
+      "n": 824,
+      "ripple_outer_mm": 0.002
+    },
+    {
+      "z": 270,
+      "n": 844,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 275,
+      "n": 885,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 280,
+      "n": 883,
+      "ripple_outer_mm": 0.009
+    },
+    {
+      "z": 285,
+      "n": 899,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 290,
+      "n": 894,
+      "ripple_outer_mm": 0.777
+    },
+    {
+      "z": 295,
+      "n": 885,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 300,
+      "n": 881,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 305,
+      "n": 923,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 310,
+      "n": 886,
+      "ripple_outer_mm": 0.744
+    },
+    {
+      "z": 315,
+      "n": 840,
+      "ripple_outer_mm": 0.779
+    },
+    {
+      "z": 320,
+      "n": 754,
+      "ripple_outer_mm": 0.796
+    },
+    {
+      "z": 325,
+      "n": 731,
+      "ripple_outer_mm": 0.015
+    },
+    {
+      "z": 330,
+      "n": 752,
+      "ripple_outer_mm": 0.002
+    },
+    {
+      "z": 335,
+      "n": 760,
+      "ripple_outer_mm": 0.006
+    },
+    {
+      "z": 340,
+      "n": 779,
+      "ripple_outer_mm": 0.005
+    },
+    {
+      "z": 345,
+      "n": 823,
+      "ripple_outer_mm": 0.002
+    },
+    {
+      "z": 350,
+      "n": 937,
+      "ripple_outer_mm": 0.003
+    },
+    {
+      "z": 355,
+      "n": 981,
+      "ripple_outer_mm": 0.674
+    },
+    {
+      "z": 360,
+      "n": 1013,
+      "ripple_outer_mm": 0.003
+    },
+    {
+      "z": 365,
+      "n": 1039,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 370,
+      "n": 1028,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 375,
+      "n": 1027,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 380,
+      "n": 1034,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 385,
+      "n": 1032,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 390,
+      "n": 1047,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 395,
+      "n": 965,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 400,
+      "n": 928,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 405,
+      "n": 852,
+      "ripple_outer_mm": 0.0
+    },
+    {
+      "z": 410,
+      "n": 812,
+      "ripple_outer_mm": 0.006
+    },
+    {
+      "z": 415,
+      "n": 809,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 420,
+      "n": 815,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 425,
+      "n": 863,
+      "ripple_outer_mm": 0.018
+    },
+    {
+      "z": 430,
+      "n": 889,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 435,
+      "n": 975,
+      "ripple_outer_mm": 0.006
+    },
+    {
+      "z": 440,
+      "n": 1065,
+      "ripple_outer_mm": 0.001
+    },
+    {
+      "z": 445,
+      "n": 1008,
+      "ripple_outer_mm": 0.008
+    },
+    {
+      "z": 450,
+      "n": 1024,
+      "ripple_outer_mm": 0.0
+    }
+  ],
+  "z55_60_65": [
+    {
+      "z": 55,
+      "n": 1177,
+      "ripple_outer_mm": 0.007
+    },
+    {
+      "z": 60,
+      "n": 1177,
+      "ripple_outer_mm": 0.007
+    },
+    {
+      "z": 65,
+      "n": 1180,
+      "ripple_outer_mm": 0.001
+    }
+  ],
+  "max_100_450": 0.796,
+  "bad_100_450": [],
+  "bad_low": []
+}

@@ -1,0 +1,3 @@
+D50 SHAPE JUDGE — NOT RUN
+Build did not pass its own required checks: holes 15 front + 14 back = 29 (one hole lost above the new neckline); band signed distance to torso min -9.458 mm, mean -6.230 mm, max 0.248 mm (negative = inside torso, groove/seat subtraction failed); therefore the pictures were not sent for a pass verdict.
+Rim polygon: smallest radius 13.07 mm, corners under 8 mm 0, largest turn 35.37 deg. Band face angle 5.67 deg. Symmetry 0.0 mm. Fit 0.169-0.303 mm. Outside 0.0 mm2. Mesh 132,576 triangles, 1 component, watertight, 0 boundary, 0 nonmanifold.

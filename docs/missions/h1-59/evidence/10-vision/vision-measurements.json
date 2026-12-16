@@ -1,0 +1,50 @@
+{
+  "source": {
+    "path": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+    "bytes": 210243,
+    "sha256": "ecfdd29cb32e1a720360eb96227b5188a972ffc539855d3229c85cff9b5ba7e1"
+  },
+  "image_size_px": {
+    "width": 1264,
+    "height": 825
+  },
+  "scale": {
+    "mm_per_px": 0.7651,
+    "stated_by": "caller"
+  },
+  "threshold": "otsu",
+  "measurement": {
+    "area_px2": 281682.5,
+    "area_mm2": 164890.741,
+    "perimeter_px": 5879.682,
+    "perimeter_mm": 4498.545,
+    "bounding_box_px": {
+      "x": 640,
+      "y": 0,
+      "width": 624,
+      "height": 825
+    },
+    "bounding_box_mm": {
+      "width": 477.422,
+      "height": 631.207
+    },
+    "min_area_rect_mm": {
+      "width": 607.129,
+      "height": 473.217,
+      "angle_deg": -85.83
+    },
+    "points": 5615
+  },
+  "files": [
+    {
+      "path": ".lelu-engineering/projects/h1-59-evidence/observations/vest-mask-overlay.png",
+      "bytes": 610025,
+      "sha256": "42a1b4fbb8560a4b7476cbe944fc20215c66b75b6e91fce76a2d4bd241515031"
+    },
+    {
+      "path": ".lelu-engineering/projects/h1-59-evidence/observations/vest-mask-mask.png",
+      "bytes": 28765,
+      "sha256": "d51b72bf8374d1bdd2659d303cc28a5c125a9b1001207a8a7d61cf557447b238"
+    }
+  ]
+}

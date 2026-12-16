@@ -1,0 +1,64 @@
+{
+  "files": [
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/body-d46.json",
+      "bytes": 540196,
+      "sha256": "a7e3c506da1fa3607dabf02f08f5d15667c0b947db4474222dd5fee37f495957"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/openings-d46.csv",
+      "bytes": 1280,
+      "sha256": "81dff341e3bd405f04deb035f166ab9b0ed304dacf5679bb2f005012236d91ac"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/pics/step8d46-body-back.png",
+      "bytes": 952158,
+      "sha256": "d0b678d29ad73bec99326e31f182b93dbf46d967be0410dd92e3dc89bc615fff"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/pics/step8d46-body-front.png",
+      "bytes": 923270,
+      "sha256": "0b781554e08aab44525c62d2bda0ecc28c825a8e065271b82d2902f152ada476"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/pics/step8d46-body-three-quarter.png",
+      "bytes": 979746,
+      "sha256": "c02d18e3b7b1853945670c0ffd21026a155b329ac1f453dc8180c5eb30a50067"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/pics/step8d46-compare-back.png",
+      "bytes": 2276795,
+      "sha256": "26a79ea438440026dc67b1a34f31a3229088631e6e6a7d6ea851a6c9079a29e9"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/pics/step8d46-compare-front.png",
+      "bytes": 2268815,
+      "sha256": "33f4191afa48eebb9d307f97ec8eff5ab71b85637fb8824f3880c6d91147d1ee"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/ref/back-crop.png",
+      "bytes": 171896,
+      "sha256": "3c937792332d0d07f4cd64c136779148336db88c15e787b20295c5a1e4432873"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/ref/front-crop.png",
+      "bytes": 255549,
+      "sha256": "721f729e19f98b774c5432e49e3383470c19cea5e3fe2e4725e9488fd9b9ffcf"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/render-d46.json",
+      "bytes": 619,
+      "sha256": "996c376858f6eead771c10347dfd394791a23e65934ca714ca8d012dac1b64ba"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/shape-judge-d46.txt",
+      "bytes": 826,
+      "sha256": "ff85571821ad58040315bab2bc9a468dae533766fae37620f5ab0feb4e7a946b"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d46/vest-body-d46.stl",
+      "bytes": 5056884,
+      "sha256": "e668a139f08722efdeada4e3cf201fdf77bc53077b0b7d0eefc1de64b21865a6"
+    }
+  ]
+}

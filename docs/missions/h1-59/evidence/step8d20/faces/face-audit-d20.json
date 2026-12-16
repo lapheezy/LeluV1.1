@@ -1,0 +1,837 @@
+{
+  "shell": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/shell/vest-whole-grid-d18.stl",
+  "loops": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/shell/loops.json",
+  "method": "faces whose (u,z) centre lies inside exact ellipse on back half; real sheet only if face centre within 5 mm of opening plane",
+  "note": "near-plane faces include rim wall faces; they are candidates, not proof of a disc",
+  "rows": [
+    {
+      "opening": 1,
+      "name": "opening-1",
+      "centre_uz": [
+        59.0,
+        255.9101941747573
+      ],
+      "radii_uz": [
+        32.3,
+        23.982916355489174
+      ],
+      "angle_rad": 0.34,
+      "stored_loop_vertices": 384,
+      "inside_uz_faces": 573,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 573,
+      "min_distance_mm": 32.8498,
+      "max_distance_mm": 65.5427,
+      "largest_face_area_mm2": 4.0098,
+      "largest_face_centre_xyz": [
+        -192.738,
+        26.218,
+        262.882
+      ],
+      "largest_face_distance_mm": 61.7041,
+      "largest_face_area_uz_mm2": 3.7698,
+      "near_face_top20": [],
+      "plane_point": [
+        90.5781,
+        84.2374,
+        439.8406
+      ],
+      "plane_normal": [
+        -0.015887,
+        0.998785,
+        0.046659
+      ]
+    },
+    {
+      "opening": 2,
+      "name": "opening-2",
+      "centre_uz": [
+        219.0,
+        257.15786034354
+      ],
+      "radii_uz": [
+        38.1,
+        28.55769230769231
+      ],
+      "angle_rad": 0.35,
+      "stored_loop_vertices": 384,
+      "inside_uz_faces": 768,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 768,
+      "min_distance_mm": 12.2046,
+      "max_distance_mm": 14.6036,
+      "largest_face_area_mm2": 0.5186,
+      "largest_face_centre_xyz": [
+        -48.272,
+        94.499,
+        277.519
+      ],
+      "largest_face_distance_mm": 14.1169,
+      "largest_face_area_uz_mm2": 0.0767,
+      "near_face_top20": [],
+      "plane_point": [
+        -28.1935,
+        84.9268,
+        474.9792
+      ],
+      "plane_normal": [
+        -0.051626,
+        0.998507,
+        -0.017838
+      ]
+    },
+    {
+      "opening": 3,
+      "name": "opening-3",
+      "centre_uz": [
+        349.9,
+        251.7513069454817
+      ],
+      "radii_uz": [
+        33.5,
+        21.348954443614637
+      ],
+      "angle_rad": 0.21,
+      "stored_loop_vertices": 384,
+      "inside_uz_faces": 402,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 402,
+      "min_distance_mm": 248.1094,
+      "max_distance_mm": 273.8601,
+      "largest_face_area_mm2": 0.4204,
+      "largest_face_centre_xyz": [
+        111.297,
+        73.958,
+        241.059
+      ],
+      "largest_face_distance_mm": 267.043,
+      "largest_face_area_uz_mm2": 0.4272,
+      "near_face_top20": [],
+      "plane_point": [
+        -132.7252,
+        -61.2474,
+        197.3864
+      ],
+      "plane_normal": [
+        0.691933,
+        0.721831,
+        0.013738
+      ]
+    },
+    {
+      "opening": 4,
+      "name": "opening-4",
+      "centre_uz": [
+        462.8,
+        249.39460418222555
+      ],
+      "radii_uz": [
+        7.16,
+        5.101568334578044
+      ],
+      "angle_rad": 0.25,
+      "stored_loop_vertices": 384,
+      "inside_uz_faces": 540,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 540,
+      "min_distance_mm": 183.6886,
+      "max_distance_mm": 196.6634,
+      "largest_face_area_mm2": 4.4179,
+      "largest_face_centre_xyz": [
+        179.059,
+        19.695,
+        244.868
+      ],
+      "largest_face_distance_mm": 190.612,
+      "largest_face_area_uz_mm2": 3.8963,
+      "near_face_top20": [],
+      "plane_point": [
+        -130.7178,
+        59.3296,
+        352.698
+      ],
+      "plane_normal": [
+        -0.49526,
+        0.868364,
+        0.025735
+      ]
+    },
+    {
+      "opening": 5,
+      "name": "opening-5",
+      "centre_uz": [
+        28.799999999999997,
+        335.7608289768484
+      ],
+      "radii_uz": [
+        30.9,
+        23.151138909634057
+      ],
+      "angle_rad": 0.46,
+      "stored_loop_vertices": 361,
+      "inside_uz_faces": 476,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 476,
+      "min_distance_mm": 39.9765,
+      "max_distance_mm": 63.6051,
+      "largest_face_area_mm2": 4.7171,
+      "largest_face_centre_xyz": [
+        -179.547,
+        13.441,
+        356.578
+      ],
+      "largest_face_distance_mm": 51.3911,
+      "largest_face_area_uz_mm2": 7.1044,
+      "near_face_top20": [],
+      "plane_point": [
+        -58.0182,
+        -64.7959,
+        354.7272
+      ],
+      "plane_normal": [
+        0.193411,
+        0.961877,
+        -0.193353
+      ]
+    },
+    {
+      "opening": 6,
+      "name": "opening-6",
+      "centre_uz": [
+        182.8,
+        328.8293502613891
+      ],
+      "radii_uz": [
+        34.2,
+        20.93306572068708
+      ],
+      "angle_rad": 0.53,
+      "stored_loop_vertices": 384,
+      "inside_uz_faces": 402,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 402,
+      "min_distance_mm": 13.4863,
+      "max_distance_mm": 27.6573,
+      "largest_face_area_mm2": 0.5265,
+      "largest_face_centre_xyz": [
+        -59.317,
+        89.878,
+        341.751
+      ],
+      "largest_face_distance_mm": 19.9249,
+      "largest_face_area_uz_mm2": 0.212,
+      "near_face_top20": [],
+      "plane_point": [
+        44.7849,
+        88.7061,
+        369.5117
+      ],
+      "plane_normal": [
+        0.192795,
+        0.980572,
+        0.03617
+      ]
+    },
+    {
+      "opening": 7,
+      "name": "opening-7",
+      "centre_uz": [
+        326.7,
+        329.7997572815534
+      ],
+      "radii_uz": [
+        27.5,
+        17.051437640029874
+      ],
+      "angle_rad": 0.17,
+      "stored_loop_vertices": 384,
+      "inside_uz_faces": 515,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 515,
+      "min_distance_mm": 195.8074,
+      "max_distance_mm": 202.4316,
+      "largest_face_area_mm2": 0.3811,
+      "largest_face_centre_xyz": [
+        101.388,
+        86.875,
+        315.522
+      ],
+      "largest_face_distance_mm": 200.0512,
+      "largest_face_area_uz_mm2": 0.244,
+      "near_face_top20": [],
+      "plane_point": [
+        -154.3367,
+        -51.5024,
+        142.0892
+      ],
+      "plane_normal": [
+        0.339316,
+        0.935999,
+        -0.09365
+      ]
+    },
+    {
+      "opening": 8,
+      "name": "opening-8",
+      "centre_uz": [
+        449.7,
+        321.34335324869306
+      ],
+      "radii_uz": [
+        10.28118,
+        6.734818801344288
+      ],
+      "angle_rad": 0.19,
+      "stored_loop_vertices": 297,
+      "inside_uz_faces": 304,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 304,
+      "min_distance_mm": 13.7647,
+      "max_distance_mm": 23.8862,
+      "largest_face_area_mm2": 2.9249,
+      "largest_face_centre_xyz": [
+        200.118,
+        28.662,
+        317.5
+      ],
+      "largest_face_distance_mm": 15.2022,
+      "largest_face_area_uz_mm2": 2.6134,
+      "near_face_top20": [],
+      "plane_point": [
+        99.571,
+        50.1141,
+        204.455
+      ],
+      "plane_normal": [
+        0.198636,
+        0.969757,
+        0.141828
+      ]
+    },
+    {
+      "opening": 9,
+      "name": "opening-9",
+      "centre_uz": [
+        95.69999999999999,
+        418.38405526512327
+      ],
+      "radii_uz": [
+        26.0,
+        17.605955937266618
+      ],
+      "angle_rad": 0.32,
+      "stored_loop_vertices": 384,
+      "inside_uz_faces": 456,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 456,
+      "min_distance_mm": 29.5183,
+      "max_distance_mm": 49.4534,
+      "largest_face_area_mm2": 0.4892,
+      "largest_face_centre_xyz": [
+        -145.433,
+        53.824,
+        416.729
+      ],
+      "largest_face_distance_mm": 49.3863,
+      "largest_face_area_uz_mm2": 0.5024,
+      "near_face_top20": [],
+      "plane_point": [
+        36.3031,
+        90.4754,
+        409.31
+      ],
+      "plane_normal": [
+        0.073074,
+        0.995905,
+        0.053229
+      ]
+    },
+    {
+      "opening": 10,
+      "name": "opening-10",
+      "centre_uz": [
+        219.0,
+        416.30461165048547
+      ],
+      "radii_uz": [
+        31.2,
+        21.62621359223301
+      ],
+      "angle_rad": 0.4,
+      "stored_loop_vertices": 384,
+      "inside_uz_faces": 565,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 565,
+      "min_distance_mm": 8.2492,
+      "max_distance_mm": 17.31,
+      "largest_face_area_mm2": 0.4101,
+      "largest_face_centre_xyz": [
+        -30.326,
+        92.217,
+        427.133
+      ],
+      "largest_face_distance_mm": 8.3579,
+      "largest_face_area_uz_mm2": 0.0878,
+      "near_face_top20": [],
+      "plane_point": [
+        40.8995,
+        82.041,
+        408.8039
+      ],
+      "plane_normal": [
+        0.004459,
+        0.996778,
+        -0.08008
+      ]
+    },
+    {
+      "opening": 11,
+      "name": "opening-11",
+      "centre_uz": [
+        294.8,
+        407.1550597460792
+      ],
+      "radii_uz": [
+        26.5,
+        18.437733383121735
+      ],
+      "angle_rad": 0.19,
+      "stored_loop_vertices": 384,
+      "inside_uz_faces": 567,
+      "near_plane_le_5mm": 251,
+      "far_wall_gt_5mm": 316,
+      "min_distance_mm": 0.0005,
+      "max_distance_mm": 23.1122,
+      "largest_face_area_mm2": 0.3284,
+      "largest_face_centre_xyz": [
+        54.232,
+        93.287,
+        423.976
+      ],
+      "largest_face_distance_mm": 6.5447,
+      "largest_face_area_uz_mm2": 0.2518,
+      "near_face_top20": [
+        {
+          "face": 78851,
+          "area_mm2": 0.3192,
+          "area_uz_mm2": 0.0271,
+          "centre_xyz": [
+            58.263,
+            92.678,
+            425.098
+          ],
+          "centre_uz": [
+            290.92,
+            425.098
+          ],
+          "distance_mm": 4.7347
+        },
+        {
+          "face": 86459,
+          "area_mm2": 0.3179,
+          "area_uz_mm2": 0.0267,
+          "centre_xyz": [
+            57.852,
+            92.738,
+            425.009
+          ],
+          "centre_uz": [
+            290.495,
+            425.009
+          ],
+          "distance_mm": 4.9061
+        },
+        {
+          "face": 85148,
+          "area_mm2": 0.3177,
+          "area_uz_mm2": 0.026,
+          "centre_xyz": [
+            58.87,
+            93.094,
+            425.263
+          ],
+          "centre_uz": [
+            291.544,
+            425.263
+          ],
+          "distance_mm": 4.9156
+        },
+        {
+          "face": 85150,
+          "area_mm2": 0.3173,
+          "area_uz_mm2": 0.0264,
+          "centre_xyz": [
+            59.282,
+            93.035,
+            425.339
+          ],
+          "centre_uz": [
+            291.971,
+            425.339
+          ],
+          "distance_mm": 4.7496
+        },
+        {
+          "face": 109326,
+          "area_mm2": 0.3168,
+          "area_uz_mm2": 0.0268,
+          "centre_xyz": [
+            59.694,
+            92.977,
+            425.41
+          ],
+          "centre_uz": [
+            292.398,
+            425.41
+          ],
+          "distance_mm": 4.5857
+        },
+        {
+          "face": 85149,
+          "area_mm2": 0.3167,
+          "area_uz_mm2": 0.0264,
+          "centre_xyz": [
+            59.084,
+            92.561,
+            425.263
+          ],
+          "centre_uz": [
+            291.77,
+            425.263
+          ],
+          "distance_mm": 4.3975
+        },
+        {
+          "face": 114759,
+          "area_mm2": 0.3162,
+          "area_uz_mm2": 0.0272,
+          "centre_xyz": [
+            60.106,
+            92.919,
+            425.477
+          ],
+          "centre_uz": [
+            292.826,
+            425.477
+          ],
+          "distance_mm": 4.4241
+        },
+        {
+          "face": 109325,
+          "area_mm2": 0.3161,
+          "area_uz_mm2": 0.0268,
+          "centre_xyz": [
+            59.496,
+            92.503,
+            425.336
+          ],
+          "centre_uz": [
+            292.197,
+            425.336
+          ],
+          "distance_mm": 4.233
+        },
+        {
+          "face": 85147,
+          "area_mm2": 0.3158,
+          "area_uz_mm2": 0.0265,
+          "centre_xyz": [
+            58.673,
+            92.619,
+            425.183
+          ],
+          "centre_uz": [
+            291.345,
+            425.183
+          ],
+          "distance_mm": 4.5648
+        },
+        {
+          "face": 114723,
+          "area_mm2": 0.3155,
+          "area_uz_mm2": 0.0277,
+          "centre_xyz": [
+            60.518,
+            92.862,
+            425.538
+          ],
+          "centre_uz": [
+            293.254,
+            425.538
+          ],
+          "distance_mm": 4.2647
+        },
+        {
+          "face": 114758,
+          "area_mm2": 0.3154,
+          "area_uz_mm2": 0.0272,
+          "centre_xyz": [
+            59.907,
+            92.445,
+            425.404
+          ],
+          "centre_uz": [
+            292.624,
+            425.404
+          ],
+          "distance_mm": 4.0706
+        },
+        {
+          "face": 109323,
+          "area_mm2": 0.3151,
+          "area_uz_mm2": 0.028,
+          "centre_xyz": [
+            60.731,
+            92.33,
+            425.526
+          ],
+          "centre_uz": [
+            293.481,
+            425.526
+          ],
+          "distance_mm": 3.7525
+        },
+        {
+          "face": 109324,
+          "area_mm2": 0.3149,
+          "area_uz_mm2": 0.0278,
+          "centre_xyz": [
+            60.93,
+            92.804,
+            425.595
+          ],
+          "centre_uz": [
+            293.683,
+            425.595
+          ],
+          "distance_mm": 4.1071
+        },
+        {
+          "face": 114732,
+          "area_mm2": 0.3147,
+          "area_uz_mm2": 0.0276,
+          "centre_xyz": [
+            60.319,
+            92.387,
+            425.467
+          ],
+          "centre_uz": [
+            293.052,
+            425.467
+          ],
+          "distance_mm": 3.9106
+        },
+        {
+          "face": 114757,
+          "area_mm2": 0.3141,
+          "area_uz_mm2": 0.0275,
+          "centre_xyz": [
+            61.341,
+            92.747,
+            425.648
+          ],
+          "centre_uz": [
+            294.112,
+            425.648
+          ],
+          "distance_mm": 3.9518
+        },
+        {
+          "face": 98760,
+          "area_mm2": 0.3133,
+          "area_uz_mm2": 0.0278,
+          "centre_xyz": [
+            61.753,
+            92.69,
+            425.695
+          ],
+          "centre_uz": [
+            294.541,
+            425.695
+          ],
+          "distance_mm": 3.7992
+        },
+        {
+          "face": 98762,
+          "area_mm2": 0.3125,
+          "area_uz_mm2": 0.0282,
+          "centre_xyz": [
+            62.163,
+            92.633,
+            425.737
+          ],
+          "centre_uz": [
+            294.97,
+            425.737
+          ],
+          "distance_mm": 3.6489
+        },
+        {
+          "face": 114756,
+          "area_mm2": 0.3124,
+          "area_uz_mm2": 0.0277,
+          "centre_xyz": [
+            61.143,
+            92.272,
+            425.581
+          ],
+          "centre_uz": [
+            293.909,
+            425.581
+          ],
+          "distance_mm": 3.5961
+        },
+        {
+          "face": 98759,
+          "area_mm2": 0.3124,
+          "area_uz_mm2": 0.0278,
+          "centre_xyz": [
+            61.553,
+            92.216,
+            425.63
+          ],
+          "centre_uz": [
+            294.337,
+            425.63
+          ],
+          "distance_mm": 3.4425
+        },
+        {
+          "face": 109318,
+          "area_mm2": 0.3115,
+          "area_uz_mm2": 0.0286,
+          "centre_xyz": [
+            62.573,
+            92.577,
+            425.773
+          ],
+          "centre_uz": [
+            295.399,
+            425.773
+          ],
+          "distance_mm": 3.5011
+        }
+      ],
+      "plane_point": [
+        -81.6962,
+        -28.3922,
+        240.0529
+      ],
+      "plane_normal": [
+        -0.201706,
+        0.891674,
+        -0.405255
+      ]
+    },
+    {
+      "opening": 12,
+      "name": "opening-12",
+      "centre_uz": [
+        459.6,
+        395.09428678118
+      ],
+      "radii_uz": [
+        10.79524,
+        6.35516784914115
+      ],
+      "angle_rad": 0.3,
+      "stored_loop_vertices": 58,
+      "inside_uz_faces": 0,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 0,
+      "min_distance_mm": null,
+      "max_distance_mm": null,
+      "largest_face_area_mm2": null,
+      "largest_face_centre_xyz": null,
+      "largest_face_distance_mm": null,
+      "largest_face_area_uz_mm2": null,
+      "near_face_top20": [],
+      "plane_point": [
+        169.2935,
+        40.6526,
+        272.3333
+      ],
+      "plane_normal": [
+        0.667312,
+        0.707706,
+        -0.232051
+      ]
+    },
+    {
+      "opening": 13,
+      "name": "opening-13",
+      "centre_uz": [
+        21.700000000000003,
+        459.1411501120239
+      ],
+      "radii_uz": [
+        6.140000000000001,
+        3.6598207617625094
+      ],
+      "angle_rad": 0.32,
+      "stored_loop_vertices": 385,
+      "inside_uz_faces": 505,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 505,
+      "min_distance_mm": 32.0688,
+      "max_distance_mm": 43.5863,
+      "largest_face_area_mm2": 2.7834,
+      "largest_face_centre_xyz": [
+        -168.85,
+        12.766,
+        458.522
+      ],
+      "largest_face_distance_mm": 39.6502,
+      "largest_face_area_uz_mm2": 2.4912,
+      "near_face_top20": [],
+      "plane_point": [
+        -85.4316,
+        78.4516,
+        407.96
+      ],
+      "plane_normal": [
+        -0.254538,
+        0.965744,
+        0.050479
+      ]
+    },
+    {
+      "opening": 14,
+      "name": "opening-14",
+      "centre_uz": [
+        380.2,
+        454.5663741598207
+      ],
+      "radii_uz": [
+        25.8,
+        17.744585511575803
+      ],
+      "angle_rad": 0.48,
+      "stored_loop_vertices": 384,
+      "inside_uz_faces": 384,
+      "near_plane_le_5mm": 0,
+      "far_wall_gt_5mm": 384,
+      "min_distance_mm": 155.2532,
+      "max_distance_mm": 173.7685,
+      "largest_face_area_mm2": 0.3528,
+      "largest_face_centre_xyz": [
+        156.986,
+        60.208,
+        452.497
+      ],
+      "largest_face_distance_mm": 172.621,
+      "largest_face_area_uz_mm2": 0.3782,
+      "near_face_top20": [],
+      "plane_point": [
+        -118.5149,
+        -8.5005,
+        254.0449
+      ],
+      "plane_normal": [
+        0.779003,
+        0.496149,
+        -0.383392
+      ]
+    }
+  ]
+}

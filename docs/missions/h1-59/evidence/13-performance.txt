@@ -1,0 +1,17 @@
+H1.59 Phase 2 — measured worker performance
+
+Each row is one worker process. Cold start includes the Python interpreter
+and the engine import. Peak RSS is sampled every 4 ms.
+
+worker   operation    ok    wall ms    cpu ms  peak MB  every edit?
+cad      health       True    2469.6    2906.4    399.4  no
+mesh     health       True     838.1    1201.8    106.0  yes
+vision   health       True     255.7     493.2     79.6  yes
+draw     health       True     682.8     893.7     67.7  yes
+cad      make_part    True    2309.6    2723.5    446.8  no
+mesh     boolean      True     825.7    1280.2    109.2  yes
+vision   difference   True     320.6     837.2    107.1  yes
+draw     drawing      True     660.2     927.1     68.4  yes
+
+Budget for every edit: 2000 ms wall.
+Image difference pair: docs/missions/h1-58/views/round31-front.png against docs/missions/h1-58/views/round32-front.png
