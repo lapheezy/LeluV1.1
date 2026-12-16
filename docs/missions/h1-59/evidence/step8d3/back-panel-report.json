@@ -1,19 +1,19 @@
 {
-  "triangles": 22720,
-  "vertices": 11336,
+  "triangles": 23148,
+  "vertices": 11550,
   "watertight": true,
   "winding_consistent": true,
   "is_volume": true,
   "components": 1,
   "boundary_edges": 0,
-  "volume_mm3": 187492.5,
+  "volume_mm3": 338983.2,
   "bbox_mm": [
-    -208.92,
-    -0.92,
-    194.8,
-    217.9,
+    -215.65,
+    -1.5,
+    -2.5,
+    217.91,
     101.39,
-    505.51
+    573.49
   ],
   "cells": [
     {

@@ -38,6 +38,7 @@ def main():
 
     panel, cells, _outer_panel, _v2, _f2 = P.build_panel()
     profile = B.wrap_profile()
+    arc_tab, th_tab = B._wrap_arc_table()
     outline = B.outline_mm(B.M_POLY)
     poly = Polygon(outline)
     reach = float(profile["rz"].max()) + 30.0
@@ -55,18 +56,15 @@ def main():
     shell.merge_vertices()
     front, bay_rows = B.bay_cutters(reach)
     shoulder, sh_rows = B.shoulder_holes(reach, outline)
-    # window for the panel: 1 mm inside panel border, mapped to XZ
-    win_uz = P.sample_rect(1.0, B.WRAP_ARC_MM - 1.0, P.PANEL_Z0 + 1.0, P.PANEL_Z1 - 1.0, 5.0)
-    arc_tab, th_tab = B._wrap_arc_table()
-    win_xyz = P.map_outer(win_uz, profile, arc_tab, th_tab)
-    win_poly = Polygon(win_xyz[:, [0, 2]])
-    if not win_poly.is_valid:
-        win_poly = win_poly.buffer(0)
-    if win_poly.geom_type != "Polygon":
-        win_poly = max(win_poly.geoms, key=lambda g: g.area)
-    window = B.prism_along_y(np.asarray(win_poly.exterior.coords)[:-1], 0.0, reach)
-    shell = boolean.difference([shell] + front + shoulder + [window], engine="manifold")
+    # Remove the whole back half of the shell. The explicit panel replaces it
+    # and is joined only at the side/top/bottom seam, so its mesh is not cut or
+    # retriangulated by a window boolean.
+    back_box = trimesh.creation.box(extents=(1000.0, 300.0, 1000.0))
+    back_box.apply_translation((0.0, 151.0, 286.0))
+    shell = boolean.difference([shell] + front + shoulder + [back_box], engine="manifold")
     shell.merge_vertices()
+    panel = panel.copy()
+    panel.apply_translation((0.0, -0.25, 0.0))
     solid = boolean.union([shell, panel], engine="manifold")
     solid.merge_vertices()
     parts = sorted(solid.split(only_watertight=False), key=lambda m: len(m.faces), reverse=True)
@@ -77,12 +75,10 @@ def main():
     for coords in B.CUT_POLYS["front"]:
         p = B.smooth_ring(coords, 1.0)
         beads.append(B.tube_mesh(p, wrapped_depth(p, profile, -1.0)))
-    for si, pts in enumerate(B.CUT_POLYS["shoulder"]):
+    for pts in B.CUT_POLYS["shoulder"]:
         p = B.smooth_ring(pts, 1.0)
         beads.append(B.tube_mesh(p, wrapped_depth(p, profile, -1.0)))
-        # The back shoulder beads sit under the panel window and cannot reach
-        # the panel wall without cutting a panel rim. Keep the front beads.
-        _ = si
+        beads.append(B.tube_mesh(p, wrapped_depth(p, profile, 1.0)))
     k = B.HEIGHT_MM / B.ROUND33_H_TOTAL
     for idx, ((sc, yc, rr, ry_c, ang), cell) in enumerate(zip(B.ROUND33_BACK_CELLS, cells), 1):
         u0 = sc - B.ROUND33_SEAM_W
@@ -90,9 +86,7 @@ def main():
         s = cell["scale"]
         pts_uz = P.ellipse_uz(u0, zc, rr * s, ry_c * k * s, ang, n=192)
         xyz = P.map_outer(pts_uz, profile, arc_tab, th_tab)
-        # The panel rims are explicit; a separate back bead tube on every rim
-        # creates nonmanifold slivers at the panel window. Keep the rim clean.
-        _ = xyz
+        beads.append(B.tube_mesh(xyz[:, [0, 2]], xyz[:, 1] - 0.35))
     beads = [b for b in beads if b.is_watertight and len(b.faces) > 0]
     beaded = boolean.union([solid] + beads, engine="manifold")
     # clean tiny debris shells before splitting

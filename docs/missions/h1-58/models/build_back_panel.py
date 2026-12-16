@@ -23,7 +23,7 @@ import build_vest_solid as B  # noqa: E402
 
 OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d3")
 PANEL_U0, PANEL_U1 = 0.0, B.WRAP_ARC_MM
-PANEL_Z0, PANEL_Z1 = 195.0, 505.0
+PANEL_Z0, PANEL_Z1 = -1.0, 572.0
 GAP = 2.5
 N_ELL = 384  # chord sag for r<=40 mm: r*(1-cos(pi/N)) ~ 0.0013 mm
 

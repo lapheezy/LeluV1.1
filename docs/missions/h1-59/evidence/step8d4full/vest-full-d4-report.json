@@ -1,32 +1,87 @@
 {
   "solid": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d4full/vest-full-d4.stl",
   "inspect": {
-    "triangles": 624268,
-    "vertices": 311886,
-    "watertight": true,
+    "triangles": 645382,
+    "vertices": 322440,
+    "watertight": false,
     "winding_consistent": true,
-    "is_volume": true,
+    "is_volume": false,
     "boundary_edges": 0,
-    "nonmanifold_edges": 0,
+    "nonmanifold_edges": 21,
     "zero_area_triangles": 0,
-    "volume_mm3": 865720.2,
-    "area_mm2": 1224261.2,
+    "volume_mm3": 792882.6,
+    "area_mm2": 1141452.2,
     "bounds_mm": [
-      -215.64,
+      -215.65,
       -101.63,
-      -0.91,
-      217.9,
-      101.39,
-      572.01
+      -2.5,
+      217.91,
+      101.14,
+      573.49
     ],
-    "components": 1
+    "components": 9
   },
   "dropped_chip_faces": {
     "shell_union": [],
     "beads_union": []
   },
-  "cleaned_debris_faces": 10,
+  "cleaned_debris_faces": 5006,
   "dropped_info": [
+    {
+      "faces": 3246,
+      "bounds_mm": [
+        -114.75,
+        65.5,
+        462.97,
+        -91.65,
+        76.82,
+        505.72
+      ]
+    },
+    {
+      "faces": 1536,
+      "bounds_mm": [
+        -136.75,
+        52.59,
+        464.77,
+        -118.15,
+        64.46,
+        497.73
+      ]
+    },
+    {
+      "faces": 116,
+      "bounds_mm": [
+        174.68,
+        0.59,
+        41.88,
+        175.23,
+        0.8,
+        43.84
+      ]
+    },
+    {
+      "faces": 76,
+      "bounds_mm": [
+        181.54,
+        0.67,
+        8.12,
+        181.73,
+        0.81,
+        10.05
+      ]
+    },
+    {
+      "faces": 16,
+      "bounds_mm": [
+        170.66,
+        0.08,
+        507.38,
+        170.75,
+        0.12,
+        507.72
+      ]
+    },
     {
       "faces": 6,
       "bounds_mm": [
@@ -36,6 +91,17 @@
         -116.3,
         -80.31,
         239.6
+      ]
+    },
+    {
+      "faces": 6,
+      "bounds_mm": [
+        207.33,
+        0.75,
+        422.68,
+        207.35,
+        0.75,
+        422.75
       ]
     },
     {
@@ -54,7 +120,7 @@
     "front_bays": 18,
     "shoulder_holes": 5,
     "back_openings": 14,
-    "beads": 24
+    "beads": 43
   },
   "hardware": {
     "file": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d4full/vest-hardware-full.stl",
