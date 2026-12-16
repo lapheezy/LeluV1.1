@@ -1,0 +1,5 @@
+D49 SHAPE JUDGE — FAIL
+Shoulders: FAIL — right band top is a rounded arc, but the left shoulder still shows the old stair-stepped cut outline; top rim is not clean or symmetric.
+Band on torso: FAIL — the band half-ellipse passes through the torso interior; counting interior points as gap 0 hides a true surface distance about 70 mm at the top arch.
+Rim measurement: NOT ON FINAL MESH — rim_metrics walks the 2D panel polygons, reporting 10.05 mm minimum radius and 0 corners under 8 mm, which does not match the visible square steps.
+Passing: 30 holes, 1 component, watertight, 0 boundary, 0 nonmanifold, 130,380 triangles, 1.5 mm thick, fit 0.168-0.300 mm, outside 0.0 mm2, symmetry 0.0 mm, band face angle 5.67 deg.
