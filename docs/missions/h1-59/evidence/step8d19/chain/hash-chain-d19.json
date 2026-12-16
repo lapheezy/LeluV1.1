@@ -1,0 +1,39 @@
+{
+  "stage": "D19 pictures",
+  "inputs": {
+    "assembly": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/assembly/vest-assembly-d18.stl",
+      "sha256": "929f8a984640ce37d0aaa82109e2eeaa85acfee682f052a22ec9d0a6c1e2e9e8"
+    },
+    "loops": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/shell/loops.json",
+      "sha256": "4db55c33256848c729a545573717dcd026d9cab6ba324c4361a99add4cc11349"
+    }
+  },
+  "pictures": {
+    "assembly-front": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d19/pics/step8d19-assembly-front.png",
+      "sha256": "0f39800cece71d1b368d6b517f509a0b44d8811724673522db4897861b979e70"
+    },
+    "assembly-back": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d19/pics/step8d19-assembly-back.png",
+      "sha256": "875c33e6df8ba947c84747badf738914ad82ee6c5f1b0bb6bd97854b06921f02"
+    },
+    "assembly-3q": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d19/pics/step8d19-assembly-3q.png",
+      "sha256": "8d824d8573a951810cad2a05181bd85f5d42de08e0bfbfb2b54d1bf69c272728"
+    },
+    "opening-2": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d19/pics/step8d19-opening-2-closeup.png",
+      "sha256": "15072dea528dbb5c67b4e03fa4124fd4d16c59eb40c879b9d84976b085e92c94"
+    },
+    "opening-4": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d19/pics/step8d19-opening-4-closeup.png",
+      "sha256": "5702b62ede94ef9b572d66c6cf59a9ea7155feba8fe10530069738fefa351864"
+    },
+    "opening-8": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d19/pics/step8d19-opening-8-closeup.png",
+      "sha256": "1cccfd0e969bdfc2a461eba967c123537ce8b234a13d7a5a00815322cfef03ef"
+    }
+  }
+}
