@@ -27,6 +27,7 @@ import ToolRegistry, { type ToolDefinition } from "../../tools/ToolRegistry";
 import type { ToolExecutionResult } from "../../tools/ToolDispatcher";
 import type RouterContext from "../../router/RouterContext";
 import StudioStore, { type StudioArtifact } from "../../studio/StudioStore";
+import ProjectStore from "../../projects/ProjectStore";
 import type { DrawingSpec, VisualMedium, VisualSpec } from "../../studio/StudioTypes";
 import { ownerForTask } from "../../multichat/TurnOwnership";
 import { connectorProfiles, queryConnector, rowsToViz, type DataResult } from "../../data/PublicDataConnectors";
@@ -49,7 +50,20 @@ interface KitExecutor {
   run: (args: Record<string, unknown>, context: RouterContext | undefined) => Promise<ToolExecutionResult>;
 }
 
-const OBJ = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object", properties, ...(required.length ? { required } : {}) });
+const OBJ = (properties: Record<string, unknown>, required: string[] = []) => ({
+  type: "object",
+  properties: { ...properties, projectId: { type: "string", description: "Owning project id; the saved artifact records it." } },
+  ...(required.length ? { required } : {}),
+});
+
+function ownerProjectId(args: Record<string, unknown>): { ok: true; projectId?: string } | { ok: false; content: string } {
+  const projectId = s(args, "projectId");
+  if (!projectId) return { ok: true };
+  if (!ProjectStore.getInstance().get(projectId)) {
+    return { ok: false, content: `No project with id "${projectId}". Nothing was created.` };
+  }
+  return { ok: true, projectId };
+}
 const s = (args: Record<string, unknown>, k: string) => (typeof args[k] === "string" ? (args[k] as string).trim() : "");
 const EXPORT = { type: "array", items: { type: "string" }, description: "formats to write now" };
 
@@ -203,9 +217,11 @@ function latestConstruction(store: StudioStore, conversationId?: string): Studio
 }
 
 async function createVisual(medium: VisualMedium, args: Record<string, unknown>, program: Record<string, unknown>, context: RouterContext | undefined, fallbackTitle: string, extra: Partial<VisualSpec> = {}): Promise<ToolExecutionResult> {
+  const owner = ownerProjectId(args);
+  if (!owner.ok) return { ok: false, content: owner.content };
   const store = StudioStore.getInstance();
   const title = s(args, "title") || fallbackTitle;
-  const created = store.create({ kind: "visual", title, medium, program, sources: extra.sources, notes: extra.notes, links: extra.links }, { by: "lelu", conversationId: conversationOf(context) });
+  const created = store.create({ kind: "visual", title, medium, program, sources: extra.sources, notes: extra.notes, links: extra.links }, { by: "lelu", conversationId: conversationOf(context), ...(owner.projectId ? { projectId: owner.projectId } : {}) });
   if (!created.ok) return { ok: false, content: `Nothing was created: ${created.reason}.` };
   const a = created.artifact;
   announce(context, a, "created");

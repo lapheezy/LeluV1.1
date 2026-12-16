@@ -1,0 +1,127 @@
+/**
+ * ==========================================================
+ * LÉLU — PRODUCT VARIANT FILE BRIDGE (dev / standalone runtime)
+ * ==========================================================
+ *
+ * Product variation engines run in the browser too. They compute the files
+ * locally, then ask this small route to read a parent variant or write the
+ * five real artefact files inside `<workspace>/artifacts/`. Nothing outside
+ * `artifacts/` is readable or writable, and every path is checked before the
+ * first write.
+ * ==========================================================
+ */
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import type { IncomingMessage, ServerResponse } from "node:http";
+
+type Next = () => void;
+
+function sendJson(res: ServerResponse, body: Record<string, unknown>, status = 200): void {
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(JSON.stringify(body));
+}
+
+function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    req.on("data", (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > 8 * 1024 * 1024) {
+        reject(new Error("Request body is too large."));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}") as Record<string, unknown>);
+      } catch {
+        reject(new Error("Request body is not valid JSON."));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function inside(root: string, target: string): boolean {
+  return target === root || target.startsWith(root + path.sep);
+}
+
+export function createProductWorkflowApi(options: { workspaceRoot?: string } = {}) {
+  const workspaceRoot = path.resolve(options.workspaceRoot ?? process.cwd());
+  const artifactsRoot = path.join(workspaceRoot, "artifacts");
+
+  const resolveArtifactPath = (raw: unknown): string => {
+    if (typeof raw !== "string" || !raw.trim()) throw new Error("A path is required.");
+    const absolute = path.resolve(workspaceRoot, raw);
+    if (!inside(artifactsRoot, absolute)) {
+      throw new Error("Product variant files must stay inside the workspace artifacts directory.");
+    }
+    return absolute;
+  };
+
+  const handler = (req: IncomingMessage, res: ServerResponse, next: Next): void => {
+    const url = (req.url ?? "").split("?")[0];
+    if (url !== "/api/product-variants/files") {
+      next();
+      return;
+    }
+    if ((req.method ?? "GET").toUpperCase() !== "POST") {
+      sendJson(res, { ok: false, error: "POST is required." }, 405);
+      return;
+    }
+    void (async () => {
+      try {
+        const body = await readBody(req);
+        const op = String(body.op ?? "");
+        if (op === "exists" || op === "read") {
+          const target = resolveArtifactPath(body.path);
+          if (op === "exists") {
+            sendJson(res, { ok: true, exists: existsSync(target) });
+            return;
+          }
+          if (!existsSync(target)) throw new Error("File does not exist.");
+          sendJson(res, { ok: true, content: readFileSync(target, "utf8") });
+          return;
+        }
+        if (op === "write") {
+          const root = resolveArtifactPath(body.root);
+          const rawFiles = Array.isArray(body.files) ? body.files : [];
+          if (rawFiles.length === 0 || rawFiles.length > 20) {
+            throw new Error("A write needs between 1 and 20 files.");
+          }
+          const planned = rawFiles.map((entry) => {
+            if (!entry || typeof entry !== "object") throw new Error("Each file needs path and content.");
+            const file = entry as { path?: unknown; content?: unknown };
+            const target = resolveArtifactPath(file.path);
+            if (!inside(root, target)) throw new Error("Every file must stay inside its output root.");
+            if (typeof file.content !== "string") throw new Error("Each file needs string content.");
+            if (file.content.length > 5 * 1024 * 1024) throw new Error("A variant file is too large.");
+            return { target, content: file.content };
+          });
+          mkdirSync(root, { recursive: true });
+          for (const file of planned) {
+            mkdirSync(path.dirname(file.target), { recursive: true });
+            writeFileSync(file.target, file.content, "utf8");
+          }
+          sendJson(res, { ok: true, written: planned.length });
+          return;
+        }
+        throw new Error(`Unknown file operation "${op}".`);
+      } catch (error) {
+        sendJson(res, { ok: false, error: error instanceof Error ? error.message : String(error) }, 400);
+      }
+    })();
+  };
+
+  return {
+    attach(middlewares: { use: (handler: (req: IncomingMessage, res: ServerResponse, next: Next) => void) => void }) {
+      middlewares.use(handler);
+    },
+  };
+}

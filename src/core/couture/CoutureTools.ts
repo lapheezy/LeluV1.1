@@ -36,6 +36,7 @@ import { objectWorldBox, SPATIAL_RELATIONS, positionedRelativeTo, type SpatialRe
 import { getCreativeSelection, hasCreativeFocusListener, requestCreativeFocus, selectCreativeObject } from "./selection";
 import { verifyCreativeOperation, type OperationExpectation, type OperationSnapshot } from "./verification";
 import { rememberCreativeReferent } from "./continuity";
+import ProjectStore from "../projects/ProjectStore";
 import { findMaterial, searchMaterials } from "./textiles";
 
 export const OBJECT_ACTIONS = [
@@ -190,6 +191,7 @@ export const COUTURE_TOOLS: ToolDefinition[] = [
         style: { type: "object", description: "Garment style (category, sleeves, length, silhouette, neckline)." },
         name: { type: "string" },
         object: { type: "string", description: "Object to inspect." },
+        projectId: { type: "string", description: "Owning project id; every object created records it." },
       },
       required: ["action"],
     },
@@ -273,6 +275,11 @@ const designExecutor: ToolExecutor = {
   parameters: COUTURE_TOOLS[0].inputSchema as Record<string, unknown>,
   run: async (args, context): Promise<ToolExecutionResult> => {
     const action = str(args, "action");
+    const requestedProjectId = str(args, "projectId");
+    if (requestedProjectId && !ProjectStore.getInstance().get(requestedProjectId)) {
+      return { ok: false, content: `No project with id "${requestedProjectId}". Nothing was created.` };
+    }
+    const projectId = requestedProjectId || undefined;
 
     if (action === "materials") {
       const query = str(args, "name") || str(args, "material");
@@ -375,6 +382,7 @@ const designExecutor: ToolExecutor = {
       const pattern = draftPattern(style, given, (str(args, "size") || BASE_SIZE) as SizeLabel);
       const assembly = patternAssembly(pattern);
       const object = store().create({
+        projectId,
         kind: "pattern",
         name: str(args, "name") || `${style.category ?? "dress"} pattern`,
         parts: assembly.parts,
@@ -397,6 +405,7 @@ const designExecutor: ToolExecutor = {
       if (!built.ok || !built.garment) return { ok: false, content: built.reason ?? "garment build failed" };
       const assembly = garmentAssembly(built.garment);
       const object = store().create({
+        projectId,
         kind: "garment",
         name: str(args, "name") || built.garment.name,
         parts: assembly.parts,
@@ -423,6 +432,7 @@ const designExecutor: ToolExecutor = {
       const built = buildProduct(template, variables);
       if (!built.ok || !built.assembly || !built.template) return { ok: false, content: built.reason ?? "product build failed" };
       const object = store().create({
+        projectId,
         kind: built.template.category === "jewelry" ? "jewelry" : "product",
         name: str(args, "name") || built.template.name,
         parts: built.assembly.parts,

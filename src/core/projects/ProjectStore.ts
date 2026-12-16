@@ -27,10 +27,13 @@ export type ProjectItemKind =
   | "note"
   | "reference"
   | "memory"
-  | "output";
+  | "output"
+  | "workflow";
 
 export interface ProjectItem {
   id: string;
+  /** The project that owns this item. Every newly added item records it explicitly. */
+  projectId?: string;
   kind: ProjectItemKind;
   title: string;
   /** Optional content reference (data URL, note text, external link…). */
@@ -47,6 +50,8 @@ export interface ProjectItem {
    * read them back without parsing the markup.
    */
   meta?: Record<string, string | number>;
+  /** Structured payload for items that carry a full record (product workflow runs). */
+  data?: unknown;
   createdAt: number;
   updatedAt: number;
 }
@@ -125,6 +130,7 @@ export const PROJECT_ITEM_LABELS: Record<ProjectItemKind, string> = {
   reference: "Reference",
   memory: "Memory",
   output: "Output",
+  workflow: "Workflow run",
 };
 
 export default class ProjectStore {
@@ -507,6 +513,13 @@ export default class ProjectStore {
     return this.get(id)?.items.find((item) => item.kind === "output");
   }
 
+  /** Product workflow run records owned by this project, newest first. */
+  public workflowRuns(projectId: string): ProjectItem[] {
+    return (this.get(projectId)?.items ?? []).filter(
+      (item) => item.kind === "workflow" && item.projectId === projectId && item.meta?.source === "product-workflow",
+    );
+  }
+
   public remove(id: string): void {
     this.mutate((projects) => projects.filter((project) => project.id !== id));
   }
@@ -543,7 +556,7 @@ export default class ProjectStore {
       return undefined;
     }
     const now = this.stamp();
-    const full: ProjectItem = { ...item, id: crypto.randomUUID(), createdAt: now, updatedAt: now };
+    const full: ProjectItem = { ...item, projectId, id: crypto.randomUUID(), createdAt: now, updatedAt: now };
     this.update(projectId, { items: [full, ...project.items] });
     return full;
   }

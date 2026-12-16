@@ -177,6 +177,8 @@ export interface StudioDeployment {
 
 export interface StudioProject {
   id: string;
+  /** The workspace project that owns this studio project. */
+  projectId?: string;
   slug: string;
   name: string;
   kind: StudioProjectKind;
@@ -207,6 +209,8 @@ export interface StudioProject {
 export type StudioEvidence = Record<string, unknown>;
 
 export interface StudioStageRecord {
+  /** The project this stage belongs to (same id as StudioPipelineState.projectId). */
+  projectId?: string;
   phase: StudioPhase;
   at: number;
   ok: boolean;

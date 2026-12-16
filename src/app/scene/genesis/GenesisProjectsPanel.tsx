@@ -15,6 +15,10 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import GenesisWindowFrame from "./GenesisWindowFrame";
 import { NeuralEmbedSlot, NeuralToggle } from "./neural/NeuralEmbedSlot";
 import ProjectStore, { PROJECT_ITEM_LABELS, type LeluProject } from "../../../core/projects/ProjectStore";
+import type { ProductWorkflowRecord } from "../../../core/projects/ProductWorkflow";
+import CreativeObjects from "../../../core/couture/objects";
+import { dispatchToolCall } from "../../../core/tools/ToolDispatcher";
+import type { CapabilityFamily } from "../../../core/tools/CapabilityFamilies";
 import AgentStore from "../../../core/agents/AgentStore";
 import RenderStore, { type RenderOutput } from "../../../core/creative/RenderStore";
 import SketchStore, { type SketchDocument } from "../../../core/creative/SketchDocument";
@@ -386,6 +390,186 @@ function DesignWorkshopSection({ project, onRun }: { project: LeluProject; onRun
   );
 }
 
+/**
+ * The project's design area: every saved creative object and product
+ * workflow run that records this project id, and the real product engines.
+ * Filtering is exact, so one project never shows another project's work.
+ */
+function ProjectDesignArea({ project }: { project: LeluProject }) {
+  const objects = useMemo(() => CreativeObjects.getInstance(), []);
+  const store = useMemo(() => ProjectStore.getInstance(), []);
+  const [, setObjectsTick] = useState(0);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+  useEffect(() => objects.subscribe(() => setObjectsTick((tick) => tick + 1)), [objects]);
+  useEffect(() => {
+    setDrafts({});
+    setMessage("");
+  }, [project.id]);
+
+  const projectObjects = objects.list({ projectId: project.id, includeArchived: true });
+  const runItems = store.workflowRuns(project.id);
+  const runs = runItems.map((item) => ({ item, record: item.data as ProductWorkflowRecord | undefined }));
+
+  const runVariation = async (product: "fashion" | "jewellery") => {
+    setBusy(product);
+    setMessage(`Running ${product} variation through the real tool…`);
+    const scope: CapabilityFamily[] = ["core", "fashion", "jewellery", "couture", "creative", "forge", "product"];
+    const toolName = product === "fashion" ? "workshop_fashion_variation" : "workshop_jewellery_variation";
+    const axes =
+      product === "fashion"
+        ? { generation: 1, stage: "attempt", version: 1 }
+        : { generation: 2, stage: "attempt", version: 2, finish: "copper", configuration: "oval" };
+    const variantId = `${product}-${project.id.slice(0, 8)}-${Date.now().toString(36)}`;
+    try {
+      const result = await dispatchToolCall(
+        {
+          id: `p3-ui-${product}-${Date.now()}`,
+          name: toolName,
+          arguments: { projectId: project.id, id: variantId, axes },
+        },
+        `p3-ui-${project.id}`,
+        {
+          request: {
+            prompt: `Run a ${product} variation for project ${project.name}`,
+            timestamp: Date.now(),
+            capabilityScope: scope,
+          },
+        } as never,
+      );
+      setMessage(result.ok ? result.content : `Refused or failed: ${result.content}`);
+    } catch (error) {
+      setMessage(`Tool error: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      setObjectsTick((tick) => tick + 1);
+      setBusy(null);
+    }
+  };
+
+  const saveObject = (id: string, name: string) => {
+    const saved = objects.setName(id, name);
+    if (!saved) {
+      setMessage(`Could not save object ${id}: the name must not be empty.`);
+      return;
+    }
+    setDrafts((current) => {
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
+    setObjectsTick((tick) => tick + 1);
+    setMessage(`Saved object ${saved.id} as “${saved.name}” · revision ${saved.revision} · project ${saved.projectId}`);
+  };
+
+  return (
+    <div
+      data-testid="design-area"
+      data-project-id={project.id}
+      style={{ border: "1px solid rgba(125,211,252,0.32)", borderRadius: 14, padding: 12, background: "rgba(34,211,238,0.04)", textAlign: "left" }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
+        <div style={label}>Design area · project {project.id}</div>
+        <div data-testid="design-counts" style={{ fontSize: 11, color: "#9be8ff" }}>
+          objects: {projectObjects.length} · runs: {runs.length}
+        </div>
+      </div>
+
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 9, alignItems: "center" }}>
+        <button
+          type="button"
+          data-testid="run-fashion-variation"
+          disabled={busy !== null}
+          onClick={() => void runVariation("fashion")}
+          style={{ ...chipButton, background: "rgba(167,139,250,0.2)", border: "1px solid rgba(196,181,253,0.5)" }}
+        >
+          {busy === "fashion" ? "Running fashion variation…" : "Run fashion variation →"}
+        </button>
+        <button
+          type="button"
+          data-testid="run-jewellery-variation"
+          disabled={busy !== null}
+          onClick={() => void runVariation("jewellery")}
+          style={{ ...chipButton, background: "rgba(251,191,36,0.16)", border: "1px solid rgba(252,211,77,0.45)" }}
+        >
+          {busy === "jewellery" ? "Running jewellery variation…" : "Run jewellery variation →"}
+        </button>
+        <span data-testid="design-area-message" style={{ ...small, flex: 1, minWidth: 180, opacity: 0.78 }}>
+          {message || "Run a real product tool or edit a saved object."}
+        </span>
+      </div>
+
+      <div style={{ marginTop: 10 }}>
+        <div style={label}>Saved objects · {projectObjects.length}</div>
+        <div data-testid="project-objects" style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 5 }}>
+          {projectObjects.map((object) => (
+            <div
+              key={object.id}
+              data-testid="project-object"
+              data-object-id={object.id}
+              data-project-id={object.projectId ?? ""}
+              style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "8px 9px", background: "rgba(255,255,255,0.02)" }}
+            >
+              <div style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap", fontSize: 11.5 }}>
+                <span style={{ fontWeight: 600 }}>{object.id}</span>
+                <span style={{ opacity: 0.7 }}>{object.kind}</span>
+                <span style={{ opacity: 0.55, overflowWrap: "anywhere" }}>project {object.projectId ?? "unassigned"} · r{object.revision}</span>
+              </div>
+              <div style={{ ...small, marginTop: 2, opacity: 0.8 }}>“{object.name}”</div>
+              <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
+                <input
+                  data-testid="object-name-input"
+                  aria-label={`Object name ${object.id}`}
+                  value={drafts[object.id] ?? object.name}
+                  onChange={(event) => setDrafts((current) => ({ ...current, [object.id]: event.target.value }))}
+                  style={{ ...fieldStyle, flex: 1, minWidth: 160 }}
+                />
+                <button type="button" data-testid="save-object" onClick={() => saveObject(object.id, drafts[object.id] ?? object.name)} style={chipButton}>
+                  Save object
+                </button>
+              </div>
+            </div>
+          ))}
+          {projectObjects.length === 0 ? <div style={{ ...small, opacity: 0.55 }}>No saved objects for this project yet.</div> : null}
+        </div>
+      </div>
+
+      <div style={{ marginTop: 10 }}>
+        <div style={label}>Run records · {runs.length}</div>
+        <div data-testid="project-runs" style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 5 }}>
+          {runs.map(({ item, record }) => (
+            <div
+              key={item.id}
+              data-testid="project-run"
+              data-workflow-id={record?.id ?? item.ref ?? ""}
+              data-project-id={item.projectId ?? ""}
+              style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "8px 9px", background: "rgba(255,255,255,0.02)" }}
+            >
+              <div style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap", fontSize: 11.5 }}>
+                <span style={{ fontWeight: 600 }}>{record?.id ?? item.ref ?? item.id}</span>
+                <span style={{ color: record?.status === "succeeded" ? "#86efac" : record?.status === "failed" ? "#fca5a5" : "#fcd34d" }}>
+                  {record?.status ?? item.meta?.status ?? "unknown"}
+                </span>
+                <span style={{ opacity: 0.6 }}>project {item.projectId ?? "unassigned"}</span>
+              </div>
+              <div style={{ ...small, marginTop: 2, opacity: 0.75 }}>
+                {record
+                  ? `${record.tool} · ${record.steps.length} step(s) · ${record.artifacts.length} artefact(s)${record.reason ? ` · ${record.reason}` : ""}`
+                  : item.text}
+              </div>
+              {record?.artifacts.length ? (
+                <div style={{ ...small, marginTop: 3, opacity: 0.58, overflowWrap: "anywhere" }}>{record.artifacts.join(" · ")}</div>
+              ) : null}
+            </div>
+          ))}
+          {runs.length === 0 ? <div style={{ ...small, opacity: 0.55 }}>No run records for this project yet.</div> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelProps) {
   const store = useMemo(() => ProjectStore.getInstance(), []);
   const agents = useMemo(() => AgentStore.getInstance(), []);
@@ -611,15 +795,18 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
           <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.6 }}>
             Projects · {projects.length}
           </div>
-          <input value={newName} onChange={(event) => setNewName(event.target.value)} placeholder="Project name" style={fieldStyle} />
-          <input value={newDesc} onChange={(event) => setNewDesc(event.target.value)} placeholder="Description (optional)" style={fieldStyle} />
-          <button type="button" onClick={createProject} style={{ ...chipButton, background: "rgba(34, 211, 238, 0.16)" }}>
+          <input data-testid="project-name-input" value={newName} onChange={(event) => setNewName(event.target.value)} placeholder="Project name" style={fieldStyle} />
+          <input data-testid="project-description-input" value={newDesc} onChange={(event) => setNewDesc(event.target.value)} placeholder="Description (optional)" style={fieldStyle} />
+          <button type="button" data-testid="create-project" onClick={createProject} style={{ ...chipButton, background: "rgba(34, 211, 238, 0.16)" }}>
             ＋ Create project
           </button>
           {projects.map((item) => (
             <button
               key={item.id}
               type="button"
+              data-testid="project-list-item"
+              data-project-id={item.id}
+              data-project-name={item.name}
               onClick={() => setProjectId(item.id)}
               style={{
                 textAlign: "left",
@@ -736,6 +923,8 @@ export default function GenesisProjectsPanel({ onClose }: GenesisProjectsPanelPr
                 </div>
               )}
             </div>
+
+            <ProjectDesignArea project={project} />
 
             {/* agents */}
             <div style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 14, padding: 12 }}>

@@ -65,6 +65,7 @@ import { STUDIO_EXECUTORS } from "../studio/StudioTools";
 import { ATELIER_EXECUTORS } from "../atelier/AtelierTools";
 import { WORKSHOP_EXECUTORS } from "../projects/workshop/WorkshopTools";
 import { FLAGSHIP_EXECUTORS } from "../projects/flagship/FlagshipTools";
+import { isProductWorkflowTool, recordRefusedProductWorkflow } from "../projects/ProductWorkflow";
 // Job 2: the open-source creative kit and public data connectors — same table, same gate.
 import { CREATIVE_KIT_EXECUTORS } from "../creative/kit/CreativeKitTools";
 import { capabilityFamiliesFor, scopeAllowsFamilies, type CapabilityFamily } from "./CapabilityFamilies";
@@ -2939,6 +2940,16 @@ export async function dispatchToolCall(
   const capabilityScope = context?.request?.capabilityScope;
   if (capabilityScope !== undefined && !toolScopePermitted(id, capabilityScope)) {
     const result = { ok: false, content: refusalReason(id, capabilityScope) };
+    if (isProductWorkflowTool(id)) {
+      const args = call.arguments ?? {};
+      recordRefusedProductWorkflow({
+        projectId: typeof args.projectId === "string" ? args.projectId : "",
+        tool: id,
+        title: `Product workflow · ${id}`,
+        reason: result.content,
+        toolOrEngine: "ToolDispatcher",
+      });
+    }
     stats.record(id, "refused", 0, result.content);
     evidence(withReason({ approval: "refused", stage: "refused", outcome: "refused" }, result.content));
     events.emit({
@@ -2960,6 +2971,17 @@ export async function dispatchToolCall(
   const approved = consumed && approvalCanLift(id);
 
   if (!approved && !toolPermitted(id, capabilityScope)) {
+    const refusal = refusalReason(id, capabilityScope);
+    if (isProductWorkflowTool(id)) {
+      const args = call.arguments ?? {};
+      recordRefusedProductWorkflow({
+        projectId: typeof args.projectId === "string" ? args.projectId : "",
+        tool: id,
+        title: `Product workflow · ${id}`,
+        reason: refusal,
+        toolOrEngine: "ToolDispatcher",
+      });
+    }
     // Say WHY, accurately.
     //
     // A single "not permitted at the current autonomy level" message

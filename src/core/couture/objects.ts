@@ -174,6 +174,8 @@ export interface ObjectCheck {
 
 export interface CreativeObject {
   id: string;
+  /** The workspace project that owns this object; null for legacy/unassigned records. */
+  projectId: string | null;
   kind: CreativeKind;
   name: string;
   revision: number;
@@ -204,6 +206,7 @@ export interface CreativeObject {
 }
 
 export interface CreateObjectInput {
+  projectId?: string | null;
   kind: CreativeKind;
   name: string;
   parts: CreativePart[];
@@ -442,7 +445,7 @@ export default class CreativeObjects {
       const parsed = JSON.parse(raw) as { sequence?: number; objects?: CreativeObject[] };
       for (const object of parsed.objects ?? []) {
         if (!object?.id || !Array.isArray(object.parts)) continue;
-        this.objects.set(object.id, object);
+        this.objects.set(object.id, { ...object, projectId: object.projectId ?? null });
       }
       this.sequence = parsed.sequence ?? this.objects.size;
     } catch {
@@ -506,6 +509,7 @@ export default class CreativeObjects {
     };
     const object: CreativeObject = {
       id,
+      projectId: input.projectId ?? null,
       kind: input.kind,
       name: input.name.trim() || id,
       revision: 1,
@@ -557,9 +561,10 @@ export default class CreativeObjects {
     return [...this.objects.values()].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
   }
 
-  list(filter: { location?: ObjectLocation; kind?: CreativeKind; roomId?: string; includeArchived?: boolean } = {}): CreativeObject[] {
+  list(filter: { projectId?: string; location?: ObjectLocation; kind?: CreativeKind; roomId?: string; includeArchived?: boolean } = {}): CreativeObject[] {
     return this.all().filter((o) => {
       if (!filter.includeArchived && o.archived) return false;
+      if (filter.projectId !== undefined && o.projectId !== filter.projectId) return false;
       if (filter.location && o.location !== filter.location) return false;
       if (filter.kind && o.kind !== filter.kind) return false;
       if (filter.roomId && o.roomId !== filter.roomId) return false;
@@ -572,10 +577,10 @@ export default class CreativeObjects {
    * An ambiguous reference is refused WITH the candidates, never guessed —
    * "take the dress out" must never remove the wrong dress.
    */
-  resolve(reference: string, scope?: { location?: ObjectLocation }): ResolveResult {
+  resolve(reference: string, scope?: { location?: ObjectLocation; projectId?: string }): ResolveResult {
     const raw = reference.trim();
     if (!raw) return { ok: false, message: "no object reference given" };
-    const pool = this.list({ ...(scope?.location ? { location: scope.location } : {}), includeArchived: true });
+    const pool = this.list({ ...(scope?.location ? { location: scope.location } : {}), ...(scope?.projectId !== undefined ? { projectId: scope.projectId } : {}), includeArchived: true });
     const byId = pool.find((o) => o.id === raw);
     if (byId) return { ok: true, object: byId, message: `resolved by id: ${byId.name}` };
     const key = raw.toLowerCase().replace(/^(the|my|a|an|this|that)\s+/, "").replace(/\s+/g, " ");
@@ -759,6 +764,17 @@ export default class CreativeObjects {
     return object;
   }
 
+  /** Rename an editable object. Geometry, project link and history stay; the change is saved. */
+  setName(id: string, name: string): CreativeObject | null {
+    const object = this.get(id);
+    const next = name.trim();
+    if (!object || !next) return null;
+    this.snapshot();
+    object.name = next;
+    this.bump(object, "name", `renamed to ${next}`);
+    return object;
+  }
+
   /* ---------- materials ---------- */
 
   /**
@@ -824,6 +840,7 @@ export default class CreativeObjects {
       parent.transform.position[2],
     ];
     const child = this.create({
+      projectId: parent.projectId,
       kind: parent.kind === "jewelry" ? "jewelry-component" : "garment-component",
       name: options.name ?? `${parent.name} — ${component.name}`,
       parts,
@@ -937,6 +954,7 @@ export default class CreativeObjects {
     const source = this.get(id);
     if (!source) return null;
     const copy = this.create({
+      projectId: source.projectId,
       kind: source.kind,
       name: options.name ?? `${source.name} (copy)`,
       parts: clone(source.parts),

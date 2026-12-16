@@ -31,6 +31,7 @@ import { getPersistentPiper, shutdownPersistentPipers } from "./plugins/persiste
 import { createLivekitApi } from "./plugins/livekitApi.ts";
 import { createVoxApi } from "./plugins/voxApi.ts";
 import { createStudioApi, stopAllStudioBackends } from "./plugins/studioApi.ts";
+import { createProductWorkflowApi } from "./plugins/productWorkflowApi.ts";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { execSync } from "node:child_process";
@@ -505,6 +506,8 @@ middlewares.use(
 );
 // Studio: the software-studio routes, same mount point as every other API.
 createStudioApi().attach(middlewares);
+// Product workflow file bridge: the same artefacts/ file access as Vite dev.
+createProductWorkflowApi({ workspaceRoot: process.cwd() }).attach(middlewares as never);
 createEnvApi((key) => process.env[key], "node-server", {
   aisStatus: () => aisBridge.getStatus(),
 }).attach(middlewares);

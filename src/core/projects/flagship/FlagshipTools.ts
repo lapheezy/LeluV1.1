@@ -21,10 +21,12 @@
  * ==========================================================
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
 import ToolRegistry, { type ToolDefinition } from "../../tools/ToolRegistry";
 import type { ToolExecutionResult, ToolExecutor } from "../../tools/ToolDispatcher";
+import ProjectStore from "../ProjectStore";
+import { startProductWorkflow, type ProductWorkflowTracker } from "../ProductWorkflow";
+import CreativeObjects from "../../couture/objects";
+import { variantFileIo, type VariantFileIo } from "../workflow/VariantFileIo";
 import { PENDANT_SPECIFICATION } from "./spec/PendantSpecification";
 import { VEST_SPECIFICATION } from "./spec/VestSpecification";
 import {
@@ -40,7 +42,6 @@ import {
 import { engineeringPackage } from "./Engineering";
 import { flagshipDrawings } from "./Drawings";
 
-const DEFAULT_OUTPUT_ROOT = "artifacts/product-variants";
 const ID_RE = /^[a-z0-9][a-z0-9_-]{0,80}$/i;
 
 const OBJ = (properties: Record<string, unknown>, required: string[] = []): Record<string, unknown> => ({
@@ -52,9 +53,10 @@ const OBJ = (properties: Record<string, unknown>, required: string[] = []): Reco
 const PRODUCT_PARAMETERS = OBJ(
   {
     product: { type: "string", enum: ["eeg-pendant", "slime-vest"], description: "Existing flagship product id." },
-    outputRoot: { type: "string", description: `Directory that holds the package folder. Default ${DEFAULT_OUTPUT_ROOT}.` },
+    projectId: { type: "string", description: "Owning project id. Required: every saved design run and object belongs to a project." },
+    outputRoot: { type: "string", description: "Directory that holds the package folder. Default artifacts/projects/<projectId>/product-variants." },
   },
-  ["product"],
+  ["product", "projectId"],
 );
 
 const VARIANT_PARAMETERS = OBJ(
@@ -91,9 +93,10 @@ const VARIANT_PARAMETERS = OBJ(
     ),
     parent: { type: "string", description: "Parent variant id in the same outputRoot; its product identity must match." },
     id: { type: "string", description: "Optional variant id; generated from product, axes and parent when omitted." },
-    outputRoot: { type: "string", description: `Directory that holds one folder per variant. Default ${DEFAULT_OUTPUT_ROOT}.` },
+    projectId: { type: "string", description: "Owning project id. Required: every saved design run and object belongs to a project." },
+    outputRoot: { type: "string", description: "Directory that holds one folder per variant. Default artifacts/projects/<projectId>/product-variants." },
   },
-  ["product", "axes"],
+  ["product", "axes", "projectId"],
 );
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -111,16 +114,6 @@ function idHash(text: string): string {
   return hash.toString(16).padStart(8, "0");
 }
 
-function relativePath(absolute: string): string {
-  const rel = relative(process.cwd(), absolute);
-  return rel && !rel.startsWith("..") ? rel : absolute;
-}
-
-function outputRootOf(args: Record<string, unknown>): string {
-  const raw = strArg(args, "outputRoot").trim();
-  return resolve(process.cwd(), raw || DEFAULT_OUTPUT_ROOT);
-}
-
 function productOf(args: Record<string, unknown>): FlagshipId | null {
   const product = strArg(args, "product");
   return product === "eeg-pendant" || product === "slime-vest" ? product : null;
@@ -133,6 +126,10 @@ function productParams(product: FlagshipId): FlagshipParams {
 export interface FlagshipVariantRecord {
   kind: "flagship-variant";
   id: string;
+  projectId: string;
+  workflowId: string;
+  creativeObjectId?: string;
+  workflowItemId?: string | null;
   parent: string | null;
   identity: { id: FlagshipId; title: string };
   axes: FlagshipParams;
@@ -148,14 +145,14 @@ export interface FlagshipVariantRecord {
   createdAt: number;
 }
 
-function readParentRecord(root: string, parentId: string): { ok: true; record: FlagshipVariantRecord } | { ok: false; content: string } {
+async function readParentRecord(io: VariantFileIo, root: string, parentId: string): Promise<{ ok: true; record: FlagshipVariantRecord } | { ok: false; content: string }> {
   if (!ID_RE.test(parentId)) return { ok: false, content: `"${parentId}" is not a valid parent variant id. Nothing was written.` };
-  const file = join(root, parentId, "variant.json");
-  if (!existsSync(file)) {
-    return { ok: false, content: `Parent variant "${parentId}" does not exist in ${relativePath(root)}. Nothing was written.` };
+  const file = io.join(root, parentId, "variant.json");
+  if (!(await io.exists(file))) {
+    return { ok: false, content: `Parent variant "${parentId}" does not exist in ${io.relative(root)}. Nothing was written.` };
   }
   try {
-    const parsed = JSON.parse(readFileSync(file, "utf8")) as FlagshipVariantRecord;
+    const parsed = JSON.parse(await io.readText(file)) as FlagshipVariantRecord;
     if (parsed.kind !== "flagship-variant" || !parsed.identity || !isRecord(parsed.axes)) {
       return { ok: false, content: `Parent variant "${parentId}" is not a flagship variant record. Nothing was written.` };
     }
@@ -165,28 +162,88 @@ function readParentRecord(root: string, parentId: string): { ok: true; record: F
   }
 }
 
-function readProductPackage(product: FlagshipId, root: string): ToolExecutionResult {
+function beginFlagshipRun(
+  toolId: string,
+  title: string,
+  product: string | undefined,
+  args: Record<string, unknown>,
+): { ok: true; projectId: string; run: ProductWorkflowTracker } | { ok: false; content: string } {
+  const projectId = strArg(args, "projectId").trim();
+  if (!projectId) return { ok: false, content: "This tool belongs to a project: pass projectId. Nothing was written." };
+  const project = ProjectStore.getInstance().get(projectId);
+  if (!project) return { ok: false, content: `Project "${projectId}" does not exist. Nothing was written.` };
+  const run = startProductWorkflow({ projectId, tool: toolId, title, ...(product ? { product } : {}) });
+  run.addStep({ toolOrEngine: "ProjectStore", action: "validate project", result: { projectId, projectName: project.name } });
+  return { ok: true, projectId, run };
+}
+
+async function readProductPackage(args: Record<string, unknown>): Promise<ToolExecutionResult> {
+  const product = productOf(args);
+  const begun = beginFlagshipRun("flagship.product", "Product workflow · flagship product package", product ?? undefined, args);
+  if (!begun.ok) return begun;
+  const { projectId, run } = begun;
+  const fail = (
+    content: string,
+    status: "failed" | "stopped" = "stopped",
+    toolOrEngine = "flagship/validate",
+    action = "validate flagship product package",
+  ): ToolExecutionResult => {
+    run.addStep({ toolOrEngine, action, status, reason: content });
+    run.finish(status, content);
+    return { ok: false, content };
+  };
+  if (!product) return fail("product must be eeg-pendant or slime-vest. Nothing was written.");
+
+  let io: VariantFileIo;
+  try {
+    io = await variantFileIo();
+  } catch (error) {
+    return fail(
+      `Could not open the variant file writer: ${error instanceof Error ? error.message : String(error)}. Nothing was written.`,
+      "failed",
+      "filesystem",
+      "open variant file writer",
+    );
+  }
+  const root = io.resolveRoot(args, projectId);
   const packageSpec = product === "eeg-pendant" ? PENDANT_SPECIFICATION : VEST_SPECIFICATION;
   const built = buildSpec(product, {}, { version: 1, reason: "reference", interpretedBy: "reference" });
   const pkg = engineeringPackage(built);
+  run.addStep({
+    toolOrEngine: "flagship/Spec.ts",
+    action: "build product specification",
+    result: { id: built.id, title: built.title, version: built.version },
+  });
+  run.addStep({
+    toolOrEngine: "flagship/Engineering.ts",
+    action: "build engineering package",
+    result: { bomLines: pkg.bom.length, massG: pkg.mass.sumG, feasibility: pkg.feasibility.verdict },
+  });
   const render = flagshipDrawings(built, ["front"])[0];
-  if (!render) return { ok: false, content: `The existing drawing engine produced no drawing for ${product}. Nothing was written.` };
+  if (!render) return fail(`The existing drawing engine produced no drawing for ${product}. Nothing was written.`, "failed", "flagship/Drawings.ts", "render drawing");
+  run.addStep({
+    toolOrEngine: "flagship/Drawings.ts",
+    action: "render drawing",
+    result: { view: render.view, configuration: render.configuration, hash: render.hash },
+  });
 
   const id = `flagship-${product}-package`;
-  const directory = join(root, id);
+  const directory = io.join(root, id);
   const files = {
-    spec: join(directory, "spec.json"),
-    bom: join(directory, "bom.json"),
-    mass: join(directory, "mass.json"),
-    drawing: join(directory, "drawing.svg"),
+    spec: io.join(directory, "spec.json"),
+    bom: io.join(directory, "bom.json"),
+    mass: io.join(directory, "mass.json"),
+    drawing: io.join(directory, "drawing.svg"),
   };
   const artifacts = {
-    spec: relativePath(files.spec),
-    bom: relativePath(files.bom),
-    mass: relativePath(files.mass),
-    drawing: relativePath(files.drawing),
+    spec: io.relative(files.spec),
+    bom: io.relative(files.bom),
+    mass: io.relative(files.mass),
+    drawing: io.relative(files.drawing),
   };
   const bomDocument = {
+    projectId,
+    workflowId: run.record.id,
     id: packageSpec.id,
     title: packageSpec.title,
     source: "H1.38 product specification",
@@ -195,6 +252,8 @@ function readProductPackage(product: FlagshipId, root: string): ToolExecutionRes
     totalCostAud: packageSpec.costAud,
   };
   const massDocument = {
+    projectId,
+    workflowId: run.record.id,
     id: packageSpec.id,
     title: packageSpec.title,
     massG: packageSpec.massG,
@@ -204,25 +263,66 @@ function readProductPackage(product: FlagshipId, root: string): ToolExecutionRes
     engineeringMass: pkg.mass,
   };
   try {
-    mkdirSync(directory, { recursive: true });
-    writeFileSync(files.spec, `${JSON.stringify(packageSpec, null, 2)}\n`, "utf8");
-    writeFileSync(files.bom, `${JSON.stringify(bomDocument, null, 2)}\n`, "utf8");
-    writeFileSync(files.mass, `${JSON.stringify(massDocument, null, 2)}\n`, "utf8");
-    writeFileSync(files.drawing, render.svg, "utf8");
+    await io.writeFiles(root, [
+      { path: files.spec, content: `${JSON.stringify({ ...packageSpec, projectId, workflowId: run.record.id }, null, 2)}\n` },
+      { path: files.bom, content: `${JSON.stringify(bomDocument, null, 2)}\n` },
+      { path: files.mass, content: `${JSON.stringify(massDocument, null, 2)}\n` },
+      { path: files.drawing, content: render.svg },
+    ]);
   } catch (error) {
-    return { ok: false, content: `Could not write product package files: ${error instanceof Error ? error.message : String(error)}.` };
+    return fail(
+      `Could not write product package files: ${error instanceof Error ? error.message : String(error)}.`,
+      "failed",
+      "filesystem",
+      "write product package files",
+    );
   }
+  run.addStep({
+    toolOrEngine: "filesystem",
+    action: "write product package files",
+    result: { count: 4, root: io.relative(root) },
+    artifacts: Object.values(artifacts),
+  });
+
+  let objectId: string;
+  try {
+    const object = CreativeObjects.getInstance().create({
+      projectId,
+      kind: "product",
+      name: `${packageSpec.title} · ${id}`,
+      parts: [],
+      data: { projectId, workflowId: run.record.id, packageId: id, identity: { id: packageSpec.id, title: packageSpec.title }, artifacts },
+      source: { tool: "flagship.product", artifactId: id, artifactRevision: 1 },
+      provenance: { method: "flagship.product (flagship engines)", derivedFrom: [] },
+      checks: [{ name: "engineering feasibility", ok: pkg.feasibility.verdict !== "not-buildable", detail: pkg.feasibility.verdict }],
+    });
+    objectId = object.id;
+    run.addStep({ toolOrEngine: "CreativeObjects", action: "save project design object", result: { objectId: object.id, projectId: object.projectId, kind: object.kind } });
+  } catch (error) {
+    return fail(
+      `Could not save the project design object: ${error instanceof Error ? error.message : String(error)}.`,
+      "failed",
+      "CreativeObjects",
+      "save project design object",
+    );
+  }
+  const finished = run.finish("succeeded");
 
   return {
     ok: true,
     content:
       `Flagship product ${packageSpec.id} — ${packageSpec.title}: ${packageSpec.bom.length} BOM lines, ` +
       `${packageSpec.massG} g (${packageSpec.wornMassG} g worn), ${packageSpec.dimensions.length} dimensions. ` +
-      `Files: ${artifacts.spec}, ${artifacts.bom}, ${artifacts.mass}, ${artifacts.drawing}.`,
+      `Files: ${artifacts.spec}, ${artifacts.bom}, ${artifacts.mass}, ${artifacts.drawing}. ` +
+      `Project ${projectId}; saved object ${objectId}; workflow ${finished.record.id}.`,
     data: {
       id: packageSpec.id,
       title: packageSpec.title,
       identity: { id: packageSpec.id, title: packageSpec.title },
+      projectId,
+      workflowId: finished.record.id,
+      workflowItemId: finished.item?.id ?? null,
+      creativeObjectId: objectId,
       artifacts,
       bomLines: packageSpec.bom.length,
       massG: packageSpec.massG,
@@ -249,30 +349,55 @@ function readProductPackage(product: FlagshipId, root: string): ToolExecutionRes
   };
 }
 
-function runFlagshipVariant(args: Record<string, unknown>): ToolExecutionResult {
+async function runFlagshipVariant(args: Record<string, unknown>): Promise<ToolExecutionResult> {
   const product = productOf(args);
-  if (!product) return { ok: false, content: "product must be eeg-pendant or slime-vest. Nothing was written." };
-  if (!isRecord(args.axes)) return { ok: false, content: "flagship.variant needs a structured axes object. Nothing was written." };
+  const begun = beginFlagshipRun("flagship.variant", "Product workflow · flagship product variant", product ?? undefined, args);
+  if (!begun.ok) return begun;
+  const { projectId, run } = begun;
+  const fail = (
+    content: string,
+    status: "failed" | "stopped" = "stopped",
+    toolOrEngine = "flagship/validate",
+    action = "validate flagship variant",
+  ): ToolExecutionResult => {
+    run.addStep({ toolOrEngine, action, status, reason: content });
+    run.finish(status, content);
+    return { ok: false, content };
+  };
+  if (!product) return fail("product must be eeg-pendant or slime-vest. Nothing was written.");
+  if (!isRecord(args.axes)) return fail("flagship.variant needs a structured axes object. Nothing was written.");
 
-  const root = outputRootOf(args);
+  let io: VariantFileIo;
+  try {
+    io = await variantFileIo();
+  } catch (error) {
+    return fail(
+      `Could not open the variant file writer: ${error instanceof Error ? error.message : String(error)}. Nothing was written.`,
+      "failed",
+      "filesystem",
+      "open variant file writer",
+    );
+  }
+  const root = io.resolveRoot(args, projectId);
   const parentId = strArg(args, "parent").trim() || null;
   const requestedId = strArg(args, "id").trim();
   if (requestedId && !ID_RE.test(requestedId)) {
-    return { ok: false, content: `"${requestedId}" is not a valid variant id (letters, digits, hyphens, underscores). Nothing was written.` };
+    return fail(`"${requestedId}" is not a valid variant id (letters, digits, hyphens, underscores). Nothing was written.`);
   }
 
   let parent: FlagshipVariantRecord | null = null;
   if (parentId) {
-    const found = readParentRecord(root, parentId);
-    if (!found.ok) return found;
+    const found = await readParentRecord(io, root, parentId);
+    if (!found.ok) return fail(found.content, "stopped", "filesystem", "read parent variant");
     parent = found.record;
     if (parent.identity.id !== product) {
-      return {
-        ok: false,
-        content:
-          `Variant would change product identity from "${parent.identity.id}" to "${product}". ` +
+      return fail(
+        `Variant would change product identity from "${parent.identity.id}" to "${product}". ` +
           "A flagship variant must keep its parent's product id. Nothing was written.",
-      };
+        "stopped",
+        "flagship/validate",
+        "verify product identity",
+      );
     }
   }
 
@@ -283,20 +408,20 @@ function runFlagshipVariant(args: Record<string, unknown>): ToolExecutionResult 
   for (const [key, value] of Object.entries(args.axes)) {
     const range = ranges[key];
     if (!range) {
-      return { ok: false, content: `Axis "${key}" is not in ${product}'s existing ranges. Nothing was written.` };
+      return fail(`Axis "${key}" is not in ${product}'s existing ranges. Nothing was written.`, "stopped", "flagship/validate", "validate axes");
     }
     if (typeof value !== "number" || !Number.isFinite(value)) {
-      return { ok: false, content: `Axis "${key}" must be a finite number. Nothing was written.` };
+      return fail(`Axis "${key}" must be a finite number. Nothing was written.`, "stopped", "flagship/validate", "validate axes");
     }
     if (value < range[0] || value > range[1]) {
-      return { ok: false, content: `Axis "${key}" value ${value} is outside [${range[0]}, ${range[1]}]. Nothing was written.` };
+      return fail(`Axis "${key}" value ${value} is outside [${range[0]}, ${range[1]}]. Nothing was written.`, "stopped", "flagship/validate", "validate axes");
     }
     if (axes[key] !== value) axisChanges[key] = { from: axes[key], to: value };
     axes[key] = value;
   }
 
   const id = requestedId || `${product}-v${parent ? Number(parent.version) + 1 : 1}-${idHash(`${product}|${JSON.stringify(axes)}|${parentId ?? "root"}`)}`;
-  if (id === parentId) return { ok: false, content: "A variant cannot be its own parent. Nothing was written." };
+  if (id === parentId) return fail("A variant cannot be its own parent. Nothing was written.", "stopped", "flagship/validate", "check lineage");
 
   const spec: FlagshipSpec = buildSpec(product, axes, {
     version: parent ? Number(parent.version) + 1 : 1,
@@ -304,29 +429,34 @@ function runFlagshipVariant(args: Record<string, unknown>): ToolExecutionResult 
     interpretedBy: "reference",
   });
   if (spec.id !== product) {
-    return { ok: false, content: `The specification engine changed the product id from ${product} to ${spec.id}. Nothing was written.` };
+    return fail(`The specification engine changed the product id from ${product} to ${spec.id}. Nothing was written.`, "failed", "flagship/Spec.ts", "build variant spec");
   }
+  run.addStep({ toolOrEngine: "flagship/Spec.ts", action: "build variant spec", result: { id: spec.id, title: spec.title, version: spec.version, hash: spec.hash } });
   const pkg = engineeringPackage(spec);
+  run.addStep({ toolOrEngine: "flagship/Engineering.ts", action: "build engineering package", result: { bomLines: pkg.bom.length, massG: pkg.mass.sumG, feasibility: pkg.feasibility.verdict } });
   const render = flagshipDrawings(spec, ["front"])[0];
-  if (!render) return { ok: false, content: "The existing drawing engine produced no drawing for this variant. Nothing was written." };
+  if (!render) return fail("The existing drawing engine produced no drawing for this variant. Nothing was written.", "failed", "flagship/Drawings.ts", "render drawing");
+  run.addStep({ toolOrEngine: "flagship/Drawings.ts", action: "render drawing", result: { view: render.view, configuration: render.configuration, hash: render.hash } });
 
-  const directory = join(root, id);
+  const directory = io.join(root, id);
   const files = {
-    variant: join(directory, "variant.json"),
-    spec: join(directory, "spec.json"),
-    bom: join(directory, "bom.json"),
-    mass: join(directory, "mass.json"),
-    drawing: join(directory, "drawing.svg"),
+    variant: io.join(directory, "variant.json"),
+    spec: io.join(directory, "spec.json"),
+    bom: io.join(directory, "bom.json"),
+    mass: io.join(directory, "mass.json"),
+    drawing: io.join(directory, "drawing.svg"),
   };
   const artifacts: FlagshipVariantRecord["artifacts"] = {
-    variant: relativePath(files.variant),
-    spec: relativePath(files.spec),
-    bom: relativePath(files.bom),
-    mass: relativePath(files.mass),
-    drawing: relativePath(files.drawing),
+    variant: io.relative(files.variant),
+    spec: io.relative(files.spec),
+    bom: io.relative(files.bom),
+    mass: io.relative(files.mass),
+    drawing: io.relative(files.drawing),
   };
   const failures = specFailures(spec);
   const bomDocument = {
+    projectId,
+    workflowId: run.record.id,
     id: spec.id,
     variantId: id,
     specHash: spec.hash,
@@ -335,6 +465,8 @@ function runFlagshipVariant(args: Record<string, unknown>): ToolExecutionResult 
     totalCostAud: pkg.bomCostAud,
   };
   const massDocument = {
+    projectId,
+    workflowId: run.record.id,
     id: spec.id,
     variantId: id,
     specHash: spec.hash,
@@ -344,6 +476,8 @@ function runFlagshipVariant(args: Record<string, unknown>): ToolExecutionResult 
   const record: FlagshipVariantRecord = {
     kind: "flagship-variant",
     id,
+    projectId,
+    workflowId: run.record.id,
     parent: parentId,
     identity: { id: spec.id, title: spec.title },
     axes,
@@ -372,19 +506,63 @@ function runFlagshipVariant(args: Record<string, unknown>): ToolExecutionResult 
     createdAt: Date.now(),
   };
 
+  const fileWrites = [
+    { path: files.spec, content: `${JSON.stringify({ ...spec, projectId, workflowId: run.record.id }, null, 2)}\n` },
+    { path: files.bom, content: `${JSON.stringify(bomDocument, null, 2)}\n` },
+    { path: files.mass, content: `${JSON.stringify(massDocument, null, 2)}\n` },
+    { path: files.drawing, content: render.svg },
+    { path: files.variant, content: `${JSON.stringify(record, null, 2)}\n` },
+  ];
   try {
-    mkdirSync(directory, { recursive: true });
-    writeFileSync(files.spec, `${JSON.stringify(spec, null, 2)}\n`, "utf8");
-    writeFileSync(files.bom, `${JSON.stringify(bomDocument, null, 2)}\n`, "utf8");
-    writeFileSync(files.mass, `${JSON.stringify(massDocument, null, 2)}\n`, "utf8");
-    writeFileSync(files.drawing, render.svg, "utf8");
-    writeFileSync(files.variant, `${JSON.stringify(record, null, 2)}\n`, "utf8");
+    await io.writeFiles(root, fileWrites);
   } catch (error) {
-    return {
-      ok: false,
-      content: `Could not write variant files: ${error instanceof Error ? error.message : String(error)}.`,
-    };
+    return fail(
+      `Could not write variant files: ${error instanceof Error ? error.message : String(error)}.`,
+      "failed",
+      "filesystem",
+      "write variant artifacts",
+    );
   }
+  run.addStep({
+    toolOrEngine: "filesystem",
+    action: "write variant artifacts",
+    result: { count: fileWrites.length, root: io.relative(root) },
+    artifacts: Object.values(artifacts),
+  });
+
+  let objectId: string;
+  try {
+    const object = CreativeObjects.getInstance().create({
+      projectId,
+      kind: "product",
+      name: `${spec.title} · ${id}`,
+      parts: [],
+      data: {
+        projectId,
+        workflowId: run.record.id,
+        variantId: id,
+        identity: record.identity,
+        axes,
+        artifacts,
+        checks: record.checks,
+        mass: record.mass,
+      },
+      source: { tool: "flagship.variant", artifactId: id, artifactRevision: 1 },
+      provenance: { method: "flagship.variant (flagship engines)", derivedFrom: parentId ? [parentId] : [] },
+      checks: [{ name: "specification checks", ok: record.checks.fail === 0, detail: `${record.checks.pass}/${record.checks.total} checks pass` }],
+    });
+    objectId = object.id;
+    run.addStep({ toolOrEngine: "CreativeObjects", action: "save project design object", result: { objectId: object.id, projectId: object.projectId, kind: object.kind } });
+  } catch (error) {
+    return fail(
+      `Could not save the project design object: ${error instanceof Error ? error.message : String(error)}.`,
+      "failed",
+      "CreativeObjects",
+      "save project design object",
+    );
+  }
+  const finished = run.finish("succeeded");
+  const saved: FlagshipVariantRecord = { ...record, creativeObjectId: objectId, workflowItemId: finished.item?.id ?? null };
 
   return {
     ok: true,
@@ -393,8 +571,9 @@ function runFlagshipVariant(args: Record<string, unknown>): ToolExecutionResult 
       `Changed axes: ${record.changedAxes.length ? record.changedAxes.join(", ") : "none"}. ` +
       `${record.checks.pass}/${record.checks.total} checks pass; roll-up mass ${pkg.mass.sumG} g ` +
       `(${pkg.mass.reconciled ? "reconciled" : `delta ${pkg.mass.deltaG} g`}). ` +
-      `Files: ${artifacts.spec}, ${artifacts.bom}, ${artifacts.mass}, ${artifacts.drawing}, ${artifacts.variant}.`,
-    data: record,
+      `Files: ${artifacts.spec}, ${artifacts.bom}, ${artifacts.mass}, ${artifacts.drawing}, ${artifacts.variant}. ` +
+      `Project ${projectId}; saved object ${objectId}; workflow ${finished.record.id}.`,
+    data: saved,
   };
 }
 
@@ -430,11 +609,7 @@ export const FLAGSHIP_EXECUTORS: ToolExecutor[] = [
   {
     id: "flagship.product",
     parameters: PRODUCT_PARAMETERS,
-    run: async (args) => {
-      const product = productOf(args);
-      if (!product) return { ok: false, content: "product must be eeg-pendant or slime-vest. Nothing was written." };
-      return readProductPackage(product, outputRootOf(args));
-    },
+    run: async (args) => readProductPackage(args),
   },
   {
     id: "flagship.variant",

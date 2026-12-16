@@ -27,6 +27,7 @@ import { createSourceCatalogApi } from "./plugins/sourceCatalogApi.ts";
 import { createSelfViewApi } from "./plugins/selfViewApi.ts";
 import { createSelfJournalApi } from "./plugins/selfJournalApi.ts";
 import { createStudioApi, stopAllStudioBackends } from "./plugins/studioApi.ts";
+import { createProductWorkflowApi } from "./plugins/productWorkflowApi.ts";
 import { createAiProxyApi } from "./plugins/aiProxyApi.ts";
 import { createQuad9Api } from "./plugins/quad9Plugin.ts";
 import { createNekoApi } from "./plugins/nekoApi.ts";
@@ -291,6 +292,19 @@ export default defineConfig(({ mode, command }) => {
         name: "lelu-self-journal",
         configureServer(server: any) {
           createSelfJournalApi().attach(server.middlewares);
+        },
+      },
+
+      // Product workflow file bridge: product variation tools compute in the
+      // browser and write their real artefact files under artifacts/ through
+      // the same workspace root the Node runtime uses.
+      {
+        name: "lelu-product-workflow",
+        configureServer(server: any) {
+          createProductWorkflowApi({ workspaceRoot: process.cwd() }).attach(server.middlewares);
+        },
+        configurePreviewServer(server: any) {
+          createProductWorkflowApi({ workspaceRoot: process.cwd() }).attach(server.middlewares);
         },
       },
 

@@ -45,9 +45,11 @@ import { AGENT_TEMPLATES, agentFromTemplate } from "../src/core/agents/AgentTemp
 import { registerWorkshopTools, type WorkshopVariantRecord } from "../src/core/projects/workshop/WorkshopTools";
 import { registerFlagshipTools, type FlagshipVariantRecord } from "../src/core/projects/flagship/FlagshipTools";
 import type { CapabilityFamily } from "../src/core/tools/CapabilityFamilies";
+import ProjectStore from "../src/core/projects/ProjectStore";
 
 registerWorkshopTools();
 registerFlagshipTools();
+const projectId = ProjectStore.getInstance().create({ name: "P2 product tools test" }).id;
 
 const tmpRoot = mkdtempSync(join(process.cwd(), ".p2-test-"));
 after(() => rmSync(tmpRoot, { recursive: true, force: true }));
@@ -85,7 +87,7 @@ test("fashion variation tool chains three variants through the real dispatcher a
       name: "workshop_fashion_variation",
       arguments: {
         id: "test-fashion-v1",
-        outputRoot: tmpRoot,
+        projectId, outputRoot: tmpRoot,
         axes: { generation: 1, stage: "attempt", version: 1, temperatureC: 10, interfaceMm: 30, colorway: "midnight", configuration: "shell" },
       },
     },
@@ -117,7 +119,7 @@ test("fashion variation tool chains three variants through the real dispatcher a
       arguments: {
         id: "test-fashion-v2",
         parent: "test-fashion-v1",
-        outputRoot: tmpRoot,
+        projectId, outputRoot: tmpRoot,
         axes: { stage: "corrected", temperatureC: 5, colorway: "moss" },
       },
     },
@@ -141,7 +143,7 @@ test("fashion variation tool chains three variants through the real dispatcher a
       arguments: {
         id: "test-fashion-v3",
         parent: "test-fashion-v2",
-        outputRoot: tmpRoot,
+        projectId, outputRoot: tmpRoot,
         axes: { stage: "retained", temperatureC: 0, colorway: "sand" },
       },
     },
@@ -160,7 +162,7 @@ test("fashion variation tool chains three variants through the real dispatcher a
     {
       id: "p2-fashion-bad",
       name: "workshop_fashion_variation",
-      arguments: { parent: "test-fashion-v1", outputRoot: tmpRoot, axes: { generation: 2, stage: "attempt" } },
+      arguments: { parent: "test-fashion-v1", projectId, outputRoot: tmpRoot, axes: { generation: 2, stage: "attempt" } },
     },
     "t-p2-fashion",
     ctx,
@@ -178,7 +180,7 @@ test("jewellery variation tool chains three variants through the real dispatcher
       name: "workshop_jewellery_variation",
       arguments: {
         id: "test-jewellery-v1",
-        outputRoot: tmpRoot,
+        projectId, outputRoot: tmpRoot,
         axes: { generation: 2, stage: "attempt", version: 2, finish: "copper", configuration: "oval" },
       },
     },
@@ -199,7 +201,7 @@ test("jewellery variation tool chains three variants through the real dispatcher
     {
       id: "p2-jewellery-2",
       name: "workshop_jewellery_variation",
-      arguments: { id: "test-jewellery-v2", parent: "test-jewellery-v1", outputRoot: tmpRoot, axes: { stage: "corrected", finish: "oxidised" } },
+      arguments: { id: "test-jewellery-v2", parent: "test-jewellery-v1", projectId, outputRoot: tmpRoot, axes: { stage: "corrected", finish: "oxidised" } },
     },
     "t-p2-jewellery",
     ctx,
@@ -215,7 +217,7 @@ test("jewellery variation tool chains three variants through the real dispatcher
     {
       id: "p2-jewellery-3",
       name: "workshop_jewellery_variation",
-      arguments: { id: "test-jewellery-v3", parent: "test-jewellery-v2", outputRoot: tmpRoot, axes: { stage: "retained", finish: "brass" } },
+      arguments: { id: "test-jewellery-v3", parent: "test-jewellery-v2", projectId, outputRoot: tmpRoot, axes: { stage: "retained", finish: "brass" } },
     },
     "t-p2-jewellery",
     ctx,
@@ -232,7 +234,7 @@ test("jewellery variation tool chains three variants through the real dispatcher
     {
       id: "p2-jewellery-cross",
       name: "workshop_jewellery_variation",
-      arguments: { parent: "test-fashion-v1", outputRoot: tmpRoot, axes: { generation: 2, stage: "attempt" } },
+      arguments: { parent: "test-fashion-v1", projectId, outputRoot: tmpRoot, axes: { generation: 2, stage: "attempt" } },
     },
     "t-p2-jewellery",
     ctx,
@@ -244,7 +246,7 @@ test("jewellery variation tool chains three variants through the real dispatcher
 test("flagship product and variant tools run through the real dispatcher and keep the product identity", async () => {
   const ctx = contextFor(DESIGNER_SCOPE, "flagship product design variant with lineage");
   const packageResult = await dispatchToolCall(
-    { id: "p2-flagship-product", name: "flagship_product", arguments: { product: "eeg-pendant", outputRoot: tmpRoot } },
+    { id: "p2-flagship-product", name: "flagship_product", arguments: { product: "eeg-pendant", projectId, outputRoot: tmpRoot } },
     "t-p2-flagship",
     ctx,
   );
@@ -263,7 +265,7 @@ test("flagship product and variant tools run through the real dispatcher and kee
     {
       id: "p2-flagship-1",
       name: "flagship_variant",
-      arguments: { id: "test-flagship-v1", product: "eeg-pendant", outputRoot: tmpRoot, axes: { teardropHeightMm: 40 } },
+      arguments: { id: "test-flagship-v1", product: "eeg-pendant", projectId, outputRoot: tmpRoot, axes: { teardropHeightMm: 40 } },
     },
     "t-p2-flagship",
     ctx,
@@ -287,7 +289,7 @@ test("flagship product and variant tools run through the real dispatcher and kee
         id: "test-flagship-v2",
         product: "eeg-pendant",
         parent: "test-flagship-v1",
-        outputRoot: tmpRoot,
+        projectId, outputRoot: tmpRoot,
         axes: { wallMm: 1.2, sensorCount: 5 },
       },
     },
@@ -306,7 +308,7 @@ test("flagship product and variant tools run through the real dispatcher and kee
     {
       id: "p2-flagship-range",
       name: "flagship_variant",
-      arguments: { product: "eeg-pendant", outputRoot: tmpRoot, axes: { wallMm: 99 } },
+      arguments: { product: "eeg-pendant", projectId, outputRoot: tmpRoot, axes: { wallMm: 99 } },
     },
     "t-p2-flagship",
     ctx,
@@ -361,7 +363,7 @@ test("out-of-scope calls to the new tools are refused through the real dispatche
     {
       id: "p2-neg-fashion-flagship",
       name: "flagship_variant",
-      arguments: { product: "eeg-pendant", outputRoot: negRoot, axes: { teardropHeightMm: 40 } },
+      arguments: { product: "eeg-pendant", projectId, outputRoot: negRoot, axes: { teardropHeightMm: 40 } },
     },
     "t-p2-neg",
     fashionCtx,
@@ -376,7 +378,7 @@ test("out-of-scope calls to the new tools are refused through the real dispatche
     {
       id: "p2-neg-designer-fashion",
       name: "workshop_fashion_variation",
-      arguments: { id: "test-refused-fashion", outputRoot: negRoot, axes: { generation: 1, stage: "attempt" } },
+      arguments: { id: "test-refused-fashion", projectId, outputRoot: negRoot, axes: { generation: 1, stage: "attempt" } },
     },
     "t-p2-neg",
     designerCtx,
@@ -391,7 +393,7 @@ test("out-of-scope calls to the new tools are refused through the real dispatche
     {
       id: "p2-neg-builder-jewellery",
       name: "workshop_jewellery_variation",
-      arguments: { id: "test-refused-jewellery", outputRoot: negRoot, axes: { generation: 2, stage: "attempt" } },
+      arguments: { id: "test-refused-jewellery", projectId, outputRoot: negRoot, axes: { generation: 2, stage: "attempt" } },
     },
     "t-p2-neg",
     builderCtx,

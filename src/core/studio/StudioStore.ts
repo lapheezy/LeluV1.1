@@ -50,6 +50,8 @@ export interface StudioArtifact {
   updatedAt: number;
   /** The chat it was made in, so later messages there can refer to it. */
   conversationId?: string;
+  /** The workspace project this saved design belongs to. */
+  projectId?: string;
   revisions: Revision[];
   exports: ExportRecord[];
   /** An imported file: what it was, and the hash of the bytes as given. */
@@ -154,8 +156,15 @@ export default class StudioStore {
     return this.list().map(fromCreationArtifact);
   }
 
-  list(): StudioArtifact[] {
-    return [...this.artifacts.values()].sort((a, b) => b.updatedAt - a.updatedAt);
+  list(filter?: string | { projectId?: string }): StudioArtifact[] {
+    const projectId = typeof filter === "string" ? filter : filter?.projectId;
+    const all = [...this.artifacts.values()].sort((a, b) => b.updatedAt - a.updatedAt);
+    return projectId === undefined ? all : all.filter((artifact) => artifact.projectId === projectId);
+  }
+
+  /** Every saved artifact owned by one project. */
+  listForProject(projectId: string): StudioArtifact[] {
+    return this.list(projectId);
   }
 
   get(id: string): StudioArtifact | undefined {
@@ -190,7 +199,7 @@ export default class StudioStore {
     return pool.find((a) => a.title.toLowerCase() === lower) ?? pool.find((a) => a.title.toLowerCase().includes(lower));
   }
 
-  create(input: unknown, meta: { by?: string; note?: string; conversationId?: string } = {}): { ok: true; artifact: StudioArtifact } | { ok: false; reason: string } {
+  create(input: unknown, meta: { by?: string; note?: string; conversationId?: string; projectId?: string } = {}): { ok: true; artifact: StudioArtifact } | { ok: false; reason: string } {
     const n = normalizeSpec(input);
     if (!n.ok) return n;
     const now = Date.now();
@@ -201,6 +210,7 @@ export default class StudioStore {
       createdAt: now,
       updatedAt: now,
       conversationId: meta.conversationId,
+      ...(meta.projectId ? { projectId: meta.projectId } : {}),
       revisions: [{ rev: 1, spec: n.spec, at: now, note: meta.note ?? "created", by: meta.by ?? "lelu" }],
       exports: [],
     };
@@ -340,7 +350,7 @@ export default class StudioStore {
    * Open a file the user supplied. Its bytes are kept exactly as given;
    * what LÉLU can edit is a revision built from what the reader found.
    */
-  async importFile(name: string, bytes: Uint8Array, meta: { mime?: string; conversationId?: string } = {}):
+  async importFile(name: string, bytes: Uint8Array, meta: { mime?: string; conversationId?: string; projectId?: string } = {}):
     Promise<{ ok: true; artifact: StudioArtifact; read: ReadResult } | { ok: false; reason: string; read?: ReadResult }> {
     const format = formatOf(name, meta.mime);
     if (!format) return { ok: false, reason: `“${name}” is not a format the Studio reads (DOCX, PPTX, XLSX, PDF, CSV, Markdown, HTML, TXT, RTF)` };
@@ -353,7 +363,7 @@ export default class StudioStore {
     };
     if (spec.kind === "document" && spec.blocks.length === 0) spec.blocks.push({ type: "paragraph", text: "(no text could be read from this file)" });
     if (!spec.title?.trim()) spec.title = name.replace(/\.[^.]+$/, "");
-    const created = this.create(spec, { by: "import", note: `imported from ${name}`, conversationId: meta.conversationId });
+    const created = this.create(spec, { by: "import", note: `imported from ${name}`, conversationId: meta.conversationId, projectId: meta.projectId });
     if (!created.ok) return { ok: false, reason: created.reason, read };
     created.artifact.original = { name, format, sha256: await sha256Hex(bytes), size: bytes.length };
     this.files.set(`${created.artifact.id}#original`, bytes);

@@ -20,10 +20,12 @@
  * ==========================================================
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
 import ToolRegistry, { type ToolDefinition } from "../../tools/ToolRegistry";
 import type { ToolExecutionResult, ToolExecutor } from "../../tools/ToolDispatcher";
+import ProjectStore from "../ProjectStore";
+import { startProductWorkflow, ProductWorkflowTracker } from "../ProductWorkflow";
+import CreativeObjects from "../../couture/objects";
+import { variantFileIo, type VariantFileIo } from "../workflow/VariantFileIo";
 import type { DesignAttempt } from "./WorkshopTypes";
 import { designFashion, FASHION_DEFAULTS, type FashionStage } from "./Fashion";
 import {
@@ -37,7 +39,6 @@ import { COPPER_DEFAULTS, designCopper, type CopperStage } from "./Copper";
 import { lessonFor } from "./Workshop";
 import { renderDesign, type RenderOptions } from "./Visual";
 
-const DEFAULT_OUTPUT_ROOT = "artifacts/product-variants";
 const ID_RE = /^[a-z0-9][a-z0-9_-]{0,80}$/i;
 
 const OBJ = (properties: Record<string, unknown>, required: string[] = []): Record<string, unknown> => ({
@@ -61,9 +62,10 @@ const VARIATION_PARAMETERS = OBJ(
     }, ["generation"]),
     parent: { type: "string", description: "Parent variant id in the same outputRoot. Omit for a base variant." },
     id: { type: "string", description: "Optional variant id (letters, digits, hyphens, underscores). Generated from identity and axes when omitted." },
-    outputRoot: { type: "string", description: `Directory that holds one folder per variant. Default ${DEFAULT_OUTPUT_ROOT}.` },
+    projectId: { type: "string", description: "Owning project id. Required: every saved design run and object belongs to a project." },
+    outputRoot: { type: "string", description: "Directory that holds one folder per variant. Default artifacts/projects/<projectId>/product-variants." },
   },
-  ["axes"],
+  ["axes", "projectId"],
 );
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -84,16 +86,6 @@ function idHash(text: string): string {
   return hash.toString(16).padStart(8, "0");
 }
 
-function relativePath(absolute: string): string {
-  const rel = relative(process.cwd(), absolute);
-  return rel && !rel.startsWith("..") ? rel : absolute;
-}
-
-function outputRootOf(args: Record<string, unknown>): string {
-  const raw = strArg(args, "outputRoot").trim();
-  return resolve(process.cwd(), raw || DEFAULT_OUTPUT_ROOT);
-}
-
 type AxisValue = string | number | boolean;
 type AxisMap = Record<string, AxisValue>;
 
@@ -105,6 +97,10 @@ export interface WorkshopVariantIdentity {
 export interface WorkshopVariantRecord {
   kind: "workshop-fashion-variant" | "workshop-jewellery-variant";
   id: string;
+  projectId: string;
+  workflowId: string;
+  creativeObjectId?: string;
+  workflowItemId?: string | null;
   parent: string | null;
   identity: WorkshopVariantIdentity;
   axes: AxisMap;
@@ -182,18 +178,19 @@ function diffAxes(previous: AxisMap, next: AxisMap): { changedAxes: string[]; ax
   return { changedAxes, axisChanges };
 }
 
-function readParentRecord(
+async function readParentRecord(
+  io: VariantFileIo,
   root: string,
   parentId: string,
   expectedKind: WorkshopVariantRecord["kind"],
-): { ok: true; record: WorkshopVariantRecord } | { ok: false; content: string } {
+): Promise<{ ok: true; record: WorkshopVariantRecord } | { ok: false; content: string }> {
   if (!ID_RE.test(parentId)) return { ok: false, content: `"${parentId}" is not a valid parent variant id. Nothing was written.` };
-  const file = join(root, parentId, "variant.json");
-  if (!existsSync(file)) {
-    return { ok: false, content: `Parent variant "${parentId}" does not exist in ${relativePath(root)}. Nothing was written.` };
+  const file = io.join(root, parentId, "variant.json");
+  if (!(await io.exists(file))) {
+    return { ok: false, content: `Parent variant "${parentId}" does not exist in ${io.relative(root)}. Nothing was written.` };
   }
   try {
-    const parsed = JSON.parse(readFileSync(file, "utf8")) as WorkshopVariantRecord;
+    const parsed = JSON.parse(await io.readText(file)) as WorkshopVariantRecord;
     if (parsed.kind !== expectedKind || !parsed.identity || !isRecord(parsed.axes)) {
       return { ok: false, content: `Parent variant "${parentId}" is not a ${expectedKind} record. Nothing was written.` };
     }
@@ -325,28 +322,74 @@ function parseJewelleryAxes(raw: Record<string, unknown>, parent: WorkshopVarian
   return { ok: true, axes, previous: parent ? (parent.axes as AxisMap) : defaults };
 }
 
-function runVariation(product: "fashion" | "jewellery", args: Record<string, unknown>): ToolExecutionResult {
+async function runVariation(product: "fashion" | "jewellery", args: Record<string, unknown>): Promise<ToolExecutionResult> {
+  const toolId = `workshop.${product}.variation`;
+  const projectId = strArg(args, "projectId").trim();
+  if (!projectId) {
+    return { ok: false, content: "This tool belongs to a project: pass projectId. Nothing was written." };
+  }
+  const project = ProjectStore.getInstance().get(projectId);
+  if (!project) {
+    return { ok: false, content: `Project "${projectId}" does not exist. Nothing was written.` };
+  }
+
   const kind: WorkshopVariantRecord["kind"] = product === "fashion" ? "workshop-fashion-variant" : "workshop-jewellery-variant";
-  if (!isRecord(args.axes)) return { ok: false, content: "This tool needs a structured axes object. Nothing was written." };
+  const run: ProductWorkflowTracker = startProductWorkflow({
+    projectId,
+    tool: toolId,
+    title: `Product workflow · ${product} variation`,
+    product,
+  });
+  run.addStep({ toolOrEngine: "ProjectStore", action: "validate project", result: { projectId, projectName: project.name } });
+
+  const fail = (
+    content: string,
+    status: "failed" | "stopped" = "stopped",
+    toolOrEngine = "workshop/validate",
+    action = "validate variation request",
+  ): ToolExecutionResult => {
+    run.addStep({ toolOrEngine, action, status, reason: content });
+    run.finish(status, content);
+    return { ok: false, content };
+  };
+
+  if (!isRecord(args.axes)) return fail("This tool needs a structured axes object. Nothing was written.");
   const rawAxes = args.axes;
-  const root = outputRootOf(args);
+
+  let io: VariantFileIo;
+  try {
+    io = await variantFileIo();
+  } catch (error) {
+    return fail(
+      `Could not open the variant file writer: ${error instanceof Error ? error.message : String(error)}. Nothing was written.`,
+      "failed",
+      "filesystem",
+      "open variant file writer",
+    );
+  }
+  const root = io.resolveRoot(args, projectId);
+
   const parentId = strArg(args, "parent").trim() || null;
   const requestedId = strArg(args, "id").trim();
   if (requestedId && !ID_RE.test(requestedId)) {
-    return { ok: false, content: `"${requestedId}" is not a valid variant id (letters, digits, hyphens, underscores). Nothing was written.` };
+    return fail(`"${requestedId}" is not a valid variant id (letters, digits, hyphens, underscores). Nothing was written.`);
   }
 
   let parent: WorkshopVariantRecord | null = null;
   if (parentId) {
-    const found = readParentRecord(root, parentId, kind);
-    if (!found.ok) return found;
+    const found = await readParentRecord(io, root, parentId, kind);
+    if (!found.ok) return fail(found.content, "stopped", "filesystem", "read parent variant");
     parent = found.record;
   }
 
   const parsed = product === "fashion" ? parseFashionAxes(rawAxes, parent) : parseJewelleryAxes(rawAxes, parent);
-  if (!parsed.ok) return parsed;
+  if (!parsed.ok) return fail(parsed.content, "stopped", "workshop/validate", "parse variation axes");
   const { axes, previous } = parsed;
   const generation = axes.generation === 1 ? 1 : 2;
+  const engineName =
+    product === "fashion"
+      ? generation === 1 ? "workshop/Fashion.ts" : "workshop/Second.ts"
+      : generation === 1 ? "workshop/Copper.ts" : "workshop/Second.ts";
 
   let design: DesignAttempt;
   if (product === "fashion") {
@@ -377,21 +420,33 @@ function runVariation(product: "fashion" | "jewellery", args: Record<string, unk
       version: Number(axes.version),
     });
   }
+  run.addStep({
+    toolOrEngine: engineName,
+    action: "design variant",
+    result: {
+      domain: design.domain,
+      title: design.title,
+      generation,
+      version: design.version,
+      checks: { total: design.checks.length, pass: design.checks.filter((check) => check.status === "pass").length },
+    },
+  });
 
   const identity: WorkshopVariantIdentity = { domain: design.domain, title: design.title };
   if (parent) {
     if (parent.identity.domain !== identity.domain || parent.identity.title !== identity.title) {
-      return {
-        ok: false,
-        content:
-          `Variant would change product identity from "${parent.identity.domain} — ${parent.identity.title}" ` +
+      return fail(
+        `Variant would change product identity from "${parent.identity.domain} — ${parent.identity.title}" ` +
           `to "${identity.domain} — ${identity.title}". Nothing was written.`,
-      };
+        "stopped",
+        engineName,
+        "verify product identity",
+      );
     }
   }
 
   const id = requestedId || `${product}-g${generation}-${idHash(`${identity.domain}|${identity.title}|${JSON.stringify(axes)}|${parentId ?? "root"}`)}`;
-  if (id === parentId) return { ok: false, content: "A variant cannot be its own parent. Nothing was written." };
+  if (id === parentId) return fail("A variant cannot be its own parent. Nothing was written.", "stopped", "workshop/validate", "check lineage");
 
   const renderOptions: RenderOptions = product === "fashion"
     ? { variant: String(axes.colorway), configuration: String(axes.configuration) }
@@ -399,8 +454,24 @@ function runVariation(product: "fashion" | "jewellery", args: Record<string, unk
   const renders = renderDesign(design, renderOptions);
   const render = renders.find((entry) => entry.view === "front") ?? renders[0];
   if (!render) {
-    return { ok: false, content: "The existing drawing engine produced no drawing for this design. Nothing was written." };
+    return fail(
+      "The existing drawing engine produced no drawing for this design. Nothing was written.",
+      "failed",
+      "workshop/Visual.ts",
+      "render drawing",
+    );
   }
+  run.addStep({
+    toolOrEngine: "workshop/Visual.ts",
+    action: "render drawing",
+    result: {
+      view: render.view,
+      configuration: render.configuration,
+      hash: render.hash,
+      width: render.width,
+      height: render.height,
+    },
+  });
 
   const diff = diffAxes(previous, axes);
   const failures = design.checks.filter((check) => check.status === "fail");
@@ -418,23 +489,25 @@ function runVariation(product: "fashion" | "jewellery", args: Record<string, unk
     lessons.push({ checkId: flaw.checkId, id: lesson.id, title: lesson.title, principle: lesson.principle });
   }
 
-  const directory = join(root, id);
+  const directory = io.join(root, id);
   const files = {
-    variant: join(directory, "variant.json"),
-    spec: join(directory, "spec.json"),
-    bom: join(directory, "bom.json"),
-    mass: join(directory, "mass.json"),
-    drawing: join(directory, "drawing.svg"),
+    variant: io.join(directory, "variant.json"),
+    spec: io.join(directory, "spec.json"),
+    bom: io.join(directory, "bom.json"),
+    mass: io.join(directory, "mass.json"),
+    drawing: io.join(directory, "drawing.svg"),
   };
   const artifacts: WorkshopVariantRecord["artifacts"] = {
-    variant: relativePath(files.variant),
-    spec: relativePath(files.spec),
-    bom: relativePath(files.bom),
-    mass: relativePath(files.mass),
-    drawing: relativePath(files.drawing),
+    variant: io.relative(files.variant),
+    spec: io.relative(files.spec),
+    bom: io.relative(files.bom),
+    mass: io.relative(files.mass),
+    drawing: io.relative(files.drawing),
   };
 
   const bom = {
+    projectId,
+    workflowId: run.record.id,
     variantId: id,
     parent: parentId,
     identity,
@@ -448,6 +521,8 @@ function runVariation(product: "fashion" | "jewellery", args: Record<string, unk
     quantities: design.quantities,
   };
   const massDocument = {
+    projectId,
+    workflowId: run.record.id,
     variantId: id,
     parent: parentId,
     identity,
@@ -460,6 +535,8 @@ function runVariation(product: "fashion" | "jewellery", args: Record<string, unk
   const record: WorkshopVariantRecord = {
     kind,
     id,
+    projectId,
+    workflowId: run.record.id,
     parent: parentId,
     identity,
     axes,
@@ -497,19 +574,82 @@ function runVariation(product: "fashion" | "jewellery", args: Record<string, unk
     createdAt: Date.now(),
   };
 
+  const fileWrites = [
+    { path: files.spec, content: `${JSON.stringify({ projectId, workflowId: run.record.id, ...design }, null, 2)}\n` },
+    { path: files.bom, content: `${JSON.stringify(bom, null, 2)}\n` },
+    { path: files.mass, content: `${JSON.stringify(massDocument, null, 2)}\n` },
+    { path: files.drawing, content: render.svg },
+    { path: files.variant, content: `${JSON.stringify(record, null, 2)}\n` },
+  ];
   try {
-    mkdirSync(directory, { recursive: true });
-    writeFileSync(files.spec, `${JSON.stringify(design, null, 2)}\n`, "utf8");
-    writeFileSync(files.bom, `${JSON.stringify(bom, null, 2)}\n`, "utf8");
-    writeFileSync(files.mass, `${JSON.stringify(massDocument, null, 2)}\n`, "utf8");
-    writeFileSync(files.drawing, render.svg, "utf8");
-    writeFileSync(files.variant, `${JSON.stringify(record, null, 2)}\n`, "utf8");
+    await io.writeFiles(root, fileWrites);
   } catch (error) {
-    return {
-      ok: false,
-      content: `Could not write variant files: ${error instanceof Error ? error.message : String(error)}.`,
-    };
+    return fail(
+      `Could not write variant files: ${error instanceof Error ? error.message : String(error)}.`,
+      "failed",
+      "filesystem",
+      "write variant artifacts",
+    );
   }
+  run.addStep({
+    toolOrEngine: "filesystem",
+    action: "write variant artifacts",
+    result: { count: fileWrites.length, root: io.relative(root) },
+    artifacts: Object.values(artifacts),
+  });
+
+  let objectId: string;
+  try {
+    const object = CreativeObjects.getInstance().create({
+      projectId,
+      kind: product === "fashion" ? "garment" : "jewelry",
+      name: `${identity.title} · ${id}`,
+      parts: [],
+      data: {
+        projectId,
+        workflowId: run.record.id,
+        variantId: id,
+        domain: identity.domain,
+        parent: parentId,
+        axes,
+        artifacts,
+        checks: record.checks,
+        mass: record.mass,
+      },
+      source: { tool: toolId, artifactId: id, artifactRevision: 1 },
+      provenance: {
+        method: `${toolId} (${engineName})`,
+        derivedFrom: parentId ? [parentId] : [],
+      },
+      checks: [
+        {
+          name: "design engine checks",
+          ok: record.checks.fail === 0,
+          detail: `${record.checks.pass}/${record.checks.total} checks pass`,
+        },
+      ],
+    });
+    objectId = object.id;
+    run.addStep({
+      toolOrEngine: "CreativeObjects",
+      action: "save project design object",
+      result: { objectId: object.id, projectId: object.projectId, kind: object.kind },
+    });
+  } catch (error) {
+    return fail(
+      `Could not save the project design object: ${error instanceof Error ? error.message : String(error)}.`,
+      "failed",
+      "CreativeObjects",
+      "save project design object",
+    );
+  }
+
+  const finished = run.finish("succeeded");
+  const saved: WorkshopVariantRecord = {
+    ...record,
+    creativeObjectId: objectId,
+    workflowItemId: finished.item?.id ?? null,
+  };
 
   return {
     ok: true,
@@ -517,8 +657,9 @@ function runVariation(product: "fashion" | "jewellery", args: Record<string, unk
       `Variant ${id} (${identity.domain} — ${identity.title}), parent ${parentId ?? "none"}. ` +
       `Changed axes: ${diff.changedAxes.length ? diff.changedAxes.join(", ") : "none"}. ` +
       `${design.checks.filter((check) => check.status === "pass").length}/${design.checks.length} checks pass; ` +
-      `mass ${totalMass?.value ?? "unknown"} g. Files: ${artifacts.spec}, ${artifacts.bom}, ${artifacts.mass}, ${artifacts.drawing}, ${artifacts.variant}.`,
-    data: record,
+      `mass ${totalMass?.value ?? "unknown"} g. Files: ${artifacts.spec}, ${artifacts.bom}, ${artifacts.mass}, ${artifacts.drawing}, ${artifacts.variant}. ` +
+      `Project ${projectId}; saved object ${objectId}; workflow ${finished.record.id}.`,
+    data: saved,
   };
 }
 
