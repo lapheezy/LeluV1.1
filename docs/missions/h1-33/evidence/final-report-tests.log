@@ -1,0 +1,41 @@
+✔ lesson-09 is short enough to inject, and prints the skeleton first (0.99177ms)
+✔ the brief drops the tooling footer, which is not a requirement (0.23285ms)
+✔ exports are read as values and types, separately (0.89501ms)
+✔ a requirement sentence names the module's work; a bookkeeping sentence does not (0.511547ms)
+✔ a default export is named and imported as a default, not as a named export (0.221806ms)
+✔ quoted strings are taken whole and once (0.237416ms)
+✔ a test file that follows all five steps scores 5/5 (0.492693ms)
+✔ a missing number, a missing quoted string or a type on a value import each cost one point (0.21514ms)
+✔ a file that is not red on the broken copy cannot pass (0.754497ms)
+✔ the reply's first fenced block is the test file (0.251469ms)
+✔ a real commit pair mines into a task with its brief and its own test (14.226375ms)
+✔ a reply cut at the token ceiling is not accepted as a complete test file (0.162747ms)
+✔ PART 38: stated lines are copied from the test's own assertions, with arguments and expected value (0.527288ms)
+✔ PART 38: a trial scores only the stated lines, and a line passes only when its exact call and value are asserted (0.546622ms)
+✔ PART 40: a stated line parses into function, arguments and literal expected value (0.691625ms)
+✔ PART 40: the probe imports the module and calls the function, never reading a test file's text (0.223448ms)
+✔ PART 40: executed rows score each line by the returned value and the red/green check (0.49126ms)
+✔ PART 38: the contract brief states the lines and the writer's prompt contains them exactly (0.667846ms)
+✔ PART 41: the contract brief names the module path and called exports at the top and takes self-contained override lines (0.605278ms)
+✔ PART 41: the probe reports whether the module imported, and the marker parses (0.197323ms)
+[perf] APP_START @ 1000ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ every capability claim names implementation and verification that exist (0.883453ms)
+✔ a capability with no evidence cannot be called operational (3.003764ms)
+✔ a resolved limitation retires its recommendation and keeps its record (2.620849ms)
+✔ reconciliation is idempotent: a second pass changes nothing (1.24435ms)
+✔ duplicate recommendations collapse, the oldest keeps the work (1.115471ms)
+✔ a verified improvement is not outstanding; a regression reopens it (2.195135ms)
+✔ the self-model no longer reports limitations the system resolved (0.664015ms)
+✔ the journal is development memory: missions, commits and evidence (0.171507ms)
+✔ her answers agree with the registry, the journal and the queue (1.392244ms)
+✔ a stale proposal cannot be resurrected by re-deriving its status (0.17259ms)
+✔ the improvement cycle runs identify → reassess and executes nothing when unasked (23.008453ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1534.113409
