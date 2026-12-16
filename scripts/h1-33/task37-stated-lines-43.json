@@ -1,0 +1,10 @@
+[
+  "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+  "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+  "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+  "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+  "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+  "planPath([2,4],[3,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[3,5]]",
+  "planPath([3,3],[-3,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[-3,0]]",
+  "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:0,radius:4}],0.38,null) -> null"
+]

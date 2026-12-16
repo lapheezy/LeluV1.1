@@ -317,6 +317,18 @@
         "If no candidate passes, the verdict is NOT PASS first line; do not run a lesson arm as if the task were kept, and do not claim transfer. If a lesson arm is run only to complete a 10-trial record, label it as rejected-screen diagnostic and record any refusal/stop honestly.",
         "Save generated tests/logs under docs/missions/h1-33/evidence/part42-trials/ with assertion counts and per-trial yes/no for passing test calls a stated function and compares returned value; state missing trials when a refusal stops the run."
       ]
+    },
+    {
+      "id": "integration-branch-hard-candidate-pass-task34",
+      "title": "Widen the source to the integration branch, drop briefs over 4,000 chars, and screen harder candidates",
+      "kind": "rule",
+      "why": "PART 43 mined integration/m16-3-wp05-reconciliation (head d92ec0c6), screened five candidates control-only on the locked Groq lane (tasks 33 5/5, 28 5/5, 29 5/5, 32 4/5 rejected), and kept task 34 RepositoryAnalyzers (75f104dbfc) at control 0/5; lesson arm passed 5/5 = 1.00, gap 1.00 > spread 0.00, PASS. Brief 3,105 chars; self-check good 14/14 broken 14/14; 10 tests/logs in part43-trials.",
+      "steps": [
+        "Mine fix commits from integration/m16-3-wp05-reconciliation, requiring parent module to exist and exactly one test file changed; prefer modules with two or more changed exported functions or edge cases.",
+        "Build self-contained literal lines and run --self-check-only before any call; check fixture valid and brief length under about 4,000 chars; drop candidates that fail fixture or exceed 4,000.",
+        "Run control-only screens sequentially on the locked lane until one passes control <= 1/5; stop at the first kept candidate, then run its 5 lesson trials with lesson-09 unedited and scoring by test exit only.",
+        "Save 10 tests/logs with assertion counts and per-trial stated-function/returned-value checks; report NOT PASS first line if the bar is missed, otherwise PASS."
+      ]
     }
   ]
 }

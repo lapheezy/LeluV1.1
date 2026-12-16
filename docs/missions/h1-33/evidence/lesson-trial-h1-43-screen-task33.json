@@ -1,0 +1,1280 @@
+{
+ "at": "2026-12-16T16:05:13.614Z",
+ "label": "h1-43-screen-task33",
+ "task": {
+  "id": "task-33",
+  "fix": "f3f312bd35",
+  "parent": "ff41d92c9caef6355b97838292a25764d8dd0952",
+  "path": "src/core/engineering/InternalEngineeringWorkflow.ts",
+  "testPath": "tests/h1-10-mutation.test.ts",
+  "brief": "The module path is src/core/engineering/InternalEngineeringWorkflow.ts. The stated lines call these exported names from the good copy: numberedWindow (lines 1, 2, 3, 4, 5, 6, 7, 8).\n\nLet her edits name lines and measure what that fixes\n\nH1.9 lost five consecutive attempts to search anchors that matched zero\ntimes, and a 3B model cannot reproduce a long line verbatim. Files are now\nshown as one numbered window of their real lines, and edits may name a line\nrange instead of quoting source; refusals stay bounded and quote the real\nlines. Measured on the same file: the same model fails verbatim anchors and\nproduces an applied, parsing edit by line range. Her full cycle still returns\n0 revisions, recorded as it stands. Baseline and final suites match exactly,\nthe only delta being this mission's ten tooling tests.\n\nThe public API, same name and signature: export function numberedWindow( content: string, focus = \"\", maxLines = 150, ):; export function applyGeneratedEdits( originals: Record<string, string>, edits: GeneratedEdit[], ):.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}\n- numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}\n- numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}\n- numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}\n- numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}\n- numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}\n- numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}\n- numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+  "requirements": [
+   "Her full cycle still returns 0 revisions, recorded as it stands.",
+   "Baseline and final suites match exactly, the only delta being this mission's ten tooling tests.",
+   "The public API, same name and signature: export function numberedWindow( content: string, focus = \"\", maxLines = 150, ):; export function applyGeneratedEdits( originals: Record<string, string>, edits: GeneratedEdit[], ):.",
+   "The test must assert numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}.",
+   "The test must assert numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}.",
+   "The test must assert numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}.",
+   "The test must assert numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}.",
+   "The test must assert numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}.",
+   "The test must assert numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}.",
+   "The test must assert numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}.",
+   "The test must assert numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}."
+  ],
+  "exports": [
+   "MAX_FILE_CHARS",
+   "extractJsonObject",
+   "normalizeProjectPath",
+   "importSpecifier",
+   "rankCandidatePaths",
+   "numberedWindow",
+   "takesWholeLines",
+   "duplicatesFollowingText",
+   "nearestSourceLines",
+   "applyGeneratedEdits",
+   "runInternalEngineering"
+  ],
+  "types": [
+   "AttributionActor",
+   "AttributionEntry",
+   "CheckResult",
+   "DiffEntry",
+   "IsolatedCopy",
+   "CopyFactory",
+   "WorkflowDeps",
+   "WorkflowStatus",
+   "WorkflowCheck",
+   "ApprovalRequest",
+   "InternalRunResult",
+   "RunFailureKind",
+   "ModelReplyRecord",
+   "GeneratedEdit"
+  ],
+  "expectedLines": [
+   "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+   "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+   "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+   "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}",
+   "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}",
+   "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}",
+   "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}",
+   "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function numberedWindow( content: string, focus = \"\", maxLines = 150, ):; export function applyGeneratedEdits( originals: Record<string, string>, edits: GeneratedEdit[], ):."
+  ],
+  "lineSentences": [
+   "The test must assert numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}.",
+   "The test must assert numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}.",
+   "The test must assert numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}.",
+   "The test must assert numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}.",
+   "The test must assert numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}.",
+   "The test must assert numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}.",
+   "The test must assert numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}.",
+   "The test must assert numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}."
+  ],
+  "expectedLines": [
+   "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+   "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+   "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+   "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}",
+   "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}",
+   "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}",
+   "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}",
+   "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}"
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { numberedWindow } from \"../src/core/engineering/InternalEngineeringWorkflow\";\n// import type { <types> } from \"../src/core/engineering/InternalEngineeringWorkflow\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 880
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task33-fixture-red/tests/h1-10-mutation.test.ts:28\n  numberedWindow,\n  ^\nSyntaxError: The requested module '../src/core/engineering/InternalEngineeringWorkflow' does not provide an export named 'numberedWindow'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/h1-10-mutation.test.ts (141.326266ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 150.3658\n\n✖ failing tests:\n\ntest at tests/h1-10-mutation.test.ts:1:1\n✖ tests/h1-10-mutation.test.ts (141.326266ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "▶ line-addressed edits\n  ✔ replaces exactly the named range and leaves every other line untouched (1.10053ms)\n  ✔ deletes a range when replaceLines is empty (0.166641ms)\n  ✔ refuses a range outside the file and shows the real numbered lines (0.289043ms)\n  ✔ refuses an edit built against stale source instead of applying it in the wrong place (0.119927ms)\n  ✔ refuses a replacement that re-imports a module the file already imports (0.149865ms)\n  ✔ refuses a range too large to review (0.150382ms)\n  ✔ applies a line edit and a new file in one set (0.651599ms)\n✔ line-addressed edits (3.858529ms)\n▶ exact anchors (kept strict)\n  ✔ still refuses an anchor that matches nothing, and quotes the closest real lines (0.399208ms)\n  ✔ refuses an anchor that matches twice, naming the ambiguity (0.137756ms)\n✔ exact anchors (kept strict) (0.727553ms)\n▶ numbered windows\n  ✔ numbers the file's real lines and centres the window on the objective (0.587597ms)\n✔ numbered windows (0.667532ms)\nℹ tests 10\nℹ suites 3\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 177.173335\n"
+  }
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 8,
+  "lines": [
+   "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+   "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+   "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+   "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}",
+   "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}",
+   "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}",
+   "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}",
+   "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}"
+  ],
+  "modulePath": "src/core/engineering/InternalEngineeringWorkflow.ts",
+  "calledExports": [
+   "numberedWindow"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 2,
+     "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 3,
+     "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 4,
+     "line": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 5,
+     "line": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 6,
+     "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 7,
+     "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 8,
+     "line": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    }
+   ],
+   "passed": 8,
+   "total": 8,
+   "rowsFound": 8
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+     "passed": false,
+     "error": "TypeError: mod.numberedWindow is not a function",
+     "detail": "execution failed: TypeError: mod.numberedWindow is not a function"
+    },
+    {
+     "index": 2,
+     "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+     "passed": false,
+     "error": "TypeError: mod.numberedWindow is not a function",
+     "detail": "execution failed: TypeError: mod.numberedWindow is not a function"
+    },
+    {
+     "index": 3,
+     "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+     "passed": false,
+     "error": "TypeError: mod.numberedWindow is not a function",
+     "detail": "execution failed: TypeError: mod.numberedWindow is not a function"
+    },
+    {
+     "index": 4,
+     "line": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}",
+     "passed": false,
+     "error": "TypeError: mod.numberedWindow is not a function",
+     "detail": "execution failed: TypeError: mod.numberedWindow is not a function"
+    },
+    {
+     "index": 5,
+     "line": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}",
+     "passed": false,
+     "error": "TypeError: mod.numberedWindow is not a function",
+     "detail": "execution failed: TypeError: mod.numberedWindow is not a function"
+    },
+    {
+     "index": 6,
+     "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}",
+     "passed": false,
+     "error": "TypeError: mod.numberedWindow is not a function",
+     "detail": "execution failed: TypeError: mod.numberedWindow is not a function"
+    },
+    {
+     "index": 7,
+     "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}",
+     "passed": false,
+     "error": "TypeError: mod.numberedWindow is not a function",
+     "detail": "execution failed: TypeError: mod.numberedWindow is not a function"
+    },
+    {
+     "index": 8,
+     "line": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+     "passed": false,
+     "error": "TypeError: mod.numberedWindow is not a function",
+     "detail": "execution failed: TypeError: mod.numberedWindow is not a function"
+    }
+   ],
+   "passed": 0,
+   "total": 8,
+   "rowsFound": 8
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 4543,
+      "chars": 3118
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyGeneratedEdits, numberedWindow } from \"../src/core/engineering/InternalEngineeringWorkflow\";\nimport type {\n  AttributionActor,\n  AttributionEntry,\n  CheckResult,\n  DiffEntry,\n  IsolatedCopy,\n  CopyFactory,\n  WorkflowDeps,\n  WorkflowStatus,\n  WorkflowCheck,\n  ApprovalRequest,\n  InternalRunResult,\n  RunFailureKind,\n  ModelReplyRecord,\n  GeneratedEdit,\n} from \"../src/core/engineering/InternalEngineeringWorkflow\";\n\ntest(\"numberedWindow basic cases\", () => {\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"\", \"\", 40),\n    { text: \"1| \", from: 1, to: 1, totalLines: 1 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"one\\ntwo\", \"one\", 40),\n    { text: \"1| one\\n2| two\", from: 1, to: 2, totalLines: 2 }\n  );\n\n  const longContent = [\n    \"filler line 1\",\"filler line 2\",\"filler line 3\",\"filler line 4\",\"filler line 5\",\n    \"filler line 6\",\"filler line 7\",\"filler line 8\",\"filler line 9\",\"filler line 10\",\n    \"filler line 11\",\"filler line 12\",\"filler line 13\",\"filler line 14\",\"filler line 15\",\n    \"filler line 16\",\"filler line 17\",\"filler line 18\",\"filler line 19\",\"target here\",\n    \"filler line 21\",\"filler line 22\",\"filler line 23\",\"filler line 24\",\"filler line 25\"\n  ].join(\"\\n\");\n\n  assert.deepStrictEqual(\n    numberedWindow(longContent, \"target\", 20),\n    {\n      text:\n        \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n\" +\n        \"11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n\" +\n        \"16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n\" +\n        \"21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\",\n      from: 6,\n      to: 25,\n      totalLines: 25,\n    }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(longContent, \"missing\", 20),\n    {\n      text:\n        \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n\" +\n        \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n\" +\n        \"11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n\" +\n        \"16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\",\n      from: 1,\n      to: 20,\n      totalLines: 25,\n    }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3),\n    { text: \"1| line one\\n2| line two\\n3| line three\", from: 1, to: 3, totalLines: 3 }\n  );\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 8,
+     "total": 8,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 2": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 3": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 4": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}: pass (returned [object Object]; expected [object Object])",
+      "line 5": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}: pass (returned [object Object]; expected [object Object])",
+      "line 6": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}: pass (returned [object Object]; expected [object Object])",
+      "line 7": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}: pass (returned [object Object]; expected [object Object])",
+      "line 8": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task33-control-1-red/tests/lesson-trial-control-1.test.ts:3\nimport { applyGeneratedEdits, numberedWindow } from \"../src/core/engineering/InternalEngineeringWorkflow\";\n                              ^\nSyntaxError: The requested module '../src/core/engineering/InternalEngineeringWorkflow' does not provide an export named 'numberedWindow'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-1.test.ts (130.240356ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 137.765711\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1\n✖ tests/lesson-trial-control-1.test.ts (130.240356ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ numberedWindow basic cases (1.187142ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 132.705448\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:01:49.489Z",
+    "endedAt": "2026-12-16T16:01:55.935Z",
+    "minutes": 0.11
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2642,
+      "chars": 3141
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyGeneratedEdits, numberedWindow } from \"../src/core/engineering/InternalEngineeringWorkflow\";\nimport type {\n  AttributionActor,\n  AttributionEntry,\n  CheckResult,\n  DiffEntry,\n  IsolatedCopy,\n  CopyFactory,\n  WorkflowDeps,\n  WorkflowStatus,\n  WorkflowCheck,\n  ApprovalRequest,\n  InternalRunResult,\n  RunFailureKind,\n  ModelReplyRecord,\n  GeneratedEdit,\n} from \"../src/core/engineering/InternalEngineeringWorkflow\";\n\ntest(\"numberedWindow basic cases\", () => {\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"\", \"\", 40),\n    { text: \"1| \", from: 1, to: 1, totalLines: 1 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"one\\ntwo\", \"one\", 40),\n    { text: \"1| one\\n2| two\", from: 1, to: 2, totalLines: 2 }\n  );\n\n  const longContent = [\n    \"filler line 1\",\n    \"filler line 2\",\n    \"filler line 3\",\n    \"filler line 4\",\n    \"filler line 5\",\n    \"filler line 6\",\n    \"filler line 7\",\n    \"filler line 8\",\n    \"filler line 9\",\n    \"filler line 10\",\n    \"filler line 11\",\n    \"filler line 12\",\n    \"filler line 13\",\n    \"filler line 14\",\n    \"filler line 15\",\n    \"filler line 16\",\n    \"filler line 17\",\n    \"filler line 18\",\n    \"filler line 19\",\n    \"target here\",\n    \"filler line 21\",\n    \"filler line 22\",\n    \"filler line 23\",\n    \"filler line 24\",\n    \"filler line 25\",\n  ].join(\"\\n\");\n\n  assert.deepStrictEqual(\n    numberedWindow(longContent, \"target\", 20),\n    {\n      text:\n        \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\",\n      from: 6,\n      to: 25,\n      totalLines: 25,\n    }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(longContent, \"missing\", 20),\n    {\n      text:\n        \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\",\n      from: 1,\n      to: 20,\n      totalLines: 25,\n    }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3),\n    { text: \"1| line one\\n2| line two\\n3| line three\", from: 1, to: 3, totalLines: 3 }\n  );\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 8,
+     "total": 8,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 2": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 3": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 4": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}: pass (returned [object Object]; expected [object Object])",
+      "line 5": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}: pass (returned [object Object]; expected [object Object])",
+      "line 6": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}: pass (returned [object Object]; expected [object Object])",
+      "line 7": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}: pass (returned [object Object]; expected [object Object])",
+      "line 8": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task33-control-2-red/tests/lesson-trial-control-2.test.ts:3\nimport { applyGeneratedEdits, numberedWindow } from \"../src/core/engineering/InternalEngineeringWorkflow\";\n                              ^\nSyntaxError: The requested module '../src/core/engineering/InternalEngineeringWorkflow' does not provide an export named 'numberedWindow'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-2.test.ts (123.333234ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.740393\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:1\n✖ tests/lesson-trial-control-2.test.ts (123.333234ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ numberedWindow basic cases (1.1895ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 130.840738\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:02:40.943Z",
+    "endedAt": "2026-12-16T16:02:45.386Z",
+    "minutes": 0.07
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2653,
+      "chars": 3141
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyGeneratedEdits, numberedWindow } from \"../src/core/engineering/InternalEngineeringWorkflow\";\nimport type {\n  AttributionActor,\n  AttributionEntry,\n  CheckResult,\n  DiffEntry,\n  IsolatedCopy,\n  CopyFactory,\n  WorkflowDeps,\n  WorkflowStatus,\n  WorkflowCheck,\n  ApprovalRequest,\n  InternalRunResult,\n  RunFailureKind,\n  ModelReplyRecord,\n  GeneratedEdit,\n} from \"../src/core/engineering/InternalEngineeringWorkflow\";\n\ntest(\"numberedWindow basic cases\", () => {\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"\", \"\", 40),\n    { text: \"1| \", from: 1, to: 1, totalLines: 1 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"one\\ntwo\", \"one\", 40),\n    { text: \"1| one\\n2| two\", from: 1, to: 2, totalLines: 2 }\n  );\n\n  const longContent = [\n    \"filler line 1\",\n    \"filler line 2\",\n    \"filler line 3\",\n    \"filler line 4\",\n    \"filler line 5\",\n    \"filler line 6\",\n    \"filler line 7\",\n    \"filler line 8\",\n    \"filler line 9\",\n    \"filler line 10\",\n    \"filler line 11\",\n    \"filler line 12\",\n    \"filler line 13\",\n    \"filler line 14\",\n    \"filler line 15\",\n    \"filler line 16\",\n    \"filler line 17\",\n    \"filler line 18\",\n    \"filler line 19\",\n    \"target here\",\n    \"filler line 21\",\n    \"filler line 22\",\n    \"filler line 23\",\n    \"filler line 24\",\n    \"filler line 25\",\n  ].join(\"\\n\");\n\n  assert.deepStrictEqual(\n    numberedWindow(longContent, \"target\", 20),\n    {\n      text:\n        \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\",\n      from: 6,\n      to: 25,\n      totalLines: 25,\n    }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(longContent, \"missing\", 20),\n    {\n      text:\n        \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\",\n      from: 1,\n      to: 20,\n      totalLines: 25,\n    }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3),\n    { text: \"1| line one\\n2| line two\\n3| line three\", from: 1, to: 3, totalLines: 3 }\n  );\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 8,
+     "total": 8,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 2": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 3": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 4": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}: pass (returned [object Object]; expected [object Object])",
+      "line 5": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}: pass (returned [object Object]; expected [object Object])",
+      "line 6": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}: pass (returned [object Object]; expected [object Object])",
+      "line 7": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}: pass (returned [object Object]; expected [object Object])",
+      "line 8": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task33-control-3-red/tests/lesson-trial-control-3.test.ts:3\nimport { applyGeneratedEdits, numberedWindow } from \"../src/core/engineering/InternalEngineeringWorkflow\";\n                              ^\nSyntaxError: The requested module '../src/core/engineering/InternalEngineeringWorkflow' does not provide an export named 'numberedWindow'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-3.test.ts (110.785567ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 116.952511\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:1\n✖ tests/lesson-trial-control-3.test.ts (110.785567ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ numberedWindow basic cases (1.912963ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 145.679283\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:03:30.387Z",
+    "endedAt": "2026-12-16T16:03:34.790Z",
+    "minutes": 0.07
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2761,
+      "chars": 3323
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyGeneratedEdits, numberedWindow } from \"../src/core/engineering/InternalEngineeringWorkflow\";\nimport type {\n  AttributionActor,\n  AttributionEntry,\n  CheckResult,\n  DiffEntry,\n  IsolatedCopy,\n  CopyFactory,\n  WorkflowDeps,\n  WorkflowStatus,\n  WorkflowCheck,\n  ApprovalRequest,\n  InternalRunResult,\n  RunFailureKind,\n  ModelReplyRecord,\n  GeneratedEdit,\n} from \"../src/core/engineering/InternalEngineeringWorkflow\";\n\ntest(\"numberedWindow basic cases\", () => {\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40),\n    {\n      text: \"1| alpha\\n2| beta\\n3| gamma\",\n      from: 1,\n      to: 3,\n      totalLines: 3,\n    },\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40),\n    {\n      text: \"1| alpha\\n2| beta\\n3| gamma\",\n      from: 1,\n      to: 3,\n      totalLines: 3,\n    },\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2),\n    {\n      text: \"1| alpha\\n2| beta\\n3| gamma\",\n      from: 1,\n      to: 3,\n      totalLines: 3,\n    },\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"\", \"\", 40),\n    {\n      text: \"1| \",\n      from: 1,\n      to: 1,\n      totalLines: 1,\n    },\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"one\\ntwo\", \"one\", 40),\n    {\n      text: \"1| one\\n2| two\",\n      from: 1,\n      to: 2,\n      totalLines: 2,\n    },\n  );\n\n  const longContent = [\n    \"filler line 1\",\n    \"filler line 2\",\n    \"filler line 3\",\n    \"filler line 4\",\n    \"filler line 5\",\n    \"filler line 6\",\n    \"filler line 7\",\n    \"filler line 8\",\n    \"filler line 9\",\n    \"filler line 10\",\n    \"filler line 11\",\n    \"filler line 12\",\n    \"filler line 13\",\n    \"filler line 14\",\n    \"filler line 15\",\n    \"filler line 16\",\n    \"filler line 17\",\n    \"filler line 18\",\n    \"filler line 19\",\n    \"target here\",\n    \"filler line 21\",\n    \"filler line 22\",\n    \"filler line 23\",\n    \"filler line 24\",\n    \"filler line 25\",\n  ].join(\"\\n\");\n\n  assert.deepStrictEqual(\n    numberedWindow(longContent, \"target\", 20),\n    {\n      text:\n        \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\",\n      from: 6,\n      to: 25,\n      totalLines: 25,\n    },\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(longContent, \"missing\", 20),\n    {\n      text:\n        \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\",\n      from: 1,\n      to: 20,\n      totalLines: 25,\n    },\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3),\n    {\n      text: \"1| line one\\n2| line two\\n3| line three\",\n      from: 1,\n      to: 3,\n      totalLines: 3,\n    },\n  );\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 8,
+     "total": 8,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 2": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 3": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 4": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}: pass (returned [object Object]; expected [object Object])",
+      "line 5": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}: pass (returned [object Object]; expected [object Object])",
+      "line 6": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}: pass (returned [object Object]; expected [object Object])",
+      "line 7": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}: pass (returned [object Object]; expected [object Object])",
+      "line 8": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task33-control-4-red/tests/lesson-trial-control-4.test.ts:3\nimport { applyGeneratedEdits, numberedWindow } from \"../src/core/engineering/InternalEngineeringWorkflow\";\n                              ^\nSyntaxError: The requested module '../src/core/engineering/InternalEngineeringWorkflow' does not provide an export named 'numberedWindow'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-4.test.ts (114.498374ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.710939\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:1\n✖ tests/lesson-trial-control-4.test.ts (114.498374ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ numberedWindow basic cases (1.914968ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 147.203811\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:04:19.791Z",
+    "endedAt": "2026-12-16T16:04:24.326Z",
+    "minutes": 0.08
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2530,
+      "chars": 3118
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { applyGeneratedEdits, numberedWindow } from \"../src/core/engineering/InternalEngineeringWorkflow\";\nimport type {\n  AttributionActor,\n  AttributionEntry,\n  CheckResult,\n  DiffEntry,\n  IsolatedCopy,\n  CopyFactory,\n  WorkflowDeps,\n  WorkflowStatus,\n  WorkflowCheck,\n  ApprovalRequest,\n  InternalRunResult,\n  RunFailureKind,\n  ModelReplyRecord,\n  GeneratedEdit,\n} from \"../src/core/engineering/InternalEngineeringWorkflow\";\n\ntest(\"numberedWindow basic cases\", () => {\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2),\n    { text: \"1| alpha\\n2| beta\\n3| gamma\", from: 1, to: 3, totalLines: 3 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"\", \"\", 40),\n    { text: \"1| \", from: 1, to: 1, totalLines: 1 }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"one\\ntwo\", \"one\", 40),\n    { text: \"1| one\\n2| two\", from: 1, to: 2, totalLines: 2 }\n  );\n\n  const longContent = [\n    \"filler line 1\",\"filler line 2\",\"filler line 3\",\"filler line 4\",\"filler line 5\",\n    \"filler line 6\",\"filler line 7\",\"filler line 8\",\"filler line 9\",\"filler line 10\",\n    \"filler line 11\",\"filler line 12\",\"filler line 13\",\"filler line 14\",\"filler line 15\",\n    \"filler line 16\",\"filler line 17\",\"filler line 18\",\"filler line 19\",\"target here\",\n    \"filler line 21\",\"filler line 22\",\"filler line 23\",\"filler line 24\",\"filler line 25\"\n  ].join(\"\\n\");\n\n  assert.deepStrictEqual(\n    numberedWindow(longContent, \"target\", 20),\n    {\n      text:\n        \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n\" +\n        \"11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n\" +\n        \"16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n\" +\n        \"21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\",\n      from: 6,\n      to: 25,\n      totalLines: 25,\n    }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(longContent, \"missing\", 20),\n    {\n      text:\n        \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n\" +\n        \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n\" +\n        \"11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n\" +\n        \"16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\",\n      from: 1,\n      to: 20,\n      totalLines: 25,\n    }\n  );\n\n  assert.deepStrictEqual(\n    numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3),\n    { text: \"1| line one\\n2| line two\\n3| line three\", from: 1, to: 3, totalLines: 3 }\n  );\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 8,
+     "total": 8,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 2": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"beta\", 40) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 3": "numberedWindow(\"alpha\\nbeta\\ngamma\", \"\", 2) -> {\"text\": \"1| alpha\\n2| beta\\n3| gamma\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "line 4": "numberedWindow(\"\", \"\", 40) -> {\"text\": \"1| \", \"from\": 1, \"to\": 1, \"totalLines\": 1}: pass (returned [object Object]; expected [object Object])",
+      "line 5": "numberedWindow(\"one\\ntwo\", \"one\", 40) -> {\"text\": \"1| one\\n2| two\", \"from\": 1, \"to\": 2, \"totalLines\": 2}: pass (returned [object Object]; expected [object Object])",
+      "line 6": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"target\", 20) -> {\"text\": \"6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\\n21| filler line 21\\n22| filler line 22\\n23| filler line 23\\n24| filler line 24\\n25| filler line 25\", \"from\": 6, \"to\": 25, \"totalLines\": 25}: pass (returned [object Object]; expected [object Object])",
+      "line 7": "numberedWindow(\"filler line 1\\nfiller line 2\\nfiller line 3\\nfiller line 4\\nfiller line 5\\nfiller line 6\\nfiller line 7\\nfiller line 8\\nfiller line 9\\nfiller line 10\\nfiller line 11\\nfiller line 12\\nfiller line 13\\nfiller line 14\\nfiller line 15\\nfiller line 16\\nfiller line 17\\nfiller line 18\\nfiller line 19\\ntarget here\\nfiller line 21\\nfiller line 22\\nfiller line 23\\nfiller line 24\\nfiller line 25\", \"missing\", 20) -> {\"text\": \"1| filler line 1\\n2| filler line 2\\n3| filler line 3\\n4| filler line 4\\n5| filler line 5\\n6| filler line 6\\n7| filler line 7\\n8| filler line 8\\n9| filler line 9\\n10| filler line 10\\n11| filler line 11\\n12| filler line 12\\n13| filler line 13\\n14| filler line 14\\n15| filler line 15\\n16| filler line 16\\n17| filler line 17\\n18| filler line 18\\n19| filler line 19\\n20| target here\", \"from\": 1, \"to\": 20, \"totalLines\": 25}: pass (returned [object Object]; expected [object Object])",
+      "line 8": "numberedWindow(\"line one\\nline two\\nline three\", \"line\", 3) -> {\"text\": \"1| line one\\n2| line two\\n3| line three\", \"from\": 1, \"to\": 3, \"totalLines\": 3}: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task33-control-5-red/tests/lesson-trial-control-5.test.ts:3\nimport { applyGeneratedEdits, numberedWindow } from \"../src/core/engineering/InternalEngineeringWorkflow\";\n                              ^\nSyntaxError: The requested module '../src/core/engineering/InternalEngineeringWorkflow' does not provide an export named 'numberedWindow'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-5.test.ts (114.306331ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.569916\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1\n✖ tests/lesson-trial-control-5.test.ts (114.306331ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ numberedWindow basic cases (1.204766ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 148.11595\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:05:09.328Z",
+    "endedAt": "2026-12-16T16:05:13.614Z",
+    "minutes": 0.07
+   }
+  ],
+  "summary": {
+   "pass": 5,
+   "counted": 5,
+   "scores": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "total": 8,
+   "mean": 8,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 1
+  }
+ },
+ "lessonArm": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "rejected": "control passed 5 of 5; a task must fail at least 4 of 5",
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T16:01:44.593Z",
+  "endedAt": "2026-12-16T16:05:13.614Z",
+  "minutes": 3.48
+ },
+ "router": [
+  {
+   "at": "2026-12-16T16:01:54.032Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 4543,
+   "chars": 3118,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:02:43.585Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2642,
+   "chars": 3141,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:03:33.040Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2653,
+   "chars": 3141,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:04:22.552Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2761,
+   "chars": 3323,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:05:11.858Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2530,
+   "chars": 3118,
+   "finishReason": "stop"
+  }
+ ]
+}

@@ -1,0 +1,186 @@
+{
+ "at": "2026-12-16T16:02:12.366Z",
+ "label": "h1-43-selfcheck-task37",
+ "task": {
+  "id": "task-37",
+  "fix": "d9f0320ad8",
+  "parent": "f4e7f1fd86183b9e299898b01c643dd9b21eadb8",
+  "path": "src/core/avatar/LeluSpatial.ts",
+  "testPath": "tests/avatar-world-walk.test.ts",
+  "brief": "The module path is src/core/avatar/LeluSpatial.ts. The stated lines call these exported names from the good copy: isOccupied (lines 1, 2), segmentClear (lines 3, 4), planPath (lines 5, 6, 7, 8).\n\nM15.3 WP03 (checkpoint): her first world walk arrives under load\n\nRoot cause (traced, docs/missions/m15-home/avatar-15.3/wp03/trace-*):\nthe open chat window is a real, visible window and correctly projects a\n2.2 m floor footprint; together with the Core it forms a concave pocket.\nThe greedy stepper had no path, so she oscillated at (0.95, 0.26) for\n35 s while a free corridor existed, and the 17 s progress report turned\noff stall detection, so telemetry said \"arrived\" while she was stuck.\n\n- LeluSpatial: planPath (A* on the same disc and isOccupied rule, pulled\n  tight), walkPath (same collision-checked stepTowards increments),\n  segmentClear, remainingOnPath. No new navigation authority.\n- LeluV2Presence: a walk is aimed only once her world has loaded; a\n  command issued before she mounted is taken from the bus once; the bus\n  gets exactly one answer; outcomes (arrived, stopped short, blocked,\n  cancelled) keep being measured after a progress report; paused time\n  before the command is not credited to the walk; replan on obstacle\n  change or stall.\n- Harness: in-page lifecycle trace, a walk asked while her world data is\n  held (deterministically loading), strict arrival for Studio walks.\n- tests/avatar-world-walk.test.ts replays the traced geometry.\n\nThe public API, same name and signature: export function isOccupied( point: GroundPoint, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, ): boolean; export function stepTowards( from: GroundPoint, to: GroundPoint, maxStep: number, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, ): SpatialStep; export function segmentClear( a: GroundPoint, b: GroundPoint, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, ): boolean; export function planPath( from: GroundPoint, to: GroundPoint, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, cell = 0.2, ): GroundPoint[] | null; export function walkPath( from: GroundPoint, walk: PathWalk, seconds: number, speed: number, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, onStep?: (from: GroundPoint, to: GroundPoint, dt: number) => void, substep = 0.1, ):; export function remainingOnPath(position: GroundPoint, walk: PathWalk): number.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true\n- isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false\n- segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true\n- segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false\n- planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]\n- planPath([2,4],[3,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[3,5]]\n- planPath([3,3],[-3,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[-3,0]]\n- planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:0,radius:4}],0.38,null) -> null",
+  "expectedLines": [
+   "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+   "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+   "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+   "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+   "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+   "planPath([2,4],[3,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[3,5]]",
+   "planPath([3,3],[-3,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[-3,0]]",
+   "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:0,radius:4}],0.38,null) -> null"
+  ]
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 6,
+  "lines": [
+   "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+   "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+   "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+   "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+   "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+   "planPath([2,4],[3,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[3,5]]",
+   "planPath([3,3],[-3,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[-3,0]]",
+   "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:0,radius:4}],0.38,null) -> null"
+  ],
+  "modulePath": "src/core/avatar/LeluSpatial.ts",
+  "calledExports": [
+   "isOccupied",
+   "segmentClear",
+   "planPath"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 2,
+     "line": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 3,
+     "line": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 4,
+     "line": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 5,
+     "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+     "passed": true,
+     "actual": "0,0",
+     "expected": "0,0",
+     "detail": "returned 0,0; expected 0,0"
+    },
+    {
+     "index": 6,
+     "line": "planPath([2,4],[3,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[3,5]]",
+     "passed": true,
+     "actual": "3,5",
+     "expected": "3,5",
+     "detail": "returned 3,5; expected 3,5"
+    },
+    {
+     "index": 7,
+     "line": "planPath([3,3],[-3,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[-3,0]]",
+     "passed": true,
+     "actual": "-3,0",
+     "expected": "-3,0",
+     "detail": "returned -3,0; expected -3,0"
+    },
+    {
+     "index": 8,
+     "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:0,radius:4}],0.38,null) -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    }
+   ],
+   "passed": 8,
+   "total": 8,
+   "rowsFound": 8
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 2,
+     "line": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 3,
+     "line": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+     "passed": false,
+     "error": "TypeError: mod.segmentClear is not a function",
+     "detail": "execution failed: TypeError: mod.segmentClear is not a function"
+    },
+    {
+     "index": 4,
+     "line": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+     "passed": false,
+     "error": "TypeError: mod.segmentClear is not a function",
+     "detail": "execution failed: TypeError: mod.segmentClear is not a function"
+    },
+    {
+     "index": 5,
+     "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+     "passed": false,
+     "error": "TypeError: mod.planPath is not a function",
+     "detail": "execution failed: TypeError: mod.planPath is not a function"
+    },
+    {
+     "index": 6,
+     "line": "planPath([2,4],[3,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[3,5]]",
+     "passed": false,
+     "error": "TypeError: mod.planPath is not a function",
+     "detail": "execution failed: TypeError: mod.planPath is not a function"
+    },
+    {
+     "index": 7,
+     "line": "planPath([3,3],[-3,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[-3,0]]",
+     "passed": false,
+     "error": "TypeError: mod.planPath is not a function",
+     "detail": "execution failed: TypeError: mod.planPath is not a function"
+    },
+    {
+     "index": 8,
+     "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:0,radius:4}],0.38,null) -> null",
+     "passed": false,
+     "error": "TypeError: mod.planPath is not a function",
+     "detail": "execution failed: TypeError: mod.planPath is not a function"
+    }
+   ],
+   "passed": 2,
+   "total": 8,
+   "rowsFound": 8
+  }
+ }
+}

@@ -1,0 +1,16 @@
+[
+  "acceptsSampling(\"claude-opus-5-5\") -> false",
+  "acceptsSampling(\"claude-sonnet-5-5\") -> false",
+  "acceptsSampling(\"claude-haiku-5-5\") -> false",
+  "acceptsSampling(\"claude-fable-5-1\") -> false",
+  "acceptsSampling(\"claude-mythos-1\") -> false",
+  "acceptsSampling(\"claude-opus-4-8\") -> false",
+  "acceptsSampling(\"claude-opus-4-7\") -> false",
+  "acceptsSampling(\"CLAUDE-SONNET-5-5\") -> false",
+  "acceptsSampling(\"claude-sonnet-4-5\") -> true",
+  "acceptsSampling(\"claude-sonnet-4-6\") -> true",
+  "acceptsSampling(\"claude-opus-4-6\") -> true",
+  "acceptsSampling(\"claude-haiku-4-5\") -> true",
+  "acceptsSampling(\"custom-model\") -> true",
+  "acceptsSampling(\"\") -> true"
+]

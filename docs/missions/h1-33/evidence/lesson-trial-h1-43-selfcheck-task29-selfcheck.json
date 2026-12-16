@@ -1,0 +1,233 @@
+{
+ "at": "2026-12-16T16:01:18.045Z",
+ "label": "h1-43-selfcheck-task29",
+ "task": {
+  "id": "task-29",
+  "fix": "e49a1dd186",
+  "parent": "6c72405f5001fc8c72735729c771be899d315d18",
+  "path": "src/core/tools/ToolSchemas.ts",
+  "testPath": "tests/tool-schema-scoping.test.ts",
+  "brief": "The module path is src/core/tools/ToolSchemas.ts. The stated lines call these exported names from the good copy: scopeToolSchemas (lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11).\n\nfeat(core): consolidate Jules Sessions 01-03 and live autonomous environment acceptance\n\n- Consolidate Session 01 interface orchestration, Session 02 environment orchestration, and Session 03 CI/live runtime verification.\n- Connect environment tools to turn-scoped tool schema offering and broker dispatch without request size exhaustion.\n- Restore brokered GitHub Models check in GitHubModelsProvider.\n- Execute and capture full uninterrupted lifecycle evidence across desktop and mobile viewports.\n- Add docs/missions/MISSION-3-3-JULES-SESSIONS-01-03-CONSOLIDATION.md and full acceptance evidence.\n\nThe public API, same name and signature: export function toolSchemasForModel(): ToolSchema[]; export function scopeToolSchemas( schemas: ToolSchema[], prompt = \"\", intent?: string, ): ToolSchema[]; export function reducedToolSchemas(prompt = \"\", intent?: string): ToolSchema[].\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- scopeToolSchemas([], \"create a visual environment\") -> []\n- scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]\n- scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+  "expectedLines": [
+   "scopeToolSchemas([], \"create a visual environment\") -> []",
+   "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]"
+  ]
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 11,
+  "lines": [
+   "scopeToolSchemas([], \"create a visual environment\") -> []",
+   "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]"
+  ],
+  "modulePath": "src/core/tools/ToolSchemas.ts",
+  "calledExports": [
+   "scopeToolSchemas"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "scopeToolSchemas([], \"create a visual environment\") -> []",
+     "passed": true,
+     "actual": "",
+     "expected": "",
+     "detail": "returned ; expected "
+    },
+    {
+     "index": 2,
+     "line": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 3,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 4,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+     "passed": true,
+     "actual": "[object Object],[object Object]",
+     "expected": "[object Object],[object Object]",
+     "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]"
+    },
+    {
+     "index": 5,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 6,
+     "line": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": true,
+     "actual": "[object Object],[object Object]",
+     "expected": "[object Object],[object Object]",
+     "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]"
+    },
+    {
+     "index": 7,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 8,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 9,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 10,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": true,
+     "actual": "[object Object],[object Object],[object Object]",
+     "expected": "[object Object],[object Object],[object Object]",
+     "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]"
+    },
+    {
+     "index": 11,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": true,
+     "actual": "[object Object],[object Object],[object Object]",
+     "expected": "[object Object],[object Object],[object Object]",
+     "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]"
+    }
+   ],
+   "passed": 11,
+   "total": 11,
+   "rowsFound": 11
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": false,
+   "importError": "SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+   "results": [
+    {
+     "index": 1,
+     "line": "scopeToolSchemas([], \"create a visual environment\") -> []",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 2,
+     "line": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 3,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 4,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 5,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 6,
+     "line": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 7,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 8,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 9,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 10,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 11,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    }
+   ],
+   "passed": 0,
+   "total": 11,
+   "rowsFound": 11
+  }
+ }
+}

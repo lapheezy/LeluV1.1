@@ -1,0 +1,300 @@
+{
+ "at": "2026-12-16T15:57:34.625Z",
+ "label": "h1-43-selfcheck-task31",
+ "task": {
+  "id": "task-31",
+  "fix": "7e5c4a958d",
+  "parent": "1764a92ddbe23136abdcc87933fe05fba3a7e573",
+  "path": "src/core/router/ToolMarkup.ts",
+  "testPath": "tests/runtime-integration.test.ts",
+  "brief": "The module path is src/core/router/ToolMarkup.ts. The stated lines call these exported names from the good copy: isRawToolMarkup (lines 1, 2, 3, 4, 5, 6), extractToolQuery (lines 7, 8, 9, 10, 11), cleanAssistantText (lines 12, 13, 14).\n\nRepair the tool-execution chain: real results were being discarded\n\nThe reported symptom — \"web search executes but returns nothing\", and\nLÉLU claiming she searched with no observable result — had three\ndistinct causes. Each was found by running the chain, not reading it.\n\n1. REAL SEARCH RESULTS WERE THROWN AWAY  (ToolCallInterceptor:149)\n\n   The success gate was `result.handled && result.results.length > 0`.\n\n   `handled` answers \"who replies next\", not \"did research work\".\n   ResearchResolver returns handled:FALSE **with** results on its main\n   success path (it hands off so a provider can synthesise them), and\n   handled:TRUE **without** results when retrieval failed. The gate\n   therefore matched neither state.\n\n   So a search that really executed and really returned sources fell\n   through to the \"I searched but didn't find current results\" branch.\n   LÉLU told the user she found nothing while holding the results.\n\n   Proven end-to-end: a real query now runs crossref, gets 10 usable\n   results, and reports success with 6 sources and real DOIs. Before\n   the fix that identical path reported failure.\n\n   Gate is now on results alone. `handled` is never a success signal.\n\n2. THE UI PROMISED WORK NOTHING HAD DISPATCHED  (ToolMarkup)\n\n   cleanAssistantText() only sanitises text for display — it dispatches\n   nothing — yet on tool markup it returned \"I'm researching X and will\n   show the live result here\". The UI rendered that as a claim that a\n   search was under way when no tool had been invoked. It is called from\n   six places in GenesisChat and two in GenesisBridge, bypassing the\n   interceptor entirely.\n\n   Text reaching that fallback means the markup was NOT executed, so it\n   now says exactly that instead of promising a result.\n\n3. TELEMETRY COULD NOT DISTINGUISH SUCCESS FROM FAILURE\n\n   The interceptor emitted tool_started and no terminal event when the\n   resolver threw, so the activity row hung \"searching\" with no outcome\n   — the \"no evidence in telemetry that the search executed\" symptom.\n   It now emits a terminal tool_result on that path, and ONLY that path:\n   ResearchResolver already owns the success and empty emissions, and\n   duplicating them put two rows in the timeline for one execution.\n\n   The timeline label was worse: `tool_result` carries `status` and the\n   actual `results`, and the label ignored both to always say\n   \"<tool> returned a result\" — rendering a failed, empty retrieval as a\n   success. That is the \"projects returned a result\" line in the UI. It\n   now reads the status and count it was already given. `provider_selected`\n   likewise now reads \"Routing to X\" rather than \"Connected to X\", since\n   selection is not evidence the provider completed the work.\n\nAUDIT NOTE, not changed here: ToolRegistry is a CATALOGUE, not an\nexecutor — ToolDefinition carries `executionRoute` as a descriptive\nstring with no function behind it, and nothing dispatches through it.\nNo provider sends a `tools` array or handles tool_use/tool_result\nblocks, so the model cannot invoke a tool directly; execution is\nrouter-driven (AIRouter -> ToolCallInterceptor -> ResearchResolver).\nChanging that is a real design decision, not a wiring repair, so it is\nreported rather than done unilaterally.\n\nAcceptance results:\n  TEST 1 web search  — PASS (Node): real crossref request, 10 results,\n    success:true, 6 sources; telemetry one tool_result status=complete.\n  TEST 2 failed search — PASS (browser): every provider failure named\n    (\"gdelt timed out; rss timed out; news — research-budget-exhausted\"),\n    no claim of success, 0 uncaught exceptions.\n\ntests/runtime-integration.test.ts grows to 16 cases covering the\nhandled:false success shape, executed-but-empty, a throwing tool still\nclosing its activity, no duplicate terminal events, the label reflecting\nreal status, and cleanAssistantText never announcing undispatched work.\n\nVerified: tsc clean; build succeeds; suite 67 pass / 3 fail (the same\nthree pre-existing Bun nested-test() errors); verify-providers 66/66;\nverify-endpoints 10/10; verify-secrets 21/21.\n\nThe public API, same name and signature: export function isRawToolMarkup(text: string): boolean; export function extractToolQuery(raw: string): string | null; export function cleanAssistantText(text: string): string.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- isRawToolMarkup(\"plain prose\") -> false\n- isRawToolMarkup(\"<dots_function_call>\") -> true\n- isRawToolMarkup(\"<tool_call_start>\") -> true\n- isRawToolMarkup(\"<parameter name=\\\"query\\\">x</parameter>\") -> true\n- isRawToolMarkup(\"function_call {\") -> true\n- isRawToolMarkup(\"{\\\"tool\\\":\\\"browser\\\"}\") -> true\n- extractToolQuery(\"<parameter name=\\\"query\\\">mars rover</parameter>\") -> \"mars rover\"\n- extractToolQuery(\"Researcher(query=\\\"mars rover\\\")\") -> \"mars rover\"\n- extractToolQuery(\"browser(query=\\\"site:example.com\\\")\") -> \"site:example.com\"\n- extractToolQuery(\"{\\\"query\\\":\\\"news\\\"}\") -> \"news\"\n- extractToolQuery(\"no query here\") -> null\n- cleanAssistantText(\"<tool_call_start><parameter name=\\\"query\\\">mars rover</parameter><tool_call_end>\") -> \"I produced a tool request for \\u201cmars rover\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"\n- cleanAssistantText(\"<dots_function_call>{\\\"query\\\":\\\"x\\\"}</dots_function_call>\") -> \"I produced a tool request for \\u201cx\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"\n- cleanAssistantText(\"Hello there\") -> \"Hello there\"",
+  "expectedLines": [
+   "isRawToolMarkup(\"plain prose\") -> false",
+   "isRawToolMarkup(\"<dots_function_call>\") -> true",
+   "isRawToolMarkup(\"<tool_call_start>\") -> true",
+   "isRawToolMarkup(\"<parameter name=\\\"query\\\">x</parameter>\") -> true",
+   "isRawToolMarkup(\"function_call {\") -> true",
+   "isRawToolMarkup(\"{\\\"tool\\\":\\\"browser\\\"}\") -> true",
+   "extractToolQuery(\"<parameter name=\\\"query\\\">mars rover</parameter>\") -> \"mars rover\"",
+   "extractToolQuery(\"Researcher(query=\\\"mars rover\\\")\") -> \"mars rover\"",
+   "extractToolQuery(\"browser(query=\\\"site:example.com\\\")\") -> \"site:example.com\"",
+   "extractToolQuery(\"{\\\"query\\\":\\\"news\\\"}\") -> \"news\"",
+   "extractToolQuery(\"no query here\") -> null",
+   "cleanAssistantText(\"<tool_call_start><parameter name=\\\"query\\\">mars rover</parameter><tool_call_end>\") -> \"I produced a tool request for \\u201cmars rover\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText(\"<dots_function_call>{\\\"query\\\":\\\"x\\\"}</dots_function_call>\") -> \"I produced a tool request for \\u201cx\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText(\"Hello there\") -> \"Hello there\""
+  ]
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 2,
+  "lines": [
+   "isRawToolMarkup(\"plain prose\") -> false",
+   "isRawToolMarkup(\"<dots_function_call>\") -> true",
+   "isRawToolMarkup(\"<tool_call_start>\") -> true",
+   "isRawToolMarkup(\"<parameter name=\\\"query\\\">x</parameter>\") -> true",
+   "isRawToolMarkup(\"function_call {\") -> true",
+   "isRawToolMarkup(\"{\\\"tool\\\":\\\"browser\\\"}\") -> true",
+   "extractToolQuery(\"<parameter name=\\\"query\\\">mars rover</parameter>\") -> \"mars rover\"",
+   "extractToolQuery(\"Researcher(query=\\\"mars rover\\\")\") -> \"mars rover\"",
+   "extractToolQuery(\"browser(query=\\\"site:example.com\\\")\") -> \"site:example.com\"",
+   "extractToolQuery(\"{\\\"query\\\":\\\"news\\\"}\") -> \"news\"",
+   "extractToolQuery(\"no query here\") -> null",
+   "cleanAssistantText(\"<tool_call_start><parameter name=\\\"query\\\">mars rover</parameter><tool_call_end>\") -> \"I produced a tool request for \\u201cmars rover\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText(\"<dots_function_call>{\\\"query\\\":\\\"x\\\"}</dots_function_call>\") -> \"I produced a tool request for \\u201cx\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText(\"Hello there\") -> \"Hello there\""
+  ],
+  "modulePath": "src/core/router/ToolMarkup.ts",
+  "calledExports": [
+   "isRawToolMarkup",
+   "extractToolQuery",
+   "cleanAssistantText"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "isRawToolMarkup(\"plain prose\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 2,
+     "line": "isRawToolMarkup(\"<dots_function_call>\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 3,
+     "line": "isRawToolMarkup(\"<tool_call_start>\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 4,
+     "line": "isRawToolMarkup(\"<parameter name=\\\"query\\\">x</parameter>\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 5,
+     "line": "isRawToolMarkup(\"function_call {\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 6,
+     "line": "isRawToolMarkup(\"{\\\"tool\\\":\\\"browser\\\"}\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 7,
+     "line": "extractToolQuery(\"<parameter name=\\\"query\\\">mars rover</parameter>\") -> \"mars rover\"",
+     "passed": true,
+     "actual": "\"mars rover\"",
+     "expected": "\"mars rover\"",
+     "detail": "returned \"mars rover\"; expected \"mars rover\""
+    },
+    {
+     "index": 8,
+     "line": "extractToolQuery(\"Researcher(query=\\\"mars rover\\\")\") -> \"mars rover\"",
+     "passed": true,
+     "actual": "\"mars rover\"",
+     "expected": "\"mars rover\"",
+     "detail": "returned \"mars rover\"; expected \"mars rover\""
+    },
+    {
+     "index": 9,
+     "line": "extractToolQuery(\"browser(query=\\\"site:example.com\\\")\") -> \"site:example.com\"",
+     "passed": true,
+     "actual": "\"site:example.com\"",
+     "expected": "\"site:example.com\"",
+     "detail": "returned \"site:example.com\"; expected \"site:example.com\""
+    },
+    {
+     "index": 10,
+     "line": "extractToolQuery(\"{\\\"query\\\":\\\"news\\\"}\") -> \"news\"",
+     "passed": true,
+     "actual": "\"news\"",
+     "expected": "\"news\"",
+     "detail": "returned \"news\"; expected \"news\""
+    },
+    {
+     "index": 11,
+     "line": "extractToolQuery(\"no query here\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 12,
+     "line": "cleanAssistantText(\"<tool_call_start><parameter name=\\\"query\\\">mars rover</parameter><tool_call_end>\") -> \"I produced a tool request for \\u201cmars rover\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+     "passed": true,
+     "actual": "\"I produced a tool request for “mars rover” but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+     "expected": "\"I produced a tool request for “mars rover” but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"I produced a tool request for “mars rover” but it was not executed, so I have no result to show. Ask again and I will run it.\"; expected \"I produced a tool request for “mars rover” but it was not executed, so I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 13,
+     "line": "cleanAssistantText(\"<dots_function_call>{\\\"query\\\":\\\"x\\\"}</dots_function_call>\") -> \"I produced a tool request for \\u201cx\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+     "passed": true,
+     "actual": "\"I produced a tool request for “x” but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+     "expected": "\"I produced a tool request for “x” but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"I produced a tool request for “x” but it was not executed, so I have no result to show. Ask again and I will run it.\"; expected \"I produced a tool request for “x” but it was not executed, so I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 14,
+     "line": "cleanAssistantText(\"Hello there\") -> \"Hello there\"",
+     "passed": true,
+     "actual": "\"Hello there\"",
+     "expected": "\"Hello there\"",
+     "detail": "returned \"Hello there\"; expected \"Hello there\""
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "isRawToolMarkup(\"plain prose\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 2,
+     "line": "isRawToolMarkup(\"<dots_function_call>\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 3,
+     "line": "isRawToolMarkup(\"<tool_call_start>\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 4,
+     "line": "isRawToolMarkup(\"<parameter name=\\\"query\\\">x</parameter>\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 5,
+     "line": "isRawToolMarkup(\"function_call {\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 6,
+     "line": "isRawToolMarkup(\"{\\\"tool\\\":\\\"browser\\\"}\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 7,
+     "line": "extractToolQuery(\"<parameter name=\\\"query\\\">mars rover</parameter>\") -> \"mars rover\"",
+     "passed": true,
+     "actual": "\"mars rover\"",
+     "expected": "\"mars rover\"",
+     "detail": "returned \"mars rover\"; expected \"mars rover\""
+    },
+    {
+     "index": 8,
+     "line": "extractToolQuery(\"Researcher(query=\\\"mars rover\\\")\") -> \"mars rover\"",
+     "passed": true,
+     "actual": "\"mars rover\"",
+     "expected": "\"mars rover\"",
+     "detail": "returned \"mars rover\"; expected \"mars rover\""
+    },
+    {
+     "index": 9,
+     "line": "extractToolQuery(\"browser(query=\\\"site:example.com\\\")\") -> \"site:example.com\"",
+     "passed": true,
+     "actual": "\"site:example.com\"",
+     "expected": "\"site:example.com\"",
+     "detail": "returned \"site:example.com\"; expected \"site:example.com\""
+    },
+    {
+     "index": 10,
+     "line": "extractToolQuery(\"{\\\"query\\\":\\\"news\\\"}\") -> \"news\"",
+     "passed": true,
+     "actual": "\"news\"",
+     "expected": "\"news\"",
+     "detail": "returned \"news\"; expected \"news\""
+    },
+    {
+     "index": 11,
+     "line": "extractToolQuery(\"no query here\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 12,
+     "line": "cleanAssistantText(\"<tool_call_start><parameter name=\\\"query\\\">mars rover</parameter><tool_call_end>\") -> \"I produced a tool request for \\u201cmars rover\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+     "passed": false,
+     "actual": "\"I’m researching “mars rover” and will show the live result here.\"",
+     "expected": "\"I produced a tool request for “mars rover” but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"I’m researching “mars rover” and will show the live result here.\"; expected \"I produced a tool request for “mars rover” but it was not executed, so I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 13,
+     "line": "cleanAssistantText(\"<dots_function_call>{\\\"query\\\":\\\"x\\\"}</dots_function_call>\") -> \"I produced a tool request for \\u201cx\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+     "passed": false,
+     "actual": "\"I’m researching “x” and will show the live result here.\"",
+     "expected": "\"I produced a tool request for “x” but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"I’m researching “x” and will show the live result here.\"; expected \"I produced a tool request for “x” but it was not executed, so I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 14,
+     "line": "cleanAssistantText(\"Hello there\") -> \"Hello there\"",
+     "passed": true,
+     "actual": "\"Hello there\"",
+     "expected": "\"Hello there\"",
+     "detail": "returned \"Hello there\"; expected \"Hello there\""
+    }
+   ],
+   "passed": 12,
+   "total": 14,
+   "rowsFound": 14
+  }
+ }
+}

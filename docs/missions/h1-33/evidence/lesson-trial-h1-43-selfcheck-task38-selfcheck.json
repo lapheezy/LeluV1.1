@@ -1,0 +1,165 @@
+{
+ "at": "2026-12-16T16:01:54.714Z",
+ "label": "h1-43-selfcheck-task38",
+ "task": {
+  "id": "task-38",
+  "fix": "2bd7732314",
+  "parent": "d03975180e0a411cceeeff97b6ff4d60ec56d0a1",
+  "path": "src/core/AIService.ts",
+  "testPath": "tests/live-agent.test.ts",
+  "brief": "The module path is src/core/AIService.ts. The stated lines call these exported names from the good copy: priorTurnsFor (lines 1, 2, 3, 4, 5, 6, 7).\n\nGive the model each conversation's own history\n\nAIService.chat took its prior turns from the brain's single\nConversationEngine, which holds every chat's turns interleaved. A\nquestion asked in one chat arrived after another chat's still-unanswered\nquestion and was answered as that one (measured live: \"two paragraphs\nabout the history of the telescope\" came back as AI-video research, in\nthe right chat, under the right task). Prior turns now come from the\nconversation's own messages in MultiChatStore, up to the current one;\ncallers without a conversation keep the shared window.\n\nThe public API, same name and signature: export function priorTurnsFor( conversationId: string | undefined, message: string, ):.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- priorTurnsFor(undefined, \"x\") -> null\n- priorTurnsFor(\"\", \"x\") -> null\n- priorTurnsFor(\"missing-chat\", \"hello\") -> null\n- priorTurnsFor(\"missing-chat\", \"\") -> null\n- priorTurnsFor(undefined, \"\") -> null\n- priorTurnsFor(\"no-such-conversation\", \"What is a refracting telescope?\") -> null\n- priorTurnsFor(\"another-missing-id\", \"Write two short paragraphs\") -> null",
+  "expectedLines": [
+   "priorTurnsFor(undefined, \"x\") -> null",
+   "priorTurnsFor(\"\", \"x\") -> null",
+   "priorTurnsFor(\"missing-chat\", \"hello\") -> null",
+   "priorTurnsFor(\"missing-chat\", \"\") -> null",
+   "priorTurnsFor(undefined, \"\") -> null",
+   "priorTurnsFor(\"no-such-conversation\", \"What is a refracting telescope?\") -> null",
+   "priorTurnsFor(\"another-missing-id\", \"Write two short paragraphs\") -> null"
+  ]
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 7,
+  "lines": [
+   "priorTurnsFor(undefined, \"x\") -> null",
+   "priorTurnsFor(\"\", \"x\") -> null",
+   "priorTurnsFor(\"missing-chat\", \"hello\") -> null",
+   "priorTurnsFor(\"missing-chat\", \"\") -> null",
+   "priorTurnsFor(undefined, \"\") -> null",
+   "priorTurnsFor(\"no-such-conversation\", \"What is a refracting telescope?\") -> null",
+   "priorTurnsFor(\"another-missing-id\", \"Write two short paragraphs\") -> null"
+  ],
+  "modulePath": "src/core/AIService.ts",
+  "calledExports": [
+   "priorTurnsFor"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "priorTurnsFor(undefined, \"x\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 2,
+     "line": "priorTurnsFor(\"\", \"x\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 3,
+     "line": "priorTurnsFor(\"missing-chat\", \"hello\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 4,
+     "line": "priorTurnsFor(\"missing-chat\", \"\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 5,
+     "line": "priorTurnsFor(undefined, \"\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 6,
+     "line": "priorTurnsFor(\"no-such-conversation\", \"What is a refracting telescope?\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 7,
+     "line": "priorTurnsFor(\"another-missing-id\", \"Write two short paragraphs\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    }
+   ],
+   "passed": 7,
+   "total": 7,
+   "rowsFound": 7
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "priorTurnsFor(undefined, \"x\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.priorTurnsFor is not a function",
+     "detail": "execution failed: TypeError: mod.priorTurnsFor is not a function"
+    },
+    {
+     "index": 2,
+     "line": "priorTurnsFor(\"\", \"x\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.priorTurnsFor is not a function",
+     "detail": "execution failed: TypeError: mod.priorTurnsFor is not a function"
+    },
+    {
+     "index": 3,
+     "line": "priorTurnsFor(\"missing-chat\", \"hello\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.priorTurnsFor is not a function",
+     "detail": "execution failed: TypeError: mod.priorTurnsFor is not a function"
+    },
+    {
+     "index": 4,
+     "line": "priorTurnsFor(\"missing-chat\", \"\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.priorTurnsFor is not a function",
+     "detail": "execution failed: TypeError: mod.priorTurnsFor is not a function"
+    },
+    {
+     "index": 5,
+     "line": "priorTurnsFor(undefined, \"\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.priorTurnsFor is not a function",
+     "detail": "execution failed: TypeError: mod.priorTurnsFor is not a function"
+    },
+    {
+     "index": 6,
+     "line": "priorTurnsFor(\"no-such-conversation\", \"What is a refracting telescope?\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.priorTurnsFor is not a function",
+     "detail": "execution failed: TypeError: mod.priorTurnsFor is not a function"
+    },
+    {
+     "index": 7,
+     "line": "priorTurnsFor(\"another-missing-id\", \"Write two short paragraphs\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.priorTurnsFor is not a function",
+     "detail": "execution failed: TypeError: mod.priorTurnsFor is not a function"
+    }
+   ],
+   "passed": 0,
+   "total": 7,
+   "rowsFound": 7
+  }
+ }
+}

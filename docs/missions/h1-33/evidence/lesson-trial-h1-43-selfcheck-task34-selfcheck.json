@@ -1,0 +1,285 @@
+{
+ "at": "2026-12-16T15:57:34.651Z",
+ "label": "h1-43-selfcheck-task34",
+ "task": {
+  "id": "task-34",
+  "fix": "75f104dbfc",
+  "parent": "fac0aa162991985f2b2b31f4852654c4d00d61f3",
+  "path": "src/core/selfdev/RepositoryAnalyzers.ts",
+  "testPath": "tests/h1-8-plan-grounding.test.ts",
+  "brief": "The module path is src/core/selfdev/RepositoryAnalyzers.ts. The stated lines call these exported names from the good copy: resolveModuleSpecifier (lines 1, 2, 3, 4, 5, 6, 7, 8, 9), isAliasSpecifier (lines 10, 11, 12, 13, 14).\n\nTeach LÉLU to ground her plans and to quote the source she edits\n\nHer alias-blind import graph hid 164 @og/* specifiers across 59 files, and\nthat partial graph is what every blast-radius number was computed on; her\nplanner could still invent a dependency (H1.7 named a file that never\nexisted) because nothing classified a plan's claims; and her editor anchored\non lines written from memory while the 4,600-character prompt window cut off\nthe very lines she had to quote.\n\nThis adds alias resolution and PlanGrounding, quotes the closest real lines\nwhen an anchor matches nothing, stops counting an unrelated green test as\nevidence, and keeps the objective-relevant regions of a long file in the\nprompt. The staged H1.8 session runner is included so an interruption can be\nresumed against the filesystem instead of the checkpoint.\n\nThe public API, same name and signature: export function resolveModuleSpecifier( importer: string, specifier: string, known: ReadonlySet<string>, aliases: ImportAliases = DEFAULT_IMPORT_ALIASES, ): string | null; export function buildImportGraph(files: readonly SourceFile[], aliases: ImportAliases = {}): ImportGraph; export function fanInOf(graph: ImportGraph, path: string): number; export function analyzeRepository(input: { files: readonly SourceFile[]; tests: readonly SourceFile[]; /** Alias prefixes the tree is compiled with; `@og` is the real one here. */ aliases?: ImportAliases; }):.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"])) -> \"src/og/components/universe/ChatPanel.tsx\"\n- resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"]), {\"@og\":\"src/og\"}) -> \"src/og/components/universe/ChatPanel.tsx\"\n- resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"\n- resolveModuleSpecifier(\"src/x/a.ts\", \"../b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"\n- resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b/index.ts\"])) -> \"src/b/index.ts\"\n- resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.tsx\"])) -> \"src/b.tsx\"\n- resolveModuleSpecifier(\"src/a.ts\", \"@og/missing\", new Set([\"src/og/other.ts\"])) -> null\n- resolveModuleSpecifier(\"src/a.ts\", \"react\", new Set([\"src/a.ts\"])) -> null\n- resolveModuleSpecifier(\"src/a.ts\", \"./missing\", new Set([\"src/a.ts\"])) -> null\n- isAliasSpecifier(\"@og/components/Chat\", {\"@og\":\"src/og\"}) -> true\n- isAliasSpecifier(\"@og\", {\"@og\":\"src/og\"}) -> true\n- isAliasSpecifier(\"@ogx/components\", {\"@og\":\"src/og\"}) -> false\n- isAliasSpecifier(\"react\", {\"@og\":\"src/og\"}) -> false\n- isAliasSpecifier(\"@ui/Button\", {\"@og\":\"src/og\",\"@ui\":\"src/ui\"}) -> true",
+  "expectedLines": [
+   "resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"])) -> \"src/og/components/universe/ChatPanel.tsx\"",
+   "resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"]), {\"@og\":\"src/og\"}) -> \"src/og/components/universe/ChatPanel.tsx\"",
+   "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"",
+   "resolveModuleSpecifier(\"src/x/a.ts\", \"../b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"",
+   "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b/index.ts\"])) -> \"src/b/index.ts\"",
+   "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.tsx\"])) -> \"src/b.tsx\"",
+   "resolveModuleSpecifier(\"src/a.ts\", \"@og/missing\", new Set([\"src/og/other.ts\"])) -> null",
+   "resolveModuleSpecifier(\"src/a.ts\", \"react\", new Set([\"src/a.ts\"])) -> null",
+   "resolveModuleSpecifier(\"src/a.ts\", \"./missing\", new Set([\"src/a.ts\"])) -> null",
+   "isAliasSpecifier(\"@og/components/Chat\", {\"@og\":\"src/og\"}) -> true",
+   "isAliasSpecifier(\"@og\", {\"@og\":\"src/og\"}) -> true",
+   "isAliasSpecifier(\"@ogx/components\", {\"@og\":\"src/og\"}) -> false",
+   "isAliasSpecifier(\"react\", {\"@og\":\"src/og\"}) -> false",
+   "isAliasSpecifier(\"@ui/Button\", {\"@og\":\"src/og\",\"@ui\":\"src/ui\"}) -> true"
+  ]
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 14,
+  "lines": [
+   "resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"])) -> \"src/og/components/universe/ChatPanel.tsx\"",
+   "resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"]), {\"@og\":\"src/og\"}) -> \"src/og/components/universe/ChatPanel.tsx\"",
+   "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"",
+   "resolveModuleSpecifier(\"src/x/a.ts\", \"../b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"",
+   "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b/index.ts\"])) -> \"src/b/index.ts\"",
+   "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.tsx\"])) -> \"src/b.tsx\"",
+   "resolveModuleSpecifier(\"src/a.ts\", \"@og/missing\", new Set([\"src/og/other.ts\"])) -> null",
+   "resolveModuleSpecifier(\"src/a.ts\", \"react\", new Set([\"src/a.ts\"])) -> null",
+   "resolveModuleSpecifier(\"src/a.ts\", \"./missing\", new Set([\"src/a.ts\"])) -> null",
+   "isAliasSpecifier(\"@og/components/Chat\", {\"@og\":\"src/og\"}) -> true",
+   "isAliasSpecifier(\"@og\", {\"@og\":\"src/og\"}) -> true",
+   "isAliasSpecifier(\"@ogx/components\", {\"@og\":\"src/og\"}) -> false",
+   "isAliasSpecifier(\"react\", {\"@og\":\"src/og\"}) -> false",
+   "isAliasSpecifier(\"@ui/Button\", {\"@og\":\"src/og\",\"@ui\":\"src/ui\"}) -> true"
+  ],
+  "modulePath": "src/core/selfdev/RepositoryAnalyzers.ts",
+  "calledExports": [
+   "resolveModuleSpecifier",
+   "isAliasSpecifier"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"])) -> \"src/og/components/universe/ChatPanel.tsx\"",
+     "passed": true,
+     "actual": "\"src/og/components/universe/ChatPanel.tsx\"",
+     "expected": "\"src/og/components/universe/ChatPanel.tsx\"",
+     "detail": "returned \"src/og/components/universe/ChatPanel.tsx\"; expected \"src/og/components/universe/ChatPanel.tsx\""
+    },
+    {
+     "index": 2,
+     "line": "resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"]), {\"@og\":\"src/og\"}) -> \"src/og/components/universe/ChatPanel.tsx\"",
+     "passed": true,
+     "actual": "\"src/og/components/universe/ChatPanel.tsx\"",
+     "expected": "\"src/og/components/universe/ChatPanel.tsx\"",
+     "detail": "returned \"src/og/components/universe/ChatPanel.tsx\"; expected \"src/og/components/universe/ChatPanel.tsx\""
+    },
+    {
+     "index": 3,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"",
+     "passed": true,
+     "actual": "\"src/b.ts\"",
+     "expected": "\"src/b.ts\"",
+     "detail": "returned \"src/b.ts\"; expected \"src/b.ts\""
+    },
+    {
+     "index": 4,
+     "line": "resolveModuleSpecifier(\"src/x/a.ts\", \"../b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"",
+     "passed": true,
+     "actual": "\"src/b.ts\"",
+     "expected": "\"src/b.ts\"",
+     "detail": "returned \"src/b.ts\"; expected \"src/b.ts\""
+    },
+    {
+     "index": 5,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b/index.ts\"])) -> \"src/b/index.ts\"",
+     "passed": true,
+     "actual": "\"src/b/index.ts\"",
+     "expected": "\"src/b/index.ts\"",
+     "detail": "returned \"src/b/index.ts\"; expected \"src/b/index.ts\""
+    },
+    {
+     "index": 6,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.tsx\"])) -> \"src/b.tsx\"",
+     "passed": true,
+     "actual": "\"src/b.tsx\"",
+     "expected": "\"src/b.tsx\"",
+     "detail": "returned \"src/b.tsx\"; expected \"src/b.tsx\""
+    },
+    {
+     "index": 7,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"@og/missing\", new Set([\"src/og/other.ts\"])) -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 8,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"react\", new Set([\"src/a.ts\"])) -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 9,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"./missing\", new Set([\"src/a.ts\"])) -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 10,
+     "line": "isAliasSpecifier(\"@og/components/Chat\", {\"@og\":\"src/og\"}) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 11,
+     "line": "isAliasSpecifier(\"@og\", {\"@og\":\"src/og\"}) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 12,
+     "line": "isAliasSpecifier(\"@ogx/components\", {\"@og\":\"src/og\"}) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 13,
+     "line": "isAliasSpecifier(\"react\", {\"@og\":\"src/og\"}) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 14,
+     "line": "isAliasSpecifier(\"@ui/Button\", {\"@og\":\"src/og\",\"@ui\":\"src/ui\"}) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"])) -> \"src/og/components/universe/ChatPanel.tsx\"",
+     "passed": false,
+     "error": "TypeError: mod.resolveModuleSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.resolveModuleSpecifier is not a function"
+    },
+    {
+     "index": 2,
+     "line": "resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"]), {\"@og\":\"src/og\"}) -> \"src/og/components/universe/ChatPanel.tsx\"",
+     "passed": false,
+     "error": "TypeError: mod.resolveModuleSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.resolveModuleSpecifier is not a function"
+    },
+    {
+     "index": 3,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"",
+     "passed": false,
+     "error": "TypeError: mod.resolveModuleSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.resolveModuleSpecifier is not a function"
+    },
+    {
+     "index": 4,
+     "line": "resolveModuleSpecifier(\"src/x/a.ts\", \"../b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"",
+     "passed": false,
+     "error": "TypeError: mod.resolveModuleSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.resolveModuleSpecifier is not a function"
+    },
+    {
+     "index": 5,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b/index.ts\"])) -> \"src/b/index.ts\"",
+     "passed": false,
+     "error": "TypeError: mod.resolveModuleSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.resolveModuleSpecifier is not a function"
+    },
+    {
+     "index": 6,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.tsx\"])) -> \"src/b.tsx\"",
+     "passed": false,
+     "error": "TypeError: mod.resolveModuleSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.resolveModuleSpecifier is not a function"
+    },
+    {
+     "index": 7,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"@og/missing\", new Set([\"src/og/other.ts\"])) -> null",
+     "passed": false,
+     "error": "TypeError: mod.resolveModuleSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.resolveModuleSpecifier is not a function"
+    },
+    {
+     "index": 8,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"react\", new Set([\"src/a.ts\"])) -> null",
+     "passed": false,
+     "error": "TypeError: mod.resolveModuleSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.resolveModuleSpecifier is not a function"
+    },
+    {
+     "index": 9,
+     "line": "resolveModuleSpecifier(\"src/a.ts\", \"./missing\", new Set([\"src/a.ts\"])) -> null",
+     "passed": false,
+     "error": "TypeError: mod.resolveModuleSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.resolveModuleSpecifier is not a function"
+    },
+    {
+     "index": 10,
+     "line": "isAliasSpecifier(\"@og/components/Chat\", {\"@og\":\"src/og\"}) -> true",
+     "passed": false,
+     "error": "TypeError: mod.isAliasSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.isAliasSpecifier is not a function"
+    },
+    {
+     "index": 11,
+     "line": "isAliasSpecifier(\"@og\", {\"@og\":\"src/og\"}) -> true",
+     "passed": false,
+     "error": "TypeError: mod.isAliasSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.isAliasSpecifier is not a function"
+    },
+    {
+     "index": 12,
+     "line": "isAliasSpecifier(\"@ogx/components\", {\"@og\":\"src/og\"}) -> false",
+     "passed": false,
+     "error": "TypeError: mod.isAliasSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.isAliasSpecifier is not a function"
+    },
+    {
+     "index": 13,
+     "line": "isAliasSpecifier(\"react\", {\"@og\":\"src/og\"}) -> false",
+     "passed": false,
+     "error": "TypeError: mod.isAliasSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.isAliasSpecifier is not a function"
+    },
+    {
+     "index": 14,
+     "line": "isAliasSpecifier(\"@ui/Button\", {\"@og\":\"src/og\",\"@ui\":\"src/ui\"}) -> true",
+     "passed": false,
+     "error": "TypeError: mod.isAliasSpecifier is not a function",
+     "detail": "execution failed: TypeError: mod.isAliasSpecifier is not a function"
+    }
+   ],
+   "passed": 0,
+   "total": 14,
+   "rowsFound": 14
+  }
+ }
+}

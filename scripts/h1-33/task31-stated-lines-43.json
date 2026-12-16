@@ -1,0 +1,16 @@
+[
+  "isRawToolMarkup(\"plain prose\") -> false",
+  "isRawToolMarkup(\"<dots_function_call>\") -> true",
+  "isRawToolMarkup(\"<tool_call_start>\") -> true",
+  "isRawToolMarkup(\"<parameter name=\\\"query\\\">x</parameter>\") -> true",
+  "isRawToolMarkup(\"function_call {\") -> true",
+  "isRawToolMarkup(\"{\\\"tool\\\":\\\"browser\\\"}\") -> true",
+  "extractToolQuery(\"<parameter name=\\\"query\\\">mars rover</parameter>\") -> \"mars rover\"",
+  "extractToolQuery(\"Researcher(query=\\\"mars rover\\\")\") -> \"mars rover\"",
+  "extractToolQuery(\"browser(query=\\\"site:example.com\\\")\") -> \"site:example.com\"",
+  "extractToolQuery(\"{\\\"query\\\":\\\"news\\\"}\") -> \"news\"",
+  "extractToolQuery(\"no query here\") -> null",
+  "cleanAssistantText(\"<tool_call_start><parameter name=\\\"query\\\">mars rover</parameter><tool_call_end>\") -> \"I produced a tool request for \\u201cmars rover\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+  "cleanAssistantText(\"<dots_function_call>{\\\"query\\\":\\\"x\\\"}</dots_function_call>\") -> \"I produced a tool request for \\u201cx\\u201d but it was not executed, so I have no result to show. Ask again and I will run it.\"",
+  "cleanAssistantText(\"Hello there\") -> \"Hello there\""
+]

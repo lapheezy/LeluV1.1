@@ -1,0 +1,247 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>H1.33 PART 43 — fresh task screen and 10-trial record</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.panel{display:none;padding:22px 26px;max-width:1500px}.panel.on{display:block}
+h1{font-size:19px;margin:0 0 14px;color:#f0f6fc}h2{font-size:15px;margin:18px 0 8px;color:#9ecbff}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px}th,td{border:1px solid #30363d;padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#161b22;color:#9ecbff;font-weight:600}.ok{color:#3fb950}.bad{color:#f85149}.small{font-size:12px;color:#8b949e}
+.wrap{max-width:760px;word-break:break-word}.end{margin:10px 0;padding:9px 12px;border:1px solid #30363d;background:#161b22;border-radius:6px}
+.refusal{margin:6px 0;padding:8px 10px;border:1px solid #6e2b2b;background:#2d1515;border-radius:6px;word-break:break-word}
+code{color:#d2a8ff;word-break:break-word}
+</style></head><body>
+
+<div class="panel" id="candidates">
+<h1>PART 43 — fresh-task control-only screen: screened candidates, control ≤ 1/5 required; task 34 kept at 0/5</h1>
+<table><tr><th>task</th><th>fix</th><th>module / its own test</th><th>control passes /5</th><th>mean executed lines (not scored)</th><th>screen wall</th><th>screen result</th></tr>
+<tr>
+  <td>task-28</td><td><code>f29071614a</code></td>
+  <td><code>src/core/avatar/LeluSpatial.ts</code><br><code>tests/world-walk-reliability.test.ts</code></td>
+  <td class="bad"><b>5/5 = 1.00</b></td>
+  <td>11.00 / 11</td><td>3.48 min</td>
+  <td class="bad">FAILS screen (> 1) — not kept</td>
+</tr>
+<tr>
+  <td>task-29</td><td><code>e49a1dd186</code></td>
+  <td><code>src/core/tools/ToolSchemas.ts</code><br><code>tests/tool-schema-scoping.test.ts</code></td>
+  <td class="bad"><b>5/5 = 1.00</b></td>
+  <td>11.00 / 11</td><td>3.98 min</td>
+  <td class="bad">FAILS screen (> 1) — not kept</td>
+</tr>
+<tr>
+  <td>task-32</td><td><code>4f0a30e801</code></td>
+  <td><code>src/core/multichat/ContextProvenance.ts</code><br><code>tests/live-agent.test.ts</code></td>
+  <td class="bad"><b>4/5 = 0.80</b></td>
+  <td>7.00 / 7</td><td>3.59 min</td>
+  <td class="bad">FAILS screen (> 1) — not kept</td>
+</tr>
+<tr>
+  <td>task-33</td><td><code>f3f312bd35</code></td>
+  <td><code>src/core/engineering/InternalEngineeringWorkflow.ts</code><br><code>tests/h1-10-mutation.test.ts</code></td>
+  <td class="bad"><b>5/5 = 1.00</b></td>
+  <td>8.00 / 8</td><td>3.48 min</td>
+  <td class="bad">FAILS screen (> 1) — not kept</td>
+</tr>
+<tr>
+  <td>task-34</td><td><code>75f104dbfc</code></td>
+  <td><code>src/core/selfdev/RepositoryAnalyzers.ts</code><br><code>tests/h1-8-plan-grounding.test.ts</code></td>
+  <td class="ok"><b>0/5 = 0.00</b></td>
+  <td>14.00 / 14</td><td>3.41 min</td>
+  <td class="ok">PASSES screen — kept</td>
+</tr>
+</table>
+<h2>Fresh candidates dropped before screening</h2>
+<table><tr><th>task</th><th>fix</th><th>module</th><th>reason</th></tr><tr><td>task-27</td><td><code>e0126bf694</code></td><td><code>src/app/scene/genesis/SceneRenderManager.ts</code></td><td>fixture INVALID: its own test failed on good copy (reads source from current tree)</td></tr>
+<tr><td>task-30</td><td><code>3fac3addf5</code></td><td><code>src/core/engineering/behavioral/PredictionContract.ts</code></td><td>fixture INVALID: its own test failed on good copy</td></tr>
+<tr><td>task-31</td><td><code>7e5c4a958d</code></td><td><code>src/core/router/ToolMarkup.ts</code></td><td>dropped before any call: brief 5,833 chars &gt; about 4,000</td></tr>
+<tr><td>task-36</td><td><code>5619efd3ff</code></td><td><code>src/core/tools/ToolSchemas.ts</code></td><td>fixture INVALID: its own test failed on good copy</td></tr>
+<tr><td>task-21</td><td><code>1fefa62d2c</code></td><td><code>src/core/cosmos/objects/spatialIntent.ts</code></td><td>new file in fix commit; parent has no module file → fixture check cannot run</td></tr>
+<tr><td>task-23</td><td><code>4ea29fc767</code></td><td><code>src/core/cosmos/objects/CosmosObjectCamera.ts</code></td><td>fixture INVALID: own test passes on broken copy (exit 0) and good copy (exit 0)</td></tr>
+<tr><td>task-25</td><td><code>10fa96e689</code></td><td><code>src/core/interaction/geometry.ts</code></td><td>fix commit changes 3 test files; harness requires exactly one</td></tr></table>
+<div class="end">Every screened candidate had control above 1/5, so none was kept. Task 34 (75f104dbfc, RepositoryAnalyzers.ts) was kept after control 0/5 = 0.00; its lesson arm ran on the same locked lane.</div>
+</div>
+
+<div class="panel" id="selfcheck">
+<h1>PART 43 — task 34 self-check before any trial: 14 stated lines on GOOD and BROKEN copies</h1>
+<table>
+<tr><th>self-check</th><td class="ok"><b>PASS</b></td></tr>
+<tr><th>module path</th><td><code>src/core/selfdev/RepositoryAnalyzers.ts</code></td></tr>
+<tr><th>exported names each line calls</th><td>resolveModuleSpecifier, isAliasSpecifier</td></tr>
+<tr><th>GOOD copy</th><td>module import loaded; 14/14 lines return the stated value; probe exit 0 → <b class="ok">PASS</b></td></tr>
+<tr><th>BROKEN copy</th><td>module import loaded; 0/14 lines still pass; 14 line(s) differ; probe exit 0 → <b class="ok">PASS</b></td></tr>
+</table>
+<h2>GOOD copy — every line must return the stated value</h2>
+<table><tr><th>#</th><th>stated line</th><th>result</th><th>executed value / error</th></tr><tr><td>1</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/app/scene/Genesis.tsx&quot;, &quot;@og/components/universe/ChatPanel&quot;, new Set([&quot;src/og/components/universe/ChatPanel.tsx&quot;])) -&gt; &quot;src/og/components/universe/ChatPanel.tsx&quot;</code></td><td class="ok">PASS</td><td>returned &quot;src/og/components/universe/ChatPanel.tsx&quot;; expected &quot;src/og/components/universe/ChatPanel.tsx&quot;</td></tr>
+<tr><td>2</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/app/scene/Genesis.tsx&quot;, &quot;@og/components/universe/ChatPanel&quot;, new Set([&quot;src/og/components/universe/ChatPanel.tsx&quot;]), {&quot;@og&quot;:&quot;src/og&quot;}) -&gt; &quot;src/og/components/universe/ChatPanel.tsx&quot;</code></td><td class="ok">PASS</td><td>returned &quot;src/og/components/universe/ChatPanel.tsx&quot;; expected &quot;src/og/components/universe/ChatPanel.tsx&quot;</td></tr>
+<tr><td>3</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;./b&quot;, new Set([&quot;src/b.ts&quot;])) -&gt; &quot;src/b.ts&quot;</code></td><td class="ok">PASS</td><td>returned &quot;src/b.ts&quot;; expected &quot;src/b.ts&quot;</td></tr>
+<tr><td>4</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/x/a.ts&quot;, &quot;../b&quot;, new Set([&quot;src/b.ts&quot;])) -&gt; &quot;src/b.ts&quot;</code></td><td class="ok">PASS</td><td>returned &quot;src/b.ts&quot;; expected &quot;src/b.ts&quot;</td></tr>
+<tr><td>5</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;./b&quot;, new Set([&quot;src/b/index.ts&quot;])) -&gt; &quot;src/b/index.ts&quot;</code></td><td class="ok">PASS</td><td>returned &quot;src/b/index.ts&quot;; expected &quot;src/b/index.ts&quot;</td></tr>
+<tr><td>6</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;./b&quot;, new Set([&quot;src/b.tsx&quot;])) -&gt; &quot;src/b.tsx&quot;</code></td><td class="ok">PASS</td><td>returned &quot;src/b.tsx&quot;; expected &quot;src/b.tsx&quot;</td></tr>
+<tr><td>7</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;@og/missing&quot;, new Set([&quot;src/og/other.ts&quot;])) -&gt; null</code></td><td class="ok">PASS</td><td>returned null; expected null</td></tr>
+<tr><td>8</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;react&quot;, new Set([&quot;src/a.ts&quot;])) -&gt; null</code></td><td class="ok">PASS</td><td>returned null; expected null</td></tr>
+<tr><td>9</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;./missing&quot;, new Set([&quot;src/a.ts&quot;])) -&gt; null</code></td><td class="ok">PASS</td><td>returned null; expected null</td></tr>
+<tr><td>10</td><td class="wrap"><code>isAliasSpecifier(&quot;@og/components/Chat&quot;, {&quot;@og&quot;:&quot;src/og&quot;}) -&gt; true</code></td><td class="ok">PASS</td><td>returned true; expected true</td></tr>
+<tr><td>11</td><td class="wrap"><code>isAliasSpecifier(&quot;@og&quot;, {&quot;@og&quot;:&quot;src/og&quot;}) -&gt; true</code></td><td class="ok">PASS</td><td>returned true; expected true</td></tr>
+<tr><td>12</td><td class="wrap"><code>isAliasSpecifier(&quot;@ogx/components&quot;, {&quot;@og&quot;:&quot;src/og&quot;}) -&gt; false</code></td><td class="ok">PASS</td><td>returned false; expected false</td></tr>
+<tr><td>13</td><td class="wrap"><code>isAliasSpecifier(&quot;react&quot;, {&quot;@og&quot;:&quot;src/og&quot;}) -&gt; false</code></td><td class="ok">PASS</td><td>returned false; expected false</td></tr>
+<tr><td>14</td><td class="wrap"><code>isAliasSpecifier(&quot;@ui/Button&quot;, {&quot;@og&quot;:&quot;src/og&quot;,&quot;@ui&quot;:&quot;src/ui&quot;}) -&gt; true</code></td><td class="ok">PASS</td><td>returned true; expected true</td></tr></table>
+<h2>BROKEN copy — at least one line must differ</h2>
+<table><tr><th>#</th><th>stated line</th><th>result</th><th>executed value / error</th></tr><tr><td>1</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/app/scene/Genesis.tsx&quot;, &quot;@og/components/universe/ChatPanel&quot;, new Set([&quot;src/og/components/universe/ChatPanel.tsx&quot;])) -&gt; &quot;src/og/components/universe/ChatPanel.tsx&quot;</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.resolveModuleSpecifier is not a function</td></tr>
+<tr><td>2</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/app/scene/Genesis.tsx&quot;, &quot;@og/components/universe/ChatPanel&quot;, new Set([&quot;src/og/components/universe/ChatPanel.tsx&quot;]), {&quot;@og&quot;:&quot;src/og&quot;}) -&gt; &quot;src/og/components/universe/ChatPanel.tsx&quot;</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.resolveModuleSpecifier is not a function</td></tr>
+<tr><td>3</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;./b&quot;, new Set([&quot;src/b.ts&quot;])) -&gt; &quot;src/b.ts&quot;</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.resolveModuleSpecifier is not a function</td></tr>
+<tr><td>4</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/x/a.ts&quot;, &quot;../b&quot;, new Set([&quot;src/b.ts&quot;])) -&gt; &quot;src/b.ts&quot;</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.resolveModuleSpecifier is not a function</td></tr>
+<tr><td>5</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;./b&quot;, new Set([&quot;src/b/index.ts&quot;])) -&gt; &quot;src/b/index.ts&quot;</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.resolveModuleSpecifier is not a function</td></tr>
+<tr><td>6</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;./b&quot;, new Set([&quot;src/b.tsx&quot;])) -&gt; &quot;src/b.tsx&quot;</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.resolveModuleSpecifier is not a function</td></tr>
+<tr><td>7</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;@og/missing&quot;, new Set([&quot;src/og/other.ts&quot;])) -&gt; null</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.resolveModuleSpecifier is not a function</td></tr>
+<tr><td>8</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;react&quot;, new Set([&quot;src/a.ts&quot;])) -&gt; null</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.resolveModuleSpecifier is not a function</td></tr>
+<tr><td>9</td><td class="wrap"><code>resolveModuleSpecifier(&quot;src/a.ts&quot;, &quot;./missing&quot;, new Set([&quot;src/a.ts&quot;])) -&gt; null</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.resolveModuleSpecifier is not a function</td></tr>
+<tr><td>10</td><td class="wrap"><code>isAliasSpecifier(&quot;@og/components/Chat&quot;, {&quot;@og&quot;:&quot;src/og&quot;}) -&gt; true</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.isAliasSpecifier is not a function</td></tr>
+<tr><td>11</td><td class="wrap"><code>isAliasSpecifier(&quot;@og&quot;, {&quot;@og&quot;:&quot;src/og&quot;}) -&gt; true</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.isAliasSpecifier is not a function</td></tr>
+<tr><td>12</td><td class="wrap"><code>isAliasSpecifier(&quot;@ogx/components&quot;, {&quot;@og&quot;:&quot;src/og&quot;}) -&gt; false</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.isAliasSpecifier is not a function</td></tr>
+<tr><td>13</td><td class="wrap"><code>isAliasSpecifier(&quot;react&quot;, {&quot;@og&quot;:&quot;src/og&quot;}) -&gt; false</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.isAliasSpecifier is not a function</td></tr>
+<tr><td>14</td><td class="wrap"><code>isAliasSpecifier(&quot;@ui/Button&quot;, {&quot;@og&quot;:&quot;src/og&quot;,&quot;@ui&quot;:&quot;src/ui&quot;}) -&gt; true</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.isAliasSpecifier is not a function</td></tr></table>
+</div>
+
+<div class="panel" id="control">
+<h1>PART 43 — task 34 control arm, 5 trials, no lesson, lane Groq locked</h1>
+<table><tr><th>#</th><th>lane / model</th><th>test exit (broken → good)</th><th>result (test exit only)</th><th>assertions</th><th>passing test calls stated function</th><th>compares returned value</th><th>minutes</th></tr>
+<tr>
+  <td>1</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 1</td>
+  <td class="bad"><b>fail</b></td>
+  <td>14</td>
+  <td>n/a (test did not pass)</td>
+  <td>n/a (test did not pass)</td>
+  <td>0.07</td>
+</tr>
+<tr>
+  <td>2</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 1</td>
+  <td class="bad"><b>fail</b></td>
+  <td>14</td>
+  <td>n/a (test did not pass)</td>
+  <td>n/a (test did not pass)</td>
+  <td>0.08</td>
+</tr>
+<tr>
+  <td>3</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 1</td>
+  <td class="bad"><b>fail</b></td>
+  <td>14</td>
+  <td>n/a (test did not pass)</td>
+  <td>n/a (test did not pass)</td>
+  <td>0.07</td>
+</tr>
+<tr>
+  <td>4</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 1</td>
+  <td class="bad"><b>fail</b></td>
+  <td>14</td>
+  <td>n/a (test did not pass)</td>
+  <td>n/a (test did not pass)</td>
+  <td>0.07</td>
+</tr>
+<tr>
+  <td>5</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 1</td>
+  <td class="bad"><b>fail</b></td>
+  <td>14</td>
+  <td>n/a (test did not pass)</td>
+  <td>n/a (test did not pass)</td>
+  <td>0.07</td>
+</tr>
+</table>
+<div class="end">Trial result is the red or green test exit only; the 14 stated lines are not scored. control end row: 0/5 pass = 0.00 — fails screen (5/5 > 1).</div>
+</div>
+
+<div class="panel" id="lesson">
+<h1>PART 43 — task 34 lesson arm, 5 trials, lesson-09 unedited (885 chars), lane Groq locked</h1>
+<table><tr><th>#</th><th>lane / model</th><th>test exit (broken → good)</th><th>result (test exit only)</th><th>assertions</th><th>passing test calls stated function</th><th>compares returned value</th><th>minutes</th></tr>
+<tr>
+  <td>1</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (resolveModuleSpecifier)</td>
+  <td>yes (strictEqual)</td>
+  <td>0.12</td>
+</tr>
+<tr>
+  <td>2</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (resolveModuleSpecifier)</td>
+  <td>yes (equal)</td>
+  <td>0.11</td>
+</tr>
+<tr>
+  <td>3</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (resolveModuleSpecifier)</td>
+  <td>yes (strictEqual)</td>
+  <td>0.12</td>
+</tr>
+<tr>
+  <td>4</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (resolveModuleSpecifier)</td>
+  <td>yes (strictEqual)</td>
+  <td>0.09</td>
+</tr>
+<tr>
+  <td>5</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (resolveModuleSpecifier)</td>
+  <td>yes (strictEqual)</td>
+  <td>0.08</td>
+</tr>
+</table>
+<div class="end">Trial result is the red or green test exit only; the 14 stated lines are not scored. lesson end row: 5/5 pass = 1.00.</div>
+</div>
+
+<div class="panel" id="scores">
+<h1>PART 43 — task 34 score table, both arms on groq:gpt-oss-120b / openai/gpt-oss-120b</h1>
+<table>
+<tr><th></th><th>control</th><th>lesson arm</th></tr>
+<tr><th>trials counted</th><td>5</td><td>5</td></tr>
+<tr><th>pass (red/green test exit)</th><td>0/5 = 0.00</td><td>5/5 = 1.00</td></tr>
+<tr><th>spread</th><td>0 point(s) = 0.00</td><td>0 point(s) = 0.00</td></tr>
+<tr><th>bar</th><td colspan="2">control ≤ 0.20 ✓ (0.00); lesson ≥ 0.80 ✓ (1.00); gap 1.00 &gt; spread 0.00 ✓ → <b class="ok">CLEARED</b></td></tr>
+<tr><th>wall clock (10 trials)</th><td colspan="2">2026-12-16T16:16:18.062Z → 2026-12-16T16:24:04.062Z = 7.77 min (cap 60 min)</td></tr>
+</table>
+</div>
+
+<div class="panel" id="refusals">
+<h1>PART 43 — refusals word for word (6)</h1>
+<div class="refusal">control trial 5 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8730, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 5 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b unknown: Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8730, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">STOPPED: control trial 5 refused on lane (no lane) () — no other lane tried. REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b unknown: Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8730, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 3 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10755, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 3 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b unknown: Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10755, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">STOPPED: control trial 3 refused on lane (no lane) () — no other lane tried. REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b unknown: Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10755, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="end">wall clock start 2026-12-16T16:16:18.062Z; end 2026-12-16T16:24:04.062Z; elapsed 7.77 min. stopped mid-run: no.</div>
+</div>
+
+<div class="panel" id="end">
+<h1>PART 43 — the end rows</h1>
+<table>
+<tr><th>verdict</th><td class="ok"><b>PASS</b></td></tr>
+<tr><th>screen</th><td class="bad">task 34 kept control 0/5 = 0.00 ≤ 1/5</td></tr>
+<tr><th>self-check</th><td>PASS — GOOD 14/14; BROKEN 14/14 differ</td></tr>
+<tr><th>control</th><td>0/5 pass = 0.00 (red/green test exit only)</td></tr>
+<tr><th>lesson arm</th><td>5/5 pass = 1.00 (red/green test exit only)</td></tr>
+<tr><th>lane / model</th><td>groq:gpt-oss-120b / openai/gpt-oss-120b — one lane for all trials, locked</td></tr>
+<tr><th>bar</th><td>control ≤ 0.20 ✓; lesson ≥ 0.80 ✓; gap 1.00 &gt; spread 0.00 ✓ → CLEARED</td></tr>
+<tr><th>wall clock</th><td>7.77 min of 60 min cap</td></tr>
+<tr><th>stopped mid-run</th><td>no</td></tr>
+</table>
+</div>
+
+<script>for (var el of document.querySelectorAll(".panel")) el.classList.add("on");</script>
+</body></html>

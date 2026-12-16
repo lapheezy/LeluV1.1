@@ -1,0 +1,65 @@
+PART 43 trial control 3
+lane: groq:gpt-oss-120b / openai/gpt-oss-120b
+test exit broken: 1 (FAIL)
+test exit good: 1 (FAIL)
+trial result (red/green test exit only): fail
+minutes: 0.07
+assertions: 14 (strictEqual)
+passing test calls stated function: n/a (test did not pass)
+passing test compares returned value: n/a (test did not pass)
+test file: control-3.test.ts
+
+--- red (broken copy) output ---
+/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task34-control-3-red/tests/lesson-trial-control-3.test.ts:8
+  resolveModuleSpecifier,
+  ^
+SyntaxError: The requested module '../src/core/selfdev/RepositoryAnalyzers' does not provide an export named 'resolveModuleSpecifier'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.1
+✖ tests/lesson-trial-control-3.test.ts (121.505408ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.737883
+
+✖ failing tests:
+
+test at tests/lesson-trial-control-3.test.ts:1:1
+✖ tests/lesson-trial-control-3.test.ts (121.505408ms)
+  'test failed'
+
+
+--- green (good copy) output ---
+✔ resolveModuleSpecifier resolves alias and relative paths correctly (0.764291ms)
+✖ isAliasSpecifier correctly identifies alias specifiers (0.173317ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.423245
+
+✖ failing tests:
+
+test at tests/lesson-trial-control-3.test.ts:1:1332
+✖ isAliasSpecifier correctly identifies alias specifiers (0.173317ms)
+  ReferenceError [Error]: require is not defined
+      at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task34-control-3-green/tests/lesson-trial-control-3.test.ts:119:36)
+      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task34-control-3-green/tests/lesson-trial-control-3.test.ts:121:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+

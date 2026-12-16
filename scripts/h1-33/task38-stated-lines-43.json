@@ -1,0 +1,9 @@
+[
+  "priorTurnsFor(undefined, \"x\") -> null",
+  "priorTurnsFor(\"\", \"x\") -> null",
+  "priorTurnsFor(\"missing-chat\", \"hello\") -> null",
+  "priorTurnsFor(\"missing-chat\", \"\") -> null",
+  "priorTurnsFor(undefined, \"\") -> null",
+  "priorTurnsFor(\"no-such-conversation\", \"What is a refracting telescope?\") -> null",
+  "priorTurnsFor(\"another-missing-id\", \"Write two short paragraphs\") -> null"
+]

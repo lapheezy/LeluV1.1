@@ -1,0 +1,63 @@
+PART 43 trial lesson 4
+lane: groq:gpt-oss-120b / openai/gpt-oss-120b
+test exit broken: 1 (FAIL)
+test exit good: 0 (PASS)
+trial result (red/green test exit only): pass
+minutes: 0.09
+assertions: 14 (strictEqual)
+passing test calls stated function: yes (resolveModuleSpecifier)
+passing test compares returned value: yes (strictEqual)
+test file: lesson-4.test.ts
+
+--- red (broken copy) output ---
+/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-lesson-task34-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:6
+  isAliasSpecifier,
+  ^
+SyntaxError: The requested module '../src/core/selfdev/RepositoryAnalyzers' does not provide an export named 'isAliasSpecifier'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.1
+✖ tests/lesson-trial-lesson-4.test.ts (187.49758ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 194.679101
+
+✖ failing tests:
+
+test at tests/lesson-trial-lesson-4.test.ts:1:1
+✖ tests/lesson-trial-lesson-4.test.ts (187.49758ms)
+  'test failed'
+
+
+--- green (good copy) output ---
+✔ 1. resolveModuleSpecifier with alias default resolves correctly (1.050304ms)
+✔ 2. resolveModuleSpecifier with explicit alias resolves correctly (0.171362ms)
+✔ 3. resolveModuleSpecifier resolves relative "./b" (0.097758ms)
+✔ 4. resolveModuleSpecifier resolves relative "../b" (0.090471ms)
+✔ 5. resolveModuleSpecifier resolves to index file (0.104169ms)
+✔ 6. resolveModuleSpecifier resolves to .tsx file (0.118646ms)
+✔ 7. resolveModuleSpecifier returns null for missing alias target (0.134334ms)
+✔ 8. resolveModuleSpecifier returns null for external package specifier (0.228415ms)
+✔ 9. resolveModuleSpecifier returns null for missing relative file (0.179464ms)
+✔ 10. isAliasSpecifier returns true for matching alias prefix (0.262137ms)
+✔ 11. isAliasSpecifier returns true for exact alias key (0.092753ms)
+✔ 12. isAliasSpecifier returns false for non‑matching alias prefix (0.063415ms)
+✔ 13. isAliasSpecifier returns false for unrelated specifier (0.499689ms)
+✔ 14. isAliasSpecifier returns true for second alias in map (0.106108ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 172.675291
+

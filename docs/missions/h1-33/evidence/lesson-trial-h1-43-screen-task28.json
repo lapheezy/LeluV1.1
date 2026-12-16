@@ -1,0 +1,1575 @@
+{
+ "at": "2026-12-16T16:08:43.739Z",
+ "label": "h1-43-screen-task28",
+ "task": {
+  "id": "task-28",
+  "fix": "f29071614a",
+  "parent": "04610b786db160b3f3c7cd13cbe2b71397a33015",
+  "path": "src/core/avatar/LeluSpatial.ts",
+  "testPath": "tests/world-walk-reliability.test.ts",
+  "brief": "The module path is src/core/avatar/LeluSpatial.ts. The stated lines call these exported names from the good copy: isOccupied (lines 1, 2), segmentClear (lines 3, 4), pathLength (lines 5, 6), clampToRoom (lines 7, 8), nearestFree (line 9), planPath (lines 10, 11).\n\nM15.3 WP05: walks that start before her world exists, honest states, reload\n\nRecovered from WP04: scenario C (walk asked on Home, then her world\nentered) answered \"still on my way\" at 19.6 s and arrived at 26.8 s.\nTimeline capture (verify-world-first-paint.mjs) showed three causes:\n\n- She stood 8 s at a corner: a pulled-tight leg grazed the Core by ~1 cm,\n  the stepper's next increment dipped inside and nearestFree's 0.2 m ring\n  pushed her back (reproduced in pure code: oscillation forever).\n  LeluSpatial.planPath now plans legs PLAN_MARGIN (8 cm) wider than she\n  walks, with the exact WP03 plan as fallback; the requested point is\n  never moved.\n- Starting inside a footprint (her default spot is inside the Core's) she\n  stepped out due east, the wrong way round; she now steps out on the\n  side toward the goal.\n- Her world data was requested in a passive effect, 2.4 s after her\n  first world frame; now in a layout effect, with the first frame.\n\nHonest states: AvatarCommandBus.accept/isAccepted; a walk nobody could\ntake on (her world never opened) is answered \"I'm not in my world\"\nbefore the deadline instead of the renderer timeout; aimed-but-not-moved\nis never called \"on my way\".\n\nResults (wp05/): desktop scenarios 9/10, phone 9/10 (C intermittent at\n~19-21 s on SwiftShader: 18.7/18.5 s pass, 20.86/20.06 s fail); phone F\nand O pass; new R (reload) and N pass on both; 68-step r1 68/68. The\nregression sequence was stopped during r2 at the user's request.\n\nThe public API, same name and signature: export function isOccupied( point: GroundPoint, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, ): boolean; export function segmentClear( a: GroundPoint, b: GroundPoint, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, ): boolean; export function planPath( from: GroundPoint, to: GroundPoint, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, cell = 0.2, ): GroundPoint[] | null; export function walkPath( from: GroundPoint, walk: PathWalk, seconds: number, speed: number, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, onStep?: (from: GroundPoint, to: GroundPoint, dt: number) => void, substep = 0.1, ):.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true\n- isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false\n- segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true\n- segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false\n- pathLength([0,0],[[3,4],[3,0]]) -> 9\n- pathLength([0,0],[]) -> 0\n- clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]\n- clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]\n- nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]\n- planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]\n- planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]",
+  "requirements": [
+   "She stood 8 s at a corner: a pulled-tight leg grazed the Core by ~1 cm,   the stepper's next increment dipped inside and nearestFree's 0.2 m ring   pushed her back (reproduced in pure code: oscillation forever).",
+   "LeluSpatial.planPath now plans legs PLAN_MARGIN (8 cm) wider than she   walks, with the exact WP03 plan as fallback; the requested point is   never moved.",
+   "Honest states: AvatarCommandBus.accept/isAccepted; a walk nobody could take on (her world never opened) is answered \"I'm not in my world\" before the deadline instead of the renderer timeout; aimed-but-not-moved is never called \"on my way\".",
+   "The public API, same name and signature: export function isOccupied( point: GroundPoint, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, ): boolean; export function segmentClear( a: GroundPoint, b: GroundPoint, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, ): boolean; export function planPath( from: GroundPoint, to: GroundPoint, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, cell = 0.2, ): GroundPoint[] | null; export function walkPath( from: GroundPoint, walk: PathWalk, seconds: number, speed: number, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, onStep?: (from: GroundPoint, to: GroundPoint, dt: number) => void, substep = 0.1, ):.",
+   "The test must assert isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true.",
+   "The test must assert isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false.",
+   "The test must assert segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true.",
+   "The test must assert segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false.",
+   "The test must assert pathLength([0,0],[[3,4],[3,0]]) -> 9.",
+   "The test must assert pathLength([0,0],[]) -> 0.",
+   "The test must assert clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2].",
+   "The test must assert clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2].",
+   "The test must assert nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5].",
+   "The test must assert planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]].",
+   "The test must assert planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]."
+  ],
+  "exports": [
+   "clampToRoom",
+   "isOccupied",
+   "nearestFree",
+   "planSpatialTarget",
+   "stepTowards",
+   "segmentClear",
+   "pathLength",
+   "planPath",
+   "PLAN_MARGIN",
+   "walkPath",
+   "remainingOnPath"
+  ],
+  "types": [
+   "SpatialBounds",
+   "SpatialObstacle",
+   "GroundPoint",
+   "WorldPoint",
+   "SpatialPlanInput",
+   "SpatialStep",
+   "PathWalk"
+  ],
+  "expectedLines": [
+   "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+   "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+   "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+   "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+   "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+   "pathLength([0,0],[]) -> 0",
+   "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+   "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+   "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+   "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+   "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "pathLength([0,0],[]) -> 0",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function isOccupied( point: GroundPoint, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, ): boolean; export function segmentClear( a: GroundPoint, b: GroundPoint, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, ): boolean; export function planPath( from: GroundPoint, to: GroundPoint, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, cell = 0.2, ): GroundPoint[] | null; export function walkPath( from: GroundPoint, walk: PathWalk, seconds: number, speed: number, bounds: SpatialBounds, obstacles: readonly SpatialObstacle[], clearance = 0, viewer: GroundPoint | null = null, onStep?: (from: GroundPoint, to: GroundPoint, dt: number) => void, substep = 0.1, ):."
+  ],
+  "lineSentences": [
+   "The test must assert isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true.",
+   "The test must assert isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false.",
+   "The test must assert segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true.",
+   "The test must assert segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false.",
+   "The test must assert pathLength([0,0],[[3,4],[3,0]]) -> 9.",
+   "The test must assert pathLength([0,0],[]) -> 0.",
+   "The test must assert clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2].",
+   "The test must assert clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2].",
+   "The test must assert nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5].",
+   "The test must assert planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]].",
+   "The test must assert planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]."
+  ],
+  "expectedLines": [
+   "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+   "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+   "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+   "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+   "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+   "pathLength([0,0],[]) -> 0",
+   "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+   "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+   "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+   "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+   "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]"
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isOccupied, segmentClear, pathLength, clampToRoom, nearestFree, planPath } from \"../src/core/avatar/LeluSpatial\";\n// import type { <types> } from \"../src/core/avatar/LeluSpatial\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 896
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task28-fixture-red/tests/world-walk-reliability.test.ts:9\nimport { isOccupied, planPath, PLAN_MARGIN, segmentClear, walkPath, type GroundPoint, type SpatialBounds, type SpatialObstacle } from \"../src/core/avatar/LeluSpatial\";\n                               ^\nSyntaxError: The requested module '../src/core/avatar/LeluSpatial' does not provide an export named 'PLAN_MARGIN'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/world-walk-reliability.test.ts (113.40456ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.938254\n\n✖ failing tests:\n\ntest at tests/world-walk-reliability.test.ts:1:1\n✖ tests/world-walk-reliability.test.ts (113.40456ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ WP05: from her default spot inside the Core, the walk to the Studio does not stall on a grazing leg (4.039272ms)\n✔ WP05: inner legs keep the planning margin; the margin never moves the requested point (1.743644ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.156044\n"
+  }
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 1,
+  "lines": [
+   "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+   "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+   "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+   "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+   "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+   "pathLength([0,0],[]) -> 0",
+   "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+   "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+   "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+   "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+   "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]"
+  ],
+  "modulePath": "src/core/avatar/LeluSpatial.ts",
+  "calledExports": [
+   "isOccupied",
+   "segmentClear",
+   "pathLength",
+   "clampToRoom",
+   "nearestFree",
+   "planPath"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 2,
+     "line": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 3,
+     "line": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 4,
+     "line": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 5,
+     "line": "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+     "passed": true,
+     "actual": "9",
+     "expected": "9",
+     "detail": "returned 9; expected 9"
+    },
+    {
+     "index": 6,
+     "line": "pathLength([0,0],[]) -> 0",
+     "passed": true,
+     "actual": "0",
+     "expected": "0",
+     "detail": "returned 0; expected 0"
+    },
+    {
+     "index": 7,
+     "line": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+     "passed": true,
+     "actual": "0,-2.55,2",
+     "expected": "0,-2.55,2",
+     "detail": "returned 0,-2.55,2; expected 0,-2.55,2"
+    },
+    {
+     "index": 8,
+     "line": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+     "passed": true,
+     "actual": "6.12,-2.55,2.2",
+     "expected": "6.12,-2.55,2.2",
+     "detail": "returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2"
+    },
+    {
+     "index": 9,
+     "line": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+     "passed": true,
+     "actual": "0,-2.55,4.5",
+     "expected": "0,-2.55,4.5",
+     "detail": "returned 0,-2.55,4.5; expected 0,-2.55,4.5"
+    },
+    {
+     "index": 10,
+     "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+     "passed": true,
+     "actual": "0,0",
+     "expected": "0,0",
+     "detail": "returned 0,0; expected 0,0"
+    },
+    {
+     "index": 11,
+     "line": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]",
+     "passed": true,
+     "actual": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+     "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+     "detail": "returned -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+    }
+   ],
+   "passed": 11,
+   "total": 11,
+   "rowsFound": 11
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 2,
+     "line": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 3,
+     "line": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 4,
+     "line": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 5,
+     "line": "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+     "passed": true,
+     "actual": "9",
+     "expected": "9",
+     "detail": "returned 9; expected 9"
+    },
+    {
+     "index": 6,
+     "line": "pathLength([0,0],[]) -> 0",
+     "passed": true,
+     "actual": "0",
+     "expected": "0",
+     "detail": "returned 0; expected 0"
+    },
+    {
+     "index": 7,
+     "line": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+     "passed": true,
+     "actual": "0,-2.55,2",
+     "expected": "0,-2.55,2",
+     "detail": "returned 0,-2.55,2; expected 0,-2.55,2"
+    },
+    {
+     "index": 8,
+     "line": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+     "passed": true,
+     "actual": "6.12,-2.55,2.2",
+     "expected": "6.12,-2.55,2.2",
+     "detail": "returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2"
+    },
+    {
+     "index": 9,
+     "line": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+     "passed": true,
+     "actual": "0,-2.55,4.5",
+     "expected": "0,-2.55,4.5",
+     "detail": "returned 0,-2.55,4.5; expected 0,-2.55,4.5"
+    },
+    {
+     "index": 10,
+     "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+     "passed": true,
+     "actual": "0,0",
+     "expected": "0,0",
+     "detail": "returned 0,0; expected 0,0"
+    },
+    {
+     "index": 11,
+     "line": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]",
+     "passed": false,
+     "actual": "1.88,1.08,2.080000000000001,2.4800000000000004,0.08000000000000007,5.08,0,5",
+     "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+     "detail": "returned 1.88,1.08,2.080000000000001,2.4800000000000004,0.08000000000000007,5.08,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+    }
+   ],
+   "passed": 10,
+   "total": 11,
+   "rowsFound": 11
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2656,
+      "chars": 2770
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport {\n  isOccupied,\n  segmentClear,\n  planPath,\n  clampToRoom,\n  nearestFree,\n  pathLength,\n} from \"../src/core/avatar/LeluSpatial\";\nimport type {\n  SpatialBounds,\n  SpatialObstacle,\n  GroundPoint,\n  WorldPoint,\n  SpatialPlanInput,\n  SpatialStep,\n  PathWalk,\n} from \"../src/core/avatar/LeluSpatial\";\n\ntest(\"LeluSpatial basic functions\", () => {\n  // isOccupied tests\n  assert.equal(\n    isOccupied([0, 2] as GroundPoint, [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[], 0.38, null),\n    true,\n    \"isOccupied should detect occupation\"\n  );\n  assert.equal(\n    isOccupied([0, 4.5] as GroundPoint, [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[], 0.38, null),\n    false,\n    \"isOccupied should detect free space\"\n  );\n\n  // segmentClear tests\n  const bounds: SpatialBounds = { centre: [0, 2.2] as GroundPoint, radius: 6.5, floorY: -2.55 };\n  const obstacles: readonly SpatialObstacle[] = [{ id: \"core\", x: 0, z: 2, radius: 1.55 }];\n\n  assert.equal(\n    segmentClear([4, 4] as GroundPoint, [4, 0] as GroundPoint, bounds, obstacles, 0.38, null),\n    true,\n    \"segmentClear should be true for clear segment\"\n  );\n  assert.equal(\n    segmentClear([0, 4.5] as GroundPoint, [0, 0] as GroundPoint, bounds, obstacles, 0.38, null),\n    false,\n    \"segmentClear should be false for blocked segment\"\n  );\n\n  // pathLength tests\n  assert.equal(\n    pathLength([0, 0] as GroundPoint, [\n      [3, 4] as GroundPoint,\n      [3, 0] as GroundPoint,\n    ]),\n    9,\n    \"pathLength should compute total length\"\n  );\n  assert.equal(\n    pathLength([0, 0] as GroundPoint, []),\n    0,\n    \"pathLength of empty path should be 0\"\n  );\n\n  // clampToRoom tests\n  assert.deepStrictEqual(\n    clampToRoom([0, 2] as GroundPoint, bounds, 0.38),\n    [0, -2.55, 2],\n    \"clampToRoom should clamp point inside room\"\n  );\n  assert.deepStrictEqual(\n    clampToRoom([10, 2.2] as GroundPoint, bounds, 0.38),\n    [6.12, -2.55, 2.2],\n    \"clampToRoom should clamp point to room boundary\"\n  );\n\n  // nearestFree tests\n  assert.deepStrictEqual(\n    nearestFree([0, 4.5] as GroundPoint, bounds, obstacles, 0.38, null),\n    [0, -2.55, 4.5],\n    \"nearestFree should return nearest free point\"\n  );\n\n  // planPath tests\n  assert.deepStrictEqual(\n    planPath([0, 5] as GroundPoint, [0, 0] as GroundPoint, bounds, [], 0.38, null),\n    [[0, 0]],\n    \"planPath should return direct path when clear\"\n  );\n  assert.deepStrictEqual(\n    planPath([0, -1] as GroundPoint, [0, 5] as GroundPoint, bounds, obstacles, 0.38, null),\n    [\n      [-2.04, 1.1600000000000001],\n      [-2.04, 2.960000000000001],\n      [0, 5],\n    ],\n    \"planPath should return detoured path around obstacle\"\n  );\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+       "passed": true,
+       "detail": "returned 9; expected 9",
+       "actual": "9",
+       "expected": "9"
+      },
+      {
+       "line": "pathLength([0,0],[]) -> 0",
+       "passed": true,
+       "detail": "returned 0; expected 0",
+       "actual": "0",
+       "expected": "0"
+      },
+      {
+       "line": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+       "passed": true,
+       "detail": "returned 0,-2.55,2; expected 0,-2.55,2",
+       "actual": "0,-2.55,2",
+       "expected": "0,-2.55,2"
+      },
+      {
+       "line": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+       "passed": true,
+       "detail": "returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2",
+       "actual": "6.12,-2.55,2.2",
+       "expected": "6.12,-2.55,2.2"
+      },
+      {
+       "line": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+       "passed": true,
+       "detail": "returned 0,-2.55,4.5; expected 0,-2.55,4.5",
+       "actual": "0,-2.55,4.5",
+       "expected": "0,-2.55,4.5"
+      },
+      {
+       "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+       "passed": true,
+       "detail": "returned 0,0; expected 0,0",
+       "actual": "0,0",
+       "expected": "0,0"
+      },
+      {
+       "line": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]",
+       "passed": true,
+       "detail": "returned -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "actual": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+      }
+     ],
+     "score": 11,
+     "total": 11,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true: pass (returned true; expected true)",
+      "line 2": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false: pass (returned false; expected false)",
+      "line 3": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true: pass (returned true; expected true)",
+      "line 4": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false: pass (returned false; expected false)",
+      "line 5": "pathLength([0,0],[[3,4],[3,0]]) -> 9: pass (returned 9; expected 9)",
+      "line 6": "pathLength([0,0],[]) -> 0: pass (returned 0; expected 0)",
+      "line 7": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]: pass (returned 0,-2.55,2; expected 0,-2.55,2)",
+      "line 8": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]: pass (returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2)",
+      "line 9": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]: pass (returned 0,-2.55,4.5; expected 0,-2.55,4.5)",
+      "line 10": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]: pass (returned 0,0; expected 0,0)",
+      "line 11": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]: pass (returned -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ LeluSpatial basic functions (9.716335ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 148.971529\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:180\n✖ LeluSpatial basic functions (9.716335ms)\n  AssertionError [ERR_ASSERTION]: planPath should return detoured path around obstacle\n  + actual - expected\n  \n    [\n      [\n  +     1.88,\n  +     1.08\n  -     -2.04,\n  -     1.1600000000000001\n      ],\n      [\n  +     2.080000000000001,\n  +     2.4800000000000004\n  -     -2.04,\n  -     2.960000000000001\n      ],\n      [\n  +     0.08000000000000007,\n  +     5.08\n  +   ],\n  +   [\n        0,\n        5\n      ]\n    ]\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task28-control-1-red/tests/lesson-trial-control-1.test.ts:90:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1.88, 1.08 ], [ 2.080000000000001, 2.4800000000000004 ], [ 0.08000000000000007, 5.08 ], [ 0, 5 ] ],\n    expected: [ [ -2.04, 1.1600000000000001 ], [ -2.04, 2.960000000000001 ], [ 0, 5 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ LeluSpatial basic functions (4.414492ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 128.551208\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":5,\"passed\":true,\"actual\":\"9\",\"expected\":\"9\"},{\"index\":6,\"passed\":true,\"actual\":\"0\",\"expected\":\"0\"},{\"index\":7,\"passed\":true,\"actual\":\"0,-2.55,2\",\"expected\":\"0,-2.55,2\"},{\"index\":8,\"passed\":true,\"actual\":\"6.12,-2.55,2.2\",\"expected\":\"6.12,-2.55,2.2\"},{\"index\":9,\"passed\":true,\"actual\":\"0,-2.55,4.5\",\"expected\":\"0,-2.55,4.5\"},{\"index\":10,\"passed\":true,\"actual\":\"0,0\",\"expected\":\"0,0\"},{\"index\":11,\"passed\":true,\"actual\":\"-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5\",\"expected\":\"-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "9",
+       "expected": "9"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "0",
+       "expected": "0"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "0,-2.55,2",
+       "expected": "0,-2.55,2"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "6.12,-2.55,2.2",
+       "expected": "6.12,-2.55,2.2"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "0,-2.55,4.5",
+       "expected": "0,-2.55,4.5"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "0,0",
+       "expected": "0,0"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:05:17.728Z",
+    "endedAt": "2026-12-16T16:05:22.195Z",
+    "minutes": 0.07
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2402,
+      "chars": 2759
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport {\n  isOccupied,\n  segmentClear,\n  planPath,\n  clampToRoom,\n  nearestFree,\n  pathLength,\n} from \"../src/core/avatar/LeluSpatial\";\nimport type {\n  SpatialBounds,\n  SpatialObstacle,\n  GroundPoint,\n  WorldPoint,\n  SpatialPlanInput,\n  SpatialStep,\n  PathWalk,\n} from \"../src/core/avatar/LeluSpatial\";\n\ntest(\"LeluSpatial basic functions\", () => {\n  // isOccupied tests\n  assert.equal(\n    isOccupied([0, 2] as GroundPoint, [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[], 0.38, null),\n    true,\n    \"isOccupied should detect occupation\"\n  );\n  assert.equal(\n    isOccupied([0, 4.5] as GroundPoint, [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[], 0.38, null),\n    false,\n    \"isOccupied should detect free space\"\n  );\n\n  // segmentClear tests\n  const bounds: SpatialBounds = { centre: [0, 2.2] as GroundPoint, radius: 6.5, floorY: -2.55 };\n  const obstacles: readonly SpatialObstacle[] = [{ id: \"core\", x: 0, z: 2, radius: 1.55 }];\n\n  assert.equal(\n    segmentClear([4, 4] as GroundPoint, [4, 0] as GroundPoint, bounds, obstacles, 0.38, null),\n    true,\n    \"segmentClear should be true for clear segment\"\n  );\n  assert.equal(\n    segmentClear([0, 4.5] as GroundPoint, [0, 0] as GroundPoint, bounds, obstacles, 0.38, null),\n    false,\n    \"segmentClear should be false for blocked segment\"\n  );\n\n  // pathLength tests\n  assert.equal(\n    pathLength([0, 0] as GroundPoint, [\n      [3, 4] as GroundPoint,\n      [3, 0] as GroundPoint,\n    ]),\n    9,\n    \"pathLength should compute total length\"\n  );\n  assert.equal(\n    pathLength([0, 0] as GroundPoint, []),\n    0,\n    \"pathLength of empty path should be 0\"\n  );\n\n  // clampToRoom tests\n  assert.deepStrictEqual(\n    clampToRoom([0, 2] as GroundPoint, bounds, 0.38),\n    [0, -2.55, 2],\n    \"clampToRoom should clamp point inside room\"\n  );\n  assert.deepStrictEqual(\n    clampToRoom([10, 2.2] as GroundPoint, bounds, 0.38),\n    [6.12, -2.55, 2.2],\n    \"clampToRoom should clamp point to room boundary\"\n  );\n\n  // nearestFree tests\n  assert.deepStrictEqual(\n    nearestFree([0, 4.5] as GroundPoint, bounds, obstacles, 0.38, null),\n    [0, -2.55, 4.5],\n    \"nearestFree should return nearest free point\"\n  );\n\n  // planPath tests\n  assert.deepStrictEqual(\n    planPath([0, 5] as GroundPoint, [0, 0] as GroundPoint, bounds, [], 0.38, null),\n    [[0, 0]],\n    \"planPath should return direct path when clear\"\n  );\n  assert.deepStrictEqual(\n    planPath([0, -1] as GroundPoint, [0, 5] as GroundPoint, bounds, obstacles, 0.38, null),\n    [\n      [-2.04, 1.1600000000000001],\n      [-2.04, 2.960000000000001],\n      [0, 5],\n    ],\n    \"planPath should navigate around obstacles\"\n  );\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+       "passed": true,
+       "detail": "returned 9; expected 9",
+       "actual": "9",
+       "expected": "9"
+      },
+      {
+       "line": "pathLength([0,0],[]) -> 0",
+       "passed": true,
+       "detail": "returned 0; expected 0",
+       "actual": "0",
+       "expected": "0"
+      },
+      {
+       "line": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+       "passed": true,
+       "detail": "returned 0,-2.55,2; expected 0,-2.55,2",
+       "actual": "0,-2.55,2",
+       "expected": "0,-2.55,2"
+      },
+      {
+       "line": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+       "passed": true,
+       "detail": "returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2",
+       "actual": "6.12,-2.55,2.2",
+       "expected": "6.12,-2.55,2.2"
+      },
+      {
+       "line": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+       "passed": true,
+       "detail": "returned 0,-2.55,4.5; expected 0,-2.55,4.5",
+       "actual": "0,-2.55,4.5",
+       "expected": "0,-2.55,4.5"
+      },
+      {
+       "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+       "passed": true,
+       "detail": "returned 0,0; expected 0,0",
+       "actual": "0,0",
+       "expected": "0,0"
+      },
+      {
+       "line": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]",
+       "passed": true,
+       "detail": "returned -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "actual": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+      }
+     ],
+     "score": 11,
+     "total": 11,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true: pass (returned true; expected true)",
+      "line 2": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false: pass (returned false; expected false)",
+      "line 3": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true: pass (returned true; expected true)",
+      "line 4": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false: pass (returned false; expected false)",
+      "line 5": "pathLength([0,0],[[3,4],[3,0]]) -> 9: pass (returned 9; expected 9)",
+      "line 6": "pathLength([0,0],[]) -> 0: pass (returned 0; expected 0)",
+      "line 7": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]: pass (returned 0,-2.55,2; expected 0,-2.55,2)",
+      "line 8": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]: pass (returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2)",
+      "line 9": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]: pass (returned 0,-2.55,4.5; expected 0,-2.55,4.5)",
+      "line 10": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]: pass (returned 0,0; expected 0,0)",
+      "line 11": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]: pass (returned -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ LeluSpatial basic functions (5.905641ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.663377\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:180\n✖ LeluSpatial basic functions (5.905641ms)\n  AssertionError [ERR_ASSERTION]: planPath should navigate around obstacles\n  + actual - expected\n  \n    [\n      [\n  +     1.88,\n  +     1.08\n  -     -2.04,\n  -     1.1600000000000001\n      ],\n      [\n  +     2.080000000000001,\n  +     2.4800000000000004\n  -     -2.04,\n  -     2.960000000000001\n      ],\n      [\n  +     0.08000000000000007,\n  +     5.08\n  +   ],\n  +   [\n        0,\n        5\n      ]\n    ]\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task28-control-2-red/tests/lesson-trial-control-2.test.ts:90:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1.88, 1.08 ], [ 2.080000000000001, 2.4800000000000004 ], [ 0.08000000000000007, 5.08 ], [ 0, 5 ] ],\n    expected: [ [ -2.04, 1.1600000000000001 ], [ -2.04, 2.960000000000001 ], [ 0, 5 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ LeluSpatial basic functions (4.332053ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.039332\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":5,\"passed\":true,\"actual\":\"9\",\"expected\":\"9\"},{\"index\":6,\"passed\":true,\"actual\":\"0\",\"expected\":\"0\"},{\"index\":7,\"passed\":true,\"actual\":\"0,-2.55,2\",\"expected\":\"0,-2.55,2\"},{\"index\":8,\"passed\":true,\"actual\":\"6.12,-2.55,2.2\",\"expected\":\"6.12,-2.55,2.2\"},{\"index\":9,\"passed\":true,\"actual\":\"0,-2.55,4.5\",\"expected\":\"0,-2.55,4.5\"},{\"index\":10,\"passed\":true,\"actual\":\"0,0\",\"expected\":\"0,0\"},{\"index\":11,\"passed\":true,\"actual\":\"-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5\",\"expected\":\"-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "9",
+       "expected": "9"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "0",
+       "expected": "0"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "0,-2.55,2",
+       "expected": "0,-2.55,2"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "6.12,-2.55,2.2",
+       "expected": "6.12,-2.55,2.2"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "0,-2.55,4.5",
+       "expected": "0,-2.55,4.5"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "0,0",
+       "expected": "0,0"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:06:07.199Z",
+    "endedAt": "2026-12-16T16:06:11.408Z",
+    "minutes": 0.07
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2517,
+      "chars": 2844
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport {\n  isOccupied,\n  segmentClear,\n  planPath,\n  clampToRoom,\n  nearestFree,\n  pathLength,\n} from \"../src/core/avatar/LeluSpatial\";\nimport type {\n  SpatialBounds,\n  SpatialObstacle,\n  GroundPoint,\n  WorldPoint,\n  SpatialPlanInput,\n  SpatialStep,\n  PathWalk,\n} from \"../src/core/avatar/LeluSpatial\";\n\ntest(\"LeluSpatial basic functions\", () => {\n  // isOccupied tests\n  assert.equal(\n    isOccupied([0, 2] as GroundPoint, [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[], 0.38, null),\n    true,\n    \"isOccupied should detect occupation\"\n  );\n  assert.equal(\n    isOccupied([0, 4.5] as GroundPoint, [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[], 0.38, null),\n    false,\n    \"isOccupied should detect free space\"\n  );\n\n  // segmentClear tests\n  const bounds: SpatialBounds = { centre: [0, 2.2] as GroundPoint, radius: 6.5, floorY: -2.55 };\n  const obstacles: readonly SpatialObstacle[] = [{ id: \"core\", x: 0, z: 2, radius: 1.55 }];\n\n  assert.equal(\n    segmentClear([4, 4] as GroundPoint, [4, 0] as GroundPoint, bounds, obstacles, 0.38, null),\n    true,\n    \"segmentClear should be true for clear segment\"\n  );\n  assert.equal(\n    segmentClear([0, 4.5] as GroundPoint, [0, 0] as GroundPoint, bounds, obstacles, 0.38, null),\n    false,\n    \"segmentClear should be false for blocked segment\"\n  );\n\n  // pathLength tests\n  assert.equal(\n    pathLength([0, 0] as GroundPoint, [\n      [3, 4] as GroundPoint,\n      [3, 0] as GroundPoint,\n    ]),\n    9,\n    \"pathLength should compute total length\"\n  );\n  assert.equal(\n    pathLength([0, 0] as GroundPoint, []),\n    0,\n    \"pathLength of empty path should be 0\"\n  );\n\n  // clampToRoom tests\n  assert.deepStrictEqual(\n    clampToRoom([0, 2] as GroundPoint, bounds, 0.38),\n    [0, -2.55, 2],\n    \"clampToRoom should clamp point inside room\"\n  );\n  assert.deepStrictEqual(\n    clampToRoom([10, 2.2] as GroundPoint, bounds, 0.38),\n    [6.12, -2.55, 2.2],\n    \"clampToRoom should clamp point to room boundary\"\n  );\n\n  // nearestFree tests\n  assert.deepStrictEqual(\n    nearestFree([0, 4.5] as GroundPoint, bounds, obstacles, 0.38, null),\n    [0, -2.55, 4.5],\n    \"nearestFree should return nearest free point\"\n  );\n\n  // planPath tests\n  assert.deepStrictEqual(\n    planPath([0, 5] as GroundPoint, [0, 0] as GroundPoint, bounds, [] as readonly SpatialObstacle[], 0.38, null),\n    [[0, 0]],\n    \"planPath should return direct path when clear\"\n  );\n  assert.deepStrictEqual(\n    planPath(\n      [0, -1] as GroundPoint,\n      [0, 5] as GroundPoint,\n      bounds,\n      obstacles,\n      0.38,\n      null\n    ),\n    [\n      [-2.04, 1.1600000000000001],\n      [-2.04, 2.960000000000001],\n      [0, 5],\n    ],\n    \"planPath should return a detoured path around obstacle\"\n  );\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+       "passed": true,
+       "detail": "returned 9; expected 9",
+       "actual": "9",
+       "expected": "9"
+      },
+      {
+       "line": "pathLength([0,0],[]) -> 0",
+       "passed": true,
+       "detail": "returned 0; expected 0",
+       "actual": "0",
+       "expected": "0"
+      },
+      {
+       "line": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+       "passed": true,
+       "detail": "returned 0,-2.55,2; expected 0,-2.55,2",
+       "actual": "0,-2.55,2",
+       "expected": "0,-2.55,2"
+      },
+      {
+       "line": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+       "passed": true,
+       "detail": "returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2",
+       "actual": "6.12,-2.55,2.2",
+       "expected": "6.12,-2.55,2.2"
+      },
+      {
+       "line": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+       "passed": true,
+       "detail": "returned 0,-2.55,4.5; expected 0,-2.55,4.5",
+       "actual": "0,-2.55,4.5",
+       "expected": "0,-2.55,4.5"
+      },
+      {
+       "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+       "passed": true,
+       "detail": "returned 0,0; expected 0,0",
+       "actual": "0,0",
+       "expected": "0,0"
+      },
+      {
+       "line": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]",
+       "passed": true,
+       "detail": "returned -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "actual": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+      }
+     ],
+     "score": 11,
+     "total": 11,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true: pass (returned true; expected true)",
+      "line 2": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false: pass (returned false; expected false)",
+      "line 3": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true: pass (returned true; expected true)",
+      "line 4": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false: pass (returned false; expected false)",
+      "line 5": "pathLength([0,0],[[3,4],[3,0]]) -> 9: pass (returned 9; expected 9)",
+      "line 6": "pathLength([0,0],[]) -> 0: pass (returned 0; expected 0)",
+      "line 7": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]: pass (returned 0,-2.55,2; expected 0,-2.55,2)",
+      "line 8": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]: pass (returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2)",
+      "line 9": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]: pass (returned 0,-2.55,4.5; expected 0,-2.55,4.5)",
+      "line 10": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]: pass (returned 0,0; expected 0,0)",
+      "line 11": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]: pass (returned -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ LeluSpatial basic functions (5.992092ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 134.520501\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:180\n✖ LeluSpatial basic functions (5.992092ms)\n  AssertionError [ERR_ASSERTION]: planPath should return a detoured path around obstacle\n  + actual - expected\n  \n    [\n      [\n  +     1.88,\n  +     1.08\n  -     -2.04,\n  -     1.1600000000000001\n      ],\n      [\n  +     2.080000000000001,\n  +     2.4800000000000004\n  -     -2.04,\n  -     2.960000000000001\n      ],\n      [\n  +     0.08000000000000007,\n  +     5.08\n  +   ],\n  +   [\n        0,\n        5\n      ]\n    ]\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task28-control-3-red/tests/lesson-trial-control-3.test.ts:90:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1.88, 1.08 ], [ 2.080000000000001, 2.4800000000000004 ], [ 0.08000000000000007, 5.08 ], [ 0, 5 ] ],\n    expected: [ [ -2.04, 1.1600000000000001 ], [ -2.04, 2.960000000000001 ], [ 0, 5 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ LeluSpatial basic functions (4.815901ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 131.638848\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":5,\"passed\":true,\"actual\":\"9\",\"expected\":\"9\"},{\"index\":6,\"passed\":true,\"actual\":\"0\",\"expected\":\"0\"},{\"index\":7,\"passed\":true,\"actual\":\"0,-2.55,2\",\"expected\":\"0,-2.55,2\"},{\"index\":8,\"passed\":true,\"actual\":\"6.12,-2.55,2.2\",\"expected\":\"6.12,-2.55,2.2\"},{\"index\":9,\"passed\":true,\"actual\":\"0,-2.55,4.5\",\"expected\":\"0,-2.55,4.5\"},{\"index\":10,\"passed\":true,\"actual\":\"0,0\",\"expected\":\"0,0\"},{\"index\":11,\"passed\":true,\"actual\":\"-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5\",\"expected\":\"-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "9",
+       "expected": "9"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "0",
+       "expected": "0"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "0,-2.55,2",
+       "expected": "0,-2.55,2"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "6.12,-2.55,2.2",
+       "expected": "6.12,-2.55,2.2"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "0,-2.55,4.5",
+       "expected": "0,-2.55,4.5"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "0,0",
+       "expected": "0,0"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:06:56.413Z",
+    "endedAt": "2026-12-16T16:07:00.760Z",
+    "minutes": 0.07
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 3380,
+      "chars": 4002
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport {\n  isOccupied,\n  segmentClear,\n  planPath,\n  pathLength,\n  clampToRoom,\n  nearestFree,\n} from \"../src/core/avatar/LeluSpatial\";\nimport type {\n  SpatialBounds,\n  SpatialObstacle,\n  GroundPoint,\n  WorldPoint,\n  SpatialPlanInput,\n  SpatialStep,\n  PathWalk,\n} from \"../src/core/avatar/LeluSpatial\";\n\ntest(\"LeluSpatial API correctness\", async (t) => {\n  await t.test(\"isOccupied true\", () => {\n    const result = isOccupied(\n      [0, 2] as GroundPoint,\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[],\n      0.38,\n      null,\n    );\n    assert.strictEqual(result, true);\n  });\n\n  await t.test(\"isOccupied false\", () => {\n    const result = isOccupied(\n      [0, 4.5] as GroundPoint,\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[],\n      0.38,\n      null,\n    );\n    assert.strictEqual(result, false);\n  });\n\n  await t.test(\"segmentClear true\", () => {\n    const bounds: SpatialBounds = {\n      centre: [0, 2.2],\n      radius: 6.5,\n      floorY: -2.55,\n    };\n    const result = segmentClear(\n      [4, 4] as GroundPoint,\n      [4, 0] as GroundPoint,\n      bounds,\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[],\n      0.38,\n      null,\n    );\n    assert.strictEqual(result, true);\n  });\n\n  await t.test(\"segmentClear false\", () => {\n    const bounds: SpatialBounds = {\n      centre: [0, 2.2],\n      radius: 6.5,\n      floorY: -2.55,\n    };\n    const result = segmentClear(\n      [0, 4.5] as GroundPoint,\n      [0, 0] as GroundPoint,\n      bounds,\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[],\n      0.38,\n      null,\n    );\n    assert.strictEqual(result, false);\n  });\n\n  await t.test(\"pathLength with points\", () => {\n    const result = pathLength([0, 0] as GroundPoint, [\n      [3, 4],\n      [3, 0],\n    ] as readonly GroundPoint[]);\n    assert.strictEqual(result, 9);\n  });\n\n  await t.test(\"pathLength empty\", () => {\n    const result = pathLength([0, 0] as GroundPoint, [] as readonly GroundPoint[]);\n    assert.strictEqual(result, 0);\n  });\n\n  await t.test(\"clampToRoom inside\", () => {\n    const bounds: SpatialBounds = {\n      centre: [0, 2.2],\n      radius: 6.5,\n      floorY: -2.55,\n    };\n    const result = clampToRoom([0, 2] as GroundPoint, bounds, 0.38);\n    assert.deepStrictEqual(result, [0, -2.55, 2]);\n  });\n\n  await t.test(\"clampToRoom outside\", () => {\n    const bounds: SpatialBounds = {\n      centre: [0, 2.2],\n      radius: 6.5,\n      floorY: -2.55,\n    };\n    const result = clampToRoom([10, 2.2] as GroundPoint, bounds, 0.38);\n    assert.deepStrictEqual(result, [6.12, -2.55, 2.2]);\n  });\n\n  await t.test(\"nearestFree\", () => {\n    const bounds: SpatialBounds = {\n      centre: [0, 2.2],\n      radius: 6.5,\n      floorY: -2.55,\n    };\n    const result = nearestFree(\n      [0, 4.5] as GroundPoint,\n      bounds,\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[],\n      0.38,\n      null,\n    );\n    assert.deepStrictEqual(result, [0, -2.55, 4.5]);\n  });\n\n  await t.test(\"planPath simple\", () => {\n    const bounds: SpatialBounds = {\n      centre: [0, 2.2],\n      radius: 6.5,\n      floorY: -2.55,\n    };\n    const result = planPath(\n      [0, 5] as GroundPoint,\n      [0, 0] as GroundPoint,\n      bounds,\n      [] as readonly SpatialObstacle[],\n      0.38,\n      null,\n    );\n    assert.deepStrictEqual(result, [[0, 0]]);\n  });\n\n  await t.test(\"planPath with obstacle\", () => {\n    const bounds: SpatialBounds = {\n      centre: [0, 2.2],\n      radius: 6.5,\n      floorY: -2.55,\n    };\n    const result = planPath(\n      [0, -1] as GroundPoint,\n      [0, 5] as GroundPoint,\n      bounds,\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }] as readonly SpatialObstacle[],\n      0.38,\n      null,\n    );\n    assert.deepStrictEqual(result, [\n      [-2.04, 1.1600000000000001],\n      [-2.04, 2.960000000000001],\n      [0, 5],\n    ]);\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+       "passed": true,
+       "detail": "returned 9; expected 9",
+       "actual": "9",
+       "expected": "9"
+      },
+      {
+       "line": "pathLength([0,0],[]) -> 0",
+       "passed": true,
+       "detail": "returned 0; expected 0",
+       "actual": "0",
+       "expected": "0"
+      },
+      {
+       "line": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+       "passed": true,
+       "detail": "returned 0,-2.55,2; expected 0,-2.55,2",
+       "actual": "0,-2.55,2",
+       "expected": "0,-2.55,2"
+      },
+      {
+       "line": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+       "passed": true,
+       "detail": "returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2",
+       "actual": "6.12,-2.55,2.2",
+       "expected": "6.12,-2.55,2.2"
+      },
+      {
+       "line": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+       "passed": true,
+       "detail": "returned 0,-2.55,4.5; expected 0,-2.55,4.5",
+       "actual": "0,-2.55,4.5",
+       "expected": "0,-2.55,4.5"
+      },
+      {
+       "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+       "passed": true,
+       "detail": "returned 0,0; expected 0,0",
+       "actual": "0,0",
+       "expected": "0,0"
+      },
+      {
+       "line": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]",
+       "passed": true,
+       "detail": "returned -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "actual": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+      }
+     ],
+     "score": 11,
+     "total": 11,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true: pass (returned true; expected true)",
+      "line 2": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false: pass (returned false; expected false)",
+      "line 3": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true: pass (returned true; expected true)",
+      "line 4": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false: pass (returned false; expected false)",
+      "line 5": "pathLength([0,0],[[3,4],[3,0]]) -> 9: pass (returned 9; expected 9)",
+      "line 6": "pathLength([0,0],[]) -> 0: pass (returned 0; expected 0)",
+      "line 7": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]: pass (returned 0,-2.55,2; expected 0,-2.55,2)",
+      "line 8": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]: pass (returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2)",
+      "line 9": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]: pass (returned 0,-2.55,4.5; expected 0,-2.55,4.5)",
+      "line 10": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]: pass (returned 0,0; expected 0,0)",
+      "line 11": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]: pass (returned -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "▶ LeluSpatial API correctness\n  ✔ isOccupied true (0.48508ms)\n  ✔ isOccupied false (0.099697ms)\n  ✔ segmentClear true (0.221776ms)\n  ✔ segmentClear false (0.128051ms)\n  ✔ pathLength with points (0.110854ms)\n  ✔ pathLength empty (0.091271ms)\n  ✔ clampToRoom inside (0.524703ms)\n  ✔ clampToRoom outside (0.100643ms)\n  ✔ nearestFree (0.168827ms)\n  ✔ planPath simple (0.341162ms)\n  ✖ planPath with obstacle (5.20368ms)\n✖ LeluSpatial API correctness (9.049135ms)\nℹ tests 12\nℹ suites 0\nℹ pass 10\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 141.648362\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:1953\n✖ planPath with obstacle (5.20368ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n  +     1.88,\n  +     1.08\n  -     -2.04,\n  -     1.1600000000000001\n      ],\n      [\n  +     2.080000000000001,\n  +     2.4800000000000004\n  -     -2.04,\n  -     2.960000000000001\n      ],\n      [\n  +     0.08000000000000007,\n  +     5.08\n  +   ],\n  +   [\n        0,\n        5\n      ]\n    ]\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task28-control-4-red/tests/lesson-trial-control-4.test.ts:157:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at TestContext.test (node:internal/test_runner/test:400:20)\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task28-control-4-red/tests/lesson-trial-control-4.test.ts:143:11)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1.88, 1.08 ], [ 2.080000000000001, 2.4800000000000004 ], [ 0.08000000000000007, 5.08 ], [ 0, 5 ] ],\n    expected: [ [ -2.04, 1.1600000000000001 ], [ -2.04, 2.960000000000001 ], [ 0, 5 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ LeluSpatial API correctness\n  ✔ isOccupied true (0.488082ms)\n  ✔ isOccupied false (0.113275ms)\n  ✔ segmentClear true (0.223201ms)\n  ✔ segmentClear false (0.112273ms)\n  ✔ pathLength with points (0.110028ms)\n  ✔ pathLength empty (0.089669ms)\n  ✔ clampToRoom inside (0.496741ms)\n  ✔ clampToRoom outside (0.110897ms)\n  ✔ nearestFree (0.168356ms)\n  ✔ planPath simple (0.371382ms)\n  ✔ planPath with obstacle (2.819713ms)\n✔ LeluSpatial API correctness (6.653873ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 137.677689\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":5,\"passed\":true,\"actual\":\"9\",\"expected\":\"9\"},{\"index\":6,\"passed\":true,\"actual\":\"0\",\"expected\":\"0\"},{\"index\":7,\"passed\":true,\"actual\":\"0,-2.55,2\",\"expected\":\"0,-2.55,2\"},{\"index\":8,\"passed\":true,\"actual\":\"6.12,-2.55,2.2\",\"expected\":\"6.12,-2.55,2.2\"},{\"index\":9,\"passed\":true,\"actual\":\"0,-2.55,4.5\",\"expected\":\"0,-2.55,4.5\"},{\"index\":10,\"passed\":true,\"actual\":\"0,0\",\"expected\":\"0,0\"},{\"index\":11,\"passed\":true,\"actual\":\"-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5\",\"expected\":\"-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "9",
+       "expected": "9"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "0",
+       "expected": "0"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "0,-2.55,2",
+       "expected": "0,-2.55,2"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "6.12,-2.55,2.2",
+       "expected": "6.12,-2.55,2.2"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "0,-2.55,4.5",
+       "expected": "0,-2.55,4.5"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "0,0",
+       "expected": "0,0"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:07:45.765Z",
+    "endedAt": "2026-12-16T16:07:53.081Z",
+    "minutes": 0.12
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 3811,
+      "chars": 3395
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport {\n  isOccupied,\n  segmentClear,\n  planPath,\n  PLAN_MARGIN,\n  walkPath,\n  // The following are also needed for the assertions\n  // they are exported from the same module\n  // eslint-disable-next-line @typescript-eslint/no-unused-vars\n  clampToRoom,\n  nearestFree,\n  pathLength,\n} from \"../src/core/avatar/LeluSpatial\";\n\nimport type {\n  SpatialBounds,\n  SpatialObstacle,\n  GroundPoint,\n  WorldPoint,\n  SpatialPlanInput,\n  SpatialStep,\n  PathWalk,\n} from \"../src/core/avatar/LeluSpatial\";\n\ntest(\"LeluSpatial functional tests\", async (t) => {\n  await t.test(\"isOccupied true\", () => {\n    const result = isOccupied(\n      [0, 2],\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }],\n      0.38,\n      null,\n    );\n    assert.equal(result, true);\n  });\n\n  await t.test(\"isOccupied false\", () => {\n    const result = isOccupied(\n      [0, 4.5],\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }],\n      0.38,\n      null,\n    );\n    assert.equal(result, false);\n  });\n\n  await t.test(\"segmentClear true\", () => {\n    const bounds: SpatialBounds = {\n      centre: [0, 2.2],\n      radius: 6.5,\n      floorY: -2.55,\n    };\n    const result = segmentClear(\n      [4, 4],\n      [4, 0],\n      bounds,\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }],\n      0.38,\n      null,\n    );\n    assert.equal(result, true);\n  });\n\n  await t.test(\"segmentClear false\", () => {\n    const bounds: SpatialBounds = {\n      centre: [0, 2.2],\n      radius: 6.5,\n      floorY: -2.55,\n    };\n    const result = segmentClear(\n      [0, 4.5],\n      [0, 0],\n      bounds,\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }],\n      0.38,\n      null,\n    );\n    assert.equal(result, false);\n  });\n\n  await t.test(\"pathLength with points\", () => {\n    const length = pathLength([0, 0], [\n      [3, 4],\n      [3, 0],\n    ]);\n    assert.equal(length, 9);\n  });\n\n  await t.test(\"pathLength empty\", () => {\n    const length = pathLength([0, 0], []);\n    assert.equal(length, 0);\n  });\n\n  await t.test(\"clampToRoom inside\", () => {\n    const result = clampToRoom(\n      [0, 2],\n      { centre: [0, 2.2], radius: 6.5, floorY: -2.55 },\n      0.38,\n    );\n    assert.deepStrictEqual(result, [0, -2.55, 2]);\n  });\n\n  await t.test(\"clampToRoom outside\", () => {\n    const result = clampToRoom(\n      [10, 2.2],\n      { centre: [0, 2.2], radius: 6.5, floorY: -2.55 },\n      0.38,\n    );\n    assert.deepStrictEqual(result, [6.12, -2.55, 2.2]);\n  });\n\n  await t.test(\"nearestFree\", () => {\n    const result = nearestFree(\n      [0, 4.5],\n      { centre: [0, 2.2], radius: 6.5, floorY: -2.55 },\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }],\n      0.38,\n      null,\n    );\n    assert.deepStrictEqual(result, [0, -2.55, 4.5]);\n  });\n\n  await t.test(\"planPath simple\", () => {\n    const result = planPath(\n      [0, 5],\n      [0, 0],\n      { centre: [0, 2.2], radius: 6.5, floorY: -2.55 },\n      [],\n      0.38,\n      null,\n    );\n    assert.deepStrictEqual(result, [[0, 0]]);\n  });\n\n  await t.test(\"planPath with obstacle\", () => {\n    const result = planPath(\n      [0, -1],\n      [0, 5],\n      { centre: [0, 2.2], radius: 6.5, floorY: -2.55 },\n      [{ id: \"core\", x: 0, z: 2, radius: 1.55 }],\n      0.38,\n      null,\n    );\n    assert.deepStrictEqual(result, [\n      [-2.04, 1.1600000000000001],\n      [-2.04, 2.960000000000001],\n      [0, 5],\n    ]);\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+       "passed": true,
+       "detail": "returned 9; expected 9",
+       "actual": "9",
+       "expected": "9"
+      },
+      {
+       "line": "pathLength([0,0],[]) -> 0",
+       "passed": true,
+       "detail": "returned 0; expected 0",
+       "actual": "0",
+       "expected": "0"
+      },
+      {
+       "line": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+       "passed": true,
+       "detail": "returned 0,-2.55,2; expected 0,-2.55,2",
+       "actual": "0,-2.55,2",
+       "expected": "0,-2.55,2"
+      },
+      {
+       "line": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+       "passed": true,
+       "detail": "returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2",
+       "actual": "6.12,-2.55,2.2",
+       "expected": "6.12,-2.55,2.2"
+      },
+      {
+       "line": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+       "passed": true,
+       "detail": "returned 0,-2.55,4.5; expected 0,-2.55,4.5",
+       "actual": "0,-2.55,4.5",
+       "expected": "0,-2.55,4.5"
+      },
+      {
+       "line": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+       "passed": true,
+       "detail": "returned 0,0; expected 0,0",
+       "actual": "0,0",
+       "expected": "0,0"
+      },
+      {
+       "line": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]",
+       "passed": true,
+       "detail": "returned -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "actual": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+      }
+     ],
+     "score": 11,
+     "total": 11,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true: pass (returned true; expected true)",
+      "line 2": "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false: pass (returned false; expected false)",
+      "line 3": "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true: pass (returned true; expected true)",
+      "line 4": "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false: pass (returned false; expected false)",
+      "line 5": "pathLength([0,0],[[3,4],[3,0]]) -> 9: pass (returned 9; expected 9)",
+      "line 6": "pathLength([0,0],[]) -> 0: pass (returned 0; expected 0)",
+      "line 7": "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]: pass (returned 0,-2.55,2; expected 0,-2.55,2)",
+      "line 8": "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]: pass (returned 6.12,-2.55,2.2; expected 6.12,-2.55,2.2)",
+      "line 9": "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]: pass (returned 0,-2.55,4.5; expected 0,-2.55,4.5)",
+      "line 10": "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]: pass (returned 0,0; expected 0,0)",
+      "line 11": "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]: pass (returned -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5; expected -2.04,1.1600000000000001,-2.04,2.960000000000001,0,5)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "▶ LeluSpatial functional tests\n  ✔ isOccupied true (0.462007ms)\n  ✔ isOccupied false (0.099896ms)\n  ✔ segmentClear true (0.221791ms)\n  ✔ segmentClear false (0.110129ms)\n  ✔ pathLength with points (0.109627ms)\n  ✔ pathLength empty (0.10542ms)\n  ✔ clampToRoom inside (0.505618ms)\n  ✔ clampToRoom outside (0.102542ms)\n  ✔ nearestFree (0.17985ms)\n  ✔ planPath simple (0.341053ms)\n  ✖ planPath with obstacle (4.52176ms)\n✖ LeluSpatial functional tests (8.367916ms)\nℹ tests 12\nℹ suites 0\nℹ pass 10\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 137.810429\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1838\n✖ planPath with obstacle (4.52176ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n  +     1.88,\n  +     1.08\n  -     -2.04,\n  -     1.1600000000000001\n      ],\n      [\n  +     2.080000000000001,\n  +     2.4800000000000004\n  -     -2.04,\n  -     2.960000000000001\n      ],\n      [\n  +     0.08000000000000007,\n  +     5.08\n  +   ],\n  +   [\n        0,\n        5\n      ]\n    ]\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task28-control-5-red/tests/lesson-trial-control-5.test.ts:146:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at TestContext.test (node:internal/test_runner/test:400:20)\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task28-control-5-red/tests/lesson-trial-control-5.test.ts:137:11)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 1.88, 1.08 ], [ 2.080000000000001, 2.4800000000000004 ], [ 0.08000000000000007, 5.08 ], [ 0, 5 ] ],\n    expected: [ [ -2.04, 1.1600000000000001 ], [ -2.04, 2.960000000000001 ], [ 0, 5 ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ LeluSpatial functional tests\n  ✔ isOccupied true (0.508058ms)\n  ✔ isOccupied false (0.134292ms)\n  ✔ segmentClear true (0.303457ms)\n  ✔ segmentClear false (0.123257ms)\n  ✔ pathLength with points (0.110514ms)\n  ✔ pathLength empty (0.094157ms)\n  ✔ clampToRoom inside (0.624252ms)\n  ✔ clampToRoom outside (0.146249ms)\n  ✔ nearestFree (0.173129ms)\n  ✔ planPath simple (0.401612ms)\n  ✔ planPath with obstacle (5.21036ms)\n✔ LeluSpatial functional tests (9.459493ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 151.111658\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":5,\"passed\":true,\"actual\":\"9\",\"expected\":\"9\"},{\"index\":6,\"passed\":true,\"actual\":\"0\",\"expected\":\"0\"},{\"index\":7,\"passed\":true,\"actual\":\"0,-2.55,2\",\"expected\":\"0,-2.55,2\"},{\"index\":8,\"passed\":true,\"actual\":\"6.12,-2.55,2.2\",\"expected\":\"6.12,-2.55,2.2\"},{\"index\":9,\"passed\":true,\"actual\":\"0,-2.55,4.5\",\"expected\":\"0,-2.55,4.5\"},{\"index\":10,\"passed\":true,\"actual\":\"0,0\",\"expected\":\"0,0\"},{\"index\":11,\"passed\":true,\"actual\":\"-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5\",\"expected\":\"-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "9",
+       "expected": "9"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "0",
+       "expected": "0"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "0,-2.55,2",
+       "expected": "0,-2.55,2"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "6.12,-2.55,2.2",
+       "expected": "6.12,-2.55,2.2"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "0,-2.55,4.5",
+       "expected": "0,-2.55,4.5"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "0,0",
+       "expected": "0,0"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5",
+       "expected": "-2.04,1.1600000000000001,-2.04,2.960000000000001,0,5"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:08:38.089Z",
+    "endedAt": "2026-12-16T16:08:43.738Z",
+    "minutes": 0.09
+   }
+  ],
+  "summary": {
+   "pass": 5,
+   "counted": 5,
+   "scores": [
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "total": 11,
+   "mean": 11,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 1
+  }
+ },
+ "lessonArm": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "rejected": "control passed 5 of 5; a task must fail at least 4 of 5",
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T16:05:14.905Z",
+  "endedAt": "2026-12-16T16:08:43.739Z",
+  "minutes": 3.48
+ },
+ "router": [
+  {
+   "at": "2026-12-16T16:05:20.384Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2656,
+   "chars": 2770,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:06:09.601Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2402,
+   "chars": 2759,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:06:58.930Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2517,
+   "chars": 2844,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:07:49.145Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 3380,
+   "chars": 4002,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:08:41.900Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 3811,
+   "chars": 3395,
+   "finishReason": "stop"
+  }
+ ]
+}

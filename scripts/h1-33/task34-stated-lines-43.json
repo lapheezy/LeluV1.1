@@ -1,0 +1,16 @@
+[
+  "resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"])) -> \"src/og/components/universe/ChatPanel.tsx\"",
+  "resolveModuleSpecifier(\"src/app/scene/Genesis.tsx\", \"@og/components/universe/ChatPanel\", new Set([\"src/og/components/universe/ChatPanel.tsx\"]), {\"@og\":\"src/og\"}) -> \"src/og/components/universe/ChatPanel.tsx\"",
+  "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"",
+  "resolveModuleSpecifier(\"src/x/a.ts\", \"../b\", new Set([\"src/b.ts\"])) -> \"src/b.ts\"",
+  "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b/index.ts\"])) -> \"src/b/index.ts\"",
+  "resolveModuleSpecifier(\"src/a.ts\", \"./b\", new Set([\"src/b.tsx\"])) -> \"src/b.tsx\"",
+  "resolveModuleSpecifier(\"src/a.ts\", \"@og/missing\", new Set([\"src/og/other.ts\"])) -> null",
+  "resolveModuleSpecifier(\"src/a.ts\", \"react\", new Set([\"src/a.ts\"])) -> null",
+  "resolveModuleSpecifier(\"src/a.ts\", \"./missing\", new Set([\"src/a.ts\"])) -> null",
+  "isAliasSpecifier(\"@og/components/Chat\", {\"@og\":\"src/og\"}) -> true",
+  "isAliasSpecifier(\"@og\", {\"@og\":\"src/og\"}) -> true",
+  "isAliasSpecifier(\"@ogx/components\", {\"@og\":\"src/og\"}) -> false",
+  "isAliasSpecifier(\"react\", {\"@og\":\"src/og\"}) -> false",
+  "isAliasSpecifier(\"@ui/Button\", {\"@og\":\"src/og\",\"@ui\":\"src/ui\"}) -> true"
+]

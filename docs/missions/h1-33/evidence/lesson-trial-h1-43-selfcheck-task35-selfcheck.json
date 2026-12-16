@@ -1,0 +1,284 @@
+{
+ "at": "2026-12-16T15:59:17.735Z",
+ "label": "h1-43-selfcheck-task35",
+ "task": {
+  "id": "task-35",
+  "fix": "d03975180e",
+  "parent": "78fb7f79e5b534d9a15c9258062c68f97208717d",
+  "path": "src/providers/AnthropicProvider.ts",
+  "testPath": "tests/live-agent.test.ts",
+  "brief": "The module path is src/providers/AnthropicProvider.ts. The stated lines call these exported names from the good copy: acceptsSampling (lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14).\n\nNever send sampling parameters to Claude models that reject them\n\nClaude Opus 4.7+ (Opus 4.7/4.8/5.x, Sonnet 5.x, Haiku 5.x, Fable,\nMythos) answer a request carrying temperature with HTTP 400. With\nANTHROPIC_MODEL set to one of them, every Anthropic turn would fail and\nthe chain would fall through to the next provider without anyone\nchoosing that. The default model (claude-sonnet-4-5) is unchanged.\n\nThe public API, same name and signature: export function acceptsSampling(model: string): boolean.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- acceptsSampling(\"claude-opus-5-5\") -> false\n- acceptsSampling(\"claude-sonnet-5-5\") -> false\n- acceptsSampling(\"claude-haiku-5-5\") -> false\n- acceptsSampling(\"claude-fable-5-1\") -> false\n- acceptsSampling(\"claude-mythos-1\") -> false\n- acceptsSampling(\"claude-opus-4-8\") -> false\n- acceptsSampling(\"claude-opus-4-7\") -> false\n- acceptsSampling(\"CLAUDE-SONNET-5-5\") -> false\n- acceptsSampling(\"claude-sonnet-4-5\") -> true\n- acceptsSampling(\"claude-sonnet-4-6\") -> true\n- acceptsSampling(\"claude-opus-4-6\") -> true\n- acceptsSampling(\"claude-haiku-4-5\") -> true\n- acceptsSampling(\"custom-model\") -> true\n- acceptsSampling(\"\") -> true",
+  "expectedLines": [
+   "acceptsSampling(\"claude-opus-5-5\") -> false",
+   "acceptsSampling(\"claude-sonnet-5-5\") -> false",
+   "acceptsSampling(\"claude-haiku-5-5\") -> false",
+   "acceptsSampling(\"claude-fable-5-1\") -> false",
+   "acceptsSampling(\"claude-mythos-1\") -> false",
+   "acceptsSampling(\"claude-opus-4-8\") -> false",
+   "acceptsSampling(\"claude-opus-4-7\") -> false",
+   "acceptsSampling(\"CLAUDE-SONNET-5-5\") -> false",
+   "acceptsSampling(\"claude-sonnet-4-5\") -> true",
+   "acceptsSampling(\"claude-sonnet-4-6\") -> true",
+   "acceptsSampling(\"claude-opus-4-6\") -> true",
+   "acceptsSampling(\"claude-haiku-4-5\") -> true",
+   "acceptsSampling(\"custom-model\") -> true",
+   "acceptsSampling(\"\") -> true"
+  ]
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 14,
+  "lines": [
+   "acceptsSampling(\"claude-opus-5-5\") -> false",
+   "acceptsSampling(\"claude-sonnet-5-5\") -> false",
+   "acceptsSampling(\"claude-haiku-5-5\") -> false",
+   "acceptsSampling(\"claude-fable-5-1\") -> false",
+   "acceptsSampling(\"claude-mythos-1\") -> false",
+   "acceptsSampling(\"claude-opus-4-8\") -> false",
+   "acceptsSampling(\"claude-opus-4-7\") -> false",
+   "acceptsSampling(\"CLAUDE-SONNET-5-5\") -> false",
+   "acceptsSampling(\"claude-sonnet-4-5\") -> true",
+   "acceptsSampling(\"claude-sonnet-4-6\") -> true",
+   "acceptsSampling(\"claude-opus-4-6\") -> true",
+   "acceptsSampling(\"claude-haiku-4-5\") -> true",
+   "acceptsSampling(\"custom-model\") -> true",
+   "acceptsSampling(\"\") -> true"
+  ],
+  "modulePath": "src/providers/AnthropicProvider.ts",
+  "calledExports": [
+   "acceptsSampling"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "acceptsSampling(\"claude-opus-5-5\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 2,
+     "line": "acceptsSampling(\"claude-sonnet-5-5\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 3,
+     "line": "acceptsSampling(\"claude-haiku-5-5\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 4,
+     "line": "acceptsSampling(\"claude-fable-5-1\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 5,
+     "line": "acceptsSampling(\"claude-mythos-1\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 6,
+     "line": "acceptsSampling(\"claude-opus-4-8\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 7,
+     "line": "acceptsSampling(\"claude-opus-4-7\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 8,
+     "line": "acceptsSampling(\"CLAUDE-SONNET-5-5\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 9,
+     "line": "acceptsSampling(\"claude-sonnet-4-5\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 10,
+     "line": "acceptsSampling(\"claude-sonnet-4-6\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 11,
+     "line": "acceptsSampling(\"claude-opus-4-6\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 12,
+     "line": "acceptsSampling(\"claude-haiku-4-5\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 13,
+     "line": "acceptsSampling(\"custom-model\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 14,
+     "line": "acceptsSampling(\"\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "acceptsSampling(\"claude-opus-5-5\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 2,
+     "line": "acceptsSampling(\"claude-sonnet-5-5\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 3,
+     "line": "acceptsSampling(\"claude-haiku-5-5\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 4,
+     "line": "acceptsSampling(\"claude-fable-5-1\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 5,
+     "line": "acceptsSampling(\"claude-mythos-1\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 6,
+     "line": "acceptsSampling(\"claude-opus-4-8\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 7,
+     "line": "acceptsSampling(\"claude-opus-4-7\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 8,
+     "line": "acceptsSampling(\"CLAUDE-SONNET-5-5\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 9,
+     "line": "acceptsSampling(\"claude-sonnet-4-5\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 10,
+     "line": "acceptsSampling(\"claude-sonnet-4-6\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 11,
+     "line": "acceptsSampling(\"claude-opus-4-6\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 12,
+     "line": "acceptsSampling(\"claude-haiku-4-5\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 13,
+     "line": "acceptsSampling(\"custom-model\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    },
+    {
+     "index": 14,
+     "line": "acceptsSampling(\"\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.acceptsSampling is not a function",
+     "detail": "execution failed: TypeError: mod.acceptsSampling is not a function"
+    }
+   ],
+   "passed": 0,
+   "total": 14,
+   "rowsFound": 14
+  }
+ }
+}

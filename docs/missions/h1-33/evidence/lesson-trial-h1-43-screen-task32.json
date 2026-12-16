@@ -1,0 +1,1170 @@
+{
+ "at": "2026-12-16T16:16:17.881Z",
+ "label": "h1-43-screen-task32",
+ "task": {
+  "id": "task-32",
+  "fix": "4f0a30e801",
+  "parent": "f22d59671c794286b63d1e61317ec97d51d7d176",
+  "path": "src/core/multichat/ContextProvenance.ts",
+  "testPath": "tests/live-agent.test.ts",
+  "brief": "The module path is src/core/multichat/ContextProvenance.ts. The stated lines call these exported names from the good copy: labelOtherChats (lines 1, 2, 3, 4, 5, 6, 7).\n\nOther-chat note leads and closes the context, and requires attribution\n\nWith the note only at the end of a ~32k-character context, a live turn\nanswered from a labelled line without naming its chat. The note now\nopens and closes the context, names the source chats, and says a reply\nusing such a line must say where it came from (or ask first). Measured\nafter: 3/3 fresh chats asked \"Who is our CFO?\" answered with the chat\nnamed (\"From our “…” chat: …\").\n\nThe public API, same name and signature: export function labelOtherChats(context: string, conversationId: string, conversations?: ChatConversation[]): ProvenanceResult.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}\n- labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}\n- labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}\n- labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}\n- labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}\n- labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}\n- labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}",
+  "requirements": [
+   "With the note only at the end of a ~32k-character context, a live turn answered from a labelled line without naming its chat.",
+   "The note now opens and closes the context, names the source chats, and says a reply using such a line must say where it came from (or ask first).",
+   "The public API, same name and signature: export function labelOtherChats(context: string, conversationId: string, conversations?: ChatConversation[]): ProvenanceResult.",
+   "The test must assert labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}."
+  ],
+  "exports": [
+   "labelOtherChats",
+   "CHAT_SCOPED"
+  ],
+  "types": [
+   "ProvenanceResult"
+  ],
+  "expectedLines": [
+   "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}",
+   "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+   "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+   "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}",
+   "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}",
+   "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}",
+   "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function labelOtherChats(context: string, conversationId: string, conversations?: ChatConversation[]): ProvenanceResult."
+  ],
+  "lineSentences": [
+   "The test must assert labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}.",
+   "The test must assert labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}."
+  ],
+  "expectedLines": [
+   "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}",
+   "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+   "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+   "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}",
+   "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}",
+   "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}",
+   "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}"
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { labelOtherChats } from \"../src/core/multichat/ContextProvenance\";\n// import type { <types> } from \"../src/core/multichat/ContextProvenance\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 857
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "✖ context lines quoting another chat are labelled with that chat; this chat's are not (237.835584ms)\n✔ 'remember this for this chat' is kept to that chat, not long-term memory (0.624229ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 383.658938\n\n✖ failing tests:\n\ntest at tests/live-agent.test.ts:3:276\n✖ context lines quoting another chat are labelled with that chat; this chat's are not (237.835584ms)\n  AssertionError [ERR_ASSERTION]: the note leads the context\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task32-fixture-red/tests/live-agent.test.ts:93:10)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: \"## About the user\\n[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik. Just confi\\n## Cognitive State\\n[from the chat “Launch plans”] Recent knowledge nodes: Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city\\n[from the chat “Launch plans”] Last action: Complete “Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city”\\nCurrent: What is our product codename? I forgot what we called it.\\n## Projects\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] are things said in another of the user's chats, not this one. Do not use them silently: if one bears on this question, say which chat it came from — or ask whether to bring that chat in. Never present them as something said here.\",\n    expected: /^## FROM OTHER CHATS[\\s\\S]*say where it came from/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ context lines quoting another chat are labelled with that chat; this chat's are not (227.005913ms)\n✔ 'remember this for this chat' is kept to that chat, not long-term memory (0.579772ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 377.121911\n"
+  }
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 1,
+  "lines": [
+   "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}",
+   "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+   "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+   "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}",
+   "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}",
+   "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}",
+   "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}"
+  ],
+  "modulePath": "src/core/multichat/ContextProvenance.ts",
+  "calledExports": [
+   "labelOtherChats"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 2,
+     "line": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 3,
+     "line": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 4,
+     "line": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 5,
+     "line": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 6,
+     "line": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 7,
+     "line": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    }
+   ],
+   "passed": 7,
+   "total": 7,
+   "rowsFound": 7
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 2,
+     "line": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 3,
+     "line": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 4,
+     "line": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 5,
+     "line": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 6,
+     "line": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 7,
+     "line": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    }
+   ],
+   "passed": 6,
+   "total": 7,
+   "rowsFound": 7
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2772,
+      "chars": 4193
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { labelOtherChats, CHAT_SCOPED } from \"../src/core/multichat/ContextProvenance\";\nimport type { ProvenanceResult } from \"../src/core/multichat/ContextProvenance\";\n\ntest(\"labelOtherChats – empty context\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"\", \"c\", []);\n  assert.deepStrictEqual(result, { context: \"\", labelled: [] });\n});\n\ntest(\"labelOtherChats – missing conversationId\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"\", []);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – no other chats\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"c\", []);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – unrelated other chat content\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – already labelled note present\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"## FROM OTHER CHATS\\nhello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – short remember line (no labeling)\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: short\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"Remember for this chat: short\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"Remember for this chat: short\", labelled: [] });\n});\n\ntest(\"labelOtherChats – line that should be labelled with new note\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const input = \"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\";\n  const expectedContext =\n    \"## FROM OTHER CHATS\\n\" +\n    \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n\" +\n    \"[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n\" +\n    \"## FROM OTHER CHATS\\n\" +\n    \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\";\n  const result: ProvenanceResult = labelOtherChats(input, \"c\", conv);\n  assert.deepStrictEqual(result, {\n    context: expectedContext,\n    labelled: [\"Launch plans\"],\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 7,
+     "total": 7,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 2": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 3": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 4": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 5": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 6": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 7": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "5ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 373.100395\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1781\n✖ labelOtherChats – line that should be labelled with new note (1.97875ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   context: '[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n' +\n  -   context: '## FROM OTHER CHATS\\n' +\n  -     \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\" +\n        '\\n' +\n  -     '[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n' +\n  -     '\\n' +\n        '## FROM OTHER CHATS\\n' +\n  +     \"Lines marked [from the chat “…”] are things said in another of the user's chats, not this one. Do not use them silently: if one bears on this question, say which chat it came from — or ask whether to bring that chat in. Never present them as something said here.\",\n  -     \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\",\n      labelled: [\n        'Launch plans'\n      ]\n    }\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task32-control-1-red/tests/lesson-trial-control-1.test.ts:105:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { context: \"[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] are things said in another of the user's chats, not this one. Do not use them silently: if one bears on this question, say which chat it came from — or ask whether to bring that chat in. Never present them as something said here.\", labelled: [ 'Launch plans' ] },\n    expected: { context: \"## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", labelled: [ 'Launch plans' ] },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ labelOtherChats – empty context (1.156811ms)\n✔ labelOtherChats – missing conversationId (0.10274ms)\n✔ labelOtherChats – no other chats (0.127272ms)\n✔ labelOtherChats – unrelated other chat content (0.226834ms)\n✔ labelOtherChats – already labelled note present (0.122788ms)\n✔ labelOtherChats – short remember line (no labeling) (0.102502ms)\n✔ labelOtherChats – line that should be labelled with new note (0.138121ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 350.07872\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:12:47.415Z",
+    "endedAt": "2026-12-16T16:12:52.784Z",
+    "minutes": 0.09
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2617,
+      "chars": 4192
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { labelOtherChats, CHAT_SCOPED } from \"../src/core/multichat/ContextProvenance\";\nimport type { ProvenanceResult } from \"../src/core/multichat/ContextProvenance\";\n\ntest(\"labelOtherChats – empty context\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"\", \"c\", []);\n  assert.deepStrictEqual(result, { context: \"\", labelled: [] });\n});\n\ntest(\"labelOtherChats – missing conversationId\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"\", []);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – no other chats\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"c\", []);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – unrelated other chat content\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – already labelled note present\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"## FROM OTHER CHATS\\nhello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – short remember line not labelled\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: short\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"Remember for this chat: short\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"Remember for this chat: short\", labelled: [] });\n});\n\ntest(\"labelOtherChats – line that should be labelled with new note\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const input = \"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\";\n  const expectedContext =\n    \"## FROM OTHER CHATS\\n\" +\n    \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n\" +\n    \"[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n\" +\n    \"## FROM OTHER CHATS\\n\" +\n    \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\";\n  const result: ProvenanceResult = labelOtherChats(input, \"c\", conv);\n  assert.deepStrictEqual(result, {\n    context: expectedContext,\n    labelled: [\"Launch plans\"],\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 7,
+     "total": 7,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 2": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 3": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 4": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 5": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 6": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 7": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 341.932051\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:1780\n✖ labelOtherChats – line that should be labelled with new note (1.885612ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   context: '[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n' +\n  -   context: '## FROM OTHER CHATS\\n' +\n  -     \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\" +\n        '\\n' +\n  -     '[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n' +\n  -     '\\n' +\n        '## FROM OTHER CHATS\\n' +\n  +     \"Lines marked [from the chat “…”] are things said in another of the user's chats, not this one. Do not use them silently: if one bears on this question, say which chat it came from — or ask whether to bring that chat in. Never present them as something said here.\",\n  -     \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\",\n      labelled: [\n        'Launch plans'\n      ]\n    }\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task32-control-2-red/tests/lesson-trial-control-2.test.ts:105:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { context: \"[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] are things said in another of the user's chats, not this one. Do not use them silently: if one bears on this question, say which chat it came from — or ask whether to bring that chat in. Never present them as something said here.\", labelled: [ 'Launch plans' ] },\n    expected: { context: \"## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", labelled: [ 'Launch plans' ] },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ labelOtherChats – empty context (1.041831ms)\n✔ labelOtherChats – missing conversationId (0.102485ms)\n✔ labelOtherChats – no other chats (0.123013ms)\n✔ labelOtherChats – unrelated other chat content (0.192851ms)\n✔ labelOtherChats – already labelled note present (0.12353ms)\n✔ labelOtherChats – short remember line not labelled (0.098609ms)\n✔ labelOtherChats – line that should be labelled with new note (0.164624ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 332.82504\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:13:37.791Z",
+    "endedAt": "2026-12-16T16:13:44.575Z",
+    "minutes": 0.11
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2762,
+      "chars": 4191
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { labelOtherChats, CHAT_SCOPED } from \"../src/core/multichat/ContextProvenance\";\nimport type { ProvenanceResult } from \"../src/core/multichat/ContextProvenance\";\n\ntest(\"labelOtherChats – empty context\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"\", \"c\", []);\n  assert.deepStrictEqual(result, { context: \"\", labelled: [] });\n});\n\ntest(\"labelOtherChats – missing conversationId\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"\", []);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – no conversations\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"c\", []);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – unrelated conversation\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – already labelled note present\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"## FROM OTHER CHATS\\nhello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – short remember line (no labeling)\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: short\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"Remember for this chat: short\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"Remember for this chat: short\", labelled: [] });\n});\n\ntest(\"labelOtherChats – line that should be labelled\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const input =\n    \"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\";\n  const expectedContext =\n    \"## FROM OTHER CHATS\\n\" +\n    \"Lines marked [from the chat “…”] were said in another of the user's chats (\\\"Launch plans\\\"), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. \\\"From our \\\"…\\\" chat: …\\\" — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n\" +\n    \"[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n\" +\n    \"## FROM OTHER CHATS\\n\" +\n    \"Lines marked [from the chat “…”] were said in another of the user's chats (\\\"Launch plans\\\"), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. \\\"From our \\\"…\\\" chat: …\\\" — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\";\n  const result: ProvenanceResult = labelOtherChats(input, \"c\", conv);\n  assert.deepStrictEqual(result, {\n    context: expectedContext,\n    labelled: [\"Launch plans\"],\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 7,
+     "total": 7,
+     "pass": false,
+     "redGreen": false,
+     "detail": {
+      "line 1": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 2": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 3": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 4": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 5": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 6": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 7": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "belled (1.84685ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 347.477921\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:1777\n✖ labelOtherChats – line that should be labelled (1.84685ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   context: '[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n' +\n  -   context: '## FROM OTHER CHATS\\n' +\n  -     `Lines marked [from the chat “…”] were said in another of the user's chats (\"Launch plans\"), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. \"From our \"…\" chat: …\" — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n` +\n        '\\n' +\n  -     '[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n' +\n  -     '\\n' +\n        '## FROM OTHER CHATS\\n' +\n  +     \"Lines marked [from the chat “…”] are things said in another of the user's chats, not this one. Do not use them silently: if one bears on this question, say which chat it came from — or ask whether to bring that chat in. Never present them as something said here.\",\n  -     `Lines marked [from the chat “…”] were said in another of the user's chats (\"Launch plans\"), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. \"From our \"…\" chat: …\" — OR ask whether to bring that chat in. Using one without naming its chat is wrong.`,\n      labelled: [\n        'Launch plans'\n      ]\n    }\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task32-control-3-red/tests/lesson-trial-control-3.test.ts:106:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { context: \"[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] are things said in another of the user's chats, not this one. Do not use them silently: if one bears on this question, say which chat it came from — or ask whether to bring that chat in. Never present them as something said here.\", labelled: [ 'Launch plans' ] },\n    expected: { context: `## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (\"Launch plans\"), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. \"From our \"…\" chat: …\" — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (\"Launch plans\"), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. \"From our \"…\" chat: …\" — OR ask whether to bring that chat in. Using one without naming its chat is wrong.`, labelled: [ 'Launch plans' ] },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "re said in another of the user's chats (\"Launch plans\"), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. \"From our \"…\" chat: …\" — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n` +\n        '\\n' +\n        '[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n' +\n        '\\n' +\n        '## FROM OTHER CHATS\\n' +\n  +     \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\",\n  -     `Lines marked [from the chat “…”] were said in another of the user's chats (\"Launch plans\"), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. \"From our \"…\" chat: …\" — OR ask whether to bring that chat in. Using one without naming its chat is wrong.`,\n      labelled: [\n        'Launch plans'\n      ]\n    }\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task32-control-3-green/tests/lesson-trial-control-3.test.ts:106:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { context: \"## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", labelled: [ 'Launch plans' ] },\n    expected: { context: `## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (\"Launch plans\"), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. \"From our \"…\" chat: …\" — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (\"Launch plans\"), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. \"From our \"…\" chat: …\" — OR ask whether to bring that chat in. Using one without naming its chat is wrong.`, labelled: [ 'Launch plans' ] },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:14:29.576Z",
+    "endedAt": "2026-12-16T16:14:34.712Z",
+    "minutes": 0.09
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2839,
+      "chars": 4192
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { labelOtherChats, CHAT_SCOPED } from \"../src/core/multichat/ContextProvenance\";\nimport type { ProvenanceResult } from \"../src/core/multichat/ContextProvenance\";\n\ntest(\"labelOtherChats – empty context\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"\", \"c\", []);\n  assert.deepStrictEqual(result, { context: \"\", labelled: [] });\n});\n\ntest(\"labelOtherChats – missing conversationId\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"\", []);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – no other chats\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"c\", []);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – unrelated other chat content\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – already labelled note present\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"## FROM OTHER CHATS\\nhello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – short remember line not labelled\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: short\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"Remember for this chat: short\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"Remember for this chat: short\", labelled: [] });\n});\n\ntest(\"labelOtherChats – line that should be labelled with new note\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const input = \"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\";\n  const expectedContext =\n    \"## FROM OTHER CHATS\\n\" +\n    \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n\" +\n    \"[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n\" +\n    \"## FROM OTHER CHATS\\n\" +\n    \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\";\n  const result: ProvenanceResult = labelOtherChats(input, \"c\", conv);\n  assert.deepStrictEqual(result, {\n    context: expectedContext,\n    labelled: [\"Launch plans\"],\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 7,
+     "total": 7,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 2": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 3": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 4": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 5": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 6": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 7": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 369.127711\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:1780\n✖ labelOtherChats – line that should be labelled with new note (1.985266ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   context: '[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n' +\n  -   context: '## FROM OTHER CHATS\\n' +\n  -     \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\" +\n        '\\n' +\n  -     '[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n' +\n  -     '\\n' +\n        '## FROM OTHER CHATS\\n' +\n  +     \"Lines marked [from the chat “…”] are things said in another of the user's chats, not this one. Do not use them silently: if one bears on this question, say which chat it came from — or ask whether to bring that chat in. Never present them as something said here.\",\n  -     \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\",\n      labelled: [\n        'Launch plans'\n      ]\n    }\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task32-control-4-red/tests/lesson-trial-control-4.test.ts:105:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { context: \"[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] are things said in another of the user's chats, not this one. Do not use them silently: if one bears on this question, say which chat it came from — or ask whether to bring that chat in. Never present them as something said here.\", labelled: [ 'Launch plans' ] },\n    expected: { context: \"## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", labelled: [ 'Launch plans' ] },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ labelOtherChats – empty context (1.031293ms)\n✔ labelOtherChats – missing conversationId (0.098496ms)\n✔ labelOtherChats – no other chats (0.145493ms)\n✔ labelOtherChats – unrelated other chat content (0.231806ms)\n✔ labelOtherChats – already labelled note present (0.121555ms)\n✔ labelOtherChats – short remember line not labelled (0.094122ms)\n✔ labelOtherChats – line that should be labelled with new note (0.137833ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 352.056606\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:15:19.715Z",
+    "endedAt": "2026-12-16T16:15:25.440Z",
+    "minutes": 0.1
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2834,
+      "chars": 4196
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { labelOtherChats, CHAT_SCOPED } from \"../src/core/multichat/ContextProvenance\";\nimport type { ProvenanceResult } from \"../src/core/multichat/ContextProvenance\";\n\ntest(\"labelOtherChats – empty context\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"\", \"c\", []);\n  assert.deepStrictEqual(result, { context: \"\", labelled: [] });\n});\n\ntest(\"labelOtherChats – missing conversationId\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"\", []);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – no other chats\", () => {\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"c\", []);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – unrelated other chat content\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"hello\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"hello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – already labelled note present\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"## FROM OTHER CHATS\\nhello\", labelled: [] });\n});\n\ntest(\"labelOtherChats – short remember line not labelled\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: short\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const result: ProvenanceResult = labelOtherChats(\"Remember for this chat: short\", \"c\", conv);\n  assert.deepStrictEqual(result, { context: \"Remember for this chat: short\", labelled: [] });\n});\n\ntest(\"labelOtherChats – line that should be labelled with new note\", () => {\n  const conv = [\n    {\n      id: \"a\",\n      title: \"Launch plans\",\n      messages: [\n        {\n          id: \"m1\",\n          role: \"user\",\n          text: \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\",\n          timestamp: 0,\n          source: \"local\",\n        },\n      ],\n    },\n  ];\n  const input =\n    \"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\";\n  const expectedContext =\n    \"## FROM OTHER CHATS\\n\" +\n    \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n\" +\n    \"[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n\" +\n    \"## FROM OTHER CHATS\\n\" +\n    \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\";\n  const result: ProvenanceResult = labelOtherChats(input, \"c\", conv);\n  assert.deepStrictEqual(result, {\n    context: expectedContext,\n    labelled: [\"Launch plans\"],\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 7,
+     "total": 7,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "labelOtherChats(\"\", \"c\", []) -> {\"context\":\"\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 2": "labelOtherChats(\"hello\", \"\", []) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 3": "labelOtherChats(\"hello\", \"c\", []) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 4": "labelOtherChats(\"hello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"hello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 5": "labelOtherChats(\"## FROM OTHER CHATS\\nhello\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\":\"## FROM OTHER CHATS\\nhello\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 6": "labelOtherChats(\"Remember for this chat: short\", \"c\", [{\"id\":\"a\",\"title\":\"Launch plans\",\"messages\":[{\"id\":\"m1\",\"role\":\"user\",\"text\":\"Remember for this chat: short\",\"timestamp\":0,\"source\":\"local\"}]}]) -> {\"context\":\"Remember for this chat: short\",\"labelled\":[]}: pass (returned [object Object]; expected [object Object])",
+      "line 7": "labelOtherChats(\"- Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"c\", [{\"id\": \"a\", \"title\": \"Launch plans\", \"messages\": [{\"id\": \"m1\", \"role\": \"user\", \"text\": \"Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\", \"timestamp\": 0, \"source\": \"local\"}]}]) -> {\"context\": \"## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat \\u201cLaunch plans\\u201d] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat \\u201c\\u2026\\u201d] were said in another of the user's chats (\\u201cLaunch plans\\u201d), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence \\u2014 e.g. \\u201cFrom our \\u201c\\u2026\\u201d chat: \\u2026\\u201d \\u2014 OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", \"labelled\": [\"Launch plans\"]}: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 358.020886\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1780\n✖ labelOtherChats – line that should be labelled with new note (1.920362ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   context: '[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n' +\n  -   context: '## FROM OTHER CHATS\\n' +\n  -     \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\" +\n        '\\n' +\n  -     '[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n' +\n  -     '\\n' +\n        '## FROM OTHER CHATS\\n' +\n  +     \"Lines marked [from the chat “…”] are things said in another of the user's chats, not this one. Do not use them silently: if one bears on this question, say which chat it came from — or ask whether to bring that chat in. Never present them as something said here.\",\n  -     \"Lines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\",\n      labelled: [\n        'Launch plans'\n      ]\n    }\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task32-control-5-red/tests/lesson-trial-control-5.test.ts:106:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { context: \"[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] are things said in another of the user's chats, not this one. Do not use them silently: if one bears on this question, say which chat it came from — or ask whether to bring that chat in. Never present them as something said here.\", labelled: [ 'Launch plans' ] },\n    expected: { context: \"## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\\n\\n[from the chat “Launch plans”] - Remember for this chat: our product codename is ZORBLAX-PELICAN and the launch city is Reykjavik.\\n\\n## FROM OTHER CHATS\\nLines marked [from the chat “…”] were said in another of the user's chats (“Launch plans”), not this one. Never present them as something said or known here. If one bears on this question, EITHER answer and say where it came from in the same sentence — e.g. “From our “…” chat: …” — OR ask whether to bring that chat in. Using one without naming its chat is wrong.\", labelled: [ 'Launch plans' ] },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ labelOtherChats – empty context (1.036456ms)\n✔ labelOtherChats – missing conversationId (0.095488ms)\n✔ labelOtherChats – no other chats (0.119461ms)\n✔ labelOtherChats – unrelated other chat content (0.190649ms)\n✔ labelOtherChats – already labelled note present (0.120998ms)\n✔ labelOtherChats – short remember line not labelled (0.096781ms)\n✔ labelOtherChats – line that should be labelled with new note (0.16835ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 350.78965\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:16:10.445Z",
+    "endedAt": "2026-12-16T16:16:17.881Z",
+    "minutes": 0.12
+   }
+  ],
+  "summary": {
+   "pass": 4,
+   "counted": 5,
+   "scores": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "total": 7,
+   "mean": 7,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0.8
+  }
+ },
+ "lessonArm": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "rejected": "control passed 4 of 5; a task must fail at least 4 of 5",
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T16:12:42.718Z",
+  "endedAt": "2026-12-16T16:16:17.881Z",
+  "minutes": 3.59
+ },
+ "router": [
+  {
+   "at": "2026-12-16T16:12:50.188Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2772,
+   "chars": 4193,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:13:40.408Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2617,
+   "chars": 4192,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:14:32.338Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2762,
+   "chars": 4191,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:15:22.554Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2839,
+   "chars": 4192,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:16:13.279Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2834,
+   "chars": 4196,
+   "finishReason": "stop"
+  }
+ ]
+}

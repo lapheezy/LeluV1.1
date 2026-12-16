@@ -1,0 +1,13 @@
+[
+  "isOccupied([0,2],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+  "isOccupied([0,4.5],[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+  "segmentClear([4,4],[4,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> true",
+  "segmentClear([0,4.5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> false",
+  "pathLength([0,0],[[3,4],[3,0]]) -> 9",
+  "pathLength([0,0],[]) -> 0",
+  "clampToRoom([0,2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [0,-2.55,2]",
+  "clampToRoom([10,2.2],{centre:[0,2.2],radius:6.5,floorY:-2.55},0.38) -> [6.12,-2.55,2.2]",
+  "nearestFree([0,4.5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [0,-2.55,4.5]",
+  "planPath([0,5],[0,0],{centre:[0,2.2],radius:6.5,floorY:-2.55},[],0.38,null) -> [[0,0]]",
+  "planPath([0,-1],[0,5],{centre:[0,2.2],radius:6.5,floorY:-2.55},[{id:\"core\",x:0,z:2,radius:1.55}],0.38,null) -> [[-2.04,1.1600000000000001],[-2.04,2.960000000000001],[0,5]]"
+]

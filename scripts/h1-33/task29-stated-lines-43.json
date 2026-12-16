@@ -1,0 +1,13 @@
+[
+  "scopeToolSchemas([], \"create a visual environment\") -> []",
+  "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+  "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+  "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+  "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+  "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+  "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+  "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+  "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+  "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+  "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]"
+]

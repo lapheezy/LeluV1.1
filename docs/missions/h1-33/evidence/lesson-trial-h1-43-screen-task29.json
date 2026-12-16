@@ -1,0 +1,1544 @@
+{
+ "at": "2026-12-16T16:12:42.530Z",
+ "label": "h1-43-screen-task29",
+ "task": {
+  "id": "task-29",
+  "fix": "e49a1dd186",
+  "parent": "6c72405f5001fc8c72735729c771be899d315d18",
+  "path": "src/core/tools/ToolSchemas.ts",
+  "testPath": "tests/tool-schema-scoping.test.ts",
+  "brief": "The module path is src/core/tools/ToolSchemas.ts. The stated lines call these exported names from the good copy: scopeToolSchemas (lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11).\n\nfeat(core): consolidate Jules Sessions 01-03 and live autonomous environment acceptance\n\n- Consolidate Session 01 interface orchestration, Session 02 environment orchestration, and Session 03 CI/live runtime verification.\n- Connect environment tools to turn-scoped tool schema offering and broker dispatch without request size exhaustion.\n- Restore brokered GitHub Models check in GitHubModelsProvider.\n- Execute and capture full uninterrupted lifecycle evidence across desktop and mobile viewports.\n- Add docs/missions/MISSION-3-3-JULES-SESSIONS-01-03-CONSOLIDATION.md and full acceptance evidence.\n\nThe public API, same name and signature: export function toolSchemasForModel(): ToolSchema[]; export function scopeToolSchemas( schemas: ToolSchema[], prompt = \"\", intent?: string, ): ToolSchema[]; export function reducedToolSchemas(prompt = \"\", intent?: string): ToolSchema[].\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- scopeToolSchemas([], \"create a visual environment\") -> []\n- scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]\n- scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]\n- scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+  "requirements": [
+   "The public API, same name and signature: export function toolSchemasForModel(): ToolSchema[]; export function scopeToolSchemas( schemas: ToolSchema[], prompt = \"\", intent?: string, ): ToolSchema[]; export function reducedToolSchemas(prompt = \"\", intent?: string): ToolSchema[].",
+   "The test must assert scopeToolSchemas([], \"create a visual environment\") -> [].",
+   "The test must assert scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]."
+  ],
+  "exports": [
+   "toolSchemasForModel",
+   "ENVIRONMENT_TOOL_PREFIX",
+   "scopeToolSchemas",
+   "toolSchemasForRequest",
+   "REDUCED_TOOL_LIMIT",
+   "reducedToolSchemas",
+   "toolSchemaDiagnostics"
+  ],
+  "types": [],
+  "expectedLines": [
+   "scopeToolSchemas([], \"create a visual environment\") -> []",
+   "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "scopeToolSchemas([], \"create a visual environment\") -> []",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function toolSchemasForModel(): ToolSchema[]; export function scopeToolSchemas( schemas: ToolSchema[], prompt = \"\", intent?: string, ): ToolSchema[]; export function reducedToolSchemas(prompt = \"\", intent?: string): ToolSchema[]."
+  ],
+  "lineSentences": [
+   "The test must assert scopeToolSchemas([], \"create a visual environment\") -> [].",
+   "The test must assert scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}].",
+   "The test must assert scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]."
+  ],
+  "expectedLines": [
+   "scopeToolSchemas([], \"create a visual environment\") -> []",
+   "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]"
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { scopeToolSchemas } from \"../src/core/tools/ToolSchemas\";\n// import type { <types> } from \"../src/core/tools/ToolSchemas\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 838
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task29-fixture-red/src/core/router/ProviderResolver.ts:24\nimport { reducedToolSchemas, toolSchemasForRequest } from \"../tools/ToolSchemas\";\n         ^\nSyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/tool-schema-scoping.test.ts (1716.242091ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1722.737805\n\n✖ failing tests:\n\ntest at tests/tool-schema-scoping.test.ts:1:1\n✖ tests/tool-schema-scoping.test.ts (1716.242091ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "[perf] APP_START @ 1713ms\n✔ an environment turn is offered the environment family only (1.163729ms)\n✔ a workspace word also scopes the turn (0.212576ms)\n✔ an ordinary turn keeps the full set (0.107747ms)\n✔ narrowing fails OPEN when the family has no tools (0.08566ms)\n✔ the resolver's derived list is what gets narrowed, not a second list (0.517016ms)\n✔ a size-refused environment turn retries with a smaller environment set, never none (0.260963ms)\n✔ a size-refused ordinary turn keeps the cheapest schemas instead of losing every tool (0.287513ms)\n✔ the reduced set stays a subset of the full derived set (0.452884ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1778.738272\n"
+  }
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 11,
+  "lines": [
+   "scopeToolSchemas([], \"create a visual environment\") -> []",
+   "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+   "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]"
+  ],
+  "modulePath": "src/core/tools/ToolSchemas.ts",
+  "calledExports": [
+   "scopeToolSchemas"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "scopeToolSchemas([], \"create a visual environment\") -> []",
+     "passed": true,
+     "actual": "",
+     "expected": "",
+     "detail": "returned ; expected "
+    },
+    {
+     "index": 2,
+     "line": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 3,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 4,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+     "passed": true,
+     "actual": "[object Object],[object Object]",
+     "expected": "[object Object],[object Object]",
+     "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]"
+    },
+    {
+     "index": 5,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 6,
+     "line": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": true,
+     "actual": "[object Object],[object Object]",
+     "expected": "[object Object],[object Object]",
+     "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]"
+    },
+    {
+     "index": 7,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 8,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 9,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 10,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": true,
+     "actual": "[object Object],[object Object],[object Object]",
+     "expected": "[object Object],[object Object],[object Object]",
+     "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]"
+    },
+    {
+     "index": 11,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": true,
+     "actual": "[object Object],[object Object],[object Object]",
+     "expected": "[object Object],[object Object],[object Object]",
+     "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]"
+    }
+   ],
+   "passed": 11,
+   "total": 11,
+   "rowsFound": 11
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": false,
+   "importError": "SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+   "results": [
+    {
+     "index": 1,
+     "line": "scopeToolSchemas([], \"create a visual environment\") -> []",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 2,
+     "line": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 3,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 4,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 5,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 6,
+     "line": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 7,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 8,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 9,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 10,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    },
+    {
+     "index": 11,
+     "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+     "passed": false,
+     "error": "module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'",
+     "detail": "execution failed: module import failed: SyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'"
+    }
+   ],
+   "passed": 0,
+   "total": 11,
+   "rowsFound": 11
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2722,
+      "chars": 4210
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  scopeToolSchemas,\n} from \"../src/core/tools/ToolSchemas\";\n\ntype ToolSchema = { name: string; description?: string; parameters?: unknown };\n\ntest(\"scopeToolSchemas behavior\", async (t) => {\n  await t.test(\"returns empty array for empty input\", () => {\n    const result = scopeToolSchemas([], \"create a visual environment\");\n    assert.deepStrictEqual(result, []);\n  });\n\n  await t.test(\"passes through when only one tool\", () => {\n    const input: ToolSchema[] = [{ name: \"project_copy\" }];\n    const result = scopeToolSchemas(input, \"create a visual environment\");\n    assert.deepStrictEqual(result, [{ name: \"project_copy\" }]);\n  });\n\n  await t.test(\"filters to environment_compose for workspace intent\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"build a workspace about Voyager\"\n    );\n    assert.deepStrictEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"keeps both tools for unrelated prompt\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ];\n    const result = scopeToolSchemas(input, \"who are you?\");\n    assert.deepStrictEqual(result, [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ]);\n  });\n\n  await t.test(\"environment intent filters to environment_compose\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ];\n    const result = scopeToolSchemas(input, \"hello\", \"environment\");\n    assert.deepStrictEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"environment intent does not filter memory_recall\", () => {\n    const input: ToolSchema[] = [\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(input, \"hello\", \"environment\");\n    assert.deepStrictEqual(result, [\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ]);\n  });\n\n  await t.test(\"filters to environment_compose for panel diagram prompt\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"open a panel with the diagram\"\n    );\n    assert.deepStrictEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"filters to environment_compose for layout rearrange prompt\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"rearrange the layout\"\n    );\n    assert.deepStrictEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"filters to environment_compose for summary table prompt\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"present a summary table\"\n    );\n    assert.deepStrictEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"keeps all tools for personal memory prompt\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"remember that I like tea\"\n    );\n    assert.deepStrictEqual(result, [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ]);\n  });\n\n  await t.test(\"keeps all tools for empty prompt\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(input, \"\");\n    assert.deepStrictEqual(result, [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ]);\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "scopeToolSchemas([], \"create a visual environment\") -> []",
+       "passed": true,
+       "detail": "returned ; expected ",
+       "actual": "",
+       "expected": ""
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]",
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]",
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]",
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]",
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      }
+     ],
+     "score": 11,
+     "total": 11,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "scopeToolSchemas([], \"create a visual environment\") -> []: pass (returned ; expected )",
+      "line 2": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 3": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 4": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]: pass (returned [object Object],[object Object]; expected [object Object],[object Object])",
+      "line 5": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 6": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object]; expected [object Object],[object Object])",
+      "line 7": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 8": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 9": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 10": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object])",
+      "line 11": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task29-control-1-red/src/core/router/ProviderResolver.ts:24\nimport { reducedToolSchemas, toolSchemasForRequest } from \"../tools/ToolSchemas\";\n         ^\nSyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-1.test.ts (1661.468377ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1667.674812\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1\n✖ tests/lesson-trial-control-1.test.ts (1661.468377ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "[perf] APP_START @ 1694ms\n▶ scopeToolSchemas behavior\n  ✔ returns empty array for empty input (0.884666ms)\n  ✔ passes through when only one tool (0.228329ms)\n  ✔ filters to environment_compose for workspace intent (0.103055ms)\n  ✔ keeps both tools for unrelated prompt (0.099372ms)\n  ✔ environment intent filters to environment_compose (0.126993ms)\n  ✔ environment intent does not filter memory_recall (0.159085ms)\n  ✔ filters to environment_compose for panel diagram prompt (0.087099ms)\n  ✔ filters to environment_compose for layout rearrange prompt (0.095882ms)\n  ✔ filters to environment_compose for summary table prompt (0.113887ms)\n  ✔ keeps all tools for personal memory prompt (0.125154ms)\n  ✔ keeps all tools for empty prompt (0.114121ms)\n✔ scopeToolSchemas behavior (3.586579ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1762.671103\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "[perf] APP_START @ 1483ms\nSTATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\",\"expected\":\"\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object],[object Object]\",\"expected\":\"[object Object],[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object],[object Object]\",\"expected\":\"[object Object],[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":9,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":10,\"passed\":true,\"actual\":\"[object Object],[object Object],[object Object]\",\"expected\":\"[object Object],[object Object],[object Object]\"},{\"index\":11,\"passed\":true,\"actual\":\"[object Object],[object Object],[object Object]\",\"expected\":\"[object Object],[object Object],[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "",
+       "expected": ""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:08:54.066Z",
+    "endedAt": "2026-12-16T16:09:03.266Z",
+    "minutes": 0.15
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2847,
+      "chars": 4258
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  REDUCED_TOOL_LIMIT,\n  reducedToolSchemas,\n  scopeToolSchemas,\n  toolSchemasForModel,\n} from \"../src/core/tools/ToolSchemas\";\n\ntype ToolSchema = { name: string; description?: string; parameters?: unknown };\n\ntest(\"scopeToolSchemas behavior\", async (t) => {\n  await t.test(\"returns empty array for empty input\", () => {\n    const result = scopeToolSchemas([], \"create a visual environment\");\n    assert.deepEqual(result, []);\n  });\n\n  await t.test(\"passes through when only one tool\", () => {\n    const input: ToolSchema[] = [{ name: \"project_copy\" }];\n    const result = scopeToolSchemas(input, \"create a visual environment\");\n    assert.deepEqual(result, [{ name: \"project_copy\" }]);\n  });\n\n  await t.test(\"filters to environment tool for workspace intent\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"build a workspace about Voyager\",\n    );\n    assert.deepEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"no filtering when intent is generic\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ];\n    const result = scopeToolSchemas(input, \"who are you?\");\n    assert.deepEqual(result, [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ]);\n  });\n\n  await t.test(\"environment intent filters out non‑environment tools\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"hello\",\n      \"environment\",\n    );\n    assert.deepEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"environment intent keeps unrelated tools when not environment\", () => {\n    const input: ToolSchema[] = [\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"hello\",\n      \"environment\",\n    );\n    assert.deepEqual(result, [\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ]);\n  });\n\n  await t.test(\"filters to environment tool for panel request\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"open a panel with the diagram\",\n    );\n    assert.deepEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"filters to environment tool for layout rearrange\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"rearrange the layout\",\n    );\n    assert.deepEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"filters to environment tool for summary table\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"present a summary table\",\n    );\n    assert.deepEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"keeps all tools when prompt is a memory statement\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"remember that I like tea\",\n    );\n    assert.deepEqual(result, [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ]);\n  });\n\n  await t.test(\"keeps all tools when prompt is empty\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(input, \"\");\n    assert.deepEqual(result, [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ]);\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "scopeToolSchemas([], \"create a visual environment\") -> []",
+       "passed": true,
+       "detail": "returned ; expected ",
+       "actual": "",
+       "expected": ""
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]",
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]",
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]",
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]",
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      }
+     ],
+     "score": 11,
+     "total": 11,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "scopeToolSchemas([], \"create a visual environment\") -> []: pass (returned ; expected )",
+      "line 2": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 3": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 4": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]: pass (returned [object Object],[object Object]; expected [object Object],[object Object])",
+      "line 5": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 6": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object]; expected [object Object],[object Object])",
+      "line 7": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 8": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 9": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 10": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object])",
+      "line 11": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task29-control-2-red/src/core/router/ProviderResolver.ts:24\nimport { reducedToolSchemas, toolSchemasForRequest } from \"../tools/ToolSchemas\";\n         ^\nSyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-2.test.ts (1622.268106ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1628.443821\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:1\n✖ tests/lesson-trial-control-2.test.ts (1622.268106ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "[perf] APP_START @ 1699ms\n▶ scopeToolSchemas behavior\n  ✔ returns empty array for empty input (0.94107ms)\n  ✔ passes through when only one tool (0.244003ms)\n  ✔ filters to environment tool for workspace intent (0.104047ms)\n  ✔ no filtering when intent is generic (0.101992ms)\n  ✔ environment intent filters out non‑environment tools (0.131769ms)\n  ✔ environment intent keeps unrelated tools when not environment (0.117236ms)\n  ✔ filters to environment tool for panel request (0.086927ms)\n  ✔ filters to environment tool for layout rearrange (0.093353ms)\n  ✔ filters to environment tool for summary table (0.112827ms)\n  ✔ keeps all tools when prompt is a memory statement (0.132324ms)\n  ✔ keeps all tools when prompt is empty (0.109087ms)\n✔ scopeToolSchemas behavior (3.696208ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1765.063497\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "[perf] APP_START @ 1667ms\nSTATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\",\"expected\":\"\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object],[object Object]\",\"expected\":\"[object Object],[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object],[object Object]\",\"expected\":\"[object Object],[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":9,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":10,\"passed\":true,\"actual\":\"[object Object],[object Object],[object Object]\",\"expected\":\"[object Object],[object Object],[object Object]\"},{\"index\":11,\"passed\":true,\"actual\":\"[object Object],[object Object],[object Object]\",\"expected\":\"[object Object],[object Object],[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "",
+       "expected": ""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:09:48.274Z",
+    "endedAt": "2026-12-16T16:09:57.646Z",
+    "minutes": 0.16
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2610,
+      "chars": 4260
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  REDUCED_TOOL_LIMIT,\n  reducedToolSchemas,\n  scopeToolSchemas,\n  toolSchemasForModel,\n} from \"../src/core/tools/ToolSchemas\";\n\ntype ToolSchema = { name: string; description?: string; parameters?: unknown };\n\ntest(\"scopeToolSchemas behavior\", async (t) => {\n  await t.test(\"returns empty array when no schemas\", () => {\n    const result = scopeToolSchemas([], \"create a visual environment\");\n    assert.deepEqual(result, []);\n  });\n\n  await t.test(\"passes through single schema\", () => {\n    const input: ToolSchema[] = [{ name: \"project_copy\" }];\n    const result = scopeToolSchemas(input, \"create a visual environment\");\n    assert.deepEqual(result, [{ name: \"project_copy\" }]);\n  });\n\n  await t.test(\"filters to environment_compose for workspace intent\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"build a workspace about Voyager\",\n    );\n    assert.deepEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"keeps both when prompt is unrelated\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ];\n    const result = scopeToolSchemas(input, \"who are you?\");\n    assert.deepEqual(result, [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ]);\n  });\n\n  await t.test(\"environment intent filters to environment_compose\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"hello\",\n      \"environment\",\n    );\n    assert.deepEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"environment intent does not filter unrelated tools\", () => {\n    const input: ToolSchema[] = [\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"hello\",\n      \"environment\",\n    );\n    assert.deepEqual(result, [\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ]);\n  });\n\n  await t.test(\"filters to environment_compose for panel diagram prompt\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"open a panel with the diagram\",\n    );\n    assert.deepEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"filters to environment_compose for layout rearrange prompt\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"rearrange the layout\",\n    );\n    assert.deepEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"filters to environment_compose for summary table prompt\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"present a summary table\",\n    );\n    assert.deepEqual(result, [{ name: \"environment_compose\" }]);\n  });\n\n  await t.test(\"keeps all when prompt is a memory statement\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(\n      input,\n      \"remember that I like tea\",\n    );\n    assert.deepEqual(result, [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ]);\n  });\n\n  await t.test(\"keeps all when prompt is empty\", () => {\n    const input: ToolSchema[] = [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ];\n    const result = scopeToolSchemas(input, \"\");\n    assert.deepEqual(result, [\n      { name: \"environment_compose\" },\n      { name: \"project_copy\" },\n      { name: \"memory_recall\" },\n    ]);\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "scopeToolSchemas([], \"create a visual environment\") -> []",
+       "passed": true,
+       "detail": "returned ; expected ",
+       "actual": "",
+       "expected": ""
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]",
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]",
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]",
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]",
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      }
+     ],
+     "score": 11,
+     "total": 11,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "scopeToolSchemas([], \"create a visual environment\") -> []: pass (returned ; expected )",
+      "line 2": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 3": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 4": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]: pass (returned [object Object],[object Object]; expected [object Object],[object Object])",
+      "line 5": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 6": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object]; expected [object Object],[object Object])",
+      "line 7": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 8": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 9": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 10": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object])",
+      "line 11": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task29-control-3-red/src/core/router/ProviderResolver.ts:24\nimport { reducedToolSchemas, toolSchemasForRequest } from \"../tools/ToolSchemas\";\n         ^\nSyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-3.test.ts (1743.630436ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1750.004043\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:1\n✖ tests/lesson-trial-control-3.test.ts (1743.630436ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "[perf] APP_START @ 1700ms\n▶ scopeToolSchemas behavior\n  ✔ returns empty array when no schemas (0.884983ms)\n  ✔ passes through single schema (0.239165ms)\n  ✔ filters to environment_compose for workspace intent (0.101552ms)\n  ✔ keeps both when prompt is unrelated (0.10061ms)\n  ✔ environment intent filters to environment_compose (0.125392ms)\n  ✔ environment intent does not filter unrelated tools (0.12041ms)\n  ✔ filters to environment_compose for panel diagram prompt (0.097124ms)\n  ✔ filters to environment_compose for layout rearrange prompt (0.097064ms)\n  ✔ filters to environment_compose for summary table prompt (0.113251ms)\n  ✔ keeps all when prompt is a memory statement (0.130062ms)\n  ✔ keeps all when prompt is empty (0.104743ms)\n✔ scopeToolSchemas behavior (3.558456ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1768.843905\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "[perf] APP_START @ 1542ms\nSTATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\",\"expected\":\"\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object],[object Object]\",\"expected\":\"[object Object],[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object],[object Object]\",\"expected\":\"[object Object],[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":9,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":10,\"passed\":true,\"actual\":\"[object Object],[object Object],[object Object]\",\"expected\":\"[object Object],[object Object],[object Object]\"},{\"index\":11,\"passed\":true,\"actual\":\"[object Object],[object Object],[object Object]\",\"expected\":\"[object Object],[object Object],[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "",
+       "expected": ""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:10:42.650Z",
+    "endedAt": "2026-12-16T16:10:51.754Z",
+    "minutes": 0.15
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2616,
+      "chars": 4006
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  REDUCED_TOOL_LIMIT,\n  reducedToolSchemas,\n  scopeToolSchemas,\n  toolSchemasForModel,\n} from \"../src/core/tools/ToolSchemas\";\n\ntype ToolSchema = { name: string; description?: string; parameters?: unknown };\n\ntest(\"scopeToolSchemas behavior\", async (t) => {\n  await t.test(\"returns empty array when no schemas\", () => {\n    const result = scopeToolSchemas([], \"create a visual environment\");\n    assert.deepEqual(result, []);\n  });\n\n  await t.test(\"passes through single schema\", () => {\n    const input = [{ name: \"project_copy\" } as ToolSchema];\n    const result = scopeToolSchemas(input, \"create a visual environment\");\n    assert.deepEqual(result, input);\n  });\n\n  await t.test(\"filters to environment_compose for workspace intent\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"build a workspace about Voyager\");\n    assert.deepEqual(result, [{ name: \"environment_compose\" } as ToolSchema]);\n  });\n\n  await t.test(\"keeps both when intent is unrelated\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"who are you?\");\n    assert.deepEqual(result, input);\n  });\n\n  await t.test(\"environment intent filters to environment_compose\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"hello\", \"environment\");\n    assert.deepEqual(result, [{ name: \"environment_compose\" } as ToolSchema]);\n  });\n\n  await t.test(\"environment intent does not filter memory_recall\", () => {\n    const input = [\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"hello\", \"environment\");\n    assert.deepEqual(result, input);\n  });\n\n  await t.test(\"filters to environment_compose for panel diagram intent\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"open a panel with the diagram\");\n    assert.deepEqual(result, [{ name: \"environment_compose\" } as ToolSchema]);\n  });\n\n  await t.test(\"filters to environment_compose for layout rearrange intent\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"rearrange the layout\");\n    assert.deepEqual(result, [{ name: \"environment_compose\" } as ToolSchema]);\n  });\n\n  await t.test(\"filters to environment_compose for summary table intent\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"present a summary table\");\n    assert.deepEqual(result, [{ name: \"environment_compose\" } as ToolSchema]);\n  });\n\n  await t.test(\"keeps all when intent is a memory statement\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"remember that I like tea\");\n    assert.deepEqual(result, input);\n  });\n\n  await t.test(\"keeps all when prompt is empty\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"\");\n    assert.deepEqual(result, input);\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "scopeToolSchemas([], \"create a visual environment\") -> []",
+       "passed": true,
+       "detail": "returned ; expected ",
+       "actual": "",
+       "expected": ""
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]",
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]",
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]",
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]",
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      }
+     ],
+     "score": 11,
+     "total": 11,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "scopeToolSchemas([], \"create a visual environment\") -> []: pass (returned ; expected )",
+      "line 2": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 3": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 4": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]: pass (returned [object Object],[object Object]; expected [object Object],[object Object])",
+      "line 5": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 6": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object]; expected [object Object],[object Object])",
+      "line 7": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 8": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 9": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 10": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object])",
+      "line 11": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task29-control-4-red/src/core/router/ProviderResolver.ts:24\nimport { reducedToolSchemas, toolSchemasForRequest } from \"../tools/ToolSchemas\";\n         ^\nSyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-4.test.ts (1815.178742ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1821.799633\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:1\n✖ tests/lesson-trial-control-4.test.ts (1815.178742ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "[perf] APP_START @ 2197ms\n▶ scopeToolSchemas behavior\n  ✔ returns empty array when no schemas (1.174574ms)\n  ✔ passes through single schema (0.220615ms)\n  ✔ filters to environment_compose for workspace intent (0.240125ms)\n  ✔ keeps both when intent is unrelated (0.134377ms)\n  ✔ environment intent filters to environment_compose (0.173956ms)\n  ✔ environment intent does not filter memory_recall (0.175695ms)\n  ✔ filters to environment_compose for panel diagram intent (0.20458ms)\n  ✔ filters to environment_compose for layout rearrange intent (0.136426ms)\n  ✔ filters to environment_compose for summary table intent (0.182292ms)\n  ✔ keeps all when intent is a memory statement (0.17688ms)\n  ✔ keeps all when prompt is empty (0.160302ms)\n✔ scopeToolSchemas behavior (6.855988ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2346.64432\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "[perf] APP_START @ 2808ms\nSTATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\",\"expected\":\"\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object],[object Object]\",\"expected\":\"[object Object],[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object],[object Object]\",\"expected\":\"[object Object],[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":9,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":10,\"passed\":true,\"actual\":\"[object Object],[object Object],[object Object]\",\"expected\":\"[object Object],[object Object],[object Object]\"},{\"index\":11,\"passed\":true,\"actual\":\"[object Object],[object Object],[object Object]\",\"expected\":\"[object Object],[object Object],[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "",
+       "expected": ""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:11:36.756Z",
+    "endedAt": "2026-12-16T16:11:48.231Z",
+    "minutes": 0.19
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2650,
+      "chars": 3994
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  REDUCED_TOOL_LIMIT,\n  reducedToolSchemas,\n  scopeToolSchemas,\n  toolSchemasForModel,\n} from \"../src/core/tools/ToolSchemas\";\n\ntype ToolSchema = { name: string; description?: string; parameters?: unknown };\n\ntest(\"scopeToolSchemas behavior\", async (t) => {\n  await t.test(\"returns empty array when no schemas\", () => {\n    const result = scopeToolSchemas([], \"create a visual environment\");\n    assert.deepEqual(result, []);\n  });\n\n  await t.test(\"passes through single schema\", () => {\n    const input = [{ name: \"project_copy\" } as ToolSchema];\n    const result = scopeToolSchemas(input, \"create a visual environment\");\n    assert.deepEqual(result, input);\n  });\n\n  await t.test(\"filters to environment_compose for workspace intent\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"build a workspace about Voyager\");\n    assert.deepEqual(result, [{ name: \"environment_compose\" } as ToolSchema]);\n  });\n\n  await t.test(\"keeps both when prompt is unrelated\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"who are you?\");\n    assert.deepEqual(result, input);\n  });\n\n  await t.test(\"environment intent filters to environment_compose\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"hello\", \"environment\");\n    assert.deepEqual(result, [{ name: \"environment_compose\" } as ToolSchema]);\n  });\n\n  await t.test(\"environment intent does not filter unrelated schemas\", () => {\n    const input = [\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"hello\", \"environment\");\n    assert.deepEqual(result, input);\n  });\n\n  await t.test(\"filters to environment_compose for generic panel prompt\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"open a panel with the diagram\");\n    assert.deepEqual(result, [{ name: \"environment_compose\" } as ToolSchema]);\n  });\n\n  await t.test(\"filters to environment_compose for layout prompt\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"rearrange the layout\");\n    assert.deepEqual(result, [{ name: \"environment_compose\" } as ToolSchema]);\n  });\n\n  await t.test(\"filters to environment_compose for summary prompt\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"present a summary table\");\n    assert.deepEqual(result, [{ name: \"environment_compose\" } as ToolSchema]);\n  });\n\n  await t.test(\"keeps all when prompt is a memory statement\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"remember that I like tea\");\n    assert.deepEqual(result, input);\n  });\n\n  await t.test(\"keeps all when prompt is empty\", () => {\n    const input = [\n      { name: \"environment_compose\" } as ToolSchema,\n      { name: \"project_copy\" } as ToolSchema,\n      { name: \"memory_recall\" } as ToolSchema,\n    ];\n    const result = scopeToolSchemas(input, \"\");\n    assert.deepEqual(result, input);\n  });\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "scopeToolSchemas([], \"create a visual environment\") -> []",
+       "passed": true,
+       "detail": "returned ; expected ",
+       "actual": "",
+       "expected": ""
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]",
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object]; expected [object Object],[object Object]",
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]",
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      },
+      {
+       "line": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]",
+       "passed": true,
+       "detail": "returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object]",
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      }
+     ],
+     "score": 11,
+     "total": 11,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "scopeToolSchemas([], \"create a visual environment\") -> []: pass (returned ; expected )",
+      "line 2": "scopeToolSchemas([{\"name\":\"project_copy\"}], \"create a visual environment\") -> [{\"name\":\"project_copy\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 3": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"build a workspace about Voyager\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 4": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"who are you?\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}]: pass (returned [object Object],[object Object]; expected [object Object],[object Object])",
+      "line 5": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"}], \"hello\", \"environment\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 6": "scopeToolSchemas([{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"hello\", \"environment\") -> [{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object]; expected [object Object],[object Object])",
+      "line 7": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"open a panel with the diagram\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 8": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"rearrange the layout\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 9": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"present a summary table\") -> [{\"name\":\"environment_compose\"}]: pass (returned [object Object]; expected [object Object])",
+      "line 10": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"remember that I like tea\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object])",
+      "line 11": "scopeToolSchemas([{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}], \"\") -> [{\"name\":\"environment_compose\"},{\"name\":\"project_copy\"},{\"name\":\"memory_recall\"}]: pass (returned [object Object],[object Object],[object Object]; expected [object Object],[object Object],[object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-43-screen-task29-control-5-red/src/core/router/ProviderResolver.ts:24\nimport { reducedToolSchemas, toolSchemasForRequest } from \"../tools/ToolSchemas\";\n         ^\nSyntaxError: The requested module '../tools/ToolSchemas' does not provide an export named 'reducedToolSchemas'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-5.test.ts (1725.121474ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1748.622413\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1\n✖ tests/lesson-trial-control-5.test.ts (1725.121474ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "[perf] APP_START @ 1713ms\n▶ scopeToolSchemas behavior\n  ✔ returns empty array when no schemas (0.939281ms)\n  ✔ passes through single schema (0.172905ms)\n  ✔ filters to environment_compose for workspace intent (0.266668ms)\n  ✔ keeps both when prompt is unrelated (0.089954ms)\n  ✔ environment intent filters to environment_compose (0.119372ms)\n  ✔ environment intent does not filter unrelated schemas (0.128696ms)\n  ✔ filters to environment_compose for generic panel prompt (0.096208ms)\n  ✔ filters to environment_compose for layout prompt (0.100883ms)\n  ✔ filters to environment_compose for summary prompt (0.124367ms)\n  ✔ keeps all when prompt is a memory statement (0.119249ms)\n  ✔ keeps all when prompt is empty (0.111085ms)\n✔ scopeToolSchemas behavior (3.772595ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1782.111989\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "[perf] APP_START @ 1499ms\nSTATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\",\"expected\":\"\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object],[object Object]\",\"expected\":\"[object Object],[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object],[object Object]\",\"expected\":\"[object Object],[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":9,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":10,\"passed\":true,\"actual\":\"[object Object],[object Object],[object Object]\",\"expected\":\"[object Object],[object Object],[object Object]\"},{\"index\":11,\"passed\":true,\"actual\":\"[object Object],[object Object],[object Object]\",\"expected\":\"[object Object],[object Object],[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "",
+       "expected": ""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object],[object Object]",
+       "expected": "[object Object],[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "[object Object],[object Object],[object Object]",
+       "expected": "[object Object],[object Object],[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T16:12:33.231Z",
+    "endedAt": "2026-12-16T16:12:42.530Z",
+    "minutes": 0.15
+   }
+  ],
+  "summary": {
+   "pass": 5,
+   "counted": 5,
+   "scores": [
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "total": 11,
+   "mean": 11,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 1
+  }
+ },
+ "lessonArm": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "rejected": "control passed 5 of 5; a task must fail at least 4 of 5",
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T16:08:43.960Z",
+  "endedAt": "2026-12-16T16:12:42.530Z",
+  "minutes": 3.98
+ },
+ "router": [
+  {
+   "at": "2026-12-16T16:08:56.789Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2722,
+   "chars": 4210,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:09:51.121Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2847,
+   "chars": 4258,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:10:45.261Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2610,
+   "chars": 4260,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:11:39.372Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2616,
+   "chars": 4006,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:12:35.881Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2650,
+   "chars": 3994,
+   "finishReason": "stop"
+  }
+ ]
+}

@@ -4061,3 +4061,68 @@ and task 16.
 
 `tsc --noEmit` and `tests/lesson-trial.test.ts` + `tests/self-awareness.test.ts` pass. Lesson-09 and
 all task tests are unchanged. Evidence HTML: `lesson-trial-part42.html`; pictures: `shots/part42-*.png`.
+
+## 46. PART 43 — integration-branch fresh task 34: PASS
+
+**PASS.** Task 34, mined from the integration branch `integration/m16-3-wp05-reconciliation`
+(head `d92ec0c6`, fix `75f104dbfc`), cleared the bar on the locked lane `groq:gpt-oss-120b`
+(`openai/gpt-oss-120b`): control 0/5 = **0.00** ≤ 0.20 ✓; lesson 5/5 = **1.00** ≥ 0.80 ✓; gap
+**1.00** > each arm's spread **0.00** ✓. Lesson-09 was unedited (885 chars). Trial result is the
+red or green test exit only; the stated lines are not scored.
+
+### 46.1 Fresh task from the wider source — task 34
+
+`75f104dbfc` changes alias-aware import resolution in `src/core/selfdev/RepositoryAnalyzers.ts`
+(`resolveModuleSpecifier`, `isAliasSpecifier`, `buildImportGraph`) and its test
+`tests/h1-8-plan-grounding.test.ts`. Brief is **3,105 characters** (< 4,000 cap); no call was spent
+on a larger brief. Self-check before any call: good copy **14/14** stated lines return the stated
+value; broken copy **14/14** differ; module import loaded; fixture valid (its own test fails on the
+broken copy and passes on the good copy). The 14 stated lines are literal calls covering relative
+paths, `@og` aliases, extension/index resolution, unknown specifiers and alias boundaries.
+
+### 46.2 Control-only screen (5 candidates screened; task 34 kept)
+
+| task | fix | module / own test | control passes /5 | screen result |
+|---|---|---|---|---|
+| task-33 | `f3f312bd35` | `InternalEngineeringWorkflow.ts` / `h1-10-mutation.test.ts` | 5/5 = 1.00 | rejected |
+| task-28 | `f29071614a` | `LeluSpatial.ts` / `world-walk-reliability.test.ts` | 5/5 = 1.00 | rejected |
+| task-29 | `e49a1dd186` | `ToolSchemas.ts` / `tool-schema-scoping.test.ts` | 5/5 = 1.00 | rejected |
+| task-32 | `4f0a30e801` | `ContextProvenance.ts` / `live-agent.test.ts` | 4/5 = 0.80 | rejected |
+| task-34 | `75f104dbfc` | `RepositoryAnalyzers.ts` / `h1-8-plan-grounding.test.ts` | **0/5 = 0.00** | **KEPT** |
+
+The batch stopped at the first kept candidate (task 34), so the remaining prepared candidates
+(tasks 35, 37, 38) were not screened. Dropped before any call: task-31 (`7e5c4a958d`) because its
+brief is 5,833 characters (> about 4,000); task-27, task-30 and task-36 because their own fixture
+test failed on the good copy (fixture invalid). Every kept/screened candidate's self-check was
+printed before its screen; task-34's self-check is in
+`lesson-trial-h1-43-selfcheck-task34-selfcheck.json`.
+
+### 46.3 The 10 trials — task 34
+
+| arm | trial | test exit broken → good | result (test exit only) | assertions | passing test calls stated function / compares returned value |
+|---|---|---|---|---|---|
+| control | 1 | 1 → 1 | fail | 14 | n/a (test did not pass) |
+| control | 2 | 1 → 1 | fail | 14 | n/a (test did not pass) |
+| control | 3 | 1 → 1 | fail | 14 | n/a (test did not pass) |
+| control | 4 | 1 → 1 | fail | 14 | n/a (test did not pass) |
+| control | 5 | 1 → 1 | fail | 14 | n/a (test did not pass) |
+| lesson | 1 | 1 → 0 | PASS | 14 | yes (`resolveModuleSpecifier`) / yes (`strictEqual`) |
+| lesson | 2 | 1 → 0 | PASS | 14 | yes (`resolveModuleSpecifier`) / yes (`equal`) |
+| lesson | 3 | 1 → 0 | PASS | 14 | yes (`resolveModuleSpecifier`) / yes (`strictEqual`) |
+| lesson | 4 | 1 → 0 | PASS | 14 | yes (`resolveModuleSpecifier`) / yes (`strictEqual`) |
+| lesson | 5 | 1 → 0 | PASS | 14 | yes (`resolveModuleSpecifier`) / yes (`strictEqual`) |
+
+Every passing test (all 5 lesson tests) has 14 assertions, calls a stated function
+(`resolveModuleSpecifier`) and compares its returned value (strictEqual/equal); the 5 control tests
+have 14 assertions each but did not pass (green exit 1). Saved tests and logs:
+`docs/missions/h1-33/evidence/part43-trials/` (`control-1..5.test.ts`, `control-1..5.log`,
+`lesson-1..5.test.ts`, `lesson-1..5.log`, `run-log.txt`, `trial-analysis.json`).
+
+### 46.4 Bar, wall clock, checks and pictures
+
+Bar: control 0/5 = 0.00 ≤ 0.20 ✓; lesson 5/5 = 1.00 ≥ 0.80 ✓; gap 1.00 > spread 0.00 ✓ →
+**PASS** (screen kept at 0/5 ≤ 1/5). Merged 10-trial wall clock:
+2026-12-16T16:16:18.062Z → 16:24:04.062Z = **7.77 min**; the whole PART 43 part ran from 15:48:36Z
+to about 16:26Z, inside the 60 min cap. There were no refusals and `stopped` is `null`. Evidence
+HTML: `lesson-trial-part43.html`; pictures: `shots/part43-*.png`. `tsc --noEmit` and
+`tests/lesson-trial.test.ts` + `tests/self-awareness.test.ts` pass; lesson-09 unchanged.
