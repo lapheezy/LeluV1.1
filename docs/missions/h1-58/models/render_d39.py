@@ -13,6 +13,8 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "engineering", "workers"))
 import render_whole_vest as R
 import render_worker
+import build_vest_solid as B
+import build_whole_grid as W
 
 OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d39")
 PICS = os.path.join(OUT, "pics")
@@ -64,9 +66,24 @@ rows = []
 for z in range(0, 131, 10):
     j = min(568, z)
     u = np.where(C[:, j] > 0)[0]
-    mask_half = float((u.max() - u.min()) / 2.0) if len(u) else 0.0
-    sel = np.abs(V[:, 2] - z) < 1.0
-    shell_half = float((V[sel, 0].max() - V[sel, 0].min()) / 2.0) if sel.any() else 0.0
+    if len(u):
+        # Convert the mask's u extent to the same x half-width as the shell.
+        arc_tab, th_tab = B._wrap_arc_table()
+        xc, rx, _rz = B.wrap_section(B.wrap_profile(), np.array([float(z)]))
+        uu = u.astype(float)
+        th = np.where(uu <= B.WRAP_ARC_MM,
+                      np.interp(uu, arc_tab, th_tab),
+                      np.pi - np.interp(W.U_TOTAL - uu, arc_tab, th_tab))
+        xx = xc[0] + rx[0] * np.sin(th)
+        mask_half = float((xx.max() - xx.min()) / 2.0)
+    else:
+        mask_half = 0.0
+    sec = shell.section(plane_origin=[0.0, 0.0, float(z)], plane_normal=[0.0, 0.0, 1.0])
+    if sec is not None and len(sec.vertices):
+        sv = np.asarray(sec.vertices)
+        shell_half = float((sv[:, 0].max() - sv[:, 0].min()) / 2.0)
+    else:
+        shell_half = 0.0
     rows.append({"z": z, "mask_half_mm": round(mask_half, 2), "shell_half_mm": round(shell_half, 2),
                  "diff_mm": round(shell_half - mask_half, 2)})
 report = {

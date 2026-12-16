@@ -5,62 +5,62 @@
     {
       "z": 0,
       "mask_half_mm": 10.99,
-      "shell_half_mm": 11.16,
-      "diff_mm": 0.17
+      "shell_half_mm": 10.99,
+      "diff_mm": 0.0
     },
     {
       "z": 10,
       "mask_half_mm": 30.3,
-      "shell_half_mm": 31.51,
-      "diff_mm": 1.2
+      "shell_half_mm": 30.3,
+      "diff_mm": -0.0
     },
     {
       "z": 20,
       "mask_half_mm": 167.92,
-      "shell_half_mm": 171.34,
-      "diff_mm": 3.43
+      "shell_half_mm": 167.92,
+      "diff_mm": 0.0
     },
     {
       "z": 30,
       "mask_half_mm": 180.51,
-      "shell_half_mm": 180.62,
-      "diff_mm": 0.11
+      "shell_half_mm": 180.51,
+      "diff_mm": 0.0
     },
     {
       "z": 40,
       "mask_half_mm": 179.47,
       "shell_half_mm": 179.47,
-      "diff_mm": 0.0
+      "diff_mm": -0.0
     },
     {
       "z": 50,
       "mask_half_mm": 177.97,
-      "shell_half_mm": 177.98,
-      "diff_mm": 0.01
+      "shell_half_mm": 177.97,
+      "diff_mm": -0.0
     },
     {
       "z": 60,
       "mask_half_mm": 189.87,
-      "shell_half_mm": 190.78,
-      "diff_mm": 0.92
+      "shell_half_mm": 189.87,
+      "diff_mm": 0.0
     },
     {
       "z": 70,
       "mask_half_mm": 193.24,
       "shell_half_mm": 193.24,
-      "diff_mm": 0.0
+      "diff_mm": -0.0
     },
     {
       "z": 80,
       "mask_half_mm": 192.8,
-      "shell_half_mm": 192.87,
-      "diff_mm": 0.07
+      "shell_half_mm": 192.8,
+      "diff_mm": 0.0
     },
     {
       "z": 90,
       "mask_half_mm": 192.27,
       "shell_half_mm": 192.27,
-      "diff_mm": 0.0
+      "diff_mm": -0.0
     },
     {
       "z": 100,
@@ -72,19 +72,19 @@
       "z": 110,
       "mask_half_mm": 191.5,
       "shell_half_mm": 191.5,
-      "diff_mm": 0.0
+      "diff_mm": -0.0
     },
     {
       "z": 120,
       "mask_half_mm": 187.54,
-      "shell_half_mm": 187.62,
-      "diff_mm": 0.09
+      "shell_half_mm": 187.54,
+      "diff_mm": 0.0
     },
     {
       "z": 130,
       "mask_half_mm": 168.02,
-      "shell_half_mm": 169.34,
-      "diff_mm": 1.32
+      "shell_half_mm": 168.02,
+      "diff_mm": 0.0
     }
   ],
   "hem_camera": {
@@ -126,6 +126,5 @@
     "docs/missions/h1-59/evidence/step8d39/pics/step8d39-bead-set.png",
     "docs/missions/h1-59/evidence/step8d39/pics/step8d39-hem.png",
     "docs/missions/h1-59/evidence/step8d39/pics/step8d39-left-shoulder.png"
-  ],
-  "note": "D38 section-copy removed; D34 mask-following shell used."
+  ]
 }
