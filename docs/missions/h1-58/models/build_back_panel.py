@@ -14,7 +14,7 @@ import sys
 
 import numpy as np
 import trimesh
-from shapely.geometry import Polygon
+from shapely.geometry import Polygon as ShpPolygon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
@@ -64,6 +64,7 @@ def map_outer(uz, profile, arc_tab, th_tab):
 def build_panel():
     profile = B.wrap_profile()
     arc_tab, th_tab = B._wrap_arc_table()
+    body_keep = ShpPolygon(B.outline_mm(B.M_POLY)).buffer(-GAP)
     k = B.HEIGHT_MM / B.ROUND33_H_TOTAL
     cells = []
     holes_uz = []
@@ -79,8 +80,11 @@ def build_panel():
             for _ in range(40):
                 mid = 0.5 * (lo + hi)
                 pts = ellipse_uz(u0, zc, rx * mid, rz * mid, ang)
-                if (pts[:, 0].min() >= PANEL_U0 + GAP and pts[:, 0].max() <= PANEL_U1 - GAP
-                        and pts[:, 1].min() >= PANEL_Z0 + GAP and pts[:, 1].max() <= PANEL_Z1 - GAP):
+                inside_panel = (pts[:, 0].min() >= PANEL_U0 + GAP and pts[:, 0].max() <= PANEL_U1 - GAP
+                                and pts[:, 1].min() >= PANEL_Z0 + GAP and pts[:, 1].max() <= PANEL_Z1 - GAP)
+                mapped = map_outer(pts, profile, arc_tab, th_tab)
+                inside_body = body_keep.contains(ShpPolygon(mapped[:, [0, 2]]))
+                if inside_panel and inside_body:
                     lo = mid
                 else:
                     hi = mid
@@ -100,7 +104,7 @@ def build_panel():
             "cell_z_mm": [round(float(pts[:, 1].min() - GAP), 2), round(float(pts[:, 1].max() + GAP), 2)],
         })
     border = sample_rect(PANEL_U0, PANEL_U1, PANEL_Z0, PANEL_Z1, 5.0)
-    domain = Polygon(border, holes=[h for h in holes_uz])
+    domain = ShpPolygon(border, holes=[h for h in holes_uz])
     if not domain.is_valid:
         domain = domain.buffer(0)
     verts2, faces = trimesh.creation.triangulate_polygon(domain)
