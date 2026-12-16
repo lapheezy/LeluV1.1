@@ -22,7 +22,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { createReasoningRouter } from "../../src/core/engineering/ReasoningRouter.ts";
@@ -37,6 +37,7 @@ import {
   moduleSpecifier,
   moduleTests,
   parseStatedLine,
+  parseStatedProbeImport,
   parseStatedProbeOutput,
   scoreExecutedLines,
   type ExecutedLineRow,
@@ -63,7 +64,9 @@ const LABEL = arg("label", `h1-36-${TASK_ID}`);
 const TRIALS = Number(arg("trials", "5"));
 const ARM = arg("arm", "both");
 const SCREEN = process.argv.includes("--screen");
+const SELF_CHECK_ONLY = process.argv.includes("--self-check-only");
 const FIRST_LANE = arg("from-lane", "");
+const LINES_FILE = arg("lines-file", "");
 const LANE_ID = arg("lane", "");
 const STRICT_LANE = LANE_ID.length > 0;
 const PACE_MS = Number(arg("pace-ms", "60000"));
@@ -439,10 +442,21 @@ function summary(records: TrialRecord[]): {
   };
 }
 
+const overriddenLines = LINES_FILE
+  ? (JSON.parse(readFileSync(path.resolve(ROOT, LINES_FILE), "utf8")) as string[])
+  : undefined;
+if (overriddenLines !== undefined && (!Array.isArray(overriddenLines) || overriddenLines.some((line) => typeof line !== "string"))) {
+  throw new Error(`--lines-file ${LINES_FILE} must hold a JSON array of stated lines`);
+}
 const mined =
   BRIEF_MODE === "contract"
-    ? mineContractTask(ROOT, FIX, MODULE, TASK_ID)
-    : { ...mineTask(ROOT, FIX, MODULE, TASK_ID), apiSentences: [] as string[], lineSentences: [] as string[], expectedLines: [] as string[] };
+    ? mineContractTask(ROOT, FIX, MODULE, TASK_ID, overriddenLines)
+    : {
+        ...mineTask(ROOT, FIX, MODULE, TASK_ID),
+        apiSentences: [] as string[],
+        lineSentences: [] as string[],
+        expectedLines: overriddenLines ?? [],
+      };
 const task: MinedTask = mined;
 const statedLines = mined.expectedLines;
 const lessonForTask = lessonFor(task);
@@ -464,7 +478,7 @@ process.stdout.write(
     `[${LABEL}] API sentences (state the public name and signature):\n` +
     (mined.apiSentences.length ? mined.apiSentences.map((sentence) => `  [API] ${sentence}`).join("\n") : "  (none)") +
     "\n" +
-    `[${LABEL}] STATED LINES (${statedLines.length}) — literal arguments -> expected return value on the good copy, copied from ${task.testPath}:\n` +
+    `[${LABEL}] STATED LINES (${statedLines.length}) — self-contained literal calls -> expected return value on the good copy${LINES_FILE ? ` (lines file ${LINES_FILE})` : ` (copied from ${task.testPath})`}:\n` +
     (statedLines.length ? statedLines.map((line, index) => `  ${index + 1}. ${line}`).join("\n") : "  (none)") +
     "\n" +
     `[${LABEL}] prompt check: every stated line appears in the writer's control prompt: ${promptCheck.controlAll ? "PASS" : "FAIL"}; in the writer's lesson prompt: ${promptCheck.lessonAll ? "PASS" : "FAIL"}\n` +
@@ -522,6 +536,131 @@ if (!fixtureOk) {
   );
   process.stdout.write(`[${LABEL}] the task is not usable: its own test does not separate the two copies.\n`);
   process.exit(2);
+}
+
+/* ------------------- PART 41 self-check before any trial ------------------- */
+
+interface SelfCheckCopy {
+  exitCode: number | null;
+  moduleImported: boolean;
+  importError: string | null;
+  results: Array<{
+    index: number;
+    line: string;
+    passed: boolean;
+    actual?: string;
+    expected?: string;
+    error?: string;
+    detail: string;
+  }>;
+  passed: number;
+  total: number;
+  rowsFound: number;
+}
+
+function selfCheckCopy(run: ProbeRunResult, importStatus: ReturnType<typeof parseStatedProbeImport>): SelfCheckCopy {
+  const rows = run.rows ?? [];
+  const results = statedLines.map((line, index) => {
+    const row = rows.find((entry) => entry.index === index + 1);
+    const detail = !row
+      ? `no probe result (probe exit ${run.exitCode ?? "null"})`
+      : row.error
+        ? `execution failed: ${row.error}`
+        : `returned ${row.actual ?? "(no value)"}; expected ${row.expected ?? "(no expected)"}`;
+    return {
+      index: index + 1,
+      line,
+      passed: row?.passed === true,
+      actual: row?.actual,
+      expected: row?.expected,
+      error: row?.error,
+      detail,
+    };
+  });
+  return {
+    exitCode: run.exitCode,
+    moduleImported: importStatus?.ok === true,
+    importError: importStatus?.error ?? null,
+    results,
+    passed: results.filter((row) => row.passed).length,
+    total: statedLines.length,
+    rowsFound: rows.length,
+  };
+}
+
+const selfGood = await runStatedProbe(`${LABEL}-selfcheck-good`, task, task.fixText, statedLines);
+const selfBroken = await runStatedProbe(`${LABEL}-selfcheck-broken`, task, task.parentText, statedLines);
+const selfGoodStatus = parseStatedProbeImport(selfGood.output);
+const selfBrokenStatus = parseStatedProbeImport(selfBroken.output);
+const selfGoodCheck = selfCheckCopy(selfGood, selfGoodStatus);
+const selfBrokenCheck = selfCheckCopy(selfBroken, selfBrokenStatus);
+const goodAllPass =
+  selfGoodCheck.moduleImported &&
+  selfGood.rows !== null &&
+  selfGoodCheck.rowsFound === statedLines.length &&
+  selfGoodCheck.passed === statedLines.length;
+const brokenDifferCount = selfBrokenCheck.results.filter((row) => !row.passed).length;
+const brokenDiffers =
+  selfBroken.rows !== null && selfBrokenCheck.rowsFound === statedLines.length && brokenDifferCount >= 1;
+const selfCheckOk = goodAllPass && brokenDiffers;
+const selfCheckLog = [
+  `[${LABEL}] SELF-CHECK (${statedLines.length} stated lines, executed fresh against both copies before any trial)`,
+  `[${LABEL}] self-check GOOD copy: module import ${selfGoodCheck.moduleImported ? "loaded" : `FAILED: ${selfGoodCheck.importError ?? "no import marker"}`}; ${selfGoodCheck.passed}/${selfGoodCheck.total} lines return the stated value; probe exit ${selfGoodCheck.exitCode} → ${goodAllPass ? "PASS" : "FAIL"}`,
+  ...selfGoodCheck.results.map((row) => `[${LABEL}] self-check GOOD line ${row.index} ${row.passed ? "PASS" : "FAIL"}: ${row.line} — ${row.detail}`),
+  `[${LABEL}] self-check BROKEN copy: module import ${selfBrokenCheck.moduleImported ? "loaded" : `FAILED: ${selfBrokenCheck.importError ?? "no import marker"}`}; ${selfBrokenCheck.passed}/${selfBrokenCheck.total} lines still pass; ${brokenDifferCount} line(s) differ; probe exit ${selfBrokenCheck.exitCode} → ${brokenDiffers ? "PASS" : "FAIL"}`,
+  ...selfBrokenCheck.results.map((row) => `[${LABEL}] self-check BROKEN line ${row.index} ${row.passed ? "SAME PASS" : "DIFFERS"}: ${row.line} — ${row.detail}`),
+  `[${LABEL}] self-check: ${selfCheckOk ? "PASS — every line returns its stated value on the good copy and at least one line differs on the broken copy" : "FAIL — fix the stated lines or brief before any trial"}`,
+];
+process.stdout.write(`${selfCheckLog.join("\n")}\n`);
+const selfCheck = {
+  ok: selfCheckOk,
+  goodOk: goodAllPass,
+  brokenOk: brokenDiffers,
+  brokenDifferences: brokenDifferCount,
+  lines: statedLines,
+  modulePath: task.path,
+  calledExports: [...new Set(statedLines.map((line) => parseStatedLine(line)?.fn).filter((name): name is string => Boolean(name)))],
+  good: selfGoodCheck,
+  broken: selfBrokenCheck,
+};
+if (!selfCheckOk) {
+  mkdirSync(EVIDENCE, { recursive: true });
+  writeFileSync(
+    path.join(EVIDENCE, `lesson-trial-${LABEL}-selfcheck.json`),
+    JSON.stringify(
+      {
+        at: new Date().toISOString(),
+        label: LABEL,
+        task: { id: task.id, fix: task.fix, parent: task.parent, path: task.path, testPath: task.testPath, brief: task.brief, expectedLines: statedLines },
+        selfCheck,
+        rejected: "the stated lines did not pass the good/broken self-check",
+      },
+      null,
+      1,
+    ),
+    "utf8",
+  );
+  process.stdout.write(`[${LABEL}] self-check failed; no trial was run.\n`);
+  process.exit(3);
+}
+if (SELF_CHECK_ONLY) {
+  mkdirSync(EVIDENCE, { recursive: true });
+  writeFileSync(
+    path.join(EVIDENCE, `lesson-trial-${LABEL}-selfcheck.json`),
+    JSON.stringify(
+      {
+        at: new Date().toISOString(),
+        label: LABEL,
+        task: { id: task.id, fix: task.fix, parent: task.parent, path: task.path, testPath: task.testPath, brief: task.brief, expectedLines: statedLines },
+        selfCheck,
+      },
+      null,
+      1,
+    ),
+    "utf8",
+  );
+  process.stdout.write(`[${LABEL}] self-check complete; --self-check-only stops before any model call.\n`);
+  process.exit(0);
 }
 
 /* --------------------- one lane for the whole part --------------------- */
@@ -619,6 +758,7 @@ const evidence = {
     broken: { exitCode: fixtureRed.exitCode, ok: fixtureRed.ok, output: fixtureRed.output },
     good: { exitCode: fixtureGreen.exitCode, ok: fixtureGreen.ok, output: fixtureGreen.output },
   },
+  selfCheck,
   control: { records: control, summary: controlSummary },
   lessonArm: { records: lesson, summary: lessonSummary },
   rejected,

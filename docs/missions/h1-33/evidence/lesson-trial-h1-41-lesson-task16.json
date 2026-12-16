@@ -1,0 +1,1851 @@
+{
+ "at": "2026-12-16T14:53:41.603Z",
+ "label": "h1-41-lesson-task16",
+ "task": {
+  "id": "task-16",
+  "fix": "623e24b799c65300ae53f1a1a80c84c161bcc1c8",
+  "parent": "ff2e858a7a0e0f12f3ae83d5983aed5de2176b2f",
+  "path": "src/core/creative/SketchDocument.ts",
+  "testPath": "tests/sketch-selection.test.ts",
+  "brief": "The module path is src/core/creative/SketchDocument.ts. The stated lines call these exported names from the good copy: hitTestElement (lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11), findElementAt (lines 12, 14), selectionBounds (line 13).\n\nLet a sketch be selected, moved and resized\n\nThe sketch document could only draw: a stroke was permanent once committed.\nThis adds a pure selection model (bounds, path hit-testing, translate, scale\nabout a corner, remove, duplicate) and a Select tool over it, with one undo\nstep per gesture and autosave. It also records the mission's portfolio,\nlicence and acceptance evidence.\n\nThe public API, same name and signature: export function elementBounds(element: SketchElement): SketchBounds; export function selectionBounds(elements: readonly SketchElement[]): SketchBounds | null; export function hitTestElement(element: SketchElement, x: number, y: number, tolerance = 6): boolean; export function findElementAt( doc: SketchDocument, x: number, y: number, tolerance = 6, ):; export function translateElement(element: SketchElement, dx: number, dy: number): SketchElement; export function scaleElementAbout(element: SketchElement, factor: number, origin: SketchPoint): SketchElement; export function removeElement(doc: SketchDocument, elementId: string): SketchDocument; export function duplicateElement( doc: SketchDocument, elementId: string, ):; export function replaceElement(doc: SketchDocument, next: SketchElement): SketchDocument.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true\n- hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false\n- hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true\n- hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true\n- hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false\n- hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true\n- hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true\n- hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false\n- hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true\n- hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true\n- hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false\n- findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null\n- selectionBounds([]) -> null\n- findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null",
+  "requirements": [
+   "The sketch document could only draw: a stroke was permanent once committed.",
+   "It also records the mission's portfolio, licence and acceptance evidence.",
+   "The public API, same name and signature: export function elementBounds(element: SketchElement): SketchBounds; export function selectionBounds(elements: readonly SketchElement[]): SketchBounds | null; export function hitTestElement(element: SketchElement, x: number, y: number, tolerance = 6): boolean; export function findElementAt( doc: SketchDocument, x: number, y: number, tolerance = 6, ):; export function translateElement(element: SketchElement, dx: number, dy: number): SketchElement; export function scaleElementAbout(element: SketchElement, factor: number, origin: SketchPoint): SketchElement; export function removeElement(doc: SketchDocument, elementId: string): SketchDocument; export function duplicateElement( doc: SketchDocument, elementId: string, ):; export function replaceElement(doc: SketchDocument, next: SketchElement): SketchDocument.",
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true.",
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false.",
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true.",
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true.",
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false.",
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true.",
+   "The test must assert hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true.",
+   "The test must assert hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false.",
+   "The test must assert hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true.",
+   "The test must assert hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true.",
+   "The test must assert hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false.",
+   "The test must assert findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null.",
+   "The test must assert selectionBounds([]) -> null.",
+   "The test must assert findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null."
+  ],
+  "exports": [
+   "elementBounds",
+   "selectionBounds",
+   "hitTestElement",
+   "findElementAt",
+   "translateElement",
+   "scaleElementAbout",
+   "removeElement",
+   "duplicateElement",
+   "replaceElement",
+   "emptyDocument",
+   "renderDocumentToCanvas",
+   "preloadSketchImages",
+   "exportDocument"
+  ],
+  "types": [
+   "SketchStrokeTool",
+   "SketchShapeKind",
+   "SketchPoint",
+   "SketchStroke",
+   "SketchTextElement",
+   "SketchImageElement",
+   "SketchElement",
+   "SketchLayer",
+   "SketchDocument",
+   "SketchExportFormat",
+   "SketchBounds"
+  ],
+  "expectedLines": [
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true",
+   "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true",
+   "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false",
+   "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true",
+   "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true",
+   "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false",
+   "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null",
+   "selectionBounds([]) -> null",
+   "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "selectionBounds([]) -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function elementBounds(element: SketchElement): SketchBounds; export function selectionBounds(elements: readonly SketchElement[]): SketchBounds | null; export function hitTestElement(element: SketchElement, x: number, y: number, tolerance = 6): boolean; export function findElementAt( doc: SketchDocument, x: number, y: number, tolerance = 6, ):; export function translateElement(element: SketchElement, dx: number, dy: number): SketchElement; export function scaleElementAbout(element: SketchElement, factor: number, origin: SketchPoint): SketchElement; export function removeElement(doc: SketchDocument, elementId: string): SketchDocument; export function duplicateElement( doc: SketchDocument, elementId: string, ):; export function replaceElement(doc: SketchDocument, next: SketchElement): SketchDocument."
+  ],
+  "lineSentences": [
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true.",
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false.",
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true.",
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true.",
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false.",
+   "The test must assert hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true.",
+   "The test must assert hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true.",
+   "The test must assert hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false.",
+   "The test must assert hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true.",
+   "The test must assert hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true.",
+   "The test must assert hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false.",
+   "The test must assert findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null.",
+   "The test must assert selectionBounds([]) -> null.",
+   "The test must assert findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null."
+  ],
+  "expectedLines": [
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true",
+   "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true",
+   "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false",
+   "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true",
+   "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true",
+   "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false",
+   "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null",
+   "selectionBounds([]) -> null",
+   "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null"
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { hitTestElement, findElementAt, selectionBounds } from \"../src/core/creative/SketchDocument\";\n// import type { <types> } from \"../src/core/creative/SketchDocument\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 880
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-41-lesson-task16-fixture-red/tests/sketch-selection.test.ts:15\n  duplicateElement,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'duplicateElement'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/sketch-selection.test.ts (132.093114ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 138.610027\n\n✖ failing tests:\n\ntest at tests/sketch-selection.test.ts:1:1\n✖ tests/sketch-selection.test.ts (132.093114ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ a stroke's bounds include its width, so a thin line is still hittable (0.907032ms)\n✔ hit-testing follows the drawn path, not the bounding box (0.19217ms)\n✔ an unfilled rectangle hits on its outline; a filled one hits inside (0.122526ms)\n✔ text and image elements hit anywhere in their box (0.111093ms)\n✔ selection picks the TOPMOST element and skips hidden or locked layers (0.243894ms)\n✔ translate moves a stroke's points and a text/image frame (0.596857ms)\n✔ scaling about a corner keeps that corner fixed and grows the rest (0.300405ms)\n✔ scaling is bounded, so a collapsed drag cannot produce a zero-size element (0.218086ms)\n✔ removing an element leaves every other element alone (0.222832ms)\n✔ duplicating offsets the copy, gives it a new id, and keeps the original (0.683099ms)\n✔ replacing an element updates it in place, in whichever layer holds it (0.17743ms)\n✔ the selection box spans every selected element (0.183815ms)\n✔ an edited document round-trips through JSON with its transform intact (0.153771ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 149.407009\n"
+  }
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 14,
+  "lines": [
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false",
+   "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true",
+   "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true",
+   "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false",
+   "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true",
+   "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true",
+   "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false",
+   "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null",
+   "selectionBounds([]) -> null",
+   "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null"
+  ],
+  "modulePath": "src/core/creative/SketchDocument.ts",
+  "calledExports": [
+   "hitTestElement",
+   "findElementAt",
+   "selectionBounds"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 2,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 3,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 4,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 5,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 6,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 7,
+     "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 8,
+     "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 9,
+     "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 10,
+     "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 11,
+     "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 12,
+     "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 13,
+     "line": "selectionBounds([]) -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 14,
+     "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true",
+     "passed": false,
+     "error": "TypeError: mod.hitTestElement is not a function",
+     "detail": "execution failed: TypeError: mod.hitTestElement is not a function"
+    },
+    {
+     "index": 2,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false",
+     "passed": false,
+     "error": "TypeError: mod.hitTestElement is not a function",
+     "detail": "execution failed: TypeError: mod.hitTestElement is not a function"
+    },
+    {
+     "index": 3,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true",
+     "passed": false,
+     "error": "TypeError: mod.hitTestElement is not a function",
+     "detail": "execution failed: TypeError: mod.hitTestElement is not a function"
+    },
+    {
+     "index": 4,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true",
+     "passed": false,
+     "error": "TypeError: mod.hitTestElement is not a function",
+     "detail": "execution failed: TypeError: mod.hitTestElement is not a function"
+    },
+    {
+     "index": 5,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false",
+     "passed": false,
+     "error": "TypeError: mod.hitTestElement is not a function",
+     "detail": "execution failed: TypeError: mod.hitTestElement is not a function"
+    },
+    {
+     "index": 6,
+     "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true",
+     "passed": false,
+     "error": "TypeError: mod.hitTestElement is not a function",
+     "detail": "execution failed: TypeError: mod.hitTestElement is not a function"
+    },
+    {
+     "index": 7,
+     "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true",
+     "passed": false,
+     "error": "TypeError: mod.hitTestElement is not a function",
+     "detail": "execution failed: TypeError: mod.hitTestElement is not a function"
+    },
+    {
+     "index": 8,
+     "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false",
+     "passed": false,
+     "error": "TypeError: mod.hitTestElement is not a function",
+     "detail": "execution failed: TypeError: mod.hitTestElement is not a function"
+    },
+    {
+     "index": 9,
+     "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true",
+     "passed": false,
+     "error": "TypeError: mod.hitTestElement is not a function",
+     "detail": "execution failed: TypeError: mod.hitTestElement is not a function"
+    },
+    {
+     "index": 10,
+     "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true",
+     "passed": false,
+     "error": "TypeError: mod.hitTestElement is not a function",
+     "detail": "execution failed: TypeError: mod.hitTestElement is not a function"
+    },
+    {
+     "index": 11,
+     "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false",
+     "passed": false,
+     "error": "TypeError: mod.hitTestElement is not a function",
+     "detail": "execution failed: TypeError: mod.hitTestElement is not a function"
+    },
+    {
+     "index": 12,
+     "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null",
+     "passed": false,
+     "error": "TypeError: mod.findElementAt is not a function",
+     "detail": "execution failed: TypeError: mod.findElementAt is not a function"
+    },
+    {
+     "index": 13,
+     "line": "selectionBounds([]) -> null",
+     "passed": false,
+     "error": "TypeError: mod.selectionBounds is not a function",
+     "detail": "execution failed: TypeError: mod.selectionBounds is not a function"
+    },
+    {
+     "index": 14,
+     "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null",
+     "passed": false,
+     "error": "TypeError: mod.findElementAt is not a function",
+     "detail": "execution failed: TypeError: mod.findElementAt is not a function"
+    }
+   ],
+   "passed": 0,
+   "total": 14,
+   "rowsFound": 14
+  }
+ },
+ "control": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "lessonArm": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 5410,
+      "chars": 7831
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  duplicateElement,\n  elementBounds,\n  findElementAt,\n  hitTestElement,\n  removeElement,\n  replaceElement,\n  scaleElementAbout,\n  selectionBounds,\n  translateElement,\n} from \"../src/core/creative/SketchDocument\";\nimport type {\n  SketchStrokeTool,\n  SketchShapeKind,\n  SketchPoint,\n  SketchStroke,\n  SketchTextElement,\n  SketchImageElement,\n  SketchElement,\n  SketchLayer,\n  SketchDocument,\n  SketchExportFormat,\n  SketchBounds,\n} from \"../src/core/creative/SketchDocument\";\n\n// 1. hitTestElement on a horizontal stroke returns true for a point on the line\ntest(\"1. hitTestElement on a horizontal stroke returns true for a point on the line\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    150,\n    100,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 2. hitTestElement on a horizontal stroke returns false for a point off the line\ntest(\"2. hitTestElement on a horizontal stroke returns false for a point off the line\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    150,\n    160,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 3. hitTestElement with increased tolerance hits near the end of the stroke\ntest(\"3. hitTestElement with increased tolerance hits near the end of the stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    202,\n    101,\n    4,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 4. hitTestElement on a rectangular shape returns true for a point on the edge\ntest(\"4. hitTestElement on a rectangular shape returns true for a point on the edge\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      erase: false,\n    },\n    2,\n    50,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 5. hitTestElement on a rectangular shape returns false for a point inside when not filled\ntest(\"5. hitTestElement on a rectangular shape returns false for a point inside when not filled\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      erase: false,\n    },\n    50,\n    50,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 6. hitTestElement on a filled rectangular shape returns true for a point inside\ntest(\"6. hitTestElement on a filled rectangular shape returns true for a point inside\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      fill: true,\n      erase: false,\n    },\n    50,\n    50,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 7. hitTestElement on a text element returns true for a point inside the text bounds\ntest(\"7. hitTestElement on a text element returns true for a point inside the text bounds\", () => {\n  const result = hitTestElement(\n    {\n      id: \"t\",\n      kind: \"text\",\n      text: \"LÉLU\",\n      x: 10,\n      y: 20,\n      color: \"#fff\",\n      fontSize: 20,\n    },\n    12,\n    25,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 8. hitTestElement on a text element returns false for a point far away\ntest(\"8. hitTestElement on a text element returns false for a point far away\", () => {\n  const result = hitTestElement(\n    {\n      id: \"t\",\n      kind: \"text\",\n      text: \"LÉLU\",\n      x: 10,\n      y: 20,\n      color: \"#fff\",\n      fontSize: 20,\n    },\n    500,\n    500,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 9. hitTestElement on an image element returns true for a point inside the image\ntest(\"9. hitTestElement on an image element returns true for a point inside the image\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    39,\n    19,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 10. hitTestElement on an image element with tolerance returns true near the edge\ntest(\"10. hitTestElement on an image element with tolerance returns true near the edge\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    44,\n    19,\n    6,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 11. hitTestElement on an image element with tolerance returns false outside the tolerance\ntest(\"11. hitTestElement on an image element with tolerance returns false outside the tolerance\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    60,\n    19,\n    6,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 12. findElementAt returns null when no element is hit\ntest(\"12. findElementAt returns null when no element is hit\", () => {\n  const doc: SketchDocument = {\n    id: \"sketch-test\",\n    name: \"Test\",\n    width: 800,\n    height: 600,\n    background: \"#000000\",\n    layers: [\n      {\n        id: \"one\",\n        name: \"one\",\n        visible: true,\n        opacity: 1,\n        locked: false,\n        elements: [\n          {\n            id: \"a\",\n            kind: \"stroke\",\n            tool: \"pencil\",\n            color: \"#ffffff\",\n            size: 4,\n            opacity: 1,\n            points: [\n              { x: 100, y: 100 },\n              { x: 200, y: 100 },\n            ],\n            erase: false,\n          },\n        ],\n      },\n    ],\n    activeLayerId: \"one\",\n    createdAt: 0,\n    updatedAt: 0,\n  };\n  const result = findElementAt(doc, 900, 900);\n  assert.strictEqual(result, null);\n});\n\n// 13. selectionBounds returns null for an empty array\ntest(\"13. selectionBounds returns null for an empty array\", () => {\n  const result = selectionBounds([]);\n  assert.strictEqual(result, null);\n});\n\n// 14. findElementAt returns null for a point near a stroke but outside tolerance\ntest(\"14. findElementAt returns null for a point near a stroke but outside tolerance\", () => {\n  const doc: SketchDocument = {\n    id: \"sketch-test\",\n    name: \"Test\",\n    width: 800,\n    height: 600,\n    background: \"#000000\",\n    layers: [\n      {\n        id: \"one\",\n        name: \"one\",\n        visible: true,\n        opacity: 1,\n        locked: false,\n        elements: [\n          {\n            id: \"a\",\n            kind: \"stroke\",\n            tool: \"pencil\",\n            color: \"#ffffff\",\n            size: 4,\n            opacity: 1,\n            points: [\n              { x: 140, y: 140 },\n              { x: 240, y: 140 },\n            ],\n            erase: false,\n          },\n        ],\n      },\n    ],\n    activeLayerId: \"one\",\n    createdAt: 0,\n    updatedAt: 0,\n  };\n  const result = findElementAt(doc, 100, 100);\n  assert.strictEqual(result, null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "selectionBounds([]) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true: pass (returned true; expected true)",
+      "line 2": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false: pass (returned false; expected false)",
+      "line 3": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true: pass (returned true; expected true)",
+      "line 4": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true: pass (returned true; expected true)",
+      "line 5": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false: pass (returned false; expected false)",
+      "line 6": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true: pass (returned true; expected true)",
+      "line 7": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true: pass (returned true; expected true)",
+      "line 8": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false: pass (returned false; expected false)",
+      "line 9": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true: pass (returned true; expected true)",
+      "line 10": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true: pass (returned true; expected true)",
+      "line 11": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false: pass (returned false; expected false)",
+      "line 12": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null: pass (returned null; expected null)",
+      "line 13": "selectionBounds([]) -> null: pass (returned null; expected null)",
+      "line 14": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null: pass (returned null; expected null)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-41-lesson-task16-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:6\n  findElementAt,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'findElementAt'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-1.test.ts (115.572574ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 121.967411\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1\n✖ tests/lesson-trial-lesson-1.test.ts (115.572574ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. hitTestElement on a horizontal stroke returns true for a point on the line (1.026946ms)\n✔ 2. hitTestElement on a horizontal stroke returns false for a point off the line (0.106347ms)\n✔ 3. hitTestElement with increased tolerance hits near the end of the stroke (0.08911ms)\n✔ 4. hitTestElement on a rectangular shape returns true for a point on the edge (0.146748ms)\n✔ 5. hitTestElement on a rectangular shape returns false for a point inside when not filled (0.094576ms)\n✔ 6. hitTestElement on a filled rectangular shape returns true for a point inside (0.094467ms)\n✔ 7. hitTestElement on a text element returns true for a point inside the text bounds (0.086426ms)\n✔ 8. hitTestElement on a text element returns false for a point far away (0.108897ms)\n✔ 9. hitTestElement on an image element returns true for a point inside the image (0.163444ms)\n✔ 10. hitTestElement on an image element with tolerance returns true near the edge (0.1572ms)\n✔ 11. hitTestElement on an image element with tolerance returns false outside the tolerance (0.083552ms)\n✔ 12. findElementAt returns null when no element is hit (0.140109ms)\n✔ 13. selectionBounds returns null for an empty array (0.115461ms)\n✔ 14. findElementAt returns null for a point near a stroke but outside tolerance (0.166892ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 143.543666\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":5,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":6,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":7,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":8,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":9,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":10,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":11,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":12,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:50:02.930Z",
+    "endedAt": "2026-12-16T14:50:11.138Z",
+    "minutes": 0.14
+   },
+   {
+    "trial": 2,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 5075,
+      "chars": 7553
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  duplicateElement,\n  elementBounds,\n  findElementAt,\n  hitTestElement,\n  removeElement,\n  replaceElement,\n  scaleElementAbout,\n  selectionBounds,\n  translateElement,\n} from \"../src/core/creative/SketchDocument\";\nimport type {\n  SketchStrokeTool,\n  SketchShapeKind,\n  SketchPoint,\n  SketchStroke,\n  SketchTextElement,\n  SketchImageElement,\n  SketchElement,\n  SketchLayer,\n  SketchDocument,\n  SketchExportFormat,\n  SketchBounds,\n} from \"../src/core/creative/SketchDocument\";\n\n// 1. hitTestElement returns true for a point on a straight stroke\ntest(\"1. hitTestElement returns true for a point on a straight stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    150,\n    100,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 2. hitTestElement returns false for a point off the stroke\ntest(\"2. hitTestElement returns false for a point off the stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    150,\n    160,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 3. hitTestElement respects custom tolerance\ntest(\"3. hitTestElement respects custom tolerance\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    202,\n    101,\n    4,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 4. hitTestElement returns true for a point inside a rectangular shape stroke\ntest(\"4. hitTestElement returns true for a point inside a rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      erase: false,\n    },\n    2,\n    50,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 5. hitTestElement returns false for a point outside a rectangular shape stroke\ntest(\"5. hitTestElement returns false for a point outside a rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      erase: false,\n    },\n    50,\n    50,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 6. hitTestElement returns true for a filled rectangular shape stroke\ntest(\"6. hitTestElement returns true for a filled rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      fill: true,\n      erase: false,\n    },\n    50,\n    50,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 7. hitTestElement returns true for a point inside a text element\ntest(\"7. hitTestElement returns true for a point inside a text element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"t\",\n      kind: \"text\",\n      text: \"LÉLU\",\n      x: 10,\n      y: 20,\n      color: \"#fff\",\n      fontSize: 20,\n    },\n    12,\n    25,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 8. hitTestElement returns false for a point outside a text element\ntest(\"8. hitTestElement returns false for a point outside a text element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"t\",\n      kind: \"text\",\n      text: \"LÉLU\",\n      x: 10,\n      y: 20,\n      color: \"#fff\",\n      fontSize: 20,\n    },\n    500,\n    500,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 9. hitTestElement returns true for a point inside an image element\ntest(\"9. hitTestElement returns true for a point inside an image element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    39,\n    19,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 10. hitTestElement respects tolerance for image element near edge\ntest(\"10. hitTestElement respects tolerance for image element near edge\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    44,\n    19,\n    6,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 11. hitTestElement returns false when point is outside tolerance for image element\ntest(\"11. hitTestElement returns false when point is outside tolerance for image element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    60,\n    19,\n    6,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 12. findElementAt returns null when no element is hit\ntest(\"12. findElementAt returns null when no element is hit\", () => {\n  const doc: SketchDocument = {\n    id: \"sketch-test\",\n    name: \"Test\",\n    width: 800,\n    height: 600,\n    background: \"#000000\",\n    layers: [\n      {\n        id: \"one\",\n        name: \"one\",\n        visible: true,\n        opacity: 1,\n        locked: false,\n        elements: [\n          {\n            id: \"a\",\n            kind: \"stroke\",\n            tool: \"pencil\",\n            color: \"#ffffff\",\n            size: 4,\n            opacity: 1,\n            points: [\n              { x: 100, y: 100 },\n              { x: 200, y: 100 },\n            ],\n            erase: false,\n          },\n        ],\n      },\n    ],\n    activeLayerId: \"one\",\n    createdAt: 0,\n    updatedAt: 0,\n  };\n  const result = findElementAt(doc, 900, 900);\n  assert.strictEqual(result, null);\n});\n\n// 13. selectionBounds returns null for empty array\ntest(\"13. selectionBounds returns null for empty array\", () => {\n  const result = selectionBounds([]);\n  assert.strictEqual(result, null);\n});\n\n// 14. findElementAt returns null when point is not over any element (different coordinates)\ntest(\"14. findElementAt returns null when point is not over any element (different coordinates)\", () => {\n  const doc: SketchDocument = {\n    id: \"sketch-test\",\n    name: \"Test\",\n    width: 800,\n    height: 600,\n    background: \"#000000\",\n    layers: [\n      {\n        id: \"one\",\n        name: \"one\",\n        visible: true,\n        opacity: 1,\n        locked: false,\n        elements: [\n          {\n            id: \"a\",\n            kind: \"stroke\",\n            tool: \"pencil\",\n            color: \"#ffffff\",\n            size: 4,\n            opacity: 1,\n            points: [\n              { x: 140, y: 140 },\n              { x: 240, y: 140 },\n            ],\n            erase: false,\n          },\n        ],\n      },\n    ],\n    activeLayerId: \"one\",\n    createdAt: 0,\n    updatedAt: 0,\n  };\n  const result = findElementAt(doc, 100, 100);\n  assert.strictEqual(result, null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "selectionBounds([]) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true: pass (returned true; expected true)",
+      "line 2": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false: pass (returned false; expected false)",
+      "line 3": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true: pass (returned true; expected true)",
+      "line 4": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true: pass (returned true; expected true)",
+      "line 5": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false: pass (returned false; expected false)",
+      "line 6": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true: pass (returned true; expected true)",
+      "line 7": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true: pass (returned true; expected true)",
+      "line 8": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false: pass (returned false; expected false)",
+      "line 9": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true: pass (returned true; expected true)",
+      "line 10": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true: pass (returned true; expected true)",
+      "line 11": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false: pass (returned false; expected false)",
+      "line 12": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null: pass (returned null; expected null)",
+      "line 13": "selectionBounds([]) -> null: pass (returned null; expected null)",
+      "line 14": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null: pass (returned null; expected null)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-41-lesson-task16-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:6\n  findElementAt,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'findElementAt'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-2.test.ts (115.677321ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.732484\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:1\n✖ tests/lesson-trial-lesson-2.test.ts (115.677321ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. hitTestElement returns true for a point on a straight stroke (0.899288ms)\n✔ 2. hitTestElement returns false for a point off the stroke (0.138285ms)\n✔ 3. hitTestElement respects custom tolerance (0.103177ms)\n✔ 4. hitTestElement returns true for a point inside a rectangular shape stroke (0.155285ms)\n✔ 5. hitTestElement returns false for a point outside a rectangular shape stroke (0.10377ms)\n✔ 6. hitTestElement returns true for a filled rectangular shape stroke (0.103871ms)\n✔ 7. hitTestElement returns true for a point inside a text element (0.092232ms)\n✔ 8. hitTestElement returns false for a point outside a text element (0.105304ms)\n✔ 9. hitTestElement returns true for a point inside an image element (0.151347ms)\n✔ 10. hitTestElement respects tolerance for image element near edge (0.163851ms)\n✔ 11. hitTestElement returns false when point is outside tolerance for image element (0.089624ms)\n✔ 12. findElementAt returns null when no element is hit (0.131576ms)\n✔ 13. selectionBounds returns null for empty array (0.134678ms)\n✔ 14. findElementAt returns null when point is not over any element (different coordinates) (0.15424ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 146.808325\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":5,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":6,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":7,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":8,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":9,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":10,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":11,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":12,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:50:56.142Z",
+    "endedAt": "2026-12-16T14:51:03.201Z",
+    "minutes": 0.12
+   },
+   {
+    "trial": 3,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 5624,
+      "chars": 7543
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  duplicateElement,\n  elementBounds,\n  findElementAt,\n  hitTestElement,\n  removeElement,\n  replaceElement,\n  scaleElementAbout,\n  selectionBounds,\n  translateElement,\n} from \"../src/core/creative/SketchDocument\";\nimport type {\n  SketchStrokeTool,\n  SketchShapeKind,\n  SketchPoint,\n  SketchStroke,\n  SketchTextElement,\n  SketchImageElement,\n  SketchElement,\n  SketchLayer,\n  SketchDocument,\n  SketchExportFormat,\n  SketchBounds,\n} from \"../src/core/creative/SketchDocument\";\n\n// 1. hitTestElement returns true for a point on a straight stroke\ntest(\"1. hitTestElement returns true for a point on a straight stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    150,\n    100,\n  );\n  assert.equal(result, true);\n});\n\n// 2. hitTestElement returns false for a point off the stroke\ntest(\"2. hitTestElement returns false for a point off the stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    150,\n    160,\n  );\n  assert.equal(result, false);\n});\n\n// 3. hitTestElement respects custom tolerance\ntest(\"3. hitTestElement respects custom tolerance\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    202,\n    101,\n    4,\n  );\n  assert.equal(result, true);\n});\n\n// 4. hitTestElement returns true for a point inside a rectangular shape stroke\ntest(\"4. hitTestElement returns true for a point inside a rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      erase: false,\n    },\n    2,\n    50,\n  );\n  assert.equal(result, true);\n});\n\n// 5. hitTestElement returns false for a point inside the bounding box but outside the rectangular shape stroke\ntest(\"5. hitTestElement returns false for a point inside the bounding box but outside the rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      erase: false,\n    },\n    50,\n    50,\n  );\n  assert.equal(result, false);\n});\n\n// 6. hitTestElement returns true for a filled rectangular shape stroke\ntest(\"6. hitTestElement returns true for a filled rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      fill: true,\n      erase: false,\n    },\n    50,\n    50,\n  );\n  assert.equal(result, true);\n});\n\n// 7. hitTestElement returns true for a point inside a text element\ntest(\"7. hitTestElement returns true for a point inside a text element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"t\",\n      kind: \"text\",\n      text: \"LÉLU\",\n      x: 10,\n      y: 20,\n      color: \"#fff\",\n      fontSize: 20,\n    },\n    12,\n    25,\n  );\n  assert.equal(result, true);\n});\n\n// 8. hitTestElement returns false for a point outside a text element\ntest(\"8. hitTestElement returns false for a point outside a text element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"t\",\n      kind: \"text\",\n      text: \"LÉLU\",\n      x: 10,\n      y: 20,\n      color: \"#fff\",\n      fontSize: 20,\n    },\n    500,\n    500,\n  );\n  assert.equal(result, false);\n});\n\n// 9. hitTestElement returns true for a point inside an image element\ntest(\"9. hitTestElement returns true for a point inside an image element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    39,\n    19,\n  );\n  assert.equal(result, true);\n});\n\n// 10. hitTestElement respects tolerance for points near an image element\ntest(\"10. hitTestElement respects tolerance for points near an image element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    44,\n    19,\n    6,\n  );\n  assert.equal(result, true);\n});\n\n// 11. hitTestElement returns false for a point beyond tolerance of an image element\ntest(\"11. hitTestElement returns false for a point beyond tolerance of an image element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    60,\n    19,\n    6,\n  );\n  assert.equal(result, false);\n});\n\n// 12. findElementAt returns null when no element is hit\ntest(\"12. findElementAt returns null when no element is hit\", () => {\n  const doc: SketchDocument = {\n    id: \"sketch-test\",\n    name: \"Test\",\n    width: 800,\n    height: 600,\n    background: \"#000000\",\n    layers: [\n      {\n        id: \"one\",\n        name: \"one\",\n        visible: true,\n        opacity: 1,\n        locked: false,\n        elements: [\n          {\n            id: \"a\",\n            kind: \"stroke\",\n            tool: \"pencil\",\n            color: \"#ffffff\",\n            size: 4,\n            opacity: 1,\n            points: [\n              { x: 100, y: 100 },\n              { x: 200, y: 100 },\n            ],\n            erase: false,\n          },\n        ],\n      },\n    ],\n    activeLayerId: \"one\",\n    createdAt: 0,\n    updatedAt: 0,\n  };\n  const result = findElementAt(doc, 900, 900);\n  assert.equal(result, null);\n});\n\n// 13. selectionBounds returns null for an empty array\ntest(\"13. selectionBounds returns null for an empty array\", () => {\n  const result = selectionBounds([]);\n  assert.equal(result, null);\n});\n\n// 14. findElementAt returns null when point is not over any element (different coordinates)\ntest(\"14. findElementAt returns null when point is not over any element (different coordinates)\", () => {\n  const doc: SketchDocument = {\n    id: \"sketch-test\",\n    name: \"Test\",\n    width: 800,\n    height: 600,\n    background: \"#000000\",\n    layers: [\n      {\n        id: \"one\",\n        name: \"one\",\n        visible: true,\n        opacity: 1,\n        locked: false,\n        elements: [\n          {\n            id: \"a\",\n            kind: \"stroke\",\n            tool: \"pencil\",\n            color: \"#ffffff\",\n            size: 4,\n            opacity: 1,\n            points: [\n              { x: 140, y: 140 },\n              { x: 240, y: 140 },\n            ],\n            erase: false,\n          },\n        ],\n      },\n    ],\n    activeLayerId: \"one\",\n    createdAt: 0,\n    updatedAt: 0,\n  };\n  const result = findElementAt(doc, 100, 100);\n  assert.equal(result, null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "selectionBounds([]) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true: pass (returned true; expected true)",
+      "line 2": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false: pass (returned false; expected false)",
+      "line 3": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true: pass (returned true; expected true)",
+      "line 4": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true: pass (returned true; expected true)",
+      "line 5": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false: pass (returned false; expected false)",
+      "line 6": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true: pass (returned true; expected true)",
+      "line 7": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true: pass (returned true; expected true)",
+      "line 8": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false: pass (returned false; expected false)",
+      "line 9": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true: pass (returned true; expected true)",
+      "line 10": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true: pass (returned true; expected true)",
+      "line 11": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false: pass (returned false; expected false)",
+      "line 12": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null: pass (returned null; expected null)",
+      "line 13": "selectionBounds([]) -> null: pass (returned null; expected null)",
+      "line 14": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null: pass (returned null; expected null)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-41-lesson-task16-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:6\n  findElementAt,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'findElementAt'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-3.test.ts (124.640166ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 131.511872\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:1\n✖ tests/lesson-trial-lesson-3.test.ts (124.640166ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. hitTestElement returns true for a point on a straight stroke (0.890393ms)\n✔ 2. hitTestElement returns false for a point off the stroke (0.114451ms)\n✔ 3. hitTestElement respects custom tolerance (0.094182ms)\n✔ 4. hitTestElement returns true for a point inside a rectangular shape stroke (0.148327ms)\n✔ 5. hitTestElement returns false for a point inside the bounding box but outside the rectangular shape stroke (0.107526ms)\n✔ 6. hitTestElement returns true for a filled rectangular shape stroke (0.096135ms)\n✔ 7. hitTestElement returns true for a point inside a text element (0.094439ms)\n✔ 8. hitTestElement returns false for a point outside a text element (0.120281ms)\n✔ 9. hitTestElement returns true for a point inside an image element (0.187083ms)\n✔ 10. hitTestElement respects tolerance for points near an image element (0.143487ms)\n✔ 11. hitTestElement returns false for a point beyond tolerance of an image element (0.122321ms)\n✔ 12. findElementAt returns null when no element is hit (0.132379ms)\n✔ 13. selectionBounds returns null for an empty array (0.10777ms)\n✔ 14. findElementAt returns null when point is not over any element (different coordinates) (0.123751ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 152.044523\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":5,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":6,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":7,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":8,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":9,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":10,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":11,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":12,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:51:48.208Z",
+    "endedAt": "2026-12-16T14:51:55.693Z",
+    "minutes": 0.12
+   },
+   {
+    "trial": 4,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 6936,
+      "chars": 7537
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  duplicateElement,\n  elementBounds,\n  findElementAt,\n  hitTestElement,\n  removeElement,\n  replaceElement,\n  scaleElementAbout,\n  selectionBounds,\n  translateElement,\n} from \"../src/core/creative/SketchDocument\";\nimport type {\n  SketchStrokeTool,\n  SketchShapeKind,\n  SketchPoint,\n  SketchStroke,\n  SketchTextElement,\n  SketchImageElement,\n  SketchElement,\n  SketchLayer,\n  SketchDocument,\n  SketchExportFormat,\n  SketchBounds,\n} from \"../src/core/creative/SketchDocument\";\n\n// 1. hitTestElement returns true for a point on a straight stroke\ntest(\"1. hitTestElement returns true for a point on a straight stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    150,\n    100,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 2. hitTestElement returns false for a point off the stroke\ntest(\"2. hitTestElement returns false for a point off the stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    150,\n    160,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 3. hitTestElement respects custom tolerance\ntest(\"3. hitTestElement respects custom tolerance\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    202,\n    101,\n    4,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 4. hitTestElement returns true for a point inside a rectangular shape stroke\ntest(\"4. hitTestElement returns true for a point inside a rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      erase: false,\n    },\n    2,\n    50,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 5. hitTestElement returns false for a point outside a rectangular shape stroke\ntest(\"5. hitTestElement returns false for a point outside a rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      erase: false,\n    },\n    50,\n    50,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 6. hitTestElement returns true for a filled rectangular shape stroke\ntest(\"6. hitTestElement returns true for a filled rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      fill: true,\n      erase: false,\n    },\n    50,\n    50,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 7. hitTestElement returns true for a point inside a text element\ntest(\"7. hitTestElement returns true for a point inside a text element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"t\",\n      kind: \"text\",\n      text: \"LÉLU\",\n      x: 10,\n      y: 20,\n      color: \"#fff\",\n      fontSize: 20,\n    },\n    12,\n    25,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 8. hitTestElement returns false for a point far from a text element\ntest(\"8. hitTestElement returns false for a point far from a text element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"t\",\n      kind: \"text\",\n      text: \"LÉLU\",\n      x: 10,\n      y: 20,\n      color: \"#fff\",\n      fontSize: 20,\n    },\n    500,\n    500,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 9. hitTestElement returns true for a point inside an image element\ntest(\"9. hitTestElement returns true for a point inside an image element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    39,\n    19,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 10. hitTestElement respects tolerance for points near an image edge\ntest(\"10. hitTestElement respects tolerance for points near an image edge\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    44,\n    19,\n    6,\n  );\n  assert.strictEqual(result, true);\n});\n\n// 11. hitTestElement returns false when point is outside tolerance of an image\ntest(\"11. hitTestElement returns false when point is outside tolerance of an image\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    60,\n    19,\n    6,\n  );\n  assert.strictEqual(result, false);\n});\n\n// 12. findElementAt returns null when no element is hit\ntest(\"12. findElementAt returns null when no element is hit\", () => {\n  const doc: SketchDocument = {\n    id: \"sketch-test\",\n    name: \"Test\",\n    width: 800,\n    height: 600,\n    background: \"#000000\",\n    layers: [\n      {\n        id: \"one\",\n        name: \"one\",\n        visible: true,\n        opacity: 1,\n        locked: false,\n        elements: [\n          {\n            id: \"a\",\n            kind: \"stroke\",\n            tool: \"pencil\",\n            color: \"#ffffff\",\n            size: 4,\n            opacity: 1,\n            points: [\n              { x: 100, y: 100 },\n              { x: 200, y: 100 },\n            ],\n            erase: false,\n          },\n        ],\n      },\n    ],\n    activeLayerId: \"one\",\n    createdAt: 0,\n    updatedAt: 0,\n  };\n  const result = findElementAt(doc, 900, 900);\n  assert.strictEqual(result, null);\n});\n\n// 13. selectionBounds returns null for an empty array\ntest(\"13. selectionBounds returns null for an empty array\", () => {\n  const result = selectionBounds([]);\n  assert.strictEqual(result, null);\n});\n\n// 14. findElementAt returns null when point is inside canvas but not on any element\ntest(\"14. findElementAt returns null when point is inside canvas but not on any element\", () => {\n  const doc: SketchDocument = {\n    id: \"sketch-test\",\n    name: \"Test\",\n    width: 800,\n    height: 600,\n    background: \"#000000\",\n    layers: [\n      {\n        id: \"one\",\n        name: \"one\",\n        visible: true,\n        opacity: 1,\n        locked: false,\n        elements: [\n          {\n            id: \"a\",\n            kind: \"stroke\",\n            tool: \"pencil\",\n            color: \"#ffffff\",\n            size: 4,\n            opacity: 1,\n            points: [\n              { x: 140, y: 140 },\n              { x: 240, y: 140 },\n            ],\n            erase: false,\n          },\n        ],\n      },\n    ],\n    activeLayerId: \"one\",\n    createdAt: 0,\n    updatedAt: 0,\n  };\n  const result = findElementAt(doc, 100, 100);\n  assert.strictEqual(result, null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "selectionBounds([]) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true: pass (returned true; expected true)",
+      "line 2": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false: pass (returned false; expected false)",
+      "line 3": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true: pass (returned true; expected true)",
+      "line 4": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true: pass (returned true; expected true)",
+      "line 5": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false: pass (returned false; expected false)",
+      "line 6": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true: pass (returned true; expected true)",
+      "line 7": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true: pass (returned true; expected true)",
+      "line 8": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false: pass (returned false; expected false)",
+      "line 9": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true: pass (returned true; expected true)",
+      "line 10": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true: pass (returned true; expected true)",
+      "line 11": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false: pass (returned false; expected false)",
+      "line 12": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null: pass (returned null; expected null)",
+      "line 13": "selectionBounds([]) -> null: pass (returned null; expected null)",
+      "line 14": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null: pass (returned null; expected null)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-41-lesson-task16-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:6\n  findElementAt,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'findElementAt'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-4.test.ts (112.026906ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 118.866677\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1\n✖ tests/lesson-trial-lesson-4.test.ts (112.026906ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. hitTestElement returns true for a point on a straight stroke (0.903287ms)\n✔ 2. hitTestElement returns false for a point off the stroke (0.107281ms)\n✔ 3. hitTestElement respects custom tolerance (0.090548ms)\n✔ 4. hitTestElement returns true for a point inside a rectangular shape stroke (0.15123ms)\n✔ 5. hitTestElement returns false for a point outside a rectangular shape stroke (0.098816ms)\n✔ 6. hitTestElement returns true for a filled rectangular shape stroke (0.095835ms)\n✔ 7. hitTestElement returns true for a point inside a text element (0.086484ms)\n✔ 8. hitTestElement returns false for a point far from a text element (0.179068ms)\n✔ 9. hitTestElement returns true for a point inside an image element (0.105901ms)\n✔ 10. hitTestElement respects tolerance for points near an image edge (0.161651ms)\n✔ 11. hitTestElement returns false when point is outside tolerance of an image (0.091663ms)\n✔ 12. findElementAt returns null when no element is hit (0.132768ms)\n✔ 13. selectionBounds returns null for an empty array (0.102912ms)\n✔ 14. findElementAt returns null when point is inside canvas but not on any element (0.099339ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.382093\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":5,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":6,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":7,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":8,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":9,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":10,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":11,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":12,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:52:40.695Z",
+    "endedAt": "2026-12-16T14:52:49.593Z",
+    "minutes": 0.15
+   },
+   {
+    "trial": 5,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 5087,
+      "chars": 7483
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {\n  duplicateElement,\n  elementBounds,\n  findElementAt,\n  hitTestElement,\n  removeElement,\n  replaceElement,\n  scaleElementAbout,\n  selectionBounds,\n  translateElement,\n} from \"../src/core/creative/SketchDocument\";\nimport type {\n  SketchStrokeTool,\n  SketchShapeKind,\n  SketchPoint,\n  SketchStroke,\n  SketchTextElement,\n  SketchImageElement,\n  SketchElement,\n  SketchLayer,\n  SketchDocument,\n  SketchExportFormat,\n  SketchBounds,\n} from \"../src/core/creative/SketchDocument\";\n\n// 1. hitTestElement returns true for a point on a straight stroke\ntest(\"1. hitTestElement returns true for a point on a straight stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    150,\n    100,\n  );\n  assert.equal(result, true);\n});\n\n// 2. hitTestElement returns false for a point off the stroke\ntest(\"2. hitTestElement returns false for a point off the stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    150,\n    160,\n  );\n  assert.equal(result, false);\n});\n\n// 3. hitTestElement respects custom tolerance\ntest(\"3. hitTestElement respects custom tolerance\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 100, y: 100 },\n        { x: 200, y: 100 },\n      ],\n      erase: false,\n    },\n    202,\n    101,\n    4,\n  );\n  assert.equal(result, true);\n});\n\n// 4. hitTestElement returns true for a point inside a rectangular shape stroke\ntest(\"4. hitTestElement returns true for a point inside a rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      erase: false,\n    },\n    2,\n    50,\n  );\n  assert.equal(result, true);\n});\n\n// 5. hitTestElement returns false for a point outside a rectangular shape stroke\ntest(\"5. hitTestElement returns false for a point outside a rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      erase: false,\n    },\n    50,\n    50,\n  );\n  assert.equal(result, false);\n});\n\n// 6. hitTestElement returns true for a filled rectangular shape stroke\ntest(\"6. hitTestElement returns true for a filled rectangular shape stroke\", () => {\n  const result = hitTestElement(\n    {\n      id: \"stroke-1\",\n      kind: \"stroke\",\n      tool: \"pencil\",\n      color: \"#ffffff\",\n      size: 4,\n      opacity: 1,\n      points: [\n        { x: 0, y: 0 },\n        { x: 100, y: 100 },\n      ],\n      shape: \"rect\",\n      fill: true,\n      erase: false,\n    },\n    50,\n    50,\n  );\n  assert.equal(result, true);\n});\n\n// 7. hitTestElement returns true for a point inside a text element\ntest(\"7. hitTestElement returns true for a point inside a text element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"t\",\n      kind: \"text\",\n      text: \"LÉLU\",\n      x: 10,\n      y: 20,\n      color: \"#fff\",\n      fontSize: 20,\n    },\n    12,\n    25,\n  );\n  assert.equal(result, true);\n});\n\n// 8. hitTestElement returns false for a point outside a text element\ntest(\"8. hitTestElement returns false for a point outside a text element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"t\",\n      kind: \"text\",\n      text: \"LÉLU\",\n      x: 10,\n      y: 20,\n      color: \"#fff\",\n      fontSize: 20,\n    },\n    500,\n    500,\n  );\n  assert.equal(result, false);\n});\n\n// 9. hitTestElement returns true for a point inside an image element\ntest(\"9. hitTestElement returns true for a point inside an image element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    39,\n    19,\n  );\n  assert.equal(result, true);\n});\n\n// 10. hitTestElement respects tolerance for points near an image element\ntest(\"10. hitTestElement respects tolerance for points near an image element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    44,\n    19,\n    6,\n  );\n  assert.equal(result, true);\n});\n\n// 11. hitTestElement returns false for a point beyond tolerance of an image element\ntest(\"11. hitTestElement returns false for a point beyond tolerance of an image element\", () => {\n  const result = hitTestElement(\n    {\n      id: \"i\",\n      kind: \"image\",\n      x: 0,\n      y: 0,\n      width: 40,\n      height: 20,\n      dataUrl: \"data:,\",\n    },\n    60,\n    19,\n    6,\n  );\n  assert.equal(result, false);\n});\n\n// 12. findElementAt returns null when no element is hit\ntest(\"12. findElementAt returns null when no element is hit\", () => {\n  const doc: SketchDocument = {\n    id: \"sketch-test\",\n    name: \"Test\",\n    width: 800,\n    height: 600,\n    background: \"#000000\",\n    layers: [\n      {\n        id: \"one\",\n        name: \"one\",\n        visible: true,\n        opacity: 1,\n        locked: false,\n        elements: [\n          {\n            id: \"a\",\n            kind: \"stroke\",\n            tool: \"pencil\",\n            color: \"#ffffff\",\n            size: 4,\n            opacity: 1,\n            points: [\n              { x: 100, y: 100 },\n              { x: 200, y: 100 },\n            ],\n            erase: false,\n          },\n        ],\n      },\n    ],\n    activeLayerId: \"one\",\n    createdAt: 0,\n    updatedAt: 0,\n  };\n  const result = findElementAt(doc, 900, 900);\n  assert.equal(result, null);\n});\n\n// 13. selectionBounds returns null for an empty array\ntest(\"13. selectionBounds returns null for an empty array\", () => {\n  const result = selectionBounds([]);\n  assert.equal(result, null);\n});\n\n// 14. findElementAt returns null when point is not over any element (different coordinates)\ntest(\"14. findElementAt returns null when point is not over any element (different coordinates)\", () => {\n  const doc: SketchDocument = {\n    id: \"sketch-test\",\n    name: \"Test\",\n    width: 800,\n    height: 600,\n    background: \"#000000\",\n    layers: [\n      {\n        id: \"one\",\n        name: \"one\",\n        visible: true,\n        opacity: 1,\n        locked: false,\n        elements: [\n          {\n            id: \"a\",\n            kind: \"stroke\",\n            tool: \"pencil\",\n            color: \"#ffffff\",\n            size: 4,\n            opacity: 1,\n            points: [\n              { x: 140, y: 140 },\n              { x: 240, y: 140 },\n            ],\n            erase: false,\n          },\n        ],\n      },\n    ],\n    activeLayerId: \"one\",\n    createdAt: 0,\n    updatedAt: 0,\n  };\n  const result = findElementAt(doc, 100, 100);\n  assert.equal(result, null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "selectionBounds([]) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true: pass (returned true; expected true)",
+      "line 2": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 160) -> false: pass (returned false; expected false)",
+      "line 3": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 202, 101, 4) -> true: pass (returned true; expected true)",
+      "line 4": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 2, 50) -> true: pass (returned true; expected true)",
+      "line 5": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", erase: false }, 50, 50) -> false: pass (returned false; expected false)",
+      "line 6": "hitTestElement({ id: \"stroke-1\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], shape: \"rect\", fill: true, erase: false }, 50, 50) -> true: pass (returned true; expected true)",
+      "line 7": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 12, 25) -> true: pass (returned true; expected true)",
+      "line 8": "hitTestElement({ id: \"t\", kind: \"text\", text: \"LÉLU\", x: 10, y: 20, color: \"#fff\", fontSize: 20 }, 500, 500) -> false: pass (returned false; expected false)",
+      "line 9": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 39, 19) -> true: pass (returned true; expected true)",
+      "line 10": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 44, 19, 6) -> true: pass (returned true; expected true)",
+      "line 11": "hitTestElement({ id: \"i\", kind: \"image\", x: 0, y: 0, width: 40, height: 20, dataUrl: \"data:,\" }, 60, 19, 6) -> false: pass (returned false; expected false)",
+      "line 12": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 900, 900) -> null: pass (returned null; expected null)",
+      "line 13": "selectionBounds([]) -> null: pass (returned null; expected null)",
+      "line 14": "findElementAt({ id: \"sketch-test\", name: \"Test\", width: 800, height: 600, background: \"#000000\", layers: [{ id: \"one\", name: \"one\", visible: true, opacity: 1, locked: false, elements: [{ id: \"a\", kind: \"stroke\", tool: \"pencil\", color: \"#ffffff\", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: \"one\", createdAt: 0, updatedAt: 0 }, 100, 100) -> null: pass (returned null; expected null)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-41-lesson-task16-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:6\n  findElementAt,\n  ^\nSyntaxError: The requested module '../src/core/creative/SketchDocument' does not provide an export named 'findElementAt'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-5.test.ts (110.182925ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 116.780995\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:1\n✖ tests/lesson-trial-lesson-5.test.ts (110.182925ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. hitTestElement returns true for a point on a straight stroke (0.877174ms)\n✔ 2. hitTestElement returns false for a point off the stroke (0.124547ms)\n✔ 3. hitTestElement respects custom tolerance (0.094523ms)\n✔ 4. hitTestElement returns true for a point inside a rectangular shape stroke (0.158266ms)\n✔ 5. hitTestElement returns false for a point outside a rectangular shape stroke (0.109645ms)\n✔ 6. hitTestElement returns true for a filled rectangular shape stroke (0.103753ms)\n✔ 7. hitTestElement returns true for a point inside a text element (0.092433ms)\n✔ 8. hitTestElement returns false for a point outside a text element (0.121306ms)\n✔ 9. hitTestElement returns true for a point inside an image element (0.180389ms)\n✔ 10. hitTestElement respects tolerance for points near an image element (0.158454ms)\n✔ 11. hitTestElement returns false for a point beyond tolerance of an image element (0.089054ms)\n✔ 12. findElementAt returns null when no element is hit (0.128935ms)\n✔ 13. selectionBounds returns null for an empty array (0.10419ms)\n✔ 14. findElementAt returns null when point is not over any element (different coordinates) (0.137033ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 141.867605\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":5,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":6,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":7,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":8,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":9,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":10,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":11,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":12,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T14:53:34.600Z",
+    "endedAt": "2026-12-16T14:53:41.603Z",
+    "minutes": 0.12
+   }
+  ],
+  "summary": {
+   "pass": 5,
+   "counted": 5,
+   "scores": [
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "total": 14,
+   "mean": 14,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 1
+  }
+ },
+ "rejected": null,
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T14:49:15.213Z",
+  "endedAt": "2026-12-16T14:53:41.603Z",
+  "minutes": 4.44
+ },
+ "router": [
+  {
+   "at": "2026-12-16T14:50:08.343Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 5410,
+   "chars": 7831,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:51:01.217Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 5075,
+   "chars": 7553,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:51:53.832Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 5624,
+   "chars": 7543,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:52:47.631Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 6936,
+   "chars": 7537,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T14:53:39.688Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 5087,
+   "chars": 7483,
+   "finishReason": "stop"
+  }
+ ]
+}

@@ -22,6 +22,7 @@ import {
   importLine,
   mineTask,
   parseStatedLine,
+  parseStatedProbeImport,
   parseStatedProbeOutput,
   scoreExecutedLines,
   testFileComplete,
@@ -293,4 +294,39 @@ test("PART 38: the contract brief states the lines and the writer's prompt conta
   const briefed: MinedTask = { ...task, brief: contract.brief, expectedLines: contract.expectedLines };
   const prompt = buildTrialPrompt(briefed);
   for (const line of contract.expectedLines) assert.ok(prompt.includes(line), `prompt is missing ${line}`);
+});
+
+test("PART 41: the contract brief names the module path and called exports at the top and takes self-contained override lines", () => {
+  const lines = [
+    'parse({ text: "a b", kind: "plain" }) -> "a b"',
+    'parse({ text: "c d", kind: "plain" }) -> "c d"',
+  ];
+  const testText = [
+    'import { parse } from "../src/core/parse";',
+    "  assert.equal(parse('\"stale\"'), 'stale');",
+  ].join("\n");
+  const contract = contractBrief(task, testText, lines);
+  assert.deepEqual(contract.expectedLines, lines);
+  assert.ok(
+    contract.brief.startsWith(
+      "The module path is src/core/parse.ts. The stated lines call these exported names from the good copy: parse (lines 1, 2).",
+    ),
+  );
+  assert.ok(contract.brief.includes(lines[0]!));
+  assert.ok(!contract.brief.includes("stale"));
+  const briefed: MinedTask = { ...task, brief: contract.brief, expectedLines: contract.expectedLines };
+  const prompt = buildTrialPrompt(briefed);
+  for (const line of lines) assert.ok(prompt.includes(line), `prompt is missing ${line}`);
+  assert.throws(() => contractBrief(task, testText, ["missing(1) -> true"]), /not exported/);
+});
+
+test("PART 41: the probe reports whether the module imported, and the marker parses", () => {
+  const probe = buildStatedProbe(task, ['parse("a b") -> \'a b\'']);
+  assert.ok(probe.includes('STATED_PROBE_IMPORT=ok'));
+  assert.ok(probe.includes('STATED_PROBE_IMPORT=failed: '));
+  assert.deepEqual(parseStatedProbeImport("STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[]"), { ok: true });
+  const failed = parseStatedProbeImport("noise\nSTATED_PROBE_IMPORT=failed: boom");
+  assert.equal(failed?.ok, false);
+  assert.equal(failed?.error, "boom");
+  assert.equal(parseStatedProbeImport("no marker"), null);
 });

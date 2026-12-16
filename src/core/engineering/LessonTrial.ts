@@ -718,7 +718,9 @@ export function buildStatedProbe(task: MinedTask, lines: string[]): string {
     "  let mod: any;",
     "  try {",
     `    mod = await import(${JSON.stringify(moduleSpecifier(task))});`,
+    '    console.log("STATED_PROBE_IMPORT=ok");',
     "  } catch (error) {",
+    '    console.log("STATED_PROBE_IMPORT=failed: " + String(error));',
     `    console.log("STATED_PROBE=" + JSON.stringify(Array.from({ length: ${lines.length} }, (_, i) => ({ index: i + 1, passed: false, error: "module import failed: " + String(error) }))));`,
     "    return;",
     "  }",
@@ -744,6 +746,24 @@ export function parseStatedProbeOutput(output: string): ExecutedLineRow[] | null
   } catch {
     return null;
   }
+}
+
+export interface ProbeImportStatus {
+  ok: boolean;
+  error?: string;
+}
+
+/** PART 41 — read whether the probe's module import succeeded; null when no marker was printed. */
+export function parseStatedProbeImport(output: string): ProbeImportStatus | null {
+  const marker = "STATED_PROBE_IMPORT=";
+  const line = output
+    .split(/\r?\n/)
+    .reverse()
+    .find((entry) => entry.trim().startsWith(marker));
+  if (!line) return null;
+  const value = line.trim().slice(marker.length);
+  if (value === "ok") return { ok: true };
+  return { ok: false, error: value.replace(/^failed:\s*/, "") || "module import failed" };
 }
 
 /** Score a trial from the executed probe rows and the red/green test run. */
@@ -799,21 +819,36 @@ export interface ContractBrief {
  * from that test: literal arguments -> expected return value. No body, no
  * branch order, no file edit. The reader can check every fact is stated.
  */
-export function contractBrief(task: MinedTask, testText: string): ContractBrief {
+export function contractBrief(task: MinedTask, testText: string, linesOverride?: string[]): ContractBrief {
   const used = testedExports(task, testText);
   const signatures = exportSignatures(task.fixText, used.length > 0 ? used : undefined);
-  const lines = expectedLines(testText, used.length > 0 ? used : task.exports);
+  const lines = linesOverride ?? expectedLines(testText, used.length > 0 ? used : task.exports);
+  const parsedLines = lines.map((line) => {
+    const parsed = parseStatedLine(line);
+    if (!parsed) throw new Error(`cannot parse stated line: ${line}`);
+    if (!task.exports.includes(parsed.fn)) throw new Error(`stated line calls ${parsed.fn}, which is not exported by ${task.path}`);
+    return parsed;
+  });
+  const called: string[] = [];
+  for (const parsed of parsedLines) if (!called.includes(parsed.fn)) called.push(parsed.fn);
+  const callSummary = called
+    .map((name) => {
+      const indices = parsedLines.map((parsed, index) => (parsed.fn === name ? index + 1 : 0)).filter((index) => index > 0);
+      return `${name} (line${indices.length > 1 ? "s" : ""} ${indices.join(", ")})`;
+    })
+    .join(", ");
+  const topSentence = `The module path is ${task.path}. The stated lines call these exported names from the good copy: ${callSummary}.`;
   const apiSentence = signatures.length
     ? `The public API, same name and signature: ${signatures.join("; ")}.`
     : "";
   const lineSentences = lines.map((line) => `The test must assert ${line}.`);
   const lineBlock = lines.length
     ? [
-        "On the good copy, the test must assert these lines (each gives the literal arguments and the expected return value, copied from the fix commit's own test):",
+        "On the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):",
         ...lines.map((line) => `- ${line}`),
       ].join("\n")
     : "";
-  const brief = [task.brief.trim(), ...(apiSentence ? [apiSentence] : []), ...(lineBlock ? [lineBlock] : [])].join("\n\n");
+  const brief = [topSentence, task.brief.trim(), ...(apiSentence ? [apiSentence] : []), ...(lineBlock ? [lineBlock] : [])].join("\n\n");
   return {
     brief,
     apiSentences: apiSentence ? [apiSentence] : [],
@@ -843,10 +878,11 @@ export function mineContractTask(
   fix: string,
   modulePath: string,
   id: string,
+  linesOverride?: string[],
 ): MinedTask & { apiSentences: string[]; lineSentences: string[]; expectedLines: string[] } {
   const task = mineTask(root, fix, modulePath, id);
   const testText = git(root, ["show", `${fix}:${task.testPath}`]);
-  const contract = contractBrief(task, testText);
+  const contract = contractBrief(task, testText, linesOverride);
   const commitSentences = requirementSentences(task.brief, task.fixText, modulePath);
   const requirements = [
     ...commitSentences,

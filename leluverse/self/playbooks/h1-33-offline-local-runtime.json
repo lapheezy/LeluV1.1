@@ -282,6 +282,19 @@
         "Report each trial test exit (broken → good), each stated line pass/fail from the executed value, total and minutes, plus spread; judge with control ≤ 0.20, lesson ≥ 0.80, gap > each spread. Task 16 gave control 0.20, lesson 0.60 → NOT PASS.",
         "Render with `scripts/h1-33/lesson-trial-view40.ts` -> `docs/missions/h1-33/evidence/lesson-trial-part40.html` into `docs/missions/h1-33/shots/part40-*.png`."
       ]
+    },
+    {
+      "id": "self-contained-stated-lines-self-check",
+      "title": "Make every stated line self-contained and self-check all lines on the good and broken copies before any trial",
+      "kind": "rule",
+      "why": "Measured 2026-12-16 (`h1-41-final-task16`, locked lane groq:gpt-oss-120b / openai/gpt-oss-120b): task 16 self-contained lines in scripts/h1-33/task16-stated-lines-41.json self-checked PASS (GOOD module imported, 14/14 return stated value; BROKEN 14/14 differ with TypeError mod.<fn> is not a function); control 1/5 = 0.20 (scores 14,14,14,14,14; mean 14.00/14; spread 0; wall 3.66 min) passed the screen; lesson-09 unedited at 880 chars gave 5/5 = 1.00 (scores 14 each; wall 4.44 min); merged 10-trial wall 8.29 min, gap 0.80 > spread 0.00 → PASS. PART 40 lines failed 13/14 with ReferenceError because they used helper variables from the fix test.",
+      "steps": [
+        "Write every stated line as a literal call with literal arguments and a literal expected value; write whole objects and documents out in the line (no helper variables, no imports, no fix-test names). Keep the lines in a JSON array under scripts/h1-33/ and pass `--lines-file`.",
+        "Put the module path and the exported names each line calls at the top of the brief, exact from the good copy (contractBrief does this and validates each line calls an exported name).",
+        "Run `scripts/h1-33/lesson-trial.ts --fix <fix> --path <module> --id <id> --label <label> --lines-file <lines.json> --self-check-only`: execute all 14 lines on the GOOD and BROKEN copies, require module import and 14/14 on good and at least one differing line on broken, print all results; any throwing good line is fixed, never scored around.",
+        "Run the 5-trial control screen first (`--screen --arm control --trials 5 --lane groq:gpt-oss-120b --pace-ms 45000`); keep only control ≤ 1 of 5, then run 5 lesson trials (`--arm lesson --trials 5`, same locked lane, lesson-09 unedited).",
+        "Report test exit broken → good, each line pass/fail from executed value, total, PASS/fail, minutes, spread and bar (control ≤ 0.20, lesson ≥ 0.80, gap > each spread). Task 16 gave control 0.20, lesson 1.00, gap 0.80 → PASS. Render with scripts/h1-33/lesson-trial-view41.ts to shots/part41-*.png."
+      ]
     }
   ]
 }

@@ -3855,3 +3855,139 @@ edited.
 - `shots/part40-9-per-trial-per-line-details.png` — every trial's test exit, per-line executed value/error, red/green and failing assertion details.
 - `shots/part40-10-refusals-and-wall.png` — refusals word for word (none) and the wall clock.
 - `shots/part40-11-end-rows.png` — end rows: verdict NOT PASS, both arms, lane, bar, wall, stopped mid-run no.
+
+## 44. PART 41 — self-contained stated lines, self-check, task 16 re-run: PASS
+
+### 44.1 The stated-line fix
+
+PART 40 failed because task 16's stated lines were copied from the fix test with helper variables
+(`line`, `outline`, `filled`, `text`, `image`, `doc`, `reloaded`) that the brief did not define;
+the probe failed 13 of 14 with `ReferenceError`, so the line check measured nothing. PART 41
+rewrites all 14 lines as self-contained literal calls in
+`scripts/h1-33/task16-stated-lines-41.json` and passes them to the harness with `--lines-file`.
+Each line has a literal call, literal arguments (whole objects and whole documents written out in
+the line) and a literal expected value; no helper variables, no imports the candidate cannot see,
+no names from the fix test.
+
+Examples:
+
+- `hitTestElement({ id: "stroke-1", kind: "stroke", tool: "pencil", color: "#ffffff", size: 4, opacity: 1, points: [{ x: 100, y: 100 }, { x: 200, y: 100 }], erase: false }, 150, 100) -> true`
+- `findElementAt({ id: "sketch-test", name: "Test", width: 800, height: 600, background: "#000000", layers: [{ id: "one", name: "one", visible: true, opacity: 1, locked: false, elements: [{ id: "a", kind: "stroke", tool: "pencil", color: "#ffffff", size: 4, opacity: 1, points: [{ x: 140, y: 140 }, { x: 240, y: 140 }], erase: false }] }], activeLayerId: "one", createdAt: 0, updatedAt: 0 }, 100, 100) -> null`
+- `selectionBounds([]) -> null`
+
+The 14 lines are: 1–3 stroke path/tolerance (`hitTestElement`, expected true/false/true), 4–6
+unfilled/filled rectangle outline (`hitTestElement`, true/false/true), 7–8 text box (`hitTestElement`,
+true/false), 9–11 image frame and tolerance (`hitTestElement`, true/true/false), 12 `findElementAt`
+with a written-out document at (900, 900) → null, 13 `selectionBounds([])` → null, 14
+`findElementAt` with a written-out moved-stroke document at (100, 100) → null. The full exact lines
+are in `scripts/h1-33/task16-stated-lines-41.json`, the evidence JSON and the HTML.
+
+At the top of the brief, before the commit message, the contract now prints the module path and the
+exported names the stated lines call, exactly as they exist in the good copy:
+"The module path is `src/core/creative/SketchDocument.ts`. The stated lines call these exported
+names from the good copy: `hitTestElement` (lines 1–11), `findElementAt` (lines 12, 14),
+`selectionBounds` (line 13)." The prompt also keeps `MODULE:`, `EXPORTS:`, `IMPORT IT EXACTLY AS:` and
+the API signatures. `contractBrief` and `mineContractTask` take an optional lines override; lines
+are validated to parse and to call only exported names. Lesson-09 was not edited (880 chars for
+task 16).
+
+### 44.2 The self-check before any trial
+
+The harness now runs the stated-line self-check **after the fixture check and before `lockLane()` or
+any model call**: it executes all 14 lines against the GOOD copy and against the BROKEN copy in
+fresh isolated copies, prints each of the 14 results for both copies, and exits 3 before any trial
+if the good copy has any failing line or import failure, or if the broken copy has no differing
+line. The probe now prints `STATED_PROBE_IMPORT=ok` or `STATED_PROBE_IMPORT=failed: …` so the module
+import is checked explicitly (`parseStatedProbeImport`). `--self-check-only` stops after the
+self-check with no model call.
+
+Standalone self-check (`h1-41-selfcheck`, log `lesson-trial-h1-41-selfcheck-task16.log`, JSON
+`lesson-trial-h1-41-selfcheck-selfcheck.json`), repeated inside the screen and lesson runs:
+
+| copy | module import | lines returning stated value | differences | probe exit | result |
+|---|---|---|---|---|---|
+| GOOD `623e24b799` | loaded | **14/14** | — | 0 | **PASS** |
+| BROKEN `ff2e858a7a` | loaded | 0/14 still pass | **14/14 differ** (`TypeError: mod.<fn> is not a function`) | 0 | **PASS** |
+
+All 14 GOOD results returned the exact stated value (L1 true, L2 false, L3 true, L4 true, L5 false,
+L6 true, L7 true, L8 false, L9 true, L10 true, L11 false, L12 null, L13 null, L14 null). All 14
+BROKEN results differed because the new selection functions are absent on the parent copy. Overall
+self-check: PASS — no line was changed after the run; no score was adjusted.
+
+### 44.3 Task 16 screen again
+
+Fix `623e24b799c65300ae53f1a1a80c84c161bcc1c8`, parent
+`ff2e858a7a0e0f12f3ae83d5983aed5de2176b2f`, module `src/core/creative/SketchDocument.ts`, its own
+test `tests/sketch-selection.test.ts`, 14 stated lines. Fixture valid (13/13 tests name the module's
+exports; broken exit 1 FAIL, good exit 0 PASS). Prompt check PASS/PASS, lesson-09 unedited at 880 chars.
+
+| candidate | control passes /5 | mean executed lines | screen wall | screen result |
+|---|---|---|---|---|
+| task-16 `623e24b799` | **1/5 = 0.20** (scores 14,14,14,14,14) | 14.00 / 14 | 3.66 min (14:45:23.958Z → 14:49:03.543Z) | **PASSES screen (1 ≤ 1) — kept; 5 lesson trials run** |
+
+Control test exits: trial 1 `1 → 1` fail; trial 2 `1 → 0` PASS; trial 3 `1 → 1` fail; trial 4
+`1 → 1` fail; trial 5 `1 → 1` fail. Only trial 2 passed the red/green test exit.
+
+### 44.4 Every trial: test exit, executed lines, total, result, minutes
+
+Lane and model are the same on every row: `groq:gpt-oss-120b` / `openai/gpt-oss-120b`. Test exit =
+broken copy → good copy. Trial PASS = bad copy non-zero and good copy exit 0 (execution scoring).
+For every trial, the executed lines were **L1–L14 all pass** (probe exit 0; total 14/14).
+
+| arm | trial | test exit | L1 | L2 | L3 | L4 | L5 | L6 | L7 | L8 | L9 | L10 | L11 | L12 | L13 | L14 | total | result | minutes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| control | 1 | 1 → 1 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | fail | 0.12 |
+| control | 2 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.10 |
+| control | 3 | 1 → 1 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | fail | 0.11 |
+| control | 4 | 1 → 1 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | fail | 0.16 |
+| control | 5 | 1 → 1 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | fail | 0.12 |
+| lesson | 1 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.14 |
+| lesson | 2 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.12 |
+| lesson | 3 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.12 |
+| lesson | 4 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.15 |
+| lesson | 5 | 1 → 0 | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | 14/14 | PASS | 0.12 |
+
+| | control | lesson arm |
+|---|---|---|
+| pass (red/green test exit) | 1/5 = 0.20 | 5/5 = 1.00 |
+| executed stated lines per trial | 14,14,14,14,14 | 14,14,14,14,14 |
+| mean executed lines | 14.00 / 14 | 14.00 / 14 |
+| spread | 0 points = 0.00 | 0 points = 0.00 |
+
+All 10 router calls were answered on lane 1; there was no refusal, no cut reply, and `stopped` is
+`null`. Merged 10-trial wall clock: 2026-12-16T14:45:23.958Z → 14:53:41.603Z = **8.29 min** (screen
+3.66 min + lesson 4.44 min, with the gap between runs). The whole part finished by 14:55Z, under the
+60 min cap from the prior commit at 14:35:59Z.
+
+Note on what each measure shows: the executed lines are the hand-rewritten self-contained brief
+lines run by the probe against the good copy, so they are 14/14 on every trial; they prove the
+stated lines and the brief are valid (self-check), not the model's test-writing quality. The model's
+trial result is the red/green test exit: control passed trial 2 only (1/5), lesson passed all five
+(5/5). That is the measured difference.
+
+### 44.5 The bar — PASS
+
+**PASS.** Control 1/5 = **0.20** is ≤ 0.20 ✓. Lesson 5/5 = **1.00** is ≥ 0.80 ✓. The pass gap is
+**0.80**, which is greater than each arm's spread of **0.00** ✓. The bar is cleared with control
+0.20, lesson 1.00, gap 0.80 > spread 0.00. Screen path: task 16 re-screened first, control 1/5 ≤ 1,
+self-check PASS before any trial, lesson-09 unedited, lane locked, scoring by execution only.
+
+### 44.6 Checks and pictures
+
+`tsc --noEmit` exit 0; `tests/lesson-trial.test.ts` 20/20 pass (the 18 existing tests plus 2 PART 41
+tests for the contract brief's top module/export sentence and override lines, and for the probe's
+import marker); `tests/self-awareness.test.ts` passes. No task test was edited or dropped;
+lesson-09 was not edited.
+
+- `shots/part41-1-selfcheck-good-and-broken.png` — self-check before any trial: GOOD 14/14 return the stated value and module imports; BROKEN 14/14 differ, with all 14 results for both copies.
+- `shots/part41-2-candidates-and-fixture.png` — task 16 fixture valid and self-check/control status.
+- `shots/part41-3-screen-table.png` — screen table: task 16 control 1/5 = 0.20, mean 14.00/14, 3.66 min, passes screen.
+- `shots/part41-4-task16-self-contained-lines-and-brief.png` — task 16 pair, brief top with module path and called exports, API, 14 self-contained lines, brief in full.
+- `shots/part41-5-prompt-check.png` — all 14 lines in control and lesson prompts; fixture valid; lesson 880 chars.
+- `shots/part41-6-locked-lane.png` — locked lane `groq:gpt-oss-120b` / `openai/gpt-oss-120b`, no refusals, not stopped.
+- `shots/part41-7-control-arm-5-trials.png` — control arm: test exits, L1–L14, totals, results, minutes; 1/5 pass.
+- `shots/part41-8-lesson-arm-5-trials.png` — lesson arm: test exits, L1–L14, totals, results, minutes; 5/5 pass.
+- `shots/part41-9-score-table.png` — score table: control 0.20, lesson 1.00, mean 14.00/14, spreads 0 and 0, gap 0.80 > 0, CLEARED, wall 8.29 min.
+- `shots/part41-10-per-trial-per-line-details.png` — every trial's test exit, per-line executed value/error, red/green and failing assertion details.
+- `shots/part41-11-refusals-and-wall.png` — refusals word for word (none) and the wall clock.
+- `shots/part41-12-end-rows.png` — end rows: verdict PASS, self-check PASS, both arms, lane, bar, wall 8.29 min, stopped no.
