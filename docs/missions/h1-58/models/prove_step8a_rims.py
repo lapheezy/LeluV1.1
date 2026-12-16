@@ -35,7 +35,7 @@ import build_vest_solid as B  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 STL = os.path.join(ROOT, ".lelu-engineering/projects/h1-58-vest/exports/vest-step8a-wrapped-back.stl")
-OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8a2")
+OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d")
 SIGNIFICANT = 0.15
 STEP_SIG = SIGNIFICANT / 4.0
 
@@ -268,7 +268,7 @@ def main() -> int:
 
     summary = {
         "back_opening_rims": {
-            "verdict": "STEPPED",
+            "verdict": "SMOOTH" if back_max_step <= 0.1 and back_reversals_total == 0 else "STEPPED",
             "max_step_mm": back_max_step,
             "max_deviation_mm": back_max_dev,
             "reversals_total": back_reversals_total,
@@ -291,33 +291,11 @@ def main() -> int:
         },
     }
 
-    # Root-cause measurement on the profile row mapping that positions the cutters.
-    blo = np.asarray(profile["body_lo"], float)
-    bhi = np.asarray(profile["body_hi"], float)
-    zs = np.asarray(profile["zs"], float)
-    valid = np.isfinite(blo) & np.isfinite(bhi)
-    zv = zs[valid]
-    blov = blo[valid]
-    dlo = np.abs(np.diff(blov))
-    in_openings = (zv[:-1] >= 230.0) & (zv[:-1] <= 480.0)
-    k_rel = int(np.argmax(np.where(in_openings, dlo, -1.0)))
-    k_global = int(np.argmax(dlo))
-    jumps = []
-    for kk in np.where(dlo > 2.0)[0][:20]:
-        jumps.append({
-            "z_mm": [round(float(zv[kk]), 2), round(float(zv[kk + 1]), 2)],
-            "jump_mm": round(float(dlo[kk]), 2),
-            "before_mm": round(float(blov[kk]), 2),
-            "after_mm": round(float(blov[kk + 1]), 2),
-        })
     cause = {
-        "profile_body_lo_jump_in_opening_rows_mm": round(float(dlo[k_rel]), 2),
-        "in_opening_rows_at_z_mm": [round(float(zv[k_rel]), 2), round(float(zv[k_rel + 1]), 2)],
-        "in_opening_rows_before_after_mm": [round(float(blov[k_rel]), 2), round(float(blov[k_rel + 1]), 2)],
-        "profile_body_lo_global_max_jump_mm": round(float(dlo[k_global]), 2),
-        "global_at_z_mm": [round(float(zv[k_global]), 2), round(float(zv[k_global + 1]), 2)],
-        "jumps_over_2mm": jumps,
-        "note": "back_cutters_wrapped interpolates body_lo/body_hi per cutter vertex; each jump is mapped into the cutter polygon and its rim.",
+        "mapping": "analytic ellipse: panel arc u -> theta on the nominal chest ellipse -> local section xc(z), rx(z), rz(z)",
+        "per_row_body_edges_used": False,
+        "pixel_map_used": False,
+        "note": "back_cutters_wrapped no longer reads body_lo/body_hi per cutter vertex, so the old row jumps cannot enter the rim.",
     }
 
     report = {
@@ -332,7 +310,7 @@ def main() -> int:
         "shoulder_edges": shoulder_stats,
         "cause": cause,
     }
-    with open(os.path.join(OUT, "step8a2-rim-teeth.json"), "w") as fh:
+    with open(os.path.join(OUT, "step8d-rim-teeth.json"), "w") as fh:
         json.dump(report, fh, indent=2)
 
     # ---------------- 1:1 close-up renders (1 px = 1 mm, 20 mm scale bar)
@@ -373,7 +351,16 @@ def main() -> int:
         rendered["back"], proj_back, V[op2], 16,
         f"back opening 2 rim (back view) | max step {op2_stats['max_step_mm']:.2f} mm | {op2_stats['reversals']} reversals"
     )
-    cv2.imwrite(os.path.join(OUT, "step8a2-back-opening-rim-closeup.png"), img_open)
+    cv2.imwrite(os.path.join(OUT, "step8d-back-opening-2-rim-closeup.png"), img_open)
+
+    # Opening 4: right-side back opening, same 1:1 framing rule.
+    op4 = back_rim_vertices[3]
+    op4_stats = next(r for r in back_rows if r["index"] == 4)
+    img_open4 = closeup(
+        rendered["back"], proj_back, V[op4], 16,
+        f"back opening 4 rim (back view) | max step {op4_stats['max_step_mm']:.2f} mm | {op4_stats['reversals']} reversals"
+    )
+    cv2.imwrite(os.path.join(OUT, "step8d-back-opening-4-rim-closeup.png"), img_open4)
 
     # Left shoulder edge: top-left outline rim points.
     sh_pts = opts[shoulder_mask]
@@ -383,7 +370,7 @@ def main() -> int:
         rendered["front"], proj_front, sh_pts, 16,
         f"left shoulder edge (front view) | max dev {shoulder_stats['max_deviation_mm']:.3f} mm | {shoulder_stats['reversals']} reversals"
     )
-    cv2.imwrite(os.path.join(OUT, "step8a2-shoulder-edge-closeup.png"), img_sh)
+    cv2.imwrite(os.path.join(OUT, "step8d-shoulder-edge-closeup.png"), img_sh)
 
     # Hem edge: left/centre bottom outline rim points.
     hem_pts = opts[hem_mask]
@@ -391,7 +378,7 @@ def main() -> int:
         rendered["front"], proj_front, hem_pts, 16,
         f"hem edge (front view) | max dev {hem_stats['max_deviation_mm']:.3f} mm | {hem_stats['reversals']} reversals"
     )
-    cv2.imwrite(os.path.join(OUT, "step8a2-hem-edge-closeup.png"), img_hem)
+    cv2.imwrite(os.path.join(OUT, "step8d-hem-edge-closeup.png"), img_hem)
 
     print(json.dumps(summary, indent=2))
     print(json.dumps(cause, indent=2))

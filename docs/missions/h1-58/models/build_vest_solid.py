@@ -59,7 +59,7 @@ import trimesh
 from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d, minimum_filter1d
 from scipy.spatial import cKDTree
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -527,8 +527,8 @@ WRAP_PROFILE_STEP_MM = 0.5
 WRAP_PROFILE_WINDOW_MM = 8.0     # envelope half-window over row extents (like round 33)
 WRAP_PROFILE_SMOOTH_MM = 2.5     # gaussian smoothing of the envelope along height
 WRAP_BODY_MIN_INTERVAL_MM = 50.0  # ignore thin side strands when placing openings; keep shoulder lobes
-WRAP_SEGMENTS = 96              # points around each horizontal ellipse
-WRAP_Z_STEP_MM = 1.0            # loft ring spacing in height
+WRAP_SEGMENTS = 384             # points around each horizontal ellipse
+WRAP_Z_STEP_MM = 0.5            # loft ring spacing in height
 
 
 def wrap_profile() -> dict:
@@ -703,50 +703,73 @@ def back_cutters_wrapped(profile: dict, half: float) -> tuple[list[trimesh.Trime
         zc = (yc + (ROUND33_H_TOTAL - ROUND33_TOP_Y)) * k
         rx_arc = rr
         rz_vert = ry_c * k
-        pts = rot_ellipse(u0, zc, rx_arc, rz_vert, ang, n=96)
-        orig = Polygon(pts)
-        clipped = orig.intersection(clip_box)
-        if clipped.is_empty:
+        # Keep the full ellipse inside the smooth body envelope. The envelope
+        # is the gaussian-smoothed row extent, not the raw body_lo/body_hi
+        # pixel rows, so this cannot introduce a row jump.
+        extent = float(np.hypot(rx_arc, rz_vert))
+        u_lo, u_hi = 0.0, WRAP_ARC_MM
+        for zz in (zc - rz_vert, zc, zc + rz_vert):
+            xc_z, rx_z, _rz_z = wrap_section(profile, np.array([zz]))
+            xc_z, rx_z = float(xc_z[0]), float(rx_z[0])
+            sec = outline_poly.intersection(LineString([(-300.0, zz), (300.0, zz)]))
+            if sec.is_empty:
+                continue
+            geoms = [sec] if sec.geom_type == "LineString" else [g for g in getattr(sec, "geoms", []) if g.geom_type == "LineString"]
+            if not geoms:
+                continue
+            seg = max(geoms, key=lambda g: g.length)
+            lo_z = float(seg.bounds[0])
+            hi_z = float(seg.bounds[2])
+            th_l = float(np.arcsin(np.clip((lo_z - xc_z) / rx_z, -1.0, 1.0)))
+            th_r = float(np.arcsin(np.clip((hi_z - xc_z) / rx_z, -1.0, 1.0)))
+            u_lo = max(u_lo, float(np.interp(th_l, th_tab, arc_tab)) + 2.0 + extent)
+            u_hi = min(u_hi, float(np.interp(th_r, th_tab, arc_tab)) - 2.0 - extent)
+        if u_lo <= u_hi:
+            u0 = float(np.clip(u0, u_lo, u_hi))
+        else:
+            u0 = 0.5 * (u_lo + u_hi)
+        def map_at(uu0):
+            pts = rot_ellipse(uu0, zc, rx_arc, rz_vert, ang, n=256)
+            orig = Polygon(pts)
+            clipped = orig.intersection(clip_box)
+            if clipped.is_empty:
+                return None
+            if clipped.geom_type != "Polygon":
+                clipped = max(clipped.geoms, key=lambda g: g.area)
+            coords = np.asarray(clipped.exterior.coords)[:-1]
+            theta = np.interp(np.clip(coords[:, 0], 0.0, WRAP_ARC_MM), arc_tab, th_tab)
+            xc_k, rx_k, _rz_k = wrap_section(profile, coords[:, 1])
+            x = xc_k + rx_k * np.sin(theta)
+            mapped = np.column_stack([x, coords[:, 1]])
+            mp = Polygon(mapped)
+            if not mp.is_valid:
+                mp = mp.buffer(0)
+            if mp.geom_type != "Polygon":
+                mp = max(mp.geoms, key=lambda g: g.area)
+            return orig, clipped, mp
+        # Move the centre toward the back centre until the full ellipse lies
+        # inside the body outline. This avoids a straight clipped edge at the
+        # armhole/notch while keeping the analytic ellipse shape.
+        for _ in range(120):
+            res = map_at(u0)
+            if res is None:
+                break
+            orig, clipped, mpoly = res
+            if outline_poly.buffer(-1.0).contains(mpoly):
+                break
+            u0 += 2.0 if u0 < 0.5 * WRAP_ARC_MM else -2.0
+        res = map_at(u0)
+        if res is None:
             continue
-        if clipped.geom_type != "Polygon":
-            clipped = max(clipped.geoms, key=lambda g: g.area)
+        orig, clipped, mpoly = res
         orig_area = float(orig.area)
         kept_area = float(clipped.area)
-        coords = np.asarray(clipped.exterior.coords)[:-1]
-        u = coords[:, 0]
-        z = coords[:, 1]
-        xc_k, rx_k, _rz_k = wrap_section(profile, z)
-        # Map panel arc u (0..490) onto the real main-body row at each height:
-        # find the body's left/right edges on the wrapped ellipse, then spread
-        # the panel arc between those edges. Thin side strands (<50 mm at that
-        # row) do not shift the seam; shoulder lobes count as body.
-        blo = np.interp(z, profile["zs"], profile["body_lo"])
-        bhi = np.interp(z, profile["zs"], profile["body_hi"])
-        theta_l = np.arcsin(np.clip((blo - xc_k) / rx_k, -1.0, 1.0))
-        theta_r = np.arcsin(np.clip((bhi - xc_k) / rx_k, -1.0, 1.0))
-        u_l = np.interp(theta_l, th_tab, arc_tab)
-        u_r = np.interp(theta_r, th_tab, arc_tab)
-        uu = u_l + (u / WRAP_ARC_MM) * (u_r - u_l)
-        theta = np.interp(np.clip(uu, 0.0, WRAP_ARC_MM), arc_tab, th_tab)
-        x = xc_k + rx_k * np.sin(theta)
-        mapped = np.column_stack([x, z])
-        mpoly = Polygon(mapped)
-        if not mpoly.is_valid:
-            mpoly = mpoly.buffer(0)
-        if mpoly.geom_type != "Polygon":
-            mpoly = max(mpoly.geoms, key=lambda g: g.area)
         CUT_POLYS["back"].append(np.asarray(mpoly.exterior.coords)[:-1])
         cutters.append(prism_along_y(np.asarray(mpoly.exterior.coords)[:-1], 0.0, half + 10.0))
-        # centre on the wrapped surface
-        blo_c = float(np.interp(zc, profile["zs"], profile["body_lo"]))
-        bhi_c = float(np.interp(zc, profile["zs"], profile["body_hi"]))
+        # centre on the analytic wrapped surface
         xc_c, rx_c, rz_c = wrap_section(profile, np.array([zc]))
         xc_c, rx_c, rz_c = float(xc_c[0]), float(rx_c[0]), float(rz_c[0])
-        theta_lc = float(np.arcsin(np.clip((blo_c - xc_c) / rx_c, -1.0, 1.0)))
-        theta_rc = float(np.arcsin(np.clip((bhi_c - xc_c) / rx_c, -1.0, 1.0)))
-        u_lc = float(np.interp(theta_lc, th_tab, arc_tab))
-        u_rc = float(np.interp(theta_rc, th_tab, arc_tab))
-        theta_c = float(np.interp(np.clip(u_lc + (u0 / WRAP_ARC_MM) * (u_rc - u_lc), 0.0, WRAP_ARC_MM), arc_tab, th_tab))
+        theta_c = float(np.interp(np.clip(u0, 0.0, WRAP_ARC_MM), arc_tab, th_tab))
         x_c = xc_c + rx_c * np.sin(theta_c)
         y_c = rz_c * np.cos(theta_c)
         overlap = mpoly.intersection(outline_poly).area / mpoly.area if mpoly.area > 0 else 0.0
