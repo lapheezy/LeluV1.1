@@ -256,6 +256,19 @@
         "Use one call per 60 s and report every trial with per-line pass/fail, total score and minutes, plus each arm's spread and the 9.44 min wall clock; if the bar is not met (here control 1.00 > 0.20 and gap 0.00 not > spread 0.00), state NOT PASS in the first line and give the numbers.",
         "Render and photograph with `scripts/h1-33/lesson-trial-view38.ts` -> `docs/missions/h1-33/evidence/lesson-trial-part38.html` into `docs/missions/h1-33/shots/part38-*.png`."
       ]
+    },
+    {
+      "id": "screen-control-first-before-lesson-trials",
+      "title": "Screen fresh candidates on control first, keep only one failing control (≤1 of 5), then run lesson-09 on the first one that passes",
+      "kind": "rule",
+      "why": "Measured 2026-12-16 (`h1-39-final-b4f158`, locked lane groq:gpt-oss-120b / openai/gpt-oss-120b, 45 s pace): task 14 (`b4f158782f`, parent `24718915ea`, `GenesisExecutionTimeline.tsx`, its own test `tests/ui-truthfulness.test.ts`, shape UI event classification) had 7 stated lines copied from its own test and a valid fixture (broken exit 1, good exit 0); lesson-09 injected 899 chars unedited. Control screen: 0/5 pass, scores 6,0,0,6,6, mean 3.60/7, spread 6 (0.86), 3.25 min — passed screen (≤1 of 5). Lesson arm: 2/5 pass, scores 7,7,0,7,0, mean 4.20/7, spread 7 (1.00) — NOT PASS because lesson 0.40 < 0.80 and gap 0.40 is not > spread 1.00. Fixed 45 s pace kept 10 calls on lane 1, no refusal, 7.52 min counted wall clock.",
+      "steps": [
+        "Mine fresh candidates from git history, not tasks 10-13; each must have its own test in the fix commit and pass the fixture check: own test filtered to module exports fails on parent (exit 1) and passes on fix (exit 0). Reject an invalid fixture before any trial.",
+        "Run only control trials first with `--arm control --trials 5 --lane groq:gpt-oss-120b --pace-ms 45000`; keep a candidate only if control passes 1 of 5 or fewer; print the table (candidate, commit, control passes out of 5, mean score, minutes). Stop screening on the first candidate that passes it.",
+        "Run `--arm lesson --trials 5 --lane groq:gpt-oss-120b --pace-ms 45000` on that first candidate with lesson-09 unedited and the stated lines in both prompts (`promptCheck` PASS in both); merge the actual control and lesson records into one final evidence file.",
+        "Judge with the unchanged bar: control ≤ 0.20, lesson ≥ 0.80, gap > each arm's spread. Task 14 numbers: control 0.00 ✓, lesson 0.40 ✗, gap 0.40 not > 1.00 ✗ → NOT PASS; state NOT PASS first line with the numbers and move to the next candidate.",
+        "Render and photograph with `scripts/h1-33/lesson-trial-view39.ts` -> `docs/missions/h1-33/evidence/lesson-trial-part39.html` into `docs/missions/h1-33/shots/part39-*.png`."
+      ]
     }
   ]
 }

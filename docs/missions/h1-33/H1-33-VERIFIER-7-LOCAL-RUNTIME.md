@@ -3561,3 +3561,158 @@ lesson-09 was not edited.
 - `shots/part38-8-per-trial-per-line-details.png` — every trial with its per-line result, red/green copies and minutes.
 - `shots/part38-9-refusals-and-wall.png` — refusals word for word (none) and the wall clock.
 - `shots/part38-10-end-rows.png` — end rows: verdict NOT PASS, both arms, lane, bar, wall, stopped mid-run no.
+
+## 42. PART 39 — screen control first, then trial the lesson on the first candidate that passes the screen
+
+### 42.1 The screen comes first
+
+PART 39 keeps the stated lines in the brief and scores each trial on those lines only. The first gate
+is now a control-only screen: five control trials on the one locked lane, control passing 1 of 5 or
+fewer keeps the candidate, and the first candidate that passes the screen gets five lesson trials
+with lesson-09 unedited. The bar is unchanged: control ≤ 0.20, lesson ≥ 0.80, gap > each arm's
+spread. No trial-harness logic changed; the existing `--arm control` / `--arm lesson` modes, locked
+`--lane`, stated-lines prompt check and `scoreStatedLines` were used. The real screen records and
+the real lesson records were merged into
+`docs/missions/h1-33/evidence/lesson-trial-h1-39-final-b4f158.json`; new
+`scripts/h1-33/lesson-trial-view39.ts` renders both runs together.
+
+### 42.2 Mining fresh candidates and fixture checks
+
+Fresh pairs came from her own git history, not task 10, 11, 12 or 13. Each has one fix commit with
+its own test in that commit. The history scan found eight fresh pairs; before the first screen pass,
+three pairs had been fixture-checked (broken copy exit 1, good copy exit 0), and the first valid one
+passed the screen so screening stopped there:
+
+| candidate | fix / parent | module / its own test | fixture check | screen status |
+|---|---|---|---|---|
+| task-14 | `b4f158782f99f84c7c2f0cfc767ca995445f317b` / `24718915ead6995131d83e3f1fee758bc5ad4df3` | `src/app/scene/genesis/GenesisExecutionTimeline.tsx` / `tests/ui-truthfulness.test.ts` | broken exit 1 FAIL (right), good exit 0 PASS (right) → **valid** | screened, control 0/5 ≤ 1 of 5 → kept |
+| candidate | `53fe1fdd5d5b3872f0c189a3069565421e6a9d86` / `44b67b85b7ee8a196dbca2101e7e6dfe43cfdadc` | `src/core/voice/elevenLabsStt.ts` / `tests/voice-elevenlabs.test.ts` | broken exit 1 FAIL (right), good exit 0 PASS (right) → **valid** | not screened — task-14 passed the screen first |
+| rejected | `f22d59671c794286b63d1e61317ec97d51d7d176` / `542533eb86fb3b349668e4d7d78d0b976bea5621` | `src/core/tools/ToolDispatcher.ts` / `tests/live-agent.test.ts` | broken exit 1 FAIL (right), good exit 1 FAIL (wrong) → **INVALID** | dropped before screening — its own test fails on the good copy |
+
+### 42.3 Task 14, the candidate that passed the screen
+
+| | |
+|---|---|
+| fix commit | `b4f158782f99f84c7c2f0cfc767ca995445f317b` |
+| parent commit | `24718915ead6995131d83e3f1fee758bc5ad4df3` |
+| module | `src/app/scene/genesis/GenesisExecutionTimeline.tsx` |
+| its own test | `tests/ui-truthfulness.test.ts` |
+| shape | UI event classification: which activity events count as LÉLU's real execution events |
+
+`[API]` `The public API, same name and signature: export function executionEventLabel(event: AgentEvent): string; export function isExecutionEvent(event: AgentEvent): boolean.`
+
+The seven stated lines, copied from the fix commit's own test and printed before the trials:
+
+1. `isExecutionEvent({ type: "visual_state_changed", taskId: "t", state: "research" } as never) -> false`
+2. `isExecutionEvent({ type: "core_transform", taskId: "t", target: null } as never) -> false`
+3. `isExecutionEvent({ type: "workspace_open", taskId: "t" } as never) -> false`
+4. `isExecutionEvent({ type: "workspace_focus", taskId: "t", view: "x" } as never) -> false`
+5. `isExecutionEvent({ type: "tool_started", taskId: "t", tool: "research" } as never) -> true`
+6. `isExecutionEvent({ type: "tool_result", taskId: "t", tool: "research", result: "", results: [], status: "complete" } as never) -> true`
+7. `isExecutionEvent({ type: "memory_update", taskId: "t", category: "conversation" } as never) -> true`
+
+Prompt check: every stated line is in the control prompt **PASS** and in the lesson prompt **PASS**
+(7/7 both; `promptCheck` in the evidence). Fixture check: its own test, 3/3 blocks naming the
+module's exports — broken copy exit 1 **FAIL (right)**, good copy exit 0 **PASS (right)** → **fixture
+valid**. Lesson-09 was not edited; the injected text is **899 characters** (under the 900 ceiling).
+
+### 42.4 The control-only screen table
+
+Rule: keep a candidate only when control passes 1 of 5 or fewer. One lane, locked
+(`groq:gpt-oss-120b` / `openai/gpt-oss-120b`), stated lines in the brief, scored on those lines.
+
+| candidate | commit | module / test | control passes out of 5 | mean score | minutes |
+|---|---|---|---|---|---|
+| task-14 | `b4f158782f` | `GenesisExecutionTimeline.tsx` / `ui-truthfulness.test.ts` | **0/5 = 0.00** (scores 6,0,0,6,6) | 3.60 / 7 | 3.25 (5 trials, 45 s pace) |
+
+Task 14 passes the screen (0 ≤ 1 of 5) and is the first candidate to do so, so the lesson arm runs
+on task 14 and screening stops. The screen run wall clock was 2026-12-16T13:48:06.521Z →
+13:51:21.463Z = **3.25 min**. No refusal occurred; no reply was cut.
+
+### 42.5 The lane and the wall clock
+
+| | |
+|---|---|
+| locked lane | `groq:gpt-oss-120b` |
+| model | `openai/gpt-oss-120b` |
+| how locked | `--lane groq:gpt-oss-120b`; one-lane router, no fallback, all 10 trials on this lane |
+| refusals / cut replies / stopped | none / none / no |
+| screen run | 2026-12-16T13:48:06.521Z → 13:51:21.463Z = 3.25 min |
+| lesson run | 2026-12-16T13:51:35.561Z → 13:55:37.743Z = 4.04 min |
+| counted 10-trial wall clock | 2026-12-16T13:48:06.521Z → 13:55:37.743Z = **7.52 min** of the 60 min cap |
+| whole part | started 2026-12-16T13:43:31Z; finished well inside the 60 min cap |
+
+The pace was one call per 45 s on the locked lane; all 10 calls (5 control + 5 lesson) were answered
+on lane 1 (`openai/gpt-oss-120b`). The lesson arm was run with lesson-09 unedited (899 chars).
+
+### 42.6 Every trial: pass or fail per stated line, total score, minutes
+
+Lane and model are the same on every row: `groq:gpt-oss-120b` / `openai/gpt-oss-120b`.
+L1–L7 are the seven stated lines in the order listed in §42.3.
+
+| arm | trial | L1 | L2 | L3 | L4 | L5 | L6 | L7 | total | result | minutes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| control | 1 | pass | pass | pass | pass | pass | fail | pass | 6/7 | fail | 0.05 |
+| control | 2 | fail | fail | fail | fail | fail | fail | fail | 0/7 | fail | 0.04 |
+| control | 3 | fail | fail | fail | fail | fail | fail | fail | 0/7 | fail | 0.04 |
+| control | 4 | pass | pass | pass | pass | pass | fail | pass | 6/7 | fail | 0.04 |
+| control | 5 | pass | pass | pass | pass | pass | fail | pass | 6/7 | fail | 0.04 |
+| lesson | 1 | pass | pass | pass | pass | pass | pass | pass | 7/7 | PASS | 0.05 |
+| lesson | 2 | pass | pass | pass | pass | pass | pass | pass | 7/7 | PASS | 0.06 |
+| lesson | 3 | fail | fail | fail | fail | fail | fail | fail | 0/7 | fail | 0.06 |
+| lesson | 4 | pass | pass | pass | pass | pass | pass | pass | 7/7 | fail | 0.04 |
+| lesson | 5 | fail | fail | fail | fail | fail | fail | fail | 0/7 | fail | 0.05 |
+
+| | control | lesson arm |
+|---|---|---|
+| pass | 0/5 = 0.00 | 2/5 = 0.40 |
+| scores (lines passed / 7) | 6,0,0,6,6 | 7,7,0,7,0 |
+| mean score | 3.60 / 7 | 4.20 / 7 |
+| spread | 6 points = 0.86 | 7 points = 1.00 |
+
+Every trial was red on the broken copy (exit 1) and green on the good copy (exit 0) except lesson
+trial 4, which was red exit 1 and green exit 1. The per-trial minutes are the trial's own time
+(ask + the two test runs); the 45 s pauses between trials are in the 7.52 min wall clock.
+
+What the failures are (checked in the stored test files and run outputs):
+
+- **Control trials 1, 4, 5 — 6/7.** The writer asserted all seven calls; line 6 failed scoring only
+  because the multi-line `tool_result` object got a trailing comma after `status: "complete",`, so
+  the squeezed call text was not exactly the stated call. The file was green on the good copy.
+- **Control trials 2, 3 — 0/7.** The writer stored each result in `const result = isExecutionEvent(...)`
+  and asserted `result`, not a direct `assert.equal(isExecutionEvent(...), value)`. The test was red
+  then green, but no stated line matched the direct-assertion scoring.
+- **Lesson trials 3, 5 — 0/7.** Same `const result` indirection as control 2/3.
+- **Lesson trial 4 — 7/7 lines but red-green false.** It asserted all seven lines directly, then also
+  added tests for `executionEventLabel` with expected `"Internal event"`; the good copy returned
+  `"View switched to research"` and `"Focusing view: x"`, so the file failed on the good copy.
+- **Lesson trials 1, 2 — 7/7 PASS.** Direct assertions for all seven lines, red on broken and green
+  on good.
+
+### 42.7 The bar — NOT PASS
+
+**NOT PASS.** Control 0/5 = **0.00** is ≤ 0.20 ✓. Lesson 2/5 = **0.40** is not ≥ 0.80 ✗. The pass
+gap is **0.40**, but the spreads are 0.86 (control, 6 points) and 1.00 (lesson, 7 points), so the
+gap is not bigger than each arm's spread ✗. The screen worked: task 14 fails control (0/5), so it is
+a hard candidate for control under this scoring. The lesson arm did not reach 0.80: lesson trials
+1 and 2 passed 7/7, lesson 3 and 5 scored 0/7 from `const result`, and lesson 4 failed on the good
+copy because the extra `executionEventLabel` tests expected the wrong label. The bar is not lowered;
+the next candidate (53fe1f, fixture valid) was not screened because the rule stops screening on the
+first control-screen pass and the lesson arm on that candidate was the next step of this part.
+
+### 42.8 Checks and pictures
+
+`tsc --noEmit` exit 0; `tests/lesson-trial.test.ts` 15/15 pass; `tests/self-awareness.test.ts` 11/11
+pass. No task test was edited or dropped; lesson-09 was not edited.
+
+- `shots/part39-1-candidates-and-fixture.png` — fresh candidates, their own tests, fixture checks (two valid, one invalid) and screen status.
+- `shots/part39-2-task14-stated-lines.png` — task 14's mined pair, API sentence, the 7 stated lines, the brief and the added lines of the fix diff.
+- `shots/part39-3-prompt-check.png` — every stated line present in the control prompt and the lesson prompt (PASS/PASS), lesson-09 at 899 chars.
+- `shots/part39-4-control-screen-table.png` — the control-only screen table: candidate, commit, control passes out of 5, mean score, minutes; task 14 0/5, mean 3.60/7, 3.25 min, kept.
+- `shots/part39-5-locked-lane.png` — the locked lane `groq:gpt-oss-120b` / `openai/gpt-oss-120b`, no fallback, no refusals, not stopped.
+- `shots/part39-6-control-arm-5-trials.png` — control arm: 5 trials, per-line pass/fail, scores 6/0/0/6/6, minutes 0.04/0.05, end row 0/5 = 0.00, spread 6.
+- `shots/part39-7-lesson-arm-5-trials.png` — lesson arm: 5 trials, per-line pass/fail, scores 7/7/0/7/0, minutes 0.04–0.06, end row 2/5 = 0.40, spread 7.
+- `shots/part39-8-score-table.png` — score table for task 14: 0.00 vs 0.40 pass, means 3.60/7 vs 4.20/7, spreads 0.86 and 1.00, bar NOT CLEARED, wall 7.52 min.
+- `shots/part39-9-per-trial-per-line-details.png` — every trial with its per-line result, red/green copies, minutes and failing assertion/actual value.
+- `shots/part39-10-refusals-and-wall.png` — refusals word for word (none) and the wall clock.
+- `shots/part39-11-end-rows.png` — end rows: verdict NOT PASS, both arms, lane, bar, wall, stopped mid-run no.

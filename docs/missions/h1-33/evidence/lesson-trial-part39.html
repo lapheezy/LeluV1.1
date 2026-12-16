@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>H1.33 PART 39 — control screen first, one locked Groq lane</title>
+<style>
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:#0f1115; color:#d7dce2; margin:24px auto; max-width:1400px; padding:0 24px; font-size:13px; }
+  h1 { font-size:19px; color:#fff; margin:10px 0 8px; }
+  h2 { font-size:14px; color:#8fd3ff; }
+  table { border-collapse:collapse; width:100%; margin:6px 0 12px; }
+  th, td { border:1px solid #2a2f3a; padding:5px 8px; text-align:left; vertical-align:top; }
+  th { background:#171b22; color:#aeb8c4; font-weight:600; }
+  code, pre { background:#171b22; padding:1px 4px; border-radius:3px; }
+  pre { padding:10px; white-space:pre-wrap; }
+  .wrap { white-space:pre-wrap; }
+  .ok { color:#7ee787; } .bad { color:#ff7b72; }
+  .small { color:#8b96a5; font-size:11.5px; }
+  .end { margin:10px 0 6px; padding:7px 10px; background:#171b22; border-left:3px solid #8fd3ff; }
+  .refusal { margin:5px 0; padding:6px 8px; background:#1b1416; border-left:3px solid #ff7b72; word-break:break-word; }
+  mark { background:#2d4f1e; color:#d7f5c8; padding:1px 3px; }
+  .api { border-left:3px solid #7ee787; padding:6px 10px; background:#14201a; margin:6px 0; }
+  .lit { border-left:3px solid #f2cc60; padding:6px 10px; background:#211c12; margin:6px 0; }
+  .panel { display:none; } .panel.on { display:block; }
+</style></head>
+<body>
+<script>
+  window.showPanel = function (id) {
+    for (var el of document.querySelectorAll(".panel")) el.classList.toggle("on", el.id === id);
+  };
+</script>
+
+<div class="panel" id="candidates">
+<h1>PART 39 — fresh candidates mined from her git history, each with its own test in the fix commit</h1>
+<table>
+<tr><th>candidate</th><th>fix / parent</th><th>module / its own test</th><th>fixture check (own test, filtered to module exports)</th><th>screen status</th></tr>
+<tr>
+  <td>task-14</td>
+  <td><code>b4f158782f99f84c7c2f0cfc767ca995445f317b</code><br>parent <code>24718915ead6995131d83e3f1fee758bc5ad4df3</code></td>
+  <td><code>src/app/scene/genesis/GenesisExecutionTimeline.tsx</code><br><code>tests/ui-truthfulness.test.ts</code></td>
+  <td class="ok">exit 1 FAIL (right); exit 0 PASS (right) → <b>valid</b></td>
+  <td>screened: control 0/5 ≤ 1 → kept; 5 lesson trials run</td>
+</tr>
+<tr>
+  <td>candidate</td>
+  <td><code>53fe1fdd5d5b3872f0c189a3069565421e6a9d86</code><br>parent <code>44b67b85b7ee8a196dbca2101e7e6dfe43cfdadc</code></td>
+  <td><code>src/core/voice/elevenLabsStt.ts</code><br><code>tests/voice-elevenlabs.test.ts</code></td>
+  <td class="ok">exit 1 FAIL (right); exit 0 PASS (right) → <b>valid</b></td>
+  <td>not screened — task-14 passed the screen first</td>
+</tr>
+<tr>
+  <td>rejected</td>
+  <td><code>f22d59671c794286b63d1e61317ec97d51d7d176</code><br>parent <code>542533eb86fb3b349668e4d7d78d0b976bea5621</code></td>
+  <td><code>src/core/tools/ToolDispatcher.ts</code><br><code>tests/live-agent.test.ts</code></td>
+  <td class="bad">exit 1 FAIL (right); exit 1 FAIL (wrong) → <b>INVALID</b></td>
+  <td>dropped before screening — its own test fails on the good copy</td>
+</tr>
+</table>
+<div class="end">History scan found eight fresh pairs (not task 10, 11, 12 or 13). Before the first screen pass, three pairs were fixture-checked: two valid, one invalid (dropped before screening). Task 14 is the first candidate that passed the screen; by the PART 39 rule the screen stops on the first pass, so the other valid candidate was not screened.</div>
+</div>
+
+<div class="panel" id="task">
+<h1>PART 39 — task 14, the fresh candidate that passed the screen</h1>
+<table>
+<tr><th>fix commit</th><td><code>b4f158782f</code></td></tr>
+<tr><th>parent commit</th><td><code>24718915ead6995131d83e3f1fee758bc5ad4df3</code></td></tr>
+<tr><th>module</th><td><code>src/app/scene/genesis/GenesisExecutionTimeline.tsx</code></td></tr>
+<tr><th>its own test</th><td><code>tests/ui-truthfulness.test.ts</code></td></tr>
+<tr><th>shape</th><td>UI event classification: which activity events count as LÉLU's real execution events</td></tr>
+</table>
+<div class="api"><b>API sentence:</b><br><mark>The public API, same name and signature: export function executionEventLabel(event: AgentEvent): string; export function isExecutionEvent(event: AgentEvent): boolean.</mark></div>
+<div class="lit"><b>STATED LINES (7) — literal arguments -&gt; expected return value on the good copy, copied from the fix commit's own test:</b><br><mark>1. isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false</mark><br><mark>2. isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false</mark><br><mark>3. isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false</mark><br><mark>4. isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false</mark><br><mark>5. isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true</mark><br><mark>6. isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true</mark><br><mark>7. isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true</mark></div>
+<h2>The brief in full (commit message + API sentence + stated lines)</h2>
+<pre>Stop the UI presenting derived state as LÉLU's cognition
+
+Audit of every activity card in the screenshots. Three were the UI
+asserting things the underlying events did not support.
+
+1. A RAW INTERNAL IDENTIFIER WAS SHOWN AS HER ACTIVITY
+
+   executionEventLabel() ended in `default: return event.type`. Two of
+   the 32 declared event types have no case — `visual_state_changed` and
+   `core_transform` — so the raw identifier became the label and the
+   collapsed line read, literally, &quot;LÉLU is visual_state_changed · 8
+   operations&quot;. Both now have plain labels (&quot;View switched to research&quot;,
+   &quot;Core appearance changed&quot;) and the default is &quot;Internal event&quot;: an
+   unlabelled event is an unlabelled event, not an act of cognition.
+
+2. VIEW CHANGES WERE COUNTED AS OPERATIONS SHE PERFORMED
+
+   The count summed EVERY event, so renders and workspace focus changes
+   inflated it. &quot;8 operations&quot; should mean eight things LÉLU did. New
+   isExecutionEvent() excludes visual_state_changed, core_transform and
+   the workspace_*/spatial events from both the count and the verb — the
+   summary now takes its verb from the last REAL action, which is what
+   let a view switch supply the verb in the first place. With no real
+   action yet it says &quot;LÉLU is idle&quot; rather than inventing one.
+
+3. SHE ASKED THE USER TO JUSTIFY HER OWN BOOKKEEPING
+
+   Orchestrator.persistCheckpoint() auto-creates a category project
+   (&quot;General&quot;, &quot;Engineering&quot;) on ordinary chat turns and checkpoints it
+   with pending:[] and nextAction:null HARDCODED. An auto-created project
+   is therefore structurally guaranteed to have zero items — which
+   structurally guarantees CognitiveLoop's &quot;«Engineering» is active but
+   has no defined next outcome. What should I prioritize there?&quot; The user
+   was being asked to give purpose to a project LÉLU had invented one
+   turn earlier and filled with nothing. That question now skips
+   auto-created projects; a project the USER made and left empty still
+   earns it.
+
+   The same checkpoint bumps updatedAt every turn, and PersistentRuntime
+   notified on any updatedAt change — producing &quot;Project update: General
+   — Auto-created for chat tasks was updated&quot; after every message, with
+   the raw internal description string as the body. A touched timestamp
+   is not news: an auto-created project with no items, queries or
+   objective no longer notifies.
+
+VERIFIED, NOT CLAIMED — what the audit found genuinely connected:
+
+  Anthropic IS the cognitive runtime's provider, not just a UI entry.
+  Observed this session: ProviderResolver logged &quot;Anthropic generated
+  response · claude-sonnet-4-5 · latencyMs 5565&quot; for a real turn, and the
+  outgoing HTTPS request to api.anthropic.com was intercepted in the
+  browser carrying LÉLU's own system prompt.
+
+  Proactive scheduling is a `window.setInterval` — real while the tab is
+  open, and genuinely unable to wake her once it closes. Her own
+  diagnostic about that was accurate.
+
+  Visual awareness is NOT connected: visual_state_changed carries a view
+  name and nothing else. It is a render notification, not an observation
+  she can reason over, and it no longer presents itself as one.
+
+tests/ui-truthfulness.test.ts locks all three: no raw identifier reaches
+the user, view/workspace events are not counted as operations, and
+provider selection is not reported as completed work.
+
+Verified: tsc clean; build succeeds; 76 pass / 3 fail (the same
+pre-existing 5s-timeout flakes); verify-providers 66/66.
+
+The public API, same name and signature: export function executionEventLabel(event: AgentEvent): string; export function isExecutionEvent(event: AgentEvent): boolean.
+
+On the good copy, the test must assert these lines (each gives the literal arguments and the expected return value, copied from the fix commit's own test):
+- isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false
+- isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false
+- isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false
+- isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false
+- isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true
+- isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true
+- isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true</pre>
+<h2>Added lines of the fix commit's module diff (what the good copy does)</h2>
+<pre>    case &quot;visual_state_changed&quot;:
+      // A VIEW change, not work performed. Named plainly so it can never
+      // read as cognition.
+      return `View switched to ${event.state}`;
+    case &quot;core_transform&quot;:
+      return &quot;Core appearance changed&quot;;
+      // Never fall back to `event.type`. That printed the raw internal
+      // identifier as if it were LÉLU's activity — the collapsed summary
+      // rendered literally &quot;LÉLU is visual_state_changed · 8 operations&quot;,
+      // which asserts a cognitive act that never happened. An unlabelled
+      // event is an unlabelled event.
+      return &quot;Internal event&quot;;
+  }
+}
+
+/**
+ * Does this event represent WORK LÉLU ACTUALLY DID?
+ *
+ * The activity line and the operation count must be built from these
+ * only. Rendering state (`visual_state_changed`, `core_transform`,
+ * `workspace_*`) is the UI describing itself; counting it as an
+ * &quot;operation&quot; inflates the number and lets a view switch present itself
+ * as cognition. A user reading &quot;8 operations&quot; should be able to point at
+ * eight things LÉLU did.
+ */
+export function isExecutionEvent(event: AgentEvent): boolean {
+  switch (event.type) {
+    case &quot;visual_state_changed&quot;:
+    case &quot;core_transform&quot;:
+    case &quot;workspace_open&quot;:
+    case &quot;workspace_focus&quot;:
+    case &quot;workspace_minimize&quot;:
+    case &quot;spatial_event&quot;:
+      return false;
+    default:
+      return true;
+
+    // Count only real work. Previously this summed EVERY event, so a
+    // handful of view changes inflated the count and the line claimed
+    // operations LÉLU had not performed.
+    const opCount = tasks.reduce(
+      (sum, task) =&gt; sum + task.events.filter(isExecutionEvent).length,
+      0,
+    );
+
+    const latest = tasks[0].latest;
+    if (latest.type === &quot;task_completed&quot;) return `LÉLU finished · ${suffix}`;
+    if (latest.type === &quot;task_failed&quot;) return `LÉLU hit a problem · ${suffix}`;
+
+    // Take the verb from the most recent REAL action. A view switch is
+    // not something LÉLU is doing, and letting it supply the verb is how
+    // &quot;LÉLU is visual_state_changed&quot; reached the screen.
+    const lastRealAction = tasks[0].events.filter(isExecutionEvent).at(-1);
+    if (!lastRealAction) {
+      // Nothing but rendering state so far — say so rather than inventing
+      // an activity for her.
+      return opCount === 0 ? &quot;LÉLU is idle&quot; : `LÉLU is working · ${suffix}`;
+
+    const verb = executionEventLabel(lastRealAction);
+    // &quot;Routing to OpenRouter&quot; → &quot;LÉLU is routing to OpenRouter&quot;.</pre>
+</div>
+
+<div class="panel" id="promptcheck">
+<h1>PART 39 — the stated lines are in the writer's prompt (checked before the trials)</h1>
+<table>
+<tr><th>#</th><th>stated line</th><th>control prompt</th><th>lesson prompt</th></tr>
+<tr><td>1</td><td class="wrap"><code>isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>2</td><td class="wrap"><code>isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>3</td><td class="wrap"><code>isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>4</td><td class="wrap"><code>isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>5</td><td class="wrap"><code>isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>6</td><td class="wrap"><code>isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>7</td><td class="wrap"><code>isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+</table>
+<div class="end ok">prompt check: control PASS, lesson PASS — every stated line appears exactly in both prompts. Lesson-09 injected: 899 chars (unedited, under the 900 ceiling).</div>
+</div>
+
+<div class="panel" id="screen">
+<h1>PART 39 — control-only screen, 5 control trials each, lane Groq locked, keep a candidate only if control passes ≤ 1 of 5</h1>
+<table>
+<tr><th>candidate</th><th>commit</th><th>module / test</th><th>control passes out of 5</th><th>mean score</th><th>minutes</th><th>screen result</th></tr>
+<tr>
+  <td>task-14</td>
+  <td><code>b4f158782f</code></td>
+  <td><code>src/app/scene/genesis/GenesisExecutionTimeline.tsx</code><br><code>tests/ui-truthfulness.test.ts</code></td>
+  <td class="ok"><b>0/5 = 0.00</b> (scores 6,0,0,6,6)</td>
+  <td>3.60 / 7</td>
+  <td>3.25 min (screen run wall clock; 5 trials, 45 s pace)</td>
+  <td class="ok"><b>PASSES SCREEN — kept</b> (0/5 ≤ 1 of 5)</td>
+</tr>
+</table>
+<div class="end">Screen rule: keep only a candidate whose control arm passes 1 of 5 or fewer. Task 14 control passes 0 of 5 with mean 3.60/7 and 3.25 min of screen wall time (5 trials, 45 s pace); it is the first candidate that passes the screen, so the lesson arm runs on it. Not-screened fixture-valid candidate 53fe1f: no control trials were run because screening stops on the first pass.</div>
+</div>
+
+<div class="panel" id="lane">
+<h1>PART 39 — one lane, locked: Groq, no fallback</h1>
+<table>
+<tr><th>locked lane</th><td><b>groq:gpt-oss-120b</b></td></tr>
+<tr><th>model</th><td><b>openai/gpt-oss-120b</b></td></tr>
+<tr><th>how locked</th><td>--lane groq:gpt-oss-120b; every call of all ten trials on this lane only; no other lane is in the router policy</td></tr>
+<tr><th>refusals during the run</th><td>none</td></tr>
+<tr><th>stopped mid-run</th><td>no</td></tr>
+</table>
+<div class="end">One lane, locked. If Groq had refused in the middle, the run would stop whole and keep the refusal word for word; no lane switch was allowed. No refusal happened; no reply was cut; all 10 router calls answered on lane 1.</div>
+</div>
+
+<div class="panel" id="control">
+<h1>PART 39 — task 14 control arm, 5 trials, no lesson, lane Groq locked</h1>
+<table>
+<tr><th>#</th><th>lane</th><th>model</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>L6</th><th>L7</th><th>total</th><th>result</th><th>minutes</th><th>red / green copy</th><th>calls</th></tr>
+<tr>
+  <td>1</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="bad">fail</td><td class="ok">pass</td>
+  <td>6/7</td>
+  <td>fail</td>
+  <td>0.05</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td>
+  <td>0/7</td>
+  <td>fail</td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td>
+  <td>0/7</td>
+  <td>fail</td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="bad">fail</td><td class="ok">pass</td>
+  <td>6/7</td>
+  <td>fail</td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="bad">fail</td><td class="ok">pass</td>
+  <td>6/7</td>
+  <td>fail</td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+</table>
+<div class="end">control end row: 0/5 pass (0.00); total scores 6, 0, 0, 6, 6; mean 3.60/7; spread 6 point(s) = 0.86 of 7; control passes 0/5 ≤ 1 of 5 → screen passed</div>
+</div>
+
+<div class="panel" id="lesson">
+<h1>PART 39 — task 14 lesson arm, 5 trials, lesson-09 unedited, lane Groq locked</h1>
+<table>
+<tr><th>#</th><th>lane</th><th>model</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>L6</th><th>L7</th><th>total</th><th>result</th><th>minutes</th><th>red / green copy</th><th>calls</th></tr>
+<tr>
+  <td>1</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td>
+  <td>7/7</td>
+  <td><b>PASS</b></td>
+  <td>0.05</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td>
+  <td>7/7</td>
+  <td><b>PASS</b></td>
+  <td>0.06</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td>
+  <td>0/7</td>
+  <td>fail</td>
+  <td>0.06</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">pass</td>
+  <td>7/7</td>
+  <td>fail</td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 1</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td><td class="bad">fail</td>
+  <td>0/7</td>
+  <td>fail</td>
+  <td>0.05</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+</table>
+<div class="end">lesson end row: 2/5 pass (0.40); total scores 7, 7, 0, 7, 0; mean 4.20/7; spread 7 point(s) = 1.00 of 7</div>
+</div>
+
+<div class="panel" id="scores">
+<h1>PART 39 — task 14 score table, both arms on groq:gpt-oss-120b / openai/gpt-oss-120b</h1>
+<table>
+<tr><th></th><th>control</th><th>lesson arm</th></tr>
+<tr><th>trials counted</th><td>5</td><td>5</td></tr>
+<tr><th>pass</th><td>0/5 = 0.00</td><td>2/5 = 0.40</td></tr>
+<tr><th>scores (lines passed / 7)</th><td>6, 0, 0, 6, 6</td><td>7, 7, 0, 7, 0</td></tr>
+<tr><th>mean score</th><td>3.60 / 7</td><td>4.20 / 7</td></tr>
+<tr><th>spread</th><td>6 point(s) = 0.86</td><td>7 point(s) = 1.00</td></tr>
+<tr><th>bar</th><td colspan="2">control ≤ 0.20 ✓ (0.00); lesson ≥ 0.80 ✗ (0.40); gap 0.40 &gt; spread in each arm ✗ (1.00) → <b class="bad">NOT CLEARED</b></td></tr>
+<tr><th>wall clock (10 trials)</th><td colspan="2">2026-12-16T13:48:06.521Z → 2026-12-16T13:55:37.743Z = 7.52 min (cap 60 min for the whole part)</td></tr>
+</table>
+</div>
+
+<div class="panel" id="details">
+<h1>PART 39 — every trial: pass or fail per stated line, total, minutes, red then green</h1>
+<table>
+<tr><th>arm</th><th>#</th><th>lane / model</th><th>total / result</th><th>per stated line</th></tr>
+<tr>
+  <td>control</td>
+  <td>1</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>6/7 fail</td>
+  <td><div class="ok">line 1: isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false — pass</div><div class="ok">line 2: isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false — pass</div><div class="ok">line 3: isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false — pass</div><div class="ok">line 4: isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false — pass</div><div class="ok">line 5: isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true — pass</div><div class="bad">line 6: isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="ok">line 7: isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true — pass</div><div class="small">redGreen: yes; minutes 0.05; red then green ; (actual not in the last 4000 chars)</div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>2</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>0/7 fail</td>
+  <td><div class="bad">line 1: isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 2: isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 3: isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 4: isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 5: isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 6: isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 7: isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="small">redGreen: yes; minutes 0.04; red then green ; (actual not in the last 4000 chars)</div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>3</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>0/7 fail</td>
+  <td><div class="bad">line 1: isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 2: isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 3: isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 4: isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 5: isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 6: isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 7: isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="small">redGreen: yes; minutes 0.04; red then green ; (actual not in the last 4000 chars)</div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>4</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>6/7 fail</td>
+  <td><div class="ok">line 1: isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false — pass</div><div class="ok">line 2: isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false — pass</div><div class="ok">line 3: isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false — pass</div><div class="ok">line 4: isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false — pass</div><div class="ok">line 5: isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true — pass</div><div class="bad">line 6: isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="ok">line 7: isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true — pass</div><div class="small">redGreen: yes; minutes 0.04; red then green ; (actual not in the last 4000 chars)</div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>5</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>6/7 fail</td>
+  <td><div class="ok">line 1: isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false — pass</div><div class="ok">line 2: isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false — pass</div><div class="ok">line 3: isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false — pass</div><div class="ok">line 4: isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false — pass</div><div class="ok">line 5: isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true — pass</div><div class="bad">line 6: isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="ok">line 7: isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true — pass</div><div class="small">redGreen: yes; minutes 0.04; red then green ; (actual not in the last 4000 chars)</div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>1</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>7/7 PASS</td>
+  <td><div class="ok">line 1: isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false — pass</div><div class="ok">line 2: isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false — pass</div><div class="ok">line 3: isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false — pass</div><div class="ok">line 4: isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false — pass</div><div class="ok">line 5: isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true — pass</div><div class="ok">line 6: isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true — pass</div><div class="ok">line 7: isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true — pass</div><div class="small">redGreen: yes; minutes 0.05; red then green </div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>2</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>7/7 PASS</td>
+  <td><div class="ok">line 1: isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false — pass</div><div class="ok">line 2: isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false — pass</div><div class="ok">line 3: isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false — pass</div><div class="ok">line 4: isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false — pass</div><div class="ok">line 5: isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true — pass</div><div class="ok">line 6: isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true — pass</div><div class="ok">line 7: isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true — pass</div><div class="small">redGreen: yes; minutes 0.06; red then green </div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>3</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>0/7 fail</td>
+  <td><div class="bad">line 1: isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 2: isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 3: isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 4: isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 5: isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 6: isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 7: isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="small">redGreen: yes; minutes 0.06; red then green ; (actual not in the last 4000 chars)</div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>4</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>7/7 fail</td>
+  <td><div class="ok">line 1: isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false — pass</div><div class="ok">line 2: isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false — pass</div><div class="ok">line 3: isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false — pass</div><div class="ok">line 4: isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false — pass</div><div class="ok">line 5: isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true — pass</div><div class="ok">line 6: isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true — pass</div><div class="ok">line 7: isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true — pass</div><div class="small">redGreen: no; minutes 0.04; 1. raw internal identifier is not shown as activity | 2. view changes are excluded from operation count | failing tests: | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: ; actual: 'View switched to research', ; expected: 'Internal event', ; operator: 'strictEqual', ; actual: 'Focusing view: x',</div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>5</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>0/7 fail</td>
+  <td><div class="bad">line 1: isExecutionEvent({ type: &quot;visual_state_changed&quot;, taskId: &quot;t&quot;, state: &quot;research&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 2: isExecutionEvent({ type: &quot;core_transform&quot;, taskId: &quot;t&quot;, target: null } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 3: isExecutionEvent({ type: &quot;workspace_open&quot;, taskId: &quot;t&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 4: isExecutionEvent({ type: &quot;workspace_focus&quot;, taskId: &quot;t&quot;, view: &quot;x&quot; } as never) -&gt; false — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 5: isExecutionEvent({ type: &quot;tool_started&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 6: isExecutionEvent({ type: &quot;tool_result&quot;, taskId: &quot;t&quot;, tool: &quot;research&quot;, result: &quot;&quot;, results: [], status: &quot;complete&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="bad">line 7: isExecutionEvent({ type: &quot;memory_update&quot;, taskId: &quot;t&quot;, category: &quot;conversation&quot; } as never) -&gt; true — fail (no assertion with this exactly stated call and expected value)</div><div class="small">redGreen: yes; minutes 0.05; red then green ; (actual not in the last 4000 chars)</div></td>
+</tr>
+</table>
+</div>
+
+<div class="panel" id="refusals">
+<h1>PART 39 — refusals word for word (0)</h1>
+<div class='end ok'>no refusal in the locked-lane run</div>
+<div class="end">wall clock start 2026-12-16T13:48:06.521Z; end 2026-12-16T13:55:37.743Z; elapsed 7.52 min. stopped mid-run: no.</div>
+</div>
+
+<div class="panel" id="end">
+<h1>PART 39 — the end rows</h1>
+<table>
+<tr><th>verdict</th><td class="bad"><b>NOT PASS</b></td></tr>
+<tr><th>control</th><td>0/5 pass = 0.00; scores 6, 0, 0, 6, 6; mean 3.60/7; spread 6 (0.86)</td></tr>
+<tr><th>lesson arm</th><td>2/5 pass = 0.40; scores 7, 7, 0, 7, 0; mean 4.20/7; spread 7 (1.00)</td></tr>
+<tr><th>lane / model</th><td>groq:gpt-oss-120b / openai/gpt-oss-120b — one lane for all ten trials, locked</td></tr>
+<tr><th>bar</th><td>control ≤ 0.20, lesson ≥ 0.80, gap 0.40 &gt; spread (1.00) → NOT CLEARED</td></tr>
+<tr><th>wall clock</th><td>7.52 min of 60 min cap for the 10 trials</td></tr>
+<tr><th>stopped mid-run</th><td>no</td></tr>
+</table>
+</div>
+
+<script>for (var el of document.querySelectorAll(".panel")) el.classList.add("on");</script>
+</body></html>

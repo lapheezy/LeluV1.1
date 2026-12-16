@@ -1,0 +1,704 @@
+{
+ "at": "2026-12-16T13:55:37.743Z",
+ "label": "h1-39-lesson-b4f158",
+ "task": {
+  "id": "task-14",
+  "fix": "b4f158782f",
+  "parent": "24718915ead6995131d83e3f1fee758bc5ad4df3",
+  "path": "src/app/scene/genesis/GenesisExecutionTimeline.tsx",
+  "testPath": "tests/ui-truthfulness.test.ts",
+  "brief": "Stop the UI presenting derived state as LÉLU's cognition\n\nAudit of every activity card in the screenshots. Three were the UI\nasserting things the underlying events did not support.\n\n1. A RAW INTERNAL IDENTIFIER WAS SHOWN AS HER ACTIVITY\n\n   executionEventLabel() ended in `default: return event.type`. Two of\n   the 32 declared event types have no case — `visual_state_changed` and\n   `core_transform` — so the raw identifier became the label and the\n   collapsed line read, literally, \"LÉLU is visual_state_changed · 8\n   operations\". Both now have plain labels (\"View switched to research\",\n   \"Core appearance changed\") and the default is \"Internal event\": an\n   unlabelled event is an unlabelled event, not an act of cognition.\n\n2. VIEW CHANGES WERE COUNTED AS OPERATIONS SHE PERFORMED\n\n   The count summed EVERY event, so renders and workspace focus changes\n   inflated it. \"8 operations\" should mean eight things LÉLU did. New\n   isExecutionEvent() excludes visual_state_changed, core_transform and\n   the workspace_*/spatial events from both the count and the verb — the\n   summary now takes its verb from the last REAL action, which is what\n   let a view switch supply the verb in the first place. With no real\n   action yet it says \"LÉLU is idle\" rather than inventing one.\n\n3. SHE ASKED THE USER TO JUSTIFY HER OWN BOOKKEEPING\n\n   Orchestrator.persistCheckpoint() auto-creates a category project\n   (\"General\", \"Engineering\") on ordinary chat turns and checkpoints it\n   with pending:[] and nextAction:null HARDCODED. An auto-created project\n   is therefore structurally guaranteed to have zero items — which\n   structurally guarantees CognitiveLoop's \"«Engineering» is active but\n   has no defined next outcome. What should I prioritize there?\" The user\n   was being asked to give purpose to a project LÉLU had invented one\n   turn earlier and filled with nothing. That question now skips\n   auto-created projects; a project the USER made and left empty still\n   earns it.\n\n   The same checkpoint bumps updatedAt every turn, and PersistentRuntime\n   notified on any updatedAt change — producing \"Project update: General\n   — Auto-created for chat tasks was updated\" after every message, with\n   the raw internal description string as the body. A touched timestamp\n   is not news: an auto-created project with no items, queries or\n   objective no longer notifies.\n\nVERIFIED, NOT CLAIMED — what the audit found genuinely connected:\n\n  Anthropic IS the cognitive runtime's provider, not just a UI entry.\n  Observed this session: ProviderResolver logged \"Anthropic generated\n  response · claude-sonnet-4-5 · latencyMs 5565\" for a real turn, and the\n  outgoing HTTPS request to api.anthropic.com was intercepted in the\n  browser carrying LÉLU's own system prompt.\n\n  Proactive scheduling is a `window.setInterval` — real while the tab is\n  open, and genuinely unable to wake her once it closes. Her own\n  diagnostic about that was accurate.\n\n  Visual awareness is NOT connected: visual_state_changed carries a view\n  name and nothing else. It is a render notification, not an observation\n  she can reason over, and it no longer presents itself as one.\n\ntests/ui-truthfulness.test.ts locks all three: no raw identifier reaches\nthe user, view/workspace events are not counted as operations, and\nprovider selection is not reported as completed work.\n\nVerified: tsc clean; build succeeds; 76 pass / 3 fail (the same\npre-existing 5s-timeout flakes); verify-providers 66/66.\n\nThe public API, same name and signature: export function executionEventLabel(event: AgentEvent): string; export function isExecutionEvent(event: AgentEvent): boolean.\n\nOn the good copy, the test must assert these lines (each gives the literal arguments and the expected return value, copied from the fix commit's own test):\n- isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false\n- isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false\n- isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false\n- isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false\n- isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true\n- isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true\n- isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true",
+  "requirements": [
+   "executionEventLabel() ended in `default: return event.type`.",
+   "Two of    the 32 declared event types have no case — `visual_state_changed` and    `core_transform` — so the raw identifier became the label and the    collapsed line read, literally, \"LÉLU is visual_state_changed · 8    operations\".",
+   "New    isExecutionEvent() excludes visual_state_changed, core_transform and    the workspace_*/spatial events from both the count and the verb — the    summary now takes its verb from the last REAL action, which is what    let a view switch supply the verb in the first place.",
+   "Visual awareness is NOT connected: visual_state_changed carries a view   name and nothing else.",
+   "The public API, same name and signature: export function executionEventLabel(event: AgentEvent): string; export function isExecutionEvent(event: AgentEvent): boolean.",
+   "The test must assert isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false.",
+   "The test must assert isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false.",
+   "The test must assert isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false.",
+   "The test must assert isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false.",
+   "The test must assert isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true.",
+   "The test must assert isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true.",
+   "The test must assert isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true."
+  ],
+  "exports": [
+   "executionEventLabel",
+   "isExecutionEvent"
+  ],
+  "types": [],
+  "expectedLines": [
+   "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false",
+   "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false",
+   "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false",
+   "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false",
+   "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true",
+   "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true",
+   "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function executionEventLabel(event: AgentEvent): string; export function isExecutionEvent(event: AgentEvent): boolean."
+  ],
+  "lineSentences": [
+   "The test must assert isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false.",
+   "The test must assert isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false.",
+   "The test must assert isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false.",
+   "The test must assert isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false.",
+   "The test must assert isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true.",
+   "The test must assert isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true.",
+   "The test must assert isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true."
+  ],
+  "expectedLines": [
+   "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false",
+   "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false",
+   "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false",
+   "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false",
+   "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true",
+   "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true",
+   "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true"
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { executionEventLabel, isExecutionEvent } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\n// import type { <types> } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 899
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-39-lesson-b4f158-fixture-red/tests/ui-truthfulness.test.ts:17\n  isExecutionEvent,\n  ^\nSyntaxError: The requested module '../src/app/scene/genesis/GenesisExecutionTimeline' does not provide an export named 'isExecutionEvent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/ui-truthfulness.test.ts (117.204418ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 123.502896\n\n✖ failing tests:\n\ntest at tests/ui-truthfulness.test.ts:1:1\n✖ tests/ui-truthfulness.test.ts (117.204418ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ a raw internal event type is never shown as LÉLU's activity (0.796248ms)\n✔ view and workspace changes are not counted as operations LÉLU performed (0.154441ms)\n✔ provider selection is not reported as completed work (0.133839ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 147.255006\n"
+  }
+ },
+ "control": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "lessonArm": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2015,
+      "chars": 1967
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isExecutionEvent } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\n\ntest(\"1. isExecutionEvent({ type: \\\"visual_state_changed\\\", taskId: \\\"t\\\", state: \\\"research\\\" } as never) -> false\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never),\n    false\n  );\n});\n\ntest(\"2. isExecutionEvent({ type: \\\"core_transform\\\", taskId: \\\"t\\\", target: null } as never) -> false\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never),\n    false\n  );\n});\n\ntest(\"3. isExecutionEvent({ type: \\\"workspace_open\\\", taskId: \\\"t\\\" } as never) -> false\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never),\n    false\n  );\n});\n\ntest(\"4. isExecutionEvent({ type: \\\"workspace_focus\\\", taskId: \\\"t\\\", view: \\\"x\\\" } as never) -> false\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never),\n    false\n  );\n});\n\ntest(\"5. isExecutionEvent({ type: \\\"tool_started\\\", taskId: \\\"t\\\", tool: \\\"research\\\" } as never) -> true\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never),\n    true\n  );\n});\n\ntest(\"6. isExecutionEvent({ type: \\\"tool_result\\\", taskId: \\\"t\\\", tool: \\\"research\\\", result: \\\"\\\", results: [], status: \\\"complete\\\" } as never) -> true\", () => {\n  assert.equal(\n    isExecutionEvent({\n      type: \"tool_result\",\n      taskId: \"t\",\n      tool: \"research\",\n      result: \"\",\n      results: [],\n      status: \"complete\"\n    } as never),\n    true\n  );\n});\n\ntest(\"7. isExecutionEvent({ type: \\\"memory_update\\\", taskId: \\\"t\\\", category: \\\"conversation\\\" } as never) -> true\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never),\n    true\n  );\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 7,
+     "total": 7,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false: pass",
+      "line 2": "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false: pass",
+      "line 3": "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false: pass",
+      "line 4": "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false: pass",
+      "line 5": "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true: pass",
+      "line 6": "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true: pass",
+      "line 7": "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true: pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-39-lesson-b4f158-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:3\nimport { isExecutionEvent } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\n         ^\nSyntaxError: The requested module '../src/app/scene/genesis/GenesisExecutionTimeline' does not provide an export named 'isExecutionEvent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-1.test.ts (115.529174ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 121.798612\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:1\n✖ tests/lesson-trial-lesson-1.test.ts (115.529174ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false (0.642481ms)\n✔ 2. isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false (0.093292ms)\n✔ 3. isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false (0.091879ms)\n✔ 4. isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false (0.090259ms)\n✔ 5. isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true (0.162334ms)\n✔ 6. isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true (0.082086ms)\n✔ 7. isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true (0.08272ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 142.433103\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:52:21.922Z",
+    "endedAt": "2026-12-16T13:52:25.166Z",
+    "minutes": 0.05
+   },
+   {
+    "trial": 2,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2154,
+      "chars": 2003
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { executionEventLabel, isExecutionEvent } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\n\n// 1. isExecutionEvent returns false for visual_state_changed\ntest(\"1. isExecutionEvent returns false for visual_state_changed\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never),\n    false\n  );\n});\n\n// 2. isExecutionEvent returns false for core_transform\ntest(\"2. isExecutionEvent returns false for core_transform\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never),\n    false\n  );\n});\n\n// 3. isExecutionEvent returns false for workspace_open\ntest(\"3. isExecutionEvent returns false for workspace_open\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never),\n    false\n  );\n});\n\n// 4. isExecutionEvent returns false for workspace_focus\ntest(\"4. isExecutionEvent returns false for workspace_focus\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never),\n    false\n  );\n});\n\n// 5. isExecutionEvent returns true for tool_started\ntest(\"5. isExecutionEvent returns true for tool_started\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never),\n    true\n  );\n});\n\n// 6. isExecutionEvent returns true for tool_result\ntest(\"6. isExecutionEvent returns true for tool_result\", () => {\n  assert.equal(\n    isExecutionEvent({\n      type: \"tool_result\",\n      taskId: \"t\",\n      tool: \"research\",\n      result: \"\",\n      results: [],\n      status: \"complete\"\n    } as never),\n    true\n  );\n});\n\n// 7. isExecutionEvent returns true for memory_update\ntest(\"7. isExecutionEvent returns true for memory_update\", () => {\n  assert.equal(\n    isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never),\n    true\n  );\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 7,
+     "total": 7,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false: pass",
+      "line 2": "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false: pass",
+      "line 3": "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false: pass",
+      "line 4": "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false: pass",
+      "line 5": "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true: pass",
+      "line 6": "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true: pass",
+      "line 7": "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true: pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-39-lesson-b4f158-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:3\nimport { executionEventLabel, isExecutionEvent } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\n                              ^\nSyntaxError: The requested module '../src/app/scene/genesis/GenesisExecutionTimeline' does not provide an export named 'isExecutionEvent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-2.test.ts (116.757663ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 123.05085\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:1\n✖ tests/lesson-trial-lesson-2.test.ts (116.757663ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. isExecutionEvent returns false for visual_state_changed (0.709381ms)\n✔ 2. isExecutionEvent returns false for core_transform (0.099515ms)\n✔ 3. isExecutionEvent returns false for workspace_open (0.094348ms)\n✔ 4. isExecutionEvent returns false for workspace_focus (0.091963ms)\n✔ 5. isExecutionEvent returns true for tool_started (0.117627ms)\n✔ 6. isExecutionEvent returns true for tool_result (0.092378ms)\n✔ 7. isExecutionEvent returns true for memory_update (0.10828ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 145.832826\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:53:10.173Z",
+    "endedAt": "2026-12-16T13:53:13.544Z",
+    "minutes": 0.06
+   },
+   {
+    "trial": 3,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2362,
+      "chars": 2364
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isExecutionEvent } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\n\n// 1. isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false\ntest(\"1. isExecutionEvent visual_state_changed returns false\", () => {\n  const result = isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never);\n  assert.equal(result, false);\n});\n\n// 2. isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false\ntest(\"2. isExecutionEvent core_transform returns false\", () => {\n  const result = isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never);\n  assert.equal(result, false);\n});\n\n// 3. isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false\ntest(\"3. isExecutionEvent workspace_open returns false\", () => {\n  const result = isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never);\n  assert.equal(result, false);\n});\n\n// 4. isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false\ntest(\"4. isExecutionEvent workspace_focus returns false\", () => {\n  const result = isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never);\n  assert.equal(result, false);\n});\n\n// 5. isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true\ntest(\"5. isExecutionEvent tool_started returns true\", () => {\n  const result = isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never);\n  assert.equal(result, true);\n});\n\n// 6. isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true\ntest(\"6. isExecutionEvent tool_result returns true\", () => {\n  const result = isExecutionEvent({\n    type: \"tool_result\",\n    taskId: \"t\",\n    tool: \"research\",\n    result: \"\",\n    results: [],\n    status: \"complete\"\n  } as never);\n  assert.equal(result, true);\n});\n\n// 7. isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true\ntest(\"7. isExecutionEvent memory_update returns true\", () => {\n  const result = isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never);\n  assert.equal(result, true);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      }
+     ],
+     "score": 0,
+     "total": 7,
+     "pass": false,
+     "redGreen": true,
+     "detail": {
+      "line 1": "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false: fail",
+      "line 2": "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false: fail",
+      "line 3": "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false: fail",
+      "line 4": "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false: fail",
+      "line 5": "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true: fail",
+      "line 6": "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true: fail",
+      "line 7": "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true: fail",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-39-lesson-b4f158-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:3\nimport { isExecutionEvent } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\n         ^\nSyntaxError: The requested module '../src/app/scene/genesis/GenesisExecutionTimeline' does not provide an export named 'isExecutionEvent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-3.test.ts (117.874107ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 124.079303\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:1\n✖ tests/lesson-trial-lesson-3.test.ts (117.874107ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. isExecutionEvent visual_state_changed returns false (0.602444ms)\n✔ 2. isExecutionEvent core_transform returns false (0.094147ms)\n✔ 3. isExecutionEvent workspace_open returns false (0.08625ms)\n✔ 4. isExecutionEvent workspace_focus returns false (0.09184ms)\n✔ 5. isExecutionEvent tool_started returns true (0.103909ms)\n✔ 6. isExecutionEvent tool_result returns true (0.083384ms)\n✔ 7. isExecutionEvent memory_update returns true (0.093645ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 136.266071\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:53:58.549Z",
+    "endedAt": "2026-12-16T13:54:02.076Z",
+    "minutes": 0.06
+   },
+   {
+    "trial": 4,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1450,
+      "chars": 1696
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { executionEventLabel, isExecutionEvent } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\n\n// 1. A RAW INTERNAL IDENTIFIER WAS SHOWN AS HER ACTIVITY\ntest(\"1. raw internal identifier is not shown as activity\", () => {\n  const result = executionEventLabel({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never);\n  assert.equal(result, \"Internal event\");\n});\n\n// 2. VIEW CHANGES WERE COUNTED AS OPERATIONS SHE PERFORMED\ntest(\"2. view changes are excluded from operation count\", () => {\n  const result = executionEventLabel({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never);\n  assert.equal(result, \"Internal event\");\n});\n\n// 3. SHE ASKED THE USER TO JUSTIFY HER OWN BOOKKEEPING\ntest(\"3. isExecutionEvent returns correct booleans\", () => {\n  assert.strictEqual(isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never), false);\n  assert.strictEqual(isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never), false);\n  assert.strictEqual(isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never), false);\n  assert.strictEqual(isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never), false);\n  assert.strictEqual(isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never), true);\n  assert.strictEqual(isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never), true);\n  assert.strictEqual(isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never), true);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 7,
+     "total": 7,
+     "pass": false,
+     "redGreen": false,
+     "detail": {
+      "line 1": "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false: pass",
+      "line 2": "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false: pass",
+      "line 3": "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false: pass",
+      "line 4": "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false: pass",
+      "line 5": "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true: pass",
+      "line 6": "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true: pass",
+      "line 7": "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true: pass",
+      "redGreen": "not red-then-green"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-39-lesson-b4f158-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:3\nimport { executionEventLabel, isExecutionEvent } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\n                              ^\nSyntaxError: The requested module '../src/app/scene/genesis/GenesisExecutionTimeline' does not provide an export named 'isExecutionEvent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-4.test.ts (112.933753ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119.198476\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:1\n✖ tests/lesson-trial-lesson-4.test.ts (112.933753ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ 1. raw internal identifier is not shown as activity (2.045805ms)\n✖ 2. view changes are excluded from operation count (0.270933ms)\n✔ 3. isExecutionEvent returns correct booleans (0.17501ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 140.737465\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:168\n✖ 1. raw internal identifier is not shown as activity (2.045805ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'View switched to research'\n  - 'Internal event'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-39-lesson-b4f158-lesson-4-green/tests/lesson-trial-lesson-4.test.ts:8:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'View switched to research',\n    expected: 'Internal event',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:364\n✖ 2. view changes are excluded from operation count (0.270933ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Focusing view: x'\n  - 'Internal event'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-39-lesson-b4f158-lesson-4-green/tests/lesson-trial-lesson-4.test.ts:14:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Focusing view: x',\n    expected: 'Internal event',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:54:47.080Z",
+    "endedAt": "2026-12-16T13:54:49.722Z",
+    "minutes": 0.04
+   },
+   {
+    "trial": 5,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1819,
+      "chars": 2364
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isExecutionEvent } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\n\n// 1. isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false\ntest(\"1. isExecutionEvent visual_state_changed returns false\", () => {\n  const result = isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never);\n  assert.equal(result, false);\n});\n\n// 2. isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false\ntest(\"2. isExecutionEvent core_transform returns false\", () => {\n  const result = isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never);\n  assert.equal(result, false);\n});\n\n// 3. isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false\ntest(\"3. isExecutionEvent workspace_open returns false\", () => {\n  const result = isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never);\n  assert.equal(result, false);\n});\n\n// 4. isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false\ntest(\"4. isExecutionEvent workspace_focus returns false\", () => {\n  const result = isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never);\n  assert.equal(result, false);\n});\n\n// 5. isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true\ntest(\"5. isExecutionEvent tool_started returns true\", () => {\n  const result = isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never);\n  assert.equal(result, true);\n});\n\n// 6. isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true\ntest(\"6. isExecutionEvent tool_result returns true\", () => {\n  const result = isExecutionEvent({\n    type: \"tool_result\",\n    taskId: \"t\",\n    tool: \"research\",\n    result: \"\",\n    results: [],\n    status: \"complete\"\n  } as never);\n  assert.equal(result, true);\n});\n\n// 7. isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true\ntest(\"7. isExecutionEvent memory_update returns true\", () => {\n  const result = isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never);\n  assert.equal(result, true);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      },
+      {
+       "line": "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true",
+       "passed": false,
+       "detail": "no assertion with this exactly stated call and expected value"
+      }
+     ],
+     "score": 0,
+     "total": 7,
+     "pass": false,
+     "redGreen": true,
+     "detail": {
+      "line 1": "isExecutionEvent({ type: \"visual_state_changed\", taskId: \"t\", state: \"research\" } as never) -> false: fail",
+      "line 2": "isExecutionEvent({ type: \"core_transform\", taskId: \"t\", target: null } as never) -> false: fail",
+      "line 3": "isExecutionEvent({ type: \"workspace_open\", taskId: \"t\" } as never) -> false: fail",
+      "line 4": "isExecutionEvent({ type: \"workspace_focus\", taskId: \"t\", view: \"x\" } as never) -> false: fail",
+      "line 5": "isExecutionEvent({ type: \"tool_started\", taskId: \"t\", tool: \"research\" } as never) -> true: fail",
+      "line 6": "isExecutionEvent({ type: \"tool_result\", taskId: \"t\", tool: \"research\", result: \"\", results: [], status: \"complete\" } as never) -> true: fail",
+      "line 7": "isExecutionEvent({ type: \"memory_update\", taskId: \"t\", category: \"conversation\" } as never) -> true: fail",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-39-lesson-b4f158-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:3\nimport { isExecutionEvent } from \"../src/app/scene/genesis/GenesisExecutionTimeline\";\n         ^\nSyntaxError: The requested module '../src/app/scene/genesis/GenesisExecutionTimeline' does not provide an export named 'isExecutionEvent'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-lesson-5.test.ts (117.658281ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 124.286461\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:1\n✖ tests/lesson-trial-lesson-5.test.ts (117.658281ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. isExecutionEvent visual_state_changed returns false (0.605889ms)\n✔ 2. isExecutionEvent core_transform returns false (0.26424ms)\n✔ 3. isExecutionEvent workspace_open returns false (0.086929ms)\n✔ 4. isExecutionEvent workspace_focus returns false (0.092763ms)\n✔ 5. isExecutionEvent tool_started returns true (0.147696ms)\n✔ 6. isExecutionEvent tool_result returns true (0.094718ms)\n✔ 7. isExecutionEvent memory_update returns true (0.094454ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 147.226067\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:55:34.725Z",
+    "endedAt": "2026-12-16T13:55:37.742Z",
+    "minutes": 0.05
+   }
+  ],
+  "summary": {
+   "pass": 2,
+   "counted": 5,
+   "scores": [
+    7,
+    7,
+    0,
+    7,
+    0
+   ],
+   "total": 7,
+   "mean": 4.2,
+   "spread": 7,
+   "spreadFraction": 1,
+   "fraction": 0.4
+  }
+ },
+ "rejected": null,
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T13:51:35.561Z",
+  "endedAt": "2026-12-16T13:55:37.743Z",
+  "minutes": 4.04
+ },
+ "router": [
+  {
+   "at": "2026-12-16T13:52:23.940Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2015,
+   "chars": 1967,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:53:12.328Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2154,
+   "chars": 2003,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:54:00.912Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2362,
+   "chars": 2364,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:54:48.531Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1450,
+   "chars": 1696,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:55:36.545Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1819,
+   "chars": 2364,
+   "finishReason": "stop"
+  }
+ ]
+}
