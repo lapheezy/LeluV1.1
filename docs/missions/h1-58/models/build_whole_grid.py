@@ -19,9 +19,30 @@ sys.path.insert(0, HERE)
 import build_vest_solid as B  # noqa: E402
 import build_back_panel as P  # noqa: E402
 
-OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d12")
+OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d15/shell")
 U_TOTAL = 2.0 * B.WRAP_ARC_MM
 GRID = 2.5
+
+# D15 clean outline: straight hem z=0, round armhole cut that stops well
+# below the shoulder line, smooth scoop neck, no hanging strips.
+def clean_outline(n: int = 2400) -> np.ndarray:
+    right = [
+        (170.0, 0.0), (190.0, 60.0), (202.5, 160.0), (202.5, 300.0),
+        (202.5, 400.0), (202.5, 410.0), (195.0, 425.0), (178.0, 440.0),
+        (170.0, 455.0), (178.0, 470.0), (195.0, 485.0), (202.5, 500.0),
+        (202.5, 512.0), (190.0, 545.0), (160.0, 571.2),
+    ]
+    neck = [(120.0, 565.0), (80.0, 552.0), (40.0, 532.0), (0.0, 515.0)]
+    pts = right + neck + [(-x, z) for x, z in reversed(neck)] + [(-x, z) for x, z in reversed(right)]
+    poly = Polygon(pts).buffer(2.0, join_style=1).buffer(-2.0, join_style=1)
+    poly = max(poly.geoms, key=lambda g: g.area) if poly.geom_type != "Polygon" else poly
+    coords = np.asarray(poly.exterior.coords[:-1], float)
+    # resample evenly
+    d = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(np.vstack([coords, coords[:1]]), axis=0), axis=1))]
+    t = np.linspace(0.0, d[-1], n, endpoint=False)
+    x = np.interp(t, d, np.r_[coords[:, 0], coords[0, 0]])
+    z = np.interp(t, d, np.r_[coords[:, 1], coords[0, 1]])
+    return np.column_stack([x, z])
 
 
 def map_full(uz, profile, arc_tab, th_tab):
@@ -47,7 +68,7 @@ def xz_to_u(x, z, profile, arc_tab, th_tab, front=False):
 
 
 def domain_from_outline(profile, arc_tab, th_tab):
-    outline = B.outline_mm(B.M_POLY)
+    outline = clean_outline()
     poly = Polygon(outline)
     zs = np.arange(-1.0, B.HEIGHT_MM + 1.01, 2.0)
     quads = []
@@ -83,7 +104,7 @@ def sample_domain(dom, spacing):
 def build():
     profile = B.wrap_profile()
     arc_tab, th_tab = B._wrap_arc_table()
-    outline = B.outline_mm(B.M_POLY)
+    outline = clean_outline()
     dom = domain_from_outline(profile, arc_tab, th_tab)
     holes = []
     k = B.HEIGHT_MM / B.ROUND33_H_TOTAL
@@ -152,14 +173,6 @@ def build():
     outer.merge_vertices()
     if outer.face_normals[:, 1].mean() < 0:
         outer.invert()
-    # D12 bead collars: every boundary loop (42 holes + outer outline = 43)
-    # is raised 4 mm out of the surface along its normals in this same grid.
-    from collections import Counter as _Counter
-    ed = [tuple(sorted(e)) for e in outer.edges]
-    ec = _Counter(ed)
-    bverts = sorted({v for (a, b), n in ec.items() if n == 1 for v in (a, b)})
-    nrm0 = np.asarray(outer.vertex_normals, float)
-    outer.vertices[bverts] += 4.0 * nrm0[bverts]
     outer.fix_normals()
     nrm = np.asarray(outer.vertex_normals, float)
     inner_v = outer.vertices - nrm * B.THICKNESS_MM
@@ -206,15 +219,17 @@ def build():
 def main():
     os.makedirs(OUT, exist_ok=True)
     solid, cells, domain, outer = build()
-    stl = os.path.join(OUT, "vest-whole-grid-d12.stl")
+    stl = os.path.join(OUT, "vest-whole-grid-d15.stl")
     solid.export(stl)
     # Read the saved STL back from disk. Every reported number must come from
     # this read-back mesh, not from the in-memory build mesh.
     saved = trimesh.load(stl, force="mesh")
     parts = saved.split(only_watertight=False)
     stats = B.mesh_stats(saved)
-    report = {"solid": stl, "read_back": True, "inspect": {**stats, "components": len(parts)}, "cells": cells, "beads": 43, "bead_method": "raised collar in the same grid; boundary loops displaced 4 mm", "bead_loops": 43}
-    with open(os.path.join(OUT, "vest-whole-grid-d12-report.json"), "w") as fh:
+    report = {"solid": stl, "read_back": True, "inspect": {**stats, "components": len(parts)}, "cells": cells,
+              "armhole": {"centre_mm": [202.5, 455.0], "top_mm": 500.0, "shoulder_line_mm": 571.2, "gel_above_mm": 71.2},
+              "hem_mm": 0.0}
+    with open(os.path.join(OUT, "vest-whole-grid-d15-report.json"), "w") as fh:
         json.dump(report, fh, indent=2)
     print(json.dumps(report, indent=2))
 

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""D10 picture renderer for the whole-body grid vest."""
+"""D15 picture renderer for the whole-body grid vest.
+
+Whole views: 1.5 px per mm. Close-ups: 1500 x 1500 minimum, opening
+centred with a 10 mm margin, even light from both sides, scale bar.
+"""
 from __future__ import annotations
 
 import os
@@ -18,11 +22,27 @@ import build_back_panel as P  # noqa: E402
 import build_whole_grid as W  # noqa: E402
 import render_worker  # noqa: E402
 
-OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d10", "pics")
+OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d15", "pics")
 CANDIDATES = [
+    os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d15", "vest-whole-grid-d15.stl"),
+    os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d15", "vest-assembly.stl"),
+    os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d14", "vest-assembly.stl"),
+    os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d14", "vest-whole-grid-d14.stl"),
     os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d10", "vest-whole-grid-d10.stl"),
-    os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d9", "vest-whole-grid-d9.stl"),
 ]
+
+
+def _colours(mesh, forward, right, up, base=(182.0, 186.0, 194.0)):
+    fn = np.asarray(mesh.face_normals, float)
+    # Two lights, one from each side of the camera, so dark faces stay lit.
+    l1 = -forward + 0.45 * up + 0.55 * right
+    l2 = -forward - 0.20 * up - 0.55 * right
+    l1 = l1 / np.linalg.norm(l1)
+    l2 = l2 / np.linalg.norm(l2)
+    a = np.abs(fn @ l1)
+    b = np.abs(fn @ l2)
+    intensity = 0.30 + 0.42 * a + 0.34 * b
+    return np.clip(intensity[:, None] * np.array(base)[None, :], 0, 255).astype(np.uint8)
 
 
 def render_view(mesh, view, mm_per_px=1.0):
@@ -38,67 +58,65 @@ def render_view(mesh, view, mm_per_px=1.0):
     height = int(np.ceil(py.max() - py.min())) + 92
     sx = px + 46.0 - px.min()
     sy = 46.0 + py.max() - py
-    fn = np.asarray(mesh.face_normals, float)
-    light = -forward + 0.35 * up + 0.25 * right
-    light = light / np.linalg.norm(light)
-    shade = np.abs(fn @ light)
-    intensity = 0.25 + 0.75 * shade
-    colours = np.clip(intensity[:, None] * np.array([182.0, 186.0, 194.0])[None, :], 0, 255).astype(np.uint8)
+    colours = _colours(mesh, forward, right, up)
     triangles = np.stack([sx[faces], sy[faces]], axis=-1)
-    image, _painted = render_worker._rasterise(
-        triangles, (depth[faces[:, 0]], depth[faces[:, 1]], depth[faces[:, 2]]),
-        colours, width, height,
-    )
-    project = lambda p: (
-        float((p - centre) @ right / mm_per_px + 46.0 - px.min()),
-        float(46.0 + py.max() - float((p - centre) @ up / mm_per_px)),
-    )
-    return image, project
-
-
-def render_centered(mesh, view, centre, half_w, half_h, mm_per_px=1.0):
-    forward, right, up = view
-    vertices = np.asarray(mesh.vertices, float)
-    faces = np.asarray(mesh.faces, int)
-    local = vertices - centre
-    px = local @ right / mm_per_px
-    py = local @ up / mm_per_px
-    depth = local @ forward
-    width = int(np.ceil(2 * half_w))
-    height = int(np.ceil(2 * half_h))
-    sx = px + width / 2.0
-    sy = height / 2.0 - py
-    fn = np.asarray(mesh.face_normals, float)
-    light = -forward + 0.35 * up + 0.25 * right
-    light = light / np.linalg.norm(light)
-    intensity = 0.25 + 0.75 * np.abs(fn @ light)
-    colours = np.clip(intensity[:, None] * np.array([182.0, 186.0, 194.0])[None, :], 0, 255).astype(np.uint8)
     image, _ = render_worker._rasterise(
-        np.stack([sx[faces], sy[faces]], axis=-1),
-        (depth[faces[:, 0]], depth[faces[:, 1]], depth[faces[:, 2]]),
+        triangles, (depth[faces[:, 0]], depth[faces[:, 1]], depth[faces[:, 2]]),
         colours, width, height,
     )
     return image
 
 
-def decorate(image, title="", bar_mm=20):
-    crop = image
-    h, w = crop.shape[:2]
-    label = f"{bar_mm} mm  (1 px = 1 mm)"
-    (tw, _), _ = cv2.getTextSize(title, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 1)
-    (bw, _), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.45, 1)
-    canvas_w = max(w, tw + 24, bar_mm + bw + 50)
-    banner = np.full((32, canvas_w, 3), 28, dtype=np.uint8)
-    cv2.putText(banner, title, (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (235, 235, 235), 1, cv2.LINE_AA)
-    body = np.full((h, canvas_w, 3), 28, dtype=np.uint8)
-    body[:, :w] = crop
-    bar = np.full((38, canvas_w, 3), 28, dtype=np.uint8)
-    bx0, by0 = 14, 22
-    cv2.line(bar, (bx0, by0), (bx0 + bar_mm, by0), (255, 255, 255), 2)
-    for k in range(0, bar_mm + 1, max(bar_mm // 4, 1)):
-        cv2.line(bar, (bx0 + k, by0 - 7), (bx0 + k, by0 + 4), (255, 255, 255), 1)
-    cv2.putText(bar, label, (bx0 + bar_mm + 12, by0 + 3), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (235, 235, 235), 1, cv2.LINE_AA)
-    return np.vstack([banner, body, bar])
+def render_closeup(mesh, view, centre, half_w_mm, half_h_mm, min_px=1500):
+    """Render a centred close-up with a 10 mm margin already in half_w/half_h.
+
+    The image is at least min_px in both directions. The scale is chosen so
+    the opening fills the frame; the scale bar and label give the mm size.
+    """
+    forward, right, up = view
+    vertices = np.asarray(mesh.vertices, float)
+    faces = np.asarray(mesh.faces, int)
+    # Keep only faces near the opening so the python rasteriser stays quick.
+    pad = 4.0
+    rel_all = vertices - centre
+    near = (
+        (np.abs(rel_all @ right) <= half_w_mm + pad)
+        & (np.abs(rel_all @ up) <= half_h_mm + pad)
+    )
+    face_keep = near[faces].any(axis=1)
+    faces = faces[face_keep]
+    triangles_mesh = trimesh.Trimesh(vertices=vertices, faces=faces, process=False)
+    px_per_mm = max(min_px / (2.0 * half_w_mm), min_px / (2.0 * half_h_mm))
+    width = max(min_px, int(np.ceil(2.0 * half_w_mm * px_per_mm)))
+    height = max(min_px, int(np.ceil(2.0 * half_h_mm * px_per_mm)))
+    local = vertices - centre
+    sx = (local @ right) * px_per_mm + width / 2.0
+    sy = height / 2.0 - (local @ up) * px_per_mm
+    depth = local @ forward
+    colours = _colours(triangles_mesh, forward, right, up)
+    image, painted = render_worker._rasterise(
+        np.stack([sx[faces], sy[faces]], axis=-1),
+        (depth[faces[:, 0]], depth[faces[:, 1]], depth[faces[:, 2]]),
+        colours, width, height,
+    )
+    return image, px_per_mm, painted
+
+
+def decorate_closeup(image, title, px_per_mm, bar_mm=20):
+    h, w = image.shape[:2]
+    label = f"{bar_mm} mm bar   ({px_per_mm:.2f} px = 1 mm)"
+    banner = np.full((38, w, 3), 28, dtype=np.uint8)
+    cv2.putText(banner, title, (14, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (240, 240, 240), 1, cv2.LINE_AA)
+    footer = np.full((52, w, 3), 28, dtype=np.uint8)
+    x0, y0 = 18, 28
+    bar_px = int(round(bar_mm * px_per_mm))
+    cv2.line(footer, (x0, y0), (x0 + bar_px, y0), (255, 255, 255), 3)
+    for k in range(0, bar_mm + 1, 5):
+        xx = x0 + int(round(k * px_per_mm))
+        cv2.line(footer, (xx, y0 - 9), (xx, y0 + 5), (255, 255, 255), 1)
+    cv2.putText(footer, label, (x0 + bar_px + 16, y0 + 7), cv2.FONT_HERSHEY_SIMPLEX,
+                0.6, (235, 235, 235), 1, cv2.LINE_AA)
+    return np.vstack([banner, image, footer])
 
 
 def rim_points(opening, profile, arc_tab, th_tab):
@@ -109,6 +127,15 @@ def rim_points(opening, profile, arc_tab, th_tab):
     s = {4: 0.2, 8: 0.3766, 12: 0.3697, 13: 0.2}.get(opening, 1.0)
     uz = P.ellipse_uz(u0, zc, rr * s, ry_c * k * s, ang, n=192)
     return W.map_full(uz, profile, arc_tab, th_tab)
+
+
+def front_bay_points(profile, arc_tab, th_tab):
+    B.CUT_POLYS["front"].clear()
+    B.bay_cutters(120.0)
+    bay = np.asarray(B.CUT_POLYS["front"][0], float)
+    u = W.xz_to_u(bay[:, 0], bay[:, 1], profile, arc_tab, th_tab, True)
+    mapped = W.map_full(np.column_stack([u, bay[:, 1]]), profile, arc_tab, th_tab)
+    return mapped
 
 
 def main():
@@ -123,30 +150,52 @@ def main():
         "back": render_worker._camera("back", None, None, up_axis="z"),
         "3q": render_worker._camera(None, 35.0, 18.0, up_axis="z"),
     }
-    rendered = {}
     for name, cam in cams.items():
-        img, proj = render_view(mesh, cam, mm_per_px=1.0 / 1.5)
-        rendered[name] = (img, proj, cam)
-        path = os.path.join(OUT, f"step8d10-{name}.png")
+        img = render_view(mesh, cam, mm_per_px=1.0 / 1.5)
+        path = os.path.join(OUT, f"step8d15-{name}.png")
         cv2.imwrite(path, img[:, :, ::-1])
         print("wrote", path, img.shape[1], "x", img.shape[0], "mm_per_px", 1.0 / 1.5)
 
     profile = B.wrap_profile()
     arc_tab, th_tab = B._wrap_arc_table()
     back_cam = cams["back"]
+    fwd, right, up = back_cam
+    closeups = []
     for opening in (2, 4, 8):
         pts = rim_points(opening, profile, arc_tab, th_tab)
         centre = pts.mean(axis=0)
-        fwd, right, up = back_cam
         rel = pts - centre
         half_w = float(np.max(np.abs(rel @ right))) + 10.0
         half_h = float(np.max(np.abs(rel @ up))) + 10.0
-        img = render_centered(mesh, back_cam, centre, half_w, half_h, mm_per_px=1.0)
-        title = f"back opening {opening}  1:1  10 mm margin"
-        out = decorate(img, title=title)
-        path = os.path.join(OUT, f"step8d10-opening-{opening}-closeup.png")
+        img, ppm, painted = render_closeup(mesh, back_cam, centre, half_w, half_h, min_px=1500)
+        out = decorate_closeup(img, f"back opening {opening}  centred  10 mm margin", ppm)
+        path = os.path.join(OUT, f"step8d15-opening-{opening}-closeup.png")
         cv2.imwrite(path, out[:, :, ::-1])
-        print("wrote", path, out.shape[1], "x", out.shape[0])
+        print("wrote", path, out.shape[1], "x", out.shape[0], "px_per_mm", round(ppm, 3), "painted", painted)
+        closeups.append(path)
+
+    # one front bay close-up
+    front_cam = cams["front"]
+    fwd_f, right_f, up_f = front_cam
+    bay_xyz = front_bay_points(profile, arc_tab, th_tab)
+    centre = bay_xyz.mean(axis=0)
+    rel = bay_xyz - centre
+    half_w = float(np.max(np.abs(rel @ right_f))) + 10.0
+    half_h = float(np.max(np.abs(rel @ up_f))) + 10.0
+    img, ppm, painted = render_closeup(mesh, front_cam, centre, half_w, half_h, min_px=1500)
+    out = decorate_closeup(img, "front bay  centred  10 mm margin", ppm)
+    path = os.path.join(OUT, "step8d15-front-bay-closeup.png")
+    cv2.imwrite(path, out[:, :, ::-1])
+    print("wrote", path, out.shape[1], "x", out.shape[0], "px_per_mm", round(ppm, 3), "painted", painted)
+    closeups.append(path)
+
+    # Report the central opening pixel brightness so a black frame is obvious.
+    for path in closeups:
+        image = cv2.imread(path)
+        h, w = image.shape[:2]
+        centre_patch = image[h // 2 - 200:h // 2 + 200, w // 2 - 200:w // 2 + 200]
+        print("check", os.path.basename(path), image.shape[1], "x", image.shape[0],
+              "centre_mean", round(float(centre_patch.mean()), 1))
 
 
 if __name__ == "__main__":
