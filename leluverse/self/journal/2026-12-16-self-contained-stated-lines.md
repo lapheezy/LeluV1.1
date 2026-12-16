@@ -2,7 +2,7 @@
 date: 2026-12-16
 title: Make the stated lines self-contained, self-check them on both copies, then task 16 passes the bar
 by: Freebuff
-commits: pending
+commits: 12085ed1
 playbooks: h1-33-offline-local-runtime
 ---
 
