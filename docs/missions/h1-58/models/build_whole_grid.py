@@ -19,7 +19,7 @@ sys.path.insert(0, HERE)
 import build_vest_solid as B  # noqa: E402
 import build_back_panel as P  # noqa: E402
 
-OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d17/shell")
+OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d18/shell")
 U_TOTAL = 2.0 * B.WRAP_ARC_MM
 GRID = 2.5
 
@@ -34,8 +34,19 @@ def clean_outline(n: int = 2400) -> np.ndarray:
     ]
     neck = [(120.0, 565.0), (80.0, 552.0), (40.0, 532.0), (0.0, 515.0)]
     pts = right + neck + [(-x, z) for x, z in reversed(neck)] + [(-x, z) for x, z in reversed(right)]
-    poly = Polygon(pts).buffer(2.0, join_style=1).buffer(-2.0, join_style=1)
-    poly = max(poly.geoms, key=lambda g: g.area) if poly.geom_type != "Polygon" else poly
+    clean = Polygon(pts).buffer(2.0, join_style=1).buffer(-2.0, join_style=1)
+    # Use the real body silhouette below z=40 so the hem is narrow and
+    # follows the body, not a wide slab. Keep the clean armhole/neck shape
+    # above z=40.
+    body = Polygon(B.outline_mm(B.M_POLY))
+    lower_box = Polygon([(-400.0, 0.0), (400.0, 0.0), (400.0, 40.0), (-400.0, 40.0)])
+    upper_box = Polygon([(-400.0, 40.0), (400.0, 40.0), (400.0, 620.0), (-400.0, 620.0)])
+    lower = body.intersection(lower_box)
+    upper = clean.intersection(upper_box)
+    shape = unary_union([lower, upper]).buffer(2.0).buffer(-2.0)
+    poly = max(shape.geoms, key=lambda g: g.area) if shape.geom_type != "Polygon" else shape
+    if poly.is_empty:
+        poly = clean
     coords = np.asarray(poly.exterior.coords[:-1], float)
     # resample evenly
     d = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(np.vstack([coords, coords[:1]]), axis=0), axis=1))]
@@ -70,7 +81,7 @@ def xz_to_u(x, z, profile, arc_tab, th_tab, front=False):
 def domain_from_outline(profile, arc_tab, th_tab):
     outline = clean_outline()
     poly = Polygon(outline)
-    zs = np.arange(-1.0, B.HEIGHT_MM + 1.01, 2.0)
+    zs = np.arange(0.0, B.HEIGHT_MM + 0.01, 2.0)
     quads = []
     for z0, z1 in zip(zs[:-1], zs[1:]):
         sec = poly.intersection(LineString([(-400.0, 0.5 * (z0 + z1)), (400.0, 0.5 * (z0 + z1))]))
@@ -123,19 +134,30 @@ def build():
                              "radii_uz": [float(rr * s), float(ry_c * k * s)],
                              "angle_rad": float(ang)})
         cells.append({"opening": idx + 1, "scale": s, "width": round(2 * rr * s, 2), "height": round(2 * ry_c * k * s, 2)})
+    other_meta = []
+    def meta_from_poly(name, pts_uz, kind):
+        a = np.asarray(pts_uz, float)
+        c = a.mean(axis=0)
+        return {"name": name, "kind": kind, "centre_uz": [float(c[0]), float(c[1])],
+                "radii_uz": [float((a[:,0].max()-a[:,0].min())/2.0), float((a[:,1].max()-a[:,1].min())/2.0)],
+                "angle_rad": 0.0, "poly_uz": a.tolist()}
     B.CUT_POLYS["shoulder"].clear()
     B.shoulder_holes(120.0, outline)
-    for pts in B.CUT_POLYS["shoulder"]:
+    for si, pts in enumerate(B.CUT_POLYS["shoulder"]):
         pts = np.asarray(pts, float)
         for front in (False, True):
             uu = xz_to_u(pts[:, 0], pts[:, 1], profile, arc_tab, th_tab, front)
-            holes.append(Polygon(np.column_stack([uu, pts[:, 1]])))
+            uzp = np.column_stack([uu, pts[:, 1]])
+            holes.append(Polygon(uzp))
+            other_meta.append(meta_from_poly("shoulder-%02d-%s" % (si+1, "front" if front else "back"), uzp, "shoulder"))
     B.CUT_POLYS["front"].clear()
     B.bay_cutters(120.0)
-    for pts in B.CUT_POLYS["front"]:
+    for bi, pts in enumerate(B.CUT_POLYS["front"]):
         pts = np.asarray(pts, float)
         uu = xz_to_u(pts[:, 0], pts[:, 1], profile, arc_tab, th_tab, True)
-        holes.append(Polygon(np.column_stack([uu, pts[:, 1]])))
+        uzp = np.column_stack([uu, pts[:, 1]])
+        holes.append(Polygon(uzp))
+        other_meta.append(meta_from_poly("front-bay-%02d" % (bi+1), uzp, "front_bay"))
     hole_polys = [h.buffer(0) for h in holes if h.is_valid or True]
     hole_union = unary_union(hole_polys)
     domain = dom.difference(hole_union)
@@ -144,7 +166,7 @@ def build():
     boundary_pts = sample_domain(domain, 1.5)
     # interior grid points at about 3 mm spacing
     xs = np.arange(0.0, U_TOTAL + 0.01, GRID)
-    zs = np.arange(-1.0, B.HEIGHT_MM + 1.01, GRID)
+    zs = np.arange(0.0, B.HEIGHT_MM + 0.01, GRID)
     gx, gz = np.meshgrid(xs, zs)
     grid_pts = np.column_stack([gx.ravel(), gz.ravel()])
     from shapely import contains_xy
@@ -182,6 +204,31 @@ def build():
     outer_uz = p2u[_i]
     if outer.face_normals[:, 1].mean() < 0:
         outer.invert()
+    # New disc removal: delete only faces whose centre lies inside an
+    # opening ellipse and whose normal is within 5 degrees of the opening
+    # plane. This leaves the exact rim loop untouched.
+    if len(outer.faces):
+        fc_uz = outer_uz[outer.faces].mean(axis=1)
+        fn = np.asarray(outer.face_normals, float)
+        dead = np.zeros(len(outer.faces), bool)
+        eps = 0.25
+        ca5 = np.cos(np.radians(5.0))
+        for meta in opening_meta:
+            cx, cz = meta["centre_uz"]; rx, rz = meta["radii_uz"]; ang = meta["angle_rad"]
+            dx = fc_uz[:,0]-cx; dz = fc_uz[:,1]-cz
+            ca, sa = np.cos(-ang), np.sin(-ang)
+            lx = ca*dx - sa*dz; lz = sa*dx + ca*dz
+            q = np.sqrt((lx/max(rx,1e-9))**2 + (lz/max(rz,1e-9))**2)
+            du = map_full(np.array([[cx+eps, cz],[cx-eps, cz],[cx, cz+eps],[cx, cz-eps]]), profile, arc_tab, th_tab)
+            tu = du[0]-du[1]; tz = du[2]-du[3]
+            pn = np.cross(tu, tz); pn = pn/max(float(np.linalg.norm(pn)), 1e-12)
+            align = np.abs(fn @ pn) >= ca5
+            dead |= (q < 0.92) & align
+        if dead.any():
+            outer = trimesh.Trimesh(vertices=outer.vertices, faces=outer.faces[~dead], process=False)
+            outer.merge_vertices()
+            outer.remove_unreferenced_vertices()
+            print("disc filter removed faces:", int(dead.sum()))
     nrm = np.asarray(outer.vertex_normals, float)
     radial = outer.vertices - outer.vertices.mean(axis=0)
     if float((nrm * radial).sum(axis=1).mean()) < 0.0:
@@ -236,37 +283,84 @@ def build():
             bverts.add(uses[0][1]); bverts.add(uses[0][2])
     bverts = np.array(sorted(bverts), int)
     loops = []
-    for meta in opening_meta:
-        cx, cz = meta["centre_uz"]; rx, rz = meta["radii_uz"]; ang = meta["angle_rad"]
+    from shapely import contains_xy as _contains
+    def ellipse_sel(cx, cz, rx, rz, ang):
         pts = outer_uz[bverts]
         dx = pts[:, 0] - cx; dz = pts[:, 1] - cz
         ca, sa = np.cos(-ang), np.sin(-ang)
         lx = ca * dx - sa * dz; lz = sa * dx + ca * dz
         q = np.sqrt((lx / max(rx, 1e-9)) ** 2 + (lz / max(rz, 1e-9)) ** 2)
-        sel = bverts[np.abs(q - 1.0) < 0.25]
+        return bverts[np.abs(q - 1.0) < 0.25]
+    def ellipse_res(sel, cx, cz, rx, rz, ang):
         res = []
+        ca, sa = np.cos(-ang), np.sin(-ang)
         for vi in sel:
             u, z = outer_uz[vi]
             ddx = u - cx; ddz = z - cz
             llx = ca * ddx - sa * ddz; llz = sa * ddx + ca * ddz
             qq = np.sqrt((llx / max(rx, 1e-9)) ** 2 + (llz / max(rz, 1e-9)) ** 2)
-            # radial residual in mm from the exact ellipse
-            rloc = np.sqrt(llx * llx + llz * llz)
-            rscale = min(rx, rz)
-            res.append(float(abs(qq - 1.0) * rscale))
-        loops.append({"name": meta["name"], "opening": meta["opening"],
+            res.append(float(abs(qq - 1.0) * min(rx, rz)))
+        return res
+    def order_sel(sel, cx, cz, rx, rz, ang):
+        if len(sel) == 0: return sel
+        ca, sa = np.cos(-ang), np.sin(-ang)
+        d = outer_uz[sel] - np.array([cx, cz])
+        lx = ca*d[:,0] - sa*d[:,1]; lz = sa*d[:,0] + ca*d[:,1]
+        a = np.arctan2(lz/max(rz,1e-9), lx/max(rx,1e-9))
+        return sel[np.argsort(a)]
+    used_holes = set()
+    for meta in opening_meta:
+        cx, cz = meta["centre_uz"]; rx, rz = meta["radii_uz"]; ang = meta["angle_rad"]
+        sel = order_sel(ellipse_sel(cx, cz, rx, rz, ang), cx, cz, rx, rz, ang)
+        used_holes.update(int(v) for v in sel)
+        res = ellipse_res(sel, cx, cz, rx, rz, ang)
+        loops.append({"name": meta["name"], "kind": "back_opening", "opening": meta["opening"],
                       "centre_uz": meta["centre_uz"], "radii_uz": meta["radii_uz"],
                       "angle_rad": ang, "vertex_indices": [int(v) for v in sel],
-                      "vertex_count": int(len(sel)),
-                      "residuals_mm": res,
+                      "vertex_count": int(len(sel)), "residuals_mm": res,
                       "max_residual_mm": max(res) if res else None})
+    for meta in other_meta:
+        cx, cz = meta["centre_uz"]; rx, rz = meta["radii_uz"]; ang = meta["angle_rad"]
+        poly = Polygon(np.asarray(meta["poly_uz"], float))
+        outer_buf = poly.buffer(0.35); inner_buf = poly.buffer(-0.35)
+        pu = outer_uz[bverts]
+        mask = _contains(outer_buf, pu[:,0], pu[:,1]) & ~_contains(inner_buf, pu[:,0], pu[:,1])
+        sel = bverts[mask]
+        sel = order_sel(sel, cx, cz, rx, rz, ang)
+        used_holes.update(int(v) for v in sel)
+        res = ellipse_res(sel, cx, cz, rx, rz, ang)
+        loops.append({"name": meta["name"], "kind": meta["kind"],
+                      "centre_uz": meta["centre_uz"], "radii_uz": meta["radii_uz"],
+                      "angle_rad": ang, "vertex_indices": [int(v) for v in sel],
+                      "vertex_count": int(len(sel)), "residuals_mm": res,
+                      "max_residual_mm": max(res) if res else None})
+    # Exterior outline loop = boundary vertices not on any hole.
+    outline_sel = bverts[np.array([int(v) not in used_holes for v in bverts])]
+    oa = outer_uz[outline_sel]
+    oc = oa.mean(axis=0) if len(oa) else np.array([0.0, 0.0])
+    orad = [(oa[:,0].max()-oa[:,0].min())/2.0, (oa[:,1].max()-oa[:,1].min())/2.0] if len(oa) else [1.0,1.0]
+    outline_sel = order_sel(outline_sel, oc[0], oc[1], orad[0], orad[1], 0.0)
+    loops.append({"name": "outline", "kind": "outline", "centre_uz": [float(oc[0]), float(oc[1])],
+                  "radii_uz": [float(orad[0]), float(orad[1])], "angle_rad": 0.0,
+                  "vertex_indices": [int(v) for v in outline_sel], "vertex_count": int(len(outline_sel)),
+                  "residuals_mm": [], "max_residual_mm": None})
+    # Shape loops for pictures/checks: two armholes, neck, hem from the outline.
+    def add_shape(name, mask_fn):
+        sel = [int(v) for v in outline_sel if mask_fn(outer.vertices[v,0], outer_uz[v,1])]
+        loops.append({"name": name, "kind": "shape", "centre_uz": None, "radii_uz": None,
+                      "angle_rad": None, "vertex_indices": sel, "vertex_count": len(sel),
+                      "residuals_mm": [], "max_residual_mm": None})
+    add_shape("armhole-right", lambda x,z: x >= 150.0 and 405.0 <= z <= 505.0)
+    add_shape("armhole-left", lambda x,z: x <= -150.0 and 405.0 <= z <= 505.0)
+    add_shape("neck", lambda x,z: z >= 510.0 and abs(x) < 135.0)
+    add_shape("hem", lambda x,z: z <= 3.0)
     return solid, cells, domain, outer, loops
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     solid, cells, domain, outer, loops = build()
-    stl = os.path.join(OUT, "vest-whole-grid-d17.stl")
+    stl = os.path.join(OUT, "vest-whole-grid-d18.stl")
     solid.export(stl)
     # Read the saved STL back from disk. Every reported number must come from
     # this read-back mesh, not from the in-memory build mesh.
@@ -276,7 +370,7 @@ def main():
     report = {"solid": stl, "read_back": True, "inspect": {**stats, "components": len(parts)}, "cells": cells,
               "armhole": {"centre_mm": [202.5, 455.0], "top_mm": 500.0, "shoulder_line_mm": 571.2, "gel_above_mm": 71.2},
               "hem_mm": 0.0}
-    with open(os.path.join(OUT, "vest-whole-grid-d17-report.json"), "w") as fh:
+    with open(os.path.join(OUT, "vest-whole-grid-d18-report.json"), "w") as fh:
         json.dump(report, fh, indent=2)
     with open(os.path.join(OUT, "loops.json"), "w") as fh:
         json.dump({"shell": stl, "loops": loops}, fh, indent=2)
