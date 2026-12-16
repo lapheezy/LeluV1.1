@@ -1,0 +1,244 @@
+{
+  "triangles": 22720,
+  "vertices": 11336,
+  "watertight": true,
+  "winding_consistent": true,
+  "is_volume": true,
+  "components": 1,
+  "boundary_edges": 0,
+  "volume_mm3": 181825.2,
+  "bbox_mm": [
+    -208.92,
+    -0.92,
+    194.79,
+    217.94,
+    101.39,
+    505.51
+  ],
+  "cells": [
+    {
+      "opening": 1,
+      "u_mm": 59.0,
+      "z_mm": 255.91,
+      "scale": 1.0,
+      "width_u_mm": 64.6,
+      "height_z_mm": 47.97,
+      "cell_u_mm": [
+        25.02,
+        92.98
+      ],
+      "cell_z_mm": [
+        228.37,
+        283.45
+      ]
+    },
+    {
+      "opening": 2,
+      "u_mm": 219.0,
+      "z_mm": 257.16,
+      "scale": 1.0,
+      "width_u_mm": 76.2,
+      "height_z_mm": 57.12,
+      "cell_u_mm": [
+        179.39,
+        258.61
+      ],
+      "cell_z_mm": [
+        224.82,
+        289.5
+      ]
+    },
+    {
+      "opening": 3,
+      "u_mm": 349.9,
+      "z_mm": 251.75,
+      "scale": 1.0,
+      "width_u_mm": 67.0,
+      "height_z_mm": 42.7,
+      "cell_u_mm": [
+        314.34,
+        385.46
+      ],
+      "cell_z_mm": [
+        227.23,
+        276.27
+      ]
+    },
+    {
+      "opening": 4,
+      "u_mm": 462.8,
+      "z_mm": 249.39,
+      "scale": 0.7006,
+      "width_u_mm": 50.16,
+      "height_z_mm": 35.74,
+      "cell_u_mm": [
+        435.6,
+        490.0
+      ],
+      "cell_z_mm": [
+        228.5,
+        270.29
+      ]
+    },
+    {
+      "opening": 5,
+      "u_mm": 28.8,
+      "z_mm": 335.76,
+      "scale": 1.0,
+      "width_u_mm": 61.8,
+      "height_z_mm": 46.3,
+      "cell_u_mm": [
+        -3.23,
+        60.83
+      ],
+      "cell_z_mm": [
+        308.39,
+        363.13
+      ]
+    },
+    {
+      "opening": 6,
+      "u_mm": 182.8,
+      "z_mm": 328.83,
+      "scale": 1.0,
+      "width_u_mm": 68.4,
+      "height_z_mm": 41.87,
+      "cell_u_mm": [
+        148.95,
+        216.65
+      ],
+      "cell_z_mm": [
+        301.33,
+        356.33
+      ]
+    },
+    {
+      "opening": 7,
+      "u_mm": 326.7,
+      "z_mm": 329.8,
+      "scale": 1.0,
+      "width_u_mm": 55.0,
+      "height_z_mm": 34.1,
+      "cell_u_mm": [
+        296.94,
+        356.46
+      ],
+      "cell_z_mm": [
+        309.86,
+        349.74
+      ]
+    },
+    {
+      "opening": 8,
+      "u_mm": 449.7,
+      "z_mm": 321.34,
+      "scale": 1.0,
+      "width_u_mm": 54.6,
+      "height_z_mm": 35.77,
+      "cell_u_mm": [
+        420.18,
+        479.22
+      ],
+      "cell_z_mm": [
+        300.54,
+        342.15
+      ]
+    },
+    {
+      "opening": 9,
+      "u_mm": 95.7,
+      "z_mm": 418.38,
+      "scale": 1.0,
+      "width_u_mm": 52.0,
+      "height_z_mm": 35.21,
+      "cell_u_mm": [
+        67.91,
+        123.49
+      ],
+      "cell_z_mm": [
+        397.28,
+        439.49
+      ]
+    },
+    {
+      "opening": 10,
+      "u_mm": 219.0,
+      "z_mm": 416.3,
+      "scale": 1.0,
+      "width_u_mm": 62.4,
+      "height_z_mm": 43.25,
+      "cell_u_mm": [
+        186.56,
+        251.44
+      ],
+      "cell_z_mm": [
+        390.47,
+        442.14
+      ]
+    },
+    {
+      "opening": 11,
+      "u_mm": 294.8,
+      "z_mm": 407.16,
+      "scale": 1.0,
+      "width_u_mm": 53.0,
+      "height_z_mm": 36.88,
+      "cell_u_mm": [
+        266.05,
+        323.55
+      ],
+      "cell_z_mm": [
+        385.87,
+        428.44
+      ]
+    },
+    {
+      "opening": 12,
+      "u_mm": 459.6,
+      "z_mm": 395.09,
+      "scale": 0.984,
+      "width_u_mm": 57.46,
+      "height_z_mm": 33.83,
+      "cell_u_mm": [
+        429.2,
+        490.0
+      ],
+      "cell_z_mm": [
+        374.34,
+        415.85
+      ]
+    },
+    {
+      "opening": 13,
+      "u_mm": 21.7,
+      "z_mm": 459.14,
+      "scale": 0.6464,
+      "width_u_mm": 39.69,
+      "height_z_mm": 23.66,
+      "cell_u_mm": [
+        0.0,
+        43.4
+      ],
+      "cell_z_mm": [
+        443.8,
+        474.49
+      ]
+    },
+    {
+      "opening": 14,
+      "u_mm": 380.2,
+      "z_mm": 454.57,
+      "scale": 1.0,
+      "width_u_mm": 51.6,
+      "height_z_mm": 35.49,
+      "cell_u_mm": [
+        353.39,
+        407.01
+      ],
+      "cell_z_mm": [
+        432.33,
+        476.81
+      ]
+    }
+  ]
+}
