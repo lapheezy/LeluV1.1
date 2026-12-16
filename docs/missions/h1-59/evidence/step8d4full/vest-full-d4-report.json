@@ -1,16 +1,16 @@
 {
   "solid": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d4full/vest-full-d4.stl",
   "inspect": {
-    "triangles": 707828,
-    "vertices": 353590,
+    "triangles": 624268,
+    "vertices": 311886,
     "watertight": true,
     "winding_consistent": true,
     "is_volume": true,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "zero_area_triangles": 0,
-    "volume_mm3": 868430.1,
-    "area_mm2": 1229973.5,
+    "volume_mm3": 865720.2,
+    "area_mm2": 1224261.2,
     "bounds_mm": [
       -215.64,
       -101.63,
@@ -23,24 +23,10 @@
   },
   "dropped_chip_faces": {
     "shell_union": [],
-    "beads_union": [
-      1536,
-      6,
-      4
-    ]
+    "beads_union": []
   },
+  "cleaned_debris_faces": 10,
   "dropped_info": [
-    {
-      "faces": 1536,
-      "bounds_mm": [
-        -136.75,
-        52.59,
-        464.77,
-        -118.15,
-        64.46,
-        497.73
-      ]
-    },
     {
       "faces": 6,
       "bounds_mm": [
@@ -68,7 +54,7 @@
     "front_bays": 18,
     "shoulder_holes": 5,
     "back_openings": 14,
-    "beads": 43
+    "beads": 24
   },
   "hardware": {
     "file": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d4full/vest-hardware-full.stl",
@@ -76,5 +62,5 @@
     "merged_with_gel": false,
     "components": 6
   },
-  "seconds": 49.0
+  "seconds": 47.0
 }

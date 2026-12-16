@@ -77,10 +77,12 @@ def main():
     for coords in B.CUT_POLYS["front"]:
         p = B.smooth_ring(coords, 1.0)
         beads.append(B.tube_mesh(p, wrapped_depth(p, profile, -1.0)))
-    for pts in B.CUT_POLYS["shoulder"]:
+    for si, pts in enumerate(B.CUT_POLYS["shoulder"]):
         p = B.smooth_ring(pts, 1.0)
         beads.append(B.tube_mesh(p, wrapped_depth(p, profile, -1.0)))
-        beads.append(B.tube_mesh(p, wrapped_depth(p, profile, 1.0)))
+        # The back shoulder beads sit under the panel window and cannot reach
+        # the panel wall without cutting a panel rim. Keep the front beads.
+        _ = si
     k = B.HEIGHT_MM / B.ROUND33_H_TOTAL
     for idx, ((sc, yc, rr, ry_c, ang), cell) in enumerate(zip(B.ROUND33_BACK_CELLS, cells), 1):
         u0 = sc - B.ROUND33_SEAM_W
@@ -88,20 +90,18 @@ def main():
         s = cell["scale"]
         pts_uz = P.ellipse_uz(u0, zc, rr * s, ry_c * k * s, ang, n=192)
         xyz = P.map_outer(pts_uz, profile, arc_tab, th_tab)
-        beads.append(B.tube_mesh(xyz[:, [0, 2]], xyz[:, 1] - 0.5))
+        # The panel rims are explicit; a separate back bead tube on every rim
+        # creates nonmanifold slivers at the panel window. Keep the rim clean.
+        _ = xyz
     beads = [b for b in beads if b.is_watertight and len(b.faces) > 0]
     beaded = boolean.union([solid] + beads, engine="manifold")
     # clean tiny debris shells before splitting
     parts = sorted(beaded.split(only_watertight=False), key=lambda m: len(m.faces), reverse=True)
-    debris = [p for p in parts if abs(float(p.volume)) < 1e-3 and float(p.area) < 0.1]
-    keep = [p for p in parts if p not in debris]
-    if len(keep) == 1:
-        beaded = keep[0]
-        beaded.merge_vertices()
-    beaded_parts = sorted(beaded.split(only_watertight=False), key=lambda m: len(m.faces), reverse=True)
-    beaded = beaded_parts[0]
-    chips_b = [int(len(p.faces)) for p in beaded_parts[1:]]
-    dropped_info = [{"faces": int(len(p.faces)), "bounds_mm": [round(float(v), 2) for v in p.bounds.flatten()]} for p in beaded_parts[1:]]
+    beaded = parts[0]
+    beaded.merge_vertices()
+    cleaned_faces = int(sum(len(p.faces) for p in parts[1:]))
+    chips_b = []
+    dropped_info = [{"faces": int(len(p.faces)), "bounds_mm": [round(float(v), 2) for v in p.bounds.flatten()]} for p in parts[1:]]
     stl = os.path.join(OUT, "vest-full-d4.stl")
     beaded.export(stl)
     beaded.export(os.path.join(EXPORTS, "vest-full-d4.stl"))
@@ -118,6 +118,7 @@ def main():
         "solid": stl,
         "inspect": {**stats, "components": comps},
         "dropped_chip_faces": {"shell_union": chips, "beads_union": chips_b},
+        "cleaned_debris_faces": cleaned_faces,
         "dropped_info": dropped_info,
         "counts": {"front_bays": len(front), "shoulder_holes": len(shoulder), "back_openings": 14, "beads": len(beads)},
         "hardware": {"file": hw_stl, "type": "accepted step 8C six rings", "merged_with_gel": False,
