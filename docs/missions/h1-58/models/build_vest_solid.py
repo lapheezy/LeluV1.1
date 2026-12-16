@@ -942,12 +942,20 @@ def render_step8a_views(stl_path: str, out_dir: str) -> list[dict]:
 
 # ------------------------------------------------------------------ step 5/6
 
-def tube_mesh(poly_xz: np.ndarray, depth: float, radius: float = BEAD_RADIUS_MM, sides: int = 8) -> trimesh.Trimesh:
-    """Closed round tube swept along a closed planar path in the XZ plane."""
+def tube_mesh(poly_xz: np.ndarray, depth, radius: float = BEAD_RADIUS_MM, sides: int = 8) -> trimesh.Trimesh:
+    """Closed round tube swept along a closed path in the XZ plane.
+
+    ``depth`` may be a scalar or one Y value per path point. A per-point depth
+    lets the bead follow the real tapered front/back skin instead of floating
+    on a fixed plane.
+    """
     pts = np.asarray(poly_xz, float)
     if np.allclose(pts[0], pts[-1]):
         pts = pts[:-1]
     n = len(pts)
+    dep = np.full(n, float(depth)) if np.isscalar(depth) else np.asarray(depth, float)
+    if len(dep) != n:
+        raise ValueError("depth must be a scalar or one value per path point")
     t = np.roll(pts, -1, axis=0) - np.roll(pts, 1, axis=0)
     ln = np.linalg.norm(t, axis=1, keepdims=True)
     t = t / np.maximum(ln, 1e-9)
@@ -955,7 +963,7 @@ def tube_mesh(poly_xz: np.ndarray, depth: float, radius: float = BEAD_RADIUS_MM,
     ang = np.linspace(0.0, 2.0 * np.pi, sides, endpoint=False)
     ca, sa = np.cos(ang), np.sin(ang)
     vx = pts[:, None, 0] + radius * ca[None, :] * nrm[:, 0:1]
-    vy = np.full((n, sides), depth) + radius * sa[None, :]
+    vy = dep[:, None] + radius * sa[None, :]
     vz = pts[:, None, 1] + radius * ca[None, :] * nrm[:, 1:2]
     verts = np.stack([vx, vy, vz], axis=-1).reshape(-1, 3)
     i = np.arange(n)
@@ -982,25 +990,77 @@ def smooth_ring(poly_xz: np.ndarray, radius: float, segs: int = 6) -> np.ndarray
     return np.asarray(q.exterior.coords)[:-1]
 
 
-def add_beads(solid: trimesh.Trimesh, outline: np.ndarray, half: float) -> tuple[trimesh.Trimesh, list[trimesh.Trimesh]]:
-    """1.5 mm bead along the outer outline and around every opening rim."""
+def pillow_surface_depth(points_xz: np.ndarray, outline: np.ndarray, half: float) -> np.ndarray:
+    """Outer front/back skin |Y| at XZ points of the flat pillow solid.
+
+    The pillow has flat caps at |Y| = half over the TAPER-scaled outline, and
+    sloped loft skin from the cap (scale TAPER) to the mid ring (scale 1) at
+    Y = 0. A flat-plane bead at |Y| = half floats off the sloped skin near the
+    sides; this returns the real skin depth for every path point.
+    """
+    from shapely.geometry import Point
+    from shapely.prepared import prep
+
+    poly = prep(Polygon(outline))
+    out = np.empty(len(points_xz), float)
+    for k, (x, z) in enumerate(np.asarray(points_xz, float)):
+        q_cap = Point(x / TAPER, Y_MID + (z - Y_MID) / TAPER)
+        if poly.contains(q_cap):
+            out[k] = half
+            continue
+        lo, hi = TAPER, 1.0
+        for _ in range(28):
+            mid = 0.5 * (lo + hi)
+            q = Point(x / mid, Y_MID + (z - Y_MID) / mid)
+            if poly.contains(q):
+                hi = mid
+            else:
+                lo = mid
+        s = 0.5 * (lo + hi)
+        out[k] = half * (1.0 - s) / (1.0 - TAPER)
+    return out
+
+
+def add_beads(solid: trimesh.Trimesh, outline: np.ndarray, half: float) -> tuple[trimesh.Trimesh, list[trimesh.Trimesh], list[int], int]:
+    """1.5 mm bead along the outer outline and around every opening rim.
+
+    Bead paths use the raw cutter XZ coordinates (the coordinates the cutters
+    actually cut) and the real pillow skin depth at each point. The old version
+    applied TAPER a second time to the opening paths and put every bead on the
+    fixed |Y| = half plane, which detached a front-bay bead and a shoulder-hole
+    bead from the tapered skin.
+    """
     beads = [tube_mesh(smooth_ring(outline, 1.5), 0.0)]
     for coords in CUT_POLYS["front"]:
-        p = _ring(smooth_ring(coords, 1.0), 0.0, TAPER)[:, [0, 2]]
-        beads.append(tube_mesh(p, -half))
+        p = smooth_ring(coords, 1.0)
+        dep = pillow_surface_depth(p, outline, half)
+        beads.append(tube_mesh(p, -dep))
     for pts in CUT_POLYS["back"]:
-        p = _ring(smooth_ring(pts, 1.0), 0.0, TAPER)[:, [0, 2]]
-        beads.append(tube_mesh(p, half))
+        p = smooth_ring(pts, 1.0)
+        dep = pillow_surface_depth(p, outline, half)
+        beads.append(tube_mesh(p, dep))
     for pts in CUT_POLYS["shoulder"]:
-        p = _ring(smooth_ring(pts, 1.0), 0.0, TAPER)[:, [0, 2]]
-        beads.append(tube_mesh(p, -half))
-        beads.append(tube_mesh(p, half))
+        p = smooth_ring(pts, 1.0)
+        dep = pillow_surface_depth(p, outline, half)
+        beads.append(tube_mesh(p, -dep))
+        beads.append(tube_mesh(p, dep))
     beads = [b for b in beads if b.is_watertight and len(b.faces) > 0]
     from trimesh import boolean
 
     beaded = boolean.union([solid] + beads, engine="manifold")
+    # The manifold union can leave micro-shell boolean debris (6 and 4 faces,
+    # volume < 1e-7 mm3, area < 0.002 mm2) that is not a bead or a solid part.
+    # Remove only such numerical shells before splitting, so every real part
+    # stays in the single main solid.
+    parts = sorted(beaded.split(only_watertight=False), key=lambda m: len(m.faces), reverse=True)
+    debris = [p for p in parts if abs(float(p.volume)) < 1e-4 and float(p.area) < 0.01]
+    cleaned = int(sum(len(p.faces) for p in debris))
+    keep = [p for p in parts if p not in debris]
+    if len(keep) == 1:
+        beaded = keep[0]
+        beaded.merge_vertices()
     beaded, chips = drop_small_parts(beaded)
-    return beaded, beads, chips
+    return beaded, beads, chips, cleaned
 
 
 def hardware_mesh() -> tuple[trimesh.Trimesh, list[dict]]:
@@ -1141,13 +1201,14 @@ def build_all(out_dir: str) -> dict:
     export(solid, os.path.join(out_dir, "vest-solid.stl"))
 
     # ---- step 5: 1.5 mm gel walls + 1.5 mm bead along outline and every opening
-    beaded, beads, chips_b = add_beads(solid, outline, half)
+    beaded, beads, chips_b, zero_b = add_beads(solid, outline, half)
     export(beaded, os.path.join(out_dir, "vest-step5-bead.stl"))
     REPORT["step5_beads"] = {
         "solid": mesh_stats(beaded),
         "wall_mm": THICKNESS_MM,
         "bead_diameter_mm": round(2.0 * BEAD_RADIUS_MM, 2),
         "beads": len(beads),
+        "boolean_debris_faces_cleaned": zero_b,
         "dropped_chip_faces": chips_b,
     }
 
