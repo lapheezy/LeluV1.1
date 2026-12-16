@@ -1,0 +1,5 @@
+D46 SHAPE JUDGE — assigned executive agent (Auditor)
+
+Shoulders: FAIL — the right shoulder reads as a smooth strip inside the shoulder line and gel outside the reference outline is 0.0 mm2 front and back, but the left shoulder top still shows a folded flap in the front and three-quarter views, and the back neckline/shoulder rim is still scalloped and folded. Measured largest shoulder-strip face angle is 93.51 deg at (-138.7, -66.2, 540.1), showing a remaining crease.
+Fit: PASS — front and back panels sit on the torso with no side gap in the three-quarter view. At 20 points the gel-to-torso distance is min 0.175 mm, mean 0.221 mm, max 0.305 mm (limit 2 mm). Mesh keeps 15 + 15 traced holes, 1 component, watertight, 0 boundary, 0 nonmanifold (101,136 triangles).
+Final verdict: FAIL (fit passes, shoulders fail).
