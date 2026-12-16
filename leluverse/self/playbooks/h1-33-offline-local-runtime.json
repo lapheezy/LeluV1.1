@@ -243,6 +243,19 @@
         "If the lesson arm misses the bar, print for each failed trial the failing assertion, the actual value and what the fix commit does; state the literal -> expected value pairing when the model guesses one value for all literals.",
         "Render and photograph with `scripts/h1-33/lesson-trial-view37.ts` -> `docs/missions/h1-33/evidence/lesson-trial-part37.html` into `docs/missions/h1-33/shots/part37-*.png`."
       ]
+    },
+    {
+      "id": "state-the-red-green-lines-and-score-only-those",
+      "title": "State each red/green line from the fix test and score only those lines; lock one lane with --lane and stop on refusal",
+      "kind": "rule",
+      "why": "Measured 2026-12-16 (`h1-38-task13`, locked lane groq:gpt-oss-120b / openai/gpt-oss-120b): task 13 (`fd087e97`, parent `ecf576fa`, `useIntegration.ts`, shape duration rounding) had fixture broken exit 1 / good exit 0, 3 stated lines copied from `tests/formatDuration.test.ts` (`formatDuration(60000) -> '1m 0s'`, `119500 -> '1m 59s'`, `3599600 -> '59m 59s'`), prompt check PASS in both prompts, all 10 trials on the one lane, wall 9.44 min. Control 3,3,3,3,3 = 5/5 = 1.00 pass and lesson 3,3,3,3,3 = 5/5 = 1.00 pass, spreads 0 and 0: **NOT PASS** because control 1.00 > 0.20 and gap 0.00 is not bigger than spread 0.00. Stating the exact lines made the control arm pass too.",
+      "steps": [
+        "Copy the stated lines with `expectedLines` / `directAssertions` from the fix commit's own test: each direct `assert.equal` or `assert.strictEqual(fn(literal args), literal expected)` becomes `call -> expected`; write them into the brief and the prompt, print the list before the trials and check both prompts contain every line exactly (`promptCheck`).",
+        "Score with `scoreStatedLines`: one pass/fail per stated line, exact call and value, quotes/whitespace normalised; a trial passes only when every line passes and the test is red on the broken copy and green on the good copy. Keep lesson-09 unedited and fill its type placeholder with only the module types the fix test imports (`testedTypeImports`).",
+        "Lock the day's lane with `--lane <id>` (no probe, no fallback, one-lane router); on any non-ok call stop the whole run, store the refusal words word for word and exit with partial evidence; keep a cut reply retried; run all 10 trials on the one lane even when control passes more than once because the bar judges both arms.",
+        "Use one call per 60 s and report every trial with per-line pass/fail, total score and minutes, plus each arm's spread and the 9.44 min wall clock; if the bar is not met (here control 1.00 > 0.20 and gap 0.00 not > spread 0.00), state NOT PASS in the first line and give the numbers.",
+        "Render and photograph with `scripts/h1-33/lesson-trial-view38.ts` -> `docs/missions/h1-33/evidence/lesson-trial-part38.html` into `docs/missions/h1-33/shots/part38-*.png`."
+      ]
     }
   ]
 }

@@ -35,9 +35,9 @@ import {
   mineTask,
   moduleSpecifier,
   moduleTests,
-  scoreTestFile,
+  scoreStatedLines,
   type MinedTask,
-  type TrialScore,
+  type StatedLineScore,
 } from "../../src/core/engineering/LessonTrial.ts";
 import { LESSON_09, lessonText } from "../../src/core/engineering/LessonStore.ts";
 import { createIsolatedCopyFactory } from "../../plugins/isolatedCopy.ts";
@@ -60,7 +60,11 @@ const TRIALS = Number(arg("trials", "5"));
 const ARM = arg("arm", "both");
 const SCREEN = process.argv.includes("--screen");
 const FIRST_LANE = arg("from-lane", "");
+const LANE_ID = arg("lane", "");
+const STRICT_LANE = LANE_ID.length > 0;
 const PACE_MS = Number(arg("pace-ms", "60000"));
+const STARTED_MS = Date.now();
+const STARTED_AT = new Date(STARTED_MS).toISOString();
 const MAX_CALLS_PER_TRIAL = 3;
 /** Groq's free tier allows 8000 tokens per minute; a short pause keeps each call on lane 1. */
 const RETRY_WAIT_MS = PACE_MS;
@@ -70,6 +74,15 @@ if (!FIX || !MODULE) throw new Error("--fix <commit> and --path <module> are req
 
 const BRIEF_MODE = arg("brief", "contract");
 
+function lessonFor(task: MinedTask): string {
+  return lessonText(LESSON_09, {
+    module: moduleSpecifier(task),
+    names: task.exports.join(", "),
+    types: task.testedTypes && task.testedTypes.length > 0 ? task.testedTypes.join(", ") : "<types>",
+    importLine: importLine(task, task.testedNames),
+  });
+}
+
 let lockedLane: (typeof PART35_LANES)[number] | null = null;
 let router = createReasoningRouter({
   lanes: PART35_LANES,
@@ -78,8 +91,23 @@ let router = createReasoningRouter({
   cloudTimeoutMs: 45_000,
 });
 
-/** PART 37 fault 1: one lane and one model for every trial of the whole part. */
+/** PART 37/38 — one lane and one model for every trial of the whole part. */
 async function lockLane(): Promise<void> {
+  if (LANE_ID) {
+    const lane = PART35_LANES.find((candidate) => candidate.id === LANE_ID);
+    if (!lane) throw new Error(`--lane ${LANE_ID} is not one of PART35_LANES`);
+    lockedLane = lane;
+    router = createReasoningRouter({
+      lanes: [lane],
+      allowCloud: true,
+      localTimeoutMs: 300_000,
+      cloudTimeoutMs: 45_000,
+    });
+    process.stdout.write(
+      `[${LABEL}] LOCKED LANE: ${lane.id} (${lane.model}) — fixed by --lane; every trial runs on this lane only, no fallback\n`,
+    );
+    return;
+  }
   const probe = createReasoningRouter({
     lanes: PART35_LANES,
     allowCloud: true,
@@ -161,6 +189,16 @@ interface CallRecord {
   error?: string;
 }
 
+class RefusalStop extends Error {
+  constructor(
+    readonly record: CallRecord,
+    readonly arm: "control" | "lesson",
+    readonly trial: number,
+  ) {
+    super(`refusal in ${arm} trial ${trial}: ${record.error ?? "unknown"}`);
+  }
+}
+
 interface TrialRecord {
   trial: number;
   arm: "control" | "lesson";
@@ -169,23 +207,28 @@ interface TrialRecord {
   calls: CallRecord[];
   refusals: CallRecord[];
   testFile: string;
-  score: TrialScore | null;
+  score: StatedLineScore | null;
   red: RunResult | null;
   green: RunResult | null;
   counted: boolean;
+  startedAt: string;
+  endedAt: string;
+  minutes: number;
   note?: string;
 }
 
+function emptyStatedScore(task: MinedTask, note: string): StatedLineScore {
+  const lines = (task.expectedLines ?? []).map((line) => ({ line, passed: false, detail: note }));
+  const detail: Record<string, string> = {};
+  lines.forEach((line, index) => {
+    detail[`line ${index + 1}`] = `${line.line}: fail (${note})`;
+  });
+  detail.redGreen = note;
+  return { lines, score: 0, total: lines.length, pass: false, redGreen: false, detail };
+}
+
 async function ask(task: MinedTask, arm: "control" | "lesson", trial: number): Promise<{ text: string; calls: CallRecord[]; refusals: CallRecord[] }> {
-  const lesson =
-    arm === "lesson"
-      ? lessonText(LESSON_09, {
-          module: moduleSpecifier(task),
-          names: task.exports.join(", "),
-          types: task.types.join(", "),
-          importLine: importLine(task, task.testedNames),
-        })
-      : undefined;
+  const lesson = arm === "lesson" ? lessonFor(task) : undefined;
   if (lesson) {
     process.stdout.write(`[${LABEL}] ${arm} trial ${trial}: the injected lesson text (${lesson.length} chars):\n${lesson}\n`);
   }
@@ -229,33 +272,38 @@ async function ask(task: MinedTask, arm: "control" | "lesson", trial: number): P
       refusals.push(record);
       continue;
     }
+    record.error = record.error ?? "empty reply";
     refusals.push(record);
     process.stdout.write(
-      `[${LABEL}] ${arm} trial ${trial} call ${attempt}: lane ${record.lane} (${record.model}) REFUSED word for word: ${JSON.stringify(record.error ?? "empty reply")}\n`,
+      `[${LABEL}] ${arm} trial ${trial} call ${attempt}: lane ${record.lane} (${record.model}) REFUSED word for word: ${JSON.stringify(record.error)}\n`,
     );
+    if (STRICT_LANE) throw new RefusalStop(record, arm, trial);
   }
   return { text: "", calls, refusals };
 }
 
-async function runArm(task: MinedTask, arm: "control" | "lesson"): Promise<TrialRecord[]> {
-  const records: TrialRecord[] = [];
+async function runArm(task: MinedTask, arm: "control" | "lesson", records: TrialRecord[]): Promise<TrialRecord[]> {
   let trial = 0;
   let guard = 0;
   while (trial < TRIALS && guard < TRIALS * 6) {
     guard += 1;
     trial += 1;
     if (trial > 1) await sleep(RETRY_WAIT_MS);
+    const trialStartedMs = Date.now();
+    const startedAt = new Date(trialStartedMs).toISOString();
     const { text, calls, refusals } = await ask(task, arm, trial);
     const answered = calls[calls.length - 1] ?? { lane: "(none)", model: "(none)" };
     if (!text) {
       const cutOnly = refusals.length > 0 && refusals.every((refusal) => refusal.error === "reply cut at the token ceiling");
-      if (!cutOnly) {
+      if (!cutOnly && !STRICT_LANE) {
         // Every call was refused by a provider: never counted as a trial; try the trial again.
         process.stdout.write(`[${LABEL}] ${arm} trial ${trial}: all 3 calls refused by a provider; not counted as a trial, trial retried\n`);
         trial -= 1;
         continue;
       }
       // The writer's own replies were cut at the token ceiling in all 3 calls: count the trial as a fail.
+      const endedMs = Date.now();
+      const score = emptyStatedScore(task, "no usable reply after 3 calls: cut at the token ceiling");
       records.push({
         trial,
         arm,
@@ -264,19 +312,27 @@ async function runArm(task: MinedTask, arm: "control" | "lesson"): Promise<Trial
         calls,
         refusals,
         testFile: "",
-        score: { checks: { numbered: false, blocks: false, strings: false, importType: false, redGreen: false }, score: 0, pass: false, detail: { numbered: "no usable reply", blocks: "no usable reply", strings: "no usable reply", importType: "no usable reply", redGreen: "no usable reply" } },
+        score,
         red: null,
         green: null,
         counted: true,
+        startedAt,
+        endedAt: new Date(endedMs).toISOString(),
+        minutes: Number(((endedMs - trialStartedMs) / 60_000).toFixed(2)),
         note: "no usable reply after 3 calls: refused or cut at the token ceiling",
       });
+      process.stdout.write(
+        `[${LABEL}] ${arm} trial ${trial}: lane ${answered.lane} (${answered.model}) score ${score.score}/${score.total} fail — no usable reply after 3 calls\n`,
+      );
       continue;
     }
     const testFile = extractTestFile(text);
     const testPath = `tests/lesson-trial-${arm}-${trial}.test.ts`;
     const red = await runTest(`${LABEL}-${arm}-${trial}-red`, task, task.parentText, testPath, testFile);
     const green = await runTest(`${LABEL}-${arm}-${trial}-green`, task, task.fixText, testPath, testFile);
-    const score = scoreTestFile(task, testFile, !red.ok && green.ok);
+    const score = scoreStatedLines(task.expectedLines ?? [], testFile, !red.ok && green.ok);
+    const endedMs = Date.now();
+    const minutes = Number(((endedMs - trialStartedMs) / 60_000).toFixed(2));
     records.push({
       trial,
       arm,
@@ -289,45 +345,95 @@ async function runArm(task: MinedTask, arm: "control" | "lesson"): Promise<Trial
       red,
       green,
       counted: true,
+      startedAt,
+      endedAt: new Date(endedMs).toISOString(),
+      minutes,
     });
     process.stdout.write(
-      `[${LABEL}] ${arm} trial ${trial}: lane ${answered.lane} (${answered.model}) score ${score.score}/5 ` +
-        `${score.pass ? "PASS" : "fail"} — ${Object.entries(score.detail).map(([key, value]) => `${key}: ${value}`).join("; ")}\n`,
+      `[${LABEL}] ${arm} trial ${trial}: lane ${answered.lane} (${answered.model}) score ${score.score}/${score.total} ` +
+        `${score.pass ? "PASS" : "fail"} — ` +
+        `${score.lines.map((line, index) => `line ${index + 1} ${line.passed ? "pass" : "fail"}: ${line.line}`).join("; ")}; ` +
+        `redGreen: ${score.redGreen} (red exit ${red.exitCode}, green exit ${green.exitCode}); minutes ${minutes}\n`,
     );
   }
   return records;
 }
 
-function summary(records: TrialRecord[]): { pass: number; counted: number; scores: number[]; spread: number; fraction: number } {
+function summary(records: TrialRecord[]): {
+  pass: number;
+  counted: number;
+  scores: number[];
+  total: number;
+  mean: number;
+  spread: number;
+  spreadFraction: number;
+  fraction: number;
+} {
   const counted = records.filter((record) => record.counted);
   const scores = counted.map((record) => record.score!.score);
+  const totals = counted.map((record) => record.score!.total);
+  const total = totals.length ? Math.max(...totals) : 0;
   const pass = counted.filter((record) => record.score!.pass).length;
+  const spread = scores.length ? Math.max(...scores) - Math.min(...scores) : 0;
+  const mean = scores.length ? scores.reduce((sum, value) => sum + value, 0) / scores.length : 0;
   return {
     pass,
     counted: counted.length,
     scores,
-    spread: scores.length ? Math.max(...scores) - Math.min(...scores) : 0,
+    total,
+    mean,
+    spread,
+    spreadFraction: total > 0 ? spread / total : 0,
     fraction: counted.length ? pass / counted.length : 0,
   };
 }
 
 const mined =
-  BRIEF_MODE === "contract" ? mineContractTask(ROOT, FIX, MODULE, TASK_ID) : { ...mineTask(ROOT, FIX, MODULE, TASK_ID), apiSentences: [] as string[], literalSentences: [] as string[] };
+  BRIEF_MODE === "contract"
+    ? mineContractTask(ROOT, FIX, MODULE, TASK_ID)
+    : { ...mineTask(ROOT, FIX, MODULE, TASK_ID), apiSentences: [] as string[], lineSentences: [] as string[], expectedLines: [] as string[] };
 const task: MinedTask = mined;
+const statedLines = mined.expectedLines;
+const lessonForTask = lessonFor(task);
+const controlPrompt = buildTrialPrompt(task);
+const lessonPrompt = buildTrialPrompt(task, lessonForTask);
+const promptCheck = {
+  lines: statedLines.map((line) => ({
+    line,
+    control: controlPrompt.includes(line),
+    lesson: lessonPrompt.includes(line),
+  })),
+  controlAll: statedLines.length > 0 && statedLines.every((line) => controlPrompt.includes(line)),
+  lessonAll: statedLines.length > 0 && statedLines.every((line) => lessonPrompt.includes(line)),
+};
 process.stdout.write(
   `[${LABEL}] mined ${task.id}: parent ${task.parent} → fix ${task.fix}; module ${task.path}; its test ${task.testPath}\n` +
     `[${LABEL}] brief mode: ${BRIEF_MODE}\n` +
-    `[${LABEL}] brief: ${task.brief.replace(/\n+/g, " ").slice(0, 600)}\n` +
+    `[${LABEL}] brief: ${task.brief.replace(/\n+/g, " ").slice(0, 700)}\n` +
     `[${LABEL}] API sentences (state the public name and signature):\n` +
     (mined.apiSentences.length ? mined.apiSentences.map((sentence) => `  [API] ${sentence}`).join("\n") : "  (none)") +
     "\n" +
-    `[${LABEL}] literal sentences (state the expected literal text):\n` +
-    (mined.literalSentences.length ? mined.literalSentences.map((sentence) => `  [LITERAL] ${sentence}`).join("\n") : "  (none)") +
+    `[${LABEL}] STATED LINES (${statedLines.length}) — literal arguments -> expected return value on the good copy, copied from ${task.testPath}:\n` +
+    (statedLines.length ? statedLines.map((line, index) => `  ${index + 1}. ${line}`).join("\n") : "  (none)") +
     "\n" +
+    `[${LABEL}] prompt check: every stated line appears in the writer's control prompt: ${promptCheck.controlAll ? "PASS" : "FAIL"}; in the writer's lesson prompt: ${promptCheck.lessonAll ? "PASS" : "FAIL"}\n` +
     `[${LABEL}] ${task.requirements.length} requirement sentence(s):\n` +
     task.requirements.map((sentence, index) => `  ${index + 1}. ${sentence}`).join("\n") +
     "\n",
 );
+if (statedLines.length === 0) {
+  process.stdout.write(`[${LABEL}] no stated lines were copied from ${task.testPath}; the brief cannot state red and green.\n`);
+  process.exit(3);
+}
+if (!promptCheck.controlAll || !promptCheck.lessonAll) {
+  const missing = promptCheck.lines.filter((entry) => !entry.control || !entry.lesson);
+  process.stdout.write(
+    `[${LABEL}] PROMPT CHECK FAILED — the writer's prompt is missing: ${missing
+      .map((entry) => `${entry.line} (control ${entry.control ? "yes" : "NO"}, lesson ${entry.lesson ? "yes" : "NO"})`)
+      .join("; ")}\n`,
+  );
+  process.exit(3);
+}
 
 /* ------------------------- the fixture check ------------------------- */
 
@@ -369,36 +475,62 @@ if (!fixtureOk) {
 
 /* --------------------- one lane for the whole part --------------------- */
 
+const control: TrialRecord[] = [];
+const lesson: TrialRecord[] = [];
+let rejected: string | null = null;
+let stopped: { arm: string; trial: number; lane: string; model: string; error: string; at: string } | null = null;
 await lockLane();
 
 /* ----------------------------- the arms ----------------------------- */
 
-const control = ARM === "control" || ARM === "both" || SCREEN ? await runArm(task, "control") : [];
-const controlSummary = summary(control);
-process.stdout.write(
-  `[${LABEL}] control: ${controlSummary.pass}/${controlSummary.counted} pass, scores ${controlSummary.scores.join(",")} = ${controlSummary.fraction.toFixed(2)}, spread ${controlSummary.spread}\n`,
-);
-
-let lesson: TrialRecord[] = [];
-let lessonSummary = { pass: 0, counted: 0, scores: [] as number[], spread: 0, fraction: 0 };
-let rejected: string | null = null;
-if (SCREEN) {
-  if (controlSummary.pass > 1) {
-    rejected = `control passed ${controlSummary.pass} of ${controlSummary.counted}; a task must fail at least 4 of 5`;
-    process.stdout.write(`[${LABEL}] REJECTED: ${rejected}\n`);
-  }
-} else if (ARM === "lesson" || ARM === "both") {
-  if (controlSummary.pass > 1) {
-    rejected = `control passed ${controlSummary.pass} of ${controlSummary.counted}; a task must fail at least 4 of 5, so the lesson arm was not run`;
-    process.stdout.write(`[${LABEL}] REJECTED: ${rejected}\n`);
-  } else {
-    lesson = await runArm(task, "lesson");
-    lessonSummary = summary(lesson);
+try {
+  if (ARM === "control" || ARM === "both" || SCREEN) await runArm(task, "control", control);
+  const cs = summary(control);
+  process.stdout.write(
+    `[${LABEL}] control: ${cs.pass}/${cs.counted} pass, scores ${cs.scores.join(",") || "(none)"} = ${cs.fraction.toFixed(2)}, mean ${cs.mean.toFixed(2)}/${cs.total}, spread ${cs.spread} (${cs.spreadFraction.toFixed(2)} of ${cs.total})\n`,
+  );
+  if (SCREEN) {
+    if (cs.pass > 1) {
+      rejected = `control passed ${cs.pass} of ${cs.counted}; a task must fail at least 4 of 5`;
+      process.stdout.write(`[${LABEL}] REJECTED: ${rejected}\n`);
+    }
+  } else if (ARM === "lesson" || ARM === "both") {
+    // PART 38: the bar is judged on both arms, so the lesson arm runs even when
+    // the control arm has already missed the 0.20 pass bar. The control fail
+    // rate is measured and printed first.
+    await sleep(RETRY_WAIT_MS);
+    await runArm(task, "lesson", lesson);
+    const ls = summary(lesson);
     process.stdout.write(
-      `[${LABEL}] lesson: ${lessonSummary.pass}/${lessonSummary.counted} pass, scores ${lessonSummary.scores.join(",")} = ${lessonSummary.fraction.toFixed(2)}, spread ${lessonSummary.spread}\n`,
+      `[${LABEL}] lesson: ${ls.pass}/${ls.counted} pass, scores ${ls.scores.join(",") || "(none)"} = ${ls.fraction.toFixed(2)}, mean ${ls.mean.toFixed(2)}/${ls.total}, spread ${ls.spread} (${ls.spreadFraction.toFixed(2)} of ${ls.total})\n`,
     );
   }
+} catch (error) {
+  if (error instanceof RefusalStop) {
+    stopped = {
+      arm: error.arm,
+      trial: error.trial,
+      lane: error.record.lane,
+      model: error.record.model,
+      error: error.record.error ?? "unknown",
+      at: new Date().toISOString(),
+    };
+    process.stdout.write(
+      `[${LABEL}] STOPPED: ${error.arm} trial ${error.trial} refused on lane ${error.record.lane} (${error.record.model}) — no other lane tried. REFUSED word for word: ${JSON.stringify(stopped.error)}\n`,
+    );
+  } else {
+    throw error;
+  }
 }
+
+const controlSummary = summary(control);
+const lessonSummary = summary(lesson);
+const endedMs = Date.now();
+const wallMinutes = Number(((endedMs - STARTED_MS) / 60_000).toFixed(2));
+process.stdout.write(
+  `[${LABEL}] end: control ${controlSummary.pass}/${controlSummary.counted} pass (scores ${controlSummary.scores.join(",") || "(none)"}, spread ${controlSummary.spread}); ` +
+    `lesson ${lessonSummary.pass}/${lessonSummary.counted} pass (scores ${lessonSummary.scores.join(",") || "(none)"}, spread ${lessonSummary.spread}); wall ${wallMinutes} min\n`,
+);
 
 const evidence = {
   at: new Date().toISOString(),
@@ -413,30 +545,23 @@ const evidence = {
     requirements: task.requirements,
     exports: task.exports,
     types: task.types,
+    expectedLines: statedLines,
   },
   writer: {
     lanes: PART35_LANES,
     lockedLane: lockedLane ? { id: lockedLane.id, model: lockedLane.model, backend: lockedLane.backend } : null,
     policy: (await router.describe()).policy,
   },
-  contract: { apiSentences: mined.apiSentences, literalSentences: mined.literalSentences },
+  promptCheck,
+  contract: {
+    apiSentences: mined.apiSentences,
+    lineSentences: mined.lineSentences,
+    expectedLines: statedLines,
+  },
   lesson: {
     id: LESSON_09.id,
-    text: (() => {
-      const text = lessonText(LESSON_09, {
-        module: moduleSpecifier(task),
-        names: task.exports.join(", "),
-        types: task.types.join(", "),
-        importLine: importLine(task, task.testedNames),
-      });
-      return text;
-    })(),
-    chars: lessonText(LESSON_09, {
-      module: moduleSpecifier(task),
-      names: task.exports.join(", "),
-      types: task.types.join(", "),
-      importLine: importLine(task, task.testedNames),
-    }).length,
+    text: lessonForTask,
+    chars: lessonForTask.length,
   },
   fixture: {
     ok: fixtureOk,
@@ -446,9 +571,12 @@ const evidence = {
   control: { records: control, summary: controlSummary },
   lessonArm: { records: lesson, summary: lessonSummary },
   rejected,
+  stopped,
+  wall: { startedAt: STARTED_AT, endedAt: new Date(endedMs).toISOString(), minutes: wallMinutes },
   router: router.ledger(),
 };
 mkdirSync(EVIDENCE, { recursive: true });
 const out = path.join(EVIDENCE, `lesson-trial-${LABEL}.json`);
 writeFileSync(out, JSON.stringify(evidence, null, 1), "utf8");
 process.stdout.write(`[${LABEL}] evidence: ${path.relative(ROOT, out)}\n`);
+if (stopped) process.exit(4);

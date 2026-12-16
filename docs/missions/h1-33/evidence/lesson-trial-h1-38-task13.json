@@ -1,0 +1,942 @@
+{
+ "at": "2026-12-16T13:36:40.421Z",
+ "label": "h1-38-task13",
+ "task": {
+  "id": "task-13",
+  "fix": "fd087e97",
+  "parent": "ecf576fa43c108473bed3874c8597c37a38ab9b9",
+  "path": "src/app/scene/genesis/integration/useIntegration.ts",
+  "testPath": "tests/formatDuration.test.ts",
+  "brief": "Fix the sixty-second duration, and watch the run that does it\n\nformatDuration rounded its seconds part alone, so it printed \"1m 60s\" for 119,500 ms and\n\"59m 60s\" for 3,599,600 ms; HEAD still had that defect. Her offline 7B run fixed it in four\nsmall calls (file, range, replacement, test), the range header guard refused her first claim of\n\"whole\" and her second answer was right, and the change is in the tree: 3 added, 1 removed. Her\ntest is red on HEAD's source, green with her fix, red under a mutation of her line; in the\nrepository her test, the integration test and the project typecheck all exit 0.\n\nThe run can now be watched while it runs: WorkflowDeps.onAttribution lets the harness append\neach recorded step, and evidence/live-run.html polls that file. My own bound was the reason a\nfirst run failed: a 48-token ask at 1.55 tokens/s was cut off at the old 120 s floor while the\nlane was still reading its prompt, so the floor is now 240 s and an aborted small call is asked\nonce more with twice the bound.\n\nThe public API, same name and signature: export function formatDuration(ms: number | null | undefined): string.\n\nOn the good copy, the test must assert these lines (each gives the literal arguments and the expected return value, copied from the fix commit's own test):\n- formatDuration(60000) -> '1m 0s'\n- formatDuration(119500) -> '1m 59s'\n- formatDuration(3599600) -> '59m 59s'",
+  "requirements": [
+   "formatDuration rounded its seconds part alone, so it printed \"1m 60s\" for 119,500 ms and \"59m 60s\" for 3,599,600 ms; HEAD still had that defect.",
+   "The public API, same name and signature: export function formatDuration(ms: number | null | undefined): string.",
+   "The test must assert formatDuration(60000) -> '1m 0s'.",
+   "The test must assert formatDuration(119500) -> '1m 59s'.",
+   "The test must assert formatDuration(3599600) -> '59m 59s'."
+  ],
+  "exports": [
+   "normaliseFinding",
+   "remediationFor",
+   "scannerPosture",
+   "verificationOf",
+   "formatDuration",
+   "relativeTime",
+   "healthLabel",
+   "healthColor",
+   "MIN_POLL_MS",
+   "useIntegrationResource",
+   "postJson"
+  ],
+  "types": [
+   "HealthState",
+   "ServiceProbe",
+   "IntegrationStatus",
+   "Finding",
+   "ScanReport",
+   "DecisionRecord",
+   "SecurityPayload",
+   "EngineeringPayload",
+   "TraceSpanView",
+   "TraceView",
+   "TracesPayload",
+   "VoicePayload",
+   "ProviderStatus",
+   "Posture",
+   "Resource"
+  ],
+  "expectedLines": [
+   "formatDuration(60000) -> '1m 0s'",
+   "formatDuration(119500) -> '1m 59s'",
+   "formatDuration(3599600) -> '59m 59s'"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "formatDuration(60000) -> '1m 0s'",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "formatDuration(119500) -> '1m 59s'",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "formatDuration(3599600) -> '59m 59s'",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function formatDuration(ms: number | null | undefined): string."
+  ],
+  "lineSentences": [
+   "The test must assert formatDuration(60000) -> '1m 0s'.",
+   "The test must assert formatDuration(119500) -> '1m 59s'.",
+   "The test must assert formatDuration(3599600) -> '59m 59s'."
+  ],
+  "expectedLines": [
+   "formatDuration(60000) -> '1m 0s'",
+   "formatDuration(119500) -> '1m 59s'",
+   "formatDuration(3599600) -> '59m 59s'"
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { formatDuration } from \"../src/app/scene/genesis/integration/useIntegration\";\n// import type { <types> } from \"../src/app/scene/genesis/integration/useIntegration\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 880
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "✔ formatDuration handles 60 seconds correctly (0.617491ms)\n✖ formatDuration handles 119500 milliseconds correctly (1.20372ms)\n✖ formatDuration handles 3599600 milliseconds correctly (0.261553ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 166.717074\n\n✖ failing tests:\n\ntest at tests/formatDuration.test.ts:1:254\n✖ formatDuration handles 119500 milliseconds correctly (1.20372ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1m 60s' !== '1m 59s'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-fixture-red/tests/formatDuration.test.ts:12:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1m 60s',\n    expected: '1m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/formatDuration.test.ts:1:373\n✖ formatDuration handles 3599600 milliseconds correctly (0.261553ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '59m 60s'\n  - '59m 59s'\n         ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-fixture-red/tests/formatDuration.test.ts:16:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '59m 60s',\n    expected: '59m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ formatDuration handles 60 seconds correctly (0.586673ms)\n✔ formatDuration handles 119500 milliseconds correctly (0.110452ms)\n✔ formatDuration handles 3599600 milliseconds correctly (0.086874ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 166.04705\n"
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 877,
+      "chars": 851
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport { formatDuration } from \"../src/app/scene/genesis/integration/useIntegration\";\nimport type {\n  HealthState,\n  ServiceProbe,\n  IntegrationStatus,\n  Finding,\n  ScanReport,\n  DecisionRecord,\n  SecurityPayload,\n  EngineeringPayload,\n  TraceSpanView,\n  TraceView,\n  TracesPayload,\n  VoicePayload,\n  ProviderStatus,\n  Posture,\n  Resource,\n} from \"../src/app/scene/genesis/integration/useIntegration\";\n\ntest(\"formatDuration should format exact minute boundary\", () => {\n  assert.equal(formatDuration(60000), \"1m 0s\");\n});\n\ntest(\"formatDuration should not round seconds to 60\", () => {\n  assert.equal(formatDuration(119500), \"1m 59s\");\n});\n\ntest(\"formatDuration should handle just under an hour correctly\", () => {\n  assert.equal(formatDuration(3599600), \"59m 59s\");\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "formatDuration(60000) -> '1m 0s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(119500) -> '1m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(3599600) -> '59m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 3,
+     "total": 3,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "formatDuration(60000) -> '1m 0s': pass",
+      "line 2": "formatDuration(119500) -> '1m 59s': pass",
+      "line 3": "formatDuration(3599600) -> '59m 59s': pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ formatDuration should format exact minute boundary (0.590044ms)\n✖ formatDuration should not round seconds to 60 (1.226049ms)\n✖ formatDuration should handle just under an hour correctly (0.273872ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 164.687774\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:255\n✖ formatDuration should not round seconds to 60 (1.226049ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1m 60s' !== '1m 59s'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-control-1-red/tests/lesson-trial-control-1.test.ts:28:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1m 60s',\n    expected: '1m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-1.test.ts:1:361\n✖ formatDuration should handle just under an hour correctly (0.273872ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '59m 60s'\n  - '59m 59s'\n         ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-control-1-red/tests/lesson-trial-control-1.test.ts:32:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '59m 60s',\n    expected: '59m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ formatDuration should format exact minute boundary (0.59264ms)\n✔ formatDuration should not round seconds to 60 (0.093029ms)\n✔ formatDuration should handle just under an hour correctly (0.086937ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 162.339728\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:27:15.582Z",
+    "endedAt": "2026-12-16T13:27:17.849Z",
+    "minutes": 0.04
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 961,
+      "chars": 851
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport { formatDuration } from \"../src/app/scene/genesis/integration/useIntegration\";\nimport type {\n  HealthState,\n  ServiceProbe,\n  IntegrationStatus,\n  Finding,\n  ScanReport,\n  DecisionRecord,\n  SecurityPayload,\n  EngineeringPayload,\n  TraceSpanView,\n  TraceView,\n  TracesPayload,\n  VoicePayload,\n  ProviderStatus,\n  Posture,\n  Resource,\n} from \"../src/app/scene/genesis/integration/useIntegration\";\n\ntest(\"formatDuration should format exact minute boundary\", () => {\n  assert.equal(formatDuration(60000), \"1m 0s\");\n});\n\ntest(\"formatDuration should not round seconds to 60\", () => {\n  assert.equal(formatDuration(119500), \"1m 59s\");\n});\n\ntest(\"formatDuration should handle just under an hour correctly\", () => {\n  assert.equal(formatDuration(3599600), \"59m 59s\");\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "formatDuration(60000) -> '1m 0s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(119500) -> '1m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(3599600) -> '59m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 3,
+     "total": 3,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "formatDuration(60000) -> '1m 0s': pass",
+      "line 2": "formatDuration(119500) -> '1m 59s': pass",
+      "line 3": "formatDuration(3599600) -> '59m 59s': pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ formatDuration should format exact minute boundary (0.598842ms)\n✖ formatDuration should not round seconds to 60 (1.246258ms)\n✖ formatDuration should handle just under an hour correctly (0.285897ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 161.849379\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:255\n✖ formatDuration should not round seconds to 60 (1.246258ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1m 60s' !== '1m 59s'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-control-2-red/tests/lesson-trial-control-2.test.ts:28:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1m 60s',\n    expected: '1m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-2.test.ts:1:361\n✖ formatDuration should handle just under an hour correctly (0.285897ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '59m 60s'\n  - '59m 59s'\n         ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-control-2-red/tests/lesson-trial-control-2.test.ts:32:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '59m 60s',\n    expected: '59m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ formatDuration should format exact minute boundary (0.584455ms)\n✔ formatDuration should not round seconds to 60 (0.100717ms)\n✔ formatDuration should handle just under an hour correctly (0.088613ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 165.840059\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:28:17.852Z",
+    "endedAt": "2026-12-16T13:28:20.110Z",
+    "minutes": 0.04
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 907,
+      "chars": 711
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { formatDuration } from \"../src/app/scene/genesis/integration/useIntegration\";\nimport type {\n  HealthState,\n  ServiceProbe,\n  IntegrationStatus,\n  Finding,\n  ScanReport,\n  DecisionRecord,\n  SecurityPayload,\n  EngineeringPayload,\n  TraceSpanView,\n  TraceView,\n  TracesPayload,\n  VoicePayload,\n  ProviderStatus,\n  Posture,\n  Resource,\n} from \"../src/app/scene/genesis/integration/useIntegration\";\n\ntest(\"formatDuration correctly formats minute‑second durations\", (t) => {\n  assert.equal(formatDuration(60000), \"1m 0s\");\n  assert.equal(formatDuration(119500), \"1m 59s\");\n  assert.equal(formatDuration(3599600), \"59m 59s\");\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "formatDuration(60000) -> '1m 0s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(119500) -> '1m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(3599600) -> '59m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 3,
+     "total": 3,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "formatDuration(60000) -> '1m 0s': pass",
+      "line 2": "formatDuration(119500) -> '1m 59s': pass",
+      "line 3": "formatDuration(3599600) -> '59m 59s': pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ formatDuration correctly formats minute‑second durations (1.599321ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 323.060851\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:148\n✖ formatDuration correctly formats minute‑second durations (1.599321ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1m 60s' !== '1m 59s'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-control-3-red/tests/lesson-trial-control-3.test.ts:24:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1m 60s',\n    expected: '1m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ formatDuration correctly formats minute‑second durations (0.585793ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 332.611811\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:29:20.113Z",
+    "endedAt": "2026-12-16T13:29:22.607Z",
+    "minutes": 0.04
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 645,
+      "chars": 699
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport { formatDuration } from \"../src/app/scene/genesis/integration/useIntegration\";\nimport type {\n  HealthState,\n  ServiceProbe,\n  IntegrationStatus,\n  Finding,\n  ScanReport,\n  DecisionRecord,\n  SecurityPayload,\n  EngineeringPayload,\n  TraceSpanView,\n  TraceView,\n  TracesPayload,\n  VoicePayload,\n  ProviderStatus,\n  Posture,\n  Resource,\n} from \"../src/app/scene/genesis/integration/useIntegration\";\n\ntest(\"formatDuration handles edge cases correctly\", (t) => {\n  assert.equal(formatDuration(60000), \"1m 0s\");\n  assert.equal(formatDuration(119500), \"1m 59s\");\n  assert.equal(formatDuration(3599600), \"59m 59s\");\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "formatDuration(60000) -> '1m 0s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(119500) -> '1m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(3599600) -> '59m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 3,
+     "total": 3,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "formatDuration(60000) -> '1m 0s': pass",
+      "line 2": "formatDuration(119500) -> '1m 59s': pass",
+      "line 3": "formatDuration(3599600) -> '59m 59s': pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ formatDuration handles edge cases correctly (1.733119ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 345.166473\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:148\n✖ formatDuration handles edge cases correctly (1.733119ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1m 60s' !== '1m 59s'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-control-4-red/tests/lesson-trial-control-4.test.ts:25:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1m 60s',\n    expected: '1m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ formatDuration handles edge cases correctly (0.604085ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 318.594918\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:30:22.609Z",
+    "endedAt": "2026-12-16T13:30:24.856Z",
+    "minutes": 0.04
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 786,
+      "chars": 851
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport { formatDuration } from \"../src/app/scene/genesis/integration/useIntegration\";\nimport type {\n  HealthState,\n  ServiceProbe,\n  IntegrationStatus,\n  Finding,\n  ScanReport,\n  DecisionRecord,\n  SecurityPayload,\n  EngineeringPayload,\n  TraceSpanView,\n  TraceView,\n  TracesPayload,\n  VoicePayload,\n  ProviderStatus,\n  Posture,\n  Resource,\n} from \"../src/app/scene/genesis/integration/useIntegration\";\n\ntest(\"formatDuration should format exact minute boundary\", () => {\n  assert.equal(formatDuration(60000), \"1m 0s\");\n});\n\ntest(\"formatDuration should not round seconds to 60\", () => {\n  assert.equal(formatDuration(119500), \"1m 59s\");\n});\n\ntest(\"formatDuration should handle just under an hour correctly\", () => {\n  assert.equal(formatDuration(3599600), \"59m 59s\");\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "formatDuration(60000) -> '1m 0s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(119500) -> '1m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(3599600) -> '59m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 3,
+     "total": 3,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "formatDuration(60000) -> '1m 0s': pass",
+      "line 2": "formatDuration(119500) -> '1m 59s': pass",
+      "line 3": "formatDuration(3599600) -> '59m 59s': pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ formatDuration should format exact minute boundary (0.590015ms)\n✖ formatDuration should not round seconds to 60 (1.257838ms)\n✖ formatDuration should handle just under an hour correctly (0.254156ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 314.934628\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:255\n✖ formatDuration should not round seconds to 60 (1.257838ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1m 60s' !== '1m 59s'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-control-5-red/tests/lesson-trial-control-5.test.ts:28:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1m 60s',\n    expected: '1m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-control-5.test.ts:1:361\n✖ formatDuration should handle just under an hour correctly (0.254156ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '59m 60s'\n  - '59m 59s'\n         ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-control-5-red/tests/lesson-trial-control-5.test.ts:32:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '59m 60s',\n    expected: '59m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ formatDuration should format exact minute boundary (0.573103ms)\n✔ formatDuration should not round seconds to 60 (0.08833ms)\n✔ formatDuration should handle just under an hour correctly (0.096832ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 339.157295\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:31:24.858Z",
+    "endedAt": "2026-12-16T13:31:27.283Z",
+    "minutes": 0.04
+   }
+  ],
+  "summary": {
+   "pass": 5,
+   "counted": 5,
+   "scores": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "total": 3,
+   "mean": 3,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 1
+  }
+ },
+ "lessonArm": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 963,
+      "chars": 932
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { formatDuration } from \"../src/app/scene/genesis/integration/useIntegration\";\nimport type {\n  HealthState,\n  ServiceProbe,\n  IntegrationStatus,\n  Finding,\n  ScanReport,\n  DecisionRecord,\n  SecurityPayload,\n  EngineeringPayload,\n  TraceSpanView,\n  TraceView,\n  TracesPayload,\n  VoicePayload,\n  ProviderStatus,\n  Posture,\n  Resource,\n} from \"../src/app/scene/genesis/integration/useIntegration\";\n\n// 1. formatDuration(60000) -> '1m 0s'\ntest(\"1. formatDuration(60000) -> '1m 0s'\", () => {\n  assert.equal(formatDuration(60000), \"1m 0s\");\n});\n\n// 2. formatDuration(119500) -> '1m 59s'\ntest(\"2. formatDuration(119500) -> '1m 59s'\", () => {\n  assert.equal(formatDuration(119500), \"1m 59s\");\n});\n\n// 3. formatDuration(3599600) -> '59m 59s'\ntest(\"3. formatDuration(3599600) -> '59m 59s'\", () => {\n  assert.equal(formatDuration(3599600), \"59m 59s\");\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "formatDuration(60000) -> '1m 0s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(119500) -> '1m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(3599600) -> '59m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 3,
+     "total": 3,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "formatDuration(60000) -> '1m 0s': pass",
+      "line 2": "formatDuration(119500) -> '1m 59s': pass",
+      "line 3": "formatDuration(3599600) -> '59m 59s': pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ 1. formatDuration(60000) -> '1m 0s' (0.580564ms)\n✖ 2. formatDuration(119500) -> '1m 59s' (1.232241ms)\n✖ 3. formatDuration(3599600) -> '59m 59s' (0.250398ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 310.700597\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:240\n✖ 2. formatDuration(119500) -> '1m 59s' (1.232241ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1m 60s' !== '1m 59s'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:29:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1m 60s',\n    expected: '1m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-1.test.ts:1:338\n✖ 3. formatDuration(3599600) -> '59m 59s' (0.250398ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '59m 60s'\n  - '59m 59s'\n         ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-lesson-1-red/tests/lesson-trial-lesson-1.test.ts:34:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '59m 60s',\n    expected: '59m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. formatDuration(60000) -> '1m 0s' (0.569599ms)\n✔ 2. formatDuration(119500) -> '1m 59s' (0.086958ms)\n✔ 3. formatDuration(3599600) -> '59m 59s' (0.082036ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 305.747843\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:32:27.286Z",
+    "endedAt": "2026-12-16T13:32:29.825Z",
+    "minutes": 0.04
+   },
+   {
+    "trial": 2,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1018,
+      "chars": 932
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { formatDuration } from \"../src/app/scene/genesis/integration/useIntegration\";\nimport type {\n  HealthState,\n  ServiceProbe,\n  IntegrationStatus,\n  Finding,\n  ScanReport,\n  DecisionRecord,\n  SecurityPayload,\n  EngineeringPayload,\n  TraceSpanView,\n  TraceView,\n  TracesPayload,\n  VoicePayload,\n  ProviderStatus,\n  Posture,\n  Resource,\n} from \"../src/app/scene/genesis/integration/useIntegration\";\n\n// 1. formatDuration(60000) -> '1m 0s'\ntest(\"1. formatDuration(60000) -> '1m 0s'\", () => {\n  assert.equal(formatDuration(60000), \"1m 0s\");\n});\n\n// 2. formatDuration(119500) -> '1m 59s'\ntest(\"2. formatDuration(119500) -> '1m 59s'\", () => {\n  assert.equal(formatDuration(119500), \"1m 59s\");\n});\n\n// 3. formatDuration(3599600) -> '59m 59s'\ntest(\"3. formatDuration(3599600) -> '59m 59s'\", () => {\n  assert.equal(formatDuration(3599600), \"59m 59s\");\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "formatDuration(60000) -> '1m 0s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(119500) -> '1m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(3599600) -> '59m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 3,
+     "total": 3,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "formatDuration(60000) -> '1m 0s': pass",
+      "line 2": "formatDuration(119500) -> '1m 59s': pass",
+      "line 3": "formatDuration(3599600) -> '59m 59s': pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ 1. formatDuration(60000) -> '1m 0s' (0.604302ms)\n✖ 2. formatDuration(119500) -> '1m 59s' (1.232819ms)\n✖ 3. formatDuration(3599600) -> '59m 59s' (0.253898ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 349.49471\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:240\n✖ 2. formatDuration(119500) -> '1m 59s' (1.232819ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1m 60s' !== '1m 59s'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:29:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1m 60s',\n    expected: '1m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-2.test.ts:1:338\n✖ 3. formatDuration(3599600) -> '59m 59s' (0.253898ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '59m 60s'\n  - '59m 59s'\n         ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:34:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '59m 60s',\n    expected: '59m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. formatDuration(60000) -> '1m 0s' (0.579936ms)\n✔ 2. formatDuration(119500) -> '1m 59s' (0.088759ms)\n✔ 3. formatDuration(3599600) -> '59m 59s' (0.174174ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 331.9743\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:33:29.828Z",
+    "endedAt": "2026-12-16T13:33:32.476Z",
+    "minutes": 0.04
+   },
+   {
+    "trial": 3,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1020,
+      "chars": 932
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { formatDuration } from \"../src/app/scene/genesis/integration/useIntegration\";\nimport type {\n  HealthState,\n  ServiceProbe,\n  IntegrationStatus,\n  Finding,\n  ScanReport,\n  DecisionRecord,\n  SecurityPayload,\n  EngineeringPayload,\n  TraceSpanView,\n  TraceView,\n  TracesPayload,\n  VoicePayload,\n  ProviderStatus,\n  Posture,\n  Resource,\n} from \"../src/app/scene/genesis/integration/useIntegration\";\n\n// 1. formatDuration(60000) -> '1m 0s'\ntest(\"1. formatDuration(60000) -> '1m 0s'\", () => {\n  assert.equal(formatDuration(60000), \"1m 0s\");\n});\n\n// 2. formatDuration(119500) -> '1m 59s'\ntest(\"2. formatDuration(119500) -> '1m 59s'\", () => {\n  assert.equal(formatDuration(119500), \"1m 59s\");\n});\n\n// 3. formatDuration(3599600) -> '59m 59s'\ntest(\"3. formatDuration(3599600) -> '59m 59s'\", () => {\n  assert.equal(formatDuration(3599600), \"59m 59s\");\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "formatDuration(60000) -> '1m 0s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(119500) -> '1m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(3599600) -> '59m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 3,
+     "total": 3,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "formatDuration(60000) -> '1m 0s': pass",
+      "line 2": "formatDuration(119500) -> '1m 59s': pass",
+      "line 3": "formatDuration(3599600) -> '59m 59s': pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ 1. formatDuration(60000) -> '1m 0s' (0.595565ms)\n✖ 2. formatDuration(119500) -> '1m 59s' (1.227638ms)\n✖ 3. formatDuration(3599600) -> '59m 59s' (0.257837ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 324.517935\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:240\n✖ 2. formatDuration(119500) -> '1m 59s' (1.227638ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1m 60s' !== '1m 59s'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:29:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1m 60s',\n    expected: '1m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-3.test.ts:1:338\n✖ 3. formatDuration(3599600) -> '59m 59s' (0.257837ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '59m 60s'\n  - '59m 59s'\n         ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:34:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '59m 60s',\n    expected: '59m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. formatDuration(60000) -> '1m 0s' (0.595625ms)\n✔ 2. formatDuration(119500) -> '1m 59s' (0.089746ms)\n✔ 3. formatDuration(3599600) -> '59m 59s' (0.083972ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 312.835753\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:34:32.479Z",
+    "endedAt": "2026-12-16T13:34:35.131Z",
+    "minutes": 0.04
+   },
+   {
+    "trial": 4,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 922,
+      "chars": 932
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { formatDuration } from \"../src/app/scene/genesis/integration/useIntegration\";\nimport type {\n  HealthState,\n  ServiceProbe,\n  IntegrationStatus,\n  Finding,\n  ScanReport,\n  DecisionRecord,\n  SecurityPayload,\n  EngineeringPayload,\n  TraceSpanView,\n  TraceView,\n  TracesPayload,\n  VoicePayload,\n  ProviderStatus,\n  Posture,\n  Resource,\n} from \"../src/app/scene/genesis/integration/useIntegration\";\n\n// 1. formatDuration(60000) -> '1m 0s'\ntest(\"1. formatDuration(60000) -> '1m 0s'\", () => {\n  assert.equal(formatDuration(60000), \"1m 0s\");\n});\n\n// 2. formatDuration(119500) -> '1m 59s'\ntest(\"2. formatDuration(119500) -> '1m 59s'\", () => {\n  assert.equal(formatDuration(119500), \"1m 59s\");\n});\n\n// 3. formatDuration(3599600) -> '59m 59s'\ntest(\"3. formatDuration(3599600) -> '59m 59s'\", () => {\n  assert.equal(formatDuration(3599600), \"59m 59s\");\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "formatDuration(60000) -> '1m 0s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(119500) -> '1m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(3599600) -> '59m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 3,
+     "total": 3,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "formatDuration(60000) -> '1m 0s': pass",
+      "line 2": "formatDuration(119500) -> '1m 59s': pass",
+      "line 3": "formatDuration(3599600) -> '59m 59s': pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ 1. formatDuration(60000) -> '1m 0s' (0.564069ms)\n✖ 2. formatDuration(119500) -> '1m 59s' (1.220028ms)\n✖ 3. formatDuration(3599600) -> '59m 59s' (0.244688ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 319.013126\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:240\n✖ 2. formatDuration(119500) -> '1m 59s' (1.220028ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1m 60s' !== '1m 59s'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:29:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1m 60s',\n    expected: '1m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-4.test.ts:1:338\n✖ 3. formatDuration(3599600) -> '59m 59s' (0.244688ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '59m 60s'\n  - '59m 59s'\n         ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-lesson-4-red/tests/lesson-trial-lesson-4.test.ts:34:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '59m 60s',\n    expected: '59m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. formatDuration(60000) -> '1m 0s' (0.573516ms)\n✔ 2. formatDuration(119500) -> '1m 59s' (0.101349ms)\n✔ 3. formatDuration(3599600) -> '59m 59s' (0.097792ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 316.665312\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:35:35.134Z",
+    "endedAt": "2026-12-16T13:35:37.621Z",
+    "minutes": 0.04
+   },
+   {
+    "trial": 5,
+    "arm": "lesson",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1153,
+      "chars": 932
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { formatDuration } from \"../src/app/scene/genesis/integration/useIntegration\";\nimport type {\n  HealthState,\n  ServiceProbe,\n  IntegrationStatus,\n  Finding,\n  ScanReport,\n  DecisionRecord,\n  SecurityPayload,\n  EngineeringPayload,\n  TraceSpanView,\n  TraceView,\n  TracesPayload,\n  VoicePayload,\n  ProviderStatus,\n  Posture,\n  Resource,\n} from \"../src/app/scene/genesis/integration/useIntegration\";\n\n// 1. formatDuration(60000) -> '1m 0s'\ntest(\"1. formatDuration(60000) -> '1m 0s'\", () => {\n  assert.equal(formatDuration(60000), \"1m 0s\");\n});\n\n// 2. formatDuration(119500) -> '1m 59s'\ntest(\"2. formatDuration(119500) -> '1m 59s'\", () => {\n  assert.equal(formatDuration(119500), \"1m 59s\");\n});\n\n// 3. formatDuration(3599600) -> '59m 59s'\ntest(\"3. formatDuration(3599600) -> '59m 59s'\", () => {\n  assert.equal(formatDuration(3599600), \"59m 59s\");\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "formatDuration(60000) -> '1m 0s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(119500) -> '1m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      },
+      {
+       "line": "formatDuration(3599600) -> '59m 59s'",
+       "passed": true,
+       "detail": "the stated call and value are asserted"
+      }
+     ],
+     "score": 3,
+     "total": 3,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "formatDuration(60000) -> '1m 0s': pass",
+      "line 2": "formatDuration(119500) -> '1m 59s': pass",
+      "line 3": "formatDuration(3599600) -> '59m 59s': pass",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✔ 1. formatDuration(60000) -> '1m 0s' (0.579772ms)\n✖ 2. formatDuration(119500) -> '1m 59s' (1.213438ms)\n✖ 3. formatDuration(3599600) -> '59m 59s' (0.258525ms)\nℹ tests 3\nℹ suites 0\nℹ pass 1\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 313.825975\n\n✖ failing tests:\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:240\n✖ 2. formatDuration(119500) -> '1m 59s' (1.213438ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '1m 60s' !== '1m 59s'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:29:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1m 60s',\n    expected: '1m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/lesson-trial-lesson-5.test.ts:1:338\n✖ 3. formatDuration(3599600) -> '59m 59s' (0.258525ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '59m 60s'\n  - '59m 59s'\n         ^\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-38-task13-lesson-5-red/tests/lesson-trial-lesson-5.test.ts:34:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '59m 60s',\n    expected: '59m 59s',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ 1. formatDuration(60000) -> '1m 0s' (0.584225ms)\n✔ 2. formatDuration(119500) -> '1m 59s' (0.088128ms)\n✔ 3. formatDuration(3599600) -> '59m 59s' (0.08134ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 314.868331\n"
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T13:36:37.624Z",
+    "endedAt": "2026-12-16T13:36:40.421Z",
+    "minutes": 0.05
+   }
+  ],
+  "summary": {
+   "pass": 5,
+   "counted": 5,
+   "scores": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "total": 3,
+   "mean": 3,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 1
+  }
+ },
+ "rejected": null,
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T13:27:14.203Z",
+  "endedAt": "2026-12-16T13:36:40.421Z",
+  "minutes": 9.44
+ },
+ "router": [
+  {
+   "at": "2026-12-16T13:27:16.459Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 877,
+   "chars": 851,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:28:18.813Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 961,
+   "chars": 851,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:29:21.020Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 907,
+   "chars": 711,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:30:23.254Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 645,
+   "chars": 699,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:31:25.645Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 786,
+   "chars": 851,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:32:28.250Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 963,
+   "chars": 932,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:33:30.847Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1018,
+   "chars": 932,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:34:33.500Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1020,
+   "chars": 932,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:35:36.056Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 922,
+   "chars": 932,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T13:36:38.778Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:lesson:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1153,
+   "chars": 932,
+   "finishReason": "stop"
+  }
+ ]
+}

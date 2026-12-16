@@ -13,6 +13,9 @@ import test from "node:test";
 import { LESSON_09, MAX_LESSON_CHARS, lessonText } from "../src/core/engineering/LessonStore";
 import {
   briefOf,
+  buildTrialPrompt,
+  contractBrief,
+  expectedLines,
   exportsOf,
   extractTestFile,
   importLine,
@@ -20,6 +23,7 @@ import {
   testFileComplete,
   quotedStrings,
   requirementSentences,
+  scoreStatedLines,
   scoreTestFile,
   type MinedTask,
 } from "../src/core/engineering/LessonTrial";
@@ -181,4 +185,63 @@ test("a reply cut at the token ceiling is not accepted as a complete test file",
   assert.equal(testFileComplete(cut), false);
   const cutBrace = '```ts\nimport test from "node:test";\ntest("a", () => { assert.ok(1);';
   assert.equal(testFileComplete(cutBrace), false);
+});
+
+/* ------------------------- PART 38 — stated lines ------------------------- */
+
+test("PART 38: stated lines are copied from the test's own assertions, with arguments and expected value", () => {
+  const testText = [
+    'test("duration", () => {',
+    "  assert.equal(formatDuration(60000), '1m 0s');",
+    '  assert.strictEqual(formatDuration(119500), "1m 59s");',
+    "  assert.equal(other(1), 2);",
+    "});",
+  ].join("\n");
+  assert.deepEqual(expectedLines(testText, ["formatDuration"]), [
+    "formatDuration(60000) -> '1m 0s'",
+    'formatDuration(119500) -> "1m 59s"',
+  ]);
+});
+
+test("PART 38: a trial scores only the stated lines, and a line passes only when its exact call and value are asserted", () => {
+  const stated = ["formatDuration(60000) -> '1m 0s'", "formatDuration(119500) -> '1m 59s'"];
+  const testText = [
+    'import assert from "node:assert/strict";',
+    'import { formatDuration } from "../src/core/parse";',
+    'test("stated", () => {',
+    '  assert.equal(formatDuration(60000), "1m 0s");',
+    "  assert.strictEqual(formatDuration(119500), '1m 59s');",
+    "});",
+  ].join("\n");
+  const all = scoreStatedLines(stated, testText, true);
+  assert.equal(all.total, 2);
+  assert.equal(all.score, 2);
+  assert.equal(all.pass, true);
+  assert.deepEqual(all.lines.map((line) => line.passed), [true, true]);
+
+  const one = scoreStatedLines(stated, 'assert.equal(formatDuration(60000), "1m 0s");', true);
+  assert.equal(one.score, 1);
+  assert.equal(one.pass, false);
+  assert.deepEqual(one.lines.map((line) => line.passed), [true, false]);
+
+  const wrongValue = scoreStatedLines(stated, 'assert.equal(formatDuration(60000), "1m 60s");', true);
+  assert.equal(wrongValue.score, 0);
+  assert.equal(wrongValue.pass, false);
+
+  const notRedGreen = scoreStatedLines(stated, testText, false);
+  assert.equal(notRedGreen.score, 2);
+  assert.equal(notRedGreen.pass, false);
+});
+
+test("PART 38: the contract brief states the lines and the writer's prompt contains them exactly", () => {
+  const testText = [
+    'import { parse } from "../src/core/parse";',
+    "  assert.equal(parse('\"a b\"'), 'a b');",
+  ].join("\n");
+  const contract = contractBrief(task, testText);
+  assert.deepEqual(contract.expectedLines, ["parse('\"a b\"') -> 'a b'"]);
+  assert.ok(contract.brief.includes("parse('\"a b\"') -> 'a b'"));
+  const briefed: MinedTask = { ...task, brief: contract.brief, expectedLines: contract.expectedLines };
+  const prompt = buildTrialPrompt(briefed);
+  for (const line of contract.expectedLines) assert.ok(prompt.includes(line), `prompt is missing ${line}`);
 });

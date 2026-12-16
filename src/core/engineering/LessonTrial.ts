@@ -53,6 +53,10 @@ export interface MinedTask {
   promptText?: string;
   /** The exported names the commit's own test uses; the import line names only these. */
   testedNames?: string[];
+  /** PART 38 — the red/green lines from the fix commit's own test: literal call -> expected value. */
+  expectedLines?: string[];
+  /** The exported type names the commit's own test imports; the lesson fill names only these. */
+  testedTypes?: string[];
 }
 
 function git(root: string, args: string[]): string {
@@ -174,13 +178,20 @@ export function buildTrialPrompt(task: MinedTask, lesson?: string): string {
     `IMPORT IT EXACTLY AS: ${importLine(task, task.testedNames)}`,
     ...(task.types.length > 0 ? [`TYPES GO ON THEIR OWN LINE: import type { ${task.types.join(", ")} } from "${specifier}";`] : []),
     "",
-    "THE MODULE AS IT IS NOW (the broken copy):",
+    "THE MODULE AS IT IS NOW (the broken copy):", 
     "```ts",
     (task.promptText ?? task.parentText).trimEnd(),
     "```",
     "",
     "THE BRIEF (the commit message that describes the fix):",
     task.brief,
+    ...(task.expectedLines && task.expectedLines.length > 0
+      ? [
+          "",
+          "THE STATED LINES (copied from the fix commit's own test; literal arguments -> expected return value on the good copy):",
+          ...task.expectedLines.map((line) => `- ${line}`),
+        ]
+      : []),
     "",
     "Write the whole test file for this brief with node:test and node:assert/strict.",
     "Reply with the file in one ```ts block and nothing else.",
@@ -402,34 +413,281 @@ export function testLiterals(testText: string): string[] {
   return found.slice(0, 10);
 }
 
-export interface ContractBrief {
-  brief: string;
-  apiSentences: string[];
-  literalSentences: string[];
+/* ------------------ PART 38 — stated red/green lines ------------------ */
+
+function skipString(text: string, index: number): number {
+  const quote = text[index]!;
+  index += 1;
+  while (index < text.length) {
+    const char = text[index]!;
+    if (char === "\\") index += 2;
+    else if (char === quote) return index + 1;
+    else index += 1;
+  }
+  return index;
+}
+
+/** Collapse code whitespace outside string literals, so a copied line stays exact. */
+function compactCode(text: string): string {
+  let out = "";
+  let index = 0;
+  while (index < text.length) {
+    const char = text[index]!;
+    if (char === '"' || char === "'" || char === "`") {
+      const end = skipString(text, index);
+      out += text.slice(index, end);
+      index = end;
+      continue;
+    }
+    if (/\s/.test(char)) {
+      if (out.length > 0 && !out.endsWith(" ")) out += " ";
+      index += 1;
+      continue;
+    }
+    out += char;
+    index += 1;
+  }
+  return out.trim();
+}
+
+/** Code with whitespace removed outside strings and string quotes normalised for comparison. */
+function squeezeCode(text: string): string {
+  let out = "";
+  let index = 0;
+  while (index < text.length) {
+    const char = text[index]!;
+    if (char === '"' || char === "'" || char === "`") {
+      const end = skipString(text, index);
+      const inner = text.slice(index + 1, Math.max(index + 1, end - 1));
+      out += `"${inner.replace(/"/g, '\\"')}"`;
+      index = end;
+      continue;
+    }
+    if (/\s/.test(char)) {
+      index += 1;
+      continue;
+    }
+    out += char;
+    index += 1;
+  }
+  return out;
+}
+
+function splitTopLevel(inner: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < inner.length; index += 1) {
+    const char = inner[index]!;
+    if (char === '"' || char === "'" || char === "`") {
+      index = skipString(inner, index) - 1;
+      continue;
+    }
+    if (char === "(" || char === "[" || char === "{") depth += 1;
+    else if (char === ")" || char === "]" || char === "}") depth -= 1;
+    else if (char === "," && depth === 0) {
+      parts.push(inner.slice(start, index));
+      start = index + 1;
+    }
+  }
+  parts.push(inner.slice(start));
+  return parts;
+}
+
+const LITERAL_VALUE = /^(?:'[^'\n]*'|"[^"\n]*"|`[^`\n$]*`|-?\d+(?:\.\d+)?(?:_\d+)*|true|false|null|undefined)$/;
+
+export interface DirectAssertion {
+  /** The call text, with code whitespace collapsed: `formatDuration(60000)`. */
+  call: string;
+  /** The literal expected value as written: `'1m 0s'`. */
+  expected: string;
+}
+
+/** Direct `assert.equal(fn(args), literal)` pairs in a test file, in order. */
+export function directAssertions(testText: string): DirectAssertion[] {
+  const found: DirectAssertion[] = [];
+  const re = /\bassert\.(?:equal|strictEqual)\s*\(/g;
+  while (re.exec(testText) !== null) {
+    const open = re.lastIndex - 1;
+    let depth = 0;
+    let end = -1;
+    for (let index = open; index < testText.length; index += 1) {
+      const char = testText[index]!;
+      if (char === '"' || char === "'" || char === "`") {
+        index = skipString(testText, index) - 1;
+        continue;
+      }
+      if (char === "(") depth += 1;
+      else if (char === ")") {
+        depth -= 1;
+        if (depth === 0) {
+          end = index;
+          break;
+        }
+      }
+    }
+    if (end < 0) break;
+    re.lastIndex = end + 1;
+    const args = splitTopLevel(testText.slice(open + 1, end));
+    if (args.length < 2) continue;
+    const call = compactCode(args[0]!);
+    const expected = compactCode(args[1]!);
+    if (!/^[A-Za-z_$][\w$]*\s*\([\s\S]*\)$/.test(call)) continue;
+    if (!LITERAL_VALUE.test(expected)) continue;
+    found.push({ call, expected });
+  }
+  return found;
 }
 
 /**
- * PART 37 — a fair brief: the commit message facts plus the public name and
- * signature of the functions its test calls, and the expected literals. No
- * body, no branch order, no file edit. The reader can check every fact is
- * stated, not hinted.
+ * PART 38 — the red/green lines copied from the fix commit's own test.
+ * Each line is written `call -> expected`, for example
+ * `formatDuration(60000) -> '1m 0s'`. Only functions the test imports from the
+ * module are taken, so an assertion about another helper is not stated as
+ * this module's behaviour.
+ */
+export function expectedLines(testText: string, names: string[] = []): string[] {
+  const lines: string[] = [];
+  for (const assertion of directAssertions(testText)) {
+    const fn = assertion.call.slice(0, assertion.call.indexOf("(")).trim();
+    if (names.length > 0 && !names.includes(fn)) continue;
+    const line = `${assertion.call} -> ${assertion.expected}`;
+    if (!lines.includes(line)) lines.push(line);
+  }
+  return lines;
+}
+
+export interface StatedLineResult {
+  line: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface StatedLineScore {
+  /** One result per stated line, in order. */
+  lines: StatedLineResult[];
+  /** How many stated lines were asserted in the written test file. */
+  score: number;
+  /** How many stated lines the brief gave. */
+  total: number;
+  /** True only when every stated line is asserted and the test is red then green. */
+  pass: boolean;
+  /** Red on the broken copy, green on the good copy. */
+  redGreen: boolean;
+  detail: Record<string, string>;
+}
+
+function expectedLineParts(line: string): { call: string; value: string; literal: string } {
+  const at = line.lastIndexOf(" -> ");
+  const call = at > 0 ? line.slice(0, at) : line;
+  const literal = at > 0 ? line.slice(at + 4) : "";
+  return { call: squeezeCode(call), value: literalKey(literal), literal };
+}
+
+function literalKey(token: string): string {
+  const text = compactCode(token);
+  const quote = text[0];
+  if ((quote === "'" || quote === '"' || quote === "`") && text.endsWith(quote) && text.indexOf(quote, 1) === text.length - 1) {
+    return `str:${text.slice(1, -1).replace(/\\(['"`\\])/g, "$1")}`;
+  }
+  if (/^-?\d+(?:\.\d+)?(?:_\d+)*$/.test(text)) return `num:${Number(text.replace(/_/g, ""))}`;
+  return `lit:${text}`;
+}
+
+/**
+ * PART 38 — score a written test file on the stated lines only.
+ *
+ * A line passes when the file asserts that exact call with that exact
+ * expected value. The trial passes only when every stated line is asserted
+ * AND the file is red on the broken copy and green on the good copy.
+ */
+export function scoreStatedLines(expected: string[], testText: string, redGreen: boolean): StatedLineScore {
+  const assertions = directAssertions(testText);
+  const lines: StatedLineResult[] = expected.map((line) => {
+    const wanted = expectedLineParts(line);
+    const found = assertions.some(
+      (assertion) => squeezeCode(assertion.call) === wanted.call && literalKey(assertion.expected) === wanted.value,
+    );
+    return {
+      line,
+      passed: found,
+      detail: found ? "the stated call and value are asserted" : "no assertion with this exactly stated call and expected value",
+    };
+  });
+  const score = lines.filter((line) => line.passed).length;
+  const detail: Record<string, string> = {};
+  lines.forEach((line, index) => {
+    detail[`line ${index + 1}`] = `${line.line}: ${line.passed ? "pass" : "fail"}`;
+  });
+  detail.redGreen = redGreen ? "red on the broken copy, green on the good copy" : "not red-then-green";
+  return {
+    lines,
+    score,
+    total: expected.length,
+    pass: redGreen && expected.length > 0 && score === expected.length,
+    redGreen,
+    detail,
+  };
+}
+
+export interface ContractBrief {
+  brief: string;
+  apiSentences: string[];
+  lineSentences: string[];
+  expectedLines: string[];
+}
+
+/**
+ * PART 37/38 — a fair brief: the commit message facts plus the public name and
+ * signature of the functions its test calls, and the red/green lines copied
+ * from that test: literal arguments -> expected return value. No body, no
+ * branch order, no file edit. The reader can check every fact is stated.
  */
 export function contractBrief(task: MinedTask, testText: string): ContractBrief {
   const used = testedExports(task, testText);
   const signatures = exportSignatures(task.fixText, used.length > 0 ? used : undefined);
-  const literals = testLiterals(testText);
+  const lines = expectedLines(testText, used.length > 0 ? used : task.exports);
   const apiSentence = signatures.length
     ? `The public API, same name and signature: ${signatures.join("; ")}.`
     : "";
-  const literalSentence = literals.length
-    ? `The expected literal text, written exactly: ${literals.map((value) => `"${value}"`).join(", ")}.`
+  const lineSentences = lines.map((line) => `The test must assert ${line}.`);
+  const lineBlock = lines.length
+    ? [
+        "On the good copy, the test must assert these lines (each gives the literal arguments and the expected return value, copied from the fix commit's own test):",
+        ...lines.map((line) => `- ${line}`),
+      ].join("\n")
     : "";
-  const brief = [task.brief.trim(), ...(apiSentence ? [apiSentence] : []), ...(literalSentence ? [literalSentence] : [])].join("\n\n");
-  return { brief, apiSentences: apiSentence ? [apiSentence] : [], literalSentences: literalSentence ? [literalSentence] : [] };
+  const brief = [task.brief.trim(), ...(apiSentence ? [apiSentence] : []), ...(lineBlock ? [lineBlock] : [])].join("\n\n");
+  return {
+    brief,
+    apiSentences: apiSentence ? [apiSentence] : [],
+    lineSentences,
+    expectedLines: lines,
+  };
 }
 
-/** A contract-briefed task: the brief states the API and the literals in plain words. */
-export function mineContractTask(root: string, fix: string, modulePath: string, id: string): MinedTask & { apiSentences: string[]; literalSentences: string[] } {
+/** The exported type names the commit's own test imports from the module. */
+export function testedTypeImports(task: MinedTask, testText: string): string[] {
+  const base = task.path.replace(/\.tsx?$/, "");
+  const names: string[] = [];
+  for (const match of testText.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g)) {
+    const spec = match[2]!;
+    if (!base.endsWith(spec.replace(/^\.\.\//, ""))) continue;
+    for (const part of match[1]!.split(",")) {
+      const name = part.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0]!.trim();
+      if (name && task.types.includes(name)) names.push(name);
+    }
+  }
+  return [...new Set(names)];
+}
+
+/** A contract-briefed task: the brief states the API and the red/green lines. */
+export function mineContractTask(
+  root: string,
+  fix: string,
+  modulePath: string,
+  id: string,
+): MinedTask & { apiSentences: string[]; lineSentences: string[]; expectedLines: string[] } {
   const task = mineTask(root, fix, modulePath, id);
   const testText = git(root, ["show", `${fix}:${task.testPath}`]);
   const contract = contractBrief(task, testText);
@@ -437,16 +695,18 @@ export function mineContractTask(root: string, fix: string, modulePath: string, 
   const requirements = [
     ...commitSentences,
     ...contract.apiSentences.filter((sentence) => !commitSentences.includes(sentence)),
-    ...contract.literalSentences.filter((sentence) => !commitSentences.includes(sentence)),
+    ...contract.lineSentences.filter((sentence) => !commitSentences.includes(sentence)),
   ];
   return {
     ...task,
     brief: contract.brief,
     requirements,
     apiSentences: contract.apiSentences,
-    literalSentences: contract.literalSentences,
+    lineSentences: contract.lineSentences,
+    expectedLines: contract.expectedLines,
     promptText: promptExcerpt(task.parentText, testedExports(task, testText)),
     testedNames: testedExports(task, testText),
+    testedTypes: testedTypeImports(task, testText),
   };
 }
 

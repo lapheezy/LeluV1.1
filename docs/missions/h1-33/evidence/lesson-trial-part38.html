@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>H1.33 PART 38 — the stated red/green lines, one locked Groq lane</title>
+<style>
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:#0f1115; color:#d7dce2; margin:24px auto; max-width:1400px; padding:0 24px; font-size:13px; }
+  h1 { font-size:19px; color:#fff; margin:10px 0 8px; }
+  h2 { font-size:14px; color:#8fd3ff; }
+  table { border-collapse:collapse; width:100%; margin:6px 0 12px; }
+  th, td { border:1px solid #2a2f3a; padding:5px 8px; text-align:left; vertical-align:top; }
+  th { background:#171b22; color:#aeb8c4; font-weight:600; }
+  code, pre { background:#171b22; padding:1px 4px; border-radius:3px; }
+  pre { padding:10px; white-space:pre-wrap; }
+  .wrap { white-space:pre-wrap; }
+  .ok { color:#7ee787; } .bad { color:#ff7b72; }
+  .small { color:#8b96a5; font-size:11.5px; }
+  .end { margin:10px 0 6px; padding:7px 10px; background:#171b22; border-left:3px solid #8fd3ff; }
+  .refusal { margin:5px 0; padding:6px 8px; background:#1b1416; border-left:3px solid #ff7b72; word-break:break-word; }
+  mark { background:#2d4f1e; color:#d7f5c8; padding:1px 3px; }
+  .api { border-left:3px solid #7ee787; padding:6px 10px; background:#14201a; margin:6px 0; }
+  .lit { border-left:3px solid #f2cc60; padding:6px 10px; background:#211c12; margin:6px 0; }
+  .panel { display:none; } .panel.on { display:block; }
+</style></head>
+<body>
+<script>
+  window.showPanel = function (id) {
+    for (var el of document.querySelectorAll(".panel")) el.classList.toggle("on", el.id === id);
+  };
+</script>
+
+<div class="panel" id="stated">
+<h1>PART 38 — the fresh candidate (task 13) mined from her git history</h1>
+<table>
+<tr><th>fix commit</th><td><code>fd087e97</code></td></tr>
+<tr><th>parent commit</th><td><code>ecf576fa43c108473bed3874c8597c37a38ab9b9</code></td></tr>
+<tr><th>module</th><td><code>src/app/scene/genesis/integration/useIntegration.ts</code></td></tr>
+<tr><th>its own test</th><td><code>tests/formatDuration.test.ts</code></td></tr>
+<tr><th>shape</th><td>duration rounding at the sixty-second boundary (not task 10 tool-markup, task 11 request identity, task 12 lookup/maker classification)</td></tr>
+</table>
+<div class="api"><b>API sentence:</b><br><mark>The public API, same name and signature: export function formatDuration(ms: number | null | undefined): string.</mark></div>
+<div class="lit"><b>STATED LINES (3) — literal arguments -&gt; expected return value on the good copy, copied from the fix commit's own test:</b><br><mark>1. formatDuration(60000) -&gt; '1m 0s'</mark><br><mark>2. formatDuration(119500) -&gt; '1m 59s'</mark><br><mark>3. formatDuration(3599600) -&gt; '59m 59s'</mark></div>
+<h2>The brief in full (commit message + API sentence + stated lines)</h2>
+<pre>Fix the sixty-second duration, and watch the run that does it
+
+formatDuration rounded its seconds part alone, so it printed &quot;1m 60s&quot; for 119,500 ms and
+&quot;59m 60s&quot; for 3,599,600 ms; HEAD still had that defect. Her offline 7B run fixed it in four
+small calls (file, range, replacement, test), the range header guard refused her first claim of
+&quot;whole&quot; and her second answer was right, and the change is in the tree: 3 added, 1 removed. Her
+test is red on HEAD's source, green with her fix, red under a mutation of her line; in the
+repository her test, the integration test and the project typecheck all exit 0.
+
+The run can now be watched while it runs: WorkflowDeps.onAttribution lets the harness append
+each recorded step, and evidence/live-run.html polls that file. My own bound was the reason a
+first run failed: a 48-token ask at 1.55 tokens/s was cut off at the old 120 s floor while the
+lane was still reading its prompt, so the floor is now 240 s and an aborted small call is asked
+once more with twice the bound.
+
+The public API, same name and signature: export function formatDuration(ms: number | null | undefined): string.
+
+On the good copy, the test must assert these lines (each gives the literal arguments and the expected return value, copied from the fix commit's own test):
+- formatDuration(60000) -&gt; '1m 0s'
+- formatDuration(119500) -&gt; '1m 59s'
+- formatDuration(3599600) -&gt; '59m 59s'</pre>
+<h2>Added lines of the fix commit's module diff (what the good copy does)</h2>
+<pre>  const minutes = Math.floor(ms / 60_000);
+  const seconds = Math.floor((ms % 60_000) / 1000);
+  return `${minutes}m ${seconds}s`;</pre>
+</div>
+
+<div class="panel" id="promptcheck">
+<h1>PART 38 — the stated lines are in the writer's prompt (checked before the trials)</h1>
+<table>
+<tr><th>#</th><th>stated line</th><th>control prompt</th><th>lesson prompt</th></tr>
+<tr><td>1</td><td class="wrap"><code>formatDuration(60000) -&gt; '1m 0s'</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>2</td><td class="wrap"><code>formatDuration(119500) -&gt; '1m 59s'</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+<tr><td>3</td><td class="wrap"><code>formatDuration(3599600) -&gt; '59m 59s'</code></td><td class="ok">present</td><td class="ok">present</td></tr>
+</table>
+<div class="end ok">prompt check: control PASS, lesson PASS — every stated line appears exactly in both prompts. Lesson-09 injected: 880 chars (unedited, under the 900 ceiling).</div>
+</div>
+
+<div class="panel" id="fixture">
+<h1>task 13 — the fixture check before any trial</h1>
+<table>
+<tr><th>its own test, filtered to the tests naming the module's exports</th><td><code>tests/formatDuration.test.ts</code></td></tr>
+<tr><th>broken copy (parent)</th><td class="ok">exit 1 → FAIL (right)</td></tr>
+<tr><th>good copy (fix)</th><td class="ok">exit 0 → PASS (right)</td></tr>
+<tr><th>verdict</th><td class="ok">FIXTURE VALID — broken fails, good passes</td></tr>
+</table>
+</div>
+
+<div class="panel" id="lane">
+<h1>PART 38 — one lane, locked: Groq, no fallback</h1>
+<table>
+<tr><th>locked lane</th><td><b>groq:gpt-oss-120b</b></td></tr>
+<tr><th>model</th><td><b>openai/gpt-oss-120b</b></td></tr>
+<tr><th>how locked</th><td>--lane groq:gpt-oss-120b; every call of all ten trials on this lane only; no other lane is in the router policy</td></tr>
+<tr><th>refusals during the run</th><td>none</td></tr>
+<tr><th>stopped mid-run</th><td>no</td></tr>
+</table>
+<div class="end">One lane, locked. If Groq had refused in the middle, the run would stop whole and keep the refusal word for word; no lane switch was allowed.</div>
+</div>
+
+<div class="panel" id="control">
+<h1>task 13 — control arm, 5 trials, no lesson, lane Groq locked</h1>
+<table>
+<tr><th>#</th><th>lane</th><th>model</th><th>pass or fail per stated line</th><th>total</th><th>result</th><th>minutes</th><th>red / green copy</th><th>calls</th></tr>
+<tr>
+  <td>1</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="wrap"><span class="ok">formatDuration(60000) -&gt; '1m 0s': pass</span><br><span class="ok">formatDuration(119500) -&gt; '1m 59s': pass</span><br><span class="ok">formatDuration(3599600) -&gt; '59m 59s': pass</span></td>
+  <td>3/3</td>
+  <td><b>PASS</b></td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="wrap"><span class="ok">formatDuration(60000) -&gt; '1m 0s': pass</span><br><span class="ok">formatDuration(119500) -&gt; '1m 59s': pass</span><br><span class="ok">formatDuration(3599600) -&gt; '59m 59s': pass</span></td>
+  <td>3/3</td>
+  <td><b>PASS</b></td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="wrap"><span class="ok">formatDuration(60000) -&gt; '1m 0s': pass</span><br><span class="ok">formatDuration(119500) -&gt; '1m 59s': pass</span><br><span class="ok">formatDuration(3599600) -&gt; '59m 59s': pass</span></td>
+  <td>3/3</td>
+  <td><b>PASS</b></td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="wrap"><span class="ok">formatDuration(60000) -&gt; '1m 0s': pass</span><br><span class="ok">formatDuration(119500) -&gt; '1m 59s': pass</span><br><span class="ok">formatDuration(3599600) -&gt; '59m 59s': pass</span></td>
+  <td>3/3</td>
+  <td><b>PASS</b></td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="wrap"><span class="ok">formatDuration(60000) -&gt; '1m 0s': pass</span><br><span class="ok">formatDuration(119500) -&gt; '1m 59s': pass</span><br><span class="ok">formatDuration(3599600) -&gt; '59m 59s': pass</span></td>
+  <td>3/3</td>
+  <td><b>PASS</b></td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+</table>
+<div class="end">control end row: 5/5 pass (1.00); total scores 3, 3, 3, 3, 3; mean 3.00/3; spread 0 point(s) = 0.00 of 3; control fail rate 0.00</div>
+</div>
+
+<div class="panel" id="lesson">
+<h1>task 13 — lesson arm, 5 trials, lesson-09 unedited, lane Groq locked</h1>
+<table>
+<tr><th>#</th><th>lane</th><th>model</th><th>pass or fail per stated line</th><th>total</th><th>result</th><th>minutes</th><th>red / green copy</th><th>calls</th></tr>
+<tr>
+  <td>1</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="wrap"><span class="ok">formatDuration(60000) -&gt; '1m 0s': pass</span><br><span class="ok">formatDuration(119500) -&gt; '1m 59s': pass</span><br><span class="ok">formatDuration(3599600) -&gt; '59m 59s': pass</span></td>
+  <td>3/3</td>
+  <td><b>PASS</b></td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="wrap"><span class="ok">formatDuration(60000) -&gt; '1m 0s': pass</span><br><span class="ok">formatDuration(119500) -&gt; '1m 59s': pass</span><br><span class="ok">formatDuration(3599600) -&gt; '59m 59s': pass</span></td>
+  <td>3/3</td>
+  <td><b>PASS</b></td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="wrap"><span class="ok">formatDuration(60000) -&gt; '1m 0s': pass</span><br><span class="ok">formatDuration(119500) -&gt; '1m 59s': pass</span><br><span class="ok">formatDuration(3599600) -&gt; '59m 59s': pass</span></td>
+  <td>3/3</td>
+  <td><b>PASS</b></td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="wrap"><span class="ok">formatDuration(60000) -&gt; '1m 0s': pass</span><br><span class="ok">formatDuration(119500) -&gt; '1m 59s': pass</span><br><span class="ok">formatDuration(3599600) -&gt; '59m 59s': pass</span></td>
+  <td>3/3</td>
+  <td><b>PASS</b></td>
+  <td>0.04</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>groq:gpt-oss-120b</td>
+  <td>openai/gpt-oss-120b</td>
+  <td class="wrap"><span class="ok">formatDuration(60000) -&gt; '1m 0s': pass</span><br><span class="ok">formatDuration(119500) -&gt; '1m 59s': pass</span><br><span class="ok">formatDuration(3599600) -&gt; '59m 59s': pass</span></td>
+  <td>3/3</td>
+  <td><b>PASS</b></td>
+  <td>0.05</td>
+  <td>red exit 1, green exit 0</td>
+  <td>call 1: groq:gpt-oss-120b (openai/gpt-oss-120b) answered</td>
+</tr>
+</table>
+<div class="end">lesson end row: 5/5 pass (1.00); total scores 3, 3, 3, 3, 3; mean 3.00/3; spread 0 point(s) = 0.00 of 3</div>
+</div>
+
+<div class="panel" id="scores">
+<h1>task 13 — the score table, both arms on groq:gpt-oss-120b / openai/gpt-oss-120b</h1>
+<table>
+<tr><th></th><th>control</th><th>lesson arm</th></tr>
+<tr><th>trials counted</th><td>5</td><td>5</td></tr>
+<tr><th>pass</th><td>5/5 = 1.00</td><td>5/5 = 1.00</td></tr>
+<tr><th>scores (lines passed / 3)</th><td>3, 3, 3, 3, 3</td><td>3, 3, 3, 3, 3</td></tr>
+<tr><th>mean score</th><td>3.00 / 3</td><td>3.00 / 3</td></tr>
+<tr><th>spread</th><td>0 point(s) = 0.00</td><td>0 point(s) = 0.00</td></tr>
+<tr><th>bar</th><td colspan="2">control ≤ 0.20 ✗ (1.00); lesson ≥ 0.80 ✓ (1.00); gap 0.00 &gt; spread in each arm ✗ (0.00) → <b class="bad">NOT CLEARED</b></td></tr>
+<tr><th>wall clock</th><td colspan="2">2026-12-16T13:27:14.203Z → 2026-12-16T13:36:40.421Z = 9.44 min (cap 60 min)</td></tr>
+</table>
+</div>
+
+<div class="panel" id="details">
+<h1>task 13 — every trial: pass or fail per stated line, total, minutes, red then green</h1>
+<table>
+<tr><th>arm</th><th>#</th><th>lane / model</th><th>total / result</th><th>per stated line</th></tr>
+<tr>
+  <td>control</td>
+  <td>1</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>3/3 PASS</td>
+  <td><div class="ok">line 1: formatDuration(60000) -&gt; '1m 0s' — pass</div><div class="ok">line 2: formatDuration(119500) -&gt; '1m 59s' — pass</div><div class="ok">line 3: formatDuration(3599600) -&gt; '59m 59s' — pass</div><div class="small">redGreen: yes; minutes 0.04; red then green </div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>2</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>3/3 PASS</td>
+  <td><div class="ok">line 1: formatDuration(60000) -&gt; '1m 0s' — pass</div><div class="ok">line 2: formatDuration(119500) -&gt; '1m 59s' — pass</div><div class="ok">line 3: formatDuration(3599600) -&gt; '59m 59s' — pass</div><div class="small">redGreen: yes; minutes 0.04; red then green </div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>3</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>3/3 PASS</td>
+  <td><div class="ok">line 1: formatDuration(60000) -&gt; '1m 0s' — pass</div><div class="ok">line 2: formatDuration(119500) -&gt; '1m 59s' — pass</div><div class="ok">line 3: formatDuration(3599600) -&gt; '59m 59s' — pass</div><div class="small">redGreen: yes; minutes 0.04; red then green </div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>4</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>3/3 PASS</td>
+  <td><div class="ok">line 1: formatDuration(60000) -&gt; '1m 0s' — pass</div><div class="ok">line 2: formatDuration(119500) -&gt; '1m 59s' — pass</div><div class="ok">line 3: formatDuration(3599600) -&gt; '59m 59s' — pass</div><div class="small">redGreen: yes; minutes 0.04; red then green </div></td>
+</tr>
+<tr>
+  <td>control</td>
+  <td>5</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>3/3 PASS</td>
+  <td><div class="ok">line 1: formatDuration(60000) -&gt; '1m 0s' — pass</div><div class="ok">line 2: formatDuration(119500) -&gt; '1m 59s' — pass</div><div class="ok">line 3: formatDuration(3599600) -&gt; '59m 59s' — pass</div><div class="small">redGreen: yes; minutes 0.04; red then green </div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>1</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>3/3 PASS</td>
+  <td><div class="ok">line 1: formatDuration(60000) -&gt; '1m 0s' — pass</div><div class="ok">line 2: formatDuration(119500) -&gt; '1m 59s' — pass</div><div class="ok">line 3: formatDuration(3599600) -&gt; '59m 59s' — pass</div><div class="small">redGreen: yes; minutes 0.04; red then green </div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>2</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>3/3 PASS</td>
+  <td><div class="ok">line 1: formatDuration(60000) -&gt; '1m 0s' — pass</div><div class="ok">line 2: formatDuration(119500) -&gt; '1m 59s' — pass</div><div class="ok">line 3: formatDuration(3599600) -&gt; '59m 59s' — pass</div><div class="small">redGreen: yes; minutes 0.04; red then green </div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>3</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>3/3 PASS</td>
+  <td><div class="ok">line 1: formatDuration(60000) -&gt; '1m 0s' — pass</div><div class="ok">line 2: formatDuration(119500) -&gt; '1m 59s' — pass</div><div class="ok">line 3: formatDuration(3599600) -&gt; '59m 59s' — pass</div><div class="small">redGreen: yes; minutes 0.04; red then green </div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>4</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>3/3 PASS</td>
+  <td><div class="ok">line 1: formatDuration(60000) -&gt; '1m 0s' — pass</div><div class="ok">line 2: formatDuration(119500) -&gt; '1m 59s' — pass</div><div class="ok">line 3: formatDuration(3599600) -&gt; '59m 59s' — pass</div><div class="small">redGreen: yes; minutes 0.04; red then green </div></td>
+</tr>
+<tr>
+  <td>lesson</td>
+  <td>5</td>
+  <td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>3/3 PASS</td>
+  <td><div class="ok">line 1: formatDuration(60000) -&gt; '1m 0s' — pass</div><div class="ok">line 2: formatDuration(119500) -&gt; '1m 59s' — pass</div><div class="ok">line 3: formatDuration(3599600) -&gt; '59m 59s' — pass</div><div class="small">redGreen: yes; minutes 0.05; red then green </div></td>
+</tr>
+</table>
+</div>
+
+<div class="panel" id="refusals">
+<h1>task 13 — refusals word for word (0)</h1>
+<div class='end ok'>no refusal in the locked-lane run</div>
+<div class="end">wall clock start 2026-12-16T13:27:14.203Z; end 2026-12-16T13:36:40.421Z; elapsed 9.44 min. stopped mid-run: no.</div>
+</div>
+
+<div class="panel" id="end">
+<h1>task 13 — the end rows</h1>
+<table>
+<tr><th>verdict</th><td class="bad"><b>NOT PASS</b></td></tr>
+<tr><th>control</th><td>5/5 pass = 1.00; scores 3, 3, 3, 3, 3; mean 3.00/3; spread 0 (0.00)</td></tr>
+<tr><th>lesson arm</th><td>5/5 pass = 1.00; scores 3, 3, 3, 3, 3; mean 3.00/3; spread 0 (0.00)</td></tr>
+<tr><th>lane / model</th><td>groq:gpt-oss-120b / openai/gpt-oss-120b — one lane for all ten trials, locked</td></tr>
+<tr><th>bar</th><td>control ≤ 0.20, lesson ≥ 0.80, gap 0.00 &gt; spread (0.00) → NOT CLEARED</td></tr>
+<tr><th>wall clock</th><td>9.44 min of 60 min cap</td></tr>
+<tr><th>stopped mid-run</th><td>no</td></tr>
+</table>
+</div>
+
+<script>for (var el of document.querySelectorAll(".panel")) el.classList.add("on");</script>
+</body></html>

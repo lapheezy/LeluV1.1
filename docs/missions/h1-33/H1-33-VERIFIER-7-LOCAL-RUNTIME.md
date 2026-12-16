@@ -3431,3 +3431,133 @@ script present). No test edited, loosened or skipped.
 - `shots/part37-8-failing-assertions-actual-and-fix.png` — the failing assertion and actual value for every failed trial, beside the added lines of commit 8b1d3ce16f.
 - `shots/part37-9-refusals-word-for-word.png` — the Groq TPD 429 and OpenRouter free-models 429 refusals from the probe and the abandoned attempts, word for word.
 - `shots/part37-10-end-rows.png` — the end rows.
+
+## 41. PART 38 — the brief states the red/green lines and the trial is scored on those lines only
+
+### 41.1 The two fixes
+
+**Fix 1 — the brief states red and green.** `expectedLines` / `directAssertions` in
+`src/core/engineering/LessonTrial.ts` read the fix commit's own test and copy every direct
+`assert.equal(fn(args), literal)` or `assert.strictEqual(fn(args), literal)` about a function the
+test imports from the module into one line: literal arguments -> expected return value, for example
+`formatDuration(60000) -> '1m 0s'`. `contractBrief` / `mineContractTask` write those lines into the
+brief with the API sentence; `buildTrialPrompt` also prints them as `THE STATED LINES`.
+`scripts/h1-33/lesson-trial.ts` prints the list before the trials and checks that every line is
+present, character for character, in both the control prompt and the lesson prompt; it stops with
+exit 3 if any line is missing or none was copied from the test. The lesson fill names only the
+module types the commit's own test imports (`testedTypeImports`); for task 13 that is none, so
+lesson-09 is still unedited and the injected text is 880 chars (under the 900 ceiling).
+
+**Fix 2 — score the stated lines only.** `scoreStatedLines` in `LessonTrial.ts` gives one pass/fail
+per stated line: a line passes only when the written test file asserts that exact call (arguments
+normalised for whitespace and quotes) with that exact expected value. The trial passes only when
+every stated line passes AND the written test is red on the broken copy and green on the good copy
+(read from the real two runs). The old five lesson checks remain in the module for the older
+tests but no PART 38 trial is scored on them. The rest of the harness is kept: a reply cut at the
+token ceiling is retried, the lesson-09 text is unedited, and the task's own test is not edited or
+dropped.
+
+**Lane rule.** `--lane groq:gpt-oss-120b` builds a one-lane router (no other lane in its policy)
+and locks it for every call; there is no probe and no fallback. On the locked lane a refusal stops
+the whole run, prints and stores the refusal words word for word, writes the partial evidence and
+exits; no other lane is tried. In the counted run there was no refusal and the `stopped` field is
+`null`.
+
+### 41.2 Task 13, the fresh candidate and the fixture
+
+One fresh candidate mined from her own git history, with exits on one module and one test, not a
+shape used by task 10 (text / tool-markup parsing), task 11 (request identity / consume-once) or
+task 12 (lookup vs maker tool classification):
+
+| | |
+|---|---|
+| fix commit | `fd087e974ab1274aebe10907e07d386b7b7cdb4e` |
+| parent commit | `ecf576fa43c108473bed3874c8597c37a38ab9b9` |
+| module | `src/app/scene/genesis/integration/useIntegration.ts` |
+| its own test | `tests/formatDuration.test.ts` |
+| shape | duration rounding at the sixty-second boundary |
+
+`[API]` `The public API, same name and signature: export function formatDuration(ms: number | null | undefined): string.`
+
+The stated lines printed before the trials (copied from `tests/formatDuration.test.ts`):
+
+1. `formatDuration(60000) -> '1m 0s'`
+2. `formatDuration(119500) -> '1m 59s'`
+3. `formatDuration(3599600) -> '59m 59s'`
+
+Prompt check: every stated line is in the control prompt: **PASS**; in the lesson prompt: **PASS**
+(3/3 both; `evidence/lesson-trial-h1-38-task13.json` field `promptCheck`). The fix commit floors the
+minutes and seconds (`const seconds = Math.floor((ms % 60_000) / 1000)`) instead of rounding the
+seconds part alone, so 119500 and 3599600 no longer print `1m 60s` / `59m 60s`.
+
+Fixture check before any trial: its own test, 3/3 blocks naming the module's exports — broken copy
+exit 1 **FAIL (right)**; good copy exit 0 **PASS (right)** → **fixture valid**.
+
+### 41.3 The lane and the wall clock
+
+| | |
+|---|---|
+| locked lane | `groq:gpt-oss-120b` |
+| model | `openai/gpt-oss-120b` |
+| how locked | `--lane groq:gpt-oss-120b`; one-lane router, no fallback, all 10 trials on this lane |
+| refusals / cut replies / stopped | none / none / no |
+| wall clock (counted run) | 2026-12-16T13:27:14.203Z → 2026-12-16T13:36:40.421Z = **9.44 min** of the 60 min cap |
+
+One harness branch was adjusted before the counted run so the lesson arm runs even when control
+passes more than once (the bar judges both arms), and the counted run started clean from trial 1.
+The pace was one call per 60 s.
+
+### 41.4 Every trial: pass or fail per stated line, total score, minutes
+
+Lane and model are the same on every row: `groq:gpt-oss-120b` / `openai/gpt-oss-120b`.
+
+| arm | trial | line 1 `60000 -> '1m 0s'` | line 2 `119500 -> '1m 59s'` | line 3 `3599600 -> '59m 59s'` | total | result | minutes |
+|---|---|---|---|---|---|---|---|
+| control | 1 | pass | pass | pass | 3/3 | PASS | 0.04 |
+| control | 2 | pass | pass | pass | 3/3 | PASS | 0.04 |
+| control | 3 | pass | pass | pass | 3/3 | PASS | 0.04 |
+| control | 4 | pass | pass | pass | 3/3 | PASS | 0.04 |
+| control | 5 | pass | pass | pass | 3/3 | PASS | 0.04 |
+| lesson | 1 | pass | pass | pass | 3/3 | PASS | 0.04 |
+| lesson | 2 | pass | pass | pass | 3/3 | PASS | 0.04 |
+| lesson | 3 | pass | pass | pass | 3/3 | PASS | 0.04 |
+| lesson | 4 | pass | pass | pass | 3/3 | PASS | 0.04 |
+| lesson | 5 | pass | pass | pass | 3/3 | PASS | 0.05 |
+
+| | control | lesson arm |
+|---|---|---|
+| pass | 5/5 = 1.00 | 5/5 = 1.00 |
+| scores (lines passed / 3) | 3,3,3,3,3 | 3,3,3,3,3 |
+| mean score | 3.00 / 3 | 3.00 / 3 |
+| spread | 0 point = 0.00 | 0 point = 0.00 |
+
+Every trial was red on the broken copy (exit 1) and green on the good copy (exit 0). The per-line
+minutes are the trial's own time (ask + the two test runs); the 60 s pauses between trials are in
+the 9.44 min wall clock.
+
+### 41.5 The bar — NOT PASS
+
+**NOT PASS.** Control 1.00 is not ≤ 0.20 ✗. Lesson 1.00 is ≥ 0.80 ✓. The pass gap is 0.00 and the
+spread of each arm is 0.00, so the gap is not bigger than the spread ✗. Honest reading: once the
+brief states the exact call/value lines and a trial is scored only on those lines, Groq writes the
+three assertions in both arms; the control arm already passes 5/5. On task 13 the lesson adds no
+measurable pass gain and the control ceiling cannot be met. This is a fair NOT PASS, not a pass
+dressed up.
+
+### 41.6 Checks and pictures
+
+`tsc --noEmit` exit 0; `tests/lesson-trial.test.ts` 15/15 pass (the 12 existing tests plus 3 new
+PART 38 tests for extracting the stated lines, per-line scoring, and the brief/prompt containing
+the lines); `tests/self-awareness.test.ts` 11/11 pass. No task test was edited or dropped;
+lesson-09 was not edited.
+
+- `shots/part38-1-task13-stated-lines.png` — task 13's mined pair (`ecf576fa` → `fd087e97`), API sentence, the 3 stated lines, the brief and the added lines of the fix diff.
+- `shots/part38-2-prompt-check.png` — every stated line present in the control prompt and the lesson prompt (PASS/PASS), lesson-09 at 880 chars.
+- `shots/part38-3-fixture-check.png` — fixture check: broken copy exit 1 FAIL (right), good copy exit 0 PASS (right) → valid.
+- `shots/part38-4-locked-lane.png` — the locked lane `groq:gpt-oss-120b` / `openai/gpt-oss-120b`, no fallback, no refusals, not stopped.
+- `shots/part38-5-control-arm-5-trials.png` — control arm: 5 trials, pass/fail per stated line, 3/3 each, minutes 0.04 each, end row 5/5 = 1.00, spread 0.
+- `shots/part38-6-lesson-arm-5-trials.png` — lesson arm: 5 trials, pass/fail per stated line, 3/3 each, minutes 0.04/0.05, end row 5/5 = 1.00, spread 0.
+- `shots/part38-7-score-table.png` — score table for task 13: 1.00 vs 1.00 pass, means 3.00/3, spreads 0 and 0, bar NOT CLEARED, wall 9.44 min.
+- `shots/part38-8-per-trial-per-line-details.png` — every trial with its per-line result, red/green copies and minutes.
+- `shots/part38-9-refusals-and-wall.png` — refusals word for word (none) and the wall clock.
+- `shots/part38-10-end-rows.png` — end rows: verdict NOT PASS, both arms, lane, bar, wall, stopped mid-run no.

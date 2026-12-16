@@ -1,0 +1,142 @@
+[h1-38-task13] mined task-13: parent ecf576fa43c108473bed3874c8597c37a38ab9b9 → fix fd087e97; module src/app/scene/genesis/integration/useIntegration.ts; its test tests/formatDuration.test.ts
+[h1-38-task13] brief mode: contract
+[h1-38-task13] brief: Fix the sixty-second duration, and watch the run that does it formatDuration rounded its seconds part alone, so it printed "1m 60s" for 119,500 ms and "59m 60s" for 3,599,600 ms; HEAD still had that defect. Her offline 7B run fixed it in four small calls (file, range, replacement, test), the range header guard refused her first claim of "whole" and her second answer was right, and the change is in the tree: 3 added, 1 removed. Her test is red on HEAD's source, green with her fix, red under a mutation of her line; in the repository her test, the integration test and the project typecheck all exit 0. The run can now be watched while it runs: WorkflowDeps.onAttribution lets the harness append e
+[h1-38-task13] API sentences (state the public name and signature):
+  [API] The public API, same name and signature: export function formatDuration(ms: number | null | undefined): string.
+[h1-38-task13] STATED LINES (3) — literal arguments -> expected return value on the good copy, copied from tests/formatDuration.test.ts:
+  1. formatDuration(60000) -> '1m 0s'
+  2. formatDuration(119500) -> '1m 59s'
+  3. formatDuration(3599600) -> '59m 59s'
+[h1-38-task13] prompt check: every stated line appears in the writer's control prompt: PASS; in the writer's lesson prompt: PASS
+[h1-38-task13] 5 requirement sentence(s):
+  1. formatDuration rounded its seconds part alone, so it printed "1m 60s" for 119,500 ms and "59m 60s" for 3,599,600 ms; HEAD still had that defect.
+  2. The public API, same name and signature: export function formatDuration(ms: number | null | undefined): string.
+  3. The test must assert formatDuration(60000) -> '1m 0s'.
+  4. The test must assert formatDuration(119500) -> '1m 59s'.
+  5. The test must assert formatDuration(3599600) -> '59m 59s'.
+[h1-38-task13] fixture check (its own test, 3/3 tests name the module's exports): broken copy exit 1 FAIL (right); good copy exit 0 PASS (right) → fixture valid
+[h1-38-task13] LOCKED LANE: groq:gpt-oss-120b (openai/gpt-oss-120b) — fixed by --lane; every trial runs on this lane only, no fallback
+[h1-38-task13] control trial 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/3 PASS — line 1 pass: formatDuration(60000) -> '1m 0s'; line 2 pass: formatDuration(119500) -> '1m 59s'; line 3 pass: formatDuration(3599600) -> '59m 59s'; redGreen: true (red exit 1, green exit 0); minutes 0.04
+[h1-38-task13] control trial 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/3 PASS — line 1 pass: formatDuration(60000) -> '1m 0s'; line 2 pass: formatDuration(119500) -> '1m 59s'; line 3 pass: formatDuration(3599600) -> '59m 59s'; redGreen: true (red exit 1, green exit 0); minutes 0.04
+[h1-38-task13] control trial 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/3 PASS — line 1 pass: formatDuration(60000) -> '1m 0s'; line 2 pass: formatDuration(119500) -> '1m 59s'; line 3 pass: formatDuration(3599600) -> '59m 59s'; redGreen: true (red exit 1, green exit 0); minutes 0.04
+[h1-38-task13] control trial 4: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/3 PASS — line 1 pass: formatDuration(60000) -> '1m 0s'; line 2 pass: formatDuration(119500) -> '1m 59s'; line 3 pass: formatDuration(3599600) -> '59m 59s'; redGreen: true (red exit 1, green exit 0); minutes 0.04
+[h1-38-task13] control trial 5: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/3 PASS — line 1 pass: formatDuration(60000) -> '1m 0s'; line 2 pass: formatDuration(119500) -> '1m 59s'; line 3 pass: formatDuration(3599600) -> '59m 59s'; redGreen: true (red exit 1, green exit 0); minutes 0.04
+[h1-38-task13] control: 5/5 pass, scores 3,3,3,3,3 = 1.00, mean 3.00/3, spread 0 (0.00 of 3)
+[h1-38-task13] lesson trial 1: the injected lesson text (880 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { formatDuration } from "../src/app/scene/genesis/integration/useIntegration";
+// import type { <types> } from "../src/app/scene/genesis/integration/useIntegration";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-38-task13] lesson trial 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/3 PASS — line 1 pass: formatDuration(60000) -> '1m 0s'; line 2 pass: formatDuration(119500) -> '1m 59s'; line 3 pass: formatDuration(3599600) -> '59m 59s'; redGreen: true (red exit 1, green exit 0); minutes 0.04
+[h1-38-task13] lesson trial 2: the injected lesson text (880 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { formatDuration } from "../src/app/scene/genesis/integration/useIntegration";
+// import type { <types> } from "../src/app/scene/genesis/integration/useIntegration";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-38-task13] lesson trial 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/3 PASS — line 1 pass: formatDuration(60000) -> '1m 0s'; line 2 pass: formatDuration(119500) -> '1m 59s'; line 3 pass: formatDuration(3599600) -> '59m 59s'; redGreen: true (red exit 1, green exit 0); minutes 0.04
+[h1-38-task13] lesson trial 3: the injected lesson text (880 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { formatDuration } from "../src/app/scene/genesis/integration/useIntegration";
+// import type { <types> } from "../src/app/scene/genesis/integration/useIntegration";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-38-task13] lesson trial 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/3 PASS — line 1 pass: formatDuration(60000) -> '1m 0s'; line 2 pass: formatDuration(119500) -> '1m 59s'; line 3 pass: formatDuration(3599600) -> '59m 59s'; redGreen: true (red exit 1, green exit 0); minutes 0.04
+[h1-38-task13] lesson trial 4: the injected lesson text (880 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { formatDuration } from "../src/app/scene/genesis/integration/useIntegration";
+// import type { <types> } from "../src/app/scene/genesis/integration/useIntegration";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-38-task13] lesson trial 4: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/3 PASS — line 1 pass: formatDuration(60000) -> '1m 0s'; line 2 pass: formatDuration(119500) -> '1m 59s'; line 3 pass: formatDuration(3599600) -> '59m 59s'; redGreen: true (red exit 1, green exit 0); minutes 0.04
+[h1-38-task13] lesson trial 5: the injected lesson text (880 chars):
+LESSON lesson-09 — test file from a brief
+SKELETON:
+import test from "node:test";
+import assert from "node:assert/strict";
+import { formatDuration } from "../src/app/scene/genesis/integration/useIntegration";
+// import type { <types> } from "../src/app/scene/genesis/integration/useIntegration";
+STEPS
+1. Number every requirement sentence in the brief.
+2. One test block per numbered sentence.
+3. Copy every quoted string whole, character for character.
+4. Put type imports on an `import type` line.
+5. Read the brief last; fail on the broken copy, pass on the good copy.
+REJECTED
+test("works", () => { assert.equal(parse("x"), "x"); });
+why: no number, no string, passes on both
+ACCEPTED
+// 1. A quoted string is returned whole.
+test("1. a quoted string is returned whole", () => {
+  assert.equal(parse('"a b"'), "a b");
+});
+why: numbered, one block, string whole, red then green
+[h1-38-task13] lesson trial 5: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 3/3 PASS — line 1 pass: formatDuration(60000) -> '1m 0s'; line 2 pass: formatDuration(119500) -> '1m 59s'; line 3 pass: formatDuration(3599600) -> '59m 59s'; redGreen: true (red exit 1, green exit 0); minutes 0.05
+[h1-38-task13] lesson: 5/5 pass, scores 3,3,3,3,3 = 1.00, mean 3.00/3, spread 0 (0.00 of 3)
+[h1-38-task13] end: control 5/5 pass (scores 3,3,3,3,3, spread 0); lesson 5/5 pass (scores 3,3,3,3,3, spread 0); wall 9.44 min
+[h1-38-task13] evidence: docs/missions/h1-33/evidence/lesson-trial-h1-38-task13.json
