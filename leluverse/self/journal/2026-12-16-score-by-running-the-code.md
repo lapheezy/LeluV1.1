@@ -2,7 +2,7 @@
 date: 2026-12-16
 title: Score each trial by running the code, not by matching the test file's call text
 by: Freebuff
-commits: pending
+commits: 8df3037d
 playbooks: h1-33-offline-local-runtime
 ---
 
