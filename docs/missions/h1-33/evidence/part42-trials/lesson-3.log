@@ -1,0 +1,63 @@
+PART 42 trial lesson 3
+lane: groq:gpt-oss-120b / openai/gpt-oss-120b
+test exit broken: 1 (FAIL)
+test exit good: 0 (PASS)
+trial result (red/green test exit only): pass
+minutes: 0.13
+assertions: 14 (deepStrictEqual)
+passing test calls stated function: yes (explainChart)
+passing test compares returned value: yes (deepStrictEqual)
+test file: lesson-3.test.ts
+
+--- red (broken copy) output ---
+/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-lesson-task26-lesson-3-red/tests/lesson-trial-lesson-3.test.ts:4
+  explainChart,
+  ^
+SyntaxError: The requested module '../src/app/scene/genesis/chat/stage/transforms' does not provide an export named 'explainChart'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.1
+✖ tests/lesson-trial-lesson-3.test.ts (109.97282ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.414899
+
+✖ failing tests:
+
+test at tests/lesson-trial-lesson-3.test.ts:1:1
+✖ tests/lesson-trial-lesson-3.test.ts (109.97282ms)
+  'test failed'
+
+
+--- green (good copy) output ---
+✔ 1. explainChart column with three values and dates (1.43348ms)
+✔ 2. explainChart column with three month labels (0.129714ms)
+✔ 3. explainChart column with decimal values (0.134837ms)
+✔ 4. explainChart column with a single value (0.113948ms)
+✔ 5. explainChart column with two values (0.155924ms)
+✔ 6. explainChart column rising large numbers (8.602532ms)
+✔ 7. explainChart column falling large numbers (0.139548ms)
+✔ 8. explainChart column with small decimal values (0.134538ms)
+✔ 9. explainChart column simple integer series (0.15524ms)
+✔ 10. explainChart column without explicit labels (0.21081ms)
+✔ 11. explainChart scatter positive linear relationship (0.139235ms)
+✔ 12. explainChart scatter negative linear relationship with yLabel (0.089163ms)
+✔ 13. explainChart scatter moderate positive relationship (0.095698ms)
+✔ 14. explainChart scatter no clear relationship (0.089045ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145.192627
+

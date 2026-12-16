@@ -1,0 +1,284 @@
+{
+ "at": "2026-12-16T15:09:44.495Z",
+ "label": "h1-42-selfcheck",
+ "task": {
+  "id": "task-17",
+  "fix": "6bf290ec0b5903de195d12a62cd3c58114c84d61",
+  "parent": "94e96cb5e518b2f1488767e1ea438e18b4b4d192",
+  "path": "src/core/router/SurfaceResolver.ts",
+  "testPath": "tests/spatial-nav-hidden.test.ts",
+  "brief": "The module path is src/core/router/SurfaceResolver.ts. The stated lines call these exported names from the good copy: parseSpatialNavCommand (lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14).\n\nSpatial bar off the Home: side tab, menu entry, or ask LÉLU\n\nThe Spatial bar is hidden on every visit; a small tab on the left edge,\nthe first tile of the menu, or \"open the spatial menu\" brings it up, and\nthe bar's new close button, Escape or \"hide the spatial bar\" puts it away.\nWhen open on desktop it sits above the Home's bottom navigation.\n\nAlso fixes the menu sheets letting every tap fall through to the Home\nbehind them.\n\nThe public API, same name and signature: export function parseSpatialNavCommand(text: string): boolean | null.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- parseSpatialNavCommand(\"open the spatial menu\") -> true\n- parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true\n- parseSpatialNavCommand(\"show me the spatial navigation\") -> true\n- parseSpatialNavCommand(\"please bring up the spatial nav\") -> true\n- parseSpatialNavCommand(\"can you open spatial menu\") -> true\n- parseSpatialNavCommand(\"hide the spatial bar\") -> false\n- parseSpatialNavCommand(\"close the spatial menu\") -> false\n- parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false\n- parseSpatialNavCommand(\"get rid of the spatial bar\") -> false\n- parseSpatialNavCommand(\"what is spatial computing\") -> null\n- parseSpatialNavCommand(\"open the browser\") -> null\n- parseSpatialNavCommand(\"I like the spatial menu\") -> null\n- parseSpatialNavCommand(\"spatial audio is cool\") -> null\n- parseSpatialNavCommand(\"show me spatial audio\") -> null",
+  "expectedLines": [
+   "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+   "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+   "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+   "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+   "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+   "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+   "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+   "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+   "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+   "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+   "parseSpatialNavCommand(\"open the browser\") -> null",
+   "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+   "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+   "parseSpatialNavCommand(\"show me spatial audio\") -> null"
+  ]
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 14,
+  "lines": [
+   "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+   "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+   "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+   "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+   "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+   "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+   "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+   "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+   "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+   "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+   "parseSpatialNavCommand(\"open the browser\") -> null",
+   "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+   "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+   "parseSpatialNavCommand(\"show me spatial audio\") -> null"
+  ],
+  "modulePath": "src/core/router/SurfaceResolver.ts",
+  "calledExports": [
+   "parseSpatialNavCommand"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 2,
+     "line": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 3,
+     "line": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 4,
+     "line": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 5,
+     "line": "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 6,
+     "line": "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 7,
+     "line": "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 8,
+     "line": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 9,
+     "line": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 10,
+     "line": "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 11,
+     "line": "parseSpatialNavCommand(\"open the browser\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 12,
+     "line": "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 13,
+     "line": "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 14,
+     "line": "parseSpatialNavCommand(\"show me spatial audio\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 2,
+     "line": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 3,
+     "line": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 4,
+     "line": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 5,
+     "line": "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 6,
+     "line": "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 7,
+     "line": "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 8,
+     "line": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 9,
+     "line": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 10,
+     "line": "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 11,
+     "line": "parseSpatialNavCommand(\"open the browser\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 12,
+     "line": "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 13,
+     "line": "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 14,
+     "line": "parseSpatialNavCommand(\"show me spatial audio\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    }
+   ],
+   "passed": 0,
+   "total": 14,
+   "rowsFound": 14
+  }
+ }
+}

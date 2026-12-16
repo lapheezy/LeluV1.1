@@ -1,0 +1,16 @@
+[
+  "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+  "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+  "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+  "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+  "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+  "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+  "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+  "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+  "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+  "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+  "parseSpatialNavCommand(\"open the browser\") -> null",
+  "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+  "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+  "parseSpatialNavCommand(\"show me spatial audio\") -> null"
+]

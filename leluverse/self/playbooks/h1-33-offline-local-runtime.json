@@ -306,6 +306,17 @@
         "In the evidence view and report, drop the 14 line columns from the trial and score tables or mark them `not scored`; keep per-line execution only as a not-scored self-check trace. Add one line under each trial table: trial result is the red or green test exit only.",
         "Keep the code, scoring method and bar unchanged; re-render `lesson-trial-part41.html` and `shots/part41-*.png`, update report §44.4, run `tsc --noEmit` and `tests/lesson-trial.test.ts` + `tests/self-awareness.test.ts`, commit, then push the branch with cloud_git (no force-push)."
       ]
+    },
+    {
+      "id": "fresh-task-screen-rejected-all-not-pass",
+      "title": "When no fresh task passes the control screen, record NOT PASS and never call the transfer proven",
+      "kind": "rule",
+      "why": "PART 42 screened seven fresh tasks on the locked Groq lane; every control arm passed more than 1 of 5 (task-17 5/5, task-18 4/4, task-19 4/5, task-20 5/5, task-22 2/2, task-24 5/5, task-26 5/5), so none was kept. Task 26 lesson arm passed 3/3 then stopped on a Groq 429 before trials 4-5; only 8 tests were generated. Verdict NOT PASS, transfer only on task 10 and 16.",
+      "steps": [
+        "Screen fresh candidates one at a time with --screen --arm control --trials 5 --lane groq:gpt-oss-120b --pace-ms 45000; keep only control <= 1/5. Record every screen even when rejected.",
+        "If no candidate passes, the verdict is NOT PASS first line; do not run a lesson arm as if the task were kept, and do not claim transfer. If a lesson arm is run only to complete a 10-trial record, label it as rejected-screen diagnostic and record any refusal/stop honestly.",
+        "Save generated tests/logs under docs/missions/h1-33/evidence/part42-trials/ with assertion counts and per-trial yes/no for passing test calls a stated function and compares returned value; state missing trials when a refusal stops the run."
+      ]
     }
   ]
 }

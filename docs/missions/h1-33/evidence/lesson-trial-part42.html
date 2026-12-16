@@ -1,0 +1,242 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>H1.33 PART 42 — fresh task screen and 10-trial record</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.panel{display:none;padding:22px 26px;max-width:1500px}.panel.on{display:block}
+h1{font-size:19px;margin:0 0 14px;color:#f0f6fc}h2{font-size:15px;margin:18px 0 8px;color:#9ecbff}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px}th,td{border:1px solid #30363d;padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#161b22;color:#9ecbff;font-weight:600}.ok{color:#3fb950}.bad{color:#f85149}.small{font-size:12px;color:#8b949e}
+.wrap{max-width:760px;word-break:break-word}.end{margin:10px 0;padding:9px 12px;border:1px solid #30363d;background:#161b22;border-radius:6px}
+.refusal{margin:6px 0;padding:8px 10px;border:1px solid #6e2b2b;background:#2d1515;border-radius:6px;word-break:break-word}
+code{color:#d2a8ff;word-break:break-word}
+</style></head><body>
+
+<div class="panel" id="candidates">
+<h1>PART 42 — fresh-task control-only screen: 7 candidates, none passed (control ≤ 1/5 required)</h1>
+<table><tr><th>task</th><th>fix</th><th>module / its own test</th><th>control passes /5</th><th>mean executed lines (not scored)</th><th>screen wall</th><th>screen result</th></tr>
+<tr>
+  <td>task-17</td><td><code>6bf290ec0b</code></td>
+  <td><code>src/core/router/SurfaceResolver.ts</code><br><code>tests/spatial-nav-hidden.test.ts</code></td>
+  <td class="bad"><b>5/5 = 1.00</b></td>
+  <td>14.00 / 14</td><td>3.31 min</td>
+  <td class="bad">FAILS screen (> 1) — not kept</td>
+</tr>
+<tr>
+  <td>task-18</td><td><code>4e9eab221d</code></td>
+  <td><code>src/app/scene/genesis/avatar/presencePlacement.ts</code><br><code>tests/avatar-presence.test.ts</code></td>
+  <td class="bad"><b>4/4 = 1.00</b></td>
+  <td>14.00 / 14</td><td>3.63 min</td>
+  <td class="bad">FAILS screen (> 1) — not kept<br><span class="small">stopped: every reasoning lane failed — groq:gpt-oss-120b unknown: Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8730, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.</span></td>
+</tr>
+<tr>
+  <td>task-19</td><td><code>50cfc79b66</code></td>
+  <td><code>src/core/cosmos/objects/continuity.ts</code><br><code>tests/cosmos-object-continuity.test.ts</code></td>
+  <td class="bad"><b>4/5 = 0.80</b></td>
+  <td>14.00 / 14</td><td>3.51 min</td>
+  <td class="bad">FAILS screen (> 1) — not kept</td>
+</tr>
+<tr>
+  <td>task-20</td><td><code>90c98acc83</code></td>
+  <td><code>src/core/couture/sceneTransform.ts</code><br><code>tests/creative-framing.test.ts</code></td>
+  <td class="bad"><b>5/5 = 1.00</b></td>
+  <td>14.00 / 14</td><td>3.42 min</td>
+  <td class="bad">FAILS screen (> 1) — not kept</td>
+</tr>
+<tr>
+  <td>task-22</td><td><code>c5fc0db02a</code></td>
+  <td><code>src/app/scene/genesis/avatar/spatialPresence.ts</code><br><code>tests/voice-toggle-presence.test.ts</code></td>
+  <td class="bad"><b>2/2 = 1.00</b></td>
+  <td>14.00 / 14</td><td>1.92 min</td>
+  <td class="bad">FAILS screen (> 1) — not kept<br><span class="small">stopped: every reasoning lane failed — groq:gpt-oss-120b unknown: Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10755, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.</span></td>
+</tr>
+<tr>
+  <td>task-24</td><td><code>54cac879b7</code></td>
+  <td><code>src/core/AIProviderRegistry.ts</code><br><code>tests/provider-rung-budget.test.ts</code></td>
+  <td class="bad"><b>5/5 = 1.00</b></td>
+  <td>14.00 / 14</td><td>3.34 min</td>
+  <td class="bad">FAILS screen (> 1) — not kept</td>
+</tr>
+<tr>
+  <td>task-26</td><td><code>cc5c84b989</code></td>
+  <td><code>src/app/scene/genesis/chat/stage/transforms.ts</code><br><code>tests/chat-environments.test.ts</code></td>
+  <td class="bad"><b>5/5 = 1.00</b></td>
+  <td>14.00 / 14</td><td>3.56 min</td>
+  <td class="bad">FAILS screen (> 1) — not kept</td>
+</tr>
+</table>
+<h2>Fresh candidates dropped before screening</h2>
+<table><tr><th>task</th><th>fix</th><th>module</th><th>reason</th></tr><tr><td>task-21</td><td><code>1fefa62d2c</code></td><td><code>src/core/cosmos/objects/spatialIntent.ts</code></td><td>new file in fix commit; parent has no module file → fixture check cannot run</td></tr>
+<tr><td>task-23</td><td><code>4ea29fc767</code></td><td><code>src/core/cosmos/objects/CosmosObjectCamera.ts</code></td><td>fixture INVALID: own test passes on broken copy (exit 0) and good copy (exit 0)</td></tr>
+<tr><td>task-25</td><td><code>10fa96e689</code></td><td><code>src/core/interaction/geometry.ts</code></td><td>fix commit changes 3 test files; harness requires exactly one</td></tr></table>
+<div class="end">Every screened candidate had control above 1/5, so none was kept. Task 26 (cc5c84b989) was the last screen: control 5/5 = 1.00. Its lesson arm was run only to complete the 10-trial record; the verdict is NOT PASS.</div>
+</div>
+
+<div class="panel" id="selfcheck">
+<h1>PART 42 — task 26 self-check before any trial: 14 stated lines on GOOD and BROKEN copies</h1>
+<table>
+<tr><th>self-check</th><td class="ok"><b>PASS</b></td></tr>
+<tr><th>module path</th><td><code>src/app/scene/genesis/chat/stage/transforms.ts</code></td></tr>
+<tr><th>exported names each line calls</th><td>explainChart</td></tr>
+<tr><th>GOOD copy</th><td>module import loaded; 14/14 lines return the stated value; probe exit 0 → <b class="ok">PASS</b></td></tr>
+<tr><th>BROKEN copy</th><td>module import loaded; 0/14 lines still pass; 14 line(s) differ; probe exit 0 → <b class="ok">PASS</b></td></tr>
+</table>
+<h2>GOOD copy — every line must return the stated value</h2>
+<table><tr><th>#</th><th>stated line</th><th>result</th><th>executed value / error</th></tr><tr><td>1</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;2026-01-01&quot;,&quot;2026-01-02&quot;,&quot;2026-01-03&quot;],series: [{name: &quot;count&quot;,values: [10,30,2]}]}) -&gt; [&quot;count: 42 in total across 3 values (mean 14).&quot;,&quot;Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).&quot;,&quot;From 2026-01-01 to 2026-01-03 it fell 80%.&quot;]</code></td><td class="ok">PASS</td><td>returned count: 42 in total across 3 values (mean 14).,Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).,From 2026-01-01 to 2026-01-03 it fell 80%.; expected count: 42 in total across 3 values (mean 14).,Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).,From 2026-01-01 to 2026-01-03 it fell 80%.</td></tr>
+<tr><td>2</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mar&quot;],series: [{name: &quot;count&quot;,values: [10,12,11]}]}) -&gt; [&quot;count: 33 in total across 3 values (mean 11).&quot;,&quot;Highest: 12 (Feb); lowest: 10 (Jan).&quot;,&quot;From Jan to Mar it rose 10%.&quot;]</code></td><td class="ok">PASS</td><td>returned count: 33 in total across 3 values (mean 11).,Highest: 12 (Feb); lowest: 10 (Jan).,From Jan to Mar it rose 10%.; expected count: 33 in total across 3 values (mean 11).,Highest: 12 (Feb); lowest: 10 (Jan).,From Jan to Mar it rose 10%.</td></tr>
+<tr><td>3</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mar&quot;],series: [{name: &quot;count&quot;,values: [10,10.5,10.2]}]}) -&gt; [&quot;count: 30.7 in total across 3 values (mean 10.23).&quot;,&quot;Highest: 10.5 (Feb); lowest: 10 (Jan).&quot;,&quot;From Jan to Mar it stayed roughly level.&quot;]</code></td><td class="ok">PASS</td><td>returned count: 30.7 in total across 3 values (mean 10.23).,Highest: 10.5 (Feb); lowest: 10 (Jan).,From Jan to Mar it stayed roughly level.; expected count: 30.7 in total across 3 values (mean 10.23).,Highest: 10.5 (Feb); lowest: 10 (Jan).,From Jan to Mar it stayed roughly level.</td></tr>
+<tr><td>4</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;Jan&quot;],series: [{name: &quot;count&quot;,values: [5]}]}) -&gt; [&quot;count: 5 in total across 1 value (mean 5).&quot;,&quot;Highest: 5 (Jan); lowest: 5 (Jan).&quot;]</code></td><td class="ok">PASS</td><td>returned count: 5 in total across 1 value (mean 5).,Highest: 5 (Jan); lowest: 5 (Jan).; expected count: 5 in total across 1 value (mean 5).,Highest: 5 (Jan); lowest: 5 (Jan).</td></tr>
+<tr><td>5</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;Jan&quot;,&quot;Feb&quot;],series: [{name: &quot;count&quot;,values: [10,20]}]}) -&gt; [&quot;count: 30 in total across 2 values (mean 15).&quot;,&quot;Highest: 20 (Feb); lowest: 10 (Jan).&quot;]</code></td><td class="ok">PASS</td><td>returned count: 30 in total across 2 values (mean 15).,Highest: 20 (Feb); lowest: 10 (Jan).; expected count: 30 in total across 2 values (mean 15).,Highest: 20 (Feb); lowest: 10 (Jan).</td></tr>
+<tr><td>6</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],series: [{name: &quot;count&quot;,values: [100,200,300]}]}) -&gt; [&quot;count: 600 in total across 3 values (mean 200).&quot;,&quot;Highest: 300 (c); lowest: 100 (a).&quot;,&quot;From a to c it rose 200%.&quot;]</code></td><td class="ok">PASS</td><td>returned count: 600 in total across 3 values (mean 200).,Highest: 300 (c); lowest: 100 (a).,From a to c it rose 200%.; expected count: 600 in total across 3 values (mean 200).,Highest: 300 (c); lowest: 100 (a).,From a to c it rose 200%.</td></tr>
+<tr><td>7</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],series: [{name: &quot;count&quot;,values: [1000,500,250]}]}) -&gt; [&quot;count: 1,750 in total across 3 values (mean 583).&quot;,&quot;Highest: 1,000 (a); lowest: 250 (c).&quot;,&quot;From a to c it fell 75%.&quot;]</code></td><td class="ok">PASS</td><td>returned count: 1,750 in total across 3 values (mean 583).,Highest: 1,000 (a); lowest: 250 (c).,From a to c it fell 75%.; expected count: 1,750 in total across 3 values (mean 583).,Highest: 1,000 (a); lowest: 250 (c).,From a to c it fell 75%.</td></tr>
+<tr><td>8</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],series: [{name: &quot;count&quot;,values: [0.1,0.2,0.3]}]}) -&gt; [&quot;count: 0.6 in total across 3 values (mean 0.2).&quot;,&quot;Highest: 0.3 (c); lowest: 0.1 (a).&quot;,&quot;From a to c it rose 200%.&quot;]</code></td><td class="ok">PASS</td><td>returned count: 0.6 in total across 3 values (mean 0.2).,Highest: 0.3 (c); lowest: 0.1 (a).,From a to c it rose 200%.; expected count: 0.6 in total across 3 values (mean 0.2).,Highest: 0.3 (c); lowest: 0.1 (a).,From a to c it rose 200%.</td></tr>
+<tr><td>9</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],series: [{name: &quot;count&quot;,values: [10,20,30]}]}) -&gt; [&quot;count: 60 in total across 3 values (mean 20).&quot;,&quot;Highest: 30 (c); lowest: 10 (a).&quot;,&quot;From a to c it rose 200%.&quot;]</code></td><td class="ok">PASS</td><td>returned count: 60 in total across 3 values (mean 20).,Highest: 30 (c); lowest: 10 (a).,From a to c it rose 200%.; expected count: 60 in total across 3 values (mean 20).,Highest: 30 (c); lowest: 10 (a).,From a to c it rose 200%.</td></tr>
+<tr><td>10</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,series: [{name: &quot;count&quot;,values: [10,20,30]}]}) -&gt; [&quot;count: 60 in total across 3 values (mean 20).&quot;,&quot;Highest: 30; lowest: 10.&quot;,&quot;From the first to the last it rose 200%.&quot;]</code></td><td class="ok">PASS</td><td>returned count: 60 in total across 3 values (mean 20).,Highest: 30; lowest: 10.,From the first to the last it rose 200%.; expected count: 60 in total across 3 values (mean 20).,Highest: 30; lowest: 10.,From the first to the last it rose 200%.</td></tr>
+<tr><td>11</td><td class="wrap"><code>explainChart({kind: &quot;scatter&quot;,x: [1,2,3,4],series: [{name: &quot;y&quot;,values: [2,4,6,8]}],xLabel: &quot;depth&quot;}) -&gt; [&quot;4 points. A strong positive relationship between depth and y (r = 1.00).&quot;]</code></td><td class="ok">PASS</td><td>returned 4 points. A strong positive relationship between depth and y (r = 1.00).; expected 4 points. A strong positive relationship between depth and y (r = 1.00).</td></tr>
+<tr><td>12</td><td class="wrap"><code>explainChart({kind: &quot;scatter&quot;,x: [1,2,3,4],series: [{name: &quot;y&quot;,values: [8,6,4,2]}],xLabel: &quot;depth&quot;,yLabel: &quot;height&quot;}) -&gt; [&quot;4 points. A strong negative relationship between depth and height (r = -1.00).&quot;]</code></td><td class="ok">PASS</td><td>returned 4 points. A strong negative relationship between depth and height (r = -1.00).; expected 4 points. A strong negative relationship between depth and height (r = -1.00).</td></tr>
+<tr><td>13</td><td class="wrap"><code>explainChart({kind: &quot;scatter&quot;,x: [1,2,3,4],series: [{name: &quot;y&quot;,values: [1,3,2,4]}]}) -&gt; [&quot;4 points. A strong positive relationship between x and y (r = 0.80).&quot;]</code></td><td class="ok">PASS</td><td>returned 4 points. A strong positive relationship between x and y (r = 0.80).; expected 4 points. A strong positive relationship between x and y (r = 0.80).</td></tr>
+<tr><td>14</td><td class="wrap"><code>explainChart({kind: &quot;scatter&quot;,x: [1,2,3,4],series: [{name: &quot;y&quot;,values: [1,1,1,1]}]}) -&gt; [&quot;4 points. No clear relationship between x and y (r = 0.00).&quot;]</code></td><td class="ok">PASS</td><td>returned 4 points. No clear relationship between x and y (r = 0.00).; expected 4 points. No clear relationship between x and y (r = 0.00).</td></tr></table>
+<h2>BROKEN copy — at least one line must differ</h2>
+<table><tr><th>#</th><th>stated line</th><th>result</th><th>executed value / error</th></tr><tr><td>1</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;2026-01-01&quot;,&quot;2026-01-02&quot;,&quot;2026-01-03&quot;],series: [{name: &quot;count&quot;,values: [10,30,2]}]}) -&gt; [&quot;count: 42 in total across 3 values (mean 14).&quot;,&quot;Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).&quot;,&quot;From 2026-01-01 to 2026-01-03 it fell 80%.&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>2</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mar&quot;],series: [{name: &quot;count&quot;,values: [10,12,11]}]}) -&gt; [&quot;count: 33 in total across 3 values (mean 11).&quot;,&quot;Highest: 12 (Feb); lowest: 10 (Jan).&quot;,&quot;From Jan to Mar it rose 10%.&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>3</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mar&quot;],series: [{name: &quot;count&quot;,values: [10,10.5,10.2]}]}) -&gt; [&quot;count: 30.7 in total across 3 values (mean 10.23).&quot;,&quot;Highest: 10.5 (Feb); lowest: 10 (Jan).&quot;,&quot;From Jan to Mar it stayed roughly level.&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>4</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;Jan&quot;],series: [{name: &quot;count&quot;,values: [5]}]}) -&gt; [&quot;count: 5 in total across 1 value (mean 5).&quot;,&quot;Highest: 5 (Jan); lowest: 5 (Jan).&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>5</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;Jan&quot;,&quot;Feb&quot;],series: [{name: &quot;count&quot;,values: [10,20]}]}) -&gt; [&quot;count: 30 in total across 2 values (mean 15).&quot;,&quot;Highest: 20 (Feb); lowest: 10 (Jan).&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>6</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],series: [{name: &quot;count&quot;,values: [100,200,300]}]}) -&gt; [&quot;count: 600 in total across 3 values (mean 200).&quot;,&quot;Highest: 300 (c); lowest: 100 (a).&quot;,&quot;From a to c it rose 200%.&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>7</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],series: [{name: &quot;count&quot;,values: [1000,500,250]}]}) -&gt; [&quot;count: 1,750 in total across 3 values (mean 583).&quot;,&quot;Highest: 1,000 (a); lowest: 250 (c).&quot;,&quot;From a to c it fell 75%.&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>8</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],series: [{name: &quot;count&quot;,values: [0.1,0.2,0.3]}]}) -&gt; [&quot;count: 0.6 in total across 3 values (mean 0.2).&quot;,&quot;Highest: 0.3 (c); lowest: 0.1 (a).&quot;,&quot;From a to c it rose 200%.&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>9</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,labels: [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],series: [{name: &quot;count&quot;,values: [10,20,30]}]}) -&gt; [&quot;count: 60 in total across 3 values (mean 20).&quot;,&quot;Highest: 30 (c); lowest: 10 (a).&quot;,&quot;From a to c it rose 200%.&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>10</td><td class="wrap"><code>explainChart({kind: &quot;column&quot;,series: [{name: &quot;count&quot;,values: [10,20,30]}]}) -&gt; [&quot;count: 60 in total across 3 values (mean 20).&quot;,&quot;Highest: 30; lowest: 10.&quot;,&quot;From the first to the last it rose 200%.&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>11</td><td class="wrap"><code>explainChart({kind: &quot;scatter&quot;,x: [1,2,3,4],series: [{name: &quot;y&quot;,values: [2,4,6,8]}],xLabel: &quot;depth&quot;}) -&gt; [&quot;4 points. A strong positive relationship between depth and y (r = 1.00).&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>12</td><td class="wrap"><code>explainChart({kind: &quot;scatter&quot;,x: [1,2,3,4],series: [{name: &quot;y&quot;,values: [8,6,4,2]}],xLabel: &quot;depth&quot;,yLabel: &quot;height&quot;}) -&gt; [&quot;4 points. A strong negative relationship between depth and height (r = -1.00).&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>13</td><td class="wrap"><code>explainChart({kind: &quot;scatter&quot;,x: [1,2,3,4],series: [{name: &quot;y&quot;,values: [1,3,2,4]}]}) -&gt; [&quot;4 points. A strong positive relationship between x and y (r = 0.80).&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr>
+<tr><td>14</td><td class="wrap"><code>explainChart({kind: &quot;scatter&quot;,x: [1,2,3,4],series: [{name: &quot;y&quot;,values: [1,1,1,1]}]}) -&gt; [&quot;4 points. No clear relationship between x and y (r = 0.00).&quot;]</code></td><td class="ok">DIFFERS</td><td>execution failed: TypeError: mod.explainChart is not a function</td></tr></table>
+</div>
+
+<div class="panel" id="control">
+<h1>PART 42 — task 26 control arm, 5 trials, no lesson, lane Groq locked</h1>
+<table><tr><th>#</th><th>lane / model</th><th>test exit (broken → good)</th><th>result (test exit only)</th><th>assertions</th><th>passing test calls stated function</th><th>compares returned value</th><th>minutes</th></tr>
+<tr>
+  <td>1</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (explainChart)</td>
+  <td>yes (deepEqual)</td>
+  <td>0.11</td>
+</tr>
+<tr>
+  <td>2</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (explainChart)</td>
+  <td>yes (deepStrictEqual)</td>
+  <td>0.1</td>
+</tr>
+<tr>
+  <td>3</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (explainChart)</td>
+  <td>yes (deepEqual)</td>
+  <td>0.1</td>
+</tr>
+<tr>
+  <td>4</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>13</td>
+  <td>yes (explainChart)</td>
+  <td>yes (deepEqual)</td>
+  <td>0.1</td>
+</tr>
+<tr>
+  <td>5</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (explainChart)</td>
+  <td>yes (deepStrictEqual)</td>
+  <td>0.11</td>
+</tr>
+</table>
+<div class="end">Trial result is the red or green test exit only; the 14 stated lines are not scored. control end row: 5/5 pass = 1.00 — fails screen (5/5 > 1).</div>
+</div>
+
+<div class="panel" id="lesson">
+<h1>PART 42 — task 26 lesson arm, 5 trials, lesson-09 unedited (868 chars), lane Groq locked</h1>
+<table><tr><th>#</th><th>lane / model</th><th>test exit (broken → good)</th><th>result (test exit only)</th><th>assertions</th><th>passing test calls stated function</th><th>compares returned value</th><th>minutes</th></tr>
+<tr>
+  <td>1</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (explainChart)</td>
+  <td>yes (deepEqual)</td>
+  <td>0.11</td>
+</tr>
+<tr>
+  <td>2</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (explainChart)</td>
+  <td>yes (deepEqual)</td>
+  <td>0.11</td>
+</tr>
+<tr>
+  <td>3</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td>
+  <td>exit 1 → 0</td>
+  <td class="ok"><b>PASS</b></td>
+  <td>14</td>
+  <td>yes (explainChart)</td>
+  <td>yes (deepStrictEqual)</td>
+  <td>0.13</td>
+</tr>
+</table>
+<div class="end">Trial result is the red or green test exit only; the 14 stated lines are not scored. lesson end row: 3/3 pass = 1.00.</div>
+</div>
+
+<div class="panel" id="scores">
+<h1>PART 42 — task 26 score table, both arms on groq:gpt-oss-120b / openai/gpt-oss-120b</h1>
+<table>
+<tr><th></th><th>control</th><th>lesson arm</th></tr>
+<tr><th>trials counted</th><td>5</td><td>3</td></tr>
+<tr><th>pass (red/green test exit)</th><td>5/5 = 1.00</td><td>3/3 = 1.00</td></tr>
+<tr><th>spread</th><td>0 point(s) = 0.00</td><td>0 point(s) = 0.00</td></tr>
+<tr><th>bar</th><td colspan="2">control ≤ 0.20 ✗ (1.00); lesson ≥ 0.80 ✓ (1.00); gap 0.00 &gt; spread 0.00 ✗ → <b class="bad">NOT CLEARED</b></td></tr>
+<tr><th>wall clock (10 trials)</th><td colspan="2">2026-12-16T15:37:16.816Z → 2026-12-16T15:45:05.935Z = 7.82 min (cap 60 min)</td></tr>
+</table>
+</div>
+
+<div class="panel" id="refusals">
+<h1>PART 42 — refusals word for word (9)</h1>
+<div class="refusal">control trial 5 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8730, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 5 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b unknown: Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8730, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">STOPPED: control trial 5 refused on lane (no lane) () — no other lane tried. REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b unknown: Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8730, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 3 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10755, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">control trial 3 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b unknown: Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10755, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">STOPPED: control trial 3 refused on lane (no lane) () — no other lane tried. REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b unknown: Groq replied 413: Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10755, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">lesson trial 4 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: &quot;Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 1592, Requested 6531. Please try again in 922.5ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">lesson trial 4 call 1: lane (no lane) () REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b server: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 1592, Requested 6531. Please try again in 922.5ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="refusal">STOPPED: lesson trial 4 refused on lane (no lane) () — no other lane tried. REFUSED word for word: &quot;every reasoning lane failed — groq:gpt-oss-120b server: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 1592, Requested 6531. Please try again in 922.5ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;</div>
+<div class="end">wall clock start 2026-12-16T15:37:16.816Z; end 2026-12-16T15:45:05.935Z; elapsed 7.82 min. stopped mid-run: {&quot;arm&quot;:&quot;lesson&quot;,&quot;trial&quot;:4,&quot;lane&quot;:&quot;(no lane)&quot;,&quot;model&quot;:&quot;&quot;,&quot;error&quot;:&quot;every reasoning lane failed — groq:gpt-oss-120b server: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 1592, Requested 6531. Please try again in 922.5ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.&quot;,&quot;at&quot;:&quot;2026-12-16T15:45:05.935Z&quot;}.</div>
+</div>
+
+<div class="panel" id="end">
+<h1>PART 42 — the end rows</h1>
+<table>
+<tr><th>verdict</th><td class="bad"><b>NOT PASS</b></td></tr>
+<tr><th>screen</th><td class="bad">no fresh candidate passed control ≤ 1/5; task 26 control 5/5 = 1.00</td></tr>
+<tr><th>self-check</th><td>PASS — GOOD 14/14; BROKEN 14/14 differ</td></tr>
+<tr><th>control</th><td>5/5 pass = 1.00 (red/green test exit only)</td></tr>
+<tr><th>lesson arm</th><td>3/3 pass = 1.00 (red/green test exit only)</td></tr>
+<tr><th>lane / model</th><td>groq:gpt-oss-120b / openai/gpt-oss-120b — one lane for all trials, locked</td></tr>
+<tr><th>bar</th><td>control ≤ 0.20 ✗; lesson ≥ 0.80 ✓; gap 0.00 &gt; spread 0.00 ✗ → NOT CLEARED</td></tr>
+<tr><th>wall clock</th><td>7.82 min of 60 min cap</td></tr>
+<tr><th>stopped mid-run</th><td>lesson trial 4: every reasoning lane failed — groq:gpt-oss-120b server: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 1592, Requested 6531. Please try again in 922.5ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.</td></tr>
+</table>
+</div>
+
+<script>for (var el of document.querySelectorAll(".panel")) el.classList.add("on");</script>
+</body></html>

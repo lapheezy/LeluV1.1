@@ -3995,3 +3995,69 @@ lesson-09 was not edited.
 - `shots/part41-10-per-trial-per-line-details.png` — every trial's test exit, per-line executed value/error, red/green and failing assertion details.
 - `shots/part41-11-refusals-and-wall.png` — refusals word for word (none) and the wall clock.
 - `shots/part41-12-end-rows.png` — end rows: verdict PASS, self-check PASS, both arms, lane, bar, wall 8.29 min, stopped no.
+
+## 45. PART 42 — fresh task screen rejected every candidate: NOT PASS
+
+**NOT PASS.** No fresh task outside task 10, 11, 13, 14 and 16 passed the control-only screen
+(control had to pass 1 of 5 or fewer). Seven fresh candidates were screened on the one locked lane
+`groq:gpt-oss-120b` (`openai/gpt-oss-120b`); every one passed control 5 of 5 or 4 of 5, so none was
+kept and no fresh task met the bar. The screen is the result: transfer did not hold on a fresh task
+under this procedure.
+
+### 45.1 Fresh candidates screened (control-only, 5 trials each)
+
+| task | fix | module / its own test | self-check | control passes /5 | screen result |
+|---|---|---|---|---|---|
+| task-17 | `6bf290ec0b` | `src/core/router/SurfaceResolver.ts` / `tests/spatial-nav-hidden.test.ts` | PASS (good 14/14, broken 14/14 differ) | 5/5 = 1.00 | rejected |
+| task-18 | `4e9eab221d` | `src/app/scene/genesis/avatar/presencePlacement.ts` / `tests/avatar-presence.test.ts` | PASS (good 14/14, broken 4/14 differ) | 4/4 = 1.00 (trial 5 refused: Groq 413) | rejected |
+| task-19 | `50cfc79b66` | `src/core/cosmos/objects/continuity.ts` / `tests/cosmos-object-continuity.test.ts` | PASS (good 14/14, broken 9/14 differ) | 4/5 = 0.80 (one green exit 1) | rejected |
+| task-20 | `90c98acc83` | `src/core/couture/sceneTransform.ts` / `tests/creative-framing.test.ts` | PASS (good 14/14, broken 14/14 differ) | 5/5 = 1.00 | rejected |
+| task-22 | `c5fc0db02a` | `src/app/scene/genesis/avatar/spatialPresence.ts` / `tests/voice-toggle-presence.test.ts` | PASS (good 14/14, broken 12/14 differ) | 2/2 = 1.00 (trial 3 refused: Groq 413) | rejected |
+| task-24 | `54cac879b7` | `src/core/AIProviderRegistry.ts` / `tests/provider-rung-budget.test.ts` | PASS (good 14/14, broken 1/14 differs) | 5/5 = 1.00 | rejected |
+| task-26 | `cc5c84b989` | `src/app/scene/genesis/chat/stage/transforms.ts` / `tests/chat-environments.test.ts` | PASS (good 14/14, broken 14/14 differ) | 5/5 = 1.00 | rejected |
+
+Fresh candidates dropped before screening: task-21 `1fefa62d2c` (new module file, parent has no
+module); task-23 `4ea29fc767` (fixture invalid: its own test passed on the broken copy); task-25
+`10fa96e689` (fix touches 3 test files, harness requires one).
+
+### 45.2 Task 26 — the 10-trial record and why it is NOT PASS
+
+Task 26 (`cc5c84b989`, `explainChart`) passed its good/broken self-check (14/14 good, 14/14 differ on
+broken; fixture valid 2/5 tests name the module's exports). Its control screen then passed 5/5 =
+**1.00**, so it was rejected and not kept. Its lesson arm (lesson-09 unedited, 868 chars) was run
+only to complete the 10-trial record; trials 1–3 passed (green exit 0), then trial 4 stopped whole
+on a Groq 429 rate-limit refusal (`TPM limit 8000, requested 6531`). Lesson trials 4 and 5 were not
+generated, so only 8 of the planned 10 tests exist; this is recorded, not hidden.
+
+| arm | trial | test exit broken → good | result (test exit only) | assertions | passing test calls stated function / compares returned value |
+|---|---|---|---|---|---|
+| control | 1 | 1 → 0 | PASS | 14 | yes (`explainChart`) / yes (`deepEqual`) |
+| control | 2 | 1 → 0 | PASS | 14 | yes (`explainChart`) / yes (`deepStrictEqual`) |
+| control | 3 | 1 → 0 | PASS | 14 | yes (`explainChart`) / yes (`deepEqual`) |
+| control | 4 | 1 → 0 | PASS | 13 | yes (`explainChart`) / yes (`deepEqual`) |
+| control | 5 | 1 → 0 | PASS | 14 | yes (`explainChart`) / yes (`deepStrictEqual`) |
+| lesson | 1 | 1 → 0 | PASS | 14 | yes (`explainChart`) / yes (`deepEqual`) |
+| lesson | 2 | 1 → 0 | PASS | 14 | yes (`explainChart`) / yes (`deepEqual`) |
+| lesson | 3 | 1 → 0 | PASS | 14 | yes (`explainChart`) / yes (`deepStrictEqual`) |
+| lesson | 4 | — | stopped (Groq 429) | — | no test generated |
+| lesson | 5 | — | stopped | — | no test generated |
+
+Trial result is the red or green test exit only; the 14 stated lines are not scored. The generated
+tests and logs are saved under `docs/missions/h1-33/evidence/part42-trials/` (`control-1..5.test.ts`,
+`control-1..5.log`, `lesson-1..3.test.ts`, `lesson-1..3.log`, `run-log.txt`, `trial-analysis.json`).
+Every passing test (all 8) calls at least one stated function (`explainChart`) and compares its
+returned value (assert 13–14 times per test).
+
+### 45.3 The bar — NOT PASS
+
+Control 5/5 = **1.00** is not ≤ 0.20 ✗. Lesson arm 3/3 = **1.00** before the stop is ≥ 0.80 ✓ but
+only 3 trials were counted, not 5 ✗. Gap is 0.00, not bigger than each arm's spread 0.00 ✗. Screen
+also failed: no candidate had control ≤ 1/5. The 10-trial wall clock for task 26 was
+2026-12-16T15:37:16.816Z → 15:45:05.935Z = **7.82 min**, inside the 60 min cap; the whole part
+finished inside the cap. No fresh task was kept; H1.33 transfer remains accepted only on task 10
+and task 16.
+
+### 45.4 Checks and pictures
+
+`tsc --noEmit` and `tests/lesson-trial.test.ts` + `tests/self-awareness.test.ts` pass. Lesson-09 and
+all task tests are unchanged. Evidence HTML: `lesson-trial-part42.html`; pictures: `shots/part42-*.png`.

@@ -1,0 +1,299 @@
+{
+ "at": "2026-12-16T15:17:29.611Z",
+ "label": "h1-42-selfcheck-task18",
+ "task": {
+  "id": "task-18",
+  "fix": "4e9eab221d6219e1f515a055d6c1b7672c94493b",
+  "parent": "feac930850c77f116e91c4388b195e2f7acdebf7",
+  "path": "src/app/scene/genesis/avatar/presencePlacement.ts",
+  "testPath": "tests/avatar-presence.test.ts",
+  "brief": "The module path is src/app/scene/genesis/avatar/presencePlacement.ts. The stated lines call these exported names from the good copy: choosePlace (lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11), blocksSomething (lines 12, 13, 14).\n\nLet her step away from full-screen surfaces instead of covering the Neural Map\n\nOn Home her companion kept its hero spot while the standalone Neural Map\nwas open over it, so her body covered the map's stage on desktop and the\nheader buttons (Back, Cosmos core) on iPhone. Nothing she could pick was\nfree: the map owns the whole screen.\n\nA surface that owns the whole screen now says so with\ndata-lelu-covers-screen (the standalone map does; the map embedded in a\ncomposition region does not). choosePlace checks it before every other\nrule, the user's own drop and the hero spot included, and returns\n\"away\": she is hidden, takes no touches and her render is paused. Every\nother placement is unchanged, and she returns as soon as the map closes.\n\nRegression coverage: a unit test on the rule, and the multiverse\nverifier now hit-tests every header button, select, input and the stage\non desktop and iPhone (nothing outside the map may be topmost), and\nchecks she is back in her hero place after closing. 51/51 verified.\n\nThe public API, same name and signature: export function blocksSomething(box: Rect, space: SpaceLayout, margin = 4): boolean; export function edgeRest(space: SpaceLayout, compact: boolean): Box; export function choosePlace(input: { inWorld: boolean; placed: Box | null; onHome: boolean; hero: Rect | null; plan: Pick<AvatarAnchor, \"hidden\" | \"rect\">; space: SpaceLayout; compact: boolean; /** The Avatar panel's preview spot, when it is on screen. */ preview?: Rect | null; /** A full-screen surface (data-lelu-covers-screen) is open over everything. */ covered?: boolean; }):.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- choosePlace({ inWorld: true, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"world\", target: { left: 50, top: 50, width: 200, height: 300 } }\n- choosePlace({ inWorld: true, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"world\", target: { left: 1318, top: 365, width: 120, height: 170 } }\n- choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"placed\", target: { left: 50, top: 50, width: 200, height: 300 } }\n- choosePlace({ inWorld: false, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"hero\", target: { left: 500, top: 40, width: 400, height: 330 } }\n- choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"planned\", target: { left: 1000, top: 100, width: 200, height: 300 } }\n- choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: { left: 300, top: 100, width: 200, height: 300 }, covered: false }) -> { place: \"preview\", target: { left: 300, top: 100, width: 200, height: 300 } }\n- choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: true, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"edge\", target: { left: 1318, top: 365, width: 120, height: 170 } }\n- choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }\n- choosePlace({ inWorld: true, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }\n- choosePlace({ inWorld: false, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }\n- choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: { left: 300, top: 100, width: 200, height: 300 }, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }\n- blocksSomething({ left: 600, top: 700, width: 200, height: 300 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 0, top: 800, width: 1440, height: 100 }, controls: [], reducedMotion: false }) -> true\n- blocksSomething({ left: 600, top: 100, width: 200, height: 300 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 0, top: 800, width: 1440, height: 100 }, controls: [], reducedMotion: false }) -> false\n- blocksSomething({ left: 150, top: 150, width: 50, height: 50 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [{ left: 100, top: 100, width: 100, height: 100 }], reducedMotion: false }) -> true",
+  "expectedLines": [
+   "choosePlace({ inWorld: true, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"world\", target: { left: 50, top: 50, width: 200, height: 300 } }",
+   "choosePlace({ inWorld: true, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"world\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"placed\", target: { left: 50, top: 50, width: 200, height: 300 } }",
+   "choosePlace({ inWorld: false, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"hero\", target: { left: 500, top: 40, width: 400, height: 330 } }",
+   "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"planned\", target: { left: 1000, top: 100, width: 200, height: 300 } }",
+   "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: { left: 300, top: 100, width: 200, height: 300 }, covered: false }) -> { place: \"preview\", target: { left: 300, top: 100, width: 200, height: 300 } }",
+   "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: true, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"edge\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "choosePlace({ inWorld: true, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "choosePlace({ inWorld: false, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: { left: 300, top: 100, width: 200, height: 300 }, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "blocksSomething({ left: 600, top: 700, width: 200, height: 300 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 0, top: 800, width: 1440, height: 100 }, controls: [], reducedMotion: false }) -> true",
+   "blocksSomething({ left: 600, top: 100, width: 200, height: 300 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 0, top: 800, width: 1440, height: 100 }, controls: [], reducedMotion: false }) -> false",
+   "blocksSomething({ left: 150, top: 150, width: 50, height: 50 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [{ left: 100, top: 100, width: 100, height: 100 }], reducedMotion: false }) -> true"
+  ]
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 4,
+  "lines": [
+   "choosePlace({ inWorld: true, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"world\", target: { left: 50, top: 50, width: 200, height: 300 } }",
+   "choosePlace({ inWorld: true, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"world\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"placed\", target: { left: 50, top: 50, width: 200, height: 300 } }",
+   "choosePlace({ inWorld: false, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"hero\", target: { left: 500, top: 40, width: 400, height: 330 } }",
+   "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"planned\", target: { left: 1000, top: 100, width: 200, height: 300 } }",
+   "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: { left: 300, top: 100, width: 200, height: 300 }, covered: false }) -> { place: \"preview\", target: { left: 300, top: 100, width: 200, height: 300 } }",
+   "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: true, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"edge\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "choosePlace({ inWorld: true, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "choosePlace({ inWorld: false, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: { left: 300, top: 100, width: 200, height: 300 }, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+   "blocksSomething({ left: 600, top: 700, width: 200, height: 300 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 0, top: 800, width: 1440, height: 100 }, controls: [], reducedMotion: false }) -> true",
+   "blocksSomething({ left: 600, top: 100, width: 200, height: 300 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 0, top: 800, width: 1440, height: 100 }, controls: [], reducedMotion: false }) -> false",
+   "blocksSomething({ left: 150, top: 150, width: 50, height: 50 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [{ left: 100, top: 100, width: 100, height: 100 }], reducedMotion: false }) -> true"
+  ],
+  "modulePath": "src/app/scene/genesis/avatar/presencePlacement.ts",
+  "calledExports": [
+   "choosePlace",
+   "blocksSomething"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "choosePlace({ inWorld: true, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"world\", target: { left: 50, top: 50, width: 200, height: 300 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 2,
+     "line": "choosePlace({ inWorld: true, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"world\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 3,
+     "line": "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"placed\", target: { left: 50, top: 50, width: 200, height: 300 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 4,
+     "line": "choosePlace({ inWorld: false, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"hero\", target: { left: 500, top: 40, width: 400, height: 330 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 5,
+     "line": "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"planned\", target: { left: 1000, top: 100, width: 200, height: 300 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 6,
+     "line": "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: { left: 300, top: 100, width: 200, height: 300 }, covered: false }) -> { place: \"preview\", target: { left: 300, top: 100, width: 200, height: 300 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 7,
+     "line": "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: true, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"edge\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 8,
+     "line": "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 9,
+     "line": "choosePlace({ inWorld: true, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 10,
+     "line": "choosePlace({ inWorld: false, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 11,
+     "line": "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: { left: 300, top: 100, width: 200, height: 300 }, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 12,
+     "line": "blocksSomething({ left: 600, top: 700, width: 200, height: 300 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 0, top: 800, width: 1440, height: 100 }, controls: [], reducedMotion: false }) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 13,
+     "line": "blocksSomething({ left: 600, top: 100, width: 200, height: 300 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 0, top: 800, width: 1440, height: 100 }, controls: [], reducedMotion: false }) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 14,
+     "line": "blocksSomething({ left: 150, top: 150, width: 50, height: 50 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [{ left: 100, top: 100, width: 100, height: 100 }], reducedMotion: false }) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "choosePlace({ inWorld: true, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"world\", target: { left: 50, top: 50, width: 200, height: 300 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 2,
+     "line": "choosePlace({ inWorld: true, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"world\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 3,
+     "line": "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"placed\", target: { left: 50, top: 50, width: 200, height: 300 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 4,
+     "line": "choosePlace({ inWorld: false, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"hero\", target: { left: 500, top: 40, width: 400, height: 330 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 5,
+     "line": "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"planned\", target: { left: 1000, top: 100, width: 200, height: 300 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 6,
+     "line": "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: { left: 300, top: 100, width: 200, height: 300 }, covered: false }) -> { place: \"preview\", target: { left: 300, top: 100, width: 200, height: 300 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 7,
+     "line": "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: true, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: false }) -> { place: \"edge\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 8,
+     "line": "choosePlace({ inWorld: false, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 9,
+     "line": "choosePlace({ inWorld: true, placed: { left: 50, top: 50, width: 200, height: 300 }, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 10,
+     "line": "choosePlace({ inWorld: false, placed: null, onHome: true, hero: { left: 500, top: 40, width: 400, height: 330 }, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: null, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 11,
+     "line": "choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan: { hidden: false, rect: { left: 1000, top: 100, width: 200, height: 300 } }, space: { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }, compact: false, preview: { left: 300, top: 100, width: 200, height: 300 }, covered: true }) -> { place: \"away\", target: { left: 1318, top: 365, width: 120, height: 170 } }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 12,
+     "line": "blocksSomething({ left: 600, top: 700, width: 200, height: 300 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 0, top: 800, width: 1440, height: 100 }, controls: [], reducedMotion: false }) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 13,
+     "line": "blocksSomething({ left: 600, top: 100, width: 200, height: 300 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 0, top: 800, width: 1440, height: 100 }, controls: [], reducedMotion: false }) -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 14,
+     "line": "blocksSomething({ left: 150, top: 150, width: 50, height: 50 }, { viewport: { width: 1440, height: 900 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [{ left: 100, top: 100, width: 100, height: 100 }], reducedMotion: false }) -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    }
+   ],
+   "passed": 10,
+   "total": 14,
+   "rowsFound": 14
+  }
+ }
+}

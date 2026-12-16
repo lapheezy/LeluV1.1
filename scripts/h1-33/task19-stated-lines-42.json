@@ -1,0 +1,16 @@
+[
+  "rememberCosmosSelection(\"conversation-a\", \"obj-1\") -> undefined",
+  "resolveCosmosTarget({ get: (id) => id === \"obj-1\" ? { id: \"obj-1\", name: \"Gearbox\" } : undefined, list: () => [{ id: \"obj-1\", name: \"Gearbox\" }], selectedId: () => \"obj-1\" }, \"it\", { conversationId: \"conversation-b\" }) -> { reason: \"I could not tell which object “it” means — the Cosmos has Gearbox\" }",
+  "resolveCosmosTarget({ get: (id) => id === \"obj-1\" ? { id: \"obj-1\", name: \"Gearbox\" } : undefined, list: () => [{ id: \"obj-1\", name: \"Gearbox\" }], selectedId: () => \"obj-1\" }, \"it\", { conversationId: \"conversation-a\" }) -> { object: { id: \"obj-1\", name: \"Gearbox\" } }",
+  "rememberCosmosSelection(undefined, \"obj-1\") -> undefined",
+  "resolveCosmosTarget({ get: (id) => id === \"obj-1\" ? { id: \"obj-1\", name: \"Gearbox\" } : undefined, list: () => [{ id: \"obj-1\", name: \"Gearbox\" }], selectedId: () => \"obj-1\" }, \"it\", { conversationId: \"conversation-b\" }) -> { object: { id: \"obj-1\", name: \"Gearbox\" } }",
+  "rememberCosmosSelection(\"conversation-a\", \"obj-2\") -> undefined",
+  "resolveCosmosTarget({ get: (id) => id === \"obj-2\" ? { id: \"obj-2\", name: \"Cabin\" } : undefined, list: () => [{ id: \"obj-2\", name: \"Cabin\" }], selectedId: () => \"obj-2\" }, \"it\", { conversationId: \"conversation-b\" }) -> { reason: \"I could not tell which object “it” means — the Cosmos has Cabin\" }",
+  "resolveCosmosTarget({ get: (id) => id === \"obj-2\" ? { id: \"obj-2\", name: \"Cabin\" } : undefined, list: () => [{ id: \"obj-2\", name: \"Cabin\" }], selectedId: () => \"obj-2\" }, \"it\", { conversationId: \"conversation-a\" }) -> { object: { id: \"obj-2\", name: \"Cabin\" } }",
+  "rememberCosmosSelection(\"conversation-a\", null) -> undefined",
+  "resolveCosmosTarget({ get: (id) => id === \"obj-2\" ? { id: \"obj-2\", name: \"Cabin\" } : undefined, list: () => [{ id: \"obj-2\", name: \"Cabin\" }], selectedId: () => \"obj-2\" }, \"it\", { conversationId: \"conversation-b\" }) -> { reason: \"I could not tell which object “it” means — the Cosmos has Cabin\" }",
+  "rememberCosmosSelection(undefined, \"obj-2\") -> undefined",
+  "resolveCosmosTarget({ get: (id) => id === \"obj-2\" ? { id: \"obj-2\", name: \"Cabin\" } : undefined, list: () => [{ id: \"obj-2\", name: \"Cabin\" }], selectedId: () => \"obj-2\" }, \"it\", { conversationId: \"conversation-b\" }) -> { object: { id: \"obj-2\", name: \"Cabin\" } }",
+  "resolveCosmosTarget({ get: (id) => id === \"obj-2\" ? { id: \"obj-2\", name: \"Cabin\" } : undefined, list: () => [{ id: \"obj-2\", name: \"Cabin\" }], selectedId: () => \"obj-2\" }, \"cabin\", { conversationId: \"conversation-b\" }) -> { object: { id: \"obj-2\", name: \"Cabin\" } }",
+  "rememberCosmosSelection(\"conversation-b\", \"obj-3\") -> undefined"
+]

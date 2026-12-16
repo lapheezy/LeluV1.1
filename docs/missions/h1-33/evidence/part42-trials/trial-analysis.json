@@ -1,0 +1,199 @@
+{
+  "statedFns": [
+    "explainChart"
+  ],
+  "rows": [
+    {
+      "arm": "control",
+      "trial": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.11,
+      "assertions": 14,
+      "methods": [
+        "deepEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "explainChart"
+      ],
+      "compareUsed": [
+        "deepEqual"
+      ],
+      "testFile": "control-1.test.ts",
+      "logFile": "control-1.log"
+    },
+    {
+      "arm": "control",
+      "trial": 2,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.1,
+      "assertions": 14,
+      "methods": [
+        "deepStrictEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "explainChart"
+      ],
+      "compareUsed": [
+        "deepStrictEqual"
+      ],
+      "testFile": "control-2.test.ts",
+      "logFile": "control-2.log"
+    },
+    {
+      "arm": "control",
+      "trial": 3,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.1,
+      "assertions": 14,
+      "methods": [
+        "deepEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "explainChart"
+      ],
+      "compareUsed": [
+        "deepEqual"
+      ],
+      "testFile": "control-3.test.ts",
+      "logFile": "control-3.log"
+    },
+    {
+      "arm": "control",
+      "trial": 4,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.1,
+      "assertions": 13,
+      "methods": [
+        "deepEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "explainChart"
+      ],
+      "compareUsed": [
+        "deepEqual"
+      ],
+      "testFile": "control-4.test.ts",
+      "logFile": "control-4.log"
+    },
+    {
+      "arm": "control",
+      "trial": 5,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.11,
+      "assertions": 14,
+      "methods": [
+        "deepStrictEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "explainChart"
+      ],
+      "compareUsed": [
+        "deepStrictEqual"
+      ],
+      "testFile": "control-5.test.ts",
+      "logFile": "control-5.log"
+    },
+    {
+      "arm": "lesson",
+      "trial": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.11,
+      "assertions": 14,
+      "methods": [
+        "deepEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "explainChart"
+      ],
+      "compareUsed": [
+        "deepEqual"
+      ],
+      "testFile": "lesson-1.test.ts",
+      "logFile": "lesson-1.log"
+    },
+    {
+      "arm": "lesson",
+      "trial": 2,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.11,
+      "assertions": 14,
+      "methods": [
+        "deepEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "explainChart"
+      ],
+      "compareUsed": [
+        "deepEqual"
+      ],
+      "testFile": "lesson-2.test.ts",
+      "logFile": "lesson-2.log"
+    },
+    {
+      "arm": "lesson",
+      "trial": 3,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.13,
+      "assertions": 14,
+      "methods": [
+        "deepStrictEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "explainChart"
+      ],
+      "compareUsed": [
+        "deepStrictEqual"
+      ],
+      "testFile": "lesson-3.test.ts",
+      "logFile": "lesson-3.log"
+    }
+  ]
+}

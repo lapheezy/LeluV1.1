@@ -1,0 +1,16 @@
+[
+  "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+  "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+  "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+  "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+  "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+  "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+  "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+  "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+  "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+  "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+  "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+  "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+  "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+  "classifyProviderFailure(\"something odd happened\") -> \"unknown\""
+]

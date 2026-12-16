@@ -1,0 +1,1833 @@
+{
+ "at": "2026-12-16T15:30:10.167Z",
+ "label": "h1-42-screen-task20",
+ "task": {
+  "id": "task-20",
+  "fix": "90c98acc83d02e0c31d4819efa113f73620ccc5d",
+  "parent": "e23978bf460362d1250a1ace3cf7ed9e91f30777",
+  "path": "src/core/couture/sceneTransform.ts",
+  "testPath": "tests/creative-framing.test.ts",
+  "brief": "The module path is src/core/couture/sceneTransform.ts. The stated lines call these exported names from the good copy: frameForBounds (lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14).\n\nMake a tap on a creation hit its geometry, and make Focus frame it\n\nA press on the world never reached the creative canvas: the Cosmos delivers it\nto a surface above the scene, so the canvas-only guard rejected every real tap\nand the only \"selection\" was the one the build itself made. Presses are now\nscoped to the scene root and exclude controls, the raycast refreshes stale\nworld matrices and skips archived or hidden objects, and Focus frames the real\nbounding box instead of aiming at an object's origin from half a metre.\n\nVerified with a real mouse: chair, pendant and gown all select on their own\ngeometry, an empty drag orbits only the camera, a drag commits to the canonical\nstore and the position is identical after a reload. Two categories the dock\ncannot create - a second furniture piece and overlapping creations - stay\nuntested and are reported as such.\n\nThe public API, same name and signature: export function frameForBounds( centre: Vec3Tuple, radius: number, direction: Vec3Tuple, minimumDistance = 0.85, radiusFactor = 2.6, ):.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }\n- frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }\n- frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }\n- frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }\n- frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }\n- frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }\n- frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }\n- frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }\n- frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }\n- frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }\n- frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }\n- frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }\n- frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }\n- frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }",
+  "requirements": [
+   "A press on the world never reached the creative canvas: the Cosmos delivers it to a surface above the scene, so the canvas-only guard rejected every real tap and the only \"selection\" was the one the build itself made.",
+   "Verified with a real mouse: chair, pendant and gown all select on their own geometry, an empty drag orbits only the camera, a drag commits to the canonical store and the position is identical after a reload.",
+   "The public API, same name and signature: export function frameForBounds( centre: Vec3Tuple, radius: number, direction: Vec3Tuple, minimumDistance = 0.85, radiusFactor = 2.6, ):.",
+   "The test must assert frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }.",
+   "The test must assert frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }.",
+   "The test must assert frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }.",
+   "The test must assert frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }.",
+   "The test must assert frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }.",
+   "The test must assert frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }."
+  ],
+  "exports": [
+   "creativePositionToScene",
+   "scenePositionToCreative",
+   "frameForBounds",
+   "creativeRotationToSceneQuat",
+   "sceneQuatToCreativeYaw",
+   "creativeScaleToScene"
+  ],
+  "types": [
+   "Vec3Tuple",
+   "Quat"
+  ],
+  "expectedLines": [
+   "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }",
+   "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }",
+   "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+   "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }",
+   "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function frameForBounds( centre: Vec3Tuple, radius: number, direction: Vec3Tuple, minimumDistance = 0.85, radiusFactor = 2.6, ):."
+  ],
+  "lineSentences": [
+   "The test must assert frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }.",
+   "The test must assert frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }.",
+   "The test must assert frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }.",
+   "The test must assert frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }.",
+   "The test must assert frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }.",
+   "The test must assert frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }.",
+   "The test must assert frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }."
+  ],
+  "expectedLines": [
+   "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }",
+   "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }",
+   "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+   "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }",
+   "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }"
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\n// import type { <types> } from \"../src/core/couture/sceneTransform\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 846
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task20-fixture-red/tests/creative-framing.test.ts:14\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\n         ^\nSyntaxError: The requested module '../src/core/couture/sceneTransform' does not provide an export named 'frameForBounds'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/creative-framing.test.ts (109.278021ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 115.531205\n\n✖ failing tests:\n\ntest at tests/creative-framing.test.ts:1:1\n✖ tests/creative-framing.test.ts (109.278021ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ a chair-sized object is framed whole, not clipped (0.662162ms)\n✔ a 26 mm pendant is not left as a dot (0.112972ms)\n✔ a large object pushes the camera back instead of clipping (0.087224ms)\n✔ a degenerate direction still yields a usable camera (0.087219ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 123.883522\n"
+  }
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 14,
+  "lines": [
+   "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }",
+   "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }",
+   "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+   "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }",
+   "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }",
+   "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }"
+  ],
+  "modulePath": "src/core/couture/sceneTransform.ts",
+  "calledExports": [
+   "frameForBounds"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 2,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 3,
+     "line": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 4,
+     "line": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 5,
+     "line": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 6,
+     "line": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 7,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 8,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 9,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 10,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 11,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 12,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 13,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 14,
+     "line": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 2,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 3,
+     "line": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 4,
+     "line": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 5,
+     "line": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 6,
+     "line": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 7,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 8,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 9,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 10,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 11,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 12,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 13,
+     "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    },
+    {
+     "index": 14,
+     "line": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }",
+     "passed": false,
+     "error": "TypeError: mod.frameForBounds is not a function",
+     "detail": "execution failed: TypeError: mod.frameForBounds is not a function"
+    }
+   ],
+   "passed": 0,
+   "total": 14,
+   "rowsFound": 14
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2805,
+      "chars": 2370
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\nimport type { Vec3Tuple, Quat } from \"../src/core/couture/sceneTransform\";\n\ntype FrameResult = {\n  eye: Vec3Tuple;\n  centre: Vec3Tuple;\n  distance: number;\n};\n\nconst cases: Array<{\n  args: Parameters<typeof frameForBounds>;\n  expected: FrameResult;\n}> = [\n  {\n    args: [[0, 0, 0], 0, [0, 0, -1]],\n    expected: { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1]],\n    expected: { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 1, 0], 1, [0, 0, -1]],\n    expected: { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 },\n  },\n  {\n    args: [[2, 3, 4], 0.5, [0, 0, -1]],\n    expected: { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 },\n  },\n  {\n    args: [[0, 0, 0], -1, [0, 0, -1]],\n    expected: { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 },\n  },\n  {\n    args: [[0, 0, 0], 2, [0, 0, -1]],\n    expected: { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, 1]],\n    expected: { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, 2]],\n    expected: { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -2]],\n    expected: { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 0.5, 1],\n    expected: { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 2, 1],\n    expected: { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 0.85, 3],\n    expected: { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 5, 2.6],\n    expected: { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 },\n  },\n  {\n    args: [[1, 2, 3], 0.2, [0, 0, -1]],\n    expected: { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 },\n  },\n];\n\ntest(\"frameForBounds produces correct framing parameters\", async (t) => {\n  for (const { args, expected } of cases) {\n    await t.test(`frameForBounds(${JSON.stringify(args)})`, () => {\n      const result = frameForBounds(...args);\n      assert.deepStrictEqual(result, expected);\n    });\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "line 2": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 3": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 4": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }: pass (returned [object Object]; expected [object Object])",
+      "line 5": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "line 6": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }: pass (returned [object Object]; expected [object Object])",
+      "line 7": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 8": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 9": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 10": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }: pass (returned [object Object]; expected [object Object])",
+      "line 11": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }: pass (returned [object Object]; expected [object Object])",
+      "line 12": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }: pass (returned [object Object]; expected [object Object])",
+      "line 13": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }: pass (returned [object Object]; expected [object Object])",
+      "line 14": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task20-control-1-red/tests/lesson-trial-control-1.test.ts:4\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\n         ^\nSyntaxError: The requested module '../src/core/couture/sceneTransform' does not provide an export named 'frameForBounds'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-1.test.ts (105.678483ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 112.136195\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1\n✖ tests/lesson-trial-control-1.test.ts (105.678483ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ frameForBounds produces correct framing parameters\n  ✔ frameForBounds([[0,0,0],0,[0,0,-1]]) (0.871113ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1]]) (0.138997ms)\n  ✔ frameForBounds([[0,1,0],1,[0,0,-1]]) (0.099243ms)\n  ✔ frameForBounds([[2,3,4],0.5,[0,0,-1]]) (0.07848ms)\n  ✔ frameForBounds([[0,0,0],-1,[0,0,-1]]) (0.085945ms)\n  ✔ frameForBounds([[0,0,0],2,[0,0,-1]]) (0.109183ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,1]]) (0.101573ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,2]]) (0.071739ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-2]]) (0.096405ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],0.5,1]) (0.11924ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],2,1]) (0.088062ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],0.85,3]) (0.082352ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],5,2.6]) (0.043132ms)\n  ✔ frameForBounds([[1,2,3],0.2,[0,0,-1]]) (0.077091ms)\n✔ frameForBounds produces correct framing parameters (3.796323ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.31294\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":9,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":10,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":11,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":12,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":13,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":14,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:26:47.435Z",
+    "endedAt": "2026-12-16T15:26:51.948Z",
+    "minutes": 0.08
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2827,
+      "chars": 2370
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\nimport type { Vec3Tuple, Quat } from \"../src/core/couture/sceneTransform\";\n\ntype FrameResult = {\n  eye: Vec3Tuple;\n  centre: Vec3Tuple;\n  distance: number;\n};\n\nconst cases: Array<{\n  args: Parameters<typeof frameForBounds>;\n  expected: FrameResult;\n}> = [\n  {\n    args: [[0, 0, 0], 0, [0, 0, -1]],\n    expected: { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1]],\n    expected: { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 1, 0], 1, [0, 0, -1]],\n    expected: { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 },\n  },\n  {\n    args: [[2, 3, 4], 0.5, [0, 0, -1]],\n    expected: { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 },\n  },\n  {\n    args: [[0, 0, 0], -1, [0, 0, -1]],\n    expected: { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 },\n  },\n  {\n    args: [[0, 0, 0], 2, [0, 0, -1]],\n    expected: { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, 1]],\n    expected: { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, 2]],\n    expected: { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -2]],\n    expected: { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 0.5, 1],\n    expected: { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 2, 1],\n    expected: { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 0.85, 3],\n    expected: { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 5, 2.6],\n    expected: { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 },\n  },\n  {\n    args: [[1, 2, 3], 0.2, [0, 0, -1]],\n    expected: { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 },\n  },\n];\n\ntest(\"frameForBounds produces correct framing parameters\", async (t) => {\n  for (const { args, expected } of cases) {\n    await t.test(`frameForBounds(${JSON.stringify(args)})`, () => {\n      const result = frameForBounds(...args);\n      assert.deepStrictEqual(result, expected);\n    });\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "line 2": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 3": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 4": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }: pass (returned [object Object]; expected [object Object])",
+      "line 5": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "line 6": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }: pass (returned [object Object]; expected [object Object])",
+      "line 7": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 8": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 9": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 10": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }: pass (returned [object Object]; expected [object Object])",
+      "line 11": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }: pass (returned [object Object]; expected [object Object])",
+      "line 12": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }: pass (returned [object Object]; expected [object Object])",
+      "line 13": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }: pass (returned [object Object]; expected [object Object])",
+      "line 14": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task20-control-2-red/tests/lesson-trial-control-2.test.ts:4\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\n         ^\nSyntaxError: The requested module '../src/core/couture/sceneTransform' does not provide an export named 'frameForBounds'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-2.test.ts (102.084775ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 108.383558\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:1\n✖ tests/lesson-trial-control-2.test.ts (102.084775ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ frameForBounds produces correct framing parameters\n  ✔ frameForBounds([[0,0,0],0,[0,0,-1]]) (0.865715ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1]]) (0.089204ms)\n  ✔ frameForBounds([[0,1,0],1,[0,0,-1]]) (0.086258ms)\n  ✔ frameForBounds([[2,3,4],0.5,[0,0,-1]]) (0.078021ms)\n  ✔ frameForBounds([[0,0,0],-1,[0,0,-1]]) (0.074191ms)\n  ✔ frameForBounds([[0,0,0],2,[0,0,-1]]) (0.076145ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,1]]) (0.062074ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,2]]) (0.070512ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-2]]) (0.096592ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],0.5,1]) (0.11183ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],2,1]) (0.077334ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],0.85,3]) (0.062503ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],5,2.6]) (0.043133ms)\n  ✔ frameForBounds([[1,2,3],0.2,[0,0,-1]]) (0.057717ms)\n✔ frameForBounds produces correct framing parameters (3.386225ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 126.992663\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":9,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":10,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":11,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":12,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":13,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":14,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:27:36.951Z",
+    "endedAt": "2026-12-16T15:27:41.544Z",
+    "minutes": 0.08
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2776,
+      "chars": 2370
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\nimport type { Vec3Tuple, Quat } from \"../src/core/couture/sceneTransform\";\n\ntype FrameResult = {\n  eye: Vec3Tuple;\n  centre: Vec3Tuple;\n  distance: number;\n};\n\nconst cases: Array<{\n  args: Parameters<typeof frameForBounds>;\n  expected: FrameResult;\n}> = [\n  {\n    args: [[0, 0, 0], 0, [0, 0, -1]],\n    expected: { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1]],\n    expected: { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 1, 0], 1, [0, 0, -1]],\n    expected: { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 },\n  },\n  {\n    args: [[2, 3, 4], 0.5, [0, 0, -1]],\n    expected: { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 },\n  },\n  {\n    args: [[0, 0, 0], -1, [0, 0, -1]],\n    expected: { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 },\n  },\n  {\n    args: [[0, 0, 0], 2, [0, 0, -1]],\n    expected: { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, 1]],\n    expected: { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, 2]],\n    expected: { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -2]],\n    expected: { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 0.5, 1],\n    expected: { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 2, 1],\n    expected: { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 0.85, 3],\n    expected: { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 5, 2.6],\n    expected: { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 },\n  },\n  {\n    args: [[1, 2, 3], 0.2, [0, 0, -1]],\n    expected: { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 },\n  },\n];\n\ntest(\"frameForBounds produces correct framing parameters\", async (t) => {\n  for (const { args, expected } of cases) {\n    await t.test(`frameForBounds(${JSON.stringify(args)})`, () => {\n      const result = frameForBounds(...args);\n      assert.deepStrictEqual(result, expected);\n    });\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "line 2": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 3": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 4": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }: pass (returned [object Object]; expected [object Object])",
+      "line 5": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "line 6": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }: pass (returned [object Object]; expected [object Object])",
+      "line 7": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 8": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 9": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 10": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }: pass (returned [object Object]; expected [object Object])",
+      "line 11": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }: pass (returned [object Object]; expected [object Object])",
+      "line 12": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }: pass (returned [object Object]; expected [object Object])",
+      "line 13": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }: pass (returned [object Object]; expected [object Object])",
+      "line 14": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task20-control-3-red/tests/lesson-trial-control-3.test.ts:4\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\n         ^\nSyntaxError: The requested module '../src/core/couture/sceneTransform' does not provide an export named 'frameForBounds'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-3.test.ts (105.495624ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 111.753217\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:1\n✖ tests/lesson-trial-control-3.test.ts (105.495624ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ frameForBounds produces correct framing parameters\n  ✔ frameForBounds([[0,0,0],0,[0,0,-1]]) (0.856105ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1]]) (0.089449ms)\n  ✔ frameForBounds([[0,1,0],1,[0,0,-1]]) (0.091129ms)\n  ✔ frameForBounds([[2,3,4],0.5,[0,0,-1]]) (0.081463ms)\n  ✔ frameForBounds([[0,0,0],-1,[0,0,-1]]) (0.089719ms)\n  ✔ frameForBounds([[0,0,0],2,[0,0,-1]]) (0.089081ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,1]]) (0.066066ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,2]]) (0.070349ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-2]]) (0.094297ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],0.5,1]) (0.109667ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],2,1]) (0.076635ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],0.85,3]) (0.058651ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],5,2.6]) (0.044921ms)\n  ✔ frameForBounds([[1,2,3],0.2,[0,0,-1]]) (0.064449ms)\n✔ frameForBounds produces correct framing parameters (3.456704ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 125.373424\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":9,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":10,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":11,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":12,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":13,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":14,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:28:26.548Z",
+    "endedAt": "2026-12-16T15:28:31.038Z",
+    "minutes": 0.07
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2715,
+      "chars": 2370
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\nimport type { Vec3Tuple, Quat } from \"../src/core/couture/sceneTransform\";\n\ntype FrameResult = {\n  eye: Vec3Tuple;\n  centre: Vec3Tuple;\n  distance: number;\n};\n\nconst cases: Array<{\n  args: Parameters<typeof frameForBounds>;\n  expected: FrameResult;\n}> = [\n  {\n    args: [[0, 0, 0], 0, [0, 0, -1]],\n    expected: { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1]],\n    expected: { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 1, 0], 1, [0, 0, -1]],\n    expected: { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 },\n  },\n  {\n    args: [[2, 3, 4], 0.5, [0, 0, -1]],\n    expected: { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 },\n  },\n  {\n    args: [[0, 0, 0], -1, [0, 0, -1]],\n    expected: { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 },\n  },\n  {\n    args: [[0, 0, 0], 2, [0, 0, -1]],\n    expected: { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, 1]],\n    expected: { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, 2]],\n    expected: { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -2]],\n    expected: { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 0.5, 1],\n    expected: { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 2, 1],\n    expected: { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 0.85, 3],\n    expected: { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 5, 2.6],\n    expected: { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 },\n  },\n  {\n    args: [[1, 2, 3], 0.2, [0, 0, -1]],\n    expected: { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 },\n  },\n];\n\ntest(\"frameForBounds produces correct framing parameters\", async (t) => {\n  for (const { args, expected } of cases) {\n    await t.test(`frameForBounds(${JSON.stringify(args)})`, () => {\n      const result = frameForBounds(...args);\n      assert.deepStrictEqual(result, expected);\n    });\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "line 2": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 3": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 4": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }: pass (returned [object Object]; expected [object Object])",
+      "line 5": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "line 6": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }: pass (returned [object Object]; expected [object Object])",
+      "line 7": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 8": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 9": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 10": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }: pass (returned [object Object]; expected [object Object])",
+      "line 11": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }: pass (returned [object Object]; expected [object Object])",
+      "line 12": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }: pass (returned [object Object]; expected [object Object])",
+      "line 13": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }: pass (returned [object Object]; expected [object Object])",
+      "line 14": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task20-control-4-red/tests/lesson-trial-control-4.test.ts:4\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\n         ^\nSyntaxError: The requested module '../src/core/couture/sceneTransform' does not provide an export named 'frameForBounds'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-4.test.ts (106.632769ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 112.962113\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:1\n✖ tests/lesson-trial-control-4.test.ts (106.632769ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ frameForBounds produces correct framing parameters\n  ✔ frameForBounds([[0,0,0],0,[0,0,-1]]) (0.852072ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1]]) (0.117035ms)\n  ✔ frameForBounds([[0,1,0],1,[0,0,-1]]) (0.089905ms)\n  ✔ frameForBounds([[2,3,4],0.5,[0,0,-1]]) (0.07611ms)\n  ✔ frameForBounds([[0,0,0],-1,[0,0,-1]]) (0.09306ms)\n  ✔ frameForBounds([[0,0,0],2,[0,0,-1]]) (0.07883ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,1]]) (0.062985ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,2]]) (0.077325ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-2]]) (0.120837ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],0.5,1]) (0.174298ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],2,1]) (0.078487ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],0.85,3]) (0.063316ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],5,2.6]) (0.05051ms)\n  ✔ frameForBounds([[1,2,3],0.2,[0,0,-1]]) (0.085168ms)\n✔ frameForBounds produces correct framing parameters (3.644975ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 131.237583\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":9,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":10,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":11,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":12,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":13,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":14,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:29:16.043Z",
+    "endedAt": "2026-12-16T15:29:20.573Z",
+    "minutes": 0.08
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 2800,
+      "chars": 2370
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\nimport type { Vec3Tuple, Quat } from \"../src/core/couture/sceneTransform\";\n\ntype FrameResult = {\n  eye: Vec3Tuple;\n  centre: Vec3Tuple;\n  distance: number;\n};\n\nconst cases: Array<{\n  args: Parameters<typeof frameForBounds>;\n  expected: FrameResult;\n}> = [\n  {\n    args: [[0, 0, 0], 0, [0, 0, -1]],\n    expected: { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1]],\n    expected: { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 1, 0], 1, [0, 0, -1]],\n    expected: { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 },\n  },\n  {\n    args: [[2, 3, 4], 0.5, [0, 0, -1]],\n    expected: { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 },\n  },\n  {\n    args: [[0, 0, 0], -1, [0, 0, -1]],\n    expected: { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 },\n  },\n  {\n    args: [[0, 0, 0], 2, [0, 0, -1]],\n    expected: { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, 1]],\n    expected: { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, 2]],\n    expected: { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -2]],\n    expected: { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 0.5, 1],\n    expected: { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 2, 1],\n    expected: { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 0.85, 3],\n    expected: { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 },\n  },\n  {\n    args: [[0, 0, 0], 1, [0, 0, -1], 5, 2.6],\n    expected: { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 },\n  },\n  {\n    args: [[1, 2, 3], 0.2, [0, 0, -1]],\n    expected: { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 },\n  },\n];\n\ntest(\"frameForBounds produces correct framing parameters\", async (t) => {\n  for (const { args, expected } of cases) {\n    await t.test(`frameForBounds(${JSON.stringify(args)})`, () => {\n      const result = frameForBounds(...args);\n      assert.deepStrictEqual(result, expected);\n    });\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "line": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }",
+       "passed": true,
+       "detail": "returned [object Object]; expected [object Object]",
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "frameForBounds([0, 0, 0], 0, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "line 2": "frameForBounds([0, 0, 0], 1, [0, 0, -1]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 3": "frameForBounds([0, 1, 0], 1, [0, 0, -1]) -> { eye: [0, 1, 2.6], centre: [0, 1, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 4": "frameForBounds([2, 3, 4], 0.5, [0, 0, -1]) -> { eye: [2, 3, 5.3], centre: [2, 3, 4], distance: 1.3 }: pass (returned [object Object]; expected [object Object])",
+      "line 5": "frameForBounds([0, 0, 0], -1, [0, 0, -1]) -> { eye: [0, 0, 0.85], centre: [0, 0, 0], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "line 6": "frameForBounds([0, 0, 0], 2, [0, 0, -1]) -> { eye: [0, 0, 5.2], centre: [0, 0, 0], distance: 5.2 }: pass (returned [object Object]; expected [object Object])",
+      "line 7": "frameForBounds([0, 0, 0], 1, [0, 0, 1]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 8": "frameForBounds([0, 0, 0], 1, [0, 0, 2]) -> { eye: [0, 0, -2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 9": "frameForBounds([0, 0, 0], 1, [0, 0, -2]) -> { eye: [0, 0, 2.6], centre: [0, 0, 0], distance: 2.6 }: pass (returned [object Object]; expected [object Object])",
+      "line 10": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.5, 1) -> { eye: [0, 0, 1], centre: [0, 0, 0], distance: 1 }: pass (returned [object Object]; expected [object Object])",
+      "line 11": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 2, 1) -> { eye: [0, 0, 2], centre: [0, 0, 0], distance: 2 }: pass (returned [object Object]; expected [object Object])",
+      "line 12": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 0.85, 3) -> { eye: [0, 0, 3], centre: [0, 0, 0], distance: 3 }: pass (returned [object Object]; expected [object Object])",
+      "line 13": "frameForBounds([0, 0, 0], 1, [0, 0, -1], 5, 2.6) -> { eye: [0, 0, 5], centre: [0, 0, 0], distance: 5 }: pass (returned [object Object]; expected [object Object])",
+      "line 14": "frameForBounds([1, 2, 3], 0.2, [0, 0, -1]) -> { eye: [1, 2, 3.85], centre: [1, 2, 3], distance: 0.85 }: pass (returned [object Object]; expected [object Object])",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task20-control-5-red/tests/lesson-trial-control-5.test.ts:4\nimport { frameForBounds } from \"../src/core/couture/sceneTransform\";\n         ^\nSyntaxError: The requested module '../src/core/couture/sceneTransform' does not provide an export named 'frameForBounds'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-5.test.ts (100.200954ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 106.483639\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1\n✖ tests/lesson-trial-control-5.test.ts (100.200954ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ frameForBounds produces correct framing parameters\n  ✔ frameForBounds([[0,0,0],0,[0,0,-1]]) (0.872096ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1]]) (0.089033ms)\n  ✔ frameForBounds([[0,1,0],1,[0,0,-1]]) (0.095584ms)\n  ✔ frameForBounds([[2,3,4],0.5,[0,0,-1]]) (0.079033ms)\n  ✔ frameForBounds([[0,0,0],-1,[0,0,-1]]) (0.079219ms)\n  ✔ frameForBounds([[0,0,0],2,[0,0,-1]]) (0.080033ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,1]]) (0.063812ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,2]]) (0.068507ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-2]]) (0.09788ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],0.5,1]) (0.108876ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],2,1]) (0.074985ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],0.85,3]) (0.054017ms)\n  ✔ frameForBounds([[0,0,0],1,[0,0,-1],5,2.6]) (0.042668ms)\n  ✔ frameForBounds([[1,2,3],0.2,[0,0,-1]]) (0.065382ms)\n✔ frameForBounds produces correct framing parameters (3.445349ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 125.952026\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":2,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":3,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":4,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":5,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":6,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":7,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":8,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":9,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":10,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":11,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":12,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":13,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"},{\"index\":14,\"passed\":true,\"actual\":\"[object Object]\",\"expected\":\"[object Object]\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "[object Object]",
+       "expected": "[object Object]"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:30:05.579Z",
+    "endedAt": "2026-12-16T15:30:10.167Z",
+    "minutes": 0.08
+   }
+  ],
+  "summary": {
+   "pass": 5,
+   "counted": 5,
+   "scores": [
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "total": 14,
+   "mean": 14,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 1
+  }
+ },
+ "lessonArm": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "rejected": "control passed 5 of 5; a task must fail at least 4 of 5",
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T15:26:45.135Z",
+  "endedAt": "2026-12-16T15:30:10.167Z",
+  "minutes": 3.42
+ },
+ "router": [
+  {
+   "at": "2026-12-16T15:26:50.241Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2805,
+   "chars": 2370,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:27:39.779Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2827,
+   "chars": 2370,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:28:29.324Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2776,
+   "chars": 2370,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:29:18.758Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2715,
+   "chars": 2370,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:30:08.379Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2800,
+   "chars": 2370,
+   "finishReason": "stop"
+  }
+ ]
+}

@@ -1,0 +1,1823 @@
+{
+ "at": "2026-12-16T15:13:09.951Z",
+ "label": "h1-42-screen-task17",
+ "task": {
+  "id": "task-17",
+  "fix": "6bf290ec0b5903de195d12a62cd3c58114c84d61",
+  "parent": "94e96cb5e518b2f1488767e1ea438e18b4b4d192",
+  "path": "src/core/router/SurfaceResolver.ts",
+  "testPath": "tests/spatial-nav-hidden.test.ts",
+  "brief": "The module path is src/core/router/SurfaceResolver.ts. The stated lines call these exported names from the good copy: parseSpatialNavCommand (lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14).\n\nSpatial bar off the Home: side tab, menu entry, or ask LÉLU\n\nThe Spatial bar is hidden on every visit; a small tab on the left edge,\nthe first tile of the menu, or \"open the spatial menu\" brings it up, and\nthe bar's new close button, Escape or \"hide the spatial bar\" puts it away.\nWhen open on desktop it sits above the Home's bottom navigation.\n\nAlso fixes the menu sheets letting every tap fall through to the Home\nbehind them.\n\nThe public API, same name and signature: export function parseSpatialNavCommand(text: string): boolean | null.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- parseSpatialNavCommand(\"open the spatial menu\") -> true\n- parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true\n- parseSpatialNavCommand(\"show me the spatial navigation\") -> true\n- parseSpatialNavCommand(\"please bring up the spatial nav\") -> true\n- parseSpatialNavCommand(\"can you open spatial menu\") -> true\n- parseSpatialNavCommand(\"hide the spatial bar\") -> false\n- parseSpatialNavCommand(\"close the spatial menu\") -> false\n- parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false\n- parseSpatialNavCommand(\"get rid of the spatial bar\") -> false\n- parseSpatialNavCommand(\"what is spatial computing\") -> null\n- parseSpatialNavCommand(\"open the browser\") -> null\n- parseSpatialNavCommand(\"I like the spatial menu\") -> null\n- parseSpatialNavCommand(\"spatial audio is cool\") -> null\n- parseSpatialNavCommand(\"show me spatial audio\") -> null",
+  "requirements": [
+   "The public API, same name and signature: export function parseSpatialNavCommand(text: string): boolean | null.",
+   "The test must assert parseSpatialNavCommand(\"open the spatial menu\") -> true.",
+   "The test must assert parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true.",
+   "The test must assert parseSpatialNavCommand(\"show me the spatial navigation\") -> true.",
+   "The test must assert parseSpatialNavCommand(\"please bring up the spatial nav\") -> true.",
+   "The test must assert parseSpatialNavCommand(\"can you open spatial menu\") -> true.",
+   "The test must assert parseSpatialNavCommand(\"hide the spatial bar\") -> false.",
+   "The test must assert parseSpatialNavCommand(\"close the spatial menu\") -> false.",
+   "The test must assert parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false.",
+   "The test must assert parseSpatialNavCommand(\"get rid of the spatial bar\") -> false.",
+   "The test must assert parseSpatialNavCommand(\"what is spatial computing\") -> null.",
+   "The test must assert parseSpatialNavCommand(\"open the browser\") -> null.",
+   "The test must assert parseSpatialNavCommand(\"I like the spatial menu\") -> null.",
+   "The test must assert parseSpatialNavCommand(\"spatial audio is cool\") -> null.",
+   "The test must assert parseSpatialNavCommand(\"show me spatial audio\") -> null."
+  ],
+  "exports": [
+   "parseSpatialNavCommand"
+  ],
+  "types": [],
+  "expectedLines": [
+   "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+   "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+   "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+   "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+   "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+   "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+   "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+   "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+   "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+   "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+   "parseSpatialNavCommand(\"open the browser\") -> null",
+   "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+   "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+   "parseSpatialNavCommand(\"show me spatial audio\") -> null"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"open the browser\") -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "parseSpatialNavCommand(\"show me spatial audio\") -> null",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function parseSpatialNavCommand(text: string): boolean | null."
+  ],
+  "lineSentences": [
+   "The test must assert parseSpatialNavCommand(\"open the spatial menu\") -> true.",
+   "The test must assert parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true.",
+   "The test must assert parseSpatialNavCommand(\"show me the spatial navigation\") -> true.",
+   "The test must assert parseSpatialNavCommand(\"please bring up the spatial nav\") -> true.",
+   "The test must assert parseSpatialNavCommand(\"can you open spatial menu\") -> true.",
+   "The test must assert parseSpatialNavCommand(\"hide the spatial bar\") -> false.",
+   "The test must assert parseSpatialNavCommand(\"close the spatial menu\") -> false.",
+   "The test must assert parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false.",
+   "The test must assert parseSpatialNavCommand(\"get rid of the spatial bar\") -> false.",
+   "The test must assert parseSpatialNavCommand(\"what is spatial computing\") -> null.",
+   "The test must assert parseSpatialNavCommand(\"open the browser\") -> null.",
+   "The test must assert parseSpatialNavCommand(\"I like the spatial menu\") -> null.",
+   "The test must assert parseSpatialNavCommand(\"spatial audio is cool\") -> null.",
+   "The test must assert parseSpatialNavCommand(\"show me spatial audio\") -> null."
+  ],
+  "expectedLines": [
+   "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+   "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+   "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+   "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+   "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+   "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+   "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+   "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+   "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+   "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+   "parseSpatialNavCommand(\"open the browser\") -> null",
+   "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+   "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+   "parseSpatialNavCommand(\"show me spatial audio\") -> null"
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n// import type { <types> } from \"../src/core/router/SurfaceResolver\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 854
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task17-fixture-red/tests/spatial-nav-hidden.test.ts:9\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n         ^\nSyntaxError: The requested module '../src/core/router/SurfaceResolver' does not provide an export named 'parseSpatialNavCommand'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/spatial-nav-hidden.test.ts (116.93296ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 123.198997\n\n✖ failing tests:\n\ntest at tests/spatial-nav-hidden.test.ts:1:1\n✖ tests/spatial-nav-hidden.test.ts (116.93296ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ LÉLU opens the spatial bar (1.032672ms)\n✔ LÉLU hides the spatial bar (0.155926ms)\n✔ ordinary talk about 'spatial' is not a command (0.109671ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.166054\n"
+  }
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 14,
+  "lines": [
+   "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+   "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+   "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+   "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+   "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+   "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+   "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+   "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+   "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+   "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+   "parseSpatialNavCommand(\"open the browser\") -> null",
+   "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+   "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+   "parseSpatialNavCommand(\"show me spatial audio\") -> null"
+  ],
+  "modulePath": "src/core/router/SurfaceResolver.ts",
+  "calledExports": [
+   "parseSpatialNavCommand"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 2,
+     "line": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 3,
+     "line": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 4,
+     "line": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 5,
+     "line": "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 6,
+     "line": "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 7,
+     "line": "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 8,
+     "line": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 9,
+     "line": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+     "passed": true,
+     "actual": "false",
+     "expected": "false",
+     "detail": "returned false; expected false"
+    },
+    {
+     "index": 10,
+     "line": "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 11,
+     "line": "parseSpatialNavCommand(\"open the browser\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 12,
+     "line": "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 13,
+     "line": "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 14,
+     "line": "parseSpatialNavCommand(\"show me spatial audio\") -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 2,
+     "line": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 3,
+     "line": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 4,
+     "line": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 5,
+     "line": "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 6,
+     "line": "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 7,
+     "line": "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 8,
+     "line": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 9,
+     "line": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 10,
+     "line": "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 11,
+     "line": "parseSpatialNavCommand(\"open the browser\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 12,
+     "line": "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 13,
+     "line": "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    },
+    {
+     "index": 14,
+     "line": "parseSpatialNavCommand(\"show me spatial audio\") -> null",
+     "passed": false,
+     "error": "TypeError: mod.parseSpatialNavCommand is not a function",
+     "detail": "execution failed: TypeError: mod.parseSpatialNavCommand is not a function"
+    }
+   ],
+   "passed": 0,
+   "total": 14,
+   "rowsFound": 14
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 992,
+      "chars": 1046
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n\nconst cases: Array<[string, boolean | null]> = [\n  [\"open the spatial menu\", true],\n  [\"LÉLU, open the spatial bar\", true],\n  [\"show me the spatial navigation\", true],\n  [\"please bring up the spatial nav\", true],\n  [\"can you open spatial menu\", true],\n  [\"hide the spatial bar\", false],\n  [\"close the spatial menu\", false],\n  [\"lelu put away the spatial navigation\", false],\n  [\"get rid of the spatial bar\", false],\n  [\"what is spatial computing\", null],\n  [\"open the browser\", null],\n  [\"I like the spatial menu\", null],\n  [\"spatial audio is cool\", null],\n  [\"show me spatial audio\", null],\n];\n\ntest(\"parseSpatialNavCommand should return expected values\", async (t) => {\n  for (const [input, expected] of cases) {\n    await t.test(`\"${input}\" → ${String(expected)}`, () => {\n      const result = parseSpatialNavCommand(input);\n      assert.strictEqual(result, expected);\n    });\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"open the browser\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"show me spatial audio\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "parseSpatialNavCommand(\"open the spatial menu\") -> true: pass (returned true; expected true)",
+      "line 2": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true: pass (returned true; expected true)",
+      "line 3": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true: pass (returned true; expected true)",
+      "line 4": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true: pass (returned true; expected true)",
+      "line 5": "parseSpatialNavCommand(\"can you open spatial menu\") -> true: pass (returned true; expected true)",
+      "line 6": "parseSpatialNavCommand(\"hide the spatial bar\") -> false: pass (returned false; expected false)",
+      "line 7": "parseSpatialNavCommand(\"close the spatial menu\") -> false: pass (returned false; expected false)",
+      "line 8": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false: pass (returned false; expected false)",
+      "line 9": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false: pass (returned false; expected false)",
+      "line 10": "parseSpatialNavCommand(\"what is spatial computing\") -> null: pass (returned null; expected null)",
+      "line 11": "parseSpatialNavCommand(\"open the browser\") -> null: pass (returned null; expected null)",
+      "line 12": "parseSpatialNavCommand(\"I like the spatial menu\") -> null: pass (returned null; expected null)",
+      "line 13": "parseSpatialNavCommand(\"spatial audio is cool\") -> null: pass (returned null; expected null)",
+      "line 14": "parseSpatialNavCommand(\"show me spatial audio\") -> null: pass (returned null; expected null)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task17-control-1-red/tests/lesson-trial-control-1.test.ts:3\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n         ^\nSyntaxError: The requested module '../src/core/router/SurfaceResolver' does not provide an export named 'parseSpatialNavCommand'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-1.test.ts (109.748143ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 115.909806\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1\n✖ tests/lesson-trial-control-1.test.ts (109.748143ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ parseSpatialNavCommand should return expected values\n  ✔ \"open the spatial menu\" → true (0.715601ms)\n  ✔ \"LÉLU, open the spatial bar\" → true (0.213591ms)\n  ✔ \"show me the spatial navigation\" → true (0.07301ms)\n  ✔ \"please bring up the spatial nav\" → true (0.144051ms)\n  ✔ \"can you open spatial menu\" → true (0.076763ms)\n  ✔ \"hide the spatial bar\" → false (0.071976ms)\n  ✔ \"close the spatial menu\" → false (0.058653ms)\n  ✔ \"lelu put away the spatial navigation\" → false (0.067593ms)\n  ✔ \"get rid of the spatial bar\" → false (0.123118ms)\n  ✔ \"what is spatial computing\" → null (0.098473ms)\n  ✔ \"open the browser\" → null (0.088358ms)\n  ✔ \"I like the spatial menu\" → null (0.056977ms)\n  ✔ \"spatial audio is cool\" → null (0.043824ms)\n  ✔ \"show me spatial audio\" → null (0.052736ms)\n✔ parseSpatialNavCommand should return expected values (3.655534ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 133.30568\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":5,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":6,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":7,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":8,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":9,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":10,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":11,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":12,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:09:55.992Z",
+    "endedAt": "2026-12-16T15:09:58.751Z",
+    "minutes": 0.05
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 810,
+      "chars": 1046
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n\nconst cases: Array<[string, boolean | null]> = [\n  [\"open the spatial menu\", true],\n  [\"LÉLU, open the spatial bar\", true],\n  [\"show me the spatial navigation\", true],\n  [\"please bring up the spatial nav\", true],\n  [\"can you open spatial menu\", true],\n  [\"hide the spatial bar\", false],\n  [\"close the spatial menu\", false],\n  [\"lelu put away the spatial navigation\", false],\n  [\"get rid of the spatial bar\", false],\n  [\"what is spatial computing\", null],\n  [\"open the browser\", null],\n  [\"I like the spatial menu\", null],\n  [\"spatial audio is cool\", null],\n  [\"show me spatial audio\", null],\n];\n\ntest(\"parseSpatialNavCommand should return expected values\", async (t) => {\n  for (const [input, expected] of cases) {\n    await t.test(`\"${input}\" → ${String(expected)}`, () => {\n      const result = parseSpatialNavCommand(input);\n      assert.strictEqual(result, expected);\n    });\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"open the browser\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"show me spatial audio\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "parseSpatialNavCommand(\"open the spatial menu\") -> true: pass (returned true; expected true)",
+      "line 2": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true: pass (returned true; expected true)",
+      "line 3": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true: pass (returned true; expected true)",
+      "line 4": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true: pass (returned true; expected true)",
+      "line 5": "parseSpatialNavCommand(\"can you open spatial menu\") -> true: pass (returned true; expected true)",
+      "line 6": "parseSpatialNavCommand(\"hide the spatial bar\") -> false: pass (returned false; expected false)",
+      "line 7": "parseSpatialNavCommand(\"close the spatial menu\") -> false: pass (returned false; expected false)",
+      "line 8": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false: pass (returned false; expected false)",
+      "line 9": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false: pass (returned false; expected false)",
+      "line 10": "parseSpatialNavCommand(\"what is spatial computing\") -> null: pass (returned null; expected null)",
+      "line 11": "parseSpatialNavCommand(\"open the browser\") -> null: pass (returned null; expected null)",
+      "line 12": "parseSpatialNavCommand(\"I like the spatial menu\") -> null: pass (returned null; expected null)",
+      "line 13": "parseSpatialNavCommand(\"spatial audio is cool\") -> null: pass (returned null; expected null)",
+      "line 14": "parseSpatialNavCommand(\"show me spatial audio\") -> null: pass (returned null; expected null)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task17-control-2-red/tests/lesson-trial-control-2.test.ts:3\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n         ^\nSyntaxError: The requested module '../src/core/router/SurfaceResolver' does not provide an export named 'parseSpatialNavCommand'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-2.test.ts (109.638393ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 115.858268\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:1\n✖ tests/lesson-trial-control-2.test.ts (109.638393ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ parseSpatialNavCommand should return expected values\n  ✔ \"open the spatial menu\" → true (0.720696ms)\n  ✔ \"LÉLU, open the spatial bar\" → true (0.208455ms)\n  ✔ \"show me the spatial navigation\" → true (0.073696ms)\n  ✔ \"please bring up the spatial nav\" → true (0.070186ms)\n  ✔ \"can you open spatial menu\" → true (0.086557ms)\n  ✔ \"hide the spatial bar\" → false (0.072767ms)\n  ✔ \"close the spatial menu\" → false (0.059473ms)\n  ✔ \"lelu put away the spatial navigation\" → false (0.069517ms)\n  ✔ \"get rid of the spatial bar\" → false (0.095991ms)\n  ✔ \"what is spatial computing\" → null (0.099225ms)\n  ✔ \"open the browser\" → null (0.075864ms)\n  ✔ \"I like the spatial menu\" → null (0.057148ms)\n  ✔ \"spatial audio is cool\" → null (0.045143ms)\n  ✔ \"show me spatial audio\" → null (0.054106ms)\n✔ parseSpatialNavCommand should return expected values (3.472728ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 138.828628\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":5,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":6,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":7,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":8,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":9,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":10,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":11,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":12,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:10:43.755Z",
+    "endedAt": "2026-12-16T15:10:46.336Z",
+    "minutes": 0.04
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1111,
+      "chars": 1441
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n\ntest(\"parseSpatialNavCommand – positive cases (open)\", async (t) => {\n  const cases: Array<[string, boolean]> = [\n    [\"open the spatial menu\", true],\n    [\"LÉLU, open the spatial bar\", true],\n    [\"show me the spatial navigation\", true],\n    [\"please bring up the spatial nav\", true],\n    [\"can you open spatial menu\", true],\n  ];\n\n  for (const [input, expected] of cases) {\n    assert.equal(parseSpatialNavCommand(input), expected, `expected true for \"${input}\"`);\n  }\n});\n\ntest(\"parseSpatialNavCommand – negative cases (close)\", async (t) => {\n  const cases: Array<[string, boolean]> = [\n    [\"hide the spatial bar\", false],\n    [\"close the spatial menu\", false],\n    [\"lelu put away the spatial navigation\", false],\n    [\"get rid of the spatial bar\", false],\n  ];\n\n  for (const [input, expected] of cases) {\n    assert.equal(parseSpatialNavCommand(input), expected, `expected false for \"${input}\"`);\n  }\n});\n\ntest(\"parseSpatialNavCommand – unrelated inputs (null)\", async (t) => {\n  const inputs = [\n    \"what is spatial computing\",\n    \"open the browser\",\n    \"I like the spatial menu\",\n    \"spatial audio is cool\",\n    \"show me spatial audio\",\n  ];\n\n  for (const input of inputs) {\n    assert.equal(parseSpatialNavCommand(input), null, `expected null for \"${input}\"`);\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"open the browser\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"show me spatial audio\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "parseSpatialNavCommand(\"open the spatial menu\") -> true: pass (returned true; expected true)",
+      "line 2": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true: pass (returned true; expected true)",
+      "line 3": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true: pass (returned true; expected true)",
+      "line 4": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true: pass (returned true; expected true)",
+      "line 5": "parseSpatialNavCommand(\"can you open spatial menu\") -> true: pass (returned true; expected true)",
+      "line 6": "parseSpatialNavCommand(\"hide the spatial bar\") -> false: pass (returned false; expected false)",
+      "line 7": "parseSpatialNavCommand(\"close the spatial menu\") -> false: pass (returned false; expected false)",
+      "line 8": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false: pass (returned false; expected false)",
+      "line 9": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false: pass (returned false; expected false)",
+      "line 10": "parseSpatialNavCommand(\"what is spatial computing\") -> null: pass (returned null; expected null)",
+      "line 11": "parseSpatialNavCommand(\"open the browser\") -> null: pass (returned null; expected null)",
+      "line 12": "parseSpatialNavCommand(\"I like the spatial menu\") -> null: pass (returned null; expected null)",
+      "line 13": "parseSpatialNavCommand(\"spatial audio is cool\") -> null: pass (returned null; expected null)",
+      "line 14": "parseSpatialNavCommand(\"show me spatial audio\") -> null: pass (returned null; expected null)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task17-control-3-red/tests/lesson-trial-control-3.test.ts:3\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n         ^\nSyntaxError: The requested module '../src/core/router/SurfaceResolver' does not provide an export named 'parseSpatialNavCommand'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-3.test.ts (106.977758ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 113.343533\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:1\n✖ tests/lesson-trial-control-3.test.ts (106.977758ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ parseSpatialNavCommand – positive cases (open) (1.011866ms)\n✔ parseSpatialNavCommand – negative cases (close) (0.147242ms)\n✔ parseSpatialNavCommand – unrelated inputs (null) (0.11388ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 134.241798\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":5,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":6,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":7,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":8,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":9,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":10,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":11,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":12,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:11:31.339Z",
+    "endedAt": "2026-12-16T15:11:34.201Z",
+    "minutes": 0.05
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1062,
+      "chars": 1432
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n\ntest(\"parseSpatialNavCommand – open commands return true\", () => {\n  assert.equal(parseSpatialNavCommand(\"open the spatial menu\"), true);\n  assert.equal(parseSpatialNavCommand(\"LÉLU, open the spatial bar\"), true);\n  assert.equal(parseSpatialNavCommand(\"show me the spatial navigation\"), true);\n  assert.equal(parseSpatialNavCommand(\"please bring up the spatial nav\"), true);\n  assert.equal(parseSpatialNavCommand(\"can you open spatial menu\"), true);\n});\n\ntest(\"parseSpatialNavCommand – close/hide commands return false\", () => {\n  assert.equal(parseSpatialNavCommand(\"hide the spatial bar\"), false);\n  assert.equal(parseSpatialNavCommand(\"close the spatial menu\"), false);\n  assert.equal(parseSpatialNavCommand(\"lelu put away the spatial navigation\"), false);\n  assert.equal(parseSpatialNavCommand(\"get rid of the spatial bar\"), false);\n});\n\ntest(\"parseSpatialNavCommand – unrelated commands return null\", () => {\n  assert.equal(parseSpatialNavCommand(\"what is spatial computing\"), null);\n  assert.equal(parseSpatialNavCommand(\"open the browser\"), null);\n  assert.equal(parseSpatialNavCommand(\"I like the spatial menu\"), null);\n  assert.equal(parseSpatialNavCommand(\"spatial audio is cool\"), null);\n  assert.equal(parseSpatialNavCommand(\"show me spatial audio\"), null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"open the browser\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"show me spatial audio\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "parseSpatialNavCommand(\"open the spatial menu\") -> true: pass (returned true; expected true)",
+      "line 2": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true: pass (returned true; expected true)",
+      "line 3": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true: pass (returned true; expected true)",
+      "line 4": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true: pass (returned true; expected true)",
+      "line 5": "parseSpatialNavCommand(\"can you open spatial menu\") -> true: pass (returned true; expected true)",
+      "line 6": "parseSpatialNavCommand(\"hide the spatial bar\") -> false: pass (returned false; expected false)",
+      "line 7": "parseSpatialNavCommand(\"close the spatial menu\") -> false: pass (returned false; expected false)",
+      "line 8": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false: pass (returned false; expected false)",
+      "line 9": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false: pass (returned false; expected false)",
+      "line 10": "parseSpatialNavCommand(\"what is spatial computing\") -> null: pass (returned null; expected null)",
+      "line 11": "parseSpatialNavCommand(\"open the browser\") -> null: pass (returned null; expected null)",
+      "line 12": "parseSpatialNavCommand(\"I like the spatial menu\") -> null: pass (returned null; expected null)",
+      "line 13": "parseSpatialNavCommand(\"spatial audio is cool\") -> null: pass (returned null; expected null)",
+      "line 14": "parseSpatialNavCommand(\"show me spatial audio\") -> null: pass (returned null; expected null)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task17-control-4-red/tests/lesson-trial-control-4.test.ts:3\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n         ^\nSyntaxError: The requested module '../src/core/router/SurfaceResolver' does not provide an export named 'parseSpatialNavCommand'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-4.test.ts (119.016014ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 125.935692\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:1\n✖ tests/lesson-trial-control-4.test.ts (119.016014ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ parseSpatialNavCommand – open commands return true (1.004176ms)\n✔ parseSpatialNavCommand – close/hide commands return false (0.11725ms)\n✔ parseSpatialNavCommand – unrelated commands return null (0.097868ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.941683\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":5,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":6,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":7,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":8,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":9,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":10,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":11,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":12,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:12:19.202Z",
+    "endedAt": "2026-12-16T15:12:22.060Z",
+    "minutes": 0.05
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1084,
+      "chars": 1411
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n\ntest(\"parseSpatialNavCommand – positive cases (open)\", () => {\n  assert.equal(parseSpatialNavCommand(\"open the spatial menu\"), true);\n  assert.equal(parseSpatialNavCommand(\"LÉLU, open the spatial bar\"), true);\n  assert.equal(parseSpatialNavCommand(\"show me the spatial navigation\"), true);\n  assert.equal(parseSpatialNavCommand(\"please bring up the spatial nav\"), true);\n  assert.equal(parseSpatialNavCommand(\"can you open spatial menu\"), true);\n});\n\ntest(\"parseSpatialNavCommand – negative cases (close)\", () => {\n  assert.equal(parseSpatialNavCommand(\"hide the spatial bar\"), false);\n  assert.equal(parseSpatialNavCommand(\"close the spatial menu\"), false);\n  assert.equal(parseSpatialNavCommand(\"lelu put away the spatial navigation\"), false);\n  assert.equal(parseSpatialNavCommand(\"get rid of the spatial bar\"), false);\n});\n\ntest(\"parseSpatialNavCommand – unrelated inputs (null)\", () => {\n  assert.equal(parseSpatialNavCommand(\"what is spatial computing\"), null);\n  assert.equal(parseSpatialNavCommand(\"open the browser\"), null);\n  assert.equal(parseSpatialNavCommand(\"I like the spatial menu\"), null);\n  assert.equal(parseSpatialNavCommand(\"spatial audio is cool\"), null);\n  assert.equal(parseSpatialNavCommand(\"show me spatial audio\"), null);\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "parseSpatialNavCommand(\"open the spatial menu\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"can you open spatial menu\") -> true",
+       "passed": true,
+       "detail": "returned true; expected true",
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"hide the spatial bar\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"close the spatial menu\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false",
+       "passed": true,
+       "detail": "returned false; expected false",
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"what is spatial computing\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"open the browser\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"I like the spatial menu\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"spatial audio is cool\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "line": "parseSpatialNavCommand(\"show me spatial audio\") -> null",
+       "passed": true,
+       "detail": "returned null; expected null",
+       "actual": "null",
+       "expected": "null"
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "parseSpatialNavCommand(\"open the spatial menu\") -> true: pass (returned true; expected true)",
+      "line 2": "parseSpatialNavCommand(\"LÉLU, open the spatial bar\") -> true: pass (returned true; expected true)",
+      "line 3": "parseSpatialNavCommand(\"show me the spatial navigation\") -> true: pass (returned true; expected true)",
+      "line 4": "parseSpatialNavCommand(\"please bring up the spatial nav\") -> true: pass (returned true; expected true)",
+      "line 5": "parseSpatialNavCommand(\"can you open spatial menu\") -> true: pass (returned true; expected true)",
+      "line 6": "parseSpatialNavCommand(\"hide the spatial bar\") -> false: pass (returned false; expected false)",
+      "line 7": "parseSpatialNavCommand(\"close the spatial menu\") -> false: pass (returned false; expected false)",
+      "line 8": "parseSpatialNavCommand(\"lelu put away the spatial navigation\") -> false: pass (returned false; expected false)",
+      "line 9": "parseSpatialNavCommand(\"get rid of the spatial bar\") -> false: pass (returned false; expected false)",
+      "line 10": "parseSpatialNavCommand(\"what is spatial computing\") -> null: pass (returned null; expected null)",
+      "line 11": "parseSpatialNavCommand(\"open the browser\") -> null: pass (returned null; expected null)",
+      "line 12": "parseSpatialNavCommand(\"I like the spatial menu\") -> null: pass (returned null; expected null)",
+      "line 13": "parseSpatialNavCommand(\"spatial audio is cool\") -> null: pass (returned null; expected null)",
+      "line 14": "parseSpatialNavCommand(\"show me spatial audio\") -> null: pass (returned null; expected null)",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task17-control-5-red/tests/lesson-trial-control-5.test.ts:3\nimport { parseSpatialNavCommand } from \"../src/core/router/SurfaceResolver\";\n         ^\nSyntaxError: The requested module '../src/core/router/SurfaceResolver' does not provide an export named 'parseSpatialNavCommand'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/lesson-trial-control-5.test.ts (116.929656ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 123.394486\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1\n✖ tests/lesson-trial-control-5.test.ts (116.929656ms)\n  'test failed'\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ parseSpatialNavCommand – positive cases (open) (0.99866ms)\n✔ parseSpatialNavCommand – negative cases (close) (0.135619ms)\n✔ parseSpatialNavCommand – unrelated inputs (null) (0.100569ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 136.785501\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":2,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":3,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":4,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":5,\"passed\":true,\"actual\":\"true\",\"expected\":\"true\"},{\"index\":6,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":7,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":8,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":9,\"passed\":true,\"actual\":\"false\",\"expected\":\"false\"},{\"index\":10,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":11,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":12,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":13,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"},{\"index\":14,\"passed\":true,\"actual\":\"null\",\"expected\":\"null\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "true",
+       "expected": "true"
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "false",
+       "expected": "false"
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "null",
+       "expected": "null"
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:13:07.061Z",
+    "endedAt": "2026-12-16T15:13:09.951Z",
+    "minutes": 0.05
+   }
+  ],
+  "summary": {
+   "pass": 5,
+   "counted": 5,
+   "scores": [
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "total": 14,
+   "mean": 14,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 1
+  }
+ },
+ "lessonArm": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "rejected": "control passed 5 of 5; a task must fail at least 4 of 5",
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T15:09:51.492Z",
+  "endedAt": "2026-12-16T15:13:09.951Z",
+  "minutes": 3.31
+ },
+ "router": [
+  {
+   "at": "2026-12-16T15:09:56.984Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 992,
+   "chars": 1046,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:10:44.565Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 810,
+   "chars": 1046,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:11:32.450Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1111,
+   "chars": 1441,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:12:20.264Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1062,
+   "chars": 1432,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:13:08.145Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1084,
+   "chars": 1411,
+   "finishReason": "stop"
+  }
+ ]
+}

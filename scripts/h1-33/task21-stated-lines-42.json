@@ -1,0 +1,16 @@
+[
+  "parseSpatialIntent(\"Move the gear next to the cabin\") -> { kind: \"relative\", target: \"gear\", relation: \"beside\", reference: \"cabin\", degree: \"normal\" }",
+  "parseSpatialIntent(\"put the gear beside the cabin.\") -> { kind: \"relative\", target: \"gear\", relation: \"beside\", reference: \"cabin\", degree: \"normal\" }",
+  "parseSpatialIntent(\"Move the gear near the cabin\") -> { kind: \"relative\", target: \"gear\", relation: \"near\", reference: \"cabin\", degree: \"normal\" }",
+  "parseSpatialIntent(\"Move the gear to the left of the cabin\") -> { kind: \"relative\", target: \"gear\", relation: \"left-of\", reference: \"cabin\", degree: \"normal\" }",
+  "parseSpatialIntent(\"position the gear to the right of the cabin\") -> { kind: \"relative\", target: \"gear\", relation: \"right-of\", reference: \"cabin\", degree: \"normal\" }",
+  "parseSpatialIntent(\"Put the gear behind the cabin\") -> { kind: \"relative\", target: \"gear\", relation: \"behind\", reference: \"cabin\", degree: \"normal\" }",
+  "parseSpatialIntent(\"place the gear in front of the cabin\") -> { kind: \"relative\", target: \"gear\", relation: \"in-front-of\", reference: \"cabin\", degree: \"normal\" }",
+  "parseSpatialIntent(\"move the gear above the cabin\") -> { kind: \"relative\", target: \"gear\", relation: \"above\", reference: \"cabin\", degree: \"normal\" }",
+  "parseSpatialIntent(\"move the gear below the cabin\") -> { kind: \"relative\", target: \"gear\", relation: \"below\", reference: \"cabin\", degree: \"normal\" }",
+  "parseSpatialIntent(\"Move the gear closer to the cabin\") -> { kind: \"relative\", target: \"gear\", relation: \"closer\", reference: \"cabin\", degree: \"normal\" }",
+  "parseSpatialIntent(\"Put the gear a little closer to the cabin\") -> { kind: \"relative\", target: \"gear\", relation: \"closer\", reference: \"cabin\", degree: \"little\" }",
+  "parseSpatialIntent(\"Move the gear farther away\") -> { kind: \"relative\", target: \"gear\", relation: \"farther\", reference: null, degree: \"normal\" }",
+  "parseSpatialIntent(\"move the gear left\") -> { kind: \"direction\", target: \"gear\", direction: \"left\", degree: \"normal\", distance: null }",
+  "parseSpatialIntent(\"move the gear up by 2\") -> { kind: \"direction\", target: \"gear\", direction: \"up\", degree: \"normal\", distance: 2 }"
+]

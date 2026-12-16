@@ -1,0 +1,63 @@
+PART 42 trial control 1
+lane: groq:gpt-oss-120b / openai/gpt-oss-120b
+test exit broken: 1 (FAIL)
+test exit good: 0 (PASS)
+trial result (red/green test exit only): pass
+minutes: 0.11
+assertions: 14 (deepEqual)
+passing test calls stated function: yes (explainChart)
+passing test compares returned value: yes (deepEqual)
+test file: control-1.test.ts
+
+--- red (broken copy) output ---
+/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task26-control-1-red/tests/lesson-trial-control-1.test.ts:21
+  explainChart,
+  ^
+SyntaxError: The requested module '../src/app/scene/genesis/chat/stage/transforms' does not provide an export named 'explainChart'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.1
+✖ tests/lesson-trial-control-1.test.ts (114.721255ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121.003638
+
+✖ failing tests:
+
+test at tests/lesson-trial-control-1.test.ts:1:1
+✖ tests/lesson-trial-control-1.test.ts (114.721255ms)
+  'test failed'
+
+
+--- green (good copy) output ---
+✔ explainChart – column chart basic totals and change (1.411347ms)
+✔ explainChart – column chart with modest rise (0.153037ms)
+✔ explainChart – column chart staying roughly level (0.128957ms)
+✔ explainChart – single value column (0.104183ms)
+✔ explainChart – two‑value column (0.13244ms)
+✔ explainChart – rising column with three labels (8.510646ms)
+✔ explainChart – falling column with three labels (0.147097ms)
+✔ explainChart – small decimal column (0.133713ms)
+✔ explainChart – integer column with three labels (0.167183ms)
+✔ explainChart – column without explicit labels (0.173078ms)
+✔ explainChart – scatter positive strong (0.138259ms)
+✔ explainChart – scatter negative strong with yLabel (0.100554ms)
+✔ explainChart – scatter moderate positive (0.109835ms)
+✔ explainChart – scatter no relationship (0.084301ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.923039
+

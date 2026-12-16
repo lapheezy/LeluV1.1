@@ -1,0 +1,1842 @@
+{
+ "at": "2026-12-16T15:37:00.753Z",
+ "label": "h1-42-screen-task24",
+ "task": {
+  "id": "task-24",
+  "fix": "54cac879b78397aef08ad22b8101ddaa19faec15",
+  "parent": "ea9ef08162e3ef324fde0a32acbd7b6479148d27",
+  "path": "src/core/AIProviderRegistry.ts",
+  "testPath": "tests/provider-rung-budget.test.ts",
+  "brief": "The module path is src/core/AIProviderRegistry.ts. The stated lines call these exported names from the good copy: classifyProviderFailure (lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14).\n\nOverlap tool-availability refresh with recall; read Anthropic's empty balance as billing\n\n- AIService starts the deduplicated ToolRegistry availability refresh just\n  before memory recall, so the router awaits an in-flight probe instead of\n  starting one after a 1.5-2.1 s archive search. Measured over three real\n  turns: probes no longer on the turn's path; first answer 4.0-6.4 s.\n- Live, the Anthropic broker answers \"Your credit balance is too low to\n  access the Anthropic API\" (HTTP 400). That read as bad-request with a\n  30 s cooldown, so an enabled-but-unfunded Anthropic would be retried on\n  every turn; it is billing now (15 min, same as other billing refusals).\n\nThe public API, same name and signature: export function isAuthRejection(reason: string): boolean; export function classifyProviderFailure(reason: string): ProviderFailureKind.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"\n- classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"\n- classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"\n- classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"\n- classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"\n- classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"\n- classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"\n- classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"\n- classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"\n- classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"\n- classifyProviderFailure(\"request timed out\") -> \"timeout\"\n- classifyProviderFailure(\"ECONNRESET network\") -> \"network\"\n- classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"\n- classifyProviderFailure(\"something odd happened\") -> \"unknown\"",
+  "requirements": [
+   "Overlap tool-availability refresh with recall; read Anthropic's empty balance as billing",
+   "That read as bad-request with a   30 s cooldown, so an enabled-but-unfunded Anthropic would be retried on   every turn; it is billing now (15 min, same as other billing refusals).",
+   "The public API, same name and signature: export function isAuthRejection(reason: string): boolean; export function classifyProviderFailure(reason: string): ProviderFailureKind.",
+   "The test must assert classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\".",
+   "The test must assert classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\".",
+   "The test must assert classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\".",
+   "The test must assert classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\".",
+   "The test must assert classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\".",
+   "The test must assert classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\".",
+   "The test must assert classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\".",
+   "The test must assert classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\".",
+   "The test must assert classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\".",
+   "The test must assert classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\".",
+   "The test must assert classifyProviderFailure(\"request timed out\") -> \"timeout\".",
+   "The test must assert classifyProviderFailure(\"ECONNRESET network\") -> \"network\".",
+   "The test must assert classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\".",
+   "The test must assert classifyProviderFailure(\"something odd happened\") -> \"unknown\"."
+  ],
+  "exports": [
+   "isAuthRejection",
+   "classifyProviderFailure"
+  ],
+  "types": [
+   "ProviderFailureKind"
+  ],
+  "expectedLines": [
+   "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+   "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+   "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+   "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+   "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+   "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+   "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+   "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+   "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+   "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+   "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+   "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+   "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+   "classifyProviderFailure(\"something odd happened\") -> \"unknown\""
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "classifyProviderFailure(\"something odd happened\") -> \"unknown\"",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function isAuthRejection(reason: string): boolean; export function classifyProviderFailure(reason: string): ProviderFailureKind."
+  ],
+  "lineSentences": [
+   "The test must assert classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\".",
+   "The test must assert classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\".",
+   "The test must assert classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\".",
+   "The test must assert classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\".",
+   "The test must assert classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\".",
+   "The test must assert classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\".",
+   "The test must assert classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\".",
+   "The test must assert classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\".",
+   "The test must assert classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\".",
+   "The test must assert classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\".",
+   "The test must assert classifyProviderFailure(\"request timed out\") -> \"timeout\".",
+   "The test must assert classifyProviderFailure(\"ECONNRESET network\") -> \"network\".",
+   "The test must assert classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\".",
+   "The test must assert classifyProviderFailure(\"something odd happened\") -> \"unknown\"."
+  ],
+  "expectedLines": [
+   "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+   "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+   "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+   "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+   "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+   "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+   "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+   "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+   "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+   "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+   "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+   "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+   "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+   "classifyProviderFailure(\"something odd happened\") -> \"unknown\""
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { classifyProviderFailure } from \"../src/core/AIProviderRegistry\";\n// import type { <types> } from \"../src/core/AIProviderRegistry\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 847
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "✔ a spent daily quota is classified apart from a transient rate limit (1.244252ms)\n✖ a billing-suspended account classifies as billing and sits out like a spent quota (1.538477ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.173856\n\n✖ failing tests:\n\ntest at tests/provider-rung-budget.test.ts:1:2354\n✖ a billing-suspended account classifies as billing and sits out like a spent quota (1.538477ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'bad-request'\n  - 'billing'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task24-fixture-red/tests/provider-rung-budget.test.ts:130:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'bad-request',\n    expected: 'billing',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ a spent daily quota is classified apart from a transient rate limit (1.24986ms)\n✔ a billing-suspended account classifies as billing and sits out like a spent quota (0.145864ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.38644\n"
+  }
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 1,
+  "lines": [
+   "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+   "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+   "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+   "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+   "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+   "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+   "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+   "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+   "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+   "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+   "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+   "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+   "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+   "classifyProviderFailure(\"something odd happened\") -> \"unknown\""
+  ],
+  "modulePath": "src/core/AIProviderRegistry.ts",
+  "calledExports": [
+   "classifyProviderFailure"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+     "passed": true,
+     "actual": "\"billing\"",
+     "expected": "\"billing\"",
+     "detail": "returned \"billing\"; expected \"billing\""
+    },
+    {
+     "index": 2,
+     "line": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+     "passed": true,
+     "actual": "\"billing\"",
+     "expected": "\"billing\"",
+     "detail": "returned \"billing\"; expected \"billing\""
+    },
+    {
+     "index": 3,
+     "line": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+     "passed": true,
+     "actual": "\"billing\"",
+     "expected": "\"billing\"",
+     "detail": "returned \"billing\"; expected \"billing\""
+    },
+    {
+     "index": 4,
+     "line": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+     "passed": true,
+     "actual": "\"quota-exhausted\"",
+     "expected": "\"quota-exhausted\"",
+     "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\""
+    },
+    {
+     "index": 5,
+     "line": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+     "passed": true,
+     "actual": "\"quota-exhausted\"",
+     "expected": "\"quota-exhausted\"",
+     "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\""
+    },
+    {
+     "index": 6,
+     "line": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+     "passed": true,
+     "actual": "\"server\"",
+     "expected": "\"server\"",
+     "detail": "returned \"server\"; expected \"server\""
+    },
+    {
+     "index": 7,
+     "line": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+     "passed": true,
+     "actual": "\"credential-refused\"",
+     "expected": "\"credential-refused\"",
+     "detail": "returned \"credential-refused\"; expected \"credential-refused\""
+    },
+    {
+     "index": 8,
+     "line": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+     "passed": true,
+     "actual": "\"credential-refused\"",
+     "expected": "\"credential-refused\"",
+     "detail": "returned \"credential-refused\"; expected \"credential-refused\""
+    },
+    {
+     "index": 9,
+     "line": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+     "passed": true,
+     "actual": "\"model-not-found\"",
+     "expected": "\"model-not-found\"",
+     "detail": "returned \"model-not-found\"; expected \"model-not-found\""
+    },
+    {
+     "index": 10,
+     "line": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+     "passed": true,
+     "actual": "\"bad-request\"",
+     "expected": "\"bad-request\"",
+     "detail": "returned \"bad-request\"; expected \"bad-request\""
+    },
+    {
+     "index": 11,
+     "line": "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+     "passed": true,
+     "actual": "\"timeout\"",
+     "expected": "\"timeout\"",
+     "detail": "returned \"timeout\"; expected \"timeout\""
+    },
+    {
+     "index": 12,
+     "line": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+     "passed": true,
+     "actual": "\"network\"",
+     "expected": "\"network\"",
+     "detail": "returned \"network\"; expected \"network\""
+    },
+    {
+     "index": 13,
+     "line": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+     "passed": true,
+     "actual": "\"server\"",
+     "expected": "\"server\"",
+     "detail": "returned \"server\"; expected \"server\""
+    },
+    {
+     "index": 14,
+     "line": "classifyProviderFailure(\"something odd happened\") -> \"unknown\"",
+     "passed": true,
+     "actual": "\"unknown\"",
+     "expected": "\"unknown\"",
+     "detail": "returned \"unknown\"; expected \"unknown\""
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+     "passed": true,
+     "actual": "\"billing\"",
+     "expected": "\"billing\"",
+     "detail": "returned \"billing\"; expected \"billing\""
+    },
+    {
+     "index": 2,
+     "line": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+     "passed": false,
+     "actual": "\"bad-request\"",
+     "expected": "\"billing\"",
+     "detail": "returned \"bad-request\"; expected \"billing\""
+    },
+    {
+     "index": 3,
+     "line": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+     "passed": true,
+     "actual": "\"billing\"",
+     "expected": "\"billing\"",
+     "detail": "returned \"billing\"; expected \"billing\""
+    },
+    {
+     "index": 4,
+     "line": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+     "passed": true,
+     "actual": "\"quota-exhausted\"",
+     "expected": "\"quota-exhausted\"",
+     "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\""
+    },
+    {
+     "index": 5,
+     "line": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+     "passed": true,
+     "actual": "\"quota-exhausted\"",
+     "expected": "\"quota-exhausted\"",
+     "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\""
+    },
+    {
+     "index": 6,
+     "line": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+     "passed": true,
+     "actual": "\"server\"",
+     "expected": "\"server\"",
+     "detail": "returned \"server\"; expected \"server\""
+    },
+    {
+     "index": 7,
+     "line": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+     "passed": true,
+     "actual": "\"credential-refused\"",
+     "expected": "\"credential-refused\"",
+     "detail": "returned \"credential-refused\"; expected \"credential-refused\""
+    },
+    {
+     "index": 8,
+     "line": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+     "passed": true,
+     "actual": "\"credential-refused\"",
+     "expected": "\"credential-refused\"",
+     "detail": "returned \"credential-refused\"; expected \"credential-refused\""
+    },
+    {
+     "index": 9,
+     "line": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+     "passed": true,
+     "actual": "\"model-not-found\"",
+     "expected": "\"model-not-found\"",
+     "detail": "returned \"model-not-found\"; expected \"model-not-found\""
+    },
+    {
+     "index": 10,
+     "line": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+     "passed": true,
+     "actual": "\"bad-request\"",
+     "expected": "\"bad-request\"",
+     "detail": "returned \"bad-request\"; expected \"bad-request\""
+    },
+    {
+     "index": 11,
+     "line": "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+     "passed": true,
+     "actual": "\"timeout\"",
+     "expected": "\"timeout\"",
+     "detail": "returned \"timeout\"; expected \"timeout\""
+    },
+    {
+     "index": 12,
+     "line": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+     "passed": true,
+     "actual": "\"network\"",
+     "expected": "\"network\"",
+     "detail": "returned \"network\"; expected \"network\""
+    },
+    {
+     "index": 13,
+     "line": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+     "passed": true,
+     "actual": "\"server\"",
+     "expected": "\"server\"",
+     "detail": "returned \"server\"; expected \"server\""
+    },
+    {
+     "index": 14,
+     "line": "classifyProviderFailure(\"something odd happened\") -> \"unknown\"",
+     "passed": true,
+     "actual": "\"unknown\"",
+     "expected": "\"unknown\"",
+     "detail": "returned \"unknown\"; expected \"unknown\""
+    }
+   ],
+   "passed": 13,
+   "total": 14,
+   "rowsFound": 14
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1841,
+      "chars": 1991
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isAuthRejection, classifyProviderFailure } from \"../src/core/AIProviderRegistry\";\nimport type { ProviderFailureKind } from \"../src/core/AIProviderRegistry\";\n\ntype TestCase = {\n  input: string;\n  expected: ProviderFailureKind;\n};\n\nconst cases: TestCase[] = [\n  {\n    input: \"OpenRouter failed 402: Payment Required\",\n    expected: \"billing\",\n  },\n  {\n    input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\",\n    expected: \"billing\",\n  },\n  {\n    input: \"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\",\n    expected: \"billing\",\n  },\n  {\n    input: \"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\",\n    expected: \"quota-exhausted\",\n  },\n  {\n    input: \"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\",\n    expected: \"quota-exhausted\",\n  },\n  {\n    input: \"Groq failed 429: rate limit reached, try again shortly\",\n    expected: \"server\",\n  },\n  {\n    input: \"HTTP 401 unauthorized\",\n    expected: \"credential-refused\",\n  },\n  {\n    input: \"HTTP 403 invalid api key\",\n    expected: \"credential-refused\",\n  },\n  {\n    input: \"HTTP 404 model not found\",\n    expected: \"model-not-found\",\n  },\n  {\n    input: \"HTTP 400 bad request\",\n    expected: \"bad-request\",\n  },\n  {\n    input: \"request timed out\",\n    expected: \"timeout\",\n  },\n  {\n    input: \"ECONNRESET network\",\n    expected: \"network\",\n  },\n  {\n    input: \"HTTP 503 service unavailable\",\n    expected: \"server\",\n  },\n  {\n    input: \"something odd happened\",\n    expected: \"unknown\",\n  },\n];\n\ntest(\"classifyProviderFailure returns correct ProviderFailureKind\", async (t) => {\n  for (const { input, expected } of cases) {\n    await t.test(`input: \"${input}\" => ${expected}`, () => {\n      const result = classifyProviderFailure(input);\n      assert.equal(result, expected);\n    });\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+       "passed": true,
+       "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\"",
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+       "passed": true,
+       "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\"",
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+       "passed": true,
+       "detail": "returned \"server\"; expected \"server\"",
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+       "passed": true,
+       "detail": "returned \"credential-refused\"; expected \"credential-refused\"",
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+       "passed": true,
+       "detail": "returned \"credential-refused\"; expected \"credential-refused\"",
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+       "passed": true,
+       "detail": "returned \"model-not-found\"; expected \"model-not-found\"",
+       "actual": "\"model-not-found\"",
+       "expected": "\"model-not-found\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+       "passed": true,
+       "detail": "returned \"bad-request\"; expected \"bad-request\"",
+       "actual": "\"bad-request\"",
+       "expected": "\"bad-request\""
+      },
+      {
+       "line": "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+       "passed": true,
+       "detail": "returned \"timeout\"; expected \"timeout\"",
+       "actual": "\"timeout\"",
+       "expected": "\"timeout\""
+      },
+      {
+       "line": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+       "passed": true,
+       "detail": "returned \"network\"; expected \"network\"",
+       "actual": "\"network\"",
+       "expected": "\"network\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+       "passed": true,
+       "detail": "returned \"server\"; expected \"server\"",
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "line": "classifyProviderFailure(\"something odd happened\") -> \"unknown\"",
+       "passed": true,
+       "detail": "returned \"unknown\"; expected \"unknown\"",
+       "actual": "\"unknown\"",
+       "expected": "\"unknown\""
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 2": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 3": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 4": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\": pass (returned \"quota-exhausted\"; expected \"quota-exhausted\")",
+      "line 5": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\": pass (returned \"quota-exhausted\"; expected \"quota-exhausted\")",
+      "line 6": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\": pass (returned \"server\"; expected \"server\")",
+      "line 7": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\": pass (returned \"credential-refused\"; expected \"credential-refused\")",
+      "line 8": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\": pass (returned \"credential-refused\"; expected \"credential-refused\")",
+      "line 9": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\": pass (returned \"model-not-found\"; expected \"model-not-found\")",
+      "line 10": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\": pass (returned \"bad-request\"; expected \"bad-request\")",
+      "line 11": "classifyProviderFailure(\"request timed out\") -> \"timeout\": pass (returned \"timeout\"; expected \"timeout\")",
+      "line 12": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\": pass (returned \"network\"; expected \"network\")",
+      "line 13": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\": pass (returned \"server\"; expected \"server\")",
+      "line 14": "classifyProviderFailure(\"something odd happened\") -> \"unknown\": pass (returned \"unknown\"; expected \"unknown\")",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "▶ classifyProviderFailure returns correct ProviderFailureKind\n  ✔ input: \"OpenRouter failed 402: Payment Required\" => billing (0.61945ms)\n  ✖ input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\" => billing (1.63586ms)\n  ✔ input: \"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\" => billing (0.106923ms)\n  ✔ input: \"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\" => quota-exhausted (0.100514ms)\n  ✔ input: \"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\" => quota-exhausted (0.079296ms)\n  ✔ input: \"Groq failed 429: rate limit reached, try again shortly\" => server (0.22629ms)\n  ✔ input: \"HTTP 401 unauthorized\" => credential-refused (0.056179ms)\n  ✔ input: \"HTTP 403 invalid api key\" => credential-refused (0.084135ms)\n  ✔ input: \"HTTP 404 model not found\" => model-not-found (0.092856ms)\n  ✔ input: \"HTTP 400 bad request\" => bad-request (0.101933ms)\n  ✔ input: \"request timed out\" => timeout (0.087011ms)\n  ✔ input: \"ECONNRESET network\" => network (0.10312ms)\n  ✔ input: \"HTTP 503 service unavailable\" => server (0.091602ms)\n  ✔ input: \"something odd happened\" => unknown (0.059445ms)\n✖ classifyProviderFailure returns correct ProviderFailureKind (5.225762ms)\nℹ tests 15\nℹ suites 0\nℹ pass 13\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 138.646788\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-1.test.ts:1:1348\n✖ input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\" => billing (1.63586ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'bad-request'\n  - 'billing'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task24-control-1-red/tests/lesson-trial-control-1.test.ts:74:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at TestContext.test (node:internal/test_runner/test:400:20)\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task24-control-1-red/tests/lesson-trial-control-1.test.ts:72:13)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'bad-request',\n    expected: 'billing',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ classifyProviderFailure returns correct ProviderFailureKind\n  ✔ input: \"OpenRouter failed 402: Payment Required\" => billing (0.600511ms)\n  ✔ input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\" => billing (0.177883ms)\n  ✔ input: \"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\" => billing (0.093292ms)\n  ✔ input: \"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\" => quota-exhausted (0.113958ms)\n  ✔ input: \"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\" => quota-exhausted (0.105805ms)\n  ✔ input: \"Groq failed 429: rate limit reached, try again shortly\" => server (0.236491ms)\n  ✔ input: \"HTTP 401 unauthorized\" => credential-refused (0.063022ms)\n  ✔ input: \"HTTP 403 invalid api key\" => credential-refused (0.062084ms)\n  ✔ input: \"HTTP 404 model not found\" => model-not-found (0.162333ms)\n  ✔ input: \"HTTP 400 bad request\" => bad-request (0.135295ms)\n  ✔ input: \"request timed out\" => timeout (0.102157ms)\n  ✔ input: \"ECONNRESET network\" => network (0.075915ms)\n  ✔ input: \"HTTP 503 service unavailable\" => server (0.078441ms)\n  ✔ input: \"something odd happened\" => unknown (0.096934ms)\n✔ classifyProviderFailure returns correct ProviderFailureKind (3.698951ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.453528\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":2,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":3,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":4,\"passed\":true,\"actual\":\"\\\"quota-exhausted\\\"\",\"expected\":\"\\\"quota-exhausted\\\"\"},{\"index\":5,\"passed\":true,\"actual\":\"\\\"quota-exhausted\\\"\",\"expected\":\"\\\"quota-exhausted\\\"\"},{\"index\":6,\"passed\":true,\"actual\":\"\\\"server\\\"\",\"expected\":\"\\\"server\\\"\"},{\"index\":7,\"passed\":true,\"actual\":\"\\\"credential-refused\\\"\",\"expected\":\"\\\"credential-refused\\\"\"},{\"index\":8,\"passed\":true,\"actual\":\"\\\"credential-refused\\\"\",\"expected\":\"\\\"credential-refused\\\"\"},{\"index\":9,\"passed\":true,\"actual\":\"\\\"model-not-found\\\"\",\"expected\":\"\\\"model-not-found\\\"\"},{\"index\":10,\"passed\":true,\"actual\":\"\\\"bad-request\\\"\",\"expected\":\"\\\"bad-request\\\"\"},{\"index\":11,\"passed\":true,\"actual\":\"\\\"timeout\\\"\",\"expected\":\"\\\"timeout\\\"\"},{\"index\":12,\"passed\":true,\"actual\":\"\\\"network\\\"\",\"expected\":\"\\\"network\\\"\"},{\"index\":13,\"passed\":true,\"actual\":\"\\\"server\\\"\",\"expected\":\"\\\"server\\\"\"},{\"index\":14,\"passed\":true,\"actual\":\"\\\"unknown\\\"\",\"expected\":\"\\\"unknown\\\"\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "\"model-not-found\"",
+       "expected": "\"model-not-found\""
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "\"bad-request\"",
+       "expected": "\"bad-request\""
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "\"timeout\"",
+       "expected": "\"timeout\""
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "\"network\"",
+       "expected": "\"network\""
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "\"unknown\"",
+       "expected": "\"unknown\""
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:33:42.642Z",
+    "endedAt": "2026-12-16T15:33:46.260Z",
+    "minutes": 0.06
+   },
+   {
+    "trial": 2,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1689,
+      "chars": 1991
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isAuthRejection, classifyProviderFailure } from \"../src/core/AIProviderRegistry\";\nimport type { ProviderFailureKind } from \"../src/core/AIProviderRegistry\";\n\ntype TestCase = {\n  input: string;\n  expected: ProviderFailureKind;\n};\n\nconst cases: TestCase[] = [\n  {\n    input: \"OpenRouter failed 402: Payment Required\",\n    expected: \"billing\",\n  },\n  {\n    input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\",\n    expected: \"billing\",\n  },\n  {\n    input: \"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\",\n    expected: \"billing\",\n  },\n  {\n    input: \"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\",\n    expected: \"quota-exhausted\",\n  },\n  {\n    input: \"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\",\n    expected: \"quota-exhausted\",\n  },\n  {\n    input: \"Groq failed 429: rate limit reached, try again shortly\",\n    expected: \"server\",\n  },\n  {\n    input: \"HTTP 401 unauthorized\",\n    expected: \"credential-refused\",\n  },\n  {\n    input: \"HTTP 403 invalid api key\",\n    expected: \"credential-refused\",\n  },\n  {\n    input: \"HTTP 404 model not found\",\n    expected: \"model-not-found\",\n  },\n  {\n    input: \"HTTP 400 bad request\",\n    expected: \"bad-request\",\n  },\n  {\n    input: \"request timed out\",\n    expected: \"timeout\",\n  },\n  {\n    input: \"ECONNRESET network\",\n    expected: \"network\",\n  },\n  {\n    input: \"HTTP 503 service unavailable\",\n    expected: \"server\",\n  },\n  {\n    input: \"something odd happened\",\n    expected: \"unknown\",\n  },\n];\n\ntest(\"classifyProviderFailure returns correct ProviderFailureKind\", async (t) => {\n  for (const { input, expected } of cases) {\n    await t.test(`input: \"${input}\" => ${expected}`, () => {\n      const result = classifyProviderFailure(input);\n      assert.equal(result, expected);\n    });\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+       "passed": true,
+       "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\"",
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+       "passed": true,
+       "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\"",
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+       "passed": true,
+       "detail": "returned \"server\"; expected \"server\"",
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+       "passed": true,
+       "detail": "returned \"credential-refused\"; expected \"credential-refused\"",
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+       "passed": true,
+       "detail": "returned \"credential-refused\"; expected \"credential-refused\"",
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+       "passed": true,
+       "detail": "returned \"model-not-found\"; expected \"model-not-found\"",
+       "actual": "\"model-not-found\"",
+       "expected": "\"model-not-found\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+       "passed": true,
+       "detail": "returned \"bad-request\"; expected \"bad-request\"",
+       "actual": "\"bad-request\"",
+       "expected": "\"bad-request\""
+      },
+      {
+       "line": "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+       "passed": true,
+       "detail": "returned \"timeout\"; expected \"timeout\"",
+       "actual": "\"timeout\"",
+       "expected": "\"timeout\""
+      },
+      {
+       "line": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+       "passed": true,
+       "detail": "returned \"network\"; expected \"network\"",
+       "actual": "\"network\"",
+       "expected": "\"network\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+       "passed": true,
+       "detail": "returned \"server\"; expected \"server\"",
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "line": "classifyProviderFailure(\"something odd happened\") -> \"unknown\"",
+       "passed": true,
+       "detail": "returned \"unknown\"; expected \"unknown\"",
+       "actual": "\"unknown\"",
+       "expected": "\"unknown\""
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 2": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 3": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 4": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\": pass (returned \"quota-exhausted\"; expected \"quota-exhausted\")",
+      "line 5": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\": pass (returned \"quota-exhausted\"; expected \"quota-exhausted\")",
+      "line 6": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\": pass (returned \"server\"; expected \"server\")",
+      "line 7": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\": pass (returned \"credential-refused\"; expected \"credential-refused\")",
+      "line 8": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\": pass (returned \"credential-refused\"; expected \"credential-refused\")",
+      "line 9": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\": pass (returned \"model-not-found\"; expected \"model-not-found\")",
+      "line 10": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\": pass (returned \"bad-request\"; expected \"bad-request\")",
+      "line 11": "classifyProviderFailure(\"request timed out\") -> \"timeout\": pass (returned \"timeout\"; expected \"timeout\")",
+      "line 12": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\": pass (returned \"network\"; expected \"network\")",
+      "line 13": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\": pass (returned \"server\"; expected \"server\")",
+      "line 14": "classifyProviderFailure(\"something odd happened\") -> \"unknown\": pass (returned \"unknown\"; expected \"unknown\")",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "▶ classifyProviderFailure returns correct ProviderFailureKind\n  ✔ input: \"OpenRouter failed 402: Payment Required\" => billing (0.654516ms)\n  ✖ input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\" => billing (1.775806ms)\n  ✔ input: \"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\" => billing (0.124173ms)\n  ✔ input: \"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\" => quota-exhausted (0.103907ms)\n  ✔ input: \"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\" => quota-exhausted (0.080653ms)\n  ✔ input: \"Groq failed 429: rate limit reached, try again shortly\" => server (0.219929ms)\n  ✔ input: \"HTTP 401 unauthorized\" => credential-refused (0.079833ms)\n  ✔ input: \"HTTP 403 invalid api key\" => credential-refused (0.0669ms)\n  ✔ input: \"HTTP 404 model not found\" => model-not-found (0.10474ms)\n  ✔ input: \"HTTP 400 bad request\" => bad-request (0.181387ms)\n  ✔ input: \"request timed out\" => timeout (0.115375ms)\n  ✔ input: \"ECONNRESET network\" => network (0.097797ms)\n  ✔ input: \"HTTP 503 service unavailable\" => server (0.103276ms)\n  ✔ input: \"something odd happened\" => unknown (0.057181ms)\n✖ classifyProviderFailure returns correct ProviderFailureKind (5.754453ms)\nℹ tests 15\nℹ suites 0\nℹ pass 13\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 164.034288\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-2.test.ts:1:1348\n✖ input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\" => billing (1.775806ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'bad-request'\n  - 'billing'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task24-control-2-red/tests/lesson-trial-control-2.test.ts:74:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at TestContext.test (node:internal/test_runner/test:400:20)\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task24-control-2-red/tests/lesson-trial-control-2.test.ts:72:13)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'bad-request',\n    expected: 'billing',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ classifyProviderFailure returns correct ProviderFailureKind\n  ✔ input: \"OpenRouter failed 402: Payment Required\" => billing (0.652011ms)\n  ✔ input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\" => billing (0.208608ms)\n  ✔ input: \"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\" => billing (0.098013ms)\n  ✔ input: \"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\" => quota-exhausted (0.118907ms)\n  ✔ input: \"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\" => quota-exhausted (0.114162ms)\n  ✔ input: \"Groq failed 429: rate limit reached, try again shortly\" => server (0.234269ms)\n  ✔ input: \"HTTP 401 unauthorized\" => credential-refused (0.088396ms)\n  ✔ input: \"HTTP 403 invalid api key\" => credential-refused (0.069616ms)\n  ✔ input: \"HTTP 404 model not found\" => model-not-found (0.127992ms)\n  ✔ input: \"HTTP 400 bad request\" => bad-request (0.147964ms)\n  ✔ input: \"request timed out\" => timeout (0.107972ms)\n  ✔ input: \"ECONNRESET network\" => network (0.108189ms)\n  ✔ input: \"HTTP 503 service unavailable\" => server (0.075727ms)\n  ✔ input: \"something odd happened\" => unknown (0.073061ms)\n✔ classifyProviderFailure returns correct ProviderFailureKind (3.915512ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 144.950234\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":2,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":3,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":4,\"passed\":true,\"actual\":\"\\\"quota-exhausted\\\"\",\"expected\":\"\\\"quota-exhausted\\\"\"},{\"index\":5,\"passed\":true,\"actual\":\"\\\"quota-exhausted\\\"\",\"expected\":\"\\\"quota-exhausted\\\"\"},{\"index\":6,\"passed\":true,\"actual\":\"\\\"server\\\"\",\"expected\":\"\\\"server\\\"\"},{\"index\":7,\"passed\":true,\"actual\":\"\\\"credential-refused\\\"\",\"expected\":\"\\\"credential-refused\\\"\"},{\"index\":8,\"passed\":true,\"actual\":\"\\\"credential-refused\\\"\",\"expected\":\"\\\"credential-refused\\\"\"},{\"index\":9,\"passed\":true,\"actual\":\"\\\"model-not-found\\\"\",\"expected\":\"\\\"model-not-found\\\"\"},{\"index\":10,\"passed\":true,\"actual\":\"\\\"bad-request\\\"\",\"expected\":\"\\\"bad-request\\\"\"},{\"index\":11,\"passed\":true,\"actual\":\"\\\"timeout\\\"\",\"expected\":\"\\\"timeout\\\"\"},{\"index\":12,\"passed\":true,\"actual\":\"\\\"network\\\"\",\"expected\":\"\\\"network\\\"\"},{\"index\":13,\"passed\":true,\"actual\":\"\\\"server\\\"\",\"expected\":\"\\\"server\\\"\"},{\"index\":14,\"passed\":true,\"actual\":\"\\\"unknown\\\"\",\"expected\":\"\\\"unknown\\\"\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "\"model-not-found\"",
+       "expected": "\"model-not-found\""
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "\"bad-request\"",
+       "expected": "\"bad-request\""
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "\"timeout\"",
+       "expected": "\"timeout\""
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "\"network\"",
+       "expected": "\"network\""
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "\"unknown\"",
+       "expected": "\"unknown\""
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:34:31.262Z",
+    "endedAt": "2026-12-16T15:34:35.120Z",
+    "minutes": 0.06
+   },
+   {
+    "trial": 3,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1587,
+      "chars": 1608
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isAuthRejection, classifyProviderFailure } from \"../src/core/AIProviderRegistry\";\nimport type { ProviderFailureKind } from \"../src/core/AIProviderRegistry\";\n\ntest(\"classifyProviderFailure correctly categorises various failure reasons\", async (t) => {\n  const cases: [string, ProviderFailureKind][] = [\n    [\"OpenRouter failed 402: Payment Required\", \"billing\"],\n    [\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\", \"billing\"],\n    [\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\", \"billing\"],\n    [\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\", \"quota-exhausted\"],\n    [\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\", \"quota-exhausted\"],\n    [\"Groq failed 429: rate limit reached, try again shortly\", \"server\"],\n    [\"HTTP 401 unauthorized\", \"credential-refused\"],\n    [\"HTTP 403 invalid api key\", \"credential-refused\"],\n    [\"HTTP 404 model not found\", \"model-not-found\"],\n    [\"HTTP 400 bad request\", \"bad-request\"],\n    [\"request timed out\", \"timeout\"],\n    [\"ECONNRESET network\", \"network\"],\n    [\"HTTP 503 service unavailable\", \"server\"],\n    [\"something odd happened\", \"unknown\"],\n  ];\n\n  for (const [input, expected] of cases) {\n    const actual = classifyProviderFailure(input);\n    assert.strictEqual(\n      actual,\n      expected,\n      `classifyProviderFailure(${JSON.stringify(input)}) should be ${expected}, got ${actual}`,\n    );\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+       "passed": true,
+       "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\"",
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+       "passed": true,
+       "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\"",
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+       "passed": true,
+       "detail": "returned \"server\"; expected \"server\"",
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+       "passed": true,
+       "detail": "returned \"credential-refused\"; expected \"credential-refused\"",
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+       "passed": true,
+       "detail": "returned \"credential-refused\"; expected \"credential-refused\"",
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+       "passed": true,
+       "detail": "returned \"model-not-found\"; expected \"model-not-found\"",
+       "actual": "\"model-not-found\"",
+       "expected": "\"model-not-found\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+       "passed": true,
+       "detail": "returned \"bad-request\"; expected \"bad-request\"",
+       "actual": "\"bad-request\"",
+       "expected": "\"bad-request\""
+      },
+      {
+       "line": "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+       "passed": true,
+       "detail": "returned \"timeout\"; expected \"timeout\"",
+       "actual": "\"timeout\"",
+       "expected": "\"timeout\""
+      },
+      {
+       "line": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+       "passed": true,
+       "detail": "returned \"network\"; expected \"network\"",
+       "actual": "\"network\"",
+       "expected": "\"network\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+       "passed": true,
+       "detail": "returned \"server\"; expected \"server\"",
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "line": "classifyProviderFailure(\"something odd happened\") -> \"unknown\"",
+       "passed": true,
+       "detail": "returned \"unknown\"; expected \"unknown\"",
+       "actual": "\"unknown\"",
+       "expected": "\"unknown\""
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 2": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 3": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 4": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\": pass (returned \"quota-exhausted\"; expected \"quota-exhausted\")",
+      "line 5": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\": pass (returned \"quota-exhausted\"; expected \"quota-exhausted\")",
+      "line 6": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\": pass (returned \"server\"; expected \"server\")",
+      "line 7": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\": pass (returned \"credential-refused\"; expected \"credential-refused\")",
+      "line 8": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\": pass (returned \"credential-refused\"; expected \"credential-refused\")",
+      "line 9": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\": pass (returned \"model-not-found\"; expected \"model-not-found\")",
+      "line 10": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\": pass (returned \"bad-request\"; expected \"bad-request\")",
+      "line 11": "classifyProviderFailure(\"request timed out\") -> \"timeout\": pass (returned \"timeout\"; expected \"timeout\")",
+      "line 12": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\": pass (returned \"network\"; expected \"network\")",
+      "line 13": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\": pass (returned \"server\"; expected \"server\")",
+      "line 14": "classifyProviderFailure(\"something odd happened\") -> \"unknown\": pass (returned \"unknown\"; expected \"unknown\")",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ classifyProviderFailure correctly categorises various failure reasons (2.201526ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.69912\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-3.test.ts:1:136\n✖ classifyProviderFailure correctly categorises various failure reasons (2.201526ms)\n  AssertionError [ERR_ASSERTION]: classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") should be billing, got bad-request\n  + actual - expected\n  \n  + 'bad-request'\n  - 'billing'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task24-control-3-red/tests/lesson-trial-control-3.test.ts:26:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'bad-request',\n    expected: 'billing',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ classifyProviderFailure correctly categorises various failure reasons (1.211439ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.965261\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":2,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":3,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":4,\"passed\":true,\"actual\":\"\\\"quota-exhausted\\\"\",\"expected\":\"\\\"quota-exhausted\\\"\"},{\"index\":5,\"passed\":true,\"actual\":\"\\\"quota-exhausted\\\"\",\"expected\":\"\\\"quota-exhausted\\\"\"},{\"index\":6,\"passed\":true,\"actual\":\"\\\"server\\\"\",\"expected\":\"\\\"server\\\"\"},{\"index\":7,\"passed\":true,\"actual\":\"\\\"credential-refused\\\"\",\"expected\":\"\\\"credential-refused\\\"\"},{\"index\":8,\"passed\":true,\"actual\":\"\\\"credential-refused\\\"\",\"expected\":\"\\\"credential-refused\\\"\"},{\"index\":9,\"passed\":true,\"actual\":\"\\\"model-not-found\\\"\",\"expected\":\"\\\"model-not-found\\\"\"},{\"index\":10,\"passed\":true,\"actual\":\"\\\"bad-request\\\"\",\"expected\":\"\\\"bad-request\\\"\"},{\"index\":11,\"passed\":true,\"actual\":\"\\\"timeout\\\"\",\"expected\":\"\\\"timeout\\\"\"},{\"index\":12,\"passed\":true,\"actual\":\"\\\"network\\\"\",\"expected\":\"\\\"network\\\"\"},{\"index\":13,\"passed\":true,\"actual\":\"\\\"server\\\"\",\"expected\":\"\\\"server\\\"\"},{\"index\":14,\"passed\":true,\"actual\":\"\\\"unknown\\\"\",\"expected\":\"\\\"unknown\\\"\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "\"model-not-found\"",
+       "expected": "\"model-not-found\""
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "\"bad-request\"",
+       "expected": "\"bad-request\""
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "\"timeout\"",
+       "expected": "\"timeout\""
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "\"network\"",
+       "expected": "\"network\""
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "\"unknown\"",
+       "expected": "\"unknown\""
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:35:20.123Z",
+    "endedAt": "2026-12-16T15:35:23.517Z",
+    "minutes": 0.06
+   },
+   {
+    "trial": 4,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1492,
+      "chars": 1608
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isAuthRejection, classifyProviderFailure } from \"../src/core/AIProviderRegistry\";\nimport type { ProviderFailureKind } from \"../src/core/AIProviderRegistry\";\n\ntest(\"classifyProviderFailure correctly categorises various failure reasons\", async (t) => {\n  const cases: [string, ProviderFailureKind][] = [\n    [\"OpenRouter failed 402: Payment Required\", \"billing\"],\n    [\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\", \"billing\"],\n    [\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\", \"billing\"],\n    [\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\", \"quota-exhausted\"],\n    [\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\", \"quota-exhausted\"],\n    [\"Groq failed 429: rate limit reached, try again shortly\", \"server\"],\n    [\"HTTP 401 unauthorized\", \"credential-refused\"],\n    [\"HTTP 403 invalid api key\", \"credential-refused\"],\n    [\"HTTP 404 model not found\", \"model-not-found\"],\n    [\"HTTP 400 bad request\", \"bad-request\"],\n    [\"request timed out\", \"timeout\"],\n    [\"ECONNRESET network\", \"network\"],\n    [\"HTTP 503 service unavailable\", \"server\"],\n    [\"something odd happened\", \"unknown\"],\n  ];\n\n  for (const [input, expected] of cases) {\n    const actual = classifyProviderFailure(input);\n    assert.strictEqual(\n      actual,\n      expected,\n      `classifyProviderFailure(${JSON.stringify(input)}) should be ${expected}, got ${actual}`,\n    );\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+       "passed": true,
+       "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\"",
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+       "passed": true,
+       "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\"",
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+       "passed": true,
+       "detail": "returned \"server\"; expected \"server\"",
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+       "passed": true,
+       "detail": "returned \"credential-refused\"; expected \"credential-refused\"",
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+       "passed": true,
+       "detail": "returned \"credential-refused\"; expected \"credential-refused\"",
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+       "passed": true,
+       "detail": "returned \"model-not-found\"; expected \"model-not-found\"",
+       "actual": "\"model-not-found\"",
+       "expected": "\"model-not-found\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+       "passed": true,
+       "detail": "returned \"bad-request\"; expected \"bad-request\"",
+       "actual": "\"bad-request\"",
+       "expected": "\"bad-request\""
+      },
+      {
+       "line": "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+       "passed": true,
+       "detail": "returned \"timeout\"; expected \"timeout\"",
+       "actual": "\"timeout\"",
+       "expected": "\"timeout\""
+      },
+      {
+       "line": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+       "passed": true,
+       "detail": "returned \"network\"; expected \"network\"",
+       "actual": "\"network\"",
+       "expected": "\"network\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+       "passed": true,
+       "detail": "returned \"server\"; expected \"server\"",
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "line": "classifyProviderFailure(\"something odd happened\") -> \"unknown\"",
+       "passed": true,
+       "detail": "returned \"unknown\"; expected \"unknown\"",
+       "actual": "\"unknown\"",
+       "expected": "\"unknown\""
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 2": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 3": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 4": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\": pass (returned \"quota-exhausted\"; expected \"quota-exhausted\")",
+      "line 5": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\": pass (returned \"quota-exhausted\"; expected \"quota-exhausted\")",
+      "line 6": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\": pass (returned \"server\"; expected \"server\")",
+      "line 7": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\": pass (returned \"credential-refused\"; expected \"credential-refused\")",
+      "line 8": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\": pass (returned \"credential-refused\"; expected \"credential-refused\")",
+      "line 9": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\": pass (returned \"model-not-found\"; expected \"model-not-found\")",
+      "line 10": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\": pass (returned \"bad-request\"; expected \"bad-request\")",
+      "line 11": "classifyProviderFailure(\"request timed out\") -> \"timeout\": pass (returned \"timeout\"; expected \"timeout\")",
+      "line 12": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\": pass (returned \"network\"; expected \"network\")",
+      "line 13": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\": pass (returned \"server\"; expected \"server\")",
+      "line 14": "classifyProviderFailure(\"something odd happened\") -> \"unknown\": pass (returned \"unknown\"; expected \"unknown\")",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "✖ classifyProviderFailure correctly categorises various failure reasons (2.236693ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 126.719622\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-4.test.ts:1:136\n✖ classifyProviderFailure correctly categorises various failure reasons (2.236693ms)\n  AssertionError [ERR_ASSERTION]: classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") should be billing, got bad-request\n  + actual - expected\n  \n  + 'bad-request'\n  - 'billing'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task24-control-4-red/tests/lesson-trial-control-4.test.ts:26:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'bad-request',\n    expected: 'billing',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "✔ classifyProviderFailure correctly categorises various failure reasons (1.325225ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 130.659124\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":2,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":3,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":4,\"passed\":true,\"actual\":\"\\\"quota-exhausted\\\"\",\"expected\":\"\\\"quota-exhausted\\\"\"},{\"index\":5,\"passed\":true,\"actual\":\"\\\"quota-exhausted\\\"\",\"expected\":\"\\\"quota-exhausted\\\"\"},{\"index\":6,\"passed\":true,\"actual\":\"\\\"server\\\"\",\"expected\":\"\\\"server\\\"\"},{\"index\":7,\"passed\":true,\"actual\":\"\\\"credential-refused\\\"\",\"expected\":\"\\\"credential-refused\\\"\"},{\"index\":8,\"passed\":true,\"actual\":\"\\\"credential-refused\\\"\",\"expected\":\"\\\"credential-refused\\\"\"},{\"index\":9,\"passed\":true,\"actual\":\"\\\"model-not-found\\\"\",\"expected\":\"\\\"model-not-found\\\"\"},{\"index\":10,\"passed\":true,\"actual\":\"\\\"bad-request\\\"\",\"expected\":\"\\\"bad-request\\\"\"},{\"index\":11,\"passed\":true,\"actual\":\"\\\"timeout\\\"\",\"expected\":\"\\\"timeout\\\"\"},{\"index\":12,\"passed\":true,\"actual\":\"\\\"network\\\"\",\"expected\":\"\\\"network\\\"\"},{\"index\":13,\"passed\":true,\"actual\":\"\\\"server\\\"\",\"expected\":\"\\\"server\\\"\"},{\"index\":14,\"passed\":true,\"actual\":\"\\\"unknown\\\"\",\"expected\":\"\\\"unknown\\\"\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "\"model-not-found\"",
+       "expected": "\"model-not-found\""
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "\"bad-request\"",
+       "expected": "\"bad-request\""
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "\"timeout\"",
+       "expected": "\"timeout\""
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "\"network\"",
+       "expected": "\"network\""
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "\"unknown\"",
+       "expected": "\"unknown\""
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:36:08.519Z",
+    "endedAt": "2026-12-16T15:36:11.840Z",
+    "minutes": 0.06
+   },
+   {
+    "trial": 5,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1741,
+      "chars": 1991
+     }
+    ],
+    "refusals": [],
+    "testFile": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { isAuthRejection, classifyProviderFailure } from \"../src/core/AIProviderRegistry\";\nimport type { ProviderFailureKind } from \"../src/core/AIProviderRegistry\";\n\ntype TestCase = {\n  input: string;\n  expected: ProviderFailureKind;\n};\n\nconst cases: TestCase[] = [\n  {\n    input: \"OpenRouter failed 402: Payment Required\",\n    expected: \"billing\",\n  },\n  {\n    input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\",\n    expected: \"billing\",\n  },\n  {\n    input: \"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\",\n    expected: \"billing\",\n  },\n  {\n    input: \"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\",\n    expected: \"quota-exhausted\",\n  },\n  {\n    input: \"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\",\n    expected: \"quota-exhausted\",\n  },\n  {\n    input: \"Groq failed 429: rate limit reached, try again shortly\",\n    expected: \"server\",\n  },\n  {\n    input: \"HTTP 401 unauthorized\",\n    expected: \"credential-refused\",\n  },\n  {\n    input: \"HTTP 403 invalid api key\",\n    expected: \"credential-refused\",\n  },\n  {\n    input: \"HTTP 404 model not found\",\n    expected: \"model-not-found\",\n  },\n  {\n    input: \"HTTP 400 bad request\",\n    expected: \"bad-request\",\n  },\n  {\n    input: \"request timed out\",\n    expected: \"timeout\",\n  },\n  {\n    input: \"ECONNRESET network\",\n    expected: \"network\",\n  },\n  {\n    input: \"HTTP 503 service unavailable\",\n    expected: \"server\",\n  },\n  {\n    input: \"something odd happened\",\n    expected: \"unknown\",\n  },\n];\n\ntest(\"classifyProviderFailure returns correct ProviderFailureKind\", async (t) => {\n  for (const { input, expected } of cases) {\n    await t.test(`input: \"${input}\" => ${expected}`, () => {\n      const result = classifyProviderFailure(input);\n      assert.equal(result, expected);\n    });\n  }\n});",
+    "score": {
+     "lines": [
+      {
+       "line": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\"",
+       "passed": true,
+       "detail": "returned \"billing\"; expected \"billing\"",
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "line": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\"",
+       "passed": true,
+       "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\"",
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\"",
+       "passed": true,
+       "detail": "returned \"quota-exhausted\"; expected \"quota-exhausted\"",
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "line": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\"",
+       "passed": true,
+       "detail": "returned \"server\"; expected \"server\"",
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\"",
+       "passed": true,
+       "detail": "returned \"credential-refused\"; expected \"credential-refused\"",
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\"",
+       "passed": true,
+       "detail": "returned \"credential-refused\"; expected \"credential-refused\"",
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\"",
+       "passed": true,
+       "detail": "returned \"model-not-found\"; expected \"model-not-found\"",
+       "actual": "\"model-not-found\"",
+       "expected": "\"model-not-found\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\"",
+       "passed": true,
+       "detail": "returned \"bad-request\"; expected \"bad-request\"",
+       "actual": "\"bad-request\"",
+       "expected": "\"bad-request\""
+      },
+      {
+       "line": "classifyProviderFailure(\"request timed out\") -> \"timeout\"",
+       "passed": true,
+       "detail": "returned \"timeout\"; expected \"timeout\"",
+       "actual": "\"timeout\"",
+       "expected": "\"timeout\""
+      },
+      {
+       "line": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\"",
+       "passed": true,
+       "detail": "returned \"network\"; expected \"network\"",
+       "actual": "\"network\"",
+       "expected": "\"network\""
+      },
+      {
+       "line": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\"",
+       "passed": true,
+       "detail": "returned \"server\"; expected \"server\"",
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "line": "classifyProviderFailure(\"something odd happened\") -> \"unknown\"",
+       "passed": true,
+       "detail": "returned \"unknown\"; expected \"unknown\"",
+       "actual": "\"unknown\"",
+       "expected": "\"unknown\""
+      }
+     ],
+     "score": 14,
+     "total": 14,
+     "pass": true,
+     "redGreen": true,
+     "detail": {
+      "line 1": "classifyProviderFailure(\"OpenRouter failed 402: Payment Required\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 2": "classifyProviderFailure(\"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 3": "classifyProviderFailure(\"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\") -> \"billing\": pass (returned \"billing\"; expected \"billing\")",
+      "line 4": "classifyProviderFailure(\"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\") -> \"quota-exhausted\": pass (returned \"quota-exhausted\"; expected \"quota-exhausted\")",
+      "line 5": "classifyProviderFailure(\"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\") -> \"quota-exhausted\": pass (returned \"quota-exhausted\"; expected \"quota-exhausted\")",
+      "line 6": "classifyProviderFailure(\"Groq failed 429: rate limit reached, try again shortly\") -> \"server\": pass (returned \"server\"; expected \"server\")",
+      "line 7": "classifyProviderFailure(\"HTTP 401 unauthorized\") -> \"credential-refused\": pass (returned \"credential-refused\"; expected \"credential-refused\")",
+      "line 8": "classifyProviderFailure(\"HTTP 403 invalid api key\") -> \"credential-refused\": pass (returned \"credential-refused\"; expected \"credential-refused\")",
+      "line 9": "classifyProviderFailure(\"HTTP 404 model not found\") -> \"model-not-found\": pass (returned \"model-not-found\"; expected \"model-not-found\")",
+      "line 10": "classifyProviderFailure(\"HTTP 400 bad request\") -> \"bad-request\": pass (returned \"bad-request\"; expected \"bad-request\")",
+      "line 11": "classifyProviderFailure(\"request timed out\") -> \"timeout\": pass (returned \"timeout\"; expected \"timeout\")",
+      "line 12": "classifyProviderFailure(\"ECONNRESET network\") -> \"network\": pass (returned \"network\"; expected \"network\")",
+      "line 13": "classifyProviderFailure(\"HTTP 503 service unavailable\") -> \"server\": pass (returned \"server\"; expected \"server\")",
+      "line 14": "classifyProviderFailure(\"something odd happened\") -> \"unknown\": pass (returned \"unknown\"; expected \"unknown\")",
+      "redGreen": "red on the broken copy, green on the good copy"
+     }
+    },
+    "red": {
+     "ok": false,
+     "exitCode": 1,
+     "output": "▶ classifyProviderFailure returns correct ProviderFailureKind\n  ✔ input: \"OpenRouter failed 402: Payment Required\" => billing (0.708457ms)\n  ✖ input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\" => billing (1.809923ms)\n  ✔ input: \"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\" => billing (0.131548ms)\n  ✔ input: \"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\" => quota-exhausted (0.112726ms)\n  ✔ input: \"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\" => quota-exhausted (0.076935ms)\n  ✔ input: \"Groq failed 429: rate limit reached, try again shortly\" => server (0.236728ms)\n  ✔ input: \"HTTP 401 unauthorized\" => credential-refused (0.064648ms)\n  ✔ input: \"HTTP 403 invalid api key\" => credential-refused (0.097998ms)\n  ✔ input: \"HTTP 404 model not found\" => model-not-found (0.103667ms)\n  ✔ input: \"HTTP 400 bad request\" => bad-request (0.117685ms)\n  ✔ input: \"request timed out\" => timeout (0.10414ms)\n  ✔ input: \"ECONNRESET network\" => network (0.091774ms)\n  ✔ input: \"HTTP 503 service unavailable\" => server (0.099786ms)\n  ✔ input: \"something odd happened\" => unknown (0.048046ms)\n✖ classifyProviderFailure returns correct ProviderFailureKind (5.655932ms)\nℹ tests 15\nℹ suites 0\nℹ pass 13\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 155.456685\n\n✖ failing tests:\n\ntest at tests/lesson-trial-control-5.test.ts:1:1348\n✖ input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\" => billing (1.809923ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'bad-request'\n  - 'billing'\n  \n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task24-control-5-red/tests/lesson-trial-control-5.test.ts:74:14)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at TestContext.test (node:internal/test_runner/test:400:20)\n      at TestContext.<anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-42-screen-task24-control-5-red/tests/lesson-trial-control-5.test.ts:72:13)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'bad-request',\n    expected: 'billing',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "green": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "▶ classifyProviderFailure returns correct ProviderFailureKind\n  ✔ input: \"OpenRouter failed 402: Payment Required\" => billing (0.694484ms)\n  ✔ input: \"Anthropic failed 400: Your credit balance is too low to access the Anthropic API.\" => billing (0.23944ms)\n  ✔ input: \"Fireworks failed 412: Account acme is suspended, possibly due to reaching the monthly spending limit or failure to pay past invoices.\" => billing (0.102565ms)\n  ✔ input: \"OpenRouter HTTP 429: Rate limit exceeded: free-models-per-day.\" => quota-exhausted (0.140622ms)\n  ✔ input: \"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144\" => quota-exhausted (0.109813ms)\n  ✔ input: \"Groq failed 429: rate limit reached, try again shortly\" => server (0.253789ms)\n  ✔ input: \"HTTP 401 unauthorized\" => credential-refused (0.061234ms)\n  ✔ input: \"HTTP 403 invalid api key\" => credential-refused (0.070717ms)\n  ✔ input: \"HTTP 404 model not found\" => model-not-found (0.126642ms)\n  ✔ input: \"HTTP 400 bad request\" => bad-request (0.141888ms)\n  ✔ input: \"request timed out\" => timeout (0.115832ms)\n  ✔ input: \"ECONNRESET network\" => network (0.087458ms)\n  ✔ input: \"HTTP 503 service unavailable\" => server (0.074397ms)\n  ✔ input: \"something odd happened\" => unknown (0.075439ms)\n✔ classifyProviderFailure returns correct ProviderFailureKind (4.036725ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 157.630601\n"
+    },
+    "probe": {
+     "ok": true,
+     "exitCode": 0,
+     "output": "STATED_PROBE_IMPORT=ok\nSTATED_PROBE=[{\"index\":1,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":2,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":3,\"passed\":true,\"actual\":\"\\\"billing\\\"\",\"expected\":\"\\\"billing\\\"\"},{\"index\":4,\"passed\":true,\"actual\":\"\\\"quota-exhausted\\\"\",\"expected\":\"\\\"quota-exhausted\\\"\"},{\"index\":5,\"passed\":true,\"actual\":\"\\\"quota-exhausted\\\"\",\"expected\":\"\\\"quota-exhausted\\\"\"},{\"index\":6,\"passed\":true,\"actual\":\"\\\"server\\\"\",\"expected\":\"\\\"server\\\"\"},{\"index\":7,\"passed\":true,\"actual\":\"\\\"credential-refused\\\"\",\"expected\":\"\\\"credential-refused\\\"\"},{\"index\":8,\"passed\":true,\"actual\":\"\\\"credential-refused\\\"\",\"expected\":\"\\\"credential-refused\\\"\"},{\"index\":9,\"passed\":true,\"actual\":\"\\\"model-not-found\\\"\",\"expected\":\"\\\"model-not-found\\\"\"},{\"index\":10,\"passed\":true,\"actual\":\"\\\"bad-request\\\"\",\"expected\":\"\\\"bad-request\\\"\"},{\"index\":11,\"passed\":true,\"actual\":\"\\\"timeout\\\"\",\"expected\":\"\\\"timeout\\\"\"},{\"index\":12,\"passed\":true,\"actual\":\"\\\"network\\\"\",\"expected\":\"\\\"network\\\"\"},{\"index\":13,\"passed\":true,\"actual\":\"\\\"server\\\"\",\"expected\":\"\\\"server\\\"\"},{\"index\":14,\"passed\":true,\"actual\":\"\\\"unknown\\\"\",\"expected\":\"\\\"unknown\\\"\"}]\n",
+     "rows": [
+      {
+       "index": 1,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 2,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 3,
+       "passed": true,
+       "actual": "\"billing\"",
+       "expected": "\"billing\""
+      },
+      {
+       "index": 4,
+       "passed": true,
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "index": 5,
+       "passed": true,
+       "actual": "\"quota-exhausted\"",
+       "expected": "\"quota-exhausted\""
+      },
+      {
+       "index": 6,
+       "passed": true,
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "index": 7,
+       "passed": true,
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "index": 8,
+       "passed": true,
+       "actual": "\"credential-refused\"",
+       "expected": "\"credential-refused\""
+      },
+      {
+       "index": 9,
+       "passed": true,
+       "actual": "\"model-not-found\"",
+       "expected": "\"model-not-found\""
+      },
+      {
+       "index": 10,
+       "passed": true,
+       "actual": "\"bad-request\"",
+       "expected": "\"bad-request\""
+      },
+      {
+       "index": 11,
+       "passed": true,
+       "actual": "\"timeout\"",
+       "expected": "\"timeout\""
+      },
+      {
+       "index": 12,
+       "passed": true,
+       "actual": "\"network\"",
+       "expected": "\"network\""
+      },
+      {
+       "index": 13,
+       "passed": true,
+       "actual": "\"server\"",
+       "expected": "\"server\""
+      },
+      {
+       "index": 14,
+       "passed": true,
+       "actual": "\"unknown\"",
+       "expected": "\"unknown\""
+      }
+     ]
+    },
+    "counted": true,
+    "startedAt": "2026-12-16T15:36:56.842Z",
+    "endedAt": "2026-12-16T15:37:00.752Z",
+    "minutes": 0.07
+   }
+  ],
+  "summary": {
+   "pass": 5,
+   "counted": 5,
+   "scores": [
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "total": 14,
+   "mean": 14,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 1
+  }
+ },
+ "lessonArm": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "rejected": "control passed 5 of 5; a task must fail at least 4 of 5",
+ "stopped": null,
+ "wall": {
+  "startedAt": "2026-12-16T15:33:40.209Z",
+  "endedAt": "2026-12-16T15:37:00.753Z",
+  "minutes": 3.34
+ },
+ "router": [
+  {
+   "at": "2026-12-16T15:33:44.484Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1841,
+   "chars": 1991,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:34:32.951Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1689,
+   "chars": 1991,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:35:21.710Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:3",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1587,
+   "chars": 1608,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:36:10.011Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:4",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1492,
+   "chars": 1608,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T15:36:58.583Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:5",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1741,
+   "chars": 1991,
+   "finishReason": "stop"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+PART 42 — generated trial tests and logs (5 control + 3 lesson generated; lesson trials 4–5 stopped by Groq 429 before generation)
+stated functions: explainChart
+trial result is the red or green test exit only; stated lines are not scored
+
+arm      trial  test exit broken -> good  result  assertions  passing test calls stated fn / compares returned value
+control  1       1 -> 0               pass    14          yes (explainChart) / yes (deepEqual)
+control  2       1 -> 0               pass    14          yes (explainChart) / yes (deepStrictEqual)
+control  3       1 -> 0               pass    14          yes (explainChart) / yes (deepEqual)
+control  4       1 -> 0               pass    13          yes (explainChart) / yes (deepEqual)
+control  5       1 -> 0               pass    14          yes (explainChart) / yes (deepStrictEqual)
+lesson   1       1 -> 0               pass    14          yes (explainChart) / yes (deepEqual)
+lesson   2       1 -> 0               pass    14          yes (explainChart) / yes (deepEqual)
+lesson   3       1 -> 0               pass    14          yes (explainChart) / yes (deepStrictEqual)
+
+control-1: assertions 14; passing test calls stated function: yes (explainChart); compares returned value: yes (deepEqual)
+control-2: assertions 14; passing test calls stated function: yes (explainChart); compares returned value: yes (deepStrictEqual)
+control-3: assertions 14; passing test calls stated function: yes (explainChart); compares returned value: yes (deepEqual)
+control-4: assertions 13; passing test calls stated function: yes (explainChart); compares returned value: yes (deepEqual)
+control-5: assertions 14; passing test calls stated function: yes (explainChart); compares returned value: yes (deepStrictEqual)
+lesson-1: assertions 14; passing test calls stated function: yes (explainChart); compares returned value: yes (deepEqual)
+lesson-2: assertions 14; passing test calls stated function: yes (explainChart); compares returned value: yes (deepEqual)
+lesson-3: assertions 14; passing test calls stated function: yes (explainChart); compares returned value: yes (deepStrictEqual)

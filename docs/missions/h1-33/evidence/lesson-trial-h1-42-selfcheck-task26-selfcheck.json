@@ -1,0 +1,284 @@
+{
+ "at": "2026-12-16T15:35:28.852Z",
+ "label": "h1-42-selfcheck-task26",
+ "task": {
+  "id": "task-26",
+  "fix": "cc5c84b989e23bd72f70dbc48f1693e15c1d2723",
+  "parent": "bc5ca5f810867d90e2b5ffdb2ade72d0531487ca",
+  "path": "src/app/scene/genesis/chat/stage/transforms.ts",
+  "testPath": "tests/chat-environments.test.ts",
+  "brief": "The module path is src/app/scene/genesis/chat/stage/transforms.ts. The stated lines call these exported names from the good copy: explainChart (lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14).\n\nData workflow: findings computed from the chart, presentation played in Present\n\n- explainChart: totals, means, peaks/lows with labels, start->end change,\n  scatter correlation; never trends over a period that has not ended.\n- Data: 'What the data shows' panel, explain in the chat, findings ->\n  presentation (findings, numbers table, sources).\n- Present plays the conversation's built deck when there is one.\n- Harness: retries opening the Universe on a cold dev server.\n\nThe public API, same name and signature: export function markdownBlocks(md: string): Block[]; export function toDocument(model: StageConversation, images: Record<string, string> = {}): DocumentSpec; export function tablesOf(model: StageConversation): MdTable[]; export function tableToChart(table: MdTable):; export function tableToWorkbook(title: string, tables: MdTable[]): WorkbookSpec; export function toDeck(model: StageConversation): DeckSpec; export function toMermaid(model: StageConversation): string; export function codeBlocksOf(messages: Array<{ id: string; role: string; text: string }>): CodeBlock[]; export function runnable(block: CodeBlock): boolean; export function prototypeDoc(block: CodeBlock): string; export function toFilmScenes(model: StageConversation): Array<Record<string, unknown>>.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- explainChart({kind: \"column\",labels: [\"2026-01-01\",\"2026-01-02\",\"2026-01-03\"],series: [{name: \"count\",values: [10,30,2]}]}) -> [\"count: 42 in total across 3 values (mean 14).\",\"Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).\",\"From 2026-01-01 to 2026-01-03 it fell 80%.\"]\n- explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\",\"Mar\"],series: [{name: \"count\",values: [10,12,11]}]}) -> [\"count: 33 in total across 3 values (mean 11).\",\"Highest: 12 (Feb); lowest: 10 (Jan).\",\"From Jan to Mar it rose 10%.\"]\n- explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\",\"Mar\"],series: [{name: \"count\",values: [10,10.5,10.2]}]}) -> [\"count: 30.7 in total across 3 values (mean 10.23).\",\"Highest: 10.5 (Feb); lowest: 10 (Jan).\",\"From Jan to Mar it stayed roughly level.\"]\n- explainChart({kind: \"column\",labels: [\"Jan\"],series: [{name: \"count\",values: [5]}]}) -> [\"count: 5 in total across 1 value (mean 5).\",\"Highest: 5 (Jan); lowest: 5 (Jan).\"]\n- explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\"],series: [{name: \"count\",values: [10,20]}]}) -> [\"count: 30 in total across 2 values (mean 15).\",\"Highest: 20 (Feb); lowest: 10 (Jan).\"]\n- explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [100,200,300]}]}) -> [\"count: 600 in total across 3 values (mean 200).\",\"Highest: 300 (c); lowest: 100 (a).\",\"From a to c it rose 200%.\"]\n- explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [1000,500,250]}]}) -> [\"count: 1,750 in total across 3 values (mean 583).\",\"Highest: 1,000 (a); lowest: 250 (c).\",\"From a to c it fell 75%.\"]\n- explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [0.1,0.2,0.3]}]}) -> [\"count: 0.6 in total across 3 values (mean 0.2).\",\"Highest: 0.3 (c); lowest: 0.1 (a).\",\"From a to c it rose 200%.\"]\n- explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [10,20,30]}]}) -> [\"count: 60 in total across 3 values (mean 20).\",\"Highest: 30 (c); lowest: 10 (a).\",\"From a to c it rose 200%.\"]\n- explainChart({kind: \"column\",series: [{name: \"count\",values: [10,20,30]}]}) -> [\"count: 60 in total across 3 values (mean 20).\",\"Highest: 30; lowest: 10.\",\"From the first to the last it rose 200%.\"]\n- explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [2,4,6,8]}],xLabel: \"depth\"}) -> [\"4 points. A strong positive relationship between depth and y (r = 1.00).\"]\n- explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [8,6,4,2]}],xLabel: \"depth\",yLabel: \"height\"}) -> [\"4 points. A strong negative relationship between depth and height (r = -1.00).\"]\n- explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [1,3,2,4]}]}) -> [\"4 points. A strong positive relationship between x and y (r = 0.80).\"]\n- explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [1,1,1,1]}]}) -> [\"4 points. No clear relationship between x and y (r = 0.00).\"]",
+  "expectedLines": [
+   "explainChart({kind: \"column\",labels: [\"2026-01-01\",\"2026-01-02\",\"2026-01-03\"],series: [{name: \"count\",values: [10,30,2]}]}) -> [\"count: 42 in total across 3 values (mean 14).\",\"Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).\",\"From 2026-01-01 to 2026-01-03 it fell 80%.\"]",
+   "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\",\"Mar\"],series: [{name: \"count\",values: [10,12,11]}]}) -> [\"count: 33 in total across 3 values (mean 11).\",\"Highest: 12 (Feb); lowest: 10 (Jan).\",\"From Jan to Mar it rose 10%.\"]",
+   "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\",\"Mar\"],series: [{name: \"count\",values: [10,10.5,10.2]}]}) -> [\"count: 30.7 in total across 3 values (mean 10.23).\",\"Highest: 10.5 (Feb); lowest: 10 (Jan).\",\"From Jan to Mar it stayed roughly level.\"]",
+   "explainChart({kind: \"column\",labels: [\"Jan\"],series: [{name: \"count\",values: [5]}]}) -> [\"count: 5 in total across 1 value (mean 5).\",\"Highest: 5 (Jan); lowest: 5 (Jan).\"]",
+   "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\"],series: [{name: \"count\",values: [10,20]}]}) -> [\"count: 30 in total across 2 values (mean 15).\",\"Highest: 20 (Feb); lowest: 10 (Jan).\"]",
+   "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [100,200,300]}]}) -> [\"count: 600 in total across 3 values (mean 200).\",\"Highest: 300 (c); lowest: 100 (a).\",\"From a to c it rose 200%.\"]",
+   "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [1000,500,250]}]}) -> [\"count: 1,750 in total across 3 values (mean 583).\",\"Highest: 1,000 (a); lowest: 250 (c).\",\"From a to c it fell 75%.\"]",
+   "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [0.1,0.2,0.3]}]}) -> [\"count: 0.6 in total across 3 values (mean 0.2).\",\"Highest: 0.3 (c); lowest: 0.1 (a).\",\"From a to c it rose 200%.\"]",
+   "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [10,20,30]}]}) -> [\"count: 60 in total across 3 values (mean 20).\",\"Highest: 30 (c); lowest: 10 (a).\",\"From a to c it rose 200%.\"]",
+   "explainChart({kind: \"column\",series: [{name: \"count\",values: [10,20,30]}]}) -> [\"count: 60 in total across 3 values (mean 20).\",\"Highest: 30; lowest: 10.\",\"From the first to the last it rose 200%.\"]",
+   "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [2,4,6,8]}],xLabel: \"depth\"}) -> [\"4 points. A strong positive relationship between depth and y (r = 1.00).\"]",
+   "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [8,6,4,2]}],xLabel: \"depth\",yLabel: \"height\"}) -> [\"4 points. A strong negative relationship between depth and height (r = -1.00).\"]",
+   "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [1,3,2,4]}]}) -> [\"4 points. A strong positive relationship between x and y (r = 0.80).\"]",
+   "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [1,1,1,1]}]}) -> [\"4 points. No clear relationship between x and y (r = 0.00).\"]"
+  ]
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 14,
+  "lines": [
+   "explainChart({kind: \"column\",labels: [\"2026-01-01\",\"2026-01-02\",\"2026-01-03\"],series: [{name: \"count\",values: [10,30,2]}]}) -> [\"count: 42 in total across 3 values (mean 14).\",\"Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).\",\"From 2026-01-01 to 2026-01-03 it fell 80%.\"]",
+   "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\",\"Mar\"],series: [{name: \"count\",values: [10,12,11]}]}) -> [\"count: 33 in total across 3 values (mean 11).\",\"Highest: 12 (Feb); lowest: 10 (Jan).\",\"From Jan to Mar it rose 10%.\"]",
+   "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\",\"Mar\"],series: [{name: \"count\",values: [10,10.5,10.2]}]}) -> [\"count: 30.7 in total across 3 values (mean 10.23).\",\"Highest: 10.5 (Feb); lowest: 10 (Jan).\",\"From Jan to Mar it stayed roughly level.\"]",
+   "explainChart({kind: \"column\",labels: [\"Jan\"],series: [{name: \"count\",values: [5]}]}) -> [\"count: 5 in total across 1 value (mean 5).\",\"Highest: 5 (Jan); lowest: 5 (Jan).\"]",
+   "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\"],series: [{name: \"count\",values: [10,20]}]}) -> [\"count: 30 in total across 2 values (mean 15).\",\"Highest: 20 (Feb); lowest: 10 (Jan).\"]",
+   "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [100,200,300]}]}) -> [\"count: 600 in total across 3 values (mean 200).\",\"Highest: 300 (c); lowest: 100 (a).\",\"From a to c it rose 200%.\"]",
+   "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [1000,500,250]}]}) -> [\"count: 1,750 in total across 3 values (mean 583).\",\"Highest: 1,000 (a); lowest: 250 (c).\",\"From a to c it fell 75%.\"]",
+   "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [0.1,0.2,0.3]}]}) -> [\"count: 0.6 in total across 3 values (mean 0.2).\",\"Highest: 0.3 (c); lowest: 0.1 (a).\",\"From a to c it rose 200%.\"]",
+   "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [10,20,30]}]}) -> [\"count: 60 in total across 3 values (mean 20).\",\"Highest: 30 (c); lowest: 10 (a).\",\"From a to c it rose 200%.\"]",
+   "explainChart({kind: \"column\",series: [{name: \"count\",values: [10,20,30]}]}) -> [\"count: 60 in total across 3 values (mean 20).\",\"Highest: 30; lowest: 10.\",\"From the first to the last it rose 200%.\"]",
+   "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [2,4,6,8]}],xLabel: \"depth\"}) -> [\"4 points. A strong positive relationship between depth and y (r = 1.00).\"]",
+   "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [8,6,4,2]}],xLabel: \"depth\",yLabel: \"height\"}) -> [\"4 points. A strong negative relationship between depth and height (r = -1.00).\"]",
+   "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [1,3,2,4]}]}) -> [\"4 points. A strong positive relationship between x and y (r = 0.80).\"]",
+   "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [1,1,1,1]}]}) -> [\"4 points. No clear relationship between x and y (r = 0.00).\"]"
+  ],
+  "modulePath": "src/app/scene/genesis/chat/stage/transforms.ts",
+  "calledExports": [
+   "explainChart"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "explainChart({kind: \"column\",labels: [\"2026-01-01\",\"2026-01-02\",\"2026-01-03\"],series: [{name: \"count\",values: [10,30,2]}]}) -> [\"count: 42 in total across 3 values (mean 14).\",\"Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).\",\"From 2026-01-01 to 2026-01-03 it fell 80%.\"]",
+     "passed": true,
+     "actual": "count: 42 in total across 3 values (mean 14).,Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).,From 2026-01-01 to 2026-01-03 it fell 80%.",
+     "expected": "count: 42 in total across 3 values (mean 14).,Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).,From 2026-01-01 to 2026-01-03 it fell 80%.",
+     "detail": "returned count: 42 in total across 3 values (mean 14).,Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).,From 2026-01-01 to 2026-01-03 it fell 80%.; expected count: 42 in total across 3 values (mean 14).,Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).,From 2026-01-01 to 2026-01-03 it fell 80%."
+    },
+    {
+     "index": 2,
+     "line": "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\",\"Mar\"],series: [{name: \"count\",values: [10,12,11]}]}) -> [\"count: 33 in total across 3 values (mean 11).\",\"Highest: 12 (Feb); lowest: 10 (Jan).\",\"From Jan to Mar it rose 10%.\"]",
+     "passed": true,
+     "actual": "count: 33 in total across 3 values (mean 11).,Highest: 12 (Feb); lowest: 10 (Jan).,From Jan to Mar it rose 10%.",
+     "expected": "count: 33 in total across 3 values (mean 11).,Highest: 12 (Feb); lowest: 10 (Jan).,From Jan to Mar it rose 10%.",
+     "detail": "returned count: 33 in total across 3 values (mean 11).,Highest: 12 (Feb); lowest: 10 (Jan).,From Jan to Mar it rose 10%.; expected count: 33 in total across 3 values (mean 11).,Highest: 12 (Feb); lowest: 10 (Jan).,From Jan to Mar it rose 10%."
+    },
+    {
+     "index": 3,
+     "line": "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\",\"Mar\"],series: [{name: \"count\",values: [10,10.5,10.2]}]}) -> [\"count: 30.7 in total across 3 values (mean 10.23).\",\"Highest: 10.5 (Feb); lowest: 10 (Jan).\",\"From Jan to Mar it stayed roughly level.\"]",
+     "passed": true,
+     "actual": "count: 30.7 in total across 3 values (mean 10.23).,Highest: 10.5 (Feb); lowest: 10 (Jan).,From Jan to Mar it stayed roughly level.",
+     "expected": "count: 30.7 in total across 3 values (mean 10.23).,Highest: 10.5 (Feb); lowest: 10 (Jan).,From Jan to Mar it stayed roughly level.",
+     "detail": "returned count: 30.7 in total across 3 values (mean 10.23).,Highest: 10.5 (Feb); lowest: 10 (Jan).,From Jan to Mar it stayed roughly level.; expected count: 30.7 in total across 3 values (mean 10.23).,Highest: 10.5 (Feb); lowest: 10 (Jan).,From Jan to Mar it stayed roughly level."
+    },
+    {
+     "index": 4,
+     "line": "explainChart({kind: \"column\",labels: [\"Jan\"],series: [{name: \"count\",values: [5]}]}) -> [\"count: 5 in total across 1 value (mean 5).\",\"Highest: 5 (Jan); lowest: 5 (Jan).\"]",
+     "passed": true,
+     "actual": "count: 5 in total across 1 value (mean 5).,Highest: 5 (Jan); lowest: 5 (Jan).",
+     "expected": "count: 5 in total across 1 value (mean 5).,Highest: 5 (Jan); lowest: 5 (Jan).",
+     "detail": "returned count: 5 in total across 1 value (mean 5).,Highest: 5 (Jan); lowest: 5 (Jan).; expected count: 5 in total across 1 value (mean 5).,Highest: 5 (Jan); lowest: 5 (Jan)."
+    },
+    {
+     "index": 5,
+     "line": "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\"],series: [{name: \"count\",values: [10,20]}]}) -> [\"count: 30 in total across 2 values (mean 15).\",\"Highest: 20 (Feb); lowest: 10 (Jan).\"]",
+     "passed": true,
+     "actual": "count: 30 in total across 2 values (mean 15).,Highest: 20 (Feb); lowest: 10 (Jan).",
+     "expected": "count: 30 in total across 2 values (mean 15).,Highest: 20 (Feb); lowest: 10 (Jan).",
+     "detail": "returned count: 30 in total across 2 values (mean 15).,Highest: 20 (Feb); lowest: 10 (Jan).; expected count: 30 in total across 2 values (mean 15).,Highest: 20 (Feb); lowest: 10 (Jan)."
+    },
+    {
+     "index": 6,
+     "line": "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [100,200,300]}]}) -> [\"count: 600 in total across 3 values (mean 200).\",\"Highest: 300 (c); lowest: 100 (a).\",\"From a to c it rose 200%.\"]",
+     "passed": true,
+     "actual": "count: 600 in total across 3 values (mean 200).,Highest: 300 (c); lowest: 100 (a).,From a to c it rose 200%.",
+     "expected": "count: 600 in total across 3 values (mean 200).,Highest: 300 (c); lowest: 100 (a).,From a to c it rose 200%.",
+     "detail": "returned count: 600 in total across 3 values (mean 200).,Highest: 300 (c); lowest: 100 (a).,From a to c it rose 200%.; expected count: 600 in total across 3 values (mean 200).,Highest: 300 (c); lowest: 100 (a).,From a to c it rose 200%."
+    },
+    {
+     "index": 7,
+     "line": "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [1000,500,250]}]}) -> [\"count: 1,750 in total across 3 values (mean 583).\",\"Highest: 1,000 (a); lowest: 250 (c).\",\"From a to c it fell 75%.\"]",
+     "passed": true,
+     "actual": "count: 1,750 in total across 3 values (mean 583).,Highest: 1,000 (a); lowest: 250 (c).,From a to c it fell 75%.",
+     "expected": "count: 1,750 in total across 3 values (mean 583).,Highest: 1,000 (a); lowest: 250 (c).,From a to c it fell 75%.",
+     "detail": "returned count: 1,750 in total across 3 values (mean 583).,Highest: 1,000 (a); lowest: 250 (c).,From a to c it fell 75%.; expected count: 1,750 in total across 3 values (mean 583).,Highest: 1,000 (a); lowest: 250 (c).,From a to c it fell 75%."
+    },
+    {
+     "index": 8,
+     "line": "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [0.1,0.2,0.3]}]}) -> [\"count: 0.6 in total across 3 values (mean 0.2).\",\"Highest: 0.3 (c); lowest: 0.1 (a).\",\"From a to c it rose 200%.\"]",
+     "passed": true,
+     "actual": "count: 0.6 in total across 3 values (mean 0.2).,Highest: 0.3 (c); lowest: 0.1 (a).,From a to c it rose 200%.",
+     "expected": "count: 0.6 in total across 3 values (mean 0.2).,Highest: 0.3 (c); lowest: 0.1 (a).,From a to c it rose 200%.",
+     "detail": "returned count: 0.6 in total across 3 values (mean 0.2).,Highest: 0.3 (c); lowest: 0.1 (a).,From a to c it rose 200%.; expected count: 0.6 in total across 3 values (mean 0.2).,Highest: 0.3 (c); lowest: 0.1 (a).,From a to c it rose 200%."
+    },
+    {
+     "index": 9,
+     "line": "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [10,20,30]}]}) -> [\"count: 60 in total across 3 values (mean 20).\",\"Highest: 30 (c); lowest: 10 (a).\",\"From a to c it rose 200%.\"]",
+     "passed": true,
+     "actual": "count: 60 in total across 3 values (mean 20).,Highest: 30 (c); lowest: 10 (a).,From a to c it rose 200%.",
+     "expected": "count: 60 in total across 3 values (mean 20).,Highest: 30 (c); lowest: 10 (a).,From a to c it rose 200%.",
+     "detail": "returned count: 60 in total across 3 values (mean 20).,Highest: 30 (c); lowest: 10 (a).,From a to c it rose 200%.; expected count: 60 in total across 3 values (mean 20).,Highest: 30 (c); lowest: 10 (a).,From a to c it rose 200%."
+    },
+    {
+     "index": 10,
+     "line": "explainChart({kind: \"column\",series: [{name: \"count\",values: [10,20,30]}]}) -> [\"count: 60 in total across 3 values (mean 20).\",\"Highest: 30; lowest: 10.\",\"From the first to the last it rose 200%.\"]",
+     "passed": true,
+     "actual": "count: 60 in total across 3 values (mean 20).,Highest: 30; lowest: 10.,From the first to the last it rose 200%.",
+     "expected": "count: 60 in total across 3 values (mean 20).,Highest: 30; lowest: 10.,From the first to the last it rose 200%.",
+     "detail": "returned count: 60 in total across 3 values (mean 20).,Highest: 30; lowest: 10.,From the first to the last it rose 200%.; expected count: 60 in total across 3 values (mean 20).,Highest: 30; lowest: 10.,From the first to the last it rose 200%."
+    },
+    {
+     "index": 11,
+     "line": "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [2,4,6,8]}],xLabel: \"depth\"}) -> [\"4 points. A strong positive relationship between depth and y (r = 1.00).\"]",
+     "passed": true,
+     "actual": "4 points. A strong positive relationship between depth and y (r = 1.00).",
+     "expected": "4 points. A strong positive relationship between depth and y (r = 1.00).",
+     "detail": "returned 4 points. A strong positive relationship between depth and y (r = 1.00).; expected 4 points. A strong positive relationship between depth and y (r = 1.00)."
+    },
+    {
+     "index": 12,
+     "line": "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [8,6,4,2]}],xLabel: \"depth\",yLabel: \"height\"}) -> [\"4 points. A strong negative relationship between depth and height (r = -1.00).\"]",
+     "passed": true,
+     "actual": "4 points. A strong negative relationship between depth and height (r = -1.00).",
+     "expected": "4 points. A strong negative relationship between depth and height (r = -1.00).",
+     "detail": "returned 4 points. A strong negative relationship between depth and height (r = -1.00).; expected 4 points. A strong negative relationship between depth and height (r = -1.00)."
+    },
+    {
+     "index": 13,
+     "line": "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [1,3,2,4]}]}) -> [\"4 points. A strong positive relationship between x and y (r = 0.80).\"]",
+     "passed": true,
+     "actual": "4 points. A strong positive relationship between x and y (r = 0.80).",
+     "expected": "4 points. A strong positive relationship between x and y (r = 0.80).",
+     "detail": "returned 4 points. A strong positive relationship between x and y (r = 0.80).; expected 4 points. A strong positive relationship between x and y (r = 0.80)."
+    },
+    {
+     "index": 14,
+     "line": "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [1,1,1,1]}]}) -> [\"4 points. No clear relationship between x and y (r = 0.00).\"]",
+     "passed": true,
+     "actual": "4 points. No clear relationship between x and y (r = 0.00).",
+     "expected": "4 points. No clear relationship between x and y (r = 0.00).",
+     "detail": "returned 4 points. No clear relationship between x and y (r = 0.00).; expected 4 points. No clear relationship between x and y (r = 0.00)."
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "explainChart({kind: \"column\",labels: [\"2026-01-01\",\"2026-01-02\",\"2026-01-03\"],series: [{name: \"count\",values: [10,30,2]}]}) -> [\"count: 42 in total across 3 values (mean 14).\",\"Highest: 30 (2026-01-02); lowest: 2 (2026-01-03).\",\"From 2026-01-01 to 2026-01-03 it fell 80%.\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 2,
+     "line": "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\",\"Mar\"],series: [{name: \"count\",values: [10,12,11]}]}) -> [\"count: 33 in total across 3 values (mean 11).\",\"Highest: 12 (Feb); lowest: 10 (Jan).\",\"From Jan to Mar it rose 10%.\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 3,
+     "line": "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\",\"Mar\"],series: [{name: \"count\",values: [10,10.5,10.2]}]}) -> [\"count: 30.7 in total across 3 values (mean 10.23).\",\"Highest: 10.5 (Feb); lowest: 10 (Jan).\",\"From Jan to Mar it stayed roughly level.\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 4,
+     "line": "explainChart({kind: \"column\",labels: [\"Jan\"],series: [{name: \"count\",values: [5]}]}) -> [\"count: 5 in total across 1 value (mean 5).\",\"Highest: 5 (Jan); lowest: 5 (Jan).\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 5,
+     "line": "explainChart({kind: \"column\",labels: [\"Jan\",\"Feb\"],series: [{name: \"count\",values: [10,20]}]}) -> [\"count: 30 in total across 2 values (mean 15).\",\"Highest: 20 (Feb); lowest: 10 (Jan).\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 6,
+     "line": "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [100,200,300]}]}) -> [\"count: 600 in total across 3 values (mean 200).\",\"Highest: 300 (c); lowest: 100 (a).\",\"From a to c it rose 200%.\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 7,
+     "line": "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [1000,500,250]}]}) -> [\"count: 1,750 in total across 3 values (mean 583).\",\"Highest: 1,000 (a); lowest: 250 (c).\",\"From a to c it fell 75%.\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 8,
+     "line": "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [0.1,0.2,0.3]}]}) -> [\"count: 0.6 in total across 3 values (mean 0.2).\",\"Highest: 0.3 (c); lowest: 0.1 (a).\",\"From a to c it rose 200%.\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 9,
+     "line": "explainChart({kind: \"column\",labels: [\"a\",\"b\",\"c\"],series: [{name: \"count\",values: [10,20,30]}]}) -> [\"count: 60 in total across 3 values (mean 20).\",\"Highest: 30 (c); lowest: 10 (a).\",\"From a to c it rose 200%.\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 10,
+     "line": "explainChart({kind: \"column\",series: [{name: \"count\",values: [10,20,30]}]}) -> [\"count: 60 in total across 3 values (mean 20).\",\"Highest: 30; lowest: 10.\",\"From the first to the last it rose 200%.\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 11,
+     "line": "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [2,4,6,8]}],xLabel: \"depth\"}) -> [\"4 points. A strong positive relationship between depth and y (r = 1.00).\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 12,
+     "line": "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [8,6,4,2]}],xLabel: \"depth\",yLabel: \"height\"}) -> [\"4 points. A strong negative relationship between depth and height (r = -1.00).\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 13,
+     "line": "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [1,3,2,4]}]}) -> [\"4 points. A strong positive relationship between x and y (r = 0.80).\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    },
+    {
+     "index": 14,
+     "line": "explainChart({kind: \"scatter\",x: [1,2,3,4],series: [{name: \"y\",values: [1,1,1,1]}]}) -> [\"4 points. No clear relationship between x and y (r = 0.00).\"]",
+     "passed": false,
+     "error": "TypeError: mod.explainChart is not a function",
+     "detail": "execution failed: TypeError: mod.explainChart is not a function"
+    }
+   ],
+   "passed": 0,
+   "total": 14,
+   "rowsFound": 14
+  }
+ }
+}

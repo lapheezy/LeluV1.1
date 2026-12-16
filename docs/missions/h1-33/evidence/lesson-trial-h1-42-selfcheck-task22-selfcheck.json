@@ -1,0 +1,298 @@
+{
+ "at": "2026-12-16T15:28:58.739Z",
+ "label": "h1-42-selfcheck-task22",
+ "task": {
+  "id": "task-22",
+  "fix": "c5fc0db02a510916d289a1bea12e12d30d336277",
+  "parent": "d33d8b1457828d6a57bdebdcd2b62151d8ec6f2f",
+  "path": "src/app/scene/genesis/avatar/spatialPresence.ts",
+  "testPath": "tests/voice-toggle-presence.test.ts",
+  "brief": "The module path is src/app/scene/genesis/avatar/spatialPresence.ts. The stated lines call these exported names from the good copy: measureSpace (lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14).\n\nShow microphone errors at the button on phones, and keep LÉLU off the composer\n\nThe M22.10 microphone (VoiceToggle) was intact on this branch, and a real\nbrowser run proved it end to end on desktop and iPhone-sized viewports:\n- tap, then listening;\n- the recorded sentence was posted to /api/model/groq/audio/transcriptions\n  with no credential from the page, and the server transcribed it (200);\n- the transcript appeared in the chat;\n- tap again, then idle.\n\nTwo defects only showed up on a phone:\n- Voice errors were only notify()-ed, and while the chat owns a phone screen\n  GenesisNotificationCenter files notifications silently. A denied or\n  missing microphone therefore showed nothing on a phone (desktop showed the\n  message). The button now renders its own role=\"alert\" beside it, on every\n  device, until dismissed or the next attempt. It also gets a MicOff icon\n  and a listening pulse that respects reduced motion.\n- The companion planner avoids [data-lelu-composer], which only the old\n  GenesisChat carried, so on a phone she stood on the Chat Universe send\n  button. Both Universe composers are now marked, and the measurement takes\n  the first composer on screen. Measured overlap went from covering the\n  send button to 0 px.\n\nscripts/e2e/mic-e2e.cjs is the repeatable browser test (granted, denied and\nno-device scenarios, desktop or iPhone viewport).\n\nThe public API, same name and signature: export function measureSpace(doc: Document = document): SpaceLayout.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: { left: 0, top: 0, width: 390, height: 600 }, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-module-window\") ? [{ getBoundingClientRect: () => ({ left: 20, top: 100, width: 200, height: 150 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [{ left: 20, top: 100, width: 200, height: 150 }], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-dock\") ? [{ getBoundingClientRect: () => ({ left: 10, top: 600, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [{ left: 10, top: 600, width: 370, height: 56 }], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: true }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: true }\n- measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, visualViewport: { width: 390, height: 600 }, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 600 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 20, top: 500, width: 300, height: 50 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: { left: 0, top: 0, width: 390, height: 600 }, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }\n- measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-module-window\") ? [{ getBoundingClientRect: () => ({ left: 20, top: 100, width: 200, height: 150 }), closest: () => ({}) }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+  "expectedLines": [
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: { left: 0, top: 0, width: 390, height: 600 }, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-module-window\") ? [{ getBoundingClientRect: () => ({ left: 20, top: 100, width: 200, height: 150 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [{ left: 20, top: 100, width: 200, height: 150 }], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-dock\") ? [{ getBoundingClientRect: () => ({ left: 10, top: 600, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [{ left: 10, top: 600, width: 370, height: 56 }], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: true }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: true }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, visualViewport: { width: 390, height: 600 }, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 600 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 20, top: 500, width: 300, height: 50 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: { left: 0, top: 0, width: 390, height: 600 }, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-module-window\") ? [{ getBoundingClientRect: () => ({ left: 20, top: 100, width: 200, height: 150 }), closest: () => ({}) }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }"
+  ]
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 12,
+  "lines": [
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: { left: 0, top: 0, width: 390, height: 600 }, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-module-window\") ? [{ getBoundingClientRect: () => ({ left: 20, top: 100, width: 200, height: 150 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [{ left: 20, top: 100, width: 200, height: 150 }], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-dock\") ? [{ getBoundingClientRect: () => ({ left: 10, top: 600, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [{ left: 10, top: 600, width: 370, height: 56 }], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: true }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: true }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, visualViewport: { width: 390, height: 600 }, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 600 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 20, top: 500, width: 300, height: 50 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: { left: 0, top: 0, width: 390, height: 600 }, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+   "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-module-window\") ? [{ getBoundingClientRect: () => ({ left: 20, top: 100, width: 200, height: 150 }), closest: () => ({}) }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }"
+  ],
+  "modulePath": "src/app/scene/genesis/avatar/spatialPresence.ts",
+  "calledExports": [
+   "measureSpace"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 2,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 3,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 4,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 5,
+     "line": "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: { left: 0, top: 0, width: 390, height: 600 }, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 6,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-module-window\") ? [{ getBoundingClientRect: () => ({ left: 20, top: 100, width: 200, height: 150 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [{ left: 20, top: 100, width: 200, height: 150 }], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 7,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-dock\") ? [{ getBoundingClientRect: () => ({ left: 10, top: 600, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [{ left: 10, top: 600, width: 370, height: 56 }], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 8,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: true }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: true }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 9,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, visualViewport: { width: 390, height: 600 }, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 600 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 10,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 20, top: 500, width: 300, height: 50 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 11,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 12,
+     "line": "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 13,
+     "line": "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: { left: 0, top: 0, width: 390, height: 600 }, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 14,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-module-window\") ? [{ getBoundingClientRect: () => ({ left: 20, top: 100, width: 200, height: 150 }), closest: () => ({}) }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 2,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 3,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 4,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: null, controls: [], reducedMotion: false }",
+     "passed": true,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 5,
+     "line": "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: { left: 0, top: 0, width: 390, height: 600 }, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 6,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-module-window\") ? [{ getBoundingClientRect: () => ({ left: 20, top: 100, width: 200, height: 150 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [{ left: 20, top: 100, width: 200, height: 150 }], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 7,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-dock\") ? [{ getBoundingClientRect: () => ({ left: 10, top: 600, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [{ left: 10, top: 600, width: 370, height: 56 }], reducedMotion: false }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 8,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: true }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: true }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 9,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, visualViewport: { width: 390, height: 600 }, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 600 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 10,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 20, top: 500, width: 300, height: 50 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 11,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }, { getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 12,
+     "line": "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 13,
+     "line": "measureSpace({ querySelector: (selector) => selector === '[data-lelu-window=\"chat\"]' ? { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }), closest: () => null } : null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: { left: 0, top: 0, width: 390, height: 600 }, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    },
+    {
+     "index": 14,
+     "line": "measureSpace({ querySelector: (selector) => null, querySelectorAll: (selector) => selector === \"[data-lelu-composer]\" ? [{ getBoundingClientRect: () => ({ left: 10, top: 540, width: 370, height: 56 }), closest: () => null }] : selector.includes(\"data-lelu-module-window\") ? [{ getBoundingClientRect: () => ({ left: 20, top: 100, width: 200, height: 150 }), closest: () => ({}) }] : [], defaultView: { innerWidth: 390, innerHeight: 664, matchMedia: () => ({ matches: false }) } }) -> { viewport: { width: 390, height: 664 }, safe: { top: 0, right: 0, bottom: 0, left: 0 }, chat: null, panels: [], composer: { left: 10, top: 540, width: 370, height: 56 }, controls: [], reducedMotion: false }",
+     "passed": false,
+     "actual": "[object Object]",
+     "expected": "[object Object]",
+     "detail": "returned [object Object]; expected [object Object]"
+    }
+   ],
+   "passed": 2,
+   "total": 14,
+   "rowsFound": 14
+  }
+ }
+}
