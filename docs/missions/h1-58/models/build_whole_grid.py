@@ -19,7 +19,7 @@ sys.path.insert(0, HERE)
 import build_vest_solid as B  # noqa: E402
 import build_back_panel as P  # noqa: E402
 
-OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d7")
+OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d8")
 U_TOTAL = 2.0 * B.WRAP_ARC_MM
 GRID = 3.0
 
@@ -40,6 +40,9 @@ def xz_to_u(x, z, profile, arc_tab, th_tab, front=False):
     s = np.clip((np.asarray(x, float) - xc) / np.maximum(rx, 1e-9), -1.0, 1.0)
     th = np.arcsin(s)
     ub = np.interp(th, th_tab, arc_tab)
+    # Snap the body side edges to the wrap seams so the back and front
+    # domains share the same boundary instead of leaving a 0.1 mm gap.
+    ub = np.where(s >= 0.9999, B.WRAP_ARC_MM, np.where(s <= -0.9999, 0.0, ub))
     return U_TOTAL - ub if front else ub
 
 
@@ -179,7 +182,13 @@ def build():
     if solid.volume < 0:
         solid.invert()
     parts = sorted(solid.split(only_watertight=False), key=lambda m: len(m.faces), reverse=True)
-    solid = parts[0]
+    dropped = [int(len(p.faces)) for p in parts[1:]]
+    main = parts[0]
+    b = main.bounds
+    full_span = b[0][1] < -1.0 and b[1][1] > 1.0
+    if not full_span or sum(dropped) > 0.02 * len(main.faces):
+        raise RuntimeError("whole-grid build lost a real piece: %s" % [int(len(p.faces)) for p in parts])
+    solid = main
     solid.merge_vertices()
     solid.remove_unreferenced_vertices()
     return solid, cells, domain, outer
@@ -188,12 +197,12 @@ def build():
 def main():
     os.makedirs(OUT, exist_ok=True)
     solid, cells, domain, outer = build()
-    stl = os.path.join(OUT, "vest-whole-grid-d7.stl")
+    stl = os.path.join(OUT, "vest-whole-grid-d8.stl")
     solid.export(stl)
     parts = solid.split(only_watertight=False)
     stats = B.mesh_stats(solid)
     report = {"solid": stl, "inspect": {**stats, "components": len(parts)}, "cells": cells, "beads": 0}
-    with open(os.path.join(OUT, "vest-whole-grid-d7-report.json"), "w") as fh:
+    with open(os.path.join(OUT, "vest-whole-grid-d8-report.json"), "w") as fh:
         json.dump(report, fh, indent=2)
     print(json.dumps(report, indent=2))
 
