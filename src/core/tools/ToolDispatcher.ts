@@ -63,6 +63,8 @@ import { ACQUISITION_EXECUTORS } from "../orchestrator/AcquisitionTools";
 import COMMAND_CENTER_EXECUTORS from "../acquisition/CommandCenterExecutors";
 import { STUDIO_EXECUTORS } from "../studio/StudioTools";
 import { ATELIER_EXECUTORS } from "../atelier/AtelierTools";
+import { WORKSHOP_EXECUTORS } from "../projects/workshop/WorkshopTools";
+import { FLAGSHIP_EXECUTORS } from "../projects/flagship/FlagshipTools";
 // Job 2: the open-source creative kit and public data connectors — same table, same gate.
 import { CREATIVE_KIT_EXECUTORS } from "../creative/kit/CreativeKitTools";
 import { capabilityFamiliesFor, scopeAllowsFamilies, type CapabilityFamily } from "./CapabilityFamilies";
@@ -2668,7 +2670,7 @@ const EXECUTORS: ToolExecutor[] = [
 ];
 
 const BY_ID = new Map<string, ToolExecutor>(
-  [...EXECUTORS, ...FORGE_EXECUTORS, ...SELF_EXECUTORS, ...ASRE_EXECUTORS, ...FOUNDRY_EXECUTORS, ...WORLD_EXECUTORS, ...AGENTIC_EXECUTORS, ...INTERFACE_EXECUTORS, ...ENVIRONMENT_EXECUTORS, ...STUDIO_EXECUTORS, ...ATELIER_EXECUTORS, ...ACQUISITION_EXECUTORS, ...CREATIVE_KIT_EXECUTORS, ...COSMOS_OBJECT_EXECUTORS, ...REFERENCE_EXECUTORS, ...DIAGNOSTICS_EXECUTORS, ...NEURAL_EXECUTORS, ...PERFORMANCE_EXECUTORS, ...THEME_EXECUTORS, ...WORKSPACE_FORMAT_EXECUTORS, ...LAB_EXECUTORS].map((executor) => [executor.id, executor]),
+  [...EXECUTORS, ...FORGE_EXECUTORS, ...SELF_EXECUTORS, ...ASRE_EXECUTORS, ...FOUNDRY_EXECUTORS, ...WORLD_EXECUTORS, ...AGENTIC_EXECUTORS, ...INTERFACE_EXECUTORS, ...ENVIRONMENT_EXECUTORS, ...STUDIO_EXECUTORS, ...ATELIER_EXECUTORS, ...WORKSHOP_EXECUTORS, ...FLAGSHIP_EXECUTORS, ...ACQUISITION_EXECUTORS, ...CREATIVE_KIT_EXECUTORS, ...COSMOS_OBJECT_EXECUTORS, ...REFERENCE_EXECUTORS, ...DIAGNOSTICS_EXECUTORS, ...NEURAL_EXECUTORS, ...PERFORMANCE_EXECUTORS, ...THEME_EXECUTORS, ...WORKSPACE_FORMAT_EXECUTORS, ...LAB_EXECUTORS].map((executor) => [executor.id, executor]),
 );
 
 // Mission 8's executors are additive: an id Claude already owns keeps its

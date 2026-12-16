@@ -51,6 +51,8 @@ import { registerInterfaceTools } from "../src/core/interface/InterfaceTools";
 import { registerEnvironmentTools } from "../src/core/orchestrator/EnvironmentTools";
 import { registerStudioTools } from "../src/core/studio/StudioTools";
 import { registerAtelierTools } from "../src/core/atelier/AtelierTools";
+import { registerWorkshopTools } from "../src/core/projects/workshop/WorkshopTools";
+import { registerFlagshipTools } from "../src/core/projects/flagship/FlagshipTools";
 import { registerCreativeKitTools } from "../src/core/creative/kit/CreativeKitTools";
 import { registerCosmosObjectTools } from "../src/core/cosmos/objects/CosmosObjectTools";
 import { registerCosmosTools } from "../src/core/cosmos/CosmosTools";
@@ -105,6 +107,8 @@ const REGISTRARS: Array<() => void> = [
   registerEnvironmentTools,
   registerStudioTools,
   registerAtelierTools,
+  registerWorkshopTools,
+  registerFlagshipTools,
   registerCreativeKitTools,
   registerCosmosObjectTools,
   registerCosmosTools,
@@ -123,7 +127,7 @@ const REGISTRARS: Array<() => void> = [
 ];
 for (const register of REGISTRARS) register();
 
-const FASHION_SCOPE: CapabilityFamily[] = ["core", "fashion", "couture", "creative", "forge", "product"];
+const FASHION_SCOPE: CapabilityFamily[] = ["core", "fashion", "jewellery", "couture", "creative", "forge", "product"];
 const BUILDER_IDS = ["gearbox", "v8", "cabin", "molecule", "circuit", "cell", "fabric", "furniture", "garment"];
 
 const fashionContext = () => ({
@@ -202,7 +206,7 @@ test("tools.catalog returns structured, scoped metadata through the real dispatc
   assert.ok(data.tools.length > 0 && data.tools.length < data.total, "a scoped catalog is narrower than the registry");
 
   const byId = new Map(data.tools.map((row) => [String(row.id), row]));
-  for (const id of ["tools.catalog", "couture.design", "creative.build", "creative.modify", "forge.plan", "atelier.project", "references.search", "creative.inspect"]) {
+  for (const id of ["tools.catalog", "couture.design", "creative.build", "creative.modify", "forge.plan", "atelier.project", "references.search", "creative.inspect", "workshop.fashion.variation", "workshop.jewellery.variation"]) {
     const row = byId.get(id);
     assert.ok(row, `${id} must be discoverable by a fashion-scoped agent`);
     assert.equal(row!.permitted, true, `${id} must be permitted for a fashion-scoped agent`);

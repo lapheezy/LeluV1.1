@@ -1,0 +1,125 @@
+{
+  "kind": "workshop-fashion-variant",
+  "id": "fashion-v2-corrected",
+  "parent": "fashion-v1-attempt",
+  "identity": {
+    "domain": "fashion",
+    "title": "Modular winter coat, Mk 1"
+  },
+  "axes": {
+    "generation": 1,
+    "stage": "corrected",
+    "version": 1,
+    "temperatureC": 5,
+    "interfaceMm": 30,
+    "colorway": "moss",
+    "configuration": "shell"
+  },
+  "changedAxes": [
+    "colorway",
+    "stage",
+    "temperatureC"
+  ],
+  "axisChanges": {
+    "colorway": {
+      "from": "midnight",
+      "to": "moss"
+    },
+    "stage": {
+      "from": "attempt",
+      "to": "corrected"
+    },
+    "temperatureC": {
+      "from": 10,
+      "to": 5
+    }
+  },
+  "classification": "guided",
+  "stage": 2,
+  "version": 1,
+  "generation": 1,
+  "accepted": false,
+  "checks": {
+    "total": 14,
+    "pass": 13,
+    "fail": 1,
+    "failures": [
+      "f-thread-reserve"
+    ],
+    "blockingFailures": []
+  },
+  "mass": {
+    "totalMassG": 1343.6,
+    "limitG": 1800,
+    "withinLimit": true
+  },
+  "lessons": [
+    {
+      "checkId": "f-thread-reserve",
+      "id": "geometry-take-up",
+      "title": "Wire used is the path it travels, not the distance it covers",
+      "principle": "A binding, weave or thread travels a longer path than the edge it covers. Multiply by the path factor before you buy: for a weave that crosses a band of width W at pitch p, each crossing costs √(p² + W²) while advancing p. Any consumable length computed from covered distance alone will run out."
+    }
+  ],
+  "drawing": {
+    "view": "front",
+    "viewLabel": "Front",
+    "variant": "moss",
+    "configuration": "shell",
+    "hash": "c4976f6d",
+    "width": 420,
+    "height": 560,
+    "geometry": [
+      {
+        "id": "q-half-bust",
+        "label": "Half bust",
+        "value": 560,
+        "unit": "mm",
+        "source": "quantity q-half-bust"
+      },
+      {
+        "id": "q-body-length",
+        "label": "Body length",
+        "value": 1050,
+        "unit": "mm",
+        "source": "quantity q-body-length"
+      },
+      {
+        "id": "drawing-q2-capelet-hem",
+        "label": "Capelet hem",
+        "value": 1100,
+        "unit": "mm",
+        "source": "drawing default 1,100 mm"
+      },
+      {
+        "id": "drawing-q2-capelet-depth",
+        "label": "Capelet fall",
+        "value": 290,
+        "unit": "mm",
+        "source": "drawing default 290 mm"
+      },
+      {
+        "id": "drawing-q2-armhole-arc",
+        "label": "Armhole arc",
+        "value": 231.8,
+        "unit": "mm",
+        "source": "drawing default 231.8 mm"
+      },
+      {
+        "id": "drawing-q2-gather-ratio",
+        "label": "Neck gather",
+        "value": 1,
+        "unit": ":1",
+        "source": "drawing default 1:1"
+      }
+    ]
+  },
+  "artifacts": {
+    "variant": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/variant.json",
+    "spec": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/spec.json",
+    "bom": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/bom.json",
+    "mass": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/mass.json",
+    "drawing": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/drawing.svg"
+  },
+  "createdAt": 1797441332785
+}

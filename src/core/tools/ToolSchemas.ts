@@ -251,9 +251,12 @@ const FAMILY_HINTS: Array<[RegExp, string[]]> = [
   [/\b(modify|revise|change|tweak|variant|revision|adjust)\b/i, ["creative_modify", "creative_build", "creative_inspect"]],
   // 3D Forge: planning is local, spending stays behind forge_approve.
   [/\b(forge|3d forge|meshy|wear|look|wardrobe|dress|rig|animation|promote|3d job|approve job)\b/i, ["forge_status", "forge_job", "forge_plan", "forge_promote", "forge_library", "forge_place", "forge_wear", "forge_look", "forge_wardrobe", "forge_dress", "forge_approve"]],
-  // Workshop / flagship product work: the real executors are atelier.* and
-  // the creative builders; no workshop.* or flagship.* tool ids exist yet.
-  [/\b(atelier|workshop|flagship|product specification|design project|directions|derive|assess|product package|reconstruct|foundry|asre)\b/i, ["atelier_project", "atelier_directions", "atelier_component", "atelier_derive", "atelier_select", "atelier_sources", "atelier_assess", "atelier_export", "atelier_open", "creative_build", "asre_status", "foundry_status"]],
+  // Workshop / flagship product work: the real engines exposed as tools.
+  [/\b(atelier|workshop|flagship|product specification|product design|design project|directions|derive|assess|product package|specification|reconstruct|foundry|asre)\b/i, ["workshop_fashion_variation", "workshop_jewellery_variation", "flagship_product", "flagship_variant", "atelier_project", "atelier_directions", "atelier_component", "atelier_derive", "atelier_select", "atelier_sources", "atelier_assess", "atelier_export", "atelier_open", "creative_build", "asre_status", "foundry_status"]],
+  // Structured product variation with lineage: parent, id and changed axes.
+  [/\b(variation|variants?|lineage|parent|changed axes|axes|bill of materials|bom|drawing|spec)\b/i, ["workshop_fashion_variation", "workshop_jewellery_variation", "flagship_product", "flagship_variant", "creative_modify"]],
+  [/\b(jewellery|jewelry|cuff|pendant|bangle|bracelet|necklace|wirework|stone|copper)\b/i, ["workshop_jewellery_variation", "couture_design", "atelier_assess"]],
+  [/\b(eeg pendant|pendant|slime vest|vest|flagship product|product design|product package)\b/i, ["flagship_product", "flagship_variant", "atelier_assess", "creative_inspect"]],
   // Engineering source-code tools: only offered when the turn is about code.
   [/\b(engineering|source code|typecheck|type check|test suite|sandbox|github|repository|repo|codebase|commit|branch|compile|refactor|patch|diff|validate project)\b/i, ["sandbox_read", "sandbox_write", "sandbox_execute", "workspace_typecheck", "workspace_test", "workspace_build", "project_search", "project_read", "project_edit", "project_write", "project_validate", "project_diff", "project_manage", "repo_inspect", "repo_status", "github_files", "github_branches"]],
   [/\b(workflow|automation|pipeline|steps?)\b/i, ["workflow_list", "workflow_run", "workflow_author", "workflow_status"]],

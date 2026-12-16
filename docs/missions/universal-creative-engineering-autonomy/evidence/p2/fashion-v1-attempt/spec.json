@@ -1,0 +1,475 @@
+{
+  "domain": "fashion",
+  "stage": 1,
+  "version": 1,
+  "classification": "independent",
+  "title": "Modular winter coat, Mk 1",
+  "premise": "One shell, one hem module, one reversible liner and one hood on a single 30 mm interface: the coat becomes a jacket, and the liner becomes a jacket of its own.",
+  "lessonsApplied": [],
+  "components": [
+    {
+      "id": "shell",
+      "name": "Shell",
+      "role": "Outer layer; carries the interface at collar and hem",
+      "material": "320 gsm cotton-nylon ripstop",
+      "size": "560 × 950 mm back, raglan sleeve 200 × 640 mm"
+    },
+    {
+      "id": "hood",
+      "name": "Detachable hood",
+      "role": "Cold-weather module on the same 30 mm zip as everything else",
+      "material": "320 gsm ripstop, flat-felled seam",
+      "size": "2 × 330 × 420 mm"
+    },
+    {
+      "id": "liner",
+      "name": "Reversible liner",
+      "role": "Thermal module, buttons inside and wears face-out alone",
+      "material": "180 gsm merino / 40 gsm ripstop / 80 gsm wadding",
+      "size": "560 mm half bust, 0 mm clearance"
+    },
+    {
+      "id": "hem",
+      "name": "Zip-off hem module",
+      "role": "Turns the coat into a jacket without a second purchase",
+      "material": "320 gsm ripstop, 30 mm zip above the hem",
+      "size": "560 × 250 mm, two panels"
+    }
+  ],
+  "quantities": [
+    {
+      "id": "q-bust-ease",
+      "label": "Bust ease",
+      "value": 160,
+      "unit": "mm",
+      "basis": "assumed",
+      "formula": "chosen for a layered coat"
+    },
+    {
+      "id": "q-body-length",
+      "label": "Shell body length",
+      "value": 950,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "bodyLengthFor(temperature)"
+    },
+    {
+      "id": "q-half-bust",
+      "label": "Half bust (shell panel)",
+      "value": 560,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "(bust 960 + ease 160) / 2"
+    },
+    {
+      "id": "q-shell-area",
+      "label": "Shell fabric area with allowances",
+      "value": 2.04,
+      "unit": "m²",
+      "basis": "derived",
+      "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+    },
+    {
+      "id": "q-shell-fabric",
+      "label": "Shell fabric on a 1450 mm bolt",
+      "value": 1.95,
+      "unit": "m",
+      "basis": "derived",
+      "formula": "first-fit packing, 3 strip(s), 67% used"
+    },
+    {
+      "id": "q-liner-fabric",
+      "label": "Liner face + back fabric",
+      "value": 1.7,
+      "unit": "m",
+      "basis": "derived",
+      "formula": "first-fit packing of 5 panels, 53% used"
+    },
+    {
+      "id": "q-wadding",
+      "label": "Wadding area",
+      "value": 1.36,
+      "unit": "m²",
+      "basis": "derived",
+      "formula": "liner area × 0.98"
+    },
+    {
+      "id": "q-shell-weight",
+      "label": "Shell mass",
+      "value": 651.2,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "2.04 m² × 320 gsm"
+    },
+    {
+      "id": "q-liner-weight",
+      "label": "Liner mass",
+      "value": 415.3,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "1.39 m² × (180 + 40 gsm) + 1.36 m² × 80 gsm"
+    },
+    {
+      "id": "q-hardware",
+      "label": "Hardware and zips",
+      "value": 163,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "2.49 m zip × 55 g/m + 26 g pulls"
+    },
+    {
+      "id": "q-total-weight",
+      "label": "Total system mass",
+      "value": 1229.5,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "shell + liner + hardware"
+    },
+    {
+      "id": "q-seam-total",
+      "label": "Total seam length",
+      "value": 8880,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "8 seam groups"
+    },
+    {
+      "id": "q-thread",
+      "label": "Thread plan",
+      "value": 8.88,
+      "unit": "m",
+      "basis": "assumed",
+      "formula": "seam 8880 mm × take-up 1 (thread used equals seam sewn)"
+    },
+    {
+      "id": "q-front-zip",
+      "label": "Front zip",
+      "value": 930,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "length − stand 40 + 20 ends"
+    },
+    {
+      "id": "q-hem-zip",
+      "label": "Hem module zip",
+      "value": 1140,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "module circumference + 20 ends"
+    },
+    {
+      "id": "q-hood-zip",
+      "label": "Hood zip",
+      "value": 420,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "stand length + 20 ends"
+    }
+  ],
+  "checks": [
+    {
+      "id": "f-seam-standard",
+      "claim": "Seam allowance is inside the 10–20 mm band the flat-felled seams need",
+      "status": "pass",
+      "detail": "12 mm allowance; flat-felled seam needs 10–20 mm",
+      "blocks": true
+    },
+    {
+      "id": "f-front-closure",
+      "claim": "Front zip covers the front opening plus 20 mm of ends",
+      "status": "pass",
+      "detail": "zip 930 mm vs opening 910 mm + 20 mm ends",
+      "blocks": true
+    },
+    {
+      "id": "f-hood-neckline",
+      "claim": "Hood neckline and collar stand are the same length within 10 mm",
+      "status": "fail",
+      "detail": "hood neckline 660 mm vs stand 400 mm — difference 260 mm",
+      "blocks": true
+    },
+    {
+      "id": "f-hood-face",
+      "claim": "The hood's face opening clears the head plus 20 mm",
+      "status": "pass",
+      "detail": "face opening 840 mm vs head 560 + 20 mm",
+      "blocks": true
+    },
+    {
+      "id": "f-hood-width",
+      "claim": "The hood's two halves cover the head across its width",
+      "status": "pass",
+      "detail": "2 × 330 = 660 mm vs head 560 + 20 mm",
+      "blocks": true
+    },
+    {
+      "id": "f-collar-fit",
+      "claim": "Collar stand is not longer than the neck plus 20 mm of ease",
+      "status": "pass",
+      "detail": "stand 400 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck",
+      "blocks": true
+    },
+    {
+      "id": "f-fit-ease",
+      "claim": "Bust ease stays between 120 and 200 mm for a coat that layers",
+      "status": "pass",
+      "detail": "ease 160 mm",
+      "blocks": true
+    },
+    {
+      "id": "f-length-plan",
+      "claim": "Body length is the one the cold-weather target asked for",
+      "status": "pass",
+      "detail": "length 950 mm at 10 °C",
+      "blocks": true
+    },
+    {
+      "id": "f-liner-clearance",
+      "claim": "The liner is 20–60 mm smaller in circumference than the shell",
+      "status": "fail",
+      "detail": "liner 0 mm smaller than the shell's 1120 mm circumference",
+      "blocks": true
+    },
+    {
+      "id": "f-skirt-layering",
+      "claim": "The hem module closes over the shell's hem with 20 mm to spare",
+      "status": "fail",
+      "detail": "module 1120 mm vs shell hem 1120 mm — spare 0 mm",
+      "blocks": true
+    },
+    {
+      "id": "f-interface-standard",
+      "claim": "Every join uses the one interface, and the hood zip matches the stand",
+      "status": "pass",
+      "detail": "interface 30 mm; hood zip 420 mm; joins: front, hood, hem",
+      "blocks": true
+    },
+    {
+      "id": "f-fabric-width",
+      "claim": "No panel is wider than the usable bolt",
+      "status": "pass",
+      "detail": "widest panel 560 mm vs usable 1430 mm",
+      "blocks": true
+    },
+    {
+      "id": "f-weight",
+      "claim": "The whole system stays under its 1800 g carry limit",
+      "status": "pass",
+      "detail": "1229.5 g vs 1800 g",
+      "blocks": true
+    },
+    {
+      "id": "f-thread-reserve",
+      "claim": "Thread plan covers two threads, stitch take-up and 15% waste",
+      "status": "fail",
+      "detail": "plan 8.88 m vs required 22.06 m for 8880 mm of seam",
+      "blocks": false
+    }
+  ],
+  "flaws": [
+    {
+      "id": "flaw-f-hood-neckline",
+      "title": "Hood neckline and collar stand are the same length within 10 mm",
+      "evidence": "hood neckline 660 mm vs stand 400 mm — difference 260 mm",
+      "checkId": "f-hood-neckline"
+    },
+    {
+      "id": "flaw-f-liner-clearance",
+      "title": "The liner is 20–60 mm smaller in circumference than the shell",
+      "evidence": "liner 0 mm smaller than the shell's 1120 mm circumference",
+      "checkId": "f-liner-clearance"
+    },
+    {
+      "id": "flaw-f-skirt-layering",
+      "title": "The hem module closes over the shell's hem with 20 mm to spare",
+      "evidence": "module 1120 mm vs shell hem 1120 mm — spare 0 mm",
+      "checkId": "f-skirt-layering"
+    },
+    {
+      "id": "flaw-f-thread-reserve",
+      "title": "Thread plan covers two threads, stitch take-up and 15% waste",
+      "evidence": "plan 8.88 m vs required 22.06 m for 8880 mm of seam",
+      "checkId": "f-thread-reserve"
+    }
+  ],
+  "remedies": [
+    {
+      "id": "hood-pleat",
+      "label": "Three 45 mm pleats along the hood neckline",
+      "target": "f-hood-neckline",
+      "change": "absorbs 270 mm of hood edge before the zip",
+      "accepted": true,
+      "why": "clears f-hood-neckline (hood neckline 390 mm vs stand 400 mm — difference -10 mm); adds 0 g",
+      "addedMassG": 0
+    },
+    {
+      "id": "hood-recut",
+      "label": "Recut the hood halves to 200 mm each",
+      "target": "f-hood-neckline",
+      "change": "neckline 660 → 400 mm, hood 260 mm narrower across",
+      "accepted": false,
+      "why": "introduces 1 new blocking failure(s): 2 × 200 = 400 mm vs head 560 + 20 mm",
+      "addedMassG": -36.4
+    },
+    {
+      "id": "hood-extend-stand",
+      "label": "Lengthen the collar stand to reach the hood",
+      "target": "f-hood-neckline",
+      "change": "stand 400 → 660 mm",
+      "accepted": false,
+      "why": "introduces 1 new blocking failure(s): stand 660 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck",
+      "addedMassG": 14.3
+    },
+    {
+      "id": "liner-reduce",
+      "label": "Cut the liner 20 mm smaller in circumference",
+      "target": "f-liner-clearance",
+      "change": "liner panels 10 mm narrower each side",
+      "accepted": true,
+      "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds -7.6 g",
+      "addedMassG": -7.6
+    },
+    {
+      "id": "liner-pleat",
+      "label": "Keep the liner's cut and pleat its centre back",
+      "target": "f-liner-clearance",
+      "change": "adds 35 g of pleated fabric at the spine",
+      "accepted": true,
+      "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds 28.2 g",
+      "addedMassG": 28.2
+    },
+    {
+      "id": "liner-shell-ease",
+      "label": "Add 60 mm to the shell's bust ease instead",
+      "target": "f-liner-clearance",
+      "change": "ease 160 → 220 mm",
+      "accepted": false,
+      "why": "introduces 1 new blocking failure(s): ease 220 mm",
+      "addedMassG": 36.5
+    },
+    {
+      "id": "skirt-flare",
+      "label": "Flare each hem-module panel by 30 mm",
+      "target": "f-skirt-layering",
+      "change": "module 1120 → 1180 mm circumference",
+      "accepted": true,
+      "why": "clears f-skirt-layering (module 1180 mm vs shell hem 1120 mm — spare 60 mm); adds 8.5 g",
+      "addedMassG": 8.5
+    },
+    {
+      "id": "skirt-shorten-shell",
+      "label": "Take 40 mm off the shell body instead",
+      "target": "f-skirt-layering",
+      "change": "length 1050 → 1010 mm",
+      "accepted": false,
+      "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)",
+      "addedMassG": -31.2
+    },
+    {
+      "id": "skirt-facing",
+      "label": "Add a hem facing and leave the circumference alone",
+      "target": "f-skirt-layering",
+      "change": "adds 20 g, changes no length",
+      "accepted": false,
+      "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)",
+      "addedMassG": 20.8
+    }
+  ],
+  "chosenRemedy": null,
+  "configurations": [
+    {
+      "id": "cfg-jacket",
+      "name": "Jacket",
+      "parts": [
+        "shell",
+        "800 mm body"
+      ],
+      "comfortC": 20.9,
+      "note": "Hem module removed"
+    },
+    {
+      "id": "cfg-coat",
+      "name": "Coat",
+      "parts": [
+        "shell",
+        "hem module"
+      ],
+      "comfortC": 20,
+      "note": "Hem zip closed; liner out"
+    },
+    {
+      "id": "cfg-jacket-liner",
+      "name": "Jacket + liner",
+      "parts": [
+        "shell",
+        "liner"
+      ],
+      "comfortC": 14.1,
+      "note": "Liner buttoned at four points"
+    },
+    {
+      "id": "cfg-coat-liner-hood",
+      "name": "Coat + liner + hood",
+      "parts": [
+        "shell",
+        "hem module",
+        "liner",
+        "hood"
+      ],
+      "comfortC": 12.3,
+      "note": "Coldest configuration built from the same parts"
+    },
+    {
+      "id": "cfg-liner-alone",
+      "name": "Liner, reversed",
+      "parts": [
+        "liner"
+      ],
+      "comfortC": 17.3,
+      "note": "Ripstop face out; the liner is a jacket on its own"
+    }
+  ],
+  "construction": [
+    "Cut the shell: back 560 × 950 mm, front halves 300 and 260 mm, each with 12 mm allowance.",
+    "Cut two raglan sleeves 200 × 640 mm; mark the front raglan notch 60 mm from the neck point.",
+    "Set the hood zip: 40 mm stand, zip start 40 mm off centre back, 420 mm zip.",
+    "Join the hood neckline (660 mm) to the 400 mm stand.",
+    "Attach the hem module on a 30 mm zip: 1140 mm of zip around a 1120 mm hem.",
+    "Cut the liner 0 mm smaller at the bust and 0 mm shorter at the hem; quilt at 100 mm.",
+    "Install four liner buttons inside the front placket, the top one 237.5 mm below the neck.",
+    "Order thread for 8.88 m of seam at the stated take-up, plus 15% spare."
+  ],
+  "failurePoints": [
+    {
+      "id": "fp-pleat",
+      "risk": "Hood neckline gathers where it meets the stand",
+      "likelihood": "high",
+      "mitigation": "Pleat or lengthen the stand before sewing the zip."
+    },
+    {
+      "id": "fp-hem-load",
+      "risk": "Hem module pulls on its three anchors under its own mass",
+      "likelihood": "medium",
+      "mitigation": "Three anchors over 1140 mm of zip; reinforce the load tab with a 12 mm bar tack."
+    },
+    {
+      "id": "fp-liner",
+      "risk": "Liner bunches at the raglan when the arm lifts",
+      "likelihood": "high",
+      "mitigation": "Keep the liner 0 mm smaller and free at the raglan seam."
+    },
+    {
+      "id": "fp-chin",
+      "risk": "Hood zip ends under the chin",
+      "likelihood": "low",
+      "mitigation": "Start the hood zip 40 mm off centre back, as drawn."
+    },
+    {
+      "id": "fp-shoulder",
+      "risk": "Shell mass on the shoulder line",
+      "likelihood": "low",
+      "mitigation": "Total 1229.5 g; move the hanging loop to the collar stand, not the hood."
+    }
+  ],
+  "accepted": false
+}

@@ -17,9 +17,11 @@ export const CAPABILITY_FAMILIES = [
   "research",
   "creative",
   "fashion",
+  "jewellery",
   "couture",
   "forge",
   "product",
+  "flagship",
   "engineering",
   "projects",
   "studio",
@@ -118,6 +120,11 @@ const EXACT_FAMILIES: Record<string, CapabilityFamily[]> = {
   "creative.film": ["creative"],
   "creative.export": ["creative"],
 
+  "workshop.fashion.variation": ["fashion"],
+  "workshop.jewellery.variation": ["jewellery"],
+  "flagship.product": ["flagship"],
+  "flagship.variant": ["flagship"],
+
   "forge.wear": ["forge", "fashion"],
   "forge.look": ["forge", "fashion"],
   "forge.wardrobe": ["forge", "fashion"],
@@ -143,8 +150,8 @@ const EXACT_FAMILIES: Record<string, CapabilityFamily[]> = {
 
 /** Prefix rules, checked in order after exact overrides. */
 const PREFIX_FAMILIES: Array<[string, CapabilityFamily[]]> = [
-  ["workshop", ["product", "fashion", "creative"]],
-  ["flagship", ["product", "engineering"]],
+  ["workshop", ["product", "fashion", "jewellery", "creative"]],
+  ["flagship", ["flagship"]],
   ["couture", ["fashion", "couture", "product"]],
   ["forge", ["forge"]],
   ["atelier", ["product", "creative"]],

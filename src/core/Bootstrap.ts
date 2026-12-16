@@ -51,6 +51,8 @@ import { registerInterfaceTools } from "./interface/InterfaceTools";
 import { registerEnvironmentTools } from "./orchestrator/EnvironmentTools";
 import { registerStudioTools } from "./studio/StudioTools";
 import { registerAtelierTools } from "./atelier/AtelierTools";
+import { registerWorkshopTools } from "./projects/workshop/WorkshopTools";
+import { registerFlagshipTools } from "./projects/flagship/FlagshipTools";
 import { registerCreativeKitTools } from "./creative/kit/CreativeKitTools";
 import { registerCosmosObjectTools } from "./cosmos/objects/CosmosObjectTools";
 import { registerCosmosTools } from "./cosmos/CosmosTools";
@@ -278,6 +280,9 @@ export default class Bootstrap {
       // Atelier: research-to-production design (directions, BOM, drawings,
       // 3D models, dossiers), every file verified from its bytes.
       registerAtelierTools();
+      // Product engines as tools: fashion/jewellery variation and the flagship package.
+      registerWorkshopTools();
+      registerFlagshipTools();
       // Creative kit + public data: generative art, Mermaid, interactive
       // charts, three.js scenes → GLB, films → WebM, public no-key data,
       // device capabilities and the tool capability catalog.

@@ -1,0 +1,941 @@
+[
+  {
+    "variantId": "fashion-v1-attempt",
+    "parent": null,
+    "identity": {
+      "domain": "fashion",
+      "title": "Modular winter coat, Mk 1"
+    },
+    "axes": {
+      "generation": 1,
+      "stage": "attempt",
+      "version": 1,
+      "temperatureC": 10,
+      "interfaceMm": 30,
+      "colorway": "midnight",
+      "configuration": "shell"
+    },
+    "changedAxes": [
+      "temperatureC"
+    ],
+    "axisChanges": {
+      "temperatureC": {
+        "from": 5,
+        "to": 10
+      }
+    },
+    "spec": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v1-attempt/spec.json",
+      "domain": "fashion",
+      "title": "Modular winter coat, Mk 1",
+      "classification": "independent",
+      "stage": 1,
+      "version": 1,
+      "generation": null,
+      "checksPass": 10,
+      "checksTotal": 14,
+      "failures": [
+        "f-hood-neckline",
+        "f-liner-clearance",
+        "f-skirt-layering",
+        "f-thread-reserve"
+      ],
+      "keyQuantities": [
+        {
+          "id": "q-body-length",
+          "value": 950,
+          "unit": "mm"
+        },
+        {
+          "id": "q-shell-area",
+          "value": 2.04,
+          "unit": "m\u00b2"
+        },
+        {
+          "id": "q-shell-fabric",
+          "value": 1.95,
+          "unit": "m"
+        },
+        {
+          "id": "q-total-weight",
+          "value": 1229.5,
+          "unit": "g"
+        },
+        {
+          "id": "q-thread",
+          "value": 8.88,
+          "unit": "m"
+        }
+      ]
+    },
+    "bom": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v1-attempt/bom.json",
+      "components": 4,
+      "quantities": 16,
+      "componentNames": [
+        "Shell",
+        "Detachable hood",
+        "Reversible liner",
+        "Zip-off hem module"
+      ]
+    },
+    "mass": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v1-attempt/mass.json",
+      "totalMassG": 1229.5,
+      "limitG": 1800,
+      "withinLimit": true,
+      "quantityId": "q-total-weight"
+    },
+    "drawing": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v1-attempt/drawing.svg",
+      "bytes": 6898,
+      "viewBox": "0 0 420 560",
+      "width": "420",
+      "height": "560",
+      "hash": "5f8d3ca1",
+      "geometry": [
+        {
+          "id": "q-half-bust",
+          "label": "Half bust",
+          "value": 560,
+          "unit": "mm",
+          "source": "quantity q-half-bust"
+        },
+        {
+          "id": "q-body-length",
+          "label": "Body length",
+          "value": 950,
+          "unit": "mm",
+          "source": "quantity q-body-length"
+        },
+        {
+          "id": "drawing-q2-capelet-hem",
+          "label": "Capelet hem",
+          "value": 1100,
+          "unit": "mm",
+          "source": "drawing default 1,100 mm"
+        },
+        {
+          "id": "drawing-q2-capelet-depth",
+          "label": "Capelet fall",
+          "value": 290,
+          "unit": "mm",
+          "source": "drawing default 290 mm"
+        },
+        {
+          "id": "drawing-q2-armhole-arc",
+          "label": "Armhole arc",
+          "value": 231.8,
+          "unit": "mm",
+          "source": "drawing default 231.8 mm"
+        },
+        {
+          "id": "drawing-q2-gather-ratio",
+          "label": "Neck gather",
+          "value": 1,
+          "unit": ":1",
+          "source": "drawing default 1:1"
+        }
+      ],
+      "svgText": [
+        "L\u00c9LU \u00b7 DESIGN WORKSHOP",
+        "Storm coat \u2014 front",
+        "concept \u00b7 colourway",
+        "Vector geometry computed from the design record \u2014 not a photograph."
+      ]
+    },
+    "lessons": [
+      "edge-length-matching",
+      "layer-clearance",
+      "geometry-take-up"
+    ]
+  },
+  {
+    "variantId": "fashion-v2-corrected",
+    "parent": "fashion-v1-attempt",
+    "identity": {
+      "domain": "fashion",
+      "title": "Modular winter coat, Mk 1"
+    },
+    "axes": {
+      "generation": 1,
+      "stage": "corrected",
+      "version": 1,
+      "temperatureC": 5,
+      "interfaceMm": 30,
+      "colorway": "moss",
+      "configuration": "shell"
+    },
+    "changedAxes": [
+      "colorway",
+      "stage",
+      "temperatureC"
+    ],
+    "axisChanges": {
+      "colorway": {
+        "from": "midnight",
+        "to": "moss"
+      },
+      "stage": {
+        "from": "attempt",
+        "to": "corrected"
+      },
+      "temperatureC": {
+        "from": 10,
+        "to": 5
+      }
+    },
+    "spec": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/spec.json",
+      "domain": "fashion",
+      "title": "Modular winter coat, Mk 1",
+      "classification": "guided",
+      "stage": 2,
+      "version": 1,
+      "generation": null,
+      "checksPass": 13,
+      "checksTotal": 14,
+      "failures": [
+        "f-thread-reserve"
+      ],
+      "keyQuantities": [
+        {
+          "id": "q-body-length",
+          "value": 1050,
+          "unit": "mm"
+        },
+        {
+          "id": "q-shell-area",
+          "value": 2.17,
+          "unit": "m\u00b2"
+        },
+        {
+          "id": "q-shell-fabric",
+          "value": 2.05,
+          "unit": "m"
+        },
+        {
+          "id": "q-total-weight",
+          "value": 1343.6,
+          "unit": "g"
+        },
+        {
+          "id": "q-thread",
+          "value": 8.87,
+          "unit": "m"
+        }
+      ]
+    },
+    "bom": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/bom.json",
+      "components": 4,
+      "quantities": 16,
+      "componentNames": [
+        "Shell",
+        "Detachable hood",
+        "Reversible liner",
+        "Zip-off hem module"
+      ]
+    },
+    "mass": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/mass.json",
+      "totalMassG": 1343.6,
+      "limitG": 1800,
+      "withinLimit": true,
+      "quantityId": "q-total-weight"
+    },
+    "drawing": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/drawing.svg",
+      "bytes": 7421,
+      "viewBox": "0 0 420 560",
+      "width": "420",
+      "height": "560",
+      "hash": "c4976f6d",
+      "geometry": [
+        {
+          "id": "q-half-bust",
+          "label": "Half bust",
+          "value": 560,
+          "unit": "mm",
+          "source": "quantity q-half-bust"
+        },
+        {
+          "id": "q-body-length",
+          "label": "Body length",
+          "value": 1050,
+          "unit": "mm",
+          "source": "quantity q-body-length"
+        },
+        {
+          "id": "drawing-q2-capelet-hem",
+          "label": "Capelet hem",
+          "value": 1100,
+          "unit": "mm",
+          "source": "drawing default 1,100 mm"
+        },
+        {
+          "id": "drawing-q2-capelet-depth",
+          "label": "Capelet fall",
+          "value": 290,
+          "unit": "mm",
+          "source": "drawing default 290 mm"
+        },
+        {
+          "id": "drawing-q2-armhole-arc",
+          "label": "Armhole arc",
+          "value": 231.8,
+          "unit": "mm",
+          "source": "drawing default 231.8 mm"
+        },
+        {
+          "id": "drawing-q2-gather-ratio",
+          "label": "Neck gather",
+          "value": 1,
+          "unit": ":1",
+          "source": "drawing default 1:1"
+        }
+      ],
+      "svgText": [
+        "L\u00c9LU \u00b7 DESIGN WORKSHOP",
+        "Storm coat \u2014 front",
+        "concept \u00b7 colourway",
+        "Vector geometry computed from the design record \u2014 not a photograph."
+      ]
+    },
+    "lessons": [
+      "geometry-take-up"
+    ]
+  },
+  {
+    "variantId": "fashion-v3-retained",
+    "parent": "fashion-v2-corrected",
+    "identity": {
+      "domain": "fashion",
+      "title": "Modular winter coat, Mk 1"
+    },
+    "axes": {
+      "generation": 1,
+      "stage": "retained",
+      "version": 1,
+      "temperatureC": 0,
+      "interfaceMm": 30,
+      "colorway": "sand",
+      "configuration": "shell"
+    },
+    "changedAxes": [
+      "colorway",
+      "stage",
+      "temperatureC"
+    ],
+    "axisChanges": {
+      "colorway": {
+        "from": "moss",
+        "to": "sand"
+      },
+      "stage": {
+        "from": "corrected",
+        "to": "retained"
+      },
+      "temperatureC": {
+        "from": 5,
+        "to": 0
+      }
+    },
+    "spec": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/spec.json",
+      "domain": "fashion",
+      "title": "Modular winter coat, Mk 1",
+      "classification": "retained",
+      "stage": 3,
+      "version": 1,
+      "generation": null,
+      "checksPass": 14,
+      "checksTotal": 14,
+      "failures": [],
+      "keyQuantities": [
+        {
+          "id": "q-body-length",
+          "value": 1150,
+          "unit": "mm"
+        },
+        {
+          "id": "q-shell-area",
+          "value": 2.29,
+          "unit": "m\u00b2"
+        },
+        {
+          "id": "q-shell-fabric",
+          "value": 2.15,
+          "unit": "m"
+        },
+        {
+          "id": "q-total-weight",
+          "value": 1421.2,
+          "unit": "g"
+        },
+        {
+          "id": "q-thread",
+          "value": 22.53,
+          "unit": "m"
+        }
+      ]
+    },
+    "bom": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/bom.json",
+      "components": 4,
+      "quantities": 16,
+      "componentNames": [
+        "Shell",
+        "Detachable hood",
+        "Reversible liner",
+        "Zip-off hem module"
+      ]
+    },
+    "mass": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/mass.json",
+      "totalMassG": 1421.2,
+      "limitG": 1800,
+      "withinLimit": true,
+      "quantityId": "q-total-weight"
+    },
+    "drawing": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/drawing.svg",
+      "bytes": 7597,
+      "viewBox": "0 0 420 560",
+      "width": "420",
+      "height": "560",
+      "hash": "b82f987b",
+      "geometry": [
+        {
+          "id": "q-half-bust",
+          "label": "Half bust",
+          "value": 560,
+          "unit": "mm",
+          "source": "quantity q-half-bust"
+        },
+        {
+          "id": "q-body-length",
+          "label": "Body length",
+          "value": 1150,
+          "unit": "mm",
+          "source": "quantity q-body-length"
+        },
+        {
+          "id": "drawing-q2-capelet-hem",
+          "label": "Capelet hem",
+          "value": 1100,
+          "unit": "mm",
+          "source": "drawing default 1,100 mm"
+        },
+        {
+          "id": "drawing-q2-capelet-depth",
+          "label": "Capelet fall",
+          "value": 290,
+          "unit": "mm",
+          "source": "drawing default 290 mm"
+        },
+        {
+          "id": "drawing-q2-armhole-arc",
+          "label": "Armhole arc",
+          "value": 231.8,
+          "unit": "mm",
+          "source": "drawing default 231.8 mm"
+        },
+        {
+          "id": "drawing-q2-gather-ratio",
+          "label": "Neck gather",
+          "value": 1,
+          "unit": ":1",
+          "source": "drawing default 1:1"
+        }
+      ],
+      "svgText": [
+        "L\u00c9LU \u00b7 DESIGN WORKSHOP",
+        "Storm coat \u2014 front",
+        "concept \u00b7 colourway",
+        "Vector geometry computed from the design record \u2014 not a photograph."
+      ]
+    },
+    "lessons": []
+  },
+  {
+    "variantId": "jewellery-v1-attempt",
+    "parent": null,
+    "identity": {
+      "domain": "jewelry",
+      "title": "Coiled bail pendant, Mk 2"
+    },
+    "axes": {
+      "generation": 2,
+      "stage": "attempt",
+      "version": 2,
+      "finish": "copper",
+      "configuration": "oval"
+    },
+    "changedAxes": [],
+    "axisChanges": {},
+    "spec": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v1-attempt/spec.json",
+      "domain": "jewelry",
+      "title": "Coiled bail pendant, Mk 2",
+      "classification": "independent",
+      "stage": 1,
+      "version": 2,
+      "generation": 2,
+      "checksPass": 8,
+      "checksTotal": 11,
+      "failures": [
+        "j2-collar-takeup",
+        "j2-bail-bore",
+        "j2-joint-wraps"
+      ],
+      "keyQuantities": [
+        {
+          "id": "q2-collar-length",
+          "value": 420,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-collar-wire",
+          "value": 1.45,
+          "unit": "m"
+        },
+        {
+          "id": "q2-bezel-wire",
+          "value": 199.85,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-bail-bore",
+          "value": 1.6,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-joint-wire",
+          "value": 45.13,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-total-mass",
+          "value": 5.5,
+          "unit": "g"
+        }
+      ]
+    },
+    "bom": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v1-attempt/bom.json",
+      "components": 5,
+      "quantities": 14,
+      "componentNames": [
+        "Four-bind bezel",
+        "Coiled bail",
+        "Wrap-locked join",
+        "Three-strand braided collar",
+        "Finish"
+      ]
+    },
+    "mass": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v1-attempt/mass.json",
+      "totalMassG": 5.5,
+      "limitG": 35,
+      "withinLimit": true,
+      "quantityId": "q2-total-mass"
+    },
+    "drawing": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v1-attempt/drawing.svg",
+      "bytes": 4266,
+      "viewBox": "0 0 420 560",
+      "width": "420",
+      "height": "560",
+      "hash": "70a51471",
+      "geometry": [
+        {
+          "id": "q2-stone-perimeter",
+          "label": "Stone perimeter",
+          "value": 37.96,
+          "unit": "mm",
+          "source": "quantity q2-stone-perimeter"
+        },
+        {
+          "id": "drawing-q2-stone-a",
+          "label": "Stone long axis",
+          "value": 11.1,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "drawing-q2-stone-b",
+          "label": "Stone short axis",
+          "value": 7.9,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "q2-bezel-wire",
+          "label": "Bezel wire",
+          "value": 199.85,
+          "unit": "mm",
+          "source": "quantity q2-bezel-wire"
+        },
+        {
+          "id": "q2-bail-bore",
+          "label": "Bail bore",
+          "value": 1.6,
+          "unit": "mm",
+          "source": "quantity q2-bail-bore"
+        },
+        {
+          "id": "drawing-q2-bezel-binds",
+          "label": "Bezel binds",
+          "value": 4,
+          "unit": "binds",
+          "source": "drawing default 4 binds"
+        },
+        {
+          "id": "q2-total-mass",
+          "label": "Total mass",
+          "value": 5.5,
+          "unit": "g",
+          "source": "quantity q2-total-mass"
+        }
+      ],
+      "svgText": [
+        "L\u00c9LU \u00b7 DESIGN WORKSHOP",
+        "Pendant \u2014 front",
+        "concept \u00b7 finish",
+        "38 mm perimeter",
+        "bore 1.6 mm \u00b7 4 binds \u00b7 5.5 g",
+        "Vector geometry computed from the design record \u2014 not a photograph."
+      ]
+    },
+    "lessons": [
+      "geometry-take-up",
+      "material-clearance",
+      "joint-wall"
+    ]
+  },
+  {
+    "variantId": "jewellery-v2-corrected",
+    "parent": "jewellery-v1-attempt",
+    "identity": {
+      "domain": "jewelry",
+      "title": "Coiled bail pendant, Mk 2"
+    },
+    "axes": {
+      "generation": 2,
+      "stage": "corrected",
+      "version": 2,
+      "finish": "oxidised",
+      "configuration": "oval"
+    },
+    "changedAxes": [
+      "finish",
+      "stage"
+    ],
+    "axisChanges": {
+      "finish": {
+        "from": "copper",
+        "to": "oxidised"
+      },
+      "stage": {
+        "from": "attempt",
+        "to": "corrected"
+      }
+    },
+    "spec": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v2-corrected/spec.json",
+      "domain": "jewelry",
+      "title": "Coiled bail pendant, Mk 2",
+      "classification": "guided",
+      "stage": 2,
+      "version": 2,
+      "generation": 2,
+      "checksPass": 10,
+      "checksTotal": 11,
+      "failures": [
+        "j2-collar-takeup"
+      ],
+      "keyQuantities": [
+        {
+          "id": "q2-collar-length",
+          "value": 420,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-collar-wire",
+          "value": 1.45,
+          "unit": "m"
+        },
+        {
+          "id": "q2-bezel-wire",
+          "value": 199.85,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-bail-bore",
+          "value": 3.6,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-joint-wire",
+          "value": 57.7,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-total-mass",
+          "value": 5.8,
+          "unit": "g"
+        }
+      ]
+    },
+    "bom": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v2-corrected/bom.json",
+      "components": 5,
+      "quantities": 14,
+      "componentNames": [
+        "Four-bind bezel",
+        "Coiled bail",
+        "Wrap-locked join",
+        "Three-strand braided collar",
+        "Finish"
+      ]
+    },
+    "mass": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v2-corrected/mass.json",
+      "totalMassG": 5.8,
+      "limitG": 35,
+      "withinLimit": true,
+      "quantityId": "q2-total-mass"
+    },
+    "drawing": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v2-corrected/drawing.svg",
+      "bytes": 4275,
+      "viewBox": "0 0 420 560",
+      "width": "420",
+      "height": "560",
+      "hash": "25e0dd07",
+      "geometry": [
+        {
+          "id": "q2-stone-perimeter",
+          "label": "Stone perimeter",
+          "value": 37.96,
+          "unit": "mm",
+          "source": "quantity q2-stone-perimeter"
+        },
+        {
+          "id": "drawing-q2-stone-a",
+          "label": "Stone long axis",
+          "value": 11.1,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "drawing-q2-stone-b",
+          "label": "Stone short axis",
+          "value": 7.9,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "q2-bezel-wire",
+          "label": "Bezel wire",
+          "value": 199.85,
+          "unit": "mm",
+          "source": "quantity q2-bezel-wire"
+        },
+        {
+          "id": "q2-bail-bore",
+          "label": "Bail bore",
+          "value": 3.6,
+          "unit": "mm",
+          "source": "quantity q2-bail-bore"
+        },
+        {
+          "id": "drawing-q2-bezel-binds",
+          "label": "Bezel binds",
+          "value": 4,
+          "unit": "binds",
+          "source": "drawing default 4 binds"
+        },
+        {
+          "id": "q2-total-mass",
+          "label": "Total mass",
+          "value": 5.8,
+          "unit": "g",
+          "source": "quantity q2-total-mass"
+        }
+      ],
+      "svgText": [
+        "L\u00c9LU \u00b7 DESIGN WORKSHOP",
+        "Pendant \u2014 front",
+        "concept \u00b7 finish",
+        "38 mm perimeter",
+        "bore 3.6 mm \u00b7 4 binds \u00b7 5.8 g",
+        "Vector geometry computed from the design record \u2014 not a photograph."
+      ]
+    },
+    "lessons": [
+      "geometry-take-up"
+    ]
+  },
+  {
+    "variantId": "jewellery-v3-retained",
+    "parent": "jewellery-v2-corrected",
+    "identity": {
+      "domain": "jewelry",
+      "title": "Coiled bail pendant, Mk 2"
+    },
+    "axes": {
+      "generation": 2,
+      "stage": "retained",
+      "version": 2,
+      "finish": "brass",
+      "configuration": "oval"
+    },
+    "changedAxes": [
+      "finish",
+      "stage"
+    ],
+    "axisChanges": {
+      "finish": {
+        "from": "oxidised",
+        "to": "brass"
+      },
+      "stage": {
+        "from": "corrected",
+        "to": "retained"
+      }
+    },
+    "spec": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/spec.json",
+      "domain": "jewelry",
+      "title": "Coiled bail pendant, Mk 2",
+      "classification": "retained",
+      "stage": 3,
+      "version": 2,
+      "generation": 2,
+      "checksPass": 11,
+      "checksTotal": 11,
+      "failures": [],
+      "keyQuantities": [
+        {
+          "id": "q2-collar-length",
+          "value": 420,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-collar-wire",
+          "value": 1.96,
+          "unit": "m"
+        },
+        {
+          "id": "q2-bezel-wire",
+          "value": 199.85,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-bail-bore",
+          "value": 3.6,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-joint-wire",
+          "value": 57.7,
+          "unit": "mm"
+        },
+        {
+          "id": "q2-total-mass",
+          "value": 7.1,
+          "unit": "g"
+        }
+      ]
+    },
+    "bom": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/bom.json",
+      "components": 5,
+      "quantities": 14,
+      "componentNames": [
+        "Four-bind bezel",
+        "Coiled bail",
+        "Wrap-locked join",
+        "Three-strand braided collar",
+        "Finish"
+      ]
+    },
+    "mass": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/mass.json",
+      "totalMassG": 7.1,
+      "limitG": 35,
+      "withinLimit": true,
+      "quantityId": "q2-total-mass"
+    },
+    "drawing": {
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/drawing.svg",
+      "bytes": 4275,
+      "viewBox": "0 0 420 560",
+      "width": "420",
+      "height": "560",
+      "hash": "8a00ab5b",
+      "geometry": [
+        {
+          "id": "q2-stone-perimeter",
+          "label": "Stone perimeter",
+          "value": 37.96,
+          "unit": "mm",
+          "source": "quantity q2-stone-perimeter"
+        },
+        {
+          "id": "drawing-q2-stone-a",
+          "label": "Stone long axis",
+          "value": 11.1,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "drawing-q2-stone-b",
+          "label": "Stone short axis",
+          "value": 7.9,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "q2-bezel-wire",
+          "label": "Bezel wire",
+          "value": 199.85,
+          "unit": "mm",
+          "source": "quantity q2-bezel-wire"
+        },
+        {
+          "id": "q2-bail-bore",
+          "label": "Bail bore",
+          "value": 3.6,
+          "unit": "mm",
+          "source": "quantity q2-bail-bore"
+        },
+        {
+          "id": "drawing-q2-bezel-binds",
+          "label": "Bezel binds",
+          "value": 4,
+          "unit": "binds",
+          "source": "drawing default 4 binds"
+        },
+        {
+          "id": "q2-total-mass",
+          "label": "Total mass",
+          "value": 7.1,
+          "unit": "g",
+          "source": "quantity q2-total-mass"
+        }
+      ],
+      "svgText": [
+        "L\u00c9LU \u00b7 DESIGN WORKSHOP",
+        "Pendant \u2014 front",
+        "concept \u00b7 finish",
+        "38 mm perimeter",
+        "bore 3.6 mm \u00b7 4 binds \u00b7 7.1 g",
+        "Vector geometry computed from the design record \u2014 not a photograph."
+      ]
+    },
+    "lessons": []
+  }
+]

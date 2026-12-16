@@ -31,14 +31,14 @@ export interface AgentTemplate {
 
 /** Explicit per-template scopes: each fits the job and never grants everything. */
 const TEMPLATE_CAPABILITY_SCOPES: Record<string, CapabilityFamily[]> = {
-  designer: ["core", "creative", "product"],
+  designer: ["core", "creative", "product", "flagship"],
   artist: ["core", "creative"],
   renderer: ["core", "creative"],
   video: ["core", "creative"],
   researcher: ["core", "research", "memory"],
   "resource-intelligence": ["core", "research", "resources", "engineering"],
-  jewelry: ["core", "creative", "couture", "product"],
-  fashion: ["core", "fashion", "couture", "creative", "forge", "product"],
+  jewelry: ["core", "creative", "couture", "product", "jewellery"],
+  fashion: ["core", "fashion", "jewellery", "couture", "creative", "forge", "product"],
   marketing: ["core", "research", "projects", "creative", "studio"],
   builder: ["core", "engineering", "projects", "studio"],
   engineer: ["core", "engineering", "self"],

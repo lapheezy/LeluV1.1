@@ -1,0 +1,386 @@
+{
+  "domain": "jewelry",
+  "stage": 2,
+  "version": 2,
+  "generation": 2,
+  "classification": "guided",
+  "title": "Coiled bail pendant, Mk 2",
+  "premise": "A second copper piece with a different geometry and a different join: a four-bind oval bezel, a coiled bail wrap-locked to it without solder, and a three-strand braided collar whose wire is planned on the braid's path.",
+  "lessonsApplied": [
+    "joint-wall",
+    "material-clearance"
+  ],
+  "components": [
+    {
+      "id": "bezel",
+      "name": "Four-bind bezel",
+      "role": "Holds the oval stone without a closed back",
+      "material": "0.8 mm round copper",
+      "size": "4 binds over 37.96 mm oval perimeter"
+    },
+    {
+      "id": "bail",
+      "name": "Coiled bail",
+      "role": "Hangs the pendant; the coil is the bearing surface",
+      "material": "1.2 mm round copper",
+      "size": "4 turns at 6 mm mean, bore 3.6 mm"
+    },
+    {
+      "id": "join",
+      "name": "Wrap-locked join",
+      "role": "Joins bail to bezel; no solder, no rivet",
+      "material": "0.8 mm round copper binding",
+      "size": "3 wraps per leg, 57.7 mm of wire"
+    },
+    {
+      "id": "collar",
+      "name": "Three-strand braided collar",
+      "role": "Carries the pendant; the braid is the path, not the chord",
+      "material": "0.6 mm round copper",
+      "size": "420 mm, 1.45 m of wire"
+    },
+    {
+      "id": "finish",
+      "name": "Finish",
+      "role": "Patina decided after the last cut",
+      "material": "liver-of-sulfur dip, wax, bare contact side",
+      "size": "10 / 20 / 40 s offcuts as the reference set"
+    }
+  ],
+  "quantities": [
+    {
+      "id": "q2-collar-length",
+      "label": "Collar length",
+      "value": 420,
+      "unit": "mm",
+      "basis": "assumed",
+      "formula": "neck 380 + ease 40"
+    },
+    {
+      "id": "q2-braid-takeup",
+      "label": "Braid take-up applied",
+      "value": 1,
+      "unit": "mm/mm",
+      "basis": "assumed",
+      "formula": "wire goes round the neck once (naive)"
+    },
+    {
+      "id": "q2-collar-required",
+      "label": "Collar wire required",
+      "value": 1.7,
+      "unit": "m",
+      "basis": "derived",
+      "formula": "3 × 420 × 1.35"
+    },
+    {
+      "id": "q2-collar-wire",
+      "label": "Collar wire planned",
+      "value": 1.45,
+      "unit": "m",
+      "basis": "derived",
+      "formula": "3 × 420 × 1.15"
+    },
+    {
+      "id": "q2-stone-perimeter",
+      "label": "Stone perimeter",
+      "value": 37.96,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "Ramanujan ellipse, a 7 mm, b 5 mm"
+    },
+    {
+      "id": "q2-bezel-wire",
+      "label": "Bezel wire",
+      "value": 199.85,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "4 binds × perimeter + tails"
+    },
+    {
+      "id": "q2-bail-per-turn",
+      "label": "Bail wire per turn",
+      "value": 18.85,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "π × 6"
+    },
+    {
+      "id": "q2-bail-wire",
+      "label": "Bail wire",
+      "value": 95.4,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "4 turns + 20 mm tails"
+    },
+    {
+      "id": "q2-bail-bore",
+      "label": "Bail bore",
+      "value": 3.6,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "coil Ø − 2 × wire"
+    },
+    {
+      "id": "q2-bundle",
+      "label": "Braided collar bundle",
+      "value": 1.8,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "3 strands × 0.6"
+    },
+    {
+      "id": "q2-joint-wire",
+      "label": "Join binding wire",
+      "value": 57.7,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "2 legs × 3 wraps × π(bezel + bail wire) + 20 tails"
+    },
+    {
+      "id": "q2-total-mass",
+      "label": "Total copper mass",
+      "value": 5.8,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "collar + bezel + bail + join"
+    },
+    {
+      "id": "q2-cost",
+      "label": "Material cost at 22 USD/kg",
+      "value": 0.13,
+      "unit": "USD",
+      "basis": "derived",
+      "formula": "5.8 g / 1000 × 22"
+    },
+    {
+      "id": "q2-anneals",
+      "label": "Anneal stops",
+      "value": 9,
+      "unit": "stops",
+      "basis": "derived",
+      "formula": "floor(295.2 / 30)"
+    }
+  ],
+  "checks": [
+    {
+      "id": "j2-collar-length",
+      "claim": "The collar clears the neck by 20–50 mm so it sits on the collarbone",
+      "status": "pass",
+      "detail": "collar 420 mm vs neck 380 mm + 20–50 mm",
+      "blocks": true
+    },
+    {
+      "id": "j2-collar-takeup",
+      "claim": "Collar wire plan covers the braid's path, plus reserve",
+      "status": "fail",
+      "detail": "plan 1.45 m vs the braid's path: 3 strands × 420 mm × 1.35 = 1.7 m",
+      "blocks": true
+    },
+    {
+      "id": "j2-bail-bore",
+      "claim": "The bail bore clears the braided collar and its clearance",
+      "status": "pass",
+      "detail": "bore 3.6 mm (coil Ø 6 − 2 × 1.2) vs bundle 1.8 mm + 0.6 mm",
+      "blocks": true
+    },
+    {
+      "id": "j2-bail-wire",
+      "claim": "The bail uses 1.0 mm wire or more so it cannot ovalise under the pendant",
+      "status": "pass",
+      "detail": "bail wire 1.2 mm vs 1.0 mm minimum for a 14 mm stone",
+      "blocks": true
+    },
+    {
+      "id": "j2-joint-wraps",
+      "claim": "The bail-to-bezel join has three contact wraps on each leg, without solder",
+      "status": "pass",
+      "detail": "3 wrap(s) per leg, 57.7 mm of binding wire; solder would soften the annealed coil",
+      "blocks": true
+    },
+    {
+      "id": "j2-bezel-cover",
+      "claim": "Four binds seat the stone without crossing its face",
+      "status": "pass",
+      "detail": "4 binds over 37.96 mm of oval perimeter; 48 mm of tails",
+      "blocks": true
+    },
+    {
+      "id": "j2-pendant-depth",
+      "claim": "The pendant lies within 3 mm of the chest",
+      "status": "pass",
+      "detail": "2.2 mm deep vs 3 mm limit",
+      "blocks": true
+    },
+    {
+      "id": "j2-anneal-plan",
+      "claim": "The wire is annealed often enough for a coil this tight",
+      "status": "pass",
+      "detail": "9 anneals at every 30 mm over 295.2 mm of worked wire",
+      "blocks": true
+    },
+    {
+      "id": "j2-quality-finish",
+      "claim": "Patina comes after every cut, pickle after every anneal, and no solder is used",
+      "status": "pass",
+      "detail": "file → anneal → pickle → bind → coil → wrap-lock → burnish → braid → patina → wax; a patina before the last cut is a rework",
+      "blocks": true
+    },
+    {
+      "id": "j2-mass",
+      "claim": "The piece stays under its 35 g wear limit",
+      "status": "pass",
+      "detail": "5.8 g vs 35 g",
+      "blocks": true
+    },
+    {
+      "id": "j2-skin-statement",
+      "claim": "Contact is stated and the care card is part of the design",
+      "status": "pass",
+      "detail": "42 cm of collar in contact; care card states green marking and no nickel — an assumption about a wearer, not a measurement",
+      "blocks": false
+    }
+  ],
+  "flaws": [
+    {
+      "id": "flaw-j2-collar-takeup",
+      "title": "Collar wire plan covers the braid's path, plus reserve",
+      "evidence": "plan 1.45 m vs the braid's path: 3 strands × 420 mm × 1.35 = 1.7 m",
+      "checkId": "j2-collar-takeup"
+    }
+  ],
+  "remedies": [
+    {
+      "id": "bail-wider",
+      "label": "Coil the bail over a 6 mm mean diameter",
+      "target": "j2-bail-bore",
+      "change": "bore 1.6 → 3.6 mm; adds 0.58 g",
+      "accepted": true,
+      "why": "clears j2-bail-bore (bore 3.6 mm (coil Ø 6 − 2 × 1.2) vs bundle 1.8 mm + 0.6 mm); adds 0.2 g",
+      "addedMassG": 0.2
+    },
+    {
+      "id": "collar-two-strand",
+      "label": "Braiding two strands instead of three",
+      "target": "j2-bail-bore",
+      "change": "bundle 1.8 → 1.2 mm; changes the stated design",
+      "accepted": false,
+      "why": "leaves j2-bail-bore failing (bore 1.6 mm (coil Ø 4 − 2 × 1.2) vs bundle 1.2 mm + 0.6 mm)",
+      "addedMassG": -1.2
+    },
+    {
+      "id": "bail-thinner",
+      "label": "Use 0.8 mm wire for the bail instead",
+      "target": "j2-bail-bore",
+      "change": "bore 1.6 → 2.4 mm, exactly at the limit; the bail is weaker",
+      "accepted": false,
+      "why": "introduces 1 new blocking failure(s): bail wire 0.8 mm vs 1.0 mm minimum for a 14 mm stone",
+      "addedMassG": -0.4
+    },
+    {
+      "id": "joint-three-wraps",
+      "label": "Three contact wraps on each leg",
+      "target": "j2-joint-wraps",
+      "change": "2 → 3 wraps; adds 60 mm of wire",
+      "accepted": true,
+      "why": "clears j2-joint-wraps (3 wrap(s) per leg, 57.7 mm of binding wire; solder would soften the annealed coil); adds 0 g",
+      "addedMassG": 0
+    },
+    {
+      "id": "joint-one-wrap",
+      "label": "One wrap and a longer tail",
+      "target": "j2-joint-wraps",
+      "change": "1 wrap per leg",
+      "accepted": false,
+      "why": "leaves j2-joint-wraps failing (1 wrap(s) per leg, 32.6 mm of binding wire; solder would soften the annealed coil)",
+      "addedMassG": -0.1
+    },
+    {
+      "id": "joint-solder",
+      "label": "Solder the bail leg instead",
+      "target": "j2-joint-wraps",
+      "change": "removes the wrap; adds solder",
+      "accepted": false,
+      "why": "leaves j2-joint-wraps failing (2 wrap(s) per leg, 45.1 mm of binding wire; solder would soften the annealed coil)",
+      "addedMassG": 0
+    }
+  ],
+  "chosenRemedy": "bail-wider, joint-three-wraps",
+  "configurations": [
+    {
+      "id": "cfg2-polished",
+      "name": "Polished",
+      "parts": [
+        "bezel",
+        "bail",
+        "collar"
+      ],
+      "comfortC": null,
+      "note": "Burnished, waxed, no patina"
+    },
+    {
+      "id": "cfg2-patina",
+      "name": "Dark patina",
+      "parts": [
+        "bezel",
+        "bail",
+        "collar"
+      ],
+      "comfortC": null,
+      "note": "20 s dip after the last cut"
+    },
+    {
+      "id": "cfg2-cord",
+      "name": "Cord swap",
+      "parts": [
+        "bezel",
+        "bail",
+        "cord"
+      ],
+      "comfortC": null,
+      "note": "Bail bore takes a 2 mm cord"
+    }
+  ],
+  "construction": [
+    "Cut 199.8 mm of 0.8 mm round for the bezel; file both ends flat.",
+    "Anneal the bezel every 30 mm — 9 stops over the worked wire — then pickle and rinse.",
+    "Bind the 14 × 10 mm oval 4 times over its 37.96 mm perimeter; keep the binds off the face.",
+    "Coil 4 turns of 1.2 mm wire at a 6 mm mean diameter: 18.85 mm per turn, bore 3.6 mm.",
+    "Wrap-lock the bail legs through the bezel top — 3 contact wraps per leg, 57.7 mm of binding wire. No solder.",
+    "Burnish the bezel and the bail, then cut the braid: 3 strands of 0.6 mm at 420 mm.",
+    "Braid the collar and wrap-lock both terminals; check the braid bundle (1.8 mm) passes the bail bore.",
+    "Patina on three offcuts at 10, 20 and 40 s, neutralise, wax, then finish the piece to the offcut you chose."
+  ],
+  "failurePoints": [
+    {
+      "id": "fp2-bore",
+      "risk": "The braid does not pass the bail and the pendant will not hang",
+      "likelihood": "low",
+      "mitigation": "Bore 3.6 mm against a 1.8 mm bundle; coil over a larger form, not thinner wire."
+    },
+    {
+      "id": "fp2-joint",
+      "risk": "The bail leg works loose in wear",
+      "likelihood": "low",
+      "mitigation": "3 contact wraps per leg, burnished flat; solder is not available after annealing."
+    },
+    {
+      "id": "fp2-bezel",
+      "risk": "A bind crosses the stone's face",
+      "likelihood": "medium",
+      "mitigation": "Four binds at the 45° points over 37.96 mm; file each seat before binding."
+    },
+    {
+      "id": "fp2-patina",
+      "risk": "Patina darkens the coil and hides the turns",
+      "likelihood": "medium",
+      "mitigation": "Dip three offcuts first; keep 10 / 20 / 40 s as the reference set and choose before the piece is dipped."
+    },
+    {
+      "id": "fp2-work",
+      "risk": "The 1.2 mm bail wire snaps at the last turn",
+      "likelihood": "low",
+      "mitigation": "Anneal every 30 mm and coil on a mandrel, not by hand."
+    }
+  ],
+  "accepted": false
+}

@@ -1,0 +1,116 @@
+{
+  "kind": "workshop-fashion-variant",
+  "id": "fashion-v3-retained",
+  "parent": "fashion-v2-corrected",
+  "identity": {
+    "domain": "fashion",
+    "title": "Modular winter coat, Mk 1"
+  },
+  "axes": {
+    "generation": 1,
+    "stage": "retained",
+    "version": 1,
+    "temperatureC": 0,
+    "interfaceMm": 30,
+    "colorway": "sand",
+    "configuration": "shell"
+  },
+  "changedAxes": [
+    "colorway",
+    "stage",
+    "temperatureC"
+  ],
+  "axisChanges": {
+    "colorway": {
+      "from": "moss",
+      "to": "sand"
+    },
+    "stage": {
+      "from": "corrected",
+      "to": "retained"
+    },
+    "temperatureC": {
+      "from": 5,
+      "to": 0
+    }
+  },
+  "classification": "retained",
+  "stage": 3,
+  "version": 1,
+  "generation": 1,
+  "accepted": true,
+  "checks": {
+    "total": 14,
+    "pass": 14,
+    "fail": 0,
+    "failures": [],
+    "blockingFailures": []
+  },
+  "mass": {
+    "totalMassG": 1421.2,
+    "limitG": 1800,
+    "withinLimit": true
+  },
+  "lessons": [],
+  "drawing": {
+    "view": "front",
+    "viewLabel": "Front",
+    "variant": "sand",
+    "configuration": "shell",
+    "hash": "b82f987b",
+    "width": 420,
+    "height": 560,
+    "geometry": [
+      {
+        "id": "q-half-bust",
+        "label": "Half bust",
+        "value": 560,
+        "unit": "mm",
+        "source": "quantity q-half-bust"
+      },
+      {
+        "id": "q-body-length",
+        "label": "Body length",
+        "value": 1150,
+        "unit": "mm",
+        "source": "quantity q-body-length"
+      },
+      {
+        "id": "drawing-q2-capelet-hem",
+        "label": "Capelet hem",
+        "value": 1100,
+        "unit": "mm",
+        "source": "drawing default 1,100 mm"
+      },
+      {
+        "id": "drawing-q2-capelet-depth",
+        "label": "Capelet fall",
+        "value": 290,
+        "unit": "mm",
+        "source": "drawing default 290 mm"
+      },
+      {
+        "id": "drawing-q2-armhole-arc",
+        "label": "Armhole arc",
+        "value": 231.8,
+        "unit": "mm",
+        "source": "drawing default 231.8 mm"
+      },
+      {
+        "id": "drawing-q2-gather-ratio",
+        "label": "Neck gather",
+        "value": 1,
+        "unit": ":1",
+        "source": "drawing default 1:1"
+      }
+    ]
+  },
+  "artifacts": {
+    "variant": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/variant.json",
+    "spec": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/spec.json",
+    "bom": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/bom.json",
+    "mass": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/mass.json",
+    "drawing": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/drawing.svg"
+  },
+  "createdAt": 1797441332788
+}

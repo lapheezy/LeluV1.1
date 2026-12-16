@@ -1,0 +1,69 @@
+[perf] APP_START @ 1043ms
+OK   [5:18:42 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [5:18:42 PM] [ProviderResolver] Trying ScriptedP1
+  metadata: {"provider":"ScriptedP1","priority":1,"promptLength":24}
+OK   [5:18:42 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedP1","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":24,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":13,"toolSchemaBytes":11042,"totalBytes":15213,"estimatedTokens":3804,"estimation":"bytes/4","toolNames":["system_config","tools_catalog","capabilities_list","couture_design","couture_objects","creative_scene3d","creative_build","creative_domains","references_for","creative_export","creative_inspect","references_search","creative_modify"]}
+OK   [5:18:42 PM] [ProviderResolver] Tool couture_design -> ok
+  metadata: {"tool":"couture_design","ok":true,"round":1}
+OK   [5:18:42 PM] [ProviderResolver] ScriptedP1 generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":19,"activeProvider":"scripted"}
+OK   [5:18:42 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [5:18:42 PM] [ProviderResolver] Trying ScriptedP1
+  metadata: {"provider":"ScriptedP1","priority":1,"promptLength":24}
+OK   [5:18:42 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedP1","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":24,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":13,"toolSchemaBytes":11042,"totalBytes":15213,"estimatedTokens":3804,"estimation":"bytes/4","toolNames":["system_config","tools_catalog","capabilities_list","couture_design","couture_objects","creative_scene3d","creative_build","creative_domains","references_for","creative_export","creative_inspect","references_search","creative_modify"]}
+OK   [5:18:42 PM] [ProviderResolver] Tool sandbox_read -> failed
+  metadata: {"tool":"sandbox_read","ok":false,"round":1}
+OK   [5:18:42 PM] [ProviderResolver] ScriptedP1 generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":20,"activeProvider":"scripted"}
+✔ every registered tool carries non-empty capability-family metadata (2.716914ms)
+✔ template scopes fit each job; no template gets everything (2.836335ms)
+✔ creative.build describes and profiles all nine builders (0.56442ms)
+✔ tools.catalog returns structured, scoped metadata through the real dispatcher (19.680212ms)
+✔ scope filters offered schemas and request hints without leaking engineering tools (23.022073ms)
+✔ real dispatch executes in-scope tools with structured results (15.400137ms)
+✔ out-of-scope dispatch is refused for a narrow agent, in-scope goes through, and approval cannot lift scope (1.196397ms)
+✔ request capabilityScope travels through ProviderResolver into offered schemas and dispatch (28.928665ms)
+✔ forge.approve stays gated and cannot be lifted by an agent scope (0.588963ms)
+[perf] APP_START @ 979ms
+✔ fashion variation tool chains three variants through the real dispatcher and writes real files (16.749689ms)
+✔ jewellery variation tool chains three variants through the real dispatcher and writes real files (7.554041ms)
+✔ flagship product and variant tools run through the real dispatcher and keep the product identity (10.380975ms)
+✔ new families reach only fitting agent scopes and hints offer the new tools (9.889881ms)
+✔ out-of-scope calls to the new tools are refused through the real dispatcher, even with an approval id (0.788561ms)
+✔ templates copy the new scopes to agents (0.55165ms)
+[perf] APP_START @ 1074ms
+[CosmosTools] cosmos.workspace was not registered: a tool named "cosmos.workspace" already exists
+[CosmosTools] cosmos.map was not registered: a tool named "cosmos.map" already exists
+[CosmosTools] cosmos.inspect was not registered: a tool named "cosmos.inspect" already exists
+[InterfaceCompositionTools] interface.list was not registered: a tool named "interface.list" already exists
+[InterfaceCompositionTools] interface.open was not registered: a tool named "interface.open" already exists
+[InterfaceCompositionTools] interface.compose was not registered: a tool named "interface.compose" already exists
+[NeuralMapTools] neural.inspect was not registered: a tool named "neural.inspect" already exists
+[NeuralMapTools] neural.search was not registered: a tool named "neural.search" already exists
+[UsageTools] usage.report was not registered: a tool named "usage.report" already exists
+[UsageTools] resources.control was not registered: a tool named "resources.control" already exists
+[UsageTools] agents.converse was not registered: a tool named "agents.converse" already exists
+[NeuralMapSteward] neural.view was not registered: a tool named "neural.view" already exists
+[NeuralMapSteward] development.diagnose was not registered: a tool named "development.diagnose" already exists
+[NeuralMapSteward] development.cycle was not registered: a tool named "development.cycle" already exists
+[NeuralMapSteward] development.research was not registered: a tool named "development.research" already exists
+[NeuralMapSteward] development.decide was not registered: a tool named "development.decide" already exists
+[CoutureTools] couture.design was not registered: a tool named "couture.design" already exists
+[CoutureTools] couture.objects was not registered: a tool named "couture.objects" already exists
+[integrity] 283 definitions, 252 executors, 31 definitions without executor
+✔ re-registrations never lower a tool's risk level or swap one registrar's tool for another's (3.972988ms)
+✔ every registered tool id is unique and the dispatch table has no blank ids (0.306367ms)
+✔ registry ↔ executor coverage is reported, and executors never lack a definition (1.196107ms)
+✔ this probe covers exactly the registrars Bootstrap calls (0.814293ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4181.014615

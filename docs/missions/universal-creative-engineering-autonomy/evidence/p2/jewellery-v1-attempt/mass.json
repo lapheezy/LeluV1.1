@@ -1,0 +1,29 @@
+{
+  "variantId": "jewellery-v1-attempt",
+  "parent": null,
+  "identity": {
+    "domain": "jewelry",
+    "title": "Coiled bail pendant, Mk 2"
+  },
+  "totalMassG": 5.5,
+  "limitG": 35,
+  "withinLimit": true,
+  "totalQuantity": {
+    "id": "q2-total-mass",
+    "label": "Total copper mass",
+    "value": 5.5,
+    "unit": "g",
+    "basis": "derived",
+    "formula": "collar + bezel + bail + join"
+  },
+  "massQuantities": [
+    {
+      "id": "q2-total-mass",
+      "label": "Total copper mass",
+      "value": 5.5,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "collar + bezel + bail + join"
+    }
+  ]
+}
