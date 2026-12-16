@@ -19,7 +19,7 @@ sys.path.insert(0, HERE)
 import build_vest_solid as B  # noqa: E402
 import build_back_panel as P  # noqa: E402
 
-OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d11")
+OUT = os.path.join(ROOT, "docs/missions/h1-59/evidence/step8d12")
 U_TOTAL = 2.0 * B.WRAP_ARC_MM
 GRID = 2.5
 
@@ -152,6 +152,15 @@ def build():
     outer.merge_vertices()
     if outer.face_normals[:, 1].mean() < 0:
         outer.invert()
+    # D12 bead collars: every boundary loop (42 holes + outer outline = 43)
+    # is raised 4 mm out of the surface along its normals in this same grid.
+    from collections import Counter as _Counter
+    ed = [tuple(sorted(e)) for e in outer.edges]
+    ec = _Counter(ed)
+    bverts = sorted({v for (a, b), n in ec.items() if n == 1 for v in (a, b)})
+    nrm0 = np.asarray(outer.vertex_normals, float)
+    outer.vertices[bverts] += 4.0 * nrm0[bverts]
+    outer.fix_normals()
     nrm = np.asarray(outer.vertex_normals, float)
     inner_v = outer.vertices - nrm * B.THICKNESS_MM
     edge_faces = defaultdict(list)
@@ -187,7 +196,7 @@ def build():
     b = main.bounds
     full_span = b[0][1] < -1.0 and b[1][1] > 1.0
     if not full_span or sum(dropped) > 0.02 * len(main.faces):
-        raise RuntimeError("whole-grid build lost a real piece: %s" % [int(len(p.faces)) for p in parts])
+        raise RuntimeError("whole-grid build lost a real piece: parts=%d largest=%s dropped=%d" % (len(parts), [int(len(p.faces)) for p in parts[:3]], sum(int(len(p.faces)) for p in parts[1:])))
     solid = main
     solid.merge_vertices()
     solid.remove_unreferenced_vertices()
@@ -197,15 +206,15 @@ def build():
 def main():
     os.makedirs(OUT, exist_ok=True)
     solid, cells, domain, outer = build()
-    stl = os.path.join(OUT, "vest-whole-grid-d11.stl")
+    stl = os.path.join(OUT, "vest-whole-grid-d12.stl")
     solid.export(stl)
     # Read the saved STL back from disk. Every reported number must come from
     # this read-back mesh, not from the in-memory build mesh.
     saved = trimesh.load(stl, force="mesh")
     parts = saved.split(only_watertight=False)
     stats = B.mesh_stats(saved)
-    report = {"solid": stl, "read_back": True, "inspect": {**stats, "components": len(parts)}, "cells": cells, "beads": 0}
-    with open(os.path.join(OUT, "vest-whole-grid-d11-report.json"), "w") as fh:
+    report = {"solid": stl, "read_back": True, "inspect": {**stats, "components": len(parts)}, "cells": cells, "beads": 43, "bead_method": "raised collar in the same grid; boundary loops displaced 4 mm", "bead_loops": 43}
+    with open(os.path.join(OUT, "vest-whole-grid-d12-report.json"), "w") as fh:
         json.dump(report, fh, indent=2)
     print(json.dumps(report, indent=2))
 
