@@ -1,0 +1,227 @@
+{
+  "kind": "reference-record",
+  "id": "reference-vest-h1-58",
+  "family": "slime-vest",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "image": {
+    "path": "docs/missions/h1-58/reference/lelu-vest-sheet.png",
+    "widthPx": 1894,
+    "heightPx": 3904,
+    "sha256": "129a689c441d185158e9ed6223e02f5284a1e35784467b1af2627389bfba02de"
+  },
+  "supportFiles": [
+    {
+      "path": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+      "widthPx": 624,
+      "heightPx": 825,
+      "sha256": "ecfdd29cb32e1a720360eb96227b5188a972ffc539855d3229c85cff9b5ba7e1",
+      "role": "clean binary vest mask (right half of lelu-vest-mask-clean.png, offset x=640)"
+    }
+  ],
+  "stated": {
+    "chestWidthMm": {
+      "value": 405,
+      "unit": "mm",
+      "source": "P4 brief (owner-stated measure): vest chest width 405 mm",
+      "confidence": "high",
+      "note": "Stated anchor for scale. The widest solid row of the clean mask is 585 px, giving 0.6923 mm per pixel."
+    }
+  },
+  "measured": {
+    "anchorSpanPx": {
+      "value": 585,
+      "unit": "px",
+      "source": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+      "confidence": "high",
+      "method": "widest foreground span across mask rows; row 285 of 825",
+      "note": "The stated 405 mm chest width is anchored to this pixel span."
+    },
+    "scaleMmPerPx": {
+      "value": 0.6923,
+      "unit": "mm/px",
+      "source": "stated.chestWidthMm 405 mm / measured.anchorSpanPx 585 px",
+      "confidence": "high",
+      "method": "405 / 585 = 0.6923076923076923; rounded to 4 decimals",
+      "note": "Scale comes only from the stated anchor and the measured pixel span."
+    },
+    "silhouetteWidthPx": {
+      "value": 624,
+      "unit": "px",
+      "source": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+      "confidence": "high",
+      "method": "foreground bounding box x=0..623"
+    },
+    "silhouetteHeightPx": {
+      "value": 825,
+      "unit": "px",
+      "source": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+      "confidence": "high",
+      "method": "foreground bounding box y=0..824"
+    },
+    "silhouetteWidthMm": {
+      "value": 432,
+      "unit": "mm",
+      "source": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png + measured.scaleMmPerPx",
+      "confidence": "medium",
+      "method": "624 px x 0.6923 mm/px",
+      "note": "Includes the side buckles and edge of the cropped garment; not a flat-lay measurement."
+    },
+    "silhouetteHeightMm": {
+      "value": 571.15,
+      "unit": "mm",
+      "source": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png + measured.scaleMmPerPx",
+      "confidence": "medium",
+      "method": "825 px x 0.6923 mm/px",
+      "note": "Includes shoulder straps and hem drips. The image is a worn front view, not a flat-lay."
+    },
+    "openingCount": {
+      "value": 18,
+      "unit": "openings",
+      "source": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+      "confidence": "medium",
+      "method": "enclosed background regions in the foreground mask with area >= 200 px",
+      "note": "Front view only. Counted from the clean mask; it does not include the back."
+    }
+  },
+  "unknown": {
+    "torsoCircumferenceMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front view",
+      "confidence": "unknown",
+      "reason": "The front view gives a chest width, not a full torso circumference.",
+      "howToSettle": "Measure the chest circumference on the physical vest or model."
+    },
+    "vestDepthMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front view",
+      "confidence": "unknown",
+      "reason": "Only on the H1-59 branch; current branch reference evidence does not hold it. H1-59 PHASE-5B-SOLID.md gives 202.5 mm (0.5 x chest width); marked unknown for now.",
+      "howToSettle": "Measure the physical vest depth or take a side photograph with a scale.",
+      "onlyOnH159": true
+    },
+    "wallThicknessMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front view",
+      "confidence": "unknown",
+      "reason": "Only on the H1-59 branch; current branch reference evidence does not hold it. H1-59 PHASE-5B-SOLID.md and PHASE-8A-WRAPPED-BACK.md give 3.5 mm and 1.5 mm wall variants; marked unknown for now.",
+      "howToSettle": "Section a sample or measure the wall with a caliper.",
+      "onlyOnH159": true
+    },
+    "backOpeningCount": {
+      "value": null,
+      "unit": "openings",
+      "source": "reference front mask",
+      "confidence": "unknown",
+      "reason": "Only on the H1-59 branch; current branch reference evidence does not hold it. H1-59 PHASE-8A-WRAPPED-BACK.md gives 14 back openings; the current branch mask is front-only; marked unknown for now.",
+      "howToSettle": "Count openings on a back-view mask or the physical back panel.",
+      "onlyOnH159": true
+    },
+    "backArcMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front view",
+      "confidence": "unknown",
+      "reason": "Only on the H1-59 branch; current branch reference evidence does not hold it. H1-59 PHASE-8A-WRAPPED-BACK.md gives a 490 mm wrapped back arc; marked unknown for now.",
+      "howToSettle": "Measure the back arc on the physical vest or an accepted 3D model.",
+      "onlyOnH159": true
+    },
+    "centreFrontLengthMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front mask",
+      "confidence": "unknown",
+      "reason": "The front silhouette height includes shoulder straps and hem drips; the centre-front hem length is not separated by plain pixel measurement.",
+      "howToSettle": "Measure centre front from shoulder neck point to hem on a flat-lay."
+    },
+    "nodeCountTotal": {
+      "value": null,
+      "unit": "nodes",
+      "source": "reference sheet",
+      "confidence": "unknown",
+      "reason": "The sheet shows front nodes and a back panel, but total node count needs visual interpretation, not plain pixel measurement.",
+      "howToSettle": "Count the physical nodes or use an accepted reference reading."
+    },
+    "nodeDiameterMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front view",
+      "confidence": "unknown",
+      "reason": "Node diameter is not a plain pixel extent from this worn front view.",
+      "howToSettle": "Measure one node with calipers on the physical vest."
+    },
+    "coreNodeDiameterMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front view",
+      "confidence": "unknown",
+      "reason": "The core dock is a vertical lozenge; one diameter does not describe it and is not measured here.",
+      "howToSettle": "Measure the core dock width and height on the physical vest."
+    },
+    "webPitchMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front mask",
+      "confidence": "unknown",
+      "reason": "The web is irregular, so a single pitch is not a plain pixel measurement.",
+      "howToSettle": "Trace the web openings on a flat-lay and derive pitch from the traced cells."
+    },
+    "strandWidthMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front view",
+      "confidence": "unknown",
+      "reason": "Strand width varies across the worn, curved web; it is not a plain pixel measurement.",
+      "howToSettle": "Measure strand widths on a flat-lay photograph with a scale bar."
+    },
+    "gelThicknessMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front view",
+      "confidence": "unknown",
+      "reason": "Front view does not show gel thickness; H1-59 wall values are not adopted here.",
+      "howToSettle": "Measure a cut strand section or a flat-lay edge with a caliper."
+    },
+    "closureCount": {
+      "value": null,
+      "unit": "closures",
+      "source": "reference front view",
+      "confidence": "unknown",
+      "reason": "One buckle is visible per side in the front view, but the total closure count is not a plain pixel measurement.",
+      "howToSettle": "Count the closures on the physical vest."
+    },
+    "ledZones": {
+      "value": null,
+      "unit": "zones",
+      "source": "reference sheet",
+      "confidence": "unknown",
+      "reason": "The sheet shows six state colour names, but visible LED zones on the garment are not a plain pixel count.",
+      "howToSettle": "Inspect the physical garment or an accepted electronics specification."
+    },
+    "hapticCount": {
+      "value": null,
+      "unit": "actuators",
+      "source": "reference sheet",
+      "confidence": "unknown",
+      "reason": "Haptic actuators are not visible in the reference image.",
+      "howToSettle": "Inspect the physical garment or an accepted electronics specification."
+    },
+    "batteryMah": {
+      "value": null,
+      "unit": "mAh",
+      "source": "reference sheet",
+      "confidence": "unknown",
+      "reason": "Battery capacity is not visible in the reference image.",
+      "howToSettle": "Read the physical battery label or an accepted electronics specification."
+    }
+  },
+  "notes": [
+    "Reference image is the existing LÉLU Slime Vest product sheet in docs/missions/h1-58/reference/; no new image was fetched.",
+    "All vest values in this proof come from the reference files held in this branch plus the stated 405 mm anchor.",
+    "Stated chest width is the only stated measure and is the scale anchor.",
+    "Measured values come from plain pixel work on the current-branch mask; no vision model or H1-59 value is used.",
+    "H1-59-only values (depth 202.5 mm, wall 1.5/3.5 mm, 14 back openings, 490 mm back arc) stay unknown in this record."
+  ]
+}

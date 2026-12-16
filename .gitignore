@@ -158,6 +158,8 @@ reference/
 # readings, no photographs. Re-include that one path so the cache rule above
 # still hides reference caches everywhere else.
 !docs/missions/h1-58/reference/
+# P4 Reference.ts and Spec.ts are source modules, not reference caches.
+!src/core/projects/reference/
 deploy/neko/local/ca-bundle.crt
 
 # Playwright browsers installed for one capture attempt; rebuildable, never committed.

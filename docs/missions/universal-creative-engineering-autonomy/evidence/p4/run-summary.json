@@ -1,0 +1,140 @@
+{
+  "kind": "p4-proof-run",
+  "date": "2026-12-16",
+  "files": {
+    "vestRecord": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/vest-reference-record.json",
+    "pendantRecord": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-reference-record.json",
+    "vestSpec": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/vest-spec.json",
+    "pendantSpec": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-spec.json",
+    "vestOverlay": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/vest-overlay.png",
+    "pendantOverlay": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-overlay.png"
+  },
+  "overlays": {
+    "vest": {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/vest-overlay.png",
+      "widthPx": 624,
+      "heightPx": 825,
+      "source": "traced vest mask outline"
+    },
+    "pendant": {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-overlay.png",
+      "widthPx": 1300,
+      "heightPx": 1780,
+      "source": "traced pendant copper silhouette"
+    }
+  },
+  "records": {
+    "vest": {
+      "stated": [
+        "chestWidthMm"
+      ],
+      "measured": [
+        "anchorSpanPx",
+        "scaleMmPerPx",
+        "silhouetteWidthPx",
+        "silhouetteHeightPx",
+        "silhouetteWidthMm",
+        "silhouetteHeightMm",
+        "openingCount"
+      ],
+      "unknown": [
+        "torsoCircumferenceMm",
+        "vestDepthMm",
+        "wallThicknessMm",
+        "backOpeningCount",
+        "backArcMm",
+        "centreFrontLengthMm",
+        "nodeCountTotal",
+        "nodeDiameterMm",
+        "coreNodeDiameterMm",
+        "webPitchMm",
+        "strandWidthMm",
+        "gelThicknessMm",
+        "closureCount",
+        "ledZones",
+        "hapticCount",
+        "batteryMah"
+      ],
+      "h159OnlyUnknown": [
+        "vestDepthMm",
+        "wallThicknessMm",
+        "backOpeningCount",
+        "backArcMm"
+      ]
+    },
+    "pendant": {
+      "stated": [],
+      "measured": [
+        "bodyWidthPx",
+        "bodyHeightPx",
+        "heightToWidthRatio",
+        "bodyWidthToHeightRatio",
+        "bezelLeftWidthPx",
+        "bezelRightWidthPx",
+        "bezelWidthAtShoulderPx",
+        "bodyWidthAtBezelScanPx",
+        "bezelWidthToBodyWidthRatio"
+      ],
+      "unknown": [
+        "heightMm",
+        "widthMm",
+        "depthMm",
+        "wallThicknessMm",
+        "bezelWidthMm",
+        "insetThicknessMm",
+        "teardropHeightMm",
+        "teardropWidthMm",
+        "shellDepthMm",
+        "wallMm",
+        "displayDiaMm",
+        "sensorCount",
+        "sensorPadDiaMm",
+        "sensorSpacingMm",
+        "bailBoreMm",
+        "chainLengthMm",
+        "chainWireMm",
+        "batteryMah",
+        "ledCount",
+        "massG"
+      ]
+    }
+  },
+  "specs": {
+    "vest": {
+      "flagshipId": "slime-vest",
+      "hash": "48214550",
+      "validation": {
+        "ok": true,
+        "refused": false,
+        "issues": []
+      },
+      "fieldCount": 14,
+      "referenceFields": 1,
+      "chosenDefaults": 13,
+      "productFindings": [
+        {
+          "severity": "minor",
+          "where": "standards"
+        }
+      ]
+    },
+    "pendant": {
+      "flagshipId": "eeg-pendant",
+      "hash": "9844569c",
+      "validation": {
+        "ok": true,
+        "refused": false,
+        "issues": []
+      },
+      "fieldCount": 14,
+      "referenceFields": 0,
+      "chosenDefaults": 14,
+      "productFindings": [
+        {
+          "severity": "minor",
+          "where": "standards"
+        }
+      ]
+    }
+  }
+}
