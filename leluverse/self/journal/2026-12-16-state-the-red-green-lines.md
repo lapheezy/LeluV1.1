@@ -2,7 +2,7 @@
 date: 2026-12-16
 title: State the red/green lines in the brief and score only those lines
 by: Freebuff
-commits: pending
+commits: 2e4e7554
 playbooks: h1-33-offline-local-runtime
 ---
 
