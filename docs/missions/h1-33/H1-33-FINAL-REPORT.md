@@ -8,7 +8,7 @@
 | 2 | Zero-credential engineering run with keys removed and cloud rungs off | **PASS** |
 | 3 | Shape-enforced replies and three-arm test power | **PASS** |
 | 4 | Lesson transfer on tasks 16 and 34 (task 10 frozen rerun missed bar, moved out); negative batches recorded | **PASS** |
-| 5 | KnowledgeGraph removal | **FAIL** |
+| 5 | KnowledgeGraph removal | **PASS** |
 | 6 | One frozen lesson version across the accepted transfer tasks (16 and 34); task 10 rerun on it missed bar | **PASS** |
 | 7 | Evidence package saved (JSON, logs, generated tests, HTML, journal) | **PASS** |
 | 8 | Self-execution: her workflow fixes real code | **PASS** (thin) |
@@ -17,7 +17,7 @@
 | 11 | Fresh full suite compared with the H1.32 baseline | **PASS** |
 | 12 | Commits and pushes | **PASS** |
 
-**H1.33 is not complete:** item 5 (KnowledgeGraph removal) is still not done and item 8 (self-execution) remains thin. Lesson transfer is accepted on **tasks 16 and 34 only**, both on frozen harness `12085ed1` and lesson-09 body `86ff439d` (items 4 and 6 PASS); the frozen rerun of task 10 **missed the bar** (control 5/5 = 1.00, lesson 5/5 = 1.00, gap 0.00, NOT PASS), so task 10 is moved out of the accepted set. Pictures were visually checked for parts 41–44 (item 9 PASS).
+**H1.33 now has all 12 items PASS**, with item 8 (self-execution) still thin. Item 5 (KnowledgeGraph removal) is done in commit `08897418`; `npx tsc --noEmit` exits 0, the focused cognition/sync/persistence suites pass 319/319, and the post-removal full suite is 4,267 tests, 4,219 pass, 15 fail, 33 skipped (exit 1; all 15 failures are the pre-existing names from item 11). Lesson transfer is accepted on **tasks 16 and 34 only**, both on frozen harness `12085ed1` and lesson-09 body `86ff439d` (items 4 and 6 PASS); the frozen rerun of task 10 **missed the bar** (control 5/5 = 1.00, lesson 5/5 = 1.00, gap 0.00, NOT PASS), so task 10 is moved out of the accepted set. Pictures were visually checked for parts 41–44 (item 9 PASS).
 
 ## 1. Real local runtime behind `ReasonFn`, free weights only
 
@@ -65,9 +65,24 @@ Trial evidence: [lesson-trial-h1-41-final-task16.json](evidence/lesson-trial-h1-
 
 ## 5. KnowledgeGraph removal
 
-**FAIL.** Not done. `src/core/cognition/KnowledgeGraph.ts` is still present (350 lines) and is still imported by `src/core/cognition/CognitiveCore.ts` and `src/core/sync/AuthorityAdapters.ts` / `SupabaseContinuityTransport.ts`; the last commit touching the file is `556e44a7` ("Mediate eight persistence domains..."), and no removal commit exists on this branch. No proof of removal can be linked because none was made.
+**PASS.** Removed in commit `088974186d18f5fa53ac22a465615b313c737bd9` (`08897418`, "Remove the knowledge graph store and sync authority"):
 
-Evidence: [KnowledgeGraph.ts](../../../src/core/cognition/KnowledgeGraph.ts), [CognitiveCore.ts](../../../src/core/cognition/CognitiveCore.ts), `git log --oneline --all -- src/core/cognition/KnowledgeGraph.ts`.
+- Deleted `src/core/cognition/KnowledgeGraph.ts` (350 lines) and removed its import/field/construction from `src/core/cognition/CognitiveCore.ts`, its `knowledgeGraph` adapter and list entry from `src/core/sync/AuthorityAdapters.ts`, its envelope re-export and `lelu_sync_knowledge_graph` mapping from `src/core/sync/SupabaseContinuityTransport.ts`, its authority from `src/core/sync/ContinuityTypes.ts`, and its owner/key from the neural-map inventory (`src/core/persistence/domainInventory.ts`, `AutonomyDomainAccess.ts`).
+- Graph-only code removed too: `CognitiveCore.connect()`, `state().connections`, `CognitionRuntime.nodes()`, graph-only test cases and graph-only checks in the verification scripts; the `verify-offline-recovery` playbook and script now prove the remaining stores only. No unrelated authority, KvStore, continuity signal or headless/browser storage path was weakened: projects, conversations, knowledge, spatialObjects and cosmosNavigation remain.
+- `CognitiveCore.state().nodes` now projects the existing workspace observations through `WorkspaceManager.observationNodes(conversationId)` with the same conversation filtering; `observe()` ensures the default `core` workspace exists when called before `initialize()`. Context, deletion and UI paths keep their observation behaviour without a separate graph store.
+- Tests naming the graph were deleted only when graph-only (`continuity-sync` reconciliation test, `local-only-operation` graph persistence test); non-graph coverage was kept: `supabase-continuity-transport` document retry now uses `spatialObjects`, `h1-3-provider-mediation` uses a generic mediated probe, and `h1-4-internal-autonomy-access` uses the neural-map view key `lelu.neural.multiverse.views.v1`. No test names `KnowledgeGraph`, `knowledgeGraph` or `lelu.cognition.knowledge.v1` remain.
+
+**Old data:** values saved under the old local key `lelu.cognition.knowledge.v1` (and its provider copy `persistence.lelu.cognition.knowledge.v1`) are left in place and are no longer read or written by any code. The old cloud `user_preferences` row with `preference_key = lelu_sync_knowledge_graph` is also left in place and is no longer pulled or pushed because the mapping is removed. Existing continuity sidecar records with the retired `knowledgeGraph` authority are dropped on load by the existing sanitizer (the authority is no longer in `CONTINUITY_AUTHORITIES`); if such records were the only ones in a sidecar, the sanitizer's normal missing-record recovery path applies.
+
+**Proof:** [item5-grep-proof.log](evidence/item5-grep-proof.log) records `grep -rnE 'KnowledgeGraph|knowledgeGraph|knowledge_graph|lelu\.cognition\.knowledge\.v1|lelu_sync_knowledge_graph|lelu\.lelu\.cognition\.knowledge\.v1' src tests` returning no matches (exit 1), the same zero matches over `scripts` and `leluverse/self/playbooks`, and `src/core/cognition/KnowledgeGraph.ts` absent. `npx tsc --noEmit` exits **0** ([item5-tsc.log](evidence/item5-tsc.log)).
+
+| targeted suite | tests | pass | fail | exit | log |
+|---|---|---|---|---|---|
+| cognition files | 162 | 162 | 0 | 0 | [item5-cognition-tests.log](evidence/item5-cognition-tests.log) |
+| sync / adapter files | 118 | 118 | 0 | 0 | [item5-sync-adapter-tests.log](evidence/item5-sync-adapter-tests.log) |
+| persistence files | 39 | 39 | 0 | 0 | [item5-persistence-tests.log](evidence/item5-persistence-tests.log) |
+
+**Post-removal full suite:** `npm test > docs/missions/h1-33/evidence/full-suite-item5.log 2>&1` finished with **exit 1**, duration **505,809.27 ms (8.43 min)**, **4,267 tests, 4,219 pass, 15 fail, 33 skipped** ([full-suite-item5.log](evidence/full-suite-item5.log)). The count is 2 lower than the item 11 run because the two graph-only tests were deleted. The 15 failures are exactly the pre-existing list in item 11 (14 leaf entries plus the `streaming writes are coalesced, and a finished turn is durable` parent): **new failures: none**.
 
 ## 6. One frozen lesson version across the accepted transfer tasks
 
@@ -139,6 +154,8 @@ Change: **+241 tests**, **−2 failures**, **33 skipped unchanged**. The tree ha
 
 The failing section prints 14 leaf entries; the parent `streaming writes are coalesced, and a finished turn is durable` is the 15th counted failure, matching earlier baseline logs. Evidence: [full-suite-baseline-compare.log](evidence/full-suite-baseline-compare.log), [full-suite-final24.log](evidence/full-suite-final24.log), [H1-33-VERIFIER-7 §7](H1-33-VERIFIER-7-LOCAL-RUNTIME.md).
 
+**Post-removal rerun (item 5):** after commit `08897418`, `npm test` gave **4,267 tests, 4,219 pass, 15 fail, 33 skipped, exit 1** (505,809.27 ms; [full-suite-item5.log](evidence/full-suite-item5.log)); the failing names are the same 15 listed above, so **no new failures**. The 2-test reduction is the two deleted graph-only tests.
+
 ## 12. Commits and pushes
 
 **PASS.** Original wording was **"local commits only"**; Heru later required every verified piece to be committed and pushed. This branch follows the later requirement: ordinary push only, no force-push. The first final report was accepted and pushed at `29318a2e7b1ebc2b815059f58b555242177071bc`; this PART 44 update (frozen task 10 rerun, picture index, visual check, report update, journal) is committed on top of it and pushed by ordinary push; its commit SHA is in the final reply. Remote branch: `origin/freebuff/84d15a2e8d81d60215320db5`.
@@ -150,6 +167,7 @@ Push history on this branch includes:
 - PART 43: `5d870128..f9e3a0e9` (integration-branch task 34 PASS, journal).
 - Final report: `f9e3a0e9..29318a2e` (accepted record, full suite 4,269 / 4,221 / 15 fail / 33 skipped).
 - PART 44: on top of `29318a2e` (frozen task 10 rerun NOT PASS, moved out of accepted set; pictures/index/visual check; report and journal).
+- Item 5 removal: `3c6828bf..08897418` (KnowledgeGraph module, adapter/transport mapping and graph-only surfaces removed; grep/tsc/targeted/full-suite evidence; journal `2026-12-16-remove-knowledge-graph.md` follows in the report update).
 - Earlier verified pieces on the same branch: `2e4e7554`, `9c03712b`, `8df3037d`, `e88b5cdf`, `86ff439d`, `36f20e89`, `7524c507`, and the H1.33 runtime/offline/repair-loop commits before them.
 
-This PART 44 update, the task 10 evidence, the picture index and the new journal are committed together and pushed by ordinary push; the commit SHA is reported in the final reply. Evidence: `git log --oneline -12`, `git ls-remote origin refs/heads/freebuff/84d15a2e8d81d60215320db5` (returned `29318a2e…` before this update), and the PART 42/43 journal links above.
+Item 5 removal is commit `08897418`; its journal entry (`leluverse/self/journal/2026-12-16-remove-knowledge-graph.md`), this report update and the full-suite log are committed on top of it and pushed by ordinary push; the final commit SHA is reported in the final reply. Evidence: `git log --oneline -12`, `git ls-remote origin refs/heads/freebuff/84d15a2e8d81d60215320db5` (returned `08897418…` before this report update), and the PART 42/43 journal links above.
