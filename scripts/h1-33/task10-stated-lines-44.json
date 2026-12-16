@@ -1,0 +1,16 @@
+[
+  "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+  "bareActionTool('{\"function\":\"repo.acquire\",\"params\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+  "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+  "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+  "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+  "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+  "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+  "bareActionTool('[]') -> null",
+  "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+  "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+  "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+  "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+  "cleanAssistantText('{\"tool\":\"memory.recall\",\"arguments\":{\"query\":\"blockers\"}}') -> \"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+  "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'"
+]

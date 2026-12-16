@@ -1,0 +1,767 @@
+{
+ "at": "2026-12-16T16:50:42.238Z",
+ "label": "h1-44-final-task10",
+ "task": {
+  "id": "task-10",
+  "fix": "0b576c3a0aa15466a26c7a95d86380a37e763e8f",
+  "parent": "4bd7088ee400cdbf09ab4a6b7f2844ce18a2aef8",
+  "path": "src/core/router/ToolMarkup.ts",
+  "testPath": "tests/cognition-context-routing.test.ts",
+  "brief": "The module path is src/core/router/ToolMarkup.ts. The stated lines call these exported names from the good copy: bareActionTool (lines 1, 2, 3, 4, 5, 6, 7, 8), isRawToolMarkup (lines 9, 10, 11), cleanAssistantText (lines 12, 13, 14).\n\nNever show a tool-call payload as her answer, whichever tool it names\n\ncleanAssistantText recognised only browser/research/instagram/search, so a\nprovider that wrote any other of her tools as text (repo.acquire,\nself_operational, memory.recall…) had that JSON displayed as the reply.\nbareActionTool() is strict: the whole reply must parse as action objects\nwith a tool-id-shaped name and an arguments key, so JSON a person asked for\nis left alone. Also adds the Mission 3 regression tests (15) for this,\ntool selection, routing and persistence.\n\nThe public API, same name and signature: export function bareActionTool(text: string): string | null; export function cleanAssistantText(text: string): string.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"\n- bareActionTool('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"self_operational\"\n- bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"\n- bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"\n- bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null\n- bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null\n- bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null\n- bareActionTool('[]') -> null\n- isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true\n- isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true\n- isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true\n- cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"\n- cleanAssistantText('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"\n- cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'",
+  "requirements": [
+   "Never show a tool-call payload as her answer, whichever tool it names",
+   "cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply.",
+   "bareActionTool() is strict: the whole reply must parse as action objects with a tool-id-shaped name and an arguments key, so JSON a person asked for is left alone.",
+   "The public API, same name and signature: export function bareActionTool(text: string): string | null; export function cleanAssistantText(text: string): string.",
+   "The test must assert bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\".",
+   "The test must assert bareActionTool('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"self_operational\".",
+   "The test must assert bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\".",
+   "The test must assert bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\".",
+   "The test must assert bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null.",
+   "The test must assert bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null.",
+   "The test must assert bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null.",
+   "The test must assert bareActionTool('[]') -> null.",
+   "The test must assert isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true.",
+   "The test must assert isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true.",
+   "The test must assert isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true.",
+   "The test must assert cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\".",
+   "The test must assert cleanAssistantText('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\".",
+   "The test must assert cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'."
+  ],
+  "exports": [
+   "isRawToolMarkup",
+   "bareActionTool",
+   "extractToolQuery",
+   "cleanAssistantText"
+  ],
+  "types": [],
+  "expectedLines": [
+   "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+   "bareActionTool('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"self_operational\"",
+   "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+   "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+   "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+   "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+   "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+   "bareActionTool('[]') -> null",
+   "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+   "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+   "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+   "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'"
+  ]
+ },
+ "writer": {
+  "lanes": [
+   {
+    "id": "groq:gpt-oss-120b",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "minOutputTokens": 800,
+    "reasoningEffort": "low"
+   },
+   {
+    "id": "openrouter:nemotron-3-ultra:free",
+    "backend": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "minOutputTokens": 1200
+   },
+   {
+    "id": "openrouter:gemma-4-31b:free",
+    "backend": "openrouter",
+    "model": "google/gemma-4-31b-it:free",
+    "minOutputTokens": 800
+   },
+   {
+    "id": "local:qwen2.5-coder-7b",
+    "backend": "local",
+    "model": "qwen2.5-coder:3b"
+   }
+  ],
+  "lockedLane": {
+   "id": "groq:gpt-oss-120b",
+   "model": "openai/gpt-oss-120b",
+   "backend": "groq"
+  },
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "lanes": [
+    {
+     "id": "groq:gpt-oss-120b",
+     "backend": "groq",
+     "model": "openai/gpt-oss-120b",
+     "minOutputTokens": 800,
+     "reasoningEffort": "low"
+    }
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:1.5b",
+   "localTimeoutMs": 300000,
+   "cloudTimeoutMs": 45000,
+   "allowCloud": true,
+   "localRuntime": "auto"
+  }
+ },
+ "promptCheck": {
+  "lines": [
+   {
+    "line": "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "bareActionTool('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"self_operational\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "bareActionTool('[]') -> null",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "cleanAssistantText('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+    "control": true,
+    "lesson": true
+   },
+   {
+    "line": "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'",
+    "control": true,
+    "lesson": true
+   }
+  ],
+  "controlAll": true,
+  "lessonAll": true
+ },
+ "contract": {
+  "apiSentences": [
+   "The public API, same name and signature: export function bareActionTool(text: string): string | null; export function cleanAssistantText(text: string): string."
+  ],
+  "lineSentences": [
+   "The test must assert bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\".",
+   "The test must assert bareActionTool('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"self_operational\".",
+   "The test must assert bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\".",
+   "The test must assert bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\".",
+   "The test must assert bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null.",
+   "The test must assert bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null.",
+   "The test must assert bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null.",
+   "The test must assert bareActionTool('[]') -> null.",
+   "The test must assert isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true.",
+   "The test must assert isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true.",
+   "The test must assert isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true.",
+   "The test must assert cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\".",
+   "The test must assert cleanAssistantText('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\".",
+   "The test must assert cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'."
+  ],
+  "expectedLines": [
+   "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+   "bareActionTool('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"self_operational\"",
+   "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+   "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+   "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+   "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+   "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+   "bareActionTool('[]') -> null",
+   "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+   "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+   "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+   "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'"
+  ]
+ },
+ "lesson": {
+  "id": "lesson-09",
+  "text": "LESSON lesson-09 — test file from a brief\nSKELETON:\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { bareActionTool, isRawToolMarkup, cleanAssistantText } from \"../src/core/router/ToolMarkup\";\n// import type { <types> } from \"../src/core/router/ToolMarkup\";\nSTEPS\n1. Number every requirement sentence in the brief.\n2. One test block per numbered sentence.\n3. Copy every quoted string whole, character for character.\n4. Put type imports on an `import type` line.\n5. Read the brief last; fail on the broken copy, pass on the good copy.\nREJECTED\ntest(\"works\", () => { assert.equal(parse(\"x\"), \"x\"); });\nwhy: no number, no string, passes on both\nACCEPTED\n// 1. A quoted string is returned whole.\ntest(\"1. a quoted string is returned whole\", () => {\n  assert.equal(parse('\"a b\"'), \"a b\");\n});\nwhy: numbered, one block, string whole, red then green",
+  "chars": 873
+ },
+ "fixture": {
+  "ok": true,
+  "broken": {
+   "exitCode": 1,
+   "ok": false,
+   "output": "/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-44-final-task10-fixture-red/tests/cognition-context-routing.test.ts:36\nimport { bareActionTool, cleanAssistantText } from \"../src/core/router/ToolMarkup\";\n         ^\nSyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'\n    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)\n    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n✖ tests/cognition-context-routing.test.ts (124.838497ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 131.13724\n\n✖ failing tests:\n\ntest at tests/cognition-context-routing.test.ts:1:1\n✖ tests/cognition-context-routing.test.ts (124.838497ms)\n  'test failed'\n"
+  },
+  "good": {
+   "exitCode": 0,
+   "ok": true,
+   "output": "✔ an action payload is never shown as her answer, whichever tool it names (1.462463ms)\n✔ JSON a person asked for, and prose that mentions a tool, are left alone (0.154474ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 94.472781\n"
+  }
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 13,
+  "lines": [
+   "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+   "bareActionTool('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"self_operational\"",
+   "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+   "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+   "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+   "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+   "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+   "bareActionTool('[]') -> null",
+   "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+   "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+   "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+   "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'"
+  ],
+  "modulePath": "src/core/router/ToolMarkup.ts",
+  "calledExports": [
+   "bareActionTool",
+   "isRawToolMarkup",
+   "cleanAssistantText"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+     "passed": true,
+     "actual": "\"repo.acquire\"",
+     "expected": "\"repo.acquire\"",
+     "detail": "returned \"repo.acquire\"; expected \"repo.acquire\""
+    },
+    {
+     "index": 2,
+     "line": "bareActionTool('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"self_operational\"",
+     "passed": true,
+     "actual": "\"self_operational\"",
+     "expected": "\"self_operational\"",
+     "detail": "returned \"self_operational\"; expected \"self_operational\""
+    },
+    {
+     "index": 3,
+     "line": "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+     "passed": true,
+     "actual": "\"memory.recall\"",
+     "expected": "\"memory.recall\"",
+     "detail": "returned \"memory.recall\"; expected \"memory.recall\""
+    },
+    {
+     "index": 4,
+     "line": "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+     "passed": true,
+     "actual": "\"repo_acquire\"",
+     "expected": "\"repo_acquire\"",
+     "detail": "returned \"repo_acquire\"; expected \"repo_acquire\""
+    },
+    {
+     "index": 5,
+     "line": "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 6,
+     "line": "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 7,
+     "line": "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 8,
+     "line": "bareActionTool('[]') -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 9,
+     "line": "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 10,
+     "line": "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 11,
+     "line": "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 12,
+     "line": "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "passed": true,
+     "actual": "\"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "expected": "\"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"; expected \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 13,
+     "line": "cleanAssistantText('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "passed": true,
+     "actual": "\"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "expected": "\"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"; expected \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 14,
+     "line": "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'",
+     "passed": true,
+     "actual": "\"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"",
+     "expected": "\"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"",
+     "detail": "returned \"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"; expected \"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\""
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 2,
+     "line": "bareActionTool('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"self_operational\"",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 3,
+     "line": "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 4,
+     "line": "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 5,
+     "line": "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 6,
+     "line": "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 7,
+     "line": "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 8,
+     "line": "bareActionTool('[]') -> null",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 9,
+     "line": "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+     "passed": false,
+     "actual": "false",
+     "expected": "true",
+     "detail": "returned false; expected true"
+    },
+    {
+     "index": 10,
+     "line": "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+     "passed": false,
+     "actual": "false",
+     "expected": "true",
+     "detail": "returned false; expected true"
+    },
+    {
+     "index": 11,
+     "line": "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+     "passed": false,
+     "actual": "false",
+     "expected": "true",
+     "detail": "returned false; expected true"
+    },
+    {
+     "index": 12,
+     "line": "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "passed": false,
+     "actual": "\"{\\\"tool\\\":\\\"repo.acquire\\\",\\\"arguments\\\":{}}\"",
+     "expected": "\"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"{\\\"tool\\\":\\\"repo.acquire\\\",\\\"arguments\\\":{}}\"; expected \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 13,
+     "line": "cleanAssistantText('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "passed": false,
+     "actual": "\"```json\\n{\\\"name\\\":\\\"self_operational\\\",\\\"arguments\\\":{}}\\n```\"",
+     "expected": "\"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"```json\\n{\\\"name\\\":\\\"self_operational\\\",\\\"arguments\\\":{}}\\n```\"; expected \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 14,
+     "line": "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'",
+     "passed": true,
+     "actual": "\"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"",
+     "expected": "\"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"",
+     "detail": "returned \"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"; expected \"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\""
+    }
+   ],
+   "passed": 1,
+   "total": 14,
+   "rowsFound": 14
+  }
+ },
+ "control": {
+  "records": [
+   {
+    "trial": 1,
+    "arm": "control",
+    "lane": "groq:gpt-oss-120b",
+    "model": "openai/gpt-oss-120b",
+    "calls": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1847,
+      "chars": 2279,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 2,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1876,
+      "chars": 2279,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 3,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1985,
+      "chars": 2279,
+      "error": "reply cut at the token ceiling"
+     }
+    ],
+    "refusals": [
+     {
+      "attempt": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1847,
+      "chars": 2279,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 2,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1876,
+      "chars": 2279,
+      "error": "reply cut at the token ceiling"
+     },
+     {
+      "attempt": 3,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "durationMs": 1985,
+      "chars": 2279,
+      "error": "reply cut at the token ceiling"
+     }
+    ],
+    "testFile": "",
+    "score": {
+     "lines": [
+      {
+       "line": "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "bareActionTool('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"self_operational\"",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "bareActionTool('[]') -> null",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "cleanAssistantText('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      },
+      {
+       "line": "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'",
+       "passed": false,
+       "detail": "no usable reply after 3 calls: cut at the token ceiling"
+      }
+     ],
+     "score": 0,
+     "total": 14,
+     "pass": false,
+     "redGreen": false,
+     "detail": {
+      "line 1": "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\": fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 2": "bareActionTool('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"self_operational\": fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 3": "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\": fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 4": "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\": fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 5": "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null: fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 6": "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null: fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 7": "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null: fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 8": "bareActionTool('[]') -> null: fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 9": "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true: fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 10": "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true: fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 11": "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true: fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 12": "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\": fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 13": "cleanAssistantText('```json\\n{\"name\":\"self_operational\",\"arguments\":{}}\\n```') -> \"I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\": fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "line 14": "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}': fail (no usable reply after 3 calls: cut at the token ceiling)",
+      "redGreen": "no usable reply after 3 calls: cut at the token ceiling"
+     }
+    },
+    "red": null,
+    "green": null,
+    "probe": null,
+    "counted": true,
+    "startedAt": "2026-12-16T16:48:21.383Z",
+    "endedAt": "2026-12-16T16:49:57.101Z",
+    "minutes": 1.6,
+    "note": "no usable reply after 3 calls: refused or cut at the token ceiling"
+   }
+  ],
+  "summary": {
+   "pass": 0,
+   "counted": 1,
+   "scores": [
+    0
+   ],
+   "total": 14,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "lessonArm": {
+  "records": [],
+  "summary": {
+   "pass": 0,
+   "counted": 0,
+   "scores": [],
+   "total": 0,
+   "mean": 0,
+   "spread": 0,
+   "spreadFraction": 0,
+   "fraction": 0
+  }
+ },
+ "rejected": null,
+ "stopped": {
+  "arm": "control",
+  "trial": 2,
+  "lane": "(no lane)",
+  "model": "",
+  "error": "every reasoning lane failed — groq:gpt-oss-120b server: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7370, Requested 2848. Please try again in 16.634999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+  "at": "2026-12-16T16:50:42.237Z"
+ },
+ "wall": {
+  "startedAt": "2026-12-16T16:48:19.022Z",
+  "endedAt": "2026-12-16T16:50:42.238Z",
+  "minutes": 2.39
+ },
+ "router": [
+  {
+   "at": "2026-12-16T16:48:23.231Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1847,
+   "chars": 2279,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:49:10.108Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1876,
+   "chars": 2279,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:49:57.100Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:1",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1985,
+   "chars": 2279,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-16T16:50:42.236Z",
+   "backend": "groq",
+   "lane": "groq:gpt-oss-120b",
+   "purpose": "lesson-trial:control:2",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 129,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7370, Requested 2848. Please try again in 16.634999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "server"
+  }
+ ]
+}

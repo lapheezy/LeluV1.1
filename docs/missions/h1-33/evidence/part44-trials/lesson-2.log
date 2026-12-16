@@ -1,0 +1,63 @@
+PART 44 trial lesson 2
+lane: groq:gpt-oss-120b / openai/gpt-oss-120b
+test exit broken: 1 (FAIL)
+test exit good: 0 (PASS)
+trial result (red/green test exit only): pass
+minutes: 0.08
+assertions: 14 (strictEqual)
+passing test calls stated function: yes (bareActionTool, isRawToolMarkup, cleanAssistantText)
+passing test compares returned value: yes (strictEqual)
+test file: lesson-2.test.ts
+
+--- red (broken copy) output ---
+/workspace/chats/84d15a2e8d81d60215320db5/.lelu-runtime/h1-33/lesson-trial/workspaces/h1-44-final-task10-lesson-2-red/tests/lesson-trial-lesson-2.test.ts:3
+import { bareActionTool, isRawToolMarkup, cleanAssistantText } from "../src/core/router/ToolMarkup";
+         ^
+SyntaxError: The requested module '../src/core/router/ToolMarkup' does not provide an export named 'bareActionTool'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.1
+✖ tests/lesson-trial-lesson-2.test.ts (120.30932ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.871806
+
+✖ failing tests:
+
+test at tests/lesson-trial-lesson-2.test.ts:1:1
+✖ tests/lesson-trial-lesson-2.test.ts (120.30932ms)
+  'test failed'
+
+
+--- green (good copy) output ---
+✔ 1. bareActionTool returns tool name from JSON with tool field (0.83883ms)
+✔ 2. bareActionTool returns tool name from JSON with function field (0.167565ms)
+✔ 3. bareActionTool returns first action name from array payload (0.097906ms)
+✔ 4. bareActionTool returns tool name from JSON with tool_name field (0.082092ms)
+✔ 5. bareActionTool returns null for unrelated JSON object (0.098481ms)
+✔ 6. bareActionTool returns null for JSON without tool identifiers (0.088426ms)
+✔ 7. bareActionTool returns null for plain text containing a tool name (0.080286ms)
+✔ 8. bareActionTool returns null for empty array (0.086383ms)
+✔ 9. isRawToolMarkup detects raw tool markup in JSON with tool field (0.243554ms)
+✔ 10. isRawToolMarkup detects raw tool markup in JSON with custom tool name (0.229125ms)
+✔ 11. isRawToolMarkup detects raw tool markup in array payload (0.093801ms)
+✔ 12. cleanAssistantText replaces tool request with placeholder for repo.acquire (0.368121ms)
+✔ 13. cleanAssistantText replaces tool request with placeholder for memory.recall (0.142784ms)
+✔ 14. cleanAssistantText leaves non‑tool JSON unchanged (0.074527ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145.794005
+

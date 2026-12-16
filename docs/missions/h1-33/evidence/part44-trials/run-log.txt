@@ -1,0 +1,26 @@
+PART 44 — 10 generated trial tests and logs (5 control + 5 lesson)
+stated functions: bareActionTool, isRawToolMarkup, cleanAssistantText
+trial result is the red or green test exit only; stated lines are not scored
+
+arm      trial  test exit broken -> good  result  assertions  passing test calls stated fn / compares returned value
+control  1       1 -> 0               pass    14          yes (bareActionTool, isRawToolMarkup, cleanAssistantText) / yes (strictEqual)
+control  2       1 -> 0               pass    14          yes (bareActionTool, isRawToolMarkup, cleanAssistantText) / yes (strictEqual)
+control  3       1 -> 0               pass    14          yes (bareActionTool, isRawToolMarkup, cleanAssistantText) / yes (strictEqual)
+control  4       1 -> 0               pass    14          yes (bareActionTool, isRawToolMarkup, cleanAssistantText) / yes (strictEqual)
+control  5       1 -> 0               pass    14          yes (bareActionTool, isRawToolMarkup, cleanAssistantText) / yes (strictEqual)
+lesson   1       1 -> 0               pass    14          yes (bareActionTool) / yes (strictEqual)
+lesson   2       1 -> 0               pass    14          yes (bareActionTool, isRawToolMarkup, cleanAssistantText) / yes (strictEqual)
+lesson   3       1 -> 0               pass    14          yes (bareActionTool, isRawToolMarkup, cleanAssistantText) / yes (equal)
+lesson   4       1 -> 0               pass    14          yes (bareActionTool) / yes (strictEqual)
+lesson   5       1 -> 0               pass    14          yes (bareActionTool, isRawToolMarkup, cleanAssistantText) / yes (equal)
+
+control-1: assertions 14; passing test calls stated function: yes (bareActionTool, isRawToolMarkup, cleanAssistantText); compares returned value: yes (strictEqual)
+control-2: assertions 14; passing test calls stated function: yes (bareActionTool, isRawToolMarkup, cleanAssistantText); compares returned value: yes (strictEqual)
+control-3: assertions 14; passing test calls stated function: yes (bareActionTool, isRawToolMarkup, cleanAssistantText); compares returned value: yes (strictEqual)
+control-4: assertions 14; passing test calls stated function: yes (bareActionTool, isRawToolMarkup, cleanAssistantText); compares returned value: yes (strictEqual)
+control-5: assertions 14; passing test calls stated function: yes (bareActionTool, isRawToolMarkup, cleanAssistantText); compares returned value: yes (strictEqual)
+lesson-1: assertions 14; passing test calls stated function: yes (bareActionTool); compares returned value: yes (strictEqual)
+lesson-2: assertions 14; passing test calls stated function: yes (bareActionTool, isRawToolMarkup, cleanAssistantText); compares returned value: yes (strictEqual)
+lesson-3: assertions 14; passing test calls stated function: yes (bareActionTool, isRawToolMarkup, cleanAssistantText); compares returned value: yes (equal)
+lesson-4: assertions 14; passing test calls stated function: yes (bareActionTool); compares returned value: yes (strictEqual)
+lesson-5: assertions 14; passing test calls stated function: yes (bareActionTool, isRawToolMarkup, cleanAssistantText); compares returned value: yes (equal)

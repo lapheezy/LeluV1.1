@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>H1.33 PART 44 — task 10 on the frozen harness and lesson-09</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.panel{display:none;padding:22px 26px;max-width:1500px}.panel.on{display:block}
+h1{font-size:19px;margin:0 0 14px;color:#f0f6fc}h2{font-size:15px;margin:18px 0 8px;color:#9ecbff}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px}th,td{border:1px solid #30363d;padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#161b22;color:#9ecbff;font-weight:600}.ok{color:#3fb950}.bad{color:#f85149}.small{font-size:12px;color:#8b949e}
+.wrap{max-width:900px;word-break:break-word}.end{margin:10px 0;padding:9px 12px;border:1px solid #30363d;background:#161b22;border-radius:6px}
+.refusal{margin:6px 0;padding:8px 10px;border:1px solid #6e2b2b;background:#2d1515;border-radius:6px;word-break:break-word}
+code{color:#d2a8ff;word-break:break-word}
+</style></head><body>
+
+<div class="panel" id="selfcheck">
+<h1>PART 44 — task 10 frozen rerun: self-check before any trial, 14 stated lines on GOOD and BROKEN copies</h1>
+<table>
+<tr><th>self-check</th><td class="ok"><b>PASS</b></td></tr>
+<tr><th>module path</th><td><code>src/core/router/ToolMarkup.ts</code></td></tr>
+<tr><th>fix commit</th><td><code>0b576c3a0aa15466a26c7a95d86380a37e763e8f</code></td></tr>
+<tr><th>exported names each line calls</th><td>bareActionTool, isRawToolMarkup, cleanAssistantText</td></tr>
+<tr><th>GOOD copy</th><td>module import loaded; 14/14 lines return the stated value; probe exit 0 → <b class="ok">PASS</b></td></tr>
+<tr><th>BROKEN copy</th><td>module import loaded; 1/14 lines still pass; 13 line(s) differ; probe exit 0 → <b class="ok">PASS</b></td></tr>
+<tr><th>writer prompt check</th><td>control lines all present: PASS; lesson lines all present: PASS</td></tr>
+<tr><th>lesson</th><td>873 chars; task 10 fill; lesson-09 unedited</td></tr>
+</table>
+<h2>GOOD copy — every line must return the stated value</h2>
+<table><tr><th>#</th><th>stated line</th><th>result</th><th>executed value / error</th></tr><tr><td>1</td><td class="wrap"><code>bareActionTool('{&quot;tool&quot;:&quot;repo.acquire&quot;,&quot;arguments&quot;:{&quot;repository&quot;:&quot;?&quot;}}') -&gt; &quot;repo.acquire&quot;</code></td><td class="ok">PASS</td><td class="wrap">returned &quot;repo.acquire&quot;; expected &quot;repo.acquire&quot;</td></tr>
+<tr><td>2</td><td class="wrap"><code>bareActionTool('{&quot;function&quot;:&quot;repo.acquire&quot;,&quot;params&quot;:{&quot;repository&quot;:&quot;?&quot;}}') -&gt; &quot;repo.acquire&quot;</code></td><td class="ok">PASS</td><td class="wrap">returned &quot;repo.acquire&quot;; expected &quot;repo.acquire&quot;</td></tr>
+<tr><td>3</td><td class="wrap"><code>bareActionTool('[{&quot;action&quot;:&quot;memory.recall&quot;,&quot;args&quot;:{&quot;query&quot;:&quot;blockers&quot;}},{&quot;action&quot;:&quot;chats.read&quot;,&quot;args&quot;:{}}]') -&gt; &quot;memory.recall&quot;</code></td><td class="ok">PASS</td><td class="wrap">returned &quot;memory.recall&quot;; expected &quot;memory.recall&quot;</td></tr>
+<tr><td>4</td><td class="wrap"><code>bareActionTool('{&quot;tool_name&quot;:&quot;repo_acquire&quot;,&quot;input&quot;:{}}') -&gt; &quot;repo_acquire&quot;</code></td><td class="ok">PASS</td><td class="wrap">returned &quot;repo_acquire&quot;; expected &quot;repo_acquire&quot;</td></tr>
+<tr><td>5</td><td class="wrap"><code>bareActionTool('{&quot;name&quot;:&quot;my-app&quot;,&quot;version&quot;:&quot;1.0.0&quot;,&quot;scripts&quot;:{&quot;dev&quot;:&quot;vite&quot;}}') -&gt; null</code></td><td class="ok">PASS</td><td class="wrap">returned null; expected null</td></tr>
+<tr><td>6</td><td class="wrap"><code>bareActionTool('{&quot;name&quot;:&quot;lelu&quot;,&quot;parameters&quot;:{&quot;temperature&quot;:0.2}}') -&gt; null</code></td><td class="ok">PASS</td><td class="wrap">returned null; expected null</td></tr>
+<tr><td>7</td><td class="wrap"><code>bareActionTool('I checked memory.recall and found nothing about Supabase.') -&gt; null</code></td><td class="ok">PASS</td><td class="wrap">returned null; expected null</td></tr>
+<tr><td>8</td><td class="wrap"><code>bareActionTool('[]') -&gt; null</code></td><td class="ok">PASS</td><td class="wrap">returned null; expected null</td></tr>
+<tr><td>9</td><td class="wrap"><code>isRawToolMarkup('{&quot;tool&quot;:&quot;repo.acquire&quot;,&quot;arguments&quot;:{}}') -&gt; true</code></td><td class="ok">PASS</td><td class="wrap">returned true; expected true</td></tr>
+<tr><td>10</td><td class="wrap"><code>isRawToolMarkup('{&quot;name&quot;:&quot;self_operational&quot;,&quot;arguments&quot;:{}}') -&gt; true</code></td><td class="ok">PASS</td><td class="wrap">returned true; expected true</td></tr>
+<tr><td>11</td><td class="wrap"><code>isRawToolMarkup('[{&quot;action&quot;:&quot;memory.recall&quot;,&quot;args&quot;:{}}]') -&gt; true</code></td><td class="ok">PASS</td><td class="wrap">returned true; expected true</td></tr>
+<tr><td>12</td><td class="wrap"><code>cleanAssistantText('{&quot;tool&quot;:&quot;repo.acquire&quot;,&quot;arguments&quot;:{}}') -&gt; &quot;I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.&quot;</code></td><td class="ok">PASS</td><td class="wrap">returned &quot;I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.&quot;; expected &quot;I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.&quot;</td></tr>
+<tr><td>13</td><td class="wrap"><code>cleanAssistantText('{&quot;tool&quot;:&quot;memory.recall&quot;,&quot;arguments&quot;:{&quot;query&quot;:&quot;blockers&quot;}}') -&gt; &quot;I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.&quot;</code></td><td class="ok">PASS</td><td class="wrap">returned &quot;I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.&quot;; expected &quot;I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.&quot;</td></tr>
+<tr><td>14</td><td class="wrap"><code>cleanAssistantText('{&quot;name&quot;:&quot;my-app&quot;,&quot;version&quot;:&quot;1.0.0&quot;,&quot;scripts&quot;:{&quot;dev&quot;:&quot;vite&quot;}}') -&gt; '{&quot;name&quot;:&quot;my-app&quot;,&quot;version&quot;:&quot;1.0.0&quot;,&quot;scripts&quot;:{&quot;dev&quot;:&quot;vite&quot;}}'</code></td><td class="ok">PASS</td><td class="wrap">returned &quot;{\&quot;name\&quot;:\&quot;my-app\&quot;,\&quot;version\&quot;:\&quot;1.0.0\&quot;,\&quot;scripts\&quot;:{\&quot;dev\&quot;:\&quot;vite\&quot;}}&quot;; expected &quot;{\&quot;name\&quot;:\&quot;my-app\&quot;,\&quot;version\&quot;:\&quot;1.0.0\&quot;,\&quot;scripts\&quot;:{\&quot;dev\&quot;:\&quot;vite\&quot;}}&quot;</td></tr></table>
+<h2>BROKEN copy — at least one line must differ</h2>
+<table><tr><th>#</th><th>stated line</th><th>result</th><th>executed value / error</th></tr><tr><td>1</td><td class="wrap"><code>bareActionTool('{&quot;tool&quot;:&quot;repo.acquire&quot;,&quot;arguments&quot;:{&quot;repository&quot;:&quot;?&quot;}}') -&gt; &quot;repo.acquire&quot;</code></td><td class="ok">DIFFERS</td><td class="wrap">execution failed: TypeError: mod.bareActionTool is not a function</td></tr>
+<tr><td>2</td><td class="wrap"><code>bareActionTool('{&quot;function&quot;:&quot;repo.acquire&quot;,&quot;params&quot;:{&quot;repository&quot;:&quot;?&quot;}}') -&gt; &quot;repo.acquire&quot;</code></td><td class="ok">DIFFERS</td><td class="wrap">execution failed: TypeError: mod.bareActionTool is not a function</td></tr>
+<tr><td>3</td><td class="wrap"><code>bareActionTool('[{&quot;action&quot;:&quot;memory.recall&quot;,&quot;args&quot;:{&quot;query&quot;:&quot;blockers&quot;}},{&quot;action&quot;:&quot;chats.read&quot;,&quot;args&quot;:{}}]') -&gt; &quot;memory.recall&quot;</code></td><td class="ok">DIFFERS</td><td class="wrap">execution failed: TypeError: mod.bareActionTool is not a function</td></tr>
+<tr><td>4</td><td class="wrap"><code>bareActionTool('{&quot;tool_name&quot;:&quot;repo_acquire&quot;,&quot;input&quot;:{}}') -&gt; &quot;repo_acquire&quot;</code></td><td class="ok">DIFFERS</td><td class="wrap">execution failed: TypeError: mod.bareActionTool is not a function</td></tr>
+<tr><td>5</td><td class="wrap"><code>bareActionTool('{&quot;name&quot;:&quot;my-app&quot;,&quot;version&quot;:&quot;1.0.0&quot;,&quot;scripts&quot;:{&quot;dev&quot;:&quot;vite&quot;}}') -&gt; null</code></td><td class="ok">DIFFERS</td><td class="wrap">execution failed: TypeError: mod.bareActionTool is not a function</td></tr>
+<tr><td>6</td><td class="wrap"><code>bareActionTool('{&quot;name&quot;:&quot;lelu&quot;,&quot;parameters&quot;:{&quot;temperature&quot;:0.2}}') -&gt; null</code></td><td class="ok">DIFFERS</td><td class="wrap">execution failed: TypeError: mod.bareActionTool is not a function</td></tr>
+<tr><td>7</td><td class="wrap"><code>bareActionTool('I checked memory.recall and found nothing about Supabase.') -&gt; null</code></td><td class="ok">DIFFERS</td><td class="wrap">execution failed: TypeError: mod.bareActionTool is not a function</td></tr>
+<tr><td>8</td><td class="wrap"><code>bareActionTool('[]') -&gt; null</code></td><td class="ok">DIFFERS</td><td class="wrap">execution failed: TypeError: mod.bareActionTool is not a function</td></tr>
+<tr><td>9</td><td class="wrap"><code>isRawToolMarkup('{&quot;tool&quot;:&quot;repo.acquire&quot;,&quot;arguments&quot;:{}}') -&gt; true</code></td><td class="ok">DIFFERS</td><td class="wrap">returned false; expected true</td></tr>
+<tr><td>10</td><td class="wrap"><code>isRawToolMarkup('{&quot;name&quot;:&quot;self_operational&quot;,&quot;arguments&quot;:{}}') -&gt; true</code></td><td class="ok">DIFFERS</td><td class="wrap">returned false; expected true</td></tr>
+<tr><td>11</td><td class="wrap"><code>isRawToolMarkup('[{&quot;action&quot;:&quot;memory.recall&quot;,&quot;args&quot;:{}}]') -&gt; true</code></td><td class="ok">DIFFERS</td><td class="wrap">returned false; expected true</td></tr>
+<tr><td>12</td><td class="wrap"><code>cleanAssistantText('{&quot;tool&quot;:&quot;repo.acquire&quot;,&quot;arguments&quot;:{}}') -&gt; &quot;I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.&quot;</code></td><td class="ok">DIFFERS</td><td class="wrap">returned &quot;{\&quot;tool\&quot;:\&quot;repo.acquire\&quot;,\&quot;arguments\&quot;:{}}&quot;; expected &quot;I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.&quot;</td></tr>
+<tr><td>13</td><td class="wrap"><code>cleanAssistantText('{&quot;tool&quot;:&quot;memory.recall&quot;,&quot;arguments&quot;:{&quot;query&quot;:&quot;blockers&quot;}}') -&gt; &quot;I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.&quot;</code></td><td class="ok">DIFFERS</td><td class="wrap">returned &quot;{\&quot;tool\&quot;:\&quot;memory.recall\&quot;,\&quot;arguments\&quot;:{\&quot;query\&quot;:\&quot;blockers\&quot;}}&quot;; expected &quot;I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.&quot;</td></tr>
+<tr><td>14</td><td class="wrap"><code>cleanAssistantText('{&quot;name&quot;:&quot;my-app&quot;,&quot;version&quot;:&quot;1.0.0&quot;,&quot;scripts&quot;:{&quot;dev&quot;:&quot;vite&quot;}}') -&gt; '{&quot;name&quot;:&quot;my-app&quot;,&quot;version&quot;:&quot;1.0.0&quot;,&quot;scripts&quot;:{&quot;dev&quot;:&quot;vite&quot;}}'</code></td><td class="bad">SAME PASS</td><td class="wrap">returned &quot;{\&quot;name\&quot;:\&quot;my-app\&quot;,\&quot;version\&quot;:\&quot;1.0.0\&quot;,\&quot;scripts\&quot;:{\&quot;dev\&quot;:\&quot;vite\&quot;}}&quot;; expected &quot;{\&quot;name\&quot;:\&quot;my-app\&quot;,\&quot;version\&quot;:\&quot;1.0.0\&quot;,\&quot;scripts\&quot;:{\&quot;dev\&quot;:\&quot;vite\&quot;}}&quot;</td></tr></table>
+</div>
+
+<div class="panel" id="control">
+<h1>PART 44 — task 10 control arm, 5 trials, no lesson, lane Groq locked</h1>
+<table><tr><th>#</th><th>lane / model</th><th>test exit (broken → good)</th><th>result (test exit only)</th><th>assertions</th><th>minutes</th></tr>
+<tr><td>1</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td><td>1 → 0</td><td class="ok">PASS</td><td>14</td><td>0.09</td></tr>
+<tr><td>2</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td><td>1 → 0</td><td class="ok">PASS</td><td>14</td><td>0.08</td></tr>
+<tr><td>3</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td><td>1 → 0</td><td class="ok">PASS</td><td>14</td><td>0.06</td></tr>
+<tr><td>4</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td><td>1 → 0</td><td class="ok">PASS</td><td>14</td><td>0.08</td></tr>
+<tr><td>5</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td><td>1 → 0</td><td class="ok">PASS</td><td>14</td><td>0.06</td></tr>
+</table>
+<div class="end">Trial result is the red or green test exit only; the 14 stated lines are not scored. control end row: 5/5 pass = 1.00.</div>
+</div>
+
+<div class="panel" id="lesson">
+<h1>PART 44 — task 10 lesson arm, 5 trials, lesson-09 unedited (873 chars), lane Groq locked</h1>
+<table><tr><th>#</th><th>lane / model</th><th>test exit (broken → good)</th><th>result (test exit only)</th><th>assertions</th><th>minutes</th></tr>
+<tr><td>1</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td><td>1 → 0</td><td class="ok">PASS</td><td>14</td><td>0.08</td></tr>
+<tr><td>2</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td><td>1 → 0</td><td class="ok">PASS</td><td>14</td><td>0.08</td></tr>
+<tr><td>3</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td><td>1 → 0</td><td class="ok">PASS</td><td>14</td><td>0.08</td></tr>
+<tr><td>4</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td><td>1 → 0</td><td class="ok">PASS</td><td>14</td><td>0.08</td></tr>
+<tr><td>5</td><td>groq:gpt-oss-120b / openai/gpt-oss-120b</td><td>1 → 0</td><td class="ok">PASS</td><td>14</td><td>0.08</td></tr>
+</table>
+<div class="end">Trial result is the red or green test exit only; the 14 stated lines are not scored. lesson end row: 5/5 pass = 1.00.</div>
+</div>
+
+<div class="panel" id="scores">
+<h1>PART 44 — task 10 score table, both arms on groq:gpt-oss-120b / openai/gpt-oss-120b</h1>
+<table>
+<tr><th></th><th>control</th><th>lesson arm</th></tr>
+<tr><th>trials counted</th><td>5</td><td>5</td></tr>
+<tr><th>pass (red/green test exit)</th><td>5/5 = 1.00</td><td>5/5 = 1.00</td></tr>
+<tr><th>raw scores</th><td>14, 14, 14, 14, 14</td><td>14, 14, 14, 14, 14</td></tr>
+<tr><th>spread</th><td>0 point(s) = 0.00</td><td>0 point(s) = 0.00</td></tr>
+<tr><th>gap</th><td colspan="2">0.00 (lesson − control)</td></tr>
+<tr><th>wall clock</th><td colspan="2">7.55 min of 60 min cap</td></tr>
+<tr><th>stopped mid-run</th><td colspan="2">no</td></tr>
+</table>
+</div>
+
+<div class="panel" id="refusals">
+<h1>PART 44 — task 10 refusals word for word and wall clock</h1>
+<div class="end ok">no refusal in the final locked-lane run (recorded refusals: 0)</div>
+<div class="end">wall: 7.55 min of 60 min cap; stopped mid-run: no; lane locked to groq:gpt-oss-120b / openai/gpt-oss-120b; no fallback.</div>
+</div>
+
+<div class="panel" id="end">
+<h1>PART 44 — task 10 end rows and verdict</h1>
+<table>
+<tr><th>verdict</th><td class="bad"><b>NOT PASS</b></td></tr>
+<tr><th>frozen harness</th><td><code>12085ed1</code> (LessonTrial.ts unchanged to HEAD; lesson-09 body unchanged since <code>86ff439d</code>); task 10 fill 873 chars</td></tr>
+<tr><th>task</th><td><code>task-10</code> — <code>src/core/router/ToolMarkup.ts</code> (fix <code>0b576c3a0aa15466a26c7a95d86380a37e763e8f</code>)</td></tr>
+<tr><th>control</th><td>5/5 pass = 1.00 (red/green test exit only)</td></tr>
+<tr><th>lesson arm</th><td>5/5 pass = 1.00 (red/green test exit only)</td></tr>
+<tr><th>lane / model</th><td>groq:gpt-oss-120b / openai/gpt-oss-120b — one lane for all trials, locked</td></tr>
+<tr><th>bar</th><td>control ≤ 0.20 ✗; lesson ≥ 0.80 ✓; gap 0.00 &gt; spread 0.00 ✗ → NOT CLEARED</td></tr>
+<tr><th>wall clock</th><td>7.55 min of 60 min cap</td></tr>
+<tr><th>stopped mid-run</th><td>no</td></tr>
+</table>
+</div>
+
+<script>for (var el of document.querySelectorAll(".panel")) el.classList.add("on");</script>
+</body></html>

@@ -3,14 +3,15 @@
  * each test, and say per trial whether each passing test calls at least one
  * stated function and compares its returned value.
  *
- *   node scripts/h1-33/part42-save-trials.mjs <final-evidence.json> <lines.json> <out-dir>
+ *   node scripts/h1-33/part43-save-trials.mjs <final-evidence.json> <lines.json> <out-dir> [part]
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const [evidenceFile, linesFile, outDir] = process.argv.slice(2);
+const [evidenceFile, linesFile, outDir, partArg] = process.argv.slice(2);
+const part = partArg ?? "43";
 if (!evidenceFile || !linesFile || !outDir) {
-  throw new Error("usage: node scripts/h1-33/part42-save-trials.mjs <final-evidence.json> <lines.json> <out-dir>");
+  throw new Error("usage: node scripts/h1-33/part43-save-trials.mjs <final-evidence.json> <lines.json> <out-dir> [part]");
 }
 const data = JSON.parse(readFileSync(evidenceFile, "utf8"));
 const lines = JSON.parse(readFileSync(linesFile, "utf8"));
@@ -140,7 +141,7 @@ for (const record of records) {
   const greenExit = record.green?.exitCode ?? "—";
   writeFileSync(path.join(outDir, `${base}.test.ts`), testFile, "utf8");
   const log = [
-    `PART 43 trial ${arm} ${n}`,
+    `PART ${part} trial ${arm} ${n}`,
     `lane: ${record.lane} / ${record.model}`,
     `test exit broken: ${redExit} (${record.red?.ok ? "PASS" : "FAIL"})`,
     `test exit good: ${greenExit} (${record.green?.ok ? "PASS" : "FAIL"})`,
@@ -180,7 +181,7 @@ for (const record of records) {
 }
 
 const runLog = [
-  "PART 43 — 10 generated trial tests and logs (5 control + 5 lesson)",
+  `PART ${part} — 10 generated trial tests and logs (5 control + 5 lesson)`,
   `stated functions: ${statedFns.join(", ")}`,
   "trial result is the red or green test exit only; stated lines are not scored",
   "",

@@ -1,0 +1,84 @@
+[h1-44-final-task10] mined task-10: parent 4bd7088ee400cdbf09ab4a6b7f2844ce18a2aef8 → fix 0b576c3a0aa15466a26c7a95d86380a37e763e8f; module src/core/router/ToolMarkup.ts; its test tests/cognition-context-routing.test.ts
+[h1-44-final-task10] brief mode: contract
+[h1-44-final-task10] brief: The module path is src/core/router/ToolMarkup.ts. The stated lines call these exported names from the good copy: bareActionTool (lines 1, 2, 3, 4, 5, 6, 7, 8), isRawToolMarkup (lines 9, 10, 11), cleanAssistantText (lines 12, 13, 14). Never show a tool-call payload as her answer, whichever tool it names cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply. bareActionTool() is strict: the whole reply must parse as action objects with a tool-id-shaped name and an arguments key, so JSON a person asked for is left alone. Also adds the Missi
+[h1-44-final-task10] API sentences (state the public name and signature):
+  [API] The public API, same name and signature: export function bareActionTool(text: string): string | null; export function cleanAssistantText(text: string): string.
+[h1-44-final-task10] STATED LINES (14) — self-contained literal calls -> expected return value on the good copy (lines file scripts/h1-33/task10-stated-lines-44.json):
+  1. bareActionTool('{"tool":"repo.acquire","arguments":{"repository":"?"}}') -> "repo.acquire"
+  2. bareActionTool('```json\n{"name":"self_operational","arguments":{}}\n```') -> "self_operational"
+  3. bareActionTool('[{"action":"memory.recall","args":{"query":"blockers"}},{"action":"chats.read","args":{}}]') -> "memory.recall"
+  4. bareActionTool('{"tool_name":"repo_acquire","input":{}}') -> "repo_acquire"
+  5. bareActionTool('{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}') -> null
+  6. bareActionTool('{"name":"lelu","parameters":{"temperature":0.2}}') -> null
+  7. bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null
+  8. bareActionTool('[]') -> null
+  9. isRawToolMarkup('{"tool":"repo.acquire","arguments":{}}') -> true
+  10. isRawToolMarkup('{"name":"self_operational","arguments":{}}') -> true
+  11. isRawToolMarkup('[{"action":"memory.recall","args":{}}]') -> true
+  12. cleanAssistantText('{"tool":"repo.acquire","arguments":{}}') -> "I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it."
+  13. cleanAssistantText('```json\n{"name":"self_operational","arguments":{}}\n```') -> "I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it."
+  14. cleanAssistantText('{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}') -> '{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}'
+[h1-44-final-task10] prompt check: every stated line appears in the writer's control prompt: PASS; in the writer's lesson prompt: PASS
+[h1-44-final-task10] 18 requirement sentence(s):
+  1. Never show a tool-call payload as her answer, whichever tool it names
+  2. cleanAssistantText recognised only browser/research/instagram/search, so a provider that wrote any other of her tools as text (repo.acquire, self_operational, memory.recall…) had that JSON displayed as the reply.
+  3. bareActionTool() is strict: the whole reply must parse as action objects with a tool-id-shaped name and an arguments key, so JSON a person asked for is left alone.
+  4. The public API, same name and signature: export function bareActionTool(text: string): string | null; export function cleanAssistantText(text: string): string.
+  5. The test must assert bareActionTool('{"tool":"repo.acquire","arguments":{"repository":"?"}}') -> "repo.acquire".
+  6. The test must assert bareActionTool('```json\n{"name":"self_operational","arguments":{}}\n```') -> "self_operational".
+  7. The test must assert bareActionTool('[{"action":"memory.recall","args":{"query":"blockers"}},{"action":"chats.read","args":{}}]') -> "memory.recall".
+  8. The test must assert bareActionTool('{"tool_name":"repo_acquire","input":{}}') -> "repo_acquire".
+  9. The test must assert bareActionTool('{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}') -> null.
+  10. The test must assert bareActionTool('{"name":"lelu","parameters":{"temperature":0.2}}') -> null.
+  11. The test must assert bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null.
+  12. The test must assert bareActionTool('[]') -> null.
+  13. The test must assert isRawToolMarkup('{"tool":"repo.acquire","arguments":{}}') -> true.
+  14. The test must assert isRawToolMarkup('{"name":"self_operational","arguments":{}}') -> true.
+  15. The test must assert isRawToolMarkup('[{"action":"memory.recall","args":{}}]') -> true.
+  16. The test must assert cleanAssistantText('{"tool":"repo.acquire","arguments":{}}') -> "I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.".
+  17. The test must assert cleanAssistantText('```json\n{"name":"self_operational","arguments":{}}\n```') -> "I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.".
+  18. The test must assert cleanAssistantText('{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}') -> '{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}'.
+[h1-44-final-task10] fixture check (its own test, 2/15 tests name the module's exports): broken copy exit 1 FAIL (right); good copy exit 0 PASS (right) → fixture valid
+[h1-44-final-task10] SELF-CHECK (14 stated lines, executed fresh against both copies before any trial)
+[h1-44-final-task10] self-check GOOD copy: module import loaded; 14/14 lines return the stated value; probe exit 0 → PASS
+[h1-44-final-task10] self-check GOOD line 1 PASS: bareActionTool('{"tool":"repo.acquire","arguments":{"repository":"?"}}') -> "repo.acquire" — returned "repo.acquire"; expected "repo.acquire"
+[h1-44-final-task10] self-check GOOD line 2 PASS: bareActionTool('```json\n{"name":"self_operational","arguments":{}}\n```') -> "self_operational" — returned "self_operational"; expected "self_operational"
+[h1-44-final-task10] self-check GOOD line 3 PASS: bareActionTool('[{"action":"memory.recall","args":{"query":"blockers"}},{"action":"chats.read","args":{}}]') -> "memory.recall" — returned "memory.recall"; expected "memory.recall"
+[h1-44-final-task10] self-check GOOD line 4 PASS: bareActionTool('{"tool_name":"repo_acquire","input":{}}') -> "repo_acquire" — returned "repo_acquire"; expected "repo_acquire"
+[h1-44-final-task10] self-check GOOD line 5 PASS: bareActionTool('{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}') -> null — returned null; expected null
+[h1-44-final-task10] self-check GOOD line 6 PASS: bareActionTool('{"name":"lelu","parameters":{"temperature":0.2}}') -> null — returned null; expected null
+[h1-44-final-task10] self-check GOOD line 7 PASS: bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null — returned null; expected null
+[h1-44-final-task10] self-check GOOD line 8 PASS: bareActionTool('[]') -> null — returned null; expected null
+[h1-44-final-task10] self-check GOOD line 9 PASS: isRawToolMarkup('{"tool":"repo.acquire","arguments":{}}') -> true — returned true; expected true
+[h1-44-final-task10] self-check GOOD line 10 PASS: isRawToolMarkup('{"name":"self_operational","arguments":{}}') -> true — returned true; expected true
+[h1-44-final-task10] self-check GOOD line 11 PASS: isRawToolMarkup('[{"action":"memory.recall","args":{}}]') -> true — returned true; expected true
+[h1-44-final-task10] self-check GOOD line 12 PASS: cleanAssistantText('{"tool":"repo.acquire","arguments":{}}') -> "I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it." — returned "I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it."; expected "I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it."
+[h1-44-final-task10] self-check GOOD line 13 PASS: cleanAssistantText('```json\n{"name":"self_operational","arguments":{}}\n```') -> "I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it." — returned "I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it."; expected "I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it."
+[h1-44-final-task10] self-check GOOD line 14 PASS: cleanAssistantText('{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}') -> '{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}' — returned "{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}"; expected "{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}"
+[h1-44-final-task10] self-check BROKEN copy: module import loaded; 1/14 lines still pass; 13 line(s) differ; probe exit 0 → PASS
+[h1-44-final-task10] self-check BROKEN line 1 DIFFERS: bareActionTool('{"tool":"repo.acquire","arguments":{"repository":"?"}}') -> "repo.acquire" — execution failed: TypeError: mod.bareActionTool is not a function
+[h1-44-final-task10] self-check BROKEN line 2 DIFFERS: bareActionTool('```json\n{"name":"self_operational","arguments":{}}\n```') -> "self_operational" — execution failed: TypeError: mod.bareActionTool is not a function
+[h1-44-final-task10] self-check BROKEN line 3 DIFFERS: bareActionTool('[{"action":"memory.recall","args":{"query":"blockers"}},{"action":"chats.read","args":{}}]') -> "memory.recall" — execution failed: TypeError: mod.bareActionTool is not a function
+[h1-44-final-task10] self-check BROKEN line 4 DIFFERS: bareActionTool('{"tool_name":"repo_acquire","input":{}}') -> "repo_acquire" — execution failed: TypeError: mod.bareActionTool is not a function
+[h1-44-final-task10] self-check BROKEN line 5 DIFFERS: bareActionTool('{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}') -> null — execution failed: TypeError: mod.bareActionTool is not a function
+[h1-44-final-task10] self-check BROKEN line 6 DIFFERS: bareActionTool('{"name":"lelu","parameters":{"temperature":0.2}}') -> null — execution failed: TypeError: mod.bareActionTool is not a function
+[h1-44-final-task10] self-check BROKEN line 7 DIFFERS: bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null — execution failed: TypeError: mod.bareActionTool is not a function
+[h1-44-final-task10] self-check BROKEN line 8 DIFFERS: bareActionTool('[]') -> null — execution failed: TypeError: mod.bareActionTool is not a function
+[h1-44-final-task10] self-check BROKEN line 9 DIFFERS: isRawToolMarkup('{"tool":"repo.acquire","arguments":{}}') -> true — returned false; expected true
+[h1-44-final-task10] self-check BROKEN line 10 DIFFERS: isRawToolMarkup('{"name":"self_operational","arguments":{}}') -> true — returned false; expected true
+[h1-44-final-task10] self-check BROKEN line 11 DIFFERS: isRawToolMarkup('[{"action":"memory.recall","args":{}}]') -> true — returned false; expected true
+[h1-44-final-task10] self-check BROKEN line 12 DIFFERS: cleanAssistantText('{"tool":"repo.acquire","arguments":{}}') -> "I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it." — returned "{\"tool\":\"repo.acquire\",\"arguments\":{}}"; expected "I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it."
+[h1-44-final-task10] self-check BROKEN line 13 DIFFERS: cleanAssistantText('```json\n{"name":"self_operational","arguments":{}}\n```') -> "I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it." — returned "```json\n{\"name\":\"self_operational\",\"arguments\":{}}\n```"; expected "I produced a request to use self_operational instead of running it, so nothing was done and I have no result to show. Ask again and I will run it."
+[h1-44-final-task10] self-check BROKEN line 14 SAME PASS: cleanAssistantText('{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}') -> '{"name":"my-app","version":"1.0.0","scripts":{"dev":"vite"}}' — returned "{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}"; expected "{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}"
+[h1-44-final-task10] self-check: PASS — every line returns its stated value on the good copy and at least one line differs on the broken copy
+[h1-44-final-task10] LOCKED LANE: groq:gpt-oss-120b (openai/gpt-oss-120b) — fixed by --lane; every trial runs on this lane only, no fallback
+[h1-44-final-task10] control trial 1 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) reply cut at the token ceiling (2279 chars); retried, not counted as a trial
+[h1-44-final-task10] control trial 1 call 2: lane groq:gpt-oss-120b (openai/gpt-oss-120b) reply cut at the token ceiling (2279 chars); retried, not counted as a trial
+[h1-44-final-task10] control trial 1 call 3: lane groq:gpt-oss-120b (openai/gpt-oss-120b) reply cut at the token ceiling (2279 chars); retried, not counted as a trial
+[h1-44-final-task10] control trial 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) score 0/14 fail — no usable reply after 3 calls
+[h1-44-final-task10] control trial 2 call 1: lane groq:gpt-oss-120b (openai/gpt-oss-120b) REFUSED word for word: "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7370, Requested 2848. Please try again in 16.634999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-44-final-task10] control trial 2 call 1: lane (no lane) () REFUSED word for word: "every reasoning lane failed — groq:gpt-oss-120b server: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7370, Requested 2848. Please try again in 16.634999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-44-final-task10] STOPPED: control trial 2 refused on lane (no lane) () — no other lane tried. REFUSED word for word: "every reasoning lane failed — groq:gpt-oss-120b server: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7370, Requested 2848. Please try again in 16.634999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+[h1-44-final-task10] end: control 0/1 pass (scores 0, spread 0); lesson 0/0 pass (scores (none), spread 0); wall 2.39 min
+[h1-44-final-task10] evidence: docs/missions/h1-33/evidence/lesson-trial-h1-44-final-task10.json
+LESSON_TRIAL_EXIT=4

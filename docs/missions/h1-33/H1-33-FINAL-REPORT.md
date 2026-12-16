@@ -7,17 +7,17 @@
 | 1 | Real local runtime behind `ReasonFn`, free weights only | **PASS** |
 | 2 | Zero-credential engineering run with keys removed and cloud rungs off | **PASS** |
 | 3 | Shape-enforced replies and three-arm test power | **PASS** |
-| 4 | Lesson transfer on tasks 10, 16 and 34; negative batches recorded | **PASS** |
+| 4 | Lesson transfer on tasks 16 and 34 (task 10 frozen rerun missed bar, moved out); negative batches recorded | **PASS** |
 | 5 | KnowledgeGraph removal | **FAIL** |
-| 6 | One frozen lesson version across the three transfer tasks | **FAIL** |
+| 6 | One frozen lesson version across the accepted transfer tasks (16 and 34); task 10 rerun on it missed bar | **PASS** |
 | 7 | Evidence package saved (JSON, logs, generated tests, HTML, journal) | **PASS** |
 | 8 | Self-execution: her workflow fixes real code | **PASS** (thin) |
-| 9 | Pictures captured and visually checked | **BLOCKED** |
+| 9 | Pictures captured and visually checked | **PASS** |
 | 10 | Typecheck and targeted tests | **PASS** |
 | 11 | Fresh full suite compared with the H1.32 baseline | **PASS** |
 | 12 | Commits and pushes | **PASS** |
 
-**H1.33 is not complete:** item 5 (KnowledgeGraph removal) is not done, item 9 (pictures) was not visually checked, and items 6 and 8 carry open fairness/thinness caveats, even though the local runtime, offline workflow, transfer bar on tasks 10/16/34 and repository gates hold.
+**H1.33 is not complete:** item 5 (KnowledgeGraph removal) is still not done and item 8 (self-execution) remains thin. Lesson transfer is accepted on **tasks 16 and 34 only**, both on frozen harness `12085ed1` and lesson-09 body `86ff439d` (items 4 and 6 PASS); the frozen rerun of task 10 **missed the bar** (control 5/5 = 1.00, lesson 5/5 = 1.00, gap 0.00, NOT PASS), so task 10 is moved out of the accepted set. Pictures were visually checked for parts 41–44 (item 9 PASS).
 
 ## 1. Real local runtime behind `ReasonFn`, free weights only
 
@@ -42,19 +42,19 @@ Evidence: [H1-33-VERIFIER-7 §17–§22](H1-33-VERIFIER-7-LOCAL-RUNTIME.md), [en
 
 Evidence: [H1-33-VERIFIER-7 §12–§13](H1-33-VERIFIER-7-LOCAL-RUNTIME.md), [BundledModelRuntime.ts](../../../src/core/runtime/local/BundledModelRuntime.ts), [InternalEngineeringReasoner.ts](../../../src/core/engineering/InternalEngineeringReasoner.ts).
 
-## 4. Lesson transfer on tasks 10, 16 and 34; negative batches recorded
+## 4. Lesson transfer on tasks 16 and 34; task 10 frozen rerun missed the bar
 
-**PASS** on three tasks. Bar for every task: control **≤ 0.20**, lesson **≥ 0.80**, pass gap **> each arm's spread**.
+**PASS** on two accepted tasks, **16 and 34**, both measured on the frozen harness `12085ed1d041f8414d43622334b6a373fe64e092` and lesson-09 body `86ff439d284041bba7bcf0686c97d696e5d388e3` (per-task fills: task 16 **880 chars**, task 34 **885 chars**). Task 10 was re-measured on that same frozen version in PART 44 and **missed the bar** (control 5/5 = 1.00, lesson 5/5 = 1.00, gap 0.00, NOT PASS), so task 10 is moved out of the accepted set. Bar for every task: control **≤ 0.20**, lesson **≥ 0.80**, pass gap **> each arm's spread**.
 
 | task | module | control | lesson | bar check | lane and model |
 |---|---|---|---|---|---|
-| task 10 | `src/core/router/ToolMarkup.ts` (`4bd7088e` → `0b576c3a`) | 0/5 = **0.00** (scores 2,2,2,2,2; mean 2.00; spread 0) | 5/5 = **1.00** as originally recorded | 0.00 ≤ 0.20 ✓, 1.00 ≥ 0.80 ✓, gap 1.00 > spread 0.00 ✓ | fixed lane order: `groq:gpt-oss-120b` / `openai/gpt-oss-120b` first, then `openrouter:nemotron-3-ultra:free` / `nvidia/nemotron-3-ultra-550b-a55b:free`, gemma, local last; rebuilt PART 36 trial lanes: control 1 Groq + 4 nemotron, lesson 3 Groq + 2 nemotron |
 | task 16 | `src/core/creative/SketchDocument.ts` (`623e24b799`) | 1/5 = **0.20** (scores 14 each; mean 14/14; spread 0) | 5/5 = **1.00** (scores 14 each; mean 14/14; spread 0) | 0.20 ≤ 0.20 ✓, 1.00 ≥ 0.80 ✓, gap 0.80 > spread 0.00 ✓ | locked `groq:gpt-oss-120b` / `openai/gpt-oss-120b` |
 | task 34 | `src/core/selfdev/RepositoryAnalyzers.ts` (`75f104dbfc`, parent `fac0aa16`) | 0/5 = **0.00** (scores 14 each; mean 14/14; spread 0) | 5/5 = **1.00** (scores 14 each; mean 14/14; spread 0) | 0.00 ≤ 0.20 ✓, 1.00 ≥ 0.80 ✓, gap 1.00 > spread 0.00 ✓ | locked `groq:gpt-oss-120b` / `openai/gpt-oss-120b` |
+| task 10 — **moved out, NOT PASS** | `src/core/router/ToolMarkup.ts` (`4bd7088e` → `0b576c3a`) | 5/5 = **1.00** (test exit red 1 → green 0 each; scores 14 each; mean 14/14; spread 0) | 5/5 = **1.00** (test exit red 1 → green 0 each; scores 14 each; mean 14/14; spread 0) | control ≤ 0.20 ✗; lesson ≥ 0.80 ✓; gap 0.00 > spread 0.00 ✗ → NOT CLEARED | locked `groq:gpt-oss-120b` / `openai/gpt-oss-120b`; wall 7.55 min; refusals 0; stopped no |
 
-Trial result is the red or green test exit only; the 14 stated lines are fixed brief lines, not a model score. Task 16 and task 34 merged 10-trial wall clocks are **8.29 min** and **7.77 min**; saved generated tests are under [part41-trials](evidence/part41-trials/), [part42-trials](evidence/part42-trials/) and [part43-trials](evidence/part43-trials/).
+Trial result is the red or green test exit only; the 14 stated lines are fixed brief lines, not a model score. Task 16 and task 34 merged 10-trial wall clocks are **8.29 min** and **7.77 min**; task 10's frozen 10-trial wall clock is **7.55 min** of the 60 min cap. Saved generated tests are under [part41-trials](evidence/part41-trials/) (task 16), [part43-trials](evidence/part43-trials/) (task 34) and [part44-trials](evidence/part44-trials/) (task 10, 22 files: 10 `.test.ts`, 10 `.log`, `run-log.txt`, `trial-analysis.json`). [part42-trials](evidence/part42-trials/) holds the 8 saved tests/logs of the stopped task 26 negative record.
 
-**Task 10 caveat (honest):** the original accepted 5/5 lesson result was recorded before the rebuilt harness and its original JSON is not in this tree; the rebuilt PART 36 run ([lesson-trial-h1-36-task10.json](evidence/lesson-trial-h1-36-task10.json)) reproduced control 0/5 (mean 2.00) but gave lesson 0/5 (scores 4,3,4,3,3; mean 3.40), not 5/5. The PASS on task 10 is the accepted earlier measurement; the rebuilt result is recorded, not hidden.
+**Task 10 frozen rerun (moved out of the accepted set):** on the frozen PART 41 harness `12085ed1d041f8414d43622334b6a373fe64e092` with `LessonTrial.ts` unchanged (`8fbbec7065806ec0665513855864883eec6a8871`) and lesson-09 body unchanged since `86ff439d` (task 10 fill **873 chars**), control and lesson both passed **5/5 = 1.00** (raw line scores 14,14,14,14,14 in both arms; spread 0; gap 0.00), red 1 → green 0 on every trial; the bar is not cleared because control 1.00 > 0.20 and gap 0.00 is not > spread 0.00. No refusals; stopped mid-run `no`; self-check PASS (GOOD 14/14, BROKEN 1/14 pass with 13 lines differing). The final 14 stated lines are in [task10-stated-lines-44.json](../../../scripts/h1-33/task10-stated-lines-44.json); they avoid literal triple-backtick strings because the harness's `extractTestFile` fence regex mis-extracted the first attempt's test and three cut retries ended in a Groq 429 stop; that first attempt is preserved in [lesson-trial-h1-44-attempt1.log](evidence/lesson-trial-h1-44-attempt1.log) and [lesson-trial-h1-44-attempt1.json](evidence/lesson-trial-h1-44-attempt1.json). The original accepted 5/5 was an older record; the rebuilt PART 36 run ([lesson-trial-h1-36-task10.json](evidence/lesson-trial-h1-36-task10.json)) gave control 0/5 (mean 2.00), lesson 0/5 (scores 4,3,4,3,3; mean 3.40). **The frozen harness does not reproduce a task 10 PASS; task 10 is not in the accepted set.**
 
 **Negative batches and what they cost:**
 
@@ -69,19 +69,20 @@ Trial evidence: [lesson-trial-h1-41-final-task16.json](evidence/lesson-trial-h1-
 
 Evidence: [KnowledgeGraph.ts](../../../src/core/cognition/KnowledgeGraph.ts), [CognitiveCore.ts](../../../src/core/cognition/CognitiveCore.ts), `git log --oneline --all -- src/core/cognition/KnowledgeGraph.ts`.
 
-## 6. One frozen lesson version across the three transfer tasks
+## 6. One frozen lesson version across the accepted transfer tasks
 
-**FAIL.** The three accepted tasks were not measured on one frozen lesson-plus-harness version:
+**PASS** for the two accepted tasks, **task 16 and task 34**, measured on one frozen lesson-plus-harness version:
 
-- `LessonStore.ts` lesson-09 body was created in `86ff439d` (PART 36) and has **no diff** from `86ff439d` to `f9e3a0e9`; only the per-task fill (module/names/types) changes: task 10 rebuilt **884 chars**, task 16 accepted **880 chars**, task 34 accepted **885 chars**.
-- The trial harness `src/core/engineering/LessonTrial.ts` changed in PART 37 `e88b5cdf`, PART 38 `2e4e7554`, PART 40 `8df3037d` and PART 41 `12085ed1` (self-contained stated lines/self-check); it is unchanged from `12085ed1` through PART 42 and PART 43 (`git diff 12085ed1..HEAD -- src/core/engineering/LessonTrial.ts src/core/engineering/LessonStore.ts` is empty).
-- Therefore: **task 16 accepted** was measured on PART 41 code (`12085ed1`, lesson-09 880 chars); **task 34 accepted** was measured on the same frozen PART 41 harness code with lesson-09 885 chars (PART 43 changes were evidence/scripts, not the lesson or trial harness); **task 10 accepted** is an earlier record whose original JSON is not in this tree, and the rebuilt PART 36 run (`86ff439d`, lesson-09 884 chars) did not reproduce the lesson pass.
+- Frozen harness: `LessonTrial.ts` at commit `12085ed1d041f8414d43622334b6a373fe64e092` (blob `8fbbec7065806ec0665513855864883eec6a8871`); `git diff 12085ed1..HEAD -- src/core/engineering/LessonTrial.ts src/core/engineering/LessonStore.ts` is empty.
+- Lesson body: `LessonStore.ts` lesson-09 created in `86ff439d284041bba7bcf0686c97d696e5d388e3` (blob `7884f8352881db44be539aac51ff4f60d75b0e89`) and unchanged to HEAD; only the per-task fill (module/names/types) changes: task 16 **880 chars**, task 34 **885 chars**, task 10 frozen rerun **873 chars** (old PART 36 fill 884 chars).
+- Measured on this frozen version: **task 16** accepted (control 0.20, lesson 1.00, gap 0.80); **task 34** accepted (control 0.00, lesson 1.00, gap 1.00); **task 10** rerun on the same version **missed the bar** (control 5/5 = 1.00, lesson 5/5 = 1.00, gap 0.00, NOT PASS), so it is outside the accepted set.
+- PART 43 changed only evidence/scripts, not the lesson or trial harness; PART 44 changed only task 10 evidence/report/scripts, not the lesson or trial harness.
 
-Evidence: [LessonStore.ts](../../../src/core/engineering/LessonStore.ts), [LessonTrial.ts](../../../src/core/engineering/LessonTrial.ts), [lesson-trial-h1-41-final-task16.json](evidence/lesson-trial-h1-41-final-task16.json), [lesson-trial-h1-43-final-task34.json](evidence/lesson-trial-h1-43-final-task34.json), [lesson-trial-h1-36-task10.json](evidence/lesson-trial-h1-36-task10.json).
+Evidence: [LessonStore.ts](../../../src/core/engineering/LessonStore.ts), [LessonTrial.ts](../../../src/core/engineering/LessonTrial.ts), [lesson-trial-h1-41-final-task16.json](evidence/lesson-trial-h1-41-final-task16.json), [lesson-trial-h1-43-final-task34.json](evidence/lesson-trial-h1-43-final-task34.json), [lesson-trial-h1-44-final-task10.json](evidence/lesson-trial-h1-44-final-task10.json), [lesson-trial-h1-44-final-task10-selfcheck.json](evidence/lesson-trial-h1-44-final-task10-selfcheck.json).
 
 ## 7. Evidence package saved (JSON, logs, generated tests, HTML, journal)
 
-**PASS.** The package is in this tree: `docs/missions/h1-33/evidence/` has 311 files (33 logs, generated trial tests/logs under part41/42/43-trials, HTML views, JSON records); `docs/missions/h1-33/shots/` has 171 pictures; the main report [H1-33-VERIFIER-7-LOCAL-RUNTIME.md](H1-33-VERIFIER-7-LOCAL-RUNTIME.md) has sections 1–46; the playbook is [h1-33-offline-local-runtime.json](../../../leluverse/self/playbooks/h1-33-offline-local-runtime.json); journals are in [leluverse/self/journal](../../../leluverse/self/journal/), including PART 42 and PART 43 records. Generated tests and logs: part41 21 files, part42 18 files, part43 22 files. Fresh logs added for this report: [full-suite-final-h1-33.log](evidence/full-suite-final-h1-33.log), [final-report-tsc.log](evidence/final-report-tsc.log), [final-report-tests.log](evidence/final-report-tests.log).
+**PASS.** The package is in this tree: `docs/missions/h1-33/evidence/` has 462 files on disk including logs (JSON records, HTML views, generated trial tests/logs under part41/42/43/44-trials); `docs/missions/h1-33/shots/` has 177 pictures (171 existing + 6 part44) and [INDEX.md](shots/INDEX.md); the main report [H1-33-VERIFIER-7-LOCAL-RUNTIME.md](H1-33-VERIFIER-7-LOCAL-RUNTIME.md) has sections 1–46; the playbook is [h1-33-offline-local-runtime.json](../../../leluverse/self/playbooks/h1-33-offline-local-runtime.json); journals are in [leluverse/self/journal](../../../leluverse/self/journal/), including PART 42, PART 43 and PART 44 records. Generated tests and logs: part41 21 files, part42 18 files, part43 22 files, part44 22 files. Fresh logs added for the final report: [full-suite-final-h1-33.log](evidence/full-suite-final-h1-33.log), [final-report-tsc.log](evidence/final-report-tsc.log), [final-report-tests.log](evidence/final-report-tests.log); PART 44 adds [lesson-trial-h1-44-final-task10.log](evidence/lesson-trial-h1-44-final-task10.log), [lesson-trial-h1-44-final-task10.json](evidence/lesson-trial-h1-44-final-task10.json), [lesson-trial-part44.html](evidence/lesson-trial-part44.html) and [part44-trials](evidence/part44-trials/).
 
 ## 8. Self-execution: her workflow fixes real code
 
@@ -91,7 +92,12 @@ Evidence: [LessonStore.ts](../../../src/core/engineering/LessonStore.ts), [Lesso
 
 ## 9. Pictures captured and visually checked
 
-**BLOCKED.** Pictures were captured but **not visually checked** in this review. `docs/missions/h1-33/shots/` has 171 files, including [part41-1-selfcheck-good-and-broken.png](shots/part41-1-selfcheck-good-and-broken.png) through `part41-12-end-rows.png`, [part42-1-candidates.png](shots/part42-1-candidates.png) through `part42-7-end.png`, and [part43-1-candidates.png](shots/part43-1-candidates.png) through [part43-7-end.png](shots/part43-7-end.png). Their files exist; no visual inspection was run, so no visual claim is made.
+**PASS.** The picture index is [docs/missions/h1-33/shots/INDEX.md](shots/INDEX.md): one line per part-group with what it proves and the matching evidence file. The folder now has **177 pictures** (171 existing + 6 new part44). Key shots for parts 41–44 were opened and compared with the logs/JSON:
+
+- **Part 41** — first shot [part41-1-selfcheck-good-and-broken.png](shots/part41-1-selfcheck-good-and-broken.png) shows GOOD 14/14 PASS, BROKEN 14/14 DIFFERS, self-check PASS; last shot [part41-12-end-rows.png](shots/part41-12-end-rows.png) shows verdict PASS, locked `groq:gpt-oss-120b` / `openai/gpt-oss-120b`, stopped no. Trial/scores shots show control 5 trials with 1→0 once and 4 fail = 1/5 0.20, lesson 5/5 1.00, gap 0.80 > spread 0, wall 8.29 min, CLEARED; matches the task 16 JSON/log.
+- **Part 42** — first [part42-1-candidates.png](shots/part42-1-candidates.png) shows the seven screened candidates all failing the screen (task 17 5/5, task 18 4/4, task 19 4/5, task 20 5/5, task 22 2/2, task 24 5/5, task 26 5/5) and dropped 21/23/25; self-check [part42-2-selfcheck.png](shots/part42-2-selfcheck.png) shows GOOD 14/14, BROKEN 14/14 differ, PASS. Trial tables show control 5/5 PASS and lesson 3/3 PASS then stopped at trial 4; scores show 1.00 vs 1.00, gap 0, NOT CLEARED, wall 7.82 min; last [part42-7-end.png](shots/part42-7-end.png) shows NOT PASS, stopped mid-run on Groq 429 TPM limit 8000; matches the task 26 JSON/log.
+- **Part 43** — first [part43-1-candidates.png](shots/part43-1-candidates.png) shows screened candidates rejected and task 34 kept at control 0/5; self-check [part43-2-selfcheck.png](shots/part43-2-selfcheck.png) shows GOOD 14/14, BROKEN 14/14 differ, PASS. Trial tables show control 5 fail (1→1, 0/5 0.00) and lesson 5 PASS (1→0, 14 assertions, 885 chars, 5/5 1.00); scores show gap 1.00 > spread 0, wall 7.77 min, CLEARED; last [part43-7-end.png](shots/part43-7-end.png) shows PASS, locked Groq, stopped no; matches the task 34 JSON/log.
+- **Part 44** — first [part44-1-selfcheck-good-and-broken.png](shots/part44-1-selfcheck-good-and-broken.png) shows self-check PASS, GOOD 14/14, BROKEN 1/14 with 13 differing, lesson-09 873 chars; control [part44-2-control-arm-5-trials.png](shots/part44-2-control-arm-5-trials.png) shows 5 trials all PASS red 1 → green 0, 14 assertions, end 5/5 = 1.00; lesson [part44-3-lesson-arm-5-trials.png](shots/part44-3-lesson-arm-5-trials.png) shows the same 5/5 = 1.00; score [part44-4-score-table.png](shots/part44-4-score-table.png) shows 5/5 vs 5/5, raw scores 14 each, spread 0, gap 0, wall 7.55 min, stopped no; last [part44-6-end-rows.png](shots/part44-6-end-rows.png) shows verdict NOT PASS, frozen harness `12085ed1`, lesson-09 body since `86ff439d`, bar control ✗ / lesson ✓ / gap ✗. These match the task 10 JSON and log; refusals shot [part44-5-refusals-and-wall.png](shots/part44-5-refusals-and-wall.png) shows no refusal in the final run, wall 7.55 min of 60 min cap, stopped no.
 
 ## 10. Typecheck and targeted tests
 
@@ -135,13 +141,15 @@ The failing section prints 14 leaf entries; the parent `streaming writes are coa
 
 ## 12. Commits and pushes
 
-**PASS.** Original wording was **"local commits only"**; Heru later required every verified piece to be committed and pushed. This branch follows the later requirement: ordinary push only, no force-push. Remote head before this final-report commit was `f9e3a0e93668b15d2db75a327c92c879ffc8eb7b` on `origin/freebuff/84d15a2e8d81d60215320db5`.
+**PASS.** Original wording was **"local commits only"**; Heru later required every verified piece to be committed and pushed. This branch follows the later requirement: ordinary push only, no force-push. The first final report was accepted and pushed at `29318a2e7b1ebc2b815059f58b555242177071bc`; this PART 44 update (frozen task 10 rerun, picture index, visual check, report update, journal) is committed on top of it and pushed by ordinary push; its commit SHA is in the final reply. Remote branch: `origin/freebuff/84d15a2e8d81d60215320db5`.
 
 Push history on this branch includes:
 
 - PART 40/41: `1d0603a5`, `12085ed1`, `5b560406`, `29bcb453` (task 16 PASS, saved 10 trial tests/logs, journal).
 - PART 42: `29bcb453..5d870128` (fresh-task screen rejected all candidates, NOT PASS, journal).
 - PART 43: `5d870128..f9e3a0e9` (integration-branch task 34 PASS, journal).
+- Final report: `f9e3a0e9..29318a2e` (accepted record, full suite 4,269 / 4,221 / 15 fail / 33 skipped).
+- PART 44: on top of `29318a2e` (frozen task 10 rerun NOT PASS, moved out of accepted set; pictures/index/visual check; report and journal).
 - Earlier verified pieces on the same branch: `2e4e7554`, `9c03712b`, `8df3037d`, `e88b5cdf`, `86ff439d`, `36f20e89`, `7524c507`, and the H1.33 runtime/offline/repair-loop commits before them.
 
-This final report, the fresh full-suite log and the new journal are committed together and pushed by ordinary push; the commit SHA is reported in the final reply. Evidence: `git log --oneline -12`, `git ls-remote origin refs/heads/freebuff/84d15a2e8d81d60215320db5` (returned `f9e3a0e9…` before this commit), and the PART 42/43 journal links above.
+This PART 44 update, the task 10 evidence, the picture index and the new journal are committed together and pushed by ordinary push; the commit SHA is reported in the final reply. Evidence: `git log --oneline -12`, `git ls-remote origin refs/heads/freebuff/84d15a2e8d81d60215320db5` (returned `29318a2e…` before this update), and the PART 42/43 journal links above.

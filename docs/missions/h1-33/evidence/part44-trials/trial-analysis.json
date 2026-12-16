@@ -1,0 +1,265 @@
+{
+  "statedFns": [
+    "bareActionTool",
+    "isRawToolMarkup",
+    "cleanAssistantText"
+  ],
+  "rows": [
+    {
+      "arm": "control",
+      "trial": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.09,
+      "assertions": 14,
+      "methods": [
+        "strictEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "bareActionTool",
+        "isRawToolMarkup",
+        "cleanAssistantText"
+      ],
+      "compareUsed": [
+        "strictEqual"
+      ],
+      "testFile": "control-1.test.ts",
+      "logFile": "control-1.log"
+    },
+    {
+      "arm": "control",
+      "trial": 2,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.08,
+      "assertions": 14,
+      "methods": [
+        "strictEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "bareActionTool",
+        "isRawToolMarkup",
+        "cleanAssistantText"
+      ],
+      "compareUsed": [
+        "strictEqual"
+      ],
+      "testFile": "control-2.test.ts",
+      "logFile": "control-2.log"
+    },
+    {
+      "arm": "control",
+      "trial": 3,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.06,
+      "assertions": 14,
+      "methods": [
+        "strictEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "bareActionTool",
+        "isRawToolMarkup",
+        "cleanAssistantText"
+      ],
+      "compareUsed": [
+        "strictEqual"
+      ],
+      "testFile": "control-3.test.ts",
+      "logFile": "control-3.log"
+    },
+    {
+      "arm": "control",
+      "trial": 4,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.08,
+      "assertions": 14,
+      "methods": [
+        "strictEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "bareActionTool",
+        "isRawToolMarkup",
+        "cleanAssistantText"
+      ],
+      "compareUsed": [
+        "strictEqual"
+      ],
+      "testFile": "control-4.test.ts",
+      "logFile": "control-4.log"
+    },
+    {
+      "arm": "control",
+      "trial": 5,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.06,
+      "assertions": 14,
+      "methods": [
+        "strictEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "bareActionTool",
+        "isRawToolMarkup",
+        "cleanAssistantText"
+      ],
+      "compareUsed": [
+        "strictEqual"
+      ],
+      "testFile": "control-5.test.ts",
+      "logFile": "control-5.log"
+    },
+    {
+      "arm": "lesson",
+      "trial": 1,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.08,
+      "assertions": 14,
+      "methods": [
+        "strictEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "bareActionTool"
+      ],
+      "compareUsed": [
+        "strictEqual"
+      ],
+      "testFile": "lesson-1.test.ts",
+      "logFile": "lesson-1.log"
+    },
+    {
+      "arm": "lesson",
+      "trial": 2,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.08,
+      "assertions": 14,
+      "methods": [
+        "strictEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "bareActionTool",
+        "isRawToolMarkup",
+        "cleanAssistantText"
+      ],
+      "compareUsed": [
+        "strictEqual"
+      ],
+      "testFile": "lesson-2.test.ts",
+      "logFile": "lesson-2.log"
+    },
+    {
+      "arm": "lesson",
+      "trial": 3,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.08,
+      "assertions": 14,
+      "methods": [
+        "equal"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "bareActionTool",
+        "isRawToolMarkup",
+        "cleanAssistantText"
+      ],
+      "compareUsed": [
+        "equal"
+      ],
+      "testFile": "lesson-3.test.ts",
+      "logFile": "lesson-3.log"
+    },
+    {
+      "arm": "lesson",
+      "trial": 4,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.08,
+      "assertions": 14,
+      "methods": [
+        "strictEqual"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "bareActionTool"
+      ],
+      "compareUsed": [
+        "strictEqual"
+      ],
+      "testFile": "lesson-4.test.ts",
+      "logFile": "lesson-4.log"
+    },
+    {
+      "arm": "lesson",
+      "trial": 5,
+      "lane": "groq:gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "redExit": 1,
+      "greenExit": 0,
+      "passed": true,
+      "minutes": 0.08,
+      "assertions": 14,
+      "methods": [
+        "equal"
+      ],
+      "callsStated": true,
+      "comparesReturn": true,
+      "calledNames": [
+        "bareActionTool",
+        "isRawToolMarkup",
+        "cleanAssistantText"
+      ],
+      "compareUsed": [
+        "equal"
+      ],
+      "testFile": "lesson-5.test.ts",
+      "logFile": "lesson-5.log"
+    }
+  ]
+}

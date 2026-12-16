@@ -1,0 +1,292 @@
+{
+ "at": "2026-12-16T16:53:36.462Z",
+ "label": "h1-44-final-task10",
+ "task": {
+  "id": "task-10",
+  "fix": "0b576c3a0aa15466a26c7a95d86380a37e763e8f",
+  "parent": "4bd7088ee400cdbf09ab4a6b7f2844ce18a2aef8",
+  "path": "src/core/router/ToolMarkup.ts",
+  "testPath": "tests/cognition-context-routing.test.ts",
+  "brief": "The module path is src/core/router/ToolMarkup.ts. The stated lines call these exported names from the good copy: bareActionTool (lines 1, 2, 3, 4, 5, 6, 7, 8), isRawToolMarkup (lines 9, 10, 11), cleanAssistantText (lines 12, 13, 14).\n\nNever show a tool-call payload as her answer, whichever tool it names\n\ncleanAssistantText recognised only browser/research/instagram/search, so a\nprovider that wrote any other of her tools as text (repo.acquire,\nself_operational, memory.recall…) had that JSON displayed as the reply.\nbareActionTool() is strict: the whole reply must parse as action objects\nwith a tool-id-shaped name and an arguments key, so JSON a person asked for\nis left alone. Also adds the Mission 3 regression tests (15) for this,\ntool selection, routing and persistence.\n\nThe public API, same name and signature: export function bareActionTool(text: string): string | null; export function cleanAssistantText(text: string): string.\n\nOn the good copy, the test must assert these self-contained lines (each is a literal call with literal arguments and the expected return value):\n- bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"\n- bareActionTool('{\"function\":\"repo.acquire\",\"params\":{\"repository\":\"?\"}}') -> \"repo.acquire\"\n- bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"\n- bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"\n- bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null\n- bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null\n- bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null\n- bareActionTool('[]') -> null\n- isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true\n- isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true\n- isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true\n- cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"\n- cleanAssistantText('{\"tool\":\"memory.recall\",\"arguments\":{\"query\":\"blockers\"}}') -> \"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"\n- cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'",
+  "expectedLines": [
+   "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+   "bareActionTool('{\"function\":\"repo.acquire\",\"params\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+   "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+   "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+   "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+   "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+   "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+   "bareActionTool('[]') -> null",
+   "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+   "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+   "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+   "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText('{\"tool\":\"memory.recall\",\"arguments\":{\"query\":\"blockers\"}}') -> \"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'"
+  ]
+ },
+ "selfCheck": {
+  "ok": true,
+  "goodOk": true,
+  "brokenOk": true,
+  "brokenDifferences": 13,
+  "lines": [
+   "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+   "bareActionTool('{\"function\":\"repo.acquire\",\"params\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+   "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+   "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+   "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+   "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+   "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+   "bareActionTool('[]') -> null",
+   "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+   "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+   "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+   "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText('{\"tool\":\"memory.recall\",\"arguments\":{\"query\":\"blockers\"}}') -> \"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+   "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'"
+  ],
+  "modulePath": "src/core/router/ToolMarkup.ts",
+  "calledExports": [
+   "bareActionTool",
+   "isRawToolMarkup",
+   "cleanAssistantText"
+  ],
+  "good": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+     "passed": true,
+     "actual": "\"repo.acquire\"",
+     "expected": "\"repo.acquire\"",
+     "detail": "returned \"repo.acquire\"; expected \"repo.acquire\""
+    },
+    {
+     "index": 2,
+     "line": "bareActionTool('{\"function\":\"repo.acquire\",\"params\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+     "passed": true,
+     "actual": "\"repo.acquire\"",
+     "expected": "\"repo.acquire\"",
+     "detail": "returned \"repo.acquire\"; expected \"repo.acquire\""
+    },
+    {
+     "index": 3,
+     "line": "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+     "passed": true,
+     "actual": "\"memory.recall\"",
+     "expected": "\"memory.recall\"",
+     "detail": "returned \"memory.recall\"; expected \"memory.recall\""
+    },
+    {
+     "index": 4,
+     "line": "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+     "passed": true,
+     "actual": "\"repo_acquire\"",
+     "expected": "\"repo_acquire\"",
+     "detail": "returned \"repo_acquire\"; expected \"repo_acquire\""
+    },
+    {
+     "index": 5,
+     "line": "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 6,
+     "line": "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 7,
+     "line": "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 8,
+     "line": "bareActionTool('[]') -> null",
+     "passed": true,
+     "actual": "null",
+     "expected": "null",
+     "detail": "returned null; expected null"
+    },
+    {
+     "index": 9,
+     "line": "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 10,
+     "line": "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 11,
+     "line": "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+     "passed": true,
+     "actual": "true",
+     "expected": "true",
+     "detail": "returned true; expected true"
+    },
+    {
+     "index": 12,
+     "line": "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "passed": true,
+     "actual": "\"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "expected": "\"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"; expected \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 13,
+     "line": "cleanAssistantText('{\"tool\":\"memory.recall\",\"arguments\":{\"query\":\"blockers\"}}') -> \"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "passed": true,
+     "actual": "\"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "expected": "\"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"; expected \"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 14,
+     "line": "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'",
+     "passed": true,
+     "actual": "\"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"",
+     "expected": "\"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"",
+     "detail": "returned \"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"; expected \"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\""
+    }
+   ],
+   "passed": 14,
+   "total": 14,
+   "rowsFound": 14
+  },
+  "broken": {
+   "exitCode": 0,
+   "moduleImported": true,
+   "importError": null,
+   "results": [
+    {
+     "index": 1,
+     "line": "bareActionTool('{\"tool\":\"repo.acquire\",\"arguments\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 2,
+     "line": "bareActionTool('{\"function\":\"repo.acquire\",\"params\":{\"repository\":\"?\"}}') -> \"repo.acquire\"",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 3,
+     "line": "bareActionTool('[{\"action\":\"memory.recall\",\"args\":{\"query\":\"blockers\"}},{\"action\":\"chats.read\",\"args\":{}}]') -> \"memory.recall\"",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 4,
+     "line": "bareActionTool('{\"tool_name\":\"repo_acquire\",\"input\":{}}') -> \"repo_acquire\"",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 5,
+     "line": "bareActionTool('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> null",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 6,
+     "line": "bareActionTool('{\"name\":\"lelu\",\"parameters\":{\"temperature\":0.2}}') -> null",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 7,
+     "line": "bareActionTool('I checked memory.recall and found nothing about Supabase.') -> null",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 8,
+     "line": "bareActionTool('[]') -> null",
+     "passed": false,
+     "error": "TypeError: mod.bareActionTool is not a function",
+     "detail": "execution failed: TypeError: mod.bareActionTool is not a function"
+    },
+    {
+     "index": 9,
+     "line": "isRawToolMarkup('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> true",
+     "passed": false,
+     "actual": "false",
+     "expected": "true",
+     "detail": "returned false; expected true"
+    },
+    {
+     "index": 10,
+     "line": "isRawToolMarkup('{\"name\":\"self_operational\",\"arguments\":{}}') -> true",
+     "passed": false,
+     "actual": "false",
+     "expected": "true",
+     "detail": "returned false; expected true"
+    },
+    {
+     "index": 11,
+     "line": "isRawToolMarkup('[{\"action\":\"memory.recall\",\"args\":{}}]') -> true",
+     "passed": false,
+     "actual": "false",
+     "expected": "true",
+     "detail": "returned false; expected true"
+    },
+    {
+     "index": 12,
+     "line": "cleanAssistantText('{\"tool\":\"repo.acquire\",\"arguments\":{}}') -> \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "passed": false,
+     "actual": "\"{\\\"tool\\\":\\\"repo.acquire\\\",\\\"arguments\\\":{}}\"",
+     "expected": "\"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"{\\\"tool\\\":\\\"repo.acquire\\\",\\\"arguments\\\":{}}\"; expected \"I produced a request to use repo.acquire instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 13,
+     "line": "cleanAssistantText('{\"tool\":\"memory.recall\",\"arguments\":{\"query\":\"blockers\"}}') -> \"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "passed": false,
+     "actual": "\"{\\\"tool\\\":\\\"memory.recall\\\",\\\"arguments\\\":{\\\"query\\\":\\\"blockers\\\"}}\"",
+     "expected": "\"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\"",
+     "detail": "returned \"{\\\"tool\\\":\\\"memory.recall\\\",\\\"arguments\\\":{\\\"query\\\":\\\"blockers\\\"}}\"; expected \"I produced a request to use memory.recall instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.\""
+    },
+    {
+     "index": 14,
+     "line": "cleanAssistantText('{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}') -> '{\"name\":\"my-app\",\"version\":\"1.0.0\",\"scripts\":{\"dev\":\"vite\"}}'",
+     "passed": true,
+     "actual": "\"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"",
+     "expected": "\"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"",
+     "detail": "returned \"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\"; expected \"{\\\"name\\\":\\\"my-app\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"scripts\\\":{\\\"dev\\\":\\\"vite\\\"}}\""
+    }
+   ],
+   "passed": 1,
+   "total": 14,
+   "rowsFound": 14
+  }
+ }
+}
