@@ -52,7 +52,6 @@ const readStorage = () =>
     return {
       projects: read("lelu.projects.v1"),
       chats: read("lelu.multichat.workspace.v1"),
-      knowledge: read("lelu.lelu.cognition.knowledge.v1"),
     };
   });
 
@@ -96,10 +95,6 @@ try {
     projectFound: Boolean(project),
     projectId: project?.id ?? null,
     projectName: project?.name ?? null,
-    knowledgeNodes: afterProject.knowledge?.nodes?.length ?? 0,
-    knowledgeEdges: afterProject.knowledge?.edges?.length ?? 0,
-    knowledgeRevision: afterProject.knowledge?.revision ?? null,
-    knowledgeProvenance: afterProject.knowledge?.provenance ?? null,
   };
 
   const reloadStart = Date.now();
@@ -119,7 +114,6 @@ try {
         (entry.messages || []).some((message) => /offline acceptance path/i.test(message.text ?? "")),
       ),
     ),
-    knowledgeRevision: afterReload.knowledge?.revision ?? null,
   };
 
   if ((await page.locator("textarea").count()) === 0) {
@@ -129,7 +123,7 @@ try {
   await context.setOffline(true);
   const offlineBeforeTurn = await page.evaluate(() => ({
     online: navigator.onLine,
-    projectKeys: Object.keys(localStorage).filter((key) => /project|chat|knowledge|user/i.test(key)),
+    projectKeys: Object.keys(localStorage).filter((key) => /project|chat|user/i.test(key)),
   }));
   await page.locator("textarea").first().fill("Who are you?");
   await page.getByRole("button", { name: /Send to/ }).first().click({ force: true });

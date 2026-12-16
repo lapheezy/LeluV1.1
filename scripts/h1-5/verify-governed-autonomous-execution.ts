@@ -53,7 +53,7 @@ const DOMAIN_KEYS: Readonly<Record<PersistenceDomainId, string>> = {
   "thread-identity": "lelu.wp18.threads.v1",
   "workspace-layout": "interfaces.compositions.v1",
   "cosmos-spatial": "lelu.cosmos.objects.v1",
-  "neural-map": "lelu.cognition.knowledge.v1",
+  "neural-map": "lelu.neural.multiverse.views.v1",
   "user-preferences": "lelu.experience.v1",
   "agent-state": "agents.v1",
   "development-records": "lelu.selfdev.journal.v1",

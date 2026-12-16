@@ -16,7 +16,6 @@ import MultiChatStore, { type ChatConversation, type ChatMessage } from "../mult
 import KnowledgeLibrary, { type KnowledgeEntry } from "../cognition/KnowledgeLibrary";
 import SpatialObjects, { type SpatialObject } from "../cosmos/SpatialObjects";
 import CosmosNavigation, { type NavNode } from "../cosmos/CosmosNavigation";
-import KnowledgeGraph, { type PersistedKnowledgeGraphEnvelope } from "../cognition/KnowledgeGraph";
 import type {
   ContinuityAuthority,
   ContinuityRecord,
@@ -199,29 +198,10 @@ const cosmosNavigation: AuthorityAdapter = {
   },
 };
 
-const knowledgeGraph: AuthorityAdapter = {
-  authority: "knowledgeGraph",
-  label: "Local cognition knowledge graph",
-  read: () => {
-    const envelope = KnowledgeGraph.readPersistedEnvelope();
-    if (!envelope) return [];
-    return [record("graph", envelope.updatedAt, envelope)];
-  },
-  apply: (entry) => {
-    if (!entry.data || typeof entry.data !== "object") return;
-    KnowledgeGraph.applyPersistedEnvelope(entry.data as PersistedKnowledgeGraphEnvelope);
-  },
-  // Node/edge identity is stable, but two edits to the same node have no
-  // field-level merge authority. Preserve the conflict; never replace the
-  // graph wholesale just because one side's timestamp is later.
-  merge: () => null,
-};
-
 export const AUTHORITY_ADAPTERS: readonly AuthorityAdapter[] = [
   projects,
   conversations,
   knowledge,
-  knowledgeGraph,
   spatialObjects,
   cosmosNavigation,
 ];

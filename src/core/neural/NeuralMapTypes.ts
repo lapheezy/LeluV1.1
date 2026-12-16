@@ -65,7 +65,7 @@ export type NeuralEntityType =
 /**
  * Relationship vocabulary. Every relation is directed (from → to) and
  * read as a sentence: "<from> <type> <to>". The existing graphs had no
- * shared vocabulary (KnowledgeGraph: free strings; SpatialSceneGraph:
+ * shared vocabulary (SpatialSceneGraph:
  * connected/orbits/contains/aligned); those Room kinds map onto
  * `connected-to`, `orbits`, `contains`, `aligned-with`.
  */

@@ -74,7 +74,7 @@ const INVENTORY: Record<string, string[]> = {
     "src/core/workspace/briefing.ts",
   ],
   "cosmos-spatial": ["src/core/cosmos/objects/CosmosObjectStore.ts"],
-  "neural-map": ["src/core/cognition/KnowledgeGraph.ts", "src/core/neural/multiverse/SavedViews.ts"],
+  "neural-map": ["src/core/neural/multiverse/SavedViews.ts"],
   "user-preferences": [
     "src/core/experience/ExperienceMode.ts",
     "src/core/performance/PerformanceMode.ts",

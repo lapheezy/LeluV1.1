@@ -1,0 +1,8 @@
+$ grep -rnE "KnowledgeGraph|knowledgeGraph|knowledge_graph|lelu\\.cognition\\.knowledge\\.v1|lelu_sync_knowledge_graph|lelu\\.lelu\\.cognition\\.knowledge\\.v1" src tests
+no matches in src or tests (grep exit 1)
+
+$ grep -rnE "<same pattern>" scripts leluverse/self/playbooks
+no matches in scripts or playbooks (grep exit 1)
+
+$ test ! -e src/core/cognition/KnowledgeGraph.ts
+file absent: src/core/cognition/KnowledgeGraph.ts

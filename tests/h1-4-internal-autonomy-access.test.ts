@@ -298,7 +298,7 @@ function keyFor(domain: PersistenceDomainId): string {
     case "cosmos-spatial":
       return "lelu.cosmos.objects.v1";
     case "neural-map":
-      return "lelu.cognition.knowledge.v1";
+      return "lelu.neural.multiverse.views.v1";
     case "user-preferences":
       return "lelu.experience.v1";
     case "agent-state":

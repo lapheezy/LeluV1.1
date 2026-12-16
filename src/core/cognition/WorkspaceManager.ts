@@ -79,6 +79,15 @@ export interface WorkspaceAccess {
   sessionId: string | null;
 }
 
+/** Read-only node view of a workspace observation for the cognitive state. */
+export interface WorkspaceObservationNode {
+  id: string;
+  type: "observation";
+  label: string;
+  data: Record<string, unknown>;
+  createdAt: number;
+}
+
 function accessFromScope(scope: MemoryScopeContext): WorkspaceAccess {
   return { userId: scope.userId, conversationId: scope.conversationId, sessionId: scope.sessionId };
 }
@@ -178,6 +187,32 @@ export default class WorkspaceManager {
       createdAt: workspace.createdAt,
       observationCount: workspace.observations.length,
     }));
+  }
+
+  /**
+   * Read-only observation nodes for the cognitive state. Without a
+   * conversation filter it returns every observation; with one it returns
+   * only observations filed in that conversation.
+   */
+  public observationNodes(conversationId?: string): WorkspaceObservationNode[] {
+    const nodes: WorkspaceObservationNode[] = [];
+    for (const workspace of this.workspaces.values()) {
+      for (const observation of workspace.observations) {
+        if (conversationId && observation.origin.conversationId !== conversationId) continue;
+        nodes.push({
+          id: observation.id,
+          type: "observation",
+          label: observation.text,
+          data: {
+            source: "conversation",
+            ...(observation.origin.conversationId ? { conversationId: observation.origin.conversationId } : {}),
+            ...(observation.origin.memoryId ? { memoryId: observation.origin.memoryId } : {}),
+          },
+          createdAt: observation.origin.createdAt,
+        });
+      }
+    }
+    return nodes;
   }
 
   /** Authorized observation text for one workspace. */

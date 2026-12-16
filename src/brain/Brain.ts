@@ -1089,10 +1089,6 @@ export default class Brain {
     nodes: unknown[];
 
 
-    connections:
-      unknown[];
-
-
     agents:
       unknown[];
 

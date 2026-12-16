@@ -1,0 +1,52 @@
+[perf] APP_START @ 1372ms
+▶ ChatPanel persistence helpers
+  ✔ saves and loads messages via MediatedStore (1.118556ms)
+  ✔ returns null when no data is present (0.190344ms)
+  ✔ writes checkpoint data to rotating slots (0.386119ms)
+✔ ChatPanel persistence helpers (2.925451ms)
+▶ EngineeringMemory persistence failure handling
+  ✔ exposes unsaved entries when the store refuses the write (1.317576ms)
+✔ EngineeringMemory persistence failure handling (2.088116ms)
+✔ EngineeringMemory persists across fresh instances (1.39303ms)
+✔ no Supabase configuration is local-only, not an implicit cloud project (2.034153ms)
+✔ local identity survives without IndexedDB and without Supabase (0.864916ms)
+✔ local projects and conversations persist through the shared KvStore (10.691992ms)
+✔ a blocked local write is reported as a failure, never as success (0.218465ms)
+✔ corrupt local data is treated as absent, not as a crash (0.126565ms)
+✔ a configured Supabase adapter still initializes separately and makes no write (17.496087ms)
+✔ the engineering runtime reads the one role table, not a second rule (0.720999ms)
+✔ a grant authorizes exactly one workspace and is consumed by that workspace (1.114751ms)
+✔ a service credential can drive the sandbox but can never authorize a real-project write (0.455938ms)
+✔ the local provider and the application stores are ONE local authority (0.287342ms)
+✔ every application domain is locally recoverable and no domain overclaims provider mediation (0.191904ms)
+✔ connectivity is not synchrony, and a conflict is never synchronized (0.295604ms)
+✔ the local provider reads and writes without any network or account (1.342247ms)
+✔ with no durable storage the provider is honest that it is memory-only (0.282904ms)
+✔ the registry reports every provider's health and isolates a broken one (0.391968ms)
+✔ with no Supabase configured, cloud is unconfigured while local remains available (0.571032ms)
+✔ a cloud provider that recovers starts reporting remote, and local never disappears (0.152157ms)
+✔ default providers are idempotent and safe to install repeatedly (0.123744ms)
+✔ no cloud configuration is local operation, not an error (0.983574ms)
+✔ configured but signed out is the one state the user can fix (0.145287ms)
+✔ connecting reads as syncing (0.093216ms)
+✔ connected means the cloud-backed stores agree, not that every domain is synchronized (0.121292ms)
+✔ a successful unrelated cloud connection cannot mark MissionLedger synchronized (0.154352ms)
+✔ mission records stay visibly local when there is no authenticated session (0.127342ms)
+✔ mission sync can only be reported when the gate is open and every record is synchronized (0.141715ms)
+✔ offline still says what happens to mission records without promising a future sync (0.149397ms)
+✔ every snapshot carries both persistence domains (0.202861ms)
+✔ degraded says local is authoritative, not that data is lost (0.216753ms)
+✔ losing the network reads as offline, and local still works (0.115839ms)
+✔ an unconfigured install offline is still just local (0.063124ms)
+✔ every state has a label and a reason (0.091935ms)
+✔ the five reported modes are exactly the documented set (0.563972ms)
+✔ persistence is attached from the runtime, not from the settings panel (0.109995ms)
+✔ there is still exactly one Supabase client in the app (0.135686ms)
+ℹ tests 39
+ℹ suites 2
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1441.492885

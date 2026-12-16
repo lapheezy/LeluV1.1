@@ -40,7 +40,6 @@ if (typeof (globalThis as Record<string, unknown>).sessionStorage === "undefined
 const [
   projectModule,
   chatModule,
-  graphModule,
   spatialModule,
   engineModule,
   storeModule,
@@ -49,7 +48,6 @@ const [
 ] = await Promise.all([
   import("../src/core/projects/ProjectStore"),
   import("../src/core/multichat/MultiChatStore"),
-  import("../src/core/cognition/KnowledgeGraph"),
   import("../src/core/cosmos/SpatialObjects"),
   import("../src/core/sync/ContinuityEngine"),
   import("../src/core/sync/ContinuityStore"),
@@ -59,7 +57,6 @@ const [
 
 const ProjectStore = projectModule.default;
 const MultiChatStore = chatModule.default;
-const KnowledgeGraph = graphModule.default;
 const SpatialObjects = spatialModule.default;
 const ContinuityEngine = engineModule.default;
 const ContinuityStore = storeModule.default;
@@ -275,30 +272,6 @@ const multidevice = (() => {
   };
 })();
 
-// ------------------------------------------------------------ knowledge
-const knowledge = (() => {
-  const graph = new KnowledgeGraph();
-  graph.addNode({ id: "m144-node", type: "concept", label: "M144 continuity", data: { source: "verification" }, createdAt: Date.now() });
-  graph.connect("m144-node", "m144-node", "self");
-  const envelope = KnowledgeGraph.readPersistedEnvelope();
-  if (envelope) {
-    KnowledgeGraph.applyPersistedEnvelope(envelope);
-    KnowledgeGraph.applyPersistedEnvelope(envelope);
-  }
-  const after = KnowledgeGraph.readPersistedEnvelope();
-  const spatial = SpatialObjects.getInstance().find({ kind: "document", id: "m144-spatial" });
-  return {
-    status: after?.nodes.length === 1 && after?.edges.length === 1 ? "PASS" : "FAIL",
-    evidenceClass: ["DETERMINISTIC"],
-    nodesAfterRepeatedSync: after?.nodes.length ?? 0,
-    edgesAfterRepeatedSync: after?.edges.length ?? 0,
-    revision: after?.revision ?? null,
-    spatialObjectId: spatial?.id ?? null,
-    spatialObjectPreserved: Boolean(spatial),
-    note: "The local knowledge graph remains the authority; repeated application does not duplicate node or edge identities.",
-  };
-})();
-
 const finishedAt = iso();
 const base = {
   mission: "M14.4",
@@ -316,9 +289,9 @@ write("reconnect-acceptance.json", { ...base, ...reconnect });
 write("conflict-acceptance.json", { ...base, ...conflict });
 // multidevice-acceptance.json is produced by the browser two-context
 // harness. This deterministic script must not overwrite that evidence.
-write("outbox-tests.json", { ...base, ...outbox, knowledge });
+write("outbox-tests.json", { ...base, ...outbox });
 
-console.log(JSON.stringify({ offline, reconnect, conflict, outbox, multidevice, knowledge }, null, 2));
-if ([offline.status, reconnect.status, conflict.status, outbox.status, knowledge.status].includes("FAIL")) {
+console.log(JSON.stringify({ offline, reconnect, conflict, outbox, multidevice }, null, 2));
+if ([offline.status, reconnect.status, conflict.status, outbox.status].includes("FAIL")) {
   process.exitCode = 1;
 }

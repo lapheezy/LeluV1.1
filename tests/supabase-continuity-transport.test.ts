@@ -313,21 +313,14 @@ test("a missing session never attempts a write", async () => {
   assert.equal(result.status, "authentication_required");
 });
 
-test("a graph document retry is idempotent", async () => {
+test("a document retry is idempotent", async () => {
   const db = new FakeDb();
   const client = transport(db);
-  const graph = {
-    version: 1,
-    provenance: "local",
-    revision: 1,
-    updatedAt: 1,
-    nodes: [{ id: "n1", type: "concept", label: "One", data: {}, createdAt: 1 }],
-    edges: [],
-  };
-  const first = await client.push(operation("knowledgeGraph", "graph", graph));
+  const object = { id: "obj-retry", kind: "document", title: "Retry", link: { kind: "document", id: "retry" }, roomId: "core", position: [1, 0, 0], pinned: false, createdAt: 1, updatedAt: 1 };
+  const first = await client.push(operation("spatialObjects", "obj-retry", object));
   assert.equal(first.status, "applied");
   if (first.status !== "applied") return;
-  const retry = await client.push(operation("knowledgeGraph", "graph", graph));
+  const retry = await client.push(operation("spatialObjects", "obj-retry", object));
   assert.equal(retry.status, "applied");
   assert.equal(db.rowsOf("user_preferences").length, 1);
 });

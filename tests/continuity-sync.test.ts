@@ -35,11 +35,10 @@ async function drain(engine: { processOutbox: () => Promise<unknown>; pending: (
 }
 
 async function modules() {
-  const [projectModule, chatModule, graphModule, spatialModule, engineModule, storeModule, transportModule, kvModule] =
+  const [projectModule, chatModule, spatialModule, engineModule, storeModule, transportModule, kvModule] =
     await Promise.all([
       import("../src/core/projects/ProjectStore"),
       import("../src/core/multichat/MultiChatStore"),
-      import("../src/core/cognition/KnowledgeGraph"),
       import("../src/core/cosmos/SpatialObjects"),
       import("../src/core/sync/ContinuityEngine"),
       import("../src/core/sync/ContinuityStore"),
@@ -49,7 +48,6 @@ async function modules() {
   return {
     ProjectStore: projectModule.default,
     MultiChatStore: chatModule.default,
-    KnowledgeGraph: graphModule.default,
     SpatialObjects: spatialModule.default,
     ContinuityEngine: engineModule.default,
     ContinuityStore: storeModule.default,
@@ -212,22 +210,6 @@ test("append-only messages merge without losing either side", async () => {
   const merged = MultiChatStore.getInstance().get(conversation!.id)!;
   assert.ok(merged.messages.some((message) => message.id === "local-message"));
   assert.ok(merged.messages.some((message) => message.id === "cloud-message"));
-});
-
-test("KnowledgeGraph reconciliation is idempotent and preserves node identity", async () => {
-  const { KnowledgeGraph } = await modules();
-  const graph = new KnowledgeGraph();
-  graph.addNode({ id: "n1", type: "concept", label: "One", data: { source: "test" }, createdAt: 1 });
-  graph.connect("n1", "n1", "self");
-  const envelope = KnowledgeGraph.readPersistedEnvelope();
-  assert.ok(envelope);
-  assert.equal(envelope!.nodes.length, 1);
-
-  KnowledgeGraph.applyPersistedEnvelope(envelope!);
-  KnowledgeGraph.applyPersistedEnvelope(envelope!);
-  const after = KnowledgeGraph.readPersistedEnvelope()!;
-  assert.equal(after.nodes.length, 1, "repeated reconciliation does not duplicate nodes");
-  assert.equal(after.edges.length, 1, "repeated reconciliation does not duplicate edges");
 });
 
 test("a concurrent spatial transform becomes a resolvable conflict, not a duplicate object", async () => {

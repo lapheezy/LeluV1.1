@@ -51,8 +51,6 @@ import SupabasePersistence from "../src/core/persistence/SupabasePersistence";
 import UserManager from "../src/core/user/UserManager";
 import ProjectStore from "../src/core/projects/ProjectStore";
 import MultiChatStore from "../src/core/multichat/MultiChatStore";
-import KnowledgeGraph, { KNOWLEDGE_GRAPH_STORAGE_KEY } from "../src/core/cognition/KnowledgeGraph";
-import MediatedStore from "../src/core/persistence/MediatedStore";
 import KvStore from "../src/core/storage/KvStore";
 
 const SUPABASE_NAMES = [
@@ -189,33 +187,6 @@ test("local projects and conversations persist through the shared KvStore", () =
   // those bytes, with no account and no network.
   MultiChatStore.resetForTests();
   assert.equal(MultiChatStore.getInstance().get(conversation.id)?.messages.length, 1);
-});
-
-test("knowledge nodes, relationships and revisions survive a new graph", () => {
-  KvStore.getInstance().remove(KNOWLEDGE_GRAPH_STORAGE_KEY);
-  try {
-    const first = new KnowledgeGraph();
-    first.addNode({ id: "local-node", type: "concept", label: "Local", data: {}, createdAt: Date.now() });
-    first.connect("local-node", "local-node", "self");
-    const revision = first.getRevision();
-    assert.ok(revision > 0);
-
-    const second = new KnowledgeGraph();
-    assert.equal(second.all()[0]?.label, "Local");
-    assert.equal(second.connections()[0]?.relation, "self");
-    assert.equal(second.getRevision(), revision);
-
-    second.addNode({ id: "local-node", type: "concept", label: "Updated", data: {}, createdAt: Date.now() });
-    const third = new KnowledgeGraph();
-    assert.equal(third.all()[0]?.label, "Updated");
-    // H1.3: the graph writes through the provider, so the durable copy is in
-    // the provider key space. The assertion is unchanged: the stored envelope
-    // still says where it came from.
-    const stored = MediatedStore.getInstance().get<{ provenance: string }>(KNOWLEDGE_GRAPH_STORAGE_KEY);
-    assert.equal(stored?.provenance, "local");
-  } finally {
-    KvStore.getInstance().remove(KNOWLEDGE_GRAPH_STORAGE_KEY);
-  }
 });
 
 test("a blocked local write is reported as a failure, never as success", () => {

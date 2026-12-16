@@ -257,7 +257,7 @@ async function main(): Promise<void> {
   const createdProjects: string[] = [];
   const createdConversations: string[] = [];
   const createdKnowledge: string[] = [];
-  const docKeys = ["lelu_sync_knowledge_graph", "lelu_sync_spatial_objects", "lelu_sync_cosmos_rooms"];
+  const docKeys = ["lelu_sync_spatial_objects", "lelu_sync_cosmos_rooms"];
   const originalDocs = new Map<string, unknown>();
 
   try {
@@ -341,21 +341,6 @@ async function main(): Promise<void> {
     check("real knowledge insert", knowledgePush.status === "applied", knowledgePush.status === "applied" ? knowledgePush.cloudRevision : knowledgePush.reason);
     const knowledgePull = await transportB.pull("knowledge");
     check("independent session pulls knowledge", Boolean(knowledgePull.records.find((record) => record.id === knowledgeId)));
-
-    const graph = {
-      version: 1,
-      provenance: "local",
-      revision: 1,
-      updatedAt: Date.now(),
-      nodes: [{ id: `m145-node-${suffix}`, type: "concept", label: "M145", data: {}, createdAt: Date.now() }],
-      edges: [],
-    };
-    const graphPush = await transportA.push(operation("knowledgeGraph", "graph", graph));
-    check("real graph document insert", graphPush.status === "applied", graphPush.status === "applied" ? graphPush.cloudRevision : graphPush.reason);
-    const graphRetry = await transportA.push(operation("knowledgeGraph", "graph", graph));
-    check("graph document retry is idempotent", graphRetry.status === "applied" && graphRetry.cloudRevision === graphPush.cloudRevision);
-    const graphPull = await transportB.pull("knowledgeGraph");
-    check("independent session pulls the graph document", Boolean(graphPull.records.find((record) => record.id === "graph")));
 
     const objectA = { id: spatialA, kind: "document", title: "M145 A", link: { kind: "document", id: `m145-doc-a-${suffix}` }, roomId: "cosmos-core", position: [1, 0, 0], pinned: false, createdAt: Date.now(), updatedAt: Date.now() };
     const objectB = { id: spatialB, kind: "document", title: "M145 B", link: { kind: "document", id: `m145-doc-b-${suffix}` }, roomId: "cosmos-core", position: [2, 0, 0], pinned: false, createdAt: Date.now(), updatedAt: Date.now() };

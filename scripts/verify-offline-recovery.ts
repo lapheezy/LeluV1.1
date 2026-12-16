@@ -11,9 +11,8 @@
  *
  * The write phase creates real application state through the real
  * stores: a conversation with a message, a workspace stage, a Cosmos
- * object, an agent, and a knowledge-graph relationship. The read
- * phase is a fresh process: it imports the stores cold and asserts
- * every one of them came back.
+ * object and an agent. The read phase is a fresh process: it imports
+ * the stores cold and asserts every one of them came back.
  *
  * No Supabase project, account, credential or network is involved.
  * fetch is replaced with a counter that throws, so an accidental
@@ -88,7 +87,6 @@ async function main(): Promise<void> {
     const { default: WorkspaceStewardStore } = await import("../src/core/interface/WorkspaceStewardStore.ts");
     const { default: CosmosObjectStore } = await import("../src/core/cosmos/objects/CosmosObjectStore.ts");
     const { default: AgentStore } = await import("../src/core/agents/AgentStore.ts");
-    const { default: KnowledgeGraph } = await import("../src/core/cognition/KnowledgeGraph.ts");
 
     const chats = MultiChatStore.getInstance();
     const conversation = chats.create("Recovery proof");
@@ -137,11 +135,6 @@ async function main(): Promise<void> {
 
     const agent = AgentStore.getInstance().create({ name: "Recovery agent" });
 
-    const graph = new KnowledgeGraph();
-    graph.addNode({ id: "recovery-node-a", type: "proof", label: "offline write", data: {}, createdAt: Date.now() });
-    graph.addNode({ id: "recovery-node-b", type: "proof", label: "offline read", data: {}, createdAt: Date.now() });
-    graph.connect("recovery-node-a", "recovery-node-b", "proves");
-
     const ids = {
       conversationId: conversation.id,
       messageId: "recovery-message-1",
@@ -165,7 +158,6 @@ async function main(): Promise<void> {
   const { default: WorkspaceStewardStore } = await import("../src/core/interface/WorkspaceStewardStore.ts");
   const { default: CosmosObjectStore } = await import("../src/core/cosmos/objects/CosmosObjectStore.ts");
   const { default: AgentStore } = await import("../src/core/agents/AgentStore.ts");
-  const { default: KnowledgeGraph } = await import("../src/core/cognition/KnowledgeGraph.ts");
   const { describe, EMPTY_MISSION_SYNC_SUMMARY } = await import("../src/core/persistence/PersistenceState.ts");
   const { persistenceProviderHealth } = await import("../src/core/persistence/defaultProviders.ts");
 
@@ -184,14 +176,6 @@ async function main(): Promise<void> {
 
   // ---- the agent ----
   assert.ok(AgentStore.getInstance().list().some((entry) => entry.id === ids.agentId), "the agent did not survive");
-
-  // ---- the neural map relationship ----
-  const graph = new KnowledgeGraph();
-  assert.ok(graph.all().some((node) => node.id === "recovery-node-a"), "the graph node did not survive");
-  assert.ok(
-    graph.connections().some((edge) => edge.from === "recovery-node-a" && edge.to === "recovery-node-b" && edge.relation === "proves"),
-    "the graph relationship did not survive",
-  );
 
   // ---- honest provider state, with no cloud configured ----
   const health = persistenceProviderHealth();
@@ -220,7 +204,6 @@ async function main(): Promise<void> {
         workspaceStage: true,
         cosmosObject: true,
         agent: true,
-        neuralRelationship: true,
       },
       cloud: { status: "connected", synchronized: connected.domains.cloud.synchronized },
       conflict: { remote: conflict.domains.missionLedger.remote, synchronized: conflict.domains.missionLedger.synchronized },

@@ -20,7 +20,6 @@ export const CONTINUITY_AUTHORITIES = [
   "projects",
   "conversations",
   "knowledge",
-  "knowledgeGraph",
   "spatialObjects",
   "cosmosNavigation",
 ] as const;

@@ -58,7 +58,6 @@ const { default: KvStore } = await import("../src/core/storage/KvStore");
 const { default: MediatedStore } = await import("../src/core/persistence/MediatedStore");
 const { default: PersistenceRegistry } = await import("../src/core/persistence/PersistenceProvider");
 const { resetDefaultPersistenceProvidersForTests } = await import("../src/core/persistence/defaultProviders");
-const { default: KnowledgeGraph } = await import("../src/core/cognition/KnowledgeGraph");
 const { persistenceDomains, mediationScope } = await import("../src/core/persistence/domainInventory");
 
 function freshProviders(): void {
@@ -101,16 +100,16 @@ test("the inventory claims per-domain mediation, never application-wide", () => 
 
 test("a mediated write lands in the provider key space, not the legacy key", () => {
   freshProviders();
-  const graph = new KnowledgeGraph();
-  graph.addNode({ id: "mediated-node", type: "concept", label: "Mediated", data: {}, createdAt: 1 });
+  const probe = { id: "mediated-node", provenance: "local" };
+  assert.equal(MediatedStore.getInstance().set("lelu.mediation.probe.v1", probe), true);
 
-  const mediated = KvStore.getInstance().getRaw("persistence.lelu.cognition.knowledge.v1");
-  assert.ok(mediated, "the knowledge graph must be written through the provider key space");
+  const mediated = KvStore.getInstance().getRaw("persistence.lelu.mediation.probe.v1");
+  assert.ok(mediated, "the write must land in the provider key space");
   assert.ok(mediated!.includes("mediated-node"));
   assert.equal(
-    KvStore.getInstance().getRaw("lelu.cognition.knowledge.v1"),
+    KvStore.getInstance().getRaw("lelu.mediation.probe.v1"),
     null,
-    "the domain must not write the legacy direct key",
+    "the write must not use the legacy direct key",
   );
   assert.equal(MediatedStore.getInstance().mediated(), true);
 });
@@ -137,7 +136,7 @@ test("a legacy value is imported once and its rollback copy is kept", () => {
   assert.equal(MediatedStore.getInstance().getRaw("lelu.legacy.sample.v1"), null);
 });
 
-test("a refusing provider makes a real domain write fail", () => {
+test("a refusing provider makes a mediated write fail", () => {
   resetDefaultPersistenceProvidersForTests();
   MediatedStore.resetForTests();
   MediatedStore.getInstance();
@@ -161,19 +160,20 @@ test("a refusing provider makes a real domain write fail", () => {
   local.clear();
   session.clear();
 
-  const graph = new KnowledgeGraph();
-  graph.addNode({ id: "refused-node", type: "concept", label: "Refused", data: {}, createdAt: 1 });
-
   assert.equal(
-    KvStore.getInstance().getRaw("persistence.lelu.cognition.knowledge.v1"),
+    MediatedStore.getInstance().set("lelu.mediation.probe.v1", { id: "refused-node", provenance: "local" }),
+    false,
+    "a refusing provider must reject the write",
+  );
+  assert.equal(
+    KvStore.getInstance().getRaw("persistence.lelu.mediation.probe.v1"),
     null,
     "a provider that refuses the write must not leave a stored value behind",
   );
   assert.equal(
-    KvStore.getInstance().getRaw("lelu.cognition.knowledge.v1"),
+    KvStore.getInstance().getRaw("lelu.mediation.probe.v1"),
     null,
-    "and the domain must not fall back to writing the backend directly",
+    "and the write must not fall back to writing the backend directly",
   );
   assert.equal(MediatedStore.getInstance().mediated(), true);
-  assert.equal(MediatedStore.getInstance().set("lelu.probe.v1", { ok: true }), false);
 });

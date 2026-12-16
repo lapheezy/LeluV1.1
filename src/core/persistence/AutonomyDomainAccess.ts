@@ -53,7 +53,7 @@ export const DOMAIN_KEY_NAMESPACES: Readonly<Record<PersistenceDomainId, readonl
   "thread-identity": ["wp18", "thread", "spatial"],
   "workspace-layout": ["interfaces", "workspace"],
   "cosmos-spatial": ["cosmos"],
-  "neural-map": ["cognition", "neural"],
+  "neural-map": ["neural"],
   "user-preferences": ["experience", "performance", "character", "companion"],
   "agent-state": ["agents", "agent"],
   "development-records": ["selfdev", "missions", "improvements"],

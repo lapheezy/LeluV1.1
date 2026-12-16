@@ -7,9 +7,6 @@
  * ==========================================================
  */
 
-import KnowledgeGraph
-  from "./KnowledgeGraph";
-
 import AgentStore
   from "../agents/AgentStore";
 
@@ -33,11 +30,6 @@ import type {
 
 
 export default class CognitiveCore {
-
-
-  public readonly graph:
-    KnowledgeGraph;
-
 
 
   /**
@@ -81,12 +73,6 @@ export default class CognitiveCore {
 
 
   constructor() {
-
-
-    this.graph =
-
-      new KnowledgeGraph();
-
 
 
     this.agentStore =
@@ -225,56 +211,12 @@ export default class CognitiveCore {
     void {
 
 
-    const id =
-
-      crypto.randomUUID();
-
-
-
-
-
-    this.graph.addNode({
-
-      id,
-
-      type:
-
-        "observation",
-
-
-      label:
-
-        text,
-
-
-            data:
-      {
-        source:
-          "conversation",
-
-        ...(conversationId
-          ? { conversationId }
-          : {}),
-        ...(memoryId
-          ? { memoryId }
-          : {}),
-      },
-
-
-      createdAt:
-
-        Date.now(),
-
-    });
-
-
-
-
-
     // SCOPED. The workspace used to hold every observation's text in one
     // global array with no origin. It is now filed with the conversation that
     // made it and the memory it came from, and only authorized text is ever
-    // read back (M22.2).
+    // read back (M22.2). Ensure the default workspace exists even when a
+    // caller observes before initialize().
+    this.workspaces.ensure("core", "Lélu Core");
     this.workspaces.add(
 
       "core",
@@ -314,7 +256,7 @@ export default class CognitiveCore {
 
   /**
    * Drop every observation made in a conversation. Used when a conversation
-   * is deleted: a graph node is content, and content outliving its chat is
+   * is deleted: an observation is content, and content outliving its chat is
    * the leak 2.2 removed from the memory store now removed here too.
    */
   public forgetConversation(
@@ -323,63 +265,17 @@ export default class CognitiveCore {
   ):
     number {
 
-    this.workspaces.forgetConversation(conversationId);
-
-    return this.graph.purge(
-      (node) => node.data?.conversationId === conversationId,
-    );
+    return this.workspaces.forgetConversation(conversationId);
   }
 
-  /** Drop nodes derived from one deleted memory. */
+  /** Drop observations derived from one deleted memory. */
   public forgetMemory(
     memoryId:
       string,
   ):
     number {
 
-    this.workspaces.forgetMemory(memoryId);
-
-    return this.graph.purge(
-      (node) => node.data?.memoryId === memoryId,
-    );
-  }
-
-
-
-
-
-  /**
-   * ==========================================================
-   * Create relationship
-   * ==========================================================
-   */
-  public connect(
-
-    from:
-      string,
-
-
-    to:
-      string,
-
-
-    relation:
-      string,
-
-  ):
-    void {
-
-
-    this.graph.connect(
-
-      from,
-
-      to,
-
-      relation,
-
-    );
-
+    return this.workspaces.forgetMemory(memoryId);
   }
 
 
@@ -393,9 +289,8 @@ export default class CognitiveCore {
    */
     public state(
 
-    /** When given, only nodes from this conversation (and unattributed
-     *  system nodes are NOT included — a node nobody can attribute must
-     *  not be shown as this conversation's context). */
+    /** When given, only observations from this conversation (an observation
+     *  nobody can attribute is NOT included in this conversation's context). */
     conversationId?:
       string,
 
@@ -403,8 +298,6 @@ export default class CognitiveCore {
 
     {
       nodes: unknown[];
-
-      connections: unknown[];
 
       agents: unknown[];
 
@@ -421,18 +314,7 @@ export default class CognitiveCore {
 
 
             nodes:
-        (this.graph.all() as Array<{ data?: Record<string, unknown> }>)
-          .filter((node) =>
-            conversationId
-              ? node.data?.conversationId === conversationId
-              : true,
-          ),
-
-
-
-      connections:
-
-        this.graph.connections(),
+        this.workspaces.observationNodes(conversationId),
 
 
 

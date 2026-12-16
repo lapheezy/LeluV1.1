@@ -5,9 +5,9 @@
  * An honest note on what exists in this checkout:
  *
  * There is no subsystem named "Neural Map V2" or "V3" in this branch.
- * The repository's graph surfaces are CognitiveCore's KnowledgeGraph
- * (observations and relations) and SpatialSceneGraph (the world), and
- * the runtime's event spine is AgentEventBus + Sentinel. Building a
+ * The repository's graph surface is SpatialSceneGraph (the world);
+ * cognitive observations live in the workspace manager, and the
+ * runtime's event spine is AgentEventBus + Sentinel. Building a
  * second graph store under the Neural Map name would create exactly the
  * parallel-cognition system this mission forbids.
  *

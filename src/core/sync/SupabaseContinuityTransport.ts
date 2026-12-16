@@ -24,7 +24,6 @@ import type { ChatConversation, ChatMessage } from "../multichat/MultiChatStore"
 import type { KnowledgeEntry } from "../cognition/KnowledgeLibrary";
 import type { SpatialObject } from "../cosmos/SpatialObjects";
 import type { NavNode } from "../cosmos/CosmosNavigation";
-import type { PersistedKnowledgeGraphEnvelope } from "../cognition/KnowledgeGraph";
 import {
   continuityContentHash,
   type ContinuityAuthority,
@@ -45,7 +44,6 @@ const REVISION_PREFIX = "rev:";
 const TIMESTAMP_PREFIX = "ts:";
 
 const DOC_KEYS: Partial<Record<ContinuityAuthority, string>> = {
-  knowledgeGraph: "lelu_sync_knowledge_graph",
   spatialObjects: "lelu_sync_spatial_objects",
   cosmosNavigation: "lelu_sync_cosmos_rooms",
 };
@@ -724,4 +722,4 @@ export default class SupabaseContinuityTransport implements ContinuityTransport 
 }
 
 export { DOC_KEYS as CONTINUITY_DOC_KEYS };
-export type { DocumentValue as ContinuityDocumentValue, SpatialObject as SyncedSpatialObject, NavNode as SyncedNavNode, PersistedKnowledgeGraphEnvelope };
+export type { DocumentValue as ContinuityDocumentValue, SpatialObject as SyncedSpatialObject, NavNode as SyncedNavNode };

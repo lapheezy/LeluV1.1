@@ -1,0 +1,411 @@
+[perf] APP_START @ 960ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ an agent with no active objective runs no cycle and calls no model (8.09146ms)
+✔ an active objective produces a cognition cycle without a new user message (3.792482ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a completed action becomes context for the next cycle (1602.46775ms)
+✔ a failed action is recorded as a failure, not as progress (0.716066ms)
+✔ an agent that judges the objective complete stops and runs no further cycles (2.368856ms)
+✔ repeated failure makes the agent yield instead of looping forever (0.418469ms)
+✔ an exhausted cycle budget yields, and is never reported as completion (0.60482ms)
+✔ an exhausted action budget and a passed deadline each yield with their own reason (0.513339ms)
+✔ an agent that cannot proceed reports the gap rather than inventing execution (1.333181ms)
+✔ an agent that needs information yields for information, not for a capability gap (1.867811ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a repeated action is corrected once, and stopped if it comes back (1603.669498ms)
+✔ each agent owns its own objectives (0.78479ms)
+✔ objectives and cycle records survive a fresh runtime (0.577413ms)
+✔ every cycle produces an inspectable record and a real event (0.577505ms)
+✔ a wake runs cycles only for actionable objectives (1.956245ms)
+[perf] APP_START @ 1022ms
+[Lélu ProjectScheduler] Started — checking every 60s
+OK   [5:18:06 PM] [AIRuntime] Initializing
+OK   [5:18:06 PM] [AICore] Initializing
+[AIProviderRegistry] Initializing Local (on-device)...
+[LocalInferenceProvider] Initialized { webRuntime: 'not-installed', localBackends: [] }
+[AIProviderRegistry] Local (on-device) initialized.
+[AIProviderRegistry] Initializing OpenRouter...
+[OpenRouterProvider] Initialized { hasKey: true, model: 'nvidia/nemotron-3-ultra-550b-a55b:free' }
+[AIProviderRegistry] OpenRouter initialized.
+[AIProviderRegistry] Initializing Groq...
+[GroqProvider] Initialized { hasKey: true, model: 'openai/gpt-oss-120b' }
+[AIProviderRegistry] Groq initialized.
+[AIProviderRegistry] Initializing Cerebras...
+[CerebrasProvider] Initialized { hasKey: false, model: 'gpt-oss-120b' }
+[AIProviderRegistry] Cerebras initialized.
+[AIProviderRegistry] Initializing Mistral...
+[MistralProvider] Initialized { hasKey: false, model: 'mistral-large-latest' }
+[AIProviderRegistry] Mistral initialized.
+[AIProviderRegistry] Initializing Fireworks...
+[FireworksProvider] Initialized {
+  hasKey: false,
+  model: 'accounts/fireworks/models/gpt-oss-120b',
+  codingModel: 'accounts/fireworks/models/kimi-k3p1-pro'
+}
+[AIProviderRegistry] Fireworks initialized.
+[AIProviderRegistry] Initializing GitHub Models...
+[GitHubModelsProvider] Initialized { hasKey: false, model: 'openai/gpt-4o' }
+[AIProviderRegistry] GitHub Models initialized.
+[AIProviderRegistry] Initializing Anthropic...
+[AnthropicProvider] Initialized { hasKey: false, model: 'claude-opus-5-5' }
+[AIProviderRegistry] Anthropic initialized.
+[AIProviderRegistry] Initializing Gemini...
+[GeminiProvider] Initialized { hasKey: false, model: 'gemini-2.0-flash' }
+[AIProviderRegistry] Gemini initialized.
+OK   [5:18:06 PM] [AICore] Ready
+[Brain] Memory initialization failed; continuing without persistent memory. ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:263:25)
+    at AIRuntime.doInitialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIRuntime.ts:237:22)
+    at async AIRuntime.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIRuntime.ts:211:7)
+    at async Promise.allSettled (index 0)
+OK   [5:18:06 PM] [AIRuntime] Ready
+[perf] PROVIDER_READY @ 1078ms
+OK   [5:18:06 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [5:18:06 PM] [ProviderResolver] Trying Groq
+  metadata: {"provider":"Groq","priority":2.5,"promptLength":1914}
+OK   [5:18:06 PM] [ProviderResolver] Request kept; some references were shortened
+  metadata: {"missing":["api/engineer","QUESTION","SUBJECT","GAP","WHY","MATTERS","WHAT","WOULD","SETTLE","EVIDENCE","STATIC","SNAPSHOT","URL","NOT","ONLY","LEARNED","RELEVANCE","VERDICT","CHANGE","BENEFIT","RISKS","VERIFY","NEXT"],"ceiling":"provider"}
+OK   [5:18:06 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"FULL","messageCount":1,"systemBytes":250,"historyBytes":0,"promptBytes":1934,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":0,"toolSchemaBytes":0,"totalBytes":6331,"estimatedTokens":1583,"estimation":"bytes/4","toolNames":[]}
+✔ cognitive-state questions are recognised (1.095831ms)
+✔ it does not steal operational-status questions from the Executive Runtime (0.322406ms)
+✔ the identity matcher would otherwise swallow the question, so ordering matters (0.471404ms)
+✔ ordinary chat is left alone (0.09746ms)
+OK   [5:18:08 PM] [ProviderResolver] Groq generated response
+  metadata: {"provider":"Groq","model":"openai/gpt-oss-120b","latencyMs":1580,"responseLength":128,"usage":{"queue_time":0.175668344,"prompt_tokens":1462,"prompt_time":0.089675158,"completion_tokens":600,"completion_time":1.252134289,"total_tokens":2062,"total_time":1.341809447,"completion_tokens_details":{"reasoning_tokens":568}},"finishReason":"length","activeProvider":"Groq"}
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfStudyEngine.observeState (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:613:49)
+    at SelfStudyEngine.runCycle (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:675:45)
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfDiagnostics.run (/workspace/chats/84d15a2e8d81d60215320db5/src/core/selfdev/SelfDiagnostics.ts:124:54)
+    at StudyAgentRouter.investigateRuntime (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/StudyAgentRouter.ts:511:61)
+OK   [5:18:08 PM] [CognitiveStateResolver] Reported existing cognitive state
+  metadata: {"readFrom":"live","loopRunning":false,"cycle":2,"persistedCycle":2,"triggeredCycle":false}
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfStudyEngine.observeState (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:613:49)
+    at SelfStudyEngine.runCycle (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:675:45)
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfStudyEngine.observeState (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:613:49)
+    at SelfStudyEngine.runCycle (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:675:45)
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfDiagnostics.run (/workspace/chats/84d15a2e8d81d60215320db5/src/core/selfdev/SelfDiagnostics.ts:124:54)
+    at StudyAgentRouter.investigateRuntime (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/StudyAgentRouter.ts:511:61)
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfStudyEngine.observeState (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:613:49)
+    at SelfStudyEngine.runCycle (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:675:45)
+✔ reading cognitive state runs no cycle and mutates nothing (1643.280841ms)
+✔ answering a cognitive-state question runs no cycle (10.087796ms)
+✔ building the shared cognitive context runs no cycle (3.338735ms)
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfStudyEngine.observeState (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:613:49)
+    at SelfStudyEngine.runCycle (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:675:45)
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfDiagnostics.run (/workspace/chats/84d15a2e8d81d60215320db5/src/core/selfdev/SelfDiagnostics.ts:124:54)
+    at StudyAgentRouter.investigateRuntime (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/StudyAgentRouter.ts:511:61)
+OK   [5:18:10 PM] [CognitiveStateResolver] Reported existing cognitive state
+  metadata: {"readFrom":"live","loopRunning":false,"cycle":6,"persistedCycle":6,"triggeredCycle":false}
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfStudyEngine.observeState (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:613:49)
+    at SelfStudyEngine.runCycle (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:675:45)
+✔ the answer reports the actual state, covering all seven required elements (2154.684612ms)
+OK   [5:18:11 PM] [CognitiveStateResolver] Reported existing cognitive state
+  metadata: {"readFrom":"live","loopRunning":false,"cycle":7,"persistedCycle":7,"triggeredCycle":false}
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfStudyEngine.observeState (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:613:49)
+    at SelfStudyEngine.runCycle (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:675:45)
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfDiagnostics.run (/workspace/chats/84d15a2e8d81d60215320db5/src/core/selfdev/SelfDiagnostics.ts:124:54)
+    at StudyAgentRouter.investigateRuntime (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/StudyAgentRouter.ts:511:61)
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfStudyEngine.observeState (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:613:49)
+    at SelfStudyEngine.runCycle (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:675:45)
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfDiagnostics.run (/workspace/chats/84d15a2e8d81d60215320db5/src/core/selfdev/SelfDiagnostics.ts:124:54)
+    at StudyAgentRouter.investigateRuntime (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/StudyAgentRouter.ts:511:61)
+OK   [5:18:11 PM] [CognitiveStateResolver] Reported existing cognitive state
+  metadata: {"readFrom":"live","loopRunning":false,"cycle":9,"persistedCycle":9,"triggeredCycle":false}
+[AIService] Failed to read memories ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/84d15a2e8d81d60215320db5/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/PatternMemory.ts:89:24)
+    at Brain.recallAll (/workspace/chats/84d15a2e8d81d60215320db5/src/brain/Brain.ts:594:23)
+    at AIService.getMemories (/workspace/chats/84d15a2e8d81d60215320db5/src/core/AIService.ts:1632:49)
+    at SelfStudyEngine.observeState (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:613:49)
+    at SelfStudyEngine.runCycle (/workspace/chats/84d15a2e8d81d60215320db5/src/core/cognition/SelfStudyEngine.ts:675:45)
+✔ the answer surfaces conclusions, not a hidden reasoning trace (1704.385064ms)
+✔ the state survives a restart and is served from the durable trace (3.458389ms)
+✔ the same state is served regardless of whether a message was just sent (2.510072ms)
+✔ the formatted context injects the state every request already receives (4.120457ms)
+[perf] APP_START @ 1055ms
+[Lélu] Supabase rejected this deployment's key — nothing will persist until it is corrected.
+[OgArchiveProvider] snapshot failed: Invalid API key
+✔ a turn naming blockers is not a mission resume unless it names the mission (0.944016ms)
+✔ references to this conversation are recognised (0.658688ms)
+✔ a problem with one of her own systems is recognised as self-diagnosis (0.98538ms)
+✔ a Supabase failure gets her live self-inspection tools, and no unrelated ones (7.093015ms)
+✔ a production voice failure gets self-inspection, not deploy or 3D tools (1.069364ms)
+✔ reviewing the conversation keeps conversation, memory and ledger tools together (0.495774ms)
+✔ 'what can you actually do' reaches the self-model and the catalog (0.242179ms)
+✔ 'free tools' (plural) reaches resource discovery (0.334193ms)
+✔ self_operational alone does not pin the six ledger tools on a diagnosis turn (0.226622ms)
+✔ multi-step detection does not depend on the first letter's case (0.561789ms)
+✔ the self-model states persistence from the project's answer, not from configuration (0.447302ms)
+✔ a key the project rejects is reported as degraded with the operator's explanation, not 'signed out' (5.840345ms)
+✔ the OG archive stops retrying a rejected key and says why, instead of returning 'no memories' (0.601263ms)
+✔ an action payload is never shown as her answer, whichever tool it names (1.098501ms)
+✔ JSON a person asked for, and prose that mentions a tool, are left alone (0.121236ms)
+[perf] APP_START @ 771ms
+✔ W: an observation is readable only in the conversation that made it (1.474279ms)
+✔ W: workspace names and counts are listable without their content (0.182948ms)
+✔ W: another user's observation is refused even in the same conversation id (0.108798ms)
+✔ W: session observations do not survive the session (0.124802ms)
+✔ W: an unattributed observation is never shown as a conversation's context (0.106425ms)
+✔ W: deleting a memory or a conversation removes its observations (9.289372ms)
+✔ W: deleting a memory also removes a project checkpoint that quotes it (6.734242ms)
+✔ W: deleting one observation leaves the rest of the workspace intact (0.190709ms)
+✔ W: a superseded observation cannot be quoted as current fact (0.286343ms)
+✔ W: state() exposes workspaces without their text (0.322341ms)
+✔ X: the snapshot carries only projects this scope may see (7.318542ms)
+✔ X: a durable project from another chat is labelled in the snapshot text (3.904351ms)
+✔ X: a snapshot with no identity carries no conversation-derived projects (0.8044ms)
+✔ X: two concurrent snapshots do not share project content (1.661229ms)
+✔ Y: this conversation's sections are retrieved (0.214896ms)
+✔ Y: another user's section is rejected and never reaches the payload (0.112116ms)
+✔ Y: foreign material without a label is deferred, with a label it is retrieved with context (0.098451ms)
+✔ Y: an inference from elsewhere is not injected as fact (0.077474ms)
+✔ Y: session material from another session is rejected (0.085022ms)
+✔ Y: every decision keeps its provenance for the payload record (0.090026ms)
+[perf] APP_START @ 799ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ autonomy starts with the real application runtime, not with a developer calling start() (18.131888ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a multi-cycle objective runs to completion with nothing driving it but the runtime (7425.035308ms)
+✔ what an earlier objective learned is put in front of the next one before it plans (101.075752ms)
+✔ a deferred objective resumes on its own when the time comes (1608.795409ms)
+✔ an objective awaiting approval does nothing until a person decides, and refusal is not completion (5808.23311ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ restarting the runtime resumes an objective that was left unfinished (4707.562164ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ every cognitive transition reaches the shared event stream, in the order it happened (3309.579937ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a durable write that was refused is never reported as one that happened (100.728314ms)
+✔ her own autonomous work reaches the cognitive context as recorded state (14.003485ms)
+✔ teardown leaves nothing running (0.342541ms)
+✔ 1 — evaluation identifies a live, incomplete objective by itself (9.218629ms)
+✔ 2 — self-questioning challenges its own assumption and can revise the conclusion (0.45957ms)
+✔ 3 — an unnecessarily complex implementation is recognised (0.625427ms)
+✔ 4 — the simpler alternative keeps every required behaviour (0.605867ms)
+✔ 5 — missing evidence turns into an EXPAND-investigation decision (0.186642ms)
+✔ 6 — asks a specific question when the answer changes the next action (0.893547ms)
+✔ 7 — does not ask when the instruction is already clear and exhaustive (0.814101ms)
+✔ 8 — produces a specific continuation after a completed task (0.263184ms)
+✔ 9 — a dependency stated in the request is carried forward (0.382609ms)
+✔ 10 — repeated ignored questions make her ask less (1.218147ms)
+✔ 11 — challenges a confident claim with the evidence that contradicts it (0.277033ms)
+✔ 12 — all four scope recommendations are reachable from real inputs (0.407871ms)
+✔ 13 — one thread survives voice → chat → browser (0.639196ms)
+✔ 14 — a later window measures better than an earlier one, by outcome ratios (0.53029ms)
+✔ 18 — a real turn is prepared and completed through the bridge (7.337515ms)
+✔ 15 — an ungrounded observation is suppressed, not turned into conversation (0.22657ms)
+✔ 16 — a reversal is offered as a question, never asserted as inconsistency (0.400612ms)
+✔ 17 — Neural Map keeps internal reasoning out of the user-visible layer (0.634402ms)
+[perf] APP_START @ 804ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ H: a conversation-local project is invisible outside its conversation (6.474987ms)
+✔ H: a durable project started elsewhere is injected with its origin stated (0.383839ms)
+✔ H: another user's project is refused, contents and all (0.247248ms)
+✔ H: session-local projects do not survive the session (0.243389ms)
+✔ H: a project written before 2.2.1 keeps working, unowned and unlabelled (0.192114ms)
+✔ I: an agent run's scope is persisted with its task (1.147057ms)
+✔ I: a delegated agent request carries the conversation id (582.807315ms)
+✔ J: a known conversation reads only its own turns (1.251701ms)
+✔ J: an unknown conversation id gets no history at all (8.354255ms)
+✔ J: a missing conversation id never reads the shared window when chats exist (0.19795ms)
+✔ J: the shared window is reachable only as an explicit first-run bootstrap (0.101021ms)
+✔ K: deleting a memory removes its cognitive observation too (3.707186ms)
+✔ K: deleting a conversation purges its session material, keeps durable facts (2.603709ms)
+✔ K: state() refuses unattributed observations and other conversations' nodes (0.547491ms)
+✔ L: two users' memories never mix, even in the same conversation id (1.52158ms)
+✔ L: concurrent writes from two users stay separated (5.093837ms)
+✔ L: another user's matching memory is never handed on to a synthesiser or provider (1.081498ms)
+✔ L: policy version remains the M22 contract (0.074956ms)
+[PatternMemory] refused a machine-written record that quotes a deleted memory
+[PatternMemory] refused to restore a record whose id was deleted
+✔ A: deleting a conversation records a tombstone for every memory it removes (139.398332ms)
+✔ B: a full memory reset records what it deletes (3.896153ms)
+✔ C: recall will not return a record that quotes a deleted memory (8.74777ms)
+✔ D: machine-written memory cannot reintroduce a deleted statement, a user's own can (5.687749ms)
+✔ E: boot-time healing removes provable residue without the panel (8.336853ms)
+✔ F: a healer lease stops a second healer from running concurrently (2.013137ms)
+✔ G: a corrupted cursor is discarded and the scan still cleans (3.814259ms)
+✔ H: a failed progress write is reported as a failure, not a clean migration (3.713366ms)
+✔ I: quarantine dispositions persist, stop re-asking, and keep no deleted text (3.282668ms)
+✔ J: the indexed matcher agrees with the reference matcher (1.767676ms)
+✔ K: the guard filters sentence-granularly and leaves clean text identical (3.878732ms)
+✔ L: a hydrated cloud copy cannot restore a deleted memory (3.537883ms)
+✔ A: a loss stated in chat A is not retrieved into chat B (6.534171ms)
+✔ A: the same memory remains available inside the conversation that owns it (1.507876ms)
+✔ A: one user's memory is never eligible for another user (1.177193ms)
+✔ A: session memory never crosses runtime sessions (3.498385ms)
+✔ A: a legacy memory is historical by definition, never current (0.227718ms)
+✔ A: a restored session does not resurrect the previous session's temporary memory (0.203451ms)
+✔ A: cognitive observations are rendered only in the conversation that made them (0.825862ms)
+✔ B: a project from an earlier conversation is recallable, with its origin preserved (2.738776ms)
+✔ B: the model is told how to speak about historical material (0.176595ms)
+✔ B: a turn with no historical or inferred material pays no provenance tokens (0.183904ms)
+✔ B: labels never invent an origin that was not recorded (0.132692ms)
+✔ C: a correction supersedes, and the original origin never moves (1.468794ms)
+✔ C: an inference is never promoted to an established fact (0.343304ms)
+✔ D: cross-user retrieval is rejected (0.134062ms)
+✔ D: a forged provenance reference is rejected (0.132132ms)
+✔ D: an invalid conversation id gains no current-conversation authority (0.116226ms)
+✔ D: a memory with no recorded owner is not claimed by anyone (0.10148ms)
+✔ E: an irrelevant memory from another conversation is deferred (0.117605ms)
+✔ E: an irrelevant memory from THIS conversation is authorized but never rendered (0.248826ms)
+✔ E: sensitive history with a shared verb but no shared subject is deferred (0.10468ms)
+✔ E: sensitive history asked about directly is retrievable as history (0.089455ms)
+✔ E: a possessive question still matches the stored statement (0.131581ms)
+✔ E: duplicates collapse in synthesis and contradictions are named (0.301592ms)
+✔ E: an outdated summary is never presented as current (0.939425ms)
+✔ F: simultaneous conversations do not share recalled context (1.324668ms)
+✔ F: concurrent writes keep their own provenance and do not reassign conversations (0.823847ms)
+✔ G: historical grief never becomes the present emotional appraisal (3.847976ms)
+✔ G: the policy document is the code's own policy (0.100123ms)
+✔ conversations: canonical record ids, links, merges and project membership read from the chat itself (2.305059ms)
+✔ artifacts: a real StudioStore artifact is ONE entity for the Studio, its chat and the Cosmos object made from it (2.223817ms)
+✔ the Code sandbox: real SandboxFS writes notify, and files are part of their folders (5.303264ms)
+✔ the Home: itself, its apps and its destinations; app tools resolve to real capabilities (0.691529ms)
+✔ incremental: one authority's change updates only its partition, and re-deriving is identical (reload) (0.594991ms)
+✔ subscriptions: views subscribe and unsubscribe cleanly (no leak when an interface closes) (0.139417ms)
+✔ objects become canonical entities located in the Cosmos core, created from their artifact (7.122003ms)
+✔ integrate → attached-to; extract → extracted-from; duplicate → derived-from; identities never change (2.241511ms)
+✔ moving changes spatial metadata only: relations untouched, and only the objects partition updates (1.383849ms)
+✔ remove → trashed with lineage kept and no placement; restore → active again; no orphans either way (1.098234ms)
+✔ groups: member-of, and ungrouping removes the relation (1.274855ms)
+✔ reload: re-deriving from the persisted state gives the same ids and relations (nothing duplicated) (1.835592ms)
+✔ objects saved before M17.2 (no structured ref) still yield their lineage from the store's own wording (1.203765ms)
+✔ rooms, placed records, Room objects and interfaces are typed and connected (0.865261ms)
+ℹ tests 162
+ℹ suites 0
+ℹ pass 162
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25894.441127

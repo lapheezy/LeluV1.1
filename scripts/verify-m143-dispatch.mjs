@@ -206,11 +206,6 @@ try {
     ]);
     const room = navMod.default.getInstance().getState().nodes.find((node) => node.label === "M143 Scripted Room");
 
-    const cognitive = new cognitionMod.default();
-    cognitive.observe("M143 knowledge persistence proof");
-    const knowledgeNode = cognitive.graph.all().find((node) => node.label === "M143 knowledge persistence proof");
-    if (knowledgeNode) cognitive.connect(knowledgeNode.id, knowledgeNode.id, "proves");
-
     const registry = registryMod.default.getInstance();
     // The engineering tools are honestly unavailable until the runtime probe
     // answers. Force that probe now, then expose project.apply solely to
@@ -254,11 +249,6 @@ try {
         roomLabel: room?.label ?? null,
         toolResult: cosmosRun.requests.at(-1)?.toolResults?.[0]?.content ?? null,
       },
-      knowledge: {
-        nodeCreated: Boolean(knowledgeNode),
-        edgeCreated: cognitive.graph.connections().some((edge) => edge.relation === "proves"),
-        revision: cognitive.graph.getRevision(),
-      },
       denial: {
         authPreflight,
         projectApply: { ok: deniedTool.ok, content: deniedTool.content },
@@ -280,14 +270,9 @@ try {
     };
     const projects = read("lelu.projects.v1") || [];
     const nav = read("lelu.lelu.cosmos.nav.v1");
-    const knowledge = read("lelu.lelu.cognition.knowledge.v1");
     return {
       projectStillPresent: projects.some((entry) => entry.name === "M143 Scripted Dispatch"),
       roomStillPresent: Boolean(nav?.rooms?.some((room) => room.label === "M143 Scripted Room")),
-      knowledgeNodeStillPresent: Boolean(knowledge?.nodes?.some((node) => node.label === "M143 knowledge persistence proof")),
-      knowledgeEdgeStillPresent: Boolean(knowledge?.edges?.some((edge) => edge.relation === "proves")),
-      knowledgeRevision: knowledge?.revision ?? null,
-      knowledgeProvenance: knowledge?.provenance ?? null,
       supabaseKeys: Object.keys(localStorage).filter((key) => /supabase/i.test(key)),
     };
   });
@@ -296,11 +281,6 @@ try {
   const sandboxOk = result.trace.sandbox.readBack === "local dispatch proof";
   const cosmosOk = result.trace.cosmos.roomCreated && result.reload.roomStillPresent;
   const approvalOk = Boolean(result.trace.cosmos.approvalId) && /Created|Found/.test(result.trace.cosmos.toolResult || "");
-  const knowledgeOk =
-    result.trace.knowledge.nodeCreated &&
-    result.trace.knowledge.edgeCreated &&
-    result.reload.knowledgeNodeStillPresent &&
-    result.reload.knowledgeEdgeStillPresent;
   const deniedOk =
     result.trace.denial.authPreflight.ready === false &&
     /No authenticated session/.test(result.trace.denial.authPreflight.reason) &&
@@ -308,8 +288,8 @@ try {
     /requires an explicit authorization/.test(result.trace.denial.projectApply.content) &&
     result.trace.denial.unknownTool.ok === false &&
     result.trace.denial.invalidArguments.ok === false;
-  result.status = projectOk && sandboxOk && cosmosOk && approvalOk && knowledgeOk && deniedOk ? "PASS" : "FAIL";
-  result.checks = { projectOk, sandboxOk, cosmosOk, approvalOk, knowledgeOk, deniedOk };
+  result.status = projectOk && sandboxOk && cosmosOk && approvalOk && deniedOk ? "PASS" : "FAIL";
+  result.checks = { projectOk, sandboxOk, cosmosOk, approvalOk, deniedOk };
 } catch (error) {
   result.status = "ERROR";
   result.error = error instanceof Error ? error.stack : String(error);

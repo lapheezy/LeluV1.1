@@ -90,7 +90,7 @@ export default class CognitionRuntime {
     );
   }
 
-  /** Delete the nodes derived from one memory. */
+  /** Delete the observations derived from one memory. */
   public forgetMemory(
     memoryId:
       string,
@@ -304,19 +304,6 @@ export default class CognitionRuntime {
 
 
     return this.core.workspaces.all();
-
-  }
-
-
-
-
-
-  public nodes():
-
-    unknown[] {
-
-
-    return this.core.graph.all();
 
   }
 

@@ -120,10 +120,9 @@ export const PERSISTENCE_DOMAINS: readonly PersistenceDomain[] = [
   },
   {
     id: "neural-map",
-    state: "Knowledge-graph nodes, edges and saved neural views",
-    owner: "src/core/cognition/KnowledgeGraph.ts, src/core/neural/multiverse/SavedViews.ts",
+    state: "Saved neural views and neural events",
+    owner: "src/core/neural/multiverse/SavedViews.ts",
     storageKeys: [
-      "lelu.cognition.knowledge.v1",
       "lelu.neural.multiverse.views.v1",
       "lelu.wp18.neural.v1",
     ],
