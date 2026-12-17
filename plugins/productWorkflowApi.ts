@@ -53,7 +53,23 @@ function inside(root: string, target: string): boolean {
 }
 
 export interface ProductWorkflowEngineModule {
-  runVestProductWorkflow: (input: Record<string, unknown>) => Promise<{
+  runProductWorkflow?: (input: Record<string, unknown>) => Promise<{
+    ok: boolean;
+    record: unknown;
+    runDir: string;
+    manifestPath: string | null;
+    recordPath: string;
+    files: unknown[];
+  }>;
+  runVestProductWorkflow?: (input: Record<string, unknown>) => Promise<{
+    ok: boolean;
+    record: unknown;
+    runDir: string;
+    manifestPath: string | null;
+    recordPath: string;
+    files: unknown[];
+  }>;
+  runPendantProductWorkflow?: (input: Record<string, unknown>) => Promise<{
     ok: boolean;
     record: unknown;
     runDir: string;
@@ -70,6 +86,7 @@ export function createProductWorkflowApi(options: {
   const workspaceRoot = path.resolve(options.workspaceRoot ?? process.cwd());
   const artifactsRoot = path.join(workspaceRoot, "artifacts");
   const p7EvidenceRoot = path.join(workspaceRoot, "docs/missions/universal-creative-engineering-autonomy/evidence/p7");
+  const p8EvidenceRoot = path.join(workspaceRoot, "docs/missions/universal-creative-engineering-autonomy/evidence/p8");
 
 
   const resolveArtifactPath = (raw: unknown): string => {
@@ -99,25 +116,38 @@ export function createProductWorkflowApi(options: {
           const rawProjectId = body.projectId;
           const rawProjectName = body.projectName;
           const rawOutputRoot = body.outputRoot;
+          const rawProduct = body.product;
           if (rawProjectId !== undefined && typeof rawProjectId !== "string") throw new Error("projectId must be a string when provided.");
           if (rawProjectName !== undefined && typeof rawProjectName !== "string") throw new Error("projectName must be a string when provided.");
           if (rawOutputRoot !== undefined && typeof rawOutputRoot !== "string") throw new Error("outputRoot must be a string when provided.");
+          if (rawProduct !== undefined && rawProduct !== "vest" && rawProduct !== "pendant") {
+            throw new Error("product must be \"vest\" or \"pendant\" when provided.");
+          }
+          const product: "vest" | "pendant" = rawProduct === "pendant" ? "pendant" : "vest";
           let outputRoot: string | undefined;
           if (typeof rawOutputRoot === "string" && rawOutputRoot.trim()) {
             const resolved = path.resolve(workspaceRoot, rawOutputRoot.trim());
-            if (!inside(workspaceRoot, resolved) || !inside(p7EvidenceRoot, resolved)) {
-              throw new Error("outputRoot must stay inside docs/missions/universal-creative-engineering-autonomy/evidence/p7.");
+            const insideP7 = inside(p7EvidenceRoot, resolved) || resolved === p7EvidenceRoot;
+            const insideP8 = inside(p8EvidenceRoot, resolved) || resolved === p8EvidenceRoot;
+            if (!inside(workspaceRoot, resolved) || (!insideP7 && !insideP8)) {
+              throw new Error("outputRoot must stay inside docs/missions/universal-creative-engineering-autonomy/evidence/p7 or evidence/p8.");
             }
             outputRoot = resolved;
           }
           if (!options.loadEngine) throw new Error("The product workflow engine is not wired into this server.");
           const engine = await options.loadEngine();
-          const result = await engine.runVestProductWorkflow({
+          const input = {
             workspaceRoot,
+            product,
             ...(typeof rawProjectId === "string" && rawProjectId.trim() ? { projectId: rawProjectId.trim() } : {}),
             ...(typeof rawProjectName === "string" && rawProjectName.trim() ? { projectName: rawProjectName.trim() } : {}),
             ...(outputRoot ? { outputRoot } : {}),
-          });
+          };
+          const result = engine.runProductWorkflow
+            ? await engine.runProductWorkflow(input)
+            : product === "pendant"
+              ? await engine.runPendantProductWorkflow!(input)
+              : await engine.runVestProductWorkflow!(input);
           sendJson(res, {
             ok: result.ok,
             record: result.record,

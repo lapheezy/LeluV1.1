@@ -441,6 +441,14 @@ export interface AIRequest {
   allowTools?:
     boolean;
 
+  /**
+   * P8: a supervised agent request whose scoped tool schemas must reach the
+   * provider. Uses the default (non-conversational) request ceiling instead of
+   * the Groq TPM share, unless an explicit operator ceiling is configured.
+   */
+  toolSchemasRequired?:
+    boolean;
+
 
 
 

@@ -413,14 +413,23 @@ function ProjectDesignArea({ project }: { project: LeluProject }) {
   const runItems = store.workflowRuns(project.id);
   const runs = runItems.map((item) => ({ item, record: item.data as ProductWorkflowRecord | undefined }));
 
-  const runVestWorkflow = async () => {
-    setBusy("vest-workflow");
-    setMessage("Running the unified vest workflow (P4 reference → P5 pattern/BOM/docs → P6 local 3D runtime → delivery)…");
+  const runUnifiedWorkflow = async (product: "vest" | "pendant") => {
+    setBusy(`${product}-workflow`);
+    setMessage(
+      product === "pendant"
+        ? "Running the unified pendant workflow (P4 reference/spec → jewellery variations + flagship package → local 3D → datasheet PDF → delivery)…"
+        : "Running the unified vest workflow (P4 reference → P5 pattern/BOM/docs → P6 local 3D runtime → delivery)…",
+    );
     try {
       const response = await fetch("/api/product-workflow/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ projectId: project.id, projectName: project.name }),
+        body: JSON.stringify({
+          projectId: project.id,
+          projectName: project.name,
+          product,
+          outputRoot: `docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/${product}`,
+        }),
       });
       const payload = (await response.json().catch(() => ({}))) as {
         ok?: boolean;
@@ -436,13 +445,14 @@ function ProjectDesignArea({ project }: { project: LeluProject }) {
       const stages = record.stages ?? [];
       const passed = stages.filter((stage) => stage.status === "succeeded").length;
       const delivered = record.delivery?.delivered ? `${record.delivery.artifacts?.length ?? 0} delivered file(s)` : record.delivery?.reason ?? "not delivered";
+      const productLabel = product === "pendant" ? "pendant" : "vest";
       if (payload.ok === false || record.status !== "succeeded") {
-        setMessage(`Unified vest workflow ${record.status}: ${passed}/${stages.length} stage(s) succeeded · ${delivered}${record.reason ? ` · ${record.reason}` : ""} · run ${record.id}`);
+        setMessage(`Unified ${productLabel} workflow ${record.status}: ${passed}/${stages.length} stage(s) succeeded · ${delivered}${record.reason ? ` · ${record.reason}` : ""} · run ${record.id}`);
       } else {
-        setMessage(`Unified vest workflow succeeded: ${passed}/${stages.length} stage(s) · ${delivered}${record.draft?.retained ? " · draft retained" : ""} · run ${record.id}`);
+        setMessage(`Unified ${productLabel} workflow succeeded: ${passed}/${stages.length} stage(s) · ${delivered}${record.draft?.retained ? " · draft retained" : ""} · run ${record.id}`);
       }
     } catch (error) {
-      setMessage(`Unified vest workflow error: ${error instanceof Error ? error.message : String(error)}`);
+      setMessage(`Unified ${product} workflow error: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       setObjectsTick((tick) => tick + 1);
       setBusy(null);
@@ -484,7 +494,7 @@ function ProjectDesignArea({ project }: { project: LeluProject }) {
     }
   };
 
-  const latestDetailed = [...runs].reverse().map((entry) => entry.record).find((record) => record?.workflow === "vest-product-chain") ?? [...runs].reverse().map((entry) => entry.record).find((record) => Boolean(record?.stages?.length));
+  const latestDetailed = [...runs].reverse().map((entry) => entry.record).find((record) => record?.workflow === "pendant-product-chain" || record?.workflow === "vest-product-chain") ?? [...runs].reverse().map((entry) => entry.record).find((record) => Boolean(record?.stages?.length));
   const latestStages = latestDetailed?.stages ?? [];
   const latestOutputItems = latestDetailed
     ? (store.get(project.id)?.items ?? []).filter((item) => item.meta?.source === "product-workflow-artifact" && item.meta?.workflowId === latestDetailed.id)
@@ -536,10 +546,19 @@ function ProjectDesignArea({ project }: { project: LeluProject }) {
           type="button"
           data-testid="run-vest-workflow"
           disabled={busy !== null}
-          onClick={() => void runVestWorkflow()}
+          onClick={() => void runUnifiedWorkflow("vest")}
           style={{ ...chipButton, background: "rgba(52,211,153,0.18)", border: "1px solid rgba(110,231,183,0.55)", fontWeight: 600 }}
         >
           {busy === "vest-workflow" ? "Running unified vest workflow…" : "Run vest workflow →"}
+        </button>
+        <button
+          type="button"
+          data-testid="run-pendant-workflow"
+          disabled={busy !== null}
+          onClick={() => void runUnifiedWorkflow("pendant")}
+          style={{ ...chipButton, background: "rgba(251,191,36,0.2)", border: "1px solid rgba(252,211,77,0.55)", fontWeight: 600 }}
+        >
+          {busy === "pendant-workflow" ? "Running unified pendant workflow…" : "Run pendant workflow →"}
         </button>
         <button
           type="button"
@@ -565,9 +584,9 @@ function ProjectDesignArea({ project }: { project: LeluProject }) {
       </div>
 
       {latestDetailed ? (
-        <div data-testid="workflow-panel" data-workflow-id={latestDetailed.id} data-project-id={project.id} style={{ marginTop: 10, border: "1px solid rgba(125,211,252,0.28)", borderRadius: 12, padding: 10, background: "rgba(8,47,73,0.28)" }}>
+        <div data-testid="workflow-panel" data-workflow-id={latestDetailed.id} data-project-id={project.id} data-product={latestDetailed.product ?? ""} style={{ marginTop: 10, border: "1px solid rgba(125,211,252,0.28)", borderRadius: 12, padding: 10, background: "rgba(8,47,73,0.28)" }}>
           <div style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap", fontSize: 11.5 }}>
-            <span style={{ fontWeight: 700 }}>Unified vest workflow · {latestDetailed.id}</span>
+            <span style={{ fontWeight: 700 }}>Unified {latestDetailed.product === "eeg-pendant" || latestDetailed.workflow === "pendant-product-chain" ? "pendant" : "vest"} workflow · {latestDetailed.id}</span>
             <span data-testid="workflow-status" data-status={latestDetailed.status} style={{ color: latestDetailed.status === "succeeded" ? "#86efac" : latestDetailed.status === "failed" ? "#fca5a5" : "#fcd34d", fontWeight: 600 }}>
               {latestDetailed.status}
             </span>

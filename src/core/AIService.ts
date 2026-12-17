@@ -1460,6 +1460,7 @@ export default class AIService {
         return parts.length > 0 ? { context: parts.join("\n\n") } : {};
       })(),
       ...(options.allowTools !== undefined ? { allowTools: options.allowTools } : {}),
+      ...(options.allowTools === true ? { toolSchemasRequired: true } : {}),
       ...(options.taskIdOverride ? { taskIdOverride: options.taskIdOverride } : {}),
       ...(options.onToolEvent ? { onToolEvent: options.onToolEvent } : {}),
       ...(options.preferredProviders?.length

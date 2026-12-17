@@ -353,6 +353,43 @@ export default class ProjectStore {
     return project;
   }
 
+  /**
+   * Adopt a browser-owned project id into this runtime store.
+   *
+   * The browser owns its project list in localStorage; server-side product
+   * tools still validate that a project exists before writing objects or run
+   * items. Calling this with an existing id returns the stored project intact.
+   */
+  public ensure(id: string, input: { name?: string; description?: string } = {}): LeluProject {
+    const trimmed = id.trim();
+    const existing = trimmed ? this.get(trimmed) : undefined;
+    if (existing) return existing;
+    const now = this.stamp();
+    const project: LeluProject = {
+      id: trimmed || crypto.randomUUID(),
+      name: input.name?.trim() || "Adopted browser project",
+      description: input.description ?? "",
+      status: "active",
+      agentIds: [],
+      items: [],
+      ownerId: null,
+      originConversationId: null,
+      originSessionId: null,
+      originConversationTitle: null,
+      scope: "user-persistent",
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.mutate((projects) => [...projects, project]);
+    this.events.emit({
+      type: "tool_result",
+      taskId: String(now),
+      tool: "projects",
+      result: `Project "${project.name}" adopted`,
+    });
+    return project;
+  }
+
   public update(id: string, patch: Partial<LeluProject>): LeluProject | undefined {
     let updated: LeluProject | undefined;
     this.mutate((projects) =>

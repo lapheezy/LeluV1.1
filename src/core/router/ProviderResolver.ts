@@ -61,6 +61,15 @@ import { partialWorkReply, summarizeToolResult, type ToolRunRecord } from "./par
  * must answer from what it actually has.
  */
 const TOOL_LOOP_BUDGET_MS = 8 * 60 * 1000;
+
+/**
+ * P8: default budgets for a supervised agent turn with tool schemas required.
+ * The 12 s rung / 20 s chain defaults are sized for a quick chat turn; a real
+ * multi-round agent task needs time for decide -> tool -> summarise. Operator
+ * env overrides still take precedence.
+ */
+const SUPERVISED_RUNG_BUDGET_MS = 120_000;
+const SUPERVISED_CHAIN_BUDGET_MS = 240_000;
 const TOOL_LOOP_MAX_ROUNDS = 40;
 const NO_PROGRESS_REPEATS = 3;
 
@@ -147,6 +156,8 @@ function promptAlreadyInHistory(messages: AIMessage[], prompt: string | undefine
 export default class ProviderResolver {
   private readonly rungBudgetMs: number;
   private readonly chainBudgetMs: number;
+  private readonly rungBudgetExplicit: boolean;
+  private readonly chainBudgetExplicit: boolean;
   /** Operator ceiling for one request body, in UTF-8 bytes. */
   private readonly requestCeilingBytes?: number;
 
@@ -157,9 +168,22 @@ export default class ProviderResolver {
   constructor(budget: { rungBudgetMs?: number; chainBudgetMs?: number; requestCeilingBytes?: number } = {}) {
     // Operator overrides (defaults unchanged). A rung covers a whole tool
     // loop, so slow providers doing research can need more than 12 s.
-    this.rungBudgetMs = budget.rungBudgetMs ?? configuredMs("LELU_PROVIDER_RUNG_BUDGET_MS") ?? PROVIDER_RUNG_BUDGET_MS;
-    this.chainBudgetMs = budget.chainBudgetMs ?? configuredMs("LELU_CHAIN_BUDGET_MS") ?? CHAIN_BUDGET_MS;
+    const configuredRung = configuredMs("LELU_PROVIDER_RUNG_BUDGET_MS");
+    const configuredChain = configuredMs("LELU_CHAIN_BUDGET_MS");
+    this.rungBudgetExplicit = budget.rungBudgetMs !== undefined || configuredRung !== undefined;
+    this.chainBudgetExplicit = budget.chainBudgetMs !== undefined || configuredChain !== undefined;
+    this.rungBudgetMs = budget.rungBudgetMs ?? configuredRung ?? PROVIDER_RUNG_BUDGET_MS;
+    this.chainBudgetMs = budget.chainBudgetMs ?? configuredChain ?? CHAIN_BUDGET_MS;
     this.requestCeilingBytes = budget.requestCeilingBytes ?? configuredMs("LELU_REQUEST_CEILING_BYTES") ?? undefined;
+  }
+
+  /** P8: supervised tool-required turns use longer default budgets; env/constructor overrides win. */
+  private budgetsFor(request: AIRequest): { rungBudgetMs: number; chainBudgetMs: number } {
+    if (request.toolSchemasRequired !== true) return { rungBudgetMs: this.rungBudgetMs, chainBudgetMs: this.chainBudgetMs };
+    return {
+      rungBudgetMs: this.rungBudgetExplicit ? this.rungBudgetMs : SUPERVISED_RUNG_BUDGET_MS,
+      chainBudgetMs: this.chainBudgetExplicit ? this.chainBudgetMs : SUPERVISED_CHAIN_BUDGET_MS,
+    };
   }
 
   /**
@@ -192,6 +216,7 @@ export default class ProviderResolver {
       providerOverheadBytes: providerOverheadBytes(contextText),
       ...(context.request.maxTokens ? { maxTokens: context.request.maxTokens } : {}),
       ...(this.requestCeilingBytes ? { limitBytes: this.requestCeilingBytes } : {}),
+      ...(context.request.toolSchemasRequired === true ? { toolSchemasRequired: true } : {}),
       protectedTail: 12,
     });
     // DID THE PERSON'S REQUEST SURVIVE? The fitter is allowed to drop tool
@@ -340,6 +365,7 @@ export default class ProviderResolver {
     // breaking the agent.
     const ordered = this.orderByPreference(eligible, decision.preferredProviders);
     const chainStarted = Date.now();
+    const budgets = this.budgetsFor(context.request);
     const taskId = String(context.request.taskIdOverride ?? context.request.timestamp ?? Date.now());
     interface LaneAttempt {
       provider: string;
@@ -422,7 +448,7 @@ export default class ProviderResolver {
           });
 
           // Start a rung only while the chain has time to hear its answer.
-          const remaining = this.chainBudgetMs - (Date.now() - chainStarted);
+          const remaining = budgets.chainBudgetMs - (Date.now() - chainStarted);
           if (remaining < MIN_RUNG_SLICE_MS) {
             laneAttempts.push({
               provider: provider.name,
@@ -433,7 +459,7 @@ export default class ProviderResolver {
             });
             context.logger.info(
               "ProviderResolver",
-              `Not trying ${provider.name}: the fallback chain's ${Math.round(this.chainBudgetMs / 1000)}s budget is spent.`,
+              `Not trying ${provider.name}: the fallback chain's ${Math.round(budgets.chainBudgetMs / 1000)}s budget is spent.`,
               { provider: provider.name, chainElapsedMs: Date.now() - chainStarted },
             );
             break providerLoop;
@@ -443,7 +469,7 @@ export default class ProviderResolver {
             provider,
             attemptContext,
             toolsReallyRun,
-            Math.min(this.rungBudgetMs, remaining),
+            Math.min(budgets.rungBudgetMs, remaining),
           );
           events.emit({
             type: "provider_status",
