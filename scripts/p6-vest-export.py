@@ -41,7 +41,7 @@ from svglib.svglib import svg2rlg  # noqa: E402
 SOURCE_STL = ROOT / "docs/missions/h1-59/evidence/step8d58/vest-body-d58.stl"
 P5_SVG = ROOT / "docs/missions/universal-creative-engineering-autonomy/evidence/p5/vest-pattern-true-scale.svg"
 P5_DXF = ROOT / "docs/missions/universal-creative-engineering-autonomy/evidence/p5/vest-pattern-true-scale.dxf"
-OUT = ROOT / "docs/missions/universal-creative-engineering-autonomy/evidence/p6"
+OUT = Path(os.environ.get("P6_OUT_DIR") or (ROOT / "docs/missions/universal-creative-engineering-autonomy/evidence/p6")).resolve()
 STEP_TOLERANCE_MM = 0.23
 
 

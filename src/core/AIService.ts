@@ -27,7 +27,7 @@ import {
   type CapabilityStatus,
   type CapabilityResult,
 } from "./native";
-import type { AIRequest, AIResponse, MediaAttachment } from "../providers/AIProvider";
+import type { AIRequest, AIResponse, MediaAttachment, ToolLifecycleEvent } from "../providers/AIProvider";
 import { fitPlannerPrompt } from "./agentic/PlannerContextBudget";
 import type { AIIntent } from "./router/AIIntent";
 import type { ReasoningResult } from "./reasoning/ReasoningEngine";
@@ -1392,6 +1392,13 @@ export default class AIService {
     usageConversationId?: string,
     /** WP13: a dialogue turn — answered by a model, never by a keyword stage. */
     conversationOnly = false,
+    /** P7: supervised-run options (tool calling, provider lane preference, stable task id, observer). */
+    options: {
+      allowTools?: boolean;
+      preferredProviders?: string[];
+      taskIdOverride?: string;
+      onToolEvent?: (event: ToolLifecycleEvent) => void;
+    } = {},
   ): Promise<AIResponse> {
     const message = task.trim();
     const events = AgentEventBus.getInstance();
@@ -1452,13 +1459,18 @@ export default class AIService {
         } catch { /* contained */ }
         return parts.length > 0 ? { context: parts.join("\n\n") } : {};
       })(),
-      ...(agent.provider
-        ? {
-            preferredProviders: [agent.provider, agent.fallbackProvider].filter(
-              (name): name is string => Boolean(name),
-            ),
-          }
-        : {}),
+      ...(options.allowTools !== undefined ? { allowTools: options.allowTools } : {}),
+      ...(options.taskIdOverride ? { taskIdOverride: options.taskIdOverride } : {}),
+      ...(options.onToolEvent ? { onToolEvent: options.onToolEvent } : {}),
+      ...(options.preferredProviders?.length
+        ? { preferredProviders: options.preferredProviders }
+        : agent.provider
+          ? {
+              preferredProviders: [agent.provider, agent.fallbackProvider].filter(
+                (name): name is string => Boolean(name),
+              ),
+            }
+          : {}),
     };
 
     try {

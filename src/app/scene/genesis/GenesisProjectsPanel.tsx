@@ -15,7 +15,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import GenesisWindowFrame from "./GenesisWindowFrame";
 import { NeuralEmbedSlot, NeuralToggle } from "./neural/NeuralEmbedSlot";
 import ProjectStore, { PROJECT_ITEM_LABELS, type LeluProject } from "../../../core/projects/ProjectStore";
-import type { ProductWorkflowRecord } from "../../../core/projects/ProductWorkflow";
+import { adoptProductWorkflowRecord, type ProductWorkflowRecord, type ProductWorkflowStageRecord } from "../../../core/projects/ProductWorkflow";
 import CreativeObjects from "../../../core/couture/objects";
 import { dispatchToolCall } from "../../../core/tools/ToolDispatcher";
 import type { CapabilityFamily } from "../../../core/tools/CapabilityFamilies";
@@ -413,6 +413,42 @@ function ProjectDesignArea({ project }: { project: LeluProject }) {
   const runItems = store.workflowRuns(project.id);
   const runs = runItems.map((item) => ({ item, record: item.data as ProductWorkflowRecord | undefined }));
 
+  const runVestWorkflow = async () => {
+    setBusy("vest-workflow");
+    setMessage("Running the unified vest workflow (P4 reference → P5 pattern/BOM/docs → P6 local 3D runtime → delivery)…");
+    try {
+      const response = await fetch("/api/product-workflow/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projectId: project.id, projectName: project.name }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        record?: ProductWorkflowRecord;
+        runDir?: string;
+        manifestPath?: string | null;
+      };
+      if (!payload.record) throw new Error(payload.error || `The workflow route answered HTTP ${response.status} without a run record.`);
+      const record = payload.record;
+      adoptProductWorkflowRecord(record);
+      setObjectsTick((tick) => tick + 1);
+      const stages = record.stages ?? [];
+      const passed = stages.filter((stage) => stage.status === "succeeded").length;
+      const delivered = record.delivery?.delivered ? `${record.delivery.artifacts?.length ?? 0} delivered file(s)` : record.delivery?.reason ?? "not delivered";
+      if (payload.ok === false || record.status !== "succeeded") {
+        setMessage(`Unified vest workflow ${record.status}: ${passed}/${stages.length} stage(s) succeeded · ${delivered}${record.reason ? ` · ${record.reason}` : ""} · run ${record.id}`);
+      } else {
+        setMessage(`Unified vest workflow succeeded: ${passed}/${stages.length} stage(s) · ${delivered}${record.draft?.retained ? " · draft retained" : ""} · run ${record.id}`);
+      }
+    } catch (error) {
+      setMessage(`Unified vest workflow error: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      setObjectsTick((tick) => tick + 1);
+      setBusy(null);
+    }
+  };
+
   const runVariation = async (product: "fashion" | "jewellery") => {
     setBusy(product);
     setMessage(`Running ${product} variation through the real tool…`);
@@ -448,6 +484,25 @@ function ProjectDesignArea({ project }: { project: LeluProject }) {
     }
   };
 
+  const latestDetailed = [...runs].reverse().map((entry) => entry.record).find((record) => record?.workflow === "vest-product-chain") ?? [...runs].reverse().map((entry) => entry.record).find((record) => Boolean(record?.stages?.length));
+  const latestStages = latestDetailed?.stages ?? [];
+  const latestOutputItems = latestDetailed
+    ? (store.get(project.id)?.items ?? []).filter((item) => item.meta?.source === "product-workflow-artifact" && item.meta?.workflowId === latestDetailed.id)
+    : [];
+  const pipeline = latestDetailed?.pipeline;
+  const checkpoint = project.checkpoint;
+  const describeStage = (stage: ProductWorkflowStageRecord): string => {
+    const output = stage.outputs as Record<string, unknown> | undefined;
+    if (typeof output?.summary === "string") return output.summary;
+    if (output && typeof output.pieces === "number") return `${output.pieces} pieces · ${String(output.bomLines ?? 0)} BOM lines · ${String(output.sewingSteps ?? 0)} sewing steps`;
+    if (output && typeof output.delivered === "boolean") return output.delivered ? `delivered ${String(output.files ?? 0)} file(s)` : String(output.reason ?? "not delivered");
+    if (output && typeof output.passed === "number") return `${output.passed}/${output.total} checks passed`;
+    if (output && typeof output.triangles === "number") return `${output.triangles} triangles · genus ${String(output.genus)} · STEP read-back ${output.step && (output.step as { readBackOk?: boolean }).readBackOk ? "ok" : "failed"}`;
+    if (output && typeof output.exitCode === "number") return `P6 runtime exit ${String(output.exitCode)}`;
+    if (output && typeof output.chestWidthMm === "number") return `chest ${output.chestWidthMm} mm · ${String(output.openingCount ?? "")} openings`;
+    return stage.validation ? `${stage.validation.checks.filter((check) => check.ok).length}/${stage.validation.checks.length} validation check(s)` : "";
+  };
+
   const saveObject = (id: string, name: string) => {
     const saved = objects.setName(id, name);
     if (!saved) {
@@ -479,6 +534,15 @@ function ProjectDesignArea({ project }: { project: LeluProject }) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 9, alignItems: "center" }}>
         <button
           type="button"
+          data-testid="run-vest-workflow"
+          disabled={busy !== null}
+          onClick={() => void runVestWorkflow()}
+          style={{ ...chipButton, background: "rgba(52,211,153,0.18)", border: "1px solid rgba(110,231,183,0.55)", fontWeight: 600 }}
+        >
+          {busy === "vest-workflow" ? "Running unified vest workflow…" : "Run vest workflow →"}
+        </button>
+        <button
+          type="button"
           data-testid="run-fashion-variation"
           disabled={busy !== null}
           onClick={() => void runVariation("fashion")}
@@ -499,6 +563,77 @@ function ProjectDesignArea({ project }: { project: LeluProject }) {
           {message || "Run a real product tool or edit a saved object."}
         </span>
       </div>
+
+      {latestDetailed ? (
+        <div data-testid="workflow-panel" data-workflow-id={latestDetailed.id} data-project-id={project.id} style={{ marginTop: 10, border: "1px solid rgba(125,211,252,0.28)", borderRadius: 12, padding: 10, background: "rgba(8,47,73,0.28)" }}>
+          <div style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap", fontSize: 11.5 }}>
+            <span style={{ fontWeight: 700 }}>Unified vest workflow · {latestDetailed.id}</span>
+            <span data-testid="workflow-status" data-status={latestDetailed.status} style={{ color: latestDetailed.status === "succeeded" ? "#86efac" : latestDetailed.status === "failed" ? "#fca5a5" : "#fcd34d", fontWeight: 600 }}>
+              {latestDetailed.status}
+            </span>
+            <span data-testid="workflow-draft" style={{ opacity: 0.7 }}>
+              draft: {latestDetailed.draft ? `${latestDetailed.draft.status} · retained=${String(latestDetailed.draft.retained)} · ${latestDetailed.draft.artifacts.length} file(s)` : "none"}
+            </span>
+            <span data-testid="workflow-delivery" style={{ opacity: 0.7 }}>
+              delivery: {latestDetailed.delivery?.delivered ? `${latestDetailed.delivery.artifacts?.length ?? 0} verified file(s)` : "not delivered"}
+            </span>
+          </div>
+          {latestDetailed.reason ? <div style={{ ...small, marginTop: 3, color: "#fcd34d" }}>{latestDetailed.reason}</div> : null}
+          <div data-testid="workflow-stages" style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 7 }}>
+            {latestStages.map((stage) => (
+              <div
+                key={stage.id}
+                data-testid="workflow-stage"
+                data-stage-id={stage.id}
+                data-status={stage.status}
+                data-final-status={stage.finalStatus ?? stage.status}
+                style={{ display: "grid", gridTemplateColumns: "22px 1fr auto", gap: 8, alignItems: "baseline", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 7px", background: "rgba(255,255,255,0.025)" }}
+              >
+                <span style={{ opacity: 0.55, fontSize: 10.5 }}>{stage.index}</span>
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 600 }}>{stage.title}</span>
+                  <span style={{ ...small, display: "block", opacity: 0.68 }}>
+                    {stage.tool ?? stage.capability ?? "—"} · {describeStage(stage)}
+                    {stage.retryAttempts > 0 ? ` · retries ${stage.retryAttempts} · ${stage.correctiveAction ?? ""}` : ""}
+                  </span>
+                </span>
+                <span
+                  data-testid="workflow-stage-status"
+                  style={{ fontSize: 10.5, fontWeight: 600, color: stage.status === "succeeded" ? "#86efac" : stage.status === "failed" ? "#fca5a5" : stage.status === "waiting_approval" ? "#fcd34d" : "#94a3b8" }}
+                >
+                  {stage.status}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div data-testid="pipeline-state" data-pipeline-next={pipeline?.next ?? ""} data-checkpoint-status={checkpoint?.status ?? "none"} style={{ marginTop: 8, border: "1px solid rgba(167,139,250,0.28)", borderRadius: 10, padding: "7px 8px", background: "rgba(76,29,149,0.16)" }}>
+            <div style={{ ...label, color: "#c4b5fd" }}>StudioPipeline state</div>
+            <div data-testid="pipeline-described" style={{ ...small, marginTop: 3, opacity: 0.9 }}>{pipeline?.described ?? "StudioPipeline has not advanced for this project."}</div>
+            <div data-testid="pipeline-checkpoint" style={{ ...small, marginTop: 3, opacity: 0.78 }}>
+              checkpoint: {checkpoint?.status ?? "none"} · {checkpoint?.summary ?? "no checkpoint"}
+              {checkpoint?.nextAction ? ` · next: ${checkpoint.nextAction}` : ""}
+            </div>
+          </div>
+          <div data-testid="workflow-assets" style={{ marginTop: 8 }}>
+            <div style={label}>Delivered assets · {(latestDetailed.delivery?.artifacts ?? []).length} file(s) · project output items · {latestOutputItems.length}</div>
+            <div data-testid="workflow-asset-list" style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 3 }}>
+              {(latestDetailed.delivery?.artifacts ?? []).map((artifact) => (
+                <div key={artifact.path} data-testid="workflow-asset" data-path={artifact.path} style={{ ...small, opacity: 0.78, overflowWrap: "anywhere" }}>
+                  {artifact.path.split("/").pop()} · {artifact.stageId ?? "delivery"} · {artifact.bytes} B · sha256 {artifact.sha256.slice(0, 12)}…
+                </div>
+              ))}
+              {(latestDetailed.delivery?.artifacts ?? []).length === 0 ? <div style={{ ...small, opacity: 0.6 }}>No delivered files: {latestDetailed.delivery?.reason ?? "delivery has not happened"}.</div> : null}
+            </div>
+            <div data-testid="project-output-items" style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 5 }}>
+              {latestOutputItems.map((item) => (
+                <div key={item.id} data-testid="project-output-item" data-ref={item.ref ?? ""} style={{ ...small, opacity: 0.85, overflowWrap: "anywhere" }}>
+                  output item · {item.title} · {String(item.meta?.stageId ?? "delivery")} · {String(item.meta?.bytes ?? "?")} B
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <div style={{ marginTop: 10 }}>
         <div style={label}>Saved objects · {projectObjects.length}</div>

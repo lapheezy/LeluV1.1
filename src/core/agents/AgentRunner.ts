@@ -15,7 +15,7 @@ import AIService from "../AIService";
 import AgentEventBus from "../agent/AgentEvents";
 import AgentStore from "./AgentStore";
 import ProjectStore from "../projects/ProjectStore";
-import type { AIResponse } from "../../providers/AIProvider";
+import type { AIResponse, ToolLifecycleEvent } from "../../providers/AIProvider";
 import type { DelegatorId, AgentTaskScope, AgentDialogueRef } from "./AgentTypes";
 import ConversationRegistry from "../observability/ConversationRegistry";
 import ResourcePolicy, { ResourceRefusal } from "../observability/ResourcePolicy";
@@ -63,6 +63,14 @@ export interface AgentRunOptions {
   scope?: AgentTaskScope;
   /** WP13: this run is one turn of an agent conversation. */
   dialogue?: AgentDialogueRef;
+  /** P7: let the agent choose and call tools itself through the provider lane. */
+  allowTools?: boolean;
+  /** P7: preferred provider order for a supervised run (e.g. Groq -> OpenRouter). */
+  preferredProviders?: string[];
+  /** P7: stable task id for approval requests and lifecycle events. */
+  taskIdOverride?: string;
+  /** P7: observer for every tool lifecycle event (offered/requested/approval/finished). */
+  onToolEvent?: (event: ToolLifecycleEvent) => void;
 }
 
 export default class AgentRunner {
@@ -202,7 +210,16 @@ export default class AgentRunner {
 
     try {
       const sentAt = Date.now();
-      const response = await this.ai.delegate(agent, task, projectContext, options.scope, registryId, Boolean(options.dialogue));
+      // P7: a tool-enabled supervised run must be answered by the model, never
+      // claimed by a deterministic keyword/direct stage. `conversationOnly`
+      // routes straight to the provider chain (same flag dialogue turns use);
+      // it does not disable tools.
+      const response = await this.ai.delegate(agent, task, projectContext, options.scope, registryId, Boolean(options.dialogue) || options.allowTools === true, {
+        ...(options.allowTools !== undefined ? { allowTools: options.allowTools } : {}),
+        ...(options.preferredProviders?.length ? { preferredProviders: options.preferredProviders } : {}),
+        ...(options.taskIdOverride ? { taskIdOverride: options.taskIdOverride } : {}),
+        ...(options.onToolEvent ? { onToolEvent: options.onToolEvent } : {}),
+      });
       // Refused by the owner's resource policy (throttle, pause, caps, emergency
       // stop): the providers were never asked. That is a refusal with a
       // reason, not an "offline" answer — recorded as a failed task.

@@ -25,6 +25,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExt
 import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
 import { isCompact, planWorkspace, type StewardWindow } from "../../../core/interface/WorkspaceSteward";
 import WorkspaceBar from "./layout/WorkspaceBar";
+import { workspaceBarVisibility } from "./layout/workspaceBarVisibility";
 import { useContentOverflowWatch, useStewardViewport } from "./layout/stewardHooks";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { InModuleWindow, ModuleWindowMeta } from "./moduleWindowContext";
@@ -1005,6 +1006,10 @@ export default function GenesisModuleHost({
   const floating = entries.filter(([id, m]) =>
     (m.presentation === "inline" || m.presentation === "expanded") && Boolean(renderers[id] ?? resolve?.(id)),
   );
+  // Minimized modules are still-running windows; the bar holds their tabs.
+  // Counting them here is the P3 fix: a sole minimized window must not hide
+  // the WorkspaceBar until another window opens.
+  const minimizedIds = entries.filter(([, m]) => m.presentation === "minimized").map(([id]) => id);
   const labelOf = (id: string) => labelFor?.(id) ?? MODULE_CATALOG.find((m) => m.id === id)?.label ?? id;
   const glyphOf = (id: string) => MODULE_CATALOG.find((m) => m.id === id)?.glyph ?? (conversationIdOf(id) ? "◍" : "◈");
 
@@ -1065,6 +1070,12 @@ export default function GenesisModuleHost({
   const zBase = universeOpen ? CHAT_WINDOW_Z : APP_WINDOW_Z;
   const tabbed = new Set(plan.tabs);
   const shownIds = Object.keys(plan.placements);
+  const barView = workspaceBarVisibility({
+    compact: plan.compact,
+    layout: plan.layout,
+    floatingCount: floating.length,
+    minimizedCount: minimizedIds.length,
+  });
   const bar = (
     <WorkspaceBar
       compact={plan.compact}
@@ -1095,18 +1106,18 @@ export default function GenesisModuleHost({
             placement={plan.placements[id]}
             folded={tabbed.has(id) || !plan.placements[id]}
             zBase={zBase}
-            sheetBar={plan.compact ? bar : undefined}
+            sheetBar={barView.sheetCarried ? bar : undefined}
           />
         );
       })}
 
-      {/* Desktop: the workspace bar floats under the windows' work area. */}
-      {/* Phone with several windows (split / tile): no window is a full-screen sheet to carry the bar, so it
-          floats at the top, above the windows (it vanished before: measured). */}
-      {plan.compact && (plan.layout === "split" || plan.layout === "tile") && floating.length > 1 ? (
-        <div data-phone-multi-bar style={{ position: "fixed", zIndex: zBase + floating.length + 3, left: 0, right: 0, top: "calc(4px + env(safe-area-inset-top, 0px))", display: "flex", justifyContent: "center", pointerEvents: "auto" }}>{bar}</div>
+      {/* Desktop: the workspace bar floats under the windows' work area — and stays
+          visible when only minimized tabs remain (P3 fix: sole minimized window). */}
+      {barView.desktopFixed ? <div data-testid="workspace-bar-fixed" style={{ position: "fixed", zIndex: zBase + (floating.length || minimizedIds.length) + 2, left: "calc(50% + 64px)", bottom: "calc(16px + env(safe-area-inset-bottom, 0px))", pointerEvents: "auto", maxWidth: "calc(50vw - 76px)" }}>{bar}</div> : null}
+      {/* Phone: several windows in split/tile, or only minimized tabs left (no sheet to carry the bar). */}
+      {plan.compact && barView.compactFixed ? (
+        <div data-phone-multi-bar data-testid="workspace-bar-fixed" style={{ position: "fixed", zIndex: zBase + (floating.length || minimizedIds.length) + 3, left: 0, right: 0, top: "calc(4px + env(safe-area-inset-top, 0px))", display: "flex", justifyContent: "center", pointerEvents: "auto" }}>{bar}</div>
       ) : null}
-            {!plan.compact && floating.length > 0 ? <div style={{ position: "fixed", zIndex: zBase + floating.length + 2, left: "calc(50% + 64px)", bottom: "calc(16px + env(safe-area-inset-bottom, 0px))", pointerEvents: "auto", maxWidth: "calc(50vw - 76px)" }}>{bar}</div> : null}
 
       {/* Minimized windows are tabs in the workspace bar (still running). */}
     </>

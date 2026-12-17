@@ -52,9 +52,25 @@ function inside(root: string, target: string): boolean {
   return target === root || target.startsWith(root + path.sep);
 }
 
-export function createProductWorkflowApi(options: { workspaceRoot?: string } = {}) {
+export interface ProductWorkflowEngineModule {
+  runVestProductWorkflow: (input: Record<string, unknown>) => Promise<{
+    ok: boolean;
+    record: unknown;
+    runDir: string;
+    manifestPath: string | null;
+    recordPath: string;
+    files: unknown[];
+  }>;
+}
+
+export function createProductWorkflowApi(options: {
+  workspaceRoot?: string;
+  loadEngine?: () => Promise<ProductWorkflowEngineModule>;
+} = {}) {
   const workspaceRoot = path.resolve(options.workspaceRoot ?? process.cwd());
   const artifactsRoot = path.join(workspaceRoot, "artifacts");
+  const p7EvidenceRoot = path.join(workspaceRoot, "docs/missions/universal-creative-engineering-autonomy/evidence/p7");
+
 
   const resolveArtifactPath = (raw: unknown): string => {
     if (typeof raw !== "string" || !raw.trim()) throw new Error("A path is required.");
@@ -67,7 +83,8 @@ export function createProductWorkflowApi(options: { workspaceRoot?: string } = {
 
   const handler = (req: IncomingMessage, res: ServerResponse, next: Next): void => {
     const url = (req.url ?? "").split("?")[0];
-    if (url !== "/api/product-variants/files") {
+    const isRunRoute = url === "/api/product-workflow/run";
+    if (url !== "/api/product-variants/files" && !isRunRoute) {
       next();
       return;
     }
@@ -78,6 +95,39 @@ export function createProductWorkflowApi(options: { workspaceRoot?: string } = {
     void (async () => {
       try {
         const body = await readBody(req);
+        if (isRunRoute) {
+          const rawProjectId = body.projectId;
+          const rawProjectName = body.projectName;
+          const rawOutputRoot = body.outputRoot;
+          if (rawProjectId !== undefined && typeof rawProjectId !== "string") throw new Error("projectId must be a string when provided.");
+          if (rawProjectName !== undefined && typeof rawProjectName !== "string") throw new Error("projectName must be a string when provided.");
+          if (rawOutputRoot !== undefined && typeof rawOutputRoot !== "string") throw new Error("outputRoot must be a string when provided.");
+          let outputRoot: string | undefined;
+          if (typeof rawOutputRoot === "string" && rawOutputRoot.trim()) {
+            const resolved = path.resolve(workspaceRoot, rawOutputRoot.trim());
+            if (!inside(workspaceRoot, resolved) || !inside(p7EvidenceRoot, resolved)) {
+              throw new Error("outputRoot must stay inside docs/missions/universal-creative-engineering-autonomy/evidence/p7.");
+            }
+            outputRoot = resolved;
+          }
+          if (!options.loadEngine) throw new Error("The product workflow engine is not wired into this server.");
+          const engine = await options.loadEngine();
+          const result = await engine.runVestProductWorkflow({
+            workspaceRoot,
+            ...(typeof rawProjectId === "string" && rawProjectId.trim() ? { projectId: rawProjectId.trim() } : {}),
+            ...(typeof rawProjectName === "string" && rawProjectName.trim() ? { projectName: rawProjectName.trim() } : {}),
+            ...(outputRoot ? { outputRoot } : {}),
+          });
+          sendJson(res, {
+            ok: result.ok,
+            record: result.record,
+            runDir: path.isAbsolute(result.runDir) ? path.relative(workspaceRoot, result.runDir).split(path.sep).join("/") : result.runDir,
+            manifestPath: result.manifestPath,
+            recordPath: result.recordPath,
+            files: result.files,
+          });
+          return;
+        }
         const op = String(body.op ?? "");
         if (op === "exists" || op === "read") {
           const target = resolveArtifactPath(body.path);
@@ -114,7 +164,7 @@ export function createProductWorkflowApi(options: { workspaceRoot?: string } = {
         }
         throw new Error(`Unknown file operation "${op}".`);
       } catch (error) {
-        sendJson(res, { ok: false, error: error instanceof Error ? error.message : String(error) }, 400);
+        sendJson(res, { ok: false, error: error instanceof Error ? error.message : String(error) }, isRunRoute ? 500 : 400);
       }
     })();
   };

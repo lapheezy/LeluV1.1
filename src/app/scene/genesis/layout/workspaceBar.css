@@ -121,7 +121,8 @@
   z-index: 5;
 }
 .lws-menu .lws-modes { flex-wrap: wrap; max-width: 300px; border-radius: 14px; }
-@media (max-width: 900px) { .lws-desktop .lws-mode-label { display: none; } }
+/* The desktop bar lives in the right half of the viewport (max-width 50vw - 76px). Below 1200px the six mode labels do not fit beside the window tabs, so keep the icon-only modes and let the tabs stay visible and clickable (P7: sole minimized window tab must be visible). */
+@media (max-width: 1200px) { .lws-desktop .lws-mode-label { display: none; } }
 
 /* Panels reflow by their WINDOW's width, not the screen's: a phone-wide
    window inside a desktop, or a desktop panel inside a phone sheet. */

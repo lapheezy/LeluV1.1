@@ -195,6 +195,53 @@ export interface MediaAttachment {
 
 
 
+/**
+ * P7: tool lifecycle events for a supervised run (AgentRunner -> AIService.delegate ->
+ * ProviderResolver). Observation only — the observer cannot change execution.
+ */
+export type ToolLifecycleEvent =
+  | {
+      type: "tools_offered";
+      taskId: string;
+      toolMode: "full" | "reduced" | "none";
+      offered: string[];
+      sent: string[];
+      capabilityScope?: string[];
+    }
+  | {
+      type: "tool_requested";
+      taskId: string;
+      callId: string;
+      name: string;
+      registryId: string;
+      args: Record<string, unknown>;
+      round: number;
+    }
+  | {
+      type: "tool_approval";
+      taskId: string;
+      callId: string;
+      name: string;
+      registryId: string;
+      approvalId: string;
+      status: "requested" | "approved" | "rejected";
+      reason: string;
+      detail: string;
+    }
+  | {
+      type: "tool_finished";
+      taskId: string;
+      callId: string;
+      name: string;
+      registryId: string;
+      ok: boolean;
+      status: "succeeded" | "failed" | "waiting_approval" | "rejected" | "suppressed";
+      content: string;
+      data?: unknown;
+      durationMs?: number;
+      approval?: { id?: string; status?: string; reason?: string };
+    };
+
 export interface AIRequest {
 
 
@@ -450,6 +497,20 @@ export interface AIRequest {
    */
   workload?:
     "coding";
+
+  /**
+   * P7: stable task id for approvals/events across a supervised run or a
+   * re-run after a human approval decision. Never sent to a provider.
+   */
+  taskIdOverride?:
+    string;
+
+  /**
+   * P7: optional observer for tool lifecycle events (offered schemas, requests,
+   * approvals, finished calls). Never changes execution; never sent to a provider.
+   */
+  onToolEvent?:
+    (event: ToolLifecycleEvent) => void;
 
 }
 
