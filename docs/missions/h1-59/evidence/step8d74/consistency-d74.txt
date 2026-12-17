@@ -1,0 +1,28 @@
+D74 MODEL-TO-DRAWING CONSISTENCY CHECK (sheet values vs fresh D74 STL measurements)
+D74 STL sha256 6f34b001f018a6b47b9eea6b1d9f921dcfb25311fc31c0f91925aa244f310202
+Sheet: vest-acceptance-d74.dxf  |  DXF units 4 (mm)  |  DXF dimensions 8
+D74 body: 1 component; genus 30; 30 hole loops on surface max gap 0.003714 mm; 30 bead top rings on surface max gap 0.001882 mm
+
+ITEM                         KIND        PRINTED     MEASURED      DIFF      TOL  PASS
+--------------------------------------------------------------------------------------
+overall_width_mm             length      405.000     405.0004    0.0004     0.05  True
+overall_height_mm            length      570.550     570.5464    0.0036     0.05  True
+overall_depth_mm             length      230.750     230.7532    0.0032     0.05  True
+collar_half_width_front_mm   length       90.950      90.9500    0.0000     0.05  True
+collar_half_width_back_mm    length       84.900      84.9000    0.0000     0.05  True
+shoulder_top_front_left_mm   length      571.047     571.0470    0.0000     0.05  True
+shoulder_top_front_right_mm  length      571.047     571.0470    0.0000     0.05  True
+shoulder_top_back_left_mm    length      570.416     570.4160    0.0000     0.05  True
+shoulder_top_back_right_mm   length      570.416     570.4160    0.0000     0.05  True
+hole_count_total             count            30           30    0.0000     0.00  True
+hole_count_front             count            15           15    0.0000     0.00  True
+hole_count_back              count            15           15    0.0000     0.00  True
+bead_count_total             count            30           30    0.0000     0.00  True
+bead_count_front             count            15           15    0.0000     0.00  True
+bead_count_back              count            15           15    0.0000     0.00  True
+body_count_total             count             1            1    0.0000     0.00  True
+moulded_vest_count           count             1            1    0.0000     0.00  True
+--------------------------------------------------------------------------------------
+max count diff = 0.000000 (need 0)  |  max length diff = 0.0036 mm (need <= 0.05 mm)
+DXF entity readback: HOLES 30 (== 30 True), dimensions pass True
+ALL CHECKS PASS: True

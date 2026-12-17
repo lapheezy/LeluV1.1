@@ -1,0 +1,16 @@
+{
+  "timings": [
+    {
+      "step": "small local box cuts one at a time with checks",
+      "status": "ok",
+      "minutes": 1.528,
+      "seconds": 91.67,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 1.586
+    }
+  ],
+  "total_minutes": 1.586,
+  "max_step_minutes": 1.528,
+  "slowest_step": "small local box cuts one at a time with checks"
+}
