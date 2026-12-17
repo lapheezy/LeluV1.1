@@ -102,15 +102,16 @@ const RESEARCH_TOOL = /^(research|browser|memory)[._]/;
  * the chain falls through instead of settling the turn as cancelled.
  */
 /**
- * Measured on the free OpenRouter model in the real app (Part 19): a normal
- * reply took 35–55 s, so the old 12 s rung / 20 s chain cut every answer off
- * before it arrived. 90 s per rung and 180 s for the chain let the free model
- * answer with no environment overrides while still bounding a dead provider.
+ * Measured on the free OpenRouter model in the real app (Part 19): normal
+ * replies took 35–84 s and one took longer than the 90 s rung, so the old
+ * 12 s rung / 20 s chain cut every answer off before it arrived. 150 s per
+ * rung and 300 s for the chain let the free model answer with no environment
+ * overrides while still bounding a dead provider.
  */
-const PROVIDER_RUNG_BUDGET_MS = 90_000;
+const PROVIDER_RUNG_BUDGET_MS = 150_000;
 
 /** The whole fallback chain. No new rung starts once this is spent. */
-const CHAIN_BUDGET_MS = 180_000;
+const CHAIN_BUDGET_MS = 300_000;
 
 /** A positive millisecond setting from the environment, or undefined. */
 function configuredMs(name: string): number | undefined {

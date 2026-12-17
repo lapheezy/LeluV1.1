@@ -56,7 +56,7 @@ export default class OpenRouterProvider implements AIProvider {
   readonly name = "OpenRouter";
   readonly priority = 2;
   readonly enabled = true;
-  readonly timeout = 90000;
+  readonly timeout = 150000;
   readonly requiresApiKey = true;
 
   readonly capabilities = [

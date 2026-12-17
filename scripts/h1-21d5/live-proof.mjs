@@ -156,7 +156,7 @@ async function sendAndWait(text) {
   else await input.press("Enter");
   console.log(`sent at ${new Date(sentAt).toISOString()}: ${text.slice(0, 70)}`);
 
-  const deadline = Date.now() + 240_000;
+  const deadline = Date.now() + 330_000;
   let lastKey = "";
   let stableSince = 0;
   while (Date.now() < deadline) {
@@ -263,7 +263,7 @@ const selfStart = Date.now();
 console.log("waiting for the app to start a conversation on its own...");
 let selfRecord = null;
 let selfSnap = null;
-const selfDeadline = Date.now() + 260_000;
+const selfDeadline = Date.now() + 420_000;
 while (Date.now() < selfDeadline) {
   await sleep(4000);
   const records = await page.evaluate(async () => {
@@ -340,7 +340,7 @@ while (Date.now() < selfDeadline) {
 } else {
   run.failures.push({ kind: "self-initiation", reason: "no delivered record within 260s" });
   await shot(`${OUT}/self-initiated-missing.png`);
-  console.log("no self-initiated thread arrived in 260s");
+  console.log("no self-initiated thread arrived in 420s");
 }
 
 // Full-thread capture from the app's own "Open the whole conversation" view.
