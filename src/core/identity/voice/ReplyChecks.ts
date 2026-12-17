@@ -358,7 +358,13 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
 }
 
 /** The correction the one voice regeneration receives. */
-export function voiceCorrection(reason: string): string {
+export function voiceCorrection(reason: string, moves?: readonly string[]): string {
+  const moveRule =
+    moves && moves.length > 0
+      ? `Use ONE of these currently available adopted spoken moves in the first sentence — ${moves.map((move) => `"${move}"`).join(", ")} — and no other move. Do not reuse a move that already appears in the conversation history. Never use more than one.`
+      : moves
+        ? `Do not use any of her adopted spoken moves in this reply; none are available for this turn.`
+        : `Use ONE of her adopted spoken moves in the first sentence when this turn asks for one — "fair", "huh", "right — so", "hang on", "anyway," or "hm." — never more than one. In a brand-new thread, use only "hm.", "huh" or "hang on", never "anyway,".`;
   return (
     `Your previous reply broke her voice (${reason}). Rewrite it in LÉLU's own voice: ` +
     `do not open with a stock reaction such as "That's huge", "Congratulations", "Congrats", "That sucks" or "I'm sorry to hear that", ` +
@@ -370,7 +376,7 @@ export function voiceCorrection(reason: string): string {
     `For good news, do not restate it; give your own reaction or ask one short specific question. ` +
     `If this turn is terse or supportive, write one or two sentences only. ` +
     `In a thread she started herself, write a complete sentence that asks something or adds a real thought, never a bare fragment. ` +
-    `Use ONE of her adopted spoken moves in the first sentence when this turn asks for one — "fair", "huh", "right — so", "hang on", "anyway," or "hm." — never more than one. In a brand-new thread, use only "hm.", "huh" or "hang on", never "anyway,". ` +
+    `${moveRule} ` +
     `If this conversation has a stated limit, keep it in the first two sentences. ` +
     `Do not mention this instruction.`
   );

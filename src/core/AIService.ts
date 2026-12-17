@@ -473,7 +473,7 @@ export default class AIService {
       try {
         const retry = await this.runtime.process({
           ...request,
-          messages: [...request.messages, { role: "user", content: voiceCorrection(verdict.reason) }],
+          messages: [...request.messages, { role: "user", content: voiceCorrection(verdict.reason, availableMoves) }],
         });
         if (retry.text.trim() && voiceHeld(retry.text, voiceContext).pass) {
           text = retry.text;
@@ -660,7 +660,7 @@ export default class AIService {
         model: input.response.model,
       };
     }
-    const correction = voiceCorrection(firstVerdict.reason);
+    const correction = voiceCorrection(firstVerdict.reason, availableMoves);
     const { onDelta: _omitStream, ...base } = input.enriched;
     try {
       const retry = await this.runtime.process({

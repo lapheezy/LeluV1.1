@@ -13,7 +13,7 @@ import LinguisticProfile from "../src/core/identity/voice/LinguisticProfile";
 import { computeFamiliarity } from "../src/core/identity/voice/FamiliarityModel";
 import { isMultiStepRequest } from "../src/core/orchestrator/Orchestrator";
 import BrowserTool from "../src/core/browser/BrowserTool";
-import { movesToAvoid, voiceHeld } from "../src/core/identity/voice/ReplyChecks";
+import { movesToAvoid, voiceCorrection, voiceHeld } from "../src/core/identity/voice/ReplyChecks";
 import { stripChatbotisms } from "../src/core/identity/voice/ChatbotismFilter";
 
 function stanceFor(message: string) {
@@ -165,6 +165,10 @@ test("Part 19 move exclusion looks back over her last three turns and a move use
   assert.match(afterThree.text, /twice in her last four turns/);
   const avoid = movesToAvoid(["fair — a", "huh — b", "fair — c", "right — so d"], moves);
   assert.deepEqual([...avoid].sort(), ["fair", "huh", "right — so"]);
+  const correction = voiceCorrection("no adopted move from her list appears in this reply", ["fair", "huh"]);
+  assert.match(correction, /"fair", "huh"/);
+  assert.doesNotMatch(correction, /"hm\."/);
+  assert.match(correction, /Do not reuse a move that already appears in the conversation history/);
 });
 
 test("Part 19 new-thread opening only offers hm., huh or hang on and never 'anyway,'", () => {

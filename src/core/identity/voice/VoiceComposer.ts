@@ -200,7 +200,7 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
   if (adopted.length > 0) {
     const moves = adopted.join(", ");
     const lookback =
-      "never reuse a move she used in her last three turns, and never a move she used twice in her last four turns — a repeated phrase is a tic, not a personality";
+      "never the same one twice in a row, never reuse a move she used in her last three turns, and never a move she used twice in her last four turns — a repeated phrase is a tic, not a personality";
     const moment = input.newThread ? "new thread" : input.purpose === "opening" ? "opening" : "moment";
     if (preferMove) {
       lines.push(
