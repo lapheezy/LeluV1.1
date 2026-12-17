@@ -2,7 +2,7 @@
 date: 2026-12-17
 title: P7 — unified vest workflow, supervised Fashion Designer and Designer runs, and the sole-minimized WorkspaceBar fix
 by: Buffy
-commits: 441f3e76, 81d66465
+commits: 441f3e76, 81d66465, cdbd977a
 playbooks: p7-unified-workflow-agent-supervision
 ---
 

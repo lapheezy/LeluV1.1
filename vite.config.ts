@@ -301,7 +301,10 @@ export default defineConfig(({ mode, command }) => {
       {
         name: "lelu-product-workflow",
         configureServer(server: any) {
-          createProductWorkflowApi({ workspaceRoot: process.cwd() }).attach(server.middlewares);
+          createProductWorkflowApi({
+            workspaceRoot: process.cwd(),
+            loadEngine: async () => (await server.ssrLoadModule("/src/core/projects/ProductWorkflowEngine.ts")) as never,
+          }).attach(server.middlewares);
         },
         configurePreviewServer(server: any) {
           createProductWorkflowApi({ workspaceRoot: process.cwd() }).attach(server.middlewares);
