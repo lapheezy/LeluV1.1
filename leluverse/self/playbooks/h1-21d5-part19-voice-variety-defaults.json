@@ -8,7 +8,7 @@
       "id": "quota-check",
       "title": "Check real provider quota, not just a tiny ping",
       "kind": "note",
-      "why": "Measured on 2026-12-17: a 4-token Groq probe returned 200 while the app's real turn still got 429 TPD, because each Groq key has 200000 tokens/day and the app asks for about 7.3k tokens per turn while only ~550 remained. Read the broker's `Requested` and `Used` in the Vite log, and check OpenRouter's `x-ratelimit-reset` (free-models-per-day resets at 2026-12-18T00:00:00Z). Do not retry in a loop; if the app cannot afford a turn, stop and report the reset time."
+      "why": "Measured on 2026-12-17 at 15:44Z and again at 16:33Z: a 4-token Groq probe returned 200 while the app's real turn still got 429 TPD. Each Groq key has 200000 tokens/day and the app asks for about 7k tokens per turn; the tiny probe only uses about 80 of the few thousand tokens left. The TPD window did not reset at the expected 16:22Z: at 16:33Z the keys still showed Used ~194.4k–195.2k of 200000 and waits 10m39s / 15m27s. It behaves like a rolling window freeing about 139 tokens/min per key, so one ~7k turn re-locks a key for about 50 minutes. Read the broker's `Requested`, `Used` and `try again in` lines in the Vite log before starting, and check that the keys can afford all five turns (three chat turns, the self-initiated opening and its reply) within the time limit. OpenRouter free-models-per-day resets at 2026-12-18T00:00:00Z (x-ratelimit-reset 1797552000000). Do not retry in a loop; if the app cannot afford the whole proof, stop and report the real wait."
     },
     {
       "id": "checks",
