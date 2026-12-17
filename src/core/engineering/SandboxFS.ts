@@ -57,10 +57,16 @@ const MAX_BYTES = 512 * 1024; // 512 KB persisted sandbox cap
 export function normalizePath(input: string): string {
   const cleaned = input.replace(/\\/g, "/").replace(/^\.?\//, "").replace(/\/+$/, "");
   const parts = cleaned.split("/").filter((part) => part !== "" && part !== ".");
-  if (parts.some((part) => part === "..")) {
-    return "";
+  const resolved: string[] = [];
+  for (const part of parts) {
+    if (part === "..") {
+      if (resolved.length === 0) return "";
+      resolved.pop();
+    } else {
+      resolved.push(part);
+    }
   }
-  return parts.join("/");
+  return resolved.join("/");
 }
 
 export const PROJECT_TEMPLATES: ProjectTemplate[] = [
