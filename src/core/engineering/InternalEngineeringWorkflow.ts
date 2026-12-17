@@ -1527,7 +1527,7 @@ const IMPLEMENTATION_OUTPUT_TOKENS = Math.max(
  * a lenient model can answer inside 3000 tokens.
  */
 const ASK_FIT_TOKENS = 3_000;
-const ASK_FIT_CONTEXT_CHARS = 3_000;
+const ASK_FIT_CONTEXT_CHARS = 2_200;
 /*
  * MEASURED in part 11: on OpenRouter a revision with a 2,500-token budget and a
  * 33k-character window answered HTTP 200 with an EMPTY choice and
@@ -2612,8 +2612,8 @@ export async function runInternalEngineering(
     }
     const candidates = [
       ...testModules,
-      ...rankCandidatePaths(trimmedObjective, sources, 12).filter((path) => !testModules.includes(path)),
-    ].filter((path) => !excluded.has(path)).slice(0, 12);
+      ...rankCandidatePaths(trimmedObjective, sources, 8).filter((path) => !testModules.includes(path)),
+    ].filter((path) => !excluded.has(path)).slice(0, 8);
     const offeredTests = tests.filter((path) => !excluded.has(path));
     /*
      * A REASONING MODEL MUST BE TOLD TO REASON LESS, AND GIVEN ROOM FOR WHAT
@@ -2630,8 +2630,8 @@ export async function runInternalEngineering(
         `CANDIDATE SOURCE FILES (${candidates.length} of ${sources.length}; only these are real):`,
         candidates.join("\n"),
         "",
-        `Test files (${Math.min(offeredTests.length, 10)} shown):`,
-        offeredTests.slice(0, 10).join("\n") || "(none)",
+        `Test files (${Math.min(offeredTests.length, 6)} shown):`,
+        offeredTests.slice(0, 6).join("\n") || "(none)",
         "",
         ...(excluded.size > 0
           ? [
@@ -3133,9 +3133,9 @@ export async function runInternalEngineering(
         "",
         candidateTests.length ? `Relevant existing tests: ${candidateTests.join(", ")}` : "No existing test was identified.",
         "",
-        moduleIndexBlock.slice(0, 700),
+        moduleIndexBlock.slice(0, 250),
         "",
-        persistenceContract.slice(0, 600),
+        persistenceContract.slice(0, 250),
         "",
         "TEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.",
         "Every test imports them:",
@@ -3143,7 +3143,7 @@ export async function runInternalEngineering(
         '  import assert from "node:assert/strict";',
         "A test that uses a global fails the run with ReferenceError: describe is not defined.",
         "A real example from this repository:",
-        testExemplar ? excerpt(testExemplar).slice(0, 300) : "(example unavailable)",
+        testExemplar ? excerpt(testExemplar).slice(0, 180) : "(example unavailable)",
         "",
         "Rules:",
         '- Edit by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>"}.',

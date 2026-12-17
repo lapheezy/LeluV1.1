@@ -113,7 +113,7 @@ const ROUTES = [
 const GOAL_OBJECTIVE =
   "Judge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — " +
   "a wrong result, a wrong check, a crash, a silent skip — and change what the code DOES. Do not spend this run " +
-  "on a shape: no export, no rename, no reformat, no comment, no type-only change. State in your plan, in one " +
+  "on a shape: no export, no rename, no reformat, no comment, no type-only change. Say in your plan, in one " +
   "sentence, the defect and the behaviour that changes because of your change. Prove it with a node:test that " +
   "fails on the code as it is today and passes after your change; a test that passes before your change proves " +
   "nothing and is not acceptance. The test must exercise the changed behaviour, not the shape of the file. " +
