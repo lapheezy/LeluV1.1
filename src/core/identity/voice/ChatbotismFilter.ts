@@ -26,9 +26,11 @@ export interface RevoiceResult {
 
 /** Opening postures that are never LÉLU. */
 const LEADING_PATTERNS: readonly RegExp[] = [
-  /^\s*(?:>\s*)?(?:\*\*)?(?:certainly|of course|absolutely|sure thing|great question|that'?s a great question|good question|happy to help|i'?d be (?:happy|glad) to help|i'?d be (?:happy|glad) to|i can help with that|let me help you with that|as an ai(?: language)? model|as a large language model)(?:\*\*)?\s*[!,.:;—–-]+\s*/i,
+  /^\s*(?:>\s*)?(?:\*\*)?(?:certainly|of course|absolutely|sure thing|great question|that['’]?s a great question|good question|happy to help|i'?d be (?:happy|glad) to help|i'?d be (?:happy|glad) to|i can help with that|let me help you with that|as an ai(?: language)? model|as a large language model)(?:\*\*)?\s*[!,.:;—–-]+\s*/i,
   // Stock reactions a fallback engine opens with before saying anything real.
-  /^\s*(?:>\s*)?(?:\*\*)?(?:that'?s|that is|that was)\s+(?:huge|amazing|awesome|great|wonderful|fantastic|incredible|a (?:huge|big|great|real|solid)\s+(?:deal|win|milestone|first win)|a (?:good|great|lovely|nice)\s+(?:feeling|one|thing))\b(?:\*\*)?\s*[!,.:;—–-]*\s*/i,
+  /^\s*(?:>\s*)?(?:\*\*)?(?:that['’]?s|that is|that was)\s+(?:huge|amazing|awesome|great|wonderful|fantastic|incredible|a (?:huge|big|great|real|solid)\s+(?:deal|win|milestone|first win)|a (?:good|great|lovely|nice)\s+(?:feeling|one|thing))\b(?:\*\*)?\s*[!,.:;—–-]*\s*/i,
+  // Stock evaluation opener: "That's a good sentence. Tiny ceramic lamp..."
+  /^\s*(?:>\s*)?(?:\*\*)?(?:that['’]?s|that is|that was)\s+(?:a\s+)?(?:good|great|nice|lovely|strong|beautiful)\s+(?:sentence|line|answer|reply|question|point|way to put it|description|opening)\b(?:\*\*)?\s*[!,.:;—–-]*\s*/i,
   /^\s*(?:>\s*)?(?:\*\*)?(?:congratulations|congrats|wow|whoa)\b(?:\*\*)?\s*[!,.:;—–-]*\s*/i,
   /^\s*(?:>\s*)?(?:\*\*)?sure(?:\*\*)?\s*[,—–-]\s+(?=\S{25,})/i,
 ];
@@ -42,6 +44,15 @@ const TRAILING_PATTERNS: readonly RegExp[] = [
 const MID_TEXT_PATTERNS: readonly RegExp[] = [
   /(?:^|(?<=[.!?]\s))as an ai(?: language)? model,?\s*/gi,
   /(?:^|(?<=[.!?]\s))as a (?:helpful|large language) (?:assistant|model),?\s*/gi,
+  // A stock reaction as its own sentence, even when it is not the opener:
+  // "right — so you sold your first lamp! That's a great milestone. How does it feel?"
+  /(?:^|(?<=[.!?]\s))(?:that['’]?s|that is|that was)\s+(?:huge|amazing|awesome|great|wonderful|fantastic|incredible|a (?:huge|big|great|real|solid)\s+(?:deal|win|milestone|first win)|a (?:good|great|lovely|nice)\s+(?:feeling|one|thing))\b[.!?]?\s*/gi,
+  // A stock evaluation as its own sentence, even after her opening move:
+  // "hm. that's a good sentence. the wobble makes it yours."
+  /(?:^|(?<=[.!?]\s))(?:that['’]?s|that is|that was)\s+(?:a\s+)?(?:good|great|nice|lovely|strong|beautiful)\s+(?:sentence|line|answer|reply|question|point|way to put it|description|opening)\b[.!?]?\s*/gi,
+  // A stock reaction tucked after a comma or dash keeps the sentence's ending:
+  // "huh — that's a good feeling. someone saw it..." → "huh. someone saw it..."
+  /(?:,\s*|\s[—–-]\s*)(?:that['’]?s|that is|that was)\s+(?:huge|amazing|awesome|great|wonderful|fantastic|incredible|a (?:good|great|lovely|nice)\s+(?:feeling|one|thing)|(?:a\s+)?(?:good|great|nice|lovely|strong|beautiful)\s+(?:sentence|line|answer|reply|question|point|way to put it|description|opening))\b/gi,
   // "right — so selling that lamp is a huge step, congrats!" keeps the real
   // sentence and drops only the stock clause.
   /(?:,\s*|\s[—–-]\s*)\b(?:congrats|congratulations)\b(?:\s+on [^,.!?\n]+)?/gi,

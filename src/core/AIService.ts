@@ -50,8 +50,11 @@ import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
 import { currentSessionId } from "./memory/MemorySovereignty";
 import { composeVoice } from "./identity/voice/VoiceComposer";
 import { constraintBlock } from "./identity/voice/ConstraintLedger";
-import { answerWithCheck, limitFromConstraintBlock, limitHeld, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
+import { adoptedMoveIn, answerWithCheck, limitFromConstraintBlock, limitHeld, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
 import { appraise } from "./identity/voice/EmotionAppraisal";
+import { classifyStance } from "./identity/voice/ConversationStance";
+import { computeFamiliarity } from "./identity/voice/FamiliarityModel";
+import LinguisticProfile from "./identity/voice/LinguisticProfile";
 import { resolveTurnHistory } from "./memory/SharedWindowAdapter";
 import ResidueMigration, { type ResidueReport } from "./memory/ResidueMigration";
 import MemoryHealing, { type HealingStatus } from "./memory/MemoryHealing";
@@ -414,8 +417,18 @@ export default class AIService {
     // leluSystemPrompt(request), so the line is written in her identity, not
     // in whatever house style the chosen model has.
     let voice: string | undefined;
+    let openingMoves: string[] = [];
     try {
-      voice = composeVoice({ prompt: instruction, recentMessages: [] }).text;
+      const profile = LinguisticProfile.getInstance().getState();
+      openingMoves = profile.expressions
+        .filter(
+          (item) =>
+            item.adopted &&
+            item.status !== "retired" &&
+            (item.kind === "reaction" || item.kind === "transition"),
+        )
+        .map((item) => item.text);
+      voice = composeVoice({ prompt: instruction, recentMessages: [...(input.history ?? [])], purpose: input.purpose }).text;
     } catch {
       voice = undefined;
     }
@@ -438,14 +451,18 @@ export default class AIService {
     let text = response.text;
     let provider = response.provider;
     let model = response.model;
-    const verdict = voiceHeld(text);
+    const lastAssistant = [...(input.history ?? [])].reverse().find((turn) => turn.role === "assistant");
+    const lastMove = lastAssistant ? adoptedMoveIn(lastAssistant.content, openingMoves) : null;
+    const availableMoves = lastMove ? openingMoves.filter((move) => move !== lastMove) : openingMoves;
+    const voiceContext = { preferMove: input.purpose === "opening", moves: availableMoves };
+    const verdict = voiceHeld(text, voiceContext);
     if (!verdict.pass && text.trim()) {
       try {
         const retry = await this.runtime.process({
           ...request,
           messages: [...request.messages, { role: "user", content: voiceCorrection(verdict.reason) }],
         });
-        if (retry.text.trim() && voiceHeld(retry.text).pass) {
+        if (retry.text.trim() && voiceHeld(retry.text, voiceContext).pass) {
           text = retry.text;
           provider = retry.provider;
           model = retry.model;
@@ -557,8 +574,44 @@ export default class AIService {
   }> {
     const reading = appraise(input.message);
     const supportive = reading.primary === "sadness" || reading.primary === "stress";
+    let terse = false;
+    let preferMove = false;
+    let moves: string[] = [];
+    try {
+      const profile = LinguisticProfile.getInstance().getState();
+      const familiarity = computeFamiliarity(profile.familiarity, Date.now());
+      const stance = classifyStance({
+        message: input.message,
+        familiarity,
+        dials: profile.dials,
+        appraisal: reading,
+      });
+      terse = stance.length === "terse";
+      const words = input.message.trim().split(/\s+/).filter(Boolean).length;
+      preferMove =
+        stance.emotion === "excited" ||
+        stance.register === "playful" ||
+        stance.register === "supportive" ||
+        (stance.register === "casual" && words >= 4);
+      moves = profile.expressions
+        .filter(
+          (item) =>
+            item.adopted &&
+            item.status !== "retired" &&
+            (item.kind === "reaction" || item.kind === "transition"),
+        )
+        .map((item) => item.text);
+    } catch {
+      /* the checks still run without stance */
+    }
+    const lastAssistant = [...(input.enriched.messages ?? [])]
+      .reverse()
+      .find((message) => message.role === "assistant" && typeof message.content === "string");
+    const lastMove = lastAssistant ? adoptedMoveIn(lastAssistant.content as string, moves) : null;
+    const availableMoves = lastMove ? moves.filter((move) => move !== lastMove) : moves;
+    const voiceContext = { supportive, message: input.message, terse, preferMove, moves: availableMoves };
     const first = input.response.text;
-    const firstVerdict = voiceHeld(first, { supportive });
+    const firstVerdict = voiceHeld(first, voiceContext);
     if (firstVerdict.pass) {
       return {
         first,
@@ -578,7 +631,7 @@ export default class AIService {
         ...base,
         messages: [...base.messages, { role: "user", content: correction }],
       });
-      const finalVerdict = voiceHeld(retry.text, { supportive });
+      const finalVerdict = voiceHeld(retry.text, voiceContext);
       return {
         first,
         firstVerdict,

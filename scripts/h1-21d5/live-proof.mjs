@@ -4,13 +4,29 @@
  * Runs in the real app with no account: three ordinary topics in one thread,
  * then waits for the existing PersistentRuntime tick to start a new thread from
  * the recent chat memory after the quiet window. Every reply, screenshot,
- * voice composition and record is written under docs/missions/h1.21d5/.
+ * voice composition and record is written to LELU_PROOF_OUT (default
+ * docs/missions/h1.21d5/; Part 18 used docs/missions/h1.21d5-part18/).
  */
 import { chromium } from "playwright";
 import { writeFileSync } from "node:fs";
 
-const OUT = "docs/missions/h1.21d5";
+const OUT = process.env.LELU_PROOF_OUT ?? "docs/missions/h1.21d5";
 const URL = "http://127.0.0.1:5173/";
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Adopted spoken moves that really appear, with word boundaries. */
+function movesIn(text, adoptedMoves) {
+  const clean = (text ?? "").toLowerCase();
+  return adoptedMoves.filter((move) => {
+    if (move.split(/\s+/).length > 4) return false;
+    const core = move.toLowerCase().replace(/[.!?]+$/, "").trim();
+    if (!core) return false;
+    return new RegExp(`(^|[^a-z])${escapeRegExp(core)}([^a-z]|$)`).test(clean);
+  });
+}
 
 const TOPICS = [
   {
@@ -122,6 +138,8 @@ async function sendAndWait(text) {
   console.log(`sent at ${new Date(sentAt).toISOString()}: ${text.slice(0, 70)}`);
 
   const deadline = Date.now() + 180_000;
+  let lastKey = "";
+  let stableSince = 0;
   while (Date.now() < deadline) {
     await sleep(2500);
     const snap = await activeSnapshot();
@@ -130,9 +148,19 @@ async function sendAndWait(text) {
       (message) => message.role === "assistant" && message.timestamp >= sentAt - 1500 && message.text.trim(),
     ) ?? [];
     if (assistants.length > 0 && (conv?.messages.filter((m) => m.role === "assistant").length ?? 0) > beforeAssistant) {
-      await sleep(2500);
-      const settled = await activeSnapshot();
-      return { sentAt, snap: settled };
+      const latest = assistants[assistants.length - 1];
+      // The voice check regenerates once in place. Wait until the provider is
+      // present and the text has not changed for six seconds, so the record
+      // keeps the final reply and not the interim one.
+      if (latest.provider) {
+        const key = `${latest.provider}|${latest.text}`;
+        if (key === lastKey) {
+          if (Date.now() - stableSince >= 6000) return { sentAt, snap };
+        } else {
+          lastKey = key;
+          stableSince = Date.now();
+        }
+      }
     }
   }
   throw new Error(`no reply arrived for: ${text.slice(0, 60)}`);
@@ -169,10 +197,7 @@ for (const topic of TOPICS) {
   const userMessage = [...conversation.messages].reverse().find((m) => m.role === "user" && m.timestamp >= sentAt - 1500);
   const reply = [...conversation.messages].reverse().find((m) => m.role === "assistant" && m.timestamp >= sentAt - 1500);
   const text = reply?.text ?? "";
-  const movesUsed = voice.adoptedMoves.filter((move) => {
-    if (move.split(/\s+/).length > 4) return false;
-    return text.toLowerCase().includes(move.toLowerCase().replace(/[.!?]+$/, ""));
-  });
+  const movesUsed = movesIn(text, voice.adoptedMoves);
   await shot(`${OUT}/${topic.shot}`);
   const entry = {
     id: topic.id,
@@ -238,10 +263,17 @@ while (Date.now() < selfDeadline) {
   }
 }
 
-if (selfRecord) {
-  await shot(`${OUT}/self-initiated.png`);
-  run.selfInitiation = {
-    record: selfRecord,
+  if (selfRecord) {
+    await shot(`${OUT}/self-initiated.png`);
+    const selfMoves = await page.evaluate(async () => {
+      const mod = await import("/src/core/identity/voice/LinguisticProfile.ts");
+      return mod.default.getInstance().getState().expressions
+        .filter((e) => e.adopted && e.status !== "retired")
+        .map((e) => e.text);
+    });
+    run.selfInitiation = {
+      record: selfRecord,
+      movesUsedInOpening: movesIn(selfRecord.text, selfMoves),
     activeAtAppearance: selfSnap
       ? {
           activeId: selfSnap.activeId,
@@ -271,11 +303,13 @@ if (selfRecord) {
     );
     const conv = snap.conversations.find((c) => c.id === selfConvId) ?? snap.conversations.find((c) => c.id === snap.activeId);
     await shot(`${OUT}/self-initiated-reply.png`);
+    const selfReply = [...(conv?.messages ?? [])].reverse().find((m) => m.role === "assistant" && m.timestamp >= sentAt - 1500) ?? null;
     run.selfInitiationReply = {
       conversationId: conv?.id ?? null,
       conversationTitle: conv?.title ?? null,
       userMessage: [...(conv?.messages ?? [])].reverse().find((m) => m.role === "user" && m.timestamp >= sentAt - 1500) ?? null,
-      reply: [...(conv?.messages ?? [])].reverse().find((m) => m.role === "assistant" && m.timestamp >= sentAt - 1500) ?? null,
+      reply: selfReply,
+      movesUsedInReply: movesIn(selfReply?.text, selfMoves),
       messages: conv?.messages ?? [],
       screenshot: `${OUT}/self-initiated-reply.png`,
     };

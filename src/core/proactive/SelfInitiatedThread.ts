@@ -55,6 +55,28 @@ export function inventedDetail(text: string, record: string): string | null {
   return null;
 }
 
+/** Events, times, people and object parts a self-initiated opening must not assume. */
+const FACT_WORDS =
+  /\b(notifications?|emails?|texts?|messages?|calls?|phone calls?|buyers?|customers?|strangers?|friends?|landlords?|boss(?:es)?|mums?|moms?|dads?|partners?|wives?|husbands?|morning|afternoon|evening|night|midnight|noon|today|yesterday|tomorrow|tonight|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weeks?|months?|years?|receipts?|invoices?|orders?|tracking|kilns?|shades?|bases?|cords?|bulbs?|arms?|handed|handing|hands?|money|cash|coins?|wallet|paypal|venmo|transfer)\b/gi;
+
+/** A fact the generated opening assumes that the quoted memory never held. */
+export function inventedFact(text: string, record: string): string | null {
+  const detail = inventedDetail(text, record);
+  if (detail) return detail;
+  const lowerRecord = record.toLowerCase();
+  for (const match of text.matchAll(FACT_WORDS)) {
+    const word = match[1]!.toLowerCase();
+    const singular = word.replace(/s$/, "");
+    if (
+      !new RegExp(`\\b${word}\\b`, "i").test(lowerRecord) &&
+      !new RegExp(`\\b${singular}\\b`, "i").test(lowerRecord)
+    ) {
+      return `assumes a fact not in the record: "${word}"`;
+    }
+  }
+  return null;
+}
+
 export interface SelfInitiatedTrigger {
   conversation: ChatConversation;
   lastUser: ChatMessage;
@@ -138,7 +160,7 @@ export function selfInitiatedInstruction(input: {
     "Write the first message of this new conversation, in your own voice.",
     "- One or two sentences, at most 30 words.",
     "- Follow up on the personal thing they told you: one real question about how it felt or what happens next. Stay off their website, portfolio or work tasks unless the record is about them.",
-    "- Do not name any colour, material, part, place or person that is not in the record; ask instead of guessing.",
+    "- Do not name or assume any colour, material, part, place, person, notification, message or time that is not in the record; ask instead of guessing.",
     "- Open on the thing itself; do not greet with 'Hey', 'Hello' or 'Hi', and do not open with 'Congrats', 'Congratulations' or a stock reaction.",
     "- No markdown, no emoji, no quotation marks around your line.",
     "- Never invent a fact, date, person or task that is not in the record above.",
@@ -235,7 +257,7 @@ export default class SelfInitiatedThread {
         const check = candidate ? validateLine(candidate, "opening") : { ok: false, problems: ["empty"] };
         if (!check.ok) list.push(...check.problems);
         if (candidate) {
-          const invented = inventedDetail(candidate, recordText);
+          const invented = inventedFact(candidate, recordText);
           if (invented) list.push(invented);
         }
         return list;

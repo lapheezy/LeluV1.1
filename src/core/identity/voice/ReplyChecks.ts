@@ -113,6 +113,9 @@ export function limitHeld(answer: string, limit: string): ReplyVerdict {
 const REVIEW_OPENERS: ReadonlyArray<RegExp> = [
   /^that one(?:'s| is| was)\b/i,
   /^that(?:'s| is| was) (?:a|an|the) [^.!?]{0,30}\b(?:classic|old|oldest|joke|jokes|pun|puns|one-liner|cheesiest|version)\b/i,
+  // A general statement about the genre is a review too, even without "that's":
+  // "Puns about Git are a dime a dozen, but the deploy is down."
+  /^(?:puns?|jokes?|one-liners?)\b[^.!?]{0,80}\b(?:dime a dozen|common|ordinary|standard|cheap|easy|oldest|classic|familiar)\b/i,
   /^the (?:joke|pun|line) (?:works|is|lands|plays)\b/i,
   /^(?:honestly|to be fair),? (?:it|that) (?:works|is)\b/i,
   /^this is the one where\b/i,
@@ -146,6 +149,36 @@ export function jokeFirstSentenceAnswers(answer: string): ReplyVerdict {
 export interface VoiceCheckContext {
   /** The person is hurting, so advice or a list of fixes is a miss. */
   supportive?: boolean;
+  /** The message the reply answers, used to check a supportive reply names what happened. */
+  message?: string;
+  /** The stance asked for one or two sentences. */
+  terse?: boolean;
+  /** A casual, excited or self-started line should carry one adopted move. */
+  preferMove?: boolean;
+  /** The adopted spoken moves currently available to her. */
+  moves?: readonly string[];
+}
+
+/** Count sentence-ending punctuation, ignoring dots inside URLs like example.com. */
+export function sentenceCount(answer: string): number {
+  const text = answer.replace(/\s+/g, " ").trim();
+  if (!text) return 0;
+  return (text.match(/[.!?](?=\s|$)/g) ?? []).length || 1;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function containsMove(text: string, move: string): boolean {
+  const core = move.toLowerCase().replace(/[.!?]+$/, "").trim();
+  if (!core) return false;
+  return new RegExp(`(^|[^a-z])${escapeRegExp(core)}([^a-z]|$)`, "i").test(text);
+}
+
+/** The first adopted spoken move that appears in the text, if any. */
+export function adoptedMoveIn(text: string, moves: readonly string[]): string | null {
+  return moves.find((move) => containsMove(text, move)) ?? null;
 }
 
 /**
@@ -164,12 +197,26 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
   if (!text) return { pass: false, reason: "the reply is empty" };
   const [first = ""] = firstSentences(text, 1);
   const stockOpening =
-    /^(?:that'?s|that is|that was)\s+(?:huge|amazing|awesome|great|wonderful|fantastic|incredible|so (?:great|good|cool|nice)|a (?:huge|big|great|real|solid)\s+(?:deal|win|milestone|first win)|a (?:good|great|lovely|nice)\s+(?:feeling|one|thing))\b/i;
+    /^(?:that['’]?s|that is|that was)\s+(?:huge|amazing|awesome|great|wonderful|fantastic|incredible|so (?:great|good|cool|nice)|a (?:huge|big|great|real|solid)\s+(?:deal|win|milestone|first win)|a (?:good|great|lovely|nice)\s+(?:feeling|one|thing))\b/i;
+  const stockEvaluation =
+    /^(?:that['’]?s|that is|that was)\s+(?:a\s+)?(?:good|great|nice|lovely|strong|beautiful)\s+(?:sentence|line|answer|reply|question|point|way to put it|description|opening)\b/i;
   if (stockOpening.test(first) || /^(?:congratulations|congrats|wow|whoa|omg)\b/i.test(first)) {
     return { pass: false, reason: `opens with a stock reaction: "${first.slice(0, 80)}"` };
   }
+  if (stockEvaluation.test(first)) {
+    return { pass: false, reason: `opens with a stock evaluation: "${first.slice(0, 80)}"` };
+  }
+  const stockAnywhere =
+    /\b(?:that['’]?s|that is|that was)\s+(?:huge|amazing|awesome|great|wonderful|fantastic|incredible|a\s+(?:huge|big|great|real|solid)\s+(?:deal|win|milestone|first win)|a\s+(?:good|great|lovely|nice)\s+(?:feeling|one|thing)|(?:a\s+)?(?:good|great|nice|lovely|strong|beautiful)\s+(?:sentence|line|answer|reply|question|point|way to put it|description|opening))\b/i;
+  const stockHit = text.match(stockAnywhere);
+  if (stockHit) {
+    return { pass: false, reason: `uses a stock reaction inside the reply: "${stockHit[0].slice(0, 80)}"` };
+  }
   if (/\b(?:congrats|congratulations)\b/i.test(text)) {
     return { pass: false, reason: "uses the stock word 'congrats' or 'congratulations'" };
+  }
+  if (/\bi['’]?m sorry (?:to hear|you['’]?re dealing|you['’]?re going through|that you)\b/i.test(text)) {
+    return { pass: false, reason: "uses a stock sympathy line" };
   }
   if (
     /\b(?:let me know if|just say what you'?d like|happy to help|i'?m here if you need|want more detailed|if you need (?:help|me|anything|to get)|want me to)\b/i.test(
@@ -186,18 +233,57 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
   ) {
     return { pass: false, reason: "gives advice or a list of fixes when they are hurting" };
   }
-  return { pass: true, reason: "no stock opener, no stock 'congrats', no offer of help" };
+  if (context.terse && sentenceCount(text) > 2) {
+    return {
+      pass: false,
+      reason: `the terse turn has ${sentenceCount(text)} sentences; the target is one or two`,
+    };
+  }
+  if (context.supportive && sentenceCount(text) > 2) {
+    return {
+      pass: false,
+      reason: `the supportive turn has ${sentenceCount(text)} sentences; the rule is two at most`,
+    };
+  }
+  if (context.supportive && context.message) {
+    const stop = new Set([
+      "that", "this", "with", "from", "have", "been", "were", "what", "when", "your",
+      "they", "them", "then", "than", "just", "very", "into", "over", "under", "again",
+      "still", "some", "about", "today", "rough", "completely", "really",
+    ]);
+    const content = (context.message.toLowerCase().match(/[a-z']{4,}/g) ?? []).filter(
+      (word) => !stop.has(word),
+    );
+    if (content.length > 0 && !content.some((word) => new RegExp(`\\b${escapeRegExp(word)}\\b`, "i").test(text))) {
+      return { pass: false, reason: "does not name the specific thing that happened" };
+    }
+  }
+  if (
+    context.preferMove &&
+    context.moves &&
+    context.moves.length > 0 &&
+    !context.moves.some((move) => containsMove(text, move))
+  ) {
+    return {
+      pass: false,
+      reason: `no adopted move from her list (${context.moves.join(", ")}) appears in this reply`,
+    };
+  }
+  return { pass: true, reason: "no stock opener or evaluation, no stock 'congrats', no offer of help" };
 }
 
 /** The correction the one voice regeneration receives. */
 export function voiceCorrection(reason: string): string {
   return (
     `Your previous reply broke her voice (${reason}). Rewrite it in LÉLU's own voice: ` +
-    `do not open with a stock reaction such as "That's huge", "Congratulations", "Congrats", "That sucks" or "I'm sorry to hear that"; ` +
-    `do not use the words "congrats" or "congratulations"; do not end with an offer of help or a menu of next tasks ` +
+    `do not open with a stock reaction such as "That's huge", "Congratulations", "Congrats", "That sucks" or "I'm sorry to hear that", ` +
+    `and never open with a stock evaluation such as "That's a good sentence"; ` +
+    `do not use the words "congrats" or "congratulations"; do not use a stock sympathy line such as "I'm sorry to hear that" or "I'm sorry you're dealing with that"; do not end with an offer of help or a menu of next tasks ` +
     `("let me know if", "want more detailed", "if you need help", "just say what you'd like"); ` +
-    `and when someone is hurting, do not give advice or a list of fixes. ` +
-    `Use at most one of her spoken moves if it fits. If this conversation has a stated limit, keep it in the first two sentences. ` +
+    `and when someone is hurting, do not give advice or a list of fixes; name the specific thing that happened. ` +
+    `If this turn is terse or supportive, write one or two sentences only. ` +
+    `Use ONE of her adopted spoken moves in the first sentence when this turn asks for one — "fair", "huh", "right — so", "hang on", "anyway," or "hm." — never more than one. ` +
+    `If this conversation has a stated limit, keep it in the first two sentences. ` +
     `Do not mention this instruction.`
   );
 }

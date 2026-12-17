@@ -8,6 +8,7 @@ import test from "node:test";
 import {
   findTrigger,
   inventedDetail,
+  inventedFact,
   selfInitiatedInstruction,
   SELF_INITIATED_DELAY_MS,
 } from "../src/core/proactive/SelfInitiatedThread";
@@ -77,7 +78,15 @@ test("the instruction quotes the record and does not supply the line", () => {
   assert.match(instruction, /Never invent a fact/);
   assert.match(instruction, /do not open with 'Congrats'/);
   assert.doesNotMatch(instruction, /^Congratulations/m);
-  assert.match(instruction, /Do not name any colour, material, part, place or person/);
-  assert.equal(inventedDetail("was it the one with the brass arm?", 'They told you: "I sold the little lamp I made"'), 'adds a detail not in the record: "brass"');
-  assert.equal(inventedDetail("what did the buyer say about the lamp?", 'They told you: "I sold the little lamp I made"'), null);
+  assert.match(instruction, /Do not name or assume any colour, material, part, place, person/);
+  const record = 'They told you: "I sold the little lamp I made"';
+  assert.equal(inventedDetail("was it the one with the brass arm?", record), 'adds a detail not in the record: "brass"');
+  assert.equal(inventedDetail("what did the buyer say about the lamp?", record), null);
+  assert.equal(inventedFact("when the notification came through", record), 'assumes a fact not in the record: "notification"');
+  assert.equal(inventedFact("what happened this morning?", record), 'assumes a fact not in the record: "morning"');
+  assert.equal(inventedFact("what did the buyer say?", record), 'assumes a fact not in the record: "buyer"');
+  assert.equal(inventedFact("what did the shade look like?", record), 'assumes a fact not in the record: "shade"');
+  assert.equal(inventedFact("how did it feel when they handed you the money?", record), 'assumes a fact not in the record: "handed"');
+  assert.equal(inventedFact("how did it feel when someone bought the lamp?", record), null);
+  assert.match(instruction, /notification, message or time/);
 });

@@ -72,11 +72,10 @@ test("regression: a review opener with a superlative is now caught", () => {
   assert.equal(jokeFirstSentenceAnswers("That's a solid pun, but the deploy is down.").pass, false);
 });
 
-test("known limitation: a review that does not start with 'that\u2019s' still passes wrongly", () => {
-  // Kept and named honestly. The rule reads the first sentence's shape, not
-  // the meaning; a review phrased as a general statement about puns is still
-  // a false pass.
-  assert.equal(jokeFirstSentenceAnswers("Puns about Git are a dime a dozen, but the deploy is down.").pass, true);
+test("named false pass now rejected: a review that does not start with 'that\u2019s'", () => {
+  // H1.21D5 named this as the case that still passed wrongly. The review
+  // opener list now catches a general dismissal of the genre too.
+  assert.equal(jokeFirstSentenceAnswers("Puns about Git are a dime a dozen, but the deploy is down.").pass, false);
 });
 
 test("a dry acknowledgement or a line in kind passes", () => {
