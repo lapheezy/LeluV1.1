@@ -1,1 +1,4 @@
 {"at":"2026-12-16T20:42:39.578Z","type":"asre_filed","jobId":"fj_mxqlk574_0dbde1","parentJobId":null,"source":"import","model":"840319386cf5f8c4628531f387d409cc52857536fc1bb3620891c00f9aafd829","verdict":{"meshValid":true,"textured":false,"rigValid":false,"animated":false},"problems":[]}
+{"at":"2026-12-17T00:22:04.054Z","type":"cosmos_placed","placementId":"pl_mxqteaz9_27b1","jobId":"fj_mxqlk574_0dbde1"}
+{"at":"2026-12-17T00:24:48.310Z","type":"cosmos_updated","placementId":"pl_mxqteaz9_27b1","attach":null}
+{"at":"2026-12-17T00:26:14.776Z","type":"cosmos_updated","placementId":"pl_mxqteaz9_27b1","attach":null}

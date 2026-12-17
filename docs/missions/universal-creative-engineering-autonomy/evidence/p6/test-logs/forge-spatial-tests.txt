@@ -1,0 +1,15 @@
+✔ a finished reconstruction is filed in the Forge ledger as kind asre, inspected, with provenance and zero spend (407.097289ms)
+✔ edits make new versions; the source bytes never change; history and a broken import are on the record (292.975664ms)
+﹣ round trip through the Forge's own Blender export gate: export → re-import → inspected valid (4.518075ms) # Blender is not installed here (services/asre-reconstruct/setup.sh)
+✔ HTTP: reconstruct → Forge intake → list/history/edit/import routes (269.191325ms)
+✔ spatial studio renders four workspaces, opening on the requested one (14.199339ms)
+✔ it is a lazy mode of the existing Visual Studio and of the command palette, not a separate page (0.3246ms)
+✔ no workspace fakes progress: progress and steps come only from the server job (0.387315ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 2463.763147

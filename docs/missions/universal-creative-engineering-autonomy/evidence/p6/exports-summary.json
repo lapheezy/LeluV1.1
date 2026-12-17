@@ -81,7 +81,7 @@
   "step": {
     "file": "vest-d58.step",
     "bytes": 56458129,
-    "sha256": "59ce364f018b7b42206a650da9c62f0f157b68527ff58ea02b633004f2352698",
+    "sha256": "9124e19191a6868c4e16cc2b3e9216023961d214796c5e6bd0aa6b7db5b12c44",
     "schema": "AP214CD",
     "units": "mm",
     "header_ok": true,
@@ -136,7 +136,7 @@
     "pdf": {
       "file": "vest-pattern-true-scale.pdf",
       "bytes": 24472,
-      "sha256": "85124b7f7d1f88bfbcbec2789ede25a309a488cca3ba8dffc922af2c7e5ba00a",
+      "sha256": "6534a7a462fe5bf9d52aca47ea71700d5a8272a1ca716acc9f40e4f9dcf7a232",
       "pages": 1,
       "page_mm": [
         1500.0,
@@ -149,5 +149,5 @@
     },
     "note": "P5 true-scale pattern sheet (vest-back net chest width 405.00 mm) copied from the merged Couture proof; PDF converted from that SVG by runtime svglib+reportlab at the same 1500 x 1694 mm page size."
   },
-  "elapsed_s": 26.6
+  "elapsed_s": 27.86
 }

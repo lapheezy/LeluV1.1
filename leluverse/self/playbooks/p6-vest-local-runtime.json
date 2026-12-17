@@ -1,0 +1,45 @@
+{
+  "id": "p6-vest-local-runtime",
+  "title": "Resume P6: merge the paused local runtime, export the D58 Slime Vest, render 8 standalone views and prove Forge library and Cosmos placement with no paid API",
+  "why": "The owner asked to resume P6 on top of the Step 1 10-view vest reference set. The paused branch paused/p6-local-runtime @ a1b3edf8 already holds H1-59 @ ff7d15d0, the engineering runtime, D58 STL, P6 export script/evidence and the ASRE import job. P6 keeps both sides, pushes nothing to H1-59, keeps the D58 shape unchanged, keeps D59 paused, and keeps the 5 base-only reference pages (4, 5, 10, 11, 12) out of every vest view. The pinned local runtime writes STL/GLB/STEP/DXF/SVG/PDF with zero credits, renders 8 views from the vest mesh only, and the real cloud browser proves the Forge library and the Cosmos placement.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "merge",
+      "title": "Merge paused/p6-local-runtime into the mission head and keep both sides",
+      "kind": "note",
+      "why": "On mission/universal-creative-engineering-autonomy after Step 1 (d7ee5a1f plus journal 776d05a1), merge paused/p6-local-runtime @ a1b3edf8. Conflict log: none. Both sides are kept: the Step 1 Reference.ts/Spec.ts exclusion verification and evidence, and the paused runtime/engineering/H1-59 D58/P6 evidence/.gitignore work. Do not push to mission/h1-59-universal-visual-engineering; do not edit H1-59 files; do not change the D58 mesh (STL sha256 69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af); D59 stays paused. The five excluded pages with reason 'base garment only, no vest' are never used as vest views or renders."
+    },
+    {
+      "id": "export",
+      "title": "Run the local runtime export script for the six vest files",
+      "kind": "python",
+      "script": "scripts/p6-vest-export.py",
+      "why": "Run with .lelu-engineering/shared/venv/bin/python scripts/p6-vest-export.py (no network, no Meshy, no paid API). Expected exit 0 and evidence/p6/*: vest-d58.stl (17,362,384 bytes, sha 69d16794..., matches H1-59 D58, 347,246 triangles, genus 30, manifold), vest-d58.glb (6,250,508 bytes, sha 84031938..., Y-up metres, same topology, matches ASRE model.glb), vest-d58.step (AP214CD, mm, faceted B-rep of a genus-preserving 0.23 mm simplification, read-back OK), vest-pattern-true-scale.dxf and .svg copied from P5, vest-pattern-true-scale.pdf (1 page, 1500 x 1694 mm) and exports-summary.json. The STL, GLB and STEP contain the vest only: no black base garment and no mannequin."
+    },
+    {
+      "id": "views",
+      "title": "Render the 8 standalone vest views with the local runtime and verify byte equality",
+      "kind": "note",
+      "why": "Use engineering/bin/lelu-eng render mesh_png --project p6-vest --in - with {\"path\":\"models/vest-body-d58.stl\",\"mm_per_px\":0.45} and axes front/back/left/right/top/bottom; for the two three-quarter views use {\"path\":\"models/vest-body-d58.stl\",\"azimuth\":35,\"elevation\":15,\"mm_per_px\":0.45} (front) and azimuth 145, elevation 15 (back). The observations land in .lelu-engineering/projects/p6-vest/observations/ and copy to evidence/p6/views/ as vest-<view>.png. Expected all 8 byte-identical to the observations (front 5da51901..., back 79e7d311..., left bea53156..., right ad9202c8..., top ea742276..., bottom 7da2650e..., three-quarter-front 6d2e072e..., three-quarter-back 919678d3...), recorded in views-manifest.json and test-logs/views-match.txt. Never use the 5 excluded base-only reference pages; the renders are the D58 vest mesh only."
+    },
+    {
+      "id": "forge-cosmos",
+      "title": "Prove the Forge library entry and place the vest in the Cosmos in the real cloud browser",
+      "kind": "note",
+      "why": "Start Vite on this chat's reserved preview port 3007 with __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS set to the preview hostname, call cloud_show_dev_server(3007), and open the signed preview URL in the Freebuff cloud browser (http://127.0.0.1:5173 is blocked by the browser and cloud_show_dev_server rejects other ports). In LÉLU: Visual Studio -> Spatial -> Render; FORGE shows '1 ASRE assets' with fj_mxqlk574_0dbde1 · Imported GLB \"vest-d58-unfinished-gel.glb\"; select it and screenshot the viewer. Click 'Place in the Cosmos' (expected message 'Placed in the Cosmos as pl_...'); snapshot GET /api/forge/placements, /api/forge/world, /api/forge/library and /api/forge/status under evidence/p6/api/. Open Genesis v2 (LÉLU's room) via the command palette, close Visual Studio, update the placement to position [2.4,-2.55,1.2], height 2.4, rotationY 1.5707963267948966 for a clear front view, refresh with the lelu:forge-changed event, and capture the room shots including the hover label. Check /api/forge/status: configured false (no paid API); job fj_mxqlk574_0dbde1 consumedCredits 0. Save screenshots under evidence/p6/shots/ and write browser-capture.json. The placement file leluverse/assets/cosmos/placements.json is git-ignored; commit the API snapshots and the tracked events.ndjson lines instead. The 'CREATIVE OBJECTS 0 in cosmos' pill is a separate panel, not the Forge placement count."
+    },
+    {
+      "id": "proofs",
+      "title": "Rerun the P4 and P5 proofs after the merge",
+      "kind": "note",
+      "why": "Run npx tsx scripts/p4-reference-proof.ts and npx tsx scripts/p5-vest-proof.ts; both must exit 0. P4 regenerates evidence/p4/ with no diff: 10 vest views, 5 excluded base-only entries, flagship hash 48214550. P5 keeps vestBlockPreset.ts, SVG/DXF, layouts, BOM, hardware, sewing order, seam checks and grading unchanged; only evidence/p5/run-summary.json (Studio artifact id) and evidence/p5/vest-tech-pack.docx (hash/size) refresh, with PDF/DOCX content checks still passing. Save logs under evidence/p6/test-logs/ as .txt; plain .log files are git-ignored."
+    },
+    {
+      "id": "gate",
+      "title": "Run typecheck, the reference/P5/Forge tests, and the journal playbook check",
+      "kind": "note",
+      "why": "Run npm run typecheck (exit 0); npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/p4-reference-pack.test.ts tests/p4-reference-spec.test.ts tests/references.test.ts (expected 20 tests, 19 pass, 1 pre-existing skip, 0 fail); the same command for tests/p5-vest-block.test.ts (7/7 pass) and for tests/asre-forge.test.ts tests/asre-spatial-studio.test.tsx (7 tests, 6 pass, 1 pre-existing skip, 0 fail); and tests/self-awareness.test.ts (11/11 pass). Validate the new playbook/journal with readJournal/readPlaybooks. Save logs under evidence/p6/test-logs/ as .txt. Never claim credits were spent: P6 spends 0."
+    }
+  ]
+}

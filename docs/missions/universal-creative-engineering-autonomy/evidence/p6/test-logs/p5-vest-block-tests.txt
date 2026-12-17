@@ -1,0 +1,16 @@
+[perf] APP_START @ 1520ms
+✔ P4 record, vest-spec and mask census drive the slime vest block (150.309012ms)
+✔ changed block inputs change the pattern (data-driven test) (1013.65045ms)
+✔ true scale: the 405 mm chest piece measures 405 mm in SVG and DXF (142.000711ms)
+✔ grading re-drafts the vest at chest 385 / 405 / 425 mm (379.253419ms)
+✔ negative unknown rule: P4 unknowns stay null and unmarked choices are refused (2.32592ms)
+✔ three existing garments produce their pre-P5 output (regression) (5.041124ms)
+✔ ToolDispatcher runs in-scope couture slime-vest tools and refuses out-of-scope calls (609.895981ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4969.044483

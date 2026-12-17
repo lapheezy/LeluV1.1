@@ -1,0 +1,10 @@
+P6 8-view local render verification (2026-12-16)
+front: evidence 5da519015de5 332766 bytes 1050x1278; observation 5da519015de5; MATCH=true
+back: evidence 79e7d311bc26 313684 bytes 1050x1278; observation 79e7d311bc26; MATCH=true
+left: evidence bea53156fc4c 276996 bytes 591x1278; observation bea53156fc4c; MATCH=true
+right: evidence ad9202c899af 274013 bytes 591x1278; observation ad9202c899af; MATCH=true
+top: evidence ea742276a596 117911 bytes 1050x591; observation ea742276a596; MATCH=true
+bottom: evidence 7da2650e0ea8 127041 bytes 1050x591; observation 7da2650e0ea8; MATCH=true
+three-quarter-front: evidence 6d2e072e506c 435839 bytes 933x1293; observation 6d2e072e506c; MATCH=true
+three-quarter-back: evidence 919678d33720 411447 bytes 959x1363; observation 919678d33720; MATCH=true
+allMatch=true

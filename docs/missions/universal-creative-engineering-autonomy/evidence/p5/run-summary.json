@@ -176,7 +176,7 @@
         }
       ],
       "document": {
-        "id": "art_834910853cdc",
+        "id": "art_c7157c1511af",
         "rev": 1,
         "exports": [
           {
@@ -189,7 +189,7 @@
             "format": "docx",
             "filename": "Slime-Vest-tech-pack-size-M.docx",
             "ok": true,
-            "size": 13299
+            "size": 13302
           }
         ]
       },
@@ -227,7 +227,7 @@
           "format": "docx",
           "file": "vest-tech-pack.docx",
           "bytes": 13299,
-          "sha256": "00b933ac612b85c4467b76cf86ad61ee792d224df9ed8aa2e7c144f0e7b7ba98",
+          "sha256": "3a16b503d05512a67346d5e666db3eac8f736049e046af18a4462967d5280103",
           "ok": true,
           "checks": [
             {

@@ -1,6 +1,6 @@
 # Slime Vest Visual Reference Pack — Extraction, Overlays and Registration
 
-**Status:** complete on `mission/universal-creative-engineering-autonomy`. **Update (owner decision, Heru):** leave the black base pages out of the vest reference set. Pages 4, 5, 10, 11 and 12 are marked excluded with reason **"base garment only, no vest"**, kept on disk and in the manifest as extracted evidence, and removed from the vest ReferenceRecord views, support files and Spec view count. The registered vest reference set is the **10 pages that show the vest: 1, 2, 3, 6, 7, 8, 9, 13, 14 and 15**. P6 resumes in the next commit; see `P6-REPORT.md`. No H1-59 value was used as a reference fact, and D59 stayed paused.
+**Status:** complete on `mission/universal-creative-engineering-autonomy`. **Update (owner decision, Heru):** leave the black base pages out of the vest reference set. Pages 4, 5, 10, 11 and 12 are marked excluded with reason **"base garment only, no vest"**, kept on disk and in the manifest as extracted evidence, and removed from the vest ReferenceRecord views, support files and Spec view count. The registered vest reference set is the **10 pages that show the vest: 1, 2, 3, 6, 7, 8, 9, 13, 14 and 15**. P6 resumed on this head and is complete (merge `89ab3d26`; see `P6-REPORT.md`); the five excluded base-only pages are not used as vest views anywhere in P6. No H1-59 value was used as a reference fact, and D59 stayed paused.
 
 ## Source and lossless extraction
 
