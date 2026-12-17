@@ -1,0 +1,51 @@
+{
+ "id": "h1-59-fast-cad-loop",
+ "title": "Fast CAD loop: edit the part, top view first, two candidates, hard clock, one approval",
+ "for": "LÉLU",
+ "why": "D68 ran 85 minutes with no picture because it rebuilt the whole vest. H1-59 puts twelve permanent speed rules into docs/missions/h1-59/engine: load the last accepted mesh and cut/replace only the faulty region; render one quick low-res top view and mirror overlay first; build two candidates in parallel; give every step a visible 5-minute clock and stop after two failures; cut the reference shoulder outline and compute left/right mirror error before any judge; reuse the parts library (shoulder, collar, six rings); keep all sizes in params.json; run a cheap geometry check before any render and the full gate once before commit; one owner end to end; route shape decisions to the strongest free model lane; one approval per job; log minutes per step and report the slowest step.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2026-12-17-h1-59-fast-cad-engine.md",
+ "steps": [
+  {
+   "id": "warm",
+   "title": "Start warm: load params.json, camera/views and the saved parts library",
+   "kind": "note",
+   "why": "All sizes, views and scripts live in docs/missions/h1-59/engine/. One parameter change is one number in params.json. The parts library builds the shoulder outline, collar and six rings without re-carving them."
+  },
+  {
+   "id": "proof",
+   "title": "Run one proven test loop on the last accepted STL",
+   "kind": "python",
+   "script": "scripts/h1-59/fast-loop.py",
+   "args": ["proof"],
+   "why": "Starts the visible clock, writes engine-clock.log and timings.json, runs the cheap check, renders the quick top view, mirror overlay and reference-photo outline overlay, builds two candidates in parallel by cutting only the faulty region box and replacing it, renders both top views, and prints the timing table with the slowest step. Proof artifacts are in docs/missions/h1-59/evidence/engine-proof/."
+  },
+  {
+   "id": "job",
+   "title": "Run a real part job with the same loop (D68 shoulder fix mode)",
+   "kind": "python",
+   "script": "scripts/h1-59/fast-loop.py",
+   "args": ["d68"],
+   "why": "Uses the same engine: last accepted STL is loaded once, only the shoulder/side-wing region is cut and replaced, the clock stays visible, and no full-model rebuild runs. Each step is limited to 5 minutes; two failures stop the stage and show the pictures so far."
+  },
+  {
+   "id": "judge",
+   "title": "Shape judge picks between the two top views",
+   "kind": "note",
+   "why": "One helper does one task and hands back judge-pick.json. The shoulder shape decision uses the strongest free model lane (existing LÉLU Designer+Fashion role); no paid API is hard-coded. Mechanical steps stay in the fast lane."
+  },
+  {
+   "id": "approve",
+   "title": "One owner asks Heru once with everything ready",
+   "kind": "note",
+   "why": "One owner (Builder, existing LÉLU engineering executive) carries the job end to end. No small mid-job questions. Before the ask: top view, mirror overlay, photo overlay, mirror error number, both candidates and the judge pick are ready."
+  },
+  {
+   "id": "export-gate",
+   "title": "After one approval: export, one full gate, then commit and push",
+   "kind": "note",
+   "why": "Run the full gate once before commit, record timings and mirror error before/after, refresh acceptance, commit with why, and push. Never rebuild the whole model for a shape fix."
+  }
+ ]
+}
