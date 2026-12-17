@@ -157,6 +157,25 @@ export interface VoiceCheckContext {
   preferMove?: boolean;
   /** The adopted spoken moves currently available to her. */
   moves?: readonly string[];
+  /** Good news: react or ask, instead of restating the news. */
+  excited?: boolean;
+  /** A reply in a thread she started herself must be a complete sentence with a question or real thought. */
+  selfInitiatedThread?: boolean;
+}
+
+/** Content words in a supportive message, used to measure echoing. */
+const SUPPORTIVE_STOP = new Set([
+  "that", "this", "with", "from", "have", "been", "were", "what", "when", "your",
+  "they", "them", "then", "than", "just", "very", "into", "over", "under", "again",
+  "still", "some", "about", "today", "rough", "completely", "really",
+]);
+
+function supportiveContentWords(text: string): string[] {
+  return [
+    ...new Set(
+      (text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((word) => !SUPPORTIVE_STOP.has(word)),
+    ),
+  ];
 }
 
 /** Count sentence-ending punctuation, ignoring dots inside URLs like example.com. */
@@ -176,9 +195,43 @@ function containsMove(text: string, move: string): boolean {
   return new RegExp(`(^|[^a-z])${escapeRegExp(core)}([^a-z]|$)`, "i").test(text);
 }
 
+/** Every adopted spoken move that appears in the text. */
+export function adoptedMovesIn(text: string, moves: readonly string[]): string[] {
+  return moves.filter((move) => containsMove(text, move));
+}
+
 /** The first adopted spoken move that appears in the text, if any. */
 export function adoptedMoveIn(text: string, moves: readonly string[]): string | null {
-  return moves.find((move) => containsMove(text, move)) ?? null;
+  return adoptedMovesIn(text, moves)[0] ?? null;
+}
+
+/**
+ * Moves that are off the table for this turn: any move she used in her last
+ * three turns, plus any move she used twice in her last four turns.
+ *
+ * `recentAssistantTexts` is oldest first; only her turns are passed in.
+ */
+export function movesToAvoid(
+  recentAssistantTexts: readonly string[],
+  moves: readonly string[],
+): Set<string> {
+  const recent = recentAssistantTexts
+    .filter((text): text is string => typeof text === "string" && text.trim().length > 0)
+    .slice(-4);
+  const avoid = new Set<string>();
+  for (const text of recent.slice(-3)) {
+    for (const move of adoptedMovesIn(text, moves)) avoid.add(move);
+  }
+  const counts = new Map<string, number>();
+  for (const text of recent) {
+    for (const move of new Set(adoptedMovesIn(text, moves))) {
+      counts.set(move, (counts.get(move) ?? 0) + 1);
+    }
+  }
+  for (const [move, count] of counts) {
+    if (count >= 2) avoid.add(move);
+  }
+  return avoid;
 }
 
 /**
@@ -246,16 +299,48 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
     };
   }
   if (context.supportive && context.message) {
-    const stop = new Set([
-      "that", "this", "with", "from", "have", "been", "were", "what", "when", "your",
-      "they", "them", "then", "than", "just", "very", "into", "over", "under", "again",
-      "still", "some", "about", "today", "rough", "completely", "really",
-    ]);
-    const content = (context.message.toLowerCase().match(/[a-z']{4,}/g) ?? []).filter(
-      (word) => !stop.has(word),
-    );
-    if (content.length > 0 && !content.some((word) => new RegExp(`\\b${escapeRegExp(word)}\\b`, "i").test(text))) {
+    const content = supportiveContentWords(context.message);
+    const copied = content.filter((word) => new RegExp(`\\b${escapeRegExp(word)}\\b`, "i").test(text));
+    if (content.length >= 2 && copied.length * 2 > content.length) {
+      return {
+        pass: false,
+        reason: `echoes the user's sentence: copies ${copied.length} of ${content.length} content words (${copied.join(", ")}) — say warmth or a small real take in her own words, naming at most one concrete detail`,
+      };
+    }
+    if (content.length > 0 && copied.length === 0) {
       return { pass: false, reason: "does not name the specific thing that happened" };
+    }
+  }
+  if (context.excited) {
+    const asks = /\?/.test(text);
+    const reacts =
+      /\b(?:i['’]m|i['’]d|i['’]ve|my|me|love|adore|lovely|great|good|wonderful|wild|proud|glad|happy|thrilled|excited|curious|wonder|hope|wish|bet|imagine|sounds|seems|feels|cool|amazing|deserve|deserves|means|smile|smiling|grin|grinning)\b/i.test(
+        text,
+      );
+    if (!asks && !reacts) {
+      return {
+        pass: false,
+        reason: "restates the news without her own reaction or a short specific question — react in her own words or ask something",
+      };
+    }
+  }
+  if (context.selfInitiatedThread) {
+    if (!/[.!?]["')\]]?\s*$/.test(text)) {
+      return {
+        pass: false,
+        reason: "the reply in her self-initiated thread is not a complete sentence (no closing punctuation)",
+      };
+    }
+    const asks = /\?/.test(text);
+    const hasThought =
+      /\b(?:is|are|was|were|has|have|had|do|does|did|can|could|will|would|should|might|must|seems?|feels?|means?|makes?|gives?|takes?|leaves?|keeps?|sounds?|looks?|reminds?|wants?|needs?|knows?|thinks?|likes?|loves?|hates?|wishes?|hopes?|remembers?|saw|sees?|deserves?|belongs?|i['’]d|i['’]m|i['’]ve)\b/i.test(
+        text,
+      );
+    if (!asks && !hasThought) {
+      return {
+        pass: false,
+        reason: "the reply in her self-initiated thread is a bare fragment with no question or complete thought — write a full sentence that asks something or adds a real thought",
+      };
     }
   }
   if (
@@ -281,8 +366,11 @@ export function voiceCorrection(reason: string): string {
     `do not use the words "congrats" or "congratulations"; do not use a stock sympathy line such as "I'm sorry to hear that" or "I'm sorry you're dealing with that"; do not end with an offer of help or a menu of next tasks ` +
     `("let me know if", "want more detailed", "if you need help", "just say what you'd like"); ` +
     `and when someone is hurting, do not give advice or a list of fixes; name the specific thing that happened. ` +
+    `Do not echo or repeat their sentence; for a bad day, name at most one concrete detail and say a warm line or a small real take in her own words. ` +
+    `For good news, do not restate it; give your own reaction or ask one short specific question. ` +
     `If this turn is terse or supportive, write one or two sentences only. ` +
-    `Use ONE of her adopted spoken moves in the first sentence when this turn asks for one — "fair", "huh", "right — so", "hang on", "anyway," or "hm." — never more than one. ` +
+    `In a thread she started herself, write a complete sentence that asks something or adds a real thought, never a bare fragment. ` +
+    `Use ONE of her adopted spoken moves in the first sentence when this turn asks for one — "fair", "huh", "right — so", "hang on", "anyway," or "hm." — never more than one. In a brand-new thread, use only "hm.", "huh" or "hang on", never "anyway,". ` +
     `If this conversation has a stated limit, keep it in the first two sentences. ` +
     `Do not mention this instruction.`
   );

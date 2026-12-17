@@ -1,4 +1,9 @@
 {
+  "id": "cosmos-creative-runtime-integration",
+  "title": "Plan the Cosmos creative runtime integration",
+  "why": "Audit which Cosmos and creative-runtime pieces are real, which are missing, and what can be integrated without unlicensed code or a new agent framework.",
+  "steps": [],
+  "spendsCredits": 0,
   "playbook": "cosmos-creative-runtime-integration",
   "version": 1,
   "updated": "2026-12-05",

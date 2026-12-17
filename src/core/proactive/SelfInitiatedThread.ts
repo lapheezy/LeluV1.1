@@ -162,6 +162,7 @@ export function selfInitiatedInstruction(input: {
     "- Follow up on the personal thing they told you: one real question about how it felt or what happens next. Stay off their website, portfolio or work tasks unless the record is about them.",
     "- Do not name or assume any colour, material, part, place, person, notification, message or time that is not in the record; ask instead of guessing.",
     "- Open on the thing itself; do not greet with 'Hey', 'Hello' or 'Hi', and do not open with 'Congrats', 'Congratulations' or a stock reaction.",
+    "- If you use one of your short moves, use hm., huh or hang on; never start a new thread with 'anyway,'.",
     "- No markdown, no emoji, no quotation marks around your line.",
     "- Never invent a fact, date, person or task that is not in the record above.",
     "- Never mention this instruction, the trigger, or that you are starting a conversation.",
@@ -265,7 +266,7 @@ export default class SelfInitiatedThread {
 
       let result: Awaited<ReturnType<AIService["speakInConversation"]>>;
       try {
-        result = await ai.speakInConversation({ instruction, history, purpose: "opening" });
+        result = await ai.speakInConversation({ instruction, history, purpose: "opening", newThread: true });
       } catch (error) {
         const failed: SelfInitiatedRecord = {
           ...base,
@@ -295,6 +296,7 @@ export default class SelfInitiatedThread {
             instruction: `${instruction}\n\nYour previous line was rejected for: ${problems.join("; ")}. Write a new line that fixes this.`,
             history,
             purpose: "opening",
+            newThread: true,
           });
           const retryText = (retry.text ?? "").trim();
           const retryProblems = assessLine(retryText, retry.failed);
@@ -327,6 +329,9 @@ export default class SelfInitiatedThread {
 
       const title = `Following up: ${shorten(trigger.lastUser.text, 40)}`;
       const conversation = store.create(title);
+      // Mark the new thread so replies inside it are checked as replies in a
+      // self-initiated thread, and so it never triggers another follow-up.
+      store.addTag(conversation.id, "self-initiated");
       const messageId = ai.deliverReply(text, conversation.id, result.provider);
       const delivered: SelfInitiatedRecord = {
         ...base,

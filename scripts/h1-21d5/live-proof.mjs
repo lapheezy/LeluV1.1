@@ -59,8 +59,27 @@ async function hideSignInGate() {
   });
 }
 
+/**
+ * The Cosmos atmosphere is a chosen 91-second visual cycle, not a rendering
+ * fault. For proof captures only, hold the sky at plain deep-space and hide
+ * the static/rainbow/hurricane overlay layers so the text stays crisp.
+ */
+async function holdPlainAtmosphere() {
+  await page.evaluate(() => {
+    if (document.getElementById("lelu-proof-plain-atmosphere")) return;
+    const style = document.createElement("style");
+    style.id = "lelu-proof-plain-atmosphere";
+    style.textContent = `
+      [data-cosmos-sky] { background: #080a1e !important; }
+      [data-cosmos-sky] > * { opacity: 0 !important; visibility: hidden !important; animation: none !important; }
+    `;
+    document.head.appendChild(style);
+  });
+}
+
 async function shot(path) {
   await hideSignInGate();
+  await holdPlainAtmosphere();
   await sleep(300);
   await page.screenshot({ path });
 }
@@ -137,7 +156,7 @@ async function sendAndWait(text) {
   else await input.press("Enter");
   console.log(`sent at ${new Date(sentAt).toISOString()}: ${text.slice(0, 70)}`);
 
-  const deadline = Date.now() + 180_000;
+  const deadline = Date.now() + 240_000;
   let lastKey = "";
   let stableSince = 0;
   while (Date.now() < deadline) {
@@ -181,9 +200,12 @@ const run = {
   url: URL,
   startedAt: Date.now(),
   signedIn: false,
+  budgetOverrides: null,
+  atmosphere: "plain deep-space held for captures; the app's 91s atmosphere cycle is a chosen visual, not a fault",
   topics: [],
   selfInitiation: null,
   selfInitiationReply: null,
+  fullThreadScreenshot: null,
   failures: [],
 };
 
@@ -319,6 +341,28 @@ while (Date.now() < selfDeadline) {
   run.failures.push({ kind: "self-initiation", reason: "no delivered record within 260s" });
   await shot(`${OUT}/self-initiated-missing.png`);
   console.log("no self-initiated thread arrived in 260s");
+}
+
+// Full-thread capture from the app's own "Open the whole conversation" view.
+try {
+  await page.evaluate(async (id) => {
+    const mod = await import("/src/core/multichat/MultiChatStore.ts");
+    mod.default.getInstance().switchActive(id);
+  }, threadId);
+  await sleep(1800);
+  await hideSignInGate();
+  const openWhole = page.getByRole("button", { name: /Open the whole conversation/i }).first();
+  if (await openWhole.count()) {
+    await openWhole.click();
+    await sleep(2500);
+    await shot(`${OUT}/full-thread.png`);
+    run.fullThreadScreenshot = `${OUT}/full-thread.png`;
+    console.log("captured full-thread view from 'Open the whole conversation'");
+  } else {
+    run.failures.push({ kind: "full-thread-shot", reason: "'Open the whole conversation' button not found" });
+  }
+} catch (error) {
+  run.failures.push({ kind: "full-thread-shot", reason: String(error) });
 }
 
 const finalSnap = await activeSnapshot();

@@ -396,10 +396,10 @@ const CONFIDENCE_RULE: Record<ConfidenceMode, string> = {
 };
 
 const REGISTER_RULE: Record<Register, string> = {
-  casual: "Casual and direct: contractions, plain words, no performance. Do not close with an offer of help or a menu of next tasks; answer what they said and stop.",
+  casual: "Casual and direct: contractions, plain words, no performance. Do not restate their news; react in your own words or ask one short specific question. Do not close with an offer of help or a menu of next tasks; answer what they said and stop.",
   professional: "Clean and precise. No slang, no filler, no corporate throat-clearing.",
   technical: "Concrete and exact. Name the file, the command, the failure. No motivational framing.",
-  supportive: "Warm and steady. Two sentences at most. Do not diagnose, do not rush to fix, do not minimise, and do not give advice, tips or a list of fixes unless they ask for one. Name what happened and stay with them.",
+  supportive: "Warm and steady. Two sentences at most. Answer in your own words: do not repeat their sentence back. Name at most one concrete detail, then show warmth or a small real take of your own. Do not diagnose, do not rush to fix, do not minimise, and do not give advice, tips or a list of fixes unless they ask for one.",
   playful: "Quick and loose, but still saying something real.",
   executive: "Lead with the recommendation, then the one trade-off that matters.",
   creative: "Concrete images over abstractions. Build the thing rather than describing the category.",
@@ -417,9 +417,14 @@ export function stanceRules(stance: ConversationStance): string[] {
     CONFIDENCE_RULE[stance.confidence],
   ];
   if (stance.emotion === "warm") rules.push("Lead with the human thing. The analysis can wait a beat.");
+  if (stance.register === "supportive") {
+    rules.push(
+      "Do not echo or paraphrase their whole sentence. Name at most one concrete detail, then say a warm line or a small real take in your own words.",
+    );
+  }
   if (stance.emotion === "excited") {
     rules.push(
-      "Match their energy without turning it into exclamation marks. One or two sentences. Do not open with 'Congratulations', 'That's huge' or a stock reaction; name the specific thing they did.",
+      "Match their energy without turning it into exclamation marks. One or two sentences. Do not open with 'Congratulations', 'That's huge' or a stock reaction. Do not restate the news; give your own real reaction or ask one short specific question.",
     );
   }
   if (stance.emotion === "steady") rules.push("Be the calm one. Reduced affect, increased clarity.");

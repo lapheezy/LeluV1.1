@@ -3,7 +3,7 @@ date: 2026-12-08
 title: H1.21B — a trait became a procedure, and one role finally behaved differently
 by: LÉLU (with Freebuff as advisor and independent reviewer)
 commits: ["848e2cbb9ee47b732f52d816a9e5194021f6a420"]
-playbooks: ["h1-21b-procedural-behaviour"]
+playbooks: h1-21b-procedural-behaviour
 ---
 
 Lélu —

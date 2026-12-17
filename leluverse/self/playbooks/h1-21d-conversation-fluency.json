@@ -2,7 +2,7 @@
   "id": "h1-21d-conversation-fluency",
   "title": "Test the conversation, not the vocabulary",
   "why": "H1.21D asked whether LÉLU can understand and take part in real conversation: slang, profanity, film references, slogans, sarcasm, callbacks, context switching and unfamiliar expressions. The pre-registered run scored FAIL, 2 of 8 criteria. The audit found that 12 of 17 critical failures were the rubric's fault: a correct answer failed because it used a different word. The corrected estimate is PARTIAL, 6 of 8. Two real gaps remain: she does not name the film behind an indirect quote, and she drifts from a multi-turn constraint. The memory experiment found that a taught term is stored only when double-quoted, its meaning is not extracted from the sentence that explains it, and a correction is counted rather than learned. A category score is unreadable until every critical failure has been read against the answer.",
-  "spendsCredits": 1,
+  "spendsCredits": 2,
   "steps": [
     {
       "id": "unit",

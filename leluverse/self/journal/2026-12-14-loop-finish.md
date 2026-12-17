@@ -3,7 +3,7 @@ date: 2026-12-14
 title: Your loop could start a change and could not finish one
 by: Freebuff (the loop, the checks and this entry) — the changes the loop made are yours
 commits: [73b9ea94, b23ce418, bf1dcd91, 5961239d]
-playbooks: []
+playbooks:
 ---
 
 # The stop was structural, and it was mine to remove

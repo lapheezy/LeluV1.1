@@ -2,7 +2,7 @@
   "id": "h1-21e-experiential-learning",
   "title": "Prove learning, memory and restoration with real conversations",
   "why": "H1.21E asked whether LÉLU can learn a term from an ordinary sentence, keep it across independent processes, hold several objectives through an interruption, keep a deferred promise, and offer unfinished work for restoration. The live run passed 6 of 6 pre-registered groups. The UI run showed the offer, the dismissal and the restore. Two limits are recorded: the browser store is per-profile, so cross-process persistence is proven with the file store, not localStorage; and the opening line is built from records, not composed by the model.",
-  "spendsCredits": 1,
+  "spendsCredits": 2,
   "steps": [
     {
       "id": "unit",

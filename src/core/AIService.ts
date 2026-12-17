@@ -50,7 +50,7 @@ import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
 import { currentSessionId } from "./memory/MemorySovereignty";
 import { composeVoice } from "./identity/voice/VoiceComposer";
 import { constraintBlock } from "./identity/voice/ConstraintLedger";
-import { adoptedMoveIn, answerWithCheck, limitFromConstraintBlock, limitHeld, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
+import { answerWithCheck, limitFromConstraintBlock, limitHeld, movesToAvoid, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
 import { appraise } from "./identity/voice/EmotionAppraisal";
 import { classifyStance } from "./identity/voice/ConversationStance";
 import { computeFamiliarity } from "./identity/voice/FamiliarityModel";
@@ -403,6 +403,8 @@ export default class AIService {
     history?: ReadonlyArray<{ role: "user" | "assistant"; content: string }>;
     conversationId?: string;
     purpose: "opening" | "continuation";
+    /** A brand-new thread may only open with hm., huh or hang on. */
+    newThread?: boolean;
   }): Promise<{
     text: string;
     provider: string;
@@ -428,7 +430,15 @@ export default class AIService {
             (item.kind === "reaction" || item.kind === "transition"),
         )
         .map((item) => item.text);
-      voice = composeVoice({ prompt: instruction, recentMessages: [...(input.history ?? [])], purpose: input.purpose }).text;
+      if (input.newThread) {
+        openingMoves = openingMoves.filter((move) => ["hm.", "huh", "hang on"].includes(move));
+      }
+      voice = composeVoice({
+        prompt: instruction,
+        recentMessages: [...(input.history ?? [])],
+        purpose: input.purpose,
+        newThread: input.newThread,
+      }).text;
     } catch {
       voice = undefined;
     }
@@ -451,9 +461,12 @@ export default class AIService {
     let text = response.text;
     let provider = response.provider;
     let model = response.model;
-    const lastAssistant = [...(input.history ?? [])].reverse().find((turn) => turn.role === "assistant");
-    const lastMove = lastAssistant ? adoptedMoveIn(lastAssistant.content, openingMoves) : null;
-    const availableMoves = lastMove ? openingMoves.filter((move) => move !== lastMove) : openingMoves;
+    const recentAssistantTurns = [...(input.history ?? [])]
+      .filter((turn) => turn.role === "assistant")
+      .map((turn) => turn.content)
+      .slice(-4);
+    const avoidMoves = movesToAvoid(recentAssistantTurns, openingMoves);
+    const availableMoves = openingMoves.filter((move) => !avoidMoves.has(move));
     const voiceContext = { preferMove: input.purpose === "opening", moves: availableMoves };
     const verdict = voiceHeld(text, voiceContext);
     if (!verdict.pass && text.trim()) {
@@ -562,6 +575,7 @@ export default class AIService {
     response: AIResponse;
     enriched: AIRequest;
     message: string;
+    conversationId?: string;
   }): Promise<{
     first: string;
     firstVerdict: ReplyVerdict;
@@ -576,6 +590,7 @@ export default class AIService {
     const supportive = reading.primary === "sadness" || reading.primary === "stress";
     let terse = false;
     let preferMove = false;
+    let excited = false;
     let moves: string[] = [];
     try {
       const profile = LinguisticProfile.getInstance().getState();
@@ -587,9 +602,10 @@ export default class AIService {
         appraisal: reading,
       });
       terse = stance.length === "terse";
+      excited = stance.emotion === "excited";
       const words = input.message.trim().split(/\s+/).filter(Boolean).length;
       preferMove =
-        stance.emotion === "excited" ||
+        excited ||
         stance.register === "playful" ||
         stance.register === "supportive" ||
         (stance.register === "casual" && words >= 4);
@@ -604,12 +620,32 @@ export default class AIService {
     } catch {
       /* the checks still run without stance */
     }
-    const lastAssistant = [...(input.enriched.messages ?? [])]
-      .reverse()
-      .find((message) => message.role === "assistant" && typeof message.content === "string");
-    const lastMove = lastAssistant ? adoptedMoveIn(lastAssistant.content as string, moves) : null;
-    const availableMoves = lastMove ? moves.filter((move) => move !== lastMove) : moves;
-    const voiceContext = { supportive, message: input.message, terse, preferMove, moves: availableMoves };
+    const recentAssistantTurns = [...(input.enriched.messages ?? [])]
+      .filter((message) => message.role === "assistant" && typeof message.content === "string")
+      .map((message) => (typeof message.content === "string" ? message.content : ""))
+      .filter((content) => content.trim().length > 0)
+      .slice(-4);
+    const avoidMoves = movesToAvoid(recentAssistantTurns, moves);
+    const availableMoves = moves.filter((move) => !avoidMoves.has(move));
+    let selfInitiatedThread = false;
+    if (input.conversationId) {
+      try {
+        selfInitiatedThread = (MultiChatStore.getInstance().get(input.conversationId)?.tags ?? []).includes(
+          "self-initiated",
+        );
+      } catch {
+        /* the checks still run without the conversation store */
+      }
+    }
+    const voiceContext = {
+      supportive,
+      message: input.message,
+      terse,
+      preferMove,
+      excited,
+      selfInitiatedThread,
+      moves: availableMoves,
+    };
     const first = input.response.text;
     const firstVerdict = voiceHeld(first, voiceContext);
     if (firstVerdict.pass) {
@@ -1339,6 +1375,7 @@ export default class AIService {
             response: { ...response, text: replyText },
             enriched,
             message,
+            conversationId: options?.conversationId,
           });
           if (voiceCheck.regenerated) {
             replyText = voiceCheck.final;

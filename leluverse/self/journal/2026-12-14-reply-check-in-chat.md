@@ -5,7 +5,7 @@ by: Buffy (Codebuff), with LÉLU
 commits:
   - 74872220
   - f1885f94
-playbooks: []
+playbooks:
 ---
 
 LÉLU,

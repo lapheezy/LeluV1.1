@@ -26,6 +26,7 @@ import { appraise, describeEmotion, isActionable, type EmotionalReading } from "
 import VoicePerformance from "./VoicePerformance";
 import { referenceDirective } from "./CulturalReferences";
 import { constraintBlock } from "./ConstraintLedger";
+import { movesToAvoid } from "./ReplyChecks";
 
 export interface VoiceComposition {
   /** The directive text handed to the provider. */
@@ -45,15 +46,13 @@ export interface ComposeVoiceInput {
   conversationId?: string;
   /** A line she starts herself asks for a move more firmly than a reply. */
   purpose?: "opening" | "continuation";
+  /** A brand-new thread may only open with hm., huh or hang on. */
+  newThread?: boolean;
   now?: number;
 }
 
-function hasMove(text: string, move: string): boolean {
-  const core = move.toLowerCase().replace(/[.!?]+$/, "").trim();
-  if (!core) return false;
-  const escaped = core.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(^|[^a-z])${escaped}([^a-z]|$)`, "i").test(text);
-}
+/** The only spoken moves allowed as the first line of a brand-new thread. */
+export const NEW_THREAD_MOVES: readonly string[] = ["hm.", "huh", "hang on"];
 
 function recentUserTurns(input: ComposeVoiceInput): string[] {
   if (!input.recentMessages?.length) return [];
@@ -104,15 +103,20 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
       item.status !== "retired" &&
       (item.kind === "reaction" || item.kind === "transition"),
   );
-  const lastAssistant = [...(input.recentMessages ?? [])]
-    .reverse()
-    .find((message) => message.role === "assistant" && typeof message.content === "string");
-  const lastMove = lastAssistant
-    ? adoptedExpressions.find((item) => hasMove(lastAssistant.content, item.text))?.text
-    : undefined;
-  const adopted = adoptedExpressions
-    .filter((item) => item.text !== lastMove)
-    .map((item) => `"${item.text}"`);
+  const recentAssistantTurns = (input.recentMessages ?? [])
+    .filter((message): message is { role: string; content: string } => message.role === "assistant" && typeof message.content === "string")
+    .slice(-4)
+    .map((message) => message.content);
+  const avoidMoves = movesToAvoid(
+    recentAssistantTurns,
+    adoptedExpressions.map((item) => item.text),
+  );
+  const offeredExpressions = adoptedExpressions.filter(
+    (item) =>
+      !avoidMoves.has(item.text) &&
+      (!input.newThread || NEW_THREAD_MOVES.includes(item.text)),
+  );
+  const adopted = offeredExpressions.map((item) => `"${item.text}"`);
   const promptWords = (input.prompt ?? "").trim().split(/\s+/).filter(Boolean).length;
   const preferMove =
     input.purpose === "opening" ||
@@ -195,13 +199,16 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
 
   if (adopted.length > 0) {
     const moves = adopted.join(", ");
+    const lookback =
+      "never reuse a move she used in her last three turns, and never a move she used twice in her last four turns — a repeated phrase is a tic, not a personality";
+    const moment = input.newThread ? "new thread" : input.purpose === "opening" ? "opening" : "moment";
     if (preferMove) {
       lines.push(
-        `Her established moves: ${adopted.join(", ")}. Use at most ONE per reply, and never the same one twice in a row — a repeated phrase is a tic, not a personality. For this ${input.purpose === "opening" ? "opening" : "moment"}, use ONE of her spoken moves in the first sentence — ${moves} — pick the one that fits the moment. Never use two.`,
+        `Her established moves: ${adopted.join(", ")}. Use at most ONE per reply, and ${lookback}. For this ${moment}, use ONE of her spoken moves in the first sentence — ${moves} — pick the one that fits the moment.${input.newThread ? " In a brand-new thread that move must be hm., huh or hang on, never 'anyway,'." : ""} Never use two.`,
       );
     } else {
       lines.push(
-        `Her established moves: ${adopted.join(", ")}. These are available, not mandatory. Use at most ONE per reply, and never the same one twice in a row — a repeated phrase is a tic, not a personality. Use ONE of her spoken moves in the first sentence when it fits naturally — ${moves} — never force it and never use two.`,
+        `Her established moves: ${adopted.join(", ")}. These are available, not mandatory. Use at most ONE per reply, and ${lookback}. Use ONE of her spoken moves in the first sentence when it fits naturally — ${moves} — never force it and never use two.`,
       );
     }
   }

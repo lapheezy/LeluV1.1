@@ -101,10 +101,16 @@ const RESEARCH_TOOL = /^(research|browser|memory)[._]/;
  * A deadline is NOT a user Stop: the turn's own signal is untouched, so
  * the chain falls through instead of settling the turn as cancelled.
  */
-const PROVIDER_RUNG_BUDGET_MS = 12_000;
+/**
+ * Measured on the free OpenRouter model in the real app (Part 19): a normal
+ * reply took 35–55 s, so the old 12 s rung / 20 s chain cut every answer off
+ * before it arrived. 90 s per rung and 180 s for the chain let the free model
+ * answer with no environment overrides while still bounding a dead provider.
+ */
+const PROVIDER_RUNG_BUDGET_MS = 90_000;
 
 /** The whole fallback chain. No new rung starts once this is spent. */
-const CHAIN_BUDGET_MS = 20_000;
+const CHAIN_BUDGET_MS = 180_000;
 
 /** A positive millisecond setting from the environment, or undefined. */
 function configuredMs(name: string): number | undefined {

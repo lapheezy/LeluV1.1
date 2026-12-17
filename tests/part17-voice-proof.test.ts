@@ -13,7 +13,7 @@ import LinguisticProfile from "../src/core/identity/voice/LinguisticProfile";
 import { computeFamiliarity } from "../src/core/identity/voice/FamiliarityModel";
 import { isMultiStepRequest } from "../src/core/orchestrator/Orchestrator";
 import BrowserTool from "../src/core/browser/BrowserTool";
-import { voiceHeld } from "../src/core/identity/voice/ReplyChecks";
+import { movesToAvoid, voiceHeld } from "../src/core/identity/voice/ReplyChecks";
 import { stripChatbotisms } from "../src/core/identity/voice/ChatbotismFilter";
 
 function stanceFor(message: string) {
@@ -87,6 +87,98 @@ test("the directive offers all adopted spoken moves and asks for one in casual, 
   assert.match(technical.text, /These are available, not mandatory/);
 });
 
+test("Part 19 bad day: an echo is rejected and a warm non-echoing line passes", () => {
+  const message = "today was rough. my landlord raised the rent and I'm completely wiped out.";
+  const echo = voiceHeld("Huh. Your landlord raised the rent and you're completely wiped out.", {
+    supportive: true,
+    message,
+  });
+  assert.equal(echo.pass, false);
+  assert.match(echo.reason, /echoes/i);
+  assert.equal(
+    voiceHeld("huh. your landlord raised the rent, and you're wiped out.", { supportive: true, message }).pass,
+    false,
+  );
+  const warm = voiceHeld("Huh — a rent jump like that would flatten anyone. I'm sorry tonight landed so hard on you.", {
+    supportive: true,
+    message,
+  });
+  assert.equal(warm.pass, true);
+  assert.match(composeVoice({ prompt: message }).text, /Do not echo or paraphrase their whole sentence/);
+  assert.match(composeVoice({ prompt: message }).text, /at most one concrete detail/);
+});
+
+test("Part 19 small win: restating the news is rejected; a reaction or a question passes", () => {
+  const restate = voiceHeld("Right — so someone bought the little lamp you made. That's your first sale.", {
+    excited: true,
+  });
+  assert.equal(restate.pass, false);
+  assert.match(restate.reason, /restates the news/i);
+  assert.equal(voiceHeld("That's your first sale.", { excited: true }).pass, false);
+  assert.equal(voiceHeld("What did the buyer say when they saw the little lamp?", { excited: true }).pass, true);
+  assert.equal(
+    voiceHeld("A stranger picked the little lamp you made — I love that.", { excited: true }).pass,
+    true,
+  );
+  const directive = composeVoice({
+    prompt: "guess what — I sold my first piece today! someone actually bought the little lamp I made.",
+  }).text;
+  assert.match(directive, /Do not restate the news/);
+  assert.match(directive, /ask one short specific question/);
+});
+
+test("Part 19 self-initiated reply must be a complete sentence with a question or a real thought", () => {
+  const context = {
+    selfInitiatedThread: true,
+    preferMove: true,
+    moves: ["hm.", "huh", "hang on"],
+  };
+  const fragment = voiceHeld("huh — a wobbly shade finding its way to another city.", context);
+  assert.equal(fragment.pass, false);
+  assert.match(fragment.reason, /fragment/i);
+  assert.equal(
+    voiceHeld("huh — what did the buyer say when they saw the shade?", context).pass,
+    true,
+  );
+  assert.equal(
+    voiceHeld("hm. the wobble is the fingerprint. I'd love to know what they saw in it.", context).pass,
+    true,
+  );
+});
+
+test("Part 19 move exclusion looks back over her last three turns and a move used twice in four", () => {
+  const moves = ["fair", "huh", "right — so", "hang on", "anyway,", "hm."];
+  const afterThree = composeVoice({
+    prompt: "guess what — I sold my first piece today! someone bought the little lamp.",
+    recentMessages: [
+      { role: "assistant", content: "right — so how did it happen?" },
+      { role: "assistant", content: "huh — that's the lamp." },
+      { role: "assistant", content: "fair — that makes sense." },
+    ],
+  });
+  const movesLine = afterThree.text.split("\n").find((line) => line.startsWith("Her established moves:")) ?? "";
+  assert.doesNotMatch(movesLine, /"right — so"/);
+  assert.doesNotMatch(movesLine, /"huh"/);
+  assert.doesNotMatch(movesLine, /"fair"/);
+  assert.match(movesLine, /"hm\."/);
+  assert.match(afterThree.text, /last three turns/);
+  assert.match(afterThree.text, /twice in her last four turns/);
+  const avoid = movesToAvoid(["fair — a", "huh — b", "fair — c", "right — so d"], moves);
+  assert.deepEqual([...avoid].sort(), ["fair", "huh", "right — so"]);
+});
+
+test("Part 19 new-thread opening only offers hm., huh or hang on and never 'anyway,'", () => {
+  const opening = composeVoice({ prompt: "Follow up on the sale.", purpose: "opening", newThread: true });
+  const movesLine = opening.text.split("\n").find((line) => line.startsWith("Her established moves:")) ?? "";
+  assert.match(movesLine, /"hm\."/);
+  assert.match(movesLine, /"huh"/);
+  assert.match(movesLine, /"hang on"/);
+  assert.doesNotMatch(movesLine, /"anyway,"/);
+  assert.doesNotMatch(movesLine, /"fair"/);
+  assert.doesNotMatch(movesLine, /"right — so"/);
+  assert.match(opening.text, /never 'anyway,'/);
+});
+
 test("a how-to question is not planned as a multi-step task just because it says 'first'", () => {
   assert.equal(
     isMultiStepRequest(
@@ -138,7 +230,7 @@ test("voice check rejects the stock openers, 'congrats', offers of help and advi
       supportive: true,
       message: "today was rough. my landlord raised the rent and I'm completely wiped out.",
     }).pass,
-    true,
+    false,
   );
   assert.equal(
     voiceHeld("That's a heavy hit. I'm sorry you're dealing with that.", {
