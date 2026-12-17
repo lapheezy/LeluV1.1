@@ -51,15 +51,40 @@
   },
   "imageCount": 15,
   "totalBytes": 2041914,
-  "measurementPolicy": "Only pages 14 and 15 state numeric dimensions; their arrow spans are measured in pixels in measurements. All other pages are shape reference only with no readable scale; sizes stay unknown. No H1-59 value is used.",
+  "vestViewCount": 10,
+  "vestViewPages": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    8,
+    9,
+    13,
+    14,
+    15
+  ],
+  "viewBytes": 1729758,
+  "excludedCount": 5,
+  "excludedPages": [
+    4,
+    5,
+    10,
+    11,
+    12
+  ],
+  "exclusionPolicy": "Pages 4, 5, 10, 11 and 12 show the black base garment only and no vest. Their extracted JPEGs and overlays stay on disk and in this manifest as extracted evidence, but they are excluded from the registered vest reference views with reason 'base garment only, no vest'.",
+  "measurementPolicy": "Only pages 14 and 15 state numeric dimensions; their arrow spans are measured in pixels in measurements. The other 8 registered vest views are shape reference only with no readable scale; sizes stay unknown. Pages 4, 5, 10, 11 and 12 are extracted evidence only, excluded from the vest reference set (base garment only, no vest). No H1-59 value is used.",
   "notes": [
     "All 15 PDF page images were extracted at full resolution with no rescale and no lossy re-encode.",
+    "Owner decision (Heru): leave the black base pages out of the vest reference set. Pages 4, 5, 10, 11 and 12 are marked excluded with reason 'base garment only, no vest'; their extracted images and overlays stay as evidence. The registered vest reference views are the 10 pages 1, 2, 3, 6, 7, 8, 9, 13, 14 and 15.",
     "Pages 4, 5, 10, 11 and 12 show a black base bodysuit/top without a slime vest; 0 green gel pixels.",
     "Page 8 carries the PDF label 'bottom underside interior' but shows a front exterior view, not an underside or interior.",
     "Page 7 shows two buckles per side, while pages 2, 3 and 9 show one buckle per side; the pack is not fully consistent across renders.",
     "Pages 14 and 15 state reference dimensions for a base/reference size Medium/M; the arrows do not share one exact pixel scale.",
     "One overlay PNG per image is written under evidence/ref-pack/overlays; overlay-metrics.json records green pixel counts, shape bboxes and page 14/15 arrow measurements.",
-    "Pages 14 and 15 arrow spans give different implied mm/px values; each is recorded separately and no single uniform scale is asserted."
+    "Pages 14 and 15 arrow spans give different implied mm/px values; each is recorded separately and no single uniform scale is asserted.",
+    "Excluded base-only pages 4, 5, 10, 11, 12: kept as extracted evidence with overlay PNGs and sha256; not registered as vest reference views (reason: base garment only, no vest)."
   ],
   "images": [
     {
@@ -84,6 +109,7 @@
       ],
       "scaleStatus": "no-scale-shape-only",
       "vestVisible": true,
+      "excluded": false,
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -137,6 +163,7 @@
       ],
       "scaleStatus": "no-scale-shape-only",
       "vestVisible": true,
+      "excluded": false,
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -191,6 +218,7 @@
       ],
       "scaleStatus": "no-scale-shape-only",
       "vestVisible": true,
+      "excluded": false,
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -244,6 +272,8 @@
       ],
       "scaleStatus": "no-vest-visible",
       "vestVisible": false,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -275,6 +305,8 @@
       ],
       "scaleStatus": "no-vest-visible",
       "vestVisible": false,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -307,6 +339,7 @@
       ],
       "scaleStatus": "no-scale-shape-only",
       "vestVisible": true,
+      "excluded": false,
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -361,6 +394,7 @@
       ],
       "scaleStatus": "no-scale-shape-only",
       "vestVisible": true,
+      "excluded": false,
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -415,6 +449,7 @@
       ],
       "scaleStatus": "no-scale-shape-only",
       "vestVisible": true,
+      "excluded": false,
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -469,6 +504,7 @@
       ],
       "scaleStatus": "no-scale-shape-only",
       "vestVisible": true,
+      "excluded": false,
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -522,6 +558,8 @@
       ],
       "scaleStatus": "no-vest-visible",
       "vestVisible": false,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -553,6 +591,8 @@
       ],
       "scaleStatus": "no-vest-visible",
       "vestVisible": false,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -584,6 +624,8 @@
       ],
       "scaleStatus": "no-vest-visible",
       "vestVisible": false,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -615,6 +657,7 @@
       ],
       "scaleStatus": "no-scale-shape-only",
       "vestVisible": true,
+      "excluded": false,
       "statedDimensions": [],
       "measurements": [],
       "observedPixels": {
@@ -647,6 +690,7 @@
       ],
       "scaleStatus": "stated-dimensions",
       "vestVisible": true,
+      "excluded": false,
       "statedDimensions": [
         {
           "id": "shoulderWidthMm",
@@ -767,6 +811,7 @@
       ],
       "scaleStatus": "stated-dimensions",
       "vestVisible": true,
+      "excluded": false,
       "statedDimensions": [
         {
           "id": "widthFrontMm",
@@ -878,6 +923,6 @@
     "directory": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays",
     "count": 15,
     "metricsFile": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlay-metrics.json",
-    "note": "One overlay PNG per extracted image; source pixel dimensions preserved. Overlays are evidence drawings, not measurements of a physical vest."
+    "note": "One overlay PNG per extracted image; source pixel dimensions preserved. Overlays are evidence drawings, not measurements of a physical vest. Extracted images for excluded base-only pages also keep their overlay PNGs on disk."
   }
 }

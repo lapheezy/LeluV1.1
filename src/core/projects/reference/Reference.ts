@@ -109,6 +109,10 @@ export interface ReferencePackImage {
   settles: string[];
   scaleStatus: string;
   vestVisible: boolean;
+  /** True when the image shows the black base garment only and no vest. */
+  excluded?: boolean;
+  /** Present when excluded: "base garment only, no vest". */
+  exclusionReason?: string;
   statedDimensions: ReferencePackStatedDimension[];
   measurements: ReferencePackMeasurement[];
   observedPixels?: {
@@ -142,11 +146,21 @@ export interface ReferencePackRecord {
     pageCount: number;
     note?: string;
   };
+  /** Registered vest reference views (pages that show the vest). */
   imageCount: number;
+  /** All extracted images in the manifest, including excluded base-only pages. */
+  extractedImageCount: number;
+  excludedImageCount: number;
+  /** Bytes of all extracted images in the manifest. */
   totalBytes: number;
+  /** Bytes of the registered vest views only. */
+  viewBytes: number;
   measurementPolicy: string;
   notes: string[];
+  /** The 10 registered vest reference views. */
   images: ReferencePackImage[];
+  /** The 5 base-only extracted images kept as evidence and excluded from the vest set. */
+  excludedImages: ReferencePackImage[];
 }
 
 export interface ReferenceRecord {
@@ -553,6 +567,12 @@ interface ReferencePackManifestFile {
   };
   imageCount?: number;
   totalBytes?: number;
+  vestViewCount?: number;
+  vestViewPages?: number[];
+  viewBytes?: number;
+  excludedCount?: number;
+  excludedPages?: number[];
+  exclusionPolicy?: string;
   measurementPolicy?: string;
   notes?: string[];
   images?: ReferencePackImage[];
@@ -594,7 +614,11 @@ function loadReferencePack(manifestPath: string): ReferencePackRecord {
   }
 
   let totalBytes = 0;
+  let viewBytes = 0;
   const pages = new Set<number>();
+  const viewImages: ReferencePackImage[] = [];
+  const excludedImages: ReferencePackImage[] = [];
+  const EXCLUSION_REASON = "base garment only, no vest";
   for (const [index, entry] of manifest.images.entries()) {
     if (!entry || typeof entry !== "object") throw new Error(`reference pack image ${index} is not an object`);
     if (entry.page !== index + 1 || entry.pageIndex !== index) {
@@ -629,6 +653,29 @@ function loadReferencePack(manifestPath: string): ReferencePackRecord {
     }
     if (entry.overlayPath && !existsSync(entry.overlayPath)) {
       throw new Error(`reference pack page ${entry.page} overlay is missing: ${entry.overlayPath}`);
+    }
+    if (typeof entry.excluded !== "boolean") {
+      throw new Error(`reference pack page ${entry.page} has no excluded flag`);
+    }
+    if (entry.excluded) {
+      if (entry.vestVisible !== false) {
+        throw new Error(`reference pack page ${entry.page} is excluded but is marked vestVisible`);
+      }
+      if (entry.exclusionReason !== EXCLUSION_REASON) {
+        throw new Error(
+          `reference pack page ${entry.page} is excluded without reason "${EXCLUSION_REASON}": ${String(entry.exclusionReason)}`,
+        );
+      }
+      excludedImages.push(entry);
+    } else {
+      if (entry.vestVisible !== true) {
+        throw new Error(`reference pack page ${entry.page} is registered as a vest view but vestVisible is not true`);
+      }
+      if (entry.exclusionReason) {
+        throw new Error(`reference pack page ${entry.page} has an exclusionReason but is not excluded`);
+      }
+      viewImages.push(entry);
+      viewBytes += bytes.length;
     }
     if (typeof entry.whatItShows !== "string" || !entry.whatItShows.trim()) {
       throw new Error(`reference pack page ${entry.page} has no whatItShows sentence`);
@@ -676,15 +723,42 @@ function loadReferencePack(manifestPath: string): ReferencePackRecord {
   if (manifest.totalBytes !== totalBytes) {
     throw new Error(`vest reference pack totalBytes ${String(manifest.totalBytes)} != ${totalBytes}`);
   }
+  if (manifest.vestViewCount !== viewImages.length) {
+    throw new Error(`vest reference pack vestViewCount ${String(manifest.vestViewCount)} != ${viewImages.length} active views`);
+  }
+  if (manifest.excludedCount !== excludedImages.length) {
+    throw new Error(`vest reference pack excludedCount ${String(manifest.excludedCount)} != ${excludedImages.length} excluded images`);
+  }
+  if (viewImages.length + excludedImages.length !== manifest.images.length) {
+    throw new Error("vest reference pack view and excluded counts do not add up to imageCount");
+  }
+  if (manifest.viewBytes !== viewBytes) {
+    throw new Error(`vest reference pack viewBytes ${String(manifest.viewBytes)} != ${viewBytes} view bytes`);
+  }
+  const viewPages = viewImages.map((entry) => entry.page).join(",");
+  const excludedPages = excludedImages.map((entry) => entry.page).join(",");
+  if ((manifest.vestViewPages ?? []).join(",") !== viewPages) {
+    throw new Error("vest reference pack vestViewPages does not match the active images");
+  }
+  if ((manifest.excludedPages ?? []).join(",") !== excludedPages) {
+    throw new Error("vest reference pack excludedPages does not match the excluded images");
+  }
+  if (!manifest.exclusionPolicy) {
+    throw new Error("vest reference pack has no exclusionPolicy");
+  }
   return {
     manifestPath,
     manifestSha256: sha256(manifestBytes),
     sourcePdf: manifest.sourcePdf,
-    imageCount: manifest.images.length,
+    imageCount: viewImages.length,
+    extractedImageCount: manifest.images.length,
+    excludedImageCount: excludedImages.length,
     totalBytes,
+    viewBytes,
     measurementPolicy: manifest.measurementPolicy ?? "",
     notes: manifest.notes ?? [],
-    images: manifest.images,
+    images: viewImages,
+    excludedImages,
   };
 }
 
@@ -882,7 +956,7 @@ function buildVestRecord(input: ReferenceInput): ReferenceRecord {
         widthPx: view.widthPx,
         heightPx: view.heightPx,
         sha256: view.sha256,
-        role: `reference pack page ${view.page} (${view.view}${view.vestVisible ? "" : ", no vest visible"}): ${view.settles.join("; ")}`,
+        role: `reference pack page ${view.page} (${view.view}, vest view): ${view.settles.join("; ")}`,
       });
     }
   }
@@ -910,9 +984,9 @@ function buildVestRecord(input: ReferenceInput): ReferenceRecord {
       "H1-59-only values (depth 202.5 mm, wall 1.5/3.5 mm, 14 back openings, 490 mm back arc) stay unknown in this record.",
       ...(referencePack
         ? [
-            `Reference pack: ${referencePack.imageCount} received images (${referencePack.totalBytes} bytes) from ${referencePack.sourcePdf.path}; manifest ${referencePack.manifestPath} verified by bytes, sha256 and JPEG dimensions.`,
+            `Reference pack: ${referencePack.extractedImageCount} images extracted (${referencePack.totalBytes} bytes) from ${referencePack.sourcePdf.path}; manifest ${referencePack.manifestPath} verified by bytes, sha256 and JPEG dimensions. ${referencePack.imageCount} pages that show the vest are registered as reference views (${referencePack.viewBytes} bytes) and ${referencePack.excludedImageCount} base-only pages are excluded from the vest set but kept as extracted evidence.`,
             "Reference pack stated dimensions live under referencePack.statedDimensions and page 14/15 arrow measurements under referencePack.images[].measurements; they do not replace the P4 stated chestWidthMm 405 mm anchor, measured mask values or the four H1-59-only unknowns.",
-            "Reference pack pages 4, 5, 10, 11 and 12 show no slime vest (0 green gel pixels); page 8 is labelled bottom/underside interior but shows a front exterior; pages 14 and 15 state numeric dimensions.",
+            "Reference pack pages 4, 5, 10, 11 and 12 show the black base garment only with no slime vest (0 green gel pixels). They are excluded from the vest reference views with reason 'base garment only, no vest'; their extracted images and overlays stay on disk and in referencePack.excludedImages. Page 8 is labelled bottom/underside interior but shows a front exterior; pages 14 and 15 state numeric dimensions.",
           ]
         : []),
     ],

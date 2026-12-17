@@ -14,6 +14,7 @@
       "widthPx": 710,
       "heightPx": 1536,
       "greenPixelCount": 98494,
+      "excluded": false,
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-01-original-concept-reference.png",
       "vestVisible": true,
       "largestGreenComponent": {
@@ -32,6 +33,7 @@
       "widthPx": 1312,
       "heightPx": 1199,
       "greenPixelCount": 477711,
+      "excluded": false,
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-02-front-elevation-standalone.png",
       "vestVisible": true,
       "largestGreenComponent": {
@@ -50,6 +52,7 @@
       "widthPx": 1536,
       "heightPx": 1024,
       "greenPixelCount": 292613,
+      "excluded": false,
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-03-front-elevation-alternate.png",
       "vestVisible": true,
       "largestGreenComponent": {
@@ -68,6 +71,8 @@
       "widthPx": 1024,
       "heightPx": 1536,
       "greenPixelCount": 0,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-04-left-side-profile.png",
       "vestVisible": false,
       "overlayNote": "orange frame and banner: 0 green gel pixels, no slime vest visible"
@@ -77,6 +82,8 @@
       "widthPx": 1086,
       "heightPx": 1448,
       "greenPixelCount": 0,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-05-right-side-profile.png",
       "vestVisible": false,
       "overlayNote": "orange frame and banner: 0 green gel pixels, no slime vest visible"
@@ -86,6 +93,7 @@
       "widthPx": 1199,
       "heightPx": 1312,
       "greenPixelCount": 301113,
+      "excluded": false,
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-06-back-elevation.png",
       "vestVisible": true,
       "largestGreenComponent": {
@@ -104,6 +112,7 @@
       "widthPx": 1312,
       "heightPx": 1199,
       "greenPixelCount": 613954,
+      "excluded": false,
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-07-top-down-shoulders-neckline.png",
       "vestVisible": true,
       "largestGreenComponent": {
@@ -122,6 +131,7 @@
       "widthPx": 1312,
       "heightPx": 1199,
       "greenPixelCount": 374572,
+      "excluded": false,
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-08-bottom-underside-interior.png",
       "vestVisible": true,
       "largestGreenComponent": {
@@ -140,6 +150,7 @@
       "widthPx": 1312,
       "heightPx": 1199,
       "greenPixelCount": 559463,
+      "excluded": false,
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-09-top-down-alternate-frame.png",
       "vestVisible": true,
       "largestGreenComponent": {
@@ -158,6 +169,8 @@
       "widthPx": 1536,
       "heightPx": 1024,
       "greenPixelCount": 0,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-10-shoulder-neckline-detail.png",
       "vestVisible": false,
       "overlayNote": "orange frame and banner: 0 green gel pixels, no slime vest visible"
@@ -167,6 +180,8 @@
       "widthPx": 1536,
       "heightPx": 1024,
       "greenPixelCount": 0,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-11-lower-torso-hem-detail.png",
       "vestVisible": false,
       "overlayNote": "orange frame and banner: 0 green gel pixels, no slime vest visible"
@@ -176,6 +191,8 @@
       "widthPx": 1199,
       "heightPx": 1312,
       "greenPixelCount": 0,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-12-shoulder-armhole-transition.png",
       "vestVisible": false,
       "overlayNote": "orange frame and banner: 0 green gel pixels, no slime vest visible"
@@ -185,6 +202,7 @@
       "widthPx": 1536,
       "heightPx": 1024,
       "greenPixelCount": 411199,
+      "excluded": false,
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-13-technical-turnaround-geometry-board.png",
       "vestVisible": true,
       "overlayNote": "cyan frame and banner: 20-panel board, no numeric dimensions or scale"
@@ -194,6 +212,7 @@
       "widthPx": 1536,
       "heightPx": 1024,
       "greenPixelCount": 344472,
+      "excluded": false,
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-14-design-modular-component-board.png",
       "measurements": [
         {
@@ -255,6 +274,7 @@
       "widthPx": 1536,
       "heightPx": 1024,
       "greenPixelCount": 244985,
+      "excluded": false,
       "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-15-material-surface-layer-reference.png",
       "measurements": [
         {

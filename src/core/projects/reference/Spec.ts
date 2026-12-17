@@ -77,12 +77,25 @@ export interface AdaptedPackView {
   vestVisible: boolean;
 }
 
+export interface AdaptedExcludedPackView {
+  page: number;
+  path: string;
+  evidencePath?: string;
+  overlayPath?: string;
+  reason: string;
+}
+
 export interface AdaptedReferencePack {
   manifestPath: string;
   manifestSha256: string;
+  /** Registered vest reference views (10 pages that show the vest). */
   imageCount: number;
+  extractedImageCount: number;
+  excludedImageCount: number;
   totalBytes: number;
+  viewBytes: number;
   views: AdaptedPackView[];
+  excludedViews: AdaptedExcludedPackView[];
   statedDimensions: Array<ReferencePackStatedDimension & { page: number; imagePath: string; evidencePath?: string }>;
   measurements: Array<ReferencePackMeasurement & { page: number; imagePath: string }>;
   note: string;
@@ -521,7 +534,10 @@ export function adaptReferenceToSpec(
         manifestPath: packRecord.manifestPath,
         manifestSha256: packRecord.manifestSha256,
         imageCount: packRecord.imageCount,
+        extractedImageCount: packRecord.extractedImageCount,
+        excludedImageCount: packRecord.excludedImageCount,
         totalBytes: packRecord.totalBytes,
+        viewBytes: packRecord.viewBytes,
         views: packRecord.images.map((image) => ({
           page: image.page,
           path: image.path,
@@ -538,6 +554,13 @@ export function adaptReferenceToSpec(
           scaleStatus: image.scaleStatus,
           vestVisible: image.vestVisible,
         })),
+        excludedViews: packRecord.excludedImages.map((image) => ({
+          page: image.page,
+          path: image.path,
+          ...(image.evidencePath ? { evidencePath: image.evidencePath } : {}),
+          ...(image.overlayPath ? { overlayPath: image.overlayPath } : {}),
+          reason: image.exclusionReason ?? "base garment only, no vest",
+        })),
         statedDimensions: packRecord.images.flatMap((image) =>
           image.statedDimensions.map((dimension) => ({
             ...dimension,
@@ -553,7 +576,7 @@ export function adaptReferenceToSpec(
             imagePath: image.path,
           })),
         ),
-        note: `Received vest reference pack: ${packRecord.imageCount} images verified from ${packRecord.sourcePdf.path}; shape-only views keep sizes unknown; pages 14 and 15 carry stated dimensions and separately recorded arrow spans. No H1-59 value is used.`,
+        note: `Received vest reference pack: ${packRecord.imageCount} vest views registered from ${packRecord.extractedImageCount} images verified from ${packRecord.sourcePdf.path}; ${packRecord.excludedImageCount} base-only pages excluded (base garment only, no vest) and kept as extracted evidence; shape-only views keep sizes unknown; pages 14 and 15 carry stated dimensions and separately recorded arrow spans. No H1-59 value is used.`,
       }
     : undefined;
   const productSpecificationWithPack = referencePack
@@ -561,7 +584,7 @@ export function adaptReferenceToSpec(
         ...productSpecification,
         references: [
           ...productSpecification.references,
-          `Received vest reference pack (${referencePack.imageCount} images, ${referencePack.totalBytes} bytes, manifest ${referencePack.manifestPath}): shape-only views keep sizes unknown; pages 14-15 state reference dimensions (420 mm width, 500 mm length, 880-1120 mm adjustable chest) and their arrows do not give one uniform scale.`,
+          `Received vest reference pack (${referencePack.imageCount} vest views, ${referencePack.viewBytes} bytes; ${referencePack.extractedImageCount} images extracted and ${referencePack.excludedImageCount} base-only pages excluded from the vest set; manifest ${referencePack.manifestPath}): shape-only views keep sizes unknown; pages 14-15 state reference dimensions (420 mm width, 500 mm length, 880-1120 mm adjustable chest) and their arrows do not give one uniform scale.`,
         ],
       }
     : productSpecification;

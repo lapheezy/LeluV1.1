@@ -28,6 +28,12 @@ EVIDENCE_IMAGES_DIR = EVIDENCE_DIR / "images"
 CANONICAL_MANIFEST = CANONICAL_DIR / "ref-pack-manifest.json"
 EVIDENCE_MANIFEST = EVIDENCE_DIR / "ref-pack-manifest.json"
 
+# Owner decision (Heru): leave the black base-only pages out of the registered
+# vest reference set. The extracted images and overlays stay on disk and in
+# this manifest as extracted evidence, marked excluded.
+EXCLUDED_PAGES = {4, 5, 10, 11, 12}
+EXCLUSION_REASON = "base garment only, no vest"
+
 # One entry per PDF page, in page order. Descriptions come from looking at each
 # extracted image; they are observations, not measurements.
 PAGES = [
@@ -437,6 +443,11 @@ def main() -> int:
         if evidence_path.read_bytes() != stream:
             raise ValueError(f"evidence copy failed byte check: {evidence_path}")
 
+        excluded = meta["page"] in EXCLUDED_PAGES
+        if excluded == meta["vestVisible"]:
+            raise ValueError(
+                f"page {meta['page']}: excluded pages must have vestVisible false and active pages true"
+            )
         total_bytes += len(stream)
         manifest_images.append(
             {
@@ -457,6 +468,8 @@ def main() -> int:
                 "settles": meta["settles"],
                 "scaleStatus": meta["scaleStatus"],
                 "vestVisible": meta["vestVisible"],
+                "excluded": excluded,
+                **({"exclusionReason": EXCLUSION_REASON} if excluded else {}),
                 "statedDimensions": meta.get("statedDimensions", []),
                 "measurements": [],
             }
@@ -466,6 +479,9 @@ def main() -> int:
             f"{len(stream):7d} B sha256 {digest[:12]} {meta['filename']}"
         )
 
+    view_images = [entry for entry in manifest_images if not entry["excluded"]]
+    excluded_images = [entry for entry in manifest_images if entry["excluded"]]
+    view_bytes = sum(entry["bytes"] for entry in view_images)
     manifest = {
         "kind": "vest-reference-pack-manifest",
         "family": "slime-vest",
@@ -487,13 +503,25 @@ def main() -> int:
         },
         "imageCount": len(manifest_images),
         "totalBytes": total_bytes,
+        "vestViewCount": len(view_images),
+        "vestViewPages": [entry["page"] for entry in view_images],
+        "viewBytes": view_bytes,
+        "excludedCount": len(excluded_images),
+        "excludedPages": [entry["page"] for entry in excluded_images],
+        "exclusionPolicy": (
+            "Pages 4, 5, 10, 11 and 12 show the black base garment only and no vest. Their extracted "
+            "JPEGs and overlays stay on disk and in this manifest as extracted evidence, but they are "
+            "excluded from the registered vest reference views with reason 'base garment only, no vest'."
+        ),
         "measurementPolicy": (
             "Only pages 14 and 15 state numeric dimensions; their arrow spans are measured in pixels in "
-            "measurements. All other pages are shape reference only with no readable scale; sizes stay unknown. "
-            "No H1-59 value is used."
+            "measurements. The other 8 registered vest views are shape reference only with no readable "
+            "scale; sizes stay unknown. Pages 4, 5, 10, 11 and 12 are extracted evidence only, excluded "
+            "from the vest reference set (base garment only, no vest). No H1-59 value is used."
         ),
         "notes": [
             "All 15 PDF page images were extracted at full resolution with no rescale and no lossy re-encode.",
+            "Owner decision (Heru): leave the black base pages out of the vest reference set. Pages 4, 5, 10, 11 and 12 are marked excluded with reason 'base garment only, no vest'; their extracted images and overlays stay as evidence. The registered vest reference views are the 10 pages 1, 2, 3, 6, 7, 8, 9, 13, 14 and 15.",
             "Pages 4, 5, 10, 11 and 12 show a black base bodysuit/top without a slime vest; 0 green gel pixels.",
             "Page 8 carries the PDF label 'bottom underside interior' but shows a front exterior view, not an underside or interior.",
             "Page 7 shows two buckles per side, while pages 2, 3 and 9 show one buckle per side; the pack is not fully consistent across renders.",

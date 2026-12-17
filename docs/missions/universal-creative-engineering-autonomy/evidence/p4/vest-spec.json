@@ -268,7 +268,7 @@
       "LÉLU Slime Vest product sheet, delivered in the conversation on 2026-12-11: front view, back view, four detail crops, six state colours, icon row.",
       "Written traits from the H1.36 and H1.37 briefs: translucent green gel, web of strands, nodes, removable core, two closures per side.",
       "P4 ReferenceRecord (structured reference; stated, measured and unknown kept separate).",
-      "Received vest reference pack (15 images, 2041914 bytes, manifest docs/missions/h1-58/reference/vest-reference-pack/ref-pack-manifest.json): shape-only views keep sizes unknown; pages 14-15 state reference dimensions (420 mm width, 500 mm length, 880-1120 mm adjustable chest) and their arrows do not give one uniform scale."
+      "Received vest reference pack (10 vest views, 1729758 bytes; 15 images extracted and 5 base-only pages excluded from the vest set; manifest docs/missions/h1-58/reference/vest-reference-pack/ref-pack-manifest.json): shape-only views keep sizes unknown; pages 14-15 state reference dimensions (420 mm width, 500 mm length, 880-1120 mm adjustable chest) and their arrows do not give one uniform scale."
     ],
     "productClass": "Wearable biofeedback garment. It is functional by intent, not decorative: the nodes must touch skin to sense, and the package treats electrode contact, power and washability as hard requirements rather than styling.",
     "dimensions": [
@@ -5607,9 +5607,12 @@
   },
   "referencePack": {
     "manifestPath": "docs/missions/h1-58/reference/vest-reference-pack/ref-pack-manifest.json",
-    "manifestSha256": "043fcbe4ee49d6d0c13e6fb459163af0f228a156fb6a13d651486e5eef5764b2",
-    "imageCount": 15,
+    "manifestSha256": "5977e918190ff6ad551b4dcb790b4c83ed6e502af13eba13b6d7620a6b2ffe8f",
+    "imageCount": 10,
+    "extractedImageCount": 15,
+    "excludedImageCount": 5,
     "totalBytes": 2041914,
+    "viewBytes": 1729758,
     "views": [
       {
         "page": 1,
@@ -5670,44 +5673,6 @@
         ],
         "scaleStatus": "no-scale-shape-only",
         "vestVisible": true
-      },
-      {
-        "page": 4,
-        "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-04-left-side-profile.jpg",
-        "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-04-left-side-profile.jpg",
-        "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-04-left-side-profile.png",
-        "widthPx": 1024,
-        "heightPx": 1536,
-        "bytes": 41123,
-        "sha256": "7a5c8c89b9461a2a573b9e59b003779b6e724bac0a7c053a9037be2059d2fb32",
-        "title": "Left side profile (base bodysuit only)",
-        "view": "base-bodysuit-side-profile",
-        "whatItShows": "A side-profile view shows a black long-sleeve base bodysuit on a light grey background, with no slime vest visible.",
-        "settles": [
-          "PDF page 4 is a base-bodysuit side profile, not a slime vest view",
-          "no slime vest is visible: 0 green gel pixels detected, so this page cannot settle vest side shape, hardware or size"
-        ],
-        "scaleStatus": "no-vest-visible",
-        "vestVisible": false
-      },
-      {
-        "page": 5,
-        "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-05-right-side-profile.jpg",
-        "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-05-right-side-profile.jpg",
-        "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-05-right-side-profile.png",
-        "widthPx": 1086,
-        "heightPx": 1448,
-        "bytes": 39142,
-        "sha256": "a9160f9e6e30a593140cd25eb6dc3535df26f584a7033ed851d6369541651567",
-        "title": "Right side profile (base bodysuit only)",
-        "view": "base-bodysuit-side-profile",
-        "whatItShows": "The opposite side-profile view shows the same black long-sleeve base bodysuit on a light grey background, with no slime vest visible.",
-        "settles": [
-          "PDF page 5 is the opposite base-bodysuit side profile, not a slime vest view",
-          "no slime vest is visible: 0 green gel pixels detected, so this page cannot settle vest side shape, hardware or size"
-        ],
-        "scaleStatus": "no-vest-visible",
-        "vestVisible": false
       },
       {
         "page": 6,
@@ -5790,63 +5755,6 @@
         "vestVisible": true
       },
       {
-        "page": 10,
-        "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-10-shoulder-neckline-detail.jpg",
-        "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-10-shoulder-neckline-detail.jpg",
-        "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-10-shoulder-neckline-detail.png",
-        "widthPx": 1536,
-        "heightPx": 1024,
-        "bytes": 93304,
-        "sha256": "d707e75cf4b1a503385da887b0245ebf306c09774022c0e8a65e582a38f93813",
-        "title": "Shoulder and neckline detail (base top only)",
-        "view": "base-top-shoulder-detail",
-        "whatItShows": "A close-up shows the shoulder and neckline of a black long-sleeve base top, with no slime vest visible.",
-        "settles": [
-          "PDF page 10 is a base-top shoulder and neckline detail, not a slime vest detail",
-          "no slime vest is visible: 0 green gel pixels detected, so this page cannot settle vest neckline or shoulder geometry"
-        ],
-        "scaleStatus": "no-vest-visible",
-        "vestVisible": false
-      },
-      {
-        "page": 11,
-        "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-11-lower-torso-hem-detail.jpg",
-        "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-11-lower-torso-hem-detail.jpg",
-        "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-11-lower-torso-hem-detail.png",
-        "widthPx": 1536,
-        "heightPx": 1024,
-        "bytes": 89474,
-        "sha256": "736a432197e4de8d618024e4220ea30dca50e122a6beeff2c2a368fa72f0b963",
-        "title": "Lower torso and hem detail (base top only)",
-        "view": "base-top-hem-detail",
-        "whatItShows": "A close-up shows the lower torso and hem of a black long-sleeve base top against a light grey background, with no slime vest visible.",
-        "settles": [
-          "PDF page 11 is a base-top lower torso and hem detail, not a slime vest detail",
-          "no slime vest is visible: 0 green gel pixels detected, so this page cannot settle vest hem geometry"
-        ],
-        "scaleStatus": "no-vest-visible",
-        "vestVisible": false
-      },
-      {
-        "page": 12,
-        "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-12-shoulder-armhole-transition.jpg",
-        "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-12-shoulder-armhole-transition.jpg",
-        "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-12-shoulder-armhole-transition.png",
-        "widthPx": 1199,
-        "heightPx": 1312,
-        "bytes": 49113,
-        "sha256": "c9769be7aca56f62454242b9faeb11b7ec2f3f0e7258833caf2b4db0bae9a66f",
-        "title": "Base top front torso view (PDF label shoulder/armhole transition)",
-        "view": "base-top-front-torso",
-        "whatItShows": "A front torso view shows a black long-sleeve base top with shoulder seams, ruched waist and hem against a light grey background, with no slime vest visible.",
-        "settles": [
-          "PDF page 12 is a base-top front torso view (its PDF label says shoulder/armhole transition), not a slime vest detail",
-          "no slime vest is visible: 0 green gel pixels detected, so this page cannot settle vest armhole geometry"
-        ],
-        "scaleStatus": "no-vest-visible",
-        "vestVisible": false
-      },
-      {
         "page": 13,
         "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-13-technical-turnaround-geometry-board.jpg",
         "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-13-technical-turnaround-geometry-board.jpg",
@@ -5904,6 +5812,43 @@
         ],
         "scaleStatus": "stated-dimensions",
         "vestVisible": true
+      }
+    ],
+    "excludedViews": [
+      {
+        "page": 4,
+        "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-04-left-side-profile.jpg",
+        "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-04-left-side-profile.jpg",
+        "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-04-left-side-profile.png",
+        "reason": "base garment only, no vest"
+      },
+      {
+        "page": 5,
+        "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-05-right-side-profile.jpg",
+        "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-05-right-side-profile.jpg",
+        "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-05-right-side-profile.png",
+        "reason": "base garment only, no vest"
+      },
+      {
+        "page": 10,
+        "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-10-shoulder-neckline-detail.jpg",
+        "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-10-shoulder-neckline-detail.jpg",
+        "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-10-shoulder-neckline-detail.png",
+        "reason": "base garment only, no vest"
+      },
+      {
+        "page": 11,
+        "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-11-lower-torso-hem-detail.jpg",
+        "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-11-lower-torso-hem-detail.jpg",
+        "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-11-lower-torso-hem-detail.png",
+        "reason": "base garment only, no vest"
+      },
+      {
+        "page": 12,
+        "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-12-shoulder-armhole-transition.jpg",
+        "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-12-shoulder-armhole-transition.jpg",
+        "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-12-shoulder-armhole-transition.png",
+        "reason": "base garment only, no vest"
       }
     ],
     "statedDimensions": [
@@ -6119,6 +6064,6 @@
         "imagePath": "docs/missions/h1-58/reference/vest-reference-pack/refpack-15-material-surface-layer-reference.jpg"
       }
     ],
-    "note": "Received vest reference pack: 15 images verified from docs/LELU_Slime_Vest_Visual_Reference_Pack_under25MB.pdf; shape-only views keep sizes unknown; pages 14 and 15 carry stated dimensions and separately recorded arrow spans. No H1-59 value is used."
+    "note": "Received vest reference pack: 10 vest views registered from 15 images verified from docs/LELU_Slime_Vest_Visual_Reference_Pack_under25MB.pdf; 5 base-only pages excluded (base garment only, no vest) and kept as extracted evidence; shape-only views keep sizes unknown; pages 14 and 15 carry stated dimensions and separately recorded arrow spans. No H1-59 value is used."
   }
 }

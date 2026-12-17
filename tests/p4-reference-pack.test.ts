@@ -6,12 +6,15 @@
  * 15-page Slime Vest visual reference PDF. Pins:
  *
  *  · Reference.ts verifies manifest bytes, sha256, JPEG dimensions and the
- *    evidence copies for all 15 pages;
- *  · pages 4, 5, 10, 11 and 12 have 0 green gel pixels and no vest;
+ *    evidence copies for all 15 extracted images;
+ *  · pages 4, 5, 10, 11 and 12 have 0 green gel pixels, no vest, and are
+ *    excluded from the vest reference views with reason "base garment only,
+ *    no vest" while staying in the manifest as extracted evidence;
+ *  · the registered vest views are the 10 pages 1, 2, 3, 6, 7, 8, 9, 13, 14, 15;
  *  · pages 14 and 15 carry the stated dimensions and measured arrow spans;
- *  · all other pages are shape-only with sizes unknown;
- *  · Spec.ts surfaces the pack without changing the existing P4 field values
- *    or the four H1-59-only unknowns, and refuses a tampered manifest.
+ *  · the other 8 vest views are shape-only with sizes unknown;
+ *  · Spec.ts surfaces the 10-view pack without changing the existing P4 field
+ *    values or the four H1-59-only unknowns, and refuses a tampered manifest.
  * ==========================================================
  */
 
@@ -63,11 +66,18 @@ const PACK_VEST_INPUT: ReferenceInput = {
 
 const sha256 = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
 
+const ACTIVE_PAGES = [1, 2, 3, 6, 7, 8, 9, 13, 14, 15];
+const EXCLUDED_PAGES = [4, 5, 10, 11, 12];
+const EXCLUSION_REASON = "base garment only, no vest";
+
 function assertPackRecord(pack: ReferencePackRecord | undefined): asserts pack is ReferencePackRecord {
   assert.ok(pack, "referencePack is attached to the vest record");
   assert.equal(pack.manifestPath, PACK_MANIFEST);
-  assert.equal(pack.imageCount, 15);
+  assert.equal(pack.imageCount, 10, "10 pages show the vest and are registered views");
+  assert.equal(pack.extractedImageCount, 15, "all 15 PDF images stay in the manifest as extracted evidence");
+  assert.equal(pack.excludedImageCount, 5);
   assert.equal(pack.totalBytes, 2_041_914);
+  assert.equal(pack.viewBytes, 1_729_758, "bytes of the 10 registered vest views");
   assert.equal(pack.sourcePdf.path, "docs/LELU_Slime_Vest_Visual_Reference_Pack_under25MB.pdf");
   assert.equal(pack.sourcePdf.pageCount, 15);
   assert.equal(pack.sourcePdf.bytes, 2_083_429);
@@ -75,26 +85,66 @@ function assertPackRecord(pack: ReferencePackRecord | undefined): asserts pack i
     pack.sourcePdf.sha256,
     "bedce96eb92852480764ca14071c092480dad63c2782f98d9179373cc0726742",
   );
-  assert.equal(pack.images.length, 15);
+  assert.equal(pack.images.length, 10);
+  assert.equal(pack.excludedImages.length, 5);
+  assert.deepEqual(pack.images.map((image) => image.page), ACTIVE_PAGES);
+  assert.deepEqual(pack.excludedImages.map((image) => image.page), EXCLUDED_PAGES);
   assert.match(pack.manifestSha256, /^[0-9a-f]{64}$/);
   assert.match(pack.measurementPolicy, /pages 14 and 15/i);
+  assert.match(pack.measurementPolicy, /base garment only, no vest/i);
   assert.match(pack.measurementPolicy, /No H1-59 value is used/i);
 }
 
-test("P4 reference pack registers all 15 images with path, size, hash and what each settles", () => {
+test("P4 reference pack registers the 10 vest views and keeps the 5 base-only pages as excluded evidence", () => {
   const record = buildReferenceRecord(PACK_VEST_INPUT);
   const pack = record.referencePack;
   assertPackRecord(pack);
 
-  assert.equal(record.supportFiles.length, 16, "mask plus 15 pack images are listed as support files");
+  assert.equal(record.supportFiles.length, 11, "mask plus 10 vest view images are listed as support files");
   assert.equal(record.supportFiles[0].path, "docs/missions/h1-58/reference/lelu-vest-mask-clean.png");
   const supportByPath = new Map(record.supportFiles.map((file) => [file.path, file]));
 
+  const manifest = JSON.parse(readFileSync(PACK_MANIFEST, "utf8")) as {
+    imageCount: number;
+    totalBytes: number;
+    vestViewCount: number;
+    vestViewPages: number[];
+    viewBytes: number;
+    excludedCount: number;
+    excludedPages: number[];
+    exclusionPolicy: string;
+    images: Array<{ page: number; excluded: boolean; exclusionReason?: string; vestVisible: boolean }>;
+  };
+  assert.equal(manifest.imageCount, 15);
+  assert.equal(manifest.vestViewCount, 10);
+  assert.equal(manifest.excludedCount, 5);
+  assert.deepEqual(manifest.vestViewPages, ACTIVE_PAGES);
+  assert.deepEqual(manifest.excludedPages, EXCLUDED_PAGES);
+  assert.equal(manifest.viewBytes, 1_729_758);
+  assert.match(manifest.exclusionPolicy, /base garment only, no vest/i);
+  assert.equal(manifest.images.length, 15, "the manifest keeps all 15 extracted images");
+  assert.deepEqual(manifest.images.map((image) => image.page), Array.from({ length: 15 }, (_, index) => index + 1));
+  for (const image of manifest.images) {
+    if (EXCLUDED_PAGES.includes(image.page)) {
+      assert.equal(image.excluded, true, `page ${image.page} is marked excluded`);
+      assert.equal(image.exclusionReason, EXCLUSION_REASON);
+      assert.equal(image.vestVisible, false);
+    } else {
+      assert.equal(image.excluded, false, `page ${image.page} is not excluded`);
+      assert.equal(image.exclusionReason, undefined);
+      assert.equal(image.vestVisible, true);
+    }
+  }
+
   const pages = pack.images.map((image) => image.page);
-  assert.deepEqual(pages, Array.from({ length: 15 }, (_, index) => index + 1));
+  assert.deepEqual(pages, ACTIVE_PAGES);
+  for (const page of EXCLUDED_PAGES) {
+    assert.equal(pages.includes(page), false, `excluded page ${page} is not a registered vest view`);
+  }
   const hashes = new Set<string>();
-  for (const [index, image] of pack.images.entries()) {
-    assert.equal(image.pageIndex, index);
+  for (const image of pack.images) {
+    assert.equal(image.pageIndex, image.page - 1);
+    assert.equal(image.excluded, false);
     assert.ok(image.path.startsWith("docs/missions/h1-58/reference/vest-reference-pack/"), image.path);
     assert.equal(image.filename, image.path.split("/").at(-1));
     assert.ok(image.path.endsWith(".jpg"));
@@ -131,8 +181,26 @@ test("P4 reference pack registers all 15 images with path, size, hash and what e
     assert.equal(overlay.readUInt32BE(16), image.widthPx);
     assert.equal(overlay.readUInt32BE(20), image.heightPx);
   }
+  for (const page of EXCLUDED_PAGES) {
+    const image = pack.excludedImages.find((entry) => entry.page === page)!;
+    assert.ok(image, `excluded page ${page} stays in referencePack.excludedImages`);
+    assert.equal(image.excluded, true);
+    assert.equal(image.exclusionReason, EXCLUSION_REASON);
+    assert.equal(image.vestVisible, false);
+    assert.equal(image.pageIndex, page - 1);
+    assert.ok(image.overlayPath?.startsWith(`${EVIDENCE_REF_PACK}/overlays/`), image.overlayPath);
+    assert.ok(existsSync(image.overlayPath!), `overlay exists for excluded page ${page}`);
+    assert.ok(existsSync(image.path), `canonical JPEG exists for excluded page ${page}`);
+    assert.ok(existsSync(image.evidencePath!), `evidence JPEG exists for excluded page ${page}`);
+    assert.equal(sha256(new Uint8Array(readFileSync(image.path))), image.sha256);
+    assert.equal(sha256(new Uint8Array(readFileSync(image.evidencePath!))), image.sha256);
+    assert.equal(supportByPath.has(image.path), false, `excluded page ${page} is not in supportFiles`);
+    assert.equal(hashes.has(image.sha256), false, `excluded page ${page} keeps its own extracted file`);
+  }
+  assert.equal(hashes.size, 10);
 
   const byPage = new Map(pack.images.map((image) => [image.page, image]));
+  const byExcludedPage = new Map(pack.excludedImages.map((image) => [image.page, image]));
   assert.equal(byPage.get(1)?.widthPx, 710);
   assert.equal(byPage.get(1)?.heightPx, 1536);
   assert.equal(byPage.get(2)?.widthPx, 1312);
@@ -140,9 +208,12 @@ test("P4 reference pack registers all 15 images with path, size, hash and what e
   assert.equal(byPage.get(14)?.widthPx, 1536);
   assert.equal(byPage.get(15)?.heightPx, 1024);
 
-  for (const page of [4, 5, 10, 11, 12]) {
-    const image = byPage.get(page)!;
+  for (const page of EXCLUDED_PAGES) {
+    const image = byExcludedPage.get(page)!;
+    assert.equal(byPage.has(page), false, `page ${page} is not a registered view`);
     assert.equal(image.vestVisible, false, `page ${page} has no vest visible`);
+    assert.equal(image.excluded, true);
+    assert.equal(image.exclusionReason, EXCLUSION_REASON);
     assert.equal(image.scaleStatus, "no-vest-visible");
     assert.equal(image.observedPixels?.greenPixelCount, 0, `page ${page} has 0 green gel pixels`);
     assert.equal(image.shapeObservation, undefined);
@@ -216,7 +287,7 @@ test("P4 reference pack registers all 15 images with path, size, hash and what e
   assert.equal(JSON.stringify(pack).includes("202.5"), false, "no H1-59 depth value in the pack");
 });
 
-test("P4 Spec.ts surfaces the 15 pack views, stated dimensions and measurements without changing the spec", () => {
+test("P4 Spec.ts surfaces the 10 vest views, stated dimensions and measurements without changing the spec", () => {
   const baseRecord = buildReferenceRecord(BASE_VEST_INPUT);
   const packRecord = buildReferenceRecord(PACK_VEST_INPUT);
   const baseAdapted = adaptReferenceToSpec(baseRecord, "slime-vest");
@@ -234,15 +305,29 @@ test("P4 Spec.ts surfaces the 15 pack views, stated dimensions and measurements 
   const adaptedPack = packAdapted.referencePack;
   assert.ok(adaptedPack, "AdaptedSpec exposes the reference pack");
   assert.equal(adaptedPack.manifestPath, PACK_MANIFEST);
-  assert.equal(adaptedPack.imageCount, 15);
-  assert.equal(adaptedPack.views.length, 15);
+  assert.equal(adaptedPack.imageCount, 10, "Spec view count is the 10 pages that show the vest");
+  assert.equal(adaptedPack.extractedImageCount, 15);
+  assert.equal(adaptedPack.excludedImageCount, 5);
+  assert.equal(adaptedPack.totalBytes, 2_041_914);
+  assert.equal(adaptedPack.viewBytes, 1_729_758);
+  assert.equal(adaptedPack.views.length, 10);
+  assert.deepEqual(adaptedPack.views.map((view) => view.page), ACTIVE_PAGES);
+  assert.equal(adaptedPack.excludedViews.length, 5);
+  assert.deepEqual(adaptedPack.excludedViews.map((view) => view.page), EXCLUDED_PAGES);
+  for (const view of adaptedPack.excludedViews) {
+    assert.equal(view.reason, EXCLUSION_REASON);
+    assert.ok(view.path.endsWith(".jpg"));
+    assert.ok(existsSync(view.path));
+    assert.ok(existsSync(view.overlayPath!), `overlay of excluded page ${view.page} stays on disk`);
+  }
   assert.equal(adaptedPack.statedDimensions.length, 6, "three stated dimensions on pages 14 and 15");
   assert.equal(adaptedPack.measurements.length, 12, "5 measurements on page 14 and 7 on page 15");
   assert.deepEqual(
     adaptedPack.statedDimensions.map((d) => d.page).sort((a, b) => a - b),
     [14, 14, 14, 15, 15, 15],
   );
-  assert.match(adaptedPack.note, /15 images verified/i);
+  assert.match(adaptedPack.note, /10 vest views registered from 15 images verified/i);
+  assert.match(adaptedPack.note, /base garment only, no vest/i);
   assert.match(adaptedPack.note, /No H1-59 value is used/i);
   assert.equal(baseAdapted.referencePack, undefined);
   assert.equal(
@@ -250,11 +335,11 @@ test("P4 Spec.ts surfaces the 15 pack views, stated dimensions and measurements 
     false,
   );
   assert.equal(
-    packAdapted.productSpecification.references.some((line) => /Received vest reference pack \(15 images/.test(line)),
+    packAdapted.productSpecification.references.some((line) => /Received vest reference pack \(10 vest views/.test(line)),
     true,
   );
   const viewsByPage = new Map(adaptedPack.views.map((view) => [view.page, view]));
-  for (const page of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
+  for (const page of ACTIVE_PAGES) {
     const view = viewsByPage.get(page)!;
     assert.ok(view.path.endsWith(".jpg"));
     assert.match(view.sha256, /^[0-9a-f]{64}$/);
@@ -262,13 +347,16 @@ test("P4 Spec.ts surfaces the 15 pack views, stated dimensions and measurements 
     assert.ok(view.bytes > 0);
     assert.ok(view.settles.length > 0);
   }
+  for (const page of EXCLUDED_PAGES) {
+    assert.equal(viewsByPage.has(page), false, `excluded page ${page} is not a Spec view`);
+  }
   const findings = validateSpecification(packAdapted.productSpecification);
   assert.equal(findings.filter((finding) => finding.severity === "blocker" || finding.severity === "major").length, 0);
 });
 
-test("P4 Reference.ts refuses a tampered reference pack manifest", () => {
+test("P4 Reference.ts refuses a tampered reference pack manifest and bad exclusion marks", () => {
   const manifest = JSON.parse(readFileSync(PACK_MANIFEST, "utf8")) as {
-    images: Array<{ sha256: string }>;
+    images: Array<{ page: number; sha256: string; excluded: boolean; exclusionReason?: string; vestVisible: boolean }>;
   };
   manifest.images[0].sha256 = "0".repeat(64);
   const tempDir = mkdtempSync(join(process.cwd(), ".p4-pack-test-"));
@@ -280,6 +368,45 @@ test("P4 Reference.ts refuses a tampered reference pack manifest", () => {
       () => buildReferenceRecord({ ...BASE_VEST_INPUT, referencePackManifestPath: tamperedPath }),
       /sha256 mismatch/i,
     );
+
+    const baseManifest = JSON.parse(readFileSync(PACK_MANIFEST, "utf8")) as typeof manifest & {
+      excludedCount: number;
+      vestViewCount: number;
+      images: Array<{ page: number; excluded?: boolean; exclusionReason?: string; vestVisible: boolean }>;
+    };
+    const page4 = baseManifest.images.find((image) => image.page === 4)!;
+
+    const wrongReason = JSON.parse(JSON.stringify(baseManifest)) as typeof baseManifest;
+    wrongReason.images.find((image) => image.page === 4)!.exclusionReason = "other";
+    const wrongReasonPath = join(tempDir, "wrong-reason.json");
+    writeFileSync(wrongReasonPath, `${JSON.stringify(wrongReason, null, 2)}\n`);
+    assert.throws(
+      () => buildReferenceRecord({ ...BASE_VEST_INPUT, referencePackManifestPath: wrongReasonPath }),
+      /excluded without reason/i,
+    );
+
+    const missingFlag = JSON.parse(JSON.stringify(baseManifest)) as typeof baseManifest;
+    delete missingFlag.images.find((image) => image.page === 4)!.excluded;
+    const missingFlagPath = join(tempDir, "missing-flag.json");
+    writeFileSync(missingFlagPath, `${JSON.stringify(missingFlag, null, 2)}\n`);
+    assert.throws(
+      () => buildReferenceRecord({ ...BASE_VEST_INPUT, referencePackManifestPath: missingFlagPath }),
+      /has no excluded flag/i,
+    );
+
+    const badVestPage = JSON.parse(JSON.stringify(baseManifest)) as typeof baseManifest;
+    const page10 = badVestPage.images.find((image) => image.page === 10)!;
+    page10.excluded = false;
+    delete page10.exclusionReason;
+    page10.vestVisible = true;
+    const badVestPagePath = join(tempDir, "bad-vest-page.json");
+    writeFileSync(badVestPagePath, `${JSON.stringify(badVestPage, null, 2)}\n`);
+    assert.throws(
+      () => buildReferenceRecord({ ...BASE_VEST_INPUT, referencePackManifestPath: badVestPagePath }),
+      /vestViewCount|active views|vestVisible/i,
+    );
+    assert.equal(page4.excluded, true);
+    assert.equal(page4.exclusionReason, EXCLUSION_REASON);
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }

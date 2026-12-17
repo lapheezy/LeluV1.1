@@ -32,7 +32,7 @@ export const VEST_REFERENCE_INPUT: ReferenceInput = {
   notes: [
     "Reference image is the existing LÉLU Slime Vest product sheet in docs/missions/h1-58/reference/; no new image was fetched.",
     "All vest values in this proof come from the reference files held in this branch plus the stated 405 mm anchor.",
-    "The received 15-page visual reference pack is registered through its verified manifest; its stated dimensions and shape-only views do not replace the P4 anchor or its four H1-59-only unknowns.",
+    "The received 15-page visual reference pack is registered through its verified manifest; the 10 pages that show the vest are reference views, the 5 base-garment-only pages are excluded from the vest set and kept as extracted evidence. Its stated dimensions and shape-only views do not replace the P4 anchor or its four H1-59-only unknowns.",
   ],
   createdAt: "2026-12-16T00:00:00.000Z",
   vestMeasurement: {
@@ -111,9 +111,27 @@ export function runP4Proof(outputDir: string) {
               manifestPath: vestRecord.referencePack.manifestPath,
               manifestSha256: vestRecord.referencePack.manifestSha256,
               imageCount: vestRecord.referencePack.imageCount,
+              extractedImageCount: vestRecord.referencePack.extractedImageCount,
+              excludedImageCount: vestRecord.referencePack.excludedImageCount,
               totalBytes: vestRecord.referencePack.totalBytes,
+              viewBytes: vestRecord.referencePack.viewBytes,
               pages: vestRecord.referencePack.images.map((image) => image.page),
-              noVestPages: vestRecord.referencePack.images.filter((image) => !image.vestVisible).map((image) => image.page),
+              extractedPages: [
+                ...vestRecord.referencePack.excludedImages,
+                ...vestRecord.referencePack.images,
+              ]
+                .sort((a, b) => a.page - b.page)
+                .map((image) => image.page),
+              excludedPages: vestRecord.referencePack.excludedImages.map((image) => image.page),
+              excludedViews: vestRecord.referencePack.excludedImages.map((image) => ({
+                page: image.page,
+                path: image.path,
+                evidencePath: image.evidencePath,
+                overlayPath: image.overlayPath,
+                sha256: image.sha256,
+                bytes: image.bytes,
+                exclusionReason: image.exclusionReason,
+              })),
               shapeOnlyPages: vestRecord.referencePack.images
                 .filter((image) => image.shapeObservation)
                 .map((image) => image.page),
@@ -143,6 +161,11 @@ export function runP4Proof(outputDir: string) {
         referenceFields: vestSpec.fields.filter((field) => field.origin === "reference").length,
         chosenDefaults: vestSpec.fields.filter((field) => field.origin === "chosen-default").length,
         referencePackViews: vestSpec.referencePack?.views.length ?? 0,
+        referencePackImageCount: vestSpec.referencePack?.imageCount ?? 0,
+        referencePackExtractedImageCount: vestSpec.referencePack?.extractedImageCount ?? 0,
+        referencePackExcludedImageCount: vestSpec.referencePack?.excludedImageCount ?? 0,
+        referencePackExcludedPages: vestSpec.referencePack?.excludedViews.map((view) => view.page) ?? [],
+        referencePackViewBytes: vestSpec.referencePack?.viewBytes ?? 0,
         referencePackStatedDimensions: vestSpec.referencePack?.statedDimensions.length ?? 0,
         referencePackMeasurements: vestSpec.referencePack?.measurements.length ?? 0,
         productFindings: vestFindings.map((finding) => ({ severity: finding.severity, where: finding.where })),

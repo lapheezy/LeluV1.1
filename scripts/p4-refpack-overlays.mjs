@@ -26,6 +26,7 @@ const METRICS_PATH = join(EVIDENCE_DIR, "overlay-metrics.json");
 const STANDALONE_PAGES = new Set([2, 3, 6, 7, 8, 9]);
 const NO_VEST_PAGES = new Set([4, 5, 10, 11, 12]);
 const BOARD_PAGES = new Set([13, 14, 15]);
+const EXCLUSION_REASON = "base garment only, no vest";
 
 const round = (value, digits) => {
   const factor = 10 ** digits;
@@ -562,11 +563,17 @@ async function main() {
       throw new Error(`${entry.filename}: decoded ${width}x${height} != manifest ${entry.widthPx}x${entry.heightPx}`);
     }
     const green = greenComponents(data, width, height);
+    const excluded = NO_VEST_PAGES.has(entry.page);
+    entry.excluded = excluded;
+    if (excluded) entry.exclusionReason = EXCLUSION_REASON;
+    else delete entry.exclusionReason;
     const pageMetrics = {
       page: entry.page,
       widthPx: width,
       heightPx: height,
       greenPixelCount: green.greenPixelCount,
+      excluded,
+      ...(excluded ? { exclusionReason: EXCLUSION_REASON } : {}),
       overlayPath: overlayPath.replaceAll("\\", "/"),
     };
 
@@ -813,15 +820,27 @@ async function main() {
     );
   }
 
+  const viewImages = manifest.images.filter((entry) => !entry.excluded);
+  const excludedImages = manifest.images.filter((entry) => entry.excluded);
+  manifest.imageCount = manifest.images.length;
+  manifest.totalBytes = manifest.images.reduce((sum, entry) => sum + entry.bytes, 0);
+  manifest.vestViewCount = viewImages.length;
+  manifest.vestViewPages = viewImages.map((entry) => entry.page);
+  manifest.viewBytes = viewImages.reduce((sum, entry) => sum + entry.bytes, 0);
+  manifest.excludedCount = excludedImages.length;
+  manifest.excludedPages = excludedImages.map((entry) => entry.page);
+  manifest.exclusionPolicy =
+    "Pages 4, 5, 10, 11 and 12 show the black base garment only and no vest. Their extracted JPEGs and overlays stay on disk and in this manifest as extracted evidence, but they are excluded from the registered vest reference views with reason 'base garment only, no vest'.";
   manifest.overlays = {
     directory: OVERLAY_DIR.replaceAll("\\", "/"),
     count: manifest.images.length,
     metricsFile: METRICS_PATH.replaceAll("\\", "/"),
-    note: "One overlay PNG per extracted image; source pixel dimensions preserved. Overlays are evidence drawings, not measurements of a physical vest.",
+    note: "One overlay PNG per extracted image; source pixel dimensions preserved. Overlays are evidence drawings, not measurements of a physical vest. Extracted images for excluded base-only pages also keep their overlay PNGs on disk.",
   };
   const overlayNotes = [
     "One overlay PNG per image is written under evidence/ref-pack/overlays; overlay-metrics.json records green pixel counts, shape bboxes and page 14/15 arrow measurements.",
     "Pages 14 and 15 arrow spans give different implied mm/px values; each is recorded separately and no single uniform scale is asserted.",
+    `Excluded base-only pages ${excludedImages.map((entry) => entry.page).join(", ")}: kept as extracted evidence with overlay PNGs and sha256; not registered as vest reference views (reason: ${EXCLUSION_REASON}).`,
   ];
   manifest.notes = [
     ...(manifest.notes ?? []).filter((note) => !overlayNotes.includes(note)),
