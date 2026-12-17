@@ -1,0 +1,28 @@
+D67 SHAPE JUDGE VERDICT: PASS
+
+I viewed all 5 D67 pictures and compared them side by side with the D65 accepted assembly pictures and the reference photos (refpack-02 front, refpack-06 back, refpack-03 front alternate, refpack-13 technical turnaround board).
+
+What each D67 picture shows
+- step8d67-model-front.png (D67 ONE-PIECE MOULDED VEST — front, 4.0 px/mm, 2400 x 3000): one continuous green vest body with the same accepted D65 silhouette: scoop neckline/collar, two shoulder tops, armholes, torso with tapering sides and the organic drip hem. The 15 front holes are present with raised bead lips on their rims; the bead lips are tinted gold/orange where the render rule marks faces near the D65 bead surfaces. Through the holes the far (back) panel interior is seen in green because this render has no body behind the vest (the D65 picture used a brown body behind the shell). The outline, collar and shoulders match the D65 assembly front picture.
+- step8d67-model-back.png (D67 ONE-PIECE MOULDED VEST — back, 4.0 px/mm): same body seen from the back, 15 back holes with raised bead rims tinted gold/orange, same collar scoop depth and shoulder tops as the D65 assembly back picture, same drip hem and side silhouette. The large central back opening seen in the D65 back picture again shows the green front-panel interior instead of the brown body; the opening shape itself is unchanged.
+- step8d67-model-three-quarter.png (D67 ONE-PIECE MOULDED VEST — three-quarter, 4.0 px/mm): the monocoque body wraps around the torso with the same curved front panel, shoulder, side and back panel as the D65 assembly three-quarter picture. Hole rims and bead lips are visible in relief on both panels; there is no seam or separate body edge.
+- step8d67-closeup-f07-merged.png (D67 CLOSE-UP — F07 bead merged into shell wall, 4.0 px/mm, azimuth 22 deg, elevation 12 deg): close view of the F07 hole and neighbouring rims. The raised bead wall runs continuously out of the green gel wall with no separate-body seam or gap; the orange/gold lip is the fused bead rim around the dark opening. A green strip crosses the lower part of the hole: it is the far back-panel material seen through the opening at the oblique camera angle, not a bridge in the front wall. The sub-line at the right edge is clipped after "z 324." (cosmetic only).
+- step8d67-drawing-sheet.png: A1 sheet titled "D67 — LÉLU VEST ACCEPTANCE DRAWING (ONE-PIECE MOULDED VEST)" with FRONT, BACK, SIDE (RIGHT) and TOP views, 30 hole loops drawn (15 front + 15 back), 8 dimensions (WIDTH 468.00, HEIGHT 570.55, DEPTH 230.75, collar half-widths 105.10/97.29, shoulder tops front 571.048, back 571.029), BOM "ITEM 1 MOULDED_VEST x1 — one closed solid: gel shell + 30 fused beads", and notes with counts, D67 STL sha256 and one-body/genus 30 text. Title and notes are fresh D67.
+
+Side-by-side comparison
+- Against the accepted D65 assembly: silhouette, collar scoop and half-widths (105.10 front / 97.29 back), shoulder tops (571.048/571.048 front, 571.029/571.028 back), drip hem, hole layout (15 front + 15 back) and overall size (468.000 x 230.753 x 570.550 mm) are the same. Shape drift is <= 0.003 mm, far below the 0.05 mm limit. The only render difference is colour context: D65 used a brown body behind the vest; D67 shows the one-piece body alone so holes show the green interior/far wall.
+- Against the reference photos: the D67 body keeps the reference's slime-vest gestalt: glossy-green organic vest, scoop neck with shoulder straps, large irregular oval holes, armholes, dripping hem. It is the accepted stylised reconstruction, not a photo match: the reference's dark hardware rings, chest modules, buckles, centre zip/pendant and bubbles are not modelled (hardware rings and pendant are known limits, not accepted). No shape regression from D65.
+
+Checks
+| Check | Required | What I saw / measured | Result |
+|---|---|---|---|
+| Fresh D67 titles | D67 on all model and drawing pictures | Front/back/3q "D67 ONE-PIECE MOULDED VEST"; close-up "D67 CLOSE-UP — F07 bead merged into shell wall"; sheet "D67 — LÉLU VEST ACCEPTANCE DRAWING (ONE-PIECE MOULDED VEST)" | PASS |
+| Silhouette vs D65 / reference | same accepted vest outline | Same collar, shoulders, armholes, torso taper and drip hem in front/back/3q views | PASS |
+| Collar and shoulders | D65 shape numbers | Collar 105.10 / 97.29 mm; shoulders 571.048/571.048 front, 571.029/571.028 back; drift <= 0.003 mm | PASS |
+| Overall size | 468.00 x 230.75 x 570.55 mm | 468.000 x 230.753 x 570.550 mm (D65 468.002 x 230.753 x 570.548) | PASS |
+| 30 rim beads (15+15) | bead lip on every hole rim | 15 front + 15 back holes each have a raised rim; close-up shows F07 bead merged into the gel wall with no seam; 30 bead top rings verified on D67 surface (max gap 0.0049 mm) | PASS |
+| One closed body | 1 solid, no separate bodies seam | Render shows one continuous body; model report: 1 component, watertight, genus 30, 30 through-holes, raw zero-area 0 / edges >2 0 | PASS |
+| D67 drawing sheet | 4 views, dimensions from D67, 30 holes, BOM 1 moulded vest | FRONT/BACK/SIDE/TOP present; 30 hole outlines; 8 dimensions; BOM item 1 MOULDED_VEST x1; counts holes 30 (15+15), bead 30 fused, bodies 1 | PASS |
+| Picture quality notes | — | Gold bead tint is patchy on full views (some rims green with scattered orange); close-up sub-line clipped at right; no effect on shape | PASS (cosmetic notes) |
+
+Shape-only judgement: PASS. D67 is the accepted D65 vest shape as ONE closed solid body with all 30 bead rims fused into the gel wall; the shape agrees with the accepted D65 assembly and is consistent with the reference vest design within the known limits (no hardware rings, no pendant, stylised geometry).
