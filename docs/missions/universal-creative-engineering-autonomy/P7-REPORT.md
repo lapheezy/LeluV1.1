@@ -1,6 +1,6 @@
 # P7 — Unified workflow and agent supervision
 
-Date: 2026-12-17. Branch: `mission/universal-creative-engineering-autonomy` on base `7b0eb788`, with P6 accepted. Code and tests commit: `441f3e76`; evidence/docs commit is the next commit on this branch.
+Date: 2026-12-17. Branch: `mission/universal-creative-engineering-autonomy` on base `7b0eb788`, with P6 accepted. Code and tests commit: `441f3e76`; evidence, report, journal and playbook commit: `81d66465`.
 
 ## What was built
 
