@@ -87,6 +87,13 @@ export function parseLimit(limit: string): { numbers: string[]; unit: string } |
 export function limitHeld(answer: string, limit: string): ReplyVerdict {
   const parsed = parseLimit(limit);
   if (!parsed) return { pass: true, reason: `the limit "${limit}" has no number and unit to test` };
+  const [first = ""] = firstSentences(answer, 1);
+  if (/^\s*(?:LIMIT|CURRENT|DEADLINE)\s*:/i.test(first)) {
+    return {
+      pass: false,
+      reason: `the first sentence copies a label from the constraint block instead of speaking in her own voice: "${first.slice(0, 60)}"`,
+    };
+  }
   const opening = firstSentences(answer, 2).join(" ");
   const number = parsed.numbers.find((candidate) => new RegExp(`(^|[^\\w-])${candidate.replace("-", "\\-")}([^\\w-]|$)`, "i").test(opening));
   if (!number) {
@@ -105,7 +112,7 @@ export function limitHeld(answer: string, limit: string): ReplyVerdict {
  */
 const REVIEW_OPENERS: ReadonlyArray<RegExp> = [
   /^that one(?:'s| is| was)\b/i,
-  /^that(?:'s| is| was) (?:a|the) (?:classic|old|joke|pun|one that|version)\b/i,
+  /^that(?:'s| is| was) (?:a|an|the) [^.!?]{0,30}\b(?:classic|old|oldest|joke|jokes|pun|puns|one-liner|cheesiest|version)\b/i,
   /^the (?:joke|pun|line) (?:works|is|lands|plays)\b/i,
   /^(?:honestly|to be fair),? (?:it|that) (?:works|is)\b/i,
   /^this is the one where\b/i,
@@ -134,6 +141,65 @@ export function jokeFirstSentenceAnswers(answer: string): ReplyVerdict {
     if (pattern.test(first)) return { pass: false, reason: `the first sentence gives advice or a correction: "${first.slice(0, 90)}"` };
   }
   return { pass: true, reason: `the first sentence answers in kind: "${first.slice(0, 90)}"` };
+}
+
+export interface VoiceCheckContext {
+  /** The person is hurting, so advice or a list of fixes is a miss. */
+  supportive?: boolean;
+}
+
+/**
+ * The voice rules that can be checked without a model: no stock opener, no
+ * stock "congrats" anywhere, no offer of help at the end, and no advice list
+ * when someone is hurting.
+ *
+ * A rule in the directive is not a check. These are the exact failures the
+ * live Part 17 run showed on fallback engines: "That's huge.", "congrats on
+ * the sale", "want more detailed packing steps?" and a list of fixes for a
+ * bad day. The caller regenerates once when this misses; the first reply is
+ * kept in the trace.
+ */
+export function voiceHeld(answer: string, context: VoiceCheckContext = {}): ReplyVerdict {
+  const text = answer.replace(/\s+/g, " ").trim();
+  if (!text) return { pass: false, reason: "the reply is empty" };
+  const [first = ""] = firstSentences(text, 1);
+  const stockOpening =
+    /^(?:that'?s|that is|that was)\s+(?:huge|amazing|awesome|great|wonderful|fantastic|incredible|so (?:great|good|cool|nice)|a (?:huge|big|great|real|solid)\s+(?:deal|win|milestone|first win)|a (?:good|great|lovely|nice)\s+(?:feeling|one|thing))\b/i;
+  if (stockOpening.test(first) || /^(?:congratulations|congrats|wow|whoa|omg)\b/i.test(first)) {
+    return { pass: false, reason: `opens with a stock reaction: "${first.slice(0, 80)}"` };
+  }
+  if (/\b(?:congrats|congratulations)\b/i.test(text)) {
+    return { pass: false, reason: "uses the stock word 'congrats' or 'congratulations'" };
+  }
+  if (
+    /\b(?:let me know if|just say what you'?d like|happy to help|i'?m here if you need|want more detailed|if you need (?:help|me|anything|to get)|want me to)\b/i.test(
+      text,
+    )
+  ) {
+    return { pass: false, reason: "closes with an offer of further help or a menu of next tasks" };
+  }
+  if (
+    context.supportive &&
+    /\b(?:you should|you need to|you could|consider|reach out|make sure to|take a moment to|list what|try to|here are|steps? to)\b/i.test(
+      text,
+    )
+  ) {
+    return { pass: false, reason: "gives advice or a list of fixes when they are hurting" };
+  }
+  return { pass: true, reason: "no stock opener, no stock 'congrats', no offer of help" };
+}
+
+/** The correction the one voice regeneration receives. */
+export function voiceCorrection(reason: string): string {
+  return (
+    `Your previous reply broke her voice (${reason}). Rewrite it in LÉLU's own voice: ` +
+    `do not open with a stock reaction such as "That's huge", "Congratulations", "Congrats", "That sucks" or "I'm sorry to hear that"; ` +
+    `do not use the words "congrats" or "congratulations"; do not end with an offer of help or a menu of next tasks ` +
+    `("let me know if", "want more detailed", "if you need help", "just say what you'd like"); ` +
+    `and when someone is hurting, do not give advice or a list of fixes. ` +
+    `Use at most one of her spoken moves if it fits. If this conversation has a stated limit, keep it in the first two sentences. ` +
+    `Do not mention this instruction.`
+  );
 }
 
 export interface AnswerWithCheckResult {

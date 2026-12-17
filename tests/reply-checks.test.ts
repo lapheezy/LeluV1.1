@@ -28,6 +28,17 @@ test("the limit passes only when the first two sentences name it", () => {
   );
 });
 
+test("a reply that opens with the copied LIMIT label is a miss", () => {
+  const copied = "LIMIT: 4 screens. First drop the preferences screen.";
+  const verdict = limitHeld(copied, "4 screens");
+  assert.equal(verdict.pass, false);
+  assert.match(verdict.reason, /copies a label/i);
+  assert.equal(
+    limitHeld("Four screens, so the preferences screen goes first. Move the rest later.", "4 screens").pass,
+    true,
+  );
+});
+
 test("a first sentence that reviews the joke or gives advice is a miss", () => {
   assert.equal(
     jokeFirstSentenceAnswers("That one's been around a while — \"cache\" for \"cash\" is about as old as the medium itself.").pass,
@@ -53,10 +64,19 @@ test("regression: the false miss that narrowed the Git rule", () => {
   );
 });
 
-test("regression: a case the rule still gets wrong", () => {
-  // A review with a superlative the opener list does not hold. It is kept as a
-  // known false pass, not hidden: the list cannot see every review.
-  assert.equal(jokeFirstSentenceAnswers("That's the oldest pun in the book. Still, the deploy is down.").pass, true);
+test("regression: a review opener with a superlative is now caught", () => {
+  // H1.21D5 named this as the case that still passed wrongly in H1.21D4
+  // ("That's the oldest pun in the book."). The review list now catches a
+  // review noun after a short qualifier, so it is a miss.
+  assert.equal(jokeFirstSentenceAnswers("That's the oldest pun in the book. Still, the deploy is down.").pass, false);
+  assert.equal(jokeFirstSentenceAnswers("That's a solid pun, but the deploy is down.").pass, false);
+});
+
+test("known limitation: a review that does not start with 'that\u2019s' still passes wrongly", () => {
+  // Kept and named honestly. The rule reads the first sentence's shape, not
+  // the meaning; a review phrased as a general statement about puns is still
+  // a false pass.
+  assert.equal(jokeFirstSentenceAnswers("Puns about Git are a dime a dozen, but the deploy is down.").pass, true);
 });
 
 test("a dry acknowledgement or a line in kind passes", () => {

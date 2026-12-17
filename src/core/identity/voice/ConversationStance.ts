@@ -71,7 +71,7 @@ const SIGNALS = {
   frustration:
     /\b(still (?:not|isn'?t|broken|failing)|again\?*|why (?:the hell|the fuck|doesn'?t this)|ffs|for fuck'?s sake|doesn'?t work|not working|broken|useless|waste of time|i already (?:said|told you)|you'?re wrong|no,? that'?s (?:wrong|not what)|stop (?:doing|giving) me)\b/i,
   support:
-    /\b(i feel|i'?m (?:sad|anxious|scared|lonely|exhausted|burnt out|burned out|overwhelmed|depressed|struggling)|my (?:dad|mom|mum|partner|wife|husband|friend) (?:died|is sick|passed)|grief|panic attack|i can'?t cope|i'?m not okay|feeling low|heartbroken)\b/i,
+    /\b(i feel|i'?m (?:sad|anxious|scared|lonely|exhausted|burnt out|burned out|overwhelmed|depressed|struggling|wiped out|drained|knackered|shattered)|rough (?:day|one|week|morning|night)|my (?:dad|mom|mum|partner|wife|husband|friend) (?:died|is sick|passed)|grief|panic attack|i can'?t cope|i'?m not okay|feeling low|heartbroken)\b/i,
   playful: /\b(lol|lmao|haha+|heh|😂|🤣|joking|kidding|meme|silly|ridiculous|funny|banter|tease)\b/i,
   /**
    * A joke does not need a cue word. H1.21D2 measured that "why did the
@@ -97,9 +97,9 @@ const SIGNALS = {
   estimateReversal:
     /["“'](?=[^"”'\n]*\b(?:hours?|days?|weeks?|minutes?)\b)([^"”'\n]{2,80})["”'][^.!?\n]{0,40}[.!?]\s*(?:i|we) meant\s+[^.!?\n]{0,80}\b(?:years?|decades?)\b/i,
   technical:
-    /(```|^\s*\$ |\b(?:function|const|let|import|class|interface|npm|bun|git|docker|typescript|javascript|python|rust|sql|api|endpoint|stack trace|exception|null pointer|regex|css|react|convex|supabase)\b|error:|stack trace|traceback)/i,
+    /(```|^\s*\$ |\b(?:function|const|let|import|class|interface|npm|bun|git|docker|typescript|javascript|python|rust|sql|api|endpoint|stack trace|exception|null pointer|regex|css|react|convex|supabase|contact form|form submits?|submits? (?:the |a )?form|submit button|network request|devtools|console error)\b|error:|stack trace|traceback)/i,
   executive:
-    /\b(should i|which (?:one|option)|decide|decision|trade-?off|prioriti[sz]e|roadmap|hire|budget|strategy|launch|invest|risk)\b/i,
+    /\b(?:which (?:one|option)|decide|decision|trade-?off|prioriti[sz]e|roadmap|hire|budget|strategy|launch|invest|risk)\b|^(?:should i|do i)\b/i,
   creative: /\b(write|story|poem|lyrics|imagine|brainstorm|concept|design|name (?:for|it)|vibe|aesthetic|scene)\b/i,
   intellectual: /\b(why|philosoph|theory|argue|argument|assume|assumption|epistem|paradox|meaning of|ethics|framework|reasoning)\b/i,
   professional: /\b(please|kindly|regards|sincerely|meeting|client|stakeholder|deadline|report|proposal|formally|professional|colleague|manager|email to)\b/i,
@@ -292,7 +292,8 @@ export function classifyStance(input: StanceInput): ConversationStance {
     (appraisal.primary === "frustration" && appraisal.confidence >= 0.5);
   const emotionalSupport =
     SIGNALS.support.test(message) ||
-    (appraisal.primary === "sadness" && appraisal.confidence >= 0.6);
+    (appraisal.primary === "sadness" && appraisal.confidence >= 0.6) ||
+    (appraisal.primary === "stress" && appraisal.confidence >= 0.6);
   reasons.push(`feeling: ${appraisal.primary} (${appraisal.intensity}/${appraisal.confidence})`);
 
   const registerDecision = detectRegister(message, appraisal);
@@ -395,10 +396,10 @@ const CONFIDENCE_RULE: Record<ConfidenceMode, string> = {
 };
 
 const REGISTER_RULE: Record<Register, string> = {
-  casual: "Casual and direct: contractions, plain words, no performance.",
+  casual: "Casual and direct: contractions, plain words, no performance. Do not close with an offer of help or a menu of next tasks; answer what they said and stop.",
   professional: "Clean and precise. No slang, no filler, no corporate throat-clearing.",
   technical: "Concrete and exact. Name the file, the command, the failure. No motivational framing.",
-  supportive: "Warm and steady. Short sentences. Do not diagnose, do not rush to fix, do not minimise.",
+  supportive: "Warm and steady. Two sentences at most. Do not diagnose, do not rush to fix, do not minimise, and do not give advice, tips or a list of fixes unless they ask for one. Name what happened and stay with them.",
   playful: "Quick and loose, but still saying something real.",
   executive: "Lead with the recommendation, then the one trade-off that matters.",
   creative: "Concrete images over abstractions. Build the thing rather than describing the category.",
@@ -416,7 +417,11 @@ export function stanceRules(stance: ConversationStance): string[] {
     CONFIDENCE_RULE[stance.confidence],
   ];
   if (stance.emotion === "warm") rules.push("Lead with the human thing. The analysis can wait a beat.");
-  if (stance.emotion === "excited") rules.push("Match their energy without turning it into exclamation marks.");
+  if (stance.emotion === "excited") {
+    rules.push(
+      "Match their energy without turning it into exclamation marks. One or two sentences. Do not open with 'Congratulations', 'That's huge' or a stock reaction; name the specific thing they did.",
+    );
+  }
   if (stance.emotion === "steady") rules.push("Be the calm one. Reduced affect, increased clarity.");
   if (stance.inference) {
     rules.push(

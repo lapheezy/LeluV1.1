@@ -27,6 +27,9 @@ export interface RevoiceResult {
 /** Opening postures that are never LÉLU. */
 const LEADING_PATTERNS: readonly RegExp[] = [
   /^\s*(?:>\s*)?(?:\*\*)?(?:certainly|of course|absolutely|sure thing|great question|that'?s a great question|good question|happy to help|i'?d be (?:happy|glad) to help|i'?d be (?:happy|glad) to|i can help with that|let me help you with that|as an ai(?: language)? model|as a large language model)(?:\*\*)?\s*[!,.:;—–-]+\s*/i,
+  // Stock reactions a fallback engine opens with before saying anything real.
+  /^\s*(?:>\s*)?(?:\*\*)?(?:that'?s|that is|that was)\s+(?:huge|amazing|awesome|great|wonderful|fantastic|incredible|a (?:huge|big|great|real|solid)\s+(?:deal|win|milestone|first win)|a (?:good|great|lovely|nice)\s+(?:feeling|one|thing))\b(?:\*\*)?\s*[!,.:;—–-]*\s*/i,
+  /^\s*(?:>\s*)?(?:\*\*)?(?:congratulations|congrats|wow|whoa)\b(?:\*\*)?\s*[!,.:;—–-]*\s*/i,
   /^\s*(?:>\s*)?(?:\*\*)?sure(?:\*\*)?\s*[,—–-]\s+(?=\S{25,})/i,
 ];
 
@@ -39,6 +42,9 @@ const TRAILING_PATTERNS: readonly RegExp[] = [
 const MID_TEXT_PATTERNS: readonly RegExp[] = [
   /(?:^|(?<=[.!?]\s))as an ai(?: language)? model,?\s*/gi,
   /(?:^|(?<=[.!?]\s))as a (?:helpful|large language) (?:assistant|model),?\s*/gi,
+  // "right — so selling that lamp is a huge step, congrats!" keeps the real
+  // sentence and drops only the stock clause.
+  /(?:,\s*|\s[—–-]\s*)\b(?:congrats|congratulations)\b(?:\s+on [^,.!?\n]+)?/gi,
 ];
 
 /** Words used to find boilerplate in finished text (metrics + guard). */

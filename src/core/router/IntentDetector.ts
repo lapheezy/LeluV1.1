@@ -104,6 +104,12 @@ export default class IntentDetector {
       /\b(?:start|begin|kick\s*off|work\s+on|working\s+on|make|build|create|design|develop|organi[sz]e|plan|add|extend|expand|continue|resume|scope|want|need|would\s+like|thinking\s+about)\b/i;
     const continuationReference =
       /\b(?:it|that|this|them|those|these|the\s+(?:collection|idea|design|plan|brief|series|line|campaign))\b/i;
+    // "how do i make it shorter?" is advice about a standup, not a project
+    // edit. The modification gate below used to claim it (`make` + `it`) and
+    // when no provider answered, ProjectResolver created a project card from
+    // the question. A how-to question goes to chat unless another project
+    // rule above already matched it.
+    const asksHowTo = /\b(?:how|what)\s+(?:do|should|can|could|would)\s+(?:i|we|you)\b/i.test(text);
 
     if (
       // "I have an idea for a pendant collection."
@@ -113,7 +119,8 @@ export default class IntentDetector {
       (/\b(?:start|continue|resume|carry\s+on)\b/i.test(text) && continuationReference.test(text)) ||
       // "make it larger", "add three more designs" — a modification of
       // something already under discussion.
-      (/\b(?:make|add|change|update|expand|extend|increase|reduce)\b/i.test(text) &&
+      (!asksHowTo &&
+        /\b(?:make|add|change|update|expand|extend|increase|reduce)\b/i.test(text) &&
         continuationReference.test(text)) ||
       // A bare directive that sets an attribute on whatever is being
       // worked on: "use platinum", "switch to silver", "go with the

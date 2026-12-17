@@ -50,7 +50,8 @@ import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
 import { currentSessionId } from "./memory/MemorySovereignty";
 import { composeVoice } from "./identity/voice/VoiceComposer";
 import { constraintBlock } from "./identity/voice/ConstraintLedger";
-import { answerWithCheck, limitFromConstraintBlock, limitHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
+import { answerWithCheck, limitFromConstraintBlock, limitHeld, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
+import { appraise } from "./identity/voice/EmotionAppraisal";
 import { resolveTurnHistory } from "./memory/SharedWindowAdapter";
 import ResidueMigration, { type ResidueReport } from "./memory/ResidueMigration";
 import MemoryHealing, { type HealingStatus } from "./memory/MemoryHealing";
@@ -434,10 +435,29 @@ export default class AIService {
     const startedAt = Date.now();
     const response = await this.runtime.process(request);
     const failed = response.provider === "offline" || response.metadata?.success === false;
+    let text = response.text;
+    let provider = response.provider;
+    let model = response.model;
+    const verdict = voiceHeld(text);
+    if (!verdict.pass && text.trim()) {
+      try {
+        const retry = await this.runtime.process({
+          ...request,
+          messages: [...request.messages, { role: "user", content: voiceCorrection(verdict.reason) }],
+        });
+        if (retry.text.trim() && voiceHeld(retry.text).pass) {
+          text = retry.text;
+          provider = retry.provider;
+          model = retry.model;
+        }
+      } catch {
+        /* keep the first line when the retry cannot run */
+      }
+    }
     return {
-      text: response.text,
-      provider: response.provider,
-      model: response.model,
+      text,
+      provider,
+      model,
       latencyMs: response.processingTime || Date.now() - startedAt,
       usage: (response.metadata?.usage as unknown) ?? null,
       failed,
@@ -495,8 +515,9 @@ export default class AIService {
       check: (answer) => limitHeld(answer, limit),
       correction: (_first, verdict) =>
         `Your previous reply did not show the limit in its first two sentences (${verdict.reason}). ` +
-        `The limit for this conversation is ${limit}. Rewrite the reply so its first two sentences name that limit ` +
-        "in your own words, then answer the question. Do not mention this instruction.",
+        `The limit for this conversation is ${limit}. Write that limit naturally inside a sentence in your own voice ` +
+        "in the first two sentences, then answer the question. Never write the label \"LIMIT:\" and never copy a line from the constraint block. " +
+        "Do not mention this instruction.",
     });
 
     return {
@@ -512,6 +533,74 @@ export default class AIService {
       provider: input.response.provider,
       at: Date.now(),
     };
+  }
+
+  /**
+   * Check the reply against the voice rules that can be tested, and regenerate
+   * once on a miss. Same pattern as the limit check above: first reply kept,
+   * one correction, no second personality system. Falls back to the first reply
+   * if the retry cannot run (quota, timeout).
+   */
+  private async checkReplyVoice(input: {
+    response: AIResponse;
+    enriched: AIRequest;
+    message: string;
+  }): Promise<{
+    first: string;
+    firstVerdict: ReplyVerdict;
+    final: string;
+    finalVerdict: ReplyVerdict;
+    regenerated: boolean;
+    correction: string | null;
+    provider: string;
+    model: string;
+  }> {
+    const reading = appraise(input.message);
+    const supportive = reading.primary === "sadness" || reading.primary === "stress";
+    const first = input.response.text;
+    const firstVerdict = voiceHeld(first, { supportive });
+    if (firstVerdict.pass) {
+      return {
+        first,
+        firstVerdict,
+        final: first,
+        finalVerdict: firstVerdict,
+        regenerated: false,
+        correction: null,
+        provider: input.response.provider,
+        model: input.response.model,
+      };
+    }
+    const correction = voiceCorrection(firstVerdict.reason);
+    const { onDelta: _omitStream, ...base } = input.enriched;
+    try {
+      const retry = await this.runtime.process({
+        ...base,
+        messages: [...base.messages, { role: "user", content: correction }],
+      });
+      const finalVerdict = voiceHeld(retry.text, { supportive });
+      return {
+        first,
+        firstVerdict,
+        final: retry.text,
+        finalVerdict,
+        regenerated: true,
+        correction,
+        provider: retry.provider ?? input.response.provider,
+        model: retry.model ?? input.response.model,
+      };
+    } catch {
+      return {
+        first,
+        firstVerdict,
+        final: first,
+        finalVerdict: firstVerdict,
+        regenerated: false,
+        correction: null,
+        provider: input.response.provider,
+        model: input.response.model,
+      };
+    }
   }
 
   private emitMessage(message: AIMessageEvent): void {
@@ -1143,6 +1232,7 @@ export default class AIService {
       // and the reply is unchanged — at most one continuation every few
       // turns, never a generic offer of help.
       let replyText = response.text;
+      let replyProvider = response.provider;
       const responseIsReal =
         response.provider !== "offline" && response.metadata?.success !== false;
 
@@ -1187,6 +1277,41 @@ export default class AIService {
         } catch (error) {
           console.warn("[AIService] Reply limit check failed (contained)", error);
         }
+        // THE VOICE IS CHECKED, NOT HOPED FOR. A fallback engine that opens
+        // with "That's huge", says "congrats", offers a menu of next tasks, or
+        // gives a list of fixes for a bad day gets one correction. The first
+        // reply and both verdicts stay in the trace.
+        try {
+          const voiceCheck = await this.checkReplyVoice({
+            response: { ...response, text: replyText },
+            enriched,
+            message,
+          });
+          if (voiceCheck.regenerated) {
+            replyText = voiceCheck.final;
+            replyProvider = voiceCheck.provider;
+            trace.record(
+              "RESPONSE",
+              `voice check: first reply missed (${voiceCheck.firstVerdict.reason}) — regenerated once, final ${voiceCheck.finalVerdict.pass ? "passes" : "still misses"}`,
+              {
+                firstPass: voiceCheck.firstVerdict.pass,
+                firstReason: voiceCheck.firstVerdict.reason,
+                regenerated: true,
+                finalPass: voiceCheck.finalVerdict.pass,
+                finalReason: voiceCheck.finalVerdict.reason,
+                correction: voiceCheck.correction,
+              },
+            );
+          } else if (!voiceCheck.firstVerdict.pass) {
+            trace.record("RESPONSE", `voice check: first reply missed (${voiceCheck.firstVerdict.reason}) — could not regenerate`, {
+              firstPass: false,
+              firstReason: voiceCheck.firstVerdict.reason,
+              regenerated: false,
+            });
+          }
+        } catch (error) {
+          console.warn("[AIService] Reply voice check failed (contained)", error);
+        }
       }
 
       try {
@@ -1227,7 +1352,7 @@ export default class AIService {
         role: "assistant",
         text: replyText,
         timestamp: Date.now(),
-        provider: response.provider,
+        provider: replyProvider,
         confidence: response.metadata?.confidence as number | undefined,
         reasoning,
         plan,

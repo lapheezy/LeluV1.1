@@ -793,7 +793,13 @@ export default class TurnBridge {
       now: at,
     });
 
+    // A continuation follows work that actually happened. An ordinary chat
+    // reply with no plan or action used to get a pending project question
+    // appended ("Still unresolved: Fashion is active…"), which read as a
+    // system note glued to her voice. No work, no continuation.
+    const didWork = planSteps.length > 0 || Boolean(input.plan?.goal);
     const eligible =
+      didWork &&
       continuation.worthRaising &&
       this.state.turnsSinceContinuation >= CONTINUATION_TURN_GAP &&
       at - this.state.lastContinuationAt > CONTINUATION_GAP_MS &&

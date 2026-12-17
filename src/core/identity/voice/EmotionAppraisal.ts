@@ -91,7 +91,7 @@ const SIGNALS: readonly Signal[] = [
   {
     id: "stress",
     pattern:
-      /\b(?:overwhelmed|burnt out|burned out|can'?t cope|can'?t keep up|too much (?:on|right now)|panicking|panic attack|spirall?ing|exhausted|no time|deadline (?:is|was) (?:today|tomorrow)|everything at once)\b/i,
+      /\b(?:overwhelmed|burnt out|burned out|can'?t cope|can'?t keep up|too much (?:on|right now)|panicking|panic attack|spirall?ing|exhausted|wiped out|drained|knackered|shattered|running on empty|at the end of my rope|rough (?:day|one|week|morning|night)|no time|deadline (?:is|was) (?:today|tomorrow)|everything at once)\b/i,
     weight: 0.8,
     mode: "steady",
   },
@@ -133,7 +133,7 @@ const SIGNALS: readonly Signal[] = [
   {
     id: "excitement",
     pattern:
-      /\b(?:finally|it works|it worked|we did it|shipped|launched|yes+!|let'?s go|can'?t wait|so good|amazing|incredible)\b|!{2,}/i,
+      /\b(?:finally|it works|it worked|we did it|shipped|launched|yes+!|let'?s go|can'?t wait|so good|amazing|incredible|sold my first|first sale|guess what|good news|got the job|i did it|we won|big win|so happy|so excited|proud of myself)\b|!{2,}/i,
     weight: 0.7,
     mode: "match",
   },

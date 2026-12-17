@@ -1,0 +1,301 @@
+/**
+ * H1.21D5 — real chat turns, her voice, and a conversation she starts herself.
+ *
+ * Runs in the real app with no account: three ordinary topics in one thread,
+ * then waits for the existing PersistentRuntime tick to start a new thread from
+ * the recent chat memory after the quiet window. Every reply, screenshot,
+ * voice composition and record is written under docs/missions/h1.21d5/.
+ */
+import { chromium } from "playwright";
+import { writeFileSync } from "node:fs";
+
+const OUT = "docs/missions/h1.21d5";
+const URL = "http://127.0.0.1:5173/";
+
+const TOPICS = [
+  {
+    id: "project-question",
+    label: "plain question about a project",
+    prompt:
+      "quick question about my portfolio site — the contact page sends nothing when someone submits the form. what should I look at first?",
+    shot: "chat-1-project.png",
+  },
+  {
+    id: "bad-day",
+    label: "a bad day",
+    prompt: "today was rough. my landlord raised the rent and I'm completely wiped out.",
+    shot: "chat-2-bad-day.png",
+  },
+  {
+    id: "small-win",
+    label: "a small win",
+    prompt: "guess what — I sold my first piece today! someone actually bought the little lamp I made.",
+    shot: "chat-3-small-win.png",
+  },
+];
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The optional sign-in card is not used in this run; hide it for clean proof shots. */
+async function hideSignInGate() {
+  await page.evaluate(() => {
+    document.querySelectorAll("[data-lelu-signin-gate]").forEach((element) => element.remove());
+  });
+}
+
+async function shot(path) {
+  await hideSignInGate();
+  await sleep(300);
+  await page.screenshot({ path });
+}
+
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await context.newPage();
+page.on("console", (message) => {
+  if (/error/i.test(message.type())) console.log("[console]", message.text().slice(0, 220));
+});
+
+async function activeSnapshot() {
+  return page.evaluate(async () => {
+    const mod = await import("/src/core/multichat/MultiChatStore.ts");
+    const store = mod.default.getInstance();
+    const active = store.getActive();
+    const shape = (message) => ({
+      id: message.id,
+      role: message.role,
+      text: message.text,
+      timestamp: message.timestamp,
+      provider: message.provider ?? null,
+    });
+    return {
+      activeId: store.getActiveId(),
+      activeTitle: active?.title ?? null,
+      conversations: store.list().map((conversation) => ({
+        id: conversation.id,
+        title: conversation.title,
+        tags: conversation.tags,
+        updatedAt: conversation.updatedAt,
+        messages: conversation.messages.map(shape),
+      })),
+    };
+  });
+}
+
+async function voiceFor(prompt) {
+  return page.evaluate(async (text) => {
+    const voiceMod = await import("/src/core/identity/voice/VoiceComposer.ts");
+    const stanceMod = await import("/src/core/identity/voice/ConversationStance.ts");
+    const profileMod = await import("/src/core/identity/voice/LinguisticProfile.ts");
+    const profile = profileMod.default.getInstance();
+    const state = profile.getState();
+    const composition = voiceMod.composeVoice({ prompt: text });
+    return {
+      stance: composition.stance,
+      rules: stanceMod.stanceRules(composition.stance),
+      directive: composition.text,
+      adoptedMoves: state.expressions
+        .filter((expression) => expression.adopted && expression.status !== "retired")
+        .map((expression) => expression.text),
+      bannedPhrases: state.bannedPhrases,
+      dials: Object.fromEntries(
+        Object.entries(state.dials).map(([dial, value]) => [dial, value.value]),
+      ),
+    };
+  }, prompt);
+}
+
+async function sendAndWait(text) {
+  const before = await activeSnapshot();
+  const beforeConv = before.conversations.find((conversation) => conversation.id === before.activeId);
+  const beforeAssistant = beforeConv?.messages.filter((message) => message.role === "assistant").length ?? 0;
+  const sentAt = Date.now();
+
+  const input = page.getByPlaceholder(/Talk to L[ÉE]LU/i).first();
+  await input.waitFor({ state: "visible", timeout: 60_000 });
+  await input.click();
+  await input.fill(text);
+  await sleep(400);
+  const send = page.getByRole("button", { name: /^send$/i }).first();
+  if (await send.count()) await send.click();
+  else await input.press("Enter");
+  console.log(`sent at ${new Date(sentAt).toISOString()}: ${text.slice(0, 70)}`);
+
+  const deadline = Date.now() + 180_000;
+  while (Date.now() < deadline) {
+    await sleep(2500);
+    const snap = await activeSnapshot();
+    const conv = snap.conversations.find((conversation) => conversation.id === before.activeId);
+    const assistants = conv?.messages.filter(
+      (message) => message.role === "assistant" && message.timestamp >= sentAt - 1500 && message.text.trim(),
+    ) ?? [];
+    if (assistants.length > 0 && (conv?.messages.filter((m) => m.role === "assistant").length ?? 0) > beforeAssistant) {
+      await sleep(2500);
+      const settled = await activeSnapshot();
+      return { sentAt, snap: settled };
+    }
+  }
+  throw new Error(`no reply arrived for: ${text.slice(0, 60)}`);
+}
+
+await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 120_000 });
+await sleep(20_000);
+await page.keyboard.press("Escape");
+await sleep(1200);
+await hideSignInGate();
+
+const input = page.getByPlaceholder(/Talk to L[ÉE]LU/i).first();
+await input.waitFor({ state: "visible", timeout: 60_000 });
+console.log("chat input visible; starting real turns");
+
+const run = {
+  mission: "H1.21D5",
+  url: URL,
+  startedAt: Date.now(),
+  signedIn: false,
+  topics: [],
+  selfInitiation: null,
+  selfInitiationReply: null,
+  failures: [],
+};
+
+let threadId = (await activeSnapshot()).activeId;
+const threeTurnStart = Date.now();
+
+for (const topic of TOPICS) {
+  const voice = await voiceFor(topic.prompt);
+  const { sentAt, snap } = await sendAndWait(topic.prompt);
+  const conversation = snap.conversations.find((item) => item.id === threadId) ?? snap.conversations.find((item) => item.id === snap.activeId);
+  const userMessage = [...conversation.messages].reverse().find((m) => m.role === "user" && m.timestamp >= sentAt - 1500);
+  const reply = [...conversation.messages].reverse().find((m) => m.role === "assistant" && m.timestamp >= sentAt - 1500);
+  const text = reply?.text ?? "";
+  const movesUsed = voice.adoptedMoves.filter((move) => {
+    if (move.split(/\s+/).length > 4) return false;
+    return text.toLowerCase().includes(move.toLowerCase().replace(/[.!?]+$/, ""));
+  });
+  await shot(`${OUT}/${topic.shot}`);
+  const entry = {
+    id: topic.id,
+    label: topic.label,
+    prompt: topic.prompt,
+    sentAt,
+    conversationId: conversation.id,
+    conversationTitle: conversation.title,
+    userMessage,
+    reply,
+    replyText: text,
+    provider: reply?.provider ?? null,
+    voice: {
+      register: voice.stance.register,
+      length: voice.stance.length,
+      humor: voice.stance.humor,
+      challenge: voice.stance.challenge,
+      followUp: voice.stance.followUp,
+      emotion: voice.stance.emotion,
+      confidence: voice.stance.confidence,
+      emotionalSupport: voice.stance.emotionalSupport,
+      frustrationDetected: voice.stance.frustrationDetected,
+      reasons: voice.stance.reasons,
+      rules: voice.rules,
+      adoptedMoves: voice.adoptedMoves,
+      movesUsedInReply: movesUsed,
+      bannedPhrases: voice.bannedPhrases,
+      dials: voice.dials,
+      directiveChars: voice.directive.length,
+    },
+    screenshot: `${OUT}/${topic.shot}`,
+  };
+  run.topics.push(entry);
+  console.log(`reply ${topic.id}: [${reply?.provider ?? "?"}] ${text.slice(0, 220).replace(/\n/g, " ")}`);
+  console.log(`  register=${voice.stance.register} humor=${voice.stance.humor} emotion=${voice.stance.emotion} moves=${movesUsed.join(",") || "none"}`);
+}
+
+// Wait for the app's own PersistentRuntime tick to start a thread from the
+// recent chat memory after the quiet window.
+const selfStart = Date.now();
+console.log("waiting for the app to start a conversation on its own...");
+let selfRecord = null;
+let selfSnap = null;
+const selfDeadline = Date.now() + 260_000;
+while (Date.now() < selfDeadline) {
+  await sleep(4000);
+  const records = await page.evaluate(async () => {
+    const mod = await import("/src/core/proactive/SelfInitiatedThread.ts");
+    return mod.default.getInstance().list();
+  });
+  const delivered = [...records].reverse().find((record) => record.at >= selfStart && record.status === "delivered");
+  const failed = [...records].reverse().find((record) => record.at >= selfStart && record.status === "failed");
+  if (failed && !delivered) {
+    run.failures.push({ kind: "self-initiation", record: failed });
+    selfRecord = failed;
+    break;
+  }
+  if (delivered) {
+    selfRecord = delivered;
+    await sleep(3000);
+    selfSnap = await activeSnapshot();
+    break;
+  }
+}
+
+if (selfRecord) {
+  await shot(`${OUT}/self-initiated.png`);
+  run.selfInitiation = {
+    record: selfRecord,
+    activeAtAppearance: selfSnap
+      ? {
+          activeId: selfSnap.activeId,
+          activeTitle: selfSnap.activeTitle,
+          activeMessages: selfSnap.conversations.find((c) => c.id === selfSnap.activeId)?.messages ?? [],
+          conversations: selfSnap.conversations.map((c) => ({
+            id: c.id,
+            title: c.title,
+            messageCount: c.messages.length,
+            tags: c.tags,
+          })),
+        }
+      : null,
+    screenshot: `${OUT}/self-initiated.png`,
+  };
+  console.log(`self-initiated record: status=${selfRecord.status} conv=${selfRecord.conversationId}`);
+  console.log(`self-initiated text: ${selfRecord.text}`);
+  console.log(`self-initiated active: ${selfSnap?.activeTitle} messages=${selfSnap?.conversations.find((c) => c.id === selfSnap.activeId)?.messages.length}`);
+
+  if (selfRecord.status === "delivered") {
+    // A reply from the user must continue the new thread normally.
+    const beforeReply = await activeSnapshot();
+    const selfConv = beforeReply.conversations.find((c) => c.id === beforeReply.activeId);
+    const selfConvId = selfConv?.id ?? selfRecord.conversationId;
+    const { sentAt, snap } = await sendAndWait(
+      "it's a tiny ceramic lamp with a wobbly shade, and someone in another city bought it.",
+    );
+    const conv = snap.conversations.find((c) => c.id === selfConvId) ?? snap.conversations.find((c) => c.id === snap.activeId);
+    await shot(`${OUT}/self-initiated-reply.png`);
+    run.selfInitiationReply = {
+      conversationId: conv?.id ?? null,
+      conversationTitle: conv?.title ?? null,
+      userMessage: [...(conv?.messages ?? [])].reverse().find((m) => m.role === "user" && m.timestamp >= sentAt - 1500) ?? null,
+      reply: [...(conv?.messages ?? [])].reverse().find((m) => m.role === "assistant" && m.timestamp >= sentAt - 1500) ?? null,
+      messages: conv?.messages ?? [],
+      screenshot: `${OUT}/self-initiated-reply.png`,
+    };
+    console.log(`self-initiated reply: [${run.selfInitiationReply.reply?.provider ?? "?"}] ${(run.selfInitiationReply.reply?.text ?? "").slice(0, 220).replace(/\n/g, " ")}`);
+  }
+} else {
+  run.failures.push({ kind: "self-initiation", reason: "no delivered record within 260s" });
+  await shot(`${OUT}/self-initiated-missing.png`);
+  console.log("no self-initiated thread arrived in 260s");
+}
+
+const finalSnap = await activeSnapshot();
+run.finalConversations = finalSnap.conversations.map((conversation) => ({
+  id: conversation.id,
+  title: conversation.title,
+  tags: conversation.tags,
+  messages: conversation.messages,
+}));
+run.finishedAt = Date.now();
+writeFileSync(`${OUT}/app-run.json`, JSON.stringify(run, null, 2));
+console.log("wrote app-run.json; conversations:", run.finalConversations.map((c) => `${c.title}(${c.messages.length})`).join(" | "));
+
+await browser.close();

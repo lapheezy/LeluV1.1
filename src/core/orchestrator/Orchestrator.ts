@@ -67,6 +67,27 @@ type OrchestratorListener = (event: {
 
 // ---------- ORCHESTRATOR ----------
 
+/**
+ * Does this read like a multi-step job rather than a question?
+ *
+ * "what should I look at first?" is a question, not a sequence. The old
+ * `\b(first|second|third|finally)\b` pattern matched the word "first" at the
+ * end of that question and sent an ordinary chat turn into task planning.
+ * A sequence marker now needs a following action ("first, check the form") or
+ * an explicit "step 1" / "first step".
+ */
+export function isMultiStepRequest(rawRequest: string): boolean {
+  const request = rawRequest.toLowerCase();
+  const textIndicators = [
+    /\b(and then|after that|next|also|while you'?re at it)\b/,
+    /\b(?:first|second|third|finally),?\s+(?:then\s+)?(?:do|check|build|create|write|open|run|add|fix|review|inspect|analy[sz]e|test|deploy|set|make|plan|start)\b/,
+    /\bstep \d+\b|\bfirst step\b/,
+    /\b(prepare|set up|get ready|organize)\b.*\b(for|to)\b/,
+    /\b(analyze|review|audit|inspect|check)\b/,
+  ];
+  return request.length > 200 || textIndicators.some((pattern) => pattern.test(request));
+}
+
 export default class Orchestrator {
   private static instance: Orchestrator | null = null;
   private listeners = new Set<OrchestratorListener>();
@@ -362,17 +383,7 @@ export default class Orchestrator {
   }
 
   private isMultiStepRequest(rawRequest: string, _intent?: { category: string }): boolean {
-    // The patterns are lowercase: "Review the deploy" and "review the
-    // deploy" are the same request. MEASURED (Mission 3): only the
-    // lowercase form matched, so routing changed with the first letter.
-    const request = rawRequest.toLowerCase();
-    const textIndicators = [
-      /\b(and then|after that|next|also|while you'?re at it)\b/,
-      /\b(first|second|third|finally|step \d)\b/,
-      /\b(prepare|set up|get ready|organize)\b.*\b(for|to)\b/,
-      /\b(analyze|review|audit|inspect|check)\b/,
-    ];
-    return request.length > 200 || textIndicators.some((pattern) => pattern.test(request));
+    return isMultiStepRequest(rawRequest);
   }
 
   private engineeringOperation(request: string, category: string): WorkspaceOperation | null {

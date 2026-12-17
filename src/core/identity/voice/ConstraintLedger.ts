@@ -140,7 +140,7 @@ export function constraintBlock(userMessages: readonly string[]): string {
     else lines.push(`- DEADLINE: ${item.value}.`);
   }
   lines.push(
-    "Every reply in this conversation must show the LIMIT in your own words inside the first two sentences, even when you are only reacting to what they said or answering a side question. Then answer. Your answer must work inside every LIMIT above. If you are about to reason from a different number, stop and use the LIMIT instead. If the answer would be the same without the LIMIT, check again: it is probably not answering the question they asked.",
+    "Every reply in this conversation must show the LIMIT in your own words inside the first two sentences, even when you are only reacting to what they said or answering a side question. Write it as part of a normal sentence in your own voice; never copy the block labels (no \"LIMIT:\", \"CURRENT:\" or \"DEADLINE:\"). Then answer. Your answer must work inside every LIMIT above. If you are about to reason from a different number, stop and use the LIMIT instead. If the answer would be the same without the LIMIT, check again: it is probably not answering the question they asked.",
   );
   return lines.join("\n");
 }
