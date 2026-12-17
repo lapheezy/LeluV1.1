@@ -255,12 +255,14 @@ export function chooseLane(
     open.sort(
       (a, b) =>
         /*
-         * A lane that returned an empty choice today is not chosen the same way
-         * again while another model is open (PART 18/19): prefer the model with
-         * no empty choices, then the one that answered most, then the one that
-         * refused least. laneBudget still halves the empty-choice lane's ask if
-         * it is the only one left.
+         * A lane that has answered today beats one that has not (PART 19): a
+         * dead fallback with zero answers must not outrank the lane that has
+         * answered 100 times, even when the answering lane had some empty
+         * choices. Between lanes that have answered, prefer the model with no
+         * empty choices, then the one that answered most, then the one that
+         * refused least. laneBudget still halves an empty-choice lane's ask.
          */
+        Number((b.summary?.ok ?? 0) > 0) - Number((a.summary?.ok ?? 0) > 0) ||
         (a.summary?.emptyChoices ?? 0) - (b.summary?.emptyChoices ?? 0) ||
         (b.summary?.ok ?? 0) - (a.summary?.ok ?? 0) ||
         (a.summary?.failed ?? 0) - (b.summary?.failed ?? 0) ||

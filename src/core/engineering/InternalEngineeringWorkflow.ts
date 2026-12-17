@@ -2659,7 +2659,7 @@ export async function runInternalEngineering(
       return ask("selection", {
         system: SELECTION_SYSTEM,
         /* PART 19: the ask fits 3000 tokens; the retry adds room only if empty. */
-        maxTokens: ASK_FIT_TOKENS + extraTokens,
+        maxTokens: ASK_FIT_TOKENS,
         timeoutMs: 600_000,
         temperature: 0,
         reasoningEffort: "low" as const,
@@ -3889,7 +3889,7 @@ export async function runInternalEngineering(
          */
         return ask("revision", {
           system: IMPLEMENTATION_SYSTEM,
-          maxTokens: Math.min(ASK_FIT_TOKENS, revisionOutputTokens(promptText.length)) + extraTokens,
+          maxTokens: Math.min(ASK_FIT_TOKENS, revisionOutputTokens(promptText.length) + extraTokens),
           timeoutMs: 600_000,
           temperature: 0,
           // A repair is one range; hidden reasoning must not eat the budget.
