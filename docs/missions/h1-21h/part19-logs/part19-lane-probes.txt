@@ -1,0 +1,4 @@
+Groq qwen/qwen3.8-27b: HTTP 200, 647ms, finish stop, content {"ok":true}, completion_tokens 47 (reasoning 39)
+Groq openai/gpt-oss-120b: HTTP 200, 205ms, finish stop, content {"ok":true}, completion_tokens 21 (reasoning 7)
+OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free: HTTP 429, 113ms, Rate limit exceeded: free-models-per-day
+Groq gpt-oss daily tokens after the reset: 198592/200000, 429 TPD until 2026-12-17T17:20:30Z; a 3000-token probe still answered 200, but a 5992-token revision request was refused.
