@@ -231,8 +231,12 @@ export function chooseLane(
   if (open.length > 0) {
     open.sort(
       (a, b) =>
-        /* A lane that returned an empty choice today is not chosen the same way again. */
-        (a.summary?.emptyChoices ?? 0) - (b.summary?.emptyChoices ?? 0) ||
+        /*
+         * A lane that returned an empty choice keeps its place only if it has
+         * answered; laneBudget halves its next ask so it is not asked the same
+         * way again. A dead fallback with no answers today must not outrank a
+         * lane that has answered 30 times.
+         */
         (b.summary?.ok ?? 0) - (a.summary?.ok ?? 0) ||
         (a.summary?.failed ?? 0) - (b.summary?.failed ?? 0) ||
         a.order - b.order,
