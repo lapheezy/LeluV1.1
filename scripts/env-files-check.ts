@@ -8,8 +8,8 @@ const FILES = [".env", ".env.local"];
 
 for (const file of FILES) {
   if (!existsSync(file)) {
-    console.log(`${file}: MISSING`);
-    continue;
+    console.error(`${file}: MISSING`);
+    process.exit(1);
   }
   const lines = readFileSync(file, "utf8").split(/\r?\n/);
   const hits: string[] = [];
