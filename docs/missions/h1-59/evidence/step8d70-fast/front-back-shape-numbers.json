@@ -1,0 +1,38 @@
+{
+  "front": {
+    "d69_width_mm": 468.0,
+    "d69_height_mm": 570.5,
+    "d69_aspect": 0.82,
+    "ref_aspect": 0.709,
+    "ref_width_if_height_570p55_mm": 404.3,
+    "width_excess_mm": 63.7,
+    "width_excess_pct": 13.6,
+    "d69_neck_depth_mm": 34.0,
+    "ref_neck_depth_if_height_570p55_mm": 49.6,
+    "d69_widths_mm": {
+      "5pct": 339.5,
+      "25pct": 391.5,
+      "50pct": 422.5,
+      "75pct": 316.5,
+      "95pct": 467.5
+    }
+  },
+  "back": {
+    "d69_width_mm": 468.0,
+    "d69_height_mm": 570.5,
+    "d69_aspect": 0.82,
+    "ref_aspect": 0.664,
+    "ref_width_if_height_570p55_mm": 378.9,
+    "width_excess_mm": 89.1,
+    "width_excess_pct": 19.0,
+    "d69_neck_depth_mm": 34.0,
+    "ref_neck_depth_if_height_570p55_mm": 54.4,
+    "d69_widths_mm": {
+      "5pct": 339.5,
+      "25pct": 391.5,
+      "50pct": 422.5,
+      "75pct": 316.5,
+      "95pct": 467.5
+    }
+  }
+}

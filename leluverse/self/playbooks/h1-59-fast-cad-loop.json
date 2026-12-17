@@ -48,6 +48,12 @@
    "why": "When the full outer outline must be exact, do not warp or trim the whole solid. Split the accepted STL at x=0, keep the right half, mirror it and union; this gives an exact mirror outline. If the mirrored genus exceeds 30, close the smallest holes with local plugs built from the loop polygons and extruded along the loop normal, keeping 15 front + 15 back holes. Check row error at 8 px/mm (0.125 mm) because 4 px/mm raster rounding is 0.25 mm; report the reference photo outline error and the reference photo's own asymmetry, and state any remaining hole asymmetry."
   },
   {
+   "id": "front-back-match",
+   "title": "Check front and back reference match before claiming the vest is done",
+   "kind": "note",
+   "why": "D69 passed the top view but its front/back silhouette aspect was 0.820 against reference front 0.709 and back 0.664. Compare orthographic front and back views with refpack-02 and refpack-06, measure row error and aspect, and check the conflict with the accepted top-view width before editing. If matching the reference aspect needs a width or height change that breaks the accepted top view or fixed dimensions, state the conflict with numbers instead of breaking the top view."
+  },
+  {
    "id": "export-gate",
    "title": "After one approval: export, one full gate, then commit and push",
    "kind": "note",
