@@ -2,7 +2,7 @@
 date: 2026-12-17
 title: P8 — pendant through the same product workflow, default supervised ceiling fix, six-layer acceptance and final report
 by: Buffy
-commits: c5143135
+commits: c5143135, f0945400
 playbooks: p8-pendant-second-product-acceptance
 ---
 

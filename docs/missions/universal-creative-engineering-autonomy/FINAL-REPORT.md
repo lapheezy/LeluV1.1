@@ -1,6 +1,6 @@
 # Universal Creative & Engineering Autonomy — Final Report
 
-Date: 2026-12-17. Mission branch: `mission/universal-creative-engineering-autonomy` on the connected repository `lapheezy/LeluV1.1`, on top of accepted P7 head `e4471ac4`. P8 code/tests commit: `c5143135c243d8bcbe7ef7a8f0f1889018920e7c`. P8 evidence/report/journal commit: `the next commit on this branch (evidence/report/journal)`.
+Date: 2026-12-17. Mission branch: `mission/universal-creative-engineering-autonomy` on the connected repository `lapheezy/LeluV1.1`, on top of accepted P7 head `e4471ac4`. P8 code/tests commit: `c5143135c243d8bcbe7ef7a8f0f1889018920e7c`. P8 evidence/report/journal commit: `f0945400d159e2b70022d0ad8aee3da033b4414d`.
 
 ## 1. Repositories inspected
 
@@ -26,8 +26,8 @@ Date: 2026-12-17. Mission branch: `mission/universal-creative-engineering-autono
 | --- | --- |
 | Branch | `mission/universal-creative-engineering-autonomy` |
 | P8 code/tests commit | `c5143135c243d8bcbe7ef7a8f0f1889018920e7c` |
-| P8 evidence/report/journal commit | `the next commit on this branch (evidence/report/journal)` |
-| Final branch head | `follow-up SHA-record commit on top of the evidence commit` |
+| P8 evidence/report/journal commit | `f0945400d159e2b70022d0ad8aee3da033b4414d` |
+| Final branch head | follow-up SHA-record commit on top of `f0945400d159e2b70022d0ad8aee3da033b4414d` (the branch HEAD; see `git log -1`) |
 | P7 parent | `e4471ac4` |
 | Push | ordinary `git push` to `origin/mission/universal-creative-engineering-autonomy`; no force-push, no merge of D59 |
 
