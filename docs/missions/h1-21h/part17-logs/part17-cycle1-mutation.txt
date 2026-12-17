@@ -1,0 +1,61 @@
+▶ parseSpatialNavCommand
+  ✖ recognises 'Please, show the spatial bar' as a show command (2.209843ms)
+  ✔ still recognises 'Please show the spatial bar' without a comma (0.305521ms)
+  ✖ recognises 'Please, hide the spatial bar' as a hide command (0.25694ms)
+✖ parseSpatialNavCommand (3.774575ms)
+ℹ tests 3
+ℹ suites 1
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.213857
+
+✖ failing tests:
+
+test at .lelu-runtime/part17-proof/tests/spatialNavCommand.test.ts:1:187
+✖ recognises 'Please, show the spatial bar' as a show command (2.209843ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== true
+  
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/part17-proof/tests/spatialNavCommand.test.ts:7:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .lelu-runtime/part17-proof/tests/spatialNavCommand.test.ts:1:481
+✖ recognises 'Please, hide the spatial bar' as a hide command (0.25694ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== false
+  
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/part17-proof/tests/spatialNavCommand.test.ts:15:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT_CODE=1

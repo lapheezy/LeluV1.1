@@ -1,0 +1,17 @@
+commit bc867dcef19fc50941bb6104e24574ac48188d59
+Author:     LÉLU Engineering <engineering@lelu.local>
+AuthorDate: Thu Dec 17 15:09:00 2026 +0000
+Commit:     LÉLU Engineering <engineering@lelu.local>
+CommitDate: Thu Dec 17 15:09:00 2026 +0000
+
+    Judge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — a wrong resu
+    Applied by LÉLU's own engineering loop from run internal-mxrp11ds-puljzo, after the owner pressed approve in the app.
+    Checks in the isolated copy: syntax ok, test ok, typecheck ok.
+    Test: passed in 651ms
+    Approved by local-dev:owner (local-development, ui-press) at 2026-12-17T15:09:00.577Z.
+    🤖 Generated with Codebuff
+    Co-Authored-By: Codebuff <noreply@codebuff.com>
+
+ src/core/router/spatialNavCommand.ts |  2 +-
+ tests/spatialNavCommand.test.ts      | 17 +++++++++++++++++
+ 2 files changed, 18 insertions(+), 1 deletion(-)

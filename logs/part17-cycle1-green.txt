@@ -1,0 +1,14 @@
+▶ parseSpatialNavCommand
+  ✔ recognises 'Please, show the spatial bar' as a show command (0.934701ms)
+  ✔ still recognises 'Please show the spatial bar' without a comma (0.24421ms)
+  ✔ recognises 'Please, hide the spatial bar' as a hide command (0.09811ms)
+✔ parseSpatialNavCommand (2.256833ms)
+ℹ tests 3
+ℹ suites 1
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143.253701
+EXIT_CODE=0

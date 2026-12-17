@@ -1,0 +1,39 @@
+▶ PersistenceState.describe — signed_out reports cloud configured
+  ✖ cloud is true when status is signed_out (cloud is configured, just not authenticated) (2.414033ms)
+  ✔ cloud is false when status is disabled (cloud is NOT configured) (0.16405ms)
+✖ PersistenceState.describe — signed_out reports cloud configured (3.690465ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 372.099276
+
+✖ failing tests:
+
+test at tests/persistence-state-signed-out.test.ts:1:246
+✖ cloud is true when status is signed_out (cloud is configured, just not authenticated) (2.414033ms)
+  AssertionError [ERR_ASSERTION]: cloud should be true: persistence is configured, the user just needs to sign in
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxrpaj4z-9zlf27/tests/persistence-state-signed-out.test.ts:8:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT_CODE=1

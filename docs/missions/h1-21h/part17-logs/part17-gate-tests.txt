@@ -1,0 +1,20 @@
+▶ the gate compares an existing test file before and after
+  ✔ refuses the cbf1d0aa rewrite and names each removed assertion and test case (1.701742ms)
+  ✔ refuses an existing assertion changed in place, naming the old assertion (0.35363ms)
+  ✔ accepts an extended test file that keeps every old case and adds a new one (0.771941ms)
+  ✔ accepts a new test file with no before bytes (0.282231ms)
+✔ the gate compares an existing test file before and after (4.086736ms)
+▶ the cycle trigger is recorded
+  ✔ records an automatic start after a commit with its time (8.352721ms)
+✔ the cycle trigger is recorded (8.492661ms)
+▶ the workflow stops for a human decision on a rewritten test file
+  ✔ refuses the run, names the removed assertions, and uses no revision (2.075223ms)
+✔ the workflow stops for a human decision on a rewritten test file (2.224223ms)
+ℹ tests 6
+ℹ suites 3
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.04697

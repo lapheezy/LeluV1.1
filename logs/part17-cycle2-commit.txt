@@ -1,0 +1,17 @@
+commit 97bdad531ea393482a57272aaf3c76633097df6b
+Author:     LÉLU Engineering <engineering@lelu.local>
+AuthorDate: Thu Dec 17 15:16:28 2026 +0000
+Commit:     LÉLU Engineering <engineering@lelu.local>
+CommitDate: Thu Dec 17 15:16:28 2026 +0000
+
+    Judge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — a wrong resu
+    Applied by LÉLU's own engineering loop from run internal-mxrpaj4z-9zlf27, after the owner pressed approve in the app.
+    Checks in the isolated copy: syntax ok, test ok, typecheck ok.
+    Test: passed in 4114ms
+    Approved by local-dev:owner (local-development, ui-press) at 2026-12-17T15:16:28.506Z.
+    🤖 Generated with Codebuff
+    Co-Authored-By: Codebuff <noreply@codebuff.com>
+
+ src/core/persistence/PersistenceState.ts   |  2 +-
+ tests/persistence-state-signed-out.test.ts | 23 +++++++++++++++++++++++
+ 2 files changed, 24 insertions(+), 1 deletion(-)

@@ -1,0 +1,13 @@
+▶ PersistenceState.describe — signed_out reports cloud configured
+  ✔ cloud is true when status is signed_out (cloud is configured, just not authenticated) (1.182032ms)
+  ✔ cloud is false when status is disabled (cloud is NOT configured) (0.19868ms)
+✔ PersistenceState.describe — signed_out reports cloud configured (2.863124ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 282.594687
+EXIT_CODE=0
