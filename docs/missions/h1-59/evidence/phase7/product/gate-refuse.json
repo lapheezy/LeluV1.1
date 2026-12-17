@@ -1,0 +1,46 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "mesh",
+    "export_gate",
+    "--project",
+    "h1-59-phase7-bracket",
+    "--in",
+    "-"
+  ],
+  "exit_code": 2,
+  "response": {
+    "ok": false,
+    "worker": "mesh",
+    "operation": "export_gate",
+    "tool": {
+      "name": "trimesh+manifold3d",
+      "version": "trimesh 5.2.5, manifold3d 4.0.0",
+      "kernel": "manifold"
+    },
+    "elapsed_ms": 6.88,
+    "error": {
+      "code": "export_refused",
+      "message": "vest export gate refused exports/bracket-bad.stl: watertight false; boundary_edges 3 (need 0); is_volume false",
+      "hint": "the model did not export; fix the listed faults and run the gate again"
+    },
+    "_exit_code": 2,
+    "_observation": {
+      "op_id": "20261217T065542-mesh-export_gate-50edf7",
+      "verdict": "FAIL",
+      "revision": 28,
+      "pictures": [
+        "validation/20261217T065542-mesh-export_gate-50edf7/front.png",
+        "validation/20261217T065542-mesh-export_gate-50edf7/3q.png",
+        "validation/20261217T065542-mesh-export_gate-50edf7/diff-vs-previous.png"
+      ],
+      "failed_checks": [
+        "operation_ok"
+      ],
+      "reasons": [
+        "operation_ok"
+      ]
+    }
+  },
+  "stderr_tail": ""
+}

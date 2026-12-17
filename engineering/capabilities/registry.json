@@ -1,7 +1,7 @@
 {
   "schema": "lelu.engineering.capabilities/1",
   "generated_by": "engineering/capabilities/probe.py",
-  "generated_utc": "2026-12-15T20:09:51+00:00",
+  "generated_utc": "2026-12-17T07:00:01+00:00",
   "environment": {
     "python": "3.12.3",
     "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
@@ -33,6 +33,7 @@
         "compare",
         "components",
         "defects",
+        "export_gate",
         "health",
         "inspect",
         "ragged_edge",
@@ -56,7 +57,8 @@
       "operations": [
         "check_dxf",
         "drawing",
-        "health"
+        "health",
+        "schematic"
       ],
       "error": null
     },
@@ -224,6 +226,7 @@
         "compare",
         "components",
         "defects",
+        "export_gate",
         "health",
         "inspect",
         "ragged_edge",
@@ -300,6 +303,7 @@
         "compare",
         "components",
         "defects",
+        "export_gate",
         "health",
         "inspect",
         "ragged_edge",
@@ -413,13 +417,15 @@
       "role": "DXF writer and reader; the dimension checker reads the file back",
       "operations": [
         "drawing",
-        "check_dxf"
+        "check_dxf",
+        "schematic"
       ],
       "worker": "draw",
       "worker_operations": [
         "check_dxf",
         "drawing",
-        "health"
+        "health",
+        "schematic"
       ],
       "runtime_needs": [
         "numpy 2.5.5",
@@ -459,15 +465,17 @@
       "license_source": "metadata License",
       "license_note": null,
       "decision": "INTEGRATE",
-      "role": "SVG drawing output in millimetres",
+      "role": "SVG drawing and schematic output in millimetres",
       "operations": [
-        "drawing"
+        "drawing",
+        "schematic"
       ],
       "worker": "draw",
       "worker_operations": [
         "check_dxf",
         "drawing",
-        "health"
+        "health",
+        "schematic"
       ],
       "runtime_needs": [],
       "input_formats": [
@@ -513,7 +521,8 @@
       "worker_operations": [
         "check_dxf",
         "drawing",
-        "health"
+        "health",
+        "schematic"
       ],
       "runtime_needs": [
         "pillow 13.0.0"
@@ -561,6 +570,7 @@
         "compare",
         "components",
         "defects",
+        "export_gate",
         "health",
         "inspect",
         "ragged_edge",

@@ -1,0 +1,71 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "render",
+    "mesh_png",
+    "--project",
+    "h1-59-phase7-bracket",
+    "--in",
+    "-"
+  ],
+  "exit_code": 0,
+  "response": {
+    "ok": true,
+    "worker": "render",
+    "operation": "mesh_png",
+    "tool": {
+      "name": "trimesh+ezdxf+numpy rasteriser",
+      "version": "trimesh 5.2.5, opencv 5.1.0, ezdxf 1.4.5"
+    },
+    "elapsed_ms": 97.59,
+    "result": {
+      "source": {
+        "path": ".lelu-engineering/projects/h1-59-phase7-bracket/exports/bracket.stl",
+        "bytes": 51684,
+        "sha256": "5b13c5bc3a9fce6203f7f487beeb31ffb8eaba16e3d4dfb20c895bdf5d855a26"
+      },
+      "view": {
+        "axis": null,
+        "azimuth_deg": 35.0,
+        "elevation_deg": 25.0,
+        "up_axis": "z",
+        "title": "PHASE 7 - BOLTED MOUNTING BRACKET - THREE-QUARTER"
+      },
+      "render": {
+        "width_px": 608,
+        "height_px": 343,
+        "mm_per_px": 0.25,
+        "painted_pixels": 114251,
+        "triangles": 1032,
+        "viewport_mm": {
+          "width": 152.0,
+          "height": 85.75
+        },
+        "model_size_mm": [
+          120.0,
+          60.0,
+          16.0
+        ]
+      },
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-59-phase7-bracket/observations/phase7-bracket-three-quarter.png",
+          "bytes": 26793,
+          "sha256": "bd8de9f6ded6b7c8d6a91e2e9a6c70b1e7e94f15df45433352cd293917c0e992"
+        }
+      ]
+    },
+    "_exit_code": 0,
+    "_observation": {
+      "op_id": "20261217T065553-render-mesh_png-d4c45c",
+      "verdict": "PASS",
+      "revision": 29,
+      "pictures": [
+        "validation/20261217T065553-render-mesh_png-d4c45c/output.png"
+      ],
+      "failed_checks": [],
+      "reasons": []
+    }
+  },
+  "stderr_tail": ""
+}

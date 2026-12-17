@@ -1,0 +1,59 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "render",
+    "pdf_png",
+    "--project",
+    "h1-59-phase7-bracket",
+    "--in",
+    "-"
+  ],
+  "exit_code": 0,
+  "response": {
+    "ok": true,
+    "worker": "render",
+    "operation": "pdf_png",
+    "tool": {
+      "name": "trimesh+ezdxf+numpy rasteriser",
+      "version": "trimesh 5.2.5, opencv 5.1.0, ezdxf 1.4.5"
+    },
+    "elapsed_ms": 12.89,
+    "result": {
+      "source": {
+        "path": ".lelu-engineering/projects/h1-59-phase7-bracket/drawings/bracket.pdf",
+        "bytes": 1635,
+        "sha256": "c61a225a2f0839da08bf13768f37b75ff6fea760f3ea8e6b3a56b1f033ab4903"
+      },
+      "pages": 1,
+      "render": {
+        "width_px": 640,
+        "height_px": 447,
+        "page_mm": {
+          "width": 160.0,
+          "height": 100.0
+        },
+        "mm_per_px": 0.25,
+        "title": "PHASE 7 - BOLTED MOUNTING BRACKET - DRAWING SHEET (PDF PAGE)"
+      },
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-59-phase7-bracket/observations/phase7-bracket-drawing-sheet.png",
+          "bytes": 30418,
+          "sha256": "5483fca52e28f62d210c657a3a9e077c58624a0f805be17abade9a0da1b6279a"
+        }
+      ]
+    },
+    "_exit_code": 0,
+    "_observation": {
+      "op_id": "20261217T065555-render-pdf_png-08eead",
+      "verdict": "PASS",
+      "revision": 30,
+      "pictures": [
+        "validation/20261217T065555-render-pdf_png-08eead/output.png"
+      ],
+      "failed_checks": [],
+      "reasons": []
+    }
+  },
+  "stderr_tail": ""
+}

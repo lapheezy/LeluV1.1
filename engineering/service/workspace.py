@@ -249,6 +249,11 @@ class Workspace:
                 continue
             if relative.parts and relative.parts[0] in STATE_EXCLUDED_DIRS:
                 continue
+            # Auto-observation scratch previews carry timestamped op ids. They are
+            # audit side effects (validation/ already holds the record), not
+            # project state, so they must not make a resumed build hash differ.
+            if relative.name.startswith("obs-"):
+                continue
             records.append(
                 {
                     "path": relative.as_posix(),

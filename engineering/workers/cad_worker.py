@@ -170,6 +170,19 @@ def op_make_part(params: dict) -> dict:
     step_path.parent.mkdir(parents=True, exist_ok=True)
     bd.export_step(solid, str(step_path))
     bd.export_stl(solid, str(stl_path), tolerance=0.01, angular_tolerance=0.1)
+    if bool(params.get("deterministic_step", False)):
+        # The OCCT writer stamps the current time into FILE_NAME. Replace only
+        # that timestamp so a repeat build gives byte-identical STEP files.
+        import re
+
+        text = step_path.read_text(encoding="utf-8", errors="replace")
+        text = re.sub(
+            r"(FILE_NAME\('[^']*',')[^']*'",
+            r"\g<1>1970-01-01T00:00:00'",
+            text,
+            count=1,
+        )
+        step_path.write_text(text, encoding="utf-8")
 
     # Measure again FROM the exported files, not from the numbers passed in.
     reimported = bd.import_step(str(step_path))
@@ -211,6 +224,7 @@ def op_make_part(params: dict) -> dict:
             "height": height,
             "hole_diameter": hole_diameter,
             "fillet_radius": fillet_radius,
+            "deterministic_step": bool(params.get("deterministic_step", False)),
         },
         "measured_from_step": from_step,
         "measured_from_stl": from_stl,

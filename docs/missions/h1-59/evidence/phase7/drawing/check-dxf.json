@@ -1,0 +1,94 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "draw",
+    "check_dxf",
+    "--project",
+    "h1-59-phase7-bracket",
+    "--in",
+    "-"
+  ],
+  "exit_code": 0,
+  "response": {
+    "ok": true,
+    "worker": "draw",
+    "operation": "check_dxf",
+    "tool": {
+      "name": "ezdxf+svgwrite+reportlab",
+      "version": "ezdxf 1.4.5, svgwrite 1.4.3"
+    },
+    "elapsed_ms": 14.47,
+    "result": {
+      "units": {
+        "$INSUNITS": 4,
+        "meaning": "millimetres"
+      },
+      "dimension_scale": 1.0,
+      "dimension_count": 4,
+      "dimensions": [
+        {
+          "type": 0,
+          "measurement_mm": 120.0,
+          "text": "<>"
+        },
+        {
+          "type": 0,
+          "measurement_mm": 60.0,
+          "text": "<>"
+        },
+        {
+          "type": 0,
+          "measurement_mm": 60.0,
+          "text": "<>"
+        },
+        {
+          "type": 3,
+          "measurement_mm": 14.0,
+          "text": "<>"
+        }
+      ],
+      "matched": {
+        "length": {
+          "expected_mm": 120.0,
+          "closest_dimension_mm": 120.0,
+          "delta_mm": 0.0,
+          "ok": true
+        },
+        "height": {
+          "expected_mm": 60.0,
+          "closest_dimension_mm": 60.0,
+          "delta_mm": 0.0,
+          "ok": true
+        },
+        "hole_center_x": {
+          "expected_mm": 60.0,
+          "closest_dimension_mm": 60.0,
+          "delta_mm": 0.0,
+          "ok": true
+        },
+        "hole_diameter": {
+          "expected_mm": 14.0,
+          "closest_dimension_mm": 14.0,
+          "delta_mm": 0.0,
+          "ok": true
+        }
+      },
+      "checks": {
+        "units_are_millimetres": true,
+        "scale_is_one_to_one": true,
+        "at_least_three_dimensions": true,
+        "every_dimension_matches_model": true
+      }
+    },
+    "_exit_code": 0,
+    "_observation": {
+      "op_id": "20261217T065550-draw-check_dxf-d88057",
+      "verdict": "PASS",
+      "revision": 29,
+      "pictures": [],
+      "failed_checks": [],
+      "reasons": []
+    }
+  },
+  "stderr_tail": ""
+}

@@ -344,7 +344,177 @@ def op_check_dxf(params: dict) -> dict:
     return _check_dxf(path, dims, scale)
 
 
-OPERATIONS = {"health": op_health, "drawing": op_drawing, "check_dxf": op_check_dxf}
+def _schematic_checks(components: list, nets: list) -> tuple[dict, dict]:
+    refs = [str(c.get("ref", "")) for c in components]
+    checks = {"component_refs_unique": len(refs) == len(set(refs)) and all(refs)}
+    pins_by_ref = {}
+    for comp in components:
+        pins = [str(p) for p in (comp.get("pins") or [])]
+        pins_by_ref[str(comp.get("ref"))] = pins
+        if not pins or len(pins) != len(set(pins)):
+            checks["pins_defined_unique"] = False
+    checks.setdefault("pins_defined_unique", True)
+    used = {}
+    net_names = []
+    bad_refs = []
+    duplicate_pin = []
+    empty_net = []
+    for net in nets:
+        name = str(net.get("name", ""))
+        net_names.append(name)
+        members = net.get("pins") or []
+        if len(members) < 2:
+            empty_net.append(name)
+        seen = set()
+        for member in members:
+            if not isinstance(member, (list, tuple)) or len(member) != 2:
+                bad_refs.append(f"{name}:{member}")
+                continue
+            ref, pin = str(member[0]), str(member[1])
+            if ref not in pins_by_ref or pin not in pins_by_ref[ref]:
+                bad_refs.append(f"{ref}.{pin}")
+                continue
+            key = f"{ref}.{pin}"
+            if key in seen:
+                duplicate_pin.append(key)
+            seen.add(key)
+            used[key] = used.get(key, 0) + 1
+    all_pins = [f"{ref}.{pin}" for ref, pins in pins_by_ref.items() for pin in pins]
+    checks["net_names_unique_nonempty"] = len(net_names) == len(set(net_names)) and all(net_names)
+    checks["every_net_pin_references_defined_pin"] = not bad_refs
+    checks["no_duplicate_pin_in_net"] = not duplicate_pin
+    checks["every_net_has_at_least_two_pins"] = not empty_net
+    checks["each_pin_in_exactly_one_net"] = all(used.get(p) == 1 for p in all_pins)
+    checks["all_component_pins_connected"] = len(used) == len(all_pins)
+    detail = {
+        "bad_references": bad_refs,
+        "duplicate_pin_in_net": duplicate_pin,
+        "nets_with_fewer_than_two_pins": empty_net,
+        "unconnected_pins": [p for p in all_pins if used.get(p, 0) != 1],
+        "all_pins": all_pins,
+        "pin_net_map": {}
+    }
+    for net in nets:
+        for member in net.get("pins") or []:
+            if isinstance(member, (list, tuple)) and len(member) == 2:
+                detail["pin_net_map"][f"{member[0]}.{member[1]}"] = str(net.get("name", ""))
+    return checks, detail
+
+
+def _write_schematic_svg(path: Path, title: str, components: list, nets: list) -> None:
+    cols = 6
+    box_w, box_h, gap = 44.0, 30.0, 5.0
+    x0, top = 14.0, 36.0
+    sheet_w, sheet_h = 336.0, 186.0
+    tracks = [104.0, 119.0, 134.0, 149.0, 160.0]
+    palette = ["#c0392b", "#1f6feb", "#1e8449", "#8e44ad", "#b9770e", "#117a65"]
+    drawing = svgwrite.Drawing(str(path), size=(f"{sheet_w}mm", f"{sheet_h}mm"), viewBox=f"0 0 {sheet_w} {sheet_h}")
+    drawing.add(drawing.rect(insert=(0, 0), size=(f"{sheet_w}mm", f"{sheet_h}mm"), fill="#fbfbf8"))
+    drawing.add(drawing.rect(insert=(3, 3), size=(f"{sheet_w - 6}mm", f"{sheet_h - 6}mm"), fill="none", stroke="#222222", stroke_width=0.6))
+    drawing.add(drawing.text(title, insert=(x0, 15), font_size="6.2", font_family="DejaVu Sans, Arial, sans-serif", font_weight="bold", fill="#111111"))
+    drawing.add(drawing.text(f"Worker operation: draw schematic  |  {len(components)} components  |  {len(nets)} nets  |  {sum(len(c['pins']) for c in components)} pins  |  units mm",
+                             insert=(x0, 23), font_size="3.0", font_family="DejaVu Sans, Arial, sans-serif", fill="#444444"))
+    pin_xy = {}
+    for index, comp in enumerate(components):
+        col, row = index % cols, index // cols
+        bx = x0 + col * (box_w + gap)
+        by = top + row * (box_h + 16.0)
+        drawing.add(drawing.rect(insert=(bx, by), size=(box_w, box_h), fill="#eaf2dc", stroke="#2f4f1f", stroke_width=0.55))
+        drawing.add(drawing.text(str(comp["ref"]), insert=(bx + 3.0, by + 8.0), font_size="5.0", font_family="DejaVu Sans, Arial, sans-serif", font_weight="bold", fill="#16210d"))
+        drawing.add(drawing.text(str(comp.get("value", "")), insert=(bx + 3.0, by + 14.5), font_size="3.4", font_family="DejaVu Sans, Arial, sans-serif", fill="#222222"))
+        drawing.add(drawing.text(str(comp.get("footprint", "")), insert=(bx + 3.0, by + 20.0), font_size="2.7", font_family="DejaVu Sans, Arial, sans-serif", fill="#555555"))
+        pins = [str(p) for p in comp["pins"]]
+        for k, pin in enumerate(pins):
+            px = bx + (k + 0.5) * box_w / len(pins)
+            py = by + box_h
+            pin_xy[f"{comp['ref']}.{pin}"] = (px, py)
+            drawing.add(drawing.line(start=(px, py), end=(px, py + 5), stroke="#222222", stroke_width=0.35))
+            drawing.add(drawing.circle(center=(px, py + 5), r=1.0, fill="#222222"))
+            drawing.add(drawing.text(pin, insert=(px, by + box_h + 9.5), font_size="2.6", text_anchor="middle", font_family="DejaVu Sans, Arial, sans-serif", fill="#333333"))
+    for ni, net in enumerate(nets):
+        ty = tracks[ni] if ni < len(tracks) else tracks[-1] + (ni - len(tracks) + 1) * 8.0
+        colour = palette[ni % len(palette)]
+        members = [f"{m[0]}.{m[1]}" if isinstance(m, (list, tuple)) else str(m) for m in net["pins"]]
+        xs = [pin_xy[m][0] for m in members if m in pin_xy]
+        if not xs:
+            continue
+        drawing.add(drawing.line(start=(min(xs) - 1.0, ty), end=(max(xs) + 1.0, ty), stroke=colour, stroke_width=0.7))
+        drawing.add(drawing.text(str(net["name"]), insert=(max(xs) + 3.0, ty + 1.3), font_size="3.2", font_weight="bold", fill=colour))
+        for m in members:
+            if m not in pin_xy:
+                continue
+            px, py = pin_xy[m]
+            drawing.add(drawing.line(start=(px, py + 5), end=(px, ty), stroke=colour, stroke_width=0.55))
+            drawing.add(drawing.circle(center=(px, ty), r=1.1, fill=colour))
+    drawing.add(drawing.line(start=(x0, 166.0), end=(sheet_w - 10.0, 166.0), stroke="#999999", stroke_width=0.3))
+    bom_parts = ", ".join(f"{c['ref']}={c.get('value', '')} ({c.get('footprint', '')})" for c in components)
+    drawing.add(drawing.text("BOM: " + bom_parts, insert=(x0, 172.0), font_size="2.7", font_family="DejaVu Sans, Arial, sans-serif", fill="#333333"))
+    drawing.add(drawing.text("Net lines: colour-coded tracks below the component pins; every pin belongs to exactly one net (checked).",
+                             insert=(x0, 178.5), font_size="2.7", font_family="DejaVu Sans, Arial, sans-serif", fill="#555555"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    drawing.save()
+
+
+def op_schematic(params: dict) -> dict:
+    _need_engine()
+    project_id = require(params, "project_id", str)
+    name = require(params, "name", str, default="schematic")
+    title = require(params, "title", str, default="ELECTRONICS SCHEMATIC")
+    components = require(params, "components", list)
+    nets = require(params, "nets", list)
+    if not components or not nets:
+        raise WorkerError("bad_param", "components and nets must both be non-empty lists")
+    checks, detail = _schematic_checks(components, nets)
+    failed = [key for key, ok in checks.items() if not ok]
+    if failed:
+        raise WorkerError(
+            "check_failed",
+            "schematic failed checks: " + ", ".join(failed),
+            f"detail={detail}",
+        )
+    bom = []
+    for comp in components:
+        bom.append({
+            "ref": str(comp["ref"]),
+            "value": str(comp.get("value", "")),
+            "footprint": str(comp.get("footprint", "")),
+            "pins": [str(p) for p in comp["pins"]],
+        })
+    net_rows = [{"name": str(net["name"]), "pins": [f"{m[0]}.{m[1]}" for m in net["pins"]]} for net in nets]
+    svg_path = project_path(project_id, f"schematics/{name}.svg")
+    _write_schematic_svg(svg_path, title, bom, net_rows)
+    netlist = {
+        "title": title,
+        "discipline": "electronics",
+        "components": bom,
+        "nets": net_rows,
+        "pin_net_map": detail["pin_net_map"],
+        "counts": {
+            "components": len(bom),
+            "nets": len(net_rows),
+            "pins": sum(len(c["pins"]) for c in bom),
+        },
+        "checks": checks,
+        "pass": True,
+    }
+    netlist_path = project_path(project_id, f"schematics/{name}-netlist.json")
+    write_json(netlist_path, netlist)
+    report = {
+        "title": title,
+        "discipline": "electronics",
+        "components": len(bom),
+        "nets": len(net_rows),
+        "pins": netlist["counts"]["pins"],
+        "bom": bom,
+        "checks": checks,
+        "netlist": netlist,
+        "files": [file_record(netlist_path), file_record(svg_path)],
+    }
+    write_json(project_path(project_id, f"measurements/{name}-schematic.json"), report)
+    return report
+
+
+OPERATIONS = {"health": op_health, "drawing": op_drawing, "check_dxf": op_check_dxf, "schematic": op_schematic}
 
 if __name__ == "__main__":
     raise SystemExit(serve("draw", TOOL, OPERATIONS))

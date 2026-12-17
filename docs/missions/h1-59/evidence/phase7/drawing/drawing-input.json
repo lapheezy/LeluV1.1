@@ -1,0 +1,9 @@
+{
+  "name": "bracket",
+  "length": 120.0,
+  "height": 60.0,
+  "hole_diameter": 14.0,
+  "hole_center_x": 60.0,
+  "scale": 1.0,
+  "source": "cad make_part measured_from_step exports/bracket.step"
+}

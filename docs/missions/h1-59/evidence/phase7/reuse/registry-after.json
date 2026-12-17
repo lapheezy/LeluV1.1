@@ -1,0 +1,814 @@
+{
+  "schema": "lelu.engineering.capabilities/1",
+  "generated_by": "engineering/capabilities/probe.py",
+  "generated_utc": "2026-12-17T07:00:01+00:00",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "gpu": "none",
+    "display": "none, headless only",
+    "runtime_root": ".lelu-engineering/shared/venv",
+    "native_lib_root": ".lelu-engineering/shared/sysroot"
+  },
+  "tests": {
+    "status": "pass",
+    "exit_code": 0,
+    "summary": "OK"
+  },
+  "workers": {
+    "cad": {
+      "healthy": true,
+      "operations": [
+        "health",
+        "make_part",
+        "measure_step"
+      ],
+      "error": null
+    },
+    "mesh": {
+      "healthy": true,
+      "operations": [
+        "boolean",
+        "compare",
+        "components",
+        "defects",
+        "export_gate",
+        "health",
+        "inspect",
+        "ragged_edge",
+        "repair",
+        "revision_diff",
+        "silhouette"
+      ],
+      "error": null
+    },
+    "vision": {
+      "healthy": true,
+      "operations": [
+        "contour",
+        "difference",
+        "health"
+      ],
+      "error": null
+    },
+    "draw": {
+      "healthy": true,
+      "operations": [
+        "check_dxf",
+        "drawing",
+        "health",
+        "schematic"
+      ],
+      "error": null
+    },
+    "render": {
+      "healthy": true,
+      "operations": [
+        "dxf_png",
+        "health",
+        "mesh_png",
+        "pdf_png",
+        "svg_png"
+      ],
+      "error": null
+    }
+  },
+  "tools": [
+    {
+      "name": "build123d",
+      "version": "0.14.0",
+      "license": "Apache-2.0",
+      "license_source": "metadata License",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "primary code-first parametric CAD API on the OCCT kernel",
+      "operations": [
+        "make_part",
+        "measure_step"
+      ],
+      "worker": "cad",
+      "worker_operations": [
+        "health",
+        "make_part",
+        "measure_step"
+      ],
+      "runtime_needs": [
+        "Python 3.12",
+        "cadquery-ocp-novtk 8.0.1.1.0",
+        "libGL.so.1 and libX11.so.6 from .lelu-engineering/shared/sysroot"
+      ],
+      "input_formats": [
+        "JSON parameters",
+        "STEP"
+      ],
+      "output_formats": [
+        "STEP",
+        "STL",
+        "JSON"
+      ],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "build123d",
+        "version": "0.14.0",
+        "kernel": "OCCT",
+        "probe": "10 mm cube",
+        "volume_mm3": 1000.0,
+        "valid": true,
+        "native_libs": {
+          "sysroot": "/workspace/chats/a0245b95165046188a5a5333/.lelu-engineering/shared/sysroot/usr/lib/x86_64-linux-gnu",
+          "present": true,
+          "loaded": [
+            "libmd.so.0",
+            "libbsd.so.0",
+            "libXau.so.6",
+            "libXdmcp.so.6",
+            "libxcb.so.1",
+            "libX11.so.6",
+            "libGLdispatch.so.0",
+            "libGLX.so.0",
+            "libGL.so.1",
+            "libEGL.so.1"
+          ],
+          "failed": []
+        }
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "industrial"
+      ]
+    },
+    {
+      "name": "cadquery-ocp-novtk",
+      "version": "8.0.1.1.0",
+      "license": "Apache-2.0",
+      "license_source": "metadata License",
+      "license_note": "the wheel metadata says Apache-2.0 for the bindings; the OCCT kernel inside is LGPL-2.1 with the OCCT exception. Used in-process here; redistribution needs the LGPL terms checked.",
+      "decision": "INTEGRATE",
+      "role": "the single B-rep kernel; no second kernel is installed",
+      "operations": [
+        "make_part",
+        "measure_step"
+      ],
+      "worker": "cad",
+      "worker_operations": [
+        "health",
+        "make_part",
+        "measure_step"
+      ],
+      "runtime_needs": [
+        "libGL.so.1",
+        "libX11.so.6",
+        "libxcb.so.1"
+      ],
+      "input_formats": [
+        "STEP",
+        "BREP"
+      ],
+      "output_formats": [
+        "STEP",
+        "STL"
+      ],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "build123d",
+        "version": "0.14.0",
+        "kernel": "OCCT",
+        "probe": "10 mm cube",
+        "volume_mm3": 1000.0,
+        "valid": true,
+        "native_libs": {
+          "sysroot": "/workspace/chats/a0245b95165046188a5a5333/.lelu-engineering/shared/sysroot/usr/lib/x86_64-linux-gnu",
+          "present": true,
+          "loaded": [
+            "libmd.so.0",
+            "libbsd.so.0",
+            "libXau.so.6",
+            "libXdmcp.so.6",
+            "libxcb.so.1",
+            "libX11.so.6",
+            "libGLdispatch.so.0",
+            "libGLX.so.0",
+            "libGL.so.1",
+            "libEGL.so.1"
+          ],
+          "failed": []
+        }
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "industrial"
+      ]
+    },
+    {
+      "name": "trimesh",
+      "version": "5.2.5",
+      "license": "MIT License",
+      "license_source": "metadata classifier",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "primary mesh inspection, measurement and repair",
+      "operations": [
+        "boolean",
+        "inspect"
+      ],
+      "worker": "mesh",
+      "worker_operations": [
+        "boolean",
+        "compare",
+        "components",
+        "defects",
+        "export_gate",
+        "health",
+        "inspect",
+        "ragged_edge",
+        "repair",
+        "revision_diff",
+        "silhouette"
+      ],
+      "runtime_needs": [
+        "numpy 2.5.5"
+      ],
+      "input_formats": [
+        "STL",
+        "OBJ",
+        "PLY",
+        "GLB"
+      ],
+      "output_formats": [
+        "STL",
+        "OBJ",
+        "PLY",
+        "GLB",
+        "JSON"
+      ],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "trimesh",
+        "version": "5.2.5",
+        "manifold3d": "4.0.0",
+        "probe": "10 mm cube",
+        "health": {
+          "vertices": 8,
+          "triangles": 12,
+          "volume_mm3": 1000.0,
+          "area_mm2": 600.0,
+          "watertight": true,
+          "winding_consistent": true,
+          "is_volume": true,
+          "euler_number": 2,
+          "component_count": 1,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "manifold": true,
+          "bounding_box_size_mm": [
+            10.0,
+            10.0,
+            10.0
+          ]
+        }
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "architecture",
+        "general"
+      ]
+    },
+    {
+      "name": "manifold3d",
+      "version": "4.0.0",
+      "license": "Apache Software License",
+      "license_source": "metadata classifier",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "robust triangle-mesh booleans; the boolean engine of the mesh worker",
+      "operations": [
+        "boolean"
+      ],
+      "worker": "mesh",
+      "worker_operations": [
+        "boolean",
+        "compare",
+        "components",
+        "defects",
+        "export_gate",
+        "health",
+        "inspect",
+        "ragged_edge",
+        "repair",
+        "revision_diff",
+        "silhouette"
+      ],
+      "runtime_needs": [
+        "numpy 2.5.5"
+      ],
+      "input_formats": [
+        "triangle mesh in memory"
+      ],
+      "output_formats": [
+        "triangle mesh in memory"
+      ],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "trimesh",
+        "version": "5.2.5",
+        "manifold3d": "4.0.0",
+        "probe": "10 mm cube",
+        "health": {
+          "vertices": 8,
+          "triangles": 12,
+          "volume_mm3": 1000.0,
+          "area_mm2": 600.0,
+          "watertight": true,
+          "winding_consistent": true,
+          "is_volume": true,
+          "euler_number": 2,
+          "component_count": 1,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "manifold": true,
+          "bounding_box_size_mm": [
+            10.0,
+            10.0,
+            10.0
+          ]
+        }
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "architecture",
+        "general"
+      ]
+    },
+    {
+      "name": "opencv-python-headless",
+      "version": "5.1.0.95",
+      "license": "Apache 2.0",
+      "license_source": "metadata License",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "perception: contours, edges, calibration, overlays, image difference",
+      "operations": [
+        "contour",
+        "difference"
+      ],
+      "worker": "vision",
+      "worker_operations": [
+        "contour",
+        "difference",
+        "health"
+      ],
+      "runtime_needs": [
+        "numpy 2.5.5",
+        "headless build, no display"
+      ],
+      "input_formats": [
+        "PNG",
+        "JPEG",
+        "TIFF",
+        "BMP"
+      ],
+      "output_formats": [
+        "PNG",
+        "JSON"
+      ],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "opencv-python-headless",
+        "version": "5.1.0",
+        "probe": "filled circle r=60 px",
+        "measured_area_px2": 11120.0,
+        "expected_area_px2": 11309.734
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "architecture",
+        "electrical",
+        "general"
+      ]
+    },
+    {
+      "name": "ezdxf",
+      "version": "1.4.5",
+      "license": "MIT License",
+      "license_source": "metadata classifier",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "DXF writer and reader; the dimension checker reads the file back",
+      "operations": [
+        "drawing",
+        "check_dxf",
+        "schematic"
+      ],
+      "worker": "draw",
+      "worker_operations": [
+        "check_dxf",
+        "drawing",
+        "health",
+        "schematic"
+      ],
+      "runtime_needs": [
+        "numpy 2.5.5",
+        "pyparsing"
+      ],
+      "input_formats": [
+        "JSON dimensions"
+      ],
+      "output_formats": [
+        "DXF"
+      ],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "ezdxf",
+        "version": "1.4.5",
+        "probe": "100 x 50 mm sheet with a 10 mm hole",
+        "dimension_count": 4,
+        "units": {
+          "$INSUNITS": 4,
+          "meaning": "millimetres"
+        }
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "architecture",
+        "industrial"
+      ]
+    },
+    {
+      "name": "svgwrite",
+      "version": "1.4.3",
+      "license": "MIT License",
+      "license_source": "metadata License",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "SVG drawing and schematic output in millimetres",
+      "operations": [
+        "drawing",
+        "schematic"
+      ],
+      "worker": "draw",
+      "worker_operations": [
+        "check_dxf",
+        "drawing",
+        "health",
+        "schematic"
+      ],
+      "runtime_needs": [],
+      "input_formats": [
+        "JSON dimensions"
+      ],
+      "output_formats": [
+        "SVG"
+      ],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "ezdxf",
+        "version": "1.4.5",
+        "probe": "100 x 50 mm sheet with a 10 mm hole",
+        "dimension_count": 4,
+        "units": {
+          "$INSUNITS": 4,
+          "meaning": "millimetres"
+        }
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "architecture",
+        "electrical",
+        "general"
+      ]
+    },
+    {
+      "name": "reportlab",
+      "version": "5.1.3",
+      "license": "BSD license (see license.txt for details), Copyright (c) 2000-2025, ReportLab Inc.",
+      "license_source": "metadata License",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "PDF drawing output in millimetres",
+      "operations": [
+        "drawing"
+      ],
+      "worker": "draw",
+      "worker_operations": [
+        "check_dxf",
+        "drawing",
+        "health",
+        "schematic"
+      ],
+      "runtime_needs": [
+        "pillow 13.0.0"
+      ],
+      "input_formats": [
+        "JSON dimensions"
+      ],
+      "output_formats": [
+        "PDF"
+      ],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "ezdxf",
+        "version": "1.4.5",
+        "probe": "100 x 50 mm sheet with a 10 mm hole",
+        "dimension_count": 4,
+        "units": {
+          "$INSUNITS": 4,
+          "meaning": "millimetres"
+        }
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "architecture",
+        "electrical",
+        "general"
+      ]
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.5",
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "license_source": "metadata License-Expression",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "array maths shared by every worker",
+      "operations": [],
+      "worker": "mesh",
+      "worker_operations": [
+        "boolean",
+        "compare",
+        "components",
+        "defects",
+        "export_gate",
+        "health",
+        "inspect",
+        "ragged_edge",
+        "repair",
+        "revision_diff",
+        "silhouette"
+      ],
+      "runtime_needs": [],
+      "input_formats": [],
+      "output_formats": [],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "trimesh",
+        "version": "5.2.5",
+        "manifold3d": "4.0.0",
+        "probe": "10 mm cube",
+        "health": {
+          "vertices": 8,
+          "triangles": 12,
+          "volume_mm3": 1000.0,
+          "area_mm2": 600.0,
+          "watertight": true,
+          "winding_consistent": true,
+          "is_volume": true,
+          "euler_number": 2,
+          "component_count": 1,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "manifold": true,
+          "bounding_box_size_mm": [
+            10.0,
+            10.0,
+            10.0
+          ]
+        }
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "architecture",
+        "electrical",
+        "general"
+      ]
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "license": "MIT-CMU",
+      "license_source": "metadata License-Expression",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "image input and output for the vision and drawing workers",
+      "operations": [],
+      "worker": "vision",
+      "worker_operations": [
+        "contour",
+        "difference",
+        "health"
+      ],
+      "runtime_needs": [],
+      "input_formats": [
+        "PNG",
+        "JPEG",
+        "TIFF"
+      ],
+      "output_formats": [
+        "PNG",
+        "PDF"
+      ],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "opencv-python-headless",
+        "version": "5.1.0",
+        "probe": "filled circle r=60 px",
+        "measured_area_px2": 11120.0,
+        "expected_area_px2": 11309.734
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "architecture",
+        "electrical",
+        "general"
+      ]
+    },
+    {
+      "name": "renderer (headless)",
+      "version": "5.2.5",
+      "license": "MIT License",
+      "license_source": "metadata classifier",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "orthographic z-buffer mesh render and DXF plot, no display",
+      "operations": [
+        "mesh_png",
+        "dxf_png"
+      ],
+      "worker": "render",
+      "worker_operations": [
+        "dxf_png",
+        "health",
+        "mesh_png",
+        "pdf_png",
+        "svg_png"
+      ],
+      "runtime_needs": [
+        "numpy 2.5.5",
+        "ezdxf 1.4.5",
+        "pillow 13.0.0"
+      ],
+      "input_formats": [
+        "STL",
+        "GLB",
+        "OBJ",
+        "PLY",
+        "DXF"
+      ],
+      "output_formats": [
+        "PNG",
+        "JSON"
+      ],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "trimesh + numpy rasteriser",
+        "version": "trimesh 5.2.5, opencv 5.1.0, ezdxf 1.4.5",
+        "probe": "10 mm cube from the front at 0.5 mm/px",
+        "painted_pixels": 400,
+        "image_size_px": [
+          112,
+          112
+        ]
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "architecture",
+        "electrical",
+        "general"
+      ]
+    },
+    {
+      "name": "shapely",
+      "version": "2.2.0",
+      "license": "BSD-3-Clause",
+      "license_source": "metadata License-Expression",
+      "license_note": null,
+      "decision": "INTEGRATE",
+      "role": "2D geometry for contours and section outlines",
+      "operations": [],
+      "worker": "vision",
+      "worker_operations": [
+        "contour",
+        "difference",
+        "health"
+      ],
+      "runtime_needs": [
+        "numpy 2.5.5"
+      ],
+      "input_formats": [],
+      "output_formats": [],
+      "compute": "CPU",
+      "install_status": "installed",
+      "health_status": "ok",
+      "health_probe": {
+        "engine": "opencv-python-headless",
+        "version": "5.1.0",
+        "probe": "filled circle r=60 px",
+        "measured_area_px2": 11120.0,
+        "expected_area_px2": 11309.734
+      },
+      "test_status": "pass",
+      "project_compatibility": [
+        "mechanical",
+        "product",
+        "architecture",
+        "industrial"
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "name": "FreeCAD",
+      "reason": "no root, no Qt/OpenGL system libraries, 731.8 MB AppImage unproven"
+    },
+    {
+      "name": "Blender",
+      "reason": "no libGL/libX11 for the official tarball; GPL-3.0 review needed"
+    },
+    {
+      "name": "Open3D",
+      "reason": "400.8 MB wheel, headless import unproven, no point-cloud need yet"
+    },
+    {
+      "name": "PyMeshLab",
+      "reason": "106.5 MB, GPL-3.0, no filter that trimesh/manifold3d lacks"
+    },
+    {
+      "name": "SAM 2",
+      "reason": "PyTorch CPU plus a large checkpoint; classical OpenCV first"
+    },
+    {
+      "name": "COLMAP",
+      "reason": "no native runtime and no multi-view input"
+    },
+    {
+      "name": "IfcOpenShell",
+      "reason": "no BIM project yet"
+    },
+    {
+      "name": "Bonsai",
+      "reason": "depends on Blender"
+    },
+    {
+      "name": "KiCad",
+      "reason": "kicad-cli needs wx/OpenGL system libraries; no root"
+    },
+    {
+      "name": "QElectroTech",
+      "reason": "Qt binary, no headless CLI proven"
+    }
+  ],
+  "rejected": [
+    {
+      "name": "Assimp",
+      "reason": "pyassimp is source-only and needs a native libassimp build"
+    },
+    {
+      "name": "AliceVision/Meshroom",
+      "reason": "duplicate photogrammetry path, no runtime"
+    }
+  ]
+}

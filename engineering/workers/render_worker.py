@@ -292,11 +292,26 @@ def op_health(params: dict) -> dict:
     }
 
 
+def _title_bar(image, title: str):
+    bar = np.full((46, image.shape[1], 3), (28, 28, 30), dtype=np.uint8)
+    scale = 0.78
+    thickness = 2
+    while scale > 0.30:
+        (tw, th), _ = cv2.getTextSize(title, cv2.FONT_HERSHEY_SIMPLEX, scale, thickness)
+        if tw <= image.shape[1] - 20:
+            break
+        scale -= 0.04
+    (_, th), _ = cv2.getTextSize(title, cv2.FONT_HERSHEY_SIMPLEX, scale, thickness)
+    cv2.putText(bar, title, (10, 23 + th // 2), cv2.FONT_HERSHEY_SIMPLEX, scale, (240, 240, 240), thickness, cv2.LINE_AA)
+    return np.vstack([bar, image])
+
+
 def op_mesh_png(params: dict) -> dict:
     _need_engine()
     project_id = require(params, "project_id", str)
     relative =     require(params, "path", str)
     name = safe_name(require(params, "name", str, default="mesh"))
+    title = params.get("title")
     mm_per_px = float(require(params, "mm_per_px", (int, float), default=0.5))
     axis = params.get("axis")
     azimuth = params.get("azimuth")
@@ -316,7 +331,7 @@ def op_mesh_png(params: dict) -> dict:
         raise WorkerError("bad_param", "up must be 'y' or 'z'")
     view = _camera(axis, azimuth, elevation, up_axis=up_axis)
     view_name = (axis or f"az{azimuth or 0}-el{elevation or 0}").lower()
-    image, info = _render_mesh(mesh, view, mm_per_px, label=f"view {view_name}")
+    image, info = _render_mesh(mesh, view, mm_per_px, label=str(title) if title else f"view {view_name}")
 
     image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
     out = project_path(project_id, f"observations/{name}.png")
@@ -330,6 +345,7 @@ def op_mesh_png(params: dict) -> dict:
             "azimuth_deg": azimuth,
             "elevation_deg": elevation,
             "up_axis": up_axis,
+            "title": title,
         },
         "render": info,
         "files": [file_record(out)],
@@ -407,7 +423,7 @@ def _dxf_primitives(doc):
     return polylines, texts
 
 
-def _render_dxf(doc, mm_per_px: float | None) -> tuple[np.ndarray, dict]:
+def _render_dxf(doc, mm_per_px: float | None, title: str | None = None) -> tuple[np.ndarray, dict]:
     polylines, texts = _dxf_primitives(doc)
     if not polylines:
         raise WorkerError("empty_drawing", "the DXF has no line, arc or circle to plot")
@@ -462,8 +478,8 @@ def _render_dxf(doc, mm_per_px: float | None) -> tuple[np.ndarray, dict]:
     _caption(
         image,
         [
-            f"dxf plot  {len(polylines)} primitives  {len(texts)} texts",
-            f"extent {xmax - xmin:.2f} x {ymax - ymin:.2f} mm",
+            str(title) if title else f"dxf plot  {len(polylines)} primitives  {len(texts)} texts",
+            f"extent {xmax - xmin:.2f} x {ymax - ymin:.2f} mm  |  {len(polylines)} primitives  {len(texts)} texts",
             f"scale {mm_per_px:.4f} mm/px  ({width} x {height} px)",
         ],
         margin=10,
@@ -494,7 +510,8 @@ def op_dxf_png(params: dict) -> dict:
 
     source = project_path(project_id, relative, must_exist=True)
     doc = ezdxf.readfile(str(source))
-    image, info = _render_dxf(doc, mm_per_px)
+    title = params.get("title")
+    image, info = _render_dxf(doc, mm_per_px, title)
 
     out = project_path(project_id, f"observations/{name}.png")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -544,9 +561,15 @@ def op_pdf_png(params: dict) -> dict:
     mm_per_px = float(mm_per_px) if mm_per_px is not None else None
 
     source = project_path(project_id, relative, must_exist=True)
+    title = params.get("title")
     document = pypdfium2.PdfDocument(str(source))
     page = document[0]
     image, info = _page_to_png(page, mm_per_px)
+    if title:
+        image = _title_bar(image, str(title))
+        info["width_px"] = int(image.shape[1])
+        info["height_px"] = int(image.shape[0])
+        info["title"] = str(title)
     out = project_path(project_id, f"observations/{name}.png")
     out.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(out), image)
@@ -571,6 +594,7 @@ def op_svg_png(params: dict) -> dict:
     mm_per_px = float(mm_per_px) if mm_per_px is not None else None
 
     source = project_path(project_id, relative, must_exist=True)
+    title = params.get("title")
     try:
         drawing = svg2rlg(str(source))
         pdf_bytes = renderPDF.drawToString(drawing)
@@ -579,6 +603,11 @@ def op_svg_png(params: dict) -> dict:
         raise WorkerError("unreadable_svg", f"svglib could not read {relative}: {exc}") from exc
     page = document[0]
     image, info = _page_to_png(page, mm_per_px)
+    if title:
+        image = _title_bar(image, str(title))
+        info["width_px"] = int(image.shape[1])
+        info["height_px"] = int(image.shape[0])
+        info["title"] = str(title)
     out = project_path(project_id, f"observations/{name}.png")
     out.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(out), image)

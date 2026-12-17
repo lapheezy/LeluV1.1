@@ -1,0 +1,117 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "cad",
+    "measure_step",
+    "--project",
+    "h1-59-phase7-bracket",
+    "--in",
+    "-"
+  ],
+  "exit_code": 0,
+  "response": {
+    "ok": true,
+    "worker": "cad",
+    "operation": "measure_step",
+    "tool": {
+      "name": "build123d",
+      "version": "0.14.0",
+      "kernel": "OCCT"
+    },
+    "elapsed_ms": 18.53,
+    "result": {
+      "path": "exports/bracket.step",
+      "measured": {
+        "valid": true,
+        "volume_mm3": 112393.628421,
+        "surface_area_mm2": 20375.575132,
+        "solid_count": 1,
+        "face_count": 11,
+        "edge_count": 27,
+        "bounding_box": {
+          "min_mm": [
+            -60.0,
+            -30.0,
+            -8.0
+          ],
+          "max_mm": [
+            60.0,
+            30.0,
+            8.0
+          ],
+          "size_mm": [
+            120.0,
+            60.0,
+            16.0
+          ]
+        },
+        "cylindrical_faces": [
+          {
+            "radius_mm": 5.0,
+            "diameter_mm": 10.0,
+            "axis_direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "area_mm2": 125.663706
+          },
+          {
+            "radius_mm": 5.0,
+            "diameter_mm": 10.0,
+            "axis_direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "area_mm2": 125.663706
+          },
+          {
+            "radius_mm": 5.0,
+            "diameter_mm": 10.0,
+            "axis_direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "area_mm2": 125.663706
+          },
+          {
+            "radius_mm": 5.0,
+            "diameter_mm": 10.0,
+            "axis_direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "area_mm2": 125.663706
+          },
+          {
+            "radius_mm": 7.0,
+            "diameter_mm": 14.0,
+            "axis_direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "area_mm2": 703.716754
+          }
+        ]
+      }
+    },
+    "_exit_code": 0,
+    "_observation": {
+      "op_id": "20261217T065523-cad-measure_step-018d32",
+      "verdict": "PASS",
+      "revision": 25,
+      "pictures": [
+        "validation/20261217T065523-cad-measure_step-018d32/front.png",
+        "validation/20261217T065523-cad-measure_step-018d32/3q.png",
+        "validation/20261217T065523-cad-measure_step-018d32/diff-vs-previous.png"
+      ],
+      "failed_checks": [],
+      "reasons": []
+    }
+  },
+  "stderr_tail": ""
+}
