@@ -1,0 +1,38 @@
+{
+  "id": "h1-21d5-part18-close-five-gaps",
+  "title": "Re-run the real-app voice proof and both judges after closing the five Part 17 gaps",
+  "why": "Part 18 closed five named gaps: adopted moves on casual, excited, supportive and self-started opening turns; no invented facts in a self-initiated opening; no stock evaluation opener; one-or-two-sentence terse (and two-sentence supportive) replies; and the named joke false pass now rejected. This playbook starts the app with enough provider time for the slow free model, runs the three chat turns and the self-initiated thread plus one reply into a new evidence folder, then opens two separate judges. It records the honest limits: the optional sign-in card is hidden, the provider log is a shared filtered tail, and the build stamp is dirty at capture time.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "start",
+      "title": "Start the dev server with provider time for the free model",
+      "kind": "note",
+      "why": "From the repository root: setsid env VITE_DEFAULT_PROVIDER=groq VITE_LELU_PROVIDER_RUNG_BUDGET_MS=90000 VITE_LELU_CHAIN_BUDGET_MS=180000 npx vite --host 0.0.0.0 --strictPort --port 5173 > logs/vite-h1-21d5.log 2>&1 < /dev/null & — then curl http://127.0.0.1:5173/ and expect 200. Groq and OpenRouter stay enabled; the raised budgets let the slower free OpenRouter model finish instead of timing out at the default 12s/20s. No sign-in is used."
+    },
+    {
+      "id": "browser-libs",
+      "title": "Point Chromium at the extracted libraries and fonts",
+      "kind": "note",
+      "why": "The VM needs LD_LIBRARY_PATH=$HOME/libs/usr/lib/x86_64-linux-gnu:$HOME/libs/lib/x86_64-linux-gnu and FONTCONFIG_FILE=$HOME/fonts.conf. Without them the real app cannot launch or render text in Playwright."
+    },
+    {
+      "id": "live",
+      "title": "Run the real app proof into Part 18 evidence",
+      "kind": "note",
+      "why": "mkdir -p docs/missions/h1.21d5-part18 then node scripts/h1-21d5/live-proof.mjs with LELU_PROOF_OUT=docs/missions/h1.21d5-part18. The harness creates a fresh context, hides the optional sign-in card, runs the three ordinary topics, waits for the existing PersistentRuntime tick to start a thread from recent chat memory after 90s of quiet, sends one reply in that thread, waits for the settled provider and text, and writes app-run.json and five PNGs. Copy logs/live-proof-part18.log to live-proof.log and put the filtered provider lines in provider-events.log. A provider refusal is recorded; the run is only usable when failures is empty."
+    },
+    {
+      "id": "judges",
+      "title": "Open the two separate judges",
+      "kind": "note",
+      "why": "One judge reads only the saved replies and voice files and gives PASS or FAIL per line; generic or standard-assistant language is FAIL. The other reads the screenshots, app-run.json, logs, script, SelfInitiatedThread/PersistentRuntime/ProactiveCore and the voice checks, and checks the screen against the record, the trigger, the timing rule and the no-sign-in claim. Their verdicts are judge-voice.md and judge-screen-record.md in the same evidence folder."
+    },
+    {
+      "id": "limits",
+      "title": "State what the run does not prove",
+      "kind": "note",
+      "why": "The screenshots show the latest exchange card, not the whole thread; the whole threads are in app-run.json finalConversations. The optional sign-in card was hidden by the harness, and signedIn:false is harness-declared, not read from an auth store. provider-events.log is a filtered tail of the shared Vite log without timestamps, so the exact slot-to-turn mapping is inferred. The build stamp in the screenshots is dirty because the working tree was uncommitted at capture time. Read judge-voice.md's remaining weaknesses before treating the run as perfect."
+    }
+  ]
+}
