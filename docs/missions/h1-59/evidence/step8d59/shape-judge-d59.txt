@@ -1,0 +1,8 @@
+D59 SHAPE JUDGE VERDICT: FAIL (visual shape; mesh numbers PASS) (auditor, 2026-12-17)
+
+Checked by eye on fresh D59 pictures at the same scale:
+- F8 round knob is GONE. Front strip left of F8 is back: raycast hits front gel at x -180 z 240/260 and x -170 z 300. F8 reads as a closed slit inside plain panel. F8/F7 strip restored from the reference green-mask outer outline.
+- Mesh: V 177,284, E 532,026, F 354,684, Euler 60, genus 30, 1 component, watertight, winding consistent, 0 boundary edges, 0 edges with more than 2 faces at 4- and 5-decimal vertex match. sha256 3315c0234bbaab14869aa6406411de7899a800b22aac2b0d8957cc1aad4a1ebd.
+- Holes 15 front + 15 back, 30 loops all traced, 0 extra. Front 35,165.5 / back 33,479.1 mm2 (D49 diffs -0.558% / -0.403%). F7 1,913.1 mm2 unchanged; F8 1,134.3 mm2. Strand F7/F8 25.52 mm (>6). Band angle 2.73 deg, fit 0.173-0.278 mm, outside outline 0, band mirror symmetry 0.0 mm.
+- Blocking visible faults: (1) blocky angular step/notch on the model left outline around the local F8/F7 patch boundary (lower-left of F8 and mid-left edge); the reference outline does not have it; (2) thin green sliver/fin protrusions in the three-quarter view at lower-left/right edges and small slits/slivers in back view near right bottom. These are visible shape faults, not number faults. Fit max is 0.278 mm, not D58 0.284 mm.
+- Beads NOT started because the shape judge did not pass the close-ups/compare.

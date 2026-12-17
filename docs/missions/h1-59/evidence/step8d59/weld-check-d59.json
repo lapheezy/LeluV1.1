@@ -1,0 +1,234 @@
+{
+  "stl": "docs/missions/h1-59/evidence/step8d59/vest-body-d59.stl",
+  "sha256": "3315c0234bbaab14869aa6406411de7899a800b22aac2b0d8957cc1aad4a1ebd",
+  "triangles": 354684,
+  "vertices": 177284,
+  "watertight": true,
+  "winding_consistent": true,
+  "components": 1,
+  "match_4_decimals": {
+    "V": 177284,
+    "E": 532026,
+    "F": 354684,
+    "euler": 60,
+    "genus": 30,
+    "boundary_edges": 0,
+    "edges_more_than_2_faces": 0,
+    "max_faces_per_edge": 2
+  },
+  "match_5_decimals": {
+    "V": 177284,
+    "E": 532026,
+    "F": 354684,
+    "euler": 60,
+    "genus": 30,
+    "boundary_edges": 0,
+    "edges_more_than_2_faces": 0,
+    "max_faces_per_edge": 2
+  },
+  "weld_check": {
+    "min_vertex_spacing_mm": 4.718519926778023e-05,
+    "pairs_closer_than_0.001mm": 935,
+    "decision": "Saved STL is already exactly 2-manifold at 4- and 5-decimal vertex match. Grid welding to 0.001 mm collapses 163 real vertices and makes 270 nonmanifold edges and zero-area faces, so it is rejected. No extra weld is needed."
+  },
+  "holes": {
+    "front": 15,
+    "back": 15,
+    "total": 30,
+    "area_mm2": {
+      "front": 35165.5,
+      "back": 33479.1
+    },
+    "reference_area_mm2": {
+      "front": 35165.5,
+      "back": 33479.1
+    }
+  },
+  "strand_F7_F8_width_mm_final_stl": 25.52,
+  "opening_area_vs_D58": {
+    "front-7": 1913.1,
+    "front-8": 1134.3
+  },
+  "shoulder_and_fit": {
+    "largest_band_face_angle_deg": 2.73,
+    "largest_angle_at_xyz": [
+      -129.9,
+      -72.6,
+      510.5
+    ],
+    "symmetry": {
+      "largest_left_right_band_distance_mm": 0.0
+    },
+    "gel_outside_reference_outline_mm2": {
+      "front": 0.0,
+      "back": 0.0,
+      "total": 0.0
+    },
+    "fit_min_mm": 0.173,
+    "fit_max_mm": 0.278,
+    "fit_mean_mm": 0.222,
+    "fit_distances_mm": [
+      {
+        "side": "front",
+        "x_mm": -173.5,
+        "z_mm": 101.6,
+        "distance_mm": 0.175
+      },
+      {
+        "side": "front",
+        "x_mm": -153.0,
+        "z_mm": 503.5,
+        "distance_mm": 0.174
+      },
+      {
+        "side": "front",
+        "x_mm": -111.9,
+        "z_mm": 428.1,
+        "distance_mm": 0.278
+      },
+      {
+        "side": "front",
+        "x_mm": -70.9,
+        "z_mm": 403.0,
+        "distance_mm": 0.209
+      },
+      {
+        "side": "front",
+        "x_mm": -29.9,
+        "z_mm": 478.4,
+        "distance_mm": 0.221
+      },
+      {
+        "side": "front",
+        "x_mm": 11.1,
+        "z_mm": 478.4,
+        "distance_mm": 0.263
+      },
+      {
+        "side": "front",
+        "x_mm": 72.7,
+        "z_mm": 176.9,
+        "distance_mm": 0.275
+      },
+      {
+        "side": "front",
+        "x_mm": 93.2,
+        "z_mm": 503.5,
+        "distance_mm": 0.251
+      },
+      {
+        "side": "front",
+        "x_mm": 134.2,
+        "z_mm": 377.9,
+        "distance_mm": 0.222
+      },
+      {
+        "side": "front",
+        "x_mm": 175.3,
+        "z_mm": 478.4,
+        "distance_mm": 0.18
+      },
+      {
+        "side": "back",
+        "x_mm": -174.5,
+        "z_mm": 81.3,
+        "distance_mm": 0.235
+      },
+      {
+        "side": "back",
+        "x_mm": -154.6,
+        "z_mm": 509.5,
+        "distance_mm": 0.18
+      },
+      {
+        "side": "back",
+        "x_mm": -114.6,
+        "z_mm": 459.1,
+        "distance_mm": 0.269
+      },
+      {
+        "side": "back",
+        "x_mm": -74.6,
+        "z_mm": 408.7,
+        "distance_mm": 0.197
+      },
+      {
+        "side": "back",
+        "x_mm": -34.6,
+        "z_mm": 383.5,
+        "distance_mm": 0.2
+      },
+      {
+        "side": "back",
+        "x_mm": 5.4,
+        "z_mm": 408.7,
+        "distance_mm": 0.239
+      },
+      {
+        "side": "back",
+        "x_mm": 45.4,
+        "z_mm": 358.3,
+        "distance_mm": 0.234
+      },
+      {
+        "side": "back",
+        "x_mm": 85.4,
+        "z_mm": 333.2,
+        "distance_mm": 0.262
+      },
+      {
+        "side": "back",
+        "x_mm": 125.4,
+        "z_mm": 257.6,
+        "distance_mm": 0.209
+      },
+      {
+        "side": "back",
+        "x_mm": 165.3,
+        "z_mm": 484.3,
+        "distance_mm": 0.173
+      }
+    ]
+  },
+  "top_edge_checks": {
+    "final_rim": {
+      "smallest_radius_mm": 11.99,
+      "corners_under_8mm": 0,
+      "largest_rim_turn_angle_deg": 38.23,
+      "resample_mm": 2.0
+    },
+    "band_signed_distance_to_torso": {
+      "min_mm": 0.2,
+      "mean_mm": 0.2,
+      "max_mm": 0.2,
+      "count_vertices": 144
+    },
+    "neckline_min_radius_mm": 116.78,
+    "rim_resample_mm": 2.0,
+    "smallest_radius_required_mm": 8.0
+  },
+  "mesh": {
+    "triangles": 354684,
+    "vertices": 177284,
+    "watertight": true,
+    "winding_consistent": true,
+    "is_volume": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume_mm3": 381069.0,
+    "area_mm2": 567214.5,
+    "bounds_mm": [
+      -214.54,
+      -112.54,
+      26.19,
+      216.28,
+      111.93,
+      559.83
+    ],
+    "components": 1,
+    "tunnels_euler": 30,
+    "sha256": "3315c0234bbaab14869aa6406411de7899a800b22aac2b0d8957cc1aad4a1ebd",
+    "bytes": 17734284
+  }
+}
