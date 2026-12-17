@@ -118,7 +118,7 @@ const GOAL_OBJECTIVE =
   "fails on the code as it is today and passes after your change; a test that passes before your change proves " +
   "nothing and is not acceptance. The test must exercise the changed behaviour, not the shape of the file. " +
   "If the first real defect you find is too big for one change, say so and choose the next real one. " +
-  "Do not spend this cycle on a file you changed in your last cycle: choose a different real defect or gap.";
+  "Do not spend this run on a file you changed or read in your last run: choose a different real defect or gap.";
 
 const MAX_BODY_BYTES = 8_192;
 const MAX_OBJECTIVE_CHARS = 2_000;
@@ -307,6 +307,31 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
     const result = queue.then(run, run);
     queue = result.catch(() => undefined);
     return result;
+  };
+
+  /**
+   * Paths touched or read in the last two runs (part 17). A goal run rotates
+   * away from them so she picks a different real defect or gap, not the same
+   * file again. This is a rotation rule, not a hint about any defect.
+   */
+  const recentPaths = (): string[] => {
+    const dir = path.join(persistRoot, "runs");
+    if (!existsSync(dir)) return [];
+    const files = readdirSync(dir)
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => ({ name, at: statSync(path.join(dir, name)).mtimeMs }))
+      .sort((a, b) => b.at - a.at)
+      .slice(0, 2);
+    const paths = new Set<string>();
+    for (const file of files) {
+      try {
+        const run = JSON.parse(readFileSync(path.join(dir, file.name), "utf8")) as InternalRunResult;
+        for (const path of [...(run.filesChanged ?? []), ...(run.filesInspected ?? [])]) paths.add(path);
+      } catch {
+        /* skip a half-written file */
+      }
+    }
+    return [...paths];
   };
 
   /** The newest persisted run, for the page to follow the automatic next cycle. */
@@ -556,9 +581,8 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
             const trigger: CycleTrigger = wantsGoal
               ? { kind: "manual-goal", at: now(), taskFieldEmpty: true, pressed: true }
               : { kind: "manual-objective", at: now(), taskFieldEmpty: false, pressed: true };
-            /* A goal run rotates away from the files the last cycle changed. */
-            const previous = wantsGoal ? latestRun() : null;
-            const finished = await startRun(objective, trigger, previous?.filesChanged ?? []);
+            /* A goal run rotates away from the files the last runs changed or read. */
+            const finished = await startRun(objective, trigger, wantsGoal ? recentPaths() : []);
             const file = persistRun(finished);
             send(
               res,
@@ -879,7 +903,7 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
               setTimeout(() => {
                 void (async () => {
                   try {
-                    const next = await startRun(GOAL_OBJECTIVE, trigger, stored.filesChanged);
+                    const next = await startRun(GOAL_OBJECTIVE, trigger, recentPaths());
                     const nextFile = persistRun(next);
                     console.log(
                       `[self-engineering] auto cycle finished run ${next.runId} status ${next.status} (${path.relative(adapter.workspaceRoot, nextFile)})`,
