@@ -195,13 +195,56 @@ def op_boolean(params: dict) -> dict:
     return report
 
 
+def _raw_stl_counts(path) -> dict:
+    """Raw saved-STL counts before trimesh cleanup.
+
+    STL stores 3 vertices per face, so load with process=False and weld vertices
+    only at 4-decimal STL precision (no face removal) to share edges.  Then
+    count raw zero-area triangles (area < 1e-9 mm2) and raw edges used by more
+    than 2 faces.  This catches degenerate slivers that process=True hides.
+    """
+    raw = trimesh.load(str(path), force="mesh", process=False)
+    v = np.asarray(raw.vertices, float)
+    f = np.asarray(raw.faces, int)
+    vr = np.round(v, 4)
+    uv, inv = np.unique(vr, axis=0, return_inverse=True)
+    fw = inv[f]
+    # Use each cluster's mean original coordinate for area so a collinear face
+    # is not made exactly zero by rounding; only truly repeated vertices are zero.
+    vrep = np.zeros_like(uv, dtype=float)
+    np.add.at(vrep, inv, v)
+    counts = np.bincount(inv, minlength=len(uv))
+    vrep /= counts[:, None]
+    tri = vrep[fw]
+    area = 0.5 * np.linalg.norm(
+        np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1
+    )
+    e = np.vstack([fw[:, [0, 1]], fw[:, [1, 2]], fw[:, [2, 0]]])
+    e.sort(axis=1)
+    _, cnt = np.unique(e, axis=0, return_counts=True)
+    repeated = int(((fw[:, 0] == fw[:, 1]) | (fw[:, 1] == fw[:, 2]) | (fw[:, 0] == fw[:, 2])).sum())
+    return {
+        "raw_load_process": False,
+        "weld_precision_decimals": 4,
+        "raw_faces": int(len(f)),
+        "welded_vertices": int(len(uv)),
+        "raw_zero_area_triangles": int((area < 1e-9).sum()),
+        "raw_edges_more_than_2_faces": int((cnt > 2).sum()),
+        "raw_boundary_edges": int((cnt == 1).sum()),
+        "raw_repeated_vertex_triangles": repeated,
+    }
+
+
 def op_inspect(params: dict) -> dict:
     _need_engine()
     project_id = require(params, "project_id", str)
     relative = require(params, "path", str)
     path = project_path(project_id, relative, must_exist=True)
     mesh = trimesh.load(str(path), force="mesh")
-    return {"path": relative, "health": _health(mesh)}
+    health = _health(mesh)
+    raw = _raw_stl_counts(path)
+    health.update(raw)
+    return {"path": relative, "health": health}
 
 
 # ------------------------------------------------------------------ compare
@@ -1072,7 +1115,12 @@ def op_export_gate(params: dict) -> dict:
 
     mesh, source = _load_mesh(project_id, relative)
     health = _health(mesh)
+    raw = _raw_stl_counts(source)
     reasons = []
+    if raw["raw_zero_area_triangles"]:
+        reasons.append("raw_zero_area_triangles %d (need 0)" % raw["raw_zero_area_triangles"])
+    if raw["raw_edges_more_than_2_faces"]:
+        reasons.append("raw_nonmanifold_edges %d (need 0)" % raw["raw_edges_more_than_2_faces"])
     if not health["watertight"]:
         reasons.append("watertight false")
     if health["component_count"] != expect_components:
@@ -1153,6 +1201,7 @@ def op_export_gate(params: dict) -> dict:
     report = {
         "path": relative,
         "health": health,
+        "raw": raw,
         "zero_area_triangles": zero,
         "teeth": teeth_rows,
         "dest": dest,

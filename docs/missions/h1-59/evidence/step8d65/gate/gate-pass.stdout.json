@@ -1,0 +1,70 @@
+{
+  "ok": true,
+  "worker": "mesh",
+  "operation": "export_gate",
+  "tool": {
+    "name": "trimesh+manifold3d",
+    "version": "trimesh 5.2.5, manifold3d 4.0.0",
+    "kernel": "manifold"
+  },
+  "elapsed_ms": 12123.42,
+  "result": {
+    "path": "exports/vest-assembly-d65.stl",
+    "health": {
+      "vertices": 334671,
+      "triangles": 669458,
+      "volume_mm3": 443257.272311,
+      "area_mm2": 695597.361949,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "euler_number": -58,
+      "component_count": 31,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "bounding_box_size_mm": [
+        468.001907,
+        230.753174,
+        570.548307
+      ]
+    },
+    "raw": {
+      "raw_load_process": false,
+      "weld_precision_decimals": 4,
+      "raw_faces": 669458,
+      "welded_vertices": 334671,
+      "raw_zero_area_triangles": 0,
+      "raw_edges_more_than_2_faces": 0,
+      "raw_boundary_edges": 0,
+      "raw_repeated_vertex_triangles": 0
+    },
+    "zero_area_triangles": 0,
+    "teeth": [],
+    "dest": "exports/vest-assembly-d65-gated.stl",
+    "verdict": "PASS",
+    "reasons": [],
+    "exported": {
+      "path": ".lelu-engineering/projects/h1-58-vest/exports/vest-assembly-d65-gated.stl",
+      "bytes": 33472984,
+      "sha256": "11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2"
+    }
+  },
+  "_exit_code": 0,
+  "_observation": {
+    "op_id": "20261217T094721-mesh-export_gate-25d444",
+    "verdict": "FAIL",
+    "revision": 36,
+    "pictures": [
+      "validation/20261217T094721-mesh-export_gate-25d444/front.png",
+      "validation/20261217T094721-mesh-export_gate-25d444/3q.png",
+      "validation/20261217T094721-mesh-export_gate-25d444/diff-vs-previous.png"
+    ],
+    "failed_checks": [
+      "mesh.single_component"
+    ],
+    "reasons": [
+      "mesh.single_component"
+    ]
+  }
+}

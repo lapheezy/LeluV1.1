@@ -1,0 +1,136 @@
+{
+  "step": "D65",
+  "shell_sha256": "356013d882fbe33a964c2441694d078a3374a1a36dcbd131795594941c8e9c55",
+  "beads_sha256": "dd61e1bce20c9f23dc4928a2885c9f8b157d6b1a5538e1c8f963d489e7aed5ff",
+  "assembly_sha256": "11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2",
+  "files": [
+    {
+      "path": "docs/missions/h1-58/models/build_d65.py",
+      "sha256": "9d10523b87a525ce87c6f9efcbbf64ffd17dd8a46513a3ff17b8315f9bf4058a"
+    },
+    {
+      "path": "docs/missions/h1-58/models/gate_d65.py",
+      "sha256": "cfdb7bef4e59d3ea75c19a56ff304b535f4c6df602153a4269fc8c8b3d95e8f1"
+    },
+    {
+      "path": "docs/missions/h1-58/models/measure_d65.py",
+      "sha256": "8b1aac4676ef92cd42588dce234f49098775b36492b5c80d8334815e0a72b1b0"
+    },
+    {
+      "path": "docs/missions/h1-58/models/render_d65.py",
+      "sha256": "4168969ce9c1ad5685d34e736f86e26d7cb4219f869157f10047fd6e07c4493d"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/beads-d65-report.json",
+      "sha256": "27f5c6fbfe31a776a3a0c0706cb24033f0e652cd9855244bf0260d8e86ced016"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/beads-d65.stl",
+      "sha256": "dd61e1bce20c9f23dc4928a2885c9f8b157d6b1a5538e1c8f963d489e7aed5ff"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/gate-d65.json",
+      "sha256": "4e6487063598c54ded8d71f583d3b53d1c4f25a0ca62f84aa861135f025030e4"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/gate/gate-pass.exit.txt",
+      "sha256": "88eb7278b086632cf921b0911c631482be2efc154602cd85c43562f7bbca89d9"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/gate/gate-pass.input.json",
+      "sha256": "8c895c63c419475843ae47f0ec1b5b62dcad9a73847550302ae652c73cdcf707"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/gate/gate-pass.stdout.json",
+      "sha256": "8e6852bfe4e9a24f0e02d2dcf7bc47531a38e236753566e74c34b1b95511fd2c"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/gate/gate-pass.summary.txt",
+      "sha256": "0acb3045041eda46adf3911e0356252ab25dc1034e89cd49d9e62b508e37333f"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/gate/gate-refuse.exit.txt",
+      "sha256": "2f53954be39f4a3c206aec177df281c3cacfce52b332a9c9e1264d4096b9ef57"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/gate/gate-refuse.input.json",
+      "sha256": "920c38d38a827f4732dab448fbafe918ec551d2ae40013c63f9dba7dd1a0829b"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/gate/gate-refuse.stdout.json",
+      "sha256": "2145a6fece2c9bae00ab1edd01ec8e81867315828deda11cea153467ad200fed"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/gate/gate-refuse.summary.txt",
+      "sha256": "abaa59345913a4f84116ea1442ae0f3ab8569d7053ba16f6a8d1d8b0334d9d62"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/inspect-d64.json",
+      "sha256": "106bd27987206183f3d1f7da7e1029f0d124589d81e2dd5fd9fedbfdab459e64"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/inspect-d65.json",
+      "sha256": "6afc8158f6c51edaf5a307264e47eaeba8f921a2ba6a41fbd5205c2dd0793357"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/loops-d65.json",
+      "sha256": "ed7c2fa9d2ed397df01cf5157995c85fad11f969671778b1ec037d66f6458305"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/measure-d65.json",
+      "sha256": "1ae4cb24bbe42b2bdf01e037e2670e1150df33472c778c21fabdd389c500a3f9"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/measure-d65.txt",
+      "sha256": "29cbfb963b72138c18aec201fed0baf7db8f857f51e8c94a2b2fd021953923b9"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/pics/step8d65-assembly-back.png",
+      "sha256": "c7bd2acd58d7a14228284bbcf0ce2602601bc89065d2212513ffd436ca47d451"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/pics/step8d65-assembly-front.png",
+      "sha256": "d9b86d382aa60dbb7a6e350ed73806f2cc408196ffdae07afa78b7ee2ad56e29"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/pics/step8d65-assembly-three-quarter.png",
+      "sha256": "953af072c285244e2e97308b16ef13baa8a888b6382c62a3732eb30c557a5b07"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/pics/step8d65-bead-set-back.png",
+      "sha256": "2e5cd71f691d679d98073a1ad3f71e44855c0c5cd16851fafbc6420fd3b14067"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/pics/step8d65-bead-set-front.png",
+      "sha256": "a727c63fd5aa2b93180deba0d2aa867a07f0cce573480d9c76063a3c611c99e6"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/pics/step8d65-closeup-front-F07.png",
+      "sha256": "80db96080bf98b6e80a165967f6631f01540bc31912059f1086eebc5262ef8e7"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/render-d65.json",
+      "sha256": "3db351035920eeadb1ce2fa13d1d69931db56ab66beed8ed95fc492bf4b6faec"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/shape-judge-d65.txt",
+      "sha256": "821dff043954a8bebb51141bcca681f0c4cfcd6b6e6e8b7179a2b023cb890de2"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/vest-assembly-d65.stl",
+      "sha256": "11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/vest-body-d65.stl",
+      "sha256": "356013d882fbe33a964c2441694d078a3374a1a36dcbd131795594941c8e9c55"
+    },
+    {
+      "path": "engineering/workers/mesh_worker.py",
+      "sha256": "c33ae233109d7bb93fea489f4fd021d4bdd2409550c2ca74289e0bb7efeb0d1a"
+    },
+    {
+      "path": "leluverse/self/journal/2026-12-17-h1-59-phase-8d65-beads.md",
+      "sha256": "9802c4a9202f42b090ab4e51361ee367f5ac1bc51d4b1d90210bd12aaf8a9009"
+    }
+  ]
+}
