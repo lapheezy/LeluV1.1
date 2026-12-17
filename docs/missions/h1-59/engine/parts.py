@@ -47,6 +47,13 @@ def build_collar():
     return _load("collar_d67.json")
 
 
+def build_symmetric_shoulder_part():
+    """Return the saved good symmetric shoulder/side-wing part (D68 shape) for reuse."""
+    import numpy as np, trimesh
+    d = np.load(os.path.join(PARTS, "symmetric_shoulder_d68.npz"))
+    return trimesh.Trimesh(vertices=d["vertices"], faces=d["faces"], process=False)
+
+
 def save_parts_from_sources():
     """Create the parts JSON once from accepted evidence (run only when sources change)."""
     os.makedirs(PARTS, exist_ok=True)

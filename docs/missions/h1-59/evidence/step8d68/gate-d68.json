@@ -1,0 +1,184 @@
+{
+  "step": "D68",
+  "pass": true,
+  "exit_code": 0,
+  "assembly": {
+    "label": "d68-moulded",
+    "path": "docs/missions/h1-59/evidence/step8d68/vest-moulded-d68.stl",
+    "sha256": "e89dd1850ac37728d2292e0b6d7a2f0da32b4e48408132b1102b27640e2a6d75",
+    "bodies": 1,
+    "expect_bodies": 1,
+    "body_checks": [
+      {
+        "name": "body_01",
+        "vertices": 105632,
+        "faces": 211380,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 764553.0278,
+        "volume_mm3": 489543.1665
+      }
+    ],
+    "raw": {
+      "path": "docs/missions/h1-59/evidence/step8d68/vest-moulded-d68.stl",
+      "raw_load_process": false,
+      "weld_precision_decimals": 4,
+      "raw_faces": 211380,
+      "welded_vertices": 105632,
+      "raw_zero_area_triangles": 0,
+      "raw_edges_more_than_2_faces": 0,
+      "raw_boundary_edges": 0,
+      "raw_repeated_vertex_triangles": 0
+    },
+    "all_watertight": true,
+    "all_zero_boundary": true,
+    "all_zero_nonmanifold": true,
+    "all_zero_area": true,
+    "raw_clean": true,
+    "holes": 30,
+    "expect_holes": 30,
+    "holes_ok": true,
+    "loops_max_gap_mm": 0.003405,
+    "genus": 30.0,
+    "pass": true
+  },
+  "holes": {
+    "count": 30,
+    "expect": 30,
+    "front": 15,
+    "back": 15,
+    "max_loop_surface_gap_mm": 0.003405
+  },
+  "checks": {
+    "worker_pass_exit_0": true,
+    "worker_pass_verdict_PASS": true,
+    "worker_export_sha_matches_d68": true,
+    "one_body": true,
+    "30_holes_15_front_15_back": true,
+    "watertight": true,
+    "boundary_0": true,
+    "nonmanifold_0": true,
+    "zero_area_0": true,
+    "raw_zero_area_0": true,
+    "raw_edges_gt2_0": true,
+    "raw_boundary_0": true,
+    "genus_30": true,
+    "worker_refuse_exit_2": true,
+    "worker_refuse_verdict_FAIL": true
+  },
+  "worker_pass": {
+    "exit_code": 0,
+    "stdout": {
+      "ok": true,
+      "worker": "mesh",
+      "operation": "export_gate",
+      "tool": {
+        "name": "trimesh+manifold3d",
+        "version": "trimesh 5.2.5, manifold3d 4.0.0",
+        "kernel": "manifold"
+      },
+      "elapsed_ms": 2227.36,
+      "result": {
+        "path": "exports/vest-moulded-d68.stl",
+        "health": {
+          "vertices": 105632,
+          "triangles": 211380,
+          "volume_mm3": 489543.166473,
+          "area_mm2": 764553.027794,
+          "watertight": true,
+          "winding_consistent": true,
+          "is_volume": true,
+          "euler_number": -58,
+          "component_count": 1,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "manifold": true,
+          "bounding_box_size_mm": [
+            468.000092,
+            230.753204,
+            570.5464
+          ]
+        },
+        "raw": {
+          "raw_load_process": false,
+          "weld_precision_decimals": 4,
+          "raw_faces": 211380,
+          "welded_vertices": 105632,
+          "raw_zero_area_triangles": 0,
+          "raw_edges_more_than_2_faces": 0,
+          "raw_boundary_edges": 0,
+          "raw_repeated_vertex_triangles": 0
+        },
+        "zero_area_triangles": 0,
+        "teeth": [],
+        "dest": "exports/vest-moulded-d68-gated.stl",
+        "verdict": "PASS",
+        "reasons": [],
+        "exported": {
+          "path": ".lelu-engineering/projects/h1-58-vest/exports/vest-moulded-d68-gated.stl",
+          "bytes": 10569084,
+          "sha256": "e89dd1850ac37728d2292e0b6d7a2f0da32b4e48408132b1102b27640e2a6d75"
+        }
+      },
+      "_exit_code": 0,
+      "_observation": {
+        "op_id": "20261217T153404-mesh-export_gate-159bc7",
+        "verdict": "PASS",
+        "revision": 39,
+        "pictures": [
+          "validation/20261217T153404-mesh-export_gate-159bc7/front.png",
+          "validation/20261217T153404-mesh-export_gate-159bc7/3q.png",
+          "validation/20261217T153404-mesh-export_gate-159bc7/diff-vs-previous.png"
+        ],
+        "failed_checks": [],
+        "reasons": []
+      }
+    },
+    "stderr_tail": ""
+  },
+  "refuse": {
+    "path": "docs/missions/h1-59/evidence/step8d65/beads-d65.stl",
+    "bodies": 30,
+    "exit_code": 2,
+    "reasons": [
+      "component_count 30 (need 1)"
+    ],
+    "worker_stdout": {
+      "ok": false,
+      "worker": "mesh",
+      "operation": "export_gate",
+      "tool": {
+        "name": "trimesh+manifold3d",
+        "version": "trimesh 5.2.5, manifold3d 4.0.0",
+        "kernel": "manifold"
+      },
+      "elapsed_ms": 252.03,
+      "error": {
+        "code": "export_refused",
+        "message": "vest export gate refused exports/beads-d65.stl: component_count 30 (need 1)",
+        "hint": "the model did not export; fix the listed faults and run the gate again"
+      },
+      "_exit_code": 2,
+      "_observation": {
+        "op_id": "20261217T153439-mesh-export_gate-6b9e88",
+        "verdict": "FAIL",
+        "revision": 39,
+        "pictures": [
+          "validation/20261217T153439-mesh-export_gate-6b9e88/front.png",
+          "validation/20261217T153439-mesh-export_gate-6b9e88/3q.png",
+          "validation/20261217T153439-mesh-export_gate-6b9e88/diff-vs-previous.png"
+        ],
+        "failed_checks": [
+          "operation_ok"
+        ],
+        "reasons": [
+          "operation_ok"
+        ]
+      }
+    },
+    "stderr_tail": ""
+  }
+}

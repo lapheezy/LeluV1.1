@@ -1,0 +1,264 @@
+{
+  "job": "D68 incremental shoulder fix",
+  "base": "docs/missions/h1-59/evidence/step8d67/vest-moulded-d67.stl",
+  "base_commit": "57595861",
+  "steps": {
+    "before": {
+      "cheap_check": {
+        "label": "D67 before",
+        "seconds": 1.8,
+        "watertight": true,
+        "components": 1,
+        "triangles": 223398,
+        "boundary_edges": 0,
+        "edges_gt2": 0,
+        "zero_area_triangles": 0,
+        "genus_euler": 30.0,
+        "bounds_min": [
+          -234.0,
+          -115.63,
+          0.5
+        ],
+        "bounds_max": [
+          234.0,
+          115.13,
+          571.05
+        ]
+      },
+      "top_png": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/D68-BEFORE-D67-top.png",
+      "overlay_png": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/D68-BEFORE-D67-mirror-overlay.png",
+      "reference_overlay": {
+        "reference_overlay_png": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/D68-BEFORE-D67-reference-overlay.png",
+        "reference_photo": "docs/missions/h1-58/reference/vest-reference-pack/refpack-07-top-down-shoulders-neckline.jpg",
+        "white_outline": "reference photo green shoulder/upper outline",
+        "yellow_outline": "render front outline",
+        "mirror_error_mm": 48.303
+      },
+      "mirror": {
+        "mirror_max_mm": 48.303,
+        "mirror_mean_mm": 6.036,
+        "row_max_mm": 307.0,
+        "material_iou": 0.6885,
+        "outline_area_mm2": 35622.2,
+        "outline_bounds_mm": [
+          -233.75,
+          -115.75,
+          234.25,
+          115.25
+        ]
+      },
+      "blocky": {
+        "blocky_region_png": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/D68-BEFORE-D67-blocky-region.png",
+        "block_box_plan_mm": [
+          -211.38,
+          1.62,
+          -149.12,
+          87.12
+        ]
+      }
+    },
+    "candidates": {
+      "wall_seconds": 3.1,
+      "rows": [
+        {
+          "candidate": "A-small-patch-z430",
+          "region_z_max_mm": 430,
+          "out_npz": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/candidate-A-z430.npz",
+          "seconds": 1.2,
+          "triangles": 211240,
+          "manifold_status": "No error",
+          "genus_manifold": 30,
+          "cheap": {
+            "label": "A-small-patch-z430",
+            "seconds": 1.63,
+            "watertight": true,
+            "components": 1,
+            "triangles": 211240,
+            "boundary_edges": 0,
+            "edges_gt2": 0,
+            "zero_area_triangles": 0,
+            "genus_euler": 30.0,
+            "bounds_min": [
+              -234.0,
+              -115.63,
+              0.5
+            ],
+            "bounds_max": [
+              234.0,
+              115.13,
+              571.05
+            ]
+          }
+        },
+        {
+          "candidate": "B-full-patch-z440",
+          "region_z_max_mm": 440,
+          "out_npz": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/candidate-B-z440.npz",
+          "seconds": 1.34,
+          "triangles": 211952,
+          "manifold_status": "No error",
+          "genus_manifold": 30,
+          "cheap": {
+            "label": "B-full-patch-z440",
+            "seconds": 1.62,
+            "watertight": true,
+            "components": 1,
+            "triangles": 211952,
+            "boundary_edges": 0,
+            "edges_gt2": 0,
+            "zero_area_triangles": 0,
+            "genus_euler": 30.0,
+            "bounds_min": [
+              -234.0,
+              -115.63,
+              0.5
+            ],
+            "bounds_max": [
+              234.0,
+              115.13,
+              571.05
+            ]
+          }
+        }
+      ]
+    },
+    "candidate_pictures": {
+      "A-small-patch-z430": {
+        "top_png": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/A-small-patch-z430-top.png",
+        "overlay_png": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/A-small-patch-z430-mirror-overlay.png",
+        "mirror": {
+          "mirror_max_mm": 8.898,
+          "mirror_mean_mm": 1.274,
+          "row_max_mm": 15.0,
+          "material_iou": 0.7911,
+          "outline_area_mm2": 29304.5,
+          "outline_bounds_mm": [
+            -233.75,
+            -115.75,
+            234.25,
+            115.25
+          ]
+        },
+        "reference_overlay": {
+          "reference_overlay_png": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/A-small-patch-z430-reference-overlay.png",
+          "reference_photo": "docs/missions/h1-58/reference/vest-reference-pack/refpack-07-top-down-shoulders-neckline.jpg",
+          "white_outline": "reference photo green shoulder/upper outline",
+          "yellow_outline": "render front outline",
+          "mirror_error_mm": 8.898
+        },
+        "cheap_check": {
+          "label": "A-small-patch-z430",
+          "seconds": 1.63,
+          "watertight": true,
+          "components": 1,
+          "triangles": 211240,
+          "boundary_edges": 0,
+          "edges_gt2": 0,
+          "zero_area_triangles": 0,
+          "genus_euler": 30.0,
+          "bounds_min": [
+            -234.0,
+            -115.63,
+            0.5
+          ],
+          "bounds_max": [
+            234.0,
+            115.13,
+            571.05
+          ]
+        },
+        "npz": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/candidate-A-z430.npz"
+      },
+      "B-full-patch-z440": {
+        "top_png": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/B-full-patch-z440-top.png",
+        "overlay_png": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/B-full-patch-z440-mirror-overlay.png",
+        "mirror": {
+          "mirror_max_mm": 8.898,
+          "mirror_mean_mm": 1.274,
+          "row_max_mm": 15.0,
+          "material_iou": 0.79,
+          "outline_area_mm2": 29304.8,
+          "outline_bounds_mm": [
+            -233.75,
+            -115.75,
+            234.25,
+            115.25
+          ]
+        },
+        "reference_overlay": {
+          "reference_overlay_png": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/B-full-patch-z440-reference-overlay.png",
+          "reference_photo": "docs/missions/h1-58/reference/vest-reference-pack/refpack-07-top-down-shoulders-neckline.jpg",
+          "white_outline": "reference photo green shoulder/upper outline",
+          "yellow_outline": "render front outline",
+          "mirror_error_mm": 8.898
+        },
+        "cheap_check": {
+          "label": "B-full-patch-z440",
+          "seconds": 1.62,
+          "watertight": true,
+          "components": 1,
+          "triangles": 211952,
+          "boundary_edges": 0,
+          "edges_gt2": 0,
+          "zero_area_triangles": 0,
+          "genus_euler": 30.0,
+          "bounds_min": [
+            -234.0,
+            -115.63,
+            0.5
+          ],
+          "bounds_max": [
+            234.0,
+            115.13,
+            571.05
+          ]
+        },
+        "npz": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/candidate-B-z440.npz"
+      }
+    }
+  },
+  "timing": {
+    "timings": [
+      {
+        "step": "before: D67 top view + mirror overlay + blocky region",
+        "status": "ok",
+        "minutes": 0.222,
+        "seconds": 13.35,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 0.222
+      },
+      {
+        "step": "two candidates in parallel: cut D67 region + insert saved shoulder part",
+        "status": "ok",
+        "minutes": 0.052,
+        "seconds": 3.1,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 0.274
+      },
+      {
+        "step": "candidates A/B: top views + mirror overlays + reference overlays",
+        "status": "ok",
+        "minutes": 0.272,
+        "seconds": 16.3,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 0.546
+      },
+      {
+        "step": "timing table + slowest step",
+        "status": "ok",
+        "minutes": 0.0,
+        "seconds": 0.0,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 0.546
+      }
+    ],
+    "total_minutes": 0.546,
+    "max_step_minutes": 0.272,
+    "slowest_step": "candidates A/B: top views + mirror overlays + reference overlays"
+  },
+  "timing_table_md": "| step | result | minutes | limit |\n|---|---|---:|---:|\n| before: D67 top view + mirror overlay + blocky region | ok | 0.22 | 5.0 |\n| two candidates in parallel: cut D67 region + insert saved shoulder part | ok | 0.05 | 5.0 |\n| candidates A/B: top views + mirror overlays + reference overlays | ok | 0.27 | 5.0 |\n| **total** | **0.55 min** | | **slowest: candidates A/B: top views + mirror overlays + reference overlays 0.27 min** |"
+}
