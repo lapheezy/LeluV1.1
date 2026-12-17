@@ -2219,21 +2219,33 @@ export async function runInternalEngineering(
    */
   const noteLane = (purpose: string, request: { maxTokens?: number }, reply: ReasonResult): void => {
     if (!deps.lane) return;
-    const attempts = (reply as ReasonResult & {
-      attempts?: Array<{
-        provider?: string;
-        model?: string;
-        ok?: boolean;
-        durationMs?: number;
-        error?: string;
-        finishReason?: string;
-        usage?: { promptTokens: number | null; completionTokens: number | null };
-      }>;
-    }).attempts;
-    const rows = attempts && attempts.length > 0 ? attempts : [reply];
+    type LaneAttempt = {
+      provider?: string;
+      label?: string;
+      backend?: string;
+      model?: string;
+      ok?: boolean;
+      durationMs?: number;
+      error?: string;
+      finishReason?: string;
+      usage?: { promptTokens: number | null; completionTokens: number | null };
+    };
+    const attempts = (reply as ReasonResult & { attempts?: LaneAttempt[] }).attempts;
+    const rows: LaneAttempt[] = attempts && attempts.length > 0 ? attempts : [reply as LaneAttempt];
     for (const row of rows) {
       try {
-        const provider = row.provider || "unknown";
+        /* Router attempts carry `label` (Groq / OpenRouter); the ledger keys on provider. */
+        const provider =
+          row.provider ||
+          (row.label === "Groq"
+            ? "Groq"
+            : row.label === "OpenRouter"
+              ? "OpenRouter"
+              : row.backend === "groq"
+                ? "Groq"
+                : row.backend === "openrouter"
+                  ? "OpenRouter"
+                  : row.label || "unknown");
         const ok = row.ok === true;
         const rungMax =
           /^groq$/i.test(provider)
@@ -2482,7 +2494,11 @@ export async function runInternalEngineering(
    * the OpenRouter rung, whichever model that rung asks for.
    */
   const openRouterAffordable = Object.entries(laneDay.lanes)
-    .filter(([key, lane]) => key.startsWith("OpenRouter:") && typeof lane.affordableTokens === "number")
+    .filter(
+      ([key, lane]) =>
+        (key.startsWith("OpenRouter:") || (key.startsWith("unknown:") && lane.affordableTokens != null)) &&
+        typeof lane.affordableTokens === "number",
+    )
     .map(([, lane]) => lane.affordableTokens as number);
   if (openRouterAllowance && openRouterAffordable.length > 0) {
     const minAffordable = Math.min(...openRouterAffordable);

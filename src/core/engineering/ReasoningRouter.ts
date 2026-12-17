@@ -83,6 +83,7 @@ export interface ReasoningAttempt {
   at: string;
   backend: ReasoningBackendId;
   label: string;
+  provider?: string;
   model: string;
   ok: boolean;
   durationMs: number;
@@ -679,6 +680,7 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
         at: new Date().toISOString(),
         backend: id,
         label: meta.label,
+        provider: attempt.provider || meta.label,
         model: attempt.model,
         ok: attempt.ok && (structured ? structured.valid : true),
         durationMs: attempt.durationMs,
