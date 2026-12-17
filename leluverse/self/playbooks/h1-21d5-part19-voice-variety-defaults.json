@@ -1,0 +1,33 @@
+{
+  "id": "h1-21d5-part19-voice-variety-defaults",
+  "title": "Run the Part 19 five-moment voice proof on default budgets",
+  "why": "Part 19 tightened the supportive, excited, self-initiated and move-variety checks and raised provider budgets so the free OpenRouter model answers with no environment overrides. The clean run needs provider quota; this playbook records the checks and the exact rerun.",
+  "spendsCredits": 1,
+  "steps": [
+    {
+      "id": "checks",
+      "title": "Run the voice checks and typechecks",
+      "kind": "note",
+      "why": "Run `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, and the focused voice tests. They need no provider quota. Do not claim the five real lines from these checks."
+    },
+    {
+      "id": "clean-tree",
+      "title": "Start Vite from a clean tree with no budget overrides",
+      "kind": "note",
+      "why": "Commit the code first. Start Vite without VITE_LELU_PROVIDER_RUNG_BUDGET_MS or VITE_LELU_CHAIN_BUDGET_MS and confirm the build stamp has no +dirty. The defaults are 150000 ms per rung and 300000 ms for the chain."
+    },
+    {
+      "id": "proof",
+      "title": "Run the real-app five-moment proof",
+      "kind": "note",
+      "spend": 1,
+      "why": "Run `LELU_PROOF_OUT=docs/missions/h1.21d5-part19 node scripts/h1-21d5/live-proof.mjs`. It needs real Groq/OpenRouter quota for three chat turns, a 90 s quiet self-initiated opening, its reply, and the full-thread capture. The script holds the sky at plain deep-space for captures. Check app-run.json failures and read the five real lines before judging."
+    },
+    {
+      "id": "judges",
+      "title": "Run a separate voice judge and screen judge",
+      "kind": "note",
+      "why": "The voice judge reads the five real lines as a friend texting and rejects warm issues, restating, awkward moves and fragments; numbers alone never pass. The screen judge checks the clean images, the full-thread view and the build stamp with no +dirty."
+    }
+  ]
+}
