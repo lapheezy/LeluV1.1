@@ -1,0 +1,82 @@
+{
+  "step": "D66",
+  "model": "D65 assembly (shell + 30 beads)",
+  "px_per_mm": 4.0,
+  "outline_mark": "none",
+  "hole_mark": "none",
+  "source_sha256": {
+    "shell": "356013d882fbe33a964c2441694d078a3374a1a36dcbd131795594941c8e9c55",
+    "beads": "dd61e1bce20c9f23dc4928a2885c9f8b157d6b1a5538e1c8f963d489e7aed5ff"
+  },
+  "pictures": [
+    {
+      "file": "docs/missions/h1-59/evidence/step8d66/pics/step8d66-model-front.png",
+      "bytes": 1052901,
+      "sha256": "13219d23c586d4384b5c9747aec0496b2fb3d20ddb88f9ef6e93487cd6ad0994",
+      "view": "front",
+      "camera": {
+        "forward": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "right": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "file": "docs/missions/h1-59/evidence/step8d66/pics/step8d66-model-back.png",
+      "bytes": 1009609,
+      "sha256": "498a63d0e78315dc41f8a831a591995229da6e42201ad2397a6726fc3ace5101",
+      "view": "back",
+      "camera": {
+        "forward": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "right": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "up": [
+          0.0,
+          -0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "file": "docs/missions/h1-59/evidence/step8d66/pics/step8d66-model-three-quarter.png",
+      "bytes": 1145810,
+      "sha256": "a773d497d7ebcd30cd30813586098aef35518588a9511bf7e1b5eb24aadae0e6",
+      "view": "three-quarter",
+      "camera": {
+        "forward": [
+          -0.565,
+          0.807,
+          -0.174
+        ],
+        "right": [
+          0.819,
+          0.574,
+          -0.0
+        ],
+        "up": [
+          -0.1,
+          0.142,
+          0.985
+        ]
+      }
+    }
+  ]
+}

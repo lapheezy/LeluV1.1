@@ -1,0 +1,223 @@
+{
+  "step": "D66",
+  "source_step": "D65",
+  "shell_sha256": "356013d882fbe33a964c2441694d078a3374a1a36dcbd131795594941c8e9c55",
+  "beads_sha256": "dd61e1bce20c9f23dc4928a2885c9f8b157d6b1a5538e1c8f963d489e7aed5ff",
+  "assembly_sha256": "11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2",
+  "note": "D66 re-export of accepted D65 assembly; no STL was rebuilt. Source D65 STLs are included as read-only inputs. Step file is workspace-only (not committed) and included with sha256/size.",
+  "files": [
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/vest-body-d65.stl",
+      "sha256": "356013d882fbe33a964c2441694d078a3374a1a36dcbd131795594941c8e9c55",
+      "bytes": 31966184,
+      "role": "source_stl_shell_d65",
+      "step": "D65",
+      "source_only": true
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/beads-d65.stl",
+      "sha256": "dd61e1bce20c9f23dc4928a2885c9f8b157d6b1a5538e1c8f963d489e7aed5ff",
+      "bytes": 1506884,
+      "role": "source_stl_beads_d65",
+      "step": "D65",
+      "source_only": true
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d65/vest-assembly-d65.stl",
+      "sha256": "11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2",
+      "bytes": 33472984,
+      "role": "source_stl_assembly_d65",
+      "step": "D65",
+      "source_only": true
+    },
+    {
+      "path": "docs/missions/h1-58/models/export_d66.py",
+      "sha256": "d200f431607e1784e751be5e04525596b1d55db4b0fa1d87f16c939f6e8508c3",
+      "bytes": 15015,
+      "role": "script"
+    },
+    {
+      "path": "docs/missions/h1-58/models/drawing_d66.py",
+      "sha256": "585188f581f5c97d9d3ebdf13b969b813a302dd2289f0bad7c2faab40368ea4f",
+      "bytes": 27699,
+      "role": "script"
+    },
+    {
+      "path": "docs/missions/h1-58/models/gate_d66.py",
+      "sha256": "a11cb0d904b3209f9397f75dee04bd46466944b0c809f5c1b5fec683df1a8c0a",
+      "bytes": 7585,
+      "role": "script"
+    },
+    {
+      "path": "docs/missions/h1-58/models/consistency_d66.py",
+      "sha256": "db97541112ba14af767743132c87ff0e0721d70b2e99c99c8361085e3d6a68ef",
+      "bytes": 9077,
+      "role": "script"
+    },
+    {
+      "path": "docs/missions/h1-58/models/render_d66.py",
+      "sha256": "e407f33b2ceff749b9dd649b8a455dbcdb2ab4e96f5021e7b05ac2f4ba6336bf",
+      "bytes": 4438,
+      "role": "script"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/exports/vest-assembly-d66.glb",
+      "sha256": "3265d072c7ff3ee9418c1c246749a4edac87883d8264df49b22fdd95266a1d6e",
+      "bytes": 12052984,
+      "role": "export"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/exports/vest-assembly-d66.3mf",
+      "sha256": "3f405290e617bde015ec9bfb56dd4df16b999cff7c602acb226efd7fec8a9d7a",
+      "bytes": 8501965,
+      "role": "export"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/exports/vest-assembly-d66.step",
+      "sha256": "822cd84e19cf197ad1919104cd6377b5a8a0037713063db7156cda7d58862015",
+      "bytes": 129909759,
+      "role": "export",
+      "workspace_only": true,
+      "kept_out_of_git": true,
+      "reason": "over 100 MB GitHub limit"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/exports-d66.json",
+      "sha256": "a652ef72168fd4288f0a72bf1c52fb59cba34e800a56b217b41f3a90f3294e10",
+      "bytes": 15079,
+      "role": "report"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/vest-acceptance-d66.dxf",
+      "sha256": "25976b1e1d79e1fa0136dfb7f9ca923987ee931d77e590dc5dce4ffc7232f693",
+      "bytes": 336919,
+      "role": "drawing"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/vest-acceptance-d66.svg",
+      "sha256": "eb757efdc6b0efaeed56e8dfeb5ef551a7695091690198774a57adf9b4fc8f75",
+      "bytes": 208171,
+      "role": "drawing"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/vest-acceptance-d66.pdf",
+      "sha256": "6c0ab2432dde0bb20b238138186be77ce3ec7bcdd92a977dd103997052d26365",
+      "bytes": 71174,
+      "role": "drawing"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/drawing-d66.json",
+      "sha256": "a58a44a8661cc3170ef3152bb93229b8f32b5b71c91ffac956a134e47ab14fe9",
+      "bytes": 6272,
+      "role": "drawing"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/consistency-d66.json",
+      "sha256": "2c7bf1b824fdbb3ed472d8038a454dcea7e4b60a187bfa86e978da50041521bd",
+      "bytes": 6763,
+      "role": "consistency"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/consistency-d66.txt",
+      "sha256": "fd2b5bde67073bf7cb0e74be7085ff92397f02965881d8657957af2e728abe83",
+      "bytes": 2404,
+      "role": "consistency"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/gate-d66.json",
+      "sha256": "557e8c1d08bf66afc643eefe42c872285933466810a9e4a1c6279c57dd47be28",
+      "bytes": 13669,
+      "role": "gate"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/gate/gate-pass.input.json",
+      "sha256": "017f1cc7c9a9baa803fcddd8a0eacf466dc80f3abcc4a8fc39e63c7570f2330d",
+      "bytes": 159,
+      "role": "gate_output"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/gate/gate-pass.summary.txt",
+      "sha256": "c34c1e7c137cd35b586774aee3c00007a1a98db82fe58f7e78f3cb9a69b5b896",
+      "bytes": 4357,
+      "role": "gate_output"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/gate/gate-pass.exit.txt",
+      "sha256": "88eb7278b086632cf921b0911c631482be2efc154602cd85c43562f7bbca89d9",
+      "bytes": 12,
+      "role": "gate_output"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/gate/gate-pass.stdout.json",
+      "sha256": "0965dce0bc92fbfb5deac0b1416a17092b06725bdda9a11ce60a0d5c66f3d2be",
+      "bytes": 1914,
+      "role": "gate_output"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/gate/gate-refuse.input.json",
+      "sha256": "e0b592afccd928128ae3cfbb94cd8308ca033c725f251d0cff6907d8e8636aba",
+      "bytes": 143,
+      "role": "gate_output"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/gate/gate-refuse.summary.txt",
+      "sha256": "43482be835ba8b50a4023cfefdf352c58ffdc8419d5699b20a0927c1a444c20f",
+      "bytes": 181,
+      "role": "gate_output"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/gate/gate-refuse.exit.txt",
+      "sha256": "2f53954be39f4a3c206aec177df281c3cacfce52b332a9c9e1264d4096b9ef57",
+      "bytes": 14,
+      "role": "gate_output"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/gate/gate-refuse.stdout.json",
+      "sha256": "3b67a755141fb2a5deb0fa09b2d875926ef3605414853f98dfb91a376851d69d",
+      "bytes": 926,
+      "role": "gate_output"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/render-d66.json",
+      "sha256": "2c596594a1c64403c789a3cab183986c3dbd2d5146228136a5406deebb210c0e",
+      "bytes": 1803,
+      "role": "report"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/pics/step8d66-drawing-sheet.png",
+      "sha256": "c287e8c67df1ed35299fe6f756f4b58bd972c6170b1d08008851c2e0882c74d9",
+      "bytes": 801946,
+      "role": "picture"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/pics/step8d66-model-front.png",
+      "sha256": "13219d23c586d4384b5c9747aec0496b2fb3d20ddb88f9ef6e93487cd6ad0994",
+      "bytes": 1052901,
+      "role": "picture"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/pics/step8d66-model-back.png",
+      "sha256": "498a63d0e78315dc41f8a831a591995229da6e42201ad2397a6726fc3ace5101",
+      "bytes": 1009609,
+      "role": "picture"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d66/pics/step8d66-model-three-quarter.png",
+      "sha256": "a773d497d7ebcd30cd30813586098aef35518588a9511bf7e1b5eb24aadae0e6",
+      "bytes": 1145810,
+      "role": "picture"
+    },
+    {
+      "path": "docs/missions/h1-59/H1-59-VEST-ACCEPTANCE.md",
+      "sha256": "6cbbef2da26567f614bd035a9f42f31e778ffec2fbde0a7232cf89950d1a3278",
+      "bytes": 15771,
+      "role": "report"
+    },
+    {
+      "path": "leluverse/self/journal/2026-12-17-h1-59-phase-8d66-reexport.md",
+      "sha256": "308b0a774d11de958ad030f51b4876b0d4b40b130379cd4fd97243671d11ea4d",
+      "bytes": 4317,
+      "role": "journal"
+    }
+  ]
+}

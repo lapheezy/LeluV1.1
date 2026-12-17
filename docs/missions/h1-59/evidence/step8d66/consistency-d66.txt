@@ -1,0 +1,30 @@
+D66 MODEL-TO-DRAWING CONSISTENCY CHECK (sheet values vs fresh D65 STL measurements)
+D65 assembly sha256 11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2
+D65 shell sha256    356013d882fbe33a964c2441694d078a3374a1a36dcbd131795594941c8e9c55
+D65 beads sha256    dd61e1bce20c9f23dc4928a2885c9f8b157d6b1a5538e1c8f963d489e7aed5ff
+Sheet: vest-acceptance-d66.dxf  |  DXF units 4 (mm)  |  DXF dimensions 8
+Loop-to-shell vertex max gap: 0.000000 mm over 30 loops
+
+ITEM                         KIND        PRINTED     MEASURED      DIFF      TOL  PASS
+--------------------------------------------------------------------------------------
+overall_width_mm             length      468.000     468.0019    0.0019     0.05  True
+overall_height_mm            length      570.550     570.5483    0.0017     0.05  True
+overall_depth_mm             length      230.750     230.7532    0.0032     0.05  True
+collar_half_width_front_mm   length      105.100     105.1000    0.0000     0.05  True
+collar_half_width_back_mm    length       97.290      97.2900    0.0000     0.05  True
+shoulder_top_front_left_mm   length      571.045     571.0450    0.0000     0.05  True
+shoulder_top_front_right_mm  length      571.046     571.0460    0.0000     0.05  True
+shoulder_top_back_left_mm    length      571.029     571.0290    0.0000     0.05  True
+shoulder_top_back_right_mm   length      571.029     571.0290    0.0000     0.05  True
+hole_count_total             count            30           30    0.0000     0.00  True
+hole_count_front             count            15           15    0.0000     0.00  True
+hole_count_back              count            15           15    0.0000     0.00  True
+bead_count_total             count            30           30    0.0000     0.00  True
+bead_count_front             count            15           15    0.0000     0.00  True
+bead_count_back              count            15           15    0.0000     0.00  True
+shell_count                  count             1            1    0.0000     0.00  True
+body_count_total             count            31           31    0.0000     0.00  True
+--------------------------------------------------------------------------------------
+max count diff = 0.000000 (need 0)  |  max length diff = 0.0032 mm (need <= 0.05 mm)
+DXF entity readback: HOLES 30 (== 30 True), BEADS 30 (== 30 True), dimensions pass True
+ALL CHECKS PASS: True
