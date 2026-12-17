@@ -34,7 +34,9 @@ export type AcceptanceRefusalCode =
   /** Added inside a test that already existed: one level too deep relative to a new top-level test. */
   | "inside-existing-test"
   | "outside-test"
-  | "no-added-assertion";
+  | "no-added-assertion"
+  /** An existing test file lost or changed a test case or an assertion (part 17). */
+  | "removed-assertion";
 
 /** How a change was accepted, so the record says which rule carried it. */
 export type AcceptanceKind = "added-assertion" | "unchanged" | "suppression-removed";
@@ -79,6 +81,99 @@ function suppressionCount(text: string): number {
 
 const TEST_DECLARATION = /^\s*(?:test|it)(?:\.(?:only|skip|todo|concurrent))?\s*\(/;
 const ASSERTION = /\bassert(?:\.\w+|Equal|DeepEqual|NotEqual|Match|Throws)?\s*\(|\bexpect\s*\(/;
+
+export interface TestCaseRef {
+  name: string;
+  line: number;
+}
+
+export interface AssertionRef {
+  text: string;
+  line: number;
+}
+
+export interface TestCoverage {
+  tests: TestCaseRef[];
+  assertions: AssertionRef[];
+}
+
+/**
+ * The test cases and assertions a test file declares, with their real lines.
+ *
+ * PART 17, MEASURED: cbf1d0aa replaced tests/SandboxFS.normalizePath.test.ts
+ * (3 tests, 12 assertions) with 4 tests and 4 assertions, and the gate accepted
+ * it as "4 added assertions" because the old bytes were never compared. This
+ * reads both sides so a removal or a changed assertion can be named.
+ */
+export function testCoverage(text: string): TestCoverage {
+  const rawLines = text.split("\n");
+  const cleanLines = stripForScan(text).split("\n");
+  const tests: TestCaseRef[] = [];
+  const assertions: AssertionRef[] = [];
+  rawLines.forEach((raw, index) => {
+    const clean = cleanLines[index] ?? "";
+    if (TEST_DECLARATION.test(clean)) {
+      const title = raw.match(
+        /^\s*(?:test|it)(?:\.\w+)?\s*\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`([^`]*)`)/,
+      );
+      const name = title ? (title[1] ?? title[2] ?? title[3] ?? "") : `(unnamed test at line ${index + 1})`;
+      tests.push({ name, line: index + 1 });
+    }
+    if (ASSERTION.test(clean)) {
+      assertions.push({ text: raw.trim().replace(/\s+/g, " "), line: index + 1 });
+    }
+  });
+  return { tests, assertions };
+}
+
+export interface RemovedCoverage {
+  tests: TestCaseRef[];
+  assertions: AssertionRef[];
+}
+
+/**
+ * What an existing test file lost or changed between two versions.
+ *
+ * Compared as multisets: an assertion or test case that still appears after
+ * the change is kept, even on a different line. Anything whose count dropped
+ * is removed or changed, and is returned with its old line and text.
+ */
+export function removedTestCoverage(before: string, after: string): RemovedCoverage {
+  const old = testCoverage(before);
+  const now = testCoverage(after);
+  const counts = (items: string[]): Map<string, number> => {
+    const map = new Map<string, number>();
+    for (const item of items) map.set(item, (map.get(item) ?? 0) + 1);
+    return map;
+  };
+  const afterTests = counts(now.tests.map((entry) => entry.name));
+  const removedTests: TestCaseRef[] = [];
+  for (const entry of old.tests) {
+    const left = afterTests.get(entry.name) ?? 0;
+    if (left > 0) afterTests.set(entry.name, left - 1);
+    else removedTests.push(entry);
+  }
+  const afterAssertions = counts(now.assertions.map((entry) => entry.text));
+  const removedAssertions: AssertionRef[] = [];
+  for (const entry of old.assertions) {
+    const left = afterAssertions.get(entry.text) ?? 0;
+    if (left > 0) afterAssertions.set(entry.text, left - 1);
+    else removedAssertions.push(entry);
+  }
+  return { tests: removedTests, assertions: removedAssertions };
+}
+
+/** The refusal sentence, naming every removed test case and assertion. */
+export function describeRemovedCoverage(path: string, removed: RemovedCoverage): string {
+  const parts: string[] = [];
+  for (const entry of removed.tests) parts.push(`removed or renamed test case "${entry.name}" at line ${entry.line}`);
+  for (const entry of removed.assertions) parts.push(`removed or changed assertion at line ${entry.line}: ${entry.text}`);
+  return (
+    `${path} removes or changes existing test coverage: ${parts.join("; ")}. ` +
+    "A change that contradicts an existing assertion needs a human decision, so the run stops here; " +
+    "keep every existing test case and assertion, or change the behaviour so the old assertion still holds."
+  );
+}
 
 /**
  * The text with comments and string/template literals blanked out.
@@ -275,6 +370,31 @@ export function verifyChangedTestAssertions(input: ChangedTestInput): Acceptance
         detail: "No test file was selected, so zero tests ran and the change has no test evidence.",
       },
     };
+  }
+
+  /*
+   * AN EXISTING TEST FILE MAY NOT LOSE OR CHANGE COVERAGE (PART 17).
+   *
+   * This runs before the added-assertion rule: a rewrite that adds four new
+   * assertions and deletes twelve old ones is still a rewrite. Every removed
+   * test case and every removed or changed assertion is named, and the run
+   * stops for a human decision.
+   */
+  for (const file of input.files) {
+    if (!TEST_PATH.test(file.path)) continue;
+    const before = originals[file.path];
+    if (before === undefined || before === file.text) continue;
+    const removed = removedTestCoverage(before, file.text);
+    if (removed.tests.length > 0 || removed.assertions.length > 0) {
+      return {
+        ok: false,
+        refusal: {
+          code: "removed-assertion",
+          path: file.path,
+          detail: describeRemovedCoverage(file.path, removed),
+        },
+      };
+    }
   }
 
   let assertions = 0;

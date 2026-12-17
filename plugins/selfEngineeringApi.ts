@@ -37,7 +37,7 @@
  * ==========================================================
  */
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import {
@@ -59,6 +59,7 @@ import {
 import { resolveModel } from "../src/core/ProviderModels.ts";
 import {
   runInternalEngineering,
+  type CycleTrigger,
   type InternalRunResult,
 } from "../src/core/engineering/InternalEngineeringWorkflow.ts";
 import { groqReasoner, type ReasonFn } from "../src/core/engineering/InternalEngineeringReasoner.ts";
@@ -97,9 +98,26 @@ type Next = () => void;
 const ROUTES = [
   "/api/self/engineering/status",
   "/api/self/engineering/run",
+  "/api/self/engineering/run/latest",
   "/api/self/engineering/approve",
   "/api/self/engineering/apply",
 ] as const;
+
+/**
+ * THE STANDING GOAL (PART 15, kept for part 17's automatic next cycle).
+ *
+ * It asks for a behaviour change and leaves the file, the line and the defect
+ * to her. No goal is typed by a person for the automatic cycle: the loop hands
+ * her this same goal again after a commit.
+ */
+const GOAL_OBJECTIVE =
+  "Judge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — " +
+  "a wrong result, a wrong check, a crash, a silent skip — and change what the code DOES. Do not spend this run " +
+  "on a shape: no export, no rename, no reformat, no comment, no type-only change. State in your plan, in one " +
+  "sentence, the defect and the behaviour that changes because of your change. Prove it with a node:test that " +
+  "fails on the code as it is today and passes after your change; a test that passes before your change proves " +
+  "nothing and is not acceptance. The test must exercise the changed behaviour, not the shape of the file. " +
+  "If the first real defect you find is too big for one change, say so and choose the next real one.";
 
 const MAX_BODY_BYTES = 8_192;
 const MAX_OBJECTIVE_CHARS = 2_000;
@@ -262,6 +280,51 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
   /** The workflow is serialised: one internal run at a time per process. */
   let queue: Promise<unknown> = Promise.resolve();
 
+  const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
+  const baselineHash = (relative: string): string | null => {
+    const absolute = path.join(adapter.workspaceRoot, relative);
+    return existsSync(absolute) ? sha256(readFileSync(absolute, "utf8")) : null;
+  };
+
+  /** One run, serialised with every other run, with its trigger recorded. */
+  const startRun = (objective: string, trigger: CycleTrigger): Promise<InternalRunResult> => {
+    const run = async (): Promise<InternalRunResult> =>
+      runInternalEngineering(objective, {
+        copyFactory,
+        reason,
+        now,
+        /* The loop reads the day it will spend from; it does not write it. */
+        laneDay: () => readLaneDay(),
+        lane: (use) => {
+          writeLaneUse(use);
+        },
+        hash: sha256,
+        baselineHash,
+        trigger,
+      });
+    const result = queue.then(run, run);
+    queue = result.catch(() => undefined);
+    return result;
+  };
+
+  /** The newest persisted run, for the page to follow the automatic next cycle. */
+  const latestRun = (): InternalRunResult | null => {
+    const dir = path.join(persistRoot, "runs");
+    if (!existsSync(dir)) return null;
+    const files = readdirSync(dir)
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => ({ name, at: statSync(path.join(dir, name)).mtimeMs }))
+      .sort((a, b) => b.at - a.at);
+    for (const file of files) {
+      try {
+        return JSON.parse(readFileSync(path.join(dir, file.name), "utf8")) as InternalRunResult;
+      } catch {
+        /* a half-written file is skipped; the next one is the newest complete run */
+      }
+    }
+    return null;
+  };
+
   function handle(route: (typeof ROUTES)[number]) {
     return (req: Req, res: Res, next: Next): void => {
       const method = req.method ?? "GET";
@@ -365,6 +428,50 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
         return;
       }
 
+      if (route === "/api/self/engineering/run/latest" && method === "GET") {
+        const mode = authority();
+        if (mode.mode === "disabled") {
+          sendEngineerAuthFailure(res, {
+            ok: false,
+            status: 503,
+            disabled: true,
+            error:
+              "The internal engineering workflow is disabled: no engineering token and no identity authority is configured.",
+          });
+          return;
+        }
+        void (async () => {
+          try {
+            if (mode.mode === "token") {
+              const verdict = engineerAuthVerdict(req);
+              if (!verdict.ok) {
+                sendEngineerAuthFailure(res, verdict);
+                return;
+              }
+            } else {
+              const who = await verifyIdentity(req, adapter.runtime);
+              if (!who.ok || !who.identity) {
+                send(res, { ok: false, error: who.reason }, who.status || 401);
+                return;
+              }
+              if (!mayDriveEngineeringRuntime(who.identity.role)) {
+                send(res, { ok: false, error: "This identity does not hold the engineering capability." }, 403);
+                return;
+              }
+            }
+            const run = latestRun();
+            if (!run) {
+              send(res, { ok: false, error: "No run has been recorded yet." }, 404);
+              return;
+            }
+            send(res, { ok: true, run });
+          } catch (error) {
+            send(res, { ok: false, error: error instanceof Error ? error.message : String(error) }, 503);
+          }
+        })();
+        return;
+      }
+
       if (method !== "POST") {
         next();
         return;
@@ -428,14 +535,6 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
              * defect to her. It gives her the field, not the answer: no file, no
              * line, no defect is named here.
              */
-            const GOAL_OBJECTIVE =
-              "Judge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — " +
-              "a wrong result, a wrong check, a crash, a silent skip — and change what the code DOES. Do not spend this run " +
-              "on a shape: no export, no rename, no reformat, no comment, no type-only change. State in your plan, in one " +
-              "sentence, the defect and the behaviour that changes because of your change. Prove it with a node:test that " +
-              "fails on the code as it is today and passes after your change; a test that passes before your change proves " +
-              "nothing and is not acceptance. The test must exercise the changed behaviour, not the shape of the file. " +
-              "If the first real defect you find is too big for one change, say so and choose the next real one.";
             const wantsGoal = payload.goal === true;
             const objective = wantsGoal ? GOAL_OBJECTIVE : String(payload.objective ?? "").trim();
             if (objective.length < 12) {
@@ -452,26 +551,10 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
              * baseline for every path the run may write — a run without them
              * produced `baseHashes: {}` and could never be applied.
              */
-            const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
-            const run = async (): Promise<InternalRunResult> =>
-              runInternalEngineering(objective, {
-                copyFactory,
-                reason,
-                now,
-                /* The loop reads the day it will spend from; it does not write it. */
-                laneDay: () => readLaneDay(),
-                lane: (use) => {
-                  writeLaneUse(use);
-                },
-                hash: sha256,
-                baselineHash: (relative) => {
-                  const absolute = path.join(adapter.workspaceRoot, relative);
-                  return existsSync(absolute) ? sha256(readFileSync(absolute, "utf8")) : null;
-                },
-              });
-            const result = queue.then(run, run);
-            queue = result.catch(() => undefined);
-            const finished = await result;
+            const trigger: CycleTrigger = wantsGoal
+              ? { kind: "manual-goal", at: now(), taskFieldEmpty: true, pressed: true }
+              : { kind: "manual-objective", at: now(), taskFieldEmpty: false, pressed: true };
+            const finished = await startRun(objective, trigger);
             const file = persistRun(finished);
             send(
               res,
@@ -751,6 +834,58 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
               },
               outcome.ok && commit.ok ? 200 : 409,
             );
+            /*
+             * THE NEXT CYCLE STARTS BY ITSELF AFTER A COMMIT (PART 17).
+             *
+             * The master order asks for two cycles in a row that she starts
+             * herself. The owner's press is still required before a change is
+             * applied and committed, but the next cycle needs no goal typed and
+             * no press of "Hand her the goal": the loop hands her the same
+             * standing goal again and records the trigger and start time.
+             */
+            if (outcome.ok && commit.ok) {
+              const trigger: CycleTrigger = {
+                kind: "auto-after-commit",
+                at: now(),
+                previousCommit: commit.sha,
+                previousRunId: runId,
+                taskFieldEmpty: true,
+                pressed: false,
+              };
+              appendFileSync(
+                path.join(persistRoot, "attribution.jsonl"),
+                `${JSON.stringify({
+                  runId: "auto-cycle",
+                  entries: [
+                    {
+                      at: trigger.at,
+                      actor: "lelu-tool-execution",
+                      action: "cycle.auto-triggered",
+                      detail:
+                        `Commit ${commit.sha} of run ${runId} finished; the loop starts the next cycle by itself at ` +
+                        `${new Date(trigger.at).toISOString()}; the task field was empty and no button was pressed.`,
+                    },
+                  ],
+                })}\n`,
+              );
+              console.log(
+                `[self-engineering] auto cycle triggered at ${new Date(trigger.at).toISOString()} after commit ${commit.sha} ` +
+                  `(run ${runId}); task field empty, no button pressed`,
+              );
+              setTimeout(() => {
+                void (async () => {
+                  try {
+                    const next = await startRun(GOAL_OBJECTIVE, trigger);
+                    const nextFile = persistRun(next);
+                    console.log(
+                      `[self-engineering] auto cycle finished run ${next.runId} status ${next.status} (${path.relative(adapter.workspaceRoot, nextFile)})`,
+                    );
+                  } catch (error) {
+                    console.error(`[self-engineering] auto cycle failed: ${error instanceof Error ? error.message : String(error)}`);
+                  }
+                })();
+              }, 25);
+            }
             return;
           }
 

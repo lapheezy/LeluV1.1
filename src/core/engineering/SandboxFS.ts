@@ -51,9 +51,10 @@ export interface WriteResult {
 const KEY = "lelu.sandbox.v1";
 const MAX_BYTES = 512 * 1024; // 512 KB persisted sandbox cap
 
-/** Normalize a sandbox path: absolute-ish "/" root, no "..", no trailing "/".
- *  Returns "" for invalid paths (including any ".." attempt) so callers
- *  reject them explicitly. */
+/** Normalize a sandbox path: absolute-ish "/" root, no trailing "/".
+ *  A ".." segment pops the preceding segment, so "a/b/../c" resolves to
+ *  "a/c". A ".." that would climb above the root returns "" so callers
+ *  reject it explicitly. */
 export function normalizePath(input: string): string {
   const cleaned = input.replace(/\\/g, "/").replace(/^\.?\//, "").replace(/\/+$/, "");
   const parts = cleaned.split("/").filter((part) => part !== "" && part !== ".");

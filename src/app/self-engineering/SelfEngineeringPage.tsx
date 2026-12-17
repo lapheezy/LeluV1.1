@@ -35,6 +35,15 @@ interface Attribution {
   detail: string;
 }
 
+interface CycleTrigger {
+  kind: "auto-after-commit" | "manual-goal" | "manual-objective";
+  at: number;
+  previousCommit?: string;
+  previousRunId?: string;
+  taskFieldEmpty?: boolean;
+  pressed?: boolean;
+}
+
 interface RunResult {
   runId: string;
   objective: string;
@@ -48,6 +57,7 @@ interface RunResult {
   checks: CheckResult[];
   patch: string;
   attribution: Attribution[];
+  trigger?: CycleTrigger;
 }
 
 interface ApplyResult {
@@ -97,6 +107,12 @@ export default function SelfEngineeringPage() {
   const [applied, setApplied] = useState<ApplyResult | null>(null);
   const [status, setStatus] = useState<string>("checking…");
   /*
+   * PART 17: after a commit the loop starts the next cycle by itself. The page
+   * follows it by polling the newest persisted run; nothing is typed and no
+   * start button is pressed.
+   */
+  const [autoNext, setAutoNext] = useState<{ commit: string; at: number } | null>(null);
+  /*
    * H1.21H part 5: an apply is a real write plus a git commit, and under load
    * it took 90+ seconds with nothing on screen to say so. A silent wait looks
    * like a dead page, so the wait counts the seconds and says what is running.
@@ -112,6 +128,33 @@ export default function SelfEngineeringPage() {
     const timer = setInterval(() => setApplySeconds(Math.round((Date.now() - startedAt) / 1000)), 1_000);
     return () => clearInterval(timer);
   }, [busy]);
+
+  useEffect(() => {
+    if (!autoNext) return;
+    let stopped = false;
+    const previousRunId = run?.runId ?? null;
+    const poll = async () => {
+      try {
+        const response = await fetch("/api/self/engineering/run/latest");
+        const body = (await response.json()) as { ok?: boolean; run?: RunResult };
+        if (stopped || !body.run) return;
+        if (body.run.runId === previousRunId) return;
+        if (body.run.trigger?.kind !== "auto-after-commit") return;
+        setRun(body.run);
+        setApplied(null);
+        setAutoNext(null);
+        setError(null);
+      } catch {
+        /* the next poll tries again */
+      }
+    };
+    const timer = setInterval(() => void poll(), 2_000);
+    void poll();
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [autoNext, run?.runId]);
 
   useEffect(() => {
     void (async () => {
@@ -211,6 +254,10 @@ export default function SelfEngineeringPage() {
       });
       const body = (await response.json()) as ApplyResult & { error?: string };
       setApplied(body);
+      if (response.ok && body.commit) {
+        /* The loop starts the next cycle itself; the page only follows it. */
+        setAutoNext({ commit: body.commit, at: Date.now() });
+      }
       if (!response.ok) setError(body.error ?? `Apply failed (HTTP ${response.status}).`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
@@ -252,13 +299,15 @@ export default function SelfEngineeringPage() {
               ? "running — she is reading, editing and testing"
               : busy === "applying"
                 ? `applying — writing the files and committing (${applySeconds}s)`
-                : committed
-                  ? `applied and committed ${committed.slice(0, 8)}`
-                  : waiting
-                    ? "awaiting your approval"
-                    : run
-                      ? `run ended ${run.status}`
-                      : "idle"}
+                : autoNext
+                  ? `next cycle started by the loop after commit ${autoNext.commit.slice(0, 8)} — she is choosing and reading`
+                  : committed
+                    ? `applied and committed ${committed.slice(0, 8)}`
+                    : waiting
+                      ? "awaiting your approval"
+                      : run
+                        ? `run ended ${run.status}`
+                        : "idle"}
           </div>
           <div style={{ fontSize: 12, color: dim, marginTop: 4 }}>{status}</div>
         </section>
@@ -296,6 +345,14 @@ export default function SelfEngineeringPage() {
                 <div style={{ fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: dim }}>Run {run.runId}</div>
                 <div style={{ fontSize: 12, color: dim }}>{run.provider} / {run.model}</div>
               </div>
+              {run.trigger ? (
+                <div style={{ marginTop: 6, fontSize: 12, color: "#c7f0ff" }} data-testid="run-trigger">
+                  {run.trigger.kind === "auto-after-commit"
+                    ? `Started by the loop itself after commit ${run.trigger.previousCommit?.slice(0, 8) ?? "?"} · ` +
+                      `${new Date(run.trigger.at).toISOString()} · task field empty · no button pressed`
+                    : `Started by ${run.trigger.kind} · ${new Date(run.trigger.at).toISOString()}`}
+                </div>
+              ) : null}
               <p style={{ margin: "8px 0 0", fontSize: 13 }}>{run.summary}</p>
               {run.plan ? <p style={{ margin: "6px 0 0", fontSize: 12.5, color: dim }}>{run.plan}</p> : null}
               <div style={{ marginTop: 10, fontSize: 12.5 }}>

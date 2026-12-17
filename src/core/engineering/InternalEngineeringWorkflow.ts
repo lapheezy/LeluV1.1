@@ -95,9 +95,31 @@ export interface CopyFactory {
   create(id: string): Promise<IsolatedCopy>;
 }
 
+/**
+ * WHAT STARTED THIS CYCLE (PART 17).
+ *
+ * The master order asks for two cycles in a row that she starts herself. After
+ * a commit the loop starts the next cycle on its own: no goal typed, no button
+ * pressed. The trigger is recorded in the run so the start is provable.
+ */
+export interface CycleTrigger {
+  kind: "auto-after-commit" | "manual-goal" | "manual-objective";
+  /** When the cycle started (ms since epoch). */
+  at: number;
+  /** The commit whose completion started this cycle (auto-after-commit). */
+  previousCommit?: string;
+  previousRunId?: string;
+  /** True when the page's task field was empty at the start. */
+  taskFieldEmpty?: boolean;
+  /** False when no start button was pressed. */
+  pressed?: boolean;
+}
+
 export interface WorkflowDeps {
   copyFactory: CopyFactory;
   reason?: ReasonFn;
+  /** Who or what started this cycle (part 17). */
+  trigger?: CycleTrigger;
   now?: () => number;
   /** Bounded, and counted in the evidence. */
   maxRevisionPasses?: number;
@@ -195,6 +217,8 @@ export interface InternalRunResult {
    * path whose current hash differs, so newer work is never overwritten.
    */
   baseHashes?: Record<string, string | null>;
+  /** What started this cycle, when the caller recorded it (part 17). */
+  trigger?: CycleTrigger;
 }
 
 export type RunFailureKind =
@@ -206,6 +230,8 @@ export type RunFailureKind =
   | "no-edits"
   | "invalid-edits"
   | "checks-failed"
+  /** An existing test file lost or changed a test case or assertion: a human decides. */
+  | "removed-assertion"
   | "workspace";
 
 /**
@@ -929,7 +955,22 @@ export function applyGeneratedEdits(
     if (!path) return { ok: false, error: `Edit ${index + 1} has no path.` };
     if (typeof edit.create === "string") {
       if (path in originals) {
-        return { ok: false, error: `Edit ${index + 1} would replace the whole existing file ${path}; existing files take search/replace edits.` };
+        /*
+         * AN EXISTING TEST FILE IS REPLACED THROUGH THE GATE (PART 17).
+         *
+         * cbf1d0aa replaced tests/SandboxFS.normalizePath.test.ts with a
+         * `create` edit because the file was not in `originals`; the gate saw
+         * no before bytes and accepted the rewrite. The workflow now reads the
+         * existing test file into `originals` first, so the gate compares the
+         * two versions and refuses any removed or changed test or assertion.
+         * Other existing files still take search/replace edits.
+         */
+        if (!TEST_FILE_PATTERN.test(path)) {
+          return { ok: false, error: `Edit ${index + 1} would replace the whole existing file ${path}; existing files take search/replace edits.` };
+        }
+        working[path] = edit.create;
+        touched.add(path);
+        continue;
       }
       if (!NEW_FILE_PATTERN.test(path) || path.split("/").includes("..")) {
         return { ok: false, error: `Edit ${index + 1} creates ${path}, outside src/ or tests/ or not a .ts/.tsx file.` };
@@ -1212,14 +1253,23 @@ export function applyGeneratedEdits(
    * it is this guard: an edit set that removes an assertion, removes a test, or
    * marks one skipped is refused with the counts, whatever the objective said.
    */
+  /*
+   * PART 17: removing a test or an assertion is decided by the acceptance gate,
+   * which names every removed assertion and stops the run for a human decision.
+   * The skip guard stays here: a skipped test is never an accepted change.
+   */
   for (const file of files) {
     if (!TEST_FILE_PATTERN.test(file.path)) continue;
-    const weakened = weakensTest(originals[file.path] ?? "", file.content);
-    if (weakened) {
+    const before = originals[file.path] ?? "";
+    const count = (text: string, pattern: RegExp): number => (text.match(pattern) ?? []).length;
+    const skips =
+      count(file.content, /\b(?:it|test|describe)\.(?:skip|todo)\s*\(/g) -
+      count(before, /\b(?:it|test|describe)\.(?:skip|todo)\s*\(/g);
+    if (skips > 0) {
       return {
         ok: false,
         error:
-          `The edit to ${file.path} ${weakened}. A test may be changed, but not made weaker: ` +
+          `The edit to ${file.path} marks ${skips} test(s) as skipped. A test may be changed, but not made weaker: ` +
           "keep every assertion and every test, and add no skip. Nothing was applied from this edit set.",
       };
     }
@@ -2263,6 +2313,7 @@ export async function runInternalEngineering(
     failure: null,
     replies,
     baseHashes: {},
+    ...(deps.trigger ? { trigger: deps.trigger } : {}),
     ...patch,
   });
 
@@ -2277,6 +2328,19 @@ export async function runInternalEngineering(
   }
 
   record({ actor: "lelu-tool-execution", action: "objective.received", detail: trimmedObjective.slice(0, 500) });
+  if (deps.trigger) {
+    const startedAtIso = new Date(deps.trigger.at).toISOString();
+    record({
+      actor: "lelu-tool-execution",
+      action: "cycle.started",
+      detail:
+        deps.trigger.kind === "auto-after-commit"
+          ? `Trigger: the loop started this cycle by itself after commit ${deps.trigger.previousCommit ?? "unknown"} ` +
+            `of run ${deps.trigger.previousRunId ?? "unknown"}; started at ${startedAtIso}; ` +
+            `the task field was empty and no button was pressed.`
+          : `Trigger: ${deps.trigger.kind} at ${startedAtIso}; pressed=${deps.trigger.pressed === true}.`,
+    });
+  }
 
   /*
    * WHICH MODEL, DECIDED BEFORE ANYTHING IS SPENT (PART 15).
@@ -3225,6 +3289,26 @@ export async function runInternalEngineering(
       }
     };
 
+    /*
+     * AN EXISTING TEST FILE IS READ BEFORE IT IS EDITED (PART 17).
+     *
+     * cbf1d0aa's test file was not in `originals`, so a `create` edit replaced
+     * it and the gate had no before bytes. Every existing test file an edit
+     * targets is read from the copy first, so the gate compares both versions.
+     */
+    for (const edit of edits) {
+      const path = normalizeProjectPath(String(edit.path ?? ""));
+      if (!TEST_FILE_PATTERN.test(path) || path in originals) continue;
+      const existing = await copy.read(path);
+      if (existing !== null) {
+        originals[path] = existing;
+        record({
+          actor: "lelu-tool-execution",
+          action: "test.before-read",
+          detail: `${path} already exists in the copy; its bytes before this change are kept so the acceptance gate can compare test cases and assertions.`,
+        });
+      }
+    }
     const staged = applyGeneratedEdits(originals, edits);
     /**
      * A REFUSED FIRST EDIT SET IS A FAILURE TO READ, NOT THE END OF THE RUN.
@@ -3364,6 +3448,40 @@ export async function runInternalEngineering(
         action: "check.test-acceptance",
         detail: acceptance.ok ? acceptance.detail : `${acceptance.refusal.code}: ${acceptance.refusal.detail}`,
       });
+      /*
+       * A CONTRADICTION WITH AN OLD ASSERTION IS A HUMAN DECISION (PART 17).
+       *
+       * The gate refused because an existing test case or assertion was removed
+       * or changed. Revisions would only ask her to restore an assertion her
+       * new behaviour contradicts, so the run stops here, failed, with the test
+       * check exiting not 0 and every removed assertion named.
+       */
+      if (!acceptance.ok && acceptance.refusal.code === "removed-assertion") {
+        const filesChanged = currentFiles.map((file) => file.path);
+        const diff = await copy.diff(filesChanged);
+        record({
+          actor: "automated-validation",
+          action: "change.refused",
+          detail: `The acceptance gate refused the change: ${acceptance.refusal.detail}`,
+        });
+        return result({
+          status: "failed",
+          summary: `Refused: ${acceptance.refusal.detail}`,
+          error: "removed-assertion",
+          failure: { kind: "removed-assertion", detail: acceptance.refusal.detail },
+          provider,
+          model,
+          issue,
+          plan,
+          filesInspected,
+          filesChanged,
+          revisions,
+          diff,
+          patch: diff.map((entry) => entry.patch).join("\n"),
+          baseHashes: hashBase(filesChanged),
+          workspace: { id: copy.id, root: copy.root },
+        });
+      }
 
       const typecheck = await copy.run("typecheck", []);
       steps.push({ name: "typecheck", ok: typecheck.ok, detail: typecheck.ok ? `exit 0 in ${typecheck.durationMs}ms` : firstLines(typecheck.output), command: typecheck.command, exitCode: typecheck.exitCode, durationMs: typecheck.durationMs });
