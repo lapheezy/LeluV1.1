@@ -1,0 +1,65 @@
+✔ an objective that creates a file that does not exist is no longer refused (16.486562ms)
+✔ an unparseable reply is kept and recovered by one bounded repair call (2.904384ms)
+✔ a truncated reply is classified as truncation, not as a permission failure (1.188462ms)
+✔ an edit that starts or ends mid-line is refused, not staged (0.33991ms)
+✔ a refused first edit set is fed back and repaired, not fatal (1.862433ms)
+✔ an edit that returns from module scope is refused before it is applied (0.720521ms)
+✔ an edit that uses a name above its declaration is refused with the declaration line (0.867331ms)
+✔ an anchored edit inside the function still applies (0.291661ms)
+▶ the ledger keeps one budget per model
+  ✔ does not let one model's refusal close another model on the same provider (1.753022ms)
+✔ the ledger keeps one budget per model (2.528993ms)
+▶ chooseLane
+  ✔ picks qwen when gpt-oss-120b is spent and qwen has room (0.719521ms)
+  ✔ prefers the default model when it is the one with room (0.12775ms)
+  ✔ refuses to start and states the seconds when nothing has room (0.28009ms)
+  ✔ counts the wait from a limit that is still in the future (0.188731ms)
+✔ chooseLane (1.653202ms)
+▶ the refusal's own budget numbers
+  ✔ reads what OpenRouter's 402 says the key can still afford (0.844911ms)
+✔ the refusal's own budget numbers (3.966385ms)
+▶ the output budget is lane-aware
+  ✔ sizes the ask to the 848 tokens OpenRouter said it can afford (3.127804ms)
+  ✔ sizes the ask to the tokens a Groq refusal says are left today (0.469551ms)
+  ✔ keeps the default ask on a lane that stated no smaller affordance (0.22576ms)
+✔ the output budget is lane-aware (4.066305ms)
+▶ the window contains the function the objective names
+  ✔ anchors on the named declaration when no line is named (12.830017ms)
+  ✔ sends the named declaration instead of a blind slice (part 15: lines 83-165) (13.376548ms)
+  ✔ finds the file that declares the function her own statement names (3.553825ms)
+  ✔ keeps the old blind slice when the objective names nothing in the file (1.271602ms)
+✔ the window contains the function the objective names (31.437012ms)
+▶ the window fits the lane's budget
+  ✔ does not send a whole 288-line file when the lane cannot afford a whole-file ask (9.721873ms)
+  ✔ sends a whole small file only when the lane allows it and the file fits the share (5.976758ms)
+✔ the window fits the lane's budget (15.939581ms)
+▶ the gate compares an existing test file before and after
+  ✔ refuses the cbf1d0aa rewrite and names each removed assertion and test case (2.567014ms)
+  ✔ refuses an existing assertion changed in place, naming the old assertion (0.46409ms)
+  ✔ accepts an extended test file that keeps every old case and adds a new one (1.078792ms)
+  ✔ accepts a new test file with no before bytes (0.692211ms)
+✔ the gate compares an existing test file before and after (6.287248ms)
+▶ the cycle trigger is recorded
+  ✔ records an automatic start after a commit with its time (12.823417ms)
+✔ the cycle trigger is recorded (13.029368ms)
+▶ the workflow stops for a human decision on a rewritten test file
+  ✔ refuses the run, names the removed assertions, and uses no revision (2.804404ms)
+✔ the workflow stops for a human decision on a rewritten test file (3.085934ms)
+▶ an empty choice with finish_reason length is a lane refusal
+  ✔ records what it spent, halves the next ask and does not choose that lane the same way again (2.311023ms)
+✔ an empty choice with finish_reason length is a lane refusal (3.550814ms)
+▶ the fallback rung gets its own model and its own affordable tokens
+  ✔ does not end the run on a Groq empty choice when OpenRouter can answer, and never asks it for 6000 when it can afford 397 (31.493792ms)
+✔ the fallback rung gets its own model and its own affordable tokens (31.676782ms)
+▶ the workflow sizes every rung from the ledger, not only the chosen lane
+  ✔ sends a 397-token OpenRouter fallback next to the chosen Groq ask (4.068515ms)
+  ✔ does not treat an unlisted test file as existing when it is created (13.806308ms)
+✔ the workflow sizes every rung from the ledger, not only the chosen lane (18.121464ms)
+ℹ tests 33
+ℹ suites 12
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 527.361054
