@@ -170,6 +170,29 @@ function laneIsOpen(lane: LaneSummary, at: number): boolean {
   return !Number.isFinite(until) || until <= at;
 }
 
+/**
+ * A limit that has passed is no longer a budget statement (PART 19).
+ *
+ * Groq's daily limit resets; the ledger still held `usedTokens: 199205` and
+ * `limitTokens: 200000` from yesterday's refusal, so laneBudget would ask the
+ * fresh day for only 795 tokens. When the stated reset time is in the past,
+ * the old numbers are dropped and the lane starts the new day with its default
+ * room. A limit still in the future keeps its numbers.
+ */
+export function refreshExpiredLimits(day: LaneDay, at = Date.now()): LaneDay {
+  let changed = false;
+  const lanes: Record<string, LaneSummary> = {};
+  for (const [key, lane] of Object.entries(day.lanes)) {
+    if (lane.limitedUntil !== null && laneIsOpen(lane, at) && (lane.usedTokens !== null || lane.limitTokens !== null)) {
+      lanes[key] = { ...lane, limitedUntil: null, usedTokens: null, limitTokens: null };
+      changed = true;
+    } else {
+      lanes[key] = lane;
+    }
+  }
+  return changed ? { ...day, lanes } : day;
+}
+
 /** The lanes with room, in a stable order; a lane whose limit has passed counts as open. */
 export function lanesWithRoom(day: LaneDay, at = Date.now()): string[] {
   return Object.values(day.lanes)
@@ -232,11 +255,13 @@ export function chooseLane(
     open.sort(
       (a, b) =>
         /*
-         * A lane that returned an empty choice keeps its place only if it has
-         * answered; laneBudget halves its next ask so it is not asked the same
-         * way again. A dead fallback with no answers today must not outrank a
-         * lane that has answered 30 times.
+         * A lane that returned an empty choice today is not chosen the same way
+         * again while another model is open (PART 18/19): prefer the model with
+         * no empty choices, then the one that answered most, then the one that
+         * refused least. laneBudget still halves the empty-choice lane's ask if
+         * it is the only one left.
          */
+        (a.summary?.emptyChoices ?? 0) - (b.summary?.emptyChoices ?? 0) ||
         (b.summary?.ok ?? 0) - (a.summary?.ok ?? 0) ||
         (a.summary?.failed ?? 0) - (b.summary?.failed ?? 0) ||
         a.order - b.order,

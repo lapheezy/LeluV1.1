@@ -37,7 +37,7 @@
  */
 
 import type { ReasonFn, ReasonResult } from "./InternalEngineeringReasoner.ts";
-import { chooseLane, emptyLaneDay, laneBudget, LANE_CANDIDATES, type LaneBudget, type LaneDay, type LaneUse } from "./LaneLedger.ts";
+import { chooseLane, emptyLaneDay, laneBudget, LANE_CANDIDATES, refreshExpiredLimits, type LaneBudget, type LaneDay, type LaneUse } from "./LaneLedger.ts";
 import { verifyChangedTestAssertions } from "./TestAcceptance.ts";
 
 export type AttributionActor =
@@ -1521,6 +1521,13 @@ const IMPLEMENTATION_OUTPUT_TOKENS = Math.max(
   400,
   Math.min(6_000, Number(process.env.LELU_ENGINEERING_MAX_OUTPUT_TOKENS ?? "6000")),
 );
+/**
+ * PART 19: the ask must fit the tokens it gets. One focused edit, one short
+ * JSON object, and a prompt that says exactly what a valid reply looks like so
+ * a lenient model can answer inside 3000 tokens.
+ */
+const ASK_FIT_TOKENS = 3_000;
+const ASK_FIT_CONTEXT_CHARS = 4_500;
 /*
  * MEASURED in part 11: on OpenRouter a revision with a 2,500-token budget and a
  * 33k-character window answered HTTP 200 with an EMPTY choice and
@@ -2417,7 +2424,7 @@ export async function runInternalEngineering(
    * first, so pinning an OpenRouter model onto a Groq ask would refuse. When the
    * choice is not Groq the model is left to the provider's default.
    */
-  const laneDay = deps.laneDay?.() ?? emptyLaneDay(new Date(now()).toISOString().slice(0, 10));
+  const laneDay = refreshExpiredLimits(deps.laneDay?.() ?? emptyLaneDay(new Date(now()).toISOString().slice(0, 10)), now());
   const laneChoice = chooseLane(laneDay, LANE_CANDIDATES, now());
   if (!laneChoice.ok) {
     record({ actor: "lelu-reasoning", action: "lane.refused", detail: laneChoice.reason });
@@ -2605,8 +2612,8 @@ export async function runInternalEngineering(
     }
     const candidates = [
       ...testModules,
-      ...rankCandidatePaths(trimmedObjective, sources).filter((path) => !testModules.includes(path)),
-    ].filter((path) => !excluded.has(path));
+      ...rankCandidatePaths(trimmedObjective, sources, 12).filter((path) => !testModules.includes(path)),
+    ].filter((path) => !excluded.has(path)).slice(0, 12);
     const offeredTests = tests.filter((path) => !excluded.has(path));
     /*
      * A REASONING MODEL MUST BE TOLD TO REASON LESS, AND GIVEN ROOM FOR WHAT
@@ -2623,8 +2630,8 @@ export async function runInternalEngineering(
         `CANDIDATE SOURCE FILES (${candidates.length} of ${sources.length}; only these are real):`,
         candidates.join("\n"),
         "",
-        `Test files (${Math.min(offeredTests.length, 60)} shown):`,
-        offeredTests.slice(0, 60).join("\n") || "(none)",
+        `Test files (${Math.min(offeredTests.length, 10)} shown):`,
+        offeredTests.slice(0, 10).join("\n") || "(none)",
         "",
         ...(excluded.size > 0
           ? [
@@ -2645,12 +2652,14 @@ export async function runInternalEngineering(
         "A path that is not listed is treated as a request to CREATE a file, and is only accepted when " +
           "its parent directory already exists in this repository.",
         "",
-        'Reply as JSON: {"files": ["src/..."], "issue": "what in these files relates to the objective (2-4 sentences)", "plan": "the smallest change that addresses it (2-4 sentences)", "tests": ["tests/....test.ts"]}',
+        "Pick ONE file from the list above. Reply with ONLY this JSON object, no prose and no code fences:",
+        '{"files":["src/..."],"issue":"the defect in one sentence","plan":"the smallest fix in one sentence","tests":["tests/..."]}',
+        "Keep issue and plan under 35 words each. A valid reply has one real path from the list above.",
       ].join("\n");
       return ask("selection", {
         system: SELECTION_SYSTEM,
-        /* A selection answer is ~2,400 tokens of JSON at most. */
-        maxTokens: answerOutputTokens(promptText.length, 2_400) + extraTokens,
+        /* PART 19: the ask fits 3000 tokens; the retry adds room only if empty. */
+        maxTokens: ASK_FIT_TOKENS + extraTokens,
         timeoutMs: 600_000,
         temperature: 0,
         reasoningEffort: "low" as const,
@@ -3078,7 +3087,7 @@ export async function runInternalEngineering(
       // the run reported "no files" — a timeout dressed as an empty edit set.
       // A bounded edit set is what this step is for; the deadline is sized for
       // the hardware and the remainder is left to the revision loop.
-      maxTokens: IMPLEMENTATION_OUTPUT_TOKENS,
+      maxTokens: Math.min(IMPLEMENTATION_OUTPUT_TOKENS, ASK_FIT_TOKENS),
       timeoutMs: 600_000,
       temperature: 0,
       /*
@@ -3101,6 +3110,10 @@ export async function runInternalEngineering(
         "YOUR PLAN",
         analysisPlan || "(none recorded)",
         "",
+        "Reply with ONLY ONE JSON object, no prose and no code fences, in this exact shape:",
+        '{"plan":"one sentence","edits":[{"path":"src/...","lineFrom":12,"lineTo":14,"replaceLines":"..."}],"tests":["tests/..."]}',
+        "Use ONE edit; replaceLines at most 12 lines; add or extend a node:test test under tests/.",
+        "",
         "FILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own",
         "(1-based); they are what a line edit must refer to, not the position inside the window.",
         /*
@@ -3109,7 +3122,7 @@ export async function runInternalEngineering(
          * named line), which is what a repair needs and a third of the bytes a
          * whole 207-line test would add.
          */
-        ...budgetedWindows(paths, { ...originals, ...objectiveTests }, windowObjective, budget, true, laneAllotment.wholeFile),
+        ...budgetedWindows(paths, { ...originals, ...objectiveTests }, windowObjective, Math.min(budget, ASK_FIT_CONTEXT_CHARS), true, laneAllotment.wholeFile),
         ...(newTargets.length > 0
           ? [
               "",
@@ -3130,7 +3143,7 @@ export async function runInternalEngineering(
         '  import assert from "node:assert/strict";',
         "A test that uses a global fails the run with ReferenceError: describe is not defined.",
         "A real example from this repository:",
-        testExemplar ? excerpt(testExemplar).slice(0, 900) : "(example unavailable)",
+        testExemplar ? excerpt(testExemplar).slice(0, 500) : "(example unavailable)",
         "",
         "Rules:",
         '- Edit an existing file by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>"}.',
@@ -3145,9 +3158,9 @@ export async function runInternalEngineering(
         "- An objective that says \"read the file\" or \"save the file\" is describing steps this caller already did: the lines are below and the edit is applied for you.",
         '- Every string value is double-quoted JSON. To put code or a file body in a string, write its line breaks as \\n; never wrap a value in backticks.',
         "- Keep the change small; it must pass a strict TypeScript build.",
-        "- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.",
+        "- Reply with AT MOST ONE edit, and keep replaceLines under 12 lines. A larger change is made in several steps, not one reply.",
         "",
-        'Reply as JSON: {"plan": "what you change and why, 2-5 sentences", "edits": [{"path": "...", "lineFrom": 12, "lineTo": 14, "replaceLines": "..."} or {"path": "...", "create": "..."}], "tests": ["tests/..."]}',
+        'Reply as ONLY this JSON: {"plan": "one sentence", "edits": [{"path": "...", "lineFrom": 12, "lineTo": 14, "replaceLines": "..."}], "tests": ["tests/..."]}',
       ].join("\n"),
       });
 
@@ -3199,7 +3212,7 @@ export async function runInternalEngineering(
          * (`finish_reason: length`) on both providers — its hidden reasoning
          * used the whole budget. The same ask with 4,000 returns the edit.
          */
-        maxTokens: NARROW_OUTPUT_TOKENS,
+        maxTokens: Math.min(NARROW_OUTPUT_TOKENS, ASK_FIT_TOKENS),
         timeoutMs: 600_000,
         temperature: 0,
         // A repair is one small edit; hidden reasoning must not eat its budget.
@@ -3658,7 +3671,7 @@ export async function runInternalEngineering(
         for (const file of currentFiles) filesSoFar[file.path] = file.content;
         const testReply = await ask("revision", {
           system: IMPLEMENTATION_SYSTEM,
-          maxTokens: REVISION_OUTPUT_TOKENS,
+          maxTokens: Math.min(REVISION_OUTPUT_TOKENS, ASK_FIT_TOKENS),
           timeoutMs: 600_000,
           temperature: 0,
           prompt: [
@@ -3800,7 +3813,7 @@ export async function runInternalEngineering(
          * off at 6,000 tokens and again at 3,000 with no complete edit. The
          * limit is stated here as a number she can obey, not as a preference.
          */
-        "replaceLines MUST name at most 25 lines. Never restate a whole function.",
+        "replaceLines MUST name at most 12 lines. Never restate a whole function.",
         /*
          * PART 14: her first edit quoted lines 80-84 as they already read and was
          * refused, and the rest of her set never ran.
@@ -3817,10 +3830,14 @@ export async function runInternalEngineering(
           "YOUR PLAN",
           plan,
           "",
+          "Reply with ONLY ONE JSON object, no prose and no code fences, in this exact shape:",
+          '{"plan":"one sentence","edits":[{"path":"src/...","lineFrom":12,"lineTo":14,"replaceLines":"..."}],"tests":["tests/..."]}',
+          "Use ONE edit; replaceLines at most 12 lines; keep the reply small enough to finish.",
+          "",
           briefing || "THE CHANGE FAILED ITS CHECKS. Real output:",
           "",
           "THE RAW CHECK OUTPUT (full, not a summary):",
-          failureText.slice(0, 6_000),
+          failureText.slice(0, 2_500),
           "",
           "CURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):",
           /*
@@ -3835,7 +3852,7 @@ export async function runInternalEngineering(
           // The anchored windows are the most valuable part of a repair, so they
           // are added only to the full-budget request; the reduced retry keeps
           // room for them by citing the failure text alone.
-          ...(budget >= laneAllotment.promptChars
+          ...(budget >= Math.min(laneAllotment.promptChars, ASK_FIT_CONTEXT_CHARS)
             ? Object.keys(current).flatMap((path) =>
                 (failureAnchors.get(path) ?? []).slice(0, 3).map((line) => {
                   const around = windowAroundLine(current[path], line, 50);
@@ -3872,7 +3889,7 @@ export async function runInternalEngineering(
          */
         return ask("revision", {
           system: IMPLEMENTATION_SYSTEM,
-          maxTokens: Math.min(8_000, revisionOutputTokens(promptText.length) + extraTokens),
+          maxTokens: Math.min(ASK_FIT_TOKENS, revisionOutputTokens(promptText.length)) + extraTokens,
           timeoutMs: 600_000,
           temperature: 0,
           // A repair is one range; hidden reasoning must not eat the budget.
@@ -3881,7 +3898,7 @@ export async function runInternalEngineering(
         });
       };
 
-      let revision = await askRevision(laneAllotment.promptChars);
+      let revision = await askRevision(Math.min(laneAllotment.promptChars, ASK_FIT_CONTEXT_CHARS));
       if (!revision.ok && isContextOverflow(revision)) {
         record({
           actor: "lelu-reasoning",
