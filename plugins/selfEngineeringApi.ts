@@ -117,7 +117,8 @@ const GOAL_OBJECTIVE =
   "sentence, the defect and the behaviour that changes because of your change. Prove it with a node:test that " +
   "fails on the code as it is today and passes after your change; a test that passes before your change proves " +
   "nothing and is not acceptance. The test must exercise the changed behaviour, not the shape of the file. " +
-  "If the first real defect you find is too big for one change, say so and choose the next real one.";
+  "If the first real defect you find is too big for one change, say so and choose the next real one. " +
+  "Do not spend this cycle on a file you changed in your last cycle: choose a different real defect or gap.";
 
 const MAX_BODY_BYTES = 8_192;
 const MAX_OBJECTIVE_CHARS = 2_000;
@@ -287,7 +288,7 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
   };
 
   /** One run, serialised with every other run, with its trigger recorded. */
-  const startRun = (objective: string, trigger: CycleTrigger): Promise<InternalRunResult> => {
+  const startRun = (objective: string, trigger: CycleTrigger, excludePaths: string[] = []): Promise<InternalRunResult> => {
     const run = async (): Promise<InternalRunResult> =>
       runInternalEngineering(objective, {
         copyFactory,
@@ -301,6 +302,7 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
         hash: sha256,
         baselineHash,
         trigger,
+        excludePaths,
       });
     const result = queue.then(run, run);
     queue = result.catch(() => undefined);
@@ -554,7 +556,9 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
             const trigger: CycleTrigger = wantsGoal
               ? { kind: "manual-goal", at: now(), taskFieldEmpty: true, pressed: true }
               : { kind: "manual-objective", at: now(), taskFieldEmpty: false, pressed: true };
-            const finished = await startRun(objective, trigger);
+            /* A goal run rotates away from the files the last cycle changed. */
+            const previous = wantsGoal ? latestRun() : null;
+            const finished = await startRun(objective, trigger, previous?.filesChanged ?? []);
             const file = persistRun(finished);
             send(
               res,
@@ -875,7 +879,7 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
               setTimeout(() => {
                 void (async () => {
                   try {
-                    const next = await startRun(GOAL_OBJECTIVE, trigger);
+                    const next = await startRun(GOAL_OBJECTIVE, trigger, stored.filesChanged);
                     const nextFile = persistRun(next);
                     console.log(
                       `[self-engineering] auto cycle finished run ${next.runId} status ${next.status} (${path.relative(adapter.workspaceRoot, nextFile)})`,

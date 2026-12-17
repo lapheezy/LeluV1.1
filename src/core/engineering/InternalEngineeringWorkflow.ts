@@ -120,6 +120,12 @@ export interface WorkflowDeps {
   reason?: ReasonFn;
   /** Who or what started this cycle (part 17). */
   trigger?: CycleTrigger;
+  /**
+   * Files changed in the last cycle (part 17). They are not candidates this
+   * cycle, so she picks a different real defect or gap instead of editing the
+   * same file again. This is a rotation rule, not a hint about any defect.
+   */
+  excludePaths?: string[];
   now?: () => number;
   /** Bounded, and counted in the evidence. */
   maxRevisionPasses?: number;
@@ -2473,10 +2479,21 @@ export async function runInternalEngineering(
         });
       }
     }
+    const excluded = new Set((deps.excludePaths ?? []).map((path) => normalizeProjectPath(path)));
+    if (excluded.size > 0) {
+      record({
+        actor: "lelu-tool-execution",
+        action: "cycle.rotation",
+        detail:
+          `The last cycle changed ${[...excluded].join(", ")}; those paths are not candidates this cycle, ` +
+          `so she picks a different real defect or gap.`,
+      });
+    }
     const candidates = [
       ...testModules,
       ...rankCandidatePaths(trimmedObjective, sources).filter((path) => !testModules.includes(path)),
-    ];
+    ].filter((path) => !excluded.has(path));
+    const offeredTests = tests.filter((path) => !excluded.has(path));
     /*
      * A REASONING MODEL MUST BE TOLD TO REASON LESS, AND GIVEN ROOM FOR WHAT
      * IT DOES REASON. PART 12: this ask had neither, so on OpenRouter the
@@ -2492,9 +2509,16 @@ export async function runInternalEngineering(
         `CANDIDATE SOURCE FILES (${candidates.length} of ${sources.length}; only these are real):`,
         candidates.join("\n"),
         "",
-        `Test files (${Math.min(tests.length, 60)} shown):`,
-        tests.slice(0, 60).join("\n") || "(none)",
+        `Test files (${Math.min(offeredTests.length, 60)} shown):`,
+        offeredTests.slice(0, 60).join("\n") || "(none)",
         "",
+        ...(excluded.size > 0
+          ? [
+              `FILES CHANGED IN THE LAST CYCLE (not candidates this cycle; choose a different real defect or gap):`,
+              [...excluded].join("\n"),
+              "",
+            ]
+          : []),
         ...(testModules.length > 0
           ? [
               `THE TEST THE OBJECTIVE NAMES (${namedTest}) IMPORTS THESE REAL MODULES. The file to change is one of them:`,
@@ -3879,6 +3903,31 @@ export async function runInternalEngineering(
           });
         }
         continue;
+      }
+      /*
+       * A REVISION THAT TARGETS AN EXISTING TEST FILE IS READ FIRST (PART 17).
+       *
+       * The first edit set pre-reads existing test files so the gate can
+       * compare before and after. A revision can name an existing test file
+       * for the first time (as in the run where she tried to rewrite the old
+       * normalizePath assertions); without this read the edit was refused as
+       * "not inspected" and the gate never saw the rewrite. Reading it here
+       * lets the gate refuse the removed assertions by name and stop for a
+       * human decision.
+       */
+      for (const edit of revisionEdits) {
+        const path = normalizeProjectPath(String(edit.path ?? ""));
+        if (!TEST_FILE_PATTERN.test(path) || path in current) continue;
+        const existing = await copy.read(path);
+        if (existing !== null) {
+          current[path] = existing;
+          if (!(path in originals)) originals[path] = existing;
+          record({
+            actor: "lelu-tool-execution",
+            action: "test.before-read",
+            detail: `${path} already exists in the copy; its bytes before this revision are kept so the acceptance gate can compare test cases and assertions.`,
+          });
+        }
       }
       const reapplied = applyGeneratedEdits(current, revisionEdits);
       if (!reapplied.ok) {
