@@ -2,7 +2,7 @@
  "id": "h1-59-fast-cad-loop",
  "title": "Fast CAD loop: edit the part, top view first, two candidates, hard clock, one approval",
  "for": "LÉLU",
- "why": "D68 ran 85 minutes with no picture because it rebuilt the whole vest. H1-59 puts twelve permanent speed rules into docs/missions/h1-59/engine: load the last accepted mesh and cut/replace only the faulty region; render one quick low-res top view and mirror overlay first; build two candidates in parallel; give every step a visible 5-minute clock and stop after two failures; cut the reference shoulder outline and compute left/right mirror error before any judge; reuse the parts library (shoulder, collar, six rings); keep all sizes in params.json; run a cheap geometry check before any render and the full gate once before commit; one owner end to end; route shape decisions to the strongest free model lane; one approval per job; log minutes per step and report the slowest step.",
+ "why": "D68 ran 85 minutes with no picture because it rebuilt the whole vest. H1-59 puts twelve permanent speed rules into docs/missions/h1-59/engine: load the last accepted mesh and cut/replace only the faulty region; render one quick low-res top view and mirror overlay first; build two candidates in parallel; give every step a visible 5-minute clock and stop after two failures; cut the reference shoulder outline and compute left/right mirror error before any judge; reuse the parts library (shoulder, collar, six rings); keep all sizes in params.json; run a cheap geometry check before any render and the full gate once before commit; one owner end to end; route shape decisions to the strongest free model lane; one approval per job; log minutes per step and report the slowest step. D69 adds the exact-outline rule: for an exact full outer outline, split the last accepted STL at x=0, keep the right half, mirror it and union; close only the holes needed to keep 30 holes with local plugs; check row error at 8 px/mm (under 0.2 mm) because 4 px/mm raster rounding is 0.25 mm; report hole asymmetry honestly.",
  "spendsCredits": 0,
  "params": {},
  "learnedFrom": "journal/2026-12-17-h1-59-fast-cad-engine.md",
@@ -40,6 +40,12 @@
    "title": "One owner asks Heru once with everything ready",
    "kind": "note",
    "why": "One owner (Builder, existing LÉLU engineering executive) carries the job end to end. No small mid-job questions. Before the ask: top view, mirror overlay, photo overlay, mirror error number, both candidates and the judge pick are ready."
+  },
+  {
+   "id": "exact-outline",
+   "title": "Exact full outline: right-half mirror + local hole plugs, row error under 0.2 mm",
+   "kind": "note",
+   "why": "When the full outer outline must be exact, do not warp or trim the whole solid. Split the accepted STL at x=0, keep the right half, mirror it and union; this gives an exact mirror outline. If the mirrored genus exceeds 30, close the smallest holes with local plugs built from the loop polygons and extruded along the loop normal, keeping 15 front + 15 back holes. Check row error at 8 px/mm (0.125 mm) because 4 px/mm raster rounding is 0.25 mm; report the reference photo outline error and the reference photo's own asymmetry, and state any remaining hole asymmetry."
   },
   {
    "id": "export-gate",
