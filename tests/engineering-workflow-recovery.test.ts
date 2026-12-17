@@ -32,7 +32,9 @@ function fakeCopy(written: Map<string, string>): IsolatedCopy {
     root: "/tmp/copy-1",
     async read(path: string) {
       if (path === "src/only.ts") return "export const only = 1;\n";
-      if (path.startsWith("tests/")) return 'import { test } from "node:test";\n';
+      // Only the test this fixture lists exists. A promised NEW test file must
+      // read as absent, or the create pre-read refuses it as an overwrite.
+      if (path === "tests/only.test.ts") return 'import { test } from "node:test";\n';
       return written.get(path) ?? null;
     },
     async write(path: string, content: string) {

@@ -89,6 +89,9 @@ export default function CoreChat() {
 
   // Rendered at the page root: inside the interface container its z-index only counted within that
   // container, and her companion figure covered Send on a phone (measured).
+  // Server-side render (tests, static shells) has no document to portal into;
+  // the client mounts the portal on hydration.
+  if (typeof document === "undefined") return null;
   return createPortal(
     <div className="ccx" data-core-chat data-controls={controls ? "open" : "closed"}>
       <span className="ccx-stem" aria-hidden />

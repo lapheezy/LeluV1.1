@@ -113,10 +113,16 @@ test("the gate is asked before chat, not inside it", () => {
   );
 });
 
-test("skipping is a remembered, first-class answer", () => {
+test("the sign-in gate is an optional card, not a blocking dialog", () => {
   const gate = readFileSync("src/app/scene/genesis/LeluSignInGate.tsx", "utf8");
-  assert.match(gate, /lelu\.auth\.skipped/, "the choice must persist, or it nags");
-  assert.match(gate, /Continue without an account/);
+  // The old full-screen "Continue without an account" dialog blocked every
+  // press on the workspace. The gate is now a positioned card that passes
+  // presses through, and says nothing when there is nothing to sign in to.
+  assert.match(gate, /data-lelu-signin-gate/);
+  assert.match(gate, /role="region"/);
+  assert.match(gate, /pointerEvents: "none"/, "the card wrapper passes presses through");
+  assert.match(gate, /bottom: "calc\(env\(safe-area-inset-bottom/, "a positioned card, not a full-screen layer");
+  assert.match(gate, /if \(authState\.status === "disabled"\) return null;/);
 });
 
 test("the OG profile offers sign-in when signed out", () => {

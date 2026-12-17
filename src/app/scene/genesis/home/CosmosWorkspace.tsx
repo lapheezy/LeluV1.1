@@ -163,6 +163,9 @@ export default function CosmosWorkspace() {
     } else if (it.open.kind === "panel") genesis.openPanel(it.open.panel as GenesisPanel);
   };
 
+  // No document on the server (tests, static shells): the portal cannot mount.
+  if (typeof document === "undefined") return null;
+
   const counts = SECTIONS.map((s) => `${bySection.get(s.id)?.length ?? 0} ${s.title.toLowerCase()}`).join(" · ");
   const pill = !open ? (
     <button type="button" className="cw-pill" data-workspace-pill onClick={() => setOpen(true)}>

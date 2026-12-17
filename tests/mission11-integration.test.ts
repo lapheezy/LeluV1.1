@@ -33,9 +33,13 @@ test("Sketch creates a document without a blocking native prompt", () => {
 
 test("the Universe composer passes documents to GenesisChat's real send path", () => {
   const universe = code("src/app/scene/genesis/chat/universe/ChatUniverse.tsx");
+  const attachments = code("src/app/scene/genesis/chat/universe/attachments.ts");
   const chat = code("src/app/scene/genesis/GenesisChat.tsx");
   assert.match(universe, /interface UniverseFile/);
-  assert.match(universe, /preview = \(await file\.text\(\)\)/);
+  // The preview moved into the shared composer attachment helper; it still
+  // reads the document's real text.
+  assert.match(attachments, /preview = \(await file\.text\(\)\)/);
+  assert.match(universe, /prepareAttachments\(files\)/);
   assert.match(universe, /files: attachedFiles/);
   assert.match(universe, /onDrop=/);
   assert.match(universe, /\.txt,\.md,\.json/);
@@ -50,7 +54,8 @@ test("each chat window owns one expandable control tab", () => {
   // aria-label is the label prop, and the menu semantics live in the one
   // interaction component rather than in a second bespoke button.
   assert.match(win, /label="Chat controls"/);
-  assert.match(win, /ContextMenu/);
+  assert.match(win, /CircularControl/);
+  assert.match(win, /role="menu"/);
   assert.match(win, /ariaHasPopup/);
   assert.match(code("src/core/interaction/CircularControl.tsx"), /aria-haspopup/);
   assert.match(win, /Pin conversation|Unpin conversation/);
