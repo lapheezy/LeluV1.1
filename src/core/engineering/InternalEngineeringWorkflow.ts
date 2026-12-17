@@ -368,7 +368,7 @@ const SELECTION_SYSTEM = [
    * found it correct and stopped with no edits. A file she cannot state a
    * defect in is not a choice; the reason below has to carry the expectation.
    */
-  "When the objective asks you to find a defect, choose the file or files where your reason states what is likely wrong there and what behaviour would change; never choose a file you only intend to inspect.",
+  "When the objective asks you to find a defect, choose the file or files where your reason states what is likely wrong there and what behaviour would change; never choose a file you only intend to inspect. Prefer a short file with one small function that can be changed in a single edit.",
   "You never invent a path: only the candidates listed are real.",
   "Answer with ONE JSON object and nothing else.",
 ].join(" ");
@@ -1527,7 +1527,7 @@ const IMPLEMENTATION_OUTPUT_TOKENS = Math.max(
  * a lenient model can answer inside 3000 tokens.
  */
 const ASK_FIT_TOKENS = 3_000;
-const ASK_FIT_CONTEXT_CHARS = 4_500;
+const ASK_FIT_CONTEXT_CHARS = 3_000;
 /*
  * MEASURED in part 11: on OpenRouter a revision with a 2,500-token budget and a
  * 33k-character window answered HTTP 200 with an EMPTY choice and
@@ -2622,7 +2622,7 @@ export async function runInternalEngineering(
      * whitespace with `finish_reason: length`. The retry below adds 3,000 to the
      * budget for the SAME ask and records both answers.
      */
-    const askSelection = (extraTokens = 0): ReturnType<typeof ask> => {
+    const askSelection = (): ReturnType<typeof ask> => {
       const promptText = [
         "OBJECTIVE",
         trimmedObjective,
@@ -2671,9 +2671,9 @@ export async function runInternalEngineering(
       record({
         actor: "lelu-reasoning",
         action: "reasoning.narrowed",
-        detail: `The analysis reply was empty (${(selection.error ?? "").slice(0, 180)}) with the budget sized from its prompt; retrying the same ask with 3,000 more tokens.`,
+        detail: `The analysis reply was empty (${(selection.error ?? "").slice(0, 180)}) with the 3000-token ask; retrying the same small ask once.`,
       });
-      selection = await askSelection(3_000);
+      selection = await askSelection();
       record({
         actor: "lelu-reasoning",
         action: selection.ok ? "objective.analysed" : "reasoning.failed",
@@ -3133,9 +3133,9 @@ export async function runInternalEngineering(
         "",
         candidateTests.length ? `Relevant existing tests: ${candidateTests.join(", ")}` : "No existing test was identified.",
         "",
-        moduleIndexBlock,
+        moduleIndexBlock.slice(0, 700),
         "",
-        persistenceContract,
+        persistenceContract.slice(0, 600),
         "",
         "TEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.",
         "Every test imports them:",
@@ -3143,22 +3143,14 @@ export async function runInternalEngineering(
         '  import assert from "node:assert/strict";',
         "A test that uses a global fails the run with ReferenceError: describe is not defined.",
         "A real example from this repository:",
-        testExemplar ? excerpt(testExemplar).slice(0, 500) : "(example unavailable)",
+        testExemplar ? excerpt(testExemplar).slice(0, 300) : "(example unavailable)",
         "",
         "Rules:",
-        '- Edit an existing file by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>"}.',
-        "  lineFrom/lineTo are the numbers printed beside the lines. Copy the WHOLE lines of the range into replaceLines and change only what must change;",
-        "  replaceLines must contain everything the range should become (use \"\" to delete the range). One range per edit; use several edits for several regions.",
-        "  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.",
-        "- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.",
-        '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
-        '- To ADD lines without changing any existing line: {"path": "...", "insertAfterLine": <line>, "text": "<the new lines>"}. Use this to put a new function after an existing function: insertAfterLine is that function\'s closing-brace line.',
-        "- You MUST add or extend a node:test test under tests/ that exercises the change.",
-        "- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.",
-        "- An objective that says \"read the file\" or \"save the file\" is describing steps this caller already did: the lines are below and the edit is applied for you.",
-        '- Every string value is double-quoted JSON. To put code or a file body in a string, write its line breaks as \\n; never wrap a value in backticks.',
-        "- Keep the change small; it must pass a strict TypeScript build.",
-        "- Reply with AT MOST ONE edit, and keep replaceLines under 12 lines. A larger change is made in several steps, not one reply.",
+        '- Edit by LINE RANGE: {"path": "...", "lineFrom": <first>, "lineTo": <last>, "replaceLines": "<what those lines become>"}.',
+        "  lineFrom/lineTo are the printed line numbers; replaceLines must contain the whole range as it should become.",
+        '- New file: {"path": "tests/...test.ts", "create": "full content"}. Add or extend a node:test test under tests/.',
+        "- Every string value is double-quoted JSON; write line breaks as \\n, never backticks.",
+        "- Reply with AT MOST ONE edit, replaceLines under 12 lines, and no prose or code fences.",
         "",
         'Reply as ONLY this JSON: {"plan": "one sentence", "edits": [{"path": "...", "lineFrom": 12, "lineTo": 14, "replaceLines": "..."}], "tests": ["tests/..."]}',
       ].join("\n"),

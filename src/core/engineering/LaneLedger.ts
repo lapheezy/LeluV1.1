@@ -263,7 +263,7 @@ export function chooseLane(
          * refused least. laneBudget still halves an empty-choice lane's ask.
          */
         Number((b.summary?.ok ?? 0) > 0) - Number((a.summary?.ok ?? 0) > 0) ||
-        (a.summary?.emptyChoices ?? 0) - (b.summary?.emptyChoices ?? 0) ||
+        Number((b.summary?.emptyChoices ?? 0) === 0) - Number((a.summary?.emptyChoices ?? 0) === 0) ||
         (b.summary?.ok ?? 0) - (a.summary?.ok ?? 0) ||
         (a.summary?.failed ?? 0) - (b.summary?.failed ?? 0) ||
         a.order - b.order,
