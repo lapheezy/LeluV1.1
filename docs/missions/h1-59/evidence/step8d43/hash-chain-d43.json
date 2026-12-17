@@ -1,0 +1,44 @@
+{
+  "files": [
+    {
+      "path": "docs/missions/h1-59/evidence/step8d43/blockout-d43.json",
+      "bytes": 73885,
+      "sha256": "2b8bfdb27450ac5374238e931a9ee6902b0e55542baf8e09a3708068f489c841"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d43/pics/step8d43-compare-back.png",
+      "bytes": 2245189,
+      "sha256": "976eef4da042963313cdacd21c6b8662ef97683bc577f97ec931009268e0c581"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d43/pics/step8d43-compare-front.png",
+      "bytes": 2251779,
+      "sha256": "fda1f5e0c27f565fe629cbc7570eece55a489b1acbd672784b7ef55b0f2cdef2"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d43/ref/back-crop.png",
+      "bytes": 171896,
+      "sha256": "3c937792332d0d07f4cd64c136779148336db88c15e787b20295c5a1e4432873"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d43/ref/front-crop.png",
+      "bytes": 255549,
+      "sha256": "721f729e19f98b774c5432e49e3383470c19cea5e3fe2e4725e9488fd9b9ffcf"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d43/render-d43.json",
+      "bytes": 284,
+      "sha256": "d0e54da329e8420f995442a29c3b26747c4b3783df55188a1a92e74365f53d06"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d43/shape-judge-d43.txt",
+      "bytes": 627,
+      "sha256": "61065dc0bcdab72f22f823af17088a43129c97250a414b21891c8a3aec405d56"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d43/vest-blockout-d43.stl",
+      "bytes": 3323484,
+      "sha256": "ed0f33580b564fc0d2b90a5e82ac72453cf3bf56931c6548a5b5966980fdca4c"
+    }
+  ]
+}

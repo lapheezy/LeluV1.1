@@ -1,0 +1,93 @@
+{
+  "source_of_dimensions": "cad_worker make_part, measured from exports/bracket.step",
+  "model_dimensions_mm": {
+    "length": 60.0,
+    "height": 20.0,
+    "hole_diameter": 16.0,
+    "hole_center_x": 30.0
+  },
+  "scale": {
+    "ratio": "1:1",
+    "dimscale": 1.0
+  },
+  "units": "millimetres",
+  "check": {
+    "units": {
+      "$INSUNITS": 4,
+      "meaning": "millimetres"
+    },
+    "dimension_scale": 1.0,
+    "dimension_count": 4,
+    "dimensions": [
+      {
+        "type": 0,
+        "measurement_mm": 60.0,
+        "text": "<>"
+      },
+      {
+        "type": 0,
+        "measurement_mm": 20.0,
+        "text": "<>"
+      },
+      {
+        "type": 0,
+        "measurement_mm": 30.0,
+        "text": "<>"
+      },
+      {
+        "type": 3,
+        "measurement_mm": 16.0,
+        "text": "<>"
+      }
+    ],
+    "matched": {
+      "length": {
+        "expected_mm": 60.0,
+        "closest_dimension_mm": 60.0,
+        "delta_mm": 0.0,
+        "ok": true
+      },
+      "height": {
+        "expected_mm": 20.0,
+        "closest_dimension_mm": 20.0,
+        "delta_mm": 0.0,
+        "ok": true
+      },
+      "hole_center_x": {
+        "expected_mm": 30.0,
+        "closest_dimension_mm": 30.0,
+        "delta_mm": 0.0,
+        "ok": true
+      },
+      "hole_diameter": {
+        "expected_mm": 16.0,
+        "closest_dimension_mm": 16.0,
+        "delta_mm": 0.0,
+        "ok": true
+      }
+    },
+    "checks": {
+      "units_are_millimetres": true,
+      "scale_is_one_to_one": true,
+      "at_least_three_dimensions": true,
+      "every_dimension_matches_model": true
+    }
+  },
+  "files": [
+    {
+      "path": ".lelu-engineering/projects/h1-59-evidence/drawings/bracket.dxf",
+      "bytes": 42399,
+      "sha256": "ca00bb52b5319e698fe0522d3fa5cd27336eb71342f02fb32b29f7b4dd4ccdce"
+    },
+    {
+      "path": ".lelu-engineering/projects/h1-59-evidence/drawings/bracket.svg",
+      "bytes": 1070,
+      "sha256": "2cf19db8921c27eeebc5b0c030876829c5c9e39dbe8a35ffbe7bd77cf4dd2882"
+    },
+    {
+      "path": ".lelu-engineering/projects/h1-59-evidence/drawings/bracket.pdf",
+      "bytes": 1637,
+      "sha256": "6a1fea957b121713c427c360ba5787e1debf688083fff317ae30c4455ed5bd23"
+    }
+  ]
+}

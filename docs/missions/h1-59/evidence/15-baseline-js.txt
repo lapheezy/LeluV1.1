@@ -1,0 +1,65 @@
+H1.59 Phase 2 — JavaScript regression baseline (measured, not guessed)
+generated_utc: 2026-12-15T18:42:36Z
+branch: mission/h1-59-universal-visual-engineering  head: 7177d648136af8ebda018f3692acf4fa1a2a9abb
+
+== npm ci ==
+npm ci exit=0
+1002M	node_modules
+
+== npm test (4138 pass, 15 fail, 33 skipped, 737 s) ==
+ℹ tests 4186
+ℹ suites 45
+ℹ pass 4138
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 33
+ℹ todo 0
+ℹ duration_ms 737098.098187
+npm test exit=1 seconds=737
+
+== failing tests listed by the runner ==
+✖ failing tests:
+test at tests/credential-exposure.test.ts:1:668
+✖ no workflow hands a provider credential to a build (4.338987ms)
+test at tests/foundry-m25c.test.ts:1:3056
+✖ the coat and catsuit handbags are their own nodes (10.483082ms)
+test at tests/foundry.test.ts:1:14654
+✖ the three sources are ordered per component, not per source (3.596074ms)
+test at tests/genesis-interface.test.tsx:1:625
+✖ GenesisInterface does not render the placeholder overlay UI (13.184296ms)
+test at tests/genesis-interface.test.tsx:1:803
+✖ GenesisInterface renders interactive controls for the living scene (1.604139ms)
+test at tests/h1-4-internal-engineering.test.ts:1:7516
+✖ a model that chooses a path outside src/ or tests/ fails without writing anything (2.713454ms)
+test at tests/mission11-integration.test.ts:1:1213
+✖ the Universe composer passes documents to GenesisChat's real send path (4.370628ms)
+test at tests/mission11-integration.test.ts:1:1858
+✖ each chat window owns one expandable control tab (0.849786ms)
+test at tests/neural-multiverse.test.ts:1:3832
+✖ V2's committed evidence matches the source as it is now (239.850431ms)
+test at tests/self-change-awareness.test.ts:1:1080
+✖ journal entries are well-formed and name playbooks that exist (19.28163ms)
+test at tests/self-change-awareness.test.ts:1:1487
+✖ every playbook step is runnable or an explicit instruction, and its script exists (5.888662ms)
+test at tests/streaming-persistence.test.ts:1:2125
+✖ the deltas do land, on their own, without anyone flushing (405.25665ms)
+test at tests/streaming-persistence.test.ts:1:2540
+✖ a finished turn is durable immediately, not in 250ms (4.082658ms)
+test at tests/supabase-config.test.ts:1:3063
+✖ skipping is a remembered, first-class answer (1.668481ms)
+
+== npm run typecheck (9 errors, all in src/core/projects/flagship/) ==
+
+> lelu@0.0.0 typecheck
+> tsc -b --force
+
+src/core/projects/flagship/Specification.ts(982,9): error TS2741: Property 'computed' is missing in type '{ observed: number; inferred: number; proposed: number; "requires-measurement": number; }' but required in type 'Record<Basis, number>'.
+src/core/projects/flagship/TestChecks.ts(104,34): error TS2339: Property 'fits' does not exist on type 'ProductSpecification'.
+src/core/projects/flagship/TestChecks.ts(104,51): error TS7006: Parameter 'stack' implicitly has an 'any' type.
+src/core/projects/flagship/TestChecks.ts(128,28): error TS2339: Property 'fits' does not exist on type 'ProductSpecification'.
+src/core/projects/flagship/TestChecks.ts(168,11): error TS2339: Property 'fits' does not exist on type 'ProductSpecification'.
+src/core/projects/flagship/TestChecks.ts(169,16): error TS7006: Parameter 'stack' implicitly has an 'any' type.
+src/core/projects/flagship/TestChecks.ts(169,53): error TS2339: Property 'verdict' does not exist on type 'ToleranceStack'.
+src/core/projects/flagship/TestChecks.ts(170,13): error TS7006: Parameter 'stack' implicitly has an 'any' type.
+src/core/projects/flagship/spec/PendantSpecification.ts(1767,3): error TS2353: Object literal may only specify known properties, and 'fits' does not exist in type 'ProductSpecification'.
+typecheck exit=2 seconds=45

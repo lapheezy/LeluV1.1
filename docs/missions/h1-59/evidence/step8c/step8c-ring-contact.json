@@ -1,0 +1,212 @@
+{
+  "gel": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8a/vest-step8a-wrapped-back.stl",
+  "gel_faces": 218250,
+  "ring_count": 6,
+  "ring_file": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8c/vest-hardware-wrapped.stl",
+  "ring_file_components": 6,
+  "ring_file_watertight": true,
+  "ring_file_faces": 12288,
+  "rings": [
+    {
+      "name": "shoulder-left-front",
+      "old_center_mm": [
+        -100.0,
+        0.0,
+        520.0
+      ],
+      "contact_point_mm": [
+        -100.0,
+        -72.277,
+        520.0
+      ],
+      "surface_normal": [
+        -0.4694,
+        -0.8826,
+        -0.0266
+      ],
+      "ring_center_mm": [
+        -101.243,
+        -74.613,
+        519.929
+      ],
+      "major_radius_mm": 7.0,
+      "minor_radius_mm": 1.6,
+      "normal_offset_mm": 2.6475,
+      "min_gap_to_gel_mm": 0.002,
+      "old_center_to_gel_mm": 72.277,
+      "watertight": true,
+      "faces": 2048
+    },
+    {
+      "name": "shoulder-left-rear",
+      "old_center_mm": [
+        -140.0,
+        0.0,
+        520.0
+      ],
+      "contact_point_mm": [
+        -140.0,
+        -53.727,
+        520.0
+      ],
+      "surface_normal": [
+        -0.4694,
+        -0.8826,
+        -0.0266
+      ],
+      "ring_center_mm": [
+        -141.643,
+        -56.816,
+        519.907
+      ],
+      "major_radius_mm": 6.0,
+      "minor_radius_mm": 1.5,
+      "normal_offset_mm": 3.5,
+      "min_gap_to_gel_mm": 0.0332,
+      "old_center_to_gel_mm": 53.727,
+      "watertight": true,
+      "faces": 2048
+    },
+    {
+      "name": "shoulder-right-front",
+      "old_center_mm": [
+        140.0,
+        0.0,
+        480.0
+      ],
+      "contact_point_mm": [
+        140.0,
+        68.501,
+        480.0
+      ],
+      "surface_normal": [
+        0.4694,
+        0.8826,
+        0.0266
+      ],
+      "ring_center_mm": [
+        141.099,
+        70.568,
+        480.062
+      ],
+      "major_radius_mm": 7.0,
+      "minor_radius_mm": 1.6,
+      "normal_offset_mm": 2.342,
+      "min_gap_to_gel_mm": 0.002,
+      "old_center_to_gel_mm": 68.501,
+      "watertight": true,
+      "faces": 2048
+    },
+    {
+      "name": "shoulder-right-rear",
+      "old_center_mm": [
+        140.0,
+        0.0,
+        500.0
+      ],
+      "contact_point_mm": [
+        140.0,
+        68.683,
+        500.0
+      ],
+      "surface_normal": [
+        0.4694,
+        0.8826,
+        0.0266
+      ],
+      "ring_center_mm": [
+        140.977,
+        70.521,
+        500.055
+      ],
+      "major_radius_mm": 6.0,
+      "minor_radius_mm": 1.5,
+      "normal_offset_mm": 2.0822,
+      "min_gap_to_gel_mm": 0.002,
+      "old_center_to_gel_mm": 68.683,
+      "watertight": true,
+      "faces": 2048
+    },
+    {
+      "name": "side-loop-left",
+      "old_center_mm": [
+        -223.0,
+        0.0,
+        300.0
+      ],
+      "contact_point_mm": [
+        -194.839,
+        0.0,
+        282.102
+      ],
+      "surface_normal": [
+        -0.8625,
+        0.0,
+        0.506
+      ],
+      "ring_center_mm": [
+        -196.394,
+        -0.0,
+        283.014
+      ],
+      "major_radius_mm": 8.0,
+      "minor_radius_mm": 1.8,
+      "normal_offset_mm": 1.802,
+      "min_gap_to_gel_mm": 0.002,
+      "old_center_to_gel_mm": 33.367,
+      "watertight": true,
+      "faces": 2048
+    },
+    {
+      "name": "side-loop-right",
+      "old_center_mm": [
+        223.0,
+        0.0,
+        300.0
+      ],
+      "contact_point_mm": [
+        201.771,
+        -0.0,
+        305.101
+      ],
+      "surface_normal": [
+        0.9909,
+        0.0,
+        -0.1344
+      ],
+      "ring_center_mm": [
+        204.771,
+        -0.0,
+        304.694
+      ],
+      "major_radius_mm": 8.0,
+      "minor_radius_mm": 1.8,
+      "normal_offset_mm": 3.0271,
+      "min_gap_to_gel_mm": 0.002,
+      "old_center_to_gel_mm": 21.833,
+      "watertight": true,
+      "faces": 2048
+    }
+  ],
+  "max_min_gap_mm": 0.0332,
+  "renders": [
+    {
+      "width_px": 957,
+      "height_px": 1236,
+      "painted_pixels": 575902,
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8c/step8c-rings-front.png"
+    },
+    {
+      "width_px": 868,
+      "height_px": 1280,
+      "painted_pixels": 1179559,
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8c/step8c-rings-3q.png"
+    },
+    {
+      "width_px": 868,
+      "height_px": 1280,
+      "painted_pixels": 2212637,
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8c/step8c-rings-3q-rear.png"
+    }
+  ]
+}

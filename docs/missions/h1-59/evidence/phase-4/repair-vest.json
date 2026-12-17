@@ -1,0 +1,55 @@
+{
+  "source": {
+    "path": ".lelu-engineering/projects/h1-58-vest/models/vest.glb",
+    "bytes": 11138488,
+    "sha256": "705455e2ce2c009cb5a8f4eac917875d24dff62fc3d71433d9f293dfa13a2169"
+  },
+  "max_drift_mm": 0.3,
+  "steps": [
+    {
+      "step": "manifold3d_clean",
+      "ok": false,
+      "error": "ManifoldError: Not manifold"
+    },
+    {
+      "step": "voxel_remesh",
+      "pitch_mm": 4.0,
+      "ok": false,
+      "voxels": 43154,
+      "triangles": 85420,
+      "watertight": false,
+      "components": 3,
+      "seconds": 3.78
+    }
+  ],
+  "status": "stopped",
+  "drift": {
+    "bbox_min_mm": [
+      -204.0,
+      -64.0,
+      -112.0
+    ],
+    "bbox_max_mm": [
+      208.0,
+      280.0,
+      120.0
+    ],
+    "bbox_delta_mm": [
+      3.782,
+      4.161,
+      3.228
+    ],
+    "hausdorff_mm": 9.5367,
+    "p95_mm": 6.1533,
+    "volume_original_mm3": 1829555.4,
+    "volume_repaired_mm3": 5030976.0,
+    "volume_delta_fraction": 1.7498,
+    "exceeds_limit": true
+  },
+  "candidate_stl": {
+    "path": ".lelu-engineering/projects/h1-58-vest/observations/vest-repair-4mm-candidate.stl",
+    "bytes": 4271084,
+    "sha256": "d266916e07b30fa2e64987720e100410d62d52dfe40fe1752e25ce971b1dba4b"
+  },
+  "message": "repair drift 9.537 mm exceeds the 0.3 mm limit; not shipped"
+}

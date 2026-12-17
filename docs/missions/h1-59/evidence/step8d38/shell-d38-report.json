@@ -1,0 +1,23 @@
+{
+  "triangles": 376172,
+  "vertices": 188002,
+  "watertight": true,
+  "winding_consistent": true,
+  "is_volume": true,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_triangles": 0,
+  "volume_mm3": 724605.4,
+  "area_mm2": 981165.1,
+  "bounds_mm": [
+    -211.87,
+    -100.9,
+    -0.01,
+    216.45,
+    100.9,
+    569.0
+  ],
+  "components": 1,
+  "sha256": "926dce3088f03babafb4334d4562300c3f518e0a42b275bb58708597a803d0a0",
+  "bytes": 18808684
+}

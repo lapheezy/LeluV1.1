@@ -1,0 +1,12 @@
+{
+  "px_per_mm": 2.0,
+  "panel_px": [
+    1360,
+    1340
+  ],
+  "outline_mark": "orange, reference and model",
+  "pictures": [
+    "docs/missions/h1-59/evidence/step8d43/pics/step8d43-compare-front.png",
+    "docs/missions/h1-59/evidence/step8d43/pics/step8d43-compare-back.png"
+  ]
+}

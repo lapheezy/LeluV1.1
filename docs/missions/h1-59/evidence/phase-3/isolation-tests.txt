@@ -1,0 +1,49 @@
+test_bad_parameters_are_refused (test_workers.TestCadWorker.test_bad_parameters_are_refused) ... ok
+test_health_makes_a_real_solid (test_workers.TestCadWorker.test_health_makes_a_real_solid) ... ok
+test_part_roundtrip_measures_from_the_exported_file (test_workers.TestCadWorker.test_part_roundtrip_measures_from_the_exported_file) ... ok
+test_drawing_dimensions_match_the_model (test_workers.TestDrawWorker.test_drawing_dimensions_match_the_model) ... ok
+test_health_writes_and_reads_a_dxf (test_workers.TestDrawWorker.test_health_writes_and_reads_a_dxf) ... ok
+test_wrong_dimension_is_refused (test_workers.TestDrawWorker.test_wrong_dimension_is_refused) ... ok
+test_wrong_scale_is_refused (test_workers.TestDrawWorker.test_wrong_scale_is_refused) ... ok
+test_bad_project_id_is_refused (test_workers.TestFailurePaths.test_bad_project_id_is_refused) ... ok
+test_missing_cad_engine_is_reported (test_workers.TestFailurePaths.test_missing_cad_engine_is_reported) ... ok
+test_missing_mesh_engine_is_reported (test_workers.TestFailurePaths.test_missing_mesh_engine_is_reported) ... ok
+test_missing_vision_engine_is_reported (test_workers.TestFailurePaths.test_missing_vision_engine_is_reported) ... ok
+test_project_path_escape_is_refused (test_workers.TestFailurePaths.test_project_path_escape_is_refused) ... ok
+test_unknown_operation_is_reported (test_workers.TestFailurePaths.test_unknown_operation_is_reported) ... ok
+test_boolean_is_a_real_watertight_difference (test_workers.TestMeshWorker.test_boolean_is_a_real_watertight_difference) ... ok
+test_health_cube_is_watertight (test_workers.TestMeshWorker.test_health_cube_is_watertight) ... ok
+test_registry_matches_the_installed_versions (test_workers.TestRegistry.test_registry_matches_the_installed_versions) ... ok
+test_contour_measures_in_millimetres (test_workers.TestVisionWorker.test_contour_measures_in_millimetres) ... ok
+test_difference_reports_changed_pixels (test_workers.TestVisionWorker.test_difference_reports_changed_pixels) ... ok
+test_health_finds_a_known_circle (test_workers.TestVisionWorker.test_health_finds_a_known_circle) ... ok
+test_history_and_validation_are_written (test_workspace.TestCommandLine.test_history_and_validation_are_written) ... ok
+test_project_layout_has_every_directory (test_workspace.TestCommandLine.test_project_layout_has_every_directory) ... ok
+test_works_from_any_directory (test_workspace.TestCommandLine.test_works_from_any_directory) ... ok
+test_lock_is_released_after_a_process_dies (test_workspace.TestLocks.test_lock_is_released_after_a_process_dies) ... /usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='UTF-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_two_concurrent_writes_do_not_corrupt_the_project (test_workspace.TestLocks.test_two_concurrent_writes_do_not_corrupt_the_project) ... ok
+test_absolute_input_path_is_refused (test_workspace.TestPathIsolation.test_absolute_input_path_is_refused) ... ok
+test_absolute_output_name_is_refused (test_workspace.TestPathIsolation.test_absolute_output_name_is_refused) ... ok
+test_bad_project_id_is_refused (test_workspace.TestPathIsolation.test_bad_project_id_is_refused) ... ok
+test_parent_traversal_input_is_refused (test_workspace.TestPathIsolation.test_parent_traversal_input_is_refused) ... ok
+test_parent_traversal_output_is_refused (test_workspace.TestPathIsolation.test_parent_traversal_output_is_refused) ... ok
+test_read_of_other_project_is_refused (test_workspace.TestPathIsolation.test_read_of_other_project_is_refused) ... ok
+test_symlink_escape_is_refused (test_workspace.TestPathIsolation.test_symlink_escape_is_refused) ... ok
+test_checkpoint_manifest_has_files_and_hash (test_workspace.TestPersistence.test_checkpoint_manifest_has_files_and_hash) ... ok
+test_checkpoint_then_resume_in_a_fresh_process (test_workspace.TestPersistence.test_checkpoint_then_resume_in_a_fresh_process) ... ok
+test_resume_after_a_killed_process (test_workspace.TestPersistence.test_resume_after_a_killed_process) ... ok
+test_resume_detects_a_changed_file (test_workspace.TestPersistence.test_resume_detects_a_changed_file) ... ok
+test_broken_engine_fails_the_live_probe (test_workspace.TestRegistryGate.test_broken_engine_fails_the_live_probe) ... ok
+test_healthy_tool_runs_and_probe_is_recorded (test_workspace.TestRegistryGate.test_healthy_tool_runs_and_probe_is_recorded) ... ok
+test_unhealthy_tool_is_refused_with_a_clear_message (test_workspace.TestRegistryGate.test_unhealthy_tool_is_refused_with_a_clear_message) ... ok
+test_unknown_group_is_refused (test_workspace.TestRegistryGate.test_unknown_group_is_refused) ... ok
+test_warm_cad_answers_and_tracks_requests (test_workspace.TestWarmSupervisor.test_warm_cad_answers_and_tracks_requests) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 107.401s
+
+OK
+exit=0

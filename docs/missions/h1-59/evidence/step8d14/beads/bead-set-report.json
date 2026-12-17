@@ -1,0 +1,290 @@
+{
+  "file": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d14/beads/bead-set.stl",
+  "source_shell": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d10/vest-whole-grid-d10.stl",
+  "base_plane": "1 mm inside shell surface",
+  "groups": {
+    "front_bays": 18,
+    "shoulder_holes": 10,
+    "back_openings": 14,
+    "outline": 1,
+    "total": 43
+  },
+  "built_tubes": 43,
+  "watertight_tubes_before_export": 43,
+  "saved_stl": {
+    "components": 43,
+    "all_components_watertight": true,
+    "watertight": true,
+    "triangles": 504016,
+    "vertices": 252008,
+    "bounds_mm": [
+      -213.391,
+      -100.631,
+      0.116,
+      216.172,
+      99.646,
+      570.137
+    ],
+    "volume_mm3": 15187.956
+  },
+  "tube_checks": [
+    {
+      "index": 0,
+      "watertight": true,
+      "faces": 276016,
+      "volume_mm3": 5367.663
+    },
+    {
+      "index": 1,
+      "watertight": true,
+      "faces": 31952,
+      "volume_mm3": 1037.18
+    },
+    {
+      "index": 2,
+      "watertight": true,
+      "faces": 15392,
+      "volume_mm3": 554.48
+    },
+    {
+      "index": 3,
+      "watertight": true,
+      "faces": 15280,
+      "volume_mm3": 512.652
+    },
+    {
+      "index": 4,
+      "watertight": true,
+      "faces": 9792,
+      "volume_mm3": 435.986
+    },
+    {
+      "index": 5,
+      "watertight": true,
+      "faces": 11648,
+      "volume_mm3": 377.272
+    },
+    {
+      "index": 6,
+      "watertight": true,
+      "faces": 10224,
+      "volume_mm3": 359.289
+    },
+    {
+      "index": 7,
+      "watertight": true,
+      "faces": 10592,
+      "volume_mm3": 358.079
+    },
+    {
+      "index": 8,
+      "watertight": true,
+      "faces": 9168,
+      "volume_mm3": 390.4
+    },
+    {
+      "index": 9,
+      "watertight": true,
+      "faces": 6560,
+      "volume_mm3": 248.004
+    },
+    {
+      "index": 10,
+      "watertight": true,
+      "faces": 7168,
+      "volume_mm3": 222.163
+    },
+    {
+      "index": 11,
+      "watertight": true,
+      "faces": 6944,
+      "volume_mm3": 239.198
+    },
+    {
+      "index": 12,
+      "watertight": true,
+      "faces": 7408,
+      "volume_mm3": 208.643
+    },
+    {
+      "index": 13,
+      "watertight": true,
+      "faces": 9680,
+      "volume_mm3": 264.787
+    },
+    {
+      "index": 14,
+      "watertight": true,
+      "faces": 5824,
+      "volume_mm3": 183.745
+    },
+    {
+      "index": 15,
+      "watertight": true,
+      "faces": 6400,
+      "volume_mm3": 162.303
+    },
+    {
+      "index": 16,
+      "watertight": true,
+      "faces": 3488,
+      "volume_mm3": 111.517
+    },
+    {
+      "index": 17,
+      "watertight": true,
+      "faces": 992,
+      "volume_mm3": 102.583
+    },
+    {
+      "index": 18,
+      "watertight": true,
+      "faces": 1056,
+      "volume_mm3": 87.006
+    },
+    {
+      "index": 19,
+      "watertight": true,
+      "faces": 1536,
+      "volume_mm3": 118.766
+    },
+    {
+      "index": 20,
+      "watertight": true,
+      "faces": 1536,
+      "volume_mm3": 118.764
+    },
+    {
+      "index": 21,
+      "watertight": true,
+      "faces": 1536,
+      "volume_mm3": 123.986
+    },
+    {
+      "index": 22,
+      "watertight": true,
+      "faces": 1536,
+      "volume_mm3": 123.985
+    },
+    {
+      "index": 23,
+      "watertight": true,
+      "faces": 1536,
+      "volume_mm3": 87.193
+    },
+    {
+      "index": 24,
+      "watertight": true,
+      "faces": 1536,
+      "volume_mm3": 87.194
+    },
+    {
+      "index": 25,
+      "watertight": true,
+      "faces": 1536,
+      "volume_mm3": 129.706
+    },
+    {
+      "index": 26,
+      "watertight": true,
+      "faces": 1536,
+      "volume_mm3": 129.707
+    },
+    {
+      "index": 27,
+      "watertight": true,
+      "faces": 1568,
+      "volume_mm3": 90.255
+    },
+    {
+      "index": 28,
+      "watertight": true,
+      "faces": 1568,
+      "volume_mm3": 90.258
+    },
+    {
+      "index": 29,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 276.995
+    },
+    {
+      "index": 30,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 331.973
+    },
+    {
+      "index": 31,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 274.074
+    },
+    {
+      "index": 32,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 60.887
+    },
+    {
+      "index": 33,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 277.32
+    },
+    {
+      "index": 34,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 287.222
+    },
+    {
+      "index": 35,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 225.6
+    },
+    {
+      "index": 36,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 87.001
+    },
+    {
+      "index": 37,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 217.575
+    },
+    {
+      "index": 38,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 261.053
+    },
+    {
+      "index": 39,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 222.972
+    },
+    {
+      "index": 40,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 86.127
+    },
+    {
+      "index": 41,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 47.084
+    },
+    {
+      "index": 42,
+      "watertight": true,
+      "faces": 3072,
+      "volume_mm3": 209.312
+    }
+  ]
+}

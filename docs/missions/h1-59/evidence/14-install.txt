@@ -1,0 +1,108 @@
+H1.59 Phase 2 — install record
+generated_utc: 2026-12-15T18:36:57Z
+
+== command ==
+python3 engineering/runtime/bootstrap.py
+
+== clean install timing (fresh venv, --no-cache-dir, --require-hashes) ==
+clean install exit=0 seconds=28
+
+== sizes ==
+1.1G	.lelu-engineering/shared/venv
+4.3M	.lelu-engineering/shared/sysroot
+
+== pip freeze ==
+anytree==2.13.0
+asttokens==3.0.2
+bd_materials==0.2.6
+build123d==0.14.0
+cadquery-ocp-novtk==8.0.1.1.0
+cadquery-ocp-proxy==8.0.1.1.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+dataclasses-json==0.6.7
+Deprecated==3.0.1
+executing==2.3.0
+ezdxf==1.4.5
+fonttools==4.69.1
+idna==3.22
+ipython==9.19.1
+ipython_pygments_lexers==1.2.0
+jedi==0.20.2
+lib3mf==2.5.0
+manifold3d==4.0.0
+marshmallow==3.26.2
+matplotlib-inline==0.2.2
+mypy_extensions==1.2.0
+numpy==2.5.5
+ocp_gordon==0.3.1
+ocpsvg==0.7.0
+opencv-python-headless==5.1.0.95
+packaging==26.4
+parso==0.8.8
+pexpect==4.9.0
+pillow==13.0.0
+platformdirs==4.15.1
+prompt_toolkit==3.0.53
+psutil==7.2.2
+ptyprocess==0.7.0
+pure_eval==0.2.4
+pygltflib==1.16.5
+Pygments==2.21.0
+pyparsing==3.3.3
+reportlab==5.1.3
+requests==2.34.2
+scipy==1.18.1
+shapely==2.2.0
+stack-data==0.6.3
+svgelements==1.9.6
+svgpathtools==1.8.0
+svgwrite==1.4.3
+threejs-materials==1.2.5
+traitlets==5.16.1
+trianglesolver==1.2
+trimesh==5.2.5
+typing-inspect==0.9.0
+typing_extensions==4.16.0
+urllib3==2.8.1
+wcwidth==0.9.6
+webcolors==24.8.0
+wrapt==2.5.2
+
+== system libraries unpacked (no root, no apt) ==
+libEGL.so.1
+libEGL.so.1.1.0
+libGL.so.1
+libGL.so.1.7.0
+libGLX.so.0
+libGLX.so.0.0.0
+libGLdispatch.so.0
+libGLdispatch.so.0.0.0
+libX11.so.6
+libX11.so.6.4.0
+libXau.so.6
+libXau.so.6.0.0
+libXdmcp.so.6
+libXdmcp.so.6.0.0
+libbsd.so.0
+libbsd.so.0.12.1
+libmd.so.0
+libmd.so.0.1.0
+libxcb.so.1
+libxcb.so.1.1.0
+
+== deb hashes ==
+8e97b7d541416512a81e7845c5f21910344c9c5c610893cf265d3298e0caad6b  libbsd0_0.12.1-1build1.deb
+e549f7776216f7bd3b1c216729fb40a97a562e2eb7c563cde632b4931f9a4e57  libegl1_1.7.0-1build1.deb
+e2b2fadeb883f073b566ad1d7874f6702397514d258473e96152a89d4d502a09  libgl1_1.7.0-1build1.deb
+33f5e07c74f73c2bfb44086ae0f9e6da52acd6c104d30ffe8fd768d8253d5e82  libglvnd0_1.7.0-1build1.deb
+aa4953182f30abde90cb5b072e83d7286b557b325769b8686196a7bd396d8795  libglx0_1.7.0-1build1.deb
+77f8cdbf03a43656bbf6604e18bd16834fc8bf2c949d4fbdf24ac297869b667a  libmd0_1.1.0-2build1.deb
+397f84347476a3c5786b39f3ff6f0f82866eb3d8be6d2ad3efeadf019efe5b80  libx11-6_1.8.7-1build1.deb
+e40d29f1d1a62393bacaedebe0da3d9006084152a9f7e5e029293f08ce1c5c80  libxau6_1.0.9-1build6.deb
+e1c6611d11ad7398326f1bf028afc34c3b14c51d917a3426b966ed4b9687fa58  libxcb1_1.15-1ubuntu2.deb
+bcd336fce11ce2a45f34d0f95e6980af22529f22147e8f98c156e5cee8ee42bb  libxdmcp6_1.1.3-0ubuntu6.deb
+
+== node_modules (regression baseline) ==
+1002M	node_modules
+npm ci exit=0

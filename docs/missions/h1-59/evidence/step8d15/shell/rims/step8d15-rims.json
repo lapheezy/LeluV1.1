@@ -1,0 +1,235 @@
+{
+  "solid": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d15/shell/vest-whole-grid-d15.stl",
+  "method": "vertices near expected rim, projected into local PCA plane, ellipse fit in that plane",
+  "rows": [
+    {
+      "opening": 1,
+      "rim_vertices": 384,
+      "plane_normal": [
+        0.666115,
+        -0.742274,
+        -0.072935
+      ],
+      "width_mm": 64.6,
+      "height_mm": 47.97,
+      "max_step_mm": 0.0607,
+      "reversals": 2,
+      "max_residual_mm": 0.8907,
+      "rms_residual_mm": 0.4092,
+      "samples": 384
+    },
+    {
+      "opening": 2,
+      "rim_vertices": 384,
+      "plane_normal": [
+        -0.065201,
+        0.997619,
+        -0.022471
+      ],
+      "width_mm": 76.2,
+      "height_mm": 57.12,
+      "max_step_mm": 0.0834,
+      "reversals": 2,
+      "max_residual_mm": 1.1821,
+      "rms_residual_mm": 0.4765,
+      "samples": 384
+    },
+    {
+      "opening": 3,
+      "rim_vertices": 384,
+      "plane_normal": [
+        -0.285561,
+        -0.953362,
+        0.097756
+      ],
+      "width_mm": 67.0,
+      "height_mm": 42.7,
+      "max_step_mm": 0.0556,
+      "reversals": 2,
+      "max_residual_mm": 0.5927,
+      "rms_residual_mm": 0.2178,
+      "samples": 384
+    },
+    {
+      "opening": 4,
+      "rim_vertices": 384,
+      "plane_normal": [
+        0.859455,
+        0.459203,
+        -0.224654
+      ],
+      "width_mm": 14.32,
+      "height_mm": 10.2,
+      "max_step_mm": 0.0022,
+      "reversals": 0,
+      "max_residual_mm": 0.0288,
+      "rms_residual_mm": 0.0151,
+      "samples": 384
+    },
+    {
+      "opening": 5,
+      "rim_vertices": 374,
+      "plane_normal": [
+        0.870269,
+        -0.489517,
+        -0.054825
+      ],
+      "width_mm": 61.8,
+      "height_mm": 46.3,
+      "max_step_mm": 0.3497,
+      "reversals": 10,
+      "max_residual_mm": 1.1941,
+      "rms_residual_mm": 0.4844,
+      "samples": 374
+    },
+    {
+      "opening": 6,
+      "rim_vertices": 384,
+      "plane_normal": [
+        0.15817,
+        -0.987317,
+        -0.01366
+      ],
+      "width_mm": 68.4,
+      "height_mm": 41.87,
+      "max_step_mm": 0.0963,
+      "reversals": 6,
+      "max_residual_mm": 1.4098,
+      "rms_residual_mm": 0.6596,
+      "samples": 384
+    },
+    {
+      "opening": 7,
+      "rim_vertices": 384,
+      "plane_normal": [
+        -0.21388,
+        -0.975276,
+        0.0556
+      ],
+      "width_mm": 55.0,
+      "height_mm": 34.1,
+      "max_step_mm": 0.0457,
+      "reversals": 0,
+      "max_residual_mm": 0.5421,
+      "rms_residual_mm": 0.3289,
+      "samples": 384
+    },
+    {
+      "opening": 8,
+      "rim_vertices": 283,
+      "plane_normal": [
+        -0.743453,
+        -0.600705,
+        0.293991
+      ],
+      "width_mm": 20.56,
+      "height_mm": 13.47,
+      "max_step_mm": 0.0065,
+      "reversals": 0,
+      "max_residual_mm": 0.1224,
+      "rms_residual_mm": 0.0546,
+      "samples": 283
+    },
+    {
+      "opening": 9,
+      "rim_vertices": 384,
+      "plane_normal": [
+        0.452664,
+        -0.877441,
+        -0.158724
+      ],
+      "width_mm": 52.0,
+      "height_mm": 35.21,
+      "max_step_mm": 0.0551,
+      "reversals": 2,
+      "max_residual_mm": 0.6841,
+      "rms_residual_mm": 0.2488,
+      "samples": 384
+    },
+    {
+      "opening": 10,
+      "rim_vertices": 384,
+      "plane_normal": [
+        0.064234,
+        -0.989905,
+        -0.126345
+      ],
+      "width_mm": 62.4,
+      "height_mm": 43.25,
+      "max_step_mm": 0.076,
+      "reversals": 4,
+      "max_residual_mm": 0.9054,
+      "rms_residual_mm": 0.3612,
+      "samples": 384
+    },
+    {
+      "opening": 11,
+      "rim_vertices": 384,
+      "plane_normal": [
+        0.124564,
+        0.984406,
+        0.124215
+      ],
+      "width_mm": 53.0,
+      "height_mm": 36.88,
+      "max_step_mm": 0.0564,
+      "reversals": 2,
+      "max_residual_mm": 0.8532,
+      "rms_residual_mm": 0.3959,
+      "samples": 384
+    },
+    {
+      "opening": 12,
+      "rim_vertices": 48,
+      "plane_normal": [
+        -0.803977,
+        -0.594563,
+        -0.010787
+      ],
+      "width_mm": 21.59,
+      "height_mm": 12.71,
+      "max_step_mm": 0.0003,
+      "reversals": 0,
+      "max_residual_mm": 0.0002,
+      "rms_residual_mm": 0.0001,
+      "samples": 48
+    },
+    {
+      "opening": 13,
+      "rim_vertices": 384,
+      "plane_normal": [
+        0.91771,
+        -0.392486,
+        -0.061335
+      ],
+      "width_mm": 12.28,
+      "height_mm": 7.32,
+      "max_step_mm": 0.0018,
+      "reversals": 0,
+      "max_residual_mm": 0.0314,
+      "rms_residual_mm": 0.0181,
+      "samples": 384
+    },
+    {
+      "opening": 14,
+      "rim_vertices": 384,
+      "plane_normal": [
+        0.395079,
+        0.915809,
+        0.072151
+      ],
+      "width_mm": 51.6,
+      "height_mm": 35.49,
+      "max_step_mm": 0.0695,
+      "reversals": 0,
+      "max_residual_mm": 0.5167,
+      "rms_residual_mm": 0.2192,
+      "samples": 384
+    }
+  ],
+  "max_step_mm": 0.3497,
+  "reversals_total": 30,
+  "max_residual_mm": 1.4098,
+  "pass_step_under_0_1": false,
+  "pass_zero_reversals": false
+}
