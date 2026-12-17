@@ -1,0 +1,2462 @@
+{
+  "kind": "product-workflow-run",
+  "id": "wf_6757b897",
+  "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814",
+  "tool": "agent.supervised-task",
+  "title": "Layer 2 · Fashion Designer · Slime Vest material check failure noticed and corrected",
+  "product": "slime-vest",
+  "workflow": "agent-supervision",
+  "stages": [
+    {
+      "index": 1,
+      "id": "capability-discovery",
+      "name": "capability_discovery",
+      "title": "Capabilities and schemas offered to Fashion Designer",
+      "input": {
+        "agentId": "386c8a67-59c4-48ff-9bce-aa63d4bce8ee",
+        "agentName": "Fashion Designer",
+        "templateId": "fashion",
+        "task": "Fashion Designer task for project f24c5fe9-a32b-485b-a1fc-e8ac85c83814: for the Slime Vest (garment slime-vest, size M, reference reference-vest-h1-58, name Slime Vest, projectId f24c5fe9-a32b-485b-a1fc-e8ac85c83814), first check the couture material \"unobtanium\" with couture_design using the material action. If the material check is refused, notice the failure and correct your call, then use couture_design with the tech-pack action to produce the Slime Vest tech-pack and report the files.",
+        "capabilityScope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ],
+        "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814"
+      },
+      "capability": "Scoped tools.catalog discovery + capability-scoped tool schemas",
+      "tool": "tools_catalog",
+      "arguments": {
+        "scope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ],
+        "allowTools": true,
+        "preferredProviders": [
+          "Groq",
+          "OpenRouter",
+          "Local"
+        ]
+      },
+      "status": "succeeded",
+      "errors": [],
+      "retryAttempts": 0,
+      "correctiveAction": null,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "startedAt": 1797471720351,
+          "endedAt": 1797471720351,
+          "validation": {
+            "ok": true,
+            "checks": [
+              {
+                "name": "provider showed tool schemas through the tool loop",
+                "ok": true,
+                "detail": "8 schema(s) sent of 8 offered"
+              },
+              {
+                "name": "schema scope equals the agent's capability scope",
+                "ok": true,
+                "detail": "core, fashion, jewellery, couture, creative, forge, product"
+              },
+              {
+                "name": "tools_catalog discovery is available in the sent schemas",
+                "ok": true,
+                "detail": "system_config, tools_catalog, capabilities_list, couture_design, atelier_project, couture_objects, workshop_fashion_variation, creative_scene3d"
+              }
+            ]
+          }
+        }
+      ],
+      "agent": "Fashion Designer",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "startedAt": 1797471726443,
+      "finalStatus": "succeeded",
+      "outputs": {
+        "scope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ],
+        "toolMode": "full",
+        "offered": [
+          "system_config",
+          "tools_catalog",
+          "capabilities_list",
+          "couture_design",
+          "atelier_project",
+          "couture_objects",
+          "workshop_fashion_variation",
+          "creative_scene3d"
+        ],
+        "offeredCount": 8,
+        "sent": [
+          "system_config",
+          "tools_catalog",
+          "capabilities_list",
+          "couture_design",
+          "atelier_project",
+          "couture_objects",
+          "workshop_fashion_variation",
+          "creative_scene3d"
+        ],
+        "sentCount": 8,
+        "discoveryTools": [
+          "system_config",
+          "tools_catalog",
+          "capabilities_list"
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "provider showed tool schemas through the tool loop",
+            "ok": true,
+            "detail": "8 schema(s) sent of 8 offered"
+          },
+          {
+            "name": "schema scope equals the agent's capability scope",
+            "ok": true,
+            "detail": "core, fashion, jewellery, couture, creative, forge, product"
+          },
+          {
+            "name": "tools_catalog discovery is available in the sent schemas",
+            "ok": true,
+            "detail": "system_config, tools_catalog, capabilities_list, couture_design, atelier_project, couture_objects, workshop_fashion_variation, creative_scene3d"
+          }
+        ]
+      },
+      "endedAt": 1797471726444
+    },
+    {
+      "index": 2,
+      "id": "tool-1-couture-design",
+      "name": "couture.design",
+      "title": "Agent tool — couture.design",
+      "input": {
+        "requestedBy": "Fashion Designer",
+        "agentId": "386c8a67-59c4-48ff-9bce-aa63d4bce8ee",
+        "task": "Fashion Designer task for project f24c5fe9-a32b-485b-a1fc-e8ac85c83814: for the Slime Vest (garment slime-vest, size M, reference reference-vest-h1-58, name Slime Vest, projectId f24c5fe9-a32b-485b-a1fc-e8ac85c83814), first check the couture material \"unobtanium\" with couture_design using the material action. If the material check is refused, notice the failure and correct your call, then use couture_design with the tech-pack action to produce the Slime Vest tech-pack and report the files.",
+        "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814",
+        "callId": "fc_ad205ec2-2041-4b25-a857-aeae39499d73",
+        "round": 1,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "capabilityScope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ]
+      },
+      "capability": "provider-selected tool \"couture.design\" (scope-checked by ProviderResolver and ToolDispatcher)",
+      "tool": "couture.design",
+      "arguments": {
+        "action": "material",
+        "material": "unobtanium",
+        "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814"
+      },
+      "status": "succeeded",
+      "errors": [
+        "no material \"unobtanium\""
+      ],
+      "retryAttempts": 1,
+      "correctiveAction": "Attempt 1 failed (\"couture.design\" no material \"unobtanium\"); attempt 2 corrected the arguments ({\"action\":\"material\",\"material\":\"unobtanium\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\"} -> {\"action\":\"tech-pack\",\"garments\":[\"slime-vest\"],\"name\":\"Slime Vest\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\",\"reference\":\"reference-vest-h1-58\",\"size\":\"M\"}) and succeeded.",
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "failed",
+          "startedAt": 1797471723199,
+          "endedAt": 1797471723202,
+          "error": "no material \"unobtanium\"",
+          "validation": {
+            "ok": false,
+            "checks": [
+              {
+                "name": "couture.design call fc_ad205ec2-2041-4b25-a857-aeae39499d73 failed or was refused",
+                "ok": false,
+                "detail": "no material \"unobtanium\""
+              }
+            ],
+            "reason": "no material \"unobtanium\""
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "succeeded",
+          "startedAt": 1797471724074,
+          "endedAt": 1797471725111,
+          "validation": {
+            "ok": true,
+            "checks": [
+              {
+                "name": "couture.design call fc_10ebfc3a-139e-400c-9403-ebfb18069c7d returned ok",
+                "ok": true,
+                "detail": "Tech pack for Slime Vest, size M: Slime vest (13 pieces). Fabric: gel 0.64 m, lining 0.64 m, trim 0.20 m. Checks 111/111. Base-set measurements used for: height, bust, underbust, waist, hip, neck, shoulder, armLength, bicep, wrist, backLeng"
+              }
+            ]
+          }
+        }
+      ],
+      "agent": "Fashion Designer",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "startedAt": 1797471726444,
+      "artifacts": [
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+      ],
+      "finalStatus": "succeeded",
+      "outputs": {
+        "attempts": [
+          {
+            "index": 1,
+            "run": 1,
+            "callId": "fc_ad205ec2-2041-4b25-a857-aeae39499d73",
+            "round": 1,
+            "registryId": "couture.design",
+            "arguments": {
+              "action": "material",
+              "material": "unobtanium",
+              "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814"
+            },
+            "status": "failed",
+            "ok": false,
+            "content": "no material \"unobtanium\"",
+            "approval": null,
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b"
+          },
+          {
+            "index": 2,
+            "run": 1,
+            "callId": "fc_10ebfc3a-139e-400c-9403-ebfb18069c7d",
+            "round": 2,
+            "registryId": "couture.design",
+            "arguments": {
+              "action": "tech-pack",
+              "garments": [
+                "slime-vest"
+              ],
+              "name": "Slime Vest",
+              "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814",
+              "reference": "reference-vest-h1-58",
+              "size": "M"
+            },
+            "status": "succeeded",
+            "ok": true,
+            "content": "Tech pack for Slime Vest, size M: Slime vest (13 pieces). Fabric: gel 0.64 m, lining 0.64 m, trim 0.20 m. Checks 111/111. Base-set measurements used for: height, bust, underbust, waist, hip, neck, shoulder, armLength, bicep, wrist, backLength, frontLength, acrossBack, acrossFront, depthRatio, hipDepth, waistToKnee.\nCreated [art_64a211ab7e7f] document “Slime Vest — tech pack (size M)” (revision 1) and shown as a card in the chat.\n✓ Slime-Vest-tech-pack-size-M.pdf (20.4 KB, sha256 a83dcdbfbff2…) — re-opened and verified:\n    ✓ opens — read as PDF\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ pages — 4 pages\n✓ Slime-Vest-tech-pack-size-M.docx (13.0 KB, sha256 da14cb9280e9…) — re-opened and verified:\n    ✓ opens — read as DOCX\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ tables — 3 found, 3 expected\nChange it with studio_revise (artifact: \"art_64a211ab7e7f\"). The user can download each verified file from the card.",
+            "approval": null,
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b"
+          }
+        ],
+        "savedOutputs": [
+          {
+            "paths": [
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+            ],
+            "exports": [
+              {
+                "format": "pdf",
+                "bytes": 20927,
+                "sha256": "a83dcdbfbff29b7c4732d309a0543e9d185fc47a3a3927c49b710e7076acfc16",
+                "ok": true,
+                "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf"
+              },
+              {
+                "format": "docx",
+                "bytes": 13299,
+                "sha256": "ca743f24fced4a3ef60932659f2f54bd02805fc0548207cc9bf76b72a5187b87",
+                "ok": true,
+                "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+              }
+            ],
+            "notes": []
+          }
+        ],
+        "latestContent": "Tech pack for Slime Vest, size M: Slime vest (13 pieces). Fabric: gel 0.64 m, lining 0.64 m, trim 0.20 m. Checks 111/111. Base-set measurements used for: height, bust, underbust, waist, hip, neck, shoulder, armLength, bicep, wrist, backLength, frontLength, acrossBack, acrossFront, depthRatio, hipDepth, waistToKnee.\nCreated [art_64a211ab7e7f] document “Slime Vest — tech pack (size M)” (revision 1) and shown as a card in the chat.\n✓ Slime-Vest-tech-pack-size-M.pdf (20.4 KB, sha256 a83dcdbfbff2…) — re-opened and verified:\n    ✓ opens — read as PDF\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ pages — 4 pages\n✓ Slime-Vest-tech-pack-size-M.docx (13.0 KB, sha256 da14cb9280e9…) — re-opened and verified:\n    ✓ opens — read as DOCX\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ tables — 3 found, 3 expected\nChange it with studio_revise (artifact: \"art_64a211ab7e7f\"). The user can download each verified file from the card."
+      },
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "tool is permitted in the agent's capability scope",
+            "ok": true,
+            "detail": "couture.design in [core, fashion, jewellery, couture, creative, forge, product]"
+          },
+          {
+            "name": "latest attempt outcome recorded verbatim",
+            "ok": true,
+            "detail": "Tech pack for Slime Vest, size M: Slime vest (13 pieces). Fabric: gel 0.64 m, lining 0.64 m, trim 0.20 m. Checks 111/111. Base-set measurements used for: height, bust, underbust, waist, hip, neck, shoulder, armLength, bicep, wrist, backLeng"
+          },
+          {
+            "name": "attempts and retry count recorded",
+            "ok": true,
+            "detail": "2 attempt(s), 1 retry(ies)"
+          },
+          {
+            "name": "every failed call either got a later correction or is reported as unresolved",
+            "ok": true,
+            "detail": "Attempt 1 failed (\"couture.design\" no material \"unobtanium\"); attempt 2 corrected the arguments ({\"action\":\"material\",\"material\":\"unobtanium\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\"} -> {\"action\":\"tech-pack\",\"garments\":[\"slime-vest\"],\"name\":\"Slime Vest\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\",\"reference\":\"reference-vest-h1-58\",\"size\":\"M\"}) and succeeded."
+          }
+        ]
+      },
+      "endedAt": 1797471726445
+    },
+    {
+      "index": 3,
+      "id": "supervision-review",
+      "name": "supervision_review",
+      "title": "LÉLU supervisor review — inspect tool results, failures and corrections",
+      "input": {
+        "originalTask": "Fashion Designer task for project f24c5fe9-a32b-485b-a1fc-e8ac85c83814: for the Slime Vest (garment slime-vest, size M, reference reference-vest-h1-58, name Slime Vest, projectId f24c5fe9-a32b-485b-a1fc-e8ac85c83814), first check the couture material \"unobtanium\" with couture_design using the material action. If the material check is refused, notice the failure and correct your call, then use couture_design with the tech-pack action to produce the Slime Vest tech-pack and report the files.",
+        "toolAttempts": 2,
+        "failedAttempts": 1,
+        "followUps": 0,
+        "capabilityScope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ],
+        "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814"
+      },
+      "capability": "LÉLU runtime supervision over the existing agent runtime (no second orchestrator)",
+      "tool": "supervision.review",
+      "arguments": {
+        "agentId": "386c8a67-59c4-48ff-9bce-aa63d4bce8ee",
+        "taskId": "2cb32046-3bff-44ae-a3e5-dbff5f74ddcf",
+        "approvalTaskId": "p7-supervision-wf_6757b897",
+        "maxFollowUps": 1
+      },
+      "status": "succeeded",
+      "errors": [],
+      "retryAttempts": 0,
+      "correctiveAction": "Attempt 1 failed (\"couture.design\" no material \"unobtanium\"); attempt 2 corrected the arguments ({\"action\":\"material\",\"material\":\"unobtanium\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\"} -> {\"action\":\"tech-pack\",\"garments\":[\"slime-vest\"],\"name\":\"Slime Vest\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\",\"reference\":\"reference-vest-h1-58\",\"size\":\"M\"}) and succeeded.",
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "startedAt": 1797471726445,
+          "endedAt": 1797471726445,
+          "validation": {
+            "ok": true,
+            "checks": [
+              {
+                "name": "provider and model named for the run",
+                "ok": true,
+                "detail": "Groq / openai/gpt-oss-120b"
+              },
+              {
+                "name": "per-agent capability scope kept",
+                "ok": true,
+                "detail": "2 attempt(s) checked against [core, fashion, jewellery, couture, creative, forge, product]"
+              },
+              {
+                "name": "agent selected and called tools itself",
+                "ok": true,
+                "detail": "2 tool attempt(s), 1 tool(s)"
+              },
+              {
+                "name": "provider lane and refusals recorded",
+                "ok": true,
+                "detail": "1 lane attempt(s)"
+              },
+              {
+                "name": "every failed call has a corrective action or is reported unresolved",
+                "ok": true,
+                "detail": "1 correction(s); 0 unresolved failure(s)"
+              }
+            ]
+          }
+        }
+      ],
+      "agent": "Fashion Designer",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "startedAt": 1797471726445,
+      "finalStatus": "succeeded",
+      "outputs": {
+        "decision": "succeeded",
+        "reason": null,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "followUps": 0,
+        "corrections": [
+          "Attempt 1 failed (\"couture.design\" no material \"unobtanium\"); attempt 2 corrected the arguments ({\"action\":\"material\",\"material\":\"unobtanium\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\"} -> {\"action\":\"tech-pack\",\"garments\":[\"slime-vest\"],\"name\":\"Slime Vest\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\",\"reference\":\"reference-vest-h1-58\",\"size\":\"M\"}) and succeeded."
+        ],
+        "unresolvedFailures": [],
+        "successfulToolCalls": 1,
+        "realOutputFiles": [
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+        ],
+        "providerLane": {
+          "requested": [
+            "Groq",
+            "OpenRouter",
+            "Local"
+          ],
+          "ordered": [
+            "Groq",
+            "OpenRouter"
+          ],
+          "available": [
+            "OpenRouter",
+            "Groq"
+          ],
+          "attempts": [
+            {
+              "provider": "Groq",
+              "status": "succeeded",
+              "model": "openai/gpt-oss-120b",
+              "latencyMs": 1222,
+              "usage": {
+                "queue_time": 0.115547708,
+                "prompt_tokens": 5947,
+                "prompt_time": 0.348773959,
+                "completion_tokens": 331,
+                "completion_time": 0.693977097,
+                "total_tokens": 6278,
+                "total_time": 1.042751056,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 203
+                }
+              },
+              "at": 1797471726342
+            }
+          ],
+          "unavailable": [
+            {
+              "provider": "Local (on-device)",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Cerebras",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Mistral",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Fireworks",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Anthropic",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Gemini",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "GitHub Models",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            }
+          ],
+          "answeredBy": "Groq",
+          "model": "openai/gpt-oss-120b"
+        },
+        "runs": [
+          {
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "ok": true,
+            "toolAttempts": 2,
+            "providerLane": {
+              "requested": [
+                "Groq",
+                "OpenRouter",
+                "Local"
+              ],
+              "ordered": [
+                "Groq",
+                "OpenRouter"
+              ],
+              "available": [
+                "OpenRouter",
+                "Groq"
+              ],
+              "attempts": [
+                {
+                  "provider": "Groq",
+                  "status": "succeeded",
+                  "model": "openai/gpt-oss-120b",
+                  "latencyMs": 1222,
+                  "usage": {
+                    "queue_time": 0.115547708,
+                    "prompt_tokens": 5947,
+                    "prompt_time": 0.348773959,
+                    "completion_tokens": 331,
+                    "completion_time": 0.693977097,
+                    "total_tokens": 6278,
+                    "total_time": 1.042751056,
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 203
+                    }
+                  },
+                  "at": 1797471726342
+                }
+              ],
+              "unavailable": [
+                {
+                  "provider": "Local (on-device)",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "Cerebras",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "Mistral",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "Fireworks",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "Anthropic",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "Gemini",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "GitHub Models",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                }
+              ],
+              "answeredBy": "Groq",
+              "model": "openai/gpt-oss-120b"
+            }
+          }
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "provider and model named for the run",
+            "ok": true,
+            "detail": "Groq / openai/gpt-oss-120b"
+          },
+          {
+            "name": "per-agent capability scope kept",
+            "ok": true,
+            "detail": "2 attempt(s) checked against [core, fashion, jewellery, couture, creative, forge, product]"
+          },
+          {
+            "name": "agent selected and called tools itself",
+            "ok": true,
+            "detail": "2 tool attempt(s), 1 tool(s)"
+          },
+          {
+            "name": "provider lane and refusals recorded",
+            "ok": true,
+            "detail": "1 lane attempt(s)"
+          },
+          {
+            "name": "every failed call has a corrective action or is reported unresolved",
+            "ok": true,
+            "detail": "1 correction(s); 0 unresolved failure(s)"
+          }
+        ]
+      },
+      "endedAt": 1797471726446
+    },
+    {
+      "index": 4,
+      "id": "delivery",
+      "name": "delivery",
+      "title": "Delivery — verify real output files and write the supervision manifest",
+      "input": {
+        "artifacts": [
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+        ],
+        "runDir": "/workspace/chats/03d84718c8a2f416c3834644/docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897",
+        "finalStatus": "succeeded"
+      },
+      "capability": "Supervision delivery verification + sha256 manifest",
+      "tool": "supervision.deliver",
+      "arguments": {
+        "runId": "wf_6757b897",
+        "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814",
+        "agentId": "386c8a67-59c4-48ff-9bce-aa63d4bce8ee",
+        "manifest": "run-manifest.json"
+      },
+      "status": "succeeded",
+      "errors": [],
+      "retryAttempts": 0,
+      "correctiveAction": null,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "startedAt": 1797471726446,
+          "endedAt": 1797471726446,
+          "validation": {
+            "ok": true,
+            "checks": [
+              {
+                "name": "real output exists and is non-empty: slime-vest-pattern-true-scale.svg",
+                "ok": true,
+                "detail": "62226 bytes · sha256 fbe9727208e4…"
+              },
+              {
+                "name": "real output exists and is non-empty: slime-vest-pattern-true-scale.dxf",
+                "ok": true,
+                "detail": "323180 bytes · sha256 0355528fc063…"
+              },
+              {
+                "name": "real output exists and is non-empty: cutting-gel.svg",
+                "ok": true,
+                "detail": "1650 bytes · sha256 2c880ea1977f…"
+              },
+              {
+                "name": "real output exists and is non-empty: cutting-lining.svg",
+                "ok": true,
+                "detail": "1047 bytes · sha256 b2d1ad45fec7…"
+              },
+              {
+                "name": "real output exists and is non-empty: cutting-trim.svg",
+                "ok": true,
+                "detail": "2305 bytes · sha256 657b79b3a49b…"
+              },
+              {
+                "name": "real output exists and is non-empty: tech-pack.md",
+                "ok": true,
+                "detail": "7641 bytes · sha256 f061fdebf4ee…"
+              },
+              {
+                "name": "real output exists and is non-empty: vest-tech-pack.pdf",
+                "ok": true,
+                "detail": "20927 bytes · sha256 a83dcdbfbff2…"
+              },
+              {
+                "name": "real output exists and is non-empty: vest-tech-pack.docx",
+                "ok": true,
+                "detail": "13299 bytes · sha256 ca743f24fced…"
+              },
+              {
+                "name": "manifest lists every real output with run/project/agent identity",
+                "ok": true,
+                "detail": "8 file(s) · wf_6757b897 · f24c5fe9-a32b-485b-a1fc-e8ac85c83814 · Fashion Designer"
+              },
+              {
+                "name": "draft retained and promoted after verified delivery",
+                "ok": true,
+                "detail": "8 draft artifact(s)"
+              }
+            ]
+          }
+        }
+      ],
+      "agent": "Fashion Designer",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "startedAt": 1797471726446,
+      "finalStatus": "succeeded",
+      "outputs": {
+        "delivered": true,
+        "manifestPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/run-manifest.json",
+        "recordPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/run.json",
+        "files": [
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+            "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+            "bytes": 62226,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+            "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+            "bytes": 323180,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+            "sha256": "2c880ea1977f59aff26c14752441e602783f7df04301c423548e52bac42ce767",
+            "bytes": 1650,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+            "sha256": "b2d1ad45fec74fbe10dfcec462a7f2b8d2af4f6804bc2f4feecb8476382f04fe",
+            "bytes": 1047,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+            "sha256": "657b79b3a49bd5036e96425d212a1d0cd72b935f2fb4440f24c6f327ef5f1b7b",
+            "bytes": 2305,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+            "sha256": "f061fdebf4ee7e3d5e8c9f61ef3e91f4834ceca2ae69b99a567e07e7a4e4d86d",
+            "bytes": 7641,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+            "sha256": "a83dcdbfbff29b7c4732d309a0543e9d185fc47a3a3927c49b710e7076acfc16",
+            "bytes": 20927,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx",
+            "sha256": "ca743f24fced4a3ef60932659f2f54bd02805fc0548207cc9bf76b72a5187b87",
+            "bytes": 13299,
+            "stageId": "tool-1-couture-design"
+          }
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "real output exists and is non-empty: slime-vest-pattern-true-scale.svg",
+            "ok": true,
+            "detail": "62226 bytes · sha256 fbe9727208e4…"
+          },
+          {
+            "name": "real output exists and is non-empty: slime-vest-pattern-true-scale.dxf",
+            "ok": true,
+            "detail": "323180 bytes · sha256 0355528fc063…"
+          },
+          {
+            "name": "real output exists and is non-empty: cutting-gel.svg",
+            "ok": true,
+            "detail": "1650 bytes · sha256 2c880ea1977f…"
+          },
+          {
+            "name": "real output exists and is non-empty: cutting-lining.svg",
+            "ok": true,
+            "detail": "1047 bytes · sha256 b2d1ad45fec7…"
+          },
+          {
+            "name": "real output exists and is non-empty: cutting-trim.svg",
+            "ok": true,
+            "detail": "2305 bytes · sha256 657b79b3a49b…"
+          },
+          {
+            "name": "real output exists and is non-empty: tech-pack.md",
+            "ok": true,
+            "detail": "7641 bytes · sha256 f061fdebf4ee…"
+          },
+          {
+            "name": "real output exists and is non-empty: vest-tech-pack.pdf",
+            "ok": true,
+            "detail": "20927 bytes · sha256 a83dcdbfbff2…"
+          },
+          {
+            "name": "real output exists and is non-empty: vest-tech-pack.docx",
+            "ok": true,
+            "detail": "13299 bytes · sha256 ca743f24fced…"
+          },
+          {
+            "name": "manifest lists every real output with run/project/agent identity",
+            "ok": true,
+            "detail": "8 file(s) · wf_6757b897 · f24c5fe9-a32b-485b-a1fc-e8ac85c83814 · Fashion Designer"
+          },
+          {
+            "name": "draft retained and promoted after verified delivery",
+            "ok": true,
+            "detail": "8 draft artifact(s)"
+          }
+        ]
+      },
+      "endedAt": 1797471726450
+    }
+  ],
+  "startedAt": 1797471720350,
+  "endedAt": 1797471726450,
+  "steps": [
+    {
+      "index": 1,
+      "at": 1797471726444,
+      "toolOrEngine": "tools_catalog",
+      "action": "capability discovery for Fashion Designer",
+      "status": "succeeded",
+      "result": {
+        "scope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ],
+        "offered": [
+          "system_config",
+          "tools_catalog",
+          "capabilities_list",
+          "couture_design",
+          "atelier_project",
+          "couture_objects",
+          "workshop_fashion_variation",
+          "creative_scene3d"
+        ]
+      },
+      "stageId": "capability-discovery",
+      "input": {
+        "agentId": "386c8a67-59c4-48ff-9bce-aa63d4bce8ee",
+        "agentName": "Fashion Designer",
+        "templateId": "fashion",
+        "task": "Fashion Designer task for project f24c5fe9-a32b-485b-a1fc-e8ac85c83814: for the Slime Vest (garment slime-vest, size M, reference reference-vest-h1-58, name Slime Vest, projectId f24c5fe9-a32b-485b-a1fc-e8ac85c83814), first check the couture material \"unobtanium\" with couture_design using the material action. If the material check is refused, notice the failure and correct your call, then use couture_design with the tech-pack action to produce the Slime Vest tech-pack and report the files.",
+        "capabilityScope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ],
+        "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814"
+      },
+      "capability": "Scoped tools.catalog discovery + capability-scoped tool schemas",
+      "tool": "tools_catalog",
+      "arguments": {
+        "scope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ],
+        "allowTools": true,
+        "preferredProviders": [
+          "Groq",
+          "OpenRouter",
+          "Local"
+        ]
+      },
+      "outputs": {
+        "scope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ],
+        "toolMode": "full",
+        "offered": [
+          "system_config",
+          "tools_catalog",
+          "capabilities_list",
+          "couture_design",
+          "atelier_project",
+          "couture_objects",
+          "workshop_fashion_variation",
+          "creative_scene3d"
+        ],
+        "offeredCount": 8,
+        "sent": [
+          "system_config",
+          "tools_catalog",
+          "capabilities_list",
+          "couture_design",
+          "atelier_project",
+          "couture_objects",
+          "workshop_fashion_variation",
+          "creative_scene3d"
+        ],
+        "sentCount": 8,
+        "discoveryTools": [
+          "system_config",
+          "tools_catalog",
+          "capabilities_list"
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "provider showed tool schemas through the tool loop",
+            "ok": true,
+            "detail": "8 schema(s) sent of 8 offered"
+          },
+          {
+            "name": "schema scope equals the agent's capability scope",
+            "ok": true,
+            "detail": "core, fashion, jewellery, couture, creative, forge, product"
+          },
+          {
+            "name": "tools_catalog discovery is available in the sent schemas",
+            "ok": true,
+            "detail": "system_config, tools_catalog, capabilities_list, couture_design, atelier_project, couture_objects, workshop_fashion_variation, creative_scene3d"
+          }
+        ]
+      },
+      "retryAttempts": 0,
+      "correctiveAction": null,
+      "finalStatus": "succeeded",
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "startedAt": 1797471720351,
+          "endedAt": 1797471720351,
+          "validation": {
+            "ok": true,
+            "checks": [
+              {
+                "name": "provider showed tool schemas through the tool loop",
+                "ok": true,
+                "detail": "8 schema(s) sent of 8 offered"
+              },
+              {
+                "name": "schema scope equals the agent's capability scope",
+                "ok": true,
+                "detail": "core, fashion, jewellery, couture, creative, forge, product"
+              },
+              {
+                "name": "tools_catalog discovery is available in the sent schemas",
+                "ok": true,
+                "detail": "system_config, tools_catalog, capabilities_list, couture_design, atelier_project, couture_objects, workshop_fashion_variation, creative_scene3d"
+              }
+            ]
+          }
+        }
+      ],
+      "agent": "Fashion Designer",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "index": 2,
+      "at": 1797471726444,
+      "toolOrEngine": "couture.design",
+      "action": "agent tool call couture.design (1/2)",
+      "status": "failed",
+      "result": {
+        "ok": false,
+        "content": "no material \"unobtanium\"",
+        "artifacts": []
+      },
+      "reason": "no material \"unobtanium\"",
+      "stageId": "tool-1-couture-design",
+      "input": {
+        "callId": "fc_ad205ec2-2041-4b25-a857-aeae39499d73",
+        "round": 1,
+        "run": 1,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "capabilityScope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ]
+      },
+      "capability": "provider-selected tool \"couture.design\" (scope-checked by ProviderResolver and ToolDispatcher)",
+      "tool": "couture.design",
+      "arguments": {
+        "action": "material",
+        "material": "unobtanium",
+        "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814"
+      },
+      "outputs": {
+        "ok": false,
+        "content": "no material \"unobtanium\"",
+        "approval": null,
+        "savedOutputs": []
+      },
+      "validation": {
+        "ok": false,
+        "checks": [
+          {
+            "name": "couture.design call fc_ad205ec2-2041-4b25-a857-aeae39499d73 failed or was refused",
+            "ok": false,
+            "detail": "no material \"unobtanium\""
+          }
+        ],
+        "reason": "no material \"unobtanium\""
+      },
+      "errors": [
+        "no material \"unobtanium\""
+      ],
+      "retryAttempts": 0,
+      "correctiveAction": null,
+      "finalStatus": "failed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "failed",
+          "startedAt": 1797471723199,
+          "endedAt": 1797471723202,
+          "error": "no material \"unobtanium\"",
+          "validation": {
+            "ok": false,
+            "checks": [
+              {
+                "name": "couture.design call fc_ad205ec2-2041-4b25-a857-aeae39499d73 failed or was refused",
+                "ok": false,
+                "detail": "no material \"unobtanium\""
+              }
+            ],
+            "reason": "no material \"unobtanium\""
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "succeeded",
+          "startedAt": 1797471724074,
+          "endedAt": 1797471725111,
+          "validation": {
+            "ok": true,
+            "checks": [
+              {
+                "name": "couture.design call fc_10ebfc3a-139e-400c-9403-ebfb18069c7d returned ok",
+                "ok": true,
+                "detail": "Tech pack for Slime Vest, size M: Slime vest (13 pieces). Fabric: gel 0.64 m, lining 0.64 m, trim 0.20 m. Checks 111/111. Base-set measurements used for: height, bust, underbust, waist, hip, neck, shoulder, armLength, bicep, wrist, backLeng"
+              }
+            ]
+          }
+        }
+      ],
+      "agent": "Fashion Designer",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "index": 3,
+      "at": 1797471726445,
+      "toolOrEngine": "couture.design",
+      "action": "agent tool call couture.design (2/2)",
+      "status": "succeeded",
+      "result": {
+        "ok": true,
+        "content": "Tech pack for Slime Vest, size M: Slime vest (13 pieces). Fabric: gel 0.64 m, lining 0.64 m, trim 0.20 m. Checks 111/111. Base-set measurements used for: height, bust, underbust, waist, hip, neck, shoulder, armLength, bicep, wrist, backLength, frontLength, acrossBack, acrossFront, depthRatio, hipDepth, waistToKnee.\nCreated [art_64a211ab7e7f] document “Slime Vest — tech pack (size M)” (revision 1) and shown as a card in the chat.\n✓ Slime-Vest-tech-pack-size-M.pdf (20.4 KB, sha256 a83dcdbfbff2…) — re-opened and verified:\n    ✓ opens — read as PDF\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ pages — 4 pages\n✓ Slime-Vest-tech-pack-size-M.docx (13.0 KB, sha256 da14cb9280e9…) — re-opened and verified:\n    ✓ opens — read as DOCX\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ tables — 3 found, 3 expected\nChange it with studio_revise (artifact: \"art_64a211ab7e7f\"). The user can download each verified file from the card.",
+        "data": {
+          "techPack": {
+            "size": "M",
+            "garments": [
+              "slime-vest"
+            ],
+            "layouts": [
+              {
+                "fabric": "gel",
+                "metres": 0.58,
+                "widthMm": 1200
+              },
+              {
+                "fabric": "lining",
+                "metres": 0.58,
+                "widthMm": 1400
+              },
+              {
+                "fabric": "trim",
+                "metres": 0.18,
+                "widthMm": 800
+              }
+            ],
+            "bom": [
+              {
+                "item": "Gel body: platinum-cured silicone gel sheet, translucent green (thickness from the P4 vest-spec choice)",
+                "quantity": "0.64 m at 1200 mm wide",
+                "for": "slime-vest",
+                "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+              },
+              {
+                "item": "Lining: stretch liner fabric for the gel body, slate",
+                "quantity": "0.64 m at 1400 mm wide",
+                "for": "slime-vest",
+                "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+              },
+              {
+                "item": "Trim: gel edge binding / strap stock, translucent green",
+                "quantity": "0.20 m at 800 mm wide",
+                "for": "slime-vest",
+                "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+              },
+              {
+                "item": "Core dock (polycarbonate shell + pogo dock), Ø 72 mm",
+                "quantity": "1",
+                "for": "slime-vest",
+                "note": "vest-back at (170.1, 422.39) mm drill hole; Hardware item; diameter and position are construction choices from vest-spec values."
+              },
+              {
+                "item": "Biofeedback node modules, Ø 34 mm",
+                "quantity": "9",
+                "for": "slime-vest",
+                "note": "vest-front-left (5) and vest-front-right (4) drill holes; Hardware items; placements marked as drill holes on the front panels."
+              },
+              {
+                "item": "Side buckle / side closure, anodised aluminium with magnetic guide",
+                "quantity": "4",
+                "for": "slime-vest",
+                "note": "vest-side-closure pieces, two buckle holes per strap; Hardware items; one buckle at each end of each side-closure strap."
+              },
+              {
+                "item": "Haptic actuator, Ø 10 mm linear resonant",
+                "quantity": "4",
+                "for": "slime-vest",
+                "note": "under node modules on front panels"
+              },
+              {
+                "item": "LED state zone, diffused light guide",
+                "quantity": "6",
+                "for": "slime-vest",
+                "note": "traced gel strands, six zones"
+              },
+              {
+                "item": "Lumbar battery cell, 3.7 V LiPo 1200 mAh",
+                "quantity": "1",
+                "for": "slime-vest",
+                "note": "back panel lower channel"
+              },
+              {
+                "item": "Silicone adhesive and translucent gel-welding thread",
+                "quantity": "1 kit",
+                "for": "slime-vest",
+                "note": "gel seams, trim binding and hardware seating"
+              }
+            ],
+            "checks": {
+              "ok": 111,
+              "total": 111,
+              "failed": []
+            }
+          },
+          "document": {
+            "id": "art_64a211ab7e7f",
+            "rev": 1,
+            "exports": [
+              {
+                "format": "pdf",
+                "filename": "Slime-Vest-tech-pack-size-M.pdf",
+                "ok": true,
+                "size": 20927
+              },
+              {
+                "format": "docx",
+                "filename": "Slime-Vest-tech-pack-size-M.docx",
+                "ok": true,
+                "size": 13299
+              }
+            ]
+          },
+          "files": [
+            {
+              "name": "slime-vest-pattern-true-scale.svg",
+              "mime": "image/svg+xml",
+              "bytes": 62165
+            },
+            {
+              "name": "slime-vest-pattern-true-scale.dxf",
+              "mime": "application/dxf",
+              "bytes": 323180
+            },
+            {
+              "name": "cutting-gel.svg",
+              "mime": "image/svg+xml",
+              "bytes": 1648
+            },
+            {
+              "name": "cutting-lining.svg",
+              "mime": "image/svg+xml",
+              "bytes": 1045
+            },
+            {
+              "name": "cutting-trim.svg",
+              "mime": "image/svg+xml",
+              "bytes": 2303
+            },
+            {
+              "name": "tech-pack.md",
+              "mime": "text/markdown",
+              "bytes": 7595
+            }
+          ]
+        },
+        "artifacts": [
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+        ]
+      },
+      "artifacts": [
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+      ],
+      "stageId": "tool-1-couture-design",
+      "input": {
+        "callId": "fc_10ebfc3a-139e-400c-9403-ebfb18069c7d",
+        "round": 2,
+        "run": 1,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "capabilityScope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ]
+      },
+      "capability": "provider-selected tool \"couture.design\" (scope-checked by ProviderResolver and ToolDispatcher)",
+      "tool": "couture.design",
+      "arguments": {
+        "action": "tech-pack",
+        "garments": [
+          "slime-vest"
+        ],
+        "name": "Slime Vest",
+        "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814",
+        "reference": "reference-vest-h1-58",
+        "size": "M"
+      },
+      "outputs": {
+        "ok": true,
+        "content": "Tech pack for Slime Vest, size M: Slime vest (13 pieces). Fabric: gel 0.64 m, lining 0.64 m, trim 0.20 m. Checks 111/111. Base-set measurements used for: height, bust, underbust, waist, hip, neck, shoulder, armLength, bicep, wrist, backLength, frontLength, acrossBack, acrossFront, depthRatio, hipDepth, waistToKnee.\nCreated [art_64a211ab7e7f] document “Slime Vest — tech pack (size M)” (revision 1) and shown as a card in the chat.\n✓ Slime-Vest-tech-pack-size-M.pdf (20.4 KB, sha256 a83dcdbfbff2…) — re-opened and verified:\n    ✓ opens — read as PDF\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ pages — 4 pages\n✓ Slime-Vest-tech-pack-size-M.docx (13.0 KB, sha256 da14cb9280e9…) — re-opened and verified:\n    ✓ opens — read as DOCX\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ tables — 3 found, 3 expected\nChange it with studio_revise (artifact: \"art_64a211ab7e7f\"). The user can download each verified file from the card.",
+        "approval": null,
+        "savedOutputs": [
+          {
+            "paths": [
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+              "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+            ],
+            "exports": [
+              {
+                "format": "pdf",
+                "bytes": 20927,
+                "sha256": "a83dcdbfbff29b7c4732d309a0543e9d185fc47a3a3927c49b710e7076acfc16",
+                "ok": true,
+                "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf"
+              },
+              {
+                "format": "docx",
+                "bytes": 13299,
+                "sha256": "ca743f24fced4a3ef60932659f2f54bd02805fc0548207cc9bf76b72a5187b87",
+                "ok": true,
+                "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+              }
+            ]
+          }
+        ],
+        "dataSummary": {
+          "techPack": {
+            "size": "M",
+            "garments": [
+              "slime-vest"
+            ],
+            "layouts": [
+              {
+                "fabric": "gel",
+                "metres": 0.58,
+                "widthMm": 1200
+              },
+              {
+                "fabric": "lining",
+                "metres": 0.58,
+                "widthMm": 1400
+              },
+              {
+                "fabric": "trim",
+                "metres": 0.18,
+                "widthMm": 800
+              }
+            ],
+            "bom": [
+              {
+                "item": "Gel body: platinum-cured silicone gel sheet, translucent green (thickness from the P4 vest-spec choice)",
+                "quantity": "0.64 m at 1200 mm wide",
+                "for": "slime-vest",
+                "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+              },
+              {
+                "item": "Lining: stretch liner fabric for the gel body, slate",
+                "quantity": "0.64 m at 1400 mm wide",
+                "for": "slime-vest",
+                "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+              },
+              {
+                "item": "Trim: gel edge binding / strap stock, translucent green",
+                "quantity": "0.20 m at 800 mm wide",
+                "for": "slime-vest",
+                "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+              },
+              {
+                "item": "Core dock (polycarbonate shell + pogo dock), Ø 72 mm",
+                "quantity": "1",
+                "for": "slime-vest",
+                "note": "vest-back at (170.1, 422.39) mm drill hole; Hardware item; diameter and position are construction choices from vest-spec values."
+              },
+              {
+                "item": "Biofeedback node modules, Ø 34 mm",
+                "quantity": "9",
+                "for": "slime-vest",
+                "note": "vest-front-left (5) and vest-front-right (4) drill holes; Hardware items; placements marked as drill holes on the front panels."
+              },
+              {
+                "item": "Side buckle / side closure, anodised aluminium with magnetic guide",
+                "quantity": "4",
+                "for": "slime-vest",
+                "note": "vest-side-closure pieces, two buckle holes per strap; Hardware items; one buckle at each end of each side-closure strap."
+              },
+              {
+                "item": "Haptic actuator, Ø 10 mm linear resonant",
+                "quantity": "4",
+                "for": "slime-vest",
+                "note": "under node modules on front panels"
+              },
+              {
+                "item": "LED state zone, diffused light guide",
+                "quantity": "6",
+                "for": "slime-vest",
+                "note": "traced gel strands, six zones"
+              },
+              {
+                "item": "Lumbar battery cell, 3.7 V LiPo 1200 mAh",
+                "quantity": "1",
+                "for": "slime-vest",
+                "note": "back panel lower channel"
+              },
+              {
+                "item": "Silicone adhesive and translucent gel-welding thread",
+                "quantity": "1 kit",
+                "for": "slime-vest",
+                "note": "gel seams, trim binding and hardware seating"
+              }
+            ],
+            "checks": {
+              "ok": 111,
+              "total": 111,
+              "failed": []
+            }
+          },
+          "document": {
+            "id": "art_64a211ab7e7f",
+            "rev": 1,
+            "exports": [
+              {
+                "format": "pdf",
+                "filename": "Slime-Vest-tech-pack-size-M.pdf",
+                "ok": true,
+                "size": 20927
+              },
+              {
+                "format": "docx",
+                "filename": "Slime-Vest-tech-pack-size-M.docx",
+                "ok": true,
+                "size": 13299
+              }
+            ]
+          },
+          "files": [
+            {
+              "name": "slime-vest-pattern-true-scale.svg",
+              "mime": "image/svg+xml",
+              "bytes": 62165
+            },
+            {
+              "name": "slime-vest-pattern-true-scale.dxf",
+              "mime": "application/dxf",
+              "bytes": 323180
+            },
+            {
+              "name": "cutting-gel.svg",
+              "mime": "image/svg+xml",
+              "bytes": 1648
+            },
+            {
+              "name": "cutting-lining.svg",
+              "mime": "image/svg+xml",
+              "bytes": 1045
+            },
+            {
+              "name": "cutting-trim.svg",
+              "mime": "image/svg+xml",
+              "bytes": 2303
+            },
+            {
+              "name": "tech-pack.md",
+              "mime": "text/markdown",
+              "bytes": 7595
+            }
+          ]
+        }
+      },
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "couture.design call fc_10ebfc3a-139e-400c-9403-ebfb18069c7d returned ok",
+            "ok": true,
+            "detail": "Tech pack for Slime Vest, size M: Slime vest (13 pieces). Fabric: gel 0.64 m, lining 0.64 m, trim 0.20 m. Checks 111/111. Base-set measurements used for: height, bust, underbust, waist, hip, neck, shoulder, armLength, bicep, wrist, backLeng"
+          }
+        ]
+      },
+      "retryAttempts": 1,
+      "correctiveAction": null,
+      "finalStatus": "succeeded",
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "failed",
+          "startedAt": 1797471723199,
+          "endedAt": 1797471723202,
+          "error": "no material \"unobtanium\"",
+          "validation": {
+            "ok": false,
+            "checks": [
+              {
+                "name": "couture.design call fc_ad205ec2-2041-4b25-a857-aeae39499d73 failed or was refused",
+                "ok": false,
+                "detail": "no material \"unobtanium\""
+              }
+            ],
+            "reason": "no material \"unobtanium\""
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "succeeded",
+          "startedAt": 1797471724074,
+          "endedAt": 1797471725111,
+          "validation": {
+            "ok": true,
+            "checks": [
+              {
+                "name": "couture.design call fc_10ebfc3a-139e-400c-9403-ebfb18069c7d returned ok",
+                "ok": true,
+                "detail": "Tech pack for Slime Vest, size M: Slime vest (13 pieces). Fabric: gel 0.64 m, lining 0.64 m, trim 0.20 m. Checks 111/111. Base-set measurements used for: height, bust, underbust, waist, hip, neck, shoulder, armLength, bicep, wrist, backLeng"
+              }
+            ]
+          }
+        }
+      ],
+      "agent": "Fashion Designer",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "index": 4,
+      "at": 1797471726446,
+      "toolOrEngine": "supervision.review",
+      "action": "inspect tool results, notice failures, record corrections",
+      "status": "succeeded",
+      "result": {
+        "decision": "succeeded",
+        "corrections": 1,
+        "unresolved": 0,
+        "followUps": 0
+      },
+      "stageId": "supervision-review",
+      "input": {
+        "originalTask": "Fashion Designer task for project f24c5fe9-a32b-485b-a1fc-e8ac85c83814: for the Slime Vest (garment slime-vest, size M, reference reference-vest-h1-58, name Slime Vest, projectId f24c5fe9-a32b-485b-a1fc-e8ac85c83814), first check the couture material \"unobtanium\" with couture_design using the material action. If the material check is refused, notice the failure and correct your call, then use couture_design with the tech-pack action to produce the Slime Vest tech-pack and report the files.",
+        "toolAttempts": 2,
+        "failedAttempts": 1,
+        "followUps": 0,
+        "capabilityScope": [
+          "core",
+          "fashion",
+          "jewellery",
+          "couture",
+          "creative",
+          "forge",
+          "product"
+        ],
+        "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814"
+      },
+      "capability": "LÉLU runtime supervision over the existing agent runtime (no second orchestrator)",
+      "tool": "supervision.review",
+      "arguments": {
+        "agentId": "386c8a67-59c4-48ff-9bce-aa63d4bce8ee",
+        "taskId": "2cb32046-3bff-44ae-a3e5-dbff5f74ddcf",
+        "approvalTaskId": "p7-supervision-wf_6757b897",
+        "maxFollowUps": 1
+      },
+      "outputs": {
+        "decision": "succeeded",
+        "reason": null,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "followUps": 0,
+        "corrections": [
+          "Attempt 1 failed (\"couture.design\" no material \"unobtanium\"); attempt 2 corrected the arguments ({\"action\":\"material\",\"material\":\"unobtanium\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\"} -> {\"action\":\"tech-pack\",\"garments\":[\"slime-vest\"],\"name\":\"Slime Vest\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\",\"reference\":\"reference-vest-h1-58\",\"size\":\"M\"}) and succeeded."
+        ],
+        "unresolvedFailures": [],
+        "successfulToolCalls": 1,
+        "realOutputFiles": [
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+        ],
+        "providerLane": {
+          "requested": [
+            "Groq",
+            "OpenRouter",
+            "Local"
+          ],
+          "ordered": [
+            "Groq",
+            "OpenRouter"
+          ],
+          "available": [
+            "OpenRouter",
+            "Groq"
+          ],
+          "attempts": [
+            {
+              "provider": "Groq",
+              "status": "succeeded",
+              "model": "openai/gpt-oss-120b",
+              "latencyMs": 1222,
+              "usage": {
+                "queue_time": 0.115547708,
+                "prompt_tokens": 5947,
+                "prompt_time": 0.348773959,
+                "completion_tokens": 331,
+                "completion_time": 0.693977097,
+                "total_tokens": 6278,
+                "total_time": 1.042751056,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 203
+                }
+              },
+              "at": 1797471726342
+            }
+          ],
+          "unavailable": [
+            {
+              "provider": "Local (on-device)",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Cerebras",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Mistral",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Fireworks",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Anthropic",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Gemini",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "GitHub Models",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            }
+          ],
+          "answeredBy": "Groq",
+          "model": "openai/gpt-oss-120b"
+        },
+        "runs": [
+          {
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "ok": true,
+            "toolAttempts": 2,
+            "providerLane": {
+              "requested": [
+                "Groq",
+                "OpenRouter",
+                "Local"
+              ],
+              "ordered": [
+                "Groq",
+                "OpenRouter"
+              ],
+              "available": [
+                "OpenRouter",
+                "Groq"
+              ],
+              "attempts": [
+                {
+                  "provider": "Groq",
+                  "status": "succeeded",
+                  "model": "openai/gpt-oss-120b",
+                  "latencyMs": 1222,
+                  "usage": {
+                    "queue_time": 0.115547708,
+                    "prompt_tokens": 5947,
+                    "prompt_time": 0.348773959,
+                    "completion_tokens": 331,
+                    "completion_time": 0.693977097,
+                    "total_tokens": 6278,
+                    "total_time": 1.042751056,
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 203
+                    }
+                  },
+                  "at": 1797471726342
+                }
+              ],
+              "unavailable": [
+                {
+                  "provider": "Local (on-device)",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "Cerebras",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "Mistral",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "Fireworks",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "Anthropic",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "Gemini",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                },
+                {
+                  "provider": "GitHub Models",
+                  "status": "unavailable",
+                  "detail": "not available in this runtime"
+                }
+              ],
+              "answeredBy": "Groq",
+              "model": "openai/gpt-oss-120b"
+            }
+          }
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "provider and model named for the run",
+            "ok": true,
+            "detail": "Groq / openai/gpt-oss-120b"
+          },
+          {
+            "name": "per-agent capability scope kept",
+            "ok": true,
+            "detail": "2 attempt(s) checked against [core, fashion, jewellery, couture, creative, forge, product]"
+          },
+          {
+            "name": "agent selected and called tools itself",
+            "ok": true,
+            "detail": "2 tool attempt(s), 1 tool(s)"
+          },
+          {
+            "name": "provider lane and refusals recorded",
+            "ok": true,
+            "detail": "1 lane attempt(s)"
+          },
+          {
+            "name": "every failed call has a corrective action or is reported unresolved",
+            "ok": true,
+            "detail": "1 correction(s); 0 unresolved failure(s)"
+          }
+        ]
+      },
+      "retryAttempts": 0,
+      "correctiveAction": "Attempt 1 failed (\"couture.design\" no material \"unobtanium\"); attempt 2 corrected the arguments ({\"action\":\"material\",\"material\":\"unobtanium\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\"} -> {\"action\":\"tech-pack\",\"garments\":[\"slime-vest\"],\"name\":\"Slime Vest\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\",\"reference\":\"reference-vest-h1-58\",\"size\":\"M\"}) and succeeded.",
+      "finalStatus": "succeeded",
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "startedAt": 1797471726445,
+          "endedAt": 1797471726445,
+          "validation": {
+            "ok": true,
+            "checks": [
+              {
+                "name": "provider and model named for the run",
+                "ok": true,
+                "detail": "Groq / openai/gpt-oss-120b"
+              },
+              {
+                "name": "per-agent capability scope kept",
+                "ok": true,
+                "detail": "2 attempt(s) checked against [core, fashion, jewellery, couture, creative, forge, product]"
+              },
+              {
+                "name": "agent selected and called tools itself",
+                "ok": true,
+                "detail": "2 tool attempt(s), 1 tool(s)"
+              },
+              {
+                "name": "provider lane and refusals recorded",
+                "ok": true,
+                "detail": "1 lane attempt(s)"
+              },
+              {
+                "name": "every failed call has a corrective action or is reported unresolved",
+                "ok": true,
+                "detail": "1 correction(s); 0 unresolved failure(s)"
+              }
+            ]
+          }
+        }
+      ],
+      "agent": "Fashion Designer",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "index": 5,
+      "at": 1797471726450,
+      "toolOrEngine": "supervision.deliver",
+      "action": "verify real output files and write manifest",
+      "status": "succeeded",
+      "result": {
+        "delivered": true,
+        "files": 8,
+        "manifestPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/run-manifest.json"
+      },
+      "artifacts": [
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+      ],
+      "stageId": "delivery",
+      "input": {
+        "artifacts": [
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+          "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+        ],
+        "runDir": "/workspace/chats/03d84718c8a2f416c3834644/docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897",
+        "finalStatus": "succeeded"
+      },
+      "capability": "Supervision delivery verification + sha256 manifest",
+      "tool": "supervision.deliver",
+      "arguments": {
+        "runId": "wf_6757b897",
+        "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814",
+        "agentId": "386c8a67-59c4-48ff-9bce-aa63d4bce8ee",
+        "manifest": "run-manifest.json"
+      },
+      "outputs": {
+        "delivered": true,
+        "manifestPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/run-manifest.json",
+        "recordPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/run.json",
+        "files": [
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+            "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+            "bytes": 62226,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+            "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+            "bytes": 323180,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+            "sha256": "2c880ea1977f59aff26c14752441e602783f7df04301c423548e52bac42ce767",
+            "bytes": 1650,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+            "sha256": "b2d1ad45fec74fbe10dfcec462a7f2b8d2af4f6804bc2f4feecb8476382f04fe",
+            "bytes": 1047,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+            "sha256": "657b79b3a49bd5036e96425d212a1d0cd72b935f2fb4440f24c6f327ef5f1b7b",
+            "bytes": 2305,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+            "sha256": "f061fdebf4ee7e3d5e8c9f61ef3e91f4834ceca2ae69b99a567e07e7a4e4d86d",
+            "bytes": 7641,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+            "sha256": "a83dcdbfbff29b7c4732d309a0543e9d185fc47a3a3927c49b710e7076acfc16",
+            "bytes": 20927,
+            "stageId": "tool-1-couture-design"
+          },
+          {
+            "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx",
+            "sha256": "ca743f24fced4a3ef60932659f2f54bd02805fc0548207cc9bf76b72a5187b87",
+            "bytes": 13299,
+            "stageId": "tool-1-couture-design"
+          }
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "real output exists and is non-empty: slime-vest-pattern-true-scale.svg",
+            "ok": true,
+            "detail": "62226 bytes · sha256 fbe9727208e4…"
+          },
+          {
+            "name": "real output exists and is non-empty: slime-vest-pattern-true-scale.dxf",
+            "ok": true,
+            "detail": "323180 bytes · sha256 0355528fc063…"
+          },
+          {
+            "name": "real output exists and is non-empty: cutting-gel.svg",
+            "ok": true,
+            "detail": "1650 bytes · sha256 2c880ea1977f…"
+          },
+          {
+            "name": "real output exists and is non-empty: cutting-lining.svg",
+            "ok": true,
+            "detail": "1047 bytes · sha256 b2d1ad45fec7…"
+          },
+          {
+            "name": "real output exists and is non-empty: cutting-trim.svg",
+            "ok": true,
+            "detail": "2305 bytes · sha256 657b79b3a49b…"
+          },
+          {
+            "name": "real output exists and is non-empty: tech-pack.md",
+            "ok": true,
+            "detail": "7641 bytes · sha256 f061fdebf4ee…"
+          },
+          {
+            "name": "real output exists and is non-empty: vest-tech-pack.pdf",
+            "ok": true,
+            "detail": "20927 bytes · sha256 a83dcdbfbff2…"
+          },
+          {
+            "name": "real output exists and is non-empty: vest-tech-pack.docx",
+            "ok": true,
+            "detail": "13299 bytes · sha256 ca743f24fced…"
+          },
+          {
+            "name": "manifest lists every real output with run/project/agent identity",
+            "ok": true,
+            "detail": "8 file(s) · wf_6757b897 · f24c5fe9-a32b-485b-a1fc-e8ac85c83814 · Fashion Designer"
+          },
+          {
+            "name": "draft retained and promoted after verified delivery",
+            "ok": true,
+            "detail": "8 draft artifact(s)"
+          }
+        ]
+      },
+      "retryAttempts": 0,
+      "correctiveAction": null,
+      "finalStatus": "succeeded",
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "startedAt": 1797471726446,
+          "endedAt": 1797471726446,
+          "validation": {
+            "ok": true,
+            "checks": [
+              {
+                "name": "real output exists and is non-empty: slime-vest-pattern-true-scale.svg",
+                "ok": true,
+                "detail": "62226 bytes · sha256 fbe9727208e4…"
+              },
+              {
+                "name": "real output exists and is non-empty: slime-vest-pattern-true-scale.dxf",
+                "ok": true,
+                "detail": "323180 bytes · sha256 0355528fc063…"
+              },
+              {
+                "name": "real output exists and is non-empty: cutting-gel.svg",
+                "ok": true,
+                "detail": "1650 bytes · sha256 2c880ea1977f…"
+              },
+              {
+                "name": "real output exists and is non-empty: cutting-lining.svg",
+                "ok": true,
+                "detail": "1047 bytes · sha256 b2d1ad45fec7…"
+              },
+              {
+                "name": "real output exists and is non-empty: cutting-trim.svg",
+                "ok": true,
+                "detail": "2305 bytes · sha256 657b79b3a49b…"
+              },
+              {
+                "name": "real output exists and is non-empty: tech-pack.md",
+                "ok": true,
+                "detail": "7641 bytes · sha256 f061fdebf4ee…"
+              },
+              {
+                "name": "real output exists and is non-empty: vest-tech-pack.pdf",
+                "ok": true,
+                "detail": "20927 bytes · sha256 a83dcdbfbff2…"
+              },
+              {
+                "name": "real output exists and is non-empty: vest-tech-pack.docx",
+                "ok": true,
+                "detail": "13299 bytes · sha256 ca743f24fced…"
+              },
+              {
+                "name": "manifest lists every real output with run/project/agent identity",
+                "ok": true,
+                "detail": "8 file(s) · wf_6757b897 · f24c5fe9-a32b-485b-a1fc-e8ac85c83814 · Fashion Designer"
+              },
+              {
+                "name": "draft retained and promoted after verified delivery",
+                "ok": true,
+                "detail": "8 draft artifact(s)"
+              }
+            ]
+          }
+        }
+      ],
+      "agent": "Fashion Designer",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b"
+    }
+  ],
+  "artifacts": [
+    "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+    "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+    "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+    "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+    "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+    "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+    "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+    "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+  ],
+  "status": "succeeded",
+  "supervision": {
+    "agentId": "386c8a67-59c4-48ff-9bce-aa63d4bce8ee",
+    "agentName": "Fashion Designer",
+    "templateId": "fashion",
+    "role": "Fashion & Apparel Designer",
+    "capabilityScope": [
+      "core",
+      "fashion",
+      "jewellery",
+      "couture",
+      "creative",
+      "forge",
+      "product"
+    ],
+    "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814",
+    "task": "Fashion Designer task for project f24c5fe9-a32b-485b-a1fc-e8ac85c83814: for the Slime Vest (garment slime-vest, size M, reference reference-vest-h1-58, name Slime Vest, projectId f24c5fe9-a32b-485b-a1fc-e8ac85c83814), first check the couture material \"unobtanium\" with couture_design using the material action. If the material check is refused, notice the failure and correct your call, then use couture_design with the tech-pack action to produce the Slime Vest tech-pack and report the files.",
+    "taskId": "2cb32046-3bff-44ae-a3e5-dbff5f74ddcf",
+    "executionId": "32ce7859-c9a4-4ea4-bbba-a9eda54b54d9",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-120b",
+    "responseText": "The material “unobtanium” isn’t in the catalogue, so the check was refused. I moved straight to the tech‑pack generation.\n\nThe Slime Vest (size M) tech pack is ready:\n\n- **Slime‑Vest‑tech‑pack‑size‑M.pdf** – 20.4 KB\n- **Slime‑Vest‑tech‑pack‑size‑M.docx** – 13.0 KB\n\nBoth files are attached to the chat card and can be downloaded.\n\nDo you need any revisions or additional details for the vest?",
+    "providerLane": {
+      "requested": [
+        "Groq",
+        "OpenRouter",
+        "Local"
+      ],
+      "ordered": [
+        "Groq",
+        "OpenRouter"
+      ],
+      "available": [
+        "OpenRouter",
+        "Groq"
+      ],
+      "attempts": [
+        {
+          "provider": "Groq",
+          "status": "succeeded",
+          "model": "openai/gpt-oss-120b",
+          "latencyMs": 1222,
+          "usage": {
+            "queue_time": 0.115547708,
+            "prompt_tokens": 5947,
+            "prompt_time": 0.348773959,
+            "completion_tokens": 331,
+            "completion_time": 0.693977097,
+            "total_tokens": 6278,
+            "total_time": 1.042751056,
+            "completion_tokens_details": {
+              "reasoning_tokens": 203
+            }
+          },
+          "at": 1797471726342
+        }
+      ],
+      "unavailable": [
+        {
+          "provider": "Local (on-device)",
+          "status": "unavailable",
+          "detail": "not available in this runtime"
+        },
+        {
+          "provider": "Cerebras",
+          "status": "unavailable",
+          "detail": "not available in this runtime"
+        },
+        {
+          "provider": "Mistral",
+          "status": "unavailable",
+          "detail": "not available in this runtime"
+        },
+        {
+          "provider": "Fireworks",
+          "status": "unavailable",
+          "detail": "not available in this runtime"
+        },
+        {
+          "provider": "Anthropic",
+          "status": "unavailable",
+          "detail": "not available in this runtime"
+        },
+        {
+          "provider": "Gemini",
+          "status": "unavailable",
+          "detail": "not available in this runtime"
+        },
+        {
+          "provider": "GitHub Models",
+          "status": "unavailable",
+          "detail": "not available in this runtime"
+        }
+      ],
+      "answeredBy": "Groq",
+      "model": "openai/gpt-oss-120b"
+    },
+    "schemasOffered": [
+      "system_config",
+      "tools_catalog",
+      "capabilities_list",
+      "couture_design",
+      "atelier_project",
+      "couture_objects",
+      "workshop_fashion_variation",
+      "creative_scene3d"
+    ],
+    "schemasSent": [
+      "system_config",
+      "tools_catalog",
+      "capabilities_list",
+      "couture_design",
+      "atelier_project",
+      "couture_objects",
+      "workshop_fashion_variation",
+      "creative_scene3d"
+    ],
+    "toolAttempts": [
+      {
+        "index": 1,
+        "callId": "fc_ad205ec2-2041-4b25-a857-aeae39499d73",
+        "round": 1,
+        "tool": "couture_design",
+        "registryId": "couture.design",
+        "arguments": {
+          "action": "material",
+          "material": "unobtanium",
+          "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814"
+        },
+        "status": "failed",
+        "ok": false,
+        "content": "no material \"unobtanium\"",
+        "error": "no material \"unobtanium\"",
+        "startedAt": 1797471723199,
+        "endedAt": 1797471723202
+      },
+      {
+        "index": 2,
+        "callId": "fc_10ebfc3a-139e-400c-9403-ebfb18069c7d",
+        "round": 2,
+        "tool": "couture_design",
+        "registryId": "couture.design",
+        "arguments": {
+          "action": "tech-pack",
+          "garments": [
+            "slime-vest"
+          ],
+          "name": "Slime Vest",
+          "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814",
+          "reference": "reference-vest-h1-58",
+          "size": "M"
+        },
+        "status": "succeeded",
+        "ok": true,
+        "content": "Tech pack for Slime Vest, size M: Slime vest (13 pieces). Fabric: gel 0.64 m, lining 0.64 m, trim 0.20 m. Checks 111/111. Base-set measurements used for: height, bust, underbust, waist, hip, neck, shoulder, armLength, bicep, wrist, backLength, frontLength, acrossBack, acrossFront, depthRatio, hipDepth, waistToKnee.\nCreated [art_64a211ab7e7f] document “Slime Vest — tech pack (size M)” (revision 1) and shown as a card in the chat.\n✓ Slime-Vest-tech-pack-size-M.pdf (20.4 KB, sha256 a83dcdbfbff2…) — re-opened and verified:\n    ✓ opens — read as PDF\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ pages — 4 pages\n✓ Slime-Vest-tech-pack-size-M.docx (13.0 KB, sha256 da14cb9280e9…) — re-opened and verified:\n    ✓ opens — read as DOCX\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ tables — 3 found, 3 expected\nChange it with studio_revise (artifact: \"art_64a211ab7e7f\"). The user can download each verified file from the card.",
+        "startedAt": 1797471724074,
+        "endedAt": 1797471725111
+      }
+    ],
+    "corrections": [
+      "Attempt 1 failed (\"couture.design\" no material \"unobtanium\"); attempt 2 corrected the arguments ({\"action\":\"material\",\"material\":\"unobtanium\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\"} -> {\"action\":\"tech-pack\",\"garments\":[\"slime-vest\"],\"name\":\"Slime Vest\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\",\"reference\":\"reference-vest-h1-58\",\"size\":\"M\"}) and succeeded."
+    ],
+    "runs": [
+      {
+        "taskId": "2cb32046-3bff-44ae-a3e5-dbff5f74ddcf",
+        "executionId": "32ce7859-c9a4-4ea4-bbba-a9eda54b54d9",
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "ok": true,
+        "responseText": "The material “unobtanium” isn’t in the catalogue, so the check was refused. I moved straight to the tech‑pack generation.\n\nThe Slime Vest (size M) tech pack is ready:\n\n- **Slime‑Vest‑tech‑pack‑size‑M.pdf** – 20.4 KB\n- **Slime‑Vest‑tech‑pack‑size‑M.docx** – 13.0 KB\n\nBoth files are attached to the chat card and can be downloaded.\n\nDo you need any revisions or additional details for the vest?",
+        "toolAttempts": 2,
+        "providerLane": {
+          "requested": [
+            "Groq",
+            "OpenRouter",
+            "Local"
+          ],
+          "ordered": [
+            "Groq",
+            "OpenRouter"
+          ],
+          "available": [
+            "OpenRouter",
+            "Groq"
+          ],
+          "attempts": [
+            {
+              "provider": "Groq",
+              "status": "succeeded",
+              "model": "openai/gpt-oss-120b",
+              "latencyMs": 1222,
+              "usage": {
+                "queue_time": 0.115547708,
+                "prompt_tokens": 5947,
+                "prompt_time": 0.348773959,
+                "completion_tokens": 331,
+                "completion_time": 0.693977097,
+                "total_tokens": 6278,
+                "total_time": 1.042751056,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 203
+                }
+              },
+              "at": 1797471726342
+            }
+          ],
+          "unavailable": [
+            {
+              "provider": "Local (on-device)",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Cerebras",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Mistral",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Fireworks",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Anthropic",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "Gemini",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            },
+            {
+              "provider": "GitHub Models",
+              "status": "unavailable",
+              "detail": "not available in this runtime"
+            }
+          ],
+          "answeredBy": "Groq",
+          "model": "openai/gpt-oss-120b"
+        }
+      }
+    ],
+    "approvalTaskId": "p7-supervision-wf_6757b897"
+  },
+  "providerLane": {
+    "requested": [
+      "Groq",
+      "OpenRouter",
+      "Local"
+    ],
+    "ordered": [
+      "Groq",
+      "OpenRouter"
+    ],
+    "available": [
+      "OpenRouter",
+      "Groq"
+    ],
+    "attempts": [
+      {
+        "provider": "Groq",
+        "status": "succeeded",
+        "model": "openai/gpt-oss-120b",
+        "latencyMs": 1222,
+        "usage": {
+          "queue_time": 0.115547708,
+          "prompt_tokens": 5947,
+          "prompt_time": 0.348773959,
+          "completion_tokens": 331,
+          "completion_time": 0.693977097,
+          "total_tokens": 6278,
+          "total_time": 1.042751056,
+          "completion_tokens_details": {
+            "reasoning_tokens": 203
+          }
+        },
+        "at": 1797471726342
+      }
+    ],
+    "unavailable": [
+      {
+        "provider": "Local (on-device)",
+        "status": "unavailable",
+        "detail": "not available in this runtime"
+      },
+      {
+        "provider": "Cerebras",
+        "status": "unavailable",
+        "detail": "not available in this runtime"
+      },
+      {
+        "provider": "Mistral",
+        "status": "unavailable",
+        "detail": "not available in this runtime"
+      },
+      {
+        "provider": "Fireworks",
+        "status": "unavailable",
+        "detail": "not available in this runtime"
+      },
+      {
+        "provider": "Anthropic",
+        "status": "unavailable",
+        "detail": "not available in this runtime"
+      },
+      {
+        "provider": "Gemini",
+        "status": "unavailable",
+        "detail": "not available in this runtime"
+      },
+      {
+        "provider": "GitHub Models",
+        "status": "unavailable",
+        "detail": "not available in this runtime"
+      }
+    ],
+    "answeredBy": "Groq",
+    "model": "openai/gpt-oss-120b"
+  },
+  "draft": {
+    "createdAt": 1797471726446,
+    "version": 1,
+    "summary": {
+      "agent": "Fashion Designer",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "successfulToolCalls": 1,
+      "files": 8,
+      "deliveryPending": true
+    },
+    "artifacts": [
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx"
+    ],
+    "status": "delivered",
+    "retained": true
+  },
+  "delivery": {
+    "delivered": true,
+    "at": 1797471726450,
+    "manifestPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/run-manifest.json",
+    "recordPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/run.json",
+    "artifacts": [
+      {
+        "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+        "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+        "bytes": 62226,
+        "stageId": "tool-1-couture-design"
+      },
+      {
+        "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+        "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+        "bytes": 323180,
+        "stageId": "tool-1-couture-design"
+      },
+      {
+        "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+        "sha256": "2c880ea1977f59aff26c14752441e602783f7df04301c423548e52bac42ce767",
+        "bytes": 1650,
+        "stageId": "tool-1-couture-design"
+      },
+      {
+        "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+        "sha256": "b2d1ad45fec74fbe10dfcec462a7f2b8d2af4f6804bc2f4feecb8476382f04fe",
+        "bytes": 1047,
+        "stageId": "tool-1-couture-design"
+      },
+      {
+        "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+        "sha256": "657b79b3a49bd5036e96425d212a1d0cd72b935f2fb4440f24c6f327ef5f1b7b",
+        "bytes": 2305,
+        "stageId": "tool-1-couture-design"
+      },
+      {
+        "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+        "sha256": "f061fdebf4ee7e3d5e8c9f61ef3e91f4834ceca2ae69b99a567e07e7a4e4d86d",
+        "bytes": 7641,
+        "stageId": "tool-1-couture-design"
+      },
+      {
+        "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+        "sha256": "a83dcdbfbff29b7c4732d309a0543e9d185fc47a3a3927c49b710e7076acfc16",
+        "bytes": 20927,
+        "stageId": "tool-1-couture-design"
+      },
+      {
+        "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx",
+        "sha256": "ca743f24fced4a3ef60932659f2f54bd02805fc0548207cc9bf76b72a5187b87",
+        "bytes": 13299,
+        "stageId": "tool-1-couture-design"
+      }
+    ]
+  }
+}

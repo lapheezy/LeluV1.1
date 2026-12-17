@@ -1,0 +1,145 @@
+{
+  "projectId": "68cb4e49-d93d-4c79-b739-8a42870d0205",
+  "workflowId": "wf_1d7c0802",
+  "id": "slime-vest",
+  "title": "LÉLU Slime Vest",
+  "massG": 903.9,
+  "wornMassG": 847.9,
+  "massUnknownMaxG": 30,
+  "requiredMassGroups": [
+    "fabric",
+    "gel",
+    "electronics",
+    "fixings",
+    "packaging"
+  ],
+  "engineeringMass": {
+    "lines": [
+      {
+        "ref": "SV-01",
+        "name": "Cast gel front panel",
+        "qty": 1,
+        "unitMassG": 609.56,
+        "totalG": 609.56,
+        "basis": "derived"
+      },
+      {
+        "ref": "SV-02",
+        "name": "Cast gel back panel",
+        "qty": 1,
+        "unitMassG": 478.94,
+        "totalG": 478.94,
+        "basis": "derived"
+      },
+      {
+        "ref": "SV-03",
+        "name": "Conductor ribbon, laminated",
+        "qty": 1,
+        "unitMassG": 175.3,
+        "totalG": 175.3,
+        "basis": "derived"
+      },
+      {
+        "ref": "SV-04",
+        "name": "Biofeedback node housing",
+        "qty": 9,
+        "unitMassG": 9.6,
+        "totalG": 86.4,
+        "basis": "estimated"
+      },
+      {
+        "ref": "SV-05",
+        "name": "Node sensor board",
+        "qty": 9,
+        "unitMassG": 2.4,
+        "totalG": 21.6,
+        "basis": "estimated"
+      },
+      {
+        "ref": "SV-06",
+        "name": "Gold skin contact",
+        "qty": 18,
+        "unitMassG": 0.5,
+        "totalG": 9,
+        "basis": "estimated"
+      },
+      {
+        "ref": "SV-07",
+        "name": "Core hub shell",
+        "qty": 1,
+        "unitMassG": 22,
+        "totalG": 22,
+        "basis": "estimated"
+      },
+      {
+        "ref": "SV-08",
+        "name": "Core board",
+        "qty": 1,
+        "unitMassG": 12,
+        "totalG": 12,
+        "basis": "estimated"
+      },
+      {
+        "ref": "SV-09",
+        "name": "Lumbar cell",
+        "qty": 1,
+        "unitMassG": 24,
+        "totalG": 24,
+        "basis": "derived"
+      },
+      {
+        "ref": "SV-10",
+        "name": "LRA haptic actuator",
+        "qty": 4,
+        "unitMassG": 6,
+        "totalG": 24,
+        "basis": "estimated"
+      },
+      {
+        "ref": "SV-11",
+        "name": "LED zone, 4 emitters",
+        "qty": 6,
+        "unitMassG": 3.1,
+        "totalG": 18.6,
+        "basis": "estimated"
+      },
+      {
+        "ref": "SV-12",
+        "name": "Side closure set",
+        "qty": 4,
+        "unitMassG": 8,
+        "totalG": 32,
+        "basis": "estimated"
+      },
+      {
+        "ref": "SV-13",
+        "name": "Pogo dock contacts",
+        "qty": 6,
+        "unitMassG": 0.15,
+        "totalG": 0.9,
+        "basis": "estimated"
+      },
+      {
+        "ref": "SV-14",
+        "name": "Antimicrobial liner",
+        "qty": 1,
+        "unitMassG": 9,
+        "totalG": 9,
+        "basis": "estimated"
+      },
+      {
+        "ref": "SV-15",
+        "name": "Web cell reinforcement",
+        "qty": 150,
+        "unitMassG": 0.05,
+        "totalG": 7.5,
+        "basis": "estimated"
+      }
+    ],
+    "sumG": 1530.8,
+    "specTotalG": 1480.8,
+    "deltaG": 50,
+    "reconciled": false,
+    "note": "The bill of materials adds to 1530.8 g against the specification's 1480.8 g: a gap of 50 g that the parts table does not explain."
+  }
+}

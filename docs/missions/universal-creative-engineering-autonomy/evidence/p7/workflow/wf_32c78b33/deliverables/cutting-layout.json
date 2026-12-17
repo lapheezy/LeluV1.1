@@ -1,0 +1,28 @@
+{
+  "kind": "p7-vest-cutting-layout",
+  "runId": "wf_32c78b33",
+  "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+  "layouts": [
+    {
+      "fabric": "gel",
+      "widthMm": 1200,
+      "lengthMm": 583,
+      "utilisation": 0.51,
+      "placements": 6
+    },
+    {
+      "fabric": "lining",
+      "widthMm": 1400,
+      "lengthMm": 583,
+      "utilisation": 0.432,
+      "placements": 3
+    },
+    {
+      "fabric": "trim",
+      "widthMm": 800,
+      "lengthMm": 184,
+      "utilisation": 0.226,
+      "placements": 9
+    }
+  ]
+}

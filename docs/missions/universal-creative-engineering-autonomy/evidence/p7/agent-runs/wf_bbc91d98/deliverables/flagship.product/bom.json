@@ -1,0 +1,926 @@
+{
+  "projectId": "68cb4e49-d93d-4c79-b739-8a42870d0205",
+  "workflowId": "wf_1d7c0802",
+  "id": "slime-vest",
+  "title": "LÉLU Slime Vest",
+  "source": "H1.38 product specification",
+  "lineCount": 38,
+  "lines": [
+    {
+      "ref": "V-01",
+      "name": "Front gel web panel",
+      "qty": 1,
+      "spec": "Cast silicone 35A, lime, M size - one panel in 4 cast segments bonded on 12 mm laps",
+      "sourcing": "Custom cast",
+      "unitCostAud": 44.55,
+      "costBasis": "estimate",
+      "leadTimeDays": 28,
+      "pieces": 4,
+      "cavities": 4,
+      "note": "One bonded panel, four cast pieces, four cavities: eight castings per garment with V-02. This total is material plus this line's labour plus its share of the tool: 11.04 + 31.59 + 1.92 = 44.55. The shop's overhead, yield and packing are quoted by nobody, so they are not in the total and the line is not a customer price. Broken down: 480 g of silicone at the verified kit price plus 25 minutes of casting.",
+      "price": [
+        {
+          "label": "Platinum-cure silicone, 35 Shore A",
+          "aud": 11.04,
+          "basis": "verified",
+          "source": "Dalchem (Australia), Silastomer P35 addition-cure silicone, 5 kg kit A$434.50 including GST, price read 12 Dec 2026",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "panel 127 g = 0.127 kg; A$434.50 ÷ 5 kg = A$86.90/kg; 0.127 × 86.90 = A$11.04"
+        },
+        {
+          "label": "Casting, trimming and bonding labour, 56 min at the published casual minimum",
+          "aud": 31.59,
+          "basis": "estimate",
+          "source": "Fair Work Pay Guide MA000010, C12 casual A$33.85/h, effective 1 July 2026, published 2026-07-28",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "4 segments at 8 casts/h = 30 min, trim 6 min, bond 2 laps 20 min = 56 min; 56 / 60 x 33.85 = A$31.59"
+        },
+        {
+          "label": "Tool amortisation, eight-cavity set at A$9 600 over 5 000 panels",
+          "aud": 1.92,
+          "basis": "estimate",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "9 600 / 5 000 = 1.92 per panel"
+        }
+      ],
+      "kind": "custom",
+      "massG": 127,
+      "massBasis": "computed",
+      "massGroup": "gel",
+      "massNote": "87 500 mm² panel × 3 mm strand at 42 % solid, silicone at 1.15 g/cm³."
+    },
+    {
+      "ref": "V-02",
+      "name": "Back gel web panel",
+      "qty": 1,
+      "spec": "Cast silicone 35A, lime, M size - one panel in 4 cast segments bonded on 12 mm laps",
+      "sourcing": "Custom cast",
+      "unitCostAud": 43.07,
+      "costBasis": "estimate",
+      "leadTimeDays": 28,
+      "pieces": 4,
+      "cavities": 4,
+      "note": "Shares the eight-cavity mould family with V-01: four mirrored cavities. This total is 9.56 + 31.59 + 1.92 = 43.07. Overhead, yield and packing are unquoted and are not in it. Broken down: 464 g of silicone at the verified kit price plus 24 minutes of casting.",
+      "price": [
+        {
+          "label": "Platinum-cure silicone, 35 Shore A",
+          "aud": 9.56,
+          "basis": "verified",
+          "source": "Dalchem (Australia), Silastomer P35 addition-cure silicone, 5 kg kit A$434.50 including GST, price read 12 Dec 2026",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "panel 110 g = 0.110 kg; A$434.50 ÷ 5 kg = A$86.90/kg; 0.110 × 86.90 = A$9.56"
+        },
+        {
+          "label": "Casting, trimming and bonding labour, 56 min at the published casual minimum",
+          "aud": 31.59,
+          "basis": "estimate",
+          "source": "Fair Work Pay Guide MA000010, C12 casual A$33.85/h, effective 1 July 2026, published 2026-07-28",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "4 segments at 8 casts/h = 30 min, trim 6 min, bond 2 laps 20 min = 56 min; 56 / 60 x 33.85 = A$31.59"
+        },
+        {
+          "label": "Tool amortisation, eight-cavity set at A$9 600 over 5 000 panels",
+          "aud": 1.92,
+          "basis": "estimate",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "9 600 / 5 000 = 1.92 per panel"
+        }
+      ],
+      "kind": "custom",
+      "massG": 110,
+      "massBasis": "computed",
+      "massGroup": "gel",
+      "massNote": "Back panel at 0.87 of the front area and the same 42 % solid."
+    },
+    {
+      "ref": "V-03",
+      "name": "Strand junction doubler",
+      "qty": 12,
+      "spec": "Integral cast boss",
+      "sourcing": "Custom cast",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 28,
+      "note": "No separate part: the cost is the mould boss it needs. Unquoted: a cast boss inside the panel mould, priced only with the tool. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 2.2,
+      "massBasis": "computed",
+      "massGroup": "gel",
+      "massNote": "20 mm boss, 6 mm thick, silicone: 1.9 cm³ at 1.15 g/cm³."
+    },
+    {
+      "ref": "V-04",
+      "name": "Biofeedback node puck",
+      "qty": 12,
+      "spec": "Two-shot PA-GF/TPE, 34 mm",
+      "sourcing": "Custom moulded",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 35,
+      "note": "Tooling costs are outside this line. Unquoted: a two-shot moulded puck, no quote. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 8,
+      "massBasis": "estimate",
+      "massGroup": "gel",
+      "massNote": "34 mm two-shot puck: glass-filled nylon core and TPE skirt."
+    },
+    {
+      "ref": "V-05",
+      "name": "Electrode dome pair",
+      "qty": 12,
+      "spec": "316L, 9 mm, electropolished",
+      "sourcing": "Catalogue",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 10,
+      "note": "Available off the shelf; polish grade matters more than the alloy. Unquoted: 316L domes, no quote at the required polish. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 0.5,
+      "massBasis": "computed",
+      "massGroup": "electronics",
+      "massNote": "0.4 mm 316L dome, 9 mm across."
+    },
+    {
+      "ref": "V-06",
+      "name": "Node PCB",
+      "qty": 12,
+      "spec": "4-layer FR-4, 24 mm round, assembled",
+      "sourcing": "Contract assembly",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 21,
+      "note": "At 1 000 boards; 12 boards at prototype volumes would cost far more. Unquoted: an assembled 4-layer node board, no quote. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 3.5,
+      "massBasis": "computed",
+      "massGroup": "electronics",
+      "massNote": "24 mm round 4-layer FR-4 at 1.85 g/cm³, plus 1.1 g of parts."
+    },
+    {
+      "ref": "V-07",
+      "name": "Node flex tail",
+      "qty": 12,
+      "spec": "2-layer polyimide, 6 mm",
+      "sourcing": "Custom flex",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 14,
+      "note": "Panelised with the node board. Unquoted: a custom polyimide flex, no quote. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 0.6,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "2-layer polyimide tail, 6 mm wide."
+    },
+    {
+      "ref": "V-08",
+      "name": "Conductive knit bus",
+      "qty": 1,
+      "spec": "Silver-plated nylon tape, 8 mm",
+      "sourcing": "Catalogue",
+      "unitCostAud": 20.01,
+      "costBasis": "verified",
+      "leadTimeDays": 12,
+      "note": "One 3 m length covers a size M. Verified at Pakronics. The square is the purchase unit, not a measured length. Must meet: silver-plated knit, under 1 ohm per foot, 4-way stretch",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Knit conductive fabric, silver, 20 cm square",
+          "aud": 20.01,
+          "basis": "verified",
+          "source": "Pakronics, SKU ADA1167, knit conductive fabric silver 20 cm square, A$20.01 inc GST, read 2026-12-12; https://www.pakronics.com.au/products/knit-conductive-fabric-silver-20cm-square-ada1167",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one 20 x 20 cm square at the listed price; 1 x 20.01 = A$20.01. The bus is cut from this square; the cut length is not measured"
+        }
+      ],
+      "massG": 3.6,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "3 m of 8 mm silver-plated nylon tape at about 1.2 g/m."
+    },
+    {
+      "ref": "V-09",
+      "name": "Core module housing",
+      "qty": 1,
+      "spec": "PC-ABS with TPE overmould, two-shot",
+      "sourcing": "Custom moulded",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 35,
+      "note": "Gasket and lid included. Unquoted: a two-shot housing, no quote. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 30,
+      "massBasis": "computed",
+      "massGroup": "electronics",
+      "massNote": "PC-ABS shell 22 × 42 × 14 mm with 2 mm walls at 1.2 g/cm³, plus the TPE overmould."
+    },
+    {
+      "ref": "V-10",
+      "name": "Core PCB",
+      "qty": 1,
+      "spec": "6-layer FR-4, 22 x 42 mm, assembled",
+      "sourcing": "Contract assembly",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 21,
+      "note": "The BLE module and the AFE dominate this line. Unquoted: an assembled 6-layer core board, no quote. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 9,
+      "massBasis": "computed",
+      "massGroup": "electronics",
+      "massNote": "6-layer FR-4, 924 mm² at 1.85 g/cm³, plus 2.5 g of parts."
+    },
+    {
+      "ref": "V-11",
+      "name": "Lithium-polymer cell",
+      "qty": 1,
+      "spec": "2200 mAh, 3.7 V, protected",
+      "sourcing": "Catalogue",
+      "unitCostAud": 10.95,
+      "costBasis": "verified",
+      "leadTimeDays": 20,
+      "note": "Must arrive with IEC 62133-2 documentation, or it is not usable. Verified at Ecocell. The listing does not state IEC 62133-2 paperwork, so the safety file is still open.",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "LiPo cell 2200 mAh 3.7 V, protected, JST-PH",
+          "aud": 10.95,
+          "basis": "verified",
+          "source": "Ecocell, SKU LIP2-200, code LIPO-2200-604560, A$10.95 inc GST, 19 in stock, read 2026-12-12; https://ecocell.com.au/product/lipo-2200-604560/",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one cell at the listed price; 1 x 10.95 = A$10.95. IEC 62133-2 documentation is still required and is not part of this price"
+        }
+      ],
+      "massG": 42,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "Catalogued 2 200 mAh protected pouch: about 250 Wh/kg at 8.1 Wh."
+    },
+    {
+      "ref": "V-12",
+      "name": "Core strap",
+      "qty": 1,
+      "spec": "20 mm polyester webbing, 220 mm",
+      "sourcing": "Commodity",
+      "unitCostAud": 1.98,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "Includes the anchor stitch labour. Verified per metre. The metre is the purchase, not the strap length. Must meet: 20 mm woven polyester, UV stabilised",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Polyester webbing, 20 mm, 1 m",
+          "aud": 1.98,
+          "basis": "verified",
+          "source": "Leffler, product code WEBNYLBLA20, webbing polyester black 20 mm per lineal metre, A$1.98 per metre, read 2026-12-12; https://www.leffler.com.au/webbing-polyester-black-20mm-per-lmt",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "sold by the metre; one metre is the minimum purchase, 1 x 1.98 = A$1.98. The strap is shorter than 1 m and its length is not stated on the drawing"
+        }
+      ],
+      "massG": 4,
+      "massBasis": "estimate",
+      "massGroup": "fabric",
+      "massNote": "20 mm polyester webbing, 220 mm, at about 18 g/m."
+    },
+    {
+      "ref": "V-13",
+      "name": "Dock recess insert",
+      "qty": 1,
+      "spec": "Cast silicone 50A",
+      "sourcing": "Custom cast",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 28,
+      "note": "Cast in the same run as the front panel. Unquoted: a cast silicone dock insert, priced only with the tool. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 12,
+      "massBasis": "computed",
+      "massGroup": "gel",
+      "massNote": "Dock insert, 10.4 cm³ of 50A silicone."
+    },
+    {
+      "ref": "V-14",
+      "name": "Pogo pin block",
+      "qty": 1,
+      "spec": "6-pin, gold over nickel",
+      "sourcing": "Catalogue",
+      "unitCostAud": 3.35,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "Spring pins rated 10 000 cycles. Verified at Core Electronics. It is a bare spring-contact header, not a sealed block. Must meet: 6 contacts, 2.54 mm pitch, 0.8 mm PCB holes, 8 mm long",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Pogo pin header, 2 x 3, 2.54 mm",
+          "aud": 3.35,
+          "basis": "verified",
+          "source": "Core Electronics, SKU ADA5382, through hole dual inline pogo pin header 2x3 with 0.1 in spacing, A$3.35 inc GST, read 2026-12-12; https://core-electronics.com.au/through-hole-dual-inline-pogo-pin-header-2x3-with-01-spacing-1.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one 6-pin header at the listed price; 1 x 3.35 = A$3.35"
+        }
+      ],
+      "massG": 3,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "Six-pin pogo block with gold over nickel pins."
+    },
+    {
+      "ref": "V-15",
+      "name": "Haptic actuator",
+      "qty": 4,
+      "spec": "LRA, 8 mm, 2 V",
+      "sourcing": "Catalogue",
+      "unitCostAud": 11.5,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "One per strand crossing, front and back. Verified at Core Electronics. The old A$11.00 guess was for one motor, not four. Must meet: 3 V, about 60 mA, 10 mm diameter, 0.75 g amplitude",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Shaftless vibration motor, 10 x 3.4 mm",
+          "aud": 11.5,
+          "basis": "verified",
+          "source": "Core Electronics, SKU POLOLU-1636, shaftless vibration motor 10x3.4 mm, A$11.50 inc GST, in stock, read 2026-12-12; https://core-electronics.com.au/shaftless-vibration-motor-10x3-4mm.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one motor at the listed price; the bill carries 4 motors, so 4 x 11.50 = A$46.00"
+        }
+      ],
+      "massG": 2.2,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "8 mm linear resonant actuator."
+    },
+    {
+      "ref": "V-16",
+      "name": "LED zone strip",
+      "qty": 6,
+      "spec": "4 side-firing LEDs, flex, frosted lens",
+      "sourcing": "Custom flex",
+      "unitCostAud": 6.3,
+      "costBasis": "verified",
+      "leadTimeDays": 18,
+      "note": "Six zones, one per state colour. Verified per metre. The strip length is taken from the drawing and is not measured.",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "WS2812B strip, 1 m cut from a 5 m roll",
+          "aud": 6.3,
+          "basis": "verified",
+          "source": "Core Electronics, SKU CE04853, 5 m WS2812B 30 per metre white weatherproof, A$31.50 inc GST, read 2026-12-12; https://core-electronics.com.au/5m-rgb-led-strip-ws2812-30-per-meter-white-strip-weatherproof.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$31.50 / 5 m = A$6.30 per metre; the bill carries 6 strips of 1 m, so 6 x 6.30 = A$37.80. The 1 m is the drawing's strip length, not a measurement"
+        }
+      ],
+      "massG": 1.2,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "Flex strip with four side-firing LEDs and a cast lens."
+    },
+    {
+      "ref": "V-17",
+      "name": "Side buckle",
+      "qty": 2,
+      "spec": "POM side-release, 38 mm",
+      "sourcing": "Catalogue",
+      "unitCostAud": 1,
+      "costBasis": "verified",
+      "leadTimeDays": 10,
+      "note": "Rated for 5 000 cycles by the maker, which this package re-tests. Verified at Cams Cords. A moulded buckle with a metal spring bar would cost more; this is the catalogue part.",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "20 mm webbing side-release buckle",
+          "aud": 1,
+          "basis": "verified",
+          "source": "Cams Cords, Webbing Side Release Buckle Black 20 mm, A$1.00 each, read 2026-12-12; https://www.camscords.com.au/products/webbing-side-release-buckle-black-20mm",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$1.00 each; the bill carries 2 buckles, so 2 x 1.00 = A$2.00"
+        }
+      ],
+      "massG": 12,
+      "massBasis": "estimate",
+      "massGroup": "fixings",
+      "massNote": "38 mm POM side-release buckle."
+    },
+    {
+      "ref": "V-18",
+      "name": "Closure webbing",
+      "qty": 4,
+      "spec": "20 mm polyester, sealed ends",
+      "sourcing": "Commodity",
+      "unitCostAud": 0.34,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "160 mm per tail. Verified per metre. The 220 mm length is the drawing's strap length.",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "20 mm polyester webbing, 220 mm",
+          "aud": 0.34,
+          "basis": "verified",
+          "source": "Vardhman Threads, Polyester Light Duty Ribbed Webbing Black 20 mm x 10 m, A$15.60, read 2026-12-12; https://vardhman.com.au/polyester-light-duty-ribbed-webbing-black-20mm-x-1",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$15.60 / 10 m = A$1.56 per metre; 0.22 m x 1.56 = A$0.34 per strap; 4 straps = A$1.36"
+        }
+      ],
+      "massG": 3.2,
+      "massBasis": "estimate",
+      "massGroup": "fabric",
+      "massNote": "20 mm polyester tail, 160 mm."
+    },
+    {
+      "ref": "V-19",
+      "name": "Closure anchor plate",
+      "qty": 4,
+      "spec": "304 stainless, 1.2 mm, laser cut",
+      "sourcing": "Custom cut",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 10,
+      "note": "Cheap part, expensive failure if it tears out. Unquoted: a laser-cut stainless plate with rivets, no quote. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 3.6,
+      "massBasis": "computed",
+      "massGroup": "fixings",
+      "massNote": "25 × 15 × 1.2 mm 304 plate at 7.9 g/cm³."
+    },
+    {
+      "ref": "V-20",
+      "name": "Hem and neckline binder",
+      "qty": 1,
+      "spec": "Silicone binder tape",
+      "sourcing": "Catalogue",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 12,
+      "note": "One 2 m length. Unquoted: the drawing does not state the binder length, so no listing becomes a per-garment price. The tape is A$2.50/m at my sewing supplies, code SUP211-2-BLACK, read 2026-12-12. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "catalogue",
+      "massG": 6,
+      "massBasis": "estimate",
+      "massGroup": "fixings",
+      "massNote": "2 m of silicone binder tape."
+    },
+    {
+      "ref": "V-21",
+      "name": "Armhole binder",
+      "qty": 2,
+      "spec": "Silicone binder tape, wide",
+      "sourcing": "Catalogue",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 12,
+      "note": "Wider than the hem binder because the stress is higher. Unquoted: the drawing does not state the armhole binder length, so no listing becomes a per-garment price. The tape is A$2.50/m at my sewing supplies, code SUP211-2-BLACK, read 2026-12-12. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "catalogue",
+      "massG": 4,
+      "massBasis": "estimate",
+      "massGroup": "fixings",
+      "massNote": "Wider armhole binder, about 1.3 m."
+    },
+    {
+      "ref": "V-22",
+      "name": "Skin-contact liner patch",
+      "qty": 12,
+      "spec": "Cotton-elastane knit, die cut",
+      "sourcing": "Commodity",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 7,
+      "note": "Replaceable if it stains. Unquoted: the patch size is not stated, so the number of patches from one sheet is unknown. A 10 x 10 cm skin-safe silicone sheet is A$28.09 at MacMed, code FRES55502, read 2026-12-12. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "catalogue",
+      "massG": 1.5,
+      "massBasis": "estimate",
+      "massGroup": "fabric",
+      "massNote": "Die-cut cotton-elastane patch, 30 mm across."
+    },
+    {
+      "ref": "V-23",
+      "name": "Knit carrier panel",
+      "qty": 2,
+      "spec": "Recycled polyester-elastane, circular knit",
+      "sourcing": "Custom knit",
+      "unitCostAud": 6.27,
+      "costBasis": "verified",
+      "leadTimeDays": 21,
+      "note": "Carries the load so the gel does not have to. Verified per metre. The 0.66 m comes from the panel size on the drawing, not from a measurement. Must meet: 88% polyester, 12% spandex, 150 cm wide, 4-way stretch",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Polyester-elastane jersey, 0.66 m",
+          "aud": 6.27,
+          "basis": "verified",
+          "source": "Spotlight, product code BP80616930, plain recycled 150 cm jersey ilock fabric, A$19.00 per metre, read 2026-12-12; https://www.spotlightstores.com/en-au/p/plain-recycled-150-cm-jersey-ilock-fabric/BP80616930-dark-green",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one panel 538 x 330 mm takes 330 mm of length from 1500 mm wide fabric; 0.33 m x 19.00 = A$6.27 per panel; the bill carries 2 panels = A$12.54"
+        }
+      ],
+      "massG": 70,
+      "massBasis": "computed",
+      "massGroup": "fabric",
+      "massNote": "Cropped knit panel, about 0.2 m² of 350 g/m² polyester-elastane."
+    },
+    {
+      "ref": "V-24",
+      "name": "Silicone overmould",
+      "qty": 1,
+      "spec": "35A over the carrier, second shot",
+      "sourcing": "Custom cast",
+      "unitCostAud": 7.47,
+      "costBasis": "estimate",
+      "leadTimeDays": 28,
+      "note": "Process time and consumables, not material alone. Broken down: 60 g of silicone at the verified kit price plus 4 minutes at the published rate.",
+      "kind": "custom",
+      "price": [
+        {
+          "label": "Platinum-cure silicone, 35 Shore A, 60 g",
+          "aud": 5.21,
+          "basis": "verified",
+          "source": "Dalchem (Australia), Silastomer P35 addition-cure silicone, 5 kg kit A$434.50 including GST, read 2026-12-12",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "60 g x A$86.90/kg = A$5.21"
+        },
+        {
+          "label": "Overmould shot and trim",
+          "aud": 2.26,
+          "basis": "estimate",
+          "source": "Fair Work Pay Guide MA000010, C12 casual A$33.85/h, effective 1 July 2026, published 2026-07-28",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "4 min; 4 / 60 x 33.85 = A$2.26"
+        }
+      ],
+      "massG": 60,
+      "massBasis": "computed",
+      "massGroup": "gel",
+      "massNote": "Second-shot silicone over the carrier: 52 cm³ of 35A."
+    },
+    {
+      "ref": "V-25",
+      "name": "Cable channel tube",
+      "qty": 1,
+      "spec": "Silicone tube, 4 mm bore",
+      "sourcing": "Custom cast",
+      "unitCostAud": 2.73,
+      "costBasis": "estimate",
+      "leadTimeDays": 28,
+      "note": "Cast in place; a glued tube would fail at the first wash. Broken down: 12 g of silicone plus 3 minutes.",
+      "kind": "custom",
+      "price": [
+        {
+          "label": "Platinum-cure silicone, 35 Shore A, 12 g",
+          "aud": 1.04,
+          "basis": "verified",
+          "source": "Dalchem (Australia), Silastomer P35 addition-cure silicone, 5 kg kit A$434.50 including GST, read 2026-12-12",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "12 g x A$86.90/kg = A$1.04"
+        },
+        {
+          "label": "Tube cut and fit",
+          "aud": 1.69,
+          "basis": "estimate",
+          "source": "Fair Work Pay Guide MA000010, C12 casual A$33.85/h, effective 1 July 2026, published 2026-07-28",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "3 min; 3 / 60 x 33.85 = A$1.69"
+        }
+      ],
+      "massG": 12,
+      "massBasis": "computed",
+      "massGroup": "gel",
+      "massNote": "1.5 m of 4 mm bore tube, 1.5 mm wall: 10.4 cm³ of silicone."
+    },
+    {
+      "ref": "V-26",
+      "name": "Charge port plug",
+      "qty": 1,
+      "spec": "Silicone, tethered",
+      "sourcing": "Custom moulded",
+      "unitCostAud": 0.35,
+      "costBasis": "verified",
+      "leadTimeDays": 21,
+      "note": "Ships as a spare pair. Verified at Core Electronics. It is an insert, not a tethered cap. Must meet: fits a USB-C socket, silicone, 10 per pack",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Silicone USB-C dust insert",
+          "aud": 0.35,
+          "basis": "verified",
+          "source": "Core Electronics, SKU ADA4993, silicone USB C dust cover inserts 10 pack, A$3.50 inc GST, read 2026-12-12; https://core-electronics.com.au/silicone-usb-c-dust-cover-inserts-10-pack.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$3.50 / 10 = A$0.35 each; 1 x 0.35 = A$0.35"
+        }
+      ],
+      "massG": 3,
+      "massBasis": "estimate",
+      "massGroup": "fixings",
+      "massNote": "Tethered silicone charge plug."
+    },
+    {
+      "ref": "V-27",
+      "name": "Magnetic charger puck",
+      "qty": 1,
+      "spec": "5 V 1 A, USB-C inlet",
+      "sourcing": "Catalogue",
+      "unitCostAud": 16.45,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "Included in the pack, not in the vest. Verified at Dick Smith. The 5 mm pin gap must match the core pads; a different gap needs a different cable. Must meet: 2-pin pogo head, 5 V, USB-A inlet, 1 m",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Magnetic pogo charging cable, 1 m",
+          "aud": 16.45,
+          "basis": "verified",
+          "source": "Dick Smith (sold by Noco AU), SKU NCO-WT-POGO, watch 5 mm pin gap USB pogo pin magnetic charging cable, 1 metre, A$16.45, read 2026-12-12; https://www.dicksmith.com.au/da/buy/noco-au-watch-5mm-pin-gap-usb-pogo-pin-magnetic-charging-cable-1-metre-wt-pogo",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one cable at the listed price; 1 x 16.45 = A$16.45"
+        }
+      ],
+      "massG": 30,
+      "massBasis": "estimate",
+      "massGroup": "packaging",
+      "massNote": "Charger puck shipped in the pack, not worn."
+    },
+    {
+      "ref": "V-28",
+      "name": "Strap slider",
+      "qty": 1,
+      "spec": "POM tri-glide, 20 mm",
+      "sourcing": "Catalogue",
+      "unitCostAud": 0.55,
+      "costBasis": "verified",
+      "leadTimeDays": 10,
+      "note": " Verified at Cams Cords. Plastic, not metal. Must meet: 20 mm slots, 25 x 26 mm body, plastic",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Tri-glide, 20 mm, plastic",
+          "aud": 0.55,
+          "basis": "verified",
+          "source": "Cams Cords, Tri-Glide Black 20 mm, A$0.55 each inc GST, read 2026-12-12; https://www.camscords.com.au/products/tri-glide-black-20mm-type-2",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "1 x 0.55 = A$0.55"
+        }
+      ],
+      "massG": 2,
+      "massBasis": "estimate",
+      "massGroup": "fixings",
+      "massNote": "20 mm POM tri-glide."
+    },
+    {
+      "ref": "V-29",
+      "name": "Logo plate",
+      "qty": 1,
+      "spec": "In-mould decoration",
+      "sourcing": "Custom moulded",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 21,
+      "note": "Tooling shared with V-09. Unquoted: an in-mould logo plate, priced only with the tool. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 3,
+      "massBasis": "estimate",
+      "massGroup": "fixings",
+      "massNote": "In-mould logo plate."
+    },
+    {
+      "ref": "V-30",
+      "name": "PTFE thread",
+      "qty": 1,
+      "spec": "0.2 mm bonded filament",
+      "sourcing": "Catalogue",
+      "unitCostAud": 1.25,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "One spool does roughly 20 vests. Verified at Swift Supplies. The roll serves many garments, so this overstates the thread cost. Must meet: PTFE, 12 mm wide, 10 m, -268 to +260 C",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "PTFE thread seal tape, 12 mm x 10 m",
+          "aud": 1.25,
+          "basis": "verified",
+          "source": "Swift Supplies, SKU SWM000547B01V0001, PTFE thread seal tape 12 mm x 10 m, A$1.25 inc GST, read 2026-12-12; https://www.swiftsupplies.com.au/ptfe-thread-seal-tape-standard",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one roll at the listed price; 1 x 1.25 = A$1.25. The roll is the purchase unit; the thread used is not measured"
+        }
+      ],
+      "massG": 1,
+      "massBasis": "estimate",
+      "massGroup": "fixings",
+      "massNote": "Bonded PTFE filament used per garment."
+    },
+    {
+      "ref": "V-31",
+      "name": "Medical silicone adhesive",
+      "qty": 1,
+      "spec": "Addition-cure, 310 ml",
+      "sourcing": "Catalogue",
+      "unitCostAud": 32,
+      "costBasis": "verified",
+      "leadTimeDays": 10,
+      "note": "Enough for two garments at 44 832 mm² of lap each, segment joints included; the four-segment design changes the area, not the quantity. Verified at Sydney Tools. The old A$14.00 estimate was for 310 ml and was not a listing.",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Sikasil SG-20, 300 ml cartridge",
+          "aud": 32,
+          "basis": "verified",
+          "source": "Sydney Tools, Sika 535464 300 ml Sikasil SG20 glazing adhesive, A$32.00, read 2026-12-12; https://sydneytools.com.au/product/sika-535464-300ml-sikasil-sg20-glazing-adhesive-black",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one 300 ml cartridge at the listed price; 1 x 32.00 = A$32.00. The cartridge covers two garments at 44 832 mm2 of lap each"
+        }
+      ],
+      "massG": null,
+      "massBasis": "unknown",
+      "massGroup": "fixings",
+      "massNote": "A dispensed bead is a volume nobody has weighed. The bound of 30 g is a sixth of the 310 ml cartridge; the 20 832 mm² of segment lap adds 5.7 g of bead by calculation, leaving 24.3 g for the side seams and node seats inside the same ceiling.",
+      "massMaxG": 30,
+      "massMeasurement": {
+        "quantity": "Mass of adhesive dispensed per garment, weighed on the dispensers before and after a build",
+        "part": "the side-seam, segment-lap and node-seat beads on one size M garment",
+        "instrument": "0.01 g balance on the cartridge, or a cured coupon of the same bead",
+        "tolerance": "±2 g"
+      }
+    },
+    {
+      "ref": "V-32",
+      "name": "Conformal coating",
+      "qty": 1,
+      "spec": "Acrylic, 25 to 75 micrometre",
+      "sourcing": "Catalogue",
+      "unitCostAud": 30.65,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "Aerosol can covers 30 boards. Verified at Core Electronics. The bottle is the purchase unit and no per-board volume is stated. Must meet: IPC-CC-830B, UL 94V-0, xylene and toluene free",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "MG 419D acrylic conformal coating, 55 ml",
+          "aud": 30.65,
+          "basis": "verified",
+          "source": "Core Electronics, SKU CE05761, MG Chemicals 419D acrylic conformal coating II 55 ml, A$30.65 inc GST, read 2026-12-12; https://core-electronics.com.au/mg-chemicals-419c-acrylic-conformal-coating-ii-55ml.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one 55 ml bottle at the listed price; 1 x 30.65 = A$30.65. This is an upper bound: one bottle coats many boards, so the true per-garment cost is lower"
+        }
+      ],
+      "massG": 2,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "Acrylic coating on 12 node boards and the core board."
+    },
+    {
+      "ref": "V-33",
+      "name": "Thermal pad",
+      "qty": 1,
+      "spec": "Silicone gap pad, 1 mm",
+      "sourcing": "Catalogue",
+      "unitCostAud": 0.5,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "Die cut to the cell footprint. Verified at element14. The division is by area, from the pad size on the drawing. Must meet: silicone, 1 W/m.K, 1 mm thick",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Thermal gap pad, 20 x 20 x 1 mm",
+          "aud": 0.5,
+          "basis": "verified",
+          "source": "element14 Australia, order code 3518623, Wurth 40111010 thermal gap filler pad 100 x 100 x 1 mm, A$12.40 inc GST, read 2026-12-12; https://au.element14.com/wurth-elektronik/40111010/thermal-gap-filler-pad-silicone/dp/3518623",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$12.40 / 25 = A$0.50 for a 20 x 20 mm piece cut from a 100 x 100 mm pad"
+        }
+      ],
+      "massG": 2,
+      "massBasis": "computed",
+      "massGroup": "fixings",
+      "massNote": "1 mm gap pad cut to the cell footprint, 1 cm³ at 2.0 g/cm³."
+    },
+    {
+      "ref": "V-34",
+      "name": "Antenna flex",
+      "qty": 1,
+      "spec": "LDS flex, U.FL",
+      "sourcing": "Custom flex",
+      "unitCostAud": 4.6,
+      "costBasis": "verified",
+      "leadTimeDays": 18,
+      "note": "Tuned for the housing, so it must be re-cut for any case change. Verified at Core Electronics. A flex antenna, not a moulded LDS part. Must meet: 2.4 to 2.5 GHz, U.FL plug, adhesive backed",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "2.4 GHz flex antenna, U.FL, 100 mm",
+          "aud": 4.6,
+          "basis": "verified",
+          "source": "Core Electronics, SKU ADA2308, 2.4 GHz mini flexible WiFi antenna with uFL connector 100 mm, A$4.60 inc GST, read 2026-12-12; https://core-electronics.com.au/2-4ghz-mini-flexible-wifi-antenna-with-ufl-connector-100mm.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one antenna at the listed price; 1 x 4.60 = A$4.60"
+        }
+      ],
+      "massG": 1,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "LDS antenna flex with a U.FL plug."
+    },
+    {
+      "ref": "V-35",
+      "name": "Protection and monitoring IC",
+      "qty": 1,
+      "spec": "SOT-23 block plus NTC",
+      "sourcing": "Catalogue",
+      "unitCostAud": 2.9,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": " Verified at Zaitronics. It is a board, not a bare IC; the thermistor is still separate. Must meet: 1S, 3 A, over-charge 4.25 V, over-discharge 2.5 V",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "1S Li-ion protection board, 3 A",
+          "aud": 2.9,
+          "basis": "verified",
+          "source": "Zaitronics, SKU Z0117, 1S 3 A 3.7 V 18650 BMS protection board module, A$2.90 inc GST, read 2026-12-12; https://zaitronics.com.au/products/1s-3a-3-7v-18650-bms-li-ion-battery-charger-protection-board-module",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one board at the listed price; 1 x 2.90 = A$2.90"
+        }
+      ],
+      "massG": 0.5,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "Protection IC and NTC on a SOT-23 block."
+    },
+    {
+      "ref": "V-36",
+      "name": "Washing plug set",
+      "qty": 1,
+      "spec": "Two silicone plugs on a tether",
+      "sourcing": "Custom moulded",
+      "unitCostAud": 17.12,
+      "costBasis": "verified",
+      "leadTimeDays": 18,
+      "note": "The wash claim depends on this part being present. Verified at Westlab. The pack of 10 is the purchase unit. Must meet: silicone, ribbed, seals 6 to 10 mm bores",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Silicone stopper, medium, 10-pack",
+          "aud": 17.12,
+          "basis": "verified",
+          "source": "Westlab Australia, code 663-394, UNI-STOP silicone stoppers medium solid plus one hole 10 per pack, A$85.60 inc GST, read 2026-12-12; https://www.westlab.com.au/663-394-silicone-uni-stop-stopper-medium",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$85.60 / 10 = A$8.56 per stopper; the set is two plugs, so 2 x 8.56 = A$17.12"
+        }
+      ],
+      "massG": 4,
+      "massBasis": "estimate",
+      "massGroup": "fixings",
+      "massNote": "Two tethered silicone wash plugs."
+    },
+    {
+      "ref": "V-37",
+      "name": "Size and care label",
+      "qty": 1,
+      "spec": "Woven polyester, ISO 3758 symbols",
+      "sourcing": "Commodity",
+      "unitCostAud": 0.55,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": " Verified at Wattle Hill. A size label only; the care text is a second label. Must meet: double fold, soft satin, sew-in",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Woven satin size label, 10-pack",
+          "aud": 0.55,
+          "basis": "verified",
+          "source": "Wattle Hill Fabrics, SKU 9447, woven satin labels number sizing pack of 10, A$5.50, read 2026-12-12; https://www.wattlehillfabrics.com.au/woven-satin-labels-number-sizing-0000-to-20-pack-o~9447",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$5.50 / 10 = A$0.55; 1 x 0.55 = A$0.55"
+        }
+      ],
+      "massG": 1,
+      "massBasis": "estimate",
+      "massGroup": "packaging",
+      "massNote": "Woven size and care label."
+    },
+    {
+      "ref": "V-38",
+      "name": "Packaging set",
+      "qty": 1,
+      "spec": "Mailer, moulded pulp insert, dessicant",
+      "sourcing": "Packaging supplier",
+      "unitCostAud": 1.2,
+      "costBasis": "verified",
+      "leadTimeDays": 10,
+      "note": "Not worn: excluded from the worn mass and from the strap load. Verified at Neon Packaging. The pulp insert and the printed card are not in this price. Must meet: 290 x 330 x 100 mm, 200 gsm kraft, water resistant",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Kraft mailer satchel, small",
+          "aud": 1.2,
+          "basis": "verified",
+          "source": "Neon Packaging, SKU NE000493-F, kraft mailer satchel small 290 x 330 x 100 mm, A$1.20 inc GST, read 2026-12-12; https://www.neonpackaging.com.au/products/kraft-mailer-small",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one satchel at the listed price; 1 x 1.20 = A$1.20"
+        }
+      ],
+      "massG": 25,
+      "massBasis": "estimate",
+      "massGroup": "packaging",
+      "massNote": "Mailer and moulded pulp insert. Not worn."
+    }
+  ],
+  "totalCostAud": 341.93
+}
