@@ -64,7 +64,9 @@ import {
 import { groqReasoner, type ReasonFn } from "../src/core/engineering/InternalEngineeringReasoner.ts";
 import {
   applyLaneUse,
+  chooseLane,
   emptyLaneDay,
+  LANE_CANDIDATES,
   renderLaneNote,
   type LaneDay,
   type LaneUse,
@@ -185,6 +187,32 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
     options.persistRoot ?? path.join(adapter.workspaceRoot, ".lelu-runtime", "self-engineering"),
   );
   const copyFactory = createIsolatedCopyFactory({ adapter });
+  /*
+   * THE DAY'S LANE LEDGER (PART 13), KEYED BY MODEL (PART 15).
+   *
+   * One provider is not one budget: Groq's `openai/gpt-oss-120b` was spent
+   * while `qwen/qwen3.8-27b` had its own day. The ledger is a JSON file per day
+   * and a note beside it. The run reads it before it starts, and the status
+   * route reads it too so the page header prints the lane the loop chose
+   * (part 16) instead of the provider's default model.
+   */
+  const laneRoot = path.join(adapter.workspaceRoot, ".lelu-runtime", "self-engineering", "lanes");
+  const laneFile = (day: string): string => path.join(laneRoot, `${day}.json`);
+  const today = (): string => new Date(now()).toISOString().slice(0, 10);
+  const readLaneDay = (day = today()): LaneDay => {
+    try {
+      const parsed = JSON.parse(readFileSync(laneFile(day), "utf8")) as LaneDay;
+      return parsed.day === day && parsed.lanes ? parsed : emptyLaneDay(day);
+    } catch {
+      return emptyLaneDay(day);
+    }
+  };
+  const writeLaneUse = (use: LaneUse): void => {
+    const day = applyLaneUse(readLaneDay(use.day), use);
+    mkdirSync(laneRoot, { recursive: true });
+    writeFileSync(laneFile(use.day), `${JSON.stringify(day, null, 1)}\n`);
+    writeFileSync(path.join(laneRoot, `${use.day}.md`), renderLaneNote(day));
+  };
 
   // WHY THIS IS HERE: the Node server loads .env.local into process.env at
   // startup, but the Vite dev server parses it into its own `env` object and
@@ -271,6 +299,15 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
               }
             }
             const groq = resolveProviderCredentials("groq");
+            /*
+             * THE HEADER PRINTS THE LANE THE LOOP CHOSE (PART 16).
+             *
+             * Part 15's page header said `reasoning openai/gpt-oss-120b` — the
+             * provider's default — while the run spent its tokens on
+             * `qwen/qwen3.8-27b`. The status route reads the same day ledger the
+             * run reads and answers with the same choice.
+             */
+            const laneChoice = chooseLane(readLaneDay(), LANE_CANDIDATES, now());
             send(res, {
               ok: true,
               runtime: adapter.runtime,
@@ -281,9 +318,27 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
                 // Names only: never the value, never its length.
                 configured: groq.state === "configured",
                 credentials: groq.credentials.length,
-                model: resolveModel("groq"),
+                model: laneChoice.ok ? laneChoice.model : resolveModel("groq"),
+                defaultModel: resolveModel("groq"),
                 paidProvidersUsed: [],
               },
+              lane: laneChoice.ok
+                ? {
+                    ok: true,
+                    provider: laneChoice.provider,
+                    model: laneChoice.model,
+                    reason: laneChoice.reason,
+                    room: laneChoice.room,
+                    waitSeconds: 0,
+                  }
+                : {
+                    ok: false,
+                    provider: null,
+                    model: null,
+                    reason: laneChoice.reason,
+                    room: null,
+                    waitSeconds: laneChoice.waitSeconds,
+                  },
               workflow: {
                 steps: ["receive", "inspect", "analyse", "propose", "stage", "syntax", "test", "typecheck", "revise", "diff", "request-approval", "apply", "commit"],
                 // H1.21H: `/apply` writes the approved change and commits it.
@@ -398,31 +453,6 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
              * produced `baseHashes: {}` and could never be applied.
              */
             const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
-            /*
-             * THE DAY'S LANE LEDGER (PART 13), KEYED BY MODEL (PART 15).
-             *
-             * One provider is not one budget: Groq's `openai/gpt-oss-120b` was
-             * spent while `qwen/qwen3.8-27b` had its own day. The ledger is a
-             * JSON file per day and a note beside it; the loop reads it BEFORE it
-             * starts, so the model is chosen by the numbers and not by a person.
-             */
-            const laneRoot = path.join(adapter.workspaceRoot, ".lelu-runtime", "self-engineering", "lanes");
-            const laneFile = (day: string): string => path.join(laneRoot, `${day}.json`);
-            const today = (): string => new Date(now()).toISOString().slice(0, 10);
-            const readLaneDay = (day = today()): LaneDay => {
-              try {
-                const parsed = JSON.parse(readFileSync(laneFile(day), "utf8")) as LaneDay;
-                return parsed.day === day && parsed.lanes ? parsed : emptyLaneDay(day);
-              } catch {
-                return emptyLaneDay(day);
-              }
-            };
-            const writeLaneUse = (use: LaneUse): void => {
-              const day = applyLaneUse(readLaneDay(use.day), use);
-              mkdirSync(laneRoot, { recursive: true });
-              writeFileSync(laneFile(use.day), `${JSON.stringify(day, null, 1)}\n`);
-              writeFileSync(path.join(laneRoot, `${use.day}.md`), renderLaneNote(day));
-            };
             const run = async (): Promise<InternalRunResult> =>
               runInternalEngineering(objective, {
                 copyFactory,
@@ -667,7 +697,8 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
               send(res, { ok: false, error: outcome.detail, refused: outcome.refused ?? null, applied: [] }, 409);
               return;
             }
-            const tests = (stored.checks ?? []).find((check) => String(check.name) === "test");
+            /* PART 16: the LAST test check is the final round, not the first failed one. */
+            const tests = [...(stored.checks ?? [])].reverse().find((check) => String(check.name) === "test");
             const commit = commitAppliedRun({
               workspaceRoot: adapter.workspaceRoot,
               paths: outcome.applied,

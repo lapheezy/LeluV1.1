@@ -1,0 +1,14 @@
+▶ normalizePath resolves .. segments correctly
+  ✔ resolves a/b/../c to a/c (0.627251ms)
+  ✔ clamps ../etc to empty (root) (0.149331ms)
+  ✔ resolves a/.. to empty (root) (0.1177ms)
+  ✔ resolves a/b/c/../.. to a (0.13983ms)
+✔ normalizePath resolves .. segments correctly (2.085973ms)
+ℹ tests 4
+ℹ suites 1
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109.930247

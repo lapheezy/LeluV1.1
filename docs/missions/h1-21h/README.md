@@ -273,6 +273,30 @@ The same three edits without the no-op returned `ok: true` and both files; the s
 
 **No proof.** There is no red run, no green run, no mutation run and no checks picture, because no diff and no check ever existed. `part15-step1-her-run.png` and `part15-step2-run-framed.png` are the run and its failure.
 
+## Part 16 — the lane sizes the ask, the window finds the function, her task landed
+
+**The output budget is lane-aware.** `laneBudget` reads the chosen lane's own numbers: OpenRouter's 402 "can only afford 848" (parsed as `affordableTokens`) and Groq's tokens-per-day remainder (`Limit 200000, Used 199921` → 79). A smaller affordance caps `max_tokens` and the file characters in proportion and turns off the whole-file ask; `ask()` clamps every ask to the lane cap; the run records `lane.budget`. `budgetedWindows` sends a whole small file only when the lane allows it and the file fits the prompt share. `tests/h1-21h-part16-budget.test.ts` pins the 848 and 79 cases, the default ask, and the window.
+
+**The window contains the function the objective names.** The window now sees her own issue and plan as well as the goal; `numberedWindow` anchors on a top-level declaration named in that text when no line is named; `declarationSources` searches the sources for the declaration her statement names and reads the file that holds it (`source.searched`). `tests/h1-21h-part16-budget.test.ts` pins that the named declaration is sent (line 57 of a 288-line file, not lines 83-165) and that the file declaring `normalizePath` is found from her statement.
+
+**The header prints the chosen lane.** The status route reads today's ledger and runs `chooseLane`; the page shows `loop ready · identity · reasoning Groq qwen/qwen3.8-27b` instead of the default `openai/gpt-oss-120b` (`part16-step1-run.png`).
+
+**Her behaviour task landed.** First run `internal-mxrnah3y-cpeny8` selected `SandboxRuntime.ts` and stopped with "normalizePath … is in a module whose source is not included"; the declaration code search was added. Run **`internal-mxrnebdh-pq9l60`**, lane `Groq qwen/qwen3.8-27b` (`lane.chosen` room: 3513 tokens used today, 2 answered, 0 refused), prompt 11,509 chars / max 6,000 tokens, finish `stop`. She chose `src/core/engineering/SandboxFS.ts`: *"The normalizePath function in SandboxFS.ts returns an empty string whenever ANY path segment is '..', which incorrectly rejects legitimate paths like 'a/b/../c' that should resolve to 'a/c'."* She rewrote `normalizePath` with a stack (first round test failed on the root clamp; revision 1 fixed it) and rewrote `tests/SandboxFS.normalizePath.test.ts` (4 tests). Checks in the isolated copy: syntax exit 0, test passed in 561 ms, typecheck exit 0 (round 2). The owner pressed **Approve and apply 2 file(s)** once; the app applied and committed **`cbf1d0aa`**, author `LÉLU Engineering <engineering@lelu.local>`, 2 files, +23/−23, `Approval: local-dev:owner (local-development, ui-press)`.
+
+**The proof, real commands and exit codes** (`logs/`, committed with `git add -f`):
+
+| Run | Command | Result |
+|---|---|---|
+| red | her test on the old code | exit 1, 2 pass, 2 fail (`logs/part16-red.txt`) |
+| green | her test on her change | exit 0, 4 pass, 0 fail (`logs/part16-green.txt`) |
+| mutation | her test on `resolved.pop()` changed to `resolved.push(part)` | exit 1 (`logs/part16-mutation.txt`) |
+
+**Tests and typecheck.** `logs/part16-tests.txt`: 30 tests, 30 pass, 0 fail (h1-21h-part16-budget, part15-lane, part13-record, h1-10-mutation); `logs/part16-tsc.txt`: exit 0.
+
+**Pictures.** `part16-step1-run.png` (full page: loop state `reasoning Groq qwen/qwen3.8-27b`, awaiting approval, run card with her statement and two files), `part16-step2-header.png` (page header), `part16-step3-run-card.png`, `part16-step4-her-diff.png` (her diff), `part16-step5-checks-framed.png` (the checks section alone), `part16-step6-commit.png` (applied and committed `cbf1d0aa`), `part16-step7-applied-full.png`. No provider refusal occurred in part 16 (day ledger 2026-12-17: 5 answered, 0 refused).
+
+**Honest faults left in the record.** (1) The page picked the FIRST `check.test-acceptance` record and showed round 1's refusal while the run was awaiting approval; fixed after the screenshot, so `part16-step5-checks-framed.png` still reads `no-test-file` at the bottom while the final record is `4 added assertion(s) at the top level of a test`. (2) The apply route took the first `test` check for the commit message, so `cbf1d0aa`'s message says `test failed`; the route takes the last check now. (3) Her rewrite of the test file removed the old tests; `normalizePath("a\\..\\b")` now returns `"b"` instead of `""`, and the acceptance gate accepted the rewrite as 4 added assertions.
+
 ## Why `outfit-switching` is red
 
 It is not her code: the test file does not import `OpenCodeBackend`, and it passes 3/3 at `8381f7f2`. It fails twice in a row now, and the cause is the file the running app writes: `leluverse/assets/characters/lelu_character/manifests/live-state.json`. Move that file away and it passes 3/3; put it back and it fails. The test reads mutable runtime state, so it is not hermetic.

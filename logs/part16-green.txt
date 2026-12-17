@@ -1,0 +1,17 @@
+# PART 16 GREEN RUN — her test on HER change (both files from run internal-mxrnebdh-pq9l60)
+$ npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/SandboxFS.normalizePath.test.ts
+▶ normalizePath resolves .. segments correctly
+  ✔ resolves a/b/../c to a/c (0.682711ms)
+  ✔ clamps ../etc to empty (root) (0.13936ms)
+  ✔ resolves a/.. to empty (root) (0.11008ms)
+  ✔ resolves a/b/c/../.. to a (0.10016ms)
+✔ normalizePath resolves .. segments correctly (2.028903ms)
+ℹ tests 4
+ℹ suites 1
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.304808
+EXIT_CODE=0

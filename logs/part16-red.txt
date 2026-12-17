@@ -1,0 +1,64 @@
+# PART 16 RED RUN — her test on the OLD code (HEAD src/core/engineering/SandboxFS.ts)
+$ npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/SandboxFS.normalizePath.test.ts
+▶ normalizePath resolves .. segments correctly
+  ✖ resolves a/b/../c to a/c (2.159363ms)
+  ✔ clamps ../etc to empty (root) (2.744644ms)
+  ✔ resolves a/.. to empty (root) (0.15188ms)
+  ✖ resolves a/b/c/../.. to a (0.30583ms)
+✖ normalizePath resolves .. segments correctly (6.557039ms)
+ℹ tests 4
+ℹ suites 1
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.675511
+
+✖ failing tests:
+
+test at tests/SandboxFS.normalizePath.test.ts:1:197
+✖ resolves a/b/../c to a/c (2.159363ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'a/c'
+  
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/tests/SandboxFS.normalizePath.test.ts:7:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'a/c',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/SandboxFS.normalizePath.test.ts:1:444
+✖ resolves a/b/c/../.. to a (0.30583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'a'
+  
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/tests/SandboxFS.normalizePath.test.ts:16:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'a',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT_CODE=1

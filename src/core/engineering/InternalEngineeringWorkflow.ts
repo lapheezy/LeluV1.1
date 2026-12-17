@@ -37,7 +37,7 @@
  */
 
 import type { ReasonFn, ReasonResult } from "./InternalEngineeringReasoner.ts";
-import { chooseLane, emptyLaneDay, LANE_CANDIDATES, type LaneDay, type LaneUse } from "./LaneLedger.ts";
+import { chooseLane, emptyLaneDay, laneBudget, LANE_CANDIDATES, type LaneBudget, type LaneDay, type LaneUse } from "./LaneLedger.ts";
 import { verifyChangedTestAssertions } from "./TestAcceptance.ts";
 
 export type AttributionActor =
@@ -576,14 +576,17 @@ export function numberedWindow(
     );
     symbolLine = lines.findIndex((line) => declaration.test(line));
   }
+  const namedBlock = namedLine < 0 && symbolLine < 0 ? focusNamesDeclaration(focus, content) : null;
   const anchor =
     namedLine >= 0 && namedLine < totalLines
       ? namedLine
       : symbolLine >= 0
         ? symbolLine
-        : hits.length > 0
-          ? hits[Math.floor(hits.length / 2)]
-          : 0;
+        : namedBlock !== null
+          ? namedBlock
+          : hits.length > 0
+            ? hits[Math.floor(hits.length / 2)]
+            : 0;
   /**
    * A RELATIVE ANCHOR NARROWS THE WINDOW.
    *
@@ -603,6 +606,63 @@ export function numberedWindow(
     .map((line, index) => `${from + index + 1}| ${line}`)
     .join("\n");
   return { text, from: from + 1, to: to + 1, totalLines };
+}
+
+/**
+ * THE DECLARATION THE OBJECTIVE NAMES, WHEN IT NAMES NO LINE (PART 16).
+ *
+ * A generic goal has no line number, so the anchor was the median keyword hit —
+ * a blind slice: LÉLU named `normalizePath` at line 57 of `SandboxFS.ts` and
+ * the window was lines 83-165, which did not contain it. A top-level function
+ * the objective (or her own statement of the defect) names is a location, not a
+ * keyword coincidence, so its first line anchors the window.
+ *
+ * Returns the 0-based index of the declaration's first line, or null.
+ */
+export function focusNamesDeclaration(focus: string, content: string): number | null {
+  const words = new Set(focus.match(/[A-Za-z_$][\w$]{3,}/g) ?? []);
+  if (words.size === 0) return null;
+  const block = declaredBlocks(content).find((candidate) => words.has(candidate.name));
+  return block ? block.from - 1 : null;
+}
+
+/**
+ * THE FILES THAT DECLARE A NAME HER OWN STATEMENT USES (PART 16).
+ *
+ * Measured: after the window fix LÉLU selected `SandboxRuntime.ts`, then stated
+ * in her plan that the defect is in `normalizePath` in `SandboxFS.ts`, which was
+ * not in the window — so she stopped with "I cannot make a targeted fix to code
+ * I cannot see". A named function is the code search the objective implies:
+ * every source file is checked for a declaration of a distinctive name in the
+ * statement (camelCase, an acronym, an underscore, or a backticked word), or a
+ * file whose own name is that word. Returns the path and the name for each hit.
+ */
+export function declarationSources(
+  statement: string,
+  files: Readonly<Record<string, string>>,
+): Array<{ path: string; name: string }> {
+  const spans = statement.match(/`[^`]+`/g) ?? [];
+  const names = [...new Set(statement.match(/[A-Za-z_$][\w$]{2,}/g) ?? [])].filter(
+    (token) =>
+      /[a-z][A-Z]/.test(token) ||
+      /[A-Z]{2,}/.test(token) ||
+      token.includes("_") ||
+      spans.some((span) => span.includes(token)),
+  );
+  if (names.length === 0) return [];
+  const found: Array<{ path: string; name: string }> = [];
+  for (const [path, content] of Object.entries(files)) {
+    const base = (path.split("/").pop() ?? "").replace(/\.tsx?$/, "");
+    for (const name of names) {
+      const escaped = name.replace(/\$/g, "\\$");
+      const declares = new RegExp(
+        `^\\s*(?:export\\s+)?(?:default\\s+)?(?:declare\\s+)?(?:async\\s+)?(?:function|const|let|var|class|interface|type|enum)\\s+${escaped}\\b`,
+        "m",
+      ).test(content);
+      if (declares || base === name) found.push({ path, name });
+    }
+  }
+  return found;
 }
 
 /**
@@ -1914,6 +1974,15 @@ export function budgetedWindows(
    * copy of the whole function to hand back, so the caller can switch it off.
    */
   includeWhole = true,
+  /**
+   * Whether the lane can afford a whole-file ask (part 16).
+   *
+   * A whole 288-line file plus hidden reasoning exceeded the 6,000-token answer,
+   * so when the lane cannot afford the full ask this is false and the objective-{
+   * relevant window is sent instead of the whole file. Even when it is true, a
+   * file longer than its share of the prompt is windowed, never sent whole.
+   */
+  wholeFileAllowed = true,
 ): string[] {
   if (paths.length === 0) return [];
   const share = Math.max(2_000, Math.floor(budget / paths.length));
@@ -2003,7 +2072,7 @@ export function budgetedWindows(
        * then nothing is guessed about which part of it matters.
        */
       const namesALine = /\b(?:line|lines)\s+\d+/i.test(objective);
-      if (includeWhole && !namesALine && view.totalLines <= 320) {
+      if (includeWhole && wholeFileAllowed && !namesALine && view.totalLines <= 320 && content.length <= share) {
         return (
           `${lead}\n=== ${path} (${view.totalLines} lines, all of them: the objective names no line in this file) ===\n` +
           allLines.map((text, index) => `${index + 1}| ${text}`).join("\n")
@@ -2103,6 +2172,9 @@ export async function runInternalEngineering(
     }
   };
 
+  /* The chosen lane's output cap, set below once the ledger is read. */
+  let laneCap: number | null = null;
+
   const ask = async (
     purpose: ModelReplyRecord["purpose"],
     request: Parameters<ReasonFn>[0],
@@ -2111,7 +2183,11 @@ export async function runInternalEngineering(
     // check here lets the type narrow without an assertion.
     if (!reason) return { ok: false, text: "", provider: "none", model: "none", durationMs: 0, error: "no reasoner" };
     /* The model the ledger chose, on every ask this run makes. */
-    const routed = laneModel ? { ...request, model: laneModel } : request;
+    const routed = laneModel ? { ...request, model: laneModel } : { ...request };
+    /* The lane's own affordance caps every ask (part 16). */
+    if (laneCap !== null && typeof routed.maxTokens === "number") {
+      routed.maxTokens = Math.min(routed.maxTokens, laneCap);
+    }
     let reply = await reason(routed);
     noteLane(purpose, routed, reply);
     /*
@@ -2214,7 +2290,8 @@ export async function runInternalEngineering(
    * first, so pinning an OpenRouter model onto a Groq ask would refuse. When the
    * choice is not Groq the model is left to the provider's default.
    */
-  const laneChoice = chooseLane(deps.laneDay?.() ?? emptyLaneDay(new Date(now()).toISOString().slice(0, 10)), LANE_CANDIDATES, now());
+  const laneDay = deps.laneDay?.() ?? emptyLaneDay(new Date(now()).toISOString().slice(0, 10));
+  const laneChoice = chooseLane(laneDay, LANE_CANDIDATES, now());
   if (!laneChoice.ok) {
     record({ actor: "lelu-reasoning", action: "lane.refused", detail: laneChoice.reason });
     return result({
@@ -2230,10 +2307,31 @@ export async function runInternalEngineering(
     });
   }
   const laneModel = laneChoice.provider === "Groq" ? laneChoice.model : null;
+  /*
+   * THE ASK AND THE WINDOW ARE SIZED TO WHAT THIS LANE CAN AFFORD (PART 16).
+   *
+   * Part 15 asked for a fixed 6,000 output tokens on every lane: Groq qwen
+   * spent all of it on hidden reasoning (empty choice, finish_reason length)
+   * and OpenRouter answered 402 "can only afford 848". The ledger and the
+   * lane's own refusal numbers now size both the max_tokens and the file
+   * characters, and a smaller affordance turns off the whole-file ask.
+   */
+  const laneAllotment: LaneBudget = laneBudget(laneDay, laneChoice.provider, laneChoice.model, {
+    outputTokens: IMPLEMENTATION_OUTPUT_TOKENS,
+    promptChars: Math.max(2_500, IMPLEMENTATION_CONTEXT_CHARS),
+  });
+  laneCap = laneAllotment.outputTokens;
   record({
     actor: "lelu-reasoning",
     action: "lane.chosen",
     detail: `${laneChoice.reason} Chosen for this run.`,
+    provider: laneChoice.provider,
+    model: laneChoice.model,
+  });
+  record({
+    actor: "lelu-reasoning",
+    action: "lane.budget",
+    detail: `${laneChoice.provider} ${laneChoice.model}: ${laneAllotment.reason}; whole-file ask ${laneAllotment.wholeFile ? "allowed" : "not allowed"}.`,
     provider: laneChoice.provider,
     model: laneChoice.model,
   });
@@ -2512,6 +2610,57 @@ export async function runInternalEngineering(
 
     const issue = typeof picked.issue === "string" ? picked.issue : "";
     const analysisPlan = typeof picked.plan === "string" ? picked.plan : "";
+    /**
+     * THE WINDOW SEES HER OWN STATEMENT, NOT ONLY THE GOAL (PART 16).
+     *
+     * A generic goal names no line and no function, so the window anchored on
+     * the median word hit and gave a blind slice (lines 83-165 of SandboxFS.ts
+     * when she had named `normalizePath`). Her issue and plan are her words
+     * about the same defect: the window uses them to find the declaration the
+     * work is about. Nothing is added by hand.
+     */
+    const windowObjective = [trimmedObjective, issue, analysisPlan]
+      .filter((part) => part.trim().length > 0)
+      .join("\n\n");
+    /*
+     * THE FILE THAT DECLARES THE NAME HER STATEMENT USES IS READ (PART 16).
+     *
+     * The selection step can pick a neighbouring file; her own issue and plan
+     * then name the function and the file the defect is really in. A named
+     * function is the code search the objective implies, so the sources are
+     * searched for its declaration and the file that holds it is read (up to
+     * the run's file limit), so the code the objective names is never left out
+     * of the window.
+     */
+    if (filesInspected.length < maxFiles) {
+      const foundNames = new Set<string>();
+      const foundFiles: string[] = [];
+      for (const path of sources) {
+        if (filesInspected.includes(path)) continue;
+        const text = await workingCopy.read(path);
+        if (text === null) continue;
+        const hits = declarationSources(windowObjective, { [path]: text });
+        if (hits.length === 0) continue;
+        for (const hit of hits) foundNames.add(hit.name);
+        if (!foundFiles.includes(path)) foundFiles.push(path);
+      }
+      const wantedDecl = foundFiles.slice(0, Math.max(0, maxFiles - filesInspected.length));
+      for (const path of wantedDecl) {
+        const text = await workingCopy.read(path);
+        if (text === null) continue;
+        originals[path] = text;
+        filesInspected.push(path);
+      }
+      if (wantedDecl.length > 0) {
+        record({
+          actor: "lelu-tool-execution",
+          action: "source.searched",
+          detail:
+            `Her own statement names ${[...foundNames].slice(0, 6).join(", ") || "a declaration"}; ` +
+            `the code search found it in ${wantedDecl.join(", ")}; read that file into the window.`,
+        });
+      }
+    }
     const candidateTests = stringList(picked.tests).filter((path) => TEST_FILE_PATTERN.test(path));
 
     /**
@@ -2758,7 +2907,7 @@ export async function runInternalEngineering(
          * named line), which is what a repair needs and a third of the bytes a
          * whole 207-line test would add.
          */
-        ...budgetedWindows(paths, { ...originals, ...objectiveTests }, objective, budget),
+        ...budgetedWindows(paths, { ...originals, ...objectiveTests }, windowObjective, budget, true, laneAllotment.wholeFile),
         ...(newTargets.length > 0
           ? [
               "",
@@ -2800,7 +2949,7 @@ export async function runInternalEngineering(
       ].join("\n"),
       });
 
-    let implementation = await askImplementation(filesInspected, IMPLEMENTATION_CONTEXT_CHARS);
+    let implementation = await askImplementation(filesInspected, laneAllotment.promptChars);
     if (!implementation.ok && isContextOverflow(implementation)) {
       // A 413 is recoverable: the selected files stay, the context shrinks.
       record({
@@ -2812,7 +2961,7 @@ export async function runInternalEngineering(
       });
       implementation = await askImplementation(
         filesInspected.slice(0, 1),
-        Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)),
+        Math.max(2_500, Math.floor(laneAllotment.promptChars / 3)),
       );
     }
     if (!implementation.ok) {
@@ -2994,7 +3143,7 @@ export async function runInternalEngineering(
         });
         Object.assign(originals, extra);
         for (const path of readNow) if (!filesInspected.includes(path)) filesInspected.push(path);
-        const second = await askImplementation(filesInspected, IMPLEMENTATION_CONTEXT_CHARS);
+        const second = await askImplementation(filesInspected, laneAllotment.promptChars);
         if (second.ok) {
           implementation = second;
           const secondAnswer = extractJsonObject(second.text);
@@ -3415,11 +3564,11 @@ export async function runInternalEngineering(
            * that block; the anchored windows below already show the lines the
            * check named, which is what a repair needs.
            */
-          ...budgetedWindows(Object.keys(current), current, objective, budget, false),
+          ...budgetedWindows(Object.keys(current), current, windowObjective, budget, false),
           // The anchored windows are the most valuable part of a repair, so they
           // are added only to the full-budget request; the reduced retry keeps
           // room for them by citing the failure text alone.
-          ...(budget >= IMPLEMENTATION_CONTEXT_CHARS
+          ...(budget >= laneAllotment.promptChars
             ? Object.keys(current).flatMap((path) =>
                 (failureAnchors.get(path) ?? []).slice(0, 3).map((line) => {
                   const around = windowAroundLine(current[path], line, 50);
@@ -3465,14 +3614,14 @@ export async function runInternalEngineering(
         });
       };
 
-      let revision = await askRevision(IMPLEMENTATION_CONTEXT_CHARS);
+      let revision = await askRevision(laneAllotment.promptChars);
       if (!revision.ok && isContextOverflow(revision)) {
         record({
           actor: "lelu-reasoning",
           action: "reasoning.retried",
           detail: `The revision request was refused for size (${(revision.error ?? "").slice(0, 180)}); retrying with a third of the context.`,
         });
-        revision = await askRevision(Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)));
+        revision = await askRevision(Math.max(2_500, Math.floor(laneAllotment.promptChars / 3)));
       }
       /*
        * A starved or empty reply is a budget problem: ask again with a smaller
@@ -3496,7 +3645,7 @@ export async function runInternalEngineering(
           action: "reasoning.narrowed",
           detail: `The revision reply was empty (${starved.slice(0, 180)}) with the budget sized from its prompt; retrying the same one-edit ask with 3,000 more tokens.`,
         });
-        revision = await askRevision(Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)), true, 3_000);
+        revision = await askRevision(Math.max(2_500, Math.floor(laneAllotment.promptChars / 3)), true, 3_000);
         record({
           actor: "lelu-reasoning",
           action: revision.ok ? "change.revised" : "reasoning.failed",
@@ -3556,7 +3705,7 @@ export async function runInternalEngineering(
           action: "reasoning.narrowed",
           detail: `The revision was cut off at ${revision.usage?.completionTokens ?? "unknown"} completion tokens with no complete edit; retrying with one edit and a smaller budget.`,
         });
-        revision = await askRevision(Math.max(2_500, Math.floor(IMPLEMENTATION_CONTEXT_CHARS / 3)), true);
+        revision = await askRevision(Math.max(2_500, Math.floor(laneAllotment.promptChars / 3)), true);
         if (!revision.ok) {
           return result({
             status: "failed",

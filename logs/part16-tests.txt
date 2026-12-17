@@ -1,0 +1,81 @@
+▶ normalizePath resolves .. segments correctly
+  ✔ resolves a/b/../c to a/c (0.710101ms)
+  ✔ clamps ../etc to empty (root) (0.14376ms)
+  ✔ resolves a/.. to empty (root) (0.10116ms)
+  ✔ resolves a/b/c/../.. to a (0.09619ms)
+✔ normalizePath resolves .. segments correctly (2.095633ms)
+▶ line-addressed edits
+  ✔ replaces exactly the named range and leaves every other line untouched (2.762554ms)
+  ✔ deletes a range when replaceLines is empty (0.498201ms)
+  ✔ refuses a range outside the file and shows the real numbered lines (0.569741ms)
+  ✔ refuses an edit built against stale source instead of applying it in the wrong place (0.14381ms)
+  ✔ refuses a replacement that re-imports a module the file already imports (0.241871ms)
+  ✔ refuses a range too large to review (1.051001ms)
+  ✔ applies a line edit and a new file in one set (1.849933ms)
+✔ line-addressed edits (8.426201ms)
+▶ exact anchors (kept strict)
+  ✔ still refuses an anchor that matches nothing, and quotes the closest real lines (0.48764ms)
+  ✔ refuses an anchor that matches twice, naming the ambiguity (0.324571ms)
+✔ exact anchors (kept strict) (1.230232ms)
+▶ numbered windows
+  ✔ numbers the file's real lines and centres the window on the objective (3.002384ms)
+✔ numbered windows (3.107134ms)
+▶ lines the objective did not name
+  ✔ reports the comment she removed although the objective asked for one declaration (1.189232ms)
+  ✔ reports nothing when every changed line is one the objective names (0.806621ms)
+✔ lines the objective did not name (3.399715ms)
+▶ the acceptance gate with the comment kept
+  ✔ still accepts the change as suppression-removed, with the typecheck as its proof (0.855351ms)
+✔ the acceptance gate with the comment kept (1.111252ms)
+▶ the lane ledger
+  ✔ reads the used, the limit and the wait from the refusal itself (0.913861ms)
+  ✔ counts the day's use and says which lane has room (0.699901ms)
+✔ the lane ledger (1.832402ms)
+▶ the ledger keeps one budget per model
+  ✔ does not let one model's refusal close another model on the same provider (1.685762ms)
+✔ the ledger keeps one budget per model (2.538554ms)
+▶ chooseLane
+  ✔ picks qwen when gpt-oss-120b is spent and qwen has room (0.702521ms)
+  ✔ prefers the default model when it is the one with room (0.14641ms)
+  ✔ refuses to start and states the seconds when nothing has room (0.274041ms)
+  ✔ counts the wait from a limit that is still in the future (0.25985ms)
+✔ chooseLane (1.828832ms)
+▶ the refusal's own budget numbers
+  ✔ reads what OpenRouter's 402 says the key can still afford (0.790661ms)
+✔ the refusal's own budget numbers (1.575703ms)
+▶ the output budget is lane-aware
+  ✔ sizes the ask to the 848 tokens OpenRouter said it can afford (0.796141ms)
+  ✔ sizes the ask to the tokens a Groq refusal says are left today (0.16305ms)
+  ✔ keeps the default ask on a lane that stated no smaller affordance (0.16351ms)
+✔ the output budget is lane-aware (1.350232ms)
+▶ the window contains the function the objective names
+  ✔ anchors on the named declaration when no line is named (4.226265ms)
+  ✔ sends the named declaration instead of a blind slice (part 15: lines 83-165) (4.918497ms)
+  ✔ finds the file that declares the function her own statement names (1.006481ms)
+  ✔ keeps the old blind slice when the objective names nothing in the file (1.295992ms)
+✔ the window contains the function the objective names (11.792045ms)
+▶ the window fits the lane's budget
+  ✔ does not send a whole 288-line file when the lane cannot afford a whole-file ask (1.629653ms)
+  ✔ sends a whole small file only when the lane allows it and the file fits the share (1.035511ms)
+✔ the window fits the lane's budget (2.801564ms)
+[perf] APP_START @ 2408ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ every capability claim names implementation and verification that exist (1.075611ms)
+✔ a capability with no evidence cannot be called operational (4.637716ms)
+✔ a resolved limitation retires its recommendation and keeps its record (3.313444ms)
+✔ reconciliation is idempotent: a second pass changes nothing (1.805173ms)
+✔ duplicate recommendations collapse, the oldest keeps the work (1.663932ms)
+✔ a verified improvement is not outstanding; a regression reopens it (3.403365ms)
+✔ the self-model no longer reports limitations the system resolved (0.944021ms)
+✔ the journal is development memory: missions, commits and evidence (0.22927ms)
+✔ her answers agree with the registry, the journal and the queue (1.986522ms)
+✔ a stale proposal cannot be resurrected by re-deriving its status (0.206671ms)
+✔ the improvement cycle runs identify → reassess and executes nothing when unasked (30.643341ms)
+ℹ tests 45
+ℹ suites 13
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3258.19502

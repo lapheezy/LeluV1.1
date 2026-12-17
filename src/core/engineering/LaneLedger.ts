@@ -49,6 +49,8 @@ export interface LaneSummary {
   /** The lane's own numbers from its refusal: what it used and what its day is. */
   usedTokens: number | null;
   limitTokens: number | null;
+  /** What the refusal said this key can still afford, in tokens (OpenRouter's 402 says so). */
+  affordableTokens?: number | null;
 }
 
 export interface LaneDay {
@@ -91,9 +93,20 @@ export function emptyLaneDay(day: string): LaneDay {
 export function parseLaneRefusal(
   detail: string,
   at = Date.now(),
-): { used: number | null; limit: number | null; waitSeconds: number | null; limitedUntil: string | null } {
+): {
+  used: number | null;
+  limit: number | null;
+  affordable: number | null;
+  waitSeconds: number | null;
+  limitedUntil: string | null;
+} {
   const used = Number(detail.match(/Used\s+(\d+)/i)?.[1] ?? NaN);
   const limit = Number(detail.match(/Limit\s+(\d+)/i)?.[1] ?? NaN);
+  /*
+   * OpenRouter's 402 is a budget statement too: "You requested up to 6000
+   * tokens, but can only afford 848." Part 15 kept asking for 6000 after it.
+   */
+  const affordable = Number(detail.match(/can only afford\s+(\d+)/i)?.[1] ?? NaN);
   /*
    * "Please try again in 2h45m0s" is a real Groq refusal, and the first version
    * of this read only minutes and seconds: an hours-long refusal parsed as no
@@ -110,6 +123,7 @@ export function parseLaneRefusal(
   return {
     used: Number.isFinite(used) ? used : null,
     limit: Number.isFinite(limit) ? limit : null,
+    affordable: Number.isFinite(affordable) ? affordable : null,
     waitSeconds,
     limitedUntil,
   };
@@ -132,6 +146,7 @@ export function applyLaneUse(day: LaneDay, use: LaneUse): LaneDay {
     limitedUntil: refusal?.limitedUntil ?? previous?.limitedUntil ?? null,
     usedTokens: refusal?.used ?? previous?.usedTokens ?? null,
     limitTokens: refusal?.limit ?? previous?.limitTokens ?? null,
+    affordableTokens: refusal?.affordable ?? previous?.affordableTokens ?? null,
   };
   return { ...day, lanes: { ...day.lanes, [key]: summary } };
 }
@@ -257,6 +272,74 @@ export function chooseLane(
             })
             .join("; ")}.`,
   };
+}
+
+export interface LaneBudget {
+  /** The largest max_tokens this ask may request on this lane. */
+  outputTokens: number;
+  /** Characters of repository files this ask may carry. */
+  promptChars: number;
+  /** True only when the lane can afford a whole-file ask. */
+  wholeFile: boolean;
+  /** The lane's own numbers that set the budget. */
+  reason: string;
+}
+
+/** The default ask, used when the lane has never stated a smaller affordance. */
+export const DEFAULT_OUTPUT_TOKENS = 6_000;
+export const DEFAULT_PROMPT_CHARS = 10_000;
+
+/**
+ * WHAT THIS LANE CAN AFFORD, FROM THE LEDGER AND ITS OWN REFUSAL NUMBERS.
+ *
+ * PART 15, MEASURED: the implementation ask was a fixed 6,000 output tokens on
+ * every lane. Groq qwen spent all 6,000 on hidden reasoning and returned an
+ * empty choice (finish_reason length); OpenRouter answered 402 "You requested
+ * up to 6000 tokens, but can only afford 848". The answer is in the ledger:
+ * a 402 states the affordance (848), and a tokens-per-day refusal states what
+ * is left (Limit 200000, Used 199921 → 79).
+ *
+ * A smaller affordance shrinks BOTH the ask and the file window it carries: a
+ * reasoning model's hidden work grows with the prompt, so the prompt characters
+ * are capped in proportion to what the lane can spend, and a whole-file ask is
+ * allowed only when the lane can afford the full ask. No numbers measured today
+ * means the default stands, and the reason says the affordance is unknown.
+ */
+export function laneBudget(
+  day: LaneDay,
+  provider: string,
+  model: string | null,
+  desired: { outputTokens?: number; promptChars?: number } = {},
+): LaneBudget {
+  const wantOutput = Math.max(400, Math.min(DEFAULT_OUTPUT_TOKENS, desired.outputTokens ?? DEFAULT_OUTPUT_TOKENS));
+  const wantPrompt = Math.max(2_500, desired.promptChars ?? DEFAULT_PROMPT_CHARS);
+  const summary = day.lanes[laneKey(provider, model)] ?? null;
+  let cap: number | null = null;
+  const notes: string[] = [];
+  if (summary) {
+    if (typeof summary.affordableTokens === "number" && summary.affordableTokens !== null) {
+      cap = summary.affordableTokens;
+      notes.push(`its refusal said it can only afford ${summary.affordableTokens} token(s)`);
+    }
+    if (summary.limitTokens !== null && summary.usedTokens !== null) {
+      const remaining = Math.max(0, summary.limitTokens - summary.usedTokens);
+      cap = cap === null ? remaining : Math.min(cap, remaining);
+      notes.push(`its refusal said ${remaining} of ${summary.limitTokens} tokens are left today`);
+    }
+  }
+  const measured = cap !== null;
+  const outputTokens = cap === null ? wantOutput : Math.max(16, Math.min(wantOutput, cap));
+  /* The prompt shrinks with the output the lane can afford (6000 → 10,000 chars). */
+  const promptChars = measured
+    ? Math.max(2_500, Math.min(wantPrompt, Math.floor((outputTokens * wantPrompt) / wantOutput)))
+    : wantPrompt;
+  const wholeFile = outputTokens >= wantOutput;
+  const reason = measured
+    ? `${notes.join("; ")}; asking for at most ${outputTokens} output token(s) and ${promptChars} character(s) of files`
+    : summary
+      ? `no refusal numbers measured today (${summary.ok} answered, ${summary.failed} refused); asking for the default ${outputTokens} output token(s) and ${promptChars} character(s)`
+      : `no request measured today, so its affordance is unknown; asking for the default ${outputTokens} output token(s) and ${promptChars} character(s)`;
+  return { outputTokens, promptChars, wholeFile, reason };
 }
 
 /** The day as a note a person can read, with the numbers the providers gave. */

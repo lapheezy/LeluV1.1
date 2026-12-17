@@ -117,10 +117,27 @@ export default function SelfEngineeringPage() {
     void (async () => {
       try {
         const response = await fetch("/api/self/engineering/status");
-        const body = (await response.json()) as { ok?: boolean; authority?: string; reasoning?: { configured?: boolean; model?: string } };
+        const body = (await response.json()) as {
+          ok?: boolean;
+          authority?: string;
+          reasoning?: { configured?: boolean; model?: string | null };
+          lane?: { ok: boolean; provider: string | null; model: string | null; waitSeconds: number };
+        };
+        /*
+         * PART 16: the header prints the lane the loop chose from the ledger,
+         * not the provider's default model. With no lane has room it says how
+         * long until the first one frees.
+         */
+        const laneText = body.lane
+          ? body.lane.ok && body.lane.model
+            ? `reasoning ${body.lane.provider} ${body.lane.model}`
+            : `no lane with room${body.lane.waitSeconds > 0 ? ` (first frees in ${body.lane.waitSeconds}s)` : ""}`
+          : body.reasoning?.configured
+            ? `reasoning ${body.reasoning.model}`
+            : "no reasoning key";
         setStatus(
           response.ok && body.ok
-            ? `loop ready · ${body.authority} · ${body.reasoning?.configured ? `reasoning ${body.reasoning.model}` : "no reasoning key"}`
+            ? `loop ready · ${body.authority} · ${laneText}`
             : `loop unavailable (${body.authority ?? response.status})`,
         );
       } catch (caught) {
@@ -202,7 +219,13 @@ export default function SelfEngineeringPage() {
     }
   }, [run]);
 
-  const acceptance = run?.attribution.find((entry) => entry.action === "check.test-acceptance");
+  /*
+   * PART 16: a run with revisions records a check.test-acceptance per round.
+   * The page showed the FIRST one — the failed round — while the final round
+   * passed and the change was waiting for approval. The last record is the
+   * run's real acceptance decision.
+   */
+  const acceptance = [...(run?.attribution ?? [])].reverse().find((entry) => entry.action === "check.test-acceptance");
   const committed = applied?.commit ?? null;
   const waiting = run?.status === "awaiting-approval" && !committed;
 

@@ -1,0 +1,85 @@
+# PART 16 MUTATION RUN — her test on a deliberately broken copy: 'resolved.pop();' changed to 'resolved.push(part);'
+$ npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/SandboxFS.normalizePath.test.ts
+▶ normalizePath resolves .. segments correctly
+  ✖ resolves a/b/../c to a/c (2.109052ms)
+  ✔ clamps ../etc to empty (root) (0.19556ms)
+  ✖ resolves a/.. to empty (root) (0.281931ms)
+  ✖ resolves a/b/c/../.. to a (0.18463ms)
+✖ normalizePath resolves .. segments correctly (3.787785ms)
+ℹ tests 4
+ℹ suites 1
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 182.065653
+
+✖ failing tests:
+
+test at tests/SandboxFS.normalizePath.test.ts:1:197
+✖ resolves a/b/../c to a/c (2.109052ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'a/b/../c' !== 'a/c'
+  
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/tests/SandboxFS.normalizePath.test.ts:7:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'a/b/../c',
+    expected: 'a/c',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/SandboxFS.normalizePath.test.ts:1:363
+✖ resolves a/.. to empty (root) (0.281931ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'a/..' !== ''
+  
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/tests/SandboxFS.normalizePath.test.ts:13:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'a/..',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/SandboxFS.normalizePath.test.ts:1:444
+✖ resolves a/b/c/../.. to a (0.18463ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'a/b/c/../..' !== 'a'
+  
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/tests/SandboxFS.normalizePath.test.ts:16:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'a/b/c/../..',
+    expected: 'a',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT_CODE=1
