@@ -1,0 +1,117 @@
+{
+  "kind": "p7-vest-requirements",
+  "runId": "wf_27724f12",
+  "projectId": "9e2854f2-ef11-4f0c-86cd-a0f53883e5e1",
+  "summary": "Spec slime-vest v1: 14 fields adapted from reference-vest-h1-58; validation passed.",
+  "referenceId": "reference-vest-h1-58",
+  "flagship": {
+    "id": "slime-vest",
+    "title": "LÉLU Slime Vest",
+    "version": 1,
+    "params": {
+      "vestLengthMm": 571.15,
+      "torsoCircumferenceMm": 980,
+      "nodeCount": 9,
+      "nodeDiaMm": 34,
+      "coreNodeDiaMm": 72,
+      "webPitchMm": 58,
+      "strandWidthMm": 17,
+      "gelThicknessMm": 5,
+      "closureCount": 4,
+      "ledZones": 6,
+      "hapticCount": 4,
+      "batteryMah": 1200
+    }
+  },
+  "fields": [
+    {
+      "field": "params.vestLengthMm",
+      "value": 571.15,
+      "referenceField": "measured.silhouetteHeightMm",
+      "note": "Points to measured.silhouetteHeightMm from the front mask (includes shoulder straps and hem drips)."
+    },
+    {
+      "field": "params.torsoCircumferenceMm",
+      "value": 980,
+      "referenceField": "unknown.torsoCircumferenceMm",
+      "note": "Vest params.torsoCircumferenceMm: reference front view does not show torso circumference. Reference marks torsoCircumferenceMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "params.nodeCount",
+      "value": 9,
+      "referenceField": "unknown.nodeCountTotal",
+      "note": "Vest params.nodeCount: total node count is not a plain pixel measurement. Reference marks nodeCountTotal unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "params.nodeDiaMm",
+      "value": 34,
+      "referenceField": "unknown.nodeDiameterMm",
+      "note": "Vest params.nodeDiaMm: node diameter is not measured from this worn view. Reference marks nodeDiameterMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "params.coreNodeDiaMm",
+      "value": 72,
+      "referenceField": "unknown.coreNodeDiameterMm",
+      "note": "Vest params.coreNodeDiaMm: core dock diameter is not measured from this worn view. Reference marks coreNodeDiameterMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "params.webPitchMm",
+      "value": 58,
+      "referenceField": "unknown.webPitchMm",
+      "note": "Vest params.webPitchMm: irregular web has no plain single pitch measurement. Reference marks webPitchMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "params.strandWidthMm",
+      "value": 17,
+      "referenceField": "unknown.strandWidthMm",
+      "note": "Vest params.strandWidthMm: strand width varies across the worn web. Reference marks strandWidthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "params.gelThicknessMm",
+      "value": 5,
+      "referenceField": "unknown.gelThicknessMm",
+      "note": "Vest params.gelThicknessMm: front view does not show thickness; H1-59 wall values are not adopted. Reference marks gelThicknessMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "params.closureCount",
+      "value": 4,
+      "referenceField": "unknown.closureCount",
+      "note": "Vest params.closureCount: total closure count is not a plain pixel measurement. Reference marks closureCount unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "params.ledZones",
+      "value": 6,
+      "referenceField": "unknown.ledZones",
+      "note": "Vest params.ledZones: LED zone count is not visible by plain pixel measurement. Reference marks ledZones unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "params.hapticCount",
+      "value": 4,
+      "referenceField": "unknown.hapticCount",
+      "note": "Vest params.hapticCount: haptic actuators are not visible in the image. Reference marks hapticCount unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "params.batteryMah",
+      "value": 1200,
+      "referenceField": "unknown.batteryMah",
+      "note": "Vest params.batteryMah: battery capacity is not visible in the image. Reference marks batteryMah unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "productSpecification.dimensions.d-v-101.value",
+      "value": 980,
+      "referenceField": "unknown.torsoCircumferenceMm",
+      "note": "Vest product specification d-v-101 chest circumference. Reference marks torsoCircumferenceMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    },
+    {
+      "field": "productSpecification.dimensions.d-v-102.value",
+      "value": 330,
+      "referenceField": "unknown.centreFrontLengthMm",
+      "note": "Vest product specification d-v-102 centre-front length. Reference marks centreFrontLengthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+    }
+  ],
+  "validation": {
+    "ok": true,
+    "refused": false,
+    "issues": []
+  }
+}

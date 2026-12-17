@@ -1,0 +1,134 @@
+{
+  "kind": "workshop-jewellery-variant",
+  "id": "p8-pendant-variant",
+  "projectId": "ade2f9ca-6b2a-4136-9fde-0d91b14be13a",
+  "workflowId": "wf_f331e5de",
+  "parent": "p8-pendant-base",
+  "identity": {
+    "domain": "jewelry",
+    "title": "Coiled bail pendant, Mk 2"
+  },
+  "axes": {
+    "generation": 2,
+    "stage": "corrected",
+    "version": 2,
+    "finish": "oxidised",
+    "configuration": "round"
+  },
+  "changedAxes": [
+    "configuration",
+    "finish",
+    "stage"
+  ],
+  "axisChanges": {
+    "configuration": {
+      "from": "oval",
+      "to": "round"
+    },
+    "finish": {
+      "from": "copper",
+      "to": "oxidised"
+    },
+    "stage": {
+      "from": "attempt",
+      "to": "corrected"
+    }
+  },
+  "classification": "guided",
+  "stage": 2,
+  "version": 2,
+  "generation": 2,
+  "accepted": false,
+  "checks": {
+    "total": 11,
+    "pass": 10,
+    "fail": 1,
+    "failures": [
+      "j2-collar-takeup"
+    ],
+    "blockingFailures": [
+      "j2-collar-takeup"
+    ]
+  },
+  "mass": {
+    "totalMassG": 5.8,
+    "limitG": 35,
+    "withinLimit": true
+  },
+  "lessons": [
+    {
+      "checkId": "j2-collar-takeup",
+      "id": "geometry-take-up",
+      "title": "Wire used is the path it travels, not the distance it covers",
+      "principle": "A binding, weave or thread travels a longer path than the edge it covers. Multiply by the path factor before you buy: for a weave that crosses a band of width W at pitch p, each crossing costs √(p² + W²) while advancing p. Any consumable length computed from covered distance alone will run out."
+    }
+  ],
+  "drawing": {
+    "view": "front",
+    "viewLabel": "Front",
+    "variant": "oxidised",
+    "configuration": "round",
+    "hash": "a084107b",
+    "width": 420,
+    "height": 560,
+    "geometry": [
+      {
+        "id": "q2-stone-perimeter",
+        "label": "Stone perimeter",
+        "value": 37.96,
+        "unit": "mm",
+        "source": "quantity q2-stone-perimeter"
+      },
+      {
+        "id": "drawing-q2-stone-a",
+        "label": "Stone long axis",
+        "value": 11.1,
+        "unit": "mm",
+        "source": "derived from the perimeter at a 1.4:1 ellipse"
+      },
+      {
+        "id": "drawing-q2-stone-b",
+        "label": "Stone short axis",
+        "value": 7.9,
+        "unit": "mm",
+        "source": "derived from the perimeter at a 1.4:1 ellipse"
+      },
+      {
+        "id": "q2-bezel-wire",
+        "label": "Bezel wire",
+        "value": 199.85,
+        "unit": "mm",
+        "source": "quantity q2-bezel-wire"
+      },
+      {
+        "id": "q2-bail-bore",
+        "label": "Bail bore",
+        "value": 3.6,
+        "unit": "mm",
+        "source": "quantity q2-bail-bore"
+      },
+      {
+        "id": "drawing-q2-bezel-binds",
+        "label": "Bezel binds",
+        "value": 4,
+        "unit": "binds",
+        "source": "drawing default 4 binds"
+      },
+      {
+        "id": "q2-total-mass",
+        "label": "Total mass",
+        "value": 5.8,
+        "unit": "g",
+        "source": "quantity q2-total-mass"
+      }
+    ]
+  },
+  "artifacts": {
+    "variant": "artifacts/projects/ade2f9ca-6b2a-4136-9fde-0d91b14be13a/product-variants/p8-pendant-variant/variant.json",
+    "spec": "artifacts/projects/ade2f9ca-6b2a-4136-9fde-0d91b14be13a/product-variants/p8-pendant-variant/spec.json",
+    "bom": "artifacts/projects/ade2f9ca-6b2a-4136-9fde-0d91b14be13a/product-variants/p8-pendant-variant/bom.json",
+    "mass": "artifacts/projects/ade2f9ca-6b2a-4136-9fde-0d91b14be13a/product-variants/p8-pendant-variant/mass.json",
+    "drawing": "artifacts/projects/ade2f9ca-6b2a-4136-9fde-0d91b14be13a/product-variants/p8-pendant-variant/drawing.svg"
+  },
+  "createdAt": 1797476916085
+}

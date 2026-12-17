@@ -1,0 +1,200 @@
+{
+  "kind": "p8-pendant-exports",
+  "createdAt": "2026-12-17T03:08:37Z",
+  "durationMs": 34,
+  "runtime": {
+    "python": "3.12.3",
+    "trimesh": "5.2.5",
+    "numpy": "2.5.5",
+    "executable": "/workspace/chats/03d84718c8a2f416c3834644/.lelu-engineering/shared/venv/bin/python"
+  },
+  "inputs": {
+    "specPath": "/workspace/chats/03d84718c8a2f416c3834644/docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-spec.json",
+    "specFamily": "eeg-pendant",
+    "flagshipId": "eeg-pendant",
+    "fieldsUsed": [
+      {
+        "field": "params.teardropHeightMm",
+        "value": 34,
+        "origin": "chosen-default",
+        "note": "Pendant params.teardropHeightMm: absolute height is unknown without a scale. Reference marks teardropHeightMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.teardropWidthMm",
+        "value": 22,
+        "origin": "chosen-default",
+        "note": "Pendant params.teardropWidthMm: absolute width is unknown without a scale. Reference marks teardropWidthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.shellDepthMm",
+        "value": 9.2,
+        "origin": "chosen-default",
+        "note": "Pendant params.shellDepthMm: single front view does not show depth. Reference marks shellDepthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.wallMm",
+        "value": 1.1,
+        "origin": "chosen-default",
+        "note": "Pendant params.wallMm: wall thickness is not visible in a front view. Reference marks wallMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.displayDiaMm",
+        "value": 17,
+        "origin": "chosen-default",
+        "note": "Pendant params.displayDiaMm: display diameter in mm is unknown without a scale. Reference marks displayDiaMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.sensorCount",
+        "value": 4,
+        "origin": "chosen-default",
+        "note": "Pendant params.sensorCount: back sensor pads are not shown. Reference marks sensorCount unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.sensorPadDiaMm",
+        "value": 3,
+        "origin": "chosen-default",
+        "note": "Pendant params.sensorPadDiaMm: back sensor pad diameter is not shown. Reference marks sensorPadDiaMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.sensorSpacingMm",
+        "value": 7.5,
+        "origin": "chosen-default",
+        "note": "Pendant params.sensorSpacingMm: back sensor spacing is not shown. Reference marks sensorSpacingMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.bailBoreMm",
+        "value": 2.6,
+        "origin": "chosen-default",
+        "note": "Pendant params.bailBoreMm: bail bore in mm is unknown without a scale. Reference marks bailBoreMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.chainLengthMm",
+        "value": 550,
+        "origin": "chosen-default",
+        "note": "Pendant params.chainLengthMm: chain length is not shown in the frame. Reference marks chainLengthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.chainWireMm",
+        "value": 1.2,
+        "origin": "chosen-default",
+        "note": "Pendant params.chainWireMm: chain wire gauge in mm is unknown without a scale. Reference marks chainWireMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.batteryMah",
+        "value": 90,
+        "origin": "chosen-default",
+        "note": "Pendant params.batteryMah: battery capacity is not visible. Reference marks batteryMah unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "params.ledCount",
+        "value": 6,
+        "origin": "chosen-default",
+        "note": "Pendant params.ledCount: LED count is not visible. Reference marks ledCount unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+      },
+      {
+        "field": "productSpecification.dimensions.dim-bezel-width",
+        "value": 1.6,
+        "origin": "proposed",
+        "note": "Chosen default from PendantSpecification.ts dim-proposed-bezel: 1.6 mm copper bezel width. Chosen default: existing PendantSpecification copper bezel width 1.6 mm (dim-proposed-bezel); the reference shows the copper bezel but has no scale. This is a design choice, not a reference measurement. The reference record marks bezelWidthMm unknown because the photograph has no scale."
+      }
+    ]
+  },
+  "parameters": {
+    "teardropHeightMm": 34,
+    "teardropWidthMm": 22,
+    "shellDepthMm": 9.2,
+    "wallMm": 1.1,
+    "displayDiaMm": 17,
+    "bailBoreMm": 2.6,
+    "bezelWidthMm": 1.6,
+    "sensorCount": 4,
+    "chainLengthMm": 550,
+    "batteryMah": 90,
+    "ledCount": 6
+  },
+  "build": {
+    "outerPolygonAreaMm2": 472.345,
+    "cavityPolygonAreaMm2": 382.563,
+    "backWallMm": 1.1,
+    "sideWallMm": 1.1,
+    "method": "shapely teardrop outline convex hull + trimesh extrusion + manifold3d boolean cavity"
+  },
+  "stl": {
+    "file": "pendant-shell.stl",
+    "bytes": 26284,
+    "sha256": "bd11d0de420f2b27ecdd9812d936425b7aa8045775332decb4ceef89d52d72fd",
+    "health": {
+      "vertices": 264,
+      "triangles": 524,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "euler_number": 2,
+      "genus": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "units": "mm",
+      "volume_mm3": 1246.818,
+      "area_mm2": 2361.451,
+      "bounds_mm": [
+        -11,
+        -17,
+        0,
+        11,
+        17,
+        9.2
+      ],
+      "extents_mm": [
+        22,
+        34,
+        9.2
+      ]
+    }
+  },
+  "glb": {
+    "file": "pendant-shell.glb",
+    "bytes": 10216,
+    "sha256": "5cac5bd4f4901c0448b717578c4b3705c89cbda8b42c2d846118471eadea03a8",
+    "health": {
+      "vertices": 264,
+      "triangles": 524,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "euler_number": 2,
+      "genus": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "units": "m",
+      "volume_m3": 0.000001247,
+      "area_m2": 0.002361452,
+      "bounds_m": [
+        -0.011,
+        -0.017,
+        0,
+        0.011,
+        0.017,
+        0.0092
+      ],
+      "extents_m": [
+        0.022,
+        0.034,
+        0.0092
+      ]
+    },
+    "note": "Binary glTF 2.0, metres, Y-up, untextured single shell mesh."
+  },
+  "massEstimateG": 11.17,
+  "specExtentsMatch": true,
+  "limitations": [
+    "This mesh is the copper frame shell only (closed teardrop solid with an open front cavity). The glass inset, dome, electronics, bail and chain are in the P4 product package but are not part of this shell mesh.",
+    "STL and GLB are exported and read back. There is no pendant STEP B-rep export in the local runtime; the vest STEP exporter is specific to the D58 vest model.",
+    "The GLB is untextured; materials are not authored for the pendant shell.",
+    "Mass is a mesh-derived copper-shell estimate at 8.96 g/cm3, not the P4 full BOM mass (58.59 g shipped / 46.59 g worn).",
+    "Absolute millimetres are P4 chosen defaults because the single reference photograph has no scale; the reference mm values remain unknown."
+  ],
+  "runId": "wf_42a63401",
+  "projectId": "ade2f9ca-6b2a-4136-9fde-0d91b14be13a"
+}

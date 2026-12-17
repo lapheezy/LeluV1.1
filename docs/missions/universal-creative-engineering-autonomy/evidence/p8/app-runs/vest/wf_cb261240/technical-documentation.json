@@ -1,0 +1,224 @@
+{
+  "kind": "p7-vest-technical-documentation",
+  "runId": "wf_cb261240",
+  "projectId": "5ffd17f4-34df-4c9c-8a75-f41a9ba6319a",
+  "tool": "couture.design",
+  "arguments": {
+    "action": "tech-pack",
+    "garments": [
+      "slime-vest"
+    ],
+    "size": "M",
+    "reference": "reference-vest-h1-58",
+    "name": "Slime Vest",
+    "projectIdUsed": "5ffd17f4-34df-4c9c-8a75-f41a9ba6319a"
+  },
+  "result": {
+    "ok": true,
+    "content": "Tech pack for Slime Vest, size M: Slime vest (13 pieces). Fabric: gel 0.64 m, lining 0.64 m, trim 0.20 m. Checks 111/111. Base-set measurements used for: height, bust, underbust, waist, hip, neck, shoulder, armLength, bicep, wrist, backLength, frontLength, acrossBack, acrossFront, depthRatio, hipDepth, waistToKnee.\nCreated [art_d469e3edd49a] document “Slime Vest — tech pack (size M)” (revision 1) and shown as a card in the chat.\n✓ Slime-Vest-tech-pack-size-M.pdf (20.5 KB, sha256 0d78da6d2876…) — re-opened and verified:\n    ✓ opens — read as PDF\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ pages — 4 pages\n✓ Slime-Vest-tech-pack-size-M.docx (13.0 KB, sha256 15f07d6ce8c2…) — re-opened and verified:\n    ✓ opens — read as DOCX\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 129/129 expected passages found\n    ✓ tables — 3 found, 3 expected\nChange it with studio_revise (artifact: \"art_d469e3edd49a\"). The user can download each verified file from the card."
+  },
+  "techPack": {
+    "size": "M",
+    "garments": [
+      "slime-vest"
+    ],
+    "layouts": [
+      {
+        "fabric": "gel",
+        "metres": 0.58,
+        "widthMm": 1200
+      },
+      {
+        "fabric": "lining",
+        "metres": 0.58,
+        "widthMm": 1400
+      },
+      {
+        "fabric": "trim",
+        "metres": 0.18,
+        "widthMm": 800
+      }
+    ],
+    "bom": [
+      {
+        "item": "Gel body: platinum-cured silicone gel sheet, translucent green (thickness from the P4 vest-spec choice)",
+        "quantity": "0.64 m at 1200 mm wide",
+        "for": "slime-vest",
+        "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+      },
+      {
+        "item": "Lining: stretch liner fabric for the gel body, slate",
+        "quantity": "0.64 m at 1400 mm wide",
+        "for": "slime-vest",
+        "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+      },
+      {
+        "item": "Trim: gel edge binding / strap stock, translucent green",
+        "quantity": "0.20 m at 800 mm wide",
+        "for": "slime-vest",
+        "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+      },
+      {
+        "item": "Core dock (polycarbonate shell + pogo dock), Ø 72 mm",
+        "quantity": "1",
+        "for": "slime-vest",
+        "note": "vest-back at (170.1, 422.39) mm drill hole; Hardware item; diameter and position are construction choices from vest-spec values."
+      },
+      {
+        "item": "Biofeedback node modules, Ø 34 mm",
+        "quantity": "9",
+        "for": "slime-vest",
+        "note": "vest-front-left (5) and vest-front-right (4) drill holes; Hardware items; placements marked as drill holes on the front panels."
+      },
+      {
+        "item": "Side buckle / side closure, anodised aluminium with magnetic guide",
+        "quantity": "4",
+        "for": "slime-vest",
+        "note": "vest-side-closure pieces, two buckle holes per strap; Hardware items; one buckle at each end of each side-closure strap."
+      },
+      {
+        "item": "Haptic actuator, Ø 10 mm linear resonant",
+        "quantity": "4",
+        "for": "slime-vest",
+        "note": "under node modules on front panels"
+      },
+      {
+        "item": "LED state zone, diffused light guide",
+        "quantity": "6",
+        "for": "slime-vest",
+        "note": "traced gel strands, six zones"
+      },
+      {
+        "item": "Lumbar battery cell, 3.7 V LiPo 1200 mAh",
+        "quantity": "1",
+        "for": "slime-vest",
+        "note": "back panel lower channel"
+      },
+      {
+        "item": "Silicone adhesive and translucent gel-welding thread",
+        "quantity": "1 kit",
+        "for": "slime-vest",
+        "note": "gel seams, trim binding and hardware seating"
+      }
+    ],
+    "checks": {
+      "ok": 111,
+      "total": 111,
+      "failed": []
+    }
+  },
+  "document": {
+    "id": "art_d469e3edd49a",
+    "rev": 1,
+    "raw": {
+      "id": "art_d469e3edd49a",
+      "rev": 1,
+      "exports": [
+        {
+          "format": "pdf",
+          "filename": "Slime-Vest-tech-pack-size-M.pdf",
+          "ok": true,
+          "size": 20970
+        },
+        {
+          "format": "docx",
+          "filename": "Slime-Vest-tech-pack-size-M.docx",
+          "ok": true,
+          "size": 13332
+        }
+      ]
+    }
+  },
+  "exports": [
+    {
+      "format": "pdf",
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack.pdf",
+      "bytes": 20970,
+      "sha256": "0d78da6d2876ee2f0d720f87fc63276ec6572207cef5250526cedad5ba88c4e9",
+      "verificationOk": true,
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "detail": "read as PDF"
+        },
+        {
+          "name": "title",
+          "ok": true,
+          "detail": "Slime Vest — tech pack (size M)"
+        },
+        {
+          "name": "content",
+          "ok": true,
+          "detail": "129/129 expected passages found"
+        },
+        {
+          "name": "pages",
+          "ok": true,
+          "detail": "4 pages"
+        }
+      ]
+    },
+    {
+      "format": "docx",
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack.docx",
+      "bytes": 13332,
+      "sha256": "fcfcddd8a4ea61e8637ac277e93bc183ed7db5aeb390abe3c2db186a57024269",
+      "verificationOk": true,
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "detail": "read as DOCX"
+        },
+        {
+          "name": "title",
+          "ok": true,
+          "detail": "Slime Vest — tech pack (size M)"
+        },
+        {
+          "name": "content",
+          "ok": true,
+          "detail": "129/129 expected passages found"
+        },
+        {
+          "name": "tables",
+          "ok": true,
+          "detail": "3 found, 3 expected"
+        }
+      ]
+    }
+  ],
+  "toolFiles": [
+    {
+      "name": "slime-vest-pattern-true-scale.svg",
+      "mime": "image/svg+xml",
+      "bytes": 62165
+    },
+    {
+      "name": "slime-vest-pattern-true-scale.dxf",
+      "mime": "application/dxf",
+      "bytes": 323180
+    },
+    {
+      "name": "cutting-gel.svg",
+      "mime": "image/svg+xml",
+      "bytes": 1648
+    },
+    {
+      "name": "cutting-lining.svg",
+      "mime": "image/svg+xml",
+      "bytes": 1045
+    },
+    {
+      "name": "cutting-trim.svg",
+      "mime": "image/svg+xml",
+      "bytes": 2303
+    },
+    {
+      "name": "tech-pack.md",
+      "mime": "text/markdown",
+      "bytes": 7637
+    }
+  ]
+}

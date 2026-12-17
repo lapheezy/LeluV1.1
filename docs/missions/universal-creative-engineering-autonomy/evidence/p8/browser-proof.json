@@ -1,0 +1,100 @@
+{
+  "kind": "p8-browser-proof",
+  "capturedAt": "2026-12-17T03:15:00Z",
+  "browser": "Freebuff cloud browser (preview_playwright + preview_debug screenshot) on the final working tree, Vite dev server on 0.0.0.0:3007 with the exact preview hostname allowed",
+  "url": "https://pv-03d84718c8a2-agent37-59fc09a3-3472-4132-9181-79ee2b091f58.freebuff.site/",
+  "app": {
+    "name": "LÉLU",
+    "build": "e4471ac+dirty · mission/universal-creative-engineering-autonomy · development · built 2026-12-17 03:07Z",
+    "note": "Built after the ProjectStore.ensure browser-project adoption fix; P7 accepted head e4471ac4 plus the P8 working tree."
+  },
+  "pendant": {
+    "projectName": "P8 Pendant Workflow Proof",
+    "projectId": "ade2f9ca-6b2a-4136-9fde-0d91b14be13a",
+    "projectDescription": "Real pendant product workflow proof for P8 six-layer acceptance",
+    "createdViaUiForm": true,
+    "clickedButton": "Run pendant workflow →",
+    "runId": "wf_42a63401",
+    "outputRoot": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant",
+    "status": "succeeded",
+    "stages": 11,
+    "stageStatuses": ["succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded"],
+    "validation": "82/82",
+    "delivery": "39 verified file(s), 699436 bytes, draft: delivered · retained=true · 26 file(s)",
+    "projectCard": "P8 Pendant Workflow Proof · 40 item(s) · 0 agent(s) · active",
+    "projectOutputItems": 39,
+    "runItemsInLocalProjectStore": 1,
+    "localStorageItemKinds": "39 output items + 1 workflow item",
+    "uiMessage": "Unified pendant workflow succeeded: 11/11 stage(s) · 39 delivered file(s) · draft retained · run wf_42a63401",
+    "designVariationLine": "Jewellery lineage: p8-pendant-base (8/11) -> p8-pendant-variant (10/11, defect j2-collar-takeup) -> p8-pendant-retained (11/11); final 7.1 g.",
+    "componentLine": "Flagship package: 34 components, 58 dimensions, 34 BOM lines, 58.59 g shipped / 46.59 g worn. Couture pendant study obj-jewelry-5.",
+    "modelLine": "Local 3D shell: 524 triangles, watertight=true, extents [22,34,9.2] mm, copper shell mass estimate 11.17 g; STL and GLB read back.",
+    "documentationLine": "Pendant technical datasheet: JSON + Markdown + 2-page PDF (6362 bytes); 34 BOM lines, 58 dimensions, 58.59 g shipped / 46.59 g worn; chosen defaults documented.",
+    "revisionLine": "Revision 2 datasheet: validation 82/82 checks passed; no design defect found — revision 2 appends the validation record and keeps all limits visible; rev2 PDF 6502 bytes, 2 page(s).",
+    "pipelineCheckpoint": "checkpoint: completed · LÉLU EEG pendant — unified product workflow (wf_42a63401): 11/11 stage(s) succeeded; status succeeded. · next: Review the delivered files saved on this project.",
+    "persistedAfterReload": {
+      "reloadedPage": true,
+      "afterReloadHubCard": "P8 Pendant Workflow Proof · 40 item(s) · 0 agent(s) · active",
+      "clickedProjectCardAfterReload": true,
+      "workflowPanelAfterReload": "wf_42a63401 succeeded · draft: delivered · retained=true · 26 file(s) · delivery: 39 verified file(s)",
+      "projectOutputItemsAfterReload": 39,
+      "runsAfterReload": ["wf_42a63401"]
+    }
+  },
+  "workspaceBarCheck": {
+    "soleMinimizedState": {
+      "action": "Clicked the Projects window 'Minimize — keeps running' button; no other application window open.",
+      "minimizedTab": {
+        "text": "◈\\nprojects",
+        "title": "projects — still running; tap to bring it in",
+        "visible": true,
+        "rect": { "x": 583, "y": 635, "width": 85, "height": 34 }
+      },
+      "barText": "◈ projects ✦ ▦ ◫ ◧ ❐ ⛶ ⓘ",
+      "workflowPanelHiddenWhileMinimized": true,
+      "screenshot": "evidence/p8/shots/05-workspacebar-sole-minimized.png"
+    },
+    "restoredState": {
+      "action": "Clicked the minimized 'projects' tab in the WorkspaceBar.",
+      "projectsWindowRestored": true,
+      "restoredView": "Projects hub with 6 projects; P8 Pendant Workflow Proof card shows 40 item(s); clicking the card reopens the workflow panel wf_42a63401.",
+      "projectsTabInBarAfterRestore": true,
+      "screenshot": "evidence/p8/shots/06-workspacebar-restored.png"
+    }
+  },
+  "vest": {
+    "projectName": "P8 Vest App Proof",
+    "projectId": "5ffd17f4-34df-4c9c-8a75-f41a9ba6319a",
+    "projectDescription": "Real vest workflow run through the P8 app for six-layer acceptance",
+    "createdViaUiForm": true,
+    "clickedButton": "Run vest workflow →",
+    "runId": "wf_cb261240",
+    "outputRoot": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest",
+    "status": "succeeded",
+    "stages": 11,
+    "stageStatuses": ["succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded"],
+    "delivery": "39 verified file(s), 81809364 bytes, draft: delivered · retained=true · 14 file(s)",
+    "validation": "92/92",
+    "stlSha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af",
+    "uiMessage": "Unified vest workflow succeeded: 11/11 stage(s) · 39 delivered file(s) · draft retained · run wf_cb261240",
+    "projectCard": "P8 Vest App Proof · 40 item(s) · 0 agent(s) · active"
+  },
+  "browserFailureFoundAndFixed": {
+    "attempt": "Before the fix, the first real browser pendant run on project 217513b6-ae62-439b-a61d-91d0311c3c11 failed at stage 5 design-variations with wf_81e1c753 (4/11 stages succeeded, 0 delivered files).",
+    "error": "design-variations failed: project exists for jewellery variation: 217513b6-ae62-439b-a61d-91d0311c3c11",
+    "rootCause": "The browser owns the project record in localStorage; the server-side ProjectStore did not contain the browser project id, and workshop.jewellery.variation validates the project in ProjectStore before writing files/objects.",
+    "fix": "ProjectStore.ensure(id, {name, description}) adopts a browser-owned project id into the runtime store without replacing an existing record; runProductWorkflow calls it when a supplied projectId is absent. No fake project, no second pipeline.",
+    "cleanup": "The failed run directory and the temporary failed browser project were removed before the final real runs; the failure is recorded here and in FINAL-REPORT.md.",
+    "regressionCheck": "P7 product workflow tests and the P8 pendant run pass with engine-created projects and browser-owned projects; the real browser pendant run wf_42a63401 then completed 11/11 stages."
+  },
+  "screenshots": [
+    { "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/shots/01-pendant-run-projects.png", "shows": "Projects window after the real UI pendant run: P8 Pendant Workflow Proof card 40 item(s), success message 11/11 stages 39 delivered draft retained run wf_42a63401, workflow panel header wf_42a63401 succeeded with draft 26 / delivery 39, stage 1 succeeded, WorkspaceBar at bottom." },
+    { "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/shots/02-pendant-validation-delivery.png", "shows": "Scrolled workflow panel stages 9-11: Validation succeeded 82/82 checks, Revision succeeded rev2 datasheet 6502 bytes 2 pages, Delivery succeeded 39 verified pendant files 699436 bytes with manifest path under evidence/p8/app-runs/pendant/wf_42a63401." },
+    { "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/shots/03-pendant-delivered-assets.png", "shows": "Scrolled to DELIVERED ASSETS · 39 FILE(S) · PROJECT OUTPUT ITEMS · 39 with the delivered files and sha256 values listed." },
+    { "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/shots/04-pendant-after-reload.png", "shows": "After a real page reload persisted the project: P8 card 40 item(s), design area runs 1, workflow panel wf_42a63401 succeeded with draft retained 26 file(s) and delivery 39 verified file(s), WorkspaceBar visible." },
+    { "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/shots/05-workspacebar-sole-minimized.png", "shows": "Projects window minimized with no other window open: WorkspaceBar visible with the sole minimized projects tab (projects — still running; tap to bring it in), mode buttons to its right." },
+    { "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/shots/06-workspacebar-restored.png", "shows": "After clicking the minimized projects tab, the Projects window is restored on the hub with P8 Pendant Workflow Proof card 40 item(s) and the WorkspaceBar projects tab visible." },
+    { "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/shots/07-pendant-final-ui.png", "shows": "Final pendant UI: P8 Pendant Workflow Proof selected, workflow panel wf_42a63401 succeeded, draft 26 / delivery 39, stage 1 succeeded, WorkspaceBar projects tab visible." },
+    { "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/shots/08-vest-app-run.png", "shows": "Layer 5 vest through the real app on a new project P8 Vest App Proof: run wf_cb261240 succeeded 11/11 stages, 39 delivered files, draft retained 14 files, project card 40 item(s), WorkspaceBar visible." }
+  ]
+}

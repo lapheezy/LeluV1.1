@@ -1,0 +1,585 @@
+{
+  "kind": "p7-vest-seam-checks",
+  "runId": "wf_27724f12",
+  "projectId": "9e2854f2-ef11-4f0c-86cd-a0f53883e5e1",
+  "checksPass": 111,
+  "checksTotal": 111,
+  "failed": [],
+  "checks": [
+    {
+      "name": "VEST FRONT LEFT: closed outline with area",
+      "ok": true,
+      "detail": "0.093 m² per cut, cut 1, 8 opening cuts"
+    },
+    {
+      "name": "VEST FRONT LEFT: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "VEST FRONT LEFT: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "VEST FRONT LEFT: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "opening-01-left: opening cut",
+      "ok": true,
+      "detail": "35 points, 6.6 cm², inside the piece"
+    },
+    {
+      "name": "opening-02-left: opening cut",
+      "ok": true,
+      "detail": "32 points, 5.7 cm², inside the piece"
+    },
+    {
+      "name": "opening-04-left: opening cut",
+      "ok": true,
+      "detail": "20 points, 2.8 cm², inside the piece"
+    },
+    {
+      "name": "opening-05-left: opening cut",
+      "ok": true,
+      "detail": "160 points, 109.8 cm², inside the piece"
+    },
+    {
+      "name": "opening-06-left: opening cut",
+      "ok": true,
+      "detail": "42 points, 13.9 cm², inside the piece"
+    },
+    {
+      "name": "opening-14-left: opening cut",
+      "ok": true,
+      "detail": "29 points, 17.8 cm², inside the piece"
+    },
+    {
+      "name": "opening-15-left: opening cut",
+      "ok": true,
+      "detail": "57 points, 28.8 cm², inside the piece"
+    },
+    {
+      "name": "opening-18-left: opening cut",
+      "ok": true,
+      "detail": "11 points, 0.8 cm², inside the piece"
+    },
+    {
+      "name": "openings: total removed area",
+      "ok": true,
+      "detail": "8 opening cut(s), 186.1 cm² removed from 1121 cm²"
+    },
+    {
+      "name": "VEST FRONT RIGHT: closed outline with area",
+      "ok": true,
+      "detail": "0.075 m² per cut, cut 1, 11 opening cuts"
+    },
+    {
+      "name": "VEST FRONT RIGHT: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "VEST FRONT RIGHT: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "VEST FRONT RIGHT: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "opening-03-right: opening cut",
+      "ok": true,
+      "detail": "43 points, 7.9 cm², inside the piece"
+    },
+    {
+      "name": "opening-07-right: opening cut",
+      "ok": true,
+      "detail": "45 points, 10.9 cm², inside the piece"
+    },
+    {
+      "name": "opening-08-right: opening cut",
+      "ok": true,
+      "detail": "53 points, 23.5 cm², inside the piece"
+    },
+    {
+      "name": "opening-09-right: opening cut",
+      "ok": true,
+      "detail": "51 points, 7.9 cm², inside the piece"
+    },
+    {
+      "name": "opening-10-right: opening cut",
+      "ok": true,
+      "detail": "70 points, 50.6 cm², inside the piece"
+    },
+    {
+      "name": "opening-11-right: opening cut",
+      "ok": true,
+      "detail": "14 points, 1 cm², inside the piece"
+    },
+    {
+      "name": "opening-12-right: opening cut",
+      "ok": true,
+      "detail": "52 points, 10.6 cm², inside the piece"
+    },
+    {
+      "name": "opening-13-right: opening cut",
+      "ok": true,
+      "detail": "83 points, 46.5 cm², inside the piece"
+    },
+    {
+      "name": "opening-14-right: opening cut",
+      "ok": true,
+      "detail": "28 points, 16 cm², inside the piece"
+    },
+    {
+      "name": "opening-16-right: opening cut",
+      "ok": true,
+      "detail": "36 points, 8.1 cm², inside the piece"
+    },
+    {
+      "name": "opening-17-right: opening cut",
+      "ok": true,
+      "detail": "49 points, 24 cm², inside the piece"
+    },
+    {
+      "name": "openings: total removed area",
+      "ok": true,
+      "detail": "11 opening cut(s), 206.9 cm² removed from 954.9 cm²"
+    },
+    {
+      "name": "VEST BACK: closed outline with area",
+      "ok": true,
+      "detail": "0.185 m² per cut, cut 1, 6 opening cuts"
+    },
+    {
+      "name": "VEST BACK: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "VEST BACK: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "VEST BACK: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "back-opening-01: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "back-opening-02: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "back-opening-03: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "back-opening-04: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "back-opening-05: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "back-opening-06: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "openings: total removed area",
+      "ok": true,
+      "detail": "6 opening cut(s), 46 cm² removed from 1892.3 cm²"
+    },
+    {
+      "name": "VEST FRONT LEFT LINING: closed outline with area",
+      "ok": true,
+      "detail": "0.093 m² per cut, cut 1, 8 opening cuts"
+    },
+    {
+      "name": "VEST FRONT LEFT LINING: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "VEST FRONT LEFT LINING: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "VEST FRONT LEFT LINING: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "opening-01-left: opening cut",
+      "ok": true,
+      "detail": "35 points, 6.6 cm², inside the piece"
+    },
+    {
+      "name": "opening-02-left: opening cut",
+      "ok": true,
+      "detail": "32 points, 5.7 cm², inside the piece"
+    },
+    {
+      "name": "opening-04-left: opening cut",
+      "ok": true,
+      "detail": "20 points, 2.8 cm², inside the piece"
+    },
+    {
+      "name": "opening-05-left: opening cut",
+      "ok": true,
+      "detail": "160 points, 109.8 cm², inside the piece"
+    },
+    {
+      "name": "opening-06-left: opening cut",
+      "ok": true,
+      "detail": "42 points, 13.9 cm², inside the piece"
+    },
+    {
+      "name": "opening-14-left: opening cut",
+      "ok": true,
+      "detail": "29 points, 17.8 cm², inside the piece"
+    },
+    {
+      "name": "opening-15-left: opening cut",
+      "ok": true,
+      "detail": "57 points, 28.8 cm², inside the piece"
+    },
+    {
+      "name": "opening-18-left: opening cut",
+      "ok": true,
+      "detail": "11 points, 0.8 cm², inside the piece"
+    },
+    {
+      "name": "openings: total removed area",
+      "ok": true,
+      "detail": "8 opening cut(s), 186.1 cm² removed from 1121 cm²"
+    },
+    {
+      "name": "VEST FRONT RIGHT LINING: closed outline with area",
+      "ok": true,
+      "detail": "0.075 m² per cut, cut 1, 11 opening cuts"
+    },
+    {
+      "name": "VEST FRONT RIGHT LINING: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "VEST FRONT RIGHT LINING: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "VEST FRONT RIGHT LINING: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "opening-03-right: opening cut",
+      "ok": true,
+      "detail": "43 points, 7.9 cm², inside the piece"
+    },
+    {
+      "name": "opening-07-right: opening cut",
+      "ok": true,
+      "detail": "45 points, 10.9 cm², inside the piece"
+    },
+    {
+      "name": "opening-08-right: opening cut",
+      "ok": true,
+      "detail": "53 points, 23.5 cm², inside the piece"
+    },
+    {
+      "name": "opening-09-right: opening cut",
+      "ok": true,
+      "detail": "51 points, 7.9 cm², inside the piece"
+    },
+    {
+      "name": "opening-10-right: opening cut",
+      "ok": true,
+      "detail": "70 points, 50.6 cm², inside the piece"
+    },
+    {
+      "name": "opening-11-right: opening cut",
+      "ok": true,
+      "detail": "14 points, 1 cm², inside the piece"
+    },
+    {
+      "name": "opening-12-right: opening cut",
+      "ok": true,
+      "detail": "52 points, 10.6 cm², inside the piece"
+    },
+    {
+      "name": "opening-13-right: opening cut",
+      "ok": true,
+      "detail": "83 points, 46.5 cm², inside the piece"
+    },
+    {
+      "name": "opening-14-right: opening cut",
+      "ok": true,
+      "detail": "28 points, 16 cm², inside the piece"
+    },
+    {
+      "name": "opening-16-right: opening cut",
+      "ok": true,
+      "detail": "36 points, 8.1 cm², inside the piece"
+    },
+    {
+      "name": "opening-17-right: opening cut",
+      "ok": true,
+      "detail": "49 points, 24 cm², inside the piece"
+    },
+    {
+      "name": "openings: total removed area",
+      "ok": true,
+      "detail": "11 opening cut(s), 206.9 cm² removed from 954.9 cm²"
+    },
+    {
+      "name": "VEST BACK LINING: closed outline with area",
+      "ok": true,
+      "detail": "0.185 m² per cut, cut 1, 6 opening cuts"
+    },
+    {
+      "name": "VEST BACK LINING: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "VEST BACK LINING: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "VEST BACK LINING: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "back-opening-01: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "back-opening-02: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "back-opening-03: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "back-opening-04: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "back-opening-05: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "back-opening-06: opening cut",
+      "ok": true,
+      "detail": "12 points, 7.7 cm², inside the piece"
+    },
+    {
+      "name": "openings: total removed area",
+      "ok": true,
+      "detail": "6 opening cut(s), 46 cm² removed from 1892.3 cm²"
+    },
+    {
+      "name": "SHOULDER STRAP: closed outline with area",
+      "ok": true,
+      "detail": "0.001 m² per cut, cut 2"
+    },
+    {
+      "name": "SHOULDER STRAP: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "SHOULDER STRAP: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "SHOULDER STRAP: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "NECKLINE TRIM: closed outline with area",
+      "ok": true,
+      "detail": "0.009 m² per cut, cut 1"
+    },
+    {
+      "name": "NECKLINE TRIM: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "NECKLINE TRIM: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "NECKLINE TRIM: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "ARMHOLE TRIM LEFT: closed outline with area",
+      "ok": true,
+      "detail": "0.002 m² per cut, cut 1"
+    },
+    {
+      "name": "ARMHOLE TRIM LEFT: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "ARMHOLE TRIM LEFT: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "ARMHOLE TRIM LEFT: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "ARMHOLE TRIM RIGHT: closed outline with area",
+      "ok": true,
+      "detail": "0.003 m² per cut, cut 1"
+    },
+    {
+      "name": "ARMHOLE TRIM RIGHT: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "ARMHOLE TRIM RIGHT: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "ARMHOLE TRIM RIGHT: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "SIDE CLOSURE: closed outline with area",
+      "ok": true,
+      "detail": "0.004 m² per cut, cut 4"
+    },
+    {
+      "name": "SIDE CLOSURE: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "SIDE CLOSURE: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "SIDE CLOSURE: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "HEM DRIP: closed outline with area",
+      "ok": true,
+      "detail": "0.001 m² per cut, cut 3"
+    },
+    {
+      "name": "HEM DRIP: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "HEM DRIP: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "HEM DRIP: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "HARDWARE PLACEMENT TEMPLATE: closed outline with area",
+      "ok": true,
+      "detail": "0.008 m² per cut, cut 0"
+    },
+    {
+      "name": "HARDWARE PLACEMENT TEMPLATE: simple outline",
+      "ok": true,
+      "detail": "no self-intersection detected"
+    },
+    {
+      "name": "HARDWARE PLACEMENT TEMPLATE: grainline inside",
+      "ok": true,
+      "detail": "grainline runs through solid cloth"
+    },
+    {
+      "name": "HARDWARE PLACEMENT TEMPLATE: seam allowance",
+      "ok": true,
+      "detail": "10 mm"
+    },
+    {
+      "name": "seam neckline-trim: lengths",
+      "ok": true,
+      "detail": "330.6 mm against 330.6 mm — difference 0 mm (allowed 6 mm)"
+    },
+    {
+      "name": "seam armhole-trim-left: lengths",
+      "ok": true,
+      "detail": "102.9 mm against 102.9 mm — difference 0 mm (allowed 6 mm)"
+    },
+    {
+      "name": "seam armhole-trim-right: lengths",
+      "ok": true,
+      "detail": "113.9 mm against 113.9 mm — difference 0 mm (allowed 6 mm)"
+    }
+  ],
+  "seams": [
+    {
+      "id": "neckline-trim",
+      "type": "plain",
+      "allowanceMm": 10,
+      "description": "Neckline trim sewn to the back neckline, right sides together, notch matched."
+    },
+    {
+      "id": "armhole-trim-left",
+      "type": "plain",
+      "allowanceMm": 10,
+      "description": "Left armhole trim sewn to the front-left armhole edge."
+    },
+    {
+      "id": "armhole-trim-right",
+      "type": "plain",
+      "allowanceMm": 10,
+      "description": "Right armhole trim sewn to the front-right armhole edge."
+    }
+  ]
+}
