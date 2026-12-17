@@ -2209,27 +2209,67 @@ export async function runInternalEngineering(
     return 60;
   };
 
-  /** One lane's use, handed to the caller's ledger. Never stops a run. */
+  /**
+   * One lane's use, handed to the caller's ledger. Never stops a run.
+   *
+   * PART 18: a routed reply carries every rung it tried. Each attempt is
+   * recorded (provider, model, tokens spent, max tokens, finish reason) so an
+   * empty choice with finish_reason length becomes a real lane refusal in the
+   * ledger instead of disappearing into an `unknown:default` failure.
+   */
   const noteLane = (purpose: string, request: { maxTokens?: number }, reply: ReasonResult): void => {
     if (!deps.lane) return;
-    try {
-      deps.lane({
-        provider: reply.provider || "unknown",
-        day: new Date(now()).toISOString().slice(0, 10),
-        at: new Date(now()).toISOString(),
-        ok: reply.ok,
-        maxTokens: typeof request.maxTokens === "number" ? request.maxTokens : null,
-        tokens: reply.usage?.completionTokens ?? null,
-        model: reply.model || null,
-        detail: reply.ok ? `${purpose}: answered in ${reply.durationMs}ms` : `${purpose}: ${reply.error ?? "failed"}`,
-      });
-    } catch {
-      /* A ledger fault is not a reason to lose her change. */
+    const attempts = (reply as ReasonResult & {
+      attempts?: Array<{
+        provider?: string;
+        model?: string;
+        ok?: boolean;
+        durationMs?: number;
+        error?: string;
+        finishReason?: string;
+        usage?: { promptTokens: number | null; completionTokens: number | null };
+      }>;
+    }).attempts;
+    const rows = attempts && attempts.length > 0 ? attempts : [reply];
+    for (const row of rows) {
+      try {
+        const provider = row.provider || "unknown";
+        const ok = row.ok === true;
+        const rungMax =
+          /^groq$/i.test(provider)
+            ? rungAllowances?.groq?.maxTokens
+            : /openrouter/i.test(provider)
+              ? rungAllowances?.openrouter?.maxTokens
+              : null;
+        deps.lane({
+          provider,
+          day: new Date(now()).toISOString().slice(0, 10),
+          at: new Date(now()).toISOString(),
+          ok,
+          maxTokens:
+            typeof rungMax === "number"
+              ? rungMax
+              : typeof request.maxTokens === "number"
+                ? request.maxTokens
+                : null,
+          tokens: row.usage?.completionTokens ?? null,
+          model: row.model || null,
+          detail: ok
+            ? `${purpose}: answered in ${row.durationMs ?? 0}ms`
+            : `${purpose}: ${row.error ?? "failed"}`,
+        });
+      } catch {
+        /* A ledger fault is not a reason to lose her change. */
+      }
     }
   };
 
   /* The chosen lane's output cap, set below once the ledger is read. */
   let laneCap: number | null = null;
+  /* Each cloud rung's own model and token cap (part 18). */
+  let rungAllowances:
+    | Partial<Record<"groq" | "openrouter", { model?: string | null; maxTokens?: number | null }>>
+    | undefined;
 
   const ask = async (
     purpose: ModelReplyRecord["purpose"],
@@ -2238,10 +2278,15 @@ export async function runInternalEngineering(
     // The guard above already refused a run without reasoning; keeping the
     // check here lets the type narrow without an assertion.
     if (!reason) return { ok: false, text: "", provider: "none", model: "none", durationMs: 0, error: "no reasoner" };
-    /* The model the ledger chose, on every ask this run makes. */
-    const routed = laneModel ? { ...request, model: laneModel } : { ...request };
-    /* The lane's own affordance caps every ask (part 16). */
-    if (laneCap !== null && typeof routed.maxTokens === "number") {
+    /* Per-rung model and token caps: a fallback rung gets its own (part 18). */
+    const routed: Parameters<ReasonFn>[0] = { ...request };
+    if (rungAllowances) {
+      routed.rungs = rungAllowances;
+    } else if (laneModel) {
+      routed.model = laneModel;
+    }
+    /* The chosen lane's affordance caps the ask when no rung map is set (part 16). */
+    if (!rungAllowances && laneCap !== null && typeof routed.maxTokens === "number") {
       routed.maxTokens = Math.min(routed.maxTokens, laneCap);
     }
     let reply = await reason(routed);
@@ -2404,6 +2449,59 @@ export async function runInternalEngineering(
     detail: `${laneChoice.provider} ${laneChoice.model}: ${laneAllotment.reason}; whole-file ask ${laneAllotment.wholeFile ? "allowed" : "not allowed"}.`,
     provider: laneChoice.provider,
     model: laneChoice.model,
+  });
+  /*
+   * EVERY RUNG HAS ITS OWN MODEL AND TOKEN CAP (PART 18).
+   *
+   * Before this, one pin (the chosen lane's model) and one cap (the chosen
+   * lane's affordable tokens) went to every rung. A Groq qwen empty choice fell
+   * through to OpenRouter still asking for qwen/qwen3.8-27b with 6,000 tokens,
+   * and OpenRouter answered 402 "can only afford 397". Each rung now gets its
+   * own model and its own capped ask from the ledger.
+   */
+  const candidatesFor = (provider: "Groq" | "OpenRouter") =>
+    LANE_CANDIDATES.filter((candidate) => candidate.provider === provider);
+  const allowanceFor = (provider: "Groq" | "OpenRouter", candidates: ReadonlyArray<{ provider: string; model: string }>) => {
+    if (laneChoice.provider === provider) {
+      return { model: laneChoice.model, maxTokens: laneAllotment.outputTokens };
+    }
+    const choice = chooseLane(laneDay, candidates, now());
+    const model = choice.ok ? choice.model : (candidates[0]?.model ?? null);
+    if (!model) return undefined;
+    const budget = laneBudget(laneDay, provider, model, {
+      outputTokens: IMPLEMENTATION_OUTPUT_TOKENS,
+      promptChars: Math.max(2_500, IMPLEMENTATION_CONTEXT_CHARS),
+    });
+    return { model, maxTokens: budget.outputTokens };
+  };
+  const groqAllowance = allowanceFor("Groq", candidatesFor("Groq"));
+  let openRouterAllowance = allowanceFor("OpenRouter", candidatesFor("OpenRouter"));
+  /*
+   * OpenRouter's 402 is an account-wide credit statement ("can only afford
+   * 397"), so any measured affordable amount on an OpenRouter lane also caps
+   * the OpenRouter rung, whichever model that rung asks for.
+   */
+  const openRouterAffordable = Object.entries(laneDay.lanes)
+    .filter(([key, lane]) => key.startsWith("OpenRouter:") && typeof lane.affordableTokens === "number")
+    .map(([, lane]) => lane.affordableTokens as number);
+  if (openRouterAllowance && openRouterAffordable.length > 0) {
+    const minAffordable = Math.min(...openRouterAffordable);
+    openRouterAllowance = {
+      ...openRouterAllowance,
+      maxTokens: Math.max(16, Math.min(openRouterAllowance.maxTokens ?? minAffordable, minAffordable)),
+    };
+  }
+  rungAllowances = {
+    ...(groqAllowance ? { groq: groqAllowance } : {}),
+    ...(openRouterAllowance ? { openrouter: openRouterAllowance } : {}),
+  };
+  record({
+    actor: "lelu-reasoning",
+    action: "lane.rungs",
+    detail:
+      `Every rung is clamped to its own affordable tokens: ` +
+      `Groq ${groqAllowance?.model ?? "(none)"} at most ${groqAllowance?.maxTokens ?? "?"} token(s); ` +
+      `OpenRouter ${openRouterAllowance?.model ?? "(none)"} at most ${openRouterAllowance?.maxTokens ?? "?"} token(s).`,
   });
 
   let copy: IsolatedCopy | null = null;
@@ -3320,9 +3418,20 @@ export async function runInternalEngineering(
      * it and the gate had no before bytes. Every existing test file an edit
      * targets is read from the copy first, so the gate compares both versions.
      */
+    /*
+     * A TEST FILE COUNTS AS EXISTING ONLY WHEN THE COPY LISTS IT (PART 18).
+     *
+     * The part 17 pre-read trusted `copy.read(path) !== null`. A fixture copy
+     * (and any backend that answers a stub for a missing tests/ path) returned
+     * bytes for a test file the copy never listed, so a brand-new test file was
+     * treated as an existing one: it was not marked created and the recovery
+     * test "an objective that creates a file that does not exist is no longer
+     * refused" failed. The list is the truth about which files exist.
+     */
+    const listedTestFiles = new Set(await copy.list("tests"));
     for (const edit of edits) {
       const path = normalizeProjectPath(String(edit.path ?? ""));
-      if (!TEST_FILE_PATTERN.test(path) || path in originals) continue;
+      if (!TEST_FILE_PATTERN.test(path) || path in originals || !listedTestFiles.has(path)) continue;
       const existing = await copy.read(path);
       if (existing !== null) {
         originals[path] = existing;
@@ -3917,7 +4026,7 @@ export async function runInternalEngineering(
        */
       for (const edit of revisionEdits) {
         const path = normalizeProjectPath(String(edit.path ?? ""));
-        if (!TEST_FILE_PATTERN.test(path) || path in current) continue;
+        if (!TEST_FILE_PATTERN.test(path) || path in current || !listedTestFiles.has(path)) continue;
         const existing = await copy.read(path);
         if (existing !== null) {
           current[path] = existing;

@@ -86,6 +86,12 @@ export interface ReasonRequest {
   stream?: boolean;
   /** Bound for this request. Clamped by the backend's own ceiling. */
   timeoutMs?: number;
+  /**
+   * Per-rung model and token cap (part 18). A router applies the allowance of
+   * the rung it is about to ask, including fallback rungs, so one rung's model
+   * or affordable tokens never leak into another rung.
+   */
+  rungs?: Partial<Record<"groq" | "openrouter", { model?: string | null; maxTokens?: number | null }>>;
 }
 
 export interface ReasonResult {
@@ -204,7 +210,7 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
       request.model?.trim() ||
       resolveModel(backend.id as "groq" | "openrouter");
     const credentials = resolveProviderCredentials(backend.id).credentials;
-    const fail = (error: string): ReasonResult => ({
+    const fail = (error: string, extra: Partial<ReasonResult> = {}): ReasonResult => ({
       ok: false,
       text: "",
       provider: backend.label,
@@ -212,6 +218,7 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
       durationMs: Date.now() - started,
       error,
       failureKind: classifyProviderFailure(error),
+      ...extra,
     });
 
     if (credentials.length === 0) {
@@ -322,6 +329,8 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
            * to ask again with ONE edit and a smaller budget instead.
            */
 
+            const spent = count(reply.usage?.completion_tokens);
+            const promptTokens = count(reply.usage?.prompt_tokens);
             return fail(
               `${backend.label} replied HTTP 200 with an empty choice (model ${model}, ` +
                 `model answered ${reply.model ?? "unnamed"}, choices ${
@@ -329,8 +338,16 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
                 }, ` +
                 `finish_reason ${finishReason}, message ${
                   hasChoice ? "present" : "missing"
-                }): ` +
-                rawBody.slice(0, 500)
+                }, spent ${spent ?? "unknown"} completion token(s) of ${
+                  maxTokens
+                } requested): ` +
+                rawBody.slice(0, 500),
+              {
+                model: typeof reply.model === "string" && reply.model ? reply.model : model,
+                finishReason,
+                truncated: finishReason === "length",
+                usage: { promptTokens, completionTokens: spent },
+              },
             );
           }
           const finishReason =

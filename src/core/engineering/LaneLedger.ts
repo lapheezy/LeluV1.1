@@ -51,6 +51,10 @@ export interface LaneSummary {
   limitTokens: number | null;
   /** What the refusal said this key can still afford, in tokens (OpenRouter's 402 says so). */
   affordableTokens?: number | null;
+  /** Empty choices with finish_reason length today (hidden reasoning spent the ask). */
+  emptyChoices?: number;
+  /** Largest ask that came back as an empty choice today, in output tokens. */
+  emptyChoiceTokens?: number | null;
 }
 
 export interface LaneDay {
@@ -134,6 +138,12 @@ export function applyLaneUse(day: LaneDay, use: LaneUse): LaneDay {
   const key = laneKey(use.provider, use.model);
   const previous = day.lanes[key];
   const refusal = use.ok ? null : parseLaneRefusal(use.detail, Date.parse(use.at) || Date.now());
+  const emptyChoice = !use.ok && /empty choice/i.test(use.detail) && /finish_reason\s+length/i.test(use.detail);
+  const emptyChoices = (previous?.emptyChoices ?? 0) + (emptyChoice ? 1 : 0);
+  const emptyChoiceSpent = use.tokens ?? use.maxTokens ?? null;
+  const emptyChoiceTokens = emptyChoice
+    ? Math.max(previous?.emptyChoiceTokens ?? 0, emptyChoiceSpent ?? 0) || null
+    : (previous?.emptyChoiceTokens ?? null);
   const summary: LaneSummary = {
     provider: use.provider,
     model: use.model,
@@ -147,6 +157,8 @@ export function applyLaneUse(day: LaneDay, use: LaneUse): LaneDay {
     usedTokens: refusal?.used ?? previous?.usedTokens ?? null,
     limitTokens: refusal?.limit ?? previous?.limitTokens ?? null,
     affordableTokens: refusal?.affordable ?? previous?.affordableTokens ?? null,
+    emptyChoices,
+    emptyChoiceTokens,
   };
   return { ...day, lanes: { ...day.lanes, [key]: summary } };
 }
@@ -219,6 +231,8 @@ export function chooseLane(
   if (open.length > 0) {
     open.sort(
       (a, b) =>
+        /* A lane that returned an empty choice today is not chosen the same way again. */
+        (a.summary?.emptyChoices ?? 0) - (b.summary?.emptyChoices ?? 0) ||
         (b.summary?.ok ?? 0) - (a.summary?.ok ?? 0) ||
         (a.summary?.failed ?? 0) - (b.summary?.failed ?? 0) ||
         a.order - b.order,
@@ -327,13 +341,33 @@ export function laneBudget(
       notes.push(`its refusal said ${remaining} of ${summary.limitTokens} tokens are left today`);
     }
   }
+  /*
+   * AN EMPTY CHOICE WITH finish_reason length IS A REFUSAL (PART 18).
+   *
+   * Groq qwen spent all 6,000 output tokens on hidden reasoning and returned
+   * an empty choice. That lane is not asked the same way again today: its next
+   * ask is halved, so the content has room after the reasoning, and the
+   * whole-file ask is turned off.
+   */
+  const emptyChoices = summary?.emptyChoices ?? 0;
+  let emptyCap: number | null = null;
+  if (emptyChoices > 0) {
+    const spent = summary?.emptyChoiceTokens ?? wantOutput;
+    const halved = Math.max(400, Math.floor(spent / 2));
+    emptyCap = halved;
+    cap = cap === null ? halved : Math.min(cap, halved);
+    notes.push(
+      `it returned ${emptyChoices} empty choice(s) with finish_reason length today ` +
+        `(largest ask ${spent} token(s) spent), so the ask is halved to ${halved}`,
+    );
+  }
   const measured = cap !== null;
   const outputTokens = cap === null ? wantOutput : Math.max(16, Math.min(wantOutput, cap));
   /* The prompt shrinks with the output the lane can afford (6000 → 10,000 chars). */
   const promptChars = measured
     ? Math.max(2_500, Math.min(wantPrompt, Math.floor((outputTokens * wantPrompt) / wantOutput)))
     : wantPrompt;
-  const wholeFile = outputTokens >= wantOutput;
+  const wholeFile = outputTokens >= wantOutput && emptyCap === null;
   const reason = measured
     ? `${notes.join("; ")}; asking for at most ${outputTokens} output token(s) and ${promptChars} character(s) of files`
     : summary

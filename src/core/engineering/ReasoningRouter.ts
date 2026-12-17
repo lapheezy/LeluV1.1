@@ -642,13 +642,32 @@ export function createReasoningRouter(policy: ReasoningPolicy = {}): ReasoningRo
       }
 
       let attempt: ReasonResult & { installedModels?: string[] };
+      /*
+       * EVERY RUNG GETS ITS OWN ALLOWANCE (PART 18).
+       *
+       * A pin meant for the chosen lane used to be passed to every rung: the
+       * Groq model `qwen/qwen3.8-27b` went to OpenRouter with a 6,000-token cap
+       * that OpenRouter's own 402 said it could not afford (397). The rung's
+       * model and maxTokens now come from its own allowance, so a fallback is
+       * never asked with another rung's model or another rung's budget.
+       */
+      const rung = request.rungs?.[id as "groq" | "openrouter"];
+      const rungRequest: ReasonRequest = { ...request };
+      if (request.rungs) {
+        if (rung?.model) rungRequest.model = rung.model;
+        else delete rungRequest.model;
+        if (typeof rung?.maxTokens === "number") {
+          const asked = typeof request.maxTokens === "number" ? request.maxTokens : rung.maxTokens;
+          rungRequest.maxTokens = Math.max(16, Math.min(asked, rung.maxTokens));
+        }
+      }
       if (id === "local") {
-        attempt = await reasonLocal(request);
+        attempt = await reasonLocal(rungRequest);
       } else {
         const reasoner = (cloudReasoners[id as "groq" | "openrouter"] ??= createCloudReasoner(
           id as "groq" | "openrouter",
         ));
-        attempt = await reasoner({ ...request, timeoutMs: request.timeoutMs ?? cloudTimeoutMs });
+        attempt = await reasoner({ ...rungRequest, timeoutMs: request.timeoutMs ?? cloudTimeoutMs });
       }
 
       const structured =
