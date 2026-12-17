@@ -1061,6 +1061,7 @@ def op_export_gate(params: dict) -> dict:
     project_id = require(params, "project_id", str)
     relative = require(params, "path", str)
     dest = params.get("dest")
+    expect_components = int(params.get("expect_components", 1))
     teeth = params.get("teeth", {}) or {}
     views = teeth.get("views", ["front"])
     boundaries = teeth.get("boundaries", ["top", "bottom"])
@@ -1074,8 +1075,8 @@ def op_export_gate(params: dict) -> dict:
     reasons = []
     if not health["watertight"]:
         reasons.append("watertight false")
-    if health["component_count"] != 1:
-        reasons.append("component_count %d (need 1)" % health["component_count"])
+    if health["component_count"] != expect_components:
+        reasons.append("component_count %d (need %d)" % (health["component_count"], expect_components))
     if health["boundary_edges"] != 0:
         reasons.append("boundary_edges %d (need 0)" % health["boundary_edges"])
     if health["nonmanifold_edges"] != 0:
@@ -1087,6 +1088,36 @@ def op_export_gate(params: dict) -> dict:
     zero = int((np.asarray(mesh.area_faces) < 1e-9).sum())
     if zero:
         reasons.append("zero_area_triangles %d (need 0)" % zero)
+    if expect_components > 1 and health["component_count"] == expect_components:
+        # Multi-body assembly gate: every body must be its own closed manifold solid.
+        try:
+            from scipy.sparse import coo_matrix
+            from scipy.sparse.csgraph import connected_components as _cc
+            vv = np.asarray(mesh.vertices, float); ff = np.asarray(mesh.faces, int)
+            ee = np.unique(np.sort(np.vstack([ff[:, [0, 1]], ff[:, [1, 2]], ff[:, [2, 0]]]), axis=1), axis=0)
+            aa = coo_matrix((np.ones(len(ee)), (ee[:, 0], ee[:, 1])), shape=(len(vv), len(vv)))
+            ncomp, vlab = _cc(aa, directed=False)
+            flab = vlab[ff[:, 0]]
+            for k in range(ncomp):
+                idx = np.where(flab == k)[0]
+                fs = ff[idx]; used, inv = np.unique(fs, return_inverse=True)
+                bm = mesh.__class__(vertices=vv[used], faces=inv.reshape(-1, 3), process=False)
+                bh = _health(bm)
+                bz = int((np.asarray(bm.area_faces) < 1e-9).sum())
+                if not bh["watertight"]:
+                    reasons.append("body %d watertight false" % k)
+                if bh["boundary_edges"] != 0:
+                    reasons.append("body %d boundary_edges %d (need 0)" % (k, bh["boundary_edges"]))
+                if bh["nonmanifold_edges"] != 0:
+                    reasons.append("body %d nonmanifold_edges %d (need 0)" % (k, bh["nonmanifold_edges"]))
+                if not bh["winding_consistent"]:
+                    reasons.append("body %d winding inconsistent" % k)
+                if not bh["is_volume"]:
+                    reasons.append("body %d is_volume false" % k)
+                if bz:
+                    reasons.append("body %d zero_area_triangles %d (need 0)" % (k, bz))
+        except Exception as exc:
+            reasons.append("multi-body split failed: %s" % exc)
 
     teeth_rows = []
     if not reasons:
