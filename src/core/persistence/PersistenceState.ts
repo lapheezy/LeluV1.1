@@ -284,7 +284,7 @@ export function describe(
       label: "Local",
       detail:
         "Cloud persistence is configured but nobody is signed in. Sign in to sync cloud-backed stores. Mission records remain local-only.",
-      cloud: false,
+      cloud: true,
       identified: false,
       // The one case the user can actually fix.
       actionable: true,
