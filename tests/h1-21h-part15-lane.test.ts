@@ -82,8 +82,8 @@ describe("chooseLane", () => {
     const choice = chooseLane(emptyLaneDay(DAY), undefined, AT);
     assert.equal(choice.ok, true);
     if (!choice.ok) return;
-    /* No request measured today: qwen comes first in the candidate list. */
-    assert.equal(choice.model, "qwen/qwen3.8-27b");
+    /* No request measured today: gpt-oss-120b comes first in the candidate list (PART 20). */
+    assert.equal(choice.model, "openai/gpt-oss-120b");
     assert.match(choice.room, /unknown/);
   });
 

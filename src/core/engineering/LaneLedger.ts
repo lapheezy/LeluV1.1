@@ -77,9 +77,9 @@ export function laneKey(provider: string, model: string | null): string {
  * it. `qwen/qwen3.8-27b` is the same provider with its own day.
  */
 export const LANE_CANDIDATES: ReadonlyArray<{ provider: string; model: string }> = [
-  { provider: "Groq", model: "qwen/qwen3.8-27b" },
   { provider: "Groq", model: "openai/gpt-oss-120b" },
   { provider: "OpenRouter", model: "nvidia/nemotron-3-ultra-550b-a55b:free" },
+  { provider: "Groq", model: "qwen/qwen3.8-27b" },
 ];
 
 export function emptyLaneDay(day: string): LaneDay {

@@ -2622,6 +2622,12 @@ export async function runInternalEngineering(
      * whitespace with `finish_reason: length`. The retry below adds 3,000 to the
      * budget for the SAME ask and records both answers.
      */
+    /* PART 20: line counts let the model pick a short file whose whole code fits the next window. */
+    const candidateSizes: string[] = [];
+    for (const path of candidates) {
+      const content = (await copy.read(path)) ?? "";
+      candidateSizes.push(`${path}: ${content.split("\n").length} lines`);
+    }
     const askSelection = (): ReturnType<typeof ask> => {
       const promptText = [
         "OBJECTIVE",
@@ -2629,6 +2635,10 @@ export async function runInternalEngineering(
         "",
         `CANDIDATE SOURCE FILES (${candidates.length} of ${sources.length}; only these are real):`,
         candidates.join("\n"),
+        "",
+        "FILE SIZES (the next step shows only about 55 lines of the chosen file):",
+        candidateSizes.join("\n"),
+        "Prefer a short file (under 100 lines) whose whole code fits that window, and name a defect that the code itself shows.",
         "",
         `Test files (${Math.min(offeredTests.length, 6)} shown):`,
         offeredTests.slice(0, 6).join("\n") || "(none)",
@@ -3113,6 +3123,7 @@ export async function runInternalEngineering(
         "Reply with ONLY ONE JSON object, no prose and no code fences, in this exact shape:",
         '{"plan":"one sentence","edits":[{"path":"src/...","lineFrom":12,"lineTo":14,"replaceLines":"..."}],"tests":["tests/..."]}',
         "Use ONE edit; replaceLines at most 12 lines; add or extend a node:test test under tests/.",
+        "Patch ONLY lines inside the shown window, keep every brace balanced, and do not add an extra closing brace.",
         "",
         "FILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own",
         "(1-based); they are what a line edit must refer to, not the position inside the window.",
