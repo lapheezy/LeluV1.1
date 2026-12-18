@@ -1,0 +1,23 @@
+✔ a test added one level inside an existing test is refused by name, with its line (2.489913ms)
+✔ control: the same assertion as a top-level test is accepted, so the gate is not a blanket refusal (0.615825ms)
+✔ the structure scan sees the real blocks, and a changed test with no new assertion proves nothing (1.532195ms)
+✔ the real workflow does not accept a green test command when the assertion is nested (15.516505ms)
+✔ a range that quotes the file back is a confirmation, and a set of only confirmations is still refused (0.892354ms)
+✔ a reversed anchor span is refused and the file set is returned untouched (0.341591ms)
+✔ an apply never drops a requested path it did not write (0.617318ms)
+✔ the script test helper uses working tsx spawn and runs an existing script (354.357609ms)
+✔ a verified change stops at the owner's approval and is never applied (12.027569ms)
+✔ a real check failure is read, and one revision is driven by it (2.637298ms)
+✔ an edit to a file larger than the prompt window keeps the whole file (5.434678ms)
+✔ no relevant test file is a failure, not a green run (1.44995ms)
+✔ a model that chooses a path outside src/ or tests/ fails without writing anything (0.744938ms)
+✔ a provider refusal is Blocked with its real reason, not a crash (0.779723ms)
+✔ an edit whose search text does not match exactly once is rejected (1.933889ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 901.508221

@@ -1,0 +1,348 @@
+{
+ "runId": "internal-mxti1fa3-swzivq",
+ "objective": "Judge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — a wrong result, a wrong check, a crash, a silent skip — and change what the code DOES. Do not spend this run on a shape: no export, no rename, no reformat, no comment, no type-only change. Say in your plan, in one sentence, the defect and the behaviour that changes because of your change. Prove it with a node:test that fails on the code as it is today and passes after your change; a test that passes before your change proves nothing and is not acceptance. The test must exercise the changed behaviour, not the shape of the file. If the first real defect you find is too big for one change, say so and choose the next real one. Do not spend this run on a file you changed or read in your last run: choose a different real defect or gap.",
+ "startedAt": 1797629245851,
+ "finishedAt": 1797629392732,
+ "issue": "baseUrl returns empty string when OPENCODE_BASE_URL is unset, leading to malformed requests",
+ "plan": "Throw an error when OPENCODE_BASE_URL is missing instead of returning an empty string",
+ "filesInspected": [
+  "plugins/integration/opencode.ts"
+ ],
+ "filesChanged": [
+  "plugins/integration/opencode.ts"
+ ],
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1648ms",
+   "command": "npx tsx scripts/syntax-check.mjs plugins/integration/opencode.ts",
+   "exitCode": 0,
+   "durationMs": 1648
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ run includes task code in request body (3.679584ms) | ▶ OpenCode server adapter | ✖ an unset base URL reports not_configured and contacts nothing (1.350324ms) | ✖ a task is refused, not redirected to another engine, when unconfigured (0.468339ms) | ✔ a configured but unreachable server is unavailable, with the real error (1.088874ms) | ✔ a reachable server's health is reported as contacted (1.388355ms) · acceptance refused [no-test-file]: No test command passed, so no assertion was proven to run.",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/OpenCodeBackend.test.ts tests/opencode-integration.test.ts",
+   "exitCode": 1,
+   "durationMs": 1151
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 67515ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 67515
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1327ms",
+   "command": "npx tsx scripts/syntax-check.mjs plugins/integration/opencode.ts",
+   "exitCode": 0,
+   "durationMs": 1327
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 988ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/OpenCodeBackend.test.ts tests/opencode-integration.test.ts",
+   "exitCode": 0,
+   "durationMs": 988
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 55089ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 55089
+  }
+ ],
+ "revisions": 1,
+ "diff": [],
+ "patch": "",
+ "attribution": [
+  {
+   "at": 1797629245851,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Judge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — a wrong result, a wrong check, a crash, a silent skip — and change what the code DOES. Do not spend this run on a shape: no export, no rename, no reformat, no comment, no type-only change. Say in your plan, in one sentence, the defect and the behaviour that changes because of your change. Prove it with a node:test that fails on the code as it is today and passes after your change; a test t"
+  },
+  {
+   "at": 1797629245851,
+   "actor": "lelu-tool-execution",
+   "action": "cycle.started",
+   "detail": "Trigger: manual-goal at 2026-12-18T21:27:25.848Z; pressed=true."
+  },
+  {
+   "at": 1797629245851,
+   "actor": "lelu-reasoning",
+   "action": "lane.chosen",
+   "detail": "Groq openai/gpt-oss-120b has room (0 token(s) used today, 228 answered, 16 refused, no limit stated); it answered 228 time(s) today. Chosen for this run.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b"
+  },
+  {
+   "at": 1797629245851,
+   "actor": "lelu-reasoning",
+   "action": "lane.budget",
+   "detail": "Groq openai/gpt-oss-120b: it returned 2 empty choice(s) with finish_reason length today (largest ask 6000 token(s) spent), so the ask is halved to 3000; asking for at most 3000 output token(s) and 5000 character(s) of files; whole-file ask not allowed.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b"
+  },
+  {
+   "at": 1797629245851,
+   "actor": "lelu-reasoning",
+   "action": "lane.rungs",
+   "detail": "Every rung is clamped to its own affordable tokens: Groq openai/gpt-oss-120b at most 3000 token(s); OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free at most 3000 token(s)."
+  },
+  {
+   "at": 1797629245851,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1797629246258,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1660 code files (src, plugins, scripts and root) and 449 test files listed in /workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq, across 226 real directories."
+  },
+  {
+   "at": 1797629246259,
+   "actor": "lelu-tool-execution",
+   "action": "cycle.rotation",
+   "detail": "The last cycle changed src/core/avatar/outfitCommand.ts, tests/outfit-switching.test.ts, scripts/measure-behaviour.ts, tests/measure-behaviour-no-arg.test.ts; those paths are not candidates this cycle, so she picks a different real defect or gap."
+  },
+  {
+   "at": 1797629246596,
+   "actor": "lelu-tool-execution",
+   "action": "candidate.filtered",
+   "detail": "11 candidate file(s) skipped because they cannot be tested under plain Node: scripts/env-files-check.ts (script calls process.exit and cannot be imported by the Node test runner); scripts/run-pipeline-test.ts (uses Bun-only APIs); scripts/verify-transform-command.ts (script calls process.exit and cannot be imported by the Node test runner); scripts/earth-pipeline-test.ts (uses import.meta.env, which plain Node does not define); scripts/h1-16/prediction-run.ts (imports src/core/engineering/ReasoningRouter.ts, which imports src/core/Endpoints.ts, which uses import.meta.env, which plain Node does not define); scripts/h1-17/adaptation-run.ts (imports src/core/engineering/ReasoningRouter.ts, which imports src/core/Endpoints.ts, which uses import.meta.env, which plain Node does not define); scripts/h1-19/engineering.ts (imports src/core/engineering/InternalEngineeringWorkflow.ts, which uses import.meta.env, which plain Node does not define); scripts/h1-20/engineering.ts (imports src/core/engineering/InternalEngineeringWorkflow.ts, which uses import.meta.env, which plain Node does not define); scripts/kimi-code.ts (script calls process.exit and cannot be imported by the Node test runner); scripts/wp05-dispatch-acceptance.ts (script calls process.exit and cannot be imported by the Node test runner)."
+  },
+  {
+   "at": 1797629247427,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 819
+  },
+  {
+   "at": 1797629247427,
+   "actor": "lelu-tool-execution",
+   "action": "source.read",
+   "detail": "Read plugins/integration/opencode.ts from the isolated copy."
+  },
+  {
+   "at": 1797629250107,
+   "actor": "lelu-reasoning",
+   "action": "change.proposed",
+   "detail": "Produced a structured plan and edit set.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 2308
+  },
+  {
+   "at": 1797629250131,
+   "actor": "automated-validation",
+   "action": "change.extra-line",
+   "detail": "plugins/integration/opencode.ts: 3 changed line(s) the objective does not name — added line 36 \"throw new Error(\"OPENCODE_BASE_URL environment variable is required\");\"; added line 38 \"return raw.replace(/\\/$/, \"\");\"; removed line 35 \"return raw ? raw.replace(/\\/$/, \"\") : \"\";\""
+  },
+  {
+   "at": 1797629250132,
+   "actor": "lelu-tool-execution",
+   "action": "change.staged",
+   "detail": "Wrote plugins/integration/opencode.ts into /workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq."
+  },
+  {
+   "at": 1797629250184,
+   "actor": "automated-validation",
+   "action": "test.excluded",
+   "detail": "tests/OpenCodeBackend.test.ts excluded: it does not reference any changed module (plugins/integration/opencode.ts), so passing it would prove nothing about this change."
+  },
+  {
+   "at": 1797629251859,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1648
+  },
+  {
+   "at": 1797629253010,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "✔ run includes task code in request body (3.679584ms) | ▶ OpenCode server adapter | ✖ an unset base URL reports not_configured and contacts nothing (1.350324ms) | ✖ a task is refused, not redirected to another engine, when unconfigured (0.468339ms) | ✔ a configured but unreachable server is unavailable, with the real error (1.088874ms) | ✔ a reachable server's health is reported as contacted (1.388355ms)",
+   "durationMs": 1151
+  },
+  {
+   "at": 1797629253010,
+   "actor": "automated-validation",
+   "action": "check.test-acceptance",
+   "detail": "no-test-file: No test command passed, so no assertion was proven to run."
+  },
+  {
+   "at": 1797629320525,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 67515
+  },
+  {
+   "at": 1797629320525,
+   "actor": "lelu-reasoning",
+   "action": "failure.read",
+   "detail": "Reading the real failures before revision 1."
+  },
+  {
+   "at": 1797629320526,
+   "actor": "lelu-reasoning",
+   "action": "error.shown",
+   "detail": "The revision is given the compiler's own message, its file, line and column, ten lines around it and her marked diff (6 error(s))."
+  },
+  {
+   "at": 1797629335324,
+   "actor": "lelu-reasoning",
+   "action": "change.revised",
+   "detail": "Revision 1 produced.",
+   "provider": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "durationMs": 14625
+  },
+  {
+   "at": 1797629335326,
+   "actor": "automated-validation",
+   "action": "change.extra-line",
+   "detail": "plugins/integration/opencode.ts: 3 changed line(s) the objective does not name — added line 35 \"return raw ? raw.replace(/\\/$/, \"\") : \"\";\"; removed line 36 \"throw new Error(\"OPENCODE_BASE_URL environment variable is required\");\"; removed line 38 \"return raw.replace(/\\/$/, \"\");\""
+  },
+  {
+   "at": 1797629335327,
+   "actor": "lelu-tool-execution",
+   "action": "change.restaged",
+   "detail": "Rewrote plugins/integration/opencode.ts in the isolated copy."
+  },
+  {
+   "at": 1797629336654,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1327
+  },
+  {
+   "at": 1797629337643,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/OpenCodeBackend.test.ts, tests/opencode-integration.test.ts",
+   "durationMs": 988
+  },
+  {
+   "at": 1797629337643,
+   "actor": "automated-validation",
+   "action": "check.test-acceptance",
+   "detail": "No selected test file changed; 2 existing test file(s) ran unchanged."
+  },
+  {
+   "at": 1797629392732,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 55089
+  },
+  {
+   "at": 1797629392732,
+   "actor": "lelu-tool-execution",
+   "action": "diff.produced",
+   "detail": "0 file(s), 0 added / 0 removed line(s)."
+  },
+  {
+   "at": 1797629392732,
+   "actor": "human-approval",
+   "action": "approval.requested",
+   "detail": "Stopped at the approval boundary; nothing was applied to the real project."
+  }
+ ],
+ "approval": {
+  "required": true,
+  "requestedAt": 1797629392732,
+  "subject": "1 file(s) verified in internal-mxti1fa3-swzivq",
+  "selfApproved": false,
+  "applyVia": "An owner-authenticated decision (POST /api/self/engineering/approve) followed by the existing L5 apply path. This workflow has no apply capability and cannot approve itself."
+ },
+ "workspace": {
+  "id": "internal-mxti1fa3-swzivq",
+  "root": "/workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq"
+ },
+ "failure": null,
+ "replies": [
+  {
+   "at": 1797629247426,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. When the objective asks you to find a defect, choose the file or files where your reason states what is likely wrong there and what behaviour would change; never choose a file you only intend to inspect. Prefer a short file with one small function that can be changed in a single edit. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nJudge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — a wrong result, a wrong check, a crash, a silent skip — and change what the code DOES. Do not spend this run on a shape: no export, no rename, no reformat, no comment, no type-only change. Say in your plan, in one sentence, the defect and the behaviour that changes because of your change. Prove it with a node:test that fails on the code as it is today and passes after your change; a test that passes before your change proves nothing and is not acceptance. The test must exercise the changed behaviour, not the shape of the file. If the first real defect you find is too big for one change, say so and choose the next real one. Do not spend this run on a file you changed or read in your last run: choose a different real defect or gap.\n\nCANDIDATE SOURCE FILES (8 of 1660; only these are real):\nsrc/app/scene/genesis/chat/chatExpand.ts\nplugins/integration/opencode.ts\nsrc/core/avatar/AvatarBehaviour.ts\nsrc/core/avatar/AvatarProfile.ts\nscripts/foundry/run.ts\nsrc/core/engineering/TestAcceptance.ts\nsrc/core/identity/voice/LinguisticProfile.ts\nsrc/core/asre/character/shape.ts\n\nFILE SIZES (the next step shows only about 55 lines of the chosen file):\nsrc/app/scene/genesis/chat/chatExpand.ts: ranked 5 — has test tests/chatExpand.test.ts, 86 lines (short)\nplugins/integration/opencode.ts: ranked 2 — has test tests/OpenCodeBackend.test.ts, tests/opencode-integration.test.ts, 205 lines (large)\nsrc/core/avatar/AvatarBehaviour.ts: ranked 8 — has test tests/avatar-behaviour.test.ts, 276 lines (large)\nsrc/core/avatar/AvatarProfile.ts: ranked 9 — has test tests/live-state-integration.test.ts, tests/write-cascades.test.ts, 410 lines (large)\nscripts/foundry/run.ts: ranked 3 — has test tests/h1-21h-part18-rungs.test.ts, tests/mission37-runtime-recovery.test.ts, 478 lines (large)\nsrc/core/engineering/TestAcceptance.ts: ranked 1 — has test tests/h1-21g-pipeline-acceptance.test.ts, tests/h1-21h-part13-record.test.ts, 535 lines (large)\nsrc/core/identity/voice/LinguisticProfile.ts: ranked 11 — has test tests/personality-voice-2_1.test.ts, 943 lines (large)\nsrc/core/asre/character/shape.ts: ranked 7 — no related test, 131 lines (large)\nFIRST CODE LINES (the start of each file):\nsrc/app/scene/genesis/chat/chatExpand.ts: const KEY = \"lelu.chat.expand.v1\"; / interface ChatExpandState { / expanded: boolean; / } / type Listener = (state: ChatExpandState) => void; / class ChatExpandStore {\nplugins/integration/opencode.ts: const DEFAULT_TIMEOUT_MS = 8_000; / const DISPATCH_TIMEOUT_MS = 120_000; / function baseUrl(): string { / const raw = process.env.OPENCODE_BASE_URL?.trim(); / return raw ? raw.replace(/\\/$/, \"\") : \"\"; / }\nsrc/core/avatar/AvatarBehaviour.ts: export type BehaviourMode = \"idle\" | \"listening\" | \"thinking\" | \"speaking\" | \"acting\"; / export type Expression = \"neutral\" | \"happy\" | \"focused\" | \"concerned\" | \"surprised\" | \"attentive\"; / export interface BehaviourInput { / mode: Behavio\nsrc/core/avatar/AvatarProfile.ts: getReferenceImage, / setReferenceImage as setImageInDb, / removeReferenceImage as removeImageFromDb, / } from \"./AvatarImageStore\"; / export interface AppearanceConfig { / face: string;\nscripts/foundry/run.ts: const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), \"../..\"); / const ARTIFACTS = path.join(ROOT, \"artifacts/foundry\"); / const STORE = path.join(ARTIFACTS, \"store\"); / const METRICS = path.join(ROOT, \"artifacts/lelu2/m2\nsrc/core/engineering/TestAcceptance.ts: export interface TestSource { / path: string; / text: string; / } / export type AcceptanceRefusalCode = / | \"no-test-file\"\nsrc/core/identity/voice/LinguisticProfile.ts: export type VoiceDialId = / | \"warmth\" / | \"directness\" / | \"playfulness\" / | \"sarcasm\" / | \"verbosity\"\nsrc/core/asre/character/shape.ts: export type Rgb = [number, number, number]; / export interface Shape { / f: Sdf; / lo: V3; / hi: V3; / color: (x: number, y: number, z: number) => Rgb;\nEvery candidate can be imported and tested under plain Node. Candidates with an existing test in tests/ come first, then the shortest files.\nPrefer a file with a related test and a real defect you can see; name that existing test in `tests`.\nDo not call a correct line a defect; if nothing in the peek looks wrong, pick another candidate.\n\nTest files (6 shown):\ntests/OpenCodeBackend.test.ts\ntests/SandboxFS.normalizePath.test.ts\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\n\nFILES CHANGED IN THE LAST CYCLE (not candidates this cycle; choose a different real defect or gap):\nsrc/core/avatar/outfitCommand.ts\ntests/outfit-switching.test.ts\nscripts/measure-behaviour.ts\ntests/measure-behaviour-no-arg.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nPick ONE file from the list above. Reply with ONLY this JSON object, no prose and no code fences:\n{\"files\":[\"src/...\"],\"issue\":\"the defect in one sentence\",\"plan\":\"the smallest fix in one sentence\",\"tests\":[\"tests/...\"]}\nKeep issue and plan under 35 words each. A valid reply has one real path from the list above.",
+   "maxTokens": 3000,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1573,
+    "completionTokens": 210
+   },
+   "text": "{\"files\":[\"plugins/integration/opencode.ts\"],\"issue\":\"baseUrl returns empty string when OPENCODE_BASE_URL is unset, leading to malformed requests\",\"plan\":\"throw an error if the environment variable is missing instead of returning an empty string\",\"tests\":[\"tests/OpenCodeBackend.test.ts\"]}",
+   "durationMs": 819
+  },
+  {
+   "at": 1797629250107,
+   "purpose": "implementation",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nJudge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — a wrong result, a wrong check, a crash, a silent skip — and change what the code DOES. Do not spend this run on a shape: no export, no rename, no reformat, no comment, no type-only change. Say in your plan, in one sentence, the defect and the behaviour that changes because of your change. Prove it with a node:test that fails on the code as it is today and passes after your change; a test that passes before your change proves nothing and is not acceptance. The test must exercise the changed behaviour, not the shape of the file. If the first real defect you find is too big for one change, say so and choose the next real one. Do not spend this run on a file you changed or read in your last run: choose a different real defect or gap.\n\nYOUR ANALYSIS\nbaseUrl returns empty string when OPENCODE_BASE_URL is unset, leading to malformed requests\n\nYOUR PLAN\nthrow an error if the environment variable is missing instead of returning an empty string\n\nReply with ONLY ONE JSON object, no prose and no code fences, in this exact shape:\n{\"plan\":\"one sentence\",\"edits\":[{\"path\":\"src/...\",\"lineFrom\":12,\"lineTo\":14,\"replaceLines\":\"...\"}],\"tests\":[\"tests/...\"]}\nUse ONE edit; replaceLines at most 12 lines; add or extend a node:test test under tests/.\nA NEW test file MUST contain a top-level test(\"name\", () => { ... }) block from node:test: `import { test } from \"node:test\"; import assert from \"node:assert/strict\";`. A test file with no top-level test() block fails acceptance.\nA test file in tests/ imports a source file as \"../\" plus its repo path, for example \"../src/app/scene/x\" or \"../scripts/x.ts\".\nUse ONLY Node APIs in code and tests. Never use Bun, bun: imports, or import.meta.env; they fail under plain Node.\nChange ONLY this file: plugins/integration/opencode.ts.\nPatch ONLY lines inside the shown window, keep every brace balanced, and do not add an extra closing brace.\n\nFILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own\n(1-based); they are what a line edit must refer to, not the position inside the window.\n\n--- plugins/integration/opencode.ts lines 33-36: the WHOLE declaration `baseUrl` (by name, not a window) ---\n33| function baseUrl(): string {\n34|   const raw = process.env.OPENCODE_BASE_URL?.trim();\n35|   return raw ? raw.replace(/\\/$/, \"\") : \"\";\n36| }\n--- end of `baseUrl` ---\n\nRelevant existing tests: tests/OpenCodeBackend.test.ts\n\nMODULES THE OBJECTIVE NAMES (export names measured from this copy — do not invent a path)\n(no symbol named in the objective is exported by a module this search covered)\n\nTHE PERSISTENCE STACK'S REAL IMPORTS (measured; these paths exist, no others do)\n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  s\n\nTEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.\nEvery test imports them:\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA test that uses a global fails the run with ReferenceError: describe is not defined.\nA real example from this repository:\n/**\n * ==========================================================\n * LÉLU — THE WORKSPACE DIFF SHOWS WHAT ACTUALLY CHANGED\n *\n * CATEGORY: unit. The real plugins/lineDiff.ts used b\n\nRules:\n- Edit by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  lineFrom/lineTo are the printed line numbers; replaceLines must contain the whole range as it should become.\n- New file: {\"path\": \"tests/...test.ts\", \"create\": \"full content\"}. Add or extend a node:test test under tests/.\n- Every string value is double-quoted JSON; write line breaks as \\n, never backticks.\n- Reply with AT MOST ONE edit, replaceLines under 12 lines, and no prose or code fences.\n\nReply as ONLY this JSON: {\"plan\": \"one sentence\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 12, \"lineTo\": 14, \"replaceLines\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 3000,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1234,
+    "completionTokens": 921
+   },
+   "text": "{\n  \"plan\": \"Throw an error when OPENCODE_BASE_URL is missing instead of returning an empty string\",\n  \"edits\": [\n    {\n      \"path\": \"plugins/integration/opencode.ts\",\n      \"lineFrom\": 33,\n      \"lineTo\": 36,\n      \"replaceLines\": \"function baseUrl(): string {\\n  const raw = process.env.OPENCODE_BASE_URL?.trim();\\n  if (!raw) {\\n    throw new Error(\\\"OPENCODE_BASE_URL environment variable is required\\\");\\n  }\\n  return raw.replace(/\\\\/$/, \\\"\\\");\\n}\"\n    }\n  ],\n  \"tests\": [\n    \"tests/opencodeBaseUrlMissing.test.ts\"\n  ]\n}",
+   "durationMs": 2308,
+   "outcome": "proposed"
+  },
+  {
+   "at": 1797629335324,
+   "purpose": "revision",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. You have NO tools. You cannot read a file, run a command, search or save anything. Every file you may change is already included below, and the caller applies your edit: never narrate reading or saving. When the objective says to add something after a named function, insert it on the line after that function's closing brace; never replace, delete or re-indent an existing declaration. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nJudge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — a wrong result, a wrong check, a crash, a silent skip — and change what the code DOES. Do not spend this run on a shape: no export, no rename, no reformat, no comment, no type-only change. Say in your plan, in one sentence, the defect and the behaviour that changes because of your change. Prove it with a node:test that fails on the code as it is today and passes after your change; a test that passes before your change proves nothing and is not acceptance. The test must exercise the changed behaviour, not the shape of the file. If the first real defect you find is too big for one change, say so and choose the next real one. Do not spend this run on a file you changed or read in your last run: choose a different real defect or gap.\n\nYOUR PLAN\nThrow an error when OPENCODE_BASE_URL is missing instead of returning an empty string\n\nReply with ONLY ONE JSON object, no prose and no code fences, in this exact shape:\n{\"plan\":\"one sentence\",\"edits\":[{\"path\":\"src/...\",\"lineFrom\":12,\"lineTo\":14,\"replaceLines\":\"...\"}],\"tests\":[\"tests/...\"]}\nUse ONE edit; replaceLines at most 12 lines; keep the reply small enough to finish.\n\n=== THE ERROR YOU CAUSED — READ THIS FIRST ===\nFILE /workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq/plugins/integration/opencode.ts, LINE 36, COLUMN 11\nTHE COMPILER SAYS: )\nTHE FILE AS IT NOW STANDS, 10 LINES AROUND LINE 36:\n31| const DISPATCH_TIMEOUT_MS = 120_000;\n32| \n33| function baseUrl(): string {\n34|   const raw = process.env.OPENCODE_BASE_URL?.trim();\n35|   if (!raw) {\n36|     throw new Error(\"OPENCODE_BASE_URL environment variable is required\");\n37|   }\n38|   return raw.replace(/\\/$/, \"\");\n39| }\n40| \nYOUR OWN LAST DIFF, with the failing line(s) marked >>>:\n--- a/plugins/integration/opencode.ts\n+++ b/plugins/integration/opencode.ts\n@@ -32,7 +32,10 @@\n     \n     function baseUrl(): string {\n       const raw = process.env.OPENCODE_BASE_URL?.trim();\n-  return raw ? raw.replace(/\\/$/, \"\") : \"\";\n    +  if (!raw) {\n>>> +    throw new Error(\"OPENCODE_BASE_URL environment variable is required\");\n    +  }\n    +  return raw.replace(/\\/$/, \"\");\n     }\n     \n     async function requestJson(\nFILE /workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq/plugins/integration/opencode.ts, LINE 53, COLUMN 16\nTHE COMPILER SAYS: )\nTHE FILE AS IT NOW STANDS, 10 LINES AROUND LINE 53:\n48|   const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;\n49|   return { status: response.status, body, latencyMs: Date.now() - started };\n50| }\n51| \n52| export async function openCodeHealth(): Promise<AdapterHealth> {\n53|   const base = baseUrl();\n54|   const checkedAt = Date.now();\n55|   if (!base) {\n56|     return {\n57|       state: \"not_configured\",\nYOUR OWN LAST DIFF, with the failing line(s) marked >>>:\n--- a/plugins/integration/opencode.ts\n+++ b/plugins/integration/opencode.ts\n@@ -32,7 +32,10 @@\n     \n     function baseUrl(): string {\n       const raw = process.env.OPENCODE_BASE_URL?.trim();\n-  return raw ? raw.replace(/\\/$/, \"\") : \"\";\n    +  if (!raw) {\n>>> +    throw new Error(\"OPENCODE_BASE_URL environment variable is required\");\n    +  }\n    +  return raw.replace(/\\/$/, \"\");\n     }\n     \n     async function requestJson(\nFILE /workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq/tests/opencode-integration.test.ts, LINE 39, COLUMN 26\nTHE COMPILER SAYS: )\nYOUR OWN LAST DIFF, with the failing line(s) marked >>>:\n--- a/plugins/integration/opencode.ts\n+++ b/plugins/integration/opencode.ts\n@@ -32,7 +32,10 @@\n     \n     function baseUrl(): string {\n       const raw = process.env.OPENCODE_BASE_URL?.trim();\n-  return raw ? raw.replace(/\\/$/, \"\") : \"\";\n    +  if (!raw) {\n    +    throw new Error(\"OPENCODE_BASE_URL environment variable is required\");\n    +  }\n    +  return raw.replace(/\\/$/, \"\");\n     }\n     \n     async function requestJson(\nFILE /workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq/plugins/integration/opencode.ts, LINE 133, COLUMN 16\nTHE COMPILER SAYS: )\nTHE FILE AS IT NOW STANDS, 10 LINES AROUND LINE 133:\n128|  * Returns a result for every outcome — including \"nothing is configured\".\n129|  * It never falls back to another engine: a caller that asked for OpenCode\n130|  * gets OpenCode or a reason.\n131|  */\n132| export async function runOpenCodeTask(input: OpenCodeTaskInput): Promise<OpenCodeTaskResult> {\n133|   const base = baseUrl();\n134|   if (!base) {\n135|     return emptyResult(\n136|       \"OPENCODE_BASE_URL is unset — OpenCode is not configured, so nothing was dispatched.\",\n137|       \"not_configured\",\nYOUR OWN LAST DIFF, with the failing line(s) marked >>>:\n--- a/plugins/integration/opencode.ts\n+++ b/plugins/integration/opencode.ts\n@@ -32,7 +32,10 @@\n     \n     function baseUrl(): string {\n       const raw = process.env.OPENCODE_BASE_URL?.trim();\n-  return raw ? raw.replace(/\\/$/, \"\") : \"\";\n    +  if (!raw) {\n>>> +    throw new Error(\"OPENCODE_BASE_URL environment variable is required\");\n    +  }\n    +  return raw.replace(/\\/$/, \"\");\n     }\n     \n     async function requestJson(\n\nWHAT TO DO: remove this exact error with the SMALLEST edit that changes fewest lines. Do not restructure, do not rewrite the function.\nReturn ONE edit only: the smallest range that removes the error, or the added line that fixes it.\n=== END OF THE ERROR ===\n\nTHE RAW CHECK OUTPUT (full, not a summary):\nSYNTAX (exit 0): ok\nTEST OUTPUT (exit 1): ✔ run includes task code in request body (3.679584ms)\n▶ OpenCode server adapter\n  ✖ an unset base URL reports not_configured and contacts nothing (1.350324ms)\n  ✖ a task is refused, not redirected to another engine, when unconfigured (0.468339ms)\n  ✔ a configured but unreachable server is unavailable, with the real error (1.088874ms)\n  ✔ a reachable server's health is reported as contacted (1.388355ms)\n✖ OpenCode server adapter (5.638139ms)\n▶ OpenCode backend registration\n  ✔ health is transported from the server route, including not_configured (1.067103ms)\n  ✔ the orchestrator refuses to select an unconfigured OpenCode (0.661842ms)\n  ✔ a task runs only when a backend reports itself usable (0.770395ms)\n✔ OpenCode backend registration (2.948482ms)\nℹ tests 8\nℹ suites 2\nℹ pass 6\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 506.787485\n\n✖ failing tests:\n\ntest at tests/opencode-integration.test.ts:1:771\n✖ an unset base URL reports not_configured and contacts nothing (1.350324ms)\n  Error: OPENCODE_BASE_URL environment variable is required\n      at baseUrl (/workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq/plugins/integration/opencode.ts:36:11)\n      at openCodeHealth (/workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq/plugins/integration/opencode.ts:53:16)\n      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq/tests/opencode-integration.test.ts:39:26)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Promise.all (index 0)\n      at async Suite.run (node:internal/test_runner/test:1905:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\n\ntest at tests/opencode-integration.test.ts:1:1155\n✖ a task is refused, not redirected to another engine, when unconfigured (0.468339ms)\n  Error: OPENCODE_BASE_URL environment variable is required\n      at baseUrl (/workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq/plugins/integration/opencode.ts:36:11)\n      at runOpenCodeTask (/workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq/plugins/integration/opencode.ts:133:16)\n      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/.lelu-runtime/self-engineering/workspaces/internal-mxti1fa3-swzivq/tests/opencode-integration.test.ts:47:26)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)\n\nTYPECHECK OUTPUT (exit 0): ok\nYOUR LAST EDIT SET WAS REFUSED: No test command passed, so no assertion was proven to run.\n\n\nCURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):\n\n=== plugins/integration/opencode.ts (208 lines; showing 13-52) ===\n13|  * • The base URL comes from `OPENCODE_BASE_URL`, read on the\n14|  *   server. A browser never chooses which engine to contact.\n15|  * • An unset base URL is reported as `not_configured` — it is not\n16|  *   \"healthy\", not \"degraded\", and never quietly replaced by the\n17|  *   local shell. A task that must run on OpenCode is not the same\n18|  *   task on a different engine.\n19|  * • The dispatch shape follows OpenCode's HTTP API (POST /session,\n20|  *   then POST /session/{id}/message with text parts). No live\n21|  *   OpenCode server exists in this environment, so that path is\n22|  *   implemented and unit-tested against a stub, but it is NOT\n23|  *   claimed as verified against a running engine. The response\n24|  *   says which of the two it was.\n25|  * ==========================================================\n26|  */\n27| \n28| import type { AdapterHealth } from \"../../src/core/integration/protocol.ts\";\n29| \n30| const DEFAULT_TIMEOUT_MS = 8_000;\n31| const DISPATCH_TIMEOUT_MS = 120_000;\n32| \n33| function baseUrl(): string {\n34|   const raw = process.env.OPENCODE_BASE_URL?.trim();\n35|   if (!raw) {\n36|     throw new Error(\"OPENCODE_BASE_URL environment variable is required\");\n37|   }\n38|   return raw.replace(/\\/$/, \"\");\n39| }\n40| \n41| async function requestJson(\n42|   url: string,\n43|   init: RequestInit,\n44|   timeoutMs: number,\n45| ): Promise<{ status: number; body: Record<string, unknown>; latencyMs: number }> {\n46|   const started = Date.now();\n47|   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });\n48|   const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;\n49|   return { status: response.status, body, latencyMs: Date.now() - started };\n50| }\n51| \n52| export async function openCodeHealth(): Promise<AdapterHealth> {\n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in plugins/integration/opencode.ts: import MediatedStore from \"../../src/core/persistence/MediatedStore.js\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\n};\n  private writeAttempted = false;\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nTHE SHAPE OF THE ANSWER: ONE edit, the smallest that removes the error. If the error is on one line, return only that line's replacement.\nCorrect it with the SAME edit contract as before:\n- Edit by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  The numbers above are the file's current lines. Copy the whole range into replaceLines.\n- Or search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n- To ADD lines without changing any existing line: {\"path\": \"...\", \"insertAfterLine\": <line>, \"text\": \"<the new lines>\"}.\n\nYOUR LAST REPLY WAS CUT OFF BEFORE IT FINISHED. Answer smaller this time.\nReturn exactly ONE edit, and nothing else in the JSON:\n- Option A: {\"path\": \"<file>\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<only the replacement for those lines>\"}\n- Option B: {\"path\": \"<file>\", \"insertAfterLine\": <line>, \"text\": \"<only the lines to add>\"}\nreplaceLines MUST name at most 12 lines. Never restate a whole function.\nWhen a range already reads exactly as your replacement, state \"expectFirst\": it confirms those lines instead of failing the set.\nIf the change is bigger than 25 lines, return the ONE range that removes the error and name it exactly.\nDo not restate the whole function. Do not add commentary inside replaceLines. The replacement must be complete for the range you name.\nReturn only the replacement text for the range you name. A short, complete answer beats a long, cut-off one.\nReply as JSON: {\"plan\": \"what you corrected and why (2-5 sentences)\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 30, \"lineTo\": 32, \"replaceLines\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 3000,
+   "provider": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 4413,
+    "completionTokens": 430
+   },
+   "text": "{\"plan\": \"Revert baseUrl() to return empty string when OPENCODE_BASE_URL is missing, so openCodeHealth() and runOpenCodeTask() can handle not_configured state as designed.\", \"edits\": [{\"path\": \"plugins/integration/opencode.ts\", \"lineFrom\": 33, \"lineTo\": 39, \"replaceLines\": \"function baseUrl(): string {\\n  const raw = process.env.OPENCODE_BASE_URL?.trim();\\n  return raw ? raw.replace(/\\\\/$/, \\\"\\\") : \\\"\\\";\\n}\"}], \"tests\": [\"tests/opencode-integration.test.ts\"]}",
+   "durationMs": 14625,
+   "outcome": "proposed"
+  }
+ ],
+ "baseHashes": {
+  "plugins/integration/opencode.ts": "7be6316cfa1da5f796d5fcfff8ef14fd2f85cb9bc2d6c6b25bceae165d6f52dc"
+ },
+ "trigger": {
+  "kind": "manual-goal",
+  "at": 1797629245848,
+  "taskFieldEmpty": true,
+  "pressed": true
+ },
+ "status": "awaiting-approval",
+ "summary": "Verified 1 file(s) in an isolated copy; application needs an authorized apply.real-project.",
+ "provider": "Groq",
+ "model": "openai/gpt-oss-120b"
+}

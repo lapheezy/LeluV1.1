@@ -1,0 +1,45 @@
+✖ the script test helper uses working tsx spawn and runs an existing script (448.037748ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 698.277804
+
+✖ failing tests:
+
+test at tests/h1-21h-part24-script-spawn.test.ts:1:222
+✖ the script test helper uses working tsx spawn and runs an existing script (448.037748ms)
+  AssertionError [ERR_ASSERTION]: stdout:
+  
+  stderr:
+  node:fs:622
+      getValidatedPath(path),
+      ^
+  
+  TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string or an instance of Buffer or URL. Received undefined
+      at Object.openSync (node:fs:622:5)
+      at readFileSync (node:fs:487:35)
+      at <anonymous> (/workspace/chats/cca064cd57735e6e7a228777/scripts/measure-behaviour.ts:10:15)
+      at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+      at async node:internal/modules/esm/loader:647:26
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+    code: 'ERR_INVALID_ARG_TYPE'
+  }
+  
+  Node.js v24.22.1
+  
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/tests/h1-21h-part24-script-spawn.test.ts:19:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /Usage: node measure-behaviour\.ts <file>/,
+    operator: 'match',
+    diff: 'simple'
+  }
