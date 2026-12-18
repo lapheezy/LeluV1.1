@@ -1,0 +1,133 @@
+{
+  "step": "D79",
+  "geometry": "D77 unchanged",
+  "stl": "docs/missions/h1-59/evidence/step8d77/vest-moulded-d77.stl",
+  "front_unchanged": {
+    "max_mm": 54.5,
+    "mean_mm": 14.77
+  },
+  "back_old_bad_mask": {
+    "max_mm": 220.5,
+    "mean_mm": 25.99
+  },
+  "back_corrected_mask": {
+    "outline_error_max_mm": 219.5,
+    "outline_error_mean_mm": 25.79,
+    "width_mm": 405.0,
+    "height_mm": 570.5,
+    "d77_aspect": 0.71,
+    "ref_aspect": 0.664,
+    "ref_mask_px": 326701,
+    "ref_mask_bbox_px": [
+      253,
+      943,
+      56,
+      1095
+    ]
+  },
+  "bottom_0_35mm": {
+    "rows": 68,
+    "max_mm": 219.5,
+    "mean_mm": 162.89
+  },
+  "worst_rows": [
+    {
+      "z_mm": 21.0,
+      "dl_mm": 32.5,
+      "dr_mm": 219.5,
+      "max_mm": 219.5
+    },
+    {
+      "z_mm": 21.5,
+      "dl_mm": 32.5,
+      "dr_mm": 219.5,
+      "max_mm": 219.5
+    },
+    {
+      "z_mm": 18.0,
+      "dl_mm": 153.0,
+      "dr_mm": 219.0,
+      "max_mm": 219.0
+    },
+    {
+      "z_mm": 18.5,
+      "dl_mm": 153.0,
+      "dr_mm": 219.0,
+      "max_mm": 219.0
+    },
+    {
+      "z_mm": 17.0,
+      "dl_mm": 153.5,
+      "dr_mm": 219.0,
+      "max_mm": 219.0
+    },
+    {
+      "z_mm": 20.0,
+      "dl_mm": 153.0,
+      "dr_mm": 219.0,
+      "max_mm": 219.0
+    },
+    {
+      "z_mm": 20.5,
+      "dl_mm": 153.0,
+      "dr_mm": 219.0,
+      "max_mm": 219.0
+    },
+    {
+      "z_mm": 19.0,
+      "dl_mm": 153.0,
+      "dr_mm": 219.0,
+      "max_mm": 219.0
+    },
+    {
+      "z_mm": 19.5,
+      "dl_mm": 153.0,
+      "dr_mm": 219.0,
+      "max_mm": 219.0
+    },
+    {
+      "z_mm": 17.5,
+      "dl_mm": 153.5,
+      "dr_mm": 219.0,
+      "max_mm": 219.0
+    }
+  ],
+  "pictures": {
+    "mask": "docs/missions/h1-59/evidence/step8d79-fast/D79-back-corrected-mask.png",
+    "mask_on_photo": "docs/missions/h1-59/evidence/step8d79-fast/D79-back-mask-on-photo.png",
+    "back_vs_reference": "docs/missions/h1-59/evidence/step8d79-fast/D79-FINAL-back-vs-reference-corrected.png",
+    "back_difference": "docs/missions/h1-59/evidence/step8d79-fast/D79-FINAL-back-outline-difference-corrected.png"
+  },
+  "kept_edit": 0,
+  "finding": "Corrected mask includes the whole gel vest (1 component, 326701 px) and all drips. Back max is still 219.5 mm at z 17..21.5 mm because the back photo has one long centre drip at the bottom while the side drips end higher; the D77 model has left and right outer drips that also hang low, so the model row spans +-201 mm while the photo row spans only the centre drip. This is a real hem-height/shape gap, not only the old mask.",
+  "tests": [
+    {
+      "edit": "smooth z-only raise of outer hem fingers (z<80, ramp 40, |x|>40) dz=30 mm",
+      "front_max_mm": 49.0,
+      "front_mean_mm": 14.61,
+      "back_corrected_max_mm": 219.0,
+      "back_corrected_mean_mm": 26.47,
+      "kept": false,
+      "reason": "back max barely fell"
+    },
+    {
+      "edit": "same raise dz=45 mm",
+      "front_max_mm": 161.0,
+      "front_mean_mm": 17.83,
+      "back_corrected_max_mm": 200.5,
+      "back_corrected_mean_mm": 22.01,
+      "kept": false,
+      "reason": "front max worsened"
+    },
+    {
+      "edit": "same raise dz=60 mm",
+      "front_max_mm": 161.0,
+      "front_mean_mm": 21.16,
+      "back_corrected_max_mm": 200.5,
+      "back_corrected_mean_mm": 21.28,
+      "kept": false,
+      "reason": "front max worsened"
+    }
+  ],
+  "slowest_step": "back mask rebuild and corrected measurement, plus three hem-raise metric tests, about 1 min"
+}
