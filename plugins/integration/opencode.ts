@@ -32,7 +32,7 @@ const DISPATCH_TIMEOUT_MS = 120_000;
 
 function baseUrl(): string {
   const raw = process.env.OPENCODE_BASE_URL?.trim();
-  return raw ? raw.replace(/\/$/, "") : "";
+  return raw ? raw.replace(/\/$/, "") : "http://localhost";
 }
 
 async function requestJson(
