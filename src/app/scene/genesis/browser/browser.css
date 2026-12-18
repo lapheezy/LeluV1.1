@@ -38,10 +38,10 @@
 .lbr-result strong { flex: 1; }
 .lbr-result button { border: 1px solid rgba(103, 232, 249, 0.35); border-radius: 8px; background: transparent; color: #cffafe; padding: 3px 8px; cursor: pointer; }
 .lbr-result p { margin: 4px 0 0; opacity: 0.75; font-size: 12px; }
-.lbr-page { flex: 1 1 auto; min-height: 0; position: relative; background: #fff; }
+.lbr-page { flex: 1 1 auto; min-height: 80px; position: relative; overflow: hidden; background: #fff; }
 .lbr-page[data-mode="neko"] { background: #05070f; }
 .lbr-page iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
-.lbr-auth-pause { position: absolute; inset: 0; z-index: 4; overflow-y: auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 10px; padding: 28px clamp(16px, 8cqi, 120px) 40px; background: #0b0820; color: #f1f5f9; }
+.lbr-auth-pause { position: absolute; inset: 0; z-index: 20; overflow-y: auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 10px; padding: 20px clamp(16px, 8cqi, 120px) 32px; background: #0b0820 !important; color: #f1f5f9; }
 .lbr-auth-pause h2 { font: 700 clamp(24px, 4cqi, 38px)/1.1 "Fraunces", Georgia, serif; margin: 0; color: #f5f3ff !important; }
 .lbr-auth-pause p { max-width: 620px; margin: 0; line-height: 1.55; }
 .lbr-reader { position: absolute; inset: 0; overflow-y: auto; padding: clamp(18px, 5cqi, 64px) clamp(16px, 8cqi, 120px) 60px; background: var(--lelu-window-surface, #0b0820); color: #ece6ff; }
@@ -50,11 +50,11 @@
 .lbr-eyebrow { font: 700 11px system-ui; letter-spacing: 0.2em; text-transform: uppercase; color: #f0abfc; }
 .lbr-muted { color: rgba(236, 230, 255, 0.6); }
 .lbr-slow { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: 14px; background: rgba(14, 10, 40, 0.94); color: #fde68a; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); }
-.lbr-idle { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; background: var(--lelu-window-idle, radial-gradient(80% 60% at 50% 30%, rgba(124, 58, 237, 0.25), transparent)), var(--lelu-window-surface, #0b0820); color: #efeaff; padding: 24px; }
+.lbr-idle { position: absolute; inset: 0; display: grid; place-content: safe center; overflow-y: auto; text-align: center; gap: 6px; background: var(--lelu-window-idle, radial-gradient(80% 60% at 50% 30%, rgba(124, 58, 237, 0.25), transparent)), var(--lelu-window-surface, #0b0820); color: #efeaff; padding: 16px 24px; }
 .lbr-idle h2 { margin: 0; font: 700 34px "Fraunces", Georgia, serif; }
 .lbr-idle p { margin: 0 0 12px; opacity: 0.7; }
 .lbr-quick { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.lbr-summary { margin: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(18, 12, 46, 0.92); border: 1px solid rgba(103, 232, 249, 0.22); max-height: 30%; overflow-y: auto; white-space: pre-wrap; flex-shrink: 0; }
+.lbr-summary { margin: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(18, 12, 46, 0.92); border: 1px solid rgba(103, 232, 249, 0.22); max-height: 22%; overflow-y: auto; white-space: pre-wrap; flex-shrink: 0; }
 .lbr-summary strong { display: block; color: #67e8f9; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
 .lbr-foot { margin: 0; padding: 6px 12px; font-size: 11px; color: rgba(148, 163, 184, 0.85); background: var(--lelu-window-bg, #07051a); flex-shrink: 0; }
 @container (max-width: 520px) { .lbr-foot { display: none; } .lbr-tab { min-width: 96px; } }
