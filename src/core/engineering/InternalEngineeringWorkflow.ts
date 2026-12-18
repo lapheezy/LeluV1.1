@@ -1473,6 +1473,29 @@ export function stripAnsi(text: string): string {
   return text.replace(/\u001b\[[0-9;]*[A-Za-z]/g, "").replace(/\u001b/g, "");
 }
 
+/**
+ * PART 24: the measured way to run a .ts script in a test.
+ * `node -r tsx/register` fails on tsx v4 with ERR_PACKAGE_PATH_NOT_EXPORTED;
+ * existing passing script tests spawn node_modules/.bin/tsx with cwd=ROOT.
+ */
+export function scriptTestGuide(scriptPath: string): string {
+  return [
+    "SCRIPT TEST GUIDE (measured in this repository: `node -r tsx/register` fails with ERR_PACKAGE_PATH_NOT_EXPORTED; existing passing script tests use node_modules/.bin/tsx):",
+    '  import test from "node:test";',
+    '  import assert from "node:assert/strict";',
+    '  import { spawnSync } from "node:child_process";',
+    '  import path from "node:path";',
+    "  const ROOT = process.cwd();",
+    '  const TSX = path.join(ROOT, "node_modules", ".bin", "tsx");',
+    `  const SCRIPT = path.join(ROOT, ${JSON.stringify(scriptPath)});`,
+    '  const result = spawnSync(TSX, [SCRIPT], { cwd: ROOT, encoding: "utf8", timeout: 180000 });',
+    "  // Assert the script's own exit code and printed line; include BOTH streams in every failure message.",
+    '  assert.equal(result.status, <expected exit code>, `exit ${result.status}\\nstdout:\\n${result.stdout}\\nstderr:\\n${result.stderr}`);',
+    '  assert.ok(result.stdout.includes("<printed line>"), `stdout:\\n${result.stdout}\\nstderr:\\n${result.stderr}`);',
+    "Run the script in its normal mode (add arguments in the array if the script needs them). Do NOT change the script's normal behaviour just to make the test pass.",
+  ].join("\n");
+}
+
 export function parseCheckErrors(output: string): CheckError[] {
   const found: CheckError[] = [];
   for (const rawLine of output.split("\n")) {
@@ -3351,6 +3374,7 @@ export async function runInternalEngineering(
         "Use ONE edit; replaceLines at most 12 lines; add or extend a node:test test under tests/.",
         "A NEW test file MUST contain a top-level test(\"name\", () => { ... }) block from node:test: `import { test } from \"node:test\"; import assert from \"node:assert/strict\";`. A test file with no top-level test() block fails acceptance.",
         "A test file in tests/ imports a source file as \"../\" plus its repo path, for example \"../src/app/scene/x\" or \"../scripts/x.ts\".", 
+        ...(chosen.some((p) => /^scripts\//.test(p)) ? ["", scriptTestGuide(chosen.find((p) => /^scripts\//.test(p))!)] : []),
         "Use ONLY Node APIs in code and tests. Never use Bun, bun: imports, or import.meta.env; they fail under plain Node.",
         `Change ONLY this file: ${chosen.join(", ")}.`,
         "Patch ONLY lines inside the shown window, keep every brace balanced, and do not add an extra closing brace.",
@@ -3935,7 +3959,10 @@ export async function runInternalEngineering(
         !typecheck.ok && testRun.ok && acceptance.ok && typecheckErrors.length > 0 &&
         typecheckErrors.every((error) => currentFiles.some((file) => file.path === error.path || error.path.endsWith(`/${file.path}`) || file.path.endsWith(`/${error.path}`)))
       );
-      const revisionLimit = maxRevisions === 0 ? 0 : onlyOwnSyntaxOrTypecheck ? Math.max(maxRevisions, 4) : maxRevisions;
+      const createdTestPaths = currentFiles.filter((file) => file.created && TEST_FILE_PATTERN.test(file.path)).map((file) => file.path);
+      const onlyCreatedTestFailing = !syntaxFailed && !testRun.ok && typecheck.ok && createdTestPaths.length > 0 &&
+        relevantTests.every((testPath) => createdTestPaths.includes(testPath));
+      const revisionLimit = maxRevisions === 0 ? 0 : onlyOwnSyntaxOrTypecheck ? Math.max(maxRevisions, 4) : onlyCreatedTestFailing ? Math.max(maxRevisions, 3) : maxRevisions;
 
       // Nothing staged cannot be green: an empty change would otherwise pass the
       // checks of an untouched copy and be handed over as validated work.
@@ -3957,6 +3984,7 @@ export async function runInternalEngineering(
           : "tests/engineering-change.test.ts";
         const filesSoFar: Record<string, string> = { ...originals };
         for (const file of currentFiles) filesSoFar[file.path] = file.content;
+        const scriptFile = [...currentFiles.map((file) => file.path), ...chosen].find((p) => /^scripts\//.test(p));
         const testReply = await ask("revision", {
           system: IMPLEMENTATION_SYSTEM,
           maxTokens: Math.min(REVISION_OUTPUT_TOKENS, ASK_FIT_TOKENS),
@@ -3975,6 +4003,7 @@ export async function runInternalEngineering(
             '  import { describe, it } from "node:test";',
             '  import assert from "node:assert/strict";',
             testExemplar ? `A real example:\n${excerpt(testExemplar).slice(0, 900)}` : "",
+            scriptFile ? `\n${scriptTestGuide(scriptFile)}` : "",
             "",
             `Write ONE test file at ${target} that exercises exactly this change. Import a source file as "../" plus its repo path, for example "../src/app/scene/x".`,
             'Reply as JSON: {"path": "' + target + '", "create": "full content of the test file"}',
@@ -4055,7 +4084,7 @@ export async function runInternalEngineering(
         ? `SYNTAX ERROR ONLY. THE FILE DOES NOT PARSE. TESTS DID NOT RUN.\nSYNTAX (exit ${syntax.exitCode}): ${syntax.output.slice(-3500)}`
         : [
             `SYNTAX (exit ${syntax.exitCode}): ok`,
-            `TEST OUTPUT (exit ${testRun.exitCode ?? "n/a"}): ${testRun.ok ? "ok" : testRun.output.slice(-3500)}`,
+            `TEST OUTPUT (exit ${testRun.exitCode ?? "n/a"}): ${testRun.ok ? "ok" : testRun.output.slice(-6000)}`,
             `TYPECHECK OUTPUT (exit ${typecheck.exitCode ?? "n/a"}): ${typecheck.ok ? "ok" : typecheck.output.slice(-3500)}`,
             lastEditRefusal ? `YOUR LAST EDIT SET WAS REFUSED: ${lastEditRefusal}` : "",
             relevantTests.length === 0
@@ -4129,7 +4158,7 @@ export async function runInternalEngineering(
           briefing || "THE CHANGE FAILED ITS CHECKS. Real output:",
           "",
           "THE RAW CHECK OUTPUT (full, not a summary):",
-          failureText.slice(0, 7_000),
+          failureText.slice(0, 9_000),
           "",
           ...(syntaxFailed
             ? [
@@ -4169,6 +4198,9 @@ export async function runInternalEngineering(
             : []),
           "",
           persistenceContract,
+          ...(currentFiles.some((file) => /^scripts\//.test(file.path)) || chosen.some((p) => /^scripts\//.test(p))
+            ? ["", scriptTestGuide(currentFiles.find((file) => /^scripts\//.test(file.path))?.path ?? chosen.find((p) => /^scripts\//.test(p)) ?? "scripts/...")]
+            : []),
           "",
           "THE SHAPE OF THE ANSWER: ONE edit, the smallest that removes the error. If the error is on one line, return only that line's replacement.",
           "Correct it with the SAME edit contract as before:",
