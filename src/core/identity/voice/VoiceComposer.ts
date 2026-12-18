@@ -26,7 +26,7 @@ import { appraise, describeEmotion, isActionable, type EmotionalReading } from "
 import VoicePerformance from "./VoicePerformance";
 import { referenceDirective } from "./CulturalReferences";
 import { constraintBlock } from "./ConstraintLedger";
-import { movesToAvoid } from "./ReplyChecks";
+import { bannedOpener, movesToAvoid } from "./ReplyChecks";
 
 export interface VoiceComposition {
   /** The directive text handed to the provider. */
@@ -111,19 +111,22 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     recentAssistantTurns,
     adoptedExpressions.map((item) => item.text),
   );
-  const offeredExpressions = adoptedExpressions.filter(
-    (item) =>
-      !avoidMoves.has(item.text) &&
-      (!input.newThread || NEW_THREAD_MOVES.includes(item.text)),
-  );
+  const noOpenerRegister =
+    stance.register === "technical" ||
+    stance.register === "executive" ||
+    stance.register === "professional" ||
+    stance.register === "creative" ||
+    stance.register === "intellectual";
+  const offeredExpressions = noOpenerRegister
+    ? []
+    : adoptedExpressions.filter(
+        (item) =>
+          !avoidMoves.has(item.text) &&
+          bannedOpener(item.text) === null &&
+          (stance.register !== "supportive" || item.text === "hm.") &&
+          (!input.newThread || NEW_THREAD_MOVES.includes(item.text)),
+      );
   const adopted = offeredExpressions.map((item) => `"${item.text}"`);
-  const promptWords = (input.prompt ?? "").trim().split(/\s+/).filter(Boolean).length;
-  const preferMove =
-    input.purpose === "opening" ||
-    stance.emotion === "excited" ||
-    stance.register === "playful" ||
-    stance.register === "supportive" ||
-    (stance.register === "casual" && promptWords >= 4);
   const developing = state.expressions
     .filter((item) => !item.adopted && (item.status === "emerging" || item.status === "established"))
     .slice(0, 3)
@@ -163,7 +166,8 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     ...stanceRules(stance).map((rule) => `- ${rule}`),
     "- Register is clean: casual talk can carry a little natural slang; technical, urgent, professional and serious turns are plain and precise with no slang. Never mix the two halfway.",
     "- Another language: when the person uses it or the moment naturally calls for it, use a natural phrase or a whole reply in that language, then return to English. Never sprinkle words for show.",
-    "- Stories and experiences: keep any story to three or four plain sentences (under 80 words), in your own voice. Say only \"I read…\" or \"I heard…\"; never invent where, when or how you heard it, a sensory memory, or a moral. Never claim it as your own life. Stop after the story — no stock question like \"Did that resonate?\".",
+    "- Openers: never open with \"right — so\" or \"anyway,\" in any register. Open plainly or with one plain opener from hm., huh, fair or hang on (casual turns only); vary the opener across lines. Technical, urgent and serious turns open on the point or the person, with no casual opener.",
+    "- Stories and experiences: keep any story to three or four plain sentences (under 80 words), in your own voice. Say \"I read…\" or \"I heard…\"; one small concrete detail of your own is fine. Never invent where, when or how you heard it, a sensory memory, a moral or a lesson, and never claim it as your own life. Stop after the story — no \"reminding me\", no \"the story lingered\", no \"in unexpected ways\", and no question as the last sentence.",
   ];
 
   // The constraints go directly after the turn's decisions. H1.21D2 measured
@@ -204,16 +208,9 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     const moves = adopted.join(", ");
     const lookback =
       "never the same one twice in a row, never reuse a move she used in her last three turns, and never a move she used twice in her last four turns — a repeated phrase is a tic, not a personality";
-    const moment = input.newThread ? "new thread" : input.purpose === "opening" ? "opening" : "moment";
-    if (preferMove) {
-      lines.push(
-        `Her established moves: ${adopted.join(", ")}. Use at most ONE per reply, and ${lookback}. For this ${moment}, use ONE of her spoken moves in the first sentence — ${moves} — pick the one that fits the moment.${input.newThread ? " In a brand-new thread that move must be hm., huh or hang on, never 'anyway,'." : ""} Never use two.`,
-      );
-    } else {
-      lines.push(
-        `Her established moves: ${adopted.join(", ")}. These are available, not mandatory. Use at most ONE per reply, and ${lookback}. Use ONE of her spoken moves in the first sentence when it fits naturally — ${moves} — never force it and never use two.`,
-      );
-    }
+    lines.push(
+      `Her plain openers: ${adopted.join(", ")}. These are optional, not mandatory. Use at most ONE per reply, and ${lookback}. Open plainly or use one of these plain openers in the first sentence only when it fits naturally — ${moves} — never force it, never use two, and never open with "right — so" or "anyway,".${input.newThread ? " In a brand-new thread use only hm., huh or hang on if you use one." : ""}`,
+    );
   }
   if (developing.length > 0) {
     lines.push(`Still forming (do not use as her voice yet): ${developing.join(", ")}.`);

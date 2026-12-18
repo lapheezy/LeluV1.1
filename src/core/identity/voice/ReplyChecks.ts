@@ -161,6 +161,103 @@ export interface VoiceCheckContext {
   excited?: boolean;
   /** A reply in a thread she started herself must be a complete sentence with a question or real thought. */
   selfInitiatedThread?: boolean;
+  /** A story or experience told in her own voice: no moral, no stock closer, no final question. */
+  story?: boolean;
+  /** A technical or urgent turn: opens straight with the point, no casual opener. */
+  technical?: boolean;
+}
+
+/** Formula openers that are banned at the start of every line, in every register. */
+export const FORMULA_OPENERS: readonly string[] = ["right — so", "anyway,"];
+
+/** Is this one of the banned formula openers? Returns the canonical label. */
+export function bannedOpener(text: string): string | null {
+  const clean = text.replace(/^[\s"'“”]+/, "");
+  if (/^right\s*(?:[—–-]|,)\s*so\b/i.test(clean)) return "right — so";
+  if (/^anyway\b/i.test(clean)) return "anyway,";
+  return null;
+}
+
+/** Content words in order, lowercased, with punctuation dropped for run overlap. */
+function overlapWords(text: string): string[] {
+  return (text.toLowerCase().replace(/[’]/g, "'").match(/[a-z0-9]+(?:'[a-z]+)?/g) ?? []);
+}
+
+/** Any shared run of `minWords` consecutive words between the user's message and the reply. */
+export function echoedRun(message: string, reply: string, minWords = 5): string | null {
+  const user = overlapWords(message);
+  const answer = overlapWords(reply);
+  if (user.length < minWords || answer.length < minWords) return null;
+  const seen = new Set<string>();
+  for (let index = 0; index <= answer.length - minWords; index += 1) {
+    seen.add(answer.slice(index, index + minWords).join(" "));
+  }
+  for (let index = 0; index <= user.length - minWords; index += 1) {
+    const run = user.slice(index, index + minWords).join(" ");
+    if (seen.has(run)) return run;
+  }
+  return null;
+}
+
+/** The last sentence of a reply, keeping trailing quotes/brackets. */
+export function lastSentence(answer: string): string {
+  const parts = answer.replace(/\s+/g, " ").trim().match(/[^.!?]+(?:[.!?]+["')\]]*|$)/g) ?? [];
+  return (parts[parts.length - 1] ?? "").trim();
+}
+
+/** Story closers that are banned: moralising lines, stock reflections and a final question. */
+export function storyCloserProblem(answer: string): string | null {
+  const moral = answer.match(/\b(?:reminding me|the story lingered|in unexpected ways)\b/i);
+  if (moral) return `uses a story moral or stock reflection: "${moral[0]}"`;
+  if (/\?/.test(lastSentence(answer))) {
+    return `ends a story with a question: "${lastSentence(answer).slice(0, 90)}"`;
+  }
+  return null;
+}
+
+/** The short phrase a line opens with, normalised for collision checks. */
+export function lineOpener(text: string): string {
+  const formula = bannedOpener(text);
+  if (formula) return formula === "anyway," ? "anyway" : formula;
+  const clean = text.replace(/\s+/g, " ").trim().toLowerCase().replace(/[’]/g, "'");
+  const first = (firstSentences(clean, 1)[0] ?? clean).replace(/^["'¡¿(\[]+/, "");
+  const head = first.split(/[,;:—–]|\.\.\./)[0] ?? first;
+  return head.trim().replace(/[.!?]+$/, "").split(/\s+/).filter(Boolean).slice(0, 4).join(" ");
+}
+
+/**
+ * Across a set of lines (the seven proof moments), no line may start with a
+ * banned formula and no fixed opener phrase may appear in more than one line.
+ */
+export function openerCollisionVerdict(
+  lines: ReadonlyArray<{ id?: string; text: string } | string>,
+): ReplyVerdict {
+  const entries = lines.map((line, index) =>
+    typeof line === "string"
+      ? { id: `line-${index + 1}`, text: line }
+      : { id: line.id ?? `line-${index + 1}`, text: line.text },
+  );
+  for (const entry of entries) {
+    const banned = bannedOpener(entry.text);
+    if (banned) {
+      return { pass: false, reason: `line ${entry.id} starts with the banned formula "${banned}"` };
+    }
+  }
+  const byOpener = new Map<string, string[]>();
+  for (const entry of entries) {
+    const opener = lineOpener(entry.text);
+    if (!opener) continue;
+    byOpener.set(opener, [...(byOpener.get(opener) ?? []), entry.id]);
+  }
+  for (const [opener, ids] of byOpener) {
+    if (ids.length > 1) {
+      return {
+        pass: false,
+        reason: `the opener "${opener}" appears in ${ids.length} lines (${ids.join(", ")}); vary the openers`,
+      };
+    }
+  }
+  return { pass: true, reason: `all ${entries.length} lines use distinct, plain openers` };
 }
 
 /** Content words in a supportive message, used to measure echoing. */
@@ -251,6 +348,10 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
   const [first = ""] = firstSentences(text, 1);
   const stockOpening =
     /^(?:that['’]?s|that is|that was)\s+(?:huge|amazing|awesome|great|wonderful|fantastic|incredible|so (?:great|good|cool|nice)|a (?:huge|big|great|real|solid)\s+(?:deal|win|milestone|first win)|a (?:good|great|lovely|nice)\s+(?:feeling|one|thing))\b/i;
+  const formula = bannedOpener(text);
+  if (formula) {
+    return { pass: false, reason: `opens with the banned formula "${formula}" — vary the opener or open plainly` };
+  }
   const stockEvaluation =
     /^(?:that['’]?s|that is|that was)\s+(?:a\s+)?(?:good|great|nice|lovely|strong|beautiful)\s+(?:sentence|line|answer|reply|question|point|way to put it|description|opening)\b/i;
   if (stockOpening.test(first) || /^(?:congratulations|congrats|wow|whoa|omg)\b/i.test(first)) {
@@ -297,6 +398,27 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
       pass: false,
       reason: `the supportive turn has ${sentenceCount(text)} sentences; the rule is two at most`,
     };
+  }
+  if (context.technical) {
+    if (/^(?:right\s*(?:[—–-]|,)\s*so|anyway\b|hang on\b|fair\b|huh\b|hm\b|okay\b|look\b|so\b)/i.test(first)) {
+      return { pass: false, reason: `opens a technical or urgent answer with a casual opener: "${first.slice(0, 70)}"` };
+    }
+    if (sentenceCount(text) > 4) {
+      return { pass: false, reason: `the technical turn has ${sentenceCount(text)} sentences; open with the point, then at most three short steps` };
+    }
+  }
+  if (context.story) {
+    const closer = storyCloserProblem(text);
+    if (closer) return { pass: false, reason: closer };
+  }
+  if (context.message) {
+    const run = echoedRun(context.message, text, 5);
+    if (run) {
+      return {
+        pass: false,
+        reason: `echoes the user's message: repeats a five-word run ("${run}") — answer from your own side, do not replay their words`,
+      };
+    }
   }
   if (context.supportive && context.message) {
     const content = supportiveContentWords(context.message);
@@ -372,7 +494,9 @@ export function voiceCorrection(reason: string, moves?: readonly string[]): stri
     `do not use the words "congrats" or "congratulations"; do not use a stock sympathy line such as "I'm sorry to hear that" or "I'm sorry you're dealing with that"; do not end with an offer of help or a menu of next tasks ` +
     `("let me know if", "want more detailed", "if you need help", "just say what you'd like"); ` +
     `and when someone is hurting, do not give advice or a list of fixes; name the specific thing that happened. ` +
-    `Do not echo or repeat their sentence; for a bad day, name at most one concrete detail and say a warm line or a small real take in her own words. ` +
+    `Never repeat a full sentence or clause of five or more words from their message; answer from your own side in one or two short gentle sentences, naming at most one concrete detail and giving fresh warmth in your own words. ` +
+    `A story must stop after the events and one small concrete detail: no lesson, no moral, no "reminding me", no "the story lingered", no "in unexpected ways", and no question as the last sentence. ` +
+    `Never start with "right — so" or "anyway," in any register. A technical or urgent answer opens straight with the point, then at most three short plain steps, with no casual opener or slang. ` +
     `For good news, do not restate it; give your own reaction or ask one short specific question. ` +
     `If this turn is terse or supportive, write one or two sentences only. ` +
     `In a thread she started herself, write a complete sentence that asks something or adds a real thought, never a bare fragment. ` +

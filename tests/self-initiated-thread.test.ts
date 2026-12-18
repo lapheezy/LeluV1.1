@@ -89,5 +89,5 @@ test("the instruction quotes the record and does not supply the line", () => {
   assert.equal(inventedFact("how did it feel when they handed you the money?", record), 'assumes a fact not in the record: "handed"');
   assert.equal(inventedFact("how did it feel when someone bought the lamp?", record), null);
   assert.match(instruction, /notification, message or time/);
-  assert.match(instruction, /use hm\., huh or hang on; never start a new thread with 'anyway,'/);
+  assert.match(instruction, /Open plainly, or use one plain opener: hm\., huh or hang on\. Never start with 'right — so' or 'anyway,'/);
 });

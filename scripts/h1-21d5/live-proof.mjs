@@ -68,7 +68,8 @@ const PART23_TOPICS = [
   },
 ];
 
-const TOPICS = PROOF_PART === "23" ? PART23_TOPICS : [
+const FRESH_CONTEXTS = PROOF_PART === "23" || PROOF_PART === "24";
+const TOPICS = FRESH_CONTEXTS ? PART23_TOPICS : [
   {
     id: "project-question",
     label: "plain question about a project",
@@ -137,7 +138,7 @@ async function openApp() {
   page = await context.newPage();
   attachConsole(page);
   await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 120_000 });
-  await sleep(PROOF_PART === "23" ? 9000 : 20_000);
+  await sleep(FRESH_CONTEXTS ? 9000 : 20_000);
   await page.keyboard.press("Escape");
   await sleep(700);
   await hideSignInGate();
@@ -268,7 +269,7 @@ let threadId = (await activeSnapshot()).activeId;
 const threeTurnStart = Date.now();
 
 for (const [topicIndex, topic] of TOPICS.entries()) {
-  if (PROOF_PART === "23" && topicIndex > 0) {
+  if (FRESH_CONTEXTS && topicIndex > 0) {
     // One fresh browser context per moment keeps the prompt small enough for
     // the provider's single-request limit; the last context stays open for the
     // quiet self-initiated follow-up.
@@ -348,7 +349,7 @@ while (Date.now() < selfDeadline) {
   }
 }
 
-  const selfShot = PROOF_PART === "23" ? "g-self-initiated.png" : "self-initiated.png";
+  const selfShot = FRESH_CONTEXTS ? "g-self-initiated.png" : "self-initiated.png";
   if (selfRecord) {
     await shot(`${OUT}/${selfShot}`);
     const selfMoves = await page.evaluate(async () => {
@@ -379,7 +380,7 @@ while (Date.now() < selfDeadline) {
   console.log(`self-initiated text: ${selfRecord.text}`);
   console.log(`self-initiated active: ${selfSnap?.activeTitle} messages=${selfSnap?.conversations.find((c) => c.id === selfSnap.activeId)?.messages.length}`);
 
-  if (selfRecord.status === "delivered" && PROOF_PART !== "23") {
+  if (selfRecord.status === "delivered" && !FRESH_CONTEXTS) {
     // A reply from the user must continue the new thread normally.
     const beforeReply = await activeSnapshot();
     const selfConv = beforeReply.conversations.find((c) => c.id === beforeReply.activeId);
@@ -407,8 +408,33 @@ while (Date.now() < selfDeadline) {
   console.log("no self-initiated thread arrived in 420s");
 }
 
+// Part 23/24: the same deterministic opener-collision check the app uses.
+if (FRESH_CONTEXTS) {
+  try {
+    const openerLines = [
+      ...run.topics.map((topic) => ({ id: topic.id, text: topic.replyText })),
+      ...(selfRecord?.text ? [{ id: "self-initiated", text: selfRecord.text }] : []),
+    ];
+    const openerCheck = await page.evaluate(async (lines) => {
+      const mod = await import("/src/core/identity/voice/ReplyChecks.ts");
+      return {
+        verdict: mod.openerCollisionVerdict(lines),
+        openers: lines.map((line) => ({ id: line.id, opener: mod.lineOpener(line.text) })),
+      };
+    }, openerLines);
+    run.openerCheck = openerCheck;
+    console.log(`opener check: ${openerCheck.verdict.pass ? "PASS" : "FAIL"} — ${openerCheck.verdict.reason}`);
+    console.log(`openers: ${openerCheck.openers.map((item) => `${item.id}=${item.opener}`).join(" | ")}`);
+    if (!openerCheck.verdict.pass) {
+      run.failures.push({ kind: "opener-collision", verdict: openerCheck.verdict, openers: openerCheck.openers });
+    }
+  } catch (error) {
+    run.failures.push({ kind: "opener-collision", reason: String(error) });
+  }
+}
+
 // Full-thread capture from the app's own "Open the whole conversation" view.
-if (PROOF_PART !== "23") try {
+if (!FRESH_CONTEXTS) try {
   await page.evaluate(async (id) => {
     const mod = await import("/src/core/multichat/MultiChatStore.ts");
     mod.default.getInstance().switchActive(id);

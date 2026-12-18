@@ -206,8 +206,6 @@ export const DEFAULT_BANNED_PHRASES: readonly string[] = [
  * reply and never the same one twice in a row.
  */
 const AUTHORED_EXPRESSIONS: ReadonlyArray<{ kind: ExpressionKind; text: string }> = [
-  { kind: "transition", text: "right — so" },
-  { kind: "transition", text: "anyway," },
   { kind: "transition", text: "hang on" },
   { kind: "reaction", text: "huh" },
   { kind: "reaction", text: "fair" },

@@ -50,7 +50,7 @@ import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
 import { currentSessionId } from "./memory/MemorySovereignty";
 import { composeVoice } from "./identity/voice/VoiceComposer";
 import { constraintBlock } from "./identity/voice/ConstraintLedger";
-import { answerWithCheck, limitFromConstraintBlock, limitHeld, movesToAvoid, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
+import { answerWithCheck, bannedOpener, limitFromConstraintBlock, limitHeld, movesToAvoid, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
 import { appraise } from "./identity/voice/EmotionAppraisal";
 import { classifyStance } from "./identity/voice/ConversationStance";
 import { computeFamiliarity } from "./identity/voice/FamiliarityModel";
@@ -429,7 +429,8 @@ export default class AIService {
             item.status !== "retired" &&
             (item.kind === "reaction" || item.kind === "transition"),
         )
-        .map((item) => item.text);
+        .map((item) => item.text)
+        .filter((move) => bannedOpener(move) === null);
       if (input.newThread) {
         openingMoves = openingMoves.filter((move) => ["hm.", "huh", "hang on"].includes(move));
       }
@@ -467,7 +468,7 @@ export default class AIService {
       .slice(-4);
     const avoidMoves = movesToAvoid(recentAssistantTurns, openingMoves);
     const availableMoves = openingMoves.filter((move) => !avoidMoves.has(move));
-    const voiceContext = { preferMove: input.purpose === "opening", moves: availableMoves };
+    const voiceContext = { preferMove: false, moves: availableMoves };
     const verdict = voiceHeld(text, voiceContext);
     if (!verdict.pass && text.trim()) {
       try {
@@ -587,11 +588,13 @@ export default class AIService {
     model: string;
   }> {
     const reading = appraise(input.message);
-    const supportive = reading.primary === "sadness" || reading.primary === "stress";
+    let supportive = reading.primary === "sadness" || reading.primary === "stress";
     let terse = false;
-    let preferMove = false;
+    const preferMove = false;
     let excited = false;
     let moves: string[] = [];
+    let technical = false;
+    let story = false;
     try {
       const profile = LinguisticProfile.getInstance().getState();
       const familiarity = computeFamiliarity(profile.familiarity, Date.now());
@@ -603,20 +606,29 @@ export default class AIService {
       });
       terse = stance.length === "terse";
       excited = stance.emotion === "excited";
-      const words = input.message.trim().split(/\s+/).filter(Boolean).length;
-      preferMove =
-        excited ||
-        stance.register === "playful" ||
-        stance.register === "supportive" ||
-        (stance.register === "casual" && words >= 4);
-      moves = profile.expressions
-        .filter(
-          (item) =>
-            item.adopted &&
-            item.status !== "retired" &&
-            (item.kind === "reaction" || item.kind === "transition"),
-        )
-        .map((item) => item.text);
+      supportive = supportive || stance.register === "supportive";
+      technical = stance.register === "technical";
+      story =
+        stance.register === "creative" ||
+        /\b(?:tell me a (?:short )?story|short story|read or heard)\b/i.test(input.message);
+      const noOpenerRegister =
+        stance.register === "technical" ||
+        stance.register === "executive" ||
+        stance.register === "professional" ||
+        stance.register === "creative" ||
+        stance.register === "intellectual";
+      moves = noOpenerRegister
+        ? []
+        : profile.expressions
+            .filter(
+              (item) =>
+                item.adopted &&
+                item.status !== "retired" &&
+                (item.kind === "reaction" || item.kind === "transition") &&
+                bannedOpener(item.text) === null &&
+                (stance.register !== "supportive" || item.text === "hm."),
+            )
+            .map((item) => item.text);
     } catch {
       /* the checks still run without stance */
     }
@@ -644,6 +656,8 @@ export default class AIService {
       preferMove,
       excited,
       selfInitiatedThread,
+      technical,
+      story,
       moves: availableMoves,
     };
     const first = input.response.text;

@@ -67,24 +67,28 @@ test("a how-to question about a contact form is technical, not an executive deci
   assert.equal(stance.challenge, "none");
 });
 
-test("the directive offers all adopted spoken moves and asks for one in casual, excited and opening turns", () => {
+test("the directive offers plain optional openers, never formula openers, and keeps working turns clean", () => {
   const excited = composeVoice({ prompt: "guess what — I sold my first piece today! someone bought the little lamp." });
-  assert.match(excited.text, /spoken moves/);
-  assert.match(excited.text, /\"hm\.\"/);
-  assert.match(excited.text, /use ONE of her spoken moves in the first sentence/);
+  assert.match(excited.text, /plain openers/);
+  const excitedMoves = (excited.text.split("\n").find((line) => line.startsWith("Her plain openers:")) ?? "").split(/never open with/i)[0] ?? "";
+  assert.match(excitedMoves, /\"hm\.\"/);
+  assert.match(excited.text, /Open plainly or use one of these plain openers/);
+  assert.doesNotMatch(excitedMoves, /\"right — so\"|\"anyway,\"/);
   assert.match(excited.text, /stock reaction/);
   assert.match(excited.text, /Congratulations!/);
   const opening = composeVoice({ prompt: "Start a new conversation about the sale.", purpose: "opening" });
-  assert.match(opening.text, /For this opening, use ONE of her spoken moves in the first sentence/);
+  assert.match(opening.text, /Open plainly or use one of these plain openers/);
   const afterFair = composeVoice({
     prompt: "guess what — I sold my first piece today! someone bought the little lamp.",
     recentMessages: [{ role: "assistant", content: "fair — how does it feel?" }],
   });
-  const movesLine = afterFair.text.split("\n").find((line) => line.startsWith("Her established moves:")) ?? "";
+  const movesLine = (afterFair.text.split("\n").find((line) => line.startsWith("Her plain openers:")) ?? "").split(/never open with/i)[0] ?? "";
   assert.doesNotMatch(movesLine, /"fair"/);
   assert.match(movesLine, /"huh"/);
   const technical = composeVoice({ prompt: "error: useEffect fires twice and the props type is wrong" });
-  assert.match(technical.text, /These are available, not mandatory/);
+  assert.match(technical.text, /Open straight with the point/);
+  assert.doesNotMatch(technical.text, /Her plain openers:/);
+  assert.match(technical.text, /never open with "right — so" or "anyway,"/i);
 });
 
 test("Part 19 bad day: an echo is rejected and a warm non-echoing line passes", () => {
@@ -104,12 +108,12 @@ test("Part 19 bad day: an echo is rejected and a warm non-echoing line passes", 
     message,
   });
   assert.equal(warm.pass, true);
-  assert.match(composeVoice({ prompt: message }).text, /Do not echo or paraphrase their whole sentence/);
+  assert.match(composeVoice({ prompt: message }).text, /Never repeat a full sentence or clause of five or more words/);
   assert.match(composeVoice({ prompt: message }).text, /at most one concrete detail/);
 });
 
 test("Part 19 small win: restating the news is rejected; a reaction or a question passes", () => {
-  const restate = voiceHeld("Right — so someone bought the little lamp you made. That's your first sale.", {
+  const restate = voiceHeld("Someone bought the little lamp you made. That's your first sale.", {
     excited: true,
   });
   assert.equal(restate.pass, false);
@@ -156,7 +160,7 @@ test("Part 19 move exclusion looks back over her last three turns and a move use
       { role: "assistant", content: "fair — that makes sense." },
     ],
   });
-  const movesLine = afterThree.text.split("\n").find((line) => line.startsWith("Her established moves:")) ?? "";
+  const movesLine = (afterThree.text.split("\n").find((line) => line.startsWith("Her plain openers:")) ?? "").split(/never open with/i)[0] ?? "";
   assert.doesNotMatch(movesLine, /"right — so"/);
   assert.doesNotMatch(movesLine, /"huh"/);
   assert.doesNotMatch(movesLine, /"fair"/);
@@ -173,14 +177,14 @@ test("Part 19 move exclusion looks back over her last three turns and a move use
 
 test("Part 19 new-thread opening only offers hm., huh or hang on and never 'anyway,'", () => {
   const opening = composeVoice({ prompt: "Follow up on the sale.", purpose: "opening", newThread: true });
-  const movesLine = opening.text.split("\n").find((line) => line.startsWith("Her established moves:")) ?? "";
+  const movesLine = (opening.text.split("\n").find((line) => line.startsWith("Her plain openers:")) ?? "").split(/never open with/i)[0] ?? "";
   assert.match(movesLine, /"hm\."/);
   assert.match(movesLine, /"huh"/);
   assert.match(movesLine, /"hang on"/);
   assert.doesNotMatch(movesLine, /"anyway,"/);
   assert.doesNotMatch(movesLine, /"fair"/);
   assert.doesNotMatch(movesLine, /"right — so"/);
-  assert.match(opening.text, /never 'anyway,'/);
+  assert.match(opening.text, /never open with "right — so" or "anyway,"/);
 });
 
 test("a how-to question is not planned as a multi-step task just because it says 'first'", () => {
