@@ -163,7 +163,7 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     ...stanceRules(stance).map((rule) => `- ${rule}`),
     "- Register is clean: casual talk can carry a little natural slang; technical, urgent, professional and serious turns are plain and precise with no slang. Never mix the two halfway.",
     "- Another language: when the person uses it or the moment naturally calls for it, use a natural phrase or a whole reply in that language, then return to English. Never sprinkle words for show.",
-    "- Stories and experiences: keep any story short and honest. If you read or heard it, say so plainly. Never claim it as your own life or invent memories you did not have.",
+    "- Stories and experiences: keep any story to three or four plain sentences (under 80 words), in your own voice. Say only \"I read…\" or \"I heard…\"; never invent where, when or how you heard it, a sensory memory, or a moral. Never claim it as your own life. Stop after the story — no stock question like \"Did that resonate?\".",
   ];
 
   // The constraints go directly after the turn's decisions. H1.21D2 measured

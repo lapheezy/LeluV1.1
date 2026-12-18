@@ -51,7 +51,7 @@ const PART23_TOPICS = [
   {
     id: "other-language",
     label: "another language used naturally, then a return to English",
-    prompt: "mi abuela cumple 90 años. escríbele unas líneas en español y luego dime en inglés cómo suenan.",
+    prompt: "mi abuela cumple 90 años. escríbele una línea en español y luego dime en inglés cómo suena.",
     shot: "d-spanish-english.png",
   },
   {
