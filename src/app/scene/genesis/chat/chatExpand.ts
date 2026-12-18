@@ -55,7 +55,6 @@ class ChatExpandStore {
   }
 
   set(expanded: boolean): void {
-    if (this.state.expanded === expanded) return;
     this.state = { expanded };
     try {
       KvStore.getInstance().set(KEY, this.state);
