@@ -155,6 +155,8 @@ export interface VoiceCheckContext {
   slangBanned?: boolean;
   /** Another-language turn: answer in that language first, with no English opener or slang. */
   otherLanguage?: boolean;
+  /** Playful or joking turn: a tease, never advice, a draft offer or a closing menu question. */
+  playful?: boolean;
   /** A story she read or heard must name a real source or admit it cannot place it. */
   learnedStory?: boolean;
   /** The message the reply answers, used to check a supportive reply names what happened. */
@@ -324,6 +326,29 @@ const NAMED_SOURCE_PATTERNS: ReadonlyArray<RegExp> = [
   /\b(?:read|heard)\s+[A-Z][\w'’.-]+/,
 ];
 
+/** Playful turns tease in kind; advice, scripts, draft offers and closing menus are misses. */
+export function playfulAdviceProblem(answer: string): string | null {
+  const text = answer.replace(/\s+/g, " ").trim();
+  if (!text) return null;
+  const advice = text.match(/\b(?:you (?:should|need to|have to|might want to|ought to|can just)|consider|make sure|try to|try and|start by|here'?s (?:how|what)|the best (?:way|move|thing)|a quick [^.!?]{0,60}(?:apology|reply|message|fix)|(?:can|could|will|would) (?:defuse|help|fix|swing|earn|save|avoid|solve)|apologize|apologise|blame (?:the|your)|send (?:a|the|an)|write (?:a|the|an)|say sorry|offer (?:a|an)|keep (?:it|things?) (?:light|short|calm)|lean into|just tell|just say|your best bet)\b/i);
+  if (advice) {
+    return `gives advice on a playful turn ("${advice[0]}") — tease in kind, never tell them what to do or write a script`;
+  }
+  const offer = text.match(/\b(?:need|want|shall i|should i|would you like|do you want|can i|i can|let me|happy to|want me to)\b[^.!?\n]{0,80}\b(?:draft|write|script|note|reply|message|apology|help|fix|say|send|reword)\b/i);
+  if (offer) {
+    return `offers to draft, write or help on a playful turn ("${offer[0].slice(0, 70)}") — no draft offers or scripts`;
+  }
+  const last = lastSentence(text);
+  if (/\?/.test(last) && /\b(?:need|want|shall i|should i|would you like|can i|anything else|let me know|what do you think i should)\b/i.test(last)) {
+    return `asks a closing menu question on a playful turn ("${last.slice(0, 70)}") — one genuine follow-up at most, never a menu`;
+  }
+  const imperative = text.match(/(?:^|[.!?]\s+)(?:apologize|apologise|blame|tell|say|write|send|keep|try|just|make|consider|offer|use|frame|turn|lean|laugh|joke)\b/i);
+  if (imperative) {
+    return `tells them what to do on a playful turn ("${imperative[0].trim().slice(0, 50)}") — tease, do not advise`;
+  }
+  return null;
+}
+
 /** A learned story names its real source, or plainly says she cannot place it. */
 export function learnedStorySourceProblem(answer: string): string | null {
   const text = answer.replace(/\s+/g, " ").trim();
@@ -483,6 +508,10 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
       return { pass: false, reason: `opens an other-language reply with an English opener: "${first.slice(0, 70)}" — start with the requested language itself, then return to English` };
     }
   }
+  if (context.playful) {
+    const playfulProblem = playfulAdviceProblem(text);
+    if (playfulProblem) return { pass: false, reason: playfulProblem };
+  }
   if (context.casual) {
     const slang = casualSlangProblem(text);
     if (slang) return { pass: false, reason: slang };
@@ -638,6 +667,7 @@ export function voiceCorrection(reason: string, moves?: readonly string[]): stri
     `Write plain text only: no markdown, no **, no *, no #, no backticks and no bullet dashes. ` +
     `A casual turn needs one or two real everyday slang terms (for example ngl, lowkey, no cap, deadass, that's a vibe, bet, fr or kind of a whole thing), but slang never appears in technical, serious, story or other-language turns. ` +
     `When another language is requested, start with the requested line in that language itself, then return to English; never put an English opener or slang in front of it. ` +
+    `On a playful or joking turn, tease in kind in one or two sentences; never give advice, tell them what to do, offer a draft or script, or end with a closing menu question such as "Need a draft for that note?". ` +
     `Never start with "right — so" or "anyway," in any register. A technical or urgent answer opens straight with the point, then at most three short plain steps, with no casual opener or slang. ` +
     `For good news, do not restate it; give your own reaction or ask one short specific question. ` +
     `If this turn is terse or supportive, write one or two sentences only. ` +

@@ -68,7 +68,7 @@ const PART23_TOPICS = [
   },
 ];
 
-const FRESH_CONTEXTS = PROOF_PART === "23" || PROOF_PART === "24" || PROOF_PART === "25";
+const FRESH_CONTEXTS = PROOF_PART === "23" || PROOF_PART === "24" || PROOF_PART === "25" || PROOF_PART === "26";
 const TOPICS = FRESH_CONTEXTS ? PART23_TOPICS : [
   {
     id: "project-question",
@@ -244,6 +244,24 @@ async function sendAndWait(text) {
 
 console.log("chat input visible; starting real turns");
 
+function isOfflineNotice(reply, text) {
+  return reply?.provider === "offline" || /I['’]m in offline mode/i.test(text ?? "");
+}
+
+async function probeOpenRouter() {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) return { reachable: false, status: null, reason: "no OpenRouter key in the environment" };
+  try {
+    const response = await fetch("https://openrouter.ai/api/v1/models", {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(12000),
+    });
+    return { reachable: response.ok, status: response.status, reason: response.ok ? "models endpoint reachable" : `HTTP ${response.status}` };
+  } catch (error) {
+    return { reachable: false, status: null, reason: String(error).slice(0, 120) };
+  }
+}
+
 const run = {
   mission: "H1.21D5",
   url: URL,
@@ -263,7 +281,18 @@ const run = {
   selfInitiationReply: null,
   fullThreadScreenshot: null,
   failures: [],
+  healthChecks: [],
 };
+
+if (PROOF_PART === "26") {
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    const health = await probeOpenRouter();
+    run.healthChecks.push({ phase: "preflight", attempt, ...health });
+    console.log(`health preflight (OpenRouter): ${health.reachable ? "REACHABLE" : "UNREACHABLE"} status=${health.status ?? "-"} — ${health.reason}`);
+    if (health.reachable) break;
+    if (attempt < 4) await sleep(10000);
+  }
+}
 
 let threadId = (await activeSnapshot()).activeId;
 const threeTurnStart = Date.now();
@@ -278,11 +307,41 @@ for (const [topicIndex, topic] of TOPICS.entries()) {
     threadId = (await activeSnapshot()).activeId;
   }
   const voice = await voiceFor(topic.prompt);
-  const { sentAt, snap } = await sendAndWait(topic.prompt);
-  const conversation = snap.conversations.find((item) => item.id === threadId) ?? snap.conversations.find((item) => item.id === snap.activeId);
-  const userMessage = [...conversation.messages].reverse().find((m) => m.role === "user" && m.timestamp >= sentAt - 1500);
-  const reply = [...conversation.messages].reverse().find((m) => m.role === "assistant" && m.timestamp >= sentAt - 1500);
-  const text = reply?.text ?? "";
+  let sentAt = 0;
+  let snap = null;
+  let conversation = null;
+  let userMessage = null;
+  let reply = null;
+  let text = "";
+  let attempts = 0;
+  while (attempts < 4) {
+    attempts += 1;
+    const sent = await sendAndWait(topic.prompt);
+    sentAt = sent.sentAt;
+    snap = sent.snap;
+    conversation = snap.conversations.find((item) => item.id === threadId) ?? snap.conversations.find((item) => item.id === snap.activeId);
+    userMessage = [...conversation.messages].reverse().find((m) => m.role === "user" && m.timestamp >= sentAt - 1500);
+    reply = [...conversation.messages].reverse().find((m) => m.role === "assistant" && m.timestamp >= sentAt - 1500);
+    text = reply?.text ?? "";
+    if (PROOF_PART !== "26" || !isOfflineNotice(reply, text) || attempts >= 4) break;
+    const health = await probeOpenRouter();
+    run.healthChecks.push({
+      phase: "during",
+      topic: topic.id,
+      attempt,
+      provider: reply?.provider ?? null,
+      ...health,
+      action: "recorded the offline notice, waited, and retried this moment in a fresh context",
+    });
+    console.log(`health during ${topic.id}: offline notice; OpenRouter reachable=${health.reachable} — waiting 12s and retrying (attempt ${attempts + 1})`);
+    await sleep(12000);
+    await context.close();
+    await openApp();
+    threadId = (await activeSnapshot()).activeId;
+  }
+  if (PROOF_PART === "26" && isOfflineNotice(reply, text)) {
+    run.failures.push({ kind: "provider-offline", topic: topic.id, attempts, provider: reply?.provider ?? null, text: text.slice(0, 140) });
+  }
   const movesUsed = movesIn(text, voice.adoptedMoves);
   await shot(`${OUT}/${topic.shot}`);
   const entry = {
@@ -296,6 +355,7 @@ for (const [topicIndex, topic] of TOPICS.entries()) {
     reply,
     replyText: text,
     provider: reply?.provider ?? null,
+    attempts,
     voice: {
       register: voice.stance.register,
       length: voice.stance.length,

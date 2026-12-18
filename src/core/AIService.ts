@@ -597,6 +597,7 @@ export default class AIService {
     let story = false;
     let casual = false;
     let learnedStory = false;
+    let playful = false;
     const otherLanguage = isOtherLanguageRequest(input.message);
     try {
       const profile = LinguisticProfile.getInstance().getState();
@@ -612,6 +613,7 @@ export default class AIService {
       supportive = supportive || stance.register === "supportive";
       technical = stance.register === "technical";
       casual = stance.register === "casual" && !otherLanguage;
+      playful = stance.register === "playful";
       story =
         stance.register === "creative" ||
         /\b(?:tell me a (?:short )?story|short story|read or heard)\b/i.test(input.message);
@@ -674,6 +676,7 @@ export default class AIService {
       learnedStory,
       casual,
       otherLanguage,
+      playful,
       slangBanned: supportive || technical || story || otherLanguage,
       moves: availableMoves,
     };
