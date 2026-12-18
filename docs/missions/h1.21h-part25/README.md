@@ -21,6 +21,23 @@ Branch `h1-21g-lelu-c2`, starting head `2cd3f569`, code head `aee9597f`.
 - Focused tests (new stub test + provider diagnostics + output budget + Part 18 rungs + Part 16 budget): 24 tests, 24 pass, 0 fail, exit 0 (`part25-logs/part25-focused-tests.txt`).
 - `npx tsc -b --force`: exit 0 (`part25-logs/part25-tsc.txt`).
 
-## Full suite
+## Full suite on `89cbcce4`
 
-Pending on final head; counts added after it finishes.
+- `npm test`: **4269 tests, 4222 pass, 14 fail, 33 skipped, exit 1** (`part25-logs/part25-full.txt`).
+- All 14 failures are the inherited set, with no new failure:
+  1. no workflow hands a provider credential to a build
+  2. the coat and catsuit handbags are their own nodes
+  3. the three sources are ordered per component, not per source
+  4. GenesisInterface does not render the placeholder overlay UI
+  5. GenesisInterface renders interactive controls for the living scene
+  6. the Universe composer passes documents to GenesisChat's real send path
+  7. each chat window owns one expandable control tab
+  8. V2's committed evidence matches the source as it is now
+  9. journal entries are well-formed and name playbooks that exist
+  10. every playbook step is runnable or an explicit instruction, and its script exists
+  11. the deltas do land, on their own, without anyone flushing
+  12. a finished turn is durable immediately, not in 250ms
+  13. streaming writes are coalesced, and a finished turn is durable
+  14. skipping is a remembered, first-class answer
+
+No engineering cycle, button press, or approval was run in this window. Slowest step: full suite, about 12m48s (21:51:46Z to 22:04:34Z).
