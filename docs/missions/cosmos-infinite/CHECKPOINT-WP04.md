@@ -1,9 +1,6 @@
-# Checkpoint WP04
+# Checkpoint WP04 update
 
-- Branch: `mission/h1-59-universal-visual-engineering`
-- WP03 committed and pushed (`7bcac035`).
-- WP04 state: PASS for repaired chat-engine mount persistence and Expand/Restore/Minimize/Close controls; PARTIAL for real pointer drag/resize (automation timeout; layout tests pass).
-- Changed: `src/app/scene/genesis/GenesisInterface.tsx`, `src/app/scene/genesis/home/CoreChat.tsx`, `src/app/scene/genesis/home/coreChat.css`, `src/app/scene/genesis/GenesisModuleHost.tsx`, docs and evidence.
-- Evidence: `docs/missions/cosmos-infinite/evidence/wp04/` screenshots 01–03 and `probe.json`.
-- Verification: typecheck exit 0; focused tests 37/37 pass; real cloud-browser DOM/state probe inspected.
-- Next: WP05 visual acceptance and autonomous repair loop.
+- Drag verified with real title-bar pointer handlers: Browser window moved `(96,64)` → `(112,156)`, and reload restored `(112,156)`.
+- `setPointerCapture` in `GenesisModuleHost.tsx` wrapped in try/catch so a rejected capture cannot abort drag/resize.
+- Evidence: `docs/missions/cosmos-infinite/evidence/wp04/04-window-before-drag.png`, `05-window-after-drag.png`.
+- Resize still NOT VERIFIED: Playwright mouse automation hits its 30 s limit; dispatched resize events did not change geometry.
