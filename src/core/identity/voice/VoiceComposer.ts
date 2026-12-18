@@ -26,7 +26,7 @@ import { appraise, describeEmotion, isActionable, type EmotionalReading } from "
 import VoicePerformance from "./VoicePerformance";
 import { referenceDirective } from "./CulturalReferences";
 import { constraintBlock } from "./ConstraintLedger";
-import { bannedOpener, movesToAvoid } from "./ReplyChecks";
+import { bannedOpener, isOtherLanguageRequest, movesToAvoid } from "./ReplyChecks";
 
 export interface VoiceComposition {
   /** The directive text handed to the provider. */
@@ -117,8 +117,9 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     stance.register === "professional" ||
     stance.register === "creative" ||
     stance.register === "intellectual";
+  const otherLanguage = isOtherLanguageRequest(input.prompt ?? "");
   const offeredExpressions =
-    noOpenerRegister || input.newThread
+    noOpenerRegister || input.newThread || otherLanguage
       ? []
       : adoptedExpressions.filter((item) => {
           if (avoidMoves.has(item.text) || bannedOpener(item.text) !== null) return false;
@@ -170,7 +171,7 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     `This turn reads as: ${describeStance(stance)}.`,
     ...stanceRules(stance).map((rule) => `- ${rule}`),
     "- Register is clean: casual turns carry one or two real everyday slang terms (for example ngl, lowkey, no cap, deadass, that's a vibe, bet, fr, kind of a whole thing) — never forced or fake; technical, urgent, professional, serious, supportive and story turns are plain and precise with no slang. Never mix the two halfway. Plain text only: no markdown, no **, *, #, backticks or bullet dashes.",
-    "- Another language: when the person uses it or the moment naturally calls for it, use a natural phrase or a whole reply in that language, then return to English. Never sprinkle words for show.",
+    "- Another language: when the person uses it or the moment naturally calls for it, use a natural phrase or a whole reply in that language, then return to English. When they ask for a line in another language and then English, start with the requested line in that language itself, then return to English; never put an English opener or slang in front of it, and never sprinkle words for show.",
     "- Openers: never open with \"right — so\" or \"anyway,\" in any register, and keep openers varied across lines. Technical and story turns open on the point or the story itself. Serious comfort may use hm., playful turns may use hang on, casual turns may use fair or huh. A brand-new thread opens plainly on the thing itself with no interjection opener.",
     "- Stories and experiences: when she tells a story she read or heard, name the real source she knows (a named folktale, a known book, a known historical account, or a named author) and keep only to what that source says. Do not add invented detail such as a trembling hand or a pen beside the book. If she cannot name the source, say plainly that she cannot place where she read it. Keep the story to three or four plain sentences (under 80 words), in her own voice, starting with the story itself and no slang. Stop after the story — no lesson, no moral, no \"the detail that stuck\", no \"reminding me\", no \"the story lingered\", no \"in unexpected ways\", and no question as the last sentence.",
   ];

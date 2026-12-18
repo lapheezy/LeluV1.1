@@ -63,6 +63,8 @@ test("Part 25 casual slang: the Part 24 a line fails; the Part 25 a line passes 
   assert.equal(voiceHeld("A 502 from /api/pay means the proxy timed out. Check the service logs first.", { technical: true, slangBanned: true }).pass, true);
   assert.equal(voiceHeld("ngl, a 502 means the proxy timed out. Check the logs first.", { technical: true, slangBanned: true }).pass, false);
   assert.equal(slangLeakProblem("hm. The door still expects him."), null);
+  assert.equal(voiceHeld("fair — that's a vibe\n\nAbuela, noventa años de luz y amor.", { otherLanguage: true, slangBanned: true }).pass, false);
+  assert.equal(voiceHeld("Abuela, noventa años de luz y amor.\n\nIt sounds warm and reverent.", { otherLanguage: true, slangBanned: true }).pass, true);
 });
 
 test("Part 25 markdown: the Part 24 d line fails; the Part 25 d line passes; strip makes old replies plain", () => {

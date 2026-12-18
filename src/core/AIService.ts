@@ -50,7 +50,7 @@ import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
 import { currentSessionId } from "./memory/MemorySovereignty";
 import { composeVoice, NEW_THREAD_MOVES } from "./identity/voice/VoiceComposer";
 import { constraintBlock } from "./identity/voice/ConstraintLedger";
-import { answerWithCheck, bannedOpener, limitFromConstraintBlock, limitHeld, movesToAvoid, stripReplyMarkdown, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
+import { answerWithCheck, bannedOpener, isOtherLanguageRequest, limitFromConstraintBlock, limitHeld, movesToAvoid, stripReplyMarkdown, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
 import { appraise } from "./identity/voice/EmotionAppraisal";
 import { classifyStance } from "./identity/voice/ConversationStance";
 import { computeFamiliarity } from "./identity/voice/FamiliarityModel";
@@ -597,6 +597,7 @@ export default class AIService {
     let story = false;
     let casual = false;
     let learnedStory = false;
+    const otherLanguage = isOtherLanguageRequest(input.message);
     try {
       const profile = LinguisticProfile.getInstance().getState();
       const familiarity = computeFamiliarity(profile.familiarity, Date.now());
@@ -610,13 +611,14 @@ export default class AIService {
       excited = stance.emotion === "excited";
       supportive = supportive || stance.register === "supportive";
       technical = stance.register === "technical";
-      casual = stance.register === "casual";
+      casual = stance.register === "casual" && !otherLanguage;
       story =
         stance.register === "creative" ||
         /\b(?:tell me a (?:short )?story|short story|read or heard)\b/i.test(input.message);
       learnedStory =
         /\b(?:read or heard|tell me a (?:short )?story|short story|folktale|folk tale|fable|legend|myth)\b/i.test(input.message);
       const noOpenerRegister =
+        otherLanguage ||
         stance.register === "technical" ||
         stance.register === "executive" ||
         stance.register === "professional" ||
@@ -671,7 +673,8 @@ export default class AIService {
       story,
       learnedStory,
       casual,
-      slangBanned: supportive || technical || story,
+      otherLanguage,
+      slangBanned: supportive || technical || story || otherLanguage,
       moves: availableMoves,
     };
     const first = input.response.text;

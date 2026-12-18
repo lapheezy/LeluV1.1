@@ -153,6 +153,8 @@ export interface VoiceCheckContext {
   casual?: boolean;
   /** Technical, serious and story turns must not carry casual slang. */
   slangBanned?: boolean;
+  /** Another-language turn: answer in that language first, with no English opener or slang. */
+  otherLanguage?: boolean;
   /** A story she read or heard must name a real source or admit it cannot place it. */
   learnedStory?: boolean;
   /** The message the reply answers, used to check a supportive reply names what happened. */
@@ -276,7 +278,15 @@ const CASUAL_SLANG_PATTERNS: ReadonlyArray<{ term: string; pattern: RegExp }> = 
 
 /** Unique slang terms found in a line. */
 export function slangTermsIn(answer: string): string[] {
-  return CASUAL_SLANG_PATTERNS.filter((item) => item.pattern.test(answer)).map((item) => item.term);
+  const terms = CASUAL_SLANG_PATTERNS.filter((item) => item.pattern.test(answer)).map((item) => item.term);
+  // "that's a vibe" also matches the shorter "vibes" pattern; count it once.
+  return terms.includes("that's a vibe") ? terms.filter((term) => term !== "vibes") : terms;
+}
+
+/** A message that asks for another language first, then a return to English. */
+export function isOtherLanguageRequest(message: string): boolean {
+  if (/[ñáéíóúü¿¡]/i.test(message)) return true;
+  return /\b(?:en espa[ñn]ol|en ingl[eé]s|in spanish|in english|in french|in italian|in german|en fran[cç]ais|en alem[aá]n|traduce|translate|escr[ií]bele|dime en ingl[eé]s|c[oó]mo suena)\b/i.test(message);
 }
 
 /** A casual turn needs one or two real slang terms; plain casual words do not count. */
@@ -469,6 +479,11 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
     const leak = slangLeakProblem(text);
     if (leak) return { pass: false, reason: leak };
   }
+  if (context.otherLanguage) {
+    if (/^(?:right\s*(?:[—–-]|,)\s*so|anyway\b|hang on\b|fair\b|huh\b|hm\b|okay\b|look\b|so\b)/i.test(first)) {
+      return { pass: false, reason: `opens an other-language reply with an English opener: "${first.slice(0, 70)}" — start with the requested language itself, then return to English` };
+    }
+  }
   if (context.casual) {
     const slang = casualSlangProblem(text);
     if (slang) return { pass: false, reason: slang };
@@ -622,7 +637,8 @@ export function voiceCorrection(reason: string, moves?: readonly string[]): stri
     `Never repeat a full sentence or clause of five or more words from their message; answer from your own side in one or two short gentle sentences, naming at most one concrete detail and giving fresh warmth in your own words. ` +
     `A story must name the real source she knows (a named folktale, book, author or historical account), keep only to what that source says, add no invented detail, and stop after the events and one small concrete detail: no lesson, no moral, no "reminding me", no "the story lingered", no "in unexpected ways", and no question as the last sentence. If she cannot name the source, she says plainly that she cannot place where she read it. ` +
     `Write plain text only: no markdown, no **, no *, no #, no backticks and no bullet dashes. ` +
-    `A casual turn needs one or two real everyday slang terms (for example ngl, lowkey, no cap, deadass, that's a vibe, bet, fr or kind of a whole thing), but slang never appears in technical, serious or story turns. ` +
+    `A casual turn needs one or two real everyday slang terms (for example ngl, lowkey, no cap, deadass, that's a vibe, bet, fr or kind of a whole thing), but slang never appears in technical, serious, story or other-language turns. ` +
+    `When another language is requested, start with the requested line in that language itself, then return to English; never put an English opener or slang in front of it. ` +
     `Never start with "right — so" or "anyway," in any register. A technical or urgent answer opens straight with the point, then at most three short plain steps, with no casual opener or slang. ` +
     `For good news, do not restate it; give your own reaction or ask one short specific question. ` +
     `If this turn is terse or supportive, write one or two sentences only. ` +
