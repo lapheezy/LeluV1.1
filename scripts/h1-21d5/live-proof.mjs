@@ -405,7 +405,21 @@ while (Date.now() < selfDeadline) {
   const delivered = [...records].reverse().find((record) => record.at >= selfStart && record.status === "delivered");
   const failed = [...records].reverse().find((record) => record.at >= selfStart && record.status === "failed");
   if (failed && !delivered) {
-    run.failures.push({ kind: "self-initiation", record: failed });
+    if (PROOF_PART === "26" && isOfflineNotice(failed, failed.text)) {
+      const health = await probeOpenRouter();
+      run.healthChecks.push({
+        phase: "during",
+        topic: "self-initiated",
+        attempt: 1,
+        provider: failed.provider ?? null,
+        ...health,
+        action: "recorded the offline notice; not counted as a proof round",
+      });
+      console.log(`health during self-initiated: offline notice; OpenRouter reachable=${health.reachable} — ${health.reason}`);
+      run.failures.push({ kind: "provider-offline", topic: "self-initiated", record: failed });
+    } else {
+      run.failures.push({ kind: "self-initiation", record: failed });
+    }
     selfRecord = failed;
     break;
   }

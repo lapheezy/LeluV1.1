@@ -1,0 +1,15 @@
+✔ world export: a box is 12 STL facets; forge meshes and worn items are skipped with a reason (10.120177ms)
+✔ sandbox: downloaded code cannot read the project, spawn processes, see secrets or reach the network (150.874902ms)
+✔ sandbox: an installed module is reused, not reinstalled (130.139548ms)
+✔ sandbox: a failing proof of concept is reported as failed, and bad input is refused (39.426301ms)
+✔ resource tools and the agent are registered in the existing layers (189.629502ms)
+✔ resource intelligence makes no model call (1.208308ms)
+✔ curated proofs for reusable installed modules pass in the sandbox (no model writes this code) (205.156329ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1188.82585
