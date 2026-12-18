@@ -1,0 +1,14 @@
+D85 base full-vs-back {'max_mm': 11.5, 'mean_mm': 0.43, 'bottom_max_mm': 33.75} extra px 53478 movable 53701
+iter 0 full-vs-back 11.5 0.41 bottom 31.5 elapsed 4.7
+iter 1 full-vs-back 11.5 0.41 bottom 31.0 elapsed 6.0
+iter 2 full-vs-back 11.5 0.41 bottom 30.5 elapsed 7.2
+iter 3 full-vs-back 11.5 0.41 bottom 30.5 elapsed 8.5
+iter 4 full-vs-back 11.5 0.41 bottom 30.0 elapsed 9.7
+iter 5 full-vs-back 11.5 0.41 bottom 30.5 elapsed 11.0
+iter 6 full-vs-back 11.5 0.41 bottom 30.5 elapsed 12.2
+iter 7 full-vs-back 11.5 0.41 bottom 30.5 elapsed 13.5
+TOP xor 3175.6875 bbox {'x_mm': [-194.4, 194.4], 'y_mm': [0.6, 110.1]} width 405.0003967285156 neck 54.0 cheap {'label': 'D87', 'seconds': 2.78, 'watertight': True, 'components': 1, 'triangles': 226986, 'boundary_edges': 0, 'edges_gt2': 0, 'zero_area_triangles': 0, 'genus_euler': 30.0, 'bounds_min': [-202.5, -115.63, 0.23], 'bounds_max': [202.5, 115.13, 571.05]} mirror {'mirror_max_mm': 0.207, 'mirror_mean_mm': 0.114, 'row_max_mm': 0.125, 'material_iou': 0.9613, 'outline_area_mm2': 29066.3, 'outline_bounds_mm': [-202.56, -115.69, 202.56, 115.19]}
+HALF front Base 54.5 15.07 Cand 54.5 15.07 | back Base 232.0 28.66 Cand 219.5 25.55
+FULL front {'front_max_mm': 54.5, 'front_mean_mm': 14.71} back_corr {'back_corrected_max_mm': 219.5, 'back_corrected_mean_mm': 25.85}
+OUTLINE half-vs-half 11.5 0.75 full-vs-back {'max_mm': 11.5, 'mean_mm': 0.41, 'bottom_max_mm': 30.0} extra px 54276
+KEEP False front_half_ok True front_ok True elapsed 40.8
