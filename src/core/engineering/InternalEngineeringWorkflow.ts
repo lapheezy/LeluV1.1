@@ -1468,6 +1468,11 @@ export interface CheckError {
  * could not answer it. Both shapes are read: `path:line:col: message` and
  * `path:line:col - error TSxxxx: message`.
  */
+/** PART 23: strip terminal colour codes from every check output. */
+export function stripAnsi(text: string): string {
+  return text.replace(/\u001b\[[0-9;]*[A-Za-z]/g, "").replace(/\u001b/g, "");
+}
+
 export function parseCheckErrors(output: string): CheckError[] {
   const found: CheckError[] = [];
   for (const rawLine of output.split("\n")) {
@@ -1578,7 +1583,7 @@ export function errorBriefing(
 }
 
 function firstLines(text: string, count = 6): string {
-  return text
+  return stripAnsi(text)
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean)
@@ -3762,16 +3767,11 @@ export async function runInternalEngineering(
       return false;
     };
     const relatedTest = (testPath: string): boolean => {
-      const content =
-        testFileTexts.get(testPath) ??
-        objectiveTests[testPath] ??
-        originals[testPath] ??
-        currentFiles.find((file) => file.path === testPath)?.content ??
-        "";
       if (importsChangedModule(testPath)) return true;
-      const base = testPath.split("/").pop()!.replace(/\.test\.(ts|tsx)$/, "");
-      if (changedBasenames.some((name) => base.toLowerCase().includes(name.toLowerCase()))) return true;
-      return changedBasenames.some((name) => new RegExp(`(?:^|[/"'\\s])${name}(?:["'./\\s]|$)`).test(content));
+      const base = testPath.split("/").pop()!.replace(/\.test\.(ts|tsx)$/, "").toLowerCase();
+      if (changedBasenames.some((name) => base === name.toLowerCase())) return true;
+      const folder = testPath.split("/").slice(0, -1).join("/");
+      return changedModules.some((file) => file.split("/").slice(0, -1).join("/") === folder);
     };
     const unrelatedCandidates = candidateTests.filter((path) => copyTests.has(path) && !relatedTest(path));
     if (unrelatedCandidates.length > 0) {
@@ -3842,12 +3842,17 @@ export async function runInternalEngineering(
       }
       const codeFiles = currentFiles.map((file) => file.path).filter((path) => /\.(ts|tsx)$/.test(path));
       const syntax = await copy.run("syntax-files", codeFiles);
+      syntax.output = stripAnsi(syntax.output);
+      const syntaxFailed = !syntax.ok;
       steps.push({ name: "syntax", ok: syntax.ok, detail: syntax.ok ? `exit 0 in ${syntax.durationMs}ms` : firstLines(syntax.output), command: syntax.command, exitCode: syntax.exitCode, durationMs: syntax.durationMs });
       record({ actor: "automated-validation", action: "check.syntax", detail: syntax.ok ? "passed" : firstLines(syntax.output), durationMs: syntax.durationMs });
 
-      const testRun = relevantTests.length > 0
-        ? await copy.run("test-files", relevantTests)
-        : { ok: false, command: "(none)", exitCode: null, output: "No relevant test file was identified or created — zero tests ran.", durationMs: 0 };
+      const testRun = syntaxFailed
+        ? { ok: false, command: "(skipped: syntax failed)", exitCode: null, output: "Skipped: fix the syntax error before tests run.", durationMs: 0 }
+        : relevantTests.length > 0
+          ? await copy.run("test-files", relevantTests)
+          : { ok: false, command: "(none)", exitCode: null, output: "No relevant test file was identified or created — zero tests ran.", durationMs: 0 };
+      testRun.output = stripAnsi(testRun.output);
       /*
        * EXIT ZERO IS NOT THE CLAIM.
        *
@@ -3866,20 +3871,22 @@ export async function runInternalEngineering(
         : { ok: false as const, refusal: { code: "no-test-file" as const, detail: "No test command passed, so no assertion was proven to run." } };
       const testDetail = relevantTests.length > 0 ? (testRun.ok ? `passed in ${testRun.durationMs}ms` : firstLines(testRun.output)) : testRun.output;
       const refusalReason = acceptance.ok ? "" : ` · acceptance refused [${acceptance.refusal.code}]: ${acceptance.refusal.detail}`;
-      steps.push({
-        name: "test",
-        ok: testRun.ok && acceptance.ok,
-        detail: `${testDetail}${refusalReason}`,
-        command: testRun.command,
-        exitCode: acceptance.ok ? testRun.exitCode : 1,
-        durationMs: testRun.durationMs,
-      });
-      record({ actor: "automated-validation", action: "check.test", detail: testRun.ok ? `passed: ${relevantTests.join(", ")}` : firstLines(testRun.output), durationMs: testRun.durationMs });
-      record({
-        actor: "automated-validation",
-        action: "check.test-acceptance",
-        detail: acceptance.ok ? acceptance.detail : `${acceptance.refusal.code}: ${acceptance.refusal.detail}`,
-      });
+      if (!syntaxFailed) {
+        steps.push({
+          name: "test",
+          ok: testRun.ok && acceptance.ok,
+          detail: `${testDetail}${refusalReason}`,
+          command: testRun.command,
+          exitCode: acceptance.ok ? testRun.exitCode : 1,
+          durationMs: testRun.durationMs,
+        });
+        record({ actor: "automated-validation", action: "check.test", detail: testRun.ok ? `passed: ${relevantTests.join(", ")}` : firstLines(testRun.output), durationMs: testRun.durationMs });
+        record({
+          actor: "automated-validation",
+          action: "check.test-acceptance",
+          detail: acceptance.ok ? acceptance.detail : `${acceptance.refusal.code}: ${acceptance.refusal.detail}`,
+        });
+      }
       /*
        * A CONTRADICTION WITH AN OLD ASSERTION IS A HUMAN DECISION (PART 17).
        *
@@ -3888,7 +3895,7 @@ export async function runInternalEngineering(
        * new behaviour contradicts, so the run stops here, failed, with the test
        * check exiting not 0 and every removed assertion named.
        */
-      if (!acceptance.ok && acceptance.refusal.code === "removed-assertion") {
+      if (!syntaxFailed && !acceptance.ok && acceptance.refusal.code === "removed-assertion") {
         const filesChanged = currentFiles.map((file) => file.path);
         const diff = await copy.diff(filesChanged);
         record({
@@ -3915,14 +3922,25 @@ export async function runInternalEngineering(
         });
       }
 
-      const typecheck = await copy.run("typecheck", []);
-      steps.push({ name: "typecheck", ok: typecheck.ok, detail: typecheck.ok ? `exit 0 in ${typecheck.durationMs}ms` : firstLines(typecheck.output), command: typecheck.command, exitCode: typecheck.exitCode, durationMs: typecheck.durationMs });
-      record({ actor: "automated-validation", action: "check.typecheck", detail: typecheck.ok ? "passed" : firstLines(typecheck.output), durationMs: typecheck.durationMs });
+      const typecheck = syntaxFailed
+        ? { ok: false, command: "(skipped: syntax failed)", exitCode: null, output: "Skipped: fix the syntax error first.", durationMs: 0 }
+        : await copy.run("typecheck", []);
+      typecheck.output = stripAnsi(typecheck.output);
+      if (!syntaxFailed) {
+        steps.push({ name: "typecheck", ok: typecheck.ok, detail: typecheck.ok ? `exit 0 in ${typecheck.durationMs}ms` : firstLines(typecheck.output), command: typecheck.command, exitCode: typecheck.exitCode, durationMs: typecheck.durationMs });
+        record({ actor: "automated-validation", action: "check.typecheck", detail: typecheck.ok ? "passed" : firstLines(typecheck.output), durationMs: typecheck.durationMs });
+      }
+      const typecheckErrors = parseCheckErrors(typecheck.output);
+      const onlyOwnSyntaxOrTypecheck = syntaxFailed || (
+        !typecheck.ok && testRun.ok && acceptance.ok && typecheckErrors.length > 0 &&
+        typecheckErrors.every((error) => currentFiles.some((file) => file.path === error.path || error.path.endsWith(`/${file.path}`) || file.path.endsWith(`/${error.path}`)))
+      );
+      const revisionLimit = maxRevisions === 0 ? 0 : onlyOwnSyntaxOrTypecheck ? Math.max(maxRevisions, 4) : maxRevisions;
 
       // Nothing staged cannot be green: an empty change would otherwise pass the
       // checks of an untouched copy and be handed over as validated work.
       const green = currentFiles.length > 0 && syntax.ok && testRun.ok && acceptance.ok && typecheck.ok;
-      if (!acceptance.ok) lastEditRefusal = acceptance.refusal.detail;
+      if (!acceptance.ok && !syntaxFailed) lastEditRefusal = acceptance.refusal.detail;
       if (green) break;
 
       const onlyTheTestIsMissing =
@@ -3988,7 +4006,7 @@ export async function runInternalEngineering(
         }
       }
 
-      if (revisions >= maxRevisions) {
+      if (revisions >= revisionLimit) {
         const failing = steps.filter((step) => step.ok === false).map((step) => step.name).join(", ");
         const filesChanged = currentFiles.map((file) => file.path);
         const diff = await copy.diff(filesChanged);
@@ -4019,11 +4037,13 @@ export async function runInternalEngineering(
       // truncating them to a headline made revisions guess.
       /* Her own diff, with the lines the checks named marked, goes in first. */
       const diffBeforeRepair = await copy.diff(currentFiles.map((file) => file.path));
-      const briefing = errorBriefing(
-        Object.fromEntries([...Object.entries(originals), ...currentFiles.map((file) => [file.path, file.content] as const)]),
-        { syntax: syntax.output, typecheck: typecheck.output, test: testRun.output },
-        diffBeforeRepair.map((entry) => entry.patch).join("\n"),
-      );
+      const briefing = syntaxFailed
+        ? ""
+        : errorBriefing(
+            Object.fromEntries([...Object.entries(originals), ...currentFiles.map((file) => [file.path, file.content] as const)]),
+            { syntax: syntax.output, typecheck: typecheck.output, test: testRun.output },
+            diffBeforeRepair.map((entry) => entry.patch).join("\n"),
+          );
       if (briefing) {
         record({
           actor: "lelu-reasoning",
@@ -4031,18 +4051,20 @@ export async function runInternalEngineering(
           detail: `The revision is given the compiler's own message, its file, line and column, ten lines around it and her marked diff (${parseCheckErrors(syntax.output).length + parseCheckErrors(typecheck.output).length + parseCheckErrors(testRun.output).length} error(s)).`,
         });
       }
-      const failureText = [
-        `SYNTAX (exit ${syntax.exitCode}): ${syntax.ok ? "ok" : syntax.output.slice(-3500)}`,
-        `TEST OUTPUT (exit ${testRun.exitCode ?? "n/a"}): ${testRun.ok ? "ok" : testRun.output.slice(-3500)}`,
-        `TYPECHECK OUTPUT (exit ${typecheck.exitCode ?? "n/a"}): ${typecheck.ok ? "ok" : typecheck.output.slice(-3500)}`,
-        lastEditRefusal ? `YOUR LAST EDIT SET WAS REFUSED: ${lastEditRefusal}` : "",
-        relevantTests.length === 0
-          ? `NO TEST RAN. A change is only accepted with a node:test file at tests/<name>.test.ts (no subdirectories) that exercises it. ` +
-            (missingNamedTests().length
-              ? `You named ${missingNamedTests().join(", ")} but no such file exists in the working copy: add a create edit for it in this reply.`
-              : "Create it in the same reply with a create edit.")
-          : "",
-      ].join("\n");
+      const failureText = syntaxFailed
+        ? `SYNTAX ERROR ONLY. THE FILE DOES NOT PARSE. TESTS DID NOT RUN.\nSYNTAX (exit ${syntax.exitCode}): ${syntax.output.slice(-3500)}`
+        : [
+            `SYNTAX (exit ${syntax.exitCode}): ok`,
+            `TEST OUTPUT (exit ${testRun.exitCode ?? "n/a"}): ${testRun.ok ? "ok" : testRun.output.slice(-3500)}`,
+            `TYPECHECK OUTPUT (exit ${typecheck.exitCode ?? "n/a"}): ${typecheck.ok ? "ok" : typecheck.output.slice(-3500)}`,
+            lastEditRefusal ? `YOUR LAST EDIT SET WAS REFUSED: ${lastEditRefusal}` : "",
+            relevantTests.length === 0
+              ? `NO TEST RAN. A change is only accepted with a node:test file at tests/<name>.test.ts (no subdirectories) that exercises it. ` +
+                (missingNamedTests().length
+                  ? `You named ${missingNamedTests().join(", ")} but no such file exists in the working copy: add a create edit for it in this reply.`
+                  : "Create it in the same reply with a create edit.")
+              : "",
+          ].join("\n");
       // A repair edits the LATEST known text: what she wrote this run, over the
       // files she read. Starting from an empty map when nothing was staged made
       // every correction "targets a file that was not inspected".
@@ -4109,27 +4131,35 @@ export async function runInternalEngineering(
           "THE RAW CHECK OUTPUT (full, not a summary):",
           failureText.slice(0, 7_000),
           "",
-          "CURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):",
-          /*
-           * MEASURED in part 11: this revision prompt came out at 36,441
-           * characters — BIGGER than the implementation that produced the
-           * failure — because every file also carried its whole named
-           * declaration. The repair is the smaller ask, so it does not repeat
-           * that block; the anchored windows below already show the lines the
-           * check named, which is what a repair needs.
-           */
-          ...budgetedWindows(Object.keys(current), current, windowObjective, budget, false),
-          // The anchored windows are the most valuable part of a repair, so they
-          // are added only to the full-budget request; the reduced retry keeps
-          // room for them by citing the failure text alone.
-          ...(budget >= Math.min(laneAllotment.promptChars, ASK_FIT_CONTEXT_CHARS)
-            ? Object.keys(current).flatMap((path) =>
-                (failureAnchors.get(path) ?? []).slice(0, 3).map((line) => {
-                  const around = windowAroundLine(current[path], line, 50);
-                  return `\n=== ${path} AROUND THE LINE THE CHECK NAMED (line ${line}) ===\n${around}`;
-                }),
-              )
-            : []),
+          ...(syntaxFailed
+            ? [
+                "SYNTAX ERROR FIRST. Fix ONLY this parser error; tests did not run.",
+                "THE PLAIN CHANGED FILE(S):",
+                ...currentFiles.map((file) => `=== ${file.path} ===\n${current[file.path] ?? file.content}`),
+              ]
+            : [
+                "CURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):",
+                /*
+                 * MEASURED in part 11: this revision prompt came out at 36,441
+                 * characters — BIGGER than the implementation that produced the
+                 * failure — because every file also carried its whole named
+                 * declaration. The repair is the smaller ask, so it does not repeat
+                 * that block; the anchored windows below already show the lines the
+                 * check named, which is what a repair needs.
+                 */
+                ...budgetedWindows(Object.keys(current), current, windowObjective, budget, false),
+                // The anchored windows are the most valuable part of a repair, so they
+                // are added only to the full-budget request; the reduced retry keeps
+                // room for them by citing the failure text alone.
+                ...(budget >= Math.min(laneAllotment.promptChars, ASK_FIT_CONTEXT_CHARS)
+                  ? Object.keys(current).flatMap((path) =>
+                      (failureAnchors.get(path) ?? []).slice(0, 3).map((line) => {
+                        const around = windowAroundLine(current[path], line, 50);
+                        return `\n=== ${path} AROUND THE LINE THE CHECK NAMED (line ${line}) ===\n${around}`;
+                      }),
+                    )
+                  : []),
+              ]),
           // When nothing was staged, she still needs the files she read.
           ...(currentFiles.length === 0
             ? [
@@ -4299,7 +4329,7 @@ export async function runInternalEngineering(
           (relevantTests.length === 0
             ? "No test has been created yet: create tests/<name>.test.ts with a create edit, exercising the change."
             : "Propose the edits that address the failure above.");
-        if (revisions > maxRevisions) {
+        if (revisions > revisionLimit) {
           return result({
             status: "failed",
             summary: `The revision proposed no usable edits. ${lastEditRefusal}`,
@@ -4349,7 +4379,7 @@ export async function runInternalEngineering(
         // repair, so a bad path costs one pass instead of the whole objective.
         lastEditRefusal = reapplied.error;
         record({ actor: "automated-validation", action: "revision.refused", detail: reapplied.error });
-        if (revisions >= maxRevisions + 1) {
+        if (revisions >= revisionLimit + 1) {
           return result({
             status: "failed",
             summary: `The revision's edits are unusable: ${reapplied.error}`,
