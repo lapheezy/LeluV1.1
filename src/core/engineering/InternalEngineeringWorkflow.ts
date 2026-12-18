@@ -528,7 +528,7 @@ export function nodeTestBlocker(content: string, path: string): string | null {
 }
 
 const BUN_USE = /\bfrom\s+["']bun(?::[^"']*)?["']|\brequire\(\s*["']bun(?::|["')])|\bBun\s*\./;
-const TOP_LEVEL_TEST = /^(?:export\s+)?(?:test|it|describe)\s*\(/m;
+const TOP_LEVEL_TEST = /^(?:export\s+)?(?:await\s+)?(?:test|it|describe)\s*\(/m;
 
 /**
  * PART 21: refused before checks. A new or changed test file needs a top-level
