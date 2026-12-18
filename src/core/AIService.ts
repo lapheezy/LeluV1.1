@@ -626,7 +626,13 @@ export default class AIService {
                 item.status !== "retired" &&
                 (item.kind === "reaction" || item.kind === "transition") &&
                 bannedOpener(item.text) === null &&
-                (stance.register !== "supportive" || item.text === "hm."),
+                (stance.register === "supportive"
+                  ? item.text === "hm."
+                  : stance.register === "playful"
+                    ? item.text === "hang on"
+                    : stance.register === "casual"
+                      ? item.text !== "hm." && item.text !== "hang on"
+                      : false),
             )
             .map((item) => item.text);
     } catch {

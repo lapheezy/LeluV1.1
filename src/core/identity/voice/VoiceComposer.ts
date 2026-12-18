@@ -46,13 +46,13 @@ export interface ComposeVoiceInput {
   conversationId?: string;
   /** A line she starts herself asks for a move more firmly than a reply. */
   purpose?: "opening" | "continuation";
-  /** A brand-new thread may only open with huh or hang on. */
+  /** A brand-new thread opens plainly with the thing itself, with no interjection opener. */
   newThread?: boolean;
   now?: number;
 }
 
 /** The only spoken moves allowed as the first line of a brand-new thread. */
-export const NEW_THREAD_MOVES: readonly string[] = ["huh", "hang on"];
+export const NEW_THREAD_MOVES: readonly string[] = [];
 
 function recentUserTurns(input: ComposeVoiceInput): string[] {
   if (!input.recentMessages?.length) return [];
@@ -117,15 +117,20 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     stance.register === "professional" ||
     stance.register === "creative" ||
     stance.register === "intellectual";
-  const offeredExpressions = noOpenerRegister
-    ? []
-    : adoptedExpressions.filter(
-        (item) =>
-          !avoidMoves.has(item.text) &&
-          bannedOpener(item.text) === null &&
-          (stance.register !== "supportive" || item.text === "hm.") &&
-          (!input.newThread || NEW_THREAD_MOVES.includes(item.text)),
-      );
+  const offeredExpressions =
+    noOpenerRegister || input.newThread
+      ? []
+      : adoptedExpressions.filter((item) => {
+          if (avoidMoves.has(item.text) || bannedOpener(item.text) !== null) return false;
+          // Each register gets its own plain opener so two fresh proofs cannot
+          // land on the same one: serious comfort may use hm.; playful may use
+          // hang on; casual may use fair or huh; working and story turns open
+          // on the point or the story itself.
+          if (stance.register === "supportive") return item.text === "hm.";
+          if (stance.register === "playful") return item.text === "hang on";
+          if (stance.register === "casual") return item.text !== "hm." && item.text !== "hang on";
+          return false;
+        });
   const adopted = offeredExpressions.map((item) => `"${item.text}"`);
   const developing = state.expressions
     .filter((item) => !item.adopted && (item.status === "emerging" || item.status === "established"))
@@ -166,7 +171,7 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     ...stanceRules(stance).map((rule) => `- ${rule}`),
     "- Register is clean: casual talk can carry a little natural slang; technical, urgent, professional and serious turns are plain and precise with no slang. Never mix the two halfway.",
     "- Another language: when the person uses it or the moment naturally calls for it, use a natural phrase or a whole reply in that language, then return to English. Never sprinkle words for show.",
-    "- Openers: never open with \"right — so\" or \"anyway,\" in any register. Open plainly or with one plain opener from hm., huh, fair or hang on (casual turns only); vary the opener across lines. Technical, urgent and serious turns open on the point or the person, with no casual opener.",
+    "- Openers: never open with \"right — so\" or \"anyway,\" in any register, and keep openers varied across lines. Technical and story turns open on the point or the story itself. Serious comfort may use hm., playful turns may use hang on, casual turns may use fair or huh. A brand-new thread opens plainly on the thing itself with no interjection opener.",
     "- Stories and experiences: keep any story to three or four plain sentences (under 80 words), in your own voice. Say \"I read…\" or \"I heard…\"; add one small concrete image or moment of your own, not a lesson or interpretation. Never invent where, when or how you heard it, a sensory memory, a moral or a lesson, and never claim it as your own life. Stop after the story — no \"the detail that stuck\", no \"reminding me\", no \"the story lingered\", no \"in unexpected ways\", and no question as the last sentence.",
   ];
 
@@ -209,7 +214,7 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     const lookback =
       "never the same one twice in a row, never reuse a move she used in her last three turns, and never a move she used twice in her last four turns — a repeated phrase is a tic, not a personality";
     lines.push(
-      `Her plain openers: ${adopted.join(", ")}. These are optional, not mandatory. Use at most ONE per reply, and ${lookback}. Open plainly or use one of these plain openers in the first sentence only when it fits naturally — ${moves} — never force it, never use two, and never open with "right — so" or "anyway,".${input.newThread ? " In a brand-new thread use only huh or hang on if you use one." : ""}`,
+      `Her plain openers: ${adopted.join(", ")}. These are optional, not mandatory. Use at most ONE per reply, and ${lookback}. Open plainly or use one of these plain openers in the first sentence only when it fits naturally — ${moves} — never force it, never use two, and never open with "right — so" or "anyway,".`,
     );
   }
   if (developing.length > 0) {

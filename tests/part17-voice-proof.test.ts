@@ -71,9 +71,9 @@ test("the directive offers plain optional openers, never formula openers, and ke
   const excited = composeVoice({ prompt: "guess what — I sold my first piece today! someone bought the little lamp." });
   assert.match(excited.text, /plain openers/);
   const excitedMoves = (excited.text.split("\n").find((line) => line.startsWith("Her plain openers:")) ?? "").split(/never open with/i)[0] ?? "";
-  assert.match(excitedMoves, /\"hm\.\"/);
+  assert.match(excitedMoves, /\"fair\"/);
   assert.match(excited.text, /Open plainly or use one of these plain openers/);
-  assert.doesNotMatch(excitedMoves, /\"right — so\"|\"anyway,\"/);
+  assert.doesNotMatch(excitedMoves, /\"hm\.\"|\"hang on\"|\"right — so\"|\"anyway,\"/);
   assert.match(excited.text, /stock reaction/);
   assert.match(excited.text, /Congratulations!/);
   const opening = composeVoice({ prompt: "Start a new conversation about the sale.", purpose: "opening" });
@@ -155,16 +155,14 @@ test("Part 19 move exclusion looks back over her last three turns and a move use
   const afterThree = composeVoice({
     prompt: "guess what — I sold my first piece today! someone bought the little lamp.",
     recentMessages: [
-      { role: "assistant", content: "right — so how did it happen?" },
-      { role: "assistant", content: "huh — that's the lamp." },
       { role: "assistant", content: "fair — that makes sense." },
+      { role: "assistant", content: "right — so how did it happen?" },
     ],
   });
   const movesLine = (afterThree.text.split("\n").find((line) => line.startsWith("Her plain openers:")) ?? "").split(/never open with/i)[0] ?? "";
   assert.doesNotMatch(movesLine, /"right — so"/);
-  assert.doesNotMatch(movesLine, /"huh"/);
   assert.doesNotMatch(movesLine, /"fair"/);
-  assert.match(movesLine, /"hm\."/);
+  assert.match(movesLine, /"huh"/);
   assert.match(afterThree.text, /last three turns/);
   assert.match(afterThree.text, /twice in her last four turns/);
   const avoid = movesToAvoid(["fair — a", "huh — b", "fair — c", "right — so d"], moves);
@@ -175,16 +173,10 @@ test("Part 19 move exclusion looks back over her last three turns and a move use
   assert.match(correction, /Do not reuse a move that already appears in the conversation history/);
 });
 
-test("Part 24 new-thread opening offers only huh or hang on, never hm. or the formula openers", () => {
+test("Part 24 new-thread opening offers no interjection opener and bans the formula openers", () => {
   const opening = composeVoice({ prompt: "Follow up on the sale.", purpose: "opening", newThread: true });
-  const movesLine = (opening.text.split("\n").find((line) => line.startsWith("Her plain openers:")) ?? "").split(/never open with/i)[0] ?? "";
-  assert.doesNotMatch(movesLine, /"hm\."/);
-  assert.match(movesLine, /"huh"/);
-  assert.match(movesLine, /"hang on"/);
-  assert.doesNotMatch(movesLine, /"anyway,"/);
-  assert.doesNotMatch(movesLine, /"fair"/);
-  assert.doesNotMatch(movesLine, /"right — so"/);
-  assert.match(opening.text, /In a brand-new thread use only huh or hang on/);
+  assert.doesNotMatch(opening.text, /Her plain openers:/);
+  assert.match(opening.text, /A brand-new thread opens plainly on the thing itself with no interjection opener/);
   assert.match(opening.text, /never open with "right — so" or "anyway,"/);
 });
 
