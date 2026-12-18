@@ -61,3 +61,5 @@ body:has([data-core-chat]) [data-lelu-creative-dock][data-open="false"] { displa
 /* While the dial's ring is open it is the navigation: the chat box steps back so the options read cleanly
    (measured on a 390 px phone: the inner arc lay over the composer). */
 body:has(.lelu-radial-items) .ccx { opacity: .12; pointer-events: none; transition: opacity .15s; }
+/* Keep the chat engine mounted while a workspace or module owns the screen. */
+.ccx[data-hidden] { display: none !important; pointer-events: none !important; }

@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-12-18T21:00:00Z",
+  "environment": "cloud browser 1024x659, dev server :3002",
+  "before_fix": {
+    "chat_mounted_with_module_open": false,
+    "expand_click_result": "presentation stayed inline, no backdrop"
+  },
+  "after_fix": {
+    "initial_chat_mounted": true,
+    "chat_mounted_in_workspace": true,
+    "chat_hidden_in_workspace": true,
+    "chat_mounted_with_two_modules": true,
+    "chat_hidden_with_two_modules": true,
+    "chat_same_dom_node_after_module_open": true,
+    "memory_inline_rect_after_move": {"x": 570, "y": 84, "w": 456, "h": 577},
+    "memory_minimized": {"windows": [], "tab": "Memory", "chat_mounted": true, "chat_hidden": true},
+    "memory_restored_from_tab": {"presentation": "inline", "rect": {"x": 570, "y": 84, "w": 456, "h": 577}},
+    "memory_expanded": {"presentation": "expanded", "backdrop": true, "chat_mounted": true, "chat_hidden": true},
+    "memory_restored_from_expanded": {"presentation": "inline", "backdrop": false},
+    "memory_closed": {"windows": [], "chat_mounted": true, "chat_hidden": false, "workspace_pill": true}
+  },
+  "focused_tests": "37/37 pass: window-layout, module-layout, chat-panel-persistence, multi-step-orchestration, workspace-steward",
+  "not_verified": "real pointer drag/resize in cloud browser (Playwright mouse automation timed out); synthetic pointer events did not trigger React handlers"
+}

@@ -551,7 +551,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
    * reload — the window came back through the inline host, so "restore" could
    * never be exact. `expandModule` still works on a phone: it means the sheet.
    */
-  const isExpanded = mod.presentation === "expanded" && !isMobile && !placement && zBase === undefined;
+  const isExpanded = mod.presentation === "expanded" && !isMobile;
 
   const controlButton: React.CSSProperties = {
     width: 26,

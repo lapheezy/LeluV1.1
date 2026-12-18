@@ -34,7 +34,7 @@ export function registerControlsSection(section: ControlsSection): void {
   if (!extraSections.some((s) => s.id === section.id)) extraSections.push(section);
 }
 
-export default function CoreChat() {
+export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) {
   const genesis = useGenesis();
   const { conversations, activeConversationId } = genesis.state;
   const conversation = conversations.find((c) => c.id === activeConversationId) ?? conversations[0] ?? null;
@@ -97,7 +97,7 @@ export default function CoreChat() {
   // Rendered at the page root: inside the interface container its z-index only counted within that
   // container, and her companion figure covered Send on a phone (measured).
   return createPortal(
-    <div className="ccx" data-core-chat data-controls={controls ? "open" : "closed"}>
+    <div className="ccx" data-core-chat data-hidden={hidden ? "" : undefined} data-controls={controls ? "open" : "closed"}>
       <span className="ccx-stem" aria-hidden />
       {lastReply || lastUser || conversation?.processing ? (
         <div className="ccx-last" aria-live="polite">

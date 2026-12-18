@@ -940,10 +940,13 @@ export default function GenesisInterface() {
           {/* The Cosmos's theme (the world engine's active world), behind the landing; none = primary Cosmos. */}
           {!sceneIsV2 && !systemEnvironmentActive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosTheme /> : null}
           {/* The first screen: the primary Cosmos with one chat box rising from her core. */}
-          {!ogExperience && homeStore.immersive && state.activePanel === "none" && !universeOpen && !sceneIsV2 && !systemEnvironmentActive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
+          {!ogExperience && homeStore.immersive && (state.activePanel === "none" || openModuleIds.length > 0) && !sceneIsV2 && !systemEnvironmentActive ? (
             <>
-              <CoreChat />
-              <CosmosWorkspace />
+              {/* The chat engine stays mounted while a module owns the screen
+                  or is minimized, so an in-flight turn is never unmounted by
+                  opening a panel. It is hidden, not destroyed. */}
+              <CoreChat hidden={state.activePanel !== "none" || universeOpen || surface.chatOwnsScreen || surface.workspaceOwnsScreen} />
+              {state.activePanel === "none" && !universeOpen && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosWorkspace /> : null}
             </>
           ) : null}
           {showHome ? (
