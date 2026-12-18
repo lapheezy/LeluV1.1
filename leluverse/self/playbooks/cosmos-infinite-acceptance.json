@@ -1,0 +1,42 @@
+{
+  "playbook": "cosmos-infinite-acceptance",
+  "version": 1,
+  "updated": "2026-12-18",
+  "branch": "mission/h1-59-universal-visual-engineering",
+  "purpose": "Verify Cosmos Infinite workspace, visual repair loop, Freebuff sign-in pause and bounded execution with real evidence.",
+  "environment": {
+    "dev_command": "npx vite --host 0.0.0.0 --strictPort --port 3002",
+    "hmr": false,
+    "reload_after_edit": true,
+    "visual_source": "cloud browser preview at 1024x659"
+  },
+  "steps": [
+    {
+      "id": "typecheck",
+      "description": "Type-check the project.",
+      "command": "npm run typecheck"
+    },
+    {
+      "id": "focused-tests",
+      "description": "Run the mission focused test files.",
+      "command": "npx tsx --tsconfig tsconfig.test.json --test tests/cosmos-infinite-opening-briefing.test.ts tests/cosmos-infinite-youtube.test.ts tests/cosmos-infinite-visual-loop.test.ts tests/cosmos-infinite-browser-auth.test.ts tests/cosmos-infinite-continuous-loop.test.ts"
+    },
+    {
+      "id": "browser-layout-check",
+      "description": "Existing browser layout verification script.",
+      "script": "scripts/verify-cosmos-languages.mjs"
+    }
+  ],
+  "manual_probes": [
+    "Open workspace pill; wait for Opening briefing; confirm counts and ranked rows.",
+    "Open Browser via Command Palette; navigate to https://freebuff.com/ and confirm public Reader text.",
+    "Navigate to https://freebuff.com/account; confirm Sign in title; click Read for Lélu; confirm pause card; never enter credentials.",
+    "Never claim a browser action without a screenshot; record BLOCKED with exact page and step when a sign-in wall appears."
+  ],
+  "restrictions": {
+    "no_force_push": true,
+    "no_revert_of_D85_D91_D92_D94": true,
+    "no_langgraph_langchain_anthropic_paid_api": true,
+    "sign_in_removed_from_lelu_app": true
+  }
+}
