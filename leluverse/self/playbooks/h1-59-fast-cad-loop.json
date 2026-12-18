@@ -67,6 +67,11 @@
       "id": "rings-on-d85",
       "script": "docs/missions/h1-59/engine/job_d91.py",
       "why": "Reuse parts.build_six_rings() and six_rings.json; cast ray from old contact along old axis to D85, take local D85 normal, turn ring tangent, move along local axis until min gap 0.00-0.05 mm; save gel plus 6 rings as one STL; check 7 watertight bodies, 0 boundary/non-manifold/zero-area, unchanged gel bbox/volume, 405 mm width, ring clearance, hole distance. Add named pictures front/back/3q/closeup and open them."
+    },
+    {
+      "id": "ring-lift-check",
+      "script": "docs/missions/h1-59/engine/job_d92.py",
+      "why": "Rebuild D91 rings from parts and D91 report; check every ring vertex signed distance to D85 (negative inside); lift in 0.1 mm steps until inside count 0 and min gap 0.00-0.10 mm. Use closest-point sign for shoulder rings and side-loop-right, local outer patch for side-loop-left; avoid trimesh signed_distance on right shoulder (35-54 s). Save assembly, check 7 watertight bodies, gel unchanged, width 405, clearance, hole distance, and open front/back/3q/chest/side pictures."
     }
   ]
 }

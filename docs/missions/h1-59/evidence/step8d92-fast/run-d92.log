@@ -1,0 +1,9 @@
+RING shoulder-left-front lift_mm 0.0 min_gap 0.0197 max_gap 4.0644 inside 0 center [-102.56, -77.464, 520.15] axis [-0.39172, -0.91267, 0.11661] hole_dist 40.106
+RING shoulder-left-rear lift_mm 0.0 min_gap 0.0199 max_gap 7.6332 inside 0 center [-141.054, -56.694, 519.571] axis [-0.36502, -0.92449, -0.10993] hole_dist 16.88
+RING shoulder-right-front lift_mm 0.0 min_gap 0.0195 max_gap 3.6151 inside 0 center [142.565, 73.177, 480.161] axis [0.49925, 0.86572, 0.0359] hole_dist 58.332
+RING shoulder-right-rear lift_mm 0.0 min_gap 0.0091 max_gap 3.0443 inside 0 center [140.162, 68.765, 500.482] axis [0.50113, 0.79614, 0.33917] hole_dist 42.95
+RING side-loop-left lift_mm 0.0 min_gap 0.0204 max_gap 8.276 inside 0 center [-182.327, -0.001, 272.59] axis [-0.99995, -0.0004, -0.00955] hole_dist 47.408
+RING side-loop-right lift_mm 0.0 min_gap 0.0035 max_gap 9.0942 inside 0 center [191.828, 0.001, 305.667] axis [0.89624, 0.00053, -0.44357] hole_dist 27.504
+RING CLEARANCE min 5.077
+ASSEMBLY bodies 7 gel_unchanged True width 405.0 all_watertight True boundary 0 nonmanifold 0 zero_area 0
+DONE seconds 16.38
