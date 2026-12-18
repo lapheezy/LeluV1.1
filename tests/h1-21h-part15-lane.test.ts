@@ -82,8 +82,8 @@ describe("chooseLane", () => {
     const choice = chooseLane(emptyLaneDay(DAY), undefined, AT);
     assert.equal(choice.ok, true);
     if (!choice.ok) return;
-    /* No request measured today: gpt-oss-120b comes first in the candidate list (PART 20). */
-    assert.equal(choice.model, "openai/gpt-oss-120b");
+    /* No request measured today: the reset OpenRouter free lane comes first in the candidate list (PART 20). */
+    assert.equal(choice.model, "nvidia/nemotron-3-ultra-550b-a55b:free");
     assert.match(choice.room, /unknown/);
   });
 
