@@ -2622,11 +2622,17 @@ export async function runInternalEngineering(
      * whitespace with `finish_reason: length`. The retry below adds 3,000 to the
      * budget for the SAME ask and records both answers.
      */
-    /* PART 20: line counts let the model pick a short file whose whole code fits the next window. */
+    /* PART 20: line counts and a short code peek let the model pick a short file with a real, visible defect. */
     const candidateSizes: string[] = [];
+    const candidatePeeks: string[] = [];
     for (const path of candidates) {
       const content = (await copy.read(path)) ?? "";
       candidateSizes.push(`${path}: ${content.split("\n").length} lines`);
+      const codeLines = content
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith("//") && !line.startsWith("*") && !line.startsWith("/*") && !line.startsWith("import "));
+      candidatePeeks.push(`${path}: ${codeLines.slice(0, 6).join(" / ").slice(0, 240)}`);
     }
     const askSelection = (): ReturnType<typeof ask> => {
       const promptText = [
@@ -2638,7 +2644,10 @@ export async function runInternalEngineering(
         "",
         "FILE SIZES (the next step shows only about 55 lines of the chosen file):",
         candidateSizes.join("\n"),
-        "Prefer a short file (under 100 lines) whose whole code fits that window, and name a defect that the code itself shows.",
+        "FIRST CODE LINES (the start of each file):",
+        candidatePeeks.join("\n"),
+        "Prefer a short file (under 100 lines) whose whole code fits that window, and name a real defect that the code itself shows.",
+        "Do not call a correct line a defect; if nothing in the peek looks wrong, pick another candidate.",
         "",
         `Test files (${Math.min(offeredTests.length, 6)} shown):`,
         offeredTests.slice(0, 6).join("\n") || "(none)",
@@ -3123,6 +3132,7 @@ export async function runInternalEngineering(
         "Reply with ONLY ONE JSON object, no prose and no code fences, in this exact shape:",
         '{"plan":"one sentence","edits":[{"path":"src/...","lineFrom":12,"lineTo":14,"replaceLines":"..."}],"tests":["tests/..."]}',
         "Use ONE edit; replaceLines at most 12 lines; add or extend a node:test test under tests/.",
+        `Change ONLY this file: ${chosen.join(", ")}.`,
         "Patch ONLY lines inside the shown window, keep every brace balanced, and do not add an extra closing brace.",
         "",
         "FILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own",
@@ -3167,7 +3177,7 @@ export async function runInternalEngineering(
       ].join("\n"),
       });
 
-    let implementation = await askImplementation(filesInspected, laneAllotment.promptChars);
+    let implementation = await askImplementation(chosen, laneAllotment.promptChars);
     if (!implementation.ok && isContextOverflow(implementation)) {
       // A 413 is recoverable: the selected files stay, the context shrinks.
       record({
@@ -3178,7 +3188,7 @@ export async function runInternalEngineering(
           `retrying with ${filesInspected.slice(0, 1).join(", ") || "no files"} and a third of the context.`,
       });
       implementation = await askImplementation(
-        filesInspected.slice(0, 1),
+        chosen.slice(0, 1),
         Math.max(2_500, Math.floor(laneAllotment.promptChars / 3)),
       );
     }
