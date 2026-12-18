@@ -159,6 +159,7 @@ export function selfInitiatedInstruction(input: {
     "",
     "Write the first message of this new conversation, in your own voice.",
     "- One or two sentences, at most 30 words.",
+    "- Match the register of the last exchange. If it was casual or playful, let the opening carry a little natural slang or one light joke or tease that fits the record — never forced. If it was serious or sad, use warm, plain, proper words and no jokes.",
     "- Follow up on the personal thing they told you: one real question about how it felt or what happens next. Stay off their website, portfolio or work tasks unless the record is about them.",
     "- Do not name or assume any colour, material, part, place, person, notification, message or time that is not in the record; ask instead of guessing.",
     "- Open on the thing itself; do not greet with 'Hey', 'Hello' or 'Hi', and do not open with 'Congrats', 'Congratulations' or a stock reaction.",

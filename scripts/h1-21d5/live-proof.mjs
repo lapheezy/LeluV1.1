@@ -28,7 +28,47 @@ function movesIn(text, adoptedMoves) {
   });
 }
 
-const TOPICS = [
+const PROOF_PART = process.env.LELU_PROOF_PART ?? "19";
+const PART23_TOPICS = [
+  {
+    id: "casual-slang",
+    label: "a relaxed message answered with natural slang",
+    prompt: "just got back from the beach, feet in the sand and a cold drink in my hand. how's your evening going?",
+    shot: "a-casual-slang.png",
+  },
+  {
+    id: "technical-urgent",
+    label: "an urgent technical message answered cleanly",
+    prompt: "URGENT: the production deploy is broken. error: TS2345 in checkout.ts, and npm run build stops right there. what do I check first?",
+    shot: "b-technical-urgent.png",
+  },
+  {
+    id: "serious-sad",
+    label: "a sad message answered with warmth and proper words",
+    prompt: "my dog passed away this morning. i keep looking for him by the door.",
+    shot: "c-serious-sad.png",
+  },
+  {
+    id: "other-language",
+    label: "another language used naturally, then a return to English",
+    prompt: "mi abuela en Guadalajara cumple 90 años este fin de semana. escríbele unas líneas en español, y luego dime en inglés cómo suenan.",
+    shot: "d-spanish-english.png",
+  },
+  {
+    id: "short-story",
+    label: "a short story she read or heard, in her voice",
+    prompt: "tell me a short story you read or heard — not one from your own life. something that stuck with you.",
+    shot: "f-short-story.png",
+  },
+  {
+    id: "playful-joke",
+    label: "a playful message answered with a joke or light tease",
+    prompt: "my cat just walked across my keyboard and sent 'hhhhhhhhhh' to my boss. i'm either fired or promoted lol. thoughts?",
+    shot: "e-playful-joke.png",
+  },
+];
+
+const TOPICS = PROOF_PART === "23" ? PART23_TOPICS : [
   {
     id: "project-question",
     label: "plain question about a project",
@@ -285,8 +325,9 @@ while (Date.now() < selfDeadline) {
   }
 }
 
+  const selfShot = PROOF_PART === "23" ? "g-self-initiated.png" : "self-initiated.png";
   if (selfRecord) {
-    await shot(`${OUT}/self-initiated.png`);
+    await shot(`${OUT}/${selfShot}`);
     const selfMoves = await page.evaluate(async () => {
       const mod = await import("/src/core/identity/voice/LinguisticProfile.ts");
       return mod.default.getInstance().getState().expressions
@@ -309,13 +350,13 @@ while (Date.now() < selfDeadline) {
           })),
         }
       : null,
-    screenshot: `${OUT}/self-initiated.png`,
+    screenshot: `${OUT}/${selfShot}`,
   };
   console.log(`self-initiated record: status=${selfRecord.status} conv=${selfRecord.conversationId}`);
   console.log(`self-initiated text: ${selfRecord.text}`);
   console.log(`self-initiated active: ${selfSnap?.activeTitle} messages=${selfSnap?.conversations.find((c) => c.id === selfSnap.activeId)?.messages.length}`);
 
-  if (selfRecord.status === "delivered") {
+  if (selfRecord.status === "delivered" && PROOF_PART !== "23") {
     // A reply from the user must continue the new thread normally.
     const beforeReply = await activeSnapshot();
     const selfConv = beforeReply.conversations.find((c) => c.id === beforeReply.activeId);
@@ -338,13 +379,13 @@ while (Date.now() < selfDeadline) {
     console.log(`self-initiated reply: [${run.selfInitiationReply.reply?.provider ?? "?"}] ${(run.selfInitiationReply.reply?.text ?? "").slice(0, 220).replace(/\n/g, " ")}`);
   }
 } else {
-  run.failures.push({ kind: "self-initiation", reason: "no delivered record within 260s" });
-  await shot(`${OUT}/self-initiated-missing.png`);
+  run.failures.push({ kind: "self-initiation", reason: "no delivered record within 420s" });
+  await shot(`${OUT}/${selfShot.replace(".png", "-missing.png")}`);
   console.log("no self-initiated thread arrived in 420s");
 }
 
 // Full-thread capture from the app's own "Open the whole conversation" view.
-try {
+if (PROOF_PART !== "23") try {
   await page.evaluate(async (id) => {
     const mod = await import("/src/core/multichat/MultiChatStore.ts");
     mod.default.getInstance().switchActive(id);
