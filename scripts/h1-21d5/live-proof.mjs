@@ -501,8 +501,8 @@ if (FRESH_CONTEXTS) {
   }
 }
 
-// Part 25: deterministic checks for casual slang, markdown and the learned-story source.
-if (PROOF_PART === "25") {
+// Part 25/26: deterministic checks for casual slang, markdown, the learned-story source and the playful guard.
+if (PROOF_PART === "25" || PROOF_PART === "26") {
   try {
     const lines = [
       ...run.topics.map((topic) => ({ id: topic.id, text: topic.replyText })),
@@ -510,7 +510,8 @@ if (PROOF_PART === "25") {
     ];
     const casualText = run.topics.find((topic) => topic.id === "casual-slang")?.replyText ?? "";
     const storyText = run.topics.find((topic) => topic.id === "short-story")?.replyText ?? "";
-    const part25Checks = await page.evaluate(async ({ lines, casualText, storyText }) => {
+    const playfulText = run.topics.find((topic) => topic.id === "playful-joke")?.replyText ?? "";
+    const part25Checks = await page.evaluate(async ({ lines, casualText, storyText, playfulText }) => {
       const mod = await import("/src/core/identity/voice/ReplyChecks.ts");
       const markdown = lines
         .map((line) => ({ id: line.id, problem: mod.markdownProblem(line.text) }))
@@ -518,13 +519,15 @@ if (PROOF_PART === "25") {
       const slang = mod.casualSlangProblem(casualText);
       const closer = mod.storyCloserProblem(storyText);
       const source = mod.learnedStorySourceProblem(storyText);
+      const playful = mod.playfulAdviceProblem(playfulText);
       return {
         markdown: { pass: markdown.length === 0, hits: markdown },
         casualSlang: { pass: slang === null, reason: slang ?? "clear casual slang present" },
         storySource: { pass: source === null, reason: source ?? "named source present" },
         storyCloser: { pass: closer === null, reason: closer ?? "story stops cleanly" },
+        playfulGuard: { pass: playful === null, reason: playful ?? "no advice, draft offer or closing menu" },
       };
-    }, { lines, casualText, storyText });
+    }, { lines, casualText, storyText, playfulText });
     run.part25Checks = part25Checks;
     for (const [kind, verdict] of Object.entries(part25Checks)) {
       console.log(`part25 ${kind}: ${verdict.pass ? "PASS" : "FAIL"} — ${verdict.reason ?? `${verdict.hits?.length ?? 0} hit(s)`}`);

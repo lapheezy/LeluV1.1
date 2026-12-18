@@ -217,7 +217,7 @@ export function lastSentence(answer: string): string {
 
 /** Story closers that are banned: moralising lines, stock reflections and a final question. */
 export function storyCloserProblem(answer: string): string | null {
-  const moral = answer.match(/\b(?:reminding me|the story lingered|in unexpected ways|the detail that stuck)\b/i);
+  const moral = answer.match(/\b(?:reminding me|the story lingered|in unexpected ways|the detail that (?:stuck|stays))\b/i);
   if (moral) return `uses a story moral or stock reflection: "${moral[0]}"`;
   if (/\?/.test(lastSentence(answer))) {
     return `ends a story with a question: "${lastSentence(answer).slice(0, 90)}"`;
@@ -318,8 +318,10 @@ const NAMED_SOURCE_PATTERNS: ReadonlyArray<RegExp> = [
   // a quoted or called title: called "The Crane Wife"
   /\b(?:called|titled|named)\s+["“'‘][^"”'’]{2,90}["”'’]/,
   /["“'‘][A-Z][^"”'’]{2,90}["”'’]/,
+  // "In Plato's Republic, Book II" — a named work opened with "In"
+  /\bIn\s+[A-Z][\w'’.-]+(?:['’]s)?\s+[A-Z][\w'’.-]+/,
   // well-known named sources
-  /\b(?:Aesop|Aesop'?s|Grimm|Brothers Grimm|Herodotus|Virgil|Ovid|Homer|Bidpai|Panchatantra|Arabian Nights|One Thousand and One Nights|Iliad|Odyssey|Aeneid|Metamorphoses|Talmud|Bible|Quran|Mahabharata|Ramayana|Tolstoy|Chekhov|Poe|Hawthorne|Melville|Twain|Dickens)\b/,
+  /\b(?:Aesop|Aesop'?s|Grimm|Brothers Grimm|Herodotus|Virgil|Ovid|Homer|Bidpai|Panchatantra|Arabian Nights|One Thousand and One Nights|Iliad|Odyssey|Aeneid|Metamorphoses|Talmud|Bible|Quran|Mahabharata|Ramayana|Tolstoy|Chekhov|Poe|Hawthorne|Melville|Twain|Dickens|Plato|Republic|Aristotle|Sophocles|Euripides|Cicero|Livy|Tacitus|Plutarch|Confucius|Zhuangzi|Laozi)\b/,
   // "read the story of [Proper Name]"
   /\b(?:read|heard)\s+(?:the\s+)?(?:story|tale|fable|account|parable|myth|legend)\s+of\s+[A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){0,5}/,
   // "read Herodotus"

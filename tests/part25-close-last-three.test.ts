@@ -13,6 +13,7 @@ import {
   learnedStorySourceProblem,
   markdownProblem,
   slangLeakProblem,
+  storyCloserProblem,
   stripReplyMarkdown,
   voiceHeld,
 } from "../src/core/identity/voice/ReplyChecks.ts";
@@ -108,4 +109,14 @@ test("Part 25 learned story: the Part 24 f line fails on a missing source; the P
   );
   assert.equal(learnedStorySourceProblem("I read it in the Brothers Grimm tale \"The Frog Prince.\""), null);
   assert.equal(learnedStorySourceProblem("I heard it from Herodotus' Histories."), null);
+  assert.equal(
+    learnedStorySourceProblem("In Plato's Republic, Book II, Glaucon tells the story of Gyges, a shepherd who finds a ring."),
+    null,
+    "a named work opened with In is a real source",
+  );
+  assert.match(
+    storyCloserProblem("I read a story about a ring. The detail that stays is the ring itself.") ?? "",
+    /stock reflection/,
+    "the detail that stays is the same stock reflection as the detail that stuck",
+  );
 });
