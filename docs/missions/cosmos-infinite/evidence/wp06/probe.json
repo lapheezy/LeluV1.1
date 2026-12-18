@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-12-18T21:45:00Z",
+  "environment": "cloud browser 1024x659, dev server :3002, public guest (no session)",
+  "freebuff_public": {"url": "https://freebuff.com/", "readable": true, "title": "Freebuff: One free AI for everything", "via": "reader fallback after embed refusal", "evidence": "evidence/wp06/01-freebuff-public-reader.png"},
+  "freebuff_account": {"url": "https://freebuff.com/account", "title": "Sign in to Freebuff", "detected": "auth-required", "evidence": "evidence/wp06/02-freebuff-signin-wall.png"},
+  "pause_state": {"visible": true, "selector": "[data-lelu-auth-pause]", "text": "Paused · sign-in needed / LÉLU needs you to sign in / That page is showing a sign-in wall rather than its content", "actions": ["Open freebuff.com to sign in", "I've signed in — retry", "Cancel"], "evidence": "evidence/wp06/03-freebuff-auth-pause.png", "note": "heading slightly clipped; CSS fixed afterwards, not recaptured"},
+  "neko": {"configured": false, "reachable": false, "state": "BLOCKED"},
+  "session": {"authenticated": false, "state": "BLOCKED — user must sign in at https://freebuff.com/account", "credentials_stored": false},
+  "disconnect_recovery": {"state": "NOT VERIFIED"}
+}

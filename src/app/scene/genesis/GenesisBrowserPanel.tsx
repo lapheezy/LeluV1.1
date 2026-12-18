@@ -31,6 +31,7 @@ import AIService from "../../../core/AIService";
 import MultiChatStore from "../../../core/multichat/MultiChatStore";
 import { bindMessage, ownerForTask } from "../../../core/multichat/TurnOwnership";
 import BrowserTool from "../../../core/browser/BrowserTool";
+import { assessAccess, AuthorizationQueue, type PendingAccess } from "../../../core/browser/AuthGate";
 import { getEnvironment } from "../../../core/Environment";
 import AgentEventBus, { type AgentEvent, type AgentResultItem } from "../../../core/agent/AgentEvents";
 import { useCosmosLanguage } from "./cosmosLanguage/useCosmosLanguage";
@@ -445,6 +446,8 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   };
   const [reading, setReading] = useState(false);
   const [summary, setSummary] = useState<string | null>(null);
+  const [pendingAccess, setPendingAccess] = useState<PendingAccess | null>(null);
+  const [resumingAccess, setResumingAccess] = useState(false);
   const [research, setResearch] = useState<LiveResearch | null>(null);
 
   useEffect(() => {
@@ -582,6 +585,13 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
         status: result.status,
         error: result.error,
       });
+      const assessment = assessAccess(result);
+      if (assessment.verdict === "auth-required") {
+        const pending = AuthorizationQueue.getInstance().request(assessment);
+        setPendingAccess(pending);
+        setSummary(assessment.reason);
+        return;
+      }
       if (result.status !== "read") {
         setSummary(result.error ?? "I couldn't read that page.");
         return;
@@ -756,6 +766,53 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
 
       {/* The page. NEKO mode is the LIVE Neko virtual browser session (m1k1o/neko). */}
       <div className="lbr-page" data-mode={mode}>
+        {pendingAccess ? (
+          <div className="lbr-auth-pause" data-lelu-auth-pause role="alertdialog" aria-label="Sign-in needed">
+            <span className="lbr-eyebrow">Paused · sign-in needed</span>
+            <h2>LÉLU needs you to sign in</h2>
+            <p>{pendingAccess.reason}</p>
+            <p className="lbr-muted">
+              LÉLU cannot sign in for you and does not store passwords or sessions. Sign in on the site in your own browser, then retry.
+            </p>
+            {pendingAccess.signInUrl ? (
+              <a className="lbr-chip" href={pendingAccess.signInUrl} target="_blank" rel="noreferrer">Open {hostOf(pendingAccess.signInUrl)} to sign in ↗</a>
+            ) : null}
+            <div className="lbr-quick">
+              <button
+                type="button"
+                className="lbr-chip"
+                disabled={resumingAccess}
+                onClick={async () => {
+                  setResumingAccess(true);
+                  try {
+                    const resumed = await AuthorizationQueue.getInstance().resume(pendingAccess.id);
+                    if (resumed.ok) {
+                      setPendingAccess(null);
+                      setSummary("Access granted — reading it now.");
+                    } else {
+                      setSummary(resumed.reason);
+                    }
+                  } finally {
+                    setResumingAccess(false);
+                  }
+                }}
+              >
+                {resumingAccess ? "Checking access…" : "I've signed in — retry"}
+              </button>
+              <button
+                type="button"
+                className="lbr-chip"
+                onClick={() => {
+                  AuthorizationQueue.getInstance().cancel(pendingAccess.id);
+                  setPendingAccess(null);
+                  setSummary("Paused read cancelled.");
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : null}
         {mode === "neko" && nekoUrl ? (
           <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
         ) : active?.url && active.dormant ? (
