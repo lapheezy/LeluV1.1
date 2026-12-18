@@ -21,6 +21,7 @@ import { createFoundryApi } from "./plugins/foundryApi.ts";
 import { createInstagramApi } from "./plugins/instagramApi.ts";
 import { createRssApi } from "./plugins/rssApi.ts";
 import { createBrowseApi } from "./plugins/browseApi.ts";
+import { createYouTubeApi } from "./plugins/youtubeApi.ts";
 import { createSpendApi } from "./plugins/spendPolicy.ts";
 import { createResourceApi } from "./plugins/resourceApi.ts";
 import { createSourceCatalogApi } from "./plugins/sourceCatalogApi.ts";
@@ -99,6 +100,7 @@ export default defineConfig(({ mode, command }) => {
   // Server-side page reader: gives BrowserTool a CORS-free path so a
   // browsed page's TEXT can actually reach cognition (see browseApi.ts).
   const browseApi = createBrowseApi();
+  const youtubeApi = createYouTubeApi();
   // Evaluated source inventory + gated public-apis discovery (sourceCatalogApi.ts).
   const sourceCatalogApi = createSourceCatalogApi();
   // Server-side AI credential relay: the provider keys stay in the
@@ -351,12 +353,14 @@ export default defineConfig(({ mode, command }) => {
         name: "browse-api",
         configureServer(server: any) {
           browseApi.attach(server.middlewares);
+          youtubeApi.attach(server.middlewares);
           createSpendApi().attach(server.middlewares);
           createResourceApi().attach(server.middlewares);
           sourceCatalogApi.attach(server.middlewares);
         },
         configurePreviewServer(server: any) {
           browseApi.attach(server.middlewares);
+          youtubeApi.attach(server.middlewares);
           sourceCatalogApi.attach(server.middlewares);
         },
       },
