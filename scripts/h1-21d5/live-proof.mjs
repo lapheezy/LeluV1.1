@@ -252,11 +252,18 @@ async function probeOpenRouter() {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) return { reachable: false, status: null, reason: "no OpenRouter key in the environment" };
   try {
-    const response = await fetch("https://openrouter.ai/api/v1/models", {
-      headers: { Authorization: `Bearer ${key}` },
-      signal: AbortSignal.timeout(12000),
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "nvidia/nemotron-3-ultra-550b-a55b:free",
+        messages: [{ role: "user", content: "say ok" }],
+        max_tokens: 5,
+      }),
+      signal: AbortSignal.timeout(20000),
     });
-    return { reachable: response.ok, status: response.status, reason: response.ok ? "models endpoint reachable" : `HTTP ${response.status}` };
+    const body = (await response.text()).replace(/\s+/g, " ").slice(0, 120);
+    return { reachable: response.ok, status: response.status, reason: response.ok ? "inference probe ok" : `HTTP ${response.status} ${body}` };
   } catch (error) {
     return { reachable: false, status: null, reason: String(error).slice(0, 120) };
   }
@@ -267,6 +274,7 @@ const run = {
   url: URL,
   startedAt: Date.now(),
   signedIn: false,
+  keySelection: process.env.LELU_PROOF_KEY_LABEL ?? null,
   providerPreference: process.env.VITE_DEFAULT_PROVIDER ?? null,
   budgetOverrides:
     process.env.VITE_LELU_PROVIDER_RUNG_BUDGET_MS || process.env.VITE_LELU_CHAIN_BUDGET_MS
@@ -328,7 +336,7 @@ for (const [topicIndex, topic] of TOPICS.entries()) {
     run.healthChecks.push({
       phase: "during",
       topic: topic.id,
-      attempt,
+      attempt: attempts,
       provider: reply?.provider ?? null,
       ...health,
       action: "recorded the offline notice, waited, and retried this moment in a fresh context",
