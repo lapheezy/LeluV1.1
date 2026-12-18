@@ -1,0 +1,19 @@
+▶ OpenCode server adapter
+  ✔ an unset base URL reports not_configured and contacts nothing (1.631401ms)
+  ✔ a task is refused, not redirected to another engine, when unconfigured (1.354963ms)
+  ✔ a configured but unreachable server is unavailable, with the real error (0.922712ms)
+  ✔ a reachable server's health is reported as contacted (0.769234ms)
+✔ OpenCode server adapter (6.375924ms)
+▶ OpenCode backend registration
+  ✔ health is transported from the server route, including not_configured (0.860284ms)
+  ✔ the orchestrator refuses to select an unconfigured OpenCode (0.756199ms)
+  ✔ a task runs only when a backend reports itself usable (0.968548ms)
+✔ OpenCode backend registration (2.989459ms)
+ℹ tests 7
+ℹ suites 2
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 312.231224
