@@ -1,7 +1,7 @@
 {
  "id": "h1-59-fast-cad-loop",
  "title": "Fast CAD loop: edit the part, top view first, two candidates, hard clock, one approval",
- "for": "LÉLU",
+ "for": "L\u00c9LU",
  "why": "D68 ran 85 minutes with no picture because it rebuilt the whole vest. H1-59 puts twelve permanent speed rules into docs/missions/h1-59/engine: load the last accepted mesh and cut/replace only the faulty region; render one quick low-res top view and mirror overlay first; build two candidates in parallel; give every step a visible 5-minute clock and stop after two failures; cut the reference shoulder outline and compute left/right mirror error before any judge; reuse the parts library (shoulder, collar, six rings); keep all sizes in params.json; run a cheap geometry check before any render and the full gate once before commit; one owner end to end; route shape decisions to the strongest free model lane; one approval per job; log minutes per step and report the slowest step. D69 adds the exact-outline rule: for an exact full outer outline, split the last accepted STL at x=0, keep the right half, mirror it and union; close only the holes needed to keep 30 holes with local plugs; check row error at 8 px/mm (under 0.2 mm) because 4 px/mm raster rounding is 0.25 mm; report hole asymmetry honestly.",
  "spendsCredits": 0,
  "params": {},
@@ -18,7 +18,9 @@
    "title": "Run one proven test loop on the last accepted STL",
    "kind": "python",
    "script": "scripts/h1-59/fast-loop.py",
-   "args": ["proof"],
+   "args": [
+    "proof"
+   ],
    "why": "Starts the visible clock, writes engine-clock.log and timings.json, runs the cheap check, renders the quick top view, mirror overlay and reference-photo outline overlay, builds two candidates in parallel by cutting only the faulty region box and replacing it, renders both top views, and prints the timing table with the slowest step. Proof artifacts are in docs/missions/h1-59/evidence/engine-proof/."
   },
   {
@@ -26,20 +28,22 @@
    "title": "Run a real part job with the same loop (D68 shoulder fix mode)",
    "kind": "python",
    "script": "scripts/h1-59/fast-loop.py",
-   "args": ["d68"],
+   "args": [
+    "d68"
+   ],
    "why": "Uses the same engine: last accepted STL is loaded once, only the shoulder/side-wing region is cut and replaced, the clock stays visible, and no full-model rebuild runs. Each step is limited to 5 minutes; two failures stop the stage and show the pictures so far."
   },
   {
    "id": "judge",
    "title": "Shape judge picks between the two top views",
    "kind": "note",
-   "why": "One helper does one task and hands back judge-pick.json. The shoulder shape decision uses the strongest free model lane (existing LÉLU Designer+Fashion role); no paid API is hard-coded. Mechanical steps stay in the fast lane."
+   "why": "One helper does one task and hands back judge-pick.json. The shoulder shape decision uses the strongest free model lane (existing L\u00c9LU Designer+Fashion role); no paid API is hard-coded. Mechanical steps stay in the fast lane."
   },
   {
    "id": "approve",
    "title": "One owner asks Heru once with everything ready",
    "kind": "note",
-   "why": "One owner (Builder, existing LÉLU engineering executive) carries the job end to end. No small mid-job questions. Before the ask: top view, mirror overlay, photo overlay, mirror error number, both candidates and the judge pick are ready."
+   "why": "One owner (Builder, existing L\u00c9LU engineering executive) carries the job end to end. No small mid-job questions. Before the ask: top view, mirror overlay, photo overlay, mirror error number, both candidates and the judge pick are ready."
   },
   {
    "id": "exact-outline",
@@ -51,7 +55,7 @@
    "id": "front-back-match",
    "title": "Check front and back reference match before claiming the vest is done",
    "kind": "note",
-   "why": "D69 passed the top view but its front/back silhouette aspect was 0.820 against reference front 0.709 and back 0.664. Compare orthographic front and back views with refpack-02 and refpack-06, measure row error and aspect, and check the conflict with the accepted top-view width before editing. If matching the reference aspect needs a width or height change that breaks the accepted top view or fixed dimensions, state the conflict with numbers instead of breaking the top view. D75 adds: fit the reference photo first with an affine/homography camera-perspective match and re-measure, to separate photo error from real model error. Do not cut regions that change the accepted x-y top outline; report those regions with mm and top-view change area instead. Only z-depth or internal panel edits that preserve the x-y outer projection may fix front/back outline without touching the top view, and each must pass the exact top-view mask check before it is kept."
+   "why": "D69 passed the top view but its front/back silhouette aspect was 0.820 against reference front 0.709 and back 0.664. Compare orthographic front and back views with refpack-02 and refpack-06, measure row error and aspect, and check the conflict with the accepted top-view width before editing. If matching the reference aspect needs a width or height change that breaks the accepted top view or fixed dimensions, state the conflict with numbers instead of breaking the top view. D75 adds: fit the reference photo first with an affine/homography camera-perspective match and re-measure, to separate photo error from real model error. Do not cut regions that change the accepted x-y top outline; report those regions with mm and top-view change area instead. Only z-depth or internal panel edits that preserve the x-y outer projection may fix front/back outline without touching the top view, and each must pass the exact top-view mask check before it is kept. D76 proves z-only lower-finger and wing shifts keep top_xor 0 mm2 and lower mean error and back max, but cannot lower the front max at the z ~125..170 mm notch; x widening there changes the top mask. Keep only edits that pass all four checks (front/back max and mean lower, top mask unchanged)."
   },
   {
    "id": "export-gate",

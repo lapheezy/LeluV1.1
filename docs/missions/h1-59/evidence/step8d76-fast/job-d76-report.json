@@ -1,0 +1,20 @@
+{
+  "step": "D76",
+  "job": "Option 2: top view fixed; test local z-only edits on lower fingers and mid-height side wings",
+  "clock": {"start": "2026-12-18 00:32:59", "limit_minutes": 5, "log": "docs/missions/h1-59/evidence/step8d76-fast/clock-d76.log"},
+  "base_sha256": "6f34b001f018a6b47b9eea6b1d9f921dcfb25311fc31c0f91925aa244f310202",
+  "top_view": {"unchanged": true, "top_xor_mm2": 0.0, "width_mm": 405.0, "neckline_mm": 54.0, "mirror_row_error_mm_at_8pxmm": 0.125},
+  "before": {"front_max_mm": 58.5, "front_mean_mm": 18.62, "back_max_mm": 220.5, "back_mean_mm": 26.41},
+  "tests": [
+    {"edit": "raise outer drip fingers z-only, dz=20 mm, |x|>60", "front_max_mm": 58.5, "front_mean_mm": 18.4, "back_max_mm": 214.5, "back_mean_mm": 25.93, "top_xor_mm2": 0.0, "kept": false, "reason": "front max unchanged"},
+    {"edit": "raise outer drip fingers z-only, dz=35 mm", "front_max_mm": 63.0, "front_mean_mm": 18.43, "back_max_mm": 203.0, "back_mean_mm": 25.53, "top_xor_mm2": 0.0, "kept": false, "reason": "front max and mean worse"},
+    {"edit": "z-only lower finger raise 20 mm plus mid-wing upward shift 25 mm", "front_max_mm": 58.5, "front_mean_mm": 16.81, "back_max_mm": 214.5, "back_mean_mm": 25.32, "top_xor_mm2": 0.0, "kept": false, "reason": "front max unchanged; strict all-four check not met"},
+    {"edit": "x-only widening at z 112..188, |x| 118..190 by 50 mm", "front_max_mm": 56.0, "front_mean_mm": 25.29, "back_max_mm": 222.5, "back_mean_mm": 24.56, "top_xor_mm2": 4129.25, "kept": false, "reason": "top outline changed 4129.25 mm2"}
+  ],
+  "kept": 0,
+  "final": {"geometry_changed": false, "stl": "docs/missions/h1-59/evidence/step8d76/vest-moulded-d76.stl", "note": "All edits reverted; final STL and top view are byte-identical to D71."},
+  "finding": "Z-only edits keep the top mask exactly (0 mm2 change) and lower front/back mean error and back max. They cannot lower the front max at z~125..170 because the model silhouette is narrow (+-137 mm) while refpack-02 is wide (+-195 mm); that row needs an x change. X widening fixes that row but changes the top mask by 4129.25 mm2, so it is not allowed.",
+  "pictures": {"front_vs_reference": "docs/missions/h1-59/evidence/step8d76-fast/D76-FINAL-front-vs-reference.png", "back_vs_reference": "docs/missions/h1-59/evidence/step8d76-fast/D76-FINAL-back-vs-reference.png", "front_difference": "docs/missions/h1-59/evidence/step8d76-fast/D76-FINAL-front-outline-difference.png", "back_difference": "docs/missions/h1-59/evidence/step8d76-fast/D76-FINAL-back-outline-difference.png", "top_unchanged": "docs/missions/h1-59/evidence/step8d76-fast/D76-FINAL-top.png"},
+  "exports": {"stl": true, "glb": true, "3mf": true, "drawing": "D71 acceptance drawing carried forward", "step": "skipped"},
+  "slowest_step": "local z-only edit checks with front/back metrics and top mask, about 2.5 min"
+}
