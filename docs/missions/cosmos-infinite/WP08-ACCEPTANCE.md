@@ -79,3 +79,11 @@ Sign-in stays removed from LÉLU's app. No LangGraph/LangChain/Anthropic/paid AP
 - Two failures were new and caused by this mission's playbook schema (`cosmos-infinite-acceptance.json` used `playbook` instead of `id/title/why`, and a journal referenced missing `h1-59-fast-cad-loop`). Fixed after the run: playbook schema corrected and `h1-59-fast-cad-loop.json` added.
 - Remaining failures are pre-existing in other tests (e.g. provider credential workflow, handbag nodes, GenesisInterface placeholder, V2 evidence, vest/pendant workflows, streaming durability, skipping, and older playbooks lacking `id/title/why` or using unsupported step kinds: `cosmos-creative-runtime-integration.json`, `h1-37-reference-led-development.json`, `h1-58-render-and-verify-product.json`, `h1-58-round33-shoulder-edge.json`).
 - A post-fix focused run of `tests/self-change-awareness.test.ts` still fails only on those pre-existing playbook entries; journal/playbook lookups now pass.
+
+## Full `npm test` on final head `901c603f`
+- Tests 4268, pass 4218, fail 17, skipped 33, todo 0, duration 847.3 s (~14 min 7 s).
+- The mission's own two playbook defects are gone: `cosmos-infinite-acceptance.json` is valid, and `journal/2026-12-18-h1-59-cosmos-infinite-acceptance.md` resolves; `h1-59-fast-cad-loop.json` exists. The two playbook test cases still fail only on pre-existing repository entries:
+  - `journal/2026-12-18-h1-59-d82-tip-remap.md` names `[h1-59-fast-cad-loop]` with brackets that the simple front-matter list parser reads as a literal missing id.
+  - Older playbooks lack `id/title/why` or use unsupported step kinds: `cosmos-creative-runtime-integration.json`, `h1-37-reference-led-development.json`, `h1-58-render-and-verify-product.json`, `h1-58-round33-shoulder-edge.json`.
+- Other pre-existing failures (15): provider credential workflow, handbag nodes, component source order, GenesisInterface placeholder overlay, GenesisInterface living-scene controls, model path outside src/tests, Universe composer send path, chat window expandable tab, V2 committed evidence sync, vest 11-stage workflow, pendant 11-stage workflow, streaming write coalescing, finished-turn durability (x2), skipping remembered answer.
+- Typecheck exit 0 on final head; focused mission suites 40/40 pass.
