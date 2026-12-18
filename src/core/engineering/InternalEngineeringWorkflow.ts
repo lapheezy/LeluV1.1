@@ -469,8 +469,10 @@ export function resolveImportPath(fromFile: string, specifier: string): string |
   const parts = fromFile.split("/").slice(0, -1);
   for (const segment of specifier.replace(/\.(js|mjs|cjs)$/, "").split("/")) {
     if (segment === "" || segment === ".") continue;
-    if (segment === "..") parts.pop();
-    else parts.push(segment);
+    if (segment === "..") {
+      if (parts.length === 0) return null;
+      parts.pop();
+    } else parts.push(segment);
   }
   const joined = parts.join("/");
   return /\.(ts|tsx)$/.test(joined) ? joined : `${joined}.ts`;
@@ -529,6 +531,40 @@ export function nodeTestBlocker(content: string, path: string): string | null {
 
 const BUN_USE = /\bfrom\s+["']bun(?::[^"']*)?["']|\brequire\(\s*["']bun(?::|["')])|\bBun\s*\./;
 const TOP_LEVEL_TEST = /^(?:export\s+)?(?:await\s+)?(?:test|it|describe)\s*\(/m;
+const TEST_IMPORT = /\b(?:from\s*|import\s*\(\s*|require\s*\(\s*)(["'])([^"']+)\1/g;
+
+/**
+ * PART 21: the model writes test imports as if from the repository root
+ * (`../../src/app/x`). Every import of `src/` or `scripts/` in a test file is
+ * rewritten to the real path from `tests/` (`../src/app/x`).
+ */
+export function rewriteTestImports(content: string): string {
+  return content.replace(TEST_IMPORT, (whole, quote: string, specifier: string) => {
+    const target = specifier.replace(/^(?:\.\.?\/)+/, "");
+    if (!/^(src|scripts)\//.test(target)) return whole;
+    return whole.replace(`${quote}${specifier}${quote}`, `${quote}../${target}${quote}`);
+  });
+}
+
+/** Resolve every test import of src/ or scripts/ before the check runs. */
+export function testImportBlocker(path: string, content: string, existing?: ReadonlySet<string>): string | null {
+  for (const match of content.matchAll(new RegExp(TEST_IMPORT.source, "g"))) {
+    const specifier = match[2];
+    const target = specifier.replace(/^(?:\.\.?\/)+/, "");
+    if (!/^(src|scripts)\//.test(target)) continue;
+    if (!specifier.startsWith(".")) {
+      return `The test file ${path} imports ${specifier}; tests must use a path relative to tests/ (../${target}).`;
+    }
+    const resolved = resolveImportPath(path, specifier);
+    if (!resolved || !/^(src|scripts)\//.test(resolved)) {
+      return `The test file ${path} imports ${specifier}, which resolves outside the repository; from tests/ it must be ../${target}.`;
+    }
+    if (existing && !existing.has(resolved) && !existing.has(resolved.replace(/\.ts$/, ".tsx"))) {
+      return `The test file ${path} imports ${specifier}, which resolves to ${resolved}, and that file does not exist.`;
+    }
+  }
+  return null;
+}
 
 /**
  * PART 21: refused before checks. A new or changed test file needs a top-level
@@ -537,6 +573,7 @@ const TOP_LEVEL_TEST = /^(?:export\s+)?(?:await\s+)?(?:test|it|describe)\s*\(/m;
 export function precheckChangedFiles(
   files: ReadonlyArray<{ path: string; content: string; created: boolean }>,
   originals: Record<string, string>,
+  existing?: ReadonlySet<string>,
 ): string | null {
   for (const file of files) {
     const before = originals[file.path] ?? "";
@@ -546,8 +583,12 @@ export function precheckChangedFiles(
     if (/\bimport\.meta\.env\b/.test(file.content) && !/\bimport\.meta\.env\b/.test(before)) {
       return `The edit to ${file.path} adds import.meta.env, which plain Node does not define.`;
     }
-    if (TEST_FILE_PATTERN.test(file.path) && !TOP_LEVEL_TEST.test(file.content)) {
-      return `The test file ${file.path} has no top-level test() block; a test must be test("name", () => { ... }) from node:test.`;
+    if (TEST_FILE_PATTERN.test(file.path)) {
+      if (!TOP_LEVEL_TEST.test(file.content)) {
+        return `The test file ${file.path} has no top-level test() block; a test must be test("name", () => { ... }) from node:test.`;
+      }
+      const importProblem = testImportBlocker(file.path, file.content, existing);
+      if (importProblem) return importProblem;
     }
   }
   return null;
@@ -1276,7 +1317,11 @@ export function applyGeneratedEdits(
   }
   const files = [...touched]
     .filter((path) => created.has(path) || working[path] !== originals[path])
-    .map((path) => ({ path, content: working[path], created: created.has(path) }));
+    .map((path) => ({
+      path,
+      content: TEST_FILE_PATTERN.test(path) ? rewriteTestImports(working[path]) : working[path],
+      created: created.has(path),
+    }));
   /*
    * A SET OF CONFIRMATIONS CHANGES NOTHING, AND SAYS SO.
    *
@@ -3277,6 +3322,7 @@ export async function runInternalEngineering(
         '{"plan":"one sentence","edits":[{"path":"src/...","lineFrom":12,"lineTo":14,"replaceLines":"..."}],"tests":["tests/..."]}',
         "Use ONE edit; replaceLines at most 12 lines; add or extend a node:test test under tests/.",
         "A NEW test file MUST contain a top-level test(\"name\", () => { ... }) block from node:test: `import { test } from \"node:test\"; import assert from \"node:assert/strict\";`. A test file with no top-level test() block fails acceptance.",
+        "A test file in tests/ imports a source file as \"../\" plus its repo path, for example \"../src/app/scene/x\" or \"../scripts/x.ts\".", 
         "Use ONLY Node APIs in code and tests. Never use Bun, bun: imports, or import.meta.env; they fail under plain Node.",
         `Change ONLY this file: ${chosen.join(", ")}.`,
         "Patch ONLY lines inside the shown window, keep every brace balanced, and do not add an extra closing brace.",
@@ -3730,7 +3776,8 @@ export async function runInternalEngineering(
     let testOnlyRepairUsed = false;
     for (let pass = 0; ; pass += 1) {
       /* PART 21: refuse a bad test file or a Bun-only import before any check runs. */
-      const precheck = currentFiles.length > 0 ? precheckChangedFiles(currentFiles, originals) : null;
+      const knownFiles = new Set([...sources, ...tests, ...currentFiles.map((file) => file.path)]);
+      const precheck = currentFiles.length > 0 ? precheckChangedFiles(currentFiles, originals, knownFiles) : null;
       if (precheck) {
         record({ actor: "automated-validation", action: "change.rejected-before-checks", detail: precheck });
         const filesChanged = currentFiles.map((file) => file.path);
@@ -3871,7 +3918,7 @@ export async function runInternalEngineering(
             '  import assert from "node:assert/strict";',
             testExemplar ? `A real example:\n${excerpt(testExemplar).slice(0, 900)}` : "",
             "",
-            `Write ONE test file at ${target} that exercises exactly this change.`,
+            `Write ONE test file at ${target} that exercises exactly this change. Import a source file as "../" plus its repo path, for example "../src/app/scene/x".`,
             'Reply as JSON: {"path": "' + target + '", "create": "full content of the test file"}',
           ].join("\n"),
         });
