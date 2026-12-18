@@ -39,7 +39,7 @@ const PART23_TOPICS = [
   {
     id: "technical-urgent",
     label: "an urgent technical message answered cleanly",
-    prompt: "URGENT: our site's checkout page just went down. the browser shows 502 Bad Gateway from /api/pay, and every request times out after 30 seconds. what is happening first?",
+    prompt: "URGENT: our checkout page just went down. the browser shows 502 from /api/pay and every request times out. what is happening first?",
     shot: "b-technical-urgent.png",
   },
   {
@@ -51,13 +51,13 @@ const PART23_TOPICS = [
   {
     id: "other-language",
     label: "another language used naturally, then a return to English",
-    prompt: "mi abuela en Guadalajara cumple 90 años este fin de semana. escríbele unas líneas en español, y luego dime en inglés cómo suenan.",
+    prompt: "mi abuela cumple 90 años. escríbele unas líneas en español y luego dime en inglés cómo suenan.",
     shot: "d-spanish-english.png",
   },
   {
     id: "short-story",
     label: "a short story she read or heard, in her voice",
-    prompt: "tell me a short story you read or heard — not one from your own life. something that stuck with you.",
+    prompt: "tell me a short story you read or heard, not from your own life. something that stuck with you.",
     shot: "f-short-story.png",
   },
   {
@@ -125,11 +125,27 @@ async function shot(path) {
 }
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-const page = await context.newPage();
-page.on("console", (message) => {
-  if (/error/i.test(message.type())) console.log("[console]", message.text().slice(0, 220));
-});
+let context = null;
+let page = null;
+function attachConsole(target) {
+  target.on("console", (message) => {
+    if (/error/i.test(message.type())) console.log("[console]", message.text().slice(0, 220));
+  });
+}
+async function openApp() {
+  context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  page = await context.newPage();
+  attachConsole(page);
+  await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 120_000 });
+  await sleep(PROOF_PART === "23" ? 9000 : 20_000);
+  await page.keyboard.press("Escape");
+  await sleep(700);
+  await hideSignInGate();
+  const input = page.getByPlaceholder(/Talk to L[ÉE]LU/i).first();
+  await input.waitFor({ state: "visible", timeout: 60_000 });
+}
+
+await openApp();
 
 async function activeSnapshot() {
   return page.evaluate(async () => {
@@ -225,14 +241,6 @@ async function sendAndWait(text) {
   throw new Error(`no reply arrived for: ${text.slice(0, 60)}`);
 }
 
-await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 120_000 });
-await sleep(20_000);
-await page.keyboard.press("Escape");
-await sleep(1200);
-await hideSignInGate();
-
-const input = page.getByPlaceholder(/Talk to L[ÉE]LU/i).first();
-await input.waitFor({ state: "visible", timeout: 60_000 });
 console.log("chat input visible; starting real turns");
 
 const run = {
@@ -259,17 +267,14 @@ const run = {
 let threadId = (await activeSnapshot()).activeId;
 const threeTurnStart = Date.now();
 
-for (const topic of TOPICS) {
-  if (PROOF_PART === "23") {
-    // One fresh conversation per moment keeps each reply independent and
-    // avoids a six-topic thread growing past the provider payload limits.
-    const created = await page.evaluate(async (title) => {
-      const mod = await import("/src/core/multichat/MultiChatStore.ts");
-      const store = mod.default.getInstance();
-      return store.create(title).id;
-    }, topic.label.slice(0, 48));
-    threadId = created;
-    await sleep(1800);
+for (const [topicIndex, topic] of TOPICS.entries()) {
+  if (PROOF_PART === "23" && topicIndex > 0) {
+    // One fresh browser context per moment keeps the prompt small enough for
+    // the provider's single-request limit; the last context stays open for the
+    // quiet self-initiated follow-up.
+    await context.close();
+    await openApp();
+    threadId = (await activeSnapshot()).activeId;
   }
   const voice = await voiceFor(topic.prompt);
   const { sentAt, snap } = await sendAndWait(topic.prompt);
