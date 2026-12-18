@@ -32,3 +32,9 @@
 - Stale pause: `05-bridge-dropped-read-failed.png` showed a pause card left from the previous URL while the bar was `https://freebuff.com/`. It was stale. `setCurrent` clears `pendingAccess` on navigation; live check after navigating from the account wall to `https://freebuff.com/` returned `pauseStillVisible:false`.
 - Bridge drop recaptured cleanly: stopped dev server (`HTTP:000`), clicked "Read for Lélu" at `https://freebuff.com/`; no pause card; summary shows "Could not read the page directly (Failed to fetch), and my server-side reader is unavailable." Picture: `evidence/wp06/10-bridge-dropped-no-stale-pause.png`.
 - Post-restart recovery: restarted server (`HTTP:200`), reopened Browser on `https://freebuff.com/`, clicked "Read for Lélu"; it recovered and read the public page ("LÉLU READ IT · Freebuff: One free AI for everything …"). Picture: `evidence/wp06/11-bridge-recovered-read.png`.
+
+## Last visual fixes (clean-head recapture)
+- Fixed browser page overflow: `.lbr-page` now clips (`overflow: hidden`, `min-height: 80px`), `.lbr-auth-pause` and `.lbr-reader` fill the page box (`height: 100%`, `box-sizing: border-box`), `.lbr-idle` uses `place-content: safe center` with scroll, and `.lbr-summary` is capped at 22%.
+- Pause card: heading "LÉLU needs you to sign in" no longer overlaps the pink "Sign in to Freebuff" line; the reader is clipped inside the page box and the pause panel covers it. Picture: `evidence/wp06/12-auth-pause-clean.png` (footer `LÉLU 0f12cc6`).
+- Recovered read: the big title now sits below the toolbar row, not over it. Picture: `evidence/wp06/13-bridge-recovered-clean.png` (footer `LÉLU 0f12cc6`).
+- Bounded work clean-head picture: `evidence/wp07/03-continuous-loop-clean.png` shows running cycle 2 with Stop button and footer `LÉLU 0f12cc6`.

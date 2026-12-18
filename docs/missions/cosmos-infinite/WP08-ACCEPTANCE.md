@@ -87,3 +87,8 @@ Sign-in stays removed from LÉLU's app. No LangGraph/LangChain/Anthropic/paid AP
   - Older playbooks lack `id/title/why` or use unsupported step kinds: `cosmos-creative-runtime-integration.json`, `h1-37-reference-led-development.json`, `h1-58-render-and-verify-product.json`, `h1-58-round33-shoulder-edge.json`.
 - Other pre-existing failures (15): provider credential workflow, handbag nodes, component source order, GenesisInterface placeholder overlay, GenesisInterface living-scene controls, model path outside src/tests, Universe composer send path, chat window expandable tab, V2 committed evidence sync, vest 11-stage workflow, pendant 11-stage workflow, streaming write coalescing, finished-turn durability (x2), skipping remembered answer.
 - Typecheck exit 0 on final head; focused mission suites 40/40 pass.
+
+## Last visual fixes on clean head `0f12cc62`
+- Browser page overflow fixed in `browser.css` (clip page, fit pause/reader/idle, cap summary).
+- New pictures: `evidence/wp06/12-auth-pause-clean.png` (pause heading no overlap, footer `LÉLU 0f12cc6`), `evidence/wp06/13-bridge-recovered-clean.png` (title below toolbar, footer `LÉLU 0f12cc6`), `evidence/wp07/03-continuous-loop-clean.png` (bounded work running cycle 2, footer `LÉLU 0f12cc6`).
+- Build stamp verified clean: `LÉLU 0f12cc6 · mission/h1-59-universal-visual-engineering · development`.
