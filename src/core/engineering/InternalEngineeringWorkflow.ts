@@ -533,6 +533,25 @@ const BUN_USE = /\bfrom\s+["']bun(?::[^"']*)?["']|\brequire\(\s*["']bun(?::|["')
 const TOP_LEVEL_TEST = /^(?:export\s+)?(?:await\s+)?(?:test|it|describe)\s*\(/m;
 const TEST_IMPORT = /\b(?:from\s*|import\s*\(\s*|require\s*\(\s*)(["'])([^"']+)\1/g;
 
+/** PART 22: a changed file may not declare the same function or export twice. */
+export function duplicateDeclaration(content: string): string | null {
+  const functions = new Map<string, number>();
+  for (const match of content.matchAll(/\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/g)) {
+    functions.set(match[1], (functions.get(match[1]) ?? 0) + 1);
+  }
+  for (const [name, count] of functions) {
+    if (count > 1) return `declares duplicate function "${name}"`;
+  }
+  const exports = new Map<string, number>();
+  for (const match of content.matchAll(/^\s*export\s+(?:declare\s+)?(?:async\s+)?(?:function|const|let|var|class|interface|type|enum)\s+([A-Za-z_$][\w$]*)/gm)) {
+    exports.set(match[1], (exports.get(match[1]) ?? 0) + 1);
+  }
+  for (const [name, count] of exports) {
+    if (count > 1) return `declares duplicate export "${name}"`;
+  }
+  return null;
+}
+
 /**
  * PART 21: the model writes test imports as if from the repository root
  * (`../../src/app/x`). Every import of `src/` or `scripts/` in a test file is
@@ -582,6 +601,10 @@ export function precheckChangedFiles(
     }
     if (/\bimport\.meta\.env\b/.test(file.content) && !/\bimport\.meta\.env\b/.test(before)) {
       return `The edit to ${file.path} adds import.meta.env, which plain Node does not define.`;
+    }
+    const duplicate = duplicateDeclaration(file.content);
+    if (duplicate && duplicate !== duplicateDeclaration(before)) {
+      return `The edit to ${file.path} ${duplicate}; each function and export name may be declared only once.`;
     }
     if (TEST_FILE_PATTERN.test(file.path)) {
       if (!TOP_LEVEL_TEST.test(file.content)) {
@@ -3723,12 +3746,29 @@ export async function runInternalEngineering(
     const changedBasenames = changedModules
       .map((path) => path.split("/").pop()!.replace(/\.(ts|tsx)$/, ""))
       .filter((name) => name.length > 2);
+    /* PART 22: read every runnable test file so direct importers are not missed. */
+    const testFileTexts = new Map<string, string>();
+    for (const testPath of tests) {
+      const text = objectiveTests[testPath] ?? originals[testPath] ?? (await copy.read(testPath)) ?? "";
+      if (nodeTestBlocker(text, testPath)) continue;
+      testFileTexts.set(testPath, text);
+    }
+    const importsChangedModule = (testPath: string): boolean => {
+      const content = testFileTexts.get(testPath) ?? "";
+      for (const match of content.matchAll(new RegExp(TEST_IMPORT.source, "g"))) {
+        const resolved = resolveImportPath(testPath, match[2]);
+        if (resolved && changedModules.some((file) => file === resolved || file.replace(/\.(ts|tsx)$/, "") === resolved.replace(/\.(ts|tsx)$/, ""))) return true;
+      }
+      return false;
+    };
     const relatedTest = (testPath: string): boolean => {
       const content =
+        testFileTexts.get(testPath) ??
         objectiveTests[testPath] ??
         originals[testPath] ??
         currentFiles.find((file) => file.path === testPath)?.content ??
         "";
+      if (importsChangedModule(testPath)) return true;
       const base = testPath.split("/").pop()!.replace(/\.test\.(ts|tsx)$/, "");
       if (changedBasenames.some((name) => base.toLowerCase().includes(name.toLowerCase()))) return true;
       return changedBasenames.some((name) => new RegExp(`(?:^|[/"'\\s])${name}(?:["'./\\s]|$)`).test(content));
@@ -3743,7 +3783,7 @@ export async function runInternalEngineering(
     }
     let relevantTests = [...new Set([
       ...namedTests.filter(testIsRunnable),
-      ...candidateTests.filter((path) => copyTests.has(path) && relatedTest(path)),
+      ...tests.filter((path) => copyTests.has(path) && relatedTest(path)),
       ...currentFiles.filter((file) => file.created && TEST_FILE_PATTERN.test(file.path)).map((file) => file.path),
     ])];
     /**
@@ -3992,9 +4032,9 @@ export async function runInternalEngineering(
         });
       }
       const failureText = [
-        `SYNTAX (exit ${syntax.exitCode}): ${syntax.ok ? "ok" : firstLines(syntax.output, 30)}`,
-        `TEST (exit ${testRun.exitCode ?? "n/a"}): ${testRun.ok ? "ok" : firstLines(testRun.output, 40)}`,
-        `TYPECHECK (exit ${typecheck.exitCode ?? "n/a"}): ${typecheck.ok ? "ok" : firstLines(typecheck.output, 30)}`,
+        `SYNTAX (exit ${syntax.exitCode}): ${syntax.ok ? "ok" : syntax.output.slice(-3500)}`,
+        `TEST OUTPUT (exit ${testRun.exitCode ?? "n/a"}): ${testRun.ok ? "ok" : testRun.output.slice(-3500)}`,
+        `TYPECHECK OUTPUT (exit ${typecheck.exitCode ?? "n/a"}): ${typecheck.ok ? "ok" : typecheck.output.slice(-3500)}`,
         lastEditRefusal ? `YOUR LAST EDIT SET WAS REFUSED: ${lastEditRefusal}` : "",
         relevantTests.length === 0
           ? `NO TEST RAN. A change is only accepted with a node:test file at tests/<name>.test.ts (no subdirectories) that exercises it. ` +
@@ -4067,7 +4107,7 @@ export async function runInternalEngineering(
           briefing || "THE CHANGE FAILED ITS CHECKS. Real output:",
           "",
           "THE RAW CHECK OUTPUT (full, not a summary):",
-          failureText.slice(0, 2_500),
+          failureText.slice(0, 7_000),
           "",
           "CURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):",
           /*

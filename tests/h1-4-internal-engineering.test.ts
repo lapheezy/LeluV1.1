@@ -254,7 +254,8 @@ test("an edit to a file larger than the prompt window keeps the whole file", asy
 });
 
 test("no relevant test file is a failure, not a green run", async () => {
-  const factory = copyFactory({ files: FILES });
+  // No covering test exists in this copy, so no test can run and prove the change.
+  const factory = copyFactory({ files: { "src/core/engineering/Demo.ts": SOURCE } });
   const reason = reasoner([
     {
       text: json({
