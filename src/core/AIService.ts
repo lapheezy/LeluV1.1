@@ -50,7 +50,7 @@ import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
 import { currentSessionId } from "./memory/MemorySovereignty";
 import { composeVoice, NEW_THREAD_MOVES } from "./identity/voice/VoiceComposer";
 import { constraintBlock } from "./identity/voice/ConstraintLedger";
-import { answerWithCheck, bannedOpener, limitFromConstraintBlock, limitHeld, movesToAvoid, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
+import { answerWithCheck, bannedOpener, limitFromConstraintBlock, limitHeld, movesToAvoid, stripReplyMarkdown, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
 import { appraise } from "./identity/voice/EmotionAppraisal";
 import { classifyStance } from "./identity/voice/ConversationStance";
 import { computeFamiliarity } from "./identity/voice/FamiliarityModel";
@@ -486,7 +486,7 @@ export default class AIService {
       }
     }
     return {
-      text,
+      text: stripReplyMarkdown(text),
       provider,
       model,
       latencyMs: response.processingTime || Date.now() - startedAt,
@@ -498,7 +498,7 @@ export default class AIService {
   public deliverReply(text: string, conversationId?: string, provider = "orchestrator"): string {
     const id = crypto.randomUUID();
     if (conversationId) bindMessage(id, conversationId);
-    this.emitMessage({ id, role: "assistant", text, timestamp: Date.now(), provider, ...(conversationId ? { conversationId } : {}) });
+    this.emitMessage({ id, role: "assistant", text: stripReplyMarkdown(text), timestamp: Date.now(), provider, ...(conversationId ? { conversationId } : {}) });
     return id;
   }
 
@@ -595,6 +595,8 @@ export default class AIService {
     let moves: string[] = [];
     let technical = false;
     let story = false;
+    let casual = false;
+    let learnedStory = false;
     try {
       const profile = LinguisticProfile.getInstance().getState();
       const familiarity = computeFamiliarity(profile.familiarity, Date.now());
@@ -608,9 +610,12 @@ export default class AIService {
       excited = stance.emotion === "excited";
       supportive = supportive || stance.register === "supportive";
       technical = stance.register === "technical";
+      casual = stance.register === "casual";
       story =
         stance.register === "creative" ||
         /\b(?:tell me a (?:short )?story|short story|read or heard)\b/i.test(input.message);
+      learnedStory =
+        /\b(?:read or heard|tell me a (?:short )?story|short story|folktale|folk tale|fable|legend|myth)\b/i.test(input.message);
       const noOpenerRegister =
         stance.register === "technical" ||
         stance.register === "executive" ||
@@ -664,6 +669,9 @@ export default class AIService {
       selfInitiatedThread,
       technical,
       story,
+      learnedStory,
+      casual,
+      slangBanned: supportive || technical || story,
       moves: availableMoves,
     };
     const first = input.response.text;
@@ -713,9 +721,10 @@ export default class AIService {
   }
 
   private emitMessage(message: AIMessageEvent): void {
+    const clean = message.role === "assistant" ? { ...message, text: stripReplyMarkdown(message.text) } : message;
     for (const listener of this.messageListeners) {
       try {
-        listener(message);
+        listener(clean);
       } catch (error) {
         console.error("[AIService] message listener threw (contained)", error);
       }
@@ -725,9 +734,10 @@ export default class AIService {
   private emitStream(id: string, text: string, conversationId?: string): void {
     // T5: stream event emitted to all listeners.
     latencyMark("T5");
+    const clean = stripReplyMarkdown(text);
     for (const listener of this.streamListeners) {
       try {
-        listener({ id, text, conversationId });
+        listener({ id, text: clean, conversationId });
       } catch (error) {
         console.error("[AIService] stream listener threw (contained)", error);
       }
@@ -1457,6 +1467,7 @@ export default class AIService {
 
       // RESPONSE-FIRST: emit the message to the UI immediately so the user
       // sees the reply before any memory/cognition work blocks the thread.
+      replyText = stripReplyMarkdown(replyText);
       this.emitMessage({
         id: streamId,
         role: "assistant",

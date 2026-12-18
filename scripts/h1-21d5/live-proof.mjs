@@ -68,7 +68,7 @@ const PART23_TOPICS = [
   },
 ];
 
-const FRESH_CONTEXTS = PROOF_PART === "23" || PROOF_PART === "24";
+const FRESH_CONTEXTS = PROOF_PART === "23" || PROOF_PART === "24" || PROOF_PART === "25";
 const TOPICS = FRESH_CONTEXTS ? PART23_TOPICS : [
   {
     id: "project-question",
@@ -430,6 +430,40 @@ if (FRESH_CONTEXTS) {
     }
   } catch (error) {
     run.failures.push({ kind: "opener-collision", reason: String(error) });
+  }
+}
+
+// Part 25: deterministic checks for casual slang, markdown and the learned-story source.
+if (PROOF_PART === "25") {
+  try {
+    const lines = [
+      ...run.topics.map((topic) => ({ id: topic.id, text: topic.replyText })),
+      ...(selfRecord?.text ? [{ id: "self-initiated", text: selfRecord.text }] : []),
+    ];
+    const casualText = run.topics.find((topic) => topic.id === "casual-slang")?.replyText ?? "";
+    const storyText = run.topics.find((topic) => topic.id === "short-story")?.replyText ?? "";
+    const part25Checks = await page.evaluate(async ({ lines, casualText, storyText }) => {
+      const mod = await import("/src/core/identity/voice/ReplyChecks.ts");
+      const markdown = lines
+        .map((line) => ({ id: line.id, problem: mod.markdownProblem(line.text) }))
+        .filter((item) => item.problem !== null);
+      const slang = mod.casualSlangProblem(casualText);
+      const closer = mod.storyCloserProblem(storyText);
+      const source = mod.learnedStorySourceProblem(storyText);
+      return {
+        markdown: { pass: markdown.length === 0, hits: markdown },
+        casualSlang: { pass: slang === null, reason: slang ?? "clear casual slang present" },
+        storySource: { pass: source === null, reason: source ?? "named source present" },
+        storyCloser: { pass: closer === null, reason: closer ?? "story stops cleanly" },
+      };
+    }, { lines, casualText, storyText });
+    run.part25Checks = part25Checks;
+    for (const [kind, verdict] of Object.entries(part25Checks)) {
+      console.log(`part25 ${kind}: ${verdict.pass ? "PASS" : "FAIL"} — ${verdict.reason ?? `${verdict.hits?.length ?? 0} hit(s)`}`);
+      if (!verdict.pass) run.failures.push({ kind: `part25-${kind}`, verdict });
+    }
+  } catch (error) {
+    run.failures.push({ kind: "part25-checks", reason: String(error) });
   }
 }
 

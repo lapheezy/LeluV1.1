@@ -149,6 +149,12 @@ export function jokeFirstSentenceAnswers(answer: string): ReplyVerdict {
 export interface VoiceCheckContext {
   /** The person is hurting, so advice or a list of fixes is a miss. */
   supportive?: boolean;
+  /** A casual turn should carry one or two real everyday slang terms. */
+  casual?: boolean;
+  /** Technical, serious and story turns must not carry casual slang. */
+  slangBanned?: boolean;
+  /** A story she read or heard must name a real source or admit it cannot place it. */
+  learnedStory?: boolean;
   /** The message the reply answers, used to check a supportive reply names what happened. */
   message?: string;
   /** The stance asked for one or two sentences. */
@@ -213,6 +219,109 @@ export function storyCloserProblem(answer: string): string | null {
     return `ends a story with a question: "${lastSentence(answer).slice(0, 90)}"`;
   }
   return null;
+}
+
+/** Markdown that must never reach a reply card. */
+export function markdownProblem(answer: string): string | null {
+  const hit = answer.match(/\*\*|[*`#]/);
+  if (hit) return `uses markdown syntax ("${hit[0]}")`;
+  if (/^\s*[-–—]\s+/m.test(answer)) return "uses a bullet dash at the start of a line";
+  return null;
+}
+
+/** Strip markdown so a reply saved or shown is plain text. */
+export function stripReplyMarkdown(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/\r\n/g, "\n")
+    .replace(/```[a-z0-9_-]*\n?/gi, "")
+    .replace(/`([^`\n]+)`/g, "$1")
+    .replace(/`/g, "")
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1")
+    .replace(/__([^_\n]+)__/g, "$1")
+    .replace(/\*([^*\n]+)\*/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/^\s*[-–—]\s+/gm, "")
+    .replace(/\*\*?/g, "")
+    .replace(/`/g, "")
+    .replace(/#/g, "")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** Real everyday slang for a casual text. */
+const CASUAL_SLANG_PATTERNS: ReadonlyArray<{ term: string; pattern: RegExp }> = [
+  { term: "ngl", pattern: /\bngl\b/i },
+  { term: "lowkey", pattern: /\blow-?key\b/i },
+  { term: "no cap", pattern: /\bno cap\b/i },
+  { term: "deadass", pattern: /\bdeadass\b/i },
+  { term: "that's a vibe", pattern: /\b(?:that'?s|that is|such)\s+a\s+vibe\b/i },
+  { term: "vibes", pattern: /\bvibes?\b/i },
+  { term: "bet", pattern: /\bbet\b/i },
+  { term: "fr", pattern: /\bfr\b/i },
+  { term: "for real", pattern: /\bfor real\b/i },
+  { term: "kinda", pattern: /\bkinda\b/i },
+  { term: "sorta", pattern: /\bsorta\b/i },
+  { term: "legit", pattern: /\blegit\b/i },
+  { term: "chill", pattern: /\bchill(?:ed|ing)?\b/i },
+  { term: "no biggie", pattern: /\bno biggie\b/i },
+  { term: "hyped", pattern: /\bhyped\b/i },
+  { term: "cringe", pattern: /\bcringe\b/i },
+  { term: "spill the tea", pattern: /\bspill the tea\b/i },
+  { term: "that tracks", pattern: /\bthat tracks\b/i },
+  { term: "kind of a whole thing", pattern: /\b(?:kind of|kinda)\s+(?:a\s+)?whole thing\b/i },
+  { term: "what's good", pattern: /\bwhat'?s good\b/i },
+];
+
+/** Unique slang terms found in a line. */
+export function slangTermsIn(answer: string): string[] {
+  return CASUAL_SLANG_PATTERNS.filter((item) => item.pattern.test(answer)).map((item) => item.term);
+}
+
+/** A casual turn needs one or two real slang terms; plain casual words do not count. */
+export function casualSlangProblem(answer: string): string | null {
+  const terms = slangTermsIn(answer);
+  if (terms.length === 0) {
+    return "uses no clear everyday slang — plain words like fair or zero rush are not slang; use one or two real terms such as ngl, lowkey, no cap, deadass, that's a vibe, bet, fr or kind of a whole thing";
+  }
+  if (terms.length > 2) {
+    return `uses ${terms.length} slang terms (${terms.join(", ")}); one or two at most`;
+  }
+  return null;
+}
+
+/** Slang must never leak into technical, serious or story turns. */
+export function slangLeakProblem(answer: string): string | null {
+  const terms = slangTermsIn(answer);
+  if (terms.length === 0) return null;
+  return `uses casual slang (${terms.join(", ")}) outside a casual turn; technical, serious and story turns stay plain`;
+}
+
+const NO_SOURCE_ADMISSION =
+  /\b(?:can'?t|cannot|don'?t|do not|unable to)\b[^.!?\n]{0,60}\b(?:place|remember|recall|say)\b[^.!?\n]{0,60}\b(?:where|source|book|read|heard)\b|\b(?:where i (?:read|heard)|my source)\b[^.!?\n]{0,40}\b(?:can'?t|cannot|unknown|unclear|forgotten|escapes?)\b/i;
+
+const NAMED_SOURCE_PATTERNS: ReadonlyArray<RegExp> = [
+  // "I read in Herodotus' Histories", "from the Brothers Grimm", "by Aesop"
+  /\b(?:read|heard|saw)\b[^.!?\n]{0,80}\b(?:in|from|by)\s+(?:the\s+)?(?:[A-Z][\w'’.-]+(?:\s+(?:of\s+|the\s+)?[A-Z][\w'’.-]+){0,5})/,
+  // a quoted or called title: called "The Crane Wife"
+  /\b(?:called|titled|named)\s+["“'‘][^"”'’]{2,90}["”'’]/,
+  /["“'‘][A-Z][^"”'’]{2,90}["”'’]/,
+  // well-known named sources
+  /\b(?:Aesop|Aesop'?s|Grimm|Brothers Grimm|Herodotus|Virgil|Ovid|Homer|Bidpai|Panchatantra|Arabian Nights|One Thousand and One Nights|Iliad|Odyssey|Aeneid|Metamorphoses|Talmud|Bible|Quran|Mahabharata|Ramayana|Tolstoy|Chekhov|Poe|Hawthorne|Melville|Twain|Dickens)\b/,
+  // "read the story of [Proper Name]"
+  /\b(?:read|heard)\s+(?:the\s+)?(?:story|tale|fable|account|parable|myth|legend)\s+of\s+[A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){0,5}/,
+  // "read Herodotus"
+  /\b(?:read|heard)\s+[A-Z][\w'’.-]+/,
+];
+
+/** A learned story names its real source, or plainly says she cannot place it. */
+export function learnedStorySourceProblem(answer: string): string | null {
+  const text = answer.replace(/\s+/g, " ").trim();
+  if (!text) return "the learned story is empty";
+  if (NO_SOURCE_ADMISSION.test(text)) return null;
+  if (NAMED_SOURCE_PATTERNS.some((pattern) => pattern.test(text))) return null;
+  return "does not name the real source of the learned story (a named folktale, book, author or historical account) and does not admit it cannot place where it read it";
 }
 
 /** The short phrase a line opens with, normalised for collision checks. */
@@ -352,6 +461,18 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
   if (formula) {
     return { pass: false, reason: `opens with the banned formula "${formula}" — vary the opener or open plainly` };
   }
+  const markdown = markdownProblem(text);
+  if (markdown) {
+    return { pass: false, reason: `uses markdown in a reply (${markdown}) — write plain text only, with no **, *, #, backticks or bullet dashes` };
+  }
+  if (context.slangBanned) {
+    const leak = slangLeakProblem(text);
+    if (leak) return { pass: false, reason: leak };
+  }
+  if (context.casual) {
+    const slang = casualSlangProblem(text);
+    if (slang) return { pass: false, reason: slang };
+  }
   const stockEvaluation =
     /^(?:that['’]?s|that is|that was)\s+(?:a\s+)?(?:good|great|nice|lovely|strong|beautiful)\s+(?:sentence|line|answer|reply|question|point|way to put it|description|opening)\b/i;
   if (stockOpening.test(first) || /^(?:congratulations|congrats|wow|whoa|omg)\b/i.test(first)) {
@@ -410,6 +531,10 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
   if (context.story) {
     const closer = storyCloserProblem(text);
     if (closer) return { pass: false, reason: closer };
+    if (context.learnedStory) {
+      const source = learnedStorySourceProblem(text);
+      if (source) return { pass: false, reason: source };
+    }
   }
   if (context.message) {
     const run = echoedRun(context.message, text, 5);
@@ -495,7 +620,9 @@ export function voiceCorrection(reason: string, moves?: readonly string[]): stri
     `("let me know if", "want more detailed", "if you need help", "just say what you'd like"); ` +
     `and when someone is hurting, do not give advice or a list of fixes; name the specific thing that happened. ` +
     `Never repeat a full sentence or clause of five or more words from their message; answer from your own side in one or two short gentle sentences, naming at most one concrete detail and giving fresh warmth in your own words. ` +
-    `A story must stop after the events and one small concrete detail: no lesson, no moral, no "reminding me", no "the story lingered", no "in unexpected ways", and no question as the last sentence. ` +
+    `A story must name the real source she knows (a named folktale, book, author or historical account), keep only to what that source says, add no invented detail, and stop after the events and one small concrete detail: no lesson, no moral, no "reminding me", no "the story lingered", no "in unexpected ways", and no question as the last sentence. If she cannot name the source, she says plainly that she cannot place where she read it. ` +
+    `Write plain text only: no markdown, no **, no *, no #, no backticks and no bullet dashes. ` +
+    `A casual turn needs one or two real everyday slang terms (for example ngl, lowkey, no cap, deadass, that's a vibe, bet, fr or kind of a whole thing), but slang never appears in technical, serious or story turns. ` +
     `Never start with "right — so" or "anyway," in any register. A technical or urgent answer opens straight with the point, then at most three short plain steps, with no casual opener or slang. ` +
     `For good news, do not restate it; give your own reaction or ask one short specific question. ` +
     `If this turn is terse or supportive, write one or two sentences only. ` +
