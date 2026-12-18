@@ -1,0 +1,52 @@
+▶ the refusal's own budget numbers
+  ✔ reads what OpenRouter's 402 says the key can still afford (0.932279ms)
+✔ the refusal's own budget numbers (1.895296ms)
+▶ the output budget is lane-aware
+  ✔ sizes the ask to the 848 tokens OpenRouter said it can afford (0.99666ms)
+  ✔ sizes the ask to the tokens a Groq refusal says are left today (0.248416ms)
+  ✔ keeps the default ask on a lane that stated no smaller affordance (0.217979ms)
+✔ the output budget is lane-aware (1.729395ms)
+▶ the window contains the function the objective names
+  ✔ anchors on the named declaration when no line is named (5.9102ms)
+  ✔ sends the named declaration instead of a blind slice (part 15: lines 83-165) (3.84219ms)
+  ✔ finds the file that declares the function her own statement names (1.152944ms)
+  ✔ keeps the old blind slice when the objective names nothing in the file (1.016227ms)
+✔ the window contains the function the objective names (12.280282ms)
+▶ the window fits the lane's budget
+  ✔ does not send a whole 288-line file when the lane cannot afford a whole-file ask (2.113536ms)
+  ✔ sends a whole small file only when the lane allows it and the file fits the share (1.472402ms)
+✔ the window fits the lane's budget (3.754555ms)
+▶ an empty choice with finish_reason length is a lane refusal
+  ✔ records what it spent, halves the next ask and does not choose that lane the same way again (1.784509ms)
+✔ an empty choice with finish_reason length is a lane refusal (2.75024ms)
+▶ the fallback rung gets its own model and its own affordable tokens
+  ✔ does not end the run on a Groq empty choice when OpenRouter can answer, and never asks it for 6000 when it can afford 397 (25.635623ms)
+✔ the fallback rung gets its own model and its own affordable tokens (25.798167ms)
+▶ the workflow sizes every rung from the ledger, not only the chosen lane
+  ✔ sends a 397-token OpenRouter fallback next to the chosen Groq ask (5.081856ms)
+  ✔ does not treat an unlisted test file as existing when it is created (14.005449ms)
+✔ the workflow sizes every rung from the ledger, not only the chosen lane (19.353334ms)
+[OpenRouterProvider] Initialized { hasKey: true, model: 'nvidia/nemotron-3-ultra-550b-a55b:free' }
+✔ OpenRouter cloud reasoner retries an empty length reply once with a larger budget and returns text (35.833888ms)
+✔ OpenRouterProvider default gives real text after one larger-budget retry, with raised budget and low reasoning (11.975049ms)
+✔ a 429 free-tier limit names its status, model, reason and reset time (22.967376ms)
+✔ a starved choice is a named failure, not a silent empty reply (2.037693ms)
+✔ a 200 with an empty choice shows the body it really sent (1.096417ms)
+[GroqProvider] Initialized { hasKey: true, model: 'openai/gpt-oss-120b' }
+[GroqProvider] Initialized { hasKey: true, model: 'openai/gpt-oss-120b' }
+[OpenRouterProvider] Initialized { hasKey: true, model: 'nvidia/nemotron-3-ultra-550b-a55b:free' }
+[GroqProvider] Initialized { hasKey: true, model: 'openai/gpt-oss-120b' }
+[GroqProvider] Initialized { hasKey: true, model: 'openai/gpt-oss-120b' }
+✔ an ordinary Groq turn names the safe default output budget (37.606874ms)
+✔ a caller's own output budget is preserved, never overwritten (1.079386ms)
+✔ OpenRouter also names the budget instead of leaving the ceiling open (3.437931ms)
+✔ a cut-off reply is marked truncated, not reported as complete (0.860114ms)
+✔ a complete reply is not flagged as truncated (1.197557ms)
+ℹ tests 24
+ℹ suites 7
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1065.741636
