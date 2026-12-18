@@ -72,6 +72,11 @@
       "id": "ring-lift-check",
       "script": "docs/missions/h1-59/engine/job_d92.py",
       "why": "Rebuild D91 rings from parts and D91 report; check every ring vertex signed distance to D85 (negative inside); lift in 0.1 mm steps until inside count 0 and min gap 0.00-0.10 mm. Use closest-point sign for shoulder rings and side-loop-right, local outer patch for side-loop-left; avoid trimesh signed_distance on right shoulder (35-54 s). Save assembly, check 7 watertight bodies, gel unchanged, width 405, clearance, hole distance, and open front/back/3q/chest/side pictures."
+    },
+    {
+      "id": "pendant-declared-assembly",
+      "script": "docs/missions/h1-59/engine/job_d94.py",
+      "why": "Build pendant as declared assembly of 7 closed bodies (body, bezel, bail ring, 4 pads), no whole-pendant boolean union. Use spec values from PendantSpecification.ts and p4 pendant-spec.json. Render upright front/back along Z and side along X with global depth sort and BGR copper colour; open pictures."
     }
   ]
 }
